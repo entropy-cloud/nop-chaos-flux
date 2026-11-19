@@ -1,6 +1,6 @@
 # E3 批量迁移 Wave 5（批次 5：20 spec）
 
-> Plan Status: active
+> Plan Status: completed
 > Last Reviewed: 2026-11-19
 > Source: docs/research/2026-11-17-flux-test-backend-design.md（§5.2 T2、§5.5 台账）、roadmap E 轨道 E3（Wave 5 后继）
 > Related: docs/plans/2026-11-19-e3-batch-migration-wave4-plan.md（completed；Wave 4 Deferred successor 承接）
@@ -72,21 +72,34 @@ Exit Criteria:
 - [x] 所有 in-scope confirmed live defects 已修复
 - [x] 所有 in-scope confirmed contract drifts 已收敛
 - [x] 行为/契约结果已达成：批次 5 迁移完成（新绿旧删同 commit）
-- [ ] 必要 focused verification 已完成
+- [x] 必要 focused verification 已完成
 - [x] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
 - [x] 受影响的 owner docs 已同步
-- [ ] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据
-- [ ] `pnpm typecheck`
-- [ ] `pnpm build`
-- [ ] `pnpm lint`
-- [ ] `pnpm test`
-- [ ] `pnpm check`
+- [x] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据
+- [x] `pnpm typecheck`
+- [x] `pnpm build`
+- [x] `pnpm lint`
+- [x] `pnpm test`（17,248 passed / 0 failed）
+- [x] `pnpm check`（exit 0，新命中按规则登记 scanner/knip 基线）
 
 ## Draft Review Record
 
 - Reviewer / Agent: agent_400a0f78（fresh session）
 - Verdict: pass-with-minors（0 Blocker / 0 Major / 3 Minor，全部处置）：Minor-1 债务计数基数——批次 5 台账行落地时重数并写明计数口径；Minor-2 Purpose 已补"条件承接项且条件未满足"消解 Wave 4"硬性承接"措辞张力；Minor-3 oracle 复跑门控删除已显式写明。
 - Rounds: 1
+
+## Closure
+
+Status Note: 已收口（2026-11-19）。独立 closure audit（fresh session，agent_26b0ea1a）verdict **approved**（0 Blocker / 0 Major / 3 Minor，Minor 均为已登记事项或本 commit 处置项）：审计会话独立复现 flux dir 105/105 全绿、145/105 计数核对、20 删 ↔ 20 增 1:1 对照、keyPress 判别单测审读（旧实现必红）、4 个新 spec 强度对照抽查（theme-switcher / event-prevention / m5-mobile-showcase / map-dark-redraw，`git show HEAD~1:` 对照无降级）、台账/roadmap/daily log/baselines 一致性、Deferred 诚实性（P1-MA9.2-001 5th member live 核验仍 open → AD-1 successor）。
+
+Closure Audit Evidence:
+
+- Auditor / Agent: agent_26b0ea1a（fresh session，三件套输入）
+- Evidence: verdict approved（0B/0M/3Minor）；独立复现 `node packages/flux-test-server/dist/cli.js --dir tests/e2e/flux` 105 passed / 0 failed；计数 `ls tests/e2e/*.spec.ts | wc -l` = 145、flux 105；`git show --name-status HEAD` 20 D ↔ 20 A 对照；minor-3（Closure Gates 命令格）随本 writeback commit 勾选落定。
+
+Follow-up:
+
+- 见 Non-Blocking Follow-ups；无 remaining plan-owned work。
 
 ## Deferred But Adjudicated
 
