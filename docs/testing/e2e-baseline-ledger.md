@@ -84,7 +84,7 @@ target-binding metadata.
 - `exploratory/lab-batch-zero-error.spec.ts`（3）：`lab zero-error: crud`；`lab zero-error: carousel`；`lab zero-error: diff-view`
 - `form-ai-mobile-interaction-state.spec.ts`（2）：`component-handles: clear checkbox group clears all options`；`component-handles: Reset Form restores data defaults`
 - `home-entry-navigation.spec.ts`（1）：`clicking the 'scada-editor-demo' home card navigates to the target page`（门内 console 语料同 scada-editor-demo 页，见 F1 代表错误）
-- `playground-entry-pages.spec.ts`（5）：`playground entry page smoke: component-handles`；`playground entry page smoke: w4a-multimedia`；`playground entry page smoke: ai-component-handle`；`playground entry page smoke: ai-widgets`；`playground entry page smoke: scada-editor-demo`
+- `playground-entry-pages.spec.ts`（5）：`playground entry page smoke: component-handles`；`playground entry page smoke: w4a-multimedia`；`playground entry page smoke: ai-component-handle`；`playground entry page smoke: ai-widgets`；`playground entry page smoke: scada-editor-demo`（**已随 E3 Wave 6 删除**，commit 78c11471a，路径留档不作 anchor；后继 `tests/e2e/flux/playground-entry-pages.flux-spec.ts` 以 91 路由 kernel 跟踪错误通道全覆盖并替代旧 allowConsoleErrors(9999)×8 宽容——其中 ai-component-handle / ai-widgets 两路由的旧 console 语料红归 F1 家族，flux spec 按内核通道正向把关）
 - `renderer-lab-interaction-state.spec.ts`（2）：`crud: dialog quick-edit typing enables save and the save commits`；`labenv: showToast surfaces a real toast (palette command + crud quick-save)`
 - `scada-editor-context-menu.spec.ts`（4）：`symbol right-click pops the menu; duplicate adds; delete removes with undo roll-back (含右键选区同步判别)`；`layering actions reorder the working copy (Ignition toTop 语义)`；`blank right-click: selectAll selects all top-level ids; Escape closes`；`blank right-click fitCanvas applies a viewport fit`
 - `scada-editor-drag-ux.spec.ts`（4）：`palette search filters, empties, clears and group collapse toggles`；`palette drop lands snapped and auto-selects the new symbol`；`arrow-key nudge over a multi-selection produces ONE undo entry (判别性)`；`drag move ends snapped to grid or an alignment candidate`
@@ -220,9 +220,9 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - `component-lab/c7-host-surfaces.spec.ts > mobile-host: swipe-cell row action dispatches onAction ...` — swipe 状态 `closed` vs 期望 `open-left`。
 - `component-lab/simple-form.spec.ts > write: confirm-password example ...` — 提交后残留 1 个 `field-error`（期望 0）。
 - `cron-editor.spec.ts > text mode ...`；`> v2 wizard journey ...` — `cron-editor-text-echo`/wizard echo 空文本（echo 断言未命中）。
-- `data-viz-interaction-state.spec.ts > dashboard: Save persists the layout` — 序列化布局不含 panels（R3.7/plan 744 曾修 dashboard Save 序列化 `{panels}` 包装，仍红 → 需对照 plan 744 修复面裁决 D/B）。
+- `data-viz-interaction-state.spec.ts > dashboard: Save persists the layout` — 序列化布局不含 panels（R3.7/plan 744 曾修 dashboard Save 序列化 `{panels}` 包装，仍红 → 需对照 plan 744 修复面裁决 D/B）。（**结案注记 2026-11-20**：旧 spec 已随 E3 Wave 6 删除；后继 `tests/e2e/flux/data-viz-interaction-state.flux-spec.ts` 同语义升级为逐 panel-ID 精确等值断言且绿——旧红签名不再可复现，本项随迁移收口）
 - `editor-demos-ux-r10.spec.ts > sc2-palette-thumb ...` — palette thumb 37 vs 期望 44（计数漂移，未找到对应产品变更指针）。
-- `kanban-demo.spec.ts > programmatic card move via evaluate verifies undo` — 空错误消息（results.json 中 message 为空串）；`> drag card reorder between columns` — 列计数 3 vs 期望 2。
+- `kanban-demo.spec.ts > programmatic card move via evaluate verifies undo` — 空错误消息（results.json 中 message 为空串）；`> drag card reorder between columns` — 列计数 3 vs 期望 2。（**结案注记 2026-11-20**：旧 spec 已随 E3 Wave 6 删除；undo 项为 `test.fail(true)` 反转棘轮（P1-MA4.3-009/R3.4/5.2-002 登记 async 看板键盘层缺口），kanban `boardLive` effects 重绑修复（commit 78c11471a）解除缺口本体，后继 `tests/e2e/flux/kanban-demo.flux-spec.ts` 全部 7 用例含 Ctrl+Z undo 正向断言绿；drag 项同 spec 键盘拖拽契约正向覆盖绿）
 - `linear-replica-interactions.spec.ts > 15 inbox bulk read flips all unread ...` — `已归档全部通知` 未出现。
 - `linear-replica-visual.spec.ts > 03 inbox — ...` — `归档所选` 子串不命中；`> 05 projects — ...` — `fillWidth/trackWidth` 为 NaN（元素不可测，非 perf）。
 - `renderer-lab-interaction-state.spec.ts > input-password: strength meter tracks weak→strong programmatically` — strength meter 15s 未出现。
@@ -254,7 +254,7 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 ## 7. 遗留与不确定项
 
 - F7 超时族（6 项）与 F9 未定族（20 项）合计 26 项（10.4%）缺单点根因证据；所需下一步（单 worker 复跑、`--trace`、对照 R3.7/`8bf2b4f79` 修复面）已在各条目注记。
-- `kanban-demo.spec.ts > programmatic card move via evaluate verifies undo` 在 results.json 中错误消息为空串，需本地复跑取签名。
+- `kanban-demo.spec.ts > programmatic card move via evaluate verifies undo` 在 results.json 中错误消息为空串，需本地复跑取签名。（**结案注记 2026-11-20**：见上——spec 已删除，缺口经 boardLive 修复收口，签名追补不再适用）
 - plan 734 Deferred ① 的 owner gap（语料清洗无既存 owner）仍开放——本台账的 213 项 B 类即其量化边界，可直接作为该新行的 scope 输入。
 
 ## 5. Skip 面清单（plan 767 Phase 3 / deep-audit D7）

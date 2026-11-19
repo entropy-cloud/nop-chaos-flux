@@ -1,6 +1,6 @@
 # E3 批量迁移 Wave 6（批次 6：20 spec）
 
-> Plan Status: active
+> Plan Status: completed
 > Last Reviewed: 2026-11-19
 > Source: docs/research/2026-11-17-flux-test-backend-design.md（§5.2 T2、§5.5 台账）、roadmap E 轨道 E3（Wave 6 后继）
 > Related: docs/plans/2026-11-19-e3-batch-migration-wave5-plan.md（completed）
@@ -69,24 +69,30 @@ Exit Criteria:
 
 ## Closure Gates
 
-- [ ] 所有 in-scope confirmed live defects 已修复
-- [ ] 所有 in-scope confirmed contract drifts 已收敛
-- [ ] 行为/契约结果已达成：批次 6 迁移完成（新绿旧删同 commit）
-- [ ] 必要 focused verification 已完成
-- [ ] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
-- [ ] 受影响的 owner docs 已同步
-- [ ] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据
-- [ ] `pnpm typecheck`
-- [ ] `pnpm build`
-- [ ] `pnpm lint`
-- [ ] `pnpm test`
-- [ ] `pnpm check`
+- [x] 所有 in-scope confirmed live defects 已修复（kanban boardLive effects 重绑修复 async 看板键盘层缺口本体）
+- [x] 所有 in-scope confirmed contract drifts 已收敛（driver 本批零契约缺口；oracle 9 红逐条归因落档）
+- [x] 行为/契约结果已达成：批次 6 迁移完成（新绿旧删同 commit 78c11471a）
+- [x] 必要 focused verification 已完成（test:flux dir 125/125 ×3 pre-commit + ×1 post-commit 全绿；oracle 229+9 真实结果 + stash→HEAD 对照归因）
+- [x] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift（audit 两轮核验：唯一不迁移用例 customer-360 timezone clock 为 review Minor-1 预裁决 Failure Path + 债务登记）
+- [x] 受影响的 owner docs 已同步（§5.5 续表、roadmap 勘误、daily log、scanner/knip 基线、e2e-baseline-ledger 4 处结案注记、roadmap-scheduling 锚点）
+- [x] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据（agent_2f48b81c：初轮 fail B1 e2e-baseline-ledger 未同步 + M1/M2 → 处置后二轮 approved 0B/0M；M-a 注记重复同轮修复）
+- [x] `pnpm typecheck`（exit 0）
+- [x] `pnpm build`（exit 0）
+- [x] `pnpm lint`（exit 0）
+- [x] `pnpm test`（17,248 全绿）
+- [x] `pnpm check`（exit 0，scanner/knip 有意再登记带 notes，零未登记新红）
 
 ## Draft Review Record
 
 - Reviewer / Agent: agent_a4bd469e（fresh session）
 - Verdict: pass-with-minors（0 Blocker / 0 Major / 2 Minor，全部处置入 Current Baseline 已知限制段）：Minor-1 clock/timezone 缺口显式披露（customer-360 clock 用例不迁移 + 债务登记）；Minor-2 kanban-demo 同路由 goto 复位行为迁移时实证。
 - Rounds: 1
+
+## Closure Audit Record
+
+- Round 1（agent_2f48b81c，fresh session）：**fail**——B1 e2e-baseline-ledger 基线同步项点名未交付（4 处旧红条目对已删 spec 无注记）+ M1 §5.5 两行旧用例口径虚高（`test.fail` 为用例内修饰：kanban-demo 7 非 8、crm-opportunity-kanban 10 非 11）+ M2 归因措辞歧义。处置：ledger 4 处结案注记（plan-863 留档先例）+ §5.5 段落与两行勘误 + daily log 补记。
+- Round 2（同 agent 复审）：**fail**——M1 表行勘误因 prettier 重排表格列宽致替换静默未命中（claim-vs-reality）+ M-a :87 注记重复。处置：按重排后实际字面替换表行 + 去重。
+- Round 3（同 agent 复审）：**approved（0 Blocker / 0 Major）**——B1/M1/M2/M-a 全部核验落地，强度无降级、无静默降级、数字对账一致。
 
 ## Deferred But Adjudicated
 
