@@ -11,6 +11,9 @@ interface ColumnInfo {
 
 interface UseKanbanBoardEffectsOptions {
   boardRef: React.RefObject<HTMLDivElement | null>;
+  /** False while the board renders skeleton/empty branches (no boardRef div);
+   * re-runs the board-scoped effects when the live board mounts. */
+  boardLive?: boolean;
   draggable: boolean;
   keyboardReorder?: KanbanSchema['keyboardReorder'];
   boardDataRef: React.MutableRefObject<BoardData>;
@@ -28,6 +31,7 @@ interface UseKanbanBoardEffectsOptions {
 
 export function useKanbanBoardEffects({
   boardRef,
+  boardLive = true,
   draggable,
   keyboardReorder,
   boardDataRef,
@@ -67,7 +71,7 @@ export function useKanbanBoardEffects({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [boardRef]);
+  }, [boardRef, boardLive]);
 
   const columnsRef = useRef(columns);
   useEffect(() => { columnsRef.current = columns; }, [columns]);
@@ -159,7 +163,7 @@ export function useKanbanBoardEffects({
     };
     el.addEventListener('keydown', handler);
     return () => el.removeEventListener('keydown', handler);
-  }, [keyboardActive, keyboardMoveCard, boardRef, boardDataRef, setKeyboardMoveCard, setDndAnnouncement]);
+  }, [keyboardActive, keyboardMoveCard, boardRef, boardLive, boardDataRef, setKeyboardMoveCard, setDndAnnouncement]);
 
   useEffect(() => {
     if (!boardRef.current) return;

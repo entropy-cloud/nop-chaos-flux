@@ -99,6 +99,9 @@ export async function runCli(argv: string[]): Promise<number> {
     // from Playwright describe-level timeouts) — keep names in one place.
     if (name === 'pivot-table-demo.flux-spec.ts') specTimeouts[name] = 240_000;
     if (name === 'ai-widgets-button-actions.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'playground-entry-pages.flux-spec.ts') specTimeouts[name] = 300_000;
+    if (name === 'replication-mes-work-reporting.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'replication-crm-customer-360.flux-spec.ts') specTimeouts[name] = 120_000;
   }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,

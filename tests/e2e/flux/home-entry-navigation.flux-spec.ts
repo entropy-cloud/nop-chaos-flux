@@ -5,7 +5,7 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * missing-components L0.3（plan 502 Phase 3）：五个关键缺失入口经首页卡片点击
  * 可导航到目标页。首页卡片集合由 route-entries 注册表派生（home-cards.ts），
  * 本 spec 抽查「注册表条目 → 首页卡片 → 目标页挂载」全链路；目标页断言模式
- * 与 playground-entry-pages.spec.ts 同源。
+ * 与 flux/playground-entry-pages.flux-spec.ts 同源。
  *
  * Migrated from tests/e2e/home-entry-navigation.spec.ts (E3 batch 4, engine swap +
  * kernel white-box expectNoPageErrors run per entry (5x) instead of the old single

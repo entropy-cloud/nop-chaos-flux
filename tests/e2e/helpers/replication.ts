@@ -7,7 +7,6 @@ import { expect, type Locator, type Page } from '@playwright/test';
  *
  * 1. openReplicationPage       — goto + title + page root testid
  * 2. REPLICATION_MOBILE_CONTEXT — whole context options for test.use (branch B)
- * 3. dragReplicationCard        — real pointer drag (kanban-demo mouse steps 12)
  * 4. swipeReplicationCell       — left/right swipe gesture for swipe-cell
  * 5. assertDialogFocusRoundTrip — dialog focus in + Esc back to trigger
  * 6. expectEndpointCall         — __repl*Calls counter assertion
@@ -54,29 +53,6 @@ export async function openReplicationPage(
   await expect(page.getByTestId(options.rootTestid ?? `${pageId}-root`)).toBeVisible({
     timeout: 30_000,
   });
-}
-
-/**
- * Real pointer drag between two locators (kanban-demo.spec.ts mouse steps 12
- * precedent; D6 MIN-4: synthetic dispatchEvent does not drive the pointer dnd
- * pipeline). The trailing settle wait absorbs the React Compiler dev
- * double-mount lag noted in linear-replica-interactions.spec.ts L452.
- */
-export async function dragReplicationCard(
-  page: Page,
-  source: Locator,
-  target: Locator,
-): Promise<void> {
-  const sourceBox = await source.boundingBox();
-  const targetBox = await target.boundingBox();
-  expect(sourceBox, 'drag source must have a bounding box').toBeTruthy();
-  expect(targetBox, 'drag target must have a bounding box').toBeTruthy();
-
-  await page.mouse.move(sourceBox!.x + sourceBox!.width / 2, sourceBox!.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(targetBox!.x + targetBox!.width / 2, targetBox!.y + 60, { steps: 12 });
-  await page.mouse.up();
-  await page.waitForTimeout(400);
 }
 
 interface SwipeCellOptions {

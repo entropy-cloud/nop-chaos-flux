@@ -76,7 +76,7 @@ test('scheduling-host: kanban in a dialog dispatches onCardClick and onCardMove 
 
   // Cross-column move via the keyboard-drag path (Space pickup + ArrowRight):
   // deterministic in real browsers (mouse HTML5 DnD in headless component-lab
-  // stages is native-drag flaky — mouse drag is covered by kanban-demo.spec.ts).
+  // stages is native-drag flaky — mouse drag is covered by flux/kanban-demo.flux-spec.ts).
   // Let the dialog entrance animation settle first.
   await page.waitForTimeout(500);
   await cards.first().focus();

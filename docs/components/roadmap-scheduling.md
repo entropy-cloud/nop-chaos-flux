@@ -621,7 +621,7 @@ graph TD
 | 组件      | 单元测试                          | 集成测试                | E2E                            | Playground 测试页面   | E2E 测试文件                                                                    |
 | --------- | --------------------------------- | ----------------------- | ------------------------------ | --------------------- | ------------------------------------------------------------------------------- |
 | Gantt     | store + 坐标 + 缩放 + 日历 + redo | 渲染 + 拖拽 + editor    | Playwright 拖拽/缩放/键盘/同步 | S10.1 `gantt-demo`    | `tests/e2e/gantt-demo.spec.ts` (6 tests)                                        |
-| Kanban    | 纯函数 helpers + 过滤             | 渲染 + 拖拽 + configMap | Playwright 拖拽跨列 ✅         | S10.3 `kanban-demo`   | `tests/e2e/kanban-demo.spec.ts` (6 tests)                                       |
+| Kanban    | 纯函数 helpers + 过滤             | 渲染 + 拖拽 + configMap | Playwright 拖拽跨列 ✅         | S10.3 `kanban-demo`   | `tests/e2e/flux/kanban-demo.flux-spec.ts`（E3 批次 6 迁移 flux 引擎）           |
 | Calendar  | 日期 + 定位 + 冲突检测            | 渲染 + 虚拟滚动         | Playwright 视图切换 ✅         | S10.2 `calendar-demo` | `tests/e2e/flux/calendar-demo.flux-spec.ts`（6 用例，E3 批次 1 迁移 flux 引擎） |
 | Barcode   | WASM + 相机 mock + 解码           | 渲染 + overlay          | —（需摄像头 mock）             | S10.4 `barcode-demo`  | —                                                                               |
 | Diff-view | 解析 + inline-diff + 高亮         | 渲染 + 虚拟滚动         | Playwright split/unified       | S10.5 `diff-demo`     | `tests/e2e/flux/diff-perf.flux-spec.ts`（E3 批次 3 迁移 flux 引擎）             |

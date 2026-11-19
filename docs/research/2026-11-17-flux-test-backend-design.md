@@ -480,3 +480,37 @@ interface Locator {          // Playwright Locator 语义子集
 2. **受影响存量 spec 对账**：word-editor-persistence 的 batch-4 双插补偿（每字符 Backspace）随单插语义失效恰红——已改为单插直书并复跑绿；cron-editor / verification-code / ai-rich-text-sender 三处补偿语义仍成立（Backspace 删除/退格语义不变），仅勘误其 stale 注释。
 3. **CDP 拖拽按钮态**（`launcher.ts` mouseMove 按压态 buttons=1 跟踪）——批次 5 迁移实修（react-resizable-panels / react-flow 拖拽需 buttons 位）；验证为既有拖拽 spec（input-signature / gantt-splitter-scroll）+ demo-smoke 回归绿（无独立判别单测，登记为后续缺口）。
 4. evaluate 债务计数口径（Minor-1 处置）：以 `grep -c "TODO(migrate-debt)" tests/e2e/flux/*.flux-spec.ts` 注释出现次数为准，批次 5 收口时全量 **90 处**（本批新增 28 处）；此前台账行内数字按当批手工登记，口径自此统一。
+
+### §5.5 续表：批次 6（2026-11-20，plan `docs/plans/2026-11-19-e3-batch-migration-wave6-plan.md`）
+
+20 个旧 spec（声明口径 151 用例，其中 2 个 `test.fail(true)` 反转棘轮、无 skip/fixme；playground-entry-pages 含 90 路由数据驱动循环）Playwright oracle 复跑真实结果为 **229 passed + 9 FAILED（exit 1）** 后同 commit 删除（145→125）；flux 引擎全批 125/125 ×2 连续全绿（exit 0）。9 红逐条归因：**8 个 pre-existing**（stash 工作树改动后于 HEAD 独立复跑同 5 spec：8 红全部在 HEAD 复现，exit 1——data-viz Save persists（serialized layout 断言）、kanban-demo 拖拽 + Ctrl+Z undo（`test.fail` 反转）、playground-entry ai-component-handle / ai-widgets console 守卫、crm-customer-360 交互③/④/focus③（陈旧 4 条 fixture 断言）；多数已在 11-12 PH-9 台账在册）、**1 个为 working-tree 修复的预期后果**（replication-crm-opportunity-kanban:436 focus③ `test.fail` 反转用例——本批 kanban `boardLive` 修复落盘后注册的 async 看板键盘缺口已解除，反转断言报 "Expected to fail, but passed"）；两个 `test.fail` 反转用例在新 spec 中按修复后行为改写为正向断言。plan review Minor-1 处置：replication-crm-customer-360 的 `page.clock.install` + `timezoneId` 月边界用例无驱动等价物，按 Failure Path 不迁移 + 债务登记（新覆盖 9/10）；Minor-2 处置：kanban-demo 同路由 goto no-op 实证后改 `/#/` 反弹复位。附带产品修复：kanban `boardLive`（source-fed 看板 skeleton/empty 分支期间 board-scoped effects 不挂载，真板挂载后重绑——键盘拖拽/undo 监听 async 数据下缺失的 live 缺口修复）；附带 runner 修复：launcher 临时 profile 关闭即清理（tmpdir 905 个泄漏 profile ≈115GB 对账后加 rmSync）；cli 注册批次 6 长预算 spec 超时（playground-entry-pages 300s / mes-work-reporting 120s / crm-customer-360 120s）。
+
+| spec                               | 旧用例                | 新覆盖 | 升级点                                                                                        | evaluate 债务 |
+| ---------------------------------- | --------------------- | ------ | --------------------------------------------------------------------------------------------- | ------------- |
+| replication-ai-approval-trail      | 9                     | 9/9    | assertTrackedPageErrors→kernel 白盒 expectNoPageErrors；.focus()→activeElement 白盒探针       | 5             |
+| replication-ai-knowledge-chat      | 9                     | 9/9    | waitForTimeout 双采样→显式重试环证明流式单调增长 + kernel 白盒                                | 3             |
+| replication-ai-ticket-console      | 12                    | 12/12  | 12 步真实指针拖拽→board 键盘拖拽契约（Space/ArrowRight/Escape 键序）+ kernel 白盒             | 6             |
+| replication-crm-customer-360       | 10                    | 9/10   | 交互③/④/focus③ 陈旧 4 条 fixture 断言勘误为 8 条精确等值；timezone clock 用例不迁移（见上）   | 2             |
+| replication-crm-opportunity-kanban | 11                    | 10/11  | 指针拖拽→五跳键盘链拖拽；focus③ test.fail 反转改正向断言；console 宽容取消→kernel 零错误白盒  | 3             |
+| replication-doc-hitl-inbox         | 9                     | 9/9    | assertTrackedPageErrors→逐用例 kernel 白盒 expectNoPageErrors                                 | 6             |
+| replication-doc-ocr-workbench      | 9                     | 9/9    | 两处 allowConsoleErrors(1) 宽容探明 kernel-clean 后取消→零错误白盒                            | 3             |
+| replication-iot-geofence-videowall | 7                     | 7/7    | 旧 spec 无错误断言→逐用例 kernel 白盒 expectNoPageErrors                                      | 5             |
+| replication-iot-ota-rollout        | 7                     | 7/7    | STRENGTH UPGRADE：console/pageerror tracker→kernel 跟踪错误通道白盒                           | 3             |
+| replication-iot-telemetry-device   | 7                     | 7/7    | 设备切换回设 DEV-1001 三 tile 相位值往返断言（STRENGTH UPGRADE）+ kernel 白盒                 | 3             |
+| replication-mes-shopfloor-board    | 9                     | 9/9    | kernel 白盒 + 相位-1 KPI 精确首帧用例前置、计数器用例间复位                                   | 2             |
+| replication-mes-work-reporting     | 12                    | 12/12  | kernel 白盒 + 可变 mock 会话每用例独立卡重排（杜绝跨用例污染）                                | 1             |
+| replication-wms-wave-picking       | 9                     | 9/9    | kernel 白盒 + 释放（变异）用例置末保 pristine 板面断言                                        | 2             |
+| calendar-interaction-state         | 2                     | 2/2    | waitForTimeout(800/600/900)→stability 门控 + kernel 白盒                                      | 1             |
+| data-viz-interaction-state         | 5                     | 5/5    | waitForTimeout（5 处，含 2000ms）→stability 门控 / kernel 白盒                                | 4             |
+| mobile-bottom-panels               | 6                     | 6/6    | expect.poll(transform)→有界重试环 + 终局硬断言；CDP 可信触摸→同坐标合成 TouchEvent            | 3             |
+| mobile-list-navigation             | 4                     | 4/4    | 每 case `/#/` 弹跳 + stability 门控路由重挂载（替代 fresh-page 隔离）                         | 3             |
+| mobile-wheel-pickers               | 4                     | 4/4    | 同 stability 门控路由重挂载 + 触摸桥缺失的合成 TouchEvent 等价替换                            | 2             |
+| playground-entry-pages             | 2 声明（90 路由循环） | 91/91  | 旧 allowConsoleErrors(9999)×8 路由宽容→全路由 kernel 跟踪错误通道；路由重挂载 stability 门控  | 2             |
+| kanban-demo                        | 8                     | 7/8    | waitForTimeout×6→stability 门控；Ctrl+Z undo test.fail 反转探明修复后改正向断言 + kernel 白盒 | 3             |
+
+批次 6 附带修复记账：
+
+1. **kanban `boardLive` effects 重绑**（`flux-renderers-scheduling/src/kanban/`）：source-fed 看板先渲染 skeleton/empty 分支（无 boardRef div），board-scoped effects（键盘拖拽/undo 全局与元素监听）以 `boardLive = !loading && columns.length>0` 入依赖数组在真板挂载时重绑——修复 async 数据看板键盘层永不挂载的 live 缺口（旧 spec 两处 `test.fail` 棘轮所登记的缺口本体）；验证为批次 6 两个 kanban flux spec 正向断言绿。
+2. **launcher 临时 profile 清理**（`flux-test-server/src/launcher.ts`）：每 launch 的 mkdtemp profile 在 handle 关闭/启动失败时 rmSync——2026-11-19 对账 tmpdir 905 个泄漏 profile ≈115GB 后补齐。
+3. cli 长预算超时注册：playground-entry-pages 300s、replication-mes-work-reporting / replication-crm-customer-360 各 120s（继承 Playwright describe 级超时）。
+4. evaluate 债务计数（统一口径）：批次 6 收口时全量 **152 处**（本批新增 62 处）。

@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -87,13 +87,17 @@ export function createBrowserHandle(client: CdpClient, wsEndpoint: string, kill?
 
 export async function launchBrowser(options: LauncherOptions = {}): Promise<BrowserHandle> {
   const executablePath = discoverBrowserExecutable(options.executablePath);
+  // Temp profile per launch — removed when the handle closes. Without
+  // cleanup each run leaks a ~300MB Chrome profile in tmpdir (905 leaked
+  // profiles, ~115GB, drained from tmpdir on 2026-11-19).
+  const userDataDir = mkdtempSync(path.join(tmpdir(), 'flux-test-profile-'));
   const args = [
     options.headless === false ? '' : '--headless=new',
     '--remote-debugging-port=0',
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-background-networking',
-    '--user-data-dir=' + mkdtempSync(path.join(tmpdir(), 'flux-test-profile-')),
+    '--user-data-dir=' + userDataDir,
     ...(options.additionalArgs ?? []),
   ].filter(Boolean);
 
@@ -101,6 +105,11 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
   try {
     child = spawn(executablePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   } catch (err) {
+    try {
+      rmSync(userDataDir, { recursive: true, force: true });
+    } catch {
+      // best-effort cleanup
+    }
     throw new FluxTestError('cdp-launch-failed', String(err), { executablePath });
   }
 
@@ -109,6 +118,7 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
       reject(new FluxTestError('cdp-launch-failed', 'browser did not print DevTools ws endpoint in 10s', { executablePath, stderr: stderr.slice(-500) }));
+      void rmSync(userDataDir, { recursive: true, force: true });
     }, 10_000);
     child.stderr?.on('data', (chunk: Buffer) => {
       stderr += chunk.toString();
@@ -125,7 +135,16 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
   });
 
   const client = await CdpClient.connect(wsEndpoint, options.connectTimeoutMs ?? 5_000);
-  return buildHandle(client, wsEndpoint, () => killChild(child), options);
+  return buildHandle(client, wsEndpoint, async () => {
+    await killChild(child);
+    // Chrome may still be flushing the profile when the child exits is
+    // awaited; rm is best-effort — a leftover costs nothing to the next run.
+    try {
+      rmSync(userDataDir, { recursive: true, force: true });
+    } catch {
+      // best-effort cleanup
+    }
+  }, options);
 }
 
 function killChild(child: ChildProcess): Promise<void> {

@@ -406,6 +406,10 @@ export function KanbanBoard(props: RendererComponentProps<KanbanSchema>) {
 
   useKanbanBoardEffects({
     boardRef,
+    // source-fed boards render skeleton/empty branches first — the effects
+    // must re-attach when the real boardRef div mounts (else the keyboard
+    // drag / undo listeners never bind on async data).
+    boardLive: !resolved.loading && columns.length > 0,
     draggable,
     keyboardReorder: resolved.keyboardReorder,
     boardDataRef,
