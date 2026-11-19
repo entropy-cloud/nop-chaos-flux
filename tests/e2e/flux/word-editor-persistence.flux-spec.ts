@@ -36,15 +36,12 @@ async function pollWordCountAtLeast(ft: FtGlobal, min: number): Promise<number> 
 
 // canvas-editor consumes real key events on its hidden textarea; type() would
 // only mutate .value, which the canvas bridge ignores.
-// TODO(migrate-debt): driver key channel double-inserts every printable char
-// (keyDown-with-text AND the follow-up char event each insert once, and the
-// runner maps down/up to the same full keyPress) — compensate deterministically
-// by pressing Backspace after each char (non-printable keys don't carry text,
-// so Backspace deletes exactly one char, leaving a single insertion).
+// Batch 5 driver contract fix: printable presses now insert exactly once
+// (text carried on the single keyDown; the standalone char event was removed),
+// so the batch-4 per-char Backspace compensation is gone.
 async function typeReal(ft: FtGlobal, text: string): Promise<void> {
   for (const char of text) {
     await ft.keyboard.press(char === ' ' ? 'Space' : char);
-    await ft.keyboard.press('Backspace');
   }
 }
 
@@ -95,8 +92,7 @@ export default async function wordEditorPersistence(ft: FtGlobal): Promise<{ cas
     wordCount = Number.parseInt(String(await ft.evaluate(readWordCountJs())), 10);
     if (wordCount > initialWordCount) {
       caretPlaced = true;
-      // remove the probe char (double-inserted 'XX' → two Backspaces)
-      await ft.keyboard.press('Backspace');
+      // remove the probe char (single-insert since the batch 5 key channel fix)
       await ft.keyboard.press('Backspace');
       break;
     }

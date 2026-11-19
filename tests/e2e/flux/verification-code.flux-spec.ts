@@ -21,9 +21,10 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *
  * TODO(migrate-debt): keyboard-typing fallback — the driver cannot deliver
  * faithful per-character typing into the OTP control: ft.keyboard.type's
- * synthetic input events are swallowed by React's value tracker (no onChange),
- * and real CDP printable presses double-insert on the OTP input (text emitted
- * on both keyDown and char, verified against the live playground). Digits are
+ * synthetic input events are swallowed by React's value tracker (no onChange).
+ * (Batch 5: real CDP printable presses no longer double-insert — text rides
+ * the single keyDown — but press-per-digit is still not the committed value
+ * path here.) Digits are
  * therefore committed via locator.fill on the [data-input-otp] input (same
  * value-semantics contract: partial fill stays uncommitted, full-length fill
  * commits), while Backspace keeps real CDP presses (deletes exactly one cell

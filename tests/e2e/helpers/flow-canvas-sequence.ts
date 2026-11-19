@@ -43,28 +43,7 @@ export async function openDesignerTab(page: Page, tabName: string): Promise<void
 }
 
 
-/** V1/V2/V5 readings: viewport transform + selection/menu/toast state. */
-
 /** DOMMatrix of the react-flow viewport — screen→graph conversions derive from it. */
-
-/** V1/V2/V5 readings: viewport transform + selection/menu/toast state. */
-interface ViewportReadings {
-  transform: string | null;
-  nodeCount: number;
-  selectedCount: number;
-  menuCount: number;
-  toasts: string[];
-}
-
-export async function readViewportReadings(page: Page): Promise<ViewportReadings> {
-  return page.evaluate(() => ({
-    transform: document.querySelector('.react-flow__viewport')?.getAttribute('style') ?? null,
-    nodeCount: document.querySelectorAll('.react-flow__node').length,
-    selectedCount: document.querySelectorAll('.react-flow__node.selected').length,
-    menuCount: document.querySelectorAll('[role="menu"]').length,
-    toasts: [...document.querySelectorAll('[data-sonner-toast]')].map((el) => el.textContent ?? ''),
-  }));
-}
 
 interface PlusButtonGeometryReading {
   chainPairCount: number;

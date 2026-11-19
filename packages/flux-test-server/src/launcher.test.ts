@@ -104,3 +104,36 @@ describe('fresh-context storage isolation', () => {
     await page.close();
   });
 });
+
+describe('keyPress CDP dispatch semantics', () => {
+  // Discriminating regression test: printable keys must carry `text` on the
+  // single keyDown (Chrome then generates insertion only when the page did
+  // not preventDefault). A standalone `type:'char'` dispatch would bypass
+  // keydown prevention and insert text unconditionally — the old behavior.
+  it('sends keyDown-with-text + keyUp for printable keys and no standalone char event', async () => {
+    const keyEvents: Array<{ type: string; text?: string; key: string }> = [];
+    const server = new MockCdpServer({
+      handler: (_socket, msg) => {
+        if (msg.method === 'Input.dispatchKeyEvent') {
+          keyEvents.push({ type: String(msg.params.type), text: msg.params.text as string | undefined, key: String(msg.params.key) });
+        }
+        return {};
+      },
+    });
+    const info = await server.listen();
+    servers.push(server);
+    const client = await CdpClient.connect(info.wsEndpoint);
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, { pageLoadTimeoutMs: 300 });
+    const page = await handle.newPage('about:blank');
+
+    await page.keyPress('a');
+    expect(keyEvents.map((e) => e.type)).toEqual(['keyDown', 'keyUp']);
+    expect(keyEvents[0]).toMatchObject({ key: 'a', text: 'a' });
+
+    keyEvents.length = 0;
+    await page.keyPress('Enter');
+    expect(keyEvents.map((e) => e.type)).toEqual(['keyDown', 'keyUp']);
+    expect(keyEvents[0].text).toBeUndefined();
+    await page.close();
+  });
+});

@@ -446,3 +446,37 @@ interface Locator {          // Playwright Locator 语义子集
 3. 超时约定扩充：pivot-table-demo 240s、ai-widgets-button-actions 120s（继承 Playwright describe 级超时）。
 
 > **勘误附注（2026-11-19，closure audit B1 处置）**：oracle 复跑真实结果为 **57 passed + 2 skipped + 7 FAILED**——7 个失败全部是 `ai-widgets-button-actions.spec.ts`（该页 schema 的 `component:setSenderDraft` 触发 dev strict-validation `unvalidated-component-target` 诊断，fixtures console-error allowance 0 被击穿）。该红为 **pre-existing**（ai-chat capability contracts 因 invoke 模型未声明——`ai-renderer-definitions.ts` P1-MA9.2-001 已裁决的 follow-up），与本批 diff 无关，HEAD 与各历史点同样红。初记"57+2skip 复跑绿"系执行者误读 oracle 输出（截断未查失败行），在此更正。强度裁决：flux 替代 spec 的 `expectNoPageErrors` 走内核白盒通道而非 console 通道——ai-widgets 页的 console schema 诊断守卫在该 spec 维度确有降级，随 P1-MA9.2-001 follow-up（ai-chat invoke-model contract pattern 落地后 strict 诊断消除）一并收口；successor 登记于 Wave 5 plan。
+
+### §5.5 续表：批次 5（2026-11-19，plan `docs/plans/2026-11-19-e3-batch-migration-wave5-plan.md`）
+
+20 个旧 spec 共 99 用例（98 绿 + 1 存量 skip：form-enter-ime-keyboard 的 keyCode-229 IME `test.fixme`，从未执行过，driver key 通道无 windowsVirtualKeyCode 覆盖，文档化不迁移）Playwright oracle 复跑 **全部绿** 后同 commit 删除（165→145）；flux 引擎全批 105/105 ×2 连续全绿。Wave 4 移交项处置：map-dark-redraw / theme-switcher 本批随迁完成（getByLabel→`[aria-label]` / label 关联属性选择器）；ai-widgets console 守卫继续挂起（P1-MA9.2-001 ai-chat invoke-model 契约 live 核验仍 open，successor = AD-1）。
+
+| spec                               | 旧用例  | 新覆盖 | 升级点                                                                      | evaluate 债务 |
+| ---------------------------------- | ------- | ------ | --------------------------------------------------------------------------- | ------------- |
+| w2b-date-family                    | 6       | 6/6    | toContainText→精确 toHaveText + 逐用例 kernel 白盒                          | 2             |
+| w3a-w3b-layout-action-family       | 5       | 5/5    | gridTemplateColumns 精确串比较（旧仅子串）                                  | 3             |
+| w4b-process-display-family         | 9       | 9/9    | timeline 标题精确数组 deep-equal                                            | 3             |
+| event-prevention                   | 4       | 4/4    | waitForTimeout→stability 门控；逐 case URL/aria 精确断言                    | 1             |
+| resizable-layout                   | 1       | 1/1    | blind sleep→stability 门控 + 宽度携带末值的 settle 轮询                     | 0             |
+| m5-mobile-showcase                 | 21      | 21/21  | tab 走查 sleep→stability 门控；pull-refresh 状态精确等值重试探针            | 1             |
+| taskflow-tree-ux-r12               | 3       | 3/3    | sleep→stability 门控 + 注册签名豁免的严格噪声白盒（旧 spec 无错误断言）     | 2             |
+| layout-family-enhancements         | 9       | 9/9    | className 子串→classList token 精确匹配                                     | 2             |
+| landing-bisheng-replica            | 2       | 2/2    | 6 处 sleep→门控/条件轮询（panel 高度轮询）                                  | 1             |
+| form-ai-mobile-interaction-state   | 7       | 7/7    | waitForTimeout(2500)→路由标记门 + stability                                 | 1             |
+| form-enter-ime-keyboard            | 1+1skip | 1/1    | waitUntil:commit→反弹 + stability 门 + 精确值断言（IME fixme 不迁移，见上） | 0             |
+| interaction-state-flow-designer-v5 | 2       | 2/2    | transform/selection 精确等值；旧 stale toHaveCount(6) 按 10 节点现状勘误    | 2             |
+| interaction-state-probe-template   | 5       | 5/5    | toMatch 正则→startsWith/endsWith 精确断言                                   | 1             |
+| renderer-lab-c-interaction-state   | 3       | 3/3    | sleep→stability 门控 + press-point 命中交叉校验                             | 0             |
+| mobile-gesture-lab                 | 4       | 4/4    | 触摸手势→真实 TouchEvent 序列（16ms 步进坐标）                              | 2             |
+| mobile-image-signature             | 4       | 4/4    | toDataURL 探针→显式重试环 + 位图塌缩重试                                    | 1             |
+| scheduling-ux-r8                   | 4       | 4/4    | waitForTimeout(3500)→谓词重试轮询                                           | 0             |
+| input-signature                    | 3       | 3/3    | 值语义精确等值（data:image/png 前缀 / 空 Value）                            | 1             |
+| theme-switcher                     | 4       | 4/4    | computed token 精确串比较；reload case→持久化载荷+活属性一致断言            | 2             |
+| map-dark-redraw                    | 1       | 1/1    | canvas 存活 expect.poll→绘制像素谓词重试环                                  | 1             |
+
+批次 5 附带契约修复（driver）：
+
+1. **keyPress 单 keyDown 携带 text**（`launcher.ts`）：可打印键不再派发独立 `char` 事件——keyDown 携带 text 时 Chrome 仅在页面未 preventDefault 时生成插入（Playwright 语义）；旧实现独立 char 派发无条件插入文本，击穿 keydown preventDefault（event-prevention 迁移发现的真缺口）。判别单测入 launcher.test.ts（46 server 单测绿），event-prevention flux spec 为判别性 e2e（旧实现下必红）。
+2. **受影响存量 spec 对账**：word-editor-persistence 的 batch-4 双插补偿（每字符 Backspace）随单插语义失效恰红——已改为单插直书并复跑绿；cron-editor / verification-code / ai-rich-text-sender 三处补偿语义仍成立（Backspace 删除/退格语义不变），仅勘误其 stale 注释。
+3. **CDP 拖拽按钮态**（`launcher.ts` mouseMove 按压态 buttons=1 跟踪）——批次 5 迁移实修（react-resizable-panels / react-flow 拖拽需 buttons 位）；验证为既有拖拽 spec（input-signature / gantt-splitter-scroll）+ demo-smoke 回归绿（无独立判别单测，登记为后续缺口）。
+4. evaluate 债务计数口径（Minor-1 处置）：以 `grep -c "TODO(migrate-debt)" tests/e2e/flux/*.flux-spec.ts` 注释出现次数为准，批次 5 收口时全量 **90 处**（本批新增 28 处）；此前台账行内数字按当批手工登记，口径自此统一。

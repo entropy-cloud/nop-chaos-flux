@@ -190,6 +190,9 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
         await loaded;
       };
 
+      // Left-button press state for CDP mouse drags (see mouseMove below).
+      let mouseButtons = 0;
+
       const page: PageHandle = {
         targetId: String(targetId),
         sessionId: sessionId as string,
@@ -203,27 +206,33 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
           await sessionSend('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
         },
         mouseMove: async (x, y) => {
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+          // Drag support: while a button is held, moves MUST carry buttons=1 —
+          // drag-aware widgets (react-resizable-panels, react-flow pan) ignore
+          // buttonless moves, which silently broke panel-resize/pan drags.
+          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: mouseButtons });
         },
         mouseClick: async (x, y) => {
           await sessionSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
           await sessionSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
         },
         mouseDown: async (x, y) => {
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+          mouseButtons = 1;
+          await sessionSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1, buttons: 1 });
         },
         mouseUp: async (x, y) => {
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+          mouseButtons = 0;
+          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1, buttons: 0 });
         },
         mouseWheel: async (x, y, deltaX, deltaY) => {
           await sessionSend('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX, deltaY });
         },
         keyPress: async (key, modifiers = 0) => {
           const descriptor = resolveKeyDescriptor(key);
+          // Printable keys carry `text` on the single keyDown (Playwright
+          // semantics): Chrome generates the insertion from that event only
+          // when the page did not preventDefault — a standalone `char` dispatch
+          // would bypass prevention and insert text unconditionally.
           await sessionSend('Input.dispatchKeyEvent', { type: 'keyDown', modifiers, ...descriptor });
-          if (descriptor.text !== undefined) {
-            await sessionSend('Input.dispatchKeyEvent', { type: 'char', modifiers, ...descriptor });
-          }
           await sessionSend('Input.dispatchKeyEvent', { type: 'keyUp', modifiers, ...descriptor });
         },
         close: async () => {

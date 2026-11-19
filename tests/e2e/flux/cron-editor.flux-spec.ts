@@ -13,8 +13,9 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): keyboard-typing fallback in case 4 — the flux-test
  * driver cannot deliver faithful per-character typing into React controlled
  * inputs yet: ft.keyboard.type appends via a synthetic input event that
- * React's value tracker swallows (no onChange), and the CDP keyPress relay
- * double-inserts printable keys (text on both keyDown and char). Case 4
+ * React's value tracker swallows (no onChange). (Batch 5: the CDP keyPress
+ * relay no longer double-inserts printable keys — text rides the single
+ * keyDown — so the Backspace below now only clears the digit.) Case 4
  * keeps the keyboard contract for focus + clear (programmatic focus + real
  * Backspace) and commits the digits via locator.fill.
  */

@@ -63,8 +63,8 @@ export default async function aiRichTextSender(ft: FtGlobal): Promise<{ cases: n
   const content3 = ft.locator('[data-slot="ai-sender-tiptap"]');
   await content3.click();
   // TODO(migrate-debt): ft.keyboard.type is unusable on the tiptap
-  // contenteditable (the synthetic per-char relay double-inserts/swallows
-  // text, so the mention trigger never fires) — execCommand insertText walks
+  // contenteditable (its synthetic per-char relay swallows text under React's
+  // value tracker, so the mention trigger never fires) — execCommand insertText walks
   // the browser's real input pipeline and ProseMirror transactions fire.
   await ft.evaluate(`document.execCommand('insertText', false, '@al')`);
 
