@@ -1,6 +1,6 @@
 # E3 批量迁移 Wave 7（批次 7：20 spec）
 
-> Plan Status: active
+> Plan Status: completed
 > Last Reviewed: 2026-11-20
 > Source: docs/research/2026-11-17-flux-test-backend-design.md（§5.2 T2、§5.5 台账）、roadmap E 轨道 E3（Wave 6 后继）
 > Related: docs/plans/2026-11-19-e3-batch-migration-wave6-plan.md（completed）
@@ -71,18 +71,18 @@ Exit Criteria:
 
 ## Closure Gates
 
-- [ ] 所有 in-scope confirmed live defects 已修复
-- [ ] 所有 in-scope confirmed contract drifts 已收敛
-- [ ] 行为/契约结果已达成（批次 7 迁移完成：新绿旧删同 commit）
-- [ ] 必要 focused verification 已完成（test:flux dir 全绿 ×3 + oracle 真实结果归因）
-- [ ] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
-- [ ] 受影响的 owner docs 已同步（§5.5 续表、roadmap 勘误、daily log、scanner/knip 基线、e2e-baseline-ledger）
-- [ ] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据
-- [ ] `pnpm typecheck`（exit 0）
-- [ ] `pnpm build`（exit 0）
-- [ ] `pnpm lint`（exit 0）
-- [ ] `pnpm test`（全绿）
-- [ ] `pnpm check`（exit 0，零未登记新红）
+- [x] 所有 in-scope confirmed live defects 已修复（零 confirmed live defect——m4-data remount narrow 疑似项经证据裁决为 harness 伪影（use-breakpoint.ts:15-20 每挂载同步重读 matchMedia，§5.5 附带记账 2），watch-only 残余登记）
+- [x] 所有 in-scope confirmed contract drifts 已收敛（driver 本批零契约缺口（批次 1–6 能力面 + 守则全部直接复用；缺口均按守则绕行 + TODO(migrate-debt) 登记，未改 packages/ 契约面））
+- [x] 行为/契约结果已达成（批次 7 迁移完成：新绿旧删同 commit）（已达成：commit 73ef08657（新 20 spec 全绿 + 旧 20 spec 同 commit 删除，125→105））
+- [x] 必要 focused verification 已完成（test:flux dir 全绿 ×3 + oracle 真实结果归因）（test:flux dir 145/145 ×3 exit 0 + 批次 20 spec 单独复验 ×2 全绿；oracle 124 passed + 28 FAILED 逐条对账在册（26 F1 + 2 F7）；收口后 table-interaction-maturity 死代码移除复验绿）
+- [x] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift（无——疑似产品缺陷 1 项已裁决登记（非缺陷）；overlay 存活/焦点滞留登记 out-of-scope improvement（§5.5 附带记账 3））
+- [x] 受影响的 owner docs 已同步（§5.5 续表、roadmap 勘误、daily log、scanner/knip 基线、e2e-baseline-ledger）（全部落地并经 audit claim-vs-reality 核验（design doc §5.5、roadmap、daily log、scanner 868/385/63 带 notes、knip +20/-2 + header counts 重同步、e2e-baseline-ledger 7 处、flake-ledger/diagnostic-guide/perf-design/组件锚点））
+- [x] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据（agent_736db385（fresh session）：approved（0 Blocker / 0 Major / 2 Minor），2 Minor 已在 closure writeback 处置（knip header counts 重同步 + diagnostic-guide 表格注记入格））
+- [x] `pnpm typecheck`（exit 0）（exit 0）
+- [x] `pnpm build`（exit 0）（exit 0）
+- [x] `pnpm lint`（exit 0）（exit 0）
+- [x] `pnpm test`（全绿）（全绿）
+- [x] `pnpm check`（exit 0，零未登记新红）（exit 0，零未登记新红）
 
 ## Draft Review Record
 
@@ -90,6 +90,10 @@ Exit Criteria:
 - Verdict: pass（0 Blocker / 0 Major / 0 Minor）
 - Rounds: 1
 - Findings addressed: 无——基线计数（125/125/152）、批次 20 名单零特殊桥依赖且零命名冲突、排除类 union 恰 35 spec、§5.5 续表引用与 145=125+20 算术全部实核一致。
+
+## Closure Audit Record
+
+- Round 1（agent_736db385，fresh session）：**approved（0 Blocker / 0 Major / 2 Minor）**——claim-vs-reality 全部实核（105/145 计数、cli 超时注册、基线/文档落地、门禁 exit 0）；用例对账精确（152 = 124 + 28，§5.5 逐行一致，债务 195 实测）；oracle 归因与台账 F1/F7 精确吻合；m4-data 裁决证据（use-breakpoint.ts:15-20）核验属实；3 个抽查 spec 无强度降级。Minor-1 knip \_header.counts 失同步、Minor-2 diagnostic-guide 表格注记出格——均已在 closure writeback commit 处置并复跑 pnpm check exit 0。
 
 ## Deferred But Adjudicated
 
