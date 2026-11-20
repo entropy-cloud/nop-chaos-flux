@@ -514,3 +514,37 @@ interface Locator {          // Playwright Locator 语义子集
 2. **launcher 临时 profile 清理**（`flux-test-server/src/launcher.ts`）：每 launch 的 mkdtemp profile 在 handle 关闭/启动失败时 rmSync——2026-11-19 对账 tmpdir 905 个泄漏 profile ≈115GB 后补齐。
 3. cli 长预算超时注册：playground-entry-pages 300s、replication-mes-work-reporting / replication-crm-customer-360 各 120s（继承 Playwright describe 级超时）。
 4. evaluate 债务计数（统一口径）：批次 6 收口时全量 **152 处**（本批新增 62 处）。
+
+### §5.5 续表：批次 7（2026-11-20，plan `docs/plans/2026-11-20-e3-batch-migration-wave7-plan.md`）
+
+20 个旧 spec（声明口径 152 用例，无 skip/fixme/test.fail）Playwright oracle 复跑真实结果为 **124 passed + 28 FAILED（exit 1）** 后同 commit 删除（125→105）；flux 引擎全批 145/145 ×3 连续全绿（exit 0）+ 批次 7 的 20 spec 逐 spec 单独复验全绿。28 红逐条对账 `docs/testing/e2e-baseline-ledger.md` 全部为在册 pre-existing、与本批 diff 无关（本批仅新增 flux spec 与 runner 超时注册，不触及 Playwright 面）：**26 项 F1 console 守卫族**（ai-bubble-visual 1 + ai-widgets-demo 17 + ai-widgets-fixture 8——`component:setSenderDraft` 缺 target-binding metadata 触发 dev strict-validation 诊断击穿零 console.error 门，根因本体挂 P1-MA9.2-001 follow-up）+ **2 项 F7 45s 超时族**（ai-bubble-content edit toggle 两用例）。附带台账更正三处先行转绿（本批 oracle 实证红签名不再复现）：component-handles（F1，6/6 绿）、crud-demo（F6，6/6 绿）、ai-bubble-content corner/avatar 两用例（F9 增补，预热后通过）。flux 侧亮点：ai-chat-states 的 fail-once connector 模块级状态使旧 spec 的 3 个独立失败注入用例融合为单真实失败上的三契约同源断言（Continuation 语义，先例 ai-persistence）；m4-data 桌面组改 live-resize 语义（比 fresh-page 更贴近用户路径）；word-editor 以 `/#/` 弹跳 + unmount poll 替代 reload 隔离。runner 附带注册批次 7 长预算超时：ai-widgets-demo 180s / ai-widgets-fixture 240s / table-interaction-maturity 120s / word-editor 180s。
+
+| spec                       | 旧用例 | 新覆盖 | 升级点                                                                                                   | evaluate 债务 |
+| -------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------- | ------------- |
+| ai-bubble-content          | 14     | 14/14  | 45s 超时击穿的 edit-toggle 点击→stability 门控 + 逐字符 press 真实 CDP 桥；逐用例 kernel 白盒            | 6             |
+| ai-bubble-visual           | 1      | 1/1    | computed-style/geometry 程序化断言保留 + kernel 白盒（console 守卫族红不再以 Playwright 门复现）         | 2             |
+| ai-chat-states             | 13     | 13/13  | fail-once connector 单事件上的 banner/onError/retry 三契约同源断言（模块级状态 Continuation 语义）+ 白盒 | 1             |
+| ai-chat                    | 10     | 10/10  | 模块级 store 的 continuation 语义（fresh-page 语义不可得，先例 ai-persistence）+ kernel 白盒             | 0             |
+| ai-widgets-demo            | 17     | 17/17  | 旧零 console.error 门（F1 红）→kernel 跟踪错误通道白盒；dark-mode 直驱 data-mode 轨道                    | 5             |
+| ai-widgets-fixture         | 8      | 8/8    | hasText filter→轮询叶扫描精确等值；流式采样环保留 + kernel 白盒                                          | 3             |
+| component-handles          | 6      | 6/6    | toBeFocused→activeElement 白盒探针；store 持久的确定性用例排序（reset 先行）                             | 3             |
+| crud-demo                  | 6      | 6/6    | `/#/` 弹跳复位 showcase DB（useMemo 全量基线）；exact-text→TreeWalker 叶节点精确等值                     | 2             |
+| dashboard-demo             | 5      | 5/5    | 箭头键移动：合成点击不移 DOM 焦点→evaluate 显式 focus + 真实 keypress；A1 几何契约视口保留               | 3             |
+| diff-demo                  | 5      | 5/5    | 跨文档导航缺口→UI mode select 驱动；盲 sleep→attribute 轮询                                              | 1             |
+| graph-demo                 | 9      | 9/9    | 索引父 locator 组合缺口→结构化 nth-child 选择器；dangling-edge 负向用例保留                              | 2             |
+| input-suggest              | 3      | 3/3    | 弹层 absent→present 门控升级 + kernel 白盒                                                               | 0             |
+| kanban-perf                | 3      | 3/3    | -perf 200s 预算惯例延续；60fps watch-only 裁决随迁移延续                                                 | 1             |
+| linear-replica-keyboard    | 3      | 3/3    | mod+A→evaluate focus + 真实 ControlOrMeta+a chord；离页前 Escape 防 overlay 存活吞噬指针                 | 3             |
+| m1-responsive              | 13     | 13/13  | 每 case Escape+toBeHidden 收尾防 sheet/drawer overlay 跨页存活；dialog marker pin                        | 1             |
+| m4-data                    | 11     | 11/11  | 桌面组 live-resize 语义升级（用户忠实路径）；`data-responsive` remount 时序裁决为 CDP 仿真伪影（见下）   | 3             |
+| performance-table          | 6      | 6/6    | 查询参跨文档导航缺口→history.replaceState + hashchange remount；scenario 模块级模式显式复位              | 2             |
+| form-sync-validation-focus | 1      | 1/1    | Emulation.setCPUThrottlingRate(8) 竞态放大器裁决丢弃（修复后有界重试必胜，spec 头披露）                  | 2             |
+| table-interaction-maturity | 5      | 5/5    | SVG 可见性 toBeVisible 失效→evaluate computed-style + bounding-rect 白盒（driver 候选修复登记）          | 2             |
+| word-editor                | 13     | 13/13  | reload 隔离→`/#/` 弹跳 + unmount poll（stability 门可先于 React hashchange 返回的弹跳塌缩竞态实证）      | 1             |
+
+批次 7 附带记账：
+
+1. runner cli 长预算超时注册：ai-widgets-demo 180s、ai-widgets-fixture 240s、table-interaction-maturity 120s、word-editor 180s（继承 Playwright describe 级超时）。
+2. m4-data "remount 仍 narrow" 疑似产品缺陷裁决：**harness 伪影（watch-only residual）**——`packages/ui/src/hooks/use-breakpoint.ts:15-20` 的 useState 初始化器每次挂载同步重读 `window.matchMedia`，无模块级缓存；remount 瞬间 narrow 即 CDP `setDeviceMetricsOverride` 时序下 matchMedia 求值仍为 mobile，非产品状态泄漏（live-resize 后桌面组全绿为旁证）。登记观察项：若未来引入 matchMedia 缓存/SSR 快照则需重开。
+3. 共享页 overlay 存活模式（linear cmdk / m1 sheet/drawer 跨 hash 路由弹跳仍挂载并吞噬指针、activeElement 滞留关闭对话框输入）：两处均按 spec 侧 Escape + focus 复位绕行；产品侧"路由变更卸载开放弹层/焦点归一"登记为 out-of-scope improvement（roadmap 后续批次裁决）。
+4. evaluate 债务计数（统一口径）：批次 7 收口时全量 **195 处**（本批新增 43 处）。

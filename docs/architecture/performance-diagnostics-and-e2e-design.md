@@ -38,7 +38,7 @@ E2E 可以做性能诊断，但应做 count-based locality diagnostics 和 regre
 - `apps/playground/src/pages/performance-table/schema.ts`
 - `apps/playground/src/pages/performance-table/measurement.ts`
 - `apps/playground/src/App.tsx`
-- `tests/e2e/performance-table.spec.ts`
+- `tests/e2e/flux/performance-table.flux-spec.ts`（原 Playwright 同名 spec，2026-11-20 随 E3 Wave 7 迁移）
 - `tests/e2e/exploratory/performance-table-deep-state.spec.ts`
 - `packages/nop-debugger/src/types.ts`
 - `packages/nop-debugger/src/controller.ts`
@@ -106,7 +106,7 @@ The page is designed for same-environment comparison. A valid manual workflow to
 
 ### Existing E2E Coverage
 
-`tests/e2e/performance-table.spec.ts` 当前已覆盖：
+`tests/e2e/flux/performance-table.flux-spec.ts`（原 Playwright spec，2026-11-20 随 E3 Wave 7 迁移）当前已覆盖：
 
 - the page enters cleanly with zero tracked `console.error` / `pageerror`
 - scenario mode switching shows the expected stress blocks
@@ -116,7 +116,7 @@ The page is designed for same-environment comparison. A valid manual workflow to
 - supported table single-row locality diagnostics gate
 - supported array item visible locality diagnostics gate
 
-`tests/e2e/exploratory/performance-table-deep-state.spec.ts` 仍额外检查 scope-owned selection、pagination、sorting、row action behavior、以及 debugger failure cleanliness。supported locality gates 已经迁入 `tests/e2e/performance-table.spec.ts`，所以 exploratory spec 现在是补充性的 deep-state surface，而不是 locality 真相来源。
+`tests/e2e/exploratory/performance-table-deep-state.spec.ts` 仍额外检查 scope-owned selection、pagination、sorting、row action behavior、以及 debugger failure cleanliness。supported locality gates 已经迁入 `tests/e2e/flux/performance-table.flux-spec.ts`，所以 exploratory spec 现在是补充性的 deep-state surface，而不是 locality 真相来源。
 
 These tests are correctness and stability tests with diagnostic value, and the supported locality scenarios now also act as local-refresh regression gates for changed-row keys, probe deltas, and unchanged-row unmount stability.
 

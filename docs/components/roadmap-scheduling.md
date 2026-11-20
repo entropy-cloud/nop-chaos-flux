@@ -610,8 +610,8 @@ graph TD
 
 #### 性能测量脚本
 
-- `tests/e2e/helpers/measure-perf.ts` — FPS 捕获（`requestAnimationFrame` delta）和 timing 工具函数
-- `tests/e2e/kanban-perf.spec.ts` — Kanban idle + drag FPS 基线（硬断言：idle > 30fps, drag > 60fps）
+- （**勘误注记 2026-11-20**：原 measure-perf helper 及其唯一消费者旧 performance-table spec 均随 E3 Wave 7 迁移退役——helper 成死代码已删除，FPS/timing settle 逻辑在 flux 侧 gantt-perf 等 flux spec 内联）
+- `tests/e2e/flux/kanban-perf.flux-spec.ts` — Kanban idle + drag FPS 基线（2026-11-20 随 E3 Wave 7 迁移）（硬断言：idle > 30fps, drag > 60fps）
 - `tests/e2e/flux/calendar-perf.flux-spec.ts` — Calendar 首次加载时间（硬断言：demo < 500ms, scale < 10s；E3 批次 3 迁移 flux 引擎）
 - `tests/e2e/flux/gantt-perf.flux-spec.ts` — Gantt idle + scroll + drag FPS 基线（硬断言：idle > 30fps, scroll+drag > 50fps；E3 批次 3 迁移 flux 引擎）
 - `tests/e2e/flux/diff-perf.flux-spec.ts` — Diff-view 首屏渲染时间硬断言（< 200ms, 1000+ diff lines；E3 批次 3 迁移 flux 引擎）

@@ -79,15 +79,15 @@ The `__NOP_DEBUGGER_API__` is the nop-chaos-flux runtime debugger. It exposes:
 
 Based on analysis of 997 test runs across 118 sessions:
 
-| Test File                              | Runs | Fail Rate | Typical Issue                               |
-| -------------------------------------- | ---- | --------- | ------------------------------------------- |
-| `tailwind-css-scan.spec.ts`            | 24   | 91.7%     | CSS not generated; `@source` directive      |
-| `playground-entry-pages.spec.ts`       | 25   | 84.0%     | Page routing; dev server not ready          |
-| `performance-table-deep-state.spec.ts` | 13   | 76.9%     | Async data race; pagination state           |
-| `debugger.spec.ts`                     | 79   | 69.6%     | Debugger API timing; automation explanation |
-| `action-logic.spec.ts`                 | 53   | 62.3%     | Dynamic renderer; reaction timing           |
-| `layout-content.spec.ts`               | 53   | 60.4%     | Fragment/tabs/recurse rendering race        |
-| `performance-table.spec.ts`            | 62   | 59.7%     | Scenario mode switching; timeout            |
+| Test File                                                                                                                                 | Runs | Fail Rate | Typical Issue                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---- | --------- | ------------------------------------------- |
+| `tailwind-css-scan.spec.ts`                                                                                                               | 24   | 91.7%     | CSS not generated; `@source` directive      |
+| `playground-entry-pages.spec.ts`                                                                                                          | 25   | 84.0%     | Page routing; dev server not ready          |
+| `performance-table-deep-state.spec.ts`                                                                                                    | 13   | 76.9%     | Async data race; pagination state           |
+| `debugger.spec.ts`                                                                                                                        | 79   | 69.6%     | Debugger API timing; automation explanation |
+| `action-logic.spec.ts`                                                                                                                    | 53   | 62.3%     | Dynamic renderer; reaction timing           |
+| `layout-content.spec.ts`                                                                                                                  | 53   | 60.4%     | Fragment/tabs/recurse rendering race        |
+| `performance-table.spec.ts`（**勘误注记 2026-11-20**：旧 spec 已随 E3 Wave 7 删除，后继 `tests/e2e/flux/performance-table.flux-spec.ts`） | 62   | 59.7%     | Scenario mode switching; timeout            |
 
 ## Visual Assertion Helpers (visual-quality V0)
 

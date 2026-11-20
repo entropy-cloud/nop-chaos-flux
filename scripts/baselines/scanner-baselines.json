@@ -43,23 +43,24 @@
       "2026-11-19 plan 2026-11-18-e3-batch-migration-wave3-plan (E3 Wave 3): discover-audit-suspects 834 -> 835 / find-async-without-failure-path 372 -> 373。新增命中来自 playground App.tsx devtoolsReady.then 后台交付（fire-and-forget；失败统一经 runner 超时聚合）与 flux-test-server CLI watch 提示——同既有测试基建注册理由。",
       "2026-11-19 Wave 3 收口追加：discover-audit-suspects 835 -> 837 / find-async-without-failure-path 373 -> 375——App.tsx devtoolsReady 后台交付与 devtools-host effect fire-and-forget（kernel 缺失时静默返回，错误统一经 runner 聚合）。",
       "2026-11-19 Wave 4 收口追加：discover-audit-suspects 837 -> 838 / find-performance-suspects 42 -> 43——locator.ts 索引谓词闭包（每查询重算过滤列表，性能敏感定位路径+1，功能正确性优先）与 cli.ts 慢规格注册表遍历。",
-      "2026-11-19 plan 2026-11-19-e3-batch-migration-wave5-plan (E3 Wave 5): discover-audit-suspects 838 -> 842 / find-performance-suspects 43 -> 47。新增命中来自批次 5 迁移的 20 个 .flux-spec.ts 迁移守则形态：显式条件轮询环（setTimeout sleep + 谓词重试，expect.poll→显式重试环映射守则的必然产物）与性能探针式断言（轮询内重复 DOM 查询/几何读取）——同 Wave 1–4 测试基建注册理由：spec 内轮询由 runner per-spec 超时聚合，无产品代码新增 suspect。"
+      "2026-11-19 plan 2026-11-19-e3-batch-migration-wave5-plan (E3 Wave 5): discover-audit-suspects 838 -> 842 / find-performance-suspects 43 -> 47。新增命中来自批次 5 迁移的 20 个 .flux-spec.ts 迁移守则形态：显式条件轮询环（setTimeout sleep + 谓词重试，expect.poll→显式重试环映射守则的必然产物）与性能探针式断言（轮询内重复 DOM 查询/几何读取）——同 Wave 1–4 测试基建注册理由：spec 内轮询由 runner per-spec 超时聚合，无产品代码新增 suspect。",
+      "2026-11-20 plan 2026-11-20-e3-batch-migration-wave7-plan (E3 批次 7 迁移 20 spec): discover-audit-suspects 860 -> 868 / find-async-without-failure-path 381 -> 385 / find-performance-suspects 59 -> 63。全部新增命中均来自批次 7 新增的 tests/e2e/flux/*.flux-spec.ts（ai-bubble-content / ai-chat-states / ai-widgets-demo / ai-widgets-fixture / ai-chat / component-handles / crud-demo / dashboard-demo / diff-demo / graph-demo / input-suggest / kanban-perf / linear-replica-keyboard / m1-responsive / m4-data / performance-table / form-sync-validation-focus / table-interaction-maturity / word-editor / ai-bubble-visual）的测试基建形态：spec 内 fire-and-forget 重试轮询环（async-without-failure-path）、perf 计时/采样循环（performance-suspects）、discover 的 spec 内联 evaluate 字符串扫描；与批次 6 同型（见前一条注记），全部为有意测试形态，无产品代码命中。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array."
     ]
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 860,
+    "discover-audit-suspects": 868,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
-    "find-async-without-failure-path": 381,
+    "find-async-without-failure-path": 385,
     "find-react19-optimization-candidates": 668,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
     "find-missing-renderer-markers": 15,
     "find-fieldframe-bypasses": 12,
     "find-reactive-render-reads": 21,
-    "find-performance-suspects": 59,
+    "find-performance-suspects": 63,
     "find-non-retained-renderer-references": 161
   }
 }

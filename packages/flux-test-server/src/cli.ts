@@ -102,6 +102,11 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'playground-entry-pages.flux-spec.ts') specTimeouts[name] = 300_000;
     if (name === 'replication-mes-work-reporting.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'replication-crm-customer-360.flux-spec.ts') specTimeouts[name] = 120_000;
+    // E3 batch 7: multi-turn streamed-chat / multi-session editor budgets.
+    if (name === 'ai-widgets-demo.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'ai-widgets-fixture.flux-spec.ts') specTimeouts[name] = 240_000;
+    if (name === 'table-interaction-maturity.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'word-editor.flux-spec.ts') specTimeouts[name] = 180_000;
   }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,

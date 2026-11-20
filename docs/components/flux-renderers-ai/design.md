@@ -452,7 +452,7 @@ createExpressionHelpers: () => ({ tiptapSender, ... });
 - **dark 双触发**：`@media (prefers-color-scheme: dark)`（OS 偏好轨，standalone host）与 `[data-mode='dark']`（host 显式属性轨，theme host 的 operative 轨）两条路径都覆盖，fallback 字面值取 theme-tokens classic dark 轴。`[data-mode]` 单轴即足够：主题系统双轴为 `:root[data-theme][data-mode]`，ai-bubble 不感知 theme variant。**light guard（P2-1，2026-08-24 open-audit）**：media 轨内层 selector 一律加 `:root:not([data-mode='light'])` 前缀——显式 `data-mode='light'`（项目约定挂 root，`docs/architecture/theme-compatibility.md:165` 先例）下 OS dark 偏好让位给基线 light 值，standalone host 不再在浅色页面上解析出 literal dark fallback（typography / avatar / welcome-icon 三处 media 轨同口径，CSS 契约断言见 `markdown-content.test.tsx` (c1)）；显式 `[data-mode='dark']` 轨恒胜（两 dark 轨 token 值相同，无视觉影响）。
 - **scope 边界**：仅 ai-bubble markdown 公共路径。`rich-text/tiptap-sender.tsx` 的 `prose max-w-none` 属 opt-in 子路径独立 scope（A6/P6 lineage，host 显式 import 才进 bundle），不在本方案内。
 - **D6 增量**：(a) `.katex` / `.katex-display` 容器排版——`line-height: 1.2` 防 markdown 1.7 行距撑高堆叠公式、display 块居中 + `overflow-x: auto` 横向滚动守卫；**仅排版**，颜色字体靠 host 必须 `import 'katex/dist/katex.min.css'`（§10.4 LaTeX 决策：包不内嵌 katex 样式）。(b) fenced code 的 `.tok-key` / `.tok-str` / `.tok-num` / `.tok-bool` lowlight token 配色——与 AI-15 tool-call JSON 高亮同一语义调色板（theme var 驱动）；key/num 复用 `--ai-md-primary`（自动随 dark 双轨），str/bool 走 `--success` / `--destructive` 双轨。
-- **验证锚点**：单元层 CSS 源文本断言（`markdown-content.test.tsx`，jsdom 不加载包级 stylesheet 的 repo 先例）；computed-style 断言归 e2e（`tests/e2e/ai-widgets-demo.spec.ts` typography light/dark 两测试，product-spec §7）。
+- **验证锚点**：单元层 CSS 源文本断言（`markdown-content.test.tsx`，jsdom 不加载包级 stylesheet 的 repo 先例）；computed-style 断言归 e2e（`tests/e2e/flux/ai-widgets-demo.flux-spec.ts` typography light/dark 两用例，product-spec §7）。
 
 ## 11. 与 flux 的集成策略
 
