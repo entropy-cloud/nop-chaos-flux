@@ -61,7 +61,8 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       const y = Number(params.y);
       lastMouse = { x, y };
       if (method === 'input.click') {
-        await activePage.mouseClick(x, y);
+        const clickButton = params.button === 'right' ? 'right' : 'left';
+        await activePage.mouseClick(x, y, clickButton);
       } else {
         await activePage.mouseMove(x, y);
       }

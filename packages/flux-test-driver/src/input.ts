@@ -14,7 +14,7 @@ export interface MouseApi {
   move(x: number, y: number): Promise<void>;
   down(): Promise<void>;
   up(): Promise<void>;
-  click(x: number, y: number): Promise<void>;
+  click(x: number, y: number, options?: { button?: 'left' | 'right' }): Promise<void>;
   wheel(deltaX: number, deltaY: number): Promise<void>;
 }
 
@@ -124,9 +124,9 @@ export function createMouse(): MouseApi {
         target.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
       }
     },
-    async click(x, y) {
+    async click(x, y, options) {
       const r = real();
-      if (r) return r('input.click', { x, y });
+      if (r) return r('input.click', { x, y, button: options?.button });
       const target = typeof document !== 'undefined' ? document.elementFromPoint(x, y) : null;
       if (target instanceof HTMLElement) target.click();
     },

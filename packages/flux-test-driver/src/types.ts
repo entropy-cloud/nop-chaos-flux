@@ -145,7 +145,7 @@ export interface MouseApi {
   move(x: number, y: number): Promise<void>;
   down(): Promise<void>;
   up(): Promise<void>;
-  click(x: number, y: number): Promise<void>;
+  click(x: number, y: number, options?: { button?: 'left' | 'right' }): Promise<void>;
   wheel(deltaX: number, deltaY: number): Promise<void>;
 }
 

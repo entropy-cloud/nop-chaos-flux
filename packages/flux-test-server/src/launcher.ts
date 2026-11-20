@@ -24,7 +24,7 @@ export interface PageHandle {
   setViewport(width: number, height: number): Promise<void>;
   /** Real OS-level input (trust events): CDP Input domain. */
   mouseMove(x: number, y: number): Promise<void>;
-  mouseClick(x: number, y: number): Promise<void>;
+  mouseClick(x: number, y: number, button?: 'left' | 'right'): Promise<void>;
   mouseDown(x: number, y: number): Promise<void>;
   mouseUp(x: number, y: number): Promise<void>;
   mouseWheel(x: number, y: number, deltaX: number, deltaY: number): Promise<void>;
@@ -230,9 +230,13 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
           // buttonless moves, which silently broke panel-resize/pan drags.
           await sessionSend('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: mouseButtons });
         },
-        mouseClick: async (x, y) => {
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+        mouseClick: async (x, y, button = 'left') => {
+          // A trusted right-press makes Chrome synthesize the contextmenu
+          // event (button:'right' + buttons:2) — synthetic dispatchEvent
+          // contextmenu is ignored by the flow-designer pane/node handlers.
+          const right = button === 'right';
+          await sessionSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button, buttons: right ? 2 : 1, clickCount: 1 });
+          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1 });
         },
         mouseDown: async (x, y) => {
           mouseButtons = 1;

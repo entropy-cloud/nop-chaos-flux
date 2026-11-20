@@ -1,8 +1,9 @@
 {
   "_header": {
     "description": "Numeric baselines for the high-risk advisory scanners listed in BASELINED_SCANNERS (check-scanner-baselines.mjs). A count above the baseline fails check:scanner-baselines (new suspects must be fixed or the baseline consciously re-registered).",
-    "lastUpdated": "2026-11-20",
+    "lastUpdated": "2026-11-21",
     "reRegistrationNotes": [
+      "2026-11-21 plan 2026-11-20-e3-batch-migration-wave9-plan (E3 批次 9 迁移 + 1 裁决缓迁): discover-audit-suspects 880 -> 893 / find-async-without-failure-path 387 -> 394 / find-performance-suspects 73 -> 79（批次 9 终态实测重登记）。构成：19 个新增 tests/e2e/flux/*.flux-spec.ts 的测试基建形态（spec 内 fire-and-forget 重试轮询环 / perf 计时采样循环 / discover 的 spec 内联 evaluate 字符串扫描，与批次 6/7/8 同族）+ flux-bundle-built-dist.flux-spec.ts 按 Failure Path w9-bundle-spec-semantic 撤销（Node 侧构建/服务面不可浏览器内等价，旧 Playwright spec 保留至 E4，见 §5.5 批次 9 裁决披露）后的终态实测； ux-visual 右键通道改写与 field-handlers 原生手势轨迹（产品面，带结构化失败路径）计入。全部为有意测试/注册形态。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
       "2026-11-20 plan 2026-11-19-e3-batch-migration-wave6-plan (E3 批次 6 迁移 20 spec): discover-audit-suspects 842 -> 860 / find-async-without-failure-path 375 -> 381 / find-performance-suspects 47 -> 59。全部新增命中均来自批次 6 新增的 tests/e2e/flux/*.flux-spec.ts（replication-ai-ticket-console / crm-opportunity-kanban / doc-hitl-inbox / mes-work-reporting / iot-ota-rollout / iot-telemetry-device / wms-wave-picking 等）：(1) async-without-failure-path：spec 内 fire-and-forget sleep 重试环与 void dispatch（测试规格的确定性等待原语，失败经 runner 超时聚合）；(2) performance-suspects：spec 内 setTimeout 轮询等待（同 E1 注册的测试基建确定性等待家族）；(3) discover 聚合前两桶。测试文件不进生产 bundle，按 AGENTS '新增命中需拆分或登记' 规则做有意再登记。",
       "2026-11-18 plan 2026-11-18-e1-flux-test-backend-foundation-plan (E1 flux 测试后端骨架): discover-audit-suspects 794 -> 810 / find-test-global-leaks 115 -> 116 / find-async-without-failure-path 347 -> 359 / find-performance-suspects 30 -> 33。全部新增命中均来自两个新测试基建包 @nop-chaos/flux-test-server 与 @nop-chaos/flux-test-driver（E 轨道 E1，替代 Playwright 的自研测试后端骨架）:(1) async-without-failure-path：ws send/notify 的 fire-and-forget（gateway.broadcast/peer.notify/断连清理）、locator 轮询 sleep 循环、cdp-client 事件分发——测试后端消息通道的失败统一经 runner 超时/peer-lost 聚合，不在每个 send 上挂失败分支；(2) discover-audit-suspects：同上来源 + cli.ts 的 no-console 终端报告输出（CLI 本职）；(3) test-global-leaks：locator.test.ts 为 jsdom 语义测试注入 globalThis.document/window（带 @vitest-environment jsdom pragma，已登记 jsdom-pragma-whitelist）；(4) performance-suspects：mock-cdp.ts/locator 的 setTimeout 轮询——测试基建的确定性等待原语，非生产热路径。两包均 private、不进生产 bundle，按 AGENTS '新增命中需拆分或登记' 规则做有意再登记。",
       "2026-11-10 plan 861 (navigation URL & external key safety): find-async-without-failure-path 346 -> 347 / discover-audit-suspects 793 -> 794 (+1 each, same source — the two bare catches in the plan-861 fix surface are the intentional failure paths themselves). (1) packages/flux-core/src/utils/url.ts:54 isSafeNavigationUrl catch { return false }: fail-closed semantics ARE the contract (R3 — any input new URL cannot resolve is judged unsafe, plan Phase 2 item + url.test.ts unparseable-input assertion); (2) packages/nop-debugger/src/panel-search.ts:18 parseRegexLiteral catch { return null }: refused/invalid regex literals fall back to literal text matching per R7 gate semantics (plan 861 adjudication ④; null return IS the structured refusal signal). Same intentional-shape family as the plan-769/772/528 registrations. Surgical hand-edit per 09ed6e5b6 precedent; no --update-baselines.",
@@ -50,18 +51,18 @@
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 880,
+    "discover-audit-suspects": 893,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
-    "find-async-without-failure-path": 387,
-    "find-react19-optimization-candidates": 668,
+    "find-async-without-failure-path": 394,
+    "find-react19-optimization-candidates": 667,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
     "find-missing-renderer-markers": 15,
     "find-fieldframe-bypasses": 12,
     "find-reactive-render-reads": 21,
-    "find-performance-suspects": 73,
+    "find-performance-suspects": 79,
     "find-non-retained-renderer-references": 161
   }
 }
