@@ -107,6 +107,13 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'ai-widgets-fixture.flux-spec.ts') specTimeouts[name] = 240_000;
     if (name === 'table-interaction-maturity.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'word-editor.flux-spec.ts') specTimeouts[name] = 180_000;
+    // E3 batch 8: multi-case remounting gantt / lab / debugger budgets.
+    if (name === 'gantt-keyboard-advanced.flux-spec.ts') specTimeouts[name] = 200_000;
+    if (name === 'gantt-scale-today.flux-spec.ts') specTimeouts[name] = 300_000;
+    if (name === 'renderer-lab-interaction-state.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'debugger.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'gantt-scroll-preservation.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'gantt-editor-and-keyboard.flux-spec.ts') specTimeouts[name] = 300_000;
   }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,

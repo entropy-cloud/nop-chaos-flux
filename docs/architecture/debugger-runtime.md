@@ -30,7 +30,7 @@ Historical exploration, earlier proposals, and execution notes live in:
 - `apps/playground/src/App.tsx`
 - `apps/playground/src/pages/flux-basic-page.tsx`
 - `apps/playground/src/pages/debugger-lab-page.tsx`
-- `tests/e2e/debugger.spec.ts`
+- `tests/e2e/flux/debugger.flux-spec.ts`（原 Playwright 同名 spec，2026-11-20 随 E3 Wave 8 迁移）
 
 ## Design Position
 

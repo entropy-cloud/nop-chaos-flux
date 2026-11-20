@@ -548,3 +548,37 @@ interface Locator {          // Playwright Locator 语义子集
 2. m4-data "remount 仍 narrow" 疑似产品缺陷裁决：**harness 伪影（watch-only residual）**——`packages/ui/src/hooks/use-breakpoint.ts:15-20` 的 useState 初始化器每次挂载同步重读 `window.matchMedia`，无模块级缓存；remount 瞬间 narrow 即 CDP `setDeviceMetricsOverride` 时序下 matchMedia 求值仍为 mobile，非产品状态泄漏（live-resize 后桌面组全绿为旁证）。登记观察项：若未来引入 matchMedia 缓存/SSR 快照则需重开。
 3. 共享页 overlay 存活模式（linear cmdk / m1 sheet/drawer 跨 hash 路由弹跳仍挂载并吞噬指针、activeElement 滞留关闭对话框输入）：两处均按 spec 侧 Escape + focus 复位绕行；产品侧"路由变更卸载开放弹层/焦点归一"登记为 out-of-scope improvement（roadmap 后续批次裁决）。
 4. evaluate 债务计数（统一口径）：批次 7 收口时全量 **195 处**（本批新增 43 处）。
+
+### §5.5 续表：批次 8（2026-11-20，plan `docs/plans/2026-11-20-e3-batch-migration-wave8-plan.md`）
+
+20 个旧 spec（声明口径 grep 155——含 2 处 grep 高估（designer-interaction-state / interaction-state-flow-designer 的辅助与循环计数），oracle 终值 **147 passed + 1 skipped + 5 FAILED（exit 1）**，唯一 skipped 为 debugger-meta-diagnostic 的 test.skip specimen（plan 623 sanctioned））Playwright oracle 复跑后同 commit 删除（105→85）；flux 引擎全批 165/165 ×3 连续全绿（exit 0）+ 批次 8 的 20 spec 逐 spec 单独复验全绿。5 红逐条归因：**4 项在册 pre-existing**（renderer-lab-interaction-state 的 crud quick-edit / showToast 两用例 = F1 console 守卫族、dialog size full = F2 family:147 行、input-password strength meter = F9:228 行——三处均补结案注记）；**1 项新披露 time-bomb**（gantt-scale-today "week scale shows W%V"——硬编码 W25–W45 正则，今日 ISO W47 在窗外，属旧 spec 断言日期失活的测试夹具缺陷而非产品缺陷；flux 侧改为运行时派生当前 ISO 周标签断言，并在 spec 头登记同型硬编码 2026 年标签为后续勘误候选）。执行过程记录：4 并行子 agent 中 2 个因平台用量上限中断，交付 7 spec（其中 renderer-lab-interaction-state 仅差超时注册）+ 后续 1 子 agent 补齐 3 spec；全程零产品缺陷确诊（renderer-lab wizard active-step 异常裁决为旧 spec 文档级探针在同页多 scenario 下误读，stage-scoped 探针勘误后绿）。runner cli 注册批次 8 长预算超时：gantt-keyboard-advanced 200s / gantt-scale-today 300s / gantt-editor-and-keyboard 300s / renderer-lab-interaction-state 180s / gantt-scroll-preservation 120s / debugger 120s。
+
+| spec                             | 旧用例                  | 新覆盖                             | 升级点                                                                                                                      | evaluate 债务 |
+| -------------------------------- | ----------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| gantt-bars-and-links             | 17                      | 17/17                              | 逐用例 kernel 白盒 expectNoPageErrors；拖拽 buttons=1 真实按压态                                                            | 9             |
+| gantt-coverage-gaps              | 8                       | 8/8                                | 覆盖缺口用例逐条 kernel 白盒                                                                                                | 2             |
+| gantt-demo                       | 20                      | 20（组内融合 17 case，断言全保留） | splitter ARIA+键盘 resize 融合、scroll 容器+同步+weekend 融合；store 持久的 zoom 复位前置                                   | 1             |
+| gantt-drag-links-advanced        | 9                       | 9/9                                | 真实 CDP 拖拽链路（buttons=1）+ kernel 白盒                                                                                 | 1             |
+| gantt-editor-and-keyboard        | 12                      | 12/12                              | dblclick 真实语义；编辑后 bar 文本精确等值（旧 .some(includes)）；dialog 标题 pin                                           | 4             |
+| gantt-gt3-scroll                 | 2                       | 2/2                                | 折叠前 aria-expanded=true 前置断言                                                                                          | 0             |
+| gantt-keyboard-advanced          | 6                       | 6/6                                | pre-fold aria-expanded 前置断言；evaluate focus 白盒                                                                        | 2             |
+| gantt-scale-today                | 11                      | 11/11                              | 时雷用例勘误：硬编码 W25–W45→运行时 ISO 周派生；时长/前置列 trimmed-exact 文本                                              | 2             |
+| gantt-scroll-preservation        | 2                       | 2/2                                | resize 前置条件轮询补 NaN/缺失处理；settle 双读一致保留                                                                     | 1             |
+| debugger                         | 17                      | 17/17                              | panel 状态 remount 后 API 交叉核验；fired error 入事件流断言；zh-CN locale 失效的旧 title 选择器勘误→.nop-debugger-launcher | 8             |
+| debugger-meta-diagnostic         | 1（test.skip）          | 1（runnable）                      | skip specimen 转正（理由留档 spec 头）；cid 轮询 fail-fast 带末值                                                           | 0             |
+| debugger-m1-stability-snapshots  | 7                       | 7/7                                | scope 写后 epoch 轮询（原单读）；stability-wait ok 显式检查                                                                 | 0             |
+| debugger-m4-why                  | 3                       | 3/3                                | 建议 selector 解析到恰好一个元素的唯一性断言                                                                                | 0             |
+| debugger-m5-record-replay        | 3                       | 3/3                                | 分歧对象类型核验；frameCount/byteLength 交叉断言；reload→bounce remount 债务登记                                            | 1             |
+| node-title-subtitle-gap          | 1                       | 1/1                                | 签名握手与 gap 阈值保留，诊断 dump 经 console.log 留档                                                                      | 0             |
+| editor-demos-ux-r10              | 11                      | 11/11                              | 逐用例 kernel 白盒                                                                                                          | 3             |
+| designer-interaction-state       | 6                       | 6（组内融合 5 case）               | taskflow 失败 toast/save/delete/report-host/spreadsheet 五契约保持 + 白盒                                                   | 1             |
+| renderer-lab-interaction-state   | 11                      | 11/11                              | wizard active-step 探针 stage-scoped 勘误（旧文档级探针在同页多 scenario 误读）；F1/F2/F9 三红用例 kernel 通道覆盖          | 1             |
+| renderer-lab-b-interaction-state | 2                       | 2/2                                | 当前步导航 enabled 断言 + 前进腿先行核验                                                                                    | 2             |
+| interaction-state-flow-designer  | 6（V4 tab 循环 2 执行） | 6（5 case 覆盖全部 tab）           | fitView 动画 stability 门控；chain+leaf 配对 100% add-node 覆盖断言；右键删除后菜单全关断言                                 | 3             |
+
+批次 8 附带记账：
+
+1. runner cli 长预算超时注册 6 项（见上段）。
+2. debugger-meta-diagnostic skip 转正：e2e-baseline-ledger skip 台账行补结案注记（旧 Playwright spec 删除、路径留档不作 anchor；skip 处置留档 flux spec 头）。
+3. gantt-scale-today 时间雷披露：硬编码 2026 年标签断言仍在（当前为真），2027 年将失活同型——登记 Non-Blocking Follow-up。
+4. evaluate 债务计数（统一口径）：批次 8 收口时全量 **236 处**（本批新增 41 处）。
