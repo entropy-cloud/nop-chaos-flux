@@ -1,0 +1,24 @@
+# Guides Index (link hub)
+
+Guides and prompts stay at their canonical locations; this page only routes. Adding a guide here does not move or duplicate it.
+
+## Method / process guides
+
+- Plan authoring and execution: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- Roadmap authoring: `docs/backlog/00-roadmap-authoring-guide.md`
+- Audit execution: `docs/audits/00-audit-execution-guide.md`
+- Log writing: `docs/logs/00-log-writing-guide.md`
+- Testing issue writing: `docs/testing/00-testing-issue-writing-guide.md`
+- Bug-fix note writing: `docs/bugs/00-bug-fix-note-writing-guide.md`
+- Development workflow: `docs/index.md` §Recommended Default Path (no separate docs/process file in this repo)
+
+## AI-facing component guides
+
+- Flux JSON schema and components: `flux-guide/README.md`
+
+## Lookups and reusable prompts
+
+- Quick reference: `docs/references/quick-reference.md`
+- E2E diagnostic guide: `docs/references/e2e-test-diagnostic-guide.md`
+- Prompt matrix: `docs/skills/README.md`
+- Roadmap-led goal execution / one commit per accepted plan: `docs/guides/roadmap-goal-execution.md`

@@ -127,3 +127,5 @@ summary pass over the whole delivery instead of just walking away:
 - Maintaining a per-item status column elsewhere in the roadmap (e.g. a coverage table with its own status), creating a second dynamic block that drifts out of sync with Phase Status
 - AI re-arbitrating priority or inventing work items instead of executing the human-planned order
 - Tracking "active plan / current blocker / AI autonomy" as fields in `project-context.md` — these are high-churn and go stale; read work-in-progress from unfinished plans instead
+
+Signs a work item is cut too fine: several same-shaped mechanical siblings (e.g. N identical batch reviews over different inputs) minted as N separate work items — each carries a full plan/review/audit/delivery cycle for near-zero extra assurance. When the slices share one result surface and one method, mint ONE work item with the batches as internal phases; plan overhead (independent review + audit + delivery commit) is the per-item cost, so price the granularity accordingly.

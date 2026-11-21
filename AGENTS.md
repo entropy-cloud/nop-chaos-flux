@@ -61,7 +61,7 @@ Required behavior:
 4. Pre-commit hygiene: before `git commit`, run `git status -s tests/e2e/artifacts/` and confirm there are no `A` / `M` entries. If there are, either delete the local file (preferred) or move it under `_tmp/`.
 5. If you discover historically committed PNGs under `tests/e2e/artifacts/` (e.g. from a previous session that bypassed `.gitignore`), untrack them with `git rm -r --cached tests/e2e/artifacts/` AND delete the files from disk (`rm -rf tests/e2e/artifacts/`) — the visual specs will regenerate the PNGs on their next run, so leaving them on disk serves no purpose. Commit the untrack + deletion as a forward-only commit. Do **not** rewrite history with `git filter-repo` / BFG / interactive rebase unless the affected commits are still local-only (i.e., never pushed to `origin`), and even then prefer the forward-only untrack approach to avoid disrupting other contributors who may already have those commits locally.
 
-Whenever e2e tests and unit tests both pass completely (full green), you MUST record this in the daily dev log at `docs/logs/{year}/{month}-{day}.md` with test counts/package summary, include that full-green verification status explicitly in the git commit message, and then commit all current changes. This provides reliable "known-good" baselines for future debugging.
+Whenever e2e tests and unit tests both pass completely (full green), you MUST record this in the daily dev log at `docs/logs/{year}/{month}-{day}.md` with test counts/package summary, include that full-green verification status explicitly in the git commit message, and then commit all in-scope changes per `docs/guides/roadmap-goal-execution.md` (do not sweep unrelated work into the delivery commit). This provides reliable "known-good" baselines for future debugging.
 
 ---
 
@@ -86,6 +86,31 @@ After completing any significant **CODE CHANGE**, you MUST:
 When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/plans/00-plan-authoring-and-execution-guide.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
 
 ---
+
+## Documentation Map
+
+| Path                                                                                                       | Owns                                                                          |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `docs/index.md`                                                                                            | authoritative docs navigation baseline                                        |
+| `docs/context/`                                                                                            | project context · autonomy policy · source-of-truth precedence · codebase map |
+| `docs/architecture/` · `docs/components/`                                                                  | technical owner docs · component contracts                                    |
+| `docs/references/` · `flux-guide/`                                                                         | quick/lookup references · AI-facing Flux guide set                            |
+| `docs/plans/` · `docs/backlog/`                                                                            | accepted-plan execution · roadmaps and work-item status                       |
+| `docs/audits/` · `docs/analysis/` · `docs/lessons/` · `docs/bugs/` · `docs/testing/` · `docs/logs/{year}/` | audits · tradeoffs · lessons · regressions · proof · append-only dev log      |
+| `docs/skills/` · `.opencode/skills/` · `docs/guides/`                                                      | prompt accumulation · operational skills · how-to link hub                    |
+| on-demand: `docs/discussions/` · `docs/examples/` · `docs/archive/`                                        | clarifications · skeletons · archived history                                 |
+
+## Task Routing
+
+Classify the task before acting; then read the matching guide/owner doc first. The detailed `By Task` table below remains the authoritative high-frequency route list.
+
+| You are about to...                           | Read first                                                                                                                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| follow the default workflow or a dated record | `docs/index.md` §Recommended Default Path · `docs/logs/00-log-writing-guide.md`                                                                                            |
+| draft, execute, or close a plan               | `docs/plans/00-plan-authoring-and-execution-guide.md` · `docs/backlog/00-roadmap-authoring-guide.md` · `docs/guides/roadmap-goal-execution.md` · latest `docs/logs/` entry |
+| review or audit a slice                       | `docs/audits/00-audit-execution-guide.md` · `docs/skills/README.md`                                                                                                        |
+| find a how-to guide                           | `docs/guides/README.md`                                                                                                                                                    |
+| understand docs ownership or routing          | `docs/index.md` · `docs/context/source-of-truth-and-precedence.md`                                                                                                         |
 
 ## Documentation Routing
 

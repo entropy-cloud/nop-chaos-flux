@@ -469,3 +469,12 @@ plan review 检查五项：
 - 如果读者看完 plan 仍然不知道“这个 feature 什么时候算真正可用”，说明计划可能被切得过碎。
 - 如果计划中的多个 slice 只有全部完成后 feature 才第一次成立，那么默认应把它们放在同一个 owner plan 下，直到 live repo 证据证明需要拆分。
 - 如果你主要是因为“finding 太多”“文件快到 30 KB”“不想让 phase 看起来复杂”而想拆 plan，这通常不是足够的拆分理由；优先把单个 owner plan 写清楚，而不是继续增殖 plan 文件。
+
+### Receipt-line pitfalls (delivery hardening)
+
+Each of these has actually caused a rejected delivery in a full-cycle consumer; check them before a plan is accepted:
+
+1. **The receipt id must be the last token of its line, preceded by a space.** Annotations go on a separate continuation line, never after the id, and never between `共识`/`accepted` and the id without a space.
+2. **The review verdict is a single bare token** — one of `pass` / `passes draft review` / `approved` / `accepted` (lowercase, exact). `pass（附注…）` is parsed as a non-token verdict and reads as rejection. Put commentary on the next line.
+3. **A receipt line is only exempt from the payload digest if it is one physical line.** A wrapped continuation line carrying `payload=<hash>` is ordinary prose — it re-introduces the digest's own hash and makes any snapshot/fixed-point check fail. Keep the accepted conclusion (including its `payload=` suffix) on one line.
+4. **Re-run the local plan/status checker after every receipt edit** (where this repo provides one; otherwise re-read the whole plan) before attempting delivery.
