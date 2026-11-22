@@ -36,7 +36,7 @@ The default level for this project is `implement`. It is gated by documentation 
 - changing a public export surface (`packages/*/src/index.ts`, `@nop-chaos/ui`)
 - changing auth, permission, data-deletion, or external-integration behavior
 - marking stale docs fresh, or lifting a blocker
-- committing (per `AGENTS.md`: never commit unless explicitly asked)
+- committing outside the accepted-plan delivery path. An independently accepted plan is delivered once via `tools/commit-plan.mjs --commit` per `docs/guides/roadmap-goal-execution.md`; ad-hoc or unrelated commits still require an explicit ask.
 
 ## Protected Areas
 
