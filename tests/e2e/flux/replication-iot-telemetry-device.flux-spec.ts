@@ -188,7 +188,7 @@ export default async function replicationIotTelemetryDevice(ft: FtGlobal): Promi
   // echarts instance carries the three structured series × 288 points.
   const series = await retryEvaluate<Array<[string, number]> | null>(
     ft,
-    `(() => { const chart = window[${JSON.stringify(TREND_INSTANCE_KEY)}]?.chart; return chart ? chart.getOption().series.map((s) => [s.name, s.data.length]) : null; })()`,
+    `(() => { const chart = window[${JSON.stringify(TREND_INSTANCE_KEY)}]?.chart; if (!chart) return null; const option = chart.getOption ? chart.getOption() : null; return option && Array.isArray(option.series) ? option.series.map((s) => [s.name, s.data.length]) : null; })()`,
     (value) => Array.isArray(value) && value.length === 3,
     15_000,
     'trend series readable',

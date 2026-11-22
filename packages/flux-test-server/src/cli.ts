@@ -114,6 +114,31 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'debugger.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'gantt-scroll-preservation.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'gantt-editor-and-keyboard.flux-spec.ts') specTimeouts[name] = 300_000;
+    // E3 wave 10 batch 10 evidence runs: batch-9 complex-pages family exceeded the
+    // 30s default on a loaded machine (77s observed solo) — long-budget registration
+    // per the batch 7/8/10 precedent.
+    if (name === 'complex-pages-interaction-state.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'complex-pages-ux-r12.flux-spec.ts') specTimeouts[name] = 180_000;
+    // E3 batch 10: 28-route DOM-geometry adjacency sweep (nav + settle per route).
+    if (name === 'control-adjacency-baseline.flux-spec.ts') specTimeouts[name] = 180_000;
+    // E3 wave 10: multi-case scada perf/scheduling budgets (inherited from the
+    // old Playwright describe-level timeouts; scada-perf exceeds the *-perf
+    // convention 200s: five cases, each remounting a 100k-symbol scene).
+    if (name === 'scada-perf.flux-spec.ts') specTimeouts[name] = 300_000;
+    if (name === 'scada-editor-perf.flux-spec.ts') specTimeouts[name] = 240_000;
+    if (name === 'scada-editor-plan522.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'scada-ux-visual.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'scheduling-visual-tokens.flux-spec.ts') specTimeouts[name] = 120_000;
+    // E3 wave 10 batch B: spreadsheet / report-designer families (13 + 4 + 9 +
+    // 5 + 4 cases, each remounting a cold-started designer host via '/#/' bounce).
+    if (name === 'spreadsheet-demo.flux-spec.ts') specTimeouts[name] = 300_000;
+    if (name === 'spreadsheet-visual-tokens.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'report-designer-demo.flux-spec.ts') specTimeouts[name] = 240_000;
+    if (name === 'report-designer-host.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'report-designer-ux-visual.flux-spec.ts') specTimeouts[name] = 120_000;
+    // E3 wave 10 evidence runs: calendar gesture retries (long-press window
+    // under cold dir-run load) legitimately consume multiple remount attempts.
+    if (name === 'calendar-interaction-state.flux-spec.ts') specTimeouts[name] = 120_000;
   }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,

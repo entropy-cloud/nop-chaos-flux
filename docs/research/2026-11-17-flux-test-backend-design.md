@@ -618,3 +618,37 @@ interface Locator {          // Playwright Locator 语义子集
 3. fd-9 画布口径勘误与 unmount-poll 隔离守则入 §5.2 守则族（`clickExampleTab` 显式化）。
 4. e2e-baseline-ledger 两处结案注记：F 族 complex-pages-interaction-state 两用例（旧 spec 删除、flux 后继全绿）+ flaky 新条目 standard-crud picker（迁移后通道内不再复现，见 flux spec）。
 5. evaluate 债务计数（统一口径）：批次 9 收口时全量 **273 处**（本批净增 38 处：新增 39 − ux-visual 右键债务 -1；flux-bundle 撤销不计数）。
+
+### §5.5 续表：批次 10（2026-11-22，plan `docs/plans/2026-11-21-e3-batch-migration-wave10-plan.md`）
+
+批次 10 迁移 20 spec（零特殊桥依赖组：scada / spreadsheet / report-designer / page-designer / designer 修复与基线家族），存量 66→**46**（20 删，同 commit）。20 个旧 spec oracle 复跑真实结果：声明口径 `test(` **108 处**（去重 site），Playwright 展开计 **133 用例**——**130 passed + 2 failed + 1 flaky（重试后通过），exit 1**。用例对账：flux 侧批次 10 新增覆盖 = **133/133 用例**（逐 spec 1:1，唯一循环展开 control-adjacency-baseline 3 site → 28 路由用例 = 25 桌面 + 3 移动，与 flux 侧 ROUTES+MOBILE_ROUTES 精确一致），与 Playwright 汇总行精确吻合。3 项 oracle 红全部与 e2e-baseline-ledger 逐条对账为**在册 pre-existing**：① `page-designer-s3-s4 S3-3`（F2 console 门——`nop-page-designer://edit /body/0/value Unknown property "value"`，ledger 在册同签名；flux 后继以 kernel 白盒 expectNoPageErrors 同语义门控绿）；② `scada-perf 10 万图元 fps 双口径`（F8 perf 阈值——本机帧率口径 stable red 在册，本轮 flaky 重试后通过，阈值裁决仍归 arm2 MA7.1 / plan 628）；③ `scheduling-visual-tokens kanban drop-target ring`（F9 在册——`[data-drop-target="true"]` 计数 0；flux 后继同语义断言绿）。零新披露产品缺陷（本批 20 spec 全部复用 Wave 1–9 能力面，无新 driver 缺口触发）。flux 引擎 204-set（=184 存量 + 批次 10 新增 20）dir 全绿轮次见 plan Closure Evidence。runner cli 批次 10 长预算超时注册 13 项（scada-perf 300s / spreadsheet-demo 300s / report-designer-demo 240s / scada-editor-perf 240s / control-adjacency-baseline、complex-pages×2、scada-editor-plan522、scada-ux-visual、scheduling-visual-tokens、spreadsheet-visual-tokens、report-designer-host、report-designer-ux-visual、calendar-interaction-state 120–180s——批次 7/8/10 先例）。
+
+| spec                                    | 旧用例 | 新覆盖 | 升级点                                                                                                                          | evaluate 债务 |
+| --------------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| control-adjacency-baseline              | 3（→28 路由） | 28/28  | DOM 几何贴合门禁全量路由扫描（25 桌面 + 3 移动）；棘轮基线逐 route×signature 对账保留                                           | 2             |
+| designer-family-visual-fixes            | 2      | 2/2    | word-editor 预览条溢出 + dashboard KPI ellipsis 降级双修复回归；goto→'/#/' bounce 隔离                                          | 1             |
+| page-designer-mvp                       | 4      | 4/4    | HTML5 DnD→页内合成 DragEvent 单 DataTransfer 序列；undo/结构树投影/预览锚点剥离全保留                                           | 2             |
+| page-designer-s3-s4                     | 4      | 4/4    | 每用例 JSON-import 重置隔离（designer 模块级 store 存活于 hash-nav remount）；F2 console 门 kernel 白盒化                        | 1             |
+| report-designer-demo                    | 10     | 10/10  | 冷启动 host 单飞串行；toContainText(RegExp)→携带末次实文的重试环；locator.evaluate→整页探针                                     | 1             |
+| report-designer-host                    | 5      | 5/5    | host 探针 __REPORT_DESIGNER_HOST__ 整页化；sonner toast filter(hasText)→页内 toast 文本轮询                                     | 1             |
+| report-designer-ux-visual               | 4      | 4/4    | pointer-capture resizer：CDP 拖拽优先、回弹时页内 PointerEvent 序列 buttons 语义兜底                                             | 1             |
+| scada-demo                              | 15     | 15/15  | assertScadaCanvasRendered 于 ft.evaluate 重实现（真 canvas/非零盒/forceRender 帧>0/T5 全零像素失败四硬门）；dblclick→buttons=1 双击 | 3             |
+| scada-edge-cases                        | 6      | 6/6    | 四类边界 config 形态逐路径断言保留；非矩形 hover 覆盖物 m-C 包围盒兜底                                                          | 1             |
+| scada-editor-context-menu               | 4      | 4/4    | wave 9 真实右键能力直用（duplicate/delete/右键选区同步判别 + undo）                                                             | 1             |
+| scada-editor-drag-ux                    | 4      | 4/4    | 方向键 nudge 批量单 undo entry 判别保留（旧逐节点增量=N 必挂）；落点吸附不变量                                                  | 2             |
+| scada-editor-perf                       | 3      | 3/3    | **强化**：op-latency 用例增测操作真实改态（paste 恰 +1 symbol、undo 还原——旧 spec 盲 undo）                                     | 2             |
+| scada-editor-plan522                    | 5      | 5/5    | **强化**：previewInject 用例断言 demo-live-text 实读 '42'（旧仅 applied>0 可空转通过）                                           | 2             |
+| scada-gallery                           | 3      | 3/3    | 三行业场景挂载 + 告警联动 + 句柄轨远程控制；canvas 四硬门同口径                                                                 | 1             |
+| scada-perf                              | 5      | 5/5    | fps 双口径 3 采样最大值判定；1 万点合帧断言（render 增量 === 1）保留                                                            | 2             |
+| scada-ux-visual                         | 5      | 5/5    | **强化**：dark-flip 令牌 3 键→全 9 键暗色调色板；dark hover 覆盖物增断 terminal fill（旧仅 stroke）                              | 1             |
+| scheduling-visual-tokens                | 5      | 5/5    | **强化**：gantt critical-path 豁免用例增断 bars 实渲染（旧 toHaveCount(0) 零 bars 时空转通过）；visual-assert 内联              | 2             |
+| spreadsheet-demo                        | 13     | 13/13  | '  #/' bounce + unmount-poll 隔离；locator.focus→页内 .focus()；raw expect→同阈值 if/throw                                      | 2             |
+| spreadsheet-visual-tokens               | 4      | 4/4    | 双路由共享令牌面 light/dark computed 断言；getComputedStyleValue 整页探针内联                                                    | 1             |
+| tailwind-css-scan                       | 4      | 4/4    | **vacuous-pass 缺口闭合**：聚合 totalRules>100→逐 utility 类精确命中断言（缺一类即失败）                                        | 1             |
+
+批次 10 附带记账：
+
+1. evaluate 债务计数（统一口径）：批次 10 收口时全量 **303 处**（本批净增 30 处，20 spec 各 1–3 处登记）。
+2. 迁移前 dir-run 首轮 `build:console` 一次瞬态构建冲突（pnpm ELIFECYCLE，无 spec 失败）——control-adjacency-baseline 单独重跑绿排除，非 spec 缺陷。
+3. 批次 9 两处随迁精修：calendar-interaction-state 拖拽用例长按窗重试分级（real-ghost→real-lean→页内合成 PointerEvent 序列，首尝试保留 ghost 身份断言、 blown-window 检测与披露重试）+ replication-iot-telemetry-device trend series getOption 防御读取；runner cli 随注册 calendar 120s。
+4. e2e-baseline-ledger 三处结案注记（F2 page-designer-s3-s4 / F8 scada-perf / F9 scheduling-visual-tokens kanban ring——旧 spec 删除、flux 后继同语义绿；F8/F9 缺口本体仍由原 owner（plan 628 / plan 481 watch-only）承接）。

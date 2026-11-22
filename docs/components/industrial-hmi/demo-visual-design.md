@@ -198,4 +198,4 @@
 ### 8.3 v2 验收
 
 - `pnpm --filter @nop-chaos/flux-renderers-industrial test` 1449/1449 全绿（含状态色路由、extent/resize 语义、indicator z-order、valve core 锚定公式等全部锁定断言）。
-- `tests/e2e/scada-demo.spec.ts` + `scada-pointer-events-regression.spec.ts` 16/16 全绿（真实 leafer 环境，含 TE-3 像素探测与 A1 中心点几何断言）。
+- `tests/e2e/flux/scada-demo.flux-spec.ts` + `scada-pointer-events-regression.spec.ts`（scada-demo 已迁 flux 引擎） 16/16 全绿（真实 leafer 环境，含 TE-3 像素探测与 A1 中心点几何断言）。

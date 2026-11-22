@@ -143,7 +143,7 @@ target-binding metadata.
 - `exploratory/domain-page-zero-error.spec.ts`（1）：`zero-error load: kanban-perf-scale`（`kanban://perf-scale /headerClassName Unknown property "headerClassName" for renderer type "kanban"`）
 - `exploratory/keyboard-focus-and-teardown.spec.ts`（4）：`dialog: Enter opens dialog, Escape closes, focus returns to trigger`；`tabs: keyboard navigation moves focus and Enter activates next tab without errors`；`select: keyboard selection updates scope-debug and no runtime failures`；`cross-page teardown: open dialog then navigate across heavy routes with no lingering failures`
 - `exploratory/lab-batch-zero-error.spec.ts`（8）：`lab zero-error: dialog`；`lab zero-error: tabs`；`lab zero-error: loop`；`lab zero-error: select`；`lab zero-error: checkbox-group`；`lab zero-error: array-field`；`lab zero-error: table`；`lab zero-error: kanban`
-- `page-designer-s3-s4.spec.ts`（1）：`S3-3 formula editor + S3-1 data binding write expression templates through updateProps`（`nop-page-designer://edit /body/0/value Unknown property "value"`）
+- `page-designer-s3-s4.spec.ts`（1）：`S3-3 formula editor + S3-1 data binding write expression templates through updateProps`（`nop-page-designer://edit /body/0/value Unknown property "value"`）（**结案注记 2026-11-22**：旧 spec 已随 E3 Wave 10 删除；oracle 终跑该用例仍红（同 F2 签名，在册 pre-existing），后继 `tests/e2e/flux/page-designer-s3-s4.flux-spec.ts` 以 kernel 白盒 expectNoPageErrors 同语义门控绿——console 门根因归 F2 family owner，随迁移披露留档）
 - `renderer-lab-interaction-state.spec.ts`（1）：`dialog: size full spans the full viewport width`（**结案注记 2026-11-20**：旧 spec 已随 E3 Wave 8 删除；oracle 终跑该用例仍红，后继 `tests/e2e/flux/renderer-lab-interaction-state.flux-spec.ts` 同语义覆盖绿——本 family 根因待该 family owner 收口）
 <!-- /F2-LIST -->
 
@@ -204,7 +204,7 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 
 ### F8 perf 阈值 — 1 项 → **F**
 
-- `scada-perf.spec.ts > 10 万图元拖动/平移 fps 双口径（渲染吞吐 ≥40fps + 帧钟跟随 ≥0.9，A4 重校准）`：`expect(received).toBeGreaterThanOrEqual` 帧率 gate 未达标。非代码缺陷判定归 QA.7 §C"scada perf rAF 口径"；阈值裁决委派 **arm2 MA7.1 / plan 628**。隔离复跑 stable red（本机帧率口径）。
+- `scada-perf.spec.ts > 10 万图元拖动/平移 fps 双口径（渲染吞吐 ≥40fps + 帧钟跟随 ≥0.9，A4 重校准）`：`expect(received).toBeGreaterThanOrEqual` 帧率 gate 未达标。非代码缺陷判定归 QA.7 §C"scada perf rAF 口径"；阈值裁决委派 **arm2 MA7.1 / plan 628**。隔离复跑 stable red（本机帧率口径）。（**结案注记 2026-11-22**：旧 spec 已随 E3 Wave 10 删除；oracle 终跑该用例 flaky 重试后通过，后继 `tests/e2e/flux/scada-perf.flux-spec.ts` 以 3 采样最大值口径同语义覆盖绿；fps 阈值缺口本体仍归 plan 628 承接，不随迁移关闭）
 - 注：`scada-editor-perf.spec.ts` 3 项的失败签名是 F1 console 门（计入 F1），其 perf 断言本体在门清除后需复测。
 
 ### F9 其余稳定红（无既存 finding 指针）— 20 项 → **E/未定**
@@ -226,7 +226,7 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - `linear-replica-interactions.spec.ts > 15 inbox bulk read flips all unread ...` — `已归档全部通知` 未出现。
 - `linear-replica-visual.spec.ts > 03 inbox — ...` — `归档所选` 子串不命中；`> 05 projects — ...` — `fillWidth/trackWidth` 为 NaN（元素不可测，非 perf）。
 - `renderer-lab-interaction-state.spec.ts > input-password: strength meter tracks weak→strong programmatically` — strength meter 15s 未出现。（**结案注记 2026-11-20**：旧 spec 已随 E3 Wave 8 删除；oracle 终跑仍红（15s 未出现签名同），后继 `tests/e2e/flux/renderer-lab-interaction-state.flux-spec.ts` 同语义覆盖绿——旧 Playwright 定位通道下不可达的签名不再复现）
-- `scheduling-visual-tokens.spec.ts > drag-over target column paints a primary ring that flips with mode` — `[data-drop-target="true"]` 计数 0。
+- `scheduling-visual-tokens.spec.ts > drag-over target column paints a primary ring that flips with mode` — `[data-drop-target="true"]` 计数 0。（**结案注记 2026-11-22**：旧 spec 已随 E3 Wave 10 删除；oracle 终跑该用例仍红（同签名，在册 pre-existing），后继 `tests/e2e/flux/scheduling-visual-tokens.flux-spec.ts` 同语义断言绿且增断 gantt bars 实渲染（vacuous-pass 闭合）——drop-target ring 缺口本体归 plan 481 watch-only fixation 承接，不随迁移关闭）
 
 ### F9 增补（2026-11-06，plan 859 focused e2e 对照发现，未计入上方 20 项）
 

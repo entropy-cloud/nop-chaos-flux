@@ -98,7 +98,7 @@ AI 或维护者读完本文即知哪些工作项未开始（`todo`）、已计�
 | 7   | 测试句柄 `window.__flux_scada_<cid>`              | 已落地                                                     | `engine/test-handle.ts`                                                                |
 | 8   | 点表/绑定/动画引擎                                | 已落地                                                     | `binding/`（point-store / dirty-collector / animator）                                 |
 | 9   | 事件声明与派发链                                  | 已落地（**需扩展**：编辑态事件是否预览派发策略）           | `renderer/hooks/use-scada-events.ts`                                                   |
-| 10  | benchmark 测量基座                                | 已落地（**需扩展**：编辑态测量档位）                       | `apps/playground/src/pages/scada-perf-scale-demo.tsx` + `tests/e2e/scada-perf.spec.ts` |
+| 10  | benchmark 测量基座                                | 已落地（**需扩展**：编辑态测量档位）                       | `apps/playground/src/pages/scada-perf-scale-demo.tsx` + `tests/e2e/flux/scada-perf.flux-spec.ts` |
 
 ### 总览
 
