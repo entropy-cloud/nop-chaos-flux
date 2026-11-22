@@ -1,4 +1,4 @@
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
+import { useSyncExternalStoreWithSelector } from '@nop-chaos/flux-react';
 import { Columns, Copy, Info } from 'lucide-react';
 import type { DatasetStoreApi } from '@nop-chaos/word-editor-core';
 import { t } from '@nop-chaos/flux-i18n';

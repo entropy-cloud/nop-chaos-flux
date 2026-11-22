@@ -25,8 +25,7 @@
     "@nop-chaos/spreadsheet-core": "workspace:*",
     "@nop-chaos/spreadsheet-renderers": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
-    "lucide-react": "^1.17.0",
-    "use-sync-external-store": "^1.6.0"
+    "lucide-react": "^1.17.0"
   },
   "peerDependencies": {
     "react": "^19.0.0"

@@ -2,14 +2,18 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 
-vi.mock('@nop-chaos/flux-react', () => ({
-  resolveRendererSlotContent: vi.fn(() => null),
-  useCurrentActionScope: vi.fn(() => ({})),
-  useHostScope: vi.fn(() => ({})),
-  useNamespaceRegistration: vi.fn(),
-  useRendererEnv: vi.fn(() => ({})),
-  useStatusPathPublication: vi.fn(),
-}));
+vi.mock('@nop-chaos/flux-react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@nop-chaos/flux-react')>();
+  return {
+    resolveRendererSlotContent: vi.fn(() => null),
+    useCurrentActionScope: vi.fn(() => ({})),
+    useHostScope: vi.fn(() => ({})),
+    useNamespaceRegistration: vi.fn(),
+    useRendererEnv: vi.fn(() => ({})),
+    useStatusPathPublication: vi.fn(),
+    useSyncExternalStoreWithSelector: actual.useSyncExternalStoreWithSelector,
+  };
+});
 
 import { useWordEditorState } from './use-word-editor-state.js';
 

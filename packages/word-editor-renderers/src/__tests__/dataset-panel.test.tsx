@@ -21,6 +21,7 @@ vi.mock('@nop-chaos/ui', () => {
     ScrollArea: ({ children }: { children: React.ReactNode }) => (
       <div data-testid="scroll-area">{children}</div>
     ),
+    Spinner: () => <div data-testid="spinner" />,
     cn: (...args: unknown[]) => args.filter(Boolean).join(' '),
     Dialog: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     DialogContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

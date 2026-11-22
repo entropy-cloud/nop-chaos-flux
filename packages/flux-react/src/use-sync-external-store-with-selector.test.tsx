@@ -24,6 +24,7 @@ const noopSubscribe = () => () => undefined;
 // 静态节点形态：store 快照恒定（node-renderer-resolved 对 static propsProgram 用
 // `() => null`），刷新只能依赖 selector 重跑。
 const CONSTANT_SNAPSHOT = { tick: 0 };
+const getConstantSnapshot = () => CONSTANT_SNAPSHOT;
 
 function SelectorProbe(props: { label: string }) {
   const selection = useSyncExternalStoreWithSelector(
@@ -35,6 +36,27 @@ function SelectorProbe(props: { label: string }) {
   return createElement('div', { 'data-testid': 'selector-probe' }, selection.label);
 }
 
+let selectorRunCount = 0;
+const countingSelector = (snapshot: { tick: number }) => {
+  selectorRunCount += 1;
+  return snapshot.tick;
+};
+const strictEqual = (a: unknown, b: unknown) => a === b;
+const looseEqual = () => true;
+
+// isEqual 判别轴：subscribe/getSnapshot/getServerSnapshot/selector 全部模块级
+// 稳定身份，仅 isEqual 身份随 token 切换——memo 未按身份失效时 selector 不会重跑。
+function IsEqualProbe(props: { token: number }) {
+  const selection = useSyncExternalStoreWithSelector(
+    noopSubscribe,
+    getConstantSnapshot,
+    getConstantSnapshot,
+    countingSelector,
+    props.token === 1 ? strictEqual : looseEqual,
+  );
+  return createElement('div', { 'data-testid': 'isequal-probe' }, String(selection));
+}
+
 describe('useSyncExternalStoreWithSelector (react-compiler build)', () => {
   it('re-runs the selector when its identity changes while the store snapshot is unchanged', () => {
     const view = render(createElement(SelectorProbe, { label: 'Button' }));
@@ -42,5 +64,16 @@ describe('useSyncExternalStoreWithSelector (react-compiler build)', () => {
 
     view.rerender(createElement(SelectorProbe, { label: '确认提交' }));
     expect(view.getByTestId('selector-probe').textContent).toBe('确认提交');
+  });
+
+  it('re-runs the selector when the isEqual identity changes while snapshot and selector stay put', () => {
+    selectorRunCount = 0;
+    const view = render(createElement(IsEqualProbe, { token: 1 }));
+    expect(selectorRunCount).toBe(1);
+    expect(view.getByTestId('isequal-probe').textContent).toBe('0');
+
+    view.rerender(createElement(IsEqualProbe, { token: 2 }));
+    expect(view.getByTestId('isequal-probe').textContent).toBe('0');
+    expect(selectorRunCount).toBe(2);
   });
 });

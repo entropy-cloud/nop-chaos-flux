@@ -1,6 +1,6 @@
 import React, { useMemo, useSyncExternalStore } from 'react';
 import type { ScopeRef } from '@nop-chaos/flux-core';
-import { useHostScope } from '@nop-chaos/flux-react';
+import { useHostScope, useSyncExternalStoreWithSelector } from '@nop-chaos/flux-react';
 import type {
   DesignerCore,
   DesignerSnapshot,
@@ -10,7 +10,6 @@ import type {
   NormalizedDesignerConfig,
 } from '@nop-chaos/flow-designer-core';
 import type { DesignerCommandAdapter } from './designer-command-adapter.js';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
 import { buildDesignerHostProjection } from './designer-host-projection.js';
 
 /**

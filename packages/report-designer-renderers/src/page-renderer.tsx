@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
 import {
   reportRuntimeHostIssue,
   type RendererComponentProps,
@@ -15,6 +14,7 @@ import {
   useHostScope,
   useRendererEnv,
   useStatusPathPublication,
+  useSyncExternalStoreWithSelector,
   WorkbenchShell,
 } from '@nop-chaos/flux-react';
 import {

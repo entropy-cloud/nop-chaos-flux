@@ -79,7 +79,6 @@ function seedInitialValuesFromSurfaceScope(
 }
 
 export function FormRenderer(props: RendererComponentProps<FormSchema>) {
-  'use no memo';
   const runtime = useRendererRuntime();
   const currentActionScope = useCurrentActionScope();
   const currentComponentRegistry = useCurrentComponentRegistry();

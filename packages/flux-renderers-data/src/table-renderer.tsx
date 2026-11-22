@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
 import {
     asReactNode,
@@ -156,6 +156,12 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
       clampPage(currentPage, nextFilteredRows.length);
     },
   );
+  // Consumer-side deferral: header controls / handleFilter / handleSearch and
+  // the onFilterStateChange clamp callback keep the immediate filterState
+  // (input echo stays urgent); the heavy filteredData derivation eats the
+  // deferred value so re-filtering degrades to concurrent priority instead of
+  // blocking typing on controlled (schemaProps.filters) updates.
+  const deferredFilterState = useDeferredValue(filterState);
   const { expandedRowKeys, handleToggleExpand } = useTableExpand(tableSchemaProps);
 
   const {
@@ -180,9 +186,9 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
         source,
         schemaProps.itemKey,
         sortEntries.length > 0 ? sortEntries : sortState,
-        filterState,
+        deferredFilterState,
       ),
-    [source, schemaProps.itemKey, sortState, sortEntries, filterState],
+    [source, schemaProps.itemKey, sortState, sortEntries, deferredFilterState],
   );
   const {
     treeMode,

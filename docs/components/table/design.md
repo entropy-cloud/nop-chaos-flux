@@ -150,6 +150,7 @@
 - **E1c 列宽键盘 resize（WCAG 2.1 SC 2.1.1，已落地）**：resize handle（`data-slot="table-column-resize-handle"`，`role="separator"` + `aria-orientation="vertical"`）带 `tabIndex: 0` 进入 Tab 序，ArrowLeft/ArrowRight 按 10px 步进沿与 pointer drag 相同的 commit 路径调整列宽（`useColumnResize.stepResize`），宽度钳制在列级 `minWidth`/`maxWidth` 内；与行拖拽 handle（H6）同一键盘先例。
 - 当前 header search/filter 已有可观察的基础行为：列头菜单可驱动 keyword/filter state 并影响本地数据处理；但 richer filter source/search UX、统一 ownership 收口和更完整回归证据仍属于后续 table-heavy parity。
 - 当前 header search/filter 已有可观察且更稳定的行为：列头菜单可驱动 keyword/filter state、通过 active trigger 表达当前列已有筛选，并提供按列 clear action 一次性清理 keyword + option filters。更丰富的 filter source/search UX 与 ownership 收口仍属于后续 table-heavy parity。
+- **消费侧 filter deferral（已落地，M0 plan 2026-11-22-mmr-m0）**：`filteredData` 派生链（`processTableData` 及下游 tree/group/分页切片）消费 `useDeferredValue(filterState)`；表头筛选控件、`handleFilter`/`handleSearch` 与 `onFilterStateChange` 钳制回调保持即时 `filterState`——受控来源（`schemaProps.filters` 外部状态）更新时输入即时回显，重计算降级为并发优先级。sortState/sortEntries 保持即时入参。锚：`table-renderer/table-filter-deferral.test.tsx`。
 - row-level `onRowClick` / `expandRowByClick` 现已具备与鼠标一致的 Enter/Space 键盘激活路径；交互行保持原生 table row 语义，不改写成 fake button role。
 - table 的 `loading` 默认应视为上游 source/query owner 状态的 UI 投影，而不是 table 自己发明请求协议。
 - 真正属于 table 自己的状态是 selection、pagination，以及未来的 sort/filter/inline-edit 等 interaction state。

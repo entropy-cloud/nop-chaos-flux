@@ -8,17 +8,24 @@
  * Client rendering never invokes `getServerSnapshot`; it only applies on SSR
  * hydration (beyond the happy-dom unit-test surface).
  *
- * Maintenance warning: behavior changes must stay aligned with the 6 real
- * consumption points of this fork — 5 in-package relative imports
- * (`hooks.ts`, `dialog-host.tsx`, `dialog-host-surface.tsx`,
- * `hooks/use-form-hooks.ts`, `node-renderer-resolved.tsx`) plus 1 cross-package
- * bare import (`flux-bundle/src/use-sync-external-store-shim.ts`). The other
- * 12 consumers across 5 packages (flow-designer-renderers, nop-debugger,
- * report-designer-renderers, spreadsheet-renderers, word-editor-renderers,
- * incl. test files) import the npm `use-sync-external-store/shim/with-selector`
- * and are NOT part of this fork's sync surface.
+ * React-Compiler-safe memoization (P0-MA5.1-003): the npm shape relies on a
+ * `useMemo` factory re-run to hand `memoizedSelector` a fresh mutable memo, and
+ * the compiler hoists that memo object into a memo-cache slot reused across
+ * factory runs — a constant store snapshot then short-circuits the selector
+ * forever. This fork instead keeps the memo in a ref keyed by the identities of
+ * `selector` / `isEqual` / `getSnapshot` / `getServerSnapshot`: any identity
+ * change resets the memo (`hasMemo: false`) and the closures passed to
+ * `useSyncExternalStore` read through the current ref state, so the selector
+ * re-runs even when the snapshot is unchanged.
+ *
+ * Maintenance note: the former npm `use-sync-external-store/shim/with-selector`
+ * consumers in flow-designer-renderers, nop-debugger, report-designer-renderers,
+ * spreadsheet-renderers, and word-editor-renderers were migrated onto this fork
+ * through `@nop-chaos/flux-react` — no workspace package imports the npm
+ * with-selector shim anymore (the npm package remains only as the @tiptap/react
+ * CJS alias target redirected by the flux-bundle vite alias).
  */
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 type SelectionInst<TSelection> =
   | {
@@ -30,12 +37,60 @@ type SelectionInst<TSelection> =
       value: null;
     };
 
+type SelectorMemo<TSnapshot, TSelection> = {
+  getSnapshot: () => TSnapshot;
+  getServerSnapshot: (() => TSnapshot) | undefined;
+  selector: (snapshot: TSnapshot) => TSelection;
+  isEqual: (a: TSelection, b: TSelection) => boolean;
+  hasMemo: boolean;
+  snapshot: TSnapshot | undefined;
+  selection: TSelection | undefined;
+};
+
 function is(x: unknown, y: unknown) {
   return (x === y && (x !== 0 || 1 / (x as number) === 1 / (y as number))) || (x !== x && y !== y);
 }
 
 const objectIs: (x: unknown, y: unknown) => boolean =
   typeof Object.is === 'function' ? Object.is : is;
+
+// inst-pattern keyed invalidation (mirrors React's useSyncExternalStore shim
+// internals): any input identity change swaps in a fresh memo (hasMemo: false)
+// with revert-on-throw, so a discarded render cannot corrupt the committed memo.
+function syncSelectorMemo<TSnapshot, TSelection>(
+  memoRef: { current: SelectorMemo<TSnapshot, TSelection> | null },
+  getSnapshot: () => TSnapshot,
+  getServerSnapshot: (() => TSnapshot) | undefined,
+  selector: (snapshot: TSnapshot) => TSelection,
+  isEqual: (a: TSelection, b: TSelection) => boolean,
+): SelectorMemo<TSnapshot, TSelection> {
+  const prevMemo = memoRef.current;
+  if (
+    prevMemo === null ||
+    prevMemo.selector !== selector ||
+    prevMemo.isEqual !== isEqual ||
+    prevMemo.getSnapshot !== getSnapshot ||
+    prevMemo.getServerSnapshot !== getServerSnapshot
+  ) {
+    const nextMemo: SelectorMemo<TSnapshot, TSelection> = {
+      getSnapshot,
+      getServerSnapshot,
+      selector,
+      isEqual,
+      hasMemo: false,
+      snapshot: undefined,
+      selection: undefined,
+    };
+    try {
+      memoRef.current = nextMemo;
+    } catch (error) {
+      memoRef.current = prevMemo;
+      throw error;
+    }
+    return nextMemo;
+  }
+  return prevMemo;
+}
 
 export function useSyncExternalStoreWithSelector<TSnapshot, TSelection>(
   subscribe: (listener: () => void) => () => void,
@@ -44,78 +99,62 @@ export function useSyncExternalStoreWithSelector<TSnapshot, TSelection>(
   selector: (snapshot: TSnapshot) => TSelection,
   isEqual: (a: TSelection, b: TSelection) => boolean = objectIs,
 ): TSelection {
-  // P0-MA5.1-003: this hook hand-rolls its own memoization and relies on the
-  // `useMemo` factory re-running (fresh `memo` object) whenever `selector` /
-  // `isEqual` identities change. Under the React Compiler (playground build)
-  // the mutable `memo` is hoisted into a memo-cache slot and reused across
-  // factory runs, so a constant store snapshot (static nodes pass `() => null`)
-  // short-circuits `memoizedSelector` forever and recompiled props never reach
-  // the DOM. Pinned to the uncompiled semantics (the babel preset honors the
-  // directive even though the eslint plugin's eligibility check disagrees); see
-  // use-sync-external-store-with-selector.test.tsx for the discriminating run.
-  // eslint-disable-next-line react-compiler/react-compiler -- directive is load-bearing under the playground babel preset
-  'use no memo';
   const instRef = useRef<SelectionInst<TSelection>>({
     hasValue: false,
     value: null,
   });
+  const memoRef = useRef<SelectorMemo<TSnapshot, TSelection> | null>(null);
 
-  const [getSelectionSnapshot, getSelectionServerSnapshot] = useMemo<
-    readonly [() => TSelection, (() => TSelection) | undefined]
-  >(() => {
-    const maybeGetServerSnapshot = getServerSnapshot;
-    const memo: {
-      hasMemo: boolean;
-      snapshot: TSnapshot | undefined;
-      selection: TSelection | undefined;
-    } = {
-      hasMemo: false,
-      snapshot: undefined,
-      selection: undefined,
-    };
-
-    function memoizedSelector(nextSnapshot: TSnapshot): TSelection {
-      if (!memo.hasMemo) {
-        memo.hasMemo = true;
-        memo.snapshot = nextSnapshot;
-        const nextSelection = selector(nextSnapshot);
-        const inst = instRef.current;
-
-        if (inst.hasValue && isEqual(inst.value, nextSelection)) {
-          memo.selection = inst.value;
-          return inst.value;
-        }
-
-        memo.selection = nextSelection;
-        return nextSelection;
-      }
-
-      const prevSnapshot = memo.snapshot as TSnapshot;
-      const prevSelection = memo.selection as TSelection;
-
-      if (objectIs(prevSnapshot, nextSnapshot)) {
-        return prevSelection;
-      }
-
-      const nextSelection = selector(nextSnapshot);
-
-      if (isEqual(prevSelection, nextSelection)) {
-        memo.snapshot = nextSnapshot;
-        return prevSelection;
-      }
-
+  function memoizedSelector(memo: SelectorMemo<TSnapshot, TSelection>, nextSnapshot: TSnapshot): TSelection {
+    if (!memo.hasMemo) {
+      memo.hasMemo = true;
       memo.snapshot = nextSnapshot;
+      const nextSelection = memo.selector(nextSnapshot);
+      const inst = instRef.current;
+
+      if (inst.hasValue && memo.isEqual(inst.value, nextSelection)) {
+        memo.selection = inst.value;
+        return inst.value;
+      }
+
       memo.selection = nextSelection;
       return nextSelection;
     }
 
-    return [
-      () => memoizedSelector(getSnapshot()),
-      maybeGetServerSnapshot ? () => memoizedSelector(maybeGetServerSnapshot()) : undefined,
-    ] as const;
-  }, [getServerSnapshot, getSnapshot, isEqual, selector]);
+    const prevSnapshot = memo.snapshot as TSnapshot;
+    const prevSelection = memo.selection as TSelection;
 
-  const value = useSyncExternalStore(subscribe, getSelectionSnapshot, getSelectionServerSnapshot);
+    if (objectIs(prevSnapshot, nextSnapshot)) {
+      return prevSelection;
+    }
+
+    const nextSelection = memo.selector(nextSnapshot);
+
+    if (memo.isEqual(prevSelection, nextSelection)) {
+      memo.snapshot = nextSnapshot;
+      return prevSelection;
+    }
+
+    memo.snapshot = nextSnapshot;
+    memo.selection = nextSelection;
+    return nextSelection;
+  }
+
+  function getSelectionSnapshot(): TSelection {
+    const memo = syncSelectorMemo(memoRef, getSnapshot, getServerSnapshot, selector, isEqual);
+    return memoizedSelector(memo, memo.getSnapshot());
+  }
+
+  function getSelectionServerSnapshot(): TSelection {
+    const memo = syncSelectorMemo(memoRef, getSnapshot, getServerSnapshot, selector, isEqual);
+    return memoizedSelector(memo, memo.getServerSnapshot!());
+  }
+
+  const value = useSyncExternalStore(
+    subscribe,
+    getSelectionSnapshot,
+    getServerSnapshot ? getSelectionServerSnapshot : undefined,
+  );
 
   useEffect(() => {
     instRef.current = {

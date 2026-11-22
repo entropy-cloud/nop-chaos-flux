@@ -1,5 +1,4 @@
 import React, { useLayoutEffect, useMemo } from 'react';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import type { SpreadsheetHostStatusSummary } from '@nop-chaos/spreadsheet-core';
 import {
@@ -9,6 +8,7 @@ import {
   useCurrentActionScope,
   useHostScope,
   useStatusPathPublication,
+  useSyncExternalStoreWithSelector,
   WorkbenchShell,
 } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';

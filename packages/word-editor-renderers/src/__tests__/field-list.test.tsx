@@ -13,6 +13,7 @@ vi.mock('@nop-chaos/ui', () => {
       </button>
     ),
     ScrollArea: ({ children }: any) => <div data-testid="scroll-area">{children}</div>,
+    Spinner: () => <div data-testid="spinner" />,
     cn: (...args: any[]) => args.filter(Boolean).join(' '),
   };
 });

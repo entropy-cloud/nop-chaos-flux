@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
+import { useSyncExternalStoreWithSelector } from '@nop-chaos/flux-react';
 import { Database, Plus, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import type { DatasetStoreApi } from '@nop-chaos/word-editor-core';
 import type { Dataset } from '@nop-chaos/word-editor-core';

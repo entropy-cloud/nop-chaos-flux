@@ -67,7 +67,6 @@ function SingleFileDiff({
   onNextFile,
   expansionState,
 }: SingleFileDiffProps) {
-  'use no memo';
   // As-built note (cq-2 Phase 3): the previous coupled single-timer version is
   // now four useDebouncedValue instances. Props arrive together in one render,
   // so all four timers land in the same tick/batch — observable behavior is
@@ -188,7 +187,6 @@ function SingleFileDiff({
 }
 
 export function DiffViewRenderer(allProps: RendererComponentProps<DiffViewSchema>) {
-  'use no memo';
   const { props: resolved, meta, events, reactions, node } = allProps;
 
   const {
@@ -452,7 +450,6 @@ function CrossFileDiffView({
   onLineClick: onLineClickProp,
   onHunkExpand: onHunkExpandProp,
 }: CrossFileDiffViewProps) {
-  'use no memo';
   const containerRef = useRef<HTMLDivElement>(null);
   const clampedIndex = Math.max(0, Math.min(initialIndex, files.length - 1));
   const [activeIndex, setActiveIndex] = useState(clampedIndex);

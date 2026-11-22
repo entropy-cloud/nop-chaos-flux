@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
+import { useSyncExternalStoreWithSelector } from '@nop-chaos/flux-react';
 import { Search } from 'lucide-react';
 import type { CanvasEditorBridge, DocChart, DocCode, TemplateExpr } from '@nop-chaos/word-editor-core';
 import type { EditorStoreApi } from '@nop-chaos/word-editor-core';

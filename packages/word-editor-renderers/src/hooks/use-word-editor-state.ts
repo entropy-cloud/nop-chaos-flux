@@ -1,5 +1,4 @@
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import { shallowEqual } from '@nop-chaos/flux-core';
 import type { WordEditorHostStatusSummary } from '@nop-chaos/word-editor-core';
@@ -10,6 +9,7 @@ import {
   useNamespaceRegistration,
   useRendererEnv,
   useStatusPathPublication,
+  useSyncExternalStoreWithSelector,
 } from '@nop-chaos/flux-react';
 import {
   CanvasEditorBridge,

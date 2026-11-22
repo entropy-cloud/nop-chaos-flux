@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
+import { useSyncExternalStoreWithSelector } from '@nop-chaos/flux-react';
 import type { SpreadsheetBridge, SpreadsheetHostSnapshot } from '../bridge.js';
 
 export function useSnapshot(bridge: SpreadsheetBridge): SpreadsheetHostSnapshot {

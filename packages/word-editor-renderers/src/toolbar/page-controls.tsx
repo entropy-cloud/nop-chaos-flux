@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
 import { FileText, ZoomIn, ZoomOut, Maximize, LayoutGrid, Printer, Rows3 } from 'lucide-react';
 import type {
   CanvasEditorBridge,
@@ -8,7 +7,7 @@ import type {
 } from '@nop-chaos/word-editor-core';
 import { PAPER_SIZE_PRESETS, PageMode, PaperDirection } from '@nop-chaos/word-editor-core';
 import { t } from '@nop-chaos/flux-i18n';
-import { useRendererRuntimeOrNull } from '@nop-chaos/flux-react';
+import { useRendererRuntimeOrNull, useSyncExternalStoreWithSelector } from '@nop-chaos/flux-react';
 import {
   Button,
   Dialog,

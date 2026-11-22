@@ -34,8 +34,7 @@
     "@nop-chaos/flux-i18n": "workspace:*",
     "@nop-chaos/flux-react": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
-    "@xyflow/react": "^12.10.2",
-    "use-sync-external-store": "^1.6.0"
+    "@xyflow/react": "^12.10.2"
   },
   "peerDependencies": {
     "lucide-react": "^1.17.0",

@@ -425,6 +425,7 @@ Do not turn it into a mixed behavior registry for:
 ## Diagnostics And AI Extension Packages
 
 - `@nop-chaos/nop-debugger` attaches at the host boundary (`decorateEnv` / plugin / `setRuntime` / `setComponentRegistry`); it is diagnostics infrastructure, not part of the `flux-core → flux-runtime → flux-react` execution chain, and it never mutates runtime semantics.
+- Dependency-direction note (M0, plan 2026-11-22-mmr-m0): `nop-debugger` holds a runtime `dependencies` edge on `@nop-chaos/flux-react` — introduced when its panel hooks migrated off the npm `use-sync-external-store/shim/with-selector` onto flux-react's compiler-safe fork. This is a legal downward edge (debugger UI consumes the render layer's subscription hook, the same layer every renderer package sits on); it does not make the debugger part of the execution chain, and the npm shim is no longer imported anywhere under `packages/*/src`.
 - `@nop-chaos/nop-debugger-ai` depends ON `nop-debugger` + `flux-renderers-ai` (never the reverse). `nop-debugger` carries zero AI imports/dependencies — mechanically asserted by its boundary test. The AI capability is host-opt-in and removable as a whole (default-off, zero-load when unregistered).
 - The AI extension consumes read-only debugger automation plus the controller-level schema-patch seam (validate/audit/apply-revert with a host-registered applier); it does not reinterpret or bypass runtime ownership — schema truth stays host-owned. Contract: `docs/architecture/nop-debugger-ai.md`.
 

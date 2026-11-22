@@ -1,7 +1,7 @@
 import { Profiler } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
+import { useSyncExternalStoreWithSelector } from '@nop-chaos/flux-react';
 import {
   createEmptyDocument,
   equalSpreadsheetPageSnapshot,

@@ -22,8 +22,7 @@
     "@nop-chaos/flux-i18n": "workspace:*",
     "@nop-chaos/flux-react": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
-    "@nop-chaos/word-editor-core": "workspace:*",
-    "use-sync-external-store": "^1.6.0"
+    "@nop-chaos/word-editor-core": "workspace:*"
   },
   "peerDependencies": {
     "lucide-react": "^1.17.0",
@@ -41,7 +40,6 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
-    "@types/use-sync-external-store": "^1.5.0",
     "happy-dom": "^15.11.0",
     "lucide-react": "^1.17.0",
     "react": "^19.0.0",
