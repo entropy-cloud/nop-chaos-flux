@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
-> Source: `docs/plans/262-deep-audit-2026-05-13-structural-owner-successor-plan.md`, `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-01-05.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/plans/262-deep-audit-2026-05-13-structural-owner-successor-plan.md`, `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-01-05.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-18
-> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-4；`missions/final-maturity-audit.json` T2.3；口径 = `docs/skills/react19-best-practices-review.md`（自动化优先，人工只报 lint/check 拦不住的）
+> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-4；`docs/archive/missions-2026-11-22/final-maturity-audit.json` T2.3；口径 = `docs/skills/react19-best-practices-review.md`（自动化优先，人工只报 lint/check 拦不住的）
 > Related: `docs/plans/643-final-maturity-fm2-code-quality-audit-plan.md`（completed，分片执行与台账先例）；`docs/backlog/cross-roadmap-remediation-roadmap.md` UR-8/UR-9（done 记录，门禁复核对象）
 
 ## Purpose

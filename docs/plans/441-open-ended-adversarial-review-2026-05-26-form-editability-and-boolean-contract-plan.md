@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-26
-> Source: `docs/analysis/2026-05-26-open-ended-adversarial-review-01/{round-03.md,round-06.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-26-open-ended-adversarial-review-01/{round-03.md,round-06.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/architecture/field-binding-and-renderer-contract.md`, `docs/architecture/object-field.md`, `docs/architecture/array-field.md`, `docs/architecture/variant-field.md`, `docs/components/fieldset/design.md`
 
 ## Purpose

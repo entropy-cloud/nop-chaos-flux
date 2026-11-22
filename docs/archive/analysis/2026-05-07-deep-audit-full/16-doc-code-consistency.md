@@ -32,7 +32,7 @@
 
 ### [维度16] `docs/plans` 指南里的 `Plan Status` 枚举已与 live plan 文件实际值分叉
 
-- **文件**: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/219-table-row-scope-publication-and-invalidation-closure-plan.md`, `docs/plans/220-cross-boundary-state-and-host-contract-closure-plan.md`, `docs/plans/132-runtime-schema-dependency-elimination-plan.md`
+- **文件**: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/219-table-row-scope-publication-and-invalidation-closure-plan.md`, `docs/plans/220-cross-boundary-state-and-host-contract-closure-plan.md`, `docs/plans/132-runtime-schema-dependency-elimination-plan.md`
 - **严重程度**: P2
 - **现状**: 指南枚举只接受空格风格与固定词表，但 live plan 使用了 `in_progress`、`completed (core scope)` 等未定义值
 - **风险**: 审核、脚本和人工 closure 判断无法稳定依赖该字段

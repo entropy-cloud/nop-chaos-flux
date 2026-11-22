@@ -1,7 +1,7 @@
 # 计划盘问问题文档提示词
 
 > **定位**: 这不是一问一答式访谈，也不是开放式散文讨论；它用于围绕一个计划、方案、架构方向或关键设计决策，一次性生成一份高价值问题文档。文档中的每个问题都附带推荐答案、可选项、影响分析，方便用户直接选择。
-> **前提**: 执行前必须先阅读 `docs/index.md`、`AGENTS.md`、目标 area 的 owner 文档；如果输入对象是 `docs/plans/*.md`，还必须先阅读 `docs/plans/00-plan-authoring-and-execution-guide.md`；如果问题与历史反复 reopened 的设计判断相似，还必须回查 `docs/references/reopened-design-decisions-and-audit-adjudications.md`。
+> **前提**: 执行前必须先阅读 `docs/index.md`、`AGENTS.md`、目标 area 的 owner 文档；如果输入对象是 `docs/plans/*.md`，还必须先阅读 `docs/guides/plan-authoring-and-execution.md`；如果问题与历史反复 reopened 的设计判断相似，还必须回查 `docs/references/reopened-design-decisions-and-audit-adjudications.md`。
 > **适用场景**: 需要把模糊计划压缩成“用户可选择的问题清单”，需要一次性暴露关键分支、术语冲突、owner 边界、迁移代价、验证方式，而不希望进入长回合问答。
 
 ---
@@ -73,7 +73,7 @@
 执行时必须遵守以下仓库口径：
 
 1. 先从 `docs/index.md` 找到最小 owner doc，再开始组织问题。
-2. 如果输入对象是某个 plan，必须对照 `docs/plans/00-plan-authoring-and-execution-guide.md`，优先识别 closure 语义、scope、proof、owner-doc obligation 是否缺失。
+2. 如果输入对象是某个 plan，必须对照 `docs/guides/plan-authoring-and-execution.md`，优先识别 closure 语义、scope、proof、owner-doc obligation 是否缺失。
 3. 如果输入对象涉及 architecture / component baseline，必须把 live code 与 owner doc 对照，不能只围绕计划文本提问。
 4. 如果某个 candidate question 本质上已经被 `docs/references/reopened-design-decisions-and-audit-adjudications.md` 明确裁定，默认不再保留为用户选择题；除非当前 live case 已越过原裁定边界。
 5. 低代码框架中的动态边界、runtime orchestrator、compiler/runtime/react/renderer 分层有必要复杂度，不要机械把“复杂”转写成问题。
@@ -197,7 +197,7 @@
 1. docs/index.md
 2. AGENTS.md
 3. 目标 area 的 owner docs
-4. 如果输入对象是 docs/plans/*.md，再读 docs/plans/00-plan-authoring-and-execution-guide.md
+4. 如果输入对象是 docs/plans/*.md，再读 docs/guides/plan-authoring-and-execution.md
 5. 如命中历史反复 reopened 的设计判断，再读 docs/references/reopened-design-decisions-and-audit-adjudications.md
 6. 必要时核对相关 live code
 

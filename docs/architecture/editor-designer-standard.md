@@ -148,4 +148,4 @@
 - Manifest 形状/解析/编译校验：`docs/architecture/capability-projection-manifest.md`。
 - Inspector 声明式生成参照：`docs/architecture/report-designer/inspector-design.md`、`packages/flux-core/src/authoring/inspector-schema.ts`（P4.2 迁入；page-designer-core 兼容再导出）。
 - 不变式与入场审计：`docs/references/new-renderer-introduction-audit.md`（INV-1~5）。
-- 执行编排与状态：`docs/backlog/editor-designer-standardization-roadmap.md`（§6 Phases 总表）、`missions/editor-designer-standardization.json`。
+- 执行编排与状态：`docs/backlog/editor-designer-standardization-roadmap.md`（§6 Phases 总表）、`docs/archive/missions-2026-11-22/editor-designer-standardization.json`。

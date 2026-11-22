@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-21
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.3；`missions/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威 + 工具输出消费（`check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless`）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.3；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威 + 工具输出消费（`check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless`）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA4 节（报告名模式 `*arm2-MA4.3-content-domain-tests.md`）、`docs/audits/arm2-index.md`、MA1.4/1.5/1.6、MA2.3、MA3.7–3.11（同簇已审面不预载）、MA4.1/MA4.2（机制先例：`_tmp/` 中间件、P1 执行者 grep 复核、单一 BUILD_VERIFY 运行、显式路径提交）；owner docs `docs/architecture/renderer-runtime.md`（本项 Owner Doc）、`renderer-env.md`（INV-1/INV-2 IO 边界）、`docs/references/quick-reference.md`
 > 前提勘误注记（live vs roadmap 簇表 2026-10-19 快照）：**flux-renderers-mobile 9→34 src/16→34 test**（merge `bce166dbc` 并入 M6-M11 新增组件：action-sheet/floating-bubble/floating-panel 等）、flux-renderers-3d 23→24 src/24→25 test——以 live 实测为准；roadmap 簇表为历史快照不回写，报告落勘误。C4–C7 live 合计 **482 src / 526 test**（非簇表 456/507）。
 > 方法先例沿用（MA4.1/4.2 closure 定案）：子代理轮次中间件落 `_tmp/arm2-ma43/`（收口清理）；报告为唯一长期产物；P1 注册前执行者 grep 复核；收口提交前 `grep` 零残留自验 + prettier；**声称复核禁用会截断的 `git show --stat` grep**（MA4.1 M1' 教训，用 `--name-only`）。

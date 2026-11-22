@@ -15,7 +15,7 @@
 
 （全部为 live repo 核对事实，2026-08-08）
 
-- **第二轮 roadmap 与 mission**：`docs/backlog/component-audit-round2-roadmap.md` 已发布（2026-08-08），13 个 work items 全部 `todo`；`missions/component-audit-round2.json` 已就位。`docs/plans/` 中除本批 0715-_ 三份兄弟 draft plan（本 plan + `2026-08-08-0715-2-_`+`2026-08-08-0715-3-_`）外，无其他 round-2 plan（最新独立批次为 `2026-08-08-0150-_` 三 plan，均已 completed）。
+- **第二轮 roadmap 与 mission**：`docs/backlog/component-audit-round2-roadmap.md` 已发布（2026-08-08），13 个 work items 全部 `todo`；`docs/archive/missions-2026-11-22/component-audit-round2.json` 已就位。`docs/plans/` 中除本批 0715-_ 三份兄弟 draft plan（本 plan + `2026-08-08-0715-2-_`+`2026-08-08-0715-3-_`）外，无其他 round-2 plan（最新独立批次为 `2026-08-08-0150-_` 三 plan，均已 completed）。
 - **CV full-green 基线**（2026-08-06 实测，project-context freshness: fresh）：typecheck/build/lint 32/32；test 59/59（10,397 passed / 0 failed）；e2e 1054 passed / 43 skipped / **6 failed 全为 watch-only 归因清单**（c3-5 Tiptap ×2、w3d-editor、gantt-perf/kanban-perf 本机 50Hz 阈值、ai-attachments 已解 flake 记录）；component-lab 334/1/2；smoke 111/111；host-surfaces 42/42。
 - **`pnpm check` 基线**：exit 0——root `package.json` 实测 **28 项 `check:*`**（含 **14 项 `check:audit-*`**）；oversized-code-files 仅 2 条既有 locale 豁免；workspace-manifest-deps（含反向规则）零命中；audit 三门禁（event-dispatch-ctx / renderer-browser-io / raw-schema-reads）零命中 + 7 条原生 DOM 转发 allowlist。
 - **第一轮产物**：113 卡全 closed，P0×4 / P1×128 / P2×225 / P3×149（pc-index 2026-08-06 汇总）；live grep `- [P3-` 于 `docs/audits/per-component/` 实测 **149 条**，与 pc-index 一致。CX-1..CX-12 共性重构全部 done。

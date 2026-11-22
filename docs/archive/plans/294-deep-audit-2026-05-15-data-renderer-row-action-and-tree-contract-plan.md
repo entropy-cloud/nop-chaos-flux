@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-16
 > Source: `docs/analysis/2026-05-15-deep-audit-full/{summary.md,04-state-ownership.md,05-reactive-precision.md,12-field-slot.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

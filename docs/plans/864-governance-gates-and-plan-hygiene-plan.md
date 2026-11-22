@@ -3,7 +3,7 @@
 > Plan Status: completed（draft review round 3 pass-with-minors；closure audit approved，见 Closure Audit Evidence）
 > Last Reviewed: 2026-11-10
 > Source: `docs/analysis/2026-11-06-full-repo-deep-audit.md` §5（G1、G3、G4、G6、G7、G9）；plan 859 D3 裁决（raw 控件机械门禁"加"，实现归本 plan）
-> Related: `scripts/audit/find-ui-consistency-gaps.mjs` + `ui-consistency-exemptions.mjs`（承载 raw 控件规则）、`scripts/check-console-baseline.mjs`、plan 784（文档体量归属）、`docs/plans/00-plan-authoring-and-execution-guide.md` Rule 21
+> Related: `scripts/audit/find-ui-consistency-gaps.mjs` + `ui-consistency-exemptions.mjs`（承载 raw 控件规则）、`scripts/check-console-baseline.mjs`、plan 784（文档体量归属）、`docs/guides/plan-authoring-and-execution.md` Rule 21
 
 ## Purpose
 

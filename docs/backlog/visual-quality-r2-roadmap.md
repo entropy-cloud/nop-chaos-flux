@@ -2,7 +2,7 @@
 
 > Last Updated: 2026-10-17（R2-1e 收口，plan 632）
 > Source: `docs/skills/visual-page-quality-inspection-prompt.md`（页面级走查方法，2026-09-22 新立）、`docs/backlog/visual-quality-roadmap.md`（一期，V0–V12f 已全部 done）、`docs/plans/490-design-system-overlay-size-and-surface-rhythm-plan.md`（已 draft）、2026-09-22 用户反馈（复杂页面/设计器/弹层/间隔体感不达标）
-> Mission: `missions/visual-quality-r2.json`
+> Mission: `docs/archive/missions-2026-11-22/visual-quality-r2.json`
 > 状态: **done（2026-09-24 收官）** —— 执行队列已全部完成并经独立 closure audit：R2-3a（plan 490）、R2-0（plan 491）、R2-1a–d（plan 492–495，121 页全量闭合）、R2-2a–c（plan 496–498，controls 139 控件卡全量）、R2-3b（plan 499）、R2-4（plan 500）、R2-5（plan 501，最终复检轮零新增 fail + 探针固化 4 helpers + 评分卡归档）。覆盖对账：pages 121 + controls 139 = 260 单元 uncovered=0；controls verified 10。字母批 successor 队列在册（R2-3c/d、R2-4b 等按 Rule 3 预授权随需立项），随需另起执行队列。
 
 ## Purpose
@@ -129,7 +129,7 @@ graph TD
 
 ## Review Record
 
-> 审查输入 = 本文件 + `missions/visual-quality-r2.json` + `docs/plans/490-...-plan.md` + 检查提示词 + 两份 guide（plan/roadmap authoring guide），不复用起草者过程上下文。
+> 审查输入 = 本文件 + `docs/archive/missions-2026-11-22/visual-quality-r2.json` + `docs/plans/490-...-plan.md` + 检查提示词 + 两份 guide（plan/roadmap authoring guide），不复用起草者过程上下文。
 
 ### Round 1（2026-09-22，三路并行）
 

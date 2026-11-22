@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-19
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` M0 工作项；`missions/audit-remediation-r2.json`；方法论 `docs/skills/audit-remediation-roadmap-authoring-prompt.md`（M0 节）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` M0 工作项；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/audit-remediation-roadmap-authoring-prompt.md`（M0 节）
 > Related: r1 机制参照 `docs/audits/arm-index.md`、`docs/audits/audit-remediation-scope-and-dimension-matrix.md`（仅机制，不复制结论）
 
 ## Purpose
@@ -11,7 +11,7 @@
 
 ## Current Baseline（2026-10-19 live 核对，HEAD `ea9aea279`）
 
-- **roadmap 状态**：`docs/backlog/audit-remediation-r2-roadmap.md` 与 `missions/audit-remediation-r2.json` 均为 `active`（2026-10-19 三轮共识审查通过）；Work Item Status 全部 63 项 `todo`，M0 为执行队列第一项。两文件已由作者线提交入库（commit `7e07d19cb`），不在本 plan 提交范围。
+- **roadmap 状态**：`docs/backlog/audit-remediation-r2-roadmap.md` 与 `docs/archive/missions-2026-11-22/audit-remediation-r2.json` 均为 `active`（2026-10-19 三轮共识审查通过）；Work Item Status 全部 63 项 `todo`，M0 为执行队列第一项。两文件已由作者线提交入库（commit `7e07d19cb`），不在本 plan 提交范围。
 - **工作树状态（HEAD `ea9aea279` 实测）**：除本 plan 文件（`docs/plans/653-*.md`）untracked 外，工作树全净。本 plan 起草时点曾存在的并发线未提交变更（form.tsx IME 守卫、628/640、analysis/article 等）已由并发会话于 07:54–07:56 分 5 个提交入库（`8004860f1`、`36887ffd5`、`d3cd2098c`、`7e07d19cb`、`ea9aea279`）——基线在干净树上实测，无双重口径问题。
 - **arm2 产物不存在**：`docs/audits/` 下无任何 `arm2-` 前缀文件；`docs/plans/` 下无任何 arm2 plan。执行尚未开始。
 - **工具清单 live 核对（根 package.json）**：24 个维度扫描器 = 19 个 `check:audit-*` + `check:ai-engine-invariants` + `check:react19` + `check:i18n-keys` + `check:schema-prop-coverage` + `check:renderer-definition-fields-only`；5 个 `audit:*` = deps / knip / mutants / semgrep / react-doctor（另存在 `audit:knip:packages` / `audit:knip:playground` 两个 knip 子变体，不列入 5 个正式基线项，纳入与否在 arm2-index 工具基线区注记裁定）；另有 `pnpm check`（静态检查链）与 `check:scanner-baselines`。与 roadmap 工具清单逐项一致。

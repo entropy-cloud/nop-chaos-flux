@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-04
 > Source: `docs/backlog/editor-designer-standardization-roadmap.md` §6 P0.1、§4 规范目标形态、§5 逐维裁定；authority docs: `docs/architecture/editor-core.md`、`docs/architecture/designer-workbench-shell.md`、`docs/architecture/capability-projection-manifest.md`
-> Related: `missions/editor-designer-standardization.json`；roadmap §6 全部后续 work item（P1.0–P5.1 均以本计划产出为验收依据）
+> Related: `docs/archive/missions-2026-11-22/editor-designer-standardization.json`；roadmap §6 全部后续 work item（P1.0–P5.1 均以本计划产出为验收依据）
 
 ## Purpose
 

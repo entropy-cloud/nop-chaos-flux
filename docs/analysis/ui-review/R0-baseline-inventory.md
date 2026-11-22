@@ -1,7 +1,7 @@
 # R0 — UI 资产盘点与基线实测
 
 > Last Updated: 2026-08-19（live 实测，worktree `nop-chaos-flux-ui-review`，基点 66476513d）
-> Mission: `missions/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（R0 产出文档）
+> Mission: `docs/archive/missions-2026-11-22/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（R0 产出文档）
 > 口径声明：计数类事实全部 live 实测；方法随条目注明，复测命令见 §5。
 
 ## 1. Renderer 注册数（运行时 registry 口径）——**122**

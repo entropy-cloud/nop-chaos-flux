@@ -2,7 +2,7 @@
 
 > 最后更新：2026-09-06
 > 来源：`~/sources/print/` 调研项目
-> Mission：`missions/web-print.json`
+> Mission：`docs/archive/missions-2026-11-22/web-print.json`
 > 目标：基于本项目现有设计器框架和 flux-json 体系，实现完整的 Web 打印功能
 
 ## Purpose

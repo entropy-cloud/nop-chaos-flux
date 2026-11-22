@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-24
 > Source: `docs/backlog/audit-remediation-r2-roadmap.md` MR3.0（Dependencies MA5–MA9——六个维度组 21 个审计工作项全部 `done`，展开器解锁）；`docs/skills/test-first-implementation-prompt.md`（R 行 Skill 列）
-> Related: `docs/audits/arm2-index.md`（P1 追踪区 MA5–MA9 ×27 条在案）、`docs/plans/00-plan-authoring-and-execution-guide.md`（Rule 22/25）、roadmap Cross-Cutting 4/5/8/11；先例 `docs/plans/711-...`（MR1.0 approved）、`docs/plans/713-...`（MR2.0 approved）
+> Related: `docs/audits/arm2-index.md`（P1 追踪区 MA5–MA9 ×27 条在案）、`docs/guides/plan-authoring-and-execution.md`（Rule 22/25）、roadmap Cross-Cutting 4/5/8/11；先例 `docs/plans/711-...`（MR1.0 approved）、`docs/plans/713-...`（MR2.0 approved）
 > 编号 runway 注记：714 已被 ARC 并发线占用（G2I in-flight）；本 plan 取 715，716+ 为 ARC 后继 runway——若再撞号以文件名 slug 唯一可辨（沿 plan 713 双 713 先例）
 
 ## Purpose

@@ -35,7 +35,7 @@
 
 - **文档路径**: `C:\can\nop\nop-chaos-flux\docs\plans\232-open-ended-adversarial-review-2026-05-08-remediation-plan.md:1-6`
 - **代码路径**: 无
-- **行号范围**: `docs/plans/232-open-ended-adversarial-review-2026-05-08-remediation-plan.md:1-6`, `docs/plans/00-plan-authoring-and-execution-guide.md:83-90`
+- **行号范围**: `docs/plans/232-open-ended-adversarial-review-2026-05-08-remediation-plan.md:1-6`, `docs/guides/plan-authoring-and-execution.md:83-90`
 - **证据片段**:
   ```md
   1: # 232 Open-Ended Adversarial Review 2026-05-08 Remediation Plan
@@ -59,7 +59,7 @@
 - **为什么值得现在做**: 该计划是当前新近活跃 remediation plan，状态枚举错误会立即影响计划队列判断；修复只需一行。
 - **误报排除**: 这不是历史 completed plan 的陈旧文本，也不是 222-230 今日 closure 同步项；plan 232 是新的活跃计划，且 guide 明确给出允许枚举。
 - **历史模式对应**: 对应 plan guide 的“Plan Status / slice Status / Closure Gates 文本一致性”高频漂移模式。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md:83-90`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md:83-90`
 - **复核状态**: 未复核
 
 ### [维度16-03] `renderer-runtime.md` 的 Current Hooks 清单仍遗漏 live public hooks
@@ -178,7 +178,7 @@
 - **为什么值得现在做**: 这是 active architecture doc 的操作性步骤，且验证规则是高频变更面；修正能直接减少新测试路由错误。
 - **误报排除**: 不是历史日志或 archive plan 的陈旧引用；该段位于当前 `flux-runtime-module-boundaries.md` 的“Where To Add A New Validation Rule”维护指引中。
 - **历史模式对应**: 对应 active owner doc 中 “Current Code Anchors / test path drift” 模式。
-- **参考文档**: `docs/references/maintenance-checklist.md:328-337`, `docs/plans/00-plan-authoring-and-execution-guide.md:299-306`
+- **参考文档**: `docs/references/maintenance-checklist.md:328-337`, `docs/guides/plan-authoring-and-execution.md:299-306`
 - **复核状态**: 未复核
 
 ### [维度16-06] `flow-designer/canvas-adapters.md` 的 Code Anchor 使用了已不匹配的大小写文件名
@@ -272,7 +272,7 @@
 - **为什么值得现在做**: 这是 `docs/plans/` 当前目录内的计划文件，不是 archive；状态枚举错误会干扰计划队列和 closure audit。
 - **误报排除**: 不是对历史计划内容正确性的重审；仅报告当前 plan 文件违反 active guide 的机器可读状态枚举。
 - **历史模式对应**: 对应 plan guide 中 “Plan Status / slice Status / Closure Gates 文本一致性” 高频漂移模式。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md:83-90`, `docs/plans/00-plan-authoring-and-execution-guide.md:316-329`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md:83-90`, `docs/guides/plan-authoring-and-execution.md:316-329`
 - **复核状态**: 未复核
 
 ## 深挖第 3 轮追加
@@ -323,7 +323,7 @@
 - **为什么值得现在做**: 这是当前 active plan 与 live working tree 的直接漂移；不及时同步会影响正在执行的 plan 233 后续判断。
 - **误报排除**: 这不是 archive plan；文件位于 active `docs/plans/` 且 `Last Reviewed: 2026-05-09`。plan guide 明确要求执行后同步 slice/checklist，不能让 `planned` 掩盖已发生的 live repo 变更。
 - **历史模式对应**: plan status/checklist 未随 live partial implementation 更新，属于 plan guide closure/audit 高频漂移。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/references/maintenance-checklist.md`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`, `docs/references/maintenance-checklist.md`
 - **复核状态**: 未复核
 
 ### [维度16-10] `static-analysis.md` 把 `computeStaticAnalysis()` 归属到错误文件

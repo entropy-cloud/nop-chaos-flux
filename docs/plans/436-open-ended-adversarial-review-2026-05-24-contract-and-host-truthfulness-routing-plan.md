@@ -2,7 +2,7 @@
 
 > Plan Status: replaced
 > Last Reviewed: 2026-05-24
-> Source: `docs/analysis/2026-05-24-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md,round-05.md,round-06.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-24-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md,round-05.md,round-06.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/437-open-ended-adversarial-review-2026-05-24-report-designer-aggregated-runtime-plan.md`, `docs/plans/438-open-ended-adversarial-review-2026-05-24-flow-designer-transaction-truthfulness-plan.md`, `docs/plans/439-open-ended-adversarial-review-2026-05-24-action-failure-class-restoration-plan.md`, `docs/plans/440-open-ended-adversarial-review-2026-05-24-word-editor-host-projection-completion-plan.md`
 
 ## Purpose
@@ -13,7 +13,7 @@
 
 - 初稿曾把 Report Designer、Flow Designer transaction semantics、shared action failure-class drift、以及 Word Editor host projection residual 合并到一个多-workstream owner plan 中。
 - 独立 draft review 认定该草稿过于 umbrella-shaped：四组问题虽然都属于“truthfulness”主题，但不共享同一 code owner、同一 owner-doc family、同一 focused proof bundle、或同一 closure question。
-- 根据 `docs/plans/00-plan-authoring-and-execution-guide.md` 的单一结果面规则，当前最诚实的收口方式是按 4 个 owner surfaces 拆分：Report Designer、Flow Designer transactions、shared action engine、Word Editor host projection。
+- 根据 `docs/guides/plan-authoring-and-execution.md` 的单一结果面规则，当前最诚实的收口方式是按 4 个 owner surfaces 拆分：Report Designer、Flow Designer transactions、shared action engine、Word Editor host projection。
 
 ## Successor Ownership
 

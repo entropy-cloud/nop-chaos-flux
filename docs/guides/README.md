@@ -4,7 +4,7 @@ Guides and prompts stay at their canonical locations; this page only routes. Add
 
 ## Method / process guides
 
-- Plan authoring and execution: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- Plan authoring and execution: `docs/guides/plan-authoring-and-execution.md`
 - Roadmap authoring: `docs/backlog/00-roadmap-authoring-guide.md`
 - Audit execution: `docs/audits/00-audit-execution-guide.md`
 - Log writing: `docs/logs/00-log-writing-guide.md`

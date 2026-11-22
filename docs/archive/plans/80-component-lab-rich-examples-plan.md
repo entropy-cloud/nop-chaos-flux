@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-12
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/79-playground-component-lab-and-live-renderer-coverage-plan.md`, `apps/playground/src/component-lab/renderers/`, `apps/playground/src/component-lab/SchemaLabPage.tsx`, `apps/playground/src/component-lab/ComponentLabPage.tsx`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/79-playground-component-lab-and-live-renderer-coverage-plan.md`, `apps/playground/src/component-lab/renderers/`, `apps/playground/src/component-lab/SchemaLabPage.tsx`, `apps/playground/src/component-lab/ComponentLabPage.tsx`
 > Related: `docs/architecture/playground-experience.md`, `docs/architecture/renderer-runtime.md`, `docs/references/renderer-interfaces.md`
 
 ## Purpose

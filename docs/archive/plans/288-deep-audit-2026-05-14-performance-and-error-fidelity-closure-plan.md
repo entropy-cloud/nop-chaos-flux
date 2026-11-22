@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-14-deep-audit-batch1/{summary.md,15-security-performance.md,19-error-fidelity.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

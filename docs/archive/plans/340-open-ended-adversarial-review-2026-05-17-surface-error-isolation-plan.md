@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-17-open-ended-adversarial-review-01/round-02.md` (Finding 1)
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/312-open-ended-adversarial-review-2026-05-15-s2-error-boundary-robustness-plan.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/surface-owner.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/312-open-ended-adversarial-review-2026-05-15-s2-error-boundary-robustness-plan.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/surface-owner.md`
 
 ## Purpose
 

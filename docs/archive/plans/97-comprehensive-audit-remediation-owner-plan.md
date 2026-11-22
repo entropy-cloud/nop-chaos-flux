@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-16
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/analysis/2026-04-16-comprehensive-project-audit.md`, `docs/references/maintenance-checklist.md`, `docs/logs/2026/04-16.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/analysis/2026-04-16-comprehensive-project-audit.md`, `docs/references/maintenance-checklist.md`, `docs/logs/2026/04-16.md`
 > Related: `docs/plans/24-word-editor-development-plan.md`, `docs/plans/84-oversized-code-file-elimination-plan.md`, `docs/plans/94-spreadsheet-command-dispatch-pattern-refactor-plan.md`, `docs/plans/96-final-architecture-doc-code-closure-plan.md`
 
 ## Purpose

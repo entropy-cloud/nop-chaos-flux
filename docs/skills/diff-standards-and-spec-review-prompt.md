@@ -1,7 +1,7 @@
 # Diff Standards And Spec Review Prompt
 
 > **定位**: 这不是全仓库 deep audit，也不是开放式 adversarial review；它用于围绕一个明确的 diff fixed point，对当前变更做双轴复核：`Standards` 轴检查是否符合仓库规范与 owner docs，`Spec` 轴检查是否兑现来源 plan / spec / issue / analysis 文档要求。
-> **前提**: 执行前必须先阅读 `docs/index.md`、`AGENTS.md`、相关 owner docs；如果 review 目标关联 `docs/plans/*.md`，还必须阅读 `docs/plans/00-plan-authoring-and-execution-guide.md`；如果命中历史重复 reopened 的设计问题，还必须回查 `docs/references/reopened-design-decisions-and-audit-adjudications.md`。
+> **前提**: 执行前必须先阅读 `docs/index.md`、`AGENTS.md`、相关 owner docs；如果 review 目标关联 `docs/plans/*.md`，还必须阅读 `docs/guides/plan-authoring-and-execution.md`；如果命中历史重复 reopened 的设计问题，还必须回查 `docs/references/reopened-design-decisions-and-audit-adjudications.md`。
 > **适用场景**: review 某个分支、某次 PR、某个 fixed point 之后的工作、某个 plan 的落地结果，判断“代码是否按本仓库标准实现了它本该实现的东西”。
 
 ---
@@ -178,7 +178,7 @@
 3. 相关 owner docs
 4. 若命中 React 19 / renderer / UI 规范，再读 docs/skills/react19-best-practices-review.md
 5. 若命中历史重复 reopened 的设计问题，再读 docs/references/reopened-design-decisions-and-audit-adjudications.md
-6. 若 spec source 是 docs/plans/*.md，再读 docs/plans/00-plan-authoring-and-execution-guide.md
+6. 若 spec source 是 docs/plans/*.md，再读 docs/guides/plan-authoring-and-execution.md
 
 要求：
 1. 先固定 review 基线，使用 `git diff <fixed-point>...HEAD` 和 `git log <fixed-point>..HEAD --oneline`。

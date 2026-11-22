@@ -245,4 +245,4 @@ Any metric above its baseline by more than the registered tolerance (5%) fails t
 
 - Core architecture: `docs/architecture/flux-core.md`
 - Runtime design: `docs/architecture/renderer-runtime.md`
-- Delivery planning workflow: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- Delivery planning workflow: `docs/guides/plan-authoring-and-execution.md`

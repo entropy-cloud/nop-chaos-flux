@@ -3,7 +3,7 @@
 > 按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出（线性 roadmap 选型，见 Purpose）。
 > Last Updated: 2026-10-19（FM 计划收官：FM-0/2/3/4/5（642–646）+ FM-1a/1b（647/648）+ FM-6/FM-7 首批（649/651）+ FM-8 终验收官（652）；字母批 FM-1b-b/FM-6-b/FM-7-b 待立项滚动）
 > Source: 2026-10-17 用户终审指令（"对本项目进行最后的彻底的审计，确保达到成熟产品的稳定和可靠程度"）+ 两项已知缺陷现场反馈（CRUD 列宽拖拽不灵、固定列全选样式不生效）；`docs/skills/README.md`（提示词矩阵索引）；`docs/backlog/visual-quality-r2-roadmap.md`（视觉一期二期已 done 的基线与盲区诊断）；`docs/logs/2026/10-17.md`（gantt 拖拽 e2e 既有红归因）
-> Mission: `missions/final-maturity-audit.json`
+> Mission: `docs/archive/missions-2026-11-22/final-maturity-audit.json`
 > 状态: **active**（2026-10-17 共识审查 3 轮通过，见文末 Review Record）——执行队列已开放，FM-0 可立即立项
 
 ## Purpose
@@ -157,7 +157,7 @@ graph TD
 
 ## Review Record
 
-> 审查输入 = 本文件 + `missions/final-maturity-audit.json` + 两份 guide（roadmap/plan authoring）+ `docs/skills/README.md`（定制化层）+ live code 抽查点（`use-column-resize.ts`、`fixed-columns.ts`、`table.css`、`table-row-class-name.ts`），不复用起草者过程上下文。
+> 审查输入 = 本文件 + `docs/archive/missions-2026-11-22/final-maturity-audit.json` + 两份 guide（roadmap/plan authoring）+ `docs/skills/README.md`（定制化层）+ live code 抽查点（`use-column-resize.ts`、`fixed-columns.ts`、`table.css`、`table-row-class-name.ts`），不复用起草者过程上下文。
 
 ### Round 1（2026-10-17，fresh session agent_ec95fde4）
 

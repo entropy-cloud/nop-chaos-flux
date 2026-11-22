@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-14-deep-audit-batch1/{summary.md,05-reactive-precision.md,06-async-safety.md}`
-> Related: `docs/plans/279-resolved-boolean-props-contract-plan.md`, `docs/plans/280-open-ended-adversarial-review-2026-05-14-remediation-plan.md`, `docs/plans/282-deep-audit-2026-05-14-renderer-public-contract-closure-plan.md`, `docs/plans/284-deep-audit-2026-05-14-test-hard-gate-and-coverage-closure-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/279-resolved-boolean-props-contract-plan.md`, `docs/plans/280-open-ended-adversarial-review-2026-05-14-remediation-plan.md`, `docs/plans/282-deep-audit-2026-05-14-renderer-public-contract-closure-plan.md`, `docs/plans/284-deep-audit-2026-05-14-test-hard-gate-and-coverage-closure-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

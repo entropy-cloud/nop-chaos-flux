@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-17-deep-audit-full/{14-test-coverage.md,summary.md}`, live code verification of `packages/flux-renderers-form-advanced/src/test-support.tsx`, `packages/flux-renderers-form/src/test-dom-polyfills.ts`, `docs/plans/343-deep-audit-2026-05-17-review-completion-and-owner-routing-plan.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/167-test-quality-and-reliability-improvement-plan.md`, `docs/plans/297-deep-audit-2026-05-15-test-isolation-and-source-resolver-proof-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/167-test-quality-and-reliability-improvement-plan.md`, `docs/plans/297-deep-audit-2026-05-15-test-isolation-and-source-resolver-proof-plan.md`
 
 ## Purpose
 

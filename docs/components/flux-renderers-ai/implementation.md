@@ -47,7 +47,7 @@ Tier（按 AGENTS.md "Test Strategy Tiers"）：
 
 每个 Phase 落地时：
 
-- 创建独立 plan 文档 `docs/plans/{date}-{phase}-flux-renderers-ai-{topic}.md`（按 `docs/plans/00-plan-authoring-and-execution-guide.md`）
+- 创建独立 plan 文档 `docs/plans/{date}-{phase}-flux-renderers-ai-{topic}.md`（按 `docs/guides/plan-authoring-and-execution.md`）
 - 更新 `design.md` 的"渲染器清单"（§5.1）状态
 - 更新 `docs/logs/{year}/{month}-{day}.md` dev log
 - 完成后跑全量 `pnpm typecheck && pnpm build && pnpm lint && pnpm test`，全绿才标 Phase 完成
@@ -216,6 +216,6 @@ export function createAiImportLoader(
 - `docs/architecture/flux-runtime-module-boundaries.md` — 包边界
 - `docs/architecture/form-validation.md` — owner / scope 数据流参考
 - `docs/components/package-reorganization-analysis.md` — 包分配 rationale
-- `docs/plans/00-plan-authoring-and-execution-guide.md` — 计划写作规范
+- `docs/guides/plan-authoring-and-execution.md` — 计划写作规范
 - `docs/context/ai-autonomy-policy.md` — Protected Areas / autonomy levels
 - `docs/analysis/ai-survey/2026-07-21-tiny-robot-deep-analysis.md` — tiny-robot 深度调研报告（引擎移植来源）

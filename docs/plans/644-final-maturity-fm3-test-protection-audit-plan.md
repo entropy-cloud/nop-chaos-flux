@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-18
-> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-3；`missions/final-maturity-audit.json` T2.2；口径 = `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md`（主）+ `docs/skills/exploratory-contract-testing-prompt.md` + `docs/skills/exploratory-e2e-testing-prompt.md`
+> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-3；`docs/archive/missions-2026-11-22/final-maturity-audit.json` T2.2；口径 = `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md`（主）+ `docs/skills/exploratory-contract-testing-prompt.md` + `docs/skills/exploratory-e2e-testing-prompt.md`
 > Related: `docs/plans/643-final-maturity-fm2-code-quality-audit-plan.md`（completed，台账/分片执行先例）；`docs/backlog/final-maturity-audit-roadmap.md` FM-3 行
 
 ## Purpose

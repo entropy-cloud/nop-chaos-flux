@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-09-25
 > Source: `docs/backlog/missing-components-and-designer-roadmap.md` §3（L0 — Playground 入口补齐，工作项 L0.1–L0.4）
-> Related: `docs/plans/501-visual-quality-r2-5-acceptance-recheck-and-guard-consolidation-plan.md`（守卫先例）；`missions/missing-components.json`
+> Related: `docs/plans/501-visual-quality-r2-5-acceptance-recheck-and-guard-consolidation-plan.md`（守卫先例）；`docs/archive/missions-2026-11-22/missing-components.json`
 
 ## Purpose
 

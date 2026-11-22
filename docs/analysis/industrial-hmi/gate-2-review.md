@@ -36,7 +36,7 @@
 5. 测试：纯逻辑 Vitest 单测 + Playwright e2e 程序化断言（测试句柄 `window.__flux_scada_<cid>` 读场景树；无截图、无 node-canvas）；Benchmark 对标 LeaferJS 官方性能档。
 6. 回顾机制：roadmap 固定 4 个 review gate（I1/I3/I7/I12），每个由独立 agent 对照上游产物审查。
 7. 调研下载：`~/sources/industrial-hmi-research/`（6 组 clone + 浅调研补充）。
-8. 产物：`missions/industrial-hmi.json`、roadmap、讨论记录、调研报告、设计文档。
+8. 产物：`docs/archive/missions-2026-11-22/industrial-hmi.json`、roadmap、讨论记录、调研报告、设计文档。
 
 ### 1.3 差异清单（设计文档 vs roadmap，逐项裁定见 §4）
 

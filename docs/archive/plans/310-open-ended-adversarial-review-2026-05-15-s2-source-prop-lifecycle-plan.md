@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-15-open-ended-adversarial-review-02/round-01.md` (Finding 3, global Finding 3), `docs/analysis/2026-05-15-open-ended-adversarial-review-02/round-02.md` (Finding 5, global Finding 9)
-> Related: `docs/plans/307-open-ended-adversarial-review-2026-05-15-session2-owner-routing-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/307-open-ended-adversarial-review-2026-05-15-session2-owner-routing-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

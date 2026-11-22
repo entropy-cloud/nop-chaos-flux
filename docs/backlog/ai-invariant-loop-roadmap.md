@@ -2,7 +2,7 @@
 
 > Last Updated: 2026-08-11
 > 产出方法：`docs/skills/roadmap-and-mission-authoring-with-consensus-review.md`（诊断→选型→拟制→共识审查）；经 2 轮独立 fresh session 审查至共识（Round 1 revised → 修正 → Round 2 approved）
-> 驱动方：`missions/ai-invariant-loop.json`（范围：`packages/flux-renderers-ai/` engine + adapters；授权/commitFormat/Loop Rule 见该 mission description）
+> 驱动方：`docs/archive/missions-2026-11-22/ai-invariant-loop.json`（范围：`packages/flux-renderers-ai/` engine + adapters；授权/commitFormat/Loop Rule 见该 mission description）
 > 先例与诊断依据：AI 模块 4 轮 open/multi audit（`docs/audits/2026-07-2*-ai.md`、`2026-07-25-0*-ai.md`）+ C8.1/C8.2/C8.3 逐组件卡 + post-closure；诊断结论见 `docs/logs/2026/08-08.md`
 > 关联：本图为独立 roadmap（聚焦 AI engine 不变式闭环），与 `docs/backlog/component-audit-round2-roadmap.md` 范围不重叠（round-2 覆盖 host 大面 + P3 裁决 + 通用回扫；本图专注 AI engine 的不变式沉淀与防回退）。如后续需在 round-2 建立指向本图的 work item，按 round-2 的 Rule 走人工确认 + 共识审查。
 
@@ -134,7 +134,7 @@ flowchart LR
 - work item = 一个 plan；Cycle = 一轮完整 7 步（I0 仅 Cycle 1）。
 - 审计记录入 `docs/audits/ai-invariants/`，本文件只维护 Work Item Status + Loop Rule + Follow-up Backlog，不维护第二动态块。
 - AI 不重排既有 work item 优先级；**Loop Rule 派生的下一 Cycle work item 是唯一允许的自动新增路径**（附触发证据），其他新增需人工确认。
-- 每个 work item plan 遵循 `docs/plans/00-plan-authoring-and-execution-guide.md`，Test Strategy = "Must automate"（不变式门禁本身即测试）。
+- 每个 work item plan 遵循 `docs/guides/plan-authoring-and-execution.md`，Test Strategy = "Must automate"（不变式门禁本身即测试）。
 - **类别清扫不可豁免**：I4 只修实例不修类别 = closure 拒绝（这是本图存在的全部意义）。
 
 ## Follow-up Backlog

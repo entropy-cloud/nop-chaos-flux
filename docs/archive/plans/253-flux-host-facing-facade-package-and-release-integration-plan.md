@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-12
 > Source: `C:/can/nop/nop-chaos-next/docs/design/amis-flux-rendering-engine-integration.md`, `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `vite.workspace-alias.ts`, `tsconfig.base.json`, `.gitignore`, `scripts/sync-flux-lib.sh`, `scripts/check-package-css-exports.mjs`, `scripts/check-workspace-manifest-deps.mjs`, `packages/flux-react/package.json`, `packages/flux-runtime/package.json`, `packages/flux-renderers-basic/src/index.tsx`, `packages/flux-renderers-form/src/index.tsx`, `packages/flux-renderers-data/src/index.tsx`, `docs/architecture/frontend-baseline.md`, `docs/architecture/flux-runtime-module-boundaries.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 
@@ -183,7 +183,7 @@ Exit Criteria:
 
 ## Closure Gates
 
-> **关闭条件**：只有本 section 所有条目以及每个 Phase 的 Exit Criteria 全部勾选为 `[x]` 后，才能将 `Plan Status` 改为 `completed`。关闭流程详见 `docs/plans/00-plan-authoring-and-execution-guide.md`。
+> **关闭条件**：只有本 section 所有条目以及每个 Phase 的 Exit Criteria 全部勾选为 `[x]` 后，才能将 `Plan Status` 改为 `completed`。关闭流程详见 `docs/guides/plan-authoring-and-execution.md`。
 
 - [x] `@nop-chaos/flux` exists as the supported host-facing core package.
 - [x] The host-facing package no longer requires the consumer to depend on Flux internal workspace packages directly.

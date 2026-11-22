@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-05
-> Source: `docs/analysis/2026-05-05-deep-audit-full-7/{02-module-responsibility.md,14-test-coverage.md,16-doc-code-consistency.md,17-naming.md}`, `docs/analysis/2026-05-05-deep-audit-full-7/summary.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-05-deep-audit-full-7/{02-module-responsibility.md,14-test-coverage.md,16-doc-code-consistency.md,17-naming.md}`, `docs/analysis/2026-05-05-deep-audit-full-7/summary.md`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/167-test-quality-and-reliability-improvement-plan.md`, `docs/plans/205-doc-boundary-and-test-hardening-closure-plan.md`, `docs/plans/210-deep-audit-full-7-confirmed-defect-remediation-program-plan.md`
 
 ## Purpose

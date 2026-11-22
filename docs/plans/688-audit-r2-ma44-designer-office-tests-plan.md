@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-21
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.4；`missions/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威 + 工具输出消费；owner docs `docs/architecture/renderer-runtime.md`（本项 Owner Doc）、`flow-designer/design.md`、`report-designer/design.md`、`styling-system.md`、`docs/testing/e2e-standards.md`
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.4；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威 + 工具输出消费；owner docs `docs/architecture/renderer-runtime.md`（本项 Owner Doc）、`flow-designer/design.md`、`report-designer/design.md`、`styling-system.md`、`docs/testing/e2e-standards.md`
 > Related: matrix MA4 节（报告名模式 `*arm2-MA4.4-designer-office-tests.md`）、`docs/audits/arm2-index.md`、MA1.7/1.8/1.9、MA2.4、MA3.12–3.18（同簇已审面不预载）、MA4.1/4.2/4.3（机制先例）；`docs/architecture/flux-runtime-module-boundaries.md`（designer/office 注册面）
 > 前提勘误注记（live vs roadmap 簇表快照）：ui 84→**87 src**（merge `bce166dbc` 触及 ui 包）——以 live 实测为准，报告落勘误。C8–C12 live 合计 **482 src / 363 test / 300 export 行**。
 > 方法先例沿用（MA4.1–4.3 closure 定案）：`_tmp/arm2-ma44/` 中间件（收口清理）；P1 注册前执行者 grep 复核；单一 BUILD_VERIFY 运行；显式路径提交；声称复核禁用截断式 `git show --stat` grep（M1' 教训）。

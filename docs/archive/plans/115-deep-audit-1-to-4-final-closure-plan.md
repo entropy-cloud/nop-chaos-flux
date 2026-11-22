@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-18
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/analysis/2026-04-17-deep-audit-1/summary.md`, `docs/analysis/2026-04-17-deep-audit-2/summary.md`, `docs/analysis/2026-04-17-deep-audit-3/summary.md`, `docs/analysis/2026-04-17-deep-audit-4/summary.md`, `docs/analysis/2026-04-18-deep-audit-1-to-4-open-items.md`, `docs/logs/2026/04-17.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/analysis/2026-04-17-deep-audit-1/summary.md`, `docs/analysis/2026-04-17-deep-audit-2/summary.md`, `docs/analysis/2026-04-17-deep-audit-3/summary.md`, `docs/analysis/2026-04-17-deep-audit-4/summary.md`, `docs/analysis/2026-04-18-deep-audit-1-to-4-open-items.md`, `docs/logs/2026/04-17.md`
 > Related: `docs/plans/67-hidden-field-policy-implementation-plan.md`, `docs/plans/110-api-request-and-cache-hygiene-plan.md`, `docs/plans/114-crud-component-implementation-plan.md`, `docs/plans/24-word-editor-development-plan.md`
 
 ## Purpose

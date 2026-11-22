@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-16-deep-audit-full/{14-test-coverage.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/297-deep-audit-2026-05-15-test-isolation-and-source-resolver-proof-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/297-deep-audit-2026-05-15-test-isolation-and-source-resolver-proof-plan.md`
 
 ## Purpose
 

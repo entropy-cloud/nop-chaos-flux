@@ -2,7 +2,7 @@
 
 > 最后更新：2026-09-13
 > 来源：`analysis/echarts-migration-analysis.md`（分析报告 rev 3，closed）
-> Mission：`missions/echarts-integration.json`
+> Mission：`docs/archive/missions-2026-11-22/echarts-integration.json`
 
 ## Purpose
 

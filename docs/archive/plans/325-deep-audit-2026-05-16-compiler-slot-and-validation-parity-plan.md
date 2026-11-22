@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-16-deep-audit-full/{12-field-slot.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

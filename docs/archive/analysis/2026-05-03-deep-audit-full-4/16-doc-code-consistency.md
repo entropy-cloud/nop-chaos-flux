@@ -15,7 +15,7 @@
 - **为什么值得现在做**: 这是顶层 authoritative 入口，不是普通正文引用。
 - **误报排除**: 不是内容丢失；问题是入口导航仍然错误。
 - **历史模式对应**: top-level navigation drift after archive move。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`
 - **复核状态**: `已降级`
 
 ### [维度16] `resolveGap` owner 迁移文档与 live code 不一致

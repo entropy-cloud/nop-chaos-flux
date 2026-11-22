@@ -3,7 +3,7 @@
 > 核查日期: 2026-09-15
 > 基线: master @ 6fec8497e（full-green：unit 74/74 tasks、e2e 1472 passed / 0 failed / 43 skipped）
 > 调研方式: 5 路并行只读探查（AI 组件 / 3D+SCADA / flow+report+spreadsheet / word+print+debugger+code-editor / 横切主题+基础渲染器），全部结论带 live repo 文件级证据
-> 目的: 为「视觉质量深度修复路线图」（`docs/backlog/visual-quality-roadmap.md`，mission `missions/visual-quality.json`）提供证据基座；每个 work item 执行时仍须在本文基础上做**逐项深挖研究报告**并由独立子 agent 核实
+> 目的: 为「视觉质量深度修复路线图」（`docs/backlog/visual-quality-roadmap.md`，mission `docs/archive/missions-2026-11-22/visual-quality.json`）提供证据基座；每个 work item 执行时仍须在本文基础上做**逐项深挖研究报告**并由独立子 agent 核实
 > 与既有工作的边界: ui-review 专题（对标+一致性审查+复刻）已全部 done，其 P2/P3 未修池（169+87 条）与 D2-closure 14 项 open candidates 在本报告 §8 纳管；本报告聚焦 ui-review 之后的**显示效果深水区**（组件本身的视觉/交互完成度）
 
 ---

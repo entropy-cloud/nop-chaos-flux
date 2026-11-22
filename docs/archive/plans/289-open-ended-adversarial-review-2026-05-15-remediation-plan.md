@@ -3,7 +3,7 @@
 > Plan Status: replaced
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-15-open-ended-adversarial-review-01/{round-01.md,round-02.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/301-open-ended-adversarial-review-2026-05-15-owner-routing-plan.md`, `docs/plans/302-open-ended-adversarial-review-2026-05-15-action-dispatch-teardown-plan.md`, `docs/plans/303-open-ended-adversarial-review-2026-05-15-selection-delete-contract-plan.md`, `docs/plans/304-open-ended-adversarial-review-2026-05-15-detail-view-commit-atomicity-plan.md`, `docs/plans/305-open-ended-adversarial-review-2026-05-15-owner-publication-path-contract-plan.md`, `docs/plans/306-open-ended-adversarial-review-2026-05-15-form-publication-replacement-lifecycle-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/301-open-ended-adversarial-review-2026-05-15-owner-routing-plan.md`, `docs/plans/302-open-ended-adversarial-review-2026-05-15-action-dispatch-teardown-plan.md`, `docs/plans/303-open-ended-adversarial-review-2026-05-15-selection-delete-contract-plan.md`, `docs/plans/304-open-ended-adversarial-review-2026-05-15-detail-view-commit-atomicity-plan.md`, `docs/plans/305-open-ended-adversarial-review-2026-05-15-owner-publication-path-contract-plan.md`, `docs/plans/306-open-ended-adversarial-review-2026-05-15-form-publication-replacement-lifecycle-plan.md`
 
 ## Purpose
 
@@ -20,7 +20,7 @@
 
 - `docs/analysis/2026-05-15-open-ended-adversarial-review-01/summary.md` 记录的五个 live defects 仍然有效，但已不再由单一 umbrella execution plan 直接收口。
 - 旧版 Plan `289` 草稿曾同时拥有 dispatcher teardown、selected-set delete、detail-view commit atomicity、owner-renderer publication-path contract、form publication replacement lifecycle 五个不同 result surfaces。
-- 根据 `docs/plans/00-plan-authoring-and-execution-guide.md` 的单-surface owner 规则，这种 bundling 过宽，已由 Plan `301` 拆分并迁移到 `302`-`306`。
+- 根据 `docs/guides/plan-authoring-and-execution.md` 的单-surface owner 规则，这种 bundling 过宽，已由 Plan `301` 拆分并迁移到 `302`-`306`。
 
 ## Goals
 

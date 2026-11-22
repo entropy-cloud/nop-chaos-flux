@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-27
 > Source: `docs/backlog/audit-remediation-r2-roadmap.md` MR2.0（Dependencies MA3、MA4——MA3×18 全部 `done` 且 **P1 零立案**、MA4×5 全部 `done`，展开器解锁）；`docs/skills/test-first-implementation-prompt.md`（R 行 Skill 列）
-> Related: `docs/audits/arm2-index.md`（P1 追踪区 MA4 ×40 条在案）、`docs/plans/00-plan-authoring-and-execution-guide.md`（Rule 22/25 合并优先）、roadmap Cross-Cutting 4/5（展开与字母批预授权）/8（修复去重）/11（判别性测试纪律随行传递）
+> Related: `docs/audits/arm2-index.md`（P1 追踪区 MA4 ×40 条在案）、`docs/guides/plan-authoring-and-execution.md`（Rule 22/25 合并优先）、roadmap Cross-Cutting 4/5（展开与字母批预授权）/8（修复去重）/11（判别性测试纪律随行传递）
 > 先例：`docs/plans/711-audit-r2-mr1-structure-runtime-expander-plan.md`（MR1.0 同构展开器，closure audit approved——粒度裁定/去重对照/drift 径模式沿用）
 > 编号冲突注记：ARC 并发线 c11a30d48（2026-10-24 02:03）亦产出 `713-arc-g2d-inline-edit-design.md`——双 713 并存（文件名唯一可辨；本 plan 引用以 audit-r2 前缀/slug 为准，历史提交不改写）
 

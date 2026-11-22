@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-22
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.5；`missions/audit-remediation-r2.json`；方法论 `docs/skills/exploratory-e2e-testing-prompt.md` + `exploratory-contract-testing-prompt.md`（探针面）+ 工具消费（`audit:mutants` / `check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless` / `check:scanner-baselines`）；owner doc `docs/testing/e2e-standards.md` + `docs/testing/known-good-baselines.md`
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.5；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/exploratory-e2e-testing-prompt.md` + `exploratory-contract-testing-prompt.md`（探针面）+ 工具消费（`audit:mutants` / `check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless` / `check:scanner-baselines`）；owner doc `docs/testing/e2e-standards.md` + `docs/testing/known-good-baselines.md`
 > Related: matrix MA4 节（报告名模式 `*arm2-MA4.5-e2e-mutation-tests.md`）、`docs/audits/arm2-index.md`、MA4.1–4.4（先例 + 待消费线索：**P1-MA4.1-009 stryker config 裁决**、MA4.3 空壳 e2e〔kanban undo〕、MA4.4 断言级漂移〔note 37 词干〕与 trio pin 计数通胀、MA4.1 探针候选（P2-001 format validators 判别 + A-10/D-01 nested-regions 族）、validation 1.63% M0 登记）；`playwright.config.ts`（watch-only 机制 `E2E_EXCLUDE_WATCH_ONLY`）
 > 方法先例沿用（MA4.1–4.4）：`_tmp/arm2-ma45/` 中间件（收口清理）；零**入库**代码变更——stryker 重测与契约探针使用 `_tmp/` 下临时配置/文件（不提交），探针转正归 MR2；P1 注册前执行者 grep 复核；显式路径提交。
 

@@ -2,7 +2,7 @@
 
 > 调研日期: 2026-09-05
 > 源码位置: `~/sources/print/`（8 个项目）
-> 关联: `missions/web-print.json`、`docs/backlog/web-print-roadmap.md`（P0）、plan `docs/plans/2026-09-05-2304-1-web-print-p0-research-and-design-plan.md`
+> 关联: `docs/archive/missions-2026-11-22/web-print.json`、`docs/backlog/web-print-roadmap.md`（P0）、plan `docs/plans/2026-09-05-2304-1-web-print-p0-research-and-design-plan.md`
 > 方法: 每个项目由独立子 agent 只读调研源码后汇总；许可证结论以各仓库 LICENSE 文件实测为准
 
 ---

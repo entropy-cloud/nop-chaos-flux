@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-17-deep-audit-full/{19-error-propagation.md,summary.md}`, live code verification of `packages/flux-runtime/src/{form-runtime-owner.ts,form-runtime-validation.ts,runtime-action-helpers.ts}`, `docs/plans/343-deep-audit-2026-05-17-review-completion-and-owner-routing-plan.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/160-swallowed-exception-remediation-plan.md`, `docs/plans/331-deep-audit-2026-05-16-action-error-fidelity-and-debugger-observability-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/160-swallowed-exception-remediation-plan.md`, `docs/plans/331-deep-audit-2026-05-16-action-error-fidelity-and-debugger-observability-plan.md`
 
 ## Purpose
 

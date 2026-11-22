@@ -156,7 +156,7 @@ CodeStable 的 `roadmap/` 用于大需求事前规划：
 
 其中 `cs-feat-design` 起草 design 作为后续唯一输入，`cs-feat-impl` 按 design 顺序实现，`cs-feat-accept` 逐层对照 design 核对实现。
 
-AGE 模板中的 plan 不是 roadmap，也不是 feature design。大需求拆分在 AGE 模板中通常分布到 `docs/requirements/`、`docs/design/`、`docs/architecture/`、`docs/backlog/` 和必要时的 `docs/plans/`，而不是单个 roadmap 文件。`docs/plans/00-plan-authoring-and-execution-guide.md` 开头定义得很窄：
+AGE 模板中的 plan 不是 roadmap，也不是 feature design。大需求拆分在 AGE 模板中通常分布到 `docs/requirements/`、`docs/design/`、`docs/architecture/`、`docs/backlog/` 和必要时的 `docs/plans/`，而不是单个 roadmap 文件。`docs/guides/plan-authoring-and-execution.md` 开头定义得很窄：
 
 > `docs/plans/` is for non-trivial execution slices that need explicit scope, closure criteria, and proof.
 

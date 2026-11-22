@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-16-deep-audit-full/{04-state-ownership.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/294-deep-audit-2026-05-15-data-renderer-row-action-and-tree-contract-plan.md`, `docs/plans/313-open-ended-adversarial-review-2026-05-15-s2-table-rendering-integrity-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/294-deep-audit-2026-05-15-data-renderer-row-action-and-tree-contract-plan.md`, `docs/plans/313-open-ended-adversarial-review-2026-05-15-s2-table-rendering-integrity-plan.md`
 
 ## Purpose
 

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-18
-> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-0（P0，用户点名的两项 live 缺陷 + 表内同族清扫 + 台账建立）；`missions/final-maturity-audit.json` T0.1
+> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-0（P0，用户点名的两项 live 缺陷 + 表内同族清扫 + 台账建立）；`docs/archive/missions-2026-11-22/final-maturity-audit.json` T0.1
 > Related: `docs/plans/641-cross-roadmap-ur14-15-16-wave-d-bounded-plan.md`（completed，container 免包装先例——本计划沿用其判别测试先红后绿 + closure audit 独立收口纪律）
 
 ## Purpose

@@ -2,7 +2,7 @@
 
 > Created: 2026-11-02（用户指令：目前生成的复杂页面 UI/UX 设计远远达不到要求；查看 ~/app/nop-app-mall 的 mobile 前端样式，对每个复杂页面逐个排查，彻底修复显示并确保交互正确）
 > Status: **done**（2026-11-04 收口：U0-U9 全 done；U9 开放审计 round-1 Pass〔agent_0be03ec1，4 Minor 全处置〕+ round-2 复核确认〔agent_06ba0cfc〕+ closure audit approved〔agent_ba0ecee2〕。拟制期共识审查轨迹：agent_6bd768fd rounds 1-2、agent_6a96a31a rounds 3-4）
-> Mission: `missions/replication-ux-fidelity.json`（draft，随首 plan 启动转 active）
+> Mission: `docs/archive/missions-2026-11-22/replication-ux-fidelity.json`（draft，随首 plan 启动转 active）
 > 拟制与共识流程：`docs/skills/roadmap-and-mission-authoring-with-consensus-review.md`；结构遵循 `docs/backlog/00-roadmap-authoring-guide.md`
 > Sources:
 >
@@ -75,7 +75,7 @@
 
 ## 7. Phase Details
 
-> 每个工作项 = 一个 execution plan（U0 先行；U1-U5 可两批并行；U6-U9 串行）。plan 内 phase 划分、Exit Criteria、Failure Paths 按 `docs/plans/00-plan-authoring-and-execution-guide.md`；发现处置遵循 Anti-Slacking（live 缺陷不得降级 follow-up）。
+> 每个工作项 = 一个 execution plan（U0 先行；U1-U5 可两批并行；U6-U9 串行）。plan 内 phase 划分、Exit Criteria、Failure Paths 按 `docs/guides/plan-authoring-and-execution.md`；发现处置遵循 Anti-Slacking（live 缺陷不得降级 follow-up）。
 
 - **U0**：交付基准卡 + 方法定标 + 分组裁决。Exit：基准卡落档（mobile 族逐页对标卡 ≥3 页、令牌表、TSX 对照要点）；四 skill 分工表；U1-U5 plan 拆分与依赖图落档。
 - **U1**：mobile 族三页（最重差距面先行）。Exit：三页并排比对记录 + A-H 评分卡终态达标 + e2e 绿 + 修复 diff 清单。

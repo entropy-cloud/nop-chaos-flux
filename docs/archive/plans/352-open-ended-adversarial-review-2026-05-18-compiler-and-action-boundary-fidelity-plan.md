@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-18
 > Source: `docs/analysis/2026-05-18-open-ended-adversarial-review-02/round-01.md` (Findings 1, 2, 3), `docs/analysis/2026-05-18-open-ended-adversarial-review-02/round-02.md` (Findings 4, 8), `docs/analysis/2026-05-18-open-ended-adversarial-review-02/summary.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/350-open-ended-adversarial-review-2026-05-18-priority-remediation-plan.md`, `docs/architecture/action-algebra-formal-spec.md`, `docs/architecture/schema-file-validator.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/350-open-ended-adversarial-review-2026-05-18-priority-remediation-plan.md`, `docs/architecture/action-algebra-formal-spec.md`, `docs/architecture/schema-file-validator.md`
 
 ## Purpose
 

@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-17
 > Source: docs/analysis/2026-10-16-deep-audit-report.md §2（五路深审之架构漂移路，全部两侧比对证实）
-> Related: docs/plans/00-plan-authoring-and-execution-guide.md（Minimum Rule 14）；并发会话领地排除声明（xlang 域不涉本 plan）
+> Related: docs/guides/plan-authoring-and-execution.md（Minimum Rule 14）；并发会话领地排除声明（xlang 域不涉本 plan）
 
 ## Purpose
 

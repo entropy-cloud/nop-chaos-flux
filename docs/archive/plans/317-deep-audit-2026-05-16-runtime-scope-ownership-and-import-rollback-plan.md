@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-16-deep-audit-full/{07-lifecycle.md,19-error-fidelity.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/310-open-ended-adversarial-review-2026-05-15-s2-source-prop-lifecycle-plan.md`, `docs/plans/311-open-ended-adversarial-review-2026-05-15-s2-import-action-security-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/310-open-ended-adversarial-review-2026-05-15-s2-source-prop-lifecycle-plan.md`, `docs/plans/311-open-ended-adversarial-review-2026-05-15-s2-import-action-security-plan.md`
 
 ## Purpose
 

@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-24（R1 revised：Major-1 §4 定稿对齐 live 字段并写入默认值（并入 Major-2）、Minor-1 roadmap 暂定名措辞随 closure 回写、Minor-2 plan 改号 724、Minor-3 G5I 以真实 RendererContext 为准——全部采纳）
 > Source: `docs/backlog/arc-component-gap-roadmap.md` §5.1 G5 / §6 Wave 3 G5D / §7 G5D
-> Related: `docs/components/dropdown-button/design.md`（owner doc）、`missions/arc-component-gap.json`（commitFormat：`feat(arc-component-gap): <description>`）
+> Related: `docs/components/dropdown-button/design.md`（owner doc）、`docs/archive/missions-2026-11-22/arc-component-gap.json`（commitFormat：`feat(arc-component-gap): <description>`）
 
 ## Purpose
 

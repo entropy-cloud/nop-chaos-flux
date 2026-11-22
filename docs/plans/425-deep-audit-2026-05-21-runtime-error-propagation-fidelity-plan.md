@@ -171,7 +171,7 @@ Status Note: All in-scope retained findings `19-01` through `19-19` are landed w
 Closure Audit Evidence:
 
 - Reviewer / Agent: fresh independent closure audit on 2026-05-21 (`ses_1b5ff4e2dffewTvsmyE3lf6xJh` initial fail for closure-sync drift, then final pass after closure/text verification sync)
-- Evidence: re-checked `docs/plans/00-plan-authoring-and-execution-guide.md`, this plan, `docs/analysis/2026-05-20-deep-audit-full/19-error-propagation.md`, the landed code/tests/docs, and `docs/logs/2026/05-21.md`; no remaining in-scope `19-01` through `19-19` blocker remains, and final workspace `pnpm typecheck`, `pnpm build`, `pnpm lint`, and `pnpm test` all passed.
+- Evidence: re-checked `docs/guides/plan-authoring-and-execution.md`, this plan, `docs/analysis/2026-05-20-deep-audit-full/19-error-propagation.md`, the landed code/tests/docs, and `docs/logs/2026/05-21.md`; no remaining in-scope `19-01` through `19-19` blocker remains, and final workspace `pnpm typecheck`, `pnpm build`, `pnpm lint`, and `pnpm test` all passed.
 
 Follow-up:
 

@@ -2,7 +2,7 @@
 
 ## 第 1 轮（初审）
 
-本维度复核后存在 3 项可报告问题，均为 `docs/plans/` live 文件与 `docs/plans/00-plan-authoring-and-execution-guide.md` 的明确格式或闭环要求不一致。
+本维度复核后存在 3 项可报告问题，均为 `docs/plans/` live 文件与 `docs/guides/plan-authoring-and-execution.md` 的明确格式或闭环要求不一致。
 
 ### [维度16-01] Plan 132 已标 `completed`，但仍保留 deferred phase 与未勾选 closure/checklist 项
 

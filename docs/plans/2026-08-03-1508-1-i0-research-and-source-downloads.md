@@ -13,7 +13,7 @@
 
 ## Current Baseline
 
-- mission 已立项（2026-08-03）：`missions/industrial-hmi.json` + roadmap（17 阶段 I0–I16，4 个固定 review gate I1/I3/I7/I12）。
+- mission 已立项（2026-08-03）：`docs/archive/missions-2026-11-22/industrial-hmi.json` + roadmap（17 阶段 I0–I16，4 个固定 review gate I1/I3/I7/I12）。
 - 范围已人审确认（讨论文件 §八）：LeaferJS（leafer-ui）底座 + 自研组态语义层；双轨数据模型（组态内点表 + flux 表达式桥接）；单容器 type `scada-canvas`；性能验收对标官方基准档（10 万图元 ≥45fps / 首屏 <2s / 内存 ≤320MB / 1 万点刷新 <200ms）——**数值官方自报，待本计划校准**。
 - 调研下载目录 `~/sources/industrial-hmi-research/` **尚不存在**（2026-08-03 验证）。
 - `docs/analysis/industrial-hmi/` 与 `docs/components/industrial-hmi/` **尚不存在**——本计划创建前者（调研报告），后者留给 I2。

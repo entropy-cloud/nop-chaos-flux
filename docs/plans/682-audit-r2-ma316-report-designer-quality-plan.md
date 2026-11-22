@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-20
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.16；`missions/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.16；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA3 节、`docs/audits/arm2-index.md`、MA1.8（C9 结构面已审）、MA2.4（C9 运行时正确性已审——core-dispatch popAndRebuild 单源与 cx18 shape-pin 已验）、MA3.1 P3-003（WARN 登记机制 family）、owner doc `docs/architecture/report-designer/design.md` + `renderer-runtime.md`
 
 ## Purpose

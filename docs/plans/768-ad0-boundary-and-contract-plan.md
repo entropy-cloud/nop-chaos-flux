@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-27
-> Source: `docs/backlog/ai-debugger-copilot-roadmap.md` AD-0 work item；mission `missions/ai-debugger-copilot.json`；用户指令（2026-10-27 会话）：执行 ai-debugger-copilot-roadmap 直至彻底完成、每工作项按 plan guide 拟计划、每计划完成后自动提交——该指令构成路线图 Rule 9 结构性门控（AD-1 建包 / AD-3 seam / AD-4 应用路径）的事前人工确认
+> Source: `docs/backlog/ai-debugger-copilot-roadmap.md` AD-0 work item；mission `docs/archive/missions-2026-11-22/ai-debugger-copilot.json`；用户指令（2026-10-27 会话）：执行 ai-debugger-copilot-roadmap 直至彻底完成、每工作项按 plan guide 拟计划、每计划完成后自动提交——该指令构成路线图 Rule 9 结构性门控（AD-1 建包 / AD-3 seam / AD-4 应用路径）的事前人工确认
 > Related: `docs/plans/767-d1-tooling-gates-plan.md`（另一队列 deep-audit D 组，无依赖关系）
 
 ## Purpose

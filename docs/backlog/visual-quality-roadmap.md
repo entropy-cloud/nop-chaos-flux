@@ -2,7 +2,7 @@
 
 > Last Updated: 2026-09-22
 > Source: `docs/analysis/2026-09-15-visual-quality-deep-survey.md`（五路并行证据化普查，已经独立子 agent 逐条核实勘误）、`docs/analysis/ui-review/D2-closure.md`（§2.2 open candidates）、`docs/backlog/audit-followups-2026-08-11-1929.md` / `audit-followups-2026-08-28-1659.md`（未清池）、`docs/bugs/166`（open）
-> Mission: `missions/visual-quality.json`（model glm-5.3-flash / variant max）
+> Mission: `docs/archive/missions-2026-11-22/visual-quality.json`（model glm-5.3-flash / variant max）
 > 状态: active —— 已通过独立子 agent 三轮审查并达成共识（0 Blocker / 0 Major，见文末 Review Record）；work item 待逐个拟 plan（plan 通过 draft review 后 `todo` → `planned`）
 
 ## Purpose

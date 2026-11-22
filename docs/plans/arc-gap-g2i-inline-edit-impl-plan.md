@@ -4,7 +4,7 @@
 > Last Reviewed: 2026-10-31
 > Last Reviewed: 2026-10-31
 > Source: `docs/backlog/arc-component-gap-roadmap.md` §5.1 G2 / §6 Wave 2 G2I / §7 G2I（roadmap work item G2I，依赖 G2D `done`）
-> Related: `docs/plans/arc-gap-g2d-inline-edit-design-plan.md`（completed——契约唯一事实源）、`missions/arc-component-gap.json`（commitFormat：`feat(arc-component-gap): <description>`）
+> Related: `docs/plans/arc-gap-g2d-inline-edit-design-plan.md`（completed——契约唯一事实源）、`docs/archive/missions-2026-11-22/arc-component-gap.json`（commitFormat：`feat(arc-component-gap): <description>`）
 
 ## Purpose
 

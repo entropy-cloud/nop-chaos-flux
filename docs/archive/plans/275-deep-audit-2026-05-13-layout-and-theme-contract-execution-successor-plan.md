@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-13
-> Source: `docs/plans/264-deep-audit-2026-05-13-layout-contract-and-theme-boundary-successor-plan.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-06-10.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/plans/264-deep-audit-2026-05-13-layout-contract-and-theme-boundary-successor-plan.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-06-10.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

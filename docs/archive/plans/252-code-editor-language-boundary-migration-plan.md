@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-12
 > Source: `docs/components/code-editor/design.md`, `packages/flux-code-editor/src/code-editor-renderer.tsx`, `packages/flux-code-editor/src/extensions/base.ts`, `docs/plans/231-source-substrate-and-code-editor-convergence-plan.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/231-source-substrate-and-code-editor-convergence-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/231-source-substrate-and-code-editor-convergence-plan.md`
 
 ## Purpose
 
@@ -143,7 +143,7 @@ Exit Criteria:
 
 ## Closure Gates
 
-> **关闭条件**：只有本 section 所有条目以及每个 Phase 的 Exit Criteria 全部勾选为 `[x]` 后，才能将 `Plan Status` 改为 `completed`。关闭流程详见 `docs/plans/00-plan-authoring-and-execution-guide.md`。
+> **关闭条件**：只有本 section 所有条目以及每个 Phase 的 Exit Criteria 全部勾选为 `[x]` 后，才能将 `Plan Status` 改为 `completed`。关闭流程详见 `docs/guides/plan-authoring-and-execution.md`。
 
 - [x] Single `code-editor` renderer/type ownership remains intact; no parallel `sql-editor` or `expression-editor` contract was introduced.
 - [x] All in-scope renderer/module boundary drifts are fixed.

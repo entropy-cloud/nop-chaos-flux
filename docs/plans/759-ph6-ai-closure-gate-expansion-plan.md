@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-26
-> Source: `docs/backlog/platform-hardening-roadmap.md` PH-6（B 组收口；依赖 PH-5 ✓）；mission `missions/platform-hardening-b.json`
+> Source: `docs/backlog/platform-hardening-roadmap.md` PH-6（B 组收口；依赖 PH-5 ✓）；mission `docs/archive/missions-2026-11-22/platform-hardening-b.json`
 > Related: plan `757`（原语 + AL 规则 id 预留）、plan `758`（Deferred：stamp → `runWithExitResets`；④ `?.(` 盲区）；`docs/audits/ai-invariants/invariant-catalog.md`（⑧/⑨ 族）
 
 ## Purpose

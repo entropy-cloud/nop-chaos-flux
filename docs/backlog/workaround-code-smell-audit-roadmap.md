@@ -1,7 +1,7 @@
 # 临时方案与坏味道逐模块审计路线图（Workaround & Code-Smell Audit Roadmap）
 
 > 最后更新：2026-10-10（拟制）
-> 按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 流程产出；配套 mission：`missions/workaround-code-smell-audit.json`
+> 按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 流程产出；配套 mission：`docs/archive/missions-2026-11-22/workaround-code-smell-audit.json`
 > 来源：`docs/skills/workaround-code-smell-audit-prompt.md`（2026-10-10 新立的临时方案/重复代码/坏味道审计方法）+ 2026-10-10 用户要求"对每个模块都使用该提示词仔细审计，生成审计报告，据报告拟制修改计划进行修正"
 > 先例：`docs/backlog/component-audit-roadmap.md`（逐组件审计+自动修复闭环、CX-n 共性机制）、`docs/backlog/interaction-state-quality-roadmap.md`（分批战役、台账、先红后绿）
 
@@ -79,7 +79,7 @@
 | 废弃/清理流程            | `docs/skills/deprecated-feature-cleanup.md`                                                                                                | 转正临时层（I 类）删除时走 `@deprecated` + 文档记录在先流程                                                        |
 | 既有静态门禁（线索源）   | `pnpm check:audit-*` 族（suspects / async-failure-paths / hardcoded-type-dispatch 等，live 16 项，见基线节）、`check:oversized-code-files` | 输出作候选线索源；已登记 pre-existing 红不重复立案，但可被本审计升级定性                                           |
 | git 考古                 | `git log -L` / `git blame -L`                                                                                                              | 临时方案出生 commit 与出口状态溯源（prompt §5 第 3 步）                                                            |
-| 计划生命周期             | `docs/plans/00-plan-authoring-and-execution-guide.md`、`missions/workaround-code-smell-audit.json`                                         | draft review / closure audit 纪律与 mission 驱动                                                                   |
+| 计划生命周期             | `docs/guides/plan-authoring-and-execution.md`、`docs/archive/missions-2026-11-22/workaround-code-smell-audit.json`                                         | draft review / closure audit 纪律与 mission 驱动                                                                   |
 | 保护区域与授权           | `docs/context/ai-autonomy-policy.md` + mission description                                                                                 | 保护区代码变更授权与结构性重构人工确认边界                                                                         |
 
 ## 自动修复机制（Auto-Remediation Contract）
@@ -185,7 +185,7 @@ graph TD
 
 ## Rule
 
-1. 每个工作项一个 plan，plan `> Source:` 指向本表对应行 + `docs/skills/workaround-code-smell-audit-prompt.md`；plan 遵循 `docs/plans/00-plan-authoring-and-execution-guide.md`（含 Test Strategy 档位声明：批内修复均属"必须自动化"档）。
+1. 每个工作项一个 plan，plan `> Source:` 指向本表对应行 + `docs/skills/workaround-code-smell-audit-prompt.md`；plan 遵循 `docs/guides/plan-authoring-and-execution.md`（含 Test Strategy 档位声明：批内修复均属"必须自动化"档）。
 2. 状态流转只有两条边：独立 draft review pass → `planned`；独立 closure audit pass → `done`。draft review 与 closure audit 均由独立子 agent（fresh session）执行，executor 不得自审自批。
 3. 本 roadmap / mission 的每次结构性修订（新增/删除/重排工作项，CX-n 预授权插入除外）经独立共识审查（`roadmap-and-mission-authoring-with-consensus-review.md` 步骤 4）。
 4. 提交格式：`fix(workaround-audit): <description>`；closure 回写与证据同 commit（plan guide 回写同 commit 纪律）。

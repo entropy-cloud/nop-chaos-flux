@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-20
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.3；`missions/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.3；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA3 节、`docs/audits/arm2-index.md`、MA1.2（C2 结构面已审）、MA2.1（C2 运行时正确性已审——本项质量面独立取证）、MA3.1 P3-003（WARN 未登记机制——family 信号）、MA3.2 P3-003（跨包克隆家族批——归族信号）、owner doc `docs/architecture/renderer-runtime.md` + `flux-runtime-module-boundaries.md`
 
 ## Purpose

@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-20
 > Source: `docs/analysis/2026-05-20-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md,round-05.md,round-06.md,round-07.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`, `docs/plans/399-deep-audit-2026-05-19-compiler-diagnostic-fidelity-plan.md`, `docs/plans/402-deep-audit-2026-05-19-cross-package-i18n-alignment-plan.md`, `docs/plans/405-ux-audit-2026-05-19-remediation-plan.md`, `docs/plans/408-open-ended-adversarial-review-2026-05-19-supported-e2e-truthfulness-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`, `docs/plans/399-deep-audit-2026-05-19-compiler-diagnostic-fidelity-plan.md`, `docs/plans/402-deep-audit-2026-05-19-cross-package-i18n-alignment-plan.md`, `docs/plans/405-ux-audit-2026-05-19-remediation-plan.md`, `docs/plans/408-open-ended-adversarial-review-2026-05-19-supported-e2e-truthfulness-plan.md`
 
 ## Purpose
 

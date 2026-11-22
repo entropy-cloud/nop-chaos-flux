@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
 > Source: `docs/analysis/2026-05-14-deep-audit-batch1/{summary.md,02-module-responsibility.md,14-test-coverage.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

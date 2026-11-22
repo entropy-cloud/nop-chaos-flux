@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-18
 > Source: `docs/analysis/2026-05-18-open-ended-adversarial-review-01/{round-01.md,summary.md}`, live code verification of `packages/nop-debugger/src/{controller-component-inspector.ts,panel/use-inspect-mode.ts}`, `tests/e2e/{fixtures.ts,code-editor.spec.ts,debugger-meta-diagnostic.spec.ts}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/architecture/debugger-runtime.md`, `docs/testing/e2e-standards.md`, `docs/plans/347-deep-audit-2026-05-17-test-harness-isolation-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/architecture/debugger-runtime.md`, `docs/testing/e2e-standards.md`, `docs/plans/347-deep-audit-2026-05-17-test-harness-isolation-plan.md`
 
 ## Purpose
 

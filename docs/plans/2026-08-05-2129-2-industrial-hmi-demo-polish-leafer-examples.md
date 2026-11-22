@@ -147,7 +147,7 @@ Exit Criteria:
 
 - Classification: `out-of-scope improvement`
 - Why Not Blocking Closure: 编辑器实现按 `editor-initiation.md` 独立后继 mission 编排（roadmap 明示不在此 work item）；`leafer-examples` 页仅作为编辑器「直接复用 leafer-editor vs 自研」决策对照输入。
-- Successor Required: yes（编辑器 mission `missions/industrial-hmi-editor.json`）
+- Successor Required: yes（编辑器 mission `docs/archive/missions-2026-11-22/industrial-hmi-editor.json`）
 
 ## Non-Blocking Follow-ups
 
@@ -164,4 +164,4 @@ Closure Audit Evidence:
 
 Follow-up:
 
-- 无剩余 plan-owned 工作。编辑器交互按 `editor-initiation.md` 独立后继 mission（`missions/industrial-hmi-editor.json`）编排，不在本 work item。
+- 无剩余 plan-owned 工作。编辑器交互按 `editor-initiation.md` 独立后继 mission（`docs/archive/missions-2026-11-22/industrial-hmi-editor.json`）编排，不在本 work item。

@@ -111,7 +111,7 @@ AGE 模板定义了 8 级升级路径：prose → audit prompt → checklist →
 
 卷一任务单已有测试策略，卷三 §11.5 定义了三级测试策略档位（必须自动化 / 建议有测 / 不适用），并明确“改对外 API、路由或鉴权时不得选不适用”。nop-chaos-flux 原有 Bug Fix Test Coverage Rule，但此前没有全局测试策略档位。AGE 模板同样没有显式档位。
 
-**已落地改进**：在 `AGENTS.md` 的 Verification Checklist 之前增加 `## Test Strategy Tiers` 章节，并在 `docs/plans/00-plan-authoring-and-execution-guide.md` 的 plan template / drafting rules 中增加 `## Test Strategy` 三档声明。
+**已落地改进**：在 `AGENTS.md` 的 Verification Checklist 之前增加 `## Test Strategy Tiers` 章节，并在 `docs/guides/plan-authoring-and-execution.md` 的 plan template / drafting rules 中增加 `## Test Strategy` 三档声明。
 
 ### 4.2.1 技术图谱实现层缺口
 
@@ -389,7 +389,7 @@ AGE `docs/skills/` 的强项不是 runtime packaging，而是被安置在这个�
 
 | #   | 改进                                                                                  | 来源                          | 落地点                                                | 优先级 | 状态      |
 | --- | ------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------- | ------ | --------- |
-| 1   | 计划模板增加 `## Failure Paths` 可选章节                                              | 卷三 §11.4                    | `docs/plans/00-plan-authoring-and-execution-guide.md` | 高     | ✅ 已完成 |
+| 1   | 计划模板增加 `## Failure Paths` 可选章节                                              | 卷三 §11.4                    | `docs/guides/plan-authoring-and-execution.md` | 高     | ✅ 已完成 |
 | 2   | AGENTS.md 增加 `## Test Strategy Tiers` 章节                                          | 卷三 §11.5                    | `AGENTS.md`                                           | 高     | ✅ 已完成 |
 | 3   | AGENTS.md 增加 `## Collaboration Discipline` 章节                                     | 卷三 §14                      | `AGENTS.md`                                           | 中     | ✅ 已完成 |
 | 4   | AGE 方法论文档增加时间尺度分离的理论说明                                              | §4.3 分析                     | `docs/articles/` 或 AGE 模板                          | 低     | 待定      |

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-24
-> Source: `docs/analysis/2026-05-24-open-ended-adversarial-review-01/round-01.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-24-open-ended-adversarial-review-01/round-01.md`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/433-open-ended-adversarial-review-2026-05-23-report-designer-host-projection-and-manifest-plan.md`, `docs/plans/436-open-ended-adversarial-review-2026-05-24-contract-and-host-truthfulness-routing-plan.md`
 
 ## Purpose

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-19
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA1.8；`missions/audit-remediation-r2.json`；方法论 `deep-audit-prompts.md`（附录 A）+ `flux-component-design-review-prompt.md` + `architecture-deepening-review-prompt.md`
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA1.8；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `deep-audit-prompts.md`（附录 A）+ `flux-component-design-review-prompt.md` + `architecture-deepening-review-prompt.md`
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA1 节、`docs/audits/arm2-index.md`、MA1.1–MA1.7 plan 654–660（复用口径：逐边法/knip **路径段匹配**（word-editor≠editor-core 教训）/BEM 清点法/marker 盲区注记/P0 六类模板——不预载 finding）、owner doc `flux-runtime-module-boundaries.md` + `report-designer/design.md` + `renderer-markers-and-selectors.md`
 
 ## Purpose

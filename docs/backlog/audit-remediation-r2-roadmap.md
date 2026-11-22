@@ -3,7 +3,7 @@
 > 按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出（线性 roadmap 选型，理由见 Purpose）；方法论母本：`docs/skills/audit-remediation-roadmap-authoring-prompt.md`
 > Last Updated: 2026-10-19
 > Source: 2026-10-19 用户指令——"写一个审计 roadmap，这是一个彻底的审计和修复，不要考虑历史上已经审计发现的问题……就把它当作是一个新的项目来审计，包括各种角度以及开放式的审计，参考 docs/skills 下的各种历史上积累的审计经验。包含且不限于功能、性能、美观、易用性等。"
-> Mission: `missions/audit-remediation-r2.json`
+> Mission: `docs/archive/missions-2026-11-22/audit-remediation-r2.json`
 > 状态: **active**（2026-10-19 共识审查 3 轮通过，见文末 Review Record）——执行队列已开放，M0 可立即立项
 
 ## Purpose

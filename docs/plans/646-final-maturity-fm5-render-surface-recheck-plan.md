@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-18
-> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-5；`missions/final-maturity-audit.json` T3.1；口径 = `docs/skills/visual-page-quality-inspection-prompt.md`（页面走查）+ `docs/skills/ux-design-pattern-audit-prompt.md`（源码侧叠加）
+> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-5；`docs/archive/missions-2026-11-22/final-maturity-audit.json` T3.1；口径 = `docs/skills/visual-page-quality-inspection-prompt.md`（页面走查）+ `docs/skills/ux-design-pattern-audit-prompt.md`（源码侧叠加）
 > Related: `docs/backlog/visual-quality-r2-roadmap.md`（R2 收官 2026-09-24，done）；`docs/audits/visual-quality-r2/`（基建：inventory/ledger/capture 命令）；`docs/plans/643-final-maturity-fm2-code-quality-audit-plan.md`（分片执行先例）
 
 ## Purpose

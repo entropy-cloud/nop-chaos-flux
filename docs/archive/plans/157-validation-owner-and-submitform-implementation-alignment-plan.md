@@ -15,7 +15,7 @@
 
 ## Current Baseline
 
-- `docs/index.md`、`docs/architecture/README.md`、`docs/plans/00-plan-authoring-and-execution-guide.md` 一致要求：`docs/architecture/` 只保存最新设计基线，不应长期混写 `Current vs Target`。
+- `docs/index.md`、`docs/architecture/README.md`、`docs/guides/plan-authoring-and-execution.md` 一致要求：`docs/architecture/` 只保存最新设计基线，不应长期混写 `Current vs Target`。
 - `docs/plans/155-architecture-owner-doc-convergence-plan.md` 已收口其 scoped owner-doc drift，并修复了 CRUD 对 `$form.values` 的明确 contract violation。
 - 在重新核对 `packages/flux-core/src/types/actions.ts`、`packages/flux-action-core/src/action-dispatcher/built-in-actions.ts`、`packages/flux-runtime/src/action-adapter.ts` 后，可确认 `submitForm` 当前 live contract 是“需要 `ctx.form` 的语义型 submit command”，而不是 `args: ApiSchema` payload action；旧的 `submitForm -> args` 结论应视为过度机械套用 `ajax` 收敛规则的历史残留，不再作为本计划目标。
 - `docs/plans/135-non-form-validation-scope-and-owner-boundary-implementation-plan.md` 已落地 page-owned root 作为第一个 non-form validation owner family，但 `docs/architecture/form-validation.md` 仍显式保留多处 target/live split，核心原因是以下语义尚未完整落地：

@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
 > Source: `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`, `docs/plans/267-deep-audit-2026-05-13-priority-remediation-plan.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/266-deep-audit-2026-05-13-async-lifecycle-owner-successor-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/266-deep-audit-2026-05-13-async-lifecycle-owner-successor-plan.md`
 
 ## Purpose
 

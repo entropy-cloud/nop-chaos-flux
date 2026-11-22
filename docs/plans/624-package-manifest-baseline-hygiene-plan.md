@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-17
 > Source: docs/analysis/2026-10-16-deep-audit-report.md §4/§3-B5（依赖卫生 + 基线收缩）
-> Related: scripts/baselines/knip-baseline.json、scripts/baselines/scanner-baselines.json、docs/plans/00-plan-authoring-and-execution-guide.md
+> Related: scripts/baselines/knip-baseline.json、scripts/baselines/scanner-baselines.json、docs/guides/plan-authoring-and-execution.md
 
 ## Purpose
 

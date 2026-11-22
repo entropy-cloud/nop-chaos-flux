@@ -4,7 +4,7 @@
 > Status: **active**（2026-10-22 经用户执行指令激活——指令即 §11 激活前置条件 2 的人确认；详见 §11）
 > **closed**（2026-10-24 全表 14/14 work item done——G7I 为末项，CC2 门禁经用户批准解除后落地。本文转入归档态，状态区不再演化。）
 > 拟制与共识流程：`docs/skills/roadmap-and-mission-authoring-with-consensus-review.md`
-> Mission: `missions/arc-component-gap.json`
+> Mission: `docs/archive/missions-2026-11-22/arc-component-gap.json`
 > Sources:
 >
 > - Arc 对照分析（2026-10-21，live 实测）：`~/sources/arc-library`（`registry/components` 116 项、`registry/blocks` 18 项）↔ flux 154 个注册 renderer type（15 个 `flux-renderers-*` 包 152 + `code-editor`/`xlang-debug-editor` 相邻注册 2）
@@ -28,7 +28,7 @@
 
 本文承接 Arc（React 组件库）与 flux（低代码 schema 渲染器体系）的组件体系对照结论，把"值得补充的控件"固化为可追踪、可恢复、可闭环的执行队列：每个入选控件拆 **Design → Implement 两个 work item**（先设计、后实现），每个候选在 §5 给出**必要性分析**与**整体一致性分析**并落到 `立项 / 已登记指针 / 拒绝` 三选一裁决。
 
-本文是编排层，不是 execution plan、不是设计文档：控件契约看 `docs/components/<type>/design.md`；retention 决策看 matrix；编写与状态规则见 `docs/backlog/00-roadmap-authoring-guide.md`；plan 生命周期见 `docs/plans/00-plan-authoring-and-execution-guide.md`。
+本文是编排层，不是 execution plan、不是设计文档：控件契约看 `docs/components/<type>/design.md`；retention 决策看 matrix；编写与状态规则见 `docs/backlog/00-roadmap-authoring-guide.md`；plan 生命周期见 `docs/guides/plan-authoring-and-execution.md`。
 
 闭环规则：AI 读 §2 取第一个 `todo`（按表序，不重排）→ 起草 plan（`> Source:` 指向本文行）→ 独立草案审查 → 执行 → 独立 closure audit → 回写 `done` → 下一项。结构性变化（增删/重排工作项）由人裁决，AI 只标注 flag。
 

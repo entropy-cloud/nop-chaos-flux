@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-22
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.2；`missions/audit-remediation-r2.json`；方法论 `docs/skills/complex-component-display-operability-audit-prompt.md` + `docs/skills/interaction-state-audit-prompt.md`（A–G × V1–V7 × 每页五步 × §6 必测序列）；owner doc `docs/architecture/renderer-runtime.md`（roadmap Owner Doc 列）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.2；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/complex-component-display-operability-audit-prompt.md` + `docs/skills/interaction-state-audit-prompt.md`（A–G × V1–V7 × 每页五步 × §6 必测序列）；owner doc `docs/architecture/renderer-runtime.md`（roadmap Owner Doc 列）
 > Related: matrix MA5 节（报告名模式 `*arm2-MA5.2-scheduling-walkthrough.md`）、`docs/audits/arm2-index.md`、MA4.3 报告（**待消费线索，非预载**：P1-MA4.3-007 gantt undo push 接线零执行、P1-MA4.3-009 kanban Ctrl+Z 链 + 空壳 e2e、P1-MA4.3-006 kanban WIP 旁路、P1-MA4.3-008 calendar 换位提交零贯通）、MA4.5 报告（Round B B-01/B-02 复核；perf 数值基线：gantt/kanban idle 60fps）、MA5.1 方法与机制先例（plan 690）
 > 方法先例沿用：`_tmp/arm2-ma52/` 中间件（收口清理）；零**入库**代码变更（P0 即时通道除外）；P1 注册前执行者 live 复核；显式路径提交，并发线文件不入 stage
 

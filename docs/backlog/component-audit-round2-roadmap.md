@@ -5,7 +5,7 @@
 > 驱动方：第一轮 `docs/backlog/component-audit-roadmap.md`（C0–C9 + CX-1..CX-12 + CR/CV/CG 全部 `done`，113 卡 closed）与 `docs/audits/component-audit-checklist.md` v2
 > 本路线图 = **post-closure 第二轮**：模式族回扫 + 4 个 host 大面逐面审计 + P3/残余裁决
 > 细则：`docs/audits/component-audit-checklist.md`（18 维清单 v2 + 审计卡模板 v2 + 裁决规则）；host 大面审计卡模板（D0 定义，18 维降维 + designer 特有维度）
-> Mission：`missions/component-audit-round2.json`（授权范围与自动修复机制见该文件 description；industrial-hmi 分支不在本轮范围）
+> Mission：`docs/archive/missions-2026-11-22/component-audit-round2.json`（授权范围与自动修复机制见该文件 description；industrial-hmi 分支不在本轮范围）
 
 ## 目的
 
@@ -14,7 +14,7 @@
 1. **门禁漂移回扫**：第一轮最大的沉淀物是 12+ 个 `check:audit-*` 工具门禁；第二轮先重跑全部门禁 + 对 CV 之后新增代码做模式族回扫（事件 ctx / reaction 接线 / scope 生命周期 / i18n 硬编码），成本低、命中率高。
 2. **P3 裁决与残余收口**：113 卡 149 条 P3 backlog 未经逐条裁决；`@reserved` 契约与 6 条 watch-only e2e 长期悬挂。
 3. **4 个 host 大面逐面审计**：flow-designer / spreadsheet / report-designer / word-editor（8 个包）从未有逐面审计卡（M 轮 MA1.4/MA3.3/MA4.3/MA5.1 为包簇级，非逐面）；它们只被 08-06/08-07 的零散 P2 触碰过。
-4. **自动修复 + closure 门禁**沿用第一轮纪律（审计→自动修复→验证→closure，closure 由独立 fresh session 执行）——**自动修复机制与 CX-n 共性插入纪律沿用第一轮 roadmap `docs/backlog/component-audit-roadmap.md`「自动修复机制」节（§1–§7），本轮编号自 CX-13 起**；mission 授权与范围见 `missions/component-audit-round2.json`。
+4. **自动修复 + closure 门禁**沿用第一轮纪律（审计→自动修复→验证→closure，closure 由独立 fresh session 执行）——**自动修复机制与 CX-n 共性插入纪律沿用第一轮 roadmap `docs/backlog/component-audit-roadmap.md`「自动修复机制」节（§1–§7），本轮编号自 CX-13 起**；mission 授权与范围见 `docs/archive/missions-2026-11-22/component-audit-round2.json`。
 
 ## Work Item Status
 

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-27
-> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-7；`docs/audits/final-maturity-audit/ledger.md` FM-018；`missions/final-maturity-audit.json` T4.2
+> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-7；`docs/audits/final-maturity-audit/ledger.md` FM-018；`docs/archive/missions-2026-11-22/final-maturity-audit.json` T4.2
 > Related: `packages/flux-core/src/types/renderer-core.ts:91`（RendererRenderOutput=unknown）；49 个渲染器文件本地 asReactNode shim（163 处引用）；plan 649（FM-6 首批先例：批量机械清扫 + 判别纪律）
 
 ## Purpose

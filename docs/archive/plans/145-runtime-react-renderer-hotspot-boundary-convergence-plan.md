@@ -234,7 +234,7 @@ Status Note: Plan 145 can close because the live repo now shows all six phases l
 Closure Audit Evidence:
 
 - Reviewer / Agent: independent general subagent
-- Evidence: `task_id ses_235f82372ffeNrcYm8Fd1AFzcc` re-audited the live repo against `docs/plans/00-plan-authoring-and-execution-guide.md`, confirmed Phases 1-4 were already closed, flagged the missing Phase 5 doc sync and unnamed `object-field` successor-plan reference, and those closure blockers were resolved before final plan closure.
+- Evidence: `task_id ses_235f82372ffeNrcYm8Fd1AFzcc` re-audited the live repo against `docs/guides/plan-authoring-and-execution.md`, confirmed Phases 1-4 were already closed, flagged the missing Phase 5 doc sync and unnamed `object-field` successor-plan reference, and those closure blockers were resolved before final plan closure.
 
 Follow-up:
 

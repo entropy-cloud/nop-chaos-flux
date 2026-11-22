@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
 > Source: `scripts/scan-jsdom-usage.mjs` 扫描结果，`dom-perf-test/benchmark.mjs` 性能基准
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

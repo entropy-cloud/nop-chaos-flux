@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-23
-> Source: `docs/analysis/2026-05-23-deep-audit-full/summary.md`, `docs/analysis/2026-05-23-deep-audit-full/02-module-responsibility.md`, `docs/analysis/2026-05-23-deep-audit-full/05-reactive-precision.md`, `docs/analysis/2026-05-23-deep-audit-full/10-styling.md`, `docs/analysis/2026-05-23-deep-audit-full/14-test-coverage.md`, `docs/analysis/2026-05-23-deep-audit-full/16-doc-code-consistency.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-23-deep-audit-full/summary.md`, `docs/analysis/2026-05-23-deep-audit-full/02-module-responsibility.md`, `docs/analysis/2026-05-23-deep-audit-full/05-reactive-precision.md`, `docs/analysis/2026-05-23-deep-audit-full/10-styling.md`, `docs/analysis/2026-05-23-deep-audit-full/14-test-coverage.md`, `docs/analysis/2026-05-23-deep-audit-full/16-doc-code-consistency.md`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/393-deep-audit-2026-05-19-spreadsheet-shell-styling-scope-plan.md`, `docs/plans/397-deep-audit-2026-05-19-owner-doc-alignment-plan.md`, `docs/plans/427-deep-audit-2026-05-21-truthfulness-doc-routing-and-naming-baseline-plan.md`
 
 ## Purpose

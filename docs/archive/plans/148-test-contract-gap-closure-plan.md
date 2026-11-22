@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-27
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/analysis/2026-04-27-test-gap-audit-e2e-vs-contract.md`, live repo audit of `packages/theme-tokens`, `packages/tailwind-preset`, `packages/ui`, `tests/e2e`, `apps/playground/src/pages/performance-table-page.tsx`, `apps/playground/src/pages/flow-designer-page.tsx`, `apps/playground/src/pages/word-editor-page.tsx`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/analysis/2026-04-27-test-gap-audit-e2e-vs-contract.md`, live repo audit of `packages/theme-tokens`, `packages/tailwind-preset`, `packages/ui`, `tests/e2e`, `apps/playground/src/pages/performance-table-page.tsx`, `apps/playground/src/pages/flow-designer-page.tsx`, `apps/playground/src/pages/word-editor-page.tsx`
 > Related: `docs/analysis/2026-04-17-deep-audit/14-test-coverage-quality.md`, `docs/plans/143-unit-test-coverage-80-percent-target-plan.md`
 
 ## Purpose

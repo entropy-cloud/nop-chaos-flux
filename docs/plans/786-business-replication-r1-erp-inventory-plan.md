@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-30
 > Source: `docs/backlog/business-page-replication-roadmap.md` §2 M1-R1
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`；后续 R4 矩阵、M2-D2 设计
+> Related: `docs/guides/plan-authoring-and-execution.md`；后续 R4 矩阵、M2-D2 设计
 
 ## Purpose
 

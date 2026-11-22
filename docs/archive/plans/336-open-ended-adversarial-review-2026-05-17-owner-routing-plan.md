@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-17-open-ended-adversarial-review-01/{round-01.md,round-02.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/239-schema-within-prop-custom-field-compilation-plan.md`, `docs/plans/296-deep-audit-2026-05-15-public-css-slot-and-facade-contract-plan.md`, `docs/plans/312-open-ended-adversarial-review-2026-05-15-s2-error-boundary-robustness-plan.md`, `docs/plans/330-deep-audit-2026-05-16-runtime-api-cache-identity-plan.md`, `docs/plans/337-open-ended-adversarial-review-2026-05-17-request-timeout-control-plan.md`, `docs/plans/338-open-ended-adversarial-review-2026-05-17-bundle-style-parity-plan.md`, `docs/plans/339-open-ended-adversarial-review-2026-05-17-formula-single-quote-escape-plan.md`, `docs/plans/340-open-ended-adversarial-review-2026-05-17-surface-error-isolation-plan.md`, `docs/plans/341-open-ended-adversarial-review-2026-05-17-custom-field-compile-failure-semantics-plan.md`, `docs/plans/342-open-ended-adversarial-review-2026-05-17-api-cache-bounded-key-collision-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/239-schema-within-prop-custom-field-compilation-plan.md`, `docs/plans/296-deep-audit-2026-05-15-public-css-slot-and-facade-contract-plan.md`, `docs/plans/312-open-ended-adversarial-review-2026-05-15-s2-error-boundary-robustness-plan.md`, `docs/plans/330-deep-audit-2026-05-16-runtime-api-cache-identity-plan.md`, `docs/plans/337-open-ended-adversarial-review-2026-05-17-request-timeout-control-plan.md`, `docs/plans/338-open-ended-adversarial-review-2026-05-17-bundle-style-parity-plan.md`, `docs/plans/339-open-ended-adversarial-review-2026-05-17-formula-single-quote-escape-plan.md`, `docs/plans/340-open-ended-adversarial-review-2026-05-17-surface-error-isolation-plan.md`, `docs/plans/341-open-ended-adversarial-review-2026-05-17-custom-field-compile-failure-semantics-plan.md`, `docs/plans/342-open-ended-adversarial-review-2026-05-17-api-cache-bounded-key-collision-plan.md`
 
 ## Purpose
 
@@ -14,7 +14,7 @@ Split the six 2026-05-17 adversarial-review findings into single-surface owner p
 - `docs/analysis/2026-05-17-open-ended-adversarial-review-01/summary.md` records six findings across API runtime control, bundle CSS parity, formula parsing, surface error isolation, compiler failure semantics, and API cache key correctness.
 - Four findings are adjacent to already-closed plans rather than identical reopenings: bundle stylesheet parity is adjacent to Plan `296`, surface error isolation is a new adjacent error-boundary residual after the narrower Plan `312` closure, custom-field compile failure semantics is adjacent to Plan `239`, and bounded cache-key collision is adjacent to Plan `330`.
 - The remaining two findings (`OperationControlConfig.timeout` unwired and single-quoted string escape semantics) do not have a current single-surface owner plan on the live baseline.
-- Because the six findings touch unrelated packages and result surfaces, one bundled execution plan would violate the single-surface owner rule in `docs/plans/00-plan-authoring-and-execution-guide.md`.
+- Because the six findings touch unrelated packages and result surfaces, one bundled execution plan would violate the single-surface owner rule in `docs/guides/plan-authoring-and-execution.md`.
 
 ## Goals
 

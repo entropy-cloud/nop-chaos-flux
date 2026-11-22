@@ -95,5 +95,5 @@ graph TD
 ## Rule
 
 - 状态机与闭环遵循 `docs/backlog/00-roadmap-authoring-guide.md`（todo → planned → done；done 前置 = closure audit 通过）。
-- 每个 work item 立计划前先读 `docs/plans/00-plan-authoring-and-execution-guide.md`；同一 work item 的多能力合并且过宽才拆。
+- 每个 work item 立计划前先读 `docs/guides/plan-authoring-and-execution.md`；同一 work item 的多能力合并且过宽才拆。
 - AI 按本文件顺序取第一个 `todo` 执行，不改序、不新增工作项；结构性调整须人工确认。

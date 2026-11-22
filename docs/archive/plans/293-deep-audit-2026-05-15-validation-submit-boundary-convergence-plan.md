@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-16
 > Source: `docs/analysis/2026-05-15-deep-audit-full/{summary.md,06-async-safety.md,08-validation.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/281-deep-audit-2026-05-14-runtime-owner-lifecycle-validation-closure-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/281-deep-audit-2026-05-14-runtime-owner-lifecycle-validation-closure-plan.md`
 
 ## Purpose
 

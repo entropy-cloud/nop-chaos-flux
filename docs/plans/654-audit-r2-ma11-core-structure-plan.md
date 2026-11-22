@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-19
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA1.1；`missions/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（§A 架构与模块边界 + 通用审计口径 + 附录 A 输出格式）+ `docs/skills/architecture-deepening-review-prompt.md`（深化机会方法集）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA1.1；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（§A 架构与模块边界 + 通用审计口径 + 附录 A 输出格式）+ `docs/skills/architecture-deepening-review-prompt.md`（深化机会方法集）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA1 节、`docs/audits/arm2-index.md`、M0 plan 653（已收口）、owner doc `docs/architecture/flux-runtime-module-boundaries.md`
 
 ## Purpose

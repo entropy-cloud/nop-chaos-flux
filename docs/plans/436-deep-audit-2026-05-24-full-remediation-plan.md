@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-26
-> Source: `docs/analysis/2026-05-24-deep-audit-full/summary.md`, `docs/analysis/2026-05-24-deep-audit-full/*.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-24-deep-audit-full/summary.md`, `docs/analysis/2026-05-24-deep-audit-full/*.md`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/424-deep-audit-2026-05-20-remediation-routing-plan.md`, `docs/plans/431-deep-audit-2026-05-23-maintenance-surface-remediation-plan.md`
 
 ## Purpose

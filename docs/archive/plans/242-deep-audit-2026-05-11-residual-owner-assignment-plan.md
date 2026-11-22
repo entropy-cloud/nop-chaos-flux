@@ -20,7 +20,7 @@
   - `188` / `217` 已处理 earlier manifest hygiene slices，但未覆盖 05-11 新确认的完整 retained set。
   - `201` 已完成 surface-family runtime convergence，但未 owner `resolveSurfaceValidationPlan()` compile failure reporting / degrade semantics。
   - `227` 已关闭 05-07 safety/performance redlines，不拥有本次 05-11 retained runtime/flow residuals。
-- 根据 `docs/plans/00-plan-authoring-and-execution-guide.md`，当前最稳妥的收口方式不是再写一个 omnibus remediation plan，而是先冻结 owner assignment，再把 retained items 交给窄 successor plans。
+- 根据 `docs/guides/plan-authoring-and-execution.md`，当前最稳妥的收口方式不是再写一个 omnibus remediation plan，而是先冻结 owner assignment，再把 retained items 交给窄 successor plans。
 
 ## Goals
 

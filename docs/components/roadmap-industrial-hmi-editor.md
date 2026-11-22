@@ -2,7 +2,7 @@
 
 > 最后更新：2026-10-17（R7 编辑态包络人工确认通过（plan 632 UR-3）；E11 补登 Phase Status `done` + 审计卡状态勘误（plan 632 UR-2）；此前 2026-08-07：E10 M3 整体 gate pass-with-minors + mission 实现层收口）
 > 来源：`docs/components/industrial-hmi/editor-initiation.md`（I16.1 立项材料，2026-08-04 共识定稿）、`docs/components/roadmap-industrial-hmi.md`（前置 runtime mission，I0–I16 全部 done）、`docs/discussions/2026-08-03-industrial-hmi-scada-mission-scope-discussion.md`（§七 Q8 + §八 决策 1：编辑器后置为后继 mission）
-> Mission：`missions/industrial-hmi-editor.json`
+> Mission：`docs/archive/missions-2026-11-22/industrial-hmi-editor.json`
 > 目标：为 nop-chaos-flux 新增**工业组态（HMI/SCADA）配置编辑器**——基于 leafer-editor 插件底座（spike 验证后裁定）+ 自研组态语义适配层（属性面板 schema / 连线声明 / undo-redo diff 命令栈 / 工具箱 / 双态隔离），消费前置 runtime mission 的 10 个复用点（`editor-initiation.md §3` 全部 live 核对：引擎层 / ConfigAdapter nodeById / 图元注册表 / JSON 序列化 / 组件句柄 / sky 交互覆盖物 / 测试句柄 / 绑定动画引擎 / 事件派发链 / benchmark 基座），按 M1/M2/M3 三里程碑分期交付（编辑器工程量为运行时 3–5 倍，`editor-initiation.md §5.1` 工作量档位）
 
 ## 文档共识审查记录（本文件）
@@ -80,7 +80,7 @@ AI 或维护者读完本文即知哪些工作项未开始（`todo`）、已计�
 
 - 前置 runtime mission（I0–I16 全部 done）→ `docs/components/roadmap-industrial-hmi.md` + `packages/flux-renderers-industrial/` + 4 份 runtime 设计文档 + `apps/playground/src/pages/scada-*.tsx`
 - 立项入口（I16.1 done）→ `docs/components/industrial-hmi/editor-initiation.md`（v1，2026-08-04 共识定稿 2 轮）
-- 本 mission 配置 → `missions/industrial-hmi-editor.json`
+- 本 mission 配置 → `docs/archive/missions-2026-11-22/industrial-hmi-editor.json`
 - 本 roadmap（待 Round 1 共识审查）
 
 ### runtime 复用点（`editor-initiation.md §3` 全部 live 核对，2026-08-04）
@@ -289,7 +289,7 @@ flowchart TD
 ## Cross-Cutting
 
 - **文档共识审查（mandatory，覆盖全部 AI 编写的文档）**：本 mission 中 AI 编写的**所有文档**——设计文档（E2）、plan（`docs/plans/`）、review gate 结论（E1/E3/E6/E8/E10）、spike 报告（E0）、benchmark 报告、每日日志、讨论记录——定稿前必须由**独立子 agent（fresh session，不复用编写者上下文）反复审查改进直到达成共识**。
-  - **与既有审查体系的关系（不叠加）**：plan 的 draft review / closure audit（`docs/plans/00-plan-authoring-and-execution-guide.md`）不受本条款替代；review gate（E1/E3/E6/E8/E10）即对应阶段文档共识审查的**终轮复核**（如 E3.1 同时是 E2 设计文档共识审查的终轮），不再额外开一轮。
+  - **与既有审查体系的关系（不叠加）**：plan 的 draft review / closure audit（`docs/guides/plan-authoring-and-execution.md`）不受本条款替代；review gate（E1/E3/E6/E8/E10）即对应阶段文档共识审查的**终轮复核**（如 E3.1 同时是 E2 设计文档共识审查的终轮），不再额外开一轮。
   - **共识判据**：连续一轮独立审查产生 **0 个新增修正项**即达成共识。
   - **修正项裁决**：审查者的修正项要么采纳落地，要么作为「待定项」提交人工或推迟到下一 review gate 裁定；编写者不得单方拒绝。
   - **轮次上限**：同一文档共识循环 ≤3 轮；超限升级人工裁决。

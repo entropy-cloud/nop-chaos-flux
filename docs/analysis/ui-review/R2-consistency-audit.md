@@ -1,7 +1,7 @@
 # R2 — 全量 UI 一致性审查（owner doc）
 
 > Last Updated: 2026-08-29（**R2 收口 + R3 修复收口**：8 轮发现 + 独立复核 + 汇总 + R3 P0/P1 修复与 P2/P3 裁决全部完成；本文档为 R2 owner doc 终稿）
-> Mission: `missions/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（R2 产出文档 / R3 修复条目）
+> Mission: `docs/archive/missions-2026-11-22/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（R2 产出文档 / R3 修复条目）
 > Plan: `docs/plans/2026-08-28-1701-1-r2-consistency-audit.md`（R2）· `docs/plans/2026-08-29-0419-1-r3-consistency-p0p1-remediation.md`（R3）
 > 工作文件目录: `docs/analysis/ui-review/r2-audit/`（round-NN.md / review.md / summary.md / dedup-baseline.md / r3-p2-adjudication.md）
 

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-31
-> Source: `docs/audits/deep-audit-2026-10-31.md` §5（E2）；`docs/plans/00-plan-authoring-and-execution-guide.md` Closure Audit Rule
+> Source: `docs/audits/deep-audit-2026-10-31.md` §5（E2）；`docs/guides/plan-authoring-and-execution.md` Closure Audit Rule
 > Related: `docs/plans/arc-gap-g2i-inline-edit-impl-plan.md`、`docs/plans/640-cross-roadmap-ur13-edge-router-plan.md`；~~806~~（编号让位，本队列改号 820-825）
 
 ## Purpose

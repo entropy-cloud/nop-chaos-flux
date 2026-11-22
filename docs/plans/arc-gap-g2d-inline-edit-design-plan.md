@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-22
 > Source: `docs/backlog/arc-component-gap-roadmap.md` §5.1 G2 / §6 Wave 2 G2D / §7 G2D（roadmap work item G2D，`todo`）
-> Related: `missions/arc-component-gap.json`（commitFormat：`feat(arc-component-gap): <description>`）、G1D 先例 `docs/plans/arc-gap-g1d-password-strength-design-plan.md`
+> Related: `docs/archive/missions-2026-11-22/arc-component-gap.json`（commitFormat：`feat(arc-component-gap): <description>`）、G1D 先例 `docs/plans/arc-gap-g1d-password-strength-design-plan.md`
 
 ## Purpose
 

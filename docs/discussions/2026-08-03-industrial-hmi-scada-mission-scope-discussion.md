@@ -1,6 +1,6 @@
 # 2026-08-03 工业组态（HMI/SCADA）前端组件 mission 范围讨论
 
-> 状态：**已完成（2026-08-03 定稿）** —— 两轮 Q&A + 最终决策已达成，mission 已立项（`missions/industrial-hmi.json` + `docs/components/roadmap-industrial-hmi.md`）
+> 状态：**已完成（2026-08-03 定稿）** —— 两轮 Q&A + 最终决策已达成，mission 已立项（`docs/archive/missions-2026-11-22/industrial-hmi.json` + `docs/components/roadmap-industrial-hmi.md`）
 > 关联任务：为 `nop-chaos-flux` 新增工业组态前端组件能力（mission 立项）
 
 ## 文档共识审查记录（本文件）
@@ -24,7 +24,7 @@
 
 ## 二、AI 整理复述
 
-- **产物形态**：`missions/<name>.json` mission 配置 + `docs/backlog/` 下 roadmap（含设计回顾/修正 work item）+ 后续设计文档与实现。
+- **产物形态**：`docs/archive/missions-2026-11-22/<name>.json` mission 配置 + `docs/backlog/` 下 roadmap（含设计回顾/修正 work item）+ 后续设计文档与实现。
 - **技术定位**：工业组态画面渲染本质是「高性能 Canvas 2D 场景图 + 实时数据驱动 + 图元（symbol）库 + 交互/动画」；低代码层面需融入 flux 的 schema 驱动、scope 数据流、action/事件体系。
 - **候选差距**：项目现有 renderer 包（basic/content/layout/form/data/scheduling/ai/mobile）均为 DOM 渲染，尚无 Canvas 场景图渲染与工业图元能力——这是空白领域。
 
@@ -129,7 +129,7 @@
 6. **回顾机制**：roadmap 固定 4 个 review gate（I1/I3/I7/I12），每次由独立 agent 对照上游产物审查，可修正方向。
 7. **调研下载**：`~/sources/industrial-hmi-research/` 目录，6 组代表项目全量 clone + 浅调研补充项目。
 8. **产物**：
-   - `missions/industrial-hmi.json`
+   - `docs/archive/missions-2026-11-22/industrial-hmi.json`
    - `docs/components/roadmap-industrial-hmi.md`
    - 本讨论记录（`docs/discussions/2026-08-03-industrial-hmi-scada-mission-scope-discussion.md`）
    - 后续：调研报告 `docs/analysis/industrial-hmi/research-*.md`、设计文档 `docs/components/industrial-hmi/design-*.md`

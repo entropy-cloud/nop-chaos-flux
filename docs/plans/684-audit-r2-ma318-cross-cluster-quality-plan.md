@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-20
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.18；`missions/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.18；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA3 节、`docs/audits/arm2-index.md`、MA1.9（C10/C11/C12 结构面已审）、MA2.4（C11/C12 运行时正确性已验——xlang WS 调试链/print 错误分类/barcode 消毒已验；clipboard family 第 4 位点消费登记在 MA2.4 报告 :41）、MA3.10（scheduling barcode wasm env.fetcher 面）、MA3.15（word-editor 面）、\*\*P2-MA2.3-001（clipboard family 立案主——4 位点含 code-editor/variable-panel.tsx:41——M4 ID 勘正：原误引 P2-MA2.4-001〔正主为 word-editor localStorage〕）、MA3.1 P3-003（WARN 登记机制 family）、owner doc `docs/architecture/report-designer/design.md` + `renderer-runtime.md`
 
 ## Purpose

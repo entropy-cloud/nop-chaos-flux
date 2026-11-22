@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-24
-> Source: `docs/analysis/2026-05-24-open-ended-adversarial-review-01/{round-02.md,round-03.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-24-open-ended-adversarial-review-01/{round-02.md,round-03.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/434-open-ended-adversarial-review-2026-05-23-flow-designer-tree-recovery-plan.md`, `docs/plans/410-open-ended-adversarial-review-2026-05-19-flow-designer-host-contract-plan.md`, `docs/plans/436-open-ended-adversarial-review-2026-05-24-contract-and-host-truthfulness-routing-plan.md`
 
 ## Purpose

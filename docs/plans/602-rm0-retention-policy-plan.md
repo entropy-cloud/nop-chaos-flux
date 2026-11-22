@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-15
 > Source: `docs/backlog/renderer-metamodel-roadmap.md` RM-0；`docs/analysis/2026-10-15-renderer-definition-metamodel-review.md` §5.2/§5.4（下称"分析报告"）
-> Related: renderer-metamodel 轨道首项（RM-1~RM-8 依赖本项裁决表）；mission `missions/renderer-metamodel.json`
+> Related: renderer-metamodel 轨道首项（RM-1~RM-8 依赖本项裁决表）；mission `docs/archive/missions-2026-11-22/renderer-metamodel.json`
 
 ## Purpose
 

@@ -2,7 +2,7 @@
 
 > Plan Status: replaced
 > Last Reviewed: 2026-05-23
-> Source: `docs/analysis/2026-05-23-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-23-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/433-open-ended-adversarial-review-2026-05-23-report-designer-host-projection-and-manifest-plan.md`, `docs/plans/434-open-ended-adversarial-review-2026-05-23-flow-designer-tree-recovery-plan.md`, `docs/plans/435-open-ended-adversarial-review-2026-05-23-spreadsheet-search-host-contract-plan.md`
 
 ## Purpose
@@ -13,7 +13,7 @@
 
 - 初稿曾把 Report Designer、Flow Designer、Spreadsheet 三族 residual 合并到一个 owner plan 中。
 - 独立 draft review 认定该草稿过于 umbrella-shaped：三族问题不共享同一 proof bundle、同一 doc 集、或同一 closure question。
-- 根据 `docs/plans/00-plan-authoring-and-execution-guide.md` 的单一结果面规则，这批 residual 已拆分为 3 个 family-specific owner plan。
+- 根据 `docs/guides/plan-authoring-and-execution.md` 的单一结果面规则，这批 residual 已拆分为 3 个 family-specific owner plan。
 
 ## Successor Ownership
 

@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-14-deep-audit-batch1/{summary.md,03-api-surface.md,09-renderer-contract.md,12-field-slot.md,13-type-safety.md,17-naming.md,18-cross-package.md}`
-> Related: `docs/plans/279-resolved-boolean-props-contract-plan.md`, `docs/plans/280-open-ended-adversarial-review-2026-05-14-remediation-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/279-resolved-boolean-props-contract-plan.md`, `docs/plans/280-open-ended-adversarial-review-2026-05-14-remediation-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

@@ -279,5 +279,5 @@
 | 模块边界                                                  | `docs/architecture/flux-runtime-module-boundaries.md`      |
 | env 设计哲学（为什么所有 IO 经 env）                      | `docs/articles/flux-design-introduction.md:606`            |
 | runtime requirements（环境稳定性 / 域私有通道）           | `docs/low-code-dsl-runtime-requirements.md`                |
-| Plan 起草 / 评审 / 收尾                                   | `docs/plans/00-plan-authoring-and-execution-guide.md`      |
+| Plan 起草 / 评审 / 收尾                                   | `docs/guides/plan-authoring-and-execution.md`      |
 | Protected Areas / 自治策略                                | `docs/context/ai-autonomy-policy.md`                       |

@@ -1,6 +1,6 @@
 # P1 — 参考应用复刻工程规范（总篇）
 
-> Mission: `missions/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（P1 产出文档）
+> Mission: `docs/archive/missions-2026-11-22/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（P1 产出文档）
 > Last Updated: 2026-08-29（P1 plan `2026-08-29-0419-2` Workstream 1 产出）
 > 方法论底稿：`docs/analysis/sundial-ui-reproduction-analysis.md`；接线先例：`docs/plans/457-sundial-replica-interactions-plan.md`、`docs/plans/460-sundial-replica-full-interactions-reimplementation-plan.md`
 > 消费方：P2a–P7b 共 12 个复刻子项（6 应用 × a/b 两段）。各 Pi-a 只需按本篇模板执行，不重复发明约定。

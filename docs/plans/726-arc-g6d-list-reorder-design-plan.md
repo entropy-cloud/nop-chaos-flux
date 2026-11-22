@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-24（R2 附条件 approved：§12 门控矛盾句改写 + plan Goals/Non-Goals 同步 + In-Scope 补 §7 + 登记行措辞收敛；R1 revised：M1 门控裁决 page 分页/windowing 下禁用+dev 告警消除切片写回歧义、M2 稳定键前置、M3 复用形态=DnD 约定非直接 import、m1 标记对齐 data-dragging/data-drag-over、m2 payload 补 type、m3 handle 点击不触发选择、m4 windowing 门控、键盘逐次派发语义——全部采纳落 design.md）
 > Source: `docs/backlog/arc-component-gap-roadmap.md` §5.1 G6 / §6 Wave 3 G6D / §7 G6D
-> Related: `docs/components/list/design.md`（owner doc）、`missions/arc-component-gap.json`
+> Related: `docs/components/list/design.md`（owner doc）、`docs/archive/missions-2026-11-22/arc-component-gap.json`
 
 ## Purpose
 

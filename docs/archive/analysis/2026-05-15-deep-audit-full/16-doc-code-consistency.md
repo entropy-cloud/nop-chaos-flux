@@ -80,7 +80,7 @@
 - **为什么值得现在做**: 活跃 plan 会直接误导后续 closure audit，把已完成项继续当 blocker。
 - **误报排除**: 不是历史旧计划噪音；该文件仍是活跃计划且文本失真明显。
 - **历史模式对应**: 对应活跃 plan baseline 被新日志推翻但未回写。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`
 - **复核状态**: 未复核
 
 ### [维度16-06] 活跃 Plan 282 的 phase 状态与自身 exit criteria 明显冲突
@@ -95,7 +95,7 @@
 - **为什么值得现在做**: 会误导后续审阅者把 Phase 1 当成已收口，而不是仅落了最小 slice。
 - **误报排除**: 这与 plan authoring guide 的 phase-complete 规则直接冲突，不是措辞偏好。
 - **历史模式对应**: 对应活跃 plan 内部状态与 exit criteria 冲突。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`
 - **复核状态**: 未复核
 
 ### [维度16-07] 三份历史 plan baseline drift 仍 live，当前仅被 Plan 285 挂起接管
@@ -114,7 +114,7 @@
 - **为什么值得现在做**: 这些历史计划仍会被执行者当基线引用。
 - **误报排除**: 不是重复报告旧问题；本轮复核确认 drift 仍未处理。
 - **历史模式对应**: 对应历史计划 baseline drift 被新 plan 挂起但未标记失真。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`
 - **复核状态**: 未复核
 
 ## 维度复核结论

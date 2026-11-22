@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-22
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.5（"面多，closure 时预期按字母批拆分"——Cross-Cutting 5 预授权）；`missions/audit-remediation-r2.json`；方法论 `docs/skills/interaction-state-audit-prompt.md` + `docs/skills/complex-component-display-operability-audit-prompt.md`；owner doc `docs/architecture/renderer-runtime.md`
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.5（"面多，closure 时预期按字母批拆分"——Cross-Cutting 5 预授权）；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/interaction-state-audit-prompt.md` + `docs/skills/complex-component-display-operability-audit-prompt.md`；owner doc `docs/architecture/renderer-runtime.md`
 > Related: matrix MA5 节（报告名模式 `*arm2-MA5.5-domain-content-walkthrough.md`）、`docs/audits/arm2-index.md`、MA4.3 线索（**非预载**：three-canvas events.onReady 三方漂移 P1-MA4.3-005 等）、MA4.5 报告（perf 数值基线：scada 100k 全绿、three-canvas 60fps）、MA5.1–5.4 方法先例（plan 690–693）
 > 方法先例沿用：`_tmp/arm2-ma55/` 中间件（收口清理）；零**入库**代码变更（P0 即时通道除外）；P1 注册前执行者 live 复核；显式路径提交
 

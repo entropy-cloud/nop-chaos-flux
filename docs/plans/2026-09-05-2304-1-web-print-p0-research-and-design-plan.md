@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-09-05
-> Source: `docs/backlog/web-print-roadmap.md`（P0.1–P0.5）, `missions/web-print.json`, `~/sources/print/`（8 个开源项目）
+> Source: `docs/backlog/web-print-roadmap.md`（P0.1–P0.5）, `docs/archive/missions-2026-11-22/web-print.json`, `~/sources/print/`（8 个开源项目）
 > Related: 后续 P1–P4 计划（本文档 Phase 4 产出调整建议后另行起草）
 
 ## Purpose

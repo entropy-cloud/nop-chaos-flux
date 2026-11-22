@@ -332,12 +332,12 @@ design.md §6.1 加注释明确 host utilities 与 renderer API 的分组。
 
 ## 下一步流程
 
-按 `docs/references/new-renderer-introduction-audit.md` §INV-2 与 `docs/plans/00-plan-authoring-and-execution-guide.md`：
+按 `docs/references/new-renderer-introduction-audit.md` §INV-2 与 `docs/guides/plan-authoring-and-execution.md`：
 
 1. ~~起草评审提案~~ → ✅ **已完成**：`docs/discussions/2026-07-21-env-stream-and-websocket-extension.md`（3 轮讨论后最终裁定）
 2. ~~修订 design.md v2~~ → ✅ **已完成**：解决所有 FIX-\* 项，嵌入 DECISION 结果，补充 state ownership 清单、改进路线指引
 3. **独立复审**：design.md v2 必须由**独立 fresh session** 复审（不可由本次审计/修订 session 复审）
-4. **复审通过后**：design.md 才能进入 P0 实现阶段，按 `docs/plans/00-plan-authoring-and-execution-guide.md` 起草 P0 plan
+4. **复审通过后**：design.md 才能进入 P0 实现阶段，按 `docs/guides/plan-authoring-and-execution.md` 起草 P0 plan
 
 > **当前阻塞点**：process step 3（independent fresh-session review of design.md v2）。在此之前不进入 P0 实现。
 

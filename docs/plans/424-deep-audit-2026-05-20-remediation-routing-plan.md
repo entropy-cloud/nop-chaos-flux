@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-21
-> Source: `docs/analysis/2026-05-20-deep-audit-full/summary.md`, reviewed dimension files under `docs/analysis/2026-05-20-deep-audit-full/`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-20-deep-audit-full/summary.md`, reviewed dimension files under `docs/analysis/2026-05-20-deep-audit-full/`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/371-deep-audit-2026-05-19-owner-routing-plan.md`, `docs/plans/416-open-ended-adversarial-review-2026-05-20-remediation-routing-plan.md`
 
 ## Purpose

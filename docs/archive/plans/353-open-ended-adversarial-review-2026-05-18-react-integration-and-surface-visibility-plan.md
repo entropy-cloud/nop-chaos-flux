@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-18
 > Source: `docs/analysis/2026-05-18-open-ended-adversarial-review-02/round-01.md` (Findings 4, 5), `docs/analysis/2026-05-18-open-ended-adversarial-review-02/round-02.md` (Finding 7), `docs/analysis/2026-05-18-open-ended-adversarial-review-02/summary.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/350-open-ended-adversarial-review-2026-05-18-priority-remediation-plan.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/surface-owner.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/350-open-ended-adversarial-review-2026-05-18-priority-remediation-plan.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/surface-owner.md`
 
 ## Purpose
 

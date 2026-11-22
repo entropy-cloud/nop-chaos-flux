@@ -171,7 +171,7 @@ If NLAHs researchers examined `nop-chaos-flux`, they would recognize:
 
 - `AGENTS.md` as a **runtime policy / charter** — fixed NL instructions that all agents must follow
 - `docs/plans/` as **per-slice NLAHs** — replaceable policy documents describing stages, goals, exit criteria, validation gates
-- `docs/plans/00-plan-authoring-and-execution-guide.md` as writing principles similar to NLAHs Section 3.2
+- `docs/guides/plan-authoring-and-execution.md` as writing principles similar to NLAHs Section 3.2
 - `docs/references/quick-reference.md` as a **tool documentation** analog
 - The verification stack (`pnpm typecheck`, `build`, `lint`, `test`) as **scripts/adapters**
 - The independent closure audit practice as a **validation gate**

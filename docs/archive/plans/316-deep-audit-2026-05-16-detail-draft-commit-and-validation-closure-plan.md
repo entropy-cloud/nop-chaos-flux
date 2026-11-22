@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-16-deep-audit-full/{04-state-ownership.md,08-validation.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/304-open-ended-adversarial-review-2026-05-15-detail-view-commit-atomicity-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/304-open-ended-adversarial-review-2026-05-15-detail-view-commit-atomicity-plan.md`
 
 ## Purpose
 

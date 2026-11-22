@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-23
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/architecture/surface-owner.md`, `docs/components/dialog/design.md`, `docs/components/drawer/design.md`, `packages/flux-renderers-basic/src/dialog.tsx`, `packages/flux-renderers-basic/src/drawer.tsx`, `packages/flux-runtime/src/status-owner.ts`, `packages/flux-runtime/src/surface-runtime.ts`, `packages/flux-react/src/__tests__/schema-renderer-runtime-core.test.tsx`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/architecture/surface-owner.md`, `docs/components/dialog/design.md`, `docs/components/drawer/design.md`, `packages/flux-renderers-basic/src/dialog.tsx`, `packages/flux-renderers-basic/src/drawer.tsx`, `packages/flux-runtime/src/status-owner.ts`, `packages/flux-runtime/src/surface-runtime.ts`, `packages/flux-react/src/__tests__/schema-renderer-runtime-core.test.tsx`
 > Related: `docs/plans/129-detail-owner-and-surface-boundary-doc-alignment-plan.md`
 
 ## Purpose

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-16
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/analysis/2026-04-16-architecture-transition-closure-review.md`, `docs/architecture/action-scope-and-imports.md`, `docs/architecture/flow-designer/design.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/analysis/2026-04-16-architecture-transition-closure-review.md`, `docs/architecture/action-scope-and-imports.md`, `docs/architecture/flow-designer/design.md`
 > Related: `docs/plans/12-action-scope-imports-and-component-invocation-plan.md`, `docs/plans/96-final-architecture-doc-code-closure-plan.md`
 
 ## Purpose

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-18
-> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-2；`missions/final-maturity-audit.json` T2.1；口径 = `docs/skills/code-quality-audit-prompt.md`（主）+ `docs/skills/workaround-code-smell-audit-prompt.md`（残余复核）+ `docs/skills/deep-audit-prompts.md`（核心维度子集）+ `docs/skills/open-ended-adversarial-review-prompt.md`（抽查）
+> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-2；`docs/archive/missions-2026-11-22/final-maturity-audit.json` T2.1；口径 = `docs/skills/code-quality-audit-prompt.md`（主）+ `docs/skills/workaround-code-smell-audit-prompt.md`（残余复核）+ `docs/skills/deep-audit-prompts.md`（核心维度子集）+ `docs/skills/open-ended-adversarial-review-prompt.md`（抽查）
 > Related: `docs/plans/642-final-maturity-fm0-table-interaction-plan.md`（completed，台账结构先例）；`docs/plans/628-deep-audit-remediation-plan.md`（active，去重对照）；`docs/audits/workaround-code-smell/ledger.md`（残余输入）
 
 ## Purpose

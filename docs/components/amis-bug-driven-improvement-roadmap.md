@@ -10,7 +10,7 @@
 
 本文件是粗粒度阶段索引，不是执行计划。每个 `planned` 阶段由其执行计划（`docs/plans/`）拥有。逐条属性、测试建议与 AMIS-REF 看源 signal 文档 `docs/components/amis-bug-driven-improvements/01-14*.md`；契约看对应 `design.md`。
 
-> 编写和更新规则见 `docs/backlog/00-roadmap-authoring-guide.md`。本 roadmap 是 flux 多 roadmap 之一（与 `docs/components/roadmap.md`、`mobile-roadmap.md`、`existing-components-improvement-roadmap.md` 并列），故用具名文件名而非通用 `implementation-roadmap.md`；对应 mission 为 `missions/amis-bug-driven-improvements.json`。
+> 编写和更新规则见 `docs/backlog/00-roadmap-authoring-guide.md`。本 roadmap 是 flux 多 roadmap 之一（与 `docs/components/roadmap.md`、`mobile-roadmap.md`、`existing-components-improvement-roadmap.md` 并列），故用具名文件名而非通用 `implementation-roadmap.md`；对应 mission 为 `docs/archive/missions-2026-11-22/amis-bug-driven-improvements.json`。
 
 **amis 不是标尺。** 每条 signal 已翻译成 Flux-first 的通用正确性属性；amis 坏设计显式 NOT-ADOPTED（见各 signal doc 的 NOT-ADOPTED 表与 `amis-bug-driven-improvements/README.md`）。本 roadmap 不复制 amis 行为，只补 Flux 已声称但未测试的属性 / 未文档化的设计边界。
 

@@ -1,7 +1,7 @@
 # D2 — 全 roadmap 终态盘点（对标分数复评 + C2 终版 + 复刻页清单 + 工作线终态）
 
 > Last Updated: 2026-08-31（D2 收口产出，plan `docs/plans/2026-08-31-1522-1-d2-consistency-gates-and-roadmap-closure.md` Phase 3）
-> Mission: `missions/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（D2 产出文档）
+> Mission: `docs/archive/missions-2026-11-22/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（D2 产出文档）
 > 输入：R1 `R1-framework-benchmark.md`（复评基线）、R2 `R2-consistency-audit.md`（共性族 1–10 + R3 收口节）、C2 `C2-capability-gaps.md`（初版裁决 + 回写 ①–⑮）、D1 产品化七个 plans、七个复刻 plan 群、`apps/playground/src/complex-pages/` live 实测
 > 计数口径：本文全部计数 live 复核（复刻页 26 张 = `page-schemas/` 40 张中的 app-replica 面；mock 端点 = `shared/mock-backend*.ts` + `showcase-env.ts` 注册标识符 live grep 口径）
 

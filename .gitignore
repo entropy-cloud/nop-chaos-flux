@@ -44,3 +44,4 @@ packages/*/src/**/*.d.ts.map
 
 # stryker json reporter output (audit:mutants / audit:mutants:canary)
 /reports/
+.env

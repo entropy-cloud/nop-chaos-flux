@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-04-16
 > Review Rounds: 3 rounds of independent sub-agent review completed (APPROVED at round 3)
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, live repo audit of `packages/flux-runtime/src/schema-compiler.ts`, `packages/flux-core/src/types/renderer-compiler.ts`, `packages/flux-core/src/types/node-identity.ts`, `packages/nop-debugger/src/`
+> Source: `docs/guides/plan-authoring-and-execution.md`, live repo audit of `packages/flux-runtime/src/schema-compiler.ts`, `packages/flux-core/src/types/renderer-compiler.ts`, `packages/flux-core/src/types/node-identity.ts`, `packages/nop-debugger/src/`
 > Related: `docs/plans/64-node-identity-memory-optimization-and-compiledschemanode-cleanup-plan.md` (completed), `docs/plans/100-compiledschemanode-public-boundary-closure-plan.md` (completed)
 
 ## Purpose

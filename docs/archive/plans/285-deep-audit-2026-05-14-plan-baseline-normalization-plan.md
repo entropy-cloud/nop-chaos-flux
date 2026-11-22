@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
-> Source: `docs/analysis/2026-05-14-deep-audit-batch1/{summary.md,16-doc-code-consistency.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-14-deep-audit-batch1/{summary.md,16-doc-code-consistency.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/132-runtime-schema-dependency-elimination-plan.md`, `docs/plans/108-form-field-consumer-performance-plan.md`, `docs/plans/159-code-refactor-discovery-remediation-plan.md`
 
 ## Purpose
@@ -94,7 +94,7 @@ Targets: touched plan files, this plan, `docs/logs/2026/05-15.md`
 
 - Item Types: `Proof | Fix | Decision`
 
-- [x] Re-read `docs/plans/00-plan-authoring-and-execution-guide.md` and verified the final text of all three in-scope plan files against it.
+- [x] Re-read `docs/guides/plan-authoring-and-execution.md` and verified the final text of all three in-scope plan files against it.
 - [x] Recorded execution and verification evidence in `docs/logs/2026/05-15.md`.
 - [x] Ran an independent closure audit with a fresh subagent that re-read this plan, the guide, and all three normalized plan files.
 - [x] The closure audit found no blocking residual drift requiring another patch round.

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-22
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.3；`missions/audit-remediation-r2.json`；方法论 `docs/skills/complex-component-display-operability-audit-prompt.md` + `docs/skills/interaction-state-audit-prompt.md`；owner doc `docs/architecture/report-designer/design.md`（roadmap Owner Doc 列）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.3；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/complex-component-display-operability-audit-prompt.md` + `docs/skills/interaction-state-audit-prompt.md`；owner doc `docs/architecture/report-designer/design.md`（roadmap Owner Doc 列）
 > Related: matrix MA5 节（报告名模式 `*arm2-MA5.3-office-walkthrough.md`）、`docs/audits/arm2-index.md`、MA4.4 线索（**非预载**：P1-MA4.4-005 isFormulaError live defect〔MA4.5 探针已证实〕、B-03 词干正则、B-06 头注虚报、C-02..C-05 渲染层投影）、MA5.1/5.2 方法先例（plan 690/691）
 > 方法先例沿用：`_tmp/arm2-ma53/` 中间件（收口清理）；零**入库**代码变更（P0 即时通道除外）；P1 注册前执行者 live 复核；显式路径提交
 

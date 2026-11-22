@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
 > Source: `docs/analysis/2026-05-12-deep-audit-full/09-renderer-contract.md`, `docs/analysis/2026-05-12-deep-audit-full/10-styling.md`, `docs/analysis/2026-05-12-deep-audit-full/11-ui-components.md`, `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`
-> Related: `docs/plans/259-deep-audit-2026-05-12-styling-and-ui-primitive-cleanup-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/259-deep-audit-2026-05-12-styling-and-ui-primitive-cleanup-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

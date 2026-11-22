@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
 > Source: `docs/analysis/2026-05-12-deep-audit-full/03-api-surface.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-01-05.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-11-15.md`
-> Related: `docs/plans/257-deep-audit-2026-05-12-doc-baseline-and-public-contract-successor-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/257-deep-audit-2026-05-12-doc-baseline-and-public-contract-successor-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

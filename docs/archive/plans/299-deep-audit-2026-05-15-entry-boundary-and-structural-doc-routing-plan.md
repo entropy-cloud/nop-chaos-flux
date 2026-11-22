@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-15-deep-audit-full/{02-module-responsibility.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/287-deep-audit-2026-05-14-structural-hotspots-owner-routing-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/287-deep-audit-2026-05-14-structural-hotspots-owner-routing-plan.md`
 
 ## Purpose
 

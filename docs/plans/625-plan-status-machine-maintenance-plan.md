@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-17
 > Source: docs/analysis/2026-10-16-deep-audit-report.md §6（流程与回归）
-> Related: docs/plans/00-plan-authoring-and-execution-guide.md（Required Status Markers / Rule 21）、docs/index.md:248（WIP 导航契约）
+> Related: docs/guides/plan-authoring-and-execution.md（Required Status Markers / Rule 21）、docs/index.md:248（WIP 导航契约）
 
 ## Purpose
 

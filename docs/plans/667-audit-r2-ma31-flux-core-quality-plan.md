@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-20
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.1；`missions/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.1；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA3 节、`docs/audits/arm2-index.md`、MA1.1（C1 结构面已审——本项质量面不重审结构）、owner doc `docs/architecture/flux-core.md`
 
 ## Purpose

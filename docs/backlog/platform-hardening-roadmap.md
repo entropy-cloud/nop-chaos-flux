@@ -170,7 +170,7 @@ R1 初稿曾声称"本表建门禁、arm2 只发现实例"——独立审查判�
 
 ### D 组：对外基线裁定（decision-only ×4，线性）
 
-> 四项裁定各自拥有独立 owner doc 与结果面，故各自成项（依 `docs/plans/00-plan-authoring-and-execution-guide.md:62` Rule 22）。每项均为轻量 decision-only plan。
+> 四项裁定各自拥有独立 owner doc 与结果面，故各自成项（依 `docs/guides/plan-authoring-and-execution.md:62` Rule 22）。每项均为轻量 decision-only plan。
 
 - **PH-12 发布策略裁定**：43 包统一 `0.1.0` + 无 `.changeset` 的处置；先核验发布通道（npm scope / `publishConfig` / 凭据）实际状态。
 - **PH-13 schema 演进裁定**：schema 版本字段 + 旧 schema 兼容/迁移 hook 契约（现状仅 `flux-print-core` 有 `schemaVersion`）。
@@ -282,4 +282,4 @@ graph TD
 3. ✅ 逐条复核 §已委派 的指针仍有效——arm2 已收官（六个委派锚点全 `done`）、plan 628 仍 `active`、NRP 队列已收官（结论已就地回写 §已委派 表；委派面"已交付"而非"仍在修"，本表各项按 successor 关系起草时须核对交付覆盖）；
 4. ✅ 固定一次 commit 并注明基线——父 commit `6aec33629`（见 §已委派 基线 commit 说明）；文档体积计数 51/31 为 2026-10-19 时点值，PH-20/PH-21 起草时按 Rule 1 重测；
 5. ✅ 在 `docs/index.md` 路由表登记本文件——同批同步为 active 表述；
-6. ✅ B 组 mission 文件——`missions/platform-hardening-b.json`（2026-10-26，PH-4 立项前创建，照搬 `missions/ai-invariant-loop.json` 形态；线性组 A/C/D/E/F 免）。
+6. ✅ B 组 mission 文件——`docs/archive/missions-2026-11-22/platform-hardening-b.json`（2026-10-26，PH-4 立项前创建，照搬 `docs/archive/missions-2026-11-22/ai-invariant-loop.json` 形态；线性组 A/C/D/E/F 免）。

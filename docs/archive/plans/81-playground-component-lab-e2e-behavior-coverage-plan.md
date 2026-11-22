@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-13
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/79-playground-component-lab-and-live-renderer-coverage-plan.md`, `docs/plans/80-component-lab-rich-examples-plan.md`, `docs/architecture/playground-experience.md`, `playwright.config.ts`, `apps/playground/src/route-model.ts`, `apps/playground/src/component-lab/ComponentLabPage.tsx`, `apps/playground/src/component-lab/MultiScenarioLabPage.tsx`, `apps/playground/src/component-lab/renderers/`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/79-playground-component-lab-and-live-renderer-coverage-plan.md`, `docs/plans/80-component-lab-rich-examples-plan.md`, `docs/architecture/playground-experience.md`, `playwright.config.ts`, `apps/playground/src/route-model.ts`, `apps/playground/src/component-lab/ComponentLabPage.tsx`, `apps/playground/src/component-lab/MultiScenarioLabPage.tsx`, `apps/playground/src/component-lab/renderers/`
 > Related: `docs/logs/index.md`
 
 ## Purpose

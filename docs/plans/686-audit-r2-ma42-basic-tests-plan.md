@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-21
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.2；`missions/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威（四问 + 十种假覆盖模式 + 八类缺口 + 七要素 + 多轮子代理）+ 工具输出消费（`check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless`）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.2；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威（四问 + 十种假覆盖模式 + 八类缺口 + 七要素 + 多轮子代理）+ 工具输出消费（`check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless`）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA4 节（报告名模式 `*arm2-MA4.2-basic-tests.md`）、`docs/audits/arm2-index.md`、MA1.3/MA2.2/MA3.5/MA3.6（同簇结构/运行时/质量面已审——不预载）、MA4.1（方法论先例：`docs/plans/685-audit-r2-ma41-contract-coverage-plan.md` completed + 其报告归族/误报排除纪律）；owner docs `docs/architecture/form-validation.md`（本项 Owner Doc）、`renderer-runtime.md`、`docs/references/quick-reference.md`
 > 方法先例沿用（MA4.1 closure 定案）：子代理轮次中间件落 `_tmp/arm2-ma42/`（收口清理），不新建 `docs/analysis/` 目录；报告为唯一长期产物；P1 注册前执行者 grep 复核；收口提交前 `grep` 零残留自验。
 

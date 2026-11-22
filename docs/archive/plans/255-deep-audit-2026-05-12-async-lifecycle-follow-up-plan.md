@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-13
 > Source: `docs/analysis/2026-05-12-deep-audit-full/summary.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-06-10.md`
-> Related: `docs/plans/251-deep-audit-2026-05-12-priority-remediation-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/251-deep-audit-2026-05-12-priority-remediation-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
 > Source: `docs/analysis/2026-05-14-deep-audit-batch1/{summary.md,10-styling.md,11-ui-components.md,20-accessibility.md}`
-> Related: `docs/plans/280-open-ended-adversarial-review-2026-05-14-remediation-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/280-open-ended-adversarial-review-2026-05-14-remediation-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

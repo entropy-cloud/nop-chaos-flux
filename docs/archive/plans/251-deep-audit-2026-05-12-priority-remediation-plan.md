@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-12
 > Source: `docs/analysis/2026-05-12-deep-audit-full/summary.md`, `docs/analysis/2026-05-12-deep-audit-full/final-review-results-{01-05,06-10,11-15,16-20}.md`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/250-open-ended-adversarial-review-2026-05-12-remediation-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/250-open-ended-adversarial-review-2026-05-12-remediation-plan.md`
 
 ## Purpose
 

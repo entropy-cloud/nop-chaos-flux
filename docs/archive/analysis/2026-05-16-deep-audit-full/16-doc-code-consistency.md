@@ -21,7 +21,7 @@
 - **为什么值得现在做**: 深度审核结果与 remediation routing 会直接引用这些 plan。
 - **误报排除**: 不是模板残留；这是 active completed plan 中的具体 exit criterion。
 - **历史模式对应**: plan status distortion。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`
 - **复核状态**: 未复核
 
 ### [维度16-02] maintenance checklist 仍把 spreadsheet/report families 写成 future packages
@@ -52,7 +52,7 @@
 - **严重程度**: P2
 - **现状**: active architecture doc 把读者引向已标记 superseded 的 archive plan。
 - **风险**: 会把读者带离当前基线并接触过时链接/术语。
-- **建议**: 改链到 `docs/plans/00-plan-authoring-and-execution-guide.md` 或移除。
+- **建议**: 改链到 `docs/guides/plan-authoring-and-execution.md` 或移除。
 - **为什么值得现在做**: 复核确认它只是一条 secondary related-doc link，因此降为 P2。
 - **误报排除**: 目标文件存在，不是 broken link；问题是 routing stale。
 - **历史模式对应**: stale secondary doc routing。

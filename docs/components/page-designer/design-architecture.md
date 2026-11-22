@@ -2,7 +2,7 @@
 
 > **阶段**：roadmap L6 S1（架构设计；design-first——本文档过独立 review gate 前不写任何实现代码）
 > **日期**：2026-09-26
-> **输入来源**：`docs/analysis/standard-page-designer-research.md`（S0 产品裁决 + 底座盘点 + 竞品调研）、`docs/backlog/missing-components-and-designer-roadmap.md` §9（L6 线）与 §11 QA.6、`docs/plans/00-plan-authoring-and-execution-guide.md`（含规则 14：本文只写最终设计，不写演进叙事）、`docs/architecture/flow-designer/canvas-adapters.md`、`docs/architecture/report-designer/inspector-design.md`、`docs/architecture/editor-core.md`。
+> **输入来源**：`docs/analysis/standard-page-designer-research.md`（S0 产品裁决 + 底座盘点 + 竞品调研）、`docs/backlog/missing-components-and-designer-roadmap.md` §9（L6 线）与 §11 QA.6、`docs/guides/plan-authoring-and-execution.md`（含规则 14：本文只写最终设计，不写演进叙事）、`docs/architecture/flow-designer/canvas-adapters.md`、`docs/architecture/report-designer/inspector-design.md`、`docs/architecture/editor-core.md`。
 > **S0 已确认基线**：产品方向 = 选项 B 全页编排器；目标用户 U-a（顾问/开发者）为主；S2 MVP 锁定「布局容器 + 表单原子拖放」；CRUD 向导并入 S4 模板画廊；六域设计器产物以「不透明叶子 + propContracts 级编辑」接入。
 
 ## 1. 设计器定位

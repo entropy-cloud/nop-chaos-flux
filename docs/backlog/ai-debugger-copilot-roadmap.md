@@ -1,6 +1,6 @@
 # AI Debugger Copilot Roadmap（nop-debugger 的 AI 集成）
 
-> 本文件按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出；结构依 `docs/backlog/00-roadmap-authoring-guide.md`；mission 档 `missions/ai-debugger-copilot.json`
+> 本文件按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出；结构依 `docs/backlog/00-roadmap-authoring-guide.md`；mission 档 `docs/archive/missions-2026-11-22/ai-debugger-copilot.json`
 > Created: 2026-10-26（用户指令：分析本项目能否采用 page-harness 的观念，为 nop-debugger 增加 AI 集成处理能力）
 > 状态: **completed**（AD-0..AD-6 全部 `done`，逐项独立 closure audit 通过；2026-10-27 队列收口）
 > 分析种子：对照 `~/ai/page-harness`（Tencent/page-harness，commit `32f2f2e`）与本仓 live 代码的可行性分析（结论：可迁移“结构化工具面 + 取点 + 会话 + 候选变更 + 评审”观念，不迁移反向代理/书签/外部 CLI 改源码/本地 Node 服务）

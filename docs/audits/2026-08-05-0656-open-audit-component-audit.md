@@ -44,11 +44,11 @@
 - **为什么值得关心**：低代码引擎的 schema 常由服务端/第三方配置驱动，`href` 绑定数据源记录时 `javascript:` URI 是既定 XSS 攻击面（link 卡同款论证）。同缺陷在 C6.1 被当作 P0 当天修掉，在 C1.3 却排队三周进 CR——要么 link 的 P0 是误裁（则 bug 80 属过度），要么 button 的 P2-3 是漏裁（则当前存在未修安全面），两者必居其一，都是裁决系统性问题。
 - **信心水平**：确定（代码与两张卡均已 live 复核；CR 已登记故修复路径存在，但裁决不一致与暴露时长是事实）。
 
-### [P2] mission json 组件计数陈旧：`missions/component-audit.json` 写 112，roadmap C0 已更正为 113
+### [P2] mission json 组件计数陈旧：`docs/archive/missions-2026-11-22/component-audit.json` 写 112，roadmap C0 已更正为 113
 
 **P2 一句话理由**：mission 定义文件未随 C0 裁定同步（`button-group-select` 注册后 112→113），属文档漂移，非行为缺陷。
 
-- **在哪里**：`missions/component-audit.json:3`（「对全部 9 个 renderer 包的 112 个注册组件」）vs `docs/backlog/component-audit-roadmap.md:63,109`（「组件合计 **113** 个注册组件……差异（form 20→21 计入 button-group-select）已回写本表」）
+- **在哪里**：`docs/archive/missions-2026-11-22/component-audit.json:3`（「对全部 9 个 renderer 包的 112 个注册组件」）vs `docs/backlog/component-audit-roadmap.md:63,109`（「组件合计 **113** 个注册组件……差异（form 20→21 计入 button-group-select）已回写本表」）
 - **是什么**：mission json 的 description 仍写 112 个注册组件，C0 已按 live 注册定义核对更正为 113 并回写 roadmap；审计卡实际 113 张（`docs/audits/per-component/` 113 卡 + README），与 roadmap 一致，仅 mission 定义文件陈旧。
 - **为什么值得关心**：mission json 是 mission-driver 的权威输入，计数陈旧会在后续 mission 复盘/续跑时造成「少审计 1 个组件」的误读；修正成本一行。
 - **信心水平**：确定。

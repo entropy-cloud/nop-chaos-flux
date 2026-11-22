@@ -170,7 +170,7 @@ flowchart TD
 
 ## Rule
 
-- 状态转换遵从 `docs/plans/00-plan-authoring-and-execution-guide.md` 生命周期：draft review pass → `planned`；closure audit pass → `done`。禁止 closure audit 通过前置 `done`。
+- 状态转换遵从 `docs/guides/plan-authoring-and-execution.md` 生命周期：draft review pass → `planned`；closure audit pass → `done`。禁止 closure audit 通过前置 `done`。
 - Work Items 表"回写动作"列是回写义务的权威定义；与本表 Details 冲突时以表行为准。
 - 本文件与源 roadmap 的状态冲突时，以源 roadmap 为准（它是领域权威面），并视为本表状态 stale 需立即同步。
 - 新增/删除/重排本表工作项属结构变更，标记人工审查，AI 不自行裁定。

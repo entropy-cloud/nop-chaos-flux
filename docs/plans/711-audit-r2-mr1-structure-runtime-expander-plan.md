@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-24
 > Source: `docs/backlog/audit-remediation-r2-roadmap.md` MR1.0（Dependencies MA1、MA2——两簇 13 个审计工作项全部 `done`，展开器解锁）；`docs/skills/test-first-implementation-prompt.md`（R 行 Skill 列声明，修复执行时使用）
-> Related: `docs/audits/arm2-index.md`（P1 追踪区 6 条在案）、`docs/plans/00-plan-authoring-and-execution-guide.md`（Rule 22/25 合并优先）、roadmap Cross-Cutting 4（R\*.0 展开预授权）/8（修复去重）/11（判别性测试纪律——约束的是 R 行修复执行，非本展开器）
+> Related: `docs/audits/arm2-index.md`（P1 追踪区 6 条在案）、`docs/guides/plan-authoring-and-execution.md`（Rule 22/25 合并优先）、roadmap Cross-Cutting 4（R\*.0 展开预授权）/8（修复去重）/11（判别性测试纪律——约束的是 R 行修复执行，非本展开器）
 > 中间产物：无 \_tmp 依赖；零入库代码变更（docs/plans + docs/backlog + docs/audits 三处文档）
 
 ## Purpose

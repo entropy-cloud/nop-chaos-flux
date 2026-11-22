@@ -3,7 +3,7 @@
 > Auditor / Agent: 独立 fresh 子 agent（QA.1-L6 线出口审计员，2026-09-27，未参与 plan 523/524 起草、执行与 QA.6 集成审计）
 > 审计对象: plan 524 closure audit（交付面 = page-designer-core：data-binding/keyboard-navigation/command-serialization + commands `updateProps` 语义扩展；page-designer-renderers：data-binding-panel/actions-model+editor/expression-validation/inspector-adapters/template-gallery/页面接线；design-architecture §11.2 回写注记；i18n zh/en；e2e `page-designer-s3-s4.spec.ts`）+ L6 线出口四要素（523 closure / S1 gate / QA.6 消化 / roadmap §13 L6 行与登记面 / 设计文档-实现一致性）
 > 审计输入: Fresh Context 三件套（plan 523/524 + QA.6/QA.1-L5 审计档 + live 工作树未提交 diff + 本审计实跑验证输出），未读执行会话历史
-> 依据: `docs/audits/00-audit-execution-guide.md`（severity 词汇 Blocker/Major/Minor；Pass = 0 Blocker 且 0 Major）；`docs/plans/00-plan-authoring-and-execution-guide.md`（Closure Audit Rule）；格式先例 `QA.1-L5-line-exit-audit.md`
+> 依据: `docs/audits/00-audit-execution-guide.md`（severity 词汇 Blocker/Major/Minor；Pass = 0 Blocker 且 0 Major）；`docs/guides/plan-authoring-and-execution.md`（Closure Audit Rule）；格式先例 `QA.1-L5-line-exit-audit.md`
 > 范围归因验真: 工作树未提交 diff 逐一归因——`packages/page-designer-core`（3 新模块 + 3 新测试 + commands/types/index 扩展）、`packages/page-designer-renderers`（6 新模块 + 7 新测试 + inspector-field-model/inspector-panel/page/index 接线）、`packages/flux-i18n` locales ×2（+40 键/locale）、`tests/e2e/page-designer-s3-s4.spec.ts`（新）、design-architecture §11.2 注记、roadmap §13、plan 524（新）、dev log 09-26/09-27、plan 516-519/521 Draft Review Record 补填（QA.1-L5 簿记③）——全部属 L6 交付面或收口簿记，无跨线暗改路径。`docs/analysis/2026-07-27-ma43-*/04-e2e-domain-pages.md` 的 prettier 表格重排为 QA.6 Observation-2 在册存量，非本线交付面。
 
 ## 1. 任务 A — plan 524 closure audit

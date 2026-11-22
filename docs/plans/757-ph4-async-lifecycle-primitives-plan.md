@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-26
-> Source: `docs/backlog/platform-hardening-roadmap.md` PH-4（B 组持续闭环第一项；mission `missions/platform-hardening-b.json`）；种子 = `docs/bugs/121–159` 40 份 note 的去重根因归纳（2026-10-26 独立子 agent 调研，见 §Current Baseline）；UR-8 结论 `docs/plans/635-cross-roadmap-ur8-async-safety-writeback-plan.md`
+> Source: `docs/backlog/platform-hardening-roadmap.md` PH-4（B 组持续闭环第一项；mission `docs/archive/missions-2026-11-22/platform-hardening-b.json`）；种子 = `docs/bugs/121–159` 40 份 note 的去重根因归纳（2026-10-26 独立子 agent 调研，见 §Current Baseline）；UR-8 结论 `docs/plans/635-cross-roadmap-ur8-async-safety-writeback-plan.md`
 > Related: `docs/backlog/ai-invariant-loop-roadmap.md` + `docs/audits/ai-invariants/invariant-catalog.md`（引擎局部不变式 ①–⑧，本 plan 泛化而非重述）；PH-5/PH-6（迁移与门禁扩容，本 plan 不迁移任何调用点）
 
 ## Purpose

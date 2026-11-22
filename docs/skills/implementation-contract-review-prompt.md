@@ -1,7 +1,7 @@
 # Implementation Contract Review Prompt
 
 > **定位**: 这不是 plan audit、也不是 diff review。它用于检查一个高层需求、设计方向、analysis 或 plan，是否已经被压缩成了足够可执行、可测试、可验收的 implementation contract。
-> **前提**: 执行前必须先阅读 `docs/index.md`、`AGENTS.md`、相关 owner docs；如果输入对象是 `docs/plans/*.md`，还必须先阅读 `docs/plans/00-plan-authoring-and-execution-guide.md`。
+> **前提**: 执行前必须先阅读 `docs/index.md`、`AGENTS.md`、相关 owner docs；如果输入对象是 `docs/plans/*.md`，还必须先阅读 `docs/guides/plan-authoring-and-execution.md`。
 > **适用场景**: 用户故事、架构方向、analysis 结论或 plan 已经大致成立，但开始编码前仍存在“到底这一轮算做完了什么”的不确定性；或 review 发现文本很完整，但 closure-critical behavior、proof obligations、failure modes 仍然发虚。
 
 ---
@@ -54,7 +54,7 @@
 1. `docs/index.md`
 2. `AGENTS.md`
 3. 相关 owner docs
-4. 若输入对象是 `docs/plans/*.md`：`docs/plans/00-plan-authoring-and-execution-guide.md`
+4. 若输入对象是 `docs/plans/*.md`：`docs/guides/plan-authoring-and-execution.md`
 5. 若输入对象涉及 renderer / UX surface：`docs/architecture/renderer-runtime.md`、相关 component design doc
 
 必要时补读：
@@ -188,7 +188,7 @@
 1. docs/index.md
 2. AGENTS.md
 3. 相关 owner docs
-4. 如果输入对象是 docs/plans/*.md，再读 docs/plans/00-plan-authoring-and-execution-guide.md
+4. 如果输入对象是 docs/plans/*.md，再读 docs/guides/plan-authoring-and-execution.md
 5. 必要时核对相关 live code 和测试
 
 重点检查：

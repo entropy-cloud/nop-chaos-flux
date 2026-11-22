@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-26
-> Source: `docs/analysis/2026-05-26-open-ended-adversarial-review-01/round-05.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-26-open-ended-adversarial-review-01/round-05.md`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `scripts/check-package-css-exports.mjs`, `docs/references/audit-tooling.md`, `docs/references/maintenance-checklist.md`
 
 ## Purpose

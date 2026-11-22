@@ -5,7 +5,7 @@
 > **授权（本项目）**：AI 默认 autonomy = `implement`；保护区域按 `ai-autonomy-policy.md`（plan-first/ask-first 分级）；P0/P1 自动修复预授权（mission description 声明）；结构性重构（公共 API/包边界）执行前人工确认。
 
 > **定位**：这是一份**过程元提示词**（method selector），不是对象级审计提示词。它编排「诊断 → 选型 → 拟 roadmap+mission → 共识审查 → 执行」的工作流，落地两份编排工件（roadmap + mission.json），并固化「每次 roadmap/mission 修订必须经独立子 agent 反复审查至共识」的常设纪律。
-> **先读（通用，各仓均应有同名文件）**：`AGENTS.md`、`docs/index.md`、`docs/backlog/00-roadmap-authoring-guide.md`、`docs/plans/00-plan-authoring-and-execution-guide.md`、本仓的 autonomy/protected-areas 文档。
+> **先读（通用，各仓均应有同名文件）**：`AGENTS.md`、`docs/index.md`、`docs/backlog/00-roadmap-authoring-guide.md`、`docs/guides/plan-authoring-and-execution.md`、本仓的 autonomy/protected-areas 文档。
 > **与既有 skill 的关系**：本图不重复 `audit-remediation-roadmap-authoring-prompt.md`（那是 audit-remediation 一种形态的专用提示）；本图是其上层方法论 + 共识审查纪律 + 循环选型，适用于任意 roadmap 形态。
 > **可移植性**：本文件主体为项目无关的通用方法论；项目特定内容集中在顶部「项目定制化层」overlay。移植到他项目见文末「如何移植到其他项目」。
 
@@ -114,7 +114,7 @@
 
 本文件主体（步骤 0–5 + 规则 + 反模式）是项目无关的通用方法论。移植到他项目只需：
 
-1. **核对基建**：目标仓是否有 `docs/backlog/00-roadmap-authoring-guide.md`、`docs/plans/00-plan-authoring-and-execution-guide.md`、`missions/`（mission schema）、`docs/skills/`。基建缺失 → 先补（或非正式套用方法论，不享受 closed loop）。
+1. **核对基建**：目标仓是否有 `docs/backlog/00-roadmap-authoring-guide.md`、`docs/guides/plan-authoring-and-execution.md`、`docs/archive/missions-2026-11-22/`（mission schema）、`docs/skills/`。基建缺失 → 先补（或非正式套用方法论，不享受 closed loop）。
 2. **copy 本文件**到目标仓 `docs/skills/`。
 3. **替换顶部「项目定制化层」overlay**：填入目标仓的验证命令、命名约定、保护区域表、roadmap 先例、共性插入机制名、编号基线（用 live `ls`/`grep` 实测，勿照抄）。
 4. **替换「先读」里的 autonomy 文档路径**为目标仓等价物。

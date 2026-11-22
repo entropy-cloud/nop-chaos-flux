@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-11
 > Source: `docs/backlog/workaround-code-smell-audit-roadmap.md`（WA-0 工作项，Phase Status 第 1 行）；`docs/skills/workaround-code-smell-audit-prompt.md`（§5 取证协议与 §6 报告格式——本基建要支撑的方法口径）；`docs/audits/interaction-state/`（IS-0 枚举/台账/对账先例，plan 543）
-> Related: `missions/workaround-code-smell-audit.json`（本轨道 mission driver）
+> Related: `docs/archive/missions-2026-11-22/workaround-code-smell-audit.json`（本轨道 mission driver）
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 # 逐组件审计 Checklist 与审计卡模板（Component Audit Checklist）v2
 
-> 驱动方：`docs/backlog/component-audit-roadmap.md`（mission: `missions/component-audit.json`）
+> 驱动方：`docs/backlog/component-audit-roadmap.md`（mission: `docs/archive/missions-2026-11-22/component-audit.json`）
 > 用途：定义"单个渲染器组件"审计的 18 维检查清单、审计卡记录模板、优先级裁决与自动修复规则、记录规范。
 > 上轮 `audit-remediation` 的维度矩阵（包簇 x 维度）见 `docs/audits/audit-remediation-scope-and-dimension-matrix.md`；本文件是其组件级补查 + 自动修复的执行细则。
 > **版本 v2（2026-08-06，CG work item「checklist v2」修订）**：v1 冻结于 C0（2026-08-02），C0–C9 + CX-1..CX-12 执行后按执行证据修订；历史审计卡不回写，仅本文件与 `docs/audits/per-component/README.md` 模板同步为 v2。

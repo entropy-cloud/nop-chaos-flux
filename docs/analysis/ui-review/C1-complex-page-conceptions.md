@@ -1,7 +1,7 @@
 # C1 — 复杂页面构想清单与能力压力预判
 
 > Last Updated: 2026-08-19（基点 9d8a3fd96 + R1 同批）
-> Mission: `missions/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（C1 产出文档）
+> Mission: `docs/archive/missions-2026-11-22/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（C1 产出文档）
 > 输入：R0 §4 复杂度分级与去重基线、R1 §4 差距清单（G-A~G-I）、sundial 分析 §3 复杂度口径、plan 460 B8 runtime 语义发现
 
 ## 0. 构想原则

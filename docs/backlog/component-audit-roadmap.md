@@ -5,7 +5,7 @@
 > 最后更新：2026-08-06
 > 来源：用户要求"逐个组件完成一次审查"（上轮 `audit-remediation` 粒度在"包簇 x 维度"，未到组件级）
 > 细则：`docs/audits/component-audit-checklist.md`（18 维清单 + 审计卡模板 + 裁决规则）
-> Mission：`missions/component-audit.json`
+> Mission：`docs/archive/missions-2026-11-22/component-audit.json`
 
 ## 目的
 
@@ -78,11 +78,11 @@
 
 ## 自动修复机制（Auto-Remediation Contract）
 
-每个 C\* work item 的 plan 是「审计 → 自动修复 → 验证 → closure」一体化闭环，**审计与修复之间无人工握手门禁**（保护区域已获 mission 授权，见 `missions/component-audit.json` description）：
+每个 C\* work item 的 plan 是「审计 → 自动修复 → 验证 → closure」一体化闭环，**审计与修复之间无人工握手门禁**（保护区域已获 mission 授权，见 `docs/archive/missions-2026-11-22/component-audit.json` description）：
 
 1. **审计产出**：18 维核对 + 每组件审计卡（P0/P1/P2/P3 裁决留痕），所有发现带 `文件:行` 证据。
 2. **自动修复范围**：P0/P1 由执行 agent 在**同一个 plan 内**自动修复（不等批量、不推给 CR）；P2 若修复成本低（约 15 分钟内）也当场修复，否则记入审计卡 backlog 并由 CR 自动处理；P3 仅记录。
-3. **Test-first 纪律**：每个缺陷先写复现/回归测试（断言正确行为，非仅 not-throw），再实现修复；契约/公共层修复必须 "Must automate"（先写失败测试再实现，见 `docs/plans/00-plan-authoring-and-execution-guide.md` Test Strategy 与 AGENTS.md Bug Fix Test Coverage Rule）。
+3. **Test-first 纪律**：每个缺陷先写复现/回归测试（断言正确行为，非仅 not-throw），再实现修复；契约/公共层修复必须 "Must automate"（先写失败测试再实现，见 `docs/guides/plan-authoring-and-execution.md` Test Strategy 与 AGENTS.md Bug Fix Test Coverage Rule）。
 4. **验证门禁**：每次修复后运行受影响包的 `pnpm --filter <pkg> typecheck/build/lint/test`；DOM/选择器契约变更追加 focused 契约测试与 e2e；全部通过才继续下一个发现。
 5. **审计卡更新**：修复后卡内发现标 `fixed` + 引用 commit/plan；卡状态流转 `open → fixing → fixed-pending-closure → closed`（P0/P1 未清零不得 `closed`）。
 6. **Closure 门禁**：work item 完成时由**独立子 agent**（fresh session）跑 closure audit；pass 后 roadmap 标 `done` 并按 `fix(component-audit): <description>` 提交。
@@ -106,7 +106,7 @@
   - `diff-perf.spec.ts` 首屏渲染 <200ms 阈值（content 包，机器相关阈值）→ successor: CV/专项（需评估阈值与机器基线）
   - `input-suggest.spec.ts` suggest 选择写回值（form 包 input-text suggestSource 子特性，popover 稳定性）→ successor: C2.2
 - **e2e pre-existing 9 失败裁定（C0 决策，watch-only residual）**：逐项与 HEAD 基线 stash 对比复现一致（2026-08-02 mission-driver 已核），均为 mission 未触及包；C0 不阻塞、不修复，归属 successor（C8.1/C9/C2.2/CV 专项），详见 `docs/plans/2026-08-02-2043-1-c0-orchestration-baseline.md` Deferred But Adjudicated 节。
-- **保护区域地图与授权边界（C0 记录，来源 `docs/context/ai-autonomy-policy.md` Protected Areas 表 + `missions/component-audit.json` description）**：mission 已授权**全部保护区域**的代码变更——`packages/flux-core/src/`（`plan-first`，已获 mission 授权）、Schema/contract validation（`plan-first`，已授权）、`packages/ui/src/index.ts` 公共组件导出（`ask-first`，mission 授权范围内但仍需理由）、Renderer 定义 fields（`plan-first`，已授权）、样式契约（`plan-first`，已授权）；`@nop-chaos/ui` 公共导出变更维持 `ask-first`（须先说明理由）；**结构性重构**（公共 API、包边界、编译期机制）执行前仍需人工确认；P0/P1 自动修复、审计与修复之间无人工握手（roadmap「自动修复机制」§1）。
+- **保护区域地图与授权边界（C0 记录，来源 `docs/context/ai-autonomy-policy.md` Protected Areas 表 + `docs/archive/missions-2026-11-22/component-audit.json` description）**：mission 已授权**全部保护区域**的代码变更——`packages/flux-core/src/`（`plan-first`，已获 mission 授权）、Schema/contract validation（`plan-first`，已授权）、`packages/ui/src/index.ts` 公共组件导出（`ask-first`，mission 授权范围内但仍需理由）、Renderer 定义 fields（`plan-first`，已授权）、样式契约（`plan-first`，已授权）；`@nop-chaos/ui` 公共导出变更维持 `ask-first`（须先说明理由）；**结构性重构**（公共 API、包边界、编译期机制）执行前仍需人工确认；P0/P1 自动修复、审计与修复之间无人工握手（roadmap「自动修复机制」§1）。
 - **已知组件级缺陷样本**（证明逐组件审计必要性）：`combobox-item` 无 `data-value`（`select-combobox-lists.tsx:63`，DOM 契约测试冻结该缺口）——**已修复并复验（C2.3 2026-08-03 live 核对：`select-combobox-lists.tsx:67` 已输出 `data-value` + `field-controls-dom-contract.test.tsx:293` 契约测试绿，裁定 fixed，回写本基线）**；CRUD 行内 dropdown-button 嵌套 openDialog 提交旧值（行 scope 污染，`nested-schema-field-classification` plan 修复中）；dialog 表单真实浏览器输入不更新 store（bug 73，单测绿但真机失败）。
 - **组件清单**：113 个注册组件（9 包：basic 16 / content 19 / data 8 / layout 7 / form 21 / form-advanced 19 / mobile 5 / ai 14 / scheduling 4），见 Work Item Status 逐项列示；C0 已与注册定义核对（逐包定义文件 + 运行时 registry 枚举），差异（form 20→21 计入 button-group-select）已回写本表。注册合计 114：另含 `graph`（`flux-renderers-graph`，G1 plan `2026-08-04-2030-1` 独立闭环，非本路线逐卡范围，见「组件合计」行说明）。
 - **已知结论保留**：mobile/ai/scheduling 已有多轮密集审计（P0/P1 已闭包），本轮的增量价值在"组件级卡 + 组合宿主场景 + 契约维度回填"，不重跑其全量维度；`deep-audit-prompts.md` 已覆盖维度直接复用。
@@ -225,7 +225,7 @@ graph LR
 - work item = 一个 plan；组件族为 plan 单位、组件为审计卡单位（组件级微 plan 是反模式，但若 work item 超单 plan 收口能力，C0 后人工确认拆分）。
 - 审计记录写入 `docs/audits/per-component/`，本文件只维护 Work Item Status 与组件清单，不维护第二动态块。
 - AI 不重排既有 work item 的优先级；**共性问题驱动的 `CX-n` 插入（或合并进现有同类项，CR 除外）是唯一允许的新增 work item 路径**（见「自动修复机制」§7），非共性问题不得新增；结构性重构（公共 API、包边界、编译期机制）插入后执行前需人工确认。
-- 变更策略：每个 C 阶段 plan 遵循 `docs/plans/00-plan-authoring-and-execution-guide.md`，Test Strategy 至少 "Should have tests"；契约/公共层修复必须 "Must automate"（先写失败测试再实现）。
+- 变更策略：每个 C 阶段 plan 遵循 `docs/guides/plan-authoring-and-execution.md`，Test Strategy 至少 "Should have tests"；契约/公共层修复必须 "Must automate"（先写失败测试再实现）。
 - **自动修复不可豁免**：P0/P1 必须同 plan 内修复（见「自动修复机制」），仅当缺陷依赖未落地的跨 plan 机制（如 08-02 nested-schema 机制）时可在卡内标记「机制落地后复验」并延期。
 
 ## 扫描发现路由登记（multi-audit R1，2026-08-05）
@@ -251,7 +251,7 @@ graph LR
 
 > 仅收录 open audit 裁定的 P2 发现（P0/P1 已入 plan，见 `docs/plans/2026-08-06-0529-{1,2,3}-*.md`）。每条保留来源 audit 路径以便追溯；不单独开 plan。
 
-- [x] **mission json 组件计数陈旧（112 → 113）**——来源：`docs/audits/2026-08-05-0656-open-audit-component-audit.md`（P2，F3）。`missions/component-audit.json:3` description 写「112 个注册组件」，roadmap 已更正为 113（含 `button-group-select`）。修正一行（112 → 113）。→ 已收口：plan `2026-08-06-0556-1` Phase 2（fixed，`rg "112 个注册组件" missions/component-audit.json` 零命中）。
+- [x] **mission json 组件计数陈旧（112 → 113）**——来源：`docs/audits/2026-08-05-0656-open-audit-component-audit.md`（P2，F3）。`docs/archive/missions-2026-11-22/component-audit.json:3` description 写「112 个注册组件」，roadmap 已更正为 113（含 `button-group-select`）。修正一行（112 → 113）。→ 已收口：plan `2026-08-06-0556-1` Phase 2（fixed，`rg "112 个注册组件" docs/archive/missions-2026-11-22/component-audit.json` 零命中）。
 - [x] **`swipe-cell.tsx:46-50` openStateRef effect-mirror 冗余**——来源：`docs/audits/2026-08-05-0656-open-audit-component-audit.md`（P2，F4）。`packages/flux-renderers-mobile/src/swipe-cell.tsx` 的 useEffect 镜像 `openState → openStateRef` 与 handler 内同步写 ref（:129/:142）重复；注释把职责归于 effect（实际承担者是 handler）。纯净化项：移除冗余 effect 或修正注释，并保留 MA-02 StrictMode 守卫语义（删除前需确认无第三条 `setOpenState` 路径）。→ 已收口：plan `2026-08-06-0556-1` Phase 2（fixed——effect 移除，注释改由 handler 同步写；setOpenState 全路径核对仅 :130/:143 两处；补快速连续手势守卫用例；mobile 包 171 测试绿）。
 - [x] **扫描 R1 其余 P2 候选**——来源：`docs/analysis/2026-08-05-multi-audit-component-audit/{01,14,15,16,19,23}.md`（R1 待复核态）。含 API surface 零消费者符号（01-03）、innerHeight 未恢复（14-3）、canvas-bridge setup 膨胀（14-4）、quick-reference 缺 graph/ai 行（16-3）、timeline design.md 决策表残留（16-4）、tree-mode.md 导出口径（16-5）、roadmap 组件计数 113→114（16-6）、plan 453 日期（16-7）、designer JSON.parse 静默 null（19-3）、action-core 委托断言过弱（23-3）等——先补 R2 复核再决定路由。→ 已收口：plan `2026-08-06-0556-1` Phase 1/3/4（R2 复核 15 条全数裁决 + 10 项 fix-in-this-plan 落地 + 5 项 successor 登记，裁决表 `docs/audits/multi-audit-r2-verdicts.md` 零悬挂）。
 

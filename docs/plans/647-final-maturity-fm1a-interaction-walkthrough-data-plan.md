@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-18
-> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-1a；`missions/final-maturity-audit.json` T1.1；口径 = `docs/skills/interaction-state-audit-prompt.md`（七类 A–G + 不变量 V1–V7，browser-use 真实驱动）
+> Source: `docs/backlog/final-maturity-audit-roadmap.md` FM-1a；`docs/archive/missions-2026-11-22/final-maturity-audit.json` T1.1；口径 = `docs/skills/interaction-state-audit-prompt.md`（七类 A–G + 不变量 V1–V7，browser-use 真实驱动）
 > Related: `docs/audits/interaction-state/`（台账与既有覆盖）；`docs/plans/644-final-maturity-fm3-test-protection-audit-plan.md`（探针先例）；`docs/plans/646-final-maturity-fm5-render-surface-recheck-plan.md`（FM-1a 前哨注记先例）
 
 ## Purpose

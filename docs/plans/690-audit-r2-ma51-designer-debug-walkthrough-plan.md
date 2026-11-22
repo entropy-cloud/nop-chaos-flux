@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-22
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.1；`missions/audit-remediation-r2.json`；方法论 `docs/skills/complex-component-display-operability-audit-prompt.md`（权威，§1 显示 / §2 接线可操作 / §3 测试有效 / §4 交互品质）+ `docs/skills/interaction-state-audit-prompt.md`（A–G 七类过程态缺陷 + V1–V7 七条不变量 + 每页五步法 + §6 必测序列）；owner doc `docs/architecture/flow-designer/design.md`
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.1；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/complex-component-display-operability-audit-prompt.md`（权威，§1 显示 / §2 接线可操作 / §3 测试有效 / §4 交互品质）+ `docs/skills/interaction-state-audit-prompt.md`（A–G 七类过程态缺陷 + V1–V7 七条不变量 + 每页五步法 + §6 必测序列）；owner doc `docs/architecture/flow-designer/design.md`
 > Related: matrix MA5 节（报告名模式 `*arm2-MA5.1-designer-debug-walkthrough.md`）、`docs/audits/arm2-index.md`、MA4.5 报告（**待消费线索，非预载结论**：P1-MA4.5-005 flow-designer 加号按钮拦截/裁剪、P1-MA4.5-002 strict 诊断 console 噪声、P2-MA4.5-003 designer taskflow drag 拦截）、MA1.7/MA2.4/MA3.12–3.13/MA4.4 designer 面（已验面不预载）、`docs/audits/interaction-state/{is1-flow-designer,is4-designers}/`（仅作机制与检测启发，全部重新取证）
 > 方法先例沿用（MA4.1–4.5）：`_tmp/arm2-ma51/` 中间件（收口清理）；零**入库**代码变更（探针 spec/配置全部落 `_tmp/`，用后删除；P0 即时通道除外）；P1 注册前执行者 live 复核；显式路径提交，并发线文件不入 stage。
 

@@ -2,7 +2,7 @@
 
 > 最后更新：2026-07-25
 > 来源：`docs/components/flux-renderers-ai/design.md`、`implementation.md` §2、`docs/analysis/ai-survey/2026-07-21-tiny-robot-deep-analysis.md`
-> Mission：`missions/ai.json`
+> Mission：`docs/archive/missions-2026-11-22/ai.json`
 > 目标：完整实现 `@nop-chaos/flux-renderers-ai` 包——AI 对话渲染器族（消息气泡、流式输出、会话管理、附件、工具调用、引用、HITL 审批、语音输入等），从 tiny-robot（Vue 3, MIT）移植引擎核心并用 React 19 + flux 架构重写。
 
 ## Purpose
@@ -367,7 +367,7 @@ graph TD
 - **`proposed` 状态的工作项是 AI 起草的提案，需人确认后才可改 `todo` 进入执行队列；AI 不得自行把 `proposed` 改为 `todo`。** AI 可自主推进 `todo`→`planned`→`done`（基于 plan 完成的客观事实），但不能跨过人审把 `proposed` 变成可执行项。
 - **plan 由 AI 自动拟制和执行，人不审 individual plan**；plan 质量靠 closure audit 兜底。人通过 Phase Status 观察 AI 进度。
 - **可标记单位是工作项**（A0–A6），不是 Phase。Phase 只是优先级分组。A0 是落在 `flux-core` 的前置依赖，不在本包内。
-- 每个 Phase 落地时必须创建独立 plan 文档 `docs/plans/{date}-{phase}-flux-renderers-ai-{topic}.md`（按 `docs/plans/00-plan-authoring-and-execution-guide.md`）。
+- 每个 Phase 落地时必须创建独立 plan 文档 `docs/plans/{date}-{phase}-flux-renderers-ai-{topic}.md`（按 `docs/guides/plan-authoring-and-execution.md`）。
 - 完成后跑全量 `pnpm typecheck && pnpm build && pnpm lint && pnpm test`，全绿才标 Phase 完成。
 - 工作项状态变更只需更新 Phase Status（本文档顶部）。
 - 不得在 closure audit 通过前把工作项标为 `done`。

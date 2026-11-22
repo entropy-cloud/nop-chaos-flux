@@ -1,6 +1,6 @@
 # Report Designer · nop-report Profile Roadmap
 
-> 本文件按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出；mission 档 `missions/report-designer-nop-report.json`；每次修订须经独立子 agent 共识审查（该 skill 步骤 4）。
+> 本文件按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出；mission 档 `docs/archive/missions-2026-11-22/report-designer-nop-report.json`；每次修订须经独立子 agent 共识审查（该 skill 步骤 4）。
 > Created: 2026-10-17（用户下达：nop-chaos-flux 中已有 report designer，需要完善它作为报表设计器）
 > 设计种子：`docs/plans/640-nop-report-profile-plan.md`（Plan Status 已改为 `superseded`；其 Phase 1–7 为 NRP-1…NRP-5 各 work item 起草计划时的详细 scope / exit criteria 种子，勿与本 roadmap 的 §5 状态列重复维护）
 > 事实基线：2026-10-17 live 全仓走查（`packages/report-designer-core`、`packages/report-designer-renderers`、`packages/spreadsheet-core`、`apps/playground`、`docs/architecture/report-designer/*` 逐项核对，证据以文中文件路径为准）

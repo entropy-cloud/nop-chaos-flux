@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-15-open-ended-adversarial-review-01/{round-01.md,round-02.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/289-open-ended-adversarial-review-2026-05-15-remediation-plan.md`, `docs/plans/302-open-ended-adversarial-review-2026-05-15-action-dispatch-teardown-plan.md`, `docs/plans/303-open-ended-adversarial-review-2026-05-15-selection-delete-contract-plan.md`, `docs/plans/304-open-ended-adversarial-review-2026-05-15-detail-view-commit-atomicity-plan.md`, `docs/plans/305-open-ended-adversarial-review-2026-05-15-owner-publication-path-contract-plan.md`, `docs/plans/306-open-ended-adversarial-review-2026-05-15-form-publication-replacement-lifecycle-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/289-open-ended-adversarial-review-2026-05-15-remediation-plan.md`, `docs/plans/302-open-ended-adversarial-review-2026-05-15-action-dispatch-teardown-plan.md`, `docs/plans/303-open-ended-adversarial-review-2026-05-15-selection-delete-contract-plan.md`, `docs/plans/304-open-ended-adversarial-review-2026-05-15-detail-view-commit-atomicity-plan.md`, `docs/plans/305-open-ended-adversarial-review-2026-05-15-owner-publication-path-contract-plan.md`, `docs/plans/306-open-ended-adversarial-review-2026-05-15-form-publication-replacement-lifecycle-plan.md`
 
 ## Purpose
 

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-14
-> Source: live repo audit of tracked code files over 500 lines, `AGENTS.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/references/refactoring-guidelines.md`
+> Source: live repo audit of tracked code files over 500 lines, `AGENTS.md`, `docs/guides/plan-authoring-and-execution.md`, `docs/references/refactoring-guidelines.md`
 > Related: `docs/plans/76-repo-refactor-hotspots-remediation-plan.md`, `docs/plans/62-core-runtime-orchestration-refactor-plan.md`, `docs/plans/63-node-renderer-owner-boundary-and-context-convergence-plan.md`, `docs/plans/70-composite-value-fields-and-validation-integration-plan.md`, `docs/plans/82-architecture-contract-implementation-convergence-plan.md`
 
 ## Purpose
@@ -169,7 +169,7 @@ Status: completed
 Targets: `AGENTS.md`, `docs/references/refactoring-guidelines.md`, this plan, daily log, optional lightweight audit script or documented audit command
 
 - [x] Confirm the live instruction set clearly tells implementers not to keep extending code files already over 500 lines.
-- [x] Decide whether `docs/plans/00-plan-authoring-and-execution-guide.md` should remain process-focused only, or should also cross-reference the oversized-file guardrail in a short note.
+- [x] Decide whether `docs/guides/plan-authoring-and-execution.md` should remain process-focused only, or should also cross-reference the oversized-file guardrail in a short note.
 - [x] Add or document a repeatable repo audit command so closure and future audits can verify the rule mechanically.
 - [x] Record closure evidence in the daily log and, if needed, create successor plans for any file that cannot be reduced without a broader architecture decision.
 

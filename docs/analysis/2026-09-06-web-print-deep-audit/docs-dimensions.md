@@ -3,7 +3,7 @@
 > 审核日期：2026-09-06
 > 审核对象：web-print mission 文档与契约变更集（不审代码实现质量）
 > 审核维度：D16 文档-代码一致性（16a design.md 逐条对码 / 16b roadmap·计划状态真实性 / 16c research 报告）、D17 命名一致性、D18 跨包一致性、许可证与 AGPL 合规复查
-> 依据：`docs/skills/deep-audit-prompts.md` 维度 16/17/18 与附录 A、`docs/plans/00-plan-authoring-and-execution-guide.md`、`docs/backlog/00-roadmap-authoring-guide.md`、AGENTS.md（文档路由/许可证红线）
+> 依据：`docs/skills/deep-audit-prompts.md` 维度 16/17/18 与附录 A、`docs/guides/plan-authoring-and-execution.md`、`docs/backlog/00-roadmap-authoring-guide.md`、AGENTS.md（文档路由/许可证红线）
 > 执行方式：两轮深挖（第一轮全量逐节对码 + 第二轮只追加新发现），全部发现基于 live 工作树实读（非缓存文档）
 > 深挖轮次：D16a=2 轮、D16b=2 轮、D16c=2 轮、D17=2 轮、D18=2 轮、合规=2 轮
 
@@ -209,7 +209,7 @@
 - **为什么值得现在做**: 元数据是审计者判断文档新鲜度的第一入口。
 - **误报排除**: 非"必须人工确认才能改 fresh"的情形——design.md 是组件文档，不受 project-context freshness gate 约束。
 - **历史模式对应**: 回写内容但不回写元数据。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`（owner doc 同步要求）
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`（owner doc 同步要求）
 - **复核状态**: 未复核
 
 **维度 16a 一行结论**：design.md 的 schema/分页/链路主干与 live 高度一致（逐字段、逐算法核对通过），但存在 1 处未实现契约保证（阻断打印，P1）与 6 处收口回写漏项（§3/§4.2/§5/§7/§8/§10），全部为文档侧修复。

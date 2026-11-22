@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-12
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/architecture/playground-experience.md`, `apps/playground/src/App.tsx`, `apps/playground/src/pages/types.ts`, `apps/playground/src/pages/HomePage.tsx`, `apps/playground/src/App.test.tsx`, `apps/playground/src/pages/`, `packages/flux-renderers-basic/src/index.tsx`, `packages/flux-renderers-form/src/index.tsx`, `packages/flux-renderers-data/src/index.tsx`, `packages/flow-designer-renderers/src/index.tsx`, `docs/logs/2026/04-12.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/architecture/playground-experience.md`, `apps/playground/src/App.tsx`, `apps/playground/src/pages/types.ts`, `apps/playground/src/pages/HomePage.tsx`, `apps/playground/src/App.test.tsx`, `apps/playground/src/pages/`, `packages/flux-renderers-basic/src/index.tsx`, `packages/flux-renderers-form/src/index.tsx`, `packages/flux-renderers-data/src/index.tsx`, `packages/flow-designer-renderers/src/index.tsx`, `docs/logs/2026/04-12.md`
 > Related: `docs/components/examples.manifest.json`, `docs/plans/11-flow-designer-playground-example-development-plan.md`, `docs/plans/70-composite-value-fields-and-validation-integration-plan.md`
 
 ## Purpose

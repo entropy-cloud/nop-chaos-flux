@@ -1142,7 +1142,7 @@ Bug note 保存的不是 diff，而是诊断路径；debugger 提供的不是截
 - `README.md`
 - `README.zh-CN.md`
 - `docs/index.md`
-- `docs/plans/00-plan-authoring-and-execution-guide.md`
+- `docs/guides/plan-authoring-and-execution.md`
 - `docs/discussions/README.md`
 - `docs/bugs/00-bug-fix-note-writing-guide.md`
 - `docs/references/maintenance-checklist.md`

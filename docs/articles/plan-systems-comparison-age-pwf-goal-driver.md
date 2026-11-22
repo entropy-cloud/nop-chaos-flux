@@ -4,7 +4,7 @@ Planning-with-Files是一个流行的claude code插件，它为claude code补充
 
 **规范层（Plan 体系）**
 
-- **AGE Plan** — Attractor-Guided Engineering 的计划治理体系，定义在 `docs/plans/00-plan-authoring-and-execution-guide.md` 的 24 条 Minimum Rules。纯文字规范，不依赖特定工具链。
+- **AGE Plan** — Attractor-Guided Engineering 的计划治理体系，定义在 `docs/guides/plan-authoring-and-execution.md` 的 24 条 Minimum Rules。纯文字规范，不依赖特定工具链。
 - **Planning-with-Files (PwF)** — [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files)，通用 AI agent 技能插件，源自 Manus 的 context engineering 理念。三文件结构 + 状态模型 + hooks。
 
 **自动化层（执行引擎）**

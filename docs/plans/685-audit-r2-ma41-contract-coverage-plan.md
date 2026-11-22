@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-21
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.1；`missions/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威（四问 + 十种假覆盖模式 + 八类缺口分类 + 多轮子代理）+ `exploratory-contract-testing-prompt.md`（探针面，仅登记候选）+ 工具输出消费（`check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless` / `audit:mutants` M0 数据）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA4.1；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/unit-test-logic-and-contract-coverage-audit-prompt.md` 为权威（四问 + 十种假覆盖模式 + 八类缺口分类 + 多轮子代理）+ `exploratory-contract-testing-prompt.md`（探针面，仅登记候选）+ 工具输出消费（`check:audit-test-global-leaks` / `check:jsdom-pragma-whitelist` / `check:audit-todo-exitless` / `audit:mutants` M0 数据）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA4 节（报告名模式 `*arm2-MA4.1-core-runtime-tests.md`）、`docs/audits/arm2-index.md`、MA2.1（core+runtime 运行时正确性已审——运行时缺陷面不预载）、MA3.1–3.4（四份代码质量报告已审——质量面不预载）、M0 基线（audit:mutants 1.63% 登记）；owner docs `docs/architecture/flux-core.md`、`flux-runtime-module-boundaries.md`、`form-validation.md`、`action-scope-and-imports.md`、`renderer-runtime.md`
 > 接管注记（2026-10-21）：本 plan 由前会话起草（`draft`，未经 draft review）后中断；接管会话重写本 plan——前稿范围误写为 2 包（flux-core + flux-runtime），roadmap 簇表 C1+C2 实为 **7 包**；前稿配套报告草稿 `docs/audits/2026-10-20-2030-arm2-MA4.1-core-runtime-contract-coverage.md`（未提交）的"收口补记"门禁数字与 MA3.18 逐字相同且 daily log 无对应条目，判为未实测模板残留，**作废**（Phase 3 落新报告时删除该文件，不沿用其任何结论）。
 

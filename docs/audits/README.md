@@ -18,5 +18,5 @@ Audit is how claims get challenged. It is distinct from `docs/plans/` (how a sli
 
 ## Relationship To Plans
 
-- Every plan requires an independent **draft review** before execution and an independent **closure audit** before `Plan Status: completed` (see `docs/plans/00-plan-authoring-and-execution-guide.md` → Closure Audit Rule).
+- Every plan requires an independent **draft review** before execution and an independent **closure audit** before `Plan Status: completed` (see `docs/guides/plan-authoring-and-execution.md` → Closure Audit Rule).
 - Those review records live _inside_ the plan file by default; this directory holds standalone audit sweeps that are not tied to a single plan.

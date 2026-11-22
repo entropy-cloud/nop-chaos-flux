@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-14
 > Source: `docs/analysis/2026-05-12-deep-audit-full/summary.md`, `docs/analysis/2026-05-12-deep-audit-full/02-module-responsibility.md`, `docs/analysis/2026-05-12-deep-audit-full/12-field-slot.md`, `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`
-> Related: `docs/plans/256-deep-audit-2026-05-12-module-boundary-and-test-hygiene-plan.md`, `docs/plans/258-deep-audit-2026-05-12-renderer-slot-and-typing-follow-up-plan.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Related: `docs/plans/256-deep-audit-2026-05-12-module-boundary-and-test-hygiene-plan.md`, `docs/plans/258-deep-audit-2026-05-12-renderer-slot-and-typing-follow-up-plan.md`, `docs/guides/plan-authoring-and-execution.md`
 
 ## Purpose
 

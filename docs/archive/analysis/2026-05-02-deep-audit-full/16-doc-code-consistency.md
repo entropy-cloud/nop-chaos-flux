@@ -82,7 +82,7 @@
 - **为什么值得现在做**: 这是执行文档，不同步会误导后续排期。
 - **误报排除**: item review确认该计划并非整体完成，因此只保留为状态漂移。
 - **历史模式对应**: plan status 未随 live repo 更新
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md`
 - **复核状态**: `已降级`
 
 ### [维度16] `flux-runtime-module-boundaries.md` 只有局部 inventory 漏项

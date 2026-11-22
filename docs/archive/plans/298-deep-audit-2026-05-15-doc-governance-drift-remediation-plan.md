@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
-> Source: `docs/analysis/2026-05-15-deep-audit-full/{16-doc-code-consistency.md,18-cross-package.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-15-deep-audit-full/{16-doc-code-consistency.md,18-cross-package.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/282-deep-audit-2026-05-14-renderer-public-contract-closure-plan.md`, `docs/plans/285-deep-audit-2026-05-14-plan-baseline-normalization-plan.md`
 
 ## Purpose
@@ -77,7 +77,7 @@ Targets: touched docs, this plan, `docs/logs/2026/05-15.md`
 
 - Item Types: `Proof | Fix | Decision`
 
-- [x] Re-read `docs/plans/00-plan-authoring-and-execution-guide.md` and verify the final text against it.
+- [x] Re-read `docs/guides/plan-authoring-and-execution.md` and verify the final text against it.
 - [x] Run an independent closure audit with a fresh subagent that re-reads this plan, the guide, and all touched governance files.
 - [x] Fix any blocking closure-audit finding before marking this plan completed.
 

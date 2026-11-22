@@ -279,7 +279,7 @@ AGE 的 guardrail 提炼没有这种多信号仲裁。判断一条经验是否�
 
 Hermes 的 Curator 首次运行仅记录时间戳，不执行治理——"先观察再治理"。这是一个谨慎的冷启动策略。
 
-AGE 有类似的直觉（`docs/plans/00-plan-authoring-and-execution-guide.md` 要求 re-audit live repo before claiming completion），但没有形式化为系统级门控。
+AGE 有类似的直觉（`docs/guides/plan-authoring-and-execution.md` 要求 re-audit live repo before claiming completion），但没有形式化为系统级门控。
 
 ### 5. 四级技能迭代优先级
 

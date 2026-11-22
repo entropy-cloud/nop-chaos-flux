@@ -446,7 +446,7 @@ Exit Criteria:
 
 ## Draft Review Record
 
-> 起草后、执行前的独立审查证据。详见 `docs/plans/00-plan-authoring-and-execution-guide.md` 的 `Plan Review Rule`。由独立审阅者或独立子 agent 填写。
+> 起草后、执行前的独立审查证据。详见 `docs/guides/plan-authoring-and-execution.md` 的 `Plan Review Rule`。由独立审阅者或独立子 agent 填写。
 
 - Reviewer / Agent: <<fresh session id or human>>
 - Verdict: `pass | pass-with-minors | revised | degraded`

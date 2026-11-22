@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-19
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA2.1；`missions/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（**§B 运行时与状态**——维度 04 状态所有权/05 响应式订阅精度/06 异步模式与取消安全 + 附录 A）+ `architecture-deepening-review-prompt.md`
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA2.1；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（**§B 运行时与状态**——维度 04 状态所有权/05 响应式订阅精度/06 异步模式与取消安全 + 附录 A）+ `architecture-deepening-review-prompt.md`
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA2 节、`docs/audits/arm2-index.md`、MA1.1–MA1.9 plan 654–662（复用口径：逐边法/路径段 knip/分母口径/并发 hunk 拆分/教训条款——不预载 finding）、owner doc `renderer-runtime.md` + `form-validation.md` + `flux-core.md`
 
 ## Purpose

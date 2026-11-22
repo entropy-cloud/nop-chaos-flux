@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-17-open-ended-adversarial-review-01/round-01.md` (Finding 2)
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/296-deep-audit-2026-05-15-public-css-slot-and-facade-contract-plan.md`, `docs/architecture/styling-system.md`, `docs/architecture/container-spacing-design.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/296-deep-audit-2026-05-15-public-css-slot-and-facade-contract-plan.md`, `docs/architecture/styling-system.md`, `docs/architecture/container-spacing-design.md`
 
 ## Purpose
 

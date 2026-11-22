@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-22
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.4；`missions/audit-remediation-r2.json`；方法论 `docs/skills/interaction-state-audit-prompt.md` + `docs/skills/complex-component-display-operability-audit-prompt.md`；AMIS 对标参考 `~/sources/amis`（本机，机制参照，实现为本仓自有代码）；owner doc `docs/architecture/form-validation.md`（roadmap Owner Doc 列）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA5.4；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/interaction-state-audit-prompt.md` + `docs/skills/complex-component-display-operability-audit-prompt.md`；AMIS 对标参考 `~/sources/amis`（本机，机制参照，实现为本仓自有代码）；owner doc `docs/architecture/form-validation.md`（roadmap Owner Doc 列）
 > Related: matrix MA5 节（报告名模式 `*arm2-MA5.4-form-data-basic-walkthrough.md`）、`docs/audits/arm2-index.md`、MA4.2 线索（**非预载**：basic 簇契约覆盖结论）、MA4.5 B-04（crud-query e2e 名实不符——Round B 已认定的 host-005 等同类面在 report 侧，本轮为 crud 侧核对）、MA5.1–5.3 方法先例（plan 690/691/692）
 > 方法先例沿用：`_tmp/arm2-ma54/` 中间件（收口清理）；零**入库**代码变更（P0 即时通道除外）；P1 注册前执行者 live 复核；显式路径提交
 

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-24
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/action-scope-and-imports.md`, `docs/architecture/module-cache-and-import-stack.md`, `docs/architecture/capability-projection-manifest.md`, `packages/flux-compiler/src/schema-compiler.ts`, `packages/flux-react/src/node-renderer.tsx`, `packages/flux-react/src/node-renderer-providers.tsx`, `packages/flux-react/src/schema-renderer.tsx`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/action-scope-and-imports.md`, `docs/architecture/module-cache-and-import-stack.md`, `docs/architecture/capability-projection-manifest.md`, `packages/flux-compiler/src/schema-compiler.ts`, `packages/flux-react/src/node-renderer.tsx`, `packages/flux-react/src/node-renderer-providers.tsx`, `packages/flux-react/src/schema-renderer.tsx`
 > Related: `docs/plans/36-node-renderer-refactor-plan.md`, `docs/plans/133-node-renderer-runtime-stack-and-import-boundary-refactor-plan.md`, `docs/plans/116-module-cache-import-stack-compile-symbol-resolution-plan.md`
 
 ## Purpose

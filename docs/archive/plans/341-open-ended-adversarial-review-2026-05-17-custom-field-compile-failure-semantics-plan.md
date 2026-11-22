@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-17-open-ended-adversarial-review-01/round-02.md` (Finding 2)
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/239-schema-within-prop-custom-field-compilation-plan.md`, `docs/architecture/field-metadata-slot-modeling.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/239-schema-within-prop-custom-field-compilation-plan.md`, `docs/architecture/field-metadata-slot-modeling.md`
 
 ## Purpose
 

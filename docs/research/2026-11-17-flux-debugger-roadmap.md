@@ -3,7 +3,7 @@
 - 日期：2026-11-17（v2，与详细设计对齐）
 - 上游分析：[2026-11-17-flux-debugger-cypress-deep-analysis.md](./2026-11-17-flux-debugger-cypress-deep-analysis.md)
 - 详细设计：[总体设计](./2026-11-17-flux-devtools-design.md) · [截图与媒体采集专章](./2026-11-17-flux-devtools-capture-design.md) · [测试后端（替代 Playwright）](./2026-11-17-flux-test-backend-design.md)
-- 性质：分阶段路线图。每阶段落地时按 `docs/plans/00-plan-authoring-and-execution-guide.md` 立正式执行计划（本文件不替代之）。
+- 性质：分阶段路线图。每阶段落地时按 `docs/guides/plan-authoring-and-execution.md` 立正式执行计划（本文件不替代之）。
 - 原则：所有插桩仅经三个既有 seam——`RendererPlugin`、RendererEnv 装饰、`ScopeStore.setSnapshot` 拦截；renderer 包零反向依赖；无监听者零成本。
 
 ---

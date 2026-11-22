@@ -10,7 +10,7 @@
 > - **retention 权威**仍是 `docs/components/amis-baseline-matrix.md`——所有新增 retained type 的第一个动作都是 matrix flip（human gate），本 roadmap 的 `todo` 不等于 flip 完成。
 > - **AMIS 基线组件**的编排层仍是 `docs/components/roadmap.md`；本文承接其之外的**新增类型 / host channel / 交互残留 / playground / 设计器**工作线（`ui-review-roadmap.md`、`web-print-roadmap.md` 同类先例）。
 > - 状态流转沿用主 roadmap 规则：`proposed`（待人确认）→ `todo` → `planned`（draft review 通过）→ `done`（closure audit 通过后回写）。
-> - 拟制与共识流程：`docs/skills/roadmap-and-mission-authoring-with-consensus-review.md`；mission 档 `missions/missing-components.json`（2026-09-24 独立双评审 Round 1 后修订）。
+> - 拟制与共识流程：`docs/skills/roadmap-and-mission-authoring-with-consensus-review.md`；mission 档 `docs/archive/missions-2026-11-22/missing-components.json`（2026-09-24 独立双评审 Round 1 后修订）。
 
 ---
 
@@ -184,7 +184,7 @@
 
 **Non-goals 指引**：P3 keep-out 与 archetype §3.4/§10.2 非目标清单（menu shell/multi-tab/iframe/export backend/Tabbar family/second range types/`*-mobile` 变体/watermark/tour/float-button/index-bar 等）以及 gap-analysis P2 composition 行（tooltip-wrapper/popover-wrapper、mentions、log/tasks/search-box、splitter、nav/anchor-nav/avatar——均为 demand-gated 非 item）以两份源报告为准，本表不重复罗列、不立项；QA.7 残余债登记册统一兜底记录。
 
-**测试策略交给 plan 的预声明**：代码线 plan 一律 `必须自动化`（铁律 4：focused 单测 + e2e 先于或随实现落地）；纯文档项 L2.0/L2.6/L4.10/L5.0/L6 S0–S1 按 `docs/plans/00-plan-authoring-and-execution-guide.md` 纯文档计划变体裁剪 Closure Gates。
+**测试策略交给 plan 的预声明**：代码线 plan 一律 `必须自动化`（铁律 4：focused 单测 + e2e 先于或随实现落地）；纯文档项 L2.0/L2.6/L4.10/L5.0/L6 S0–S1 按 `docs/guides/plan-authoring-and-execution.md` 纯文档计划变体裁剪 Closure Gates。
 
 ---
 

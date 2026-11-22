@@ -37,7 +37,7 @@ Always run `typecheck`, `build`, and `lint` after making **CODE** changes. Run t
 2. Fix individually: `npx playwright test "path/to/test.spec.ts:42" --reporter=list` or `pnpm --filter @nop-chaos/flux-runtime test -- --grep "test name"`.
 3. Run full suite after all fixes pass.
 
-**UI failure diagnosis may use page snapshots/screenshots for visual review** — multimodal models can read snapshot images directly (esp. the `ui-review` mission, 2026-08-28 policy change; the former blanket "NEVER screenshots" rule is lifted). Pass/fail verification MUST still be programmatic: `page.evaluate()`, `page.locator().innerHTML()`, `getComputedStyle()`. A screenshot alone is never test proof.
+**UI failure diagnosis may use page snapshots/screenshots for visual review** — multimodal models can read snapshot images directly（原 ui-review mission 政策，2026-08-28；mission-driver 已退役，政策保留）. Pass/fail verification MUST still be programmatic: `page.evaluate()`, `page.locator().innerHTML()`, `getComputedStyle()`. A screenshot alone is never test proof. Pass/fail verification MUST still be programmatic: `page.evaluate()`, `page.locator().innerHTML()`, `getComputedStyle()`. A screenshot alone is never test proof.
 
 ### Temporary Debug Artifacts
 
@@ -83,7 +83,7 @@ After completing any significant **CODE CHANGE**, you MUST:
 
 ### Plan Authoring And Execution
 
-When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/plans/00-plan-authoring-and-execution-guide.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
+When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/guides/plan-authoring-and-execution.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
 
 ---
 
@@ -107,7 +107,10 @@ Classify the task before acting; then read the matching guide/owner doc first. T
 | You are about to...                           | Read first                                                                                                                                                                 |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | follow the default workflow or a dated record | `docs/index.md` §Recommended Default Path · `docs/logs/00-log-writing-guide.md`                                                                                            |
-| draft, execute, or close a plan               | `docs/plans/00-plan-authoring-and-execution-guide.md` · `docs/backlog/00-roadmap-authoring-guide.md` · `docs/guides/roadmap-goal-execution.md` · latest `docs/logs/` entry |
+| draft, execute, or close a plan               | `docs/guides/plan-authoring-and-execution.md`（含 Local Additions）· `docs/backlog/00-roadmap-authoring-guide.md` · `docs/guides/roadmap-goal-execution.md` · `tools/commit-plan.mjs` · latest `docs/logs/` entry |
+| clarify a fuzzy requirement                   | `.agents/skills/nop-grillme/SKILL.md` |
+| commit, rebase, search history                | `.agents/skills/nop-git/SKILL.md` |
+| place or name any document                    | `docs/guides/doc-organization.md` |
 | review or audit a slice                       | `docs/audits/00-audit-execution-guide.md` · `docs/skills/README.md`                                                                                                        |
 | find a how-to guide                           | `docs/guides/README.md`                                                                                                                                                    |
 | understand docs ownership or routing          | `docs/index.md` · `docs/context/source-of-truth-and-precedence.md`                                                                                                         |
@@ -128,7 +131,7 @@ Classify the task before acting; then read the matching guide/owner doc first. T
 | Change CSS, Tailwind utilities, or design tokens                                      | `docs/architecture/styling-system.md` → "Renderer Styling Contract" section   | `docs/architecture/renderer-markers-and-selectors.md`                                                                                   |
 | Work on Flow Designer canvas, nodes, edges, or interactions                           | `docs/architecture/flow-designer/design.md`                                   | `docs/architecture/flow-designer/collaboration.md`, `docs/architecture/flow-designer/canvas-adapters.md`                                |
 | Work on Report Designer or Spreadsheet Editor                                         | `docs/architecture/report-designer/design.md`                                 | `docs/architecture/report-designer/config-schema.md`, `docs/architecture/report-designer/inspector-design.md`                           |
-| Draft, execute, or audit a plan under `docs/plans/`                                   | `docs/plans/00-plan-authoring-and-execution-guide.md`                         | `docs/logs/00-log-writing-guide.md`                                                                                                     |
+| Draft, execute, or audit a plan under `docs/plans/`                                   | `docs/guides/plan-authoring-and-execution.md`                                 | `docs/guides/log-writing.md`                                                                                                             |
 | Change form validation, error display, or field participation                         | `docs/architecture/form-validation.md`                                        | `docs/architecture/flux-runtime-module-boundaries.md`                                                                                   |
 | Add new actions, event handlers, or `xui:import` usage                                | `docs/architecture/action-scope-and-imports.md`                               | `docs/architecture/renderer-runtime.md`                                                                                                 |
 | Change package boundaries, create a new package, or move code                         | `docs/architecture/flux-runtime-module-boundaries.md`                         | `docs/architecture/frontend-baseline.md`                                                                                                |

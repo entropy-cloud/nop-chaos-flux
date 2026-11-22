@@ -68,7 +68,7 @@
 - **为什么值得现在做**: active plan 是执行队列来源；错误 baseline 会导致后续 agent 重复实现已落地代码，或误判 schema validation 仍缺主路径。
 - **误报排除**: 本发现不声称 Plan 419 可以直接 completed；只指出 Current Baseline 与 live code 明显不一致，closure proof 是否完成需另行复核。
 - **历史模式对应**: Plan authoring guide 的“接口/方法名已出现不等于语义完成”反例；这里需要诚实区分 code landed 与 closure pending，而不是保留已失真的缺口描述。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md:30-51`, `docs/references/maintenance-checklist.md:60-76`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md:30-51`, `docs/references/maintenance-checklist.md:60-76`
 - **复核状态**: 未复核
 
 ### [维度16-03] form-validation 的 Implementation Phases 仍把已落地 child submit contracts 写成 future
@@ -101,7 +101,7 @@
 - **为什么值得现在做**: 表单验证是本轮重点；active architecture doc 同时描述 current live baseline 和 phase future，会误导后续 validation owner 改动的范围判断。
 - **误报排除**: 文档前文 `1053-1081` 已部分承认当前 child-contract enforcement，因此这不是要求 future 功能落地，而是同一 active doc 尾部状态段过时。
 - **历史模式对应**: Calibration Pattern 5 在 v1 override 下不能用“仍在 phase 中”豁免主路径；plan guide 也要求 architecture docs 只描述当前最新设计状态。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md:43-50`, `docs/architecture/form-validation.md:1053-1081`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md:43-50`, `docs/architecture/form-validation.md:1053-1081`
 - **复核状态**: 未复核
 
 ### [维度16-04] styling-system 的 shadcn 集成图仍把 schema compilation 归到 flux-runtime
@@ -188,7 +188,7 @@
 - **建议**: 将 `Implementation Phases` 改写为 current baseline + remaining gaps：明确 TreeDocument/TreeProjection、designer-page `treeDocument`、core tree owner、generic adapter registry 已落地；单独列出 DingTalk FlowLong adapter、ActionSchema lowering、TaskFlow-specific save/export surface 等仍未落地项。
 - **为什么值得现在做**: `docs/index.md` 和 AGENTS 均把 Flow Designer 工作路由到 `flow-designer/tree-mode.md`；该文档直接影响 TaskFlow、DingTalk flow、Action flow 这类新 domain 的实现入口。
 - **误报排除**: 这不是用 future doc 要求代码补齐全部 Phase 4；相反，是 active owner doc 没有同步 live code 已经落地的 Phase 1/3 与 generic adapter registry，并把剩余具体 domain lowering 与已落地主路径混在同一个 phase 列表里。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md:43-50`, `docs/references/maintenance-checklist.md:13-20`, `docs/architecture/taskflow-visual-designer.md:42-49`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md:43-50`, `docs/references/maintenance-checklist.md:13-20`, `docs/architecture/taskflow-visual-designer.md:42-49`
 - **复核状态**: 未复核
 
 ## 深挖第 3 轮追加
@@ -283,7 +283,7 @@
 - **行号范围**: doc `index.md:61-62`, archived plan `14-24`, code `flux-compiler/index.ts:1-13`, `runtime-factory.ts:25,101-108`
 - **证据片段**:
   ```md
-  61: | Draft, execute, or audit a plan under `docs/plans/` | `docs/plans/00-plan-authoring-and-execution-guide.md` | `docs/logs/00-log-writing-guide.md` |
+  61: | Draft, execute, or audit a plan under `docs/plans/` | `docs/guides/plan-authoring-and-execution.md` | `docs/logs/00-log-writing-guide.md` |
   62: | Work on compiler package boundaries, schema compile/validate ownership, or action precompile placement | `docs/archive/plans/122-compiler-package-extraction-and-boundary-plan.md` | `docs/architecture/schema-file-validator.md`, `docs/architecture/flux-runtime-module-boundaries.md` |
   ```
   ```md
@@ -313,7 +313,7 @@
 - **风险**: 后续 contributor 按 docs/index 路由会先读历史迁移计划，把 completed archive 的旧 baseline 当作当前 owner contract，进而误判 compiler ownership、重复迁移或把新 schema validation/action precompile 工作放回 runtime。
 - **建议**: 将 `docs/index.md:62` 的 first read 改为 active owner docs，例如 `docs/architecture/schema-file-validator.md` 或 `docs/architecture/flux-runtime-module-boundaries.md`；archived Plan 122 可作为 “historical extraction context” 放到 Then read 或 references，而不是 primary route。
 - **误报排除**: 这不是否定 archived plan 的历史价值；问题是 authoritative routing 把历史 completed plan 放在当前任务第一入口，且该 plan 的 Current Baseline 明显不是 live baseline。
-- **参考文档**: `docs/index.md:13-23`; `docs/plans/00-plan-authoring-and-execution-guide.md:50-51`; `docs/references/maintenance-checklist.md:167-180`
+- **参考文档**: `docs/index.md:13-23`; `docs/guides/plan-authoring-and-execution.md:50-51`; `docs/references/maintenance-checklist.md:167-180`
 - **复核状态**: 未复核
 
 ### [维度16-09] `api-data-source.md` 仍称 action-backed data-source refresh 未进入 ActionRuntimeAdapter，但 live code 已通过 runtime.dispatch 执行
@@ -463,13 +463,13 @@
   ```
 - **严重程度**: P2
 - **漂移类型**: 计划状态失真 / closure gate 与 completed 状态矛盾
-- **当前状态**: `docs/plans/00-plan-authoring-and-execution-guide.md` 要求 `completed` 前所有 Closure Gates 已勾选，且 closure audit 必须由独立审阅者或独立子 agent 完成；Plan 405 仍有未勾选 closure-audit gate。
+- **当前状态**: `docs/guides/plan-authoring-and-execution.md` 要求 `completed` 前所有 Closure Gates 已勾选，且 closure audit 必须由独立审阅者或独立子 agent 完成；Plan 405 仍有未勾选 closure-audit gate。
 - **文档状态**: Plan 405 顶部已标 `Plan Status: completed`，但 Closure Gates 中独立 closure audit 未完成；Closure Evidence 写的是 `opencode (primary execution agent)`，不是独立审阅者；验证项还把带有 pre-existing failure 的 lint/test 标成 `[x]`。
 - **代码状态**: 本发现不判断 Plan 405 的 UX 修复代码是否已落地；问题是计划闭环文本自身与当前计划治理规则冲突。
 - **风险**: 后续 contributor 会把 Plan 405 当作已独立复核完成的 reliable closure baseline，忽略仍未记录的独立 closure audit，以及验证门禁文本中“失败但勾选”的歧义。
 - **建议**: 对 Plan 405 做一次独立 closure audit 并记录审阅者/证据，重新确认当前 workspace gates；若不能补齐，应把 `Plan Status` 降回 `partially completed`，并取消不成立的 gate 勾选或明确移出 scope。
 - **误报排除**: 这不是套用新模板回写历史计划；Plan 405 自身已采用 Closure Gates，且同一文件内同时存在 `completed` 与未勾选 in-scope gate，属于当前文本内部矛盾。
-- **参考文档**: `docs/plans/00-plan-authoring-and-execution-guide.md:49-50,321-330,334-349`
+- **参考文档**: `docs/guides/plan-authoring-and-execution.md:49-50,321-330,334-349`
 - **复核状态**: 未复核
 
 ## 深挖第 8 轮追加

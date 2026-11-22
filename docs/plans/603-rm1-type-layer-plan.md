@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-15
 > Source: `docs/backlog/renderer-metamodel-roadmap.md` RM-1；`docs/analysis/2026-10-15-renderer-definition-metamodel-review.md` A1/B6/B7/C（下称"分析报告"）
-> Related: 前置 `docs/plans/602-rm0-retention-policy-plan.md`（completed）；mission `missions/renderer-metamodel.json`
+> Related: 前置 `docs/plans/602-rm0-retention-policy-plan.md`（completed）；mission `docs/archive/missions-2026-11-22/renderer-metamodel.json`
 
 ## Purpose
 

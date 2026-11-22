@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-20
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA2.3；`missions/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（§B 维度 06/07 + §F 维度 19 + 附录 A）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA2.3；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（§B 维度 06/07 + §F 维度 19 + 附录 A）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA2 节、`docs/audits/arm2-index.md`、MA2.1（reactive 勘正基线 21——口径参照不预载 finding）、MA2.2（non-retained P2-001 清单陈旧家族——检测启发）、owner doc `renderer-env.md`（INV-1/INV-2/§6 使用规则）
 
 ## Purpose

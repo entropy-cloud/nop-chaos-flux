@@ -259,7 +259,7 @@ The documentation system is healthy. Continue current maintenance practices:
 
 1. Update `docs/logs/` for significant changes
 2. Update relevant architecture docs when changing contracts
-3. Follow `docs/plans/00-plan-authoring-and-execution-guide.md` for plan management
+3. Follow `docs/guides/plan-authoring-and-execution.md` for plan management
 
 ### Future Improvements (Optional)
 

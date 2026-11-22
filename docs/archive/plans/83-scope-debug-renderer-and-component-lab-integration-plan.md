@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-13
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/playground-experience.md`, `docs/architecture/styling-system.md`, `apps/playground/src/route-model.ts`, `apps/playground/src/component-lab/SchemaLabPage.tsx`, `apps/playground/src/component-lab/MultiScenarioLabPage.tsx`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/playground-experience.md`, `docs/architecture/styling-system.md`, `apps/playground/src/route-model.ts`, `apps/playground/src/component-lab/SchemaLabPage.tsx`, `apps/playground/src/component-lab/MultiScenarioLabPage.tsx`
 > Related: `docs/plans/79-playground-component-lab-and-live-renderer-coverage-plan.md`, `docs/plans/80-component-lab-rich-examples-plan.md`, `docs/plans/81-playground-component-lab-e2e-behavior-coverage-plan.md`
 
 ## Purpose

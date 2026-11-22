@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-23
-> Source: `docs/analysis/2026-05-23-open-ended-adversarial-review-01/round-02.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-23-open-ended-adversarial-review-01/round-02.md`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/410-open-ended-adversarial-review-2026-05-19-flow-designer-host-contract-plan.md`, `docs/analysis/2026-05-07-open-ended-adversarial-review-01/round-02.md`
 
 ## Purpose

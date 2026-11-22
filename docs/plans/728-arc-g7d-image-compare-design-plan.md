@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-24（R1 revised：M1 proposed 态入 matrix Status Vocabulary + 行落 §6 Flux-Only 节、M2 零 fetch 表述改为 roadmap 新增约束（image 实有 fetcher）、M3 improvement-analysis 登记链矛盾消除（新 type 不入该链，文件移出 In-Scope）、m4 键盘按模式成对 + handle aria-label、m6 措辞——全部采纳）
 > Source: `docs/backlog/arc-component-gap-roadmap.md` §5.1 G7 / §6 Wave 4 G7D / §7 G7D（最低优先级波次）
-> Related: `docs/components/image-compare/design.md`（owner doc）、`missions/arc-component-gap.json`
+> Related: `docs/components/image-compare/design.md`（owner doc）、`docs/archive/missions-2026-11-22/arc-component-gap.json`
 
 ## Purpose
 

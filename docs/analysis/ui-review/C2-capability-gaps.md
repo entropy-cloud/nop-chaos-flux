@@ -1,7 +1,7 @@
 # C2 — 能力差距汇总与分级裁决（滚动文档）
 
 > Last Updated: 2026-08-19（**初版裁决**；后续各 Pi-b closure 以追加方式回写本文件，不重开状态）
-> Mission: `missions/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（C2 产出文档）
+> Mission: `docs/archive/missions-2026-11-22/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（C2 产出文档）
 > 输入：C1 压力预判、R1 差距清单、plan 460 B8 runtime 语义发现、sundial 分析 G1-G5 既有登记
 
 ## 0. 裁决级别定义

@@ -2,7 +2,7 @@
 
 > Last Updated: 2026-08-25
 > 产出方法：`docs/skills/roadmap-and-mission-authoring-with-consensus-review.md`（诊断→选型→拟制→共识审查）
-> 驱动方：`missions/ai-widgets-product.json`（范围：`packages/flux-renderers-ai/` + `apps/playground/src/pages/ai-widgets-demo.tsx` + 相关 e2e + owner docs；授权 / Loop Rule / commitFormat 见该 mission description）
+> 驱动方：`docs/archive/missions-2026-11-22/ai-widgets-product.json`（范围：`packages/flux-renderers-ai/` + `apps/playground/src/pages/ai-widgets-demo.tsx` + 相关 e2e + owner docs；授权 / Loop Rule / commitFormat 见该 mission description）
 > 来源审计 / 诊断依据：`docs/analysis/2026-08-23-ai-widgets-vs-tiny-robot-comparison.md`（12 项 gaps G1–G12）+ `docs/analysis/2026-08-17-ai-dead-buttons-analysis.md`（toast 一侧已修，剩余"无内容 / 无样式 / 无副作用"）
 > 关联：本图为**线性 roadmap**（非闭环）。与 `docs/backlog/ai-invariant-loop-roadmap.md`（AI engine 不变式闭环，专注防回退）范围不重叠；与 `docs/backlog/component-audit-roadmap.md`（host 大面 + P3 裁决）范围不重叠。本图专注把 `# /ai-widgets` showcase 从"功能正确但 demo 粗糙"提升到"产品级"。
 

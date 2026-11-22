@@ -1,6 +1,6 @@
 # Editor/Designer 实现规范化 Roadmap
 
-> 本文件按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出；mission 档 `missions/editor-designer-standardization.json`；每次修订须经独立子 agent 共识审查（该 skill 步骤 4）。
+> 本文件按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出；mission 档 `docs/archive/missions-2026-11-22/editor-designer-standardization.json`；每次修订须经独立子 agent 共识审查（该 skill 步骤 4）。
 > Created: 2026-10-04（用户下达：核对所有 editor/designer 是否复用同样基本结构、有无基础支撑，写 roadmap 规范化 editor/designer 实现，含 scope 对外 publish、manifest 等；所有能标准化的部分逐一裁定是否应标准化）
 > 事实基线：2026-10-04 全仓走查（flow/page/report/spreadsheet/word/scada/dashboard/print 八家族 + 跨切面机制逐包核对，证据以文中文件路径为准）
 > Authority 关系：
@@ -160,7 +160,7 @@ graph TD
 - **回归面纪律**：P1.1（industrial ~1400 测试）、P1.2/P1.3（spreadsheet/report 全量）按 failing-first 增量替换；同包 work item 串行。
 - **豁免登记**：所有"不标准化"结论（§5 负面清单 + P0.1 裁决豁免项）必须登记在规范文档的豁免表，不留暗债；新家族入场（`new-renderer-introduction-audit.md`）时按八层契约逐层核对。
 - **测试策略档**：P1/P2/P3/P4 代码线一律 `必须自动化`；P0.1 纯文档线按 plan guide 纯文档变体。
-- **提交纪律**：`refactor(editor-designer-standardization): <description>`（纯文档项 scope 改 `docs`，前缀与其余部分逐字符一致）；与 `missions/editor-designer-standardization.json` 的 `commitFormat` 一致。
+- **提交纪律**：`refactor(editor-designer-standardization): <description>`（纯文档项 scope 改 `docs`，前缀与其余部分逐字符一致）；与 `docs/archive/missions-2026-11-22/editor-designer-standardization.json` 的 `commitFormat` 一致。
 - **每 work item 一个 execution plan**；closure audit 通过才回写 §6 状态。
 
 ## 10. Rule

@@ -27,7 +27,7 @@
 - 730 去矛盾（保留 `[x]`、删除重复 `[ ]` 行）→ `completed`。
 - 748：补齐勾选状态须以独立子代理补审为前提——执行独立 closure audit，据实结果处置（通过 → 补勾 + completed；不通过 → 保持 active 并登记缺口）。
 - 651：将 `_tmp` 锚定项改判为 `Deferred But Adjudicated`（watch-only residual / 证据已随 plan 文本入库的等价声明），随后按其实际勾选状态处置。
-- daily log 记录本次状态机维护；在 `docs/plans/00-plan-authoring-and-execution-guide.md` 的 Lessons 或维护建议中补一条「closure 提交同 commit 必须含 header 翻转」防回潮条款（Rule 9 的执行侧强化，不改既有规则语义）。
+- daily log 记录本次状态机维护；在 `docs/guides/plan-authoring-and-execution.md` 的 Lessons 或维护建议中补一条「closure 提交同 commit 必须含 header 翻转」防回潮条款（Rule 9 的执行侧强化，不改既有规则语义）。
 
 ## Non-Goals
 
@@ -77,7 +77,7 @@ Exit Criteria:
 ### Phase 2 - 防回潮与记录
 
 Status: completed
-Targets: `docs/plans/00-plan-authoring-and-execution-guide.md`、daily log
+Targets: `docs/guides/plan-authoring-and-execution.md`、daily log
 
 - Item Types: `Follow-up`
 

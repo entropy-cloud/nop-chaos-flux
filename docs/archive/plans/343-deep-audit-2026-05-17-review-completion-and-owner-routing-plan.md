@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
-> Source: `docs/analysis/2026-05-17-deep-audit-full/summary.md`, reviewed dimension files under `docs/analysis/2026-05-17-deep-audit-full/`, live repo verification, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-17-deep-audit-full/summary.md`, reviewed dimension files under `docs/analysis/2026-05-17-deep-audit-full/`, live repo verification, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/160-swallowed-exception-remediation-plan.md`, `docs/plans/167-test-quality-and-reliability-improvement-plan.md`, `docs/plans/178-validation-owner-bootstrap-and-hidden-participation-plan.md`, `docs/plans/184-reactive-hot-path-precision-and-notification-scaling-plan.md`, `docs/plans/185-large-file-hotspot-split-plan.md`, `docs/plans/217-deep-audit-2026-05-06-confirmed-defect-remediation-plan.md`
 
 ## Purpose

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-16
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/analysis/2026-04-16-performance-audit.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/analysis/2026-04-16-performance-audit.md`
 > Related: `docs/plans/75-reaction-and-renderer-perf-fix-plan.md`, `docs/plans/77-renderer-hot-path-perf-and-memory-continuation-plan.md`, `docs/plans/94-spreadsheet-command-dispatch-pattern-refactor-plan.md`, `docs/plans/102-playground-loading-and-bundle-boundary-remediation-plan.md`, `docs/plans/103-flux-react-hot-path-remediation-plan.md`, `docs/plans/104-formula-runtime-hot-path-remediation-plan.md`, `docs/plans/105-spreadsheet-performance-and-virtualization-plan.md`, `docs/plans/106-runtime-and-form-invalidation-performance-plan.md`, `docs/plans/107-collection-renderer-scalability-plan.md`, `docs/plans/108-form-field-consumer-performance-plan.md`, `docs/plans/109-flow-designer-performance-hygiene-plan.md`, `docs/plans/110-api-request-and-cache-hygiene-plan.md`
 
 ## Purpose

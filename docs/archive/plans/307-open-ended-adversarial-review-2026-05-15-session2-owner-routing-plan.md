@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-15-open-ended-adversarial-review-02/{round-01.md,round-02.md,round-03.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/308-open-ended-adversarial-review-2026-05-15-s2-scope-adaptor-isolation-breach-plan.md`, `docs/plans/309-open-ended-adversarial-review-2026-05-15-s2-form-validation-race-safety-plan.md`, `docs/plans/310-open-ended-adversarial-review-2026-05-15-s2-source-prop-lifecycle-plan.md`, `docs/plans/311-open-ended-adversarial-review-2026-05-15-s2-import-action-security-plan.md`, `docs/plans/312-open-ended-adversarial-review-2026-05-15-s2-error-boundary-robustness-plan.md`, `docs/plans/313-open-ended-adversarial-review-2026-05-15-s2-table-rendering-integrity-plan.md`, `docs/plans/314-open-ended-adversarial-review-2026-05-15-s2-compilation-duplicate-id-detection-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/308-open-ended-adversarial-review-2026-05-15-s2-scope-adaptor-isolation-breach-plan.md`, `docs/plans/309-open-ended-adversarial-review-2026-05-15-s2-form-validation-race-safety-plan.md`, `docs/plans/310-open-ended-adversarial-review-2026-05-15-s2-source-prop-lifecycle-plan.md`, `docs/plans/311-open-ended-adversarial-review-2026-05-15-s2-import-action-security-plan.md`, `docs/plans/312-open-ended-adversarial-review-2026-05-15-s2-error-boundary-robustness-plan.md`, `docs/plans/313-open-ended-adversarial-review-2026-05-15-s2-table-rendering-integrity-plan.md`, `docs/plans/314-open-ended-adversarial-review-2026-05-15-s2-compilation-duplicate-id-detection-plan.md`
 
 ## Purpose
 
@@ -111,7 +111,7 @@ Exit Criteria:
 
 ## Closure Gates
 
-Doc-only routing plan: `pnpm typecheck`, `pnpm build`, `pnpm lint`, and `pnpm test` are not applicable and are intentionally omitted per `docs/plans/00-plan-authoring-and-execution-guide.md`.
+Doc-only routing plan: `pnpm typecheck`, `pnpm build`, `pnpm lint`, and `pnpm test` are not applicable and are intentionally omitted per `docs/guides/plan-authoring-and-execution.md`.
 
 - [x] All in-scope adversarial-review findings have exactly one explicit active owner plan.
 - [x] No in-scope finding is silently deferred or left under a too-broad umbrella owner.

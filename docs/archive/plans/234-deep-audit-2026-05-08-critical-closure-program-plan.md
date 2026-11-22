@@ -18,7 +18,7 @@
 - P0/P1 明细如下：`14-01`~`14-04`、`02-01`、`04-01`、`06-01`、`07-05`、`08-01`、`08-02`、`08-03`、`08-06`、`08-09`、`08-11`、`08-12`、`08-13`、`19-01`、`19-11`。
 - 若直接把这些问题写进一个单文件直接执行计划，会同时混入 test boundary split、spreadsheet canonical owner、action retry cancellation、generic validation owner、detail/object-field non-form lifecycle、Flow Designer transaction safety 与 quick-edit result integrity，owner 面过宽，容易重演历史上的 over-broad plan 与 silent scope drop。
 - 已完成计划 `223`、`224`、`225`、`229`、`231`、`232` 只用于 owner boundary comparison，不承接本轮新的 critical ownership；本轮 critical set 必须通过新的 successor plans 获得 repo-observable owner path。
-- 根据 `docs/plans/00-plan-authoring-and-execution-guide.md`，已确认的 live defect、public-contract drift、owner-doc drift，以及已经进入固定检查脚本或 CI fail-fast 的规则，都不能在计划中被降级为 advisory 或“有时间再做”。
+- 根据 `docs/guides/plan-authoring-and-execution.md`，已确认的 live defect、public-contract drift、owner-doc drift，以及已经进入固定检查脚本或 CI fail-fast 的规则，都不能在计划中被降级为 advisory 或“有时间再做”。
 
 ## Goals
 

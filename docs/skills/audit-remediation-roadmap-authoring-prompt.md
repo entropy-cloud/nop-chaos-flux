@@ -11,7 +11,7 @@
 本提示**不执行审计，也不执行修复**。它的唯一产物是两份编排工件：
 
 1. **`docs/backlog/audit-remediation-roadmap.md`** — 审计-修复路线图（里程碑 + 工作项状态表面）
-2. **`missions/audit-remediation.json`** — Mission 配置
+2. **`docs/archive/missions-2026-11-22/audit-remediation.json`** — Mission 配置
 
 后续由 AI 按 `docs/backlog/00-roadmap-authoring-guide.md §Closed Loop` 驱动 roadmap 逐项执行：读取 Phase Status → 取第一个 `todo` 工作项 → 起草 plan → 独立草案审查 → 执行 plan → 结束审计 → 写回 `done`。
 
@@ -52,9 +52,9 @@
 
 ### Roadmap 规范（必需）
 - `docs/backlog/00-roadmap-authoring-guide.md`（roadmap 术语、结构、编写规则、反模式、Closed Loop）
-- `docs/plans/00-plan-authoring-and-execution-guide.md`（plan 格式、状态、关闭契约）
+- `docs/guides/plan-authoring-and-execution.md`（plan 格式、状态、关闭契约）
 - `docs/audits/00-audit-execution-guide.md`（三个默认审计、审计对象与风格）
-- 现有 mission 配置范例（`missions/components.json`、`missions/scheduling.json`）
+- 现有 mission 配置范例（`docs/archive/missions-2026-11-22/components.json`、`docs/archive/missions-2026-11-22/scheduling.json`）
 
 ### 项目架构与设计基线（必需）
 - `docs/architecture/README.md`
@@ -537,7 +537,7 @@ MR1-MR3 的修复工作项在 roadmap 设计时无法穷举——它们取决于
 
 ## 步骤 7 — 生成 mission.json
 
-生成 `missions/audit-remediation.json`，参照现有 `missions/components.json` 格式：
+生成 `docs/archive/missions-2026-11-22/audit-remediation.json`，参照现有 `docs/archive/missions-2026-11-22/components.json` 格式：
 
 ```json
 {
@@ -545,7 +545,7 @@ MR1-MR3 的修复工作项在 roadmap 设计时无法穷举——它们取决于
   "description": "nop-chaos-flux 全面审计与 P0/P1 彻底修复（流水线模式：P0 即时止血 + P1 维度内批量修复）。基于已有 25+ skill + 残留风险新维度 + 审计工具脚本，代码变更已授权（公共导出面除外）。",
   "roadmapPath": "docs/backlog/audit-remediation-roadmap.md",
   "plansDir": "docs/plans",
-  "planGuide": "docs/plans/00-plan-authoring-and-execution-guide.md",
+  "planGuide": "docs/guides/plan-authoring-and-execution.md",
   "auditsDir": "docs/audits",
   "contextDir": "docs/context",
   "moduleDir": ".",
@@ -670,7 +670,7 @@ MR1-MR3 的修复工作项在 roadmap 设计时无法穷举——它们取决于
 | 产物 | 路径 | 说明 |
 |------|------|------|
 | 审计-修复路线图 | `docs/backlog/audit-remediation-roadmap.md` | 主产物，按 roadmap closed loop 消费 |
-| Mission 配置 | `missions/audit-remediation.json` | Mission 配置 |
+| Mission 配置 | `docs/archive/missions-2026-11-22/audit-remediation.json` | Mission 配置 |
 | 审计维度矩阵 | `docs/audits/audit-remediation-scope-and-dimension-matrix.md` | M0 核心交付物，二维覆盖表 |
 | 未闭包发现清单 | 内嵌于维度矩阵文档或独立文件 | 步骤 2 产物，修复工作项输入 |
 
@@ -688,7 +688,7 @@ MR1-MR3 的修复工作项在 roadmap 设计时无法穷举——它们取决于
 
 ```bash
 # 1. 验证 mission 配置
-# （检查 missions/audit-remediation.json 格式与路径有效性）
+# （检查 docs/archive/missions-2026-11-22/audit-remediation.json 格式与路径有效性）
 
 # 2. 按 roadmap closed loop 启动执行
 # AI 读取 Phase Status → 取第一个 todo 工作项 → 起草 plan → 独立草案审查 → 执行 → closure audit → 写回 done

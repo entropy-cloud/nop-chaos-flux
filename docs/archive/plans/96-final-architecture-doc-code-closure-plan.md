@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-16
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/analysis/2026-04-16-architecture-transition-closure-review.md`, `docs/architecture/flux-core.md`, `docs/architecture/dependency-tracking.md`, `docs/architecture/api-data-source.md`, `docs/architecture/action-scope-and-imports.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/analysis/2026-04-16-architecture-transition-closure-review.md`, `docs/architecture/flux-core.md`, `docs/architecture/dependency-tracking.md`, `docs/architecture/api-data-source.md`, `docs/architecture/action-scope-and-imports.md`
 > Related: `docs/plans/100-compiledschemanode-public-boundary-closure-plan.md`, `docs/plans/98-data-source-publication-and-dependency-declaration-closure-plan.md`, `docs/plans/99-flow-designer-capability-facade-closure-plan.md`
 
 ## Purpose

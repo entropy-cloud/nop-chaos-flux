@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-21
-> Source: `docs/analysis/2026-05-21-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-21-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/409-open-ended-adversarial-review-2026-05-19-report-and-spreadsheet-host-contract-plan.md`, `docs/plans/410-open-ended-adversarial-review-2026-05-19-flow-designer-host-contract-plan.md`, `docs/plans/411-open-ended-adversarial-review-2026-05-19-word-editor-truth-surface-and-host-contract-plan.md`, `docs/plans/426-deep-audit-2026-05-21-consolidated-code-and-contract-closure-plan.md`
 
 ## Purpose

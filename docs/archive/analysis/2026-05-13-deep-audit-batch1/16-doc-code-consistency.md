@@ -44,7 +44,7 @@
 
 ### [维度16-05] 多个 live 计划文件使用了超出 plan guide 的状态字面量
 
-- **文档路径**: `docs/plans/132-runtime-schema-dependency-elimination-plan.md`; `docs/plans/159-code-refactor-discovery-remediation-plan.md`; `docs/plans/108-form-field-consumer-performance-plan.md`; `docs/plans/00-plan-authoring-and-execution-guide.md`
+- **文档路径**: `docs/plans/132-runtime-schema-dependency-elimination-plan.md`; `docs/plans/159-code-refactor-discovery-remediation-plan.md`; `docs/plans/108-form-field-consumer-performance-plan.md`; `docs/guides/plan-authoring-and-execution.md`
 - **代码路径**: 无直接代码对应
 - **严重程度**: P2
 - **漂移类型**: 计划状态失真
@@ -56,7 +56,7 @@
 
 ### [维度16-06] `120-runtime-async-governance-convergence-plan.md` 仍保留超出 guide 枚举的 slice 状态，且与 closure note 自相矛盾
 
-- **文档路径**: `docs/plans/120-runtime-async-governance-convergence-plan.md:223`; `docs/plans/120-runtime-async-governance-convergence-plan.md:262-267`; `docs/plans/00-plan-authoring-and-execution-guide.md:99-107`; `docs/plans/00-plan-authoring-and-execution-guide.md:323-329`
+- **文档路径**: `docs/plans/120-runtime-async-governance-convergence-plan.md:223`; `docs/plans/120-runtime-async-governance-convergence-plan.md:262-267`; `docs/guides/plan-authoring-and-execution.md:99-107`; `docs/guides/plan-authoring-and-execution.md:323-329`
 - **代码路径**: 无直接代码对应
 - **严重程度**: P2
 - **漂移类型**: 计划状态失真
@@ -66,7 +66,7 @@
 
 ### [维度16-07] `182-deep-audit-full-3-mechanical-fixes-plan.md` 使用了 guide 未定义的 `skipped (false positive)` slice 状态
 
-- **文档路径**: `docs/plans/182-deep-audit-full-3-mechanical-fixes-plan.md:103-111`; `docs/plans/00-plan-authoring-and-execution-guide.md:99-107`
+- **文档路径**: `docs/plans/182-deep-audit-full-3-mechanical-fixes-plan.md:103-111`; `docs/guides/plan-authoring-and-execution.md:99-107`
 - **代码路径**: 无直接代码对应
 - **严重程度**: P2
 - **漂移类型**: 计划状态失真

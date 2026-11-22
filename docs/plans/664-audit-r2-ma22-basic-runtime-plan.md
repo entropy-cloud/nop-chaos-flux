@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-19
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA2.2；`missions/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（§B 维度 04–06 + 附录 A）+ `interaction-state-audit-prompt.md`（校验参与口径参照）\*
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA2.2；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/deep-audit-prompts.md`（§B 维度 04–06 + 附录 A）+ `interaction-state-audit-prompt.md`（校验参与口径参照）\*
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA2 节、`docs/audits/arm2-index.md`、MA1.3（C3 结构面已审——本项行为面不重审结构）、MA2.1（C1+C2 运行时基线与勘正口径——不预载 finding）、owner doc `form-validation.md` + `renderer-runtime.md`（Renderer Component Contract / Validation Boundary Split）
 
 \* 注：roadmap MA2.2 Skill 列为 `deep-audit-prompts.md`；interaction-state 仅作校验参与取证口径参照，不改变 Skill 列权威。

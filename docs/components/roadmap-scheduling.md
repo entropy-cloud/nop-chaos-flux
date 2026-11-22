@@ -2,7 +2,7 @@
 
 > 最后更新：2026-07-22
 > 来源：`docs/analysis/complex-controls/research-*.md`，`docs/components/{gantt,kanban,calendar,barcode-input,diff-view}/design.md`
-> Mission：`missions/scheduling.json`
+> Mission：`docs/archive/missions-2026-11-22/scheduling.json`
 > 目标：完整覆盖 nop-app-erp 18+1 域的排程/流程/扫码/对比场景
 
 ## Purpose
@@ -50,7 +50,7 @@ AI 或维护者读完本文即知哪些工作项未开始（`todo`）、已计�
 - 10 开源项目调研报告 → `docs/analysis/complex-controls/research-*.md`
 - 5 份 12 节设计文档 + example.json → `docs/components/<type>/design.md`
 - 包组织方案 → `docs/components/complex-controls-organization-and-documentation.md`
-- Mission 配置 → `missions/scheduling.json`
+- Mission 配置 → `docs/archive/missions-2026-11-22/scheduling.json`
 
 ### 审计发现（2026-07-22）
 

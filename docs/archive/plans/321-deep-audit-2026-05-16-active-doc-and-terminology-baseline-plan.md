@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-16-deep-audit-full/{16-doc-code-consistency.md,17-naming.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/298-deep-audit-2026-05-15-doc-governance-drift-remediation-plan.md`, `docs/plans/299-deep-audit-2026-05-15-entry-boundary-and-structural-doc-routing-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/298-deep-audit-2026-05-15-doc-governance-drift-remediation-plan.md`, `docs/plans/299-deep-audit-2026-05-15-entry-boundary-and-structural-doc-routing-plan.md`
 
 ## Purpose
 

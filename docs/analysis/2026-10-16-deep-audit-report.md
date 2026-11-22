@@ -3,7 +3,7 @@
 > Status: final
 > Auditor: 独立审计会话（five-lens 并行子代理 + 门禁链实测）
 > Method: 5 路只读审计代理（架构漂移 / 代码质量 / 测试健康 / 依赖卫生 / 流程与回归）+ `pnpm check` 门禁链实测 + 基线对照
-> Related: docs/plans/00-plan-authoring-and-execution-guide.md（findings 按 Rule 22/25/26 合并为 5 个 owner plan）
+> Related: docs/guides/plan-authoring-and-execution.md（findings 按 Rule 22/25/26 合并为 5 个 owner plan）
 
 ## 1. 执行摘要
 

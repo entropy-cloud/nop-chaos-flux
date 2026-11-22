@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-20
 > Source: `docs/analysis/2026-05-19-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-03.md,round-04.md,round-05.md,round-06.md,round-07.md,round-08.md,round-09.md,round-10.md,round-11.md,round-12.md,round-13.md,round-14.md,round-15.md,round-16.md,round-17.md,round-18.md,round-19.md,round-20.md,round-21.md,round-22.md,round-23.md,round-24.md,round-25.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`, `docs/plans/391-deep-audit-2026-05-19-report-field-panel-contract-plan.md`, `docs/plans/392-deep-audit-2026-05-19-spreadsheet-host-semantics-plan.md`, `docs/plans/395-deep-audit-2026-05-19-flow-designer-error-fidelity-plan.md`, `docs/plans/396-deep-audit-2026-05-19-flow-designer-accessibility-interaction-plan.md`, `docs/plans/400-deep-audit-2026-05-19-test-harness-reliability-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`, `docs/plans/391-deep-audit-2026-05-19-report-field-panel-contract-plan.md`, `docs/plans/392-deep-audit-2026-05-19-spreadsheet-host-semantics-plan.md`, `docs/plans/395-deep-audit-2026-05-19-flow-designer-error-fidelity-plan.md`, `docs/plans/396-deep-audit-2026-05-19-flow-designer-accessibility-interaction-plan.md`, `docs/plans/400-deep-audit-2026-05-19-test-harness-reliability-plan.md`
 
 ## Purpose
 

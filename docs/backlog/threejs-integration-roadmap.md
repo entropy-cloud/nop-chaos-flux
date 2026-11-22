@@ -2,7 +2,7 @@
 
 > 最后更新：2026-09-16
 > 来源：`docs/components/threejs-integration/design.md`（设计文档集 v5，含分册）、`docs/analysis/threejs-integration-analysis.md`（调研）
-> Mission：`missions/threejs-integration.json`
+> Mission：`docs/archive/missions-2026-11-22/threejs-integration.json`
 
 ## Purpose
 

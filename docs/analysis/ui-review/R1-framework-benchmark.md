@@ -1,7 +1,7 @@
 # R1 — 成熟框架对标分析（美观度 × 完善度双维评分卡）
 
 > Last Updated: 2026-08-19（基点 9d8a3fd96；web 调研 2026-08-19 实测快照）
-> Mission: `missions/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（R1 产出文档）
+> Mission: `docs/archive/missions-2026-11-22/ui-review.json` · Roadmap: `docs/backlog/ui-review-roadmap.md`（R1 产出文档）
 > 输入：R0 实测基线（122 renderer / 62+16 ui / 324 tokens / 19 页）、`docs/components/amis-baseline-matrix.md`、`docs/analysis/2026-06-21-flux-vs-vant-*.md`、web 调研（来源见 §7）
 
 ## 0. 评分口径

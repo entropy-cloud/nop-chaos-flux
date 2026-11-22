@@ -617,7 +617,7 @@ pnpm test           # Vitest 全仓测试
 - AI 开发方法论：`docs/articles/ai-assisted-framework-development-methodology.md`
 - AI 最佳实践：`docs/articles/ai-assisted-large-framework-best-practices.md`
 - AI 开发经验总结：`docs/articles/ai-native-large-system-development-lessons.md`
-- Plan 方法论：`docs/plans/00-plan-authoring-and-execution-guide.md`
+- Plan 方法论：`docs/guides/plan-authoring-and-execution.md`
 - 现有 PPT 大纲（AI 开发专题）：`docs/ppt/nop-chaos-flux-ai-large-scale-development-outline.md`
 
 ### 附录 C：演示建议

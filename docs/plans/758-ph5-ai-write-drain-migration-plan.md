@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-26
-> Source: `docs/backlog/platform-hardening-roadmap.md` PH-5（B 组；依赖 PH-4 ✓）；mission `missions/platform-hardening-b.json`
+> Source: `docs/backlog/platform-hardening-roadmap.md` PH-5（B 组；依赖 PH-4 ✓）；mission `docs/archive/missions-2026-11-22/platform-hardening-b.json`
 > Related: plan `757`（原语与不变式清单）；种子 bug notes 123/128/129/132/151（K3 排水链族）；`docs/audits/ai-invariants/invariant-catalog.md` K3/④
 
 ## Purpose

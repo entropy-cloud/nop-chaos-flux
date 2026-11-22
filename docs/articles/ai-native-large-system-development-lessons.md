@@ -85,7 +85,7 @@ AI 的工作不是线性的。它会：
 - 架构文档回答"系统现在认可的边界是什么"。
 - plan 回答"这次要把哪一块收口到什么状态"。
 
-`docs/plans/00-plan-authoring-and-execution-guide.md` 基本可以看成一份 AI 时代的执行计划方法论。它吸收的历史教训很集中：
+`docs/guides/plan-authoring-and-execution.md` 基本可以看成一份 AI 时代的执行计划方法论。它吸收的历史教训很集中：
 
 - 不能先拿旧计划当基线，必须先核对 live repo。
 - 一个计划不能过宽，过宽就要拆 successor plan。
@@ -125,7 +125,7 @@ AI 的工作不是线性的。它会：
 - 计划里的 baseline 已被 live repo 证伪。
 - 计划已经开始把"未来架构"冒充为"当前现实"。
 
-`docs/plans/00-plan-authoring-and-execution-guide.md` 之所以重要，不是因为模板漂亮，而是因为它把这些历史失败模式制度化了。
+`docs/guides/plan-authoring-and-execution.md` 之所以重要，不是因为模板漂亮，而是因为它把这些历史失败模式制度化了。
 
 对 AI 开发来说，计划应该被看作：
 
@@ -273,7 +273,7 @@ AI 的工作不是线性的。它会：
 - 审计单元或审阅模型负责找 drift 和风险。
 - closure-audit 单元或独立审阅者负责判定这份 plan 能不能真的关闭。
 
-不要复用同一个上下文让同一个执行单元或同一个模型自己宣布自己完成。`docs/plans/00-plan-authoring-and-execution-guide.md` 已经把这条规则写得很明确：`completed` 前应有独立 agent、独立模型，或独立审阅者参与 closure audit。
+不要复用同一个上下文让同一个执行单元或同一个模型自己宣布自己完成。`docs/guides/plan-authoring-and-execution.md` 已经把这条规则写得很明确：`completed` 前应有独立 agent、独立模型，或独立审阅者参与 closure audit。
 
 更完整一点说，多模型、多上下文的成熟审查工作流往往是三段式：
 
@@ -766,7 +766,7 @@ const color = await page.locator('[data-testid="target"]').evaluate((el) => {
 ## 24. 相关历史材料
 
 - 文档导航基线：`docs/index.md`
-- 计划方法论：`docs/plans/00-plan-authoring-and-execution-guide.md`
+- 计划方法论：`docs/guides/plan-authoring-and-execution.md`
 - 需求讨论流程：`docs/discussions/README.md`
 - 深度审计与多 agent / 多轮复核：`docs/analysis/2026-04-17-deep-audit/index.md`
 - 审计校准：`docs/analysis/2026-04-17-deep-audit-meta-review.md`

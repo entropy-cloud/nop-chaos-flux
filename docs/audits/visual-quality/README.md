@@ -1,6 +1,6 @@
 # 视觉质量证据卡目录（docs/audits/visual-quality/）
 
-> 驱动方：`docs/backlog/visual-quality-roadmap.md`（mission `missions/visual-quality.json`）
+> 驱动方：`docs/backlog/visual-quality-roadmap.md`（mission `docs/archive/missions-2026-11-22/visual-quality.json`）
 > 模板定稿：`docs/analysis/visual-quality/V0-visual-regression-infra.md` §1-A4（plan 470）
 > 用途：视觉质量路线图各 work item 的 findings/证据/裁决台账。一个域一张卡（域 = roadmap work item 粒度），每个 work item 开工时先在其研究报告（`docs/analysis/visual-quality/`）中逐项核实 findings，再回写卡片的裁决列；closure audit 通过后卡片转 `closed`。
 > 与 component-audit 卡（`docs/audits/per-component/`）的关系：那是按 renderer type 的 18 维全量审计卡；本目录是按域的视觉质量专项卡，只登记显示效果/视觉/交互 findings。

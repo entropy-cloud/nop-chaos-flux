@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-22
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/architecture/value-adaptation-and-detail-field.md`, `packages/flux-renderers-form-advanced/src/detail-view/detail-field.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-view.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-surface.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-field-basic.test.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-view-basic.test.tsx`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/architecture/value-adaptation-and-detail-field.md`, `packages/flux-renderers-form-advanced/src/detail-view/detail-field.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-view.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-surface.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-field-basic.test.tsx`, `packages/flux-renderers-form-advanced/src/detail-view/detail-view-basic.test.tsx`
 > Related: `docs/plans/129-detail-owner-and-surface-boundary-doc-alignment-plan.md`
 
 ## Purpose

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-20
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.8；`missions/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）+ **`deep-audit-prompts.md` §Industrial 专项提示**（canvas a11y/错误码分类/useCallback 生命周期/custom 深克隆/三向 wire 同步/editor 四态——§2.1 IND-1~6）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.8；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）+ **`deep-audit-prompts.md` §Industrial 专项提示**（canvas a11y/错误码分类/useCallback 生命周期/custom 深克隆/三向 wire 同步/editor 四态——§2.1 IND-1~6）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA3 节、`docs/audits/arm2-index.md`、MA1.5（C5 结构面已审——P1-MA1.5-001 3d marker 缺失归 MR）、MA2.3（C5 运行时正确性已审）、MA3.1 P3-003（WARN 登记机制 family）、owner doc `docs/architecture/renderer-runtime.md` + `docs/skills/deep-audit-prompts.md` §Industrial 专项提示 + `docs/bugs/77`–`85` bug 卡 + `docs/backlog/industrial-hmi-component-audit-roadmap.md`（**原指 component-audit-checklist.md §2.1 为死引用**——该节在任何提交版本中不存在〔git log -S 零命中〕，编号注册表无 live 锚定——M1 勘正；IND 检查点以本 plan 内联定义为准）
 
 ## Purpose

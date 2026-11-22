@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-06
-> Source: `docs/analysis/over-engineering-analysis.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/plans/{163-core-boundary-and-validation-owner-convergence-plan.md,185-large-file-hotspot-split-plan.md,200-duplicate-code-convergence-plan.md,201-surface-family-runtime-convergence-plan.md,211-runtime-state-reactivity-and-safety-closure-plan.md,217-deep-audit-2026-05-06-confirmed-defect-remediation-plan.md}`, `docs/architecture/{form-validation.md,flux-runtime-module-boundaries.md}`, live repo re-audit of `packages/flux-runtime/src/{form-runtime.ts,form-runtime-owner.ts,form-runtime-types.ts,form-runtime-state.ts,form-runtime-owner-field-states.ts,form-runtime-lifecycle.ts,form-runtime-submit.ts,form-runtime-validation.ts,form-runtime-submit-flow.ts}`
+> Source: `docs/analysis/over-engineering-analysis.md`, `docs/guides/plan-authoring-and-execution.md`, `docs/plans/{163-core-boundary-and-validation-owner-convergence-plan.md,185-large-file-hotspot-split-plan.md,200-duplicate-code-convergence-plan.md,201-surface-family-runtime-convergence-plan.md,211-runtime-state-reactivity-and-safety-closure-plan.md,217-deep-audit-2026-05-06-confirmed-defect-remediation-plan.md}`, `docs/architecture/{form-validation.md,flux-runtime-module-boundaries.md}`, live repo re-audit of `packages/flux-runtime/src/{form-runtime.ts,form-runtime-owner.ts,form-runtime-types.ts,form-runtime-state.ts,form-runtime-owner-field-states.ts,form-runtime-lifecycle.ts,form-runtime-submit.ts,form-runtime-validation.ts,form-runtime-submit-flow.ts}`
 > Related: `docs/plans/217-deep-audit-2026-05-06-confirmed-defect-remediation-plan.md`, `docs/plans/211-runtime-state-reactivity-and-safety-closure-plan.md`
 
 ## Purpose

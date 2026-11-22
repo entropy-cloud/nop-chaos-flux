@@ -19,7 +19,7 @@
 - **文档过期点**：`docs/context/project-context.md` 仍标 "production-green"（roadmap 已标注为过期表述，C0 计划回写）。
 - **审计基础设施**：`docs/audits/per-component/` 目录尚不存在（审计卡载体未初始化）；`docs/audits/component-audit-checklist.md` 已含 18 维清单 + 审计卡模板 + 裁决规则（待 C0 确认冻结为 v1）。
 - **已知断言**：`input-suggest` 是 input-text 的 suggestSource 子特性（hook，非注册 type）；`button-group-select` 已于 2026-08-02 mission-driver 注册（fields: options/multiple/direction/dict，见 `docs/logs/2026/08-02.md`），roadmap :51 的"未注册 WIP、DOM 契约测试 5/5 失败"记录已过期，C0 回写时修正。
-- **授权边界**：`missions/component-audit.json` description 已声明代码变更授权范围同 audit-remediation（全部保护区域：flux-core/src/、Schema/contract validation、ui/src/index.ts、Renderer 定义、样式契约）；审计与修复之间无人工握手（自动修复机制 §1）。保护区域约束细则见 `docs/context/ai-autonomy-policy.md`（Protected Areas 表 + `ask-first` 项）。
+- **授权边界**：`docs/archive/missions-2026-11-22/component-audit.json` description 已声明代码变更授权范围同 audit-remediation（全部保护区域：flux-core/src/、Schema/contract validation、ui/src/index.ts、Renderer 定义、样式契约）；审计与修复之间无人工握手（自动修复机制 §1）。保护区域约束细则见 `docs/context/ai-autonomy-policy.md`（Protected Areas 表 + `ask-first` 项）。
 
 ## Goals
 
@@ -72,7 +72,7 @@ Targets: `packages/flux-renderers-*/src/*-renderer-definitions.ts`、`packages/f
 - [x] 与 `docs/components/amis-baseline-matrix.md` 对照：已 landed 组件 vs 注册定义差异；`input-suggest`（hook 非注册 type）、`hidden-field`（非组件）等已知断言在核对中复验；`button-group-select` 的 roadmap :51"未注册 WIP、5/5 失败"记录为过期表述（已注册，见 Current Baseline），核对后回写。
 - [x] 差异裁决（Decision）：任何差异以注册定义为准，回写 Work Item Status 表（组件列表、每族计数、注释、总计），并在 daily log 记录差异明细。
 - [x] 创建 `docs/audits/per-component/` 目录；按 checklist §4 模板冻结审计卡 v1（字段：状态/审查日期/审查 plan/注册定义与渲染器与 design.md 与 playground 与 e2e 引用/组件身份/18 维表/发现清单/宿主场景/修复记录/Closure）。
-- [x] 记录保护区域地图与授权边界（来源：`docs/context/ai-autonomy-policy.md` Protected Areas 表 + `missions/component-audit.json` description 授权声明；落点：roadmap「当前基线」或 audit log）：mission 已授权全部保护区域（flux-core/src/、Schema/contract validation、ui/src/index.ts、Renderer 定义、样式契约），结构性重构（公共 API/包边界/编译期）执行前仍需人工确认；`@nop-chaos/ui` 公共导出变更维持 `ask-first`。
+- [x] 记录保护区域地图与授权边界（来源：`docs/context/ai-autonomy-policy.md` Protected Areas 表 + `docs/archive/missions-2026-11-22/component-audit.json` description 授权声明；落点：roadmap「当前基线」或 audit log）：mission 已授权全部保护区域（flux-core/src/、Schema/contract validation、ui/src/index.ts、Renderer 定义、样式契约），结构性重构（公共 API/包边界/编译期）执行前仍需人工确认；`@nop-chaos/ui` 公共导出变更维持 `ask-first`。
 
 Exit Criteria:
 

@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-16
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/analysis/2026-04-16-architecture-transition-closure-review.md`, `docs/architecture/flux-core.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/analysis/2026-04-16-architecture-transition-closure-review.md`, `docs/architecture/flux-core.md`
 > Related: `docs/plans/64-node-identity-memory-optimization-and-compiledschemanode-cleanup-plan.md`, `docs/plans/96-final-architecture-doc-code-closure-plan.md`
 
 ## Purpose

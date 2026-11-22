@@ -19,7 +19,7 @@
 - docs / test-hardening / oversized-file / active-doc drift
 - report-designer performance hot paths
 - 当前 `summary.md` 里的 P1 清单已经证明这批 retained items 不是单一 owner 可以一次性诚实收口的窄问题；继续写单一 closure plan 会重演历史上的 over-broad plan 与 silent scope drop。
-- 根据 `docs/plans/00-plan-authoring-and-execution-guide.md`，confirmed live defect、confirmed contract drift、active-doc drift、以及已进入固定硬门禁的规则都不能降级成 advisory 或模糊 follow-up。
+- 根据 `docs/guides/plan-authoring-and-execution.md`，confirmed live defect、confirmed contract drift、active-doc drift、以及已进入固定硬门禁的规则都不能降级成 advisory 或模糊 follow-up。
 
 ## Goals
 

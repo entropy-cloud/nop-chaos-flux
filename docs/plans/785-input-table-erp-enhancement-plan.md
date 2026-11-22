@@ -3,7 +3,7 @@
 > Plan Status: completed（2026-10-31 批量收口：独立复核 agent_572dc2be approved-for-flip——10 未勾 Closure Gates 全数为 bookkeeping，实体证据在案；R2 APPROVED 审计满足 guide Rule 12）
 > Last Reviewed: 2026-10-31
 > Source: Gitee GVP 调研（jshERP 等 ERP 项目共性能力）+ live repo input-table 现状核对
-> Related: docs/plans/00-plan-authoring-and-execution-guide.md
+> Related: docs/guides/plan-authoring-and-execution.md
 
 ## Purpose
 

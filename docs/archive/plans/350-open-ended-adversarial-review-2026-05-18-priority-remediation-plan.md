@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-18
 > Source: `docs/analysis/2026-05-18-open-ended-adversarial-review-02/{round-01.md,round-02.md,round-03.md,summary.md}`
-> Related: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`, `docs/plans/349-open-ended-adversarial-review-2026-05-18-diagnostics-trustworthiness-plan.md`
+> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`, `docs/plans/349-open-ended-adversarial-review-2026-05-18-diagnostics-trustworthiness-plan.md`
 
 ## Purpose
 
@@ -24,7 +24,7 @@ Outdated Note: the bullets below capture the pre-execution routing baseline that
 - `docs/analysis/2026-05-18-open-ended-adversarial-review-02/summary.md` 记录了 21 个 findings，其中 9 个 High、10 个 Medium、2 个 Low，覆盖 compiler、action-core、flux-react、flux-runtime、flow-designer、renderer contract、cross-package consistency 等多个互不相同的结果面。
 - 同一份 summary 已明确这批 findings 最密集的风险主题是：lifecycle/cleanup asymmetry、schema/extension validation gaps、以及 React integration silent-misbehavior patterns。
 - 当前仓库里还没有一份 active plan 明确 owning 本批 21 个 findings 中任一 result surface；已有 Plan `349` 只 owning `docs/analysis/2026-05-18-open-ended-adversarial-review-01/` 的 diagnostics trustworthiness surface，不接管本批 21 个 findings。
-- 由于这 21 个 findings 横跨 runtime scope lifecycle、flow-designer data integrity、compiler/action validation、renderer styling contract、form validation、package hygiene 等多个不共享 exit criteria 的结果面，单一 code-execution plan 会违反 `docs/plans/00-plan-authoring-and-execution-guide.md` 的单-surface owner 规则。
+- 由于这 21 个 findings 横跨 runtime scope lifecycle、flow-designer data integrity、compiler/action validation、renderer styling contract、form validation、package hygiene 等多个不共享 exit criteria 的结果面，单一 code-execution plan 会违反 `docs/guides/plan-authoring-and-execution.md` 的单-surface owner 规则。
 - `docs/references/reopened-design-decisions-and-audit-adjudications.md` 中记录的 reopen boundary 主要约束 wrapped secondary actions、surface historical double-state fixes、`NodeRenderer` render-phase side effects、以及 generic dual-state re-reporting；本批 findings 里最接近的只有 styling / owner-boundary 相邻项，但目前没有证据表明这些 21 项应被机械视为旧问题重报。
 
 ## Goals

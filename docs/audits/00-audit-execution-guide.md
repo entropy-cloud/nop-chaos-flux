@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define the default audit checkpoints and the mandatory independent-review rules. This complements `docs/plans/00-plan-authoring-and-execution-guide.md` (which owns the plan lifecycle) by specifying _how_ claims are challenged.
+Define the default audit checkpoints and the mandatory independent-review rules. This complements `docs/guides/plan-authoring-and-execution.md` (which owns the plan lifecycle) by specifying _how_ claims are challenged.
 
 ## Three Audit Objects
 
@@ -48,7 +48,7 @@ Self-review by the author cannot justify proceeding; an independent pass (or an 
 
 ## Closure Audit (mandatory before `completed`)
 
-See `docs/plans/00-plan-authoring-and-execution-guide.md` → **Closure Audit Rule** (9-point checklist). Key points repeated here for routing:
+See `docs/guides/plan-authoring-and-execution.md` → **Closure Audit Rule** (9-point checklist). Key points repeated here for routing:
 
 - Closure must happen in a dedicated closure-audit pass, not as a side effect of an implementation slice.
 - Closure audit must look back at the **live repo**, not old completion notes.

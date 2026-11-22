@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-10-20
-> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.17；`missions/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
+> Source: `docs/backlog/audit-remediation-r2-roadmap.md` MA3.17；`docs/archive/missions-2026-11-22/audit-remediation-r2.json`；方法论 `docs/skills/code-quality-audit-prompt.md`（七维度）+ `react19-best-practices-review.md`（口径②）+ `workaround-code-smell-audit-prompt.md`（口径④）
 > Related: `docs/audits/arm2-scope-and-dimension-matrix.md` MA3 节、`docs/audits/arm2-index.md`、MA1.9（C10 结构面已审——ui 69 export 覆盖面/css-exports 已验）、MA2.4（C10 运行时正确性已验——drawer teardown/drag-ghost 修复面；WA-ui-005 验证在 MA2.4 报告 :104、WA-ui-006 在 WA ledger closure〔agent_c6218731〕）、MA3.1 P3-003（WARN 登记机制 family）、owner doc `docs/architecture/styling-system.md` + `renderer-runtime.md`
 
 ## Purpose

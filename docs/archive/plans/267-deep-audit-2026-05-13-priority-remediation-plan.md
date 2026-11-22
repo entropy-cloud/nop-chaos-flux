@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-13
-> Source: `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/plans/262-deep-audit-2026-05-13-structural-owner-successor-plan.md`, `docs/plans/264-deep-audit-2026-05-13-layout-contract-and-theme-boundary-successor-plan.md`, `docs/plans/265-deep-audit-2026-05-13-reactive-owner-boundary-successor-plan.md`, `docs/plans/266-deep-audit-2026-05-13-async-lifecycle-owner-successor-plan.md`, `docs/plans/268-deep-audit-2026-05-13-validation-owner-successor-plan.md`, `docs/plans/269-deep-audit-2026-05-13-accessibility-and-test-gate-successor-plan.md`, `docs/plans/270-deep-audit-2026-05-13-host-contract-error-fidelity-and-performance-successor-plan.md`, `docs/plans/271-deep-audit-2026-05-13-doc-and-plan-baseline-successor-plan.md`
 
 ## Purpose

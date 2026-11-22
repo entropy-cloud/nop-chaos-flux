@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-04-22
-> Source: `docs/plans/00-plan-authoring-and-execution-guide.md`, `docs/architecture/flux-runtime-module-boundaries.md`, `docs/architecture/api-data-source.md`, `docs/architecture/form-validation.md`, `docs/plans/110-api-request-and-cache-hygiene-plan.md`, `docs/plans/120-runtime-async-governance-convergence-plan.md`, `docs/plans/123-flux-runtime-split-and-boundary-hardening-plan.md`, `docs/plans/124-runtime-compat-removal-and-boundary-cleanup-plan.md`
+> Source: `docs/guides/plan-authoring-and-execution.md`, `docs/architecture/flux-runtime-module-boundaries.md`, `docs/architecture/api-data-source.md`, `docs/architecture/form-validation.md`, `docs/plans/110-api-request-and-cache-hygiene-plan.md`, `docs/plans/120-runtime-async-governance-convergence-plan.md`, `docs/plans/123-flux-runtime-split-and-boundary-hardening-plan.md`, `docs/plans/124-runtime-compat-removal-and-boundary-cleanup-plan.md`
 > Related: `docs/plans/110-api-request-and-cache-hygiene-plan.md`, `docs/plans/120-runtime-async-governance-convergence-plan.md`, `docs/plans/123-flux-runtime-split-and-boundary-hardening-plan.md`, `docs/plans/124-runtime-compat-removal-and-boundary-cleanup-plan.md`
 
 ## Purpose

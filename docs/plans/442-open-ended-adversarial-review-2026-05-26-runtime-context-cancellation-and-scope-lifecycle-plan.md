@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-26
-> Source: `docs/analysis/2026-05-26-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-04.md}`, `docs/plans/00-plan-authoring-and-execution-guide.md`
+> Source: `docs/analysis/2026-05-26-open-ended-adversarial-review-01/{round-01.md,round-02.md,round-04.md}`, `docs/guides/plan-authoring-and-execution.md`
 > Related: `docs/architecture/api-data-source.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/form-validation.md`, `docs/architecture/scope-ownership-and-isolation.md`
 
 ## Purpose

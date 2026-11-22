@@ -14,7 +14,7 @@
 ## Current Baseline
 
 - **roadmap 状态**：全部 C\*（C0–C9）与 CX-1..CX-12 `done`；CR/CV/CG `planned` 且已有 active plan；Follow-up Backlog 三条目均为 `[ ]` 未勾选（`component-audit-roadmap.md:233-235`）。
-- **F3（已核实 live）**：`missions/component-audit.json:3` description 写「对全部 9 个 renderer 包的 **112 个注册组件**」；roadmap `:63,:109` 已裁定 113（含 button-group-select，C0 2026-08-02 live 注册定义核对）。审计卡实为 113 张（`docs/audits/per-component/` 113 卡 + README），仅 mission 定义文件陈旧。
+- **F3（已核实 live）**：`docs/archive/missions-2026-11-22/component-audit.json:3` description 写「对全部 9 个 renderer 包的 **112 个注册组件**」；roadmap `:63,:109` 已裁定 113（含 button-group-select，C0 2026-08-02 live 注册定义核对）。审计卡实为 113 张（`docs/audits/per-component/` 113 卡 + README），仅 mission 定义文件陈旧。
 - **F4（已核实 live）**：`packages/flux-renderers-mobile/src/swipe-cell.tsx`——`:38` `useState<SwipeOpenState>('closed')`；effect 块 `:47-49`（含 `:40-45` 注释）镜像 `openState → openStateRef`（注释称「ref is updated synchronously on every state transition」）；`:129-130`（closeCell）与 `:142-143`（openCell）均在 handler 内先同步写 ref 再 setOpenState。`setOpenState` 调用点全文件仅 `:130`、`:143` 两处（`:38` 为 useState 声明、`:42` 为注释）且都被同 handler 的 ref 赋值覆盖——effect 只 commit 后重放相同值，对快速连续手势守卫无增量贡献；MA-02 StrictMode 守卫语义由 handler 内同步写 ref 承担（C7 卡与 docs/bugs/86 已记录该语义）。
 - **R1 P2 候选（8 文件 15 条，均待复核态，0529-1 未覆盖）**；另 17-3（utils/helpers 双命名）为观察项，R1 已裁「维持观察」，不进 R2 清单（如 R2 顺带复核则入表标 keep）：
   - 01-03 / 03-01（同根，API 表面积）：`packages/flux-renderers-data/src/index.tsx:14`（createCrudNormalizedSourceContext）、`packages/flux-react/src/index.tsx:105`（GAP_TOKENS）、`packages/flux-renderers-content/src/index.ts:38`（normalizeProgressValue + NormalizedProgress）——root barrel 导出但全仓零外部消费者（R1 扫描结论）。
@@ -37,7 +37,7 @@
 
 ## Goals
 
-- F3：`missions/component-audit.json:3` 组件计数修正为 113（与 roadmap/审计卡数一致）。
+- F3：`docs/archive/missions-2026-11-22/component-audit.json:3` 组件计数修正为 113（与 roadmap/审计卡数一致）。
 - F4：`swipe-cell.tsx` 冗余 effect-mirror 移除（或注释修正），MA-02 StrictMode 守卫语义保持，`setOpenState` 全路径核对无第三条路径，swipe-cell 既有测试全绿。
 - R1 P2 候选全部完成 R2 live 复核（每条属实/已修复/误报裁决 + file:line 证据）与路由（fix-in-this-plan / CR / keep / successor），产出 `docs/audits/multi-audit-r2-verdicts.md` 裁决表，零悬挂。
 - 低成本确认项本 plan 内修复（预计：14-3 innerHeight restore、16-3 quick-reference 两行、16-4 timeline design.md 文本 + C5.2 卡注记、16-6 roadmap 计数补 graph 说明、16-7 plan 453 日期、23-3 action-core 断言强化、17-1 terminology 词条、15-3 barcode 默认 URL 文档化或 fail-closed 裁决）；flow-designer/graph 域项按 R2 结论路由。
@@ -111,18 +111,18 @@ Exit Criteria:
 ### Phase 2 - F3 + F4 修复（Fix + Proof）
 
 Status: completed
-Targets: `missions/component-audit.json`、`packages/flux-renderers-mobile/src/swipe-cell.tsx`、`packages/flux-renderers-mobile/src/swipe-cell.test.tsx`（或既有测试文件）
+Targets: `docs/archive/missions-2026-11-22/component-audit.json`、`packages/flux-renderers-mobile/src/swipe-cell.tsx`、`packages/flux-renderers-mobile/src/swipe-cell.test.tsx`（或既有测试文件）
 
 - Item Types: `Fix | Proof`
 
-- [x] **Fix（F3）**：`missions/component-audit.json:3` description 组件计数 112 → 113。
+- [x] **Fix（F3）**：`docs/archive/missions-2026-11-22/component-audit.json:3` description 组件计数 112 → 113。
 - [x] **Proof（F4 前置）**：确认 `setOpenState` 调用点全文件仅 2 处（`:130`、`:143`，rg 实证；`:38` 为 useState 声明、`:42` 为注释不计数）且均在同一 handler 内先写 `openStateRef`；确认无第三条状态变更路径（含外部受控/事件回调侧）；确认 swipe-cell 测试已有「快速连续手势守卫」或「StrictMode 双调用不重复派发」用例（无则 Phase 2 补，MA-02 语义）。
 - [x] **Fix（F4）**：移除 `swipe-cell.tsx:41-50` 冗余 useEffect（或保留但注释修正为「ref 由 handler 同步写，effect 无承担职责」——以 R2 裁定为准，默认移除）；MA-02 语义由 handler 内同步写 ref 保持。
 - [x] **Proof（F4 回归）**：swipe-cell 相关测试（`swipe-cell.test.tsx`、`__tests__/mobile-markers-contract.test.tsx`、`__tests__/event-and-i18n-contract.test.tsx`）全绿；mobile 包 `pnpm --filter @nop-chaos/flux-renderers-mobile test` 通过。
 
 Exit Criteria:
 
-- [x] `rg "112 个注册组件" missions/component-audit.json` 零命中（已 113）。
+- [x] `rg "112 个注册组件" docs/archive/missions-2026-11-22/component-audit.json` 零命中（已 113）。
 - [x] `swipe-cell.tsx` 无 effect-mirror 冗余（或注释已修正）；`setOpenState` 全路径核对记录在案；mobile 包测试全绿。
 
 ### Phase 3 - 低成本 P2 修复落地（Fix + Proof）
