@@ -4,13 +4,14 @@
     "knipVersion": "6.9.0",
     "lastUpdated": "2026-11-22",
     "counts": {
-      "files": 223,
+      "files": 232,
       "exports": 340,
       "types": 575
     },
     "unlistedReconciliation": "CQ-S17 reconciled 2026-09-30: check-workspace-manifest-deps forward check scans packages/*/src only (apps/ and scripts/ are out of scope), so the two tools are complementary, not contradictory. unlisted=35 (plan 624 sync 2026-10-17, was 30 at 2026-09-30 reconciliation): apps/playground 11 (graph/pivot/industrial imports incl. tests+demo pages), scripts/visual-quality 18 (root-manifest renderer imports + playwright), flux-renderers-data test jsdom 1 (workspace-scoping quirk; package devDeps declares jsdom). All resolve via pnpm workspace hoisting today. Cleanup transferred to cq-6 Phase 5 (declare playground graph/pivot/industrial deps).",
     "plan595Note": "2026-10-15 plan 595 closure: +1 file (flux-guide docs-components setup module — CLI --setup loaded, invisible to knip), +1 export (mergeAriaSpace — internal-only after input.tsx MUST-split), +1 type (SchemaDiagnosticReporter — factory used, type over-export), +1 inherited type (FormLoadState — landed by plan 593, disclosed by CX-17/598 isolated gates before registration).",
     "reRegistrationNotes": [
+      "2026-11-22（wave10 收口会话代登记）：7538f5a83（AGE 模板 v2 升级）引入 tools/*.mjs 9 个 agent 操作面 CLI 工具（age-drift/check-doc-references/check-doc-timeliness/check-docs-garbled/code-stats/commit-plan/consumer-ledger/plan-status + vendor/js-yaml 依赖）——手工/agent 调用入口，静态图不可见，同 scripts 工具家族注册；阻塞共享门禁 check:knip-baseline，代为登记并披露归属。Hand-edited per 09ed6e5b6 precedent.",
       "2026-11-22 plan 2026-11-21-e3-batch-migration-wave10-plan (E3 批次 10 迁移 20 spec): unused files 基线 +20（批次 10 新增 flux spec，spec-discovery glob 装载 knip 静态图不可见，同 E1/批次 6–9 注册家族）；helpers/scada-canvas-assert.ts 因消费者 scada-perf Playwright spec 随本批删除而成为死代码（flux 侧 scada-perf.flux-spec.ts 已改用 canvas-pixel-probe.ts，grep 证实零活引用）——按 Wave 7 measure-perf.ts 先例文件删除而非入基线。counts.files 同步重同步为 live 列表长度。Hand-edited per 09ed6e5b6 precedent.",
       "2026-11-21 plan 2026-11-20-e3-batch-migration-wave9-plan (E3 批次 9 迁移 19 spec + 1 裁决缓迁): files +19（批次 9 新增 flux spec 的既有 unused-file 测试基建注册族，与 Wave 1–8 同族）；flux-bundle-built-dist.flux-spec.ts 按 Failure Path w9-bundle-spec-semantic 撤销（Node 侧构建/服务面不可浏览器内等价），旧 Playwright spec 保留不入基线；exports/types/dependencies 三桶零漂移。Hand-edited per 09ed6e5b6 precedent.",
       "2026-11-20 plan 2026-11-19-e3-batch-migration-wave6-plan (E3 批次 6 迁移 20 spec): unused files 基线 +20——批次 6 新增 tests/e2e/flux/*.flux-spec.ts 20 个（spec-discovery glob 装载，knip 静态图不可见，同 E1 注册家族）。",
@@ -251,7 +252,16 @@
     "tests/e2e/flux/word-editor-persistence.flux-spec.ts",
     "tests/e2e/flux/word-editor-template-expr.flux-spec.ts",
     "tests/e2e/flux/word-editor.flux-spec.ts",
-    "tests/e2e/xlang-debug-mock-server.mjs"
+    "tests/e2e/xlang-debug-mock-server.mjs",
+    "tools/age-drift.mjs",
+    "tools/check-doc-references.mjs",
+    "tools/check-doc-timeliness.mjs",
+    "tools/check-docs-garbled.mjs",
+    "tools/code-stats.mjs",
+    "tools/commit-plan.mjs",
+    "tools/consumer-ledger.mjs",
+    "tools/plan-status.mjs",
+    "tools/vendor/js-yaml.mjs"
   ],
   "exports": [
     "flux-guide/scripts/shared.mjs#REGISTER_PACKAGES",

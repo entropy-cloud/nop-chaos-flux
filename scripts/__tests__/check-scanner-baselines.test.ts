@@ -1,4 +1,8 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// Each case execs the full-repo scanner (multiple scanners × whole-tree scan);
+// as the tree grew past the 30s default these execs flaked under load.
+vi.setConfig({ testTimeout: 180_000 });
 import { execFile } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';

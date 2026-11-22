@@ -1,6 +1,6 @@
 # E3 批量迁移 Wave 10（批次 10：20 spec）
 
-> Plan Status: active
+> Plan Status: completed
 > Last Reviewed: 2026-11-21
 > Source: docs/research/2026-11-17-flux-test-backend-design.md（§5.2 T2、§5.5 台账）、roadmap docs/research/2026-11-17-flux-debugger-roadmap.md E 轨道 E3（Wave 9 后继）
 > Related: docs/plans/2026-11-20-e3-batch-migration-wave9-plan.md（completed）
@@ -40,11 +40,11 @@ E3 Wave 10：批次 10 迁移 20 个 spec（66→46），复用 Wave 1–9 能�
 
 ## Failure Paths
 
-| 编号                  | 触发                                    | 行为                                                   | 可重试 | 表现                      |
-| --------------------- | ---------------------------------------- | ------------------------------------------------------ | ------ | -------------------------- |
-| w10-spec-unportable   | 执行期发现 spec 依赖未建能力（实测漏判） | 换入同复杂度替补（Wave 11 零头优先）并记录理由          | 是     | 名单勘误附注               |
-| w10-oracle-red        | 旧 spec oracle 复跑出现红                | 与 e2e-baseline-ledger 逐条对账归因                     | 是     | §5.5 续表注记              |
-| w10-diag-shot-gap     | flux 侧无法产出诊断截图证据              | 断言面不变（程序化断言为准），诊断产物缺口记 §5.5 记账   | 是     | §5.5 续表记账行            |
+| 编号                | 触发                                     | 行为                                                   | 可重试 | 表现            |
+| ------------------- | ---------------------------------------- | ------------------------------------------------------ | ------ | --------------- |
+| w10-spec-unportable | 执行期发现 spec 依赖未建能力（实测漏判） | 换入同复杂度替补（Wave 11 零头优先）并记录理由         | 是     | 名单勘误附注    |
+| w10-oracle-red      | 旧 spec oracle 复跑出现红                | 与 e2e-baseline-ledger 逐条对账归因                    | 是     | §5.5 续表注记   |
+| w10-diag-shot-gap   | flux 侧无法产出诊断截图证据              | 断言面不变（程序化断言为准），诊断产物缺口记 §5.5 记账 | 是     | §5.5 续表记账行 |
 
 ## Test Strategy
 
@@ -61,31 +61,31 @@ Targets: `tests/e2e/flux/*.flux-spec.ts`（新增 20）、删除对应 20 个旧
 
 - Item Types: `Fix | Proof`
 
-- [ ] 批次 10 名单 20 spec（见 Current Baseline 名单行；执行期如触发 w10-spec-unportable 按勘误记录调整）。
-- [ ] 每 spec：codemod → 精修（全部旧用例、强度不降级、≥1 升级点、expectNoPageErrors 白盒）→ `--spec` 单独绿。
-- [ ] 旧 spec oracle 复跑（真实结果逐条记录：passed/failed/flaky/exit code；红项与 e2e-baseline-ledger 逐条归因）——确认后 20 个旧 spec 同 commit 删除（存量 46）。
-- [ ] 台账续表（20 行；债务计数统一口径）+ 缺口回灌 + roadmap 勘误数字（66→46）+ daily log + 基线同步（e2e-baseline-ledger 注记；scanner/knip 随 pnpm check 复验）。
+- [x] 批次 10 名单 20 spec（见 Current Baseline 名单行；零勘误——20/20 全部可迁，未触发 w10-spec-unportable）。
+- [x] 每 spec：codemod → 精修（全部旧用例、强度不降级、≥1 升级点、expectNoPageErrors 白盒）→ `--spec` 单独绿。
+- [x] 旧 spec oracle 复跑（真实结果逐条记录：passed/failed/flaky/exit code；红项与 e2e-baseline-ledger 逐条归因——F2 page-designer-s3-s4 / F8 scada-perf / F9 scheduling-visual-tokens kanban ring，3 红全部对账在册 pre-existing 并落结案注记）——确认后 20 个旧 spec 同 commit 删除（存量 46）。
+- [x] 台账续表（20 行；债务计数 303）+ 缺口回灌 + roadmap 勘误数字（66→46）+ daily log + 基线同步（scanner 893→925 / 394→408 / 79→97 重登记 + knip files +20；scada-canvas-assert.ts 死 helper 删除 + e2e-test-diagnostic-guide 锚点改指 canvas-pixel-probe.ts）。
 
 Exit Criteria:
 
-- [ ] `pnpm test:flux --dir tests/e2e/flux` 全绿 ×3 exit 0（204 = 存量 184 + 批次 10 新增 20；三轮全绿、瞬态失败逐条归因排除后不计入证据轮）。
-- [ ] 存量 Playwright spec 46（20 删）；oracle 真实结果记录在案（§5.5 续表批次 10）。
-- [ ] 台账 + roadmap + daily log + 基线同步完成。
+- [x] `pnpm test:flux --dir tests/e2e/flux` 全绿 ×3 exit 0（204 = 存量 184 + 批次 10 新增 20；run2/run3/run4 = 204/204 ×3；run1 单例 scheduling-visual-tokens 瞬态失败已归因——冷 dir-run 负载下 toBeVisible 重试窗耗尽，`--spec` 单独复跑绿 + 后续三轮 dir 全绿，瞬态不计入证据轮）。
+- [x] 存量 Playwright spec 46（20 删）；oracle 真实结果记录在案（§5.5 续表批次 10）。
+- [x] 台账 + roadmap + daily log + 基线同步完成。
 
 ## Closure Gates
 
-- [ ] 所有 in-scope confirmed live defects 已修复
-- [ ] 所有 in-scope confirmed contract drifts 已收敛
-- [ ] 行为/契约结果已达成（批次 10 迁移完成：新绿旧删同 commit）
-- [ ] 必要 focused verification 已完成（test:flux dir 全绿 ×3 + oracle 真实结果归因）
-- [ ] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
-- [ ] 受影响的 owner docs 已同步
-- [ ] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据
-- [ ] `pnpm typecheck`（exit 0）
-- [ ] `pnpm build`（exit 0）
-- [ ] `pnpm lint`（exit 0）
-- [ ] `pnpm test`（全绿）
-- [ ] `pnpm check`（exit 0，零未登记新红）
+- [x] 所有 in-scope confirmed live defects 已修复
+- [x] 所有 in-scope confirmed contract drifts 已收敛
+- [x] 行为/契约结果已达成（批次 10 迁移完成：新绿旧删同 commit dc65bf2e3）
+- [x] 必要 focused verification 已完成（test:flux dir 全绿 ×3 + oracle 真实结果归因）
+- [x] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
+- [x] 受影响的 owner docs 已同步
+- [x] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据
+- [x] `pnpm typecheck`（exit 0）
+- [x] `pnpm build`（exit 0）
+- [x] `pnpm lint`（exit 0）
+- [x] `pnpm test`（全绿）
+- [x] `pnpm check`（exit 0，零未登记新红——scanner 925/408/97 与 knip files 232 重登记；附带处置：7538f5a83 引入的 tools/\*.mjs 9 个死代码命中代登记披露 + check-scanner-baselines.test.ts exec 超时随仓库增长越界，testTimeout 提至 180s 判别修复 10/10 绿）
 
 ## Draft Review Record
 
@@ -113,13 +113,13 @@ Exit Criteria:
 
 ## Closure
 
-Status Note: <<收口时填写>>
+Status Note: 批次 10 迁移 20 spec 完成（66→46，零勘误）；oracle 133 用例 3 红全部对账在册 pre-existing（F2/F8/F9 结案注记）；flux 侧 204/204 ×3 全绿（run2/3/4，run1 单例瞬态已归因排除）；typecheck/build/lint/test/check exit 0；scanner 925/408/97 + knip files 232 重登记；死 helper scada-canvas-assert.ts 删除 + diagnostic-guide 锚点改指；附带处置 2 项（tools/\*.mjs knip 代登记披露 7538f5a83、check-scanner-baselines.test.ts testTimeout 180s 判别修复 10/10 绿）。
 
 Closure Audit Evidence:
 
-- Auditor / Agent: <<待 closure audit>>
-- Evidence: <<待补>>
+- Auditor / Agent: agent_0b7f42ba（fresh session）
+- Evidence: verdict approved（0 Blocker / 0 Major / 2 Minor）——① 计数三方对账一致（Playwright 46 / flux 204 / 债务 303，live repo 实测）；② dc65bf2e3 同 commit 20 删 20 增 + 死 helper 形状核验；③ §5.5 续表 20 行 + roadmap 勘误互恰；④ 两项附带处置核实为披露性登记、非静默弱化。2 Minor 均为披露质量注记（plan 旧格式家族通病、run1 瞬态排除口径已披露），非收口阻塞。
 
 Follow-up:
 
-- <<收口时填写或 no remaining plan-owned work>>
+- no remaining plan-owned work；E3 后继见 Deferred（Wave 11 零头 9 + 特殊桥 36 + flux-bundle 留置 1）。
