@@ -58,7 +58,10 @@ vi.mock('./pages/debugger-lab-page', () => ({ DebuggerLabPage: () => null }));
 vi.mock('./pages/xlang-debug-page', () => ({ XlangDebugPage: () => null }));
 
 describe('DevToolsHost kernel/panel ordering', () => {
-  it('mounts NopDebuggerPanel with the real kernel controller, never the trimmed stub', async () => {
+  // 30s: App.js transitively imports ~2k modules unmocked; under full-suite
+  // concurrency the import alone exceeds the 5s default (same judgment-fix
+  // family as check-scanner-baselines, wave 10).
+  it('mounts NopDebuggerPanel with the real kernel controller, never the trimmed stub', { timeout: 30_000 }, async () => {
     const { App } = await import('./App.js');
     render(<App />);
     await act(async () => {});

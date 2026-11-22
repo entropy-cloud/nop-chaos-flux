@@ -139,6 +139,9 @@ export async function runCli(argv: string[]): Promise<number> {
     // E3 wave 10 evidence runs: calendar gesture retries (long-press window
     // under cold dir-run load) legitimately consume multiple remount attempts.
     if (name === 'calendar-interaction-state.flux-spec.ts') specTimeouts[name] = 120_000;
+    // E3 wave 11: taskflow designer 11 sessions (home navigation + designer
+    // cold mount per session, inherited from the Playwright 60s×11 budgets).
+    if (name === 'taskflow-designer-ui.flux-spec.ts') specTimeouts[name] = 300_000;
   }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,
