@@ -242,7 +242,7 @@ interface CronEditorSchema extends InputSchema {
 - **时区口径**：预览用浏览器时区，nop 引擎用 JVM 默认时区；两端不一致时预览会偏移。首版保持口径暴露（文档标注），`timezone` 字段与 nop `TriggerSpec` 扩展留后续。
 - **首版不吸附 minDate/maxDate**：范围区块的日期上下界约束记为后续阶段（避免首版字段面过大）。
 - **两段交付**：v1（text + 分段编辑 + 诊断 + 预览）与 v2（Office 频率档位 + repeat/range 区块 + 预设）分属两个工作项，避免单文件与单 plan 超载。
-- 后续阶段候选：视觉复核基线、设计器属性面板适配、宿主集成示例、`timezone` 字段（需 nop 侧同名字段先落地）。<!-- 勘误 2026-10-07（plan 542 C7 交付）：「视觉复核基线」已落 `tests/e2e/cron-editor-visual.spec.ts`；「宿主集成示例」已落 §9 宿主装配示例——两条随 C7 出候选清单；属性面板适配与 timezone 仍未排期。 -->
+- 后续阶段候选：视觉复核基线、设计器属性面板适配、宿主集成示例、`timezone` 字段（需 nop 侧同名字段先落地）。<!-- 勘误 2026-10-07（plan 542 C7 交付）：「视觉复核基线」已落 `tests/e2e/flux/cron-editor-visual.flux-spec.ts`；「宿主集成示例」已落 §9 宿主装配示例——两条随 C7 出候选清单；属性面板适配与 timezone 仍未排期。 -->
 
 ## 原则审计（日期：2026-10-06，审计人：文档立约，实现期复审）
 

@@ -142,6 +142,23 @@ export async function runCli(argv: string[]): Promise<number> {
     // E3 wave 11: taskflow designer 11 sessions (home navigation + designer
     // cold mount per session, inherited from the Playwright 60s×11 budgets).
     if (name === 'taskflow-designer-ui.flux-spec.ts') specTimeouts[name] = 300_000;
+    // E3 wave 12: multi-case replica-visual families (each case remounting via
+    // the '/#/' bounce; sundial 24 sessions / antdpro 10 / notion 6 / linear 6,
+    // inherited from the old Playwright per-test fresh-page budgets).
+    if (name === 'sundial-replica-visual.flux-spec.ts') specTimeouts[name] = 300_000;
+    if (name === 'antdpro-replica-visual.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'notion-replica-visual.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'linear-replica-visual.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'airtable-replica-visual.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'stripe-replica-visual.flux-spec.ts') specTimeouts[name] = 120_000;
+    // E3 wave 12 evidence runs: the four multi-case replica-interactions specs
+    // (committed via mmr M1a) exceed the 30s default even solo (57s+ observed)
+    // — multi-session CRUD walkthroughs inherited from the old Playwright
+    // per-test fresh-page budgets.
+    if (name === 'airtable-replica-interactions.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'antdpro-replica-interactions.flux-spec.ts') specTimeouts[name] = 300_000;
+    if (name === 'linear-replica-interactions.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'notion-replica-interactions.flux-spec.ts') specTimeouts[name] = 180_000;
   }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,
