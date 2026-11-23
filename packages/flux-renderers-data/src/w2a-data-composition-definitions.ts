@@ -1,21 +1,22 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { PaginationRenderer } from './pagination-renderer.js';
 import { StatisticsRenderer } from './statistics-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * W2a data-composition renderer definitions (pagination + statistics).
  *
  * Extracted from `data-renderer-definitions.ts` to keep that file under the
  * 700-line lint cap.
  */
-export const w2aDataCompositionDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const w2aDataCompositionBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'pagination',
     displayName: 'Pagination',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-data',
-    component: PaginationRenderer,
-    fields: [
+        fields: [
       {
         key: 'currentPage',
         kind: 'prop',
@@ -123,14 +124,14 @@ export const w2aDataCompositionDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, PaginationRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'statistics',
     displayName: 'Statistics',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-data',
-    component: StatisticsRenderer,
-    fields: [
+        fields: [
       {
         key: 'total',
         kind: 'prop',
@@ -142,5 +143,7 @@ export const w2aDataCompositionDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
+  }, StatisticsRenderer),
 ];
+
+export const w2aDataCompositionDefinitions: RendererDefinition[] = w2aDataCompositionBindings.map((binding) => binding.definition);

@@ -6,7 +6,7 @@ import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { readScadaEditorTestHandle } from './editor-test-handle.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 import type { ScadaConfig } from '../serialization/config-types.js';
 
 vi.mock('leafer-ui', () => import('../test-support/leafer-ui-mock.js'));
@@ -61,7 +61,7 @@ async function waitForReadyAndCid(container: HTMLElement): Promise<number> {
 
 describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   it('connect writes connection into working copy custom.connections via linkage algorithm', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/connect"
@@ -92,7 +92,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('listConnections returns written connections', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/list"
@@ -124,7 +124,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
     config.symbols[0].custom = {
       connections: [{ id: 'dangling-1', x: 0, y: 0, direction: 'out', target: 'no-such-device' }],
     };
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/dangling"
@@ -141,7 +141,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('redrag: connect with existing connectionId overwrites target/x/y', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/redrag"
@@ -175,7 +175,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('disconnect removes the connection', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/disconnect"
@@ -199,7 +199,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('connect is a no-op when junction or target does not exist (test handle robustness)', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/robust"
@@ -236,7 +236,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('figure-move linkage: moving target device recomputes connection.x/y (stub follows device)', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/linkage"
@@ -268,7 +268,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   it('connection operations do not modify runtime pipe-junction.ts (R5 isolation: editor only writes declaration)', async () => {
     // Smoke: connection write path stays in editor domain (no symbol:* action dispatch).
     // Verified structurally by asserting working copy structure (no screenshot, no runtime pipe-junction import).
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/r5"
@@ -292,7 +292,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('undoRedo.getStackState reports empty stack in Phase 1 (canUndo/canRedo false)', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/stackstate"
@@ -311,7 +311,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('figure-move linkage: moving the junction itself recomputes its connections', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/junction-move"
@@ -339,7 +339,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('M-1: pointer drag on junction creates connection via production state machine wiring', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/pointer-drag"
@@ -374,7 +374,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('M-1: pointer drag with no snap target is a noop (no connection written)', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/pointer-noop"
@@ -397,7 +397,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('M-1: pointerdown not on a junction does not start a connection drag', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/pointer-miss"
@@ -419,7 +419,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('M-1: pointer events ignored in preview mode (edit-mode guard)', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/preview-guard"
@@ -441,7 +441,7 @@ describe('scada-editor-canvas connection (E7.1, design-connection.md)', () => {
   });
 
   it('m-2: programmatic connect pushes connection-update operationKind', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-conn/opkind"

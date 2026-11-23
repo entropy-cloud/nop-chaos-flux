@@ -1,18 +1,21 @@
-import type { BaseSchema, RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
 import { formFieldRules } from '@nop-chaos/flux-renderers-form';
 import { UploadFieldRenderer } from './upload-field.js';
 import { uploadFieldRules } from './upload-schemas.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 export function InputFileRenderer(props: RendererComponentProps) {
   return UploadFieldRenderer(props, { kind: 'file', marker: 'nop-input-file' });
 }
 
-export const inputFileRendererDefinition: RegisteredRendererDefinition = {
+export const inputFileRendererDefinition: RendererDefinition = {
   type: 'input-file',
+  unknownPropPolicy: 'closed',
   displayName: 'Input File',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: InputFileRenderer,
+  
   fields: [...formFieldRules, ...uploadFieldRules],
   validation: {
     kind: 'field',
@@ -26,15 +29,17 @@ export const inputFileRendererDefinition: RegisteredRendererDefinition = {
   },
   componentCapabilityContracts: [
     {
-      handle: 'clear',
+      id: 'clear',
       displayName: 'Clear',
       description: 'Clear the uploaded file value.',
     },
     {
-      handle: 'focus',
+      id: 'focus',
       displayName: 'Focus',
       description: 'Focus the upload trigger.',
     },
   ],
   wrap: true,
 };
+
+export const inputFileRendererBinding: RendererBinding = bindComponent(inputFileRendererDefinition, InputFileRenderer);

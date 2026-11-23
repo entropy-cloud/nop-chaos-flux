@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry, type RendererEnv } from '@nop-chaos/flux-core';
 import { compileAction } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 
 describe('data source child scope dispose (1-10)', () => {
   function makeRuntime() {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env: {
         fetcher: vi.fn(async () => ({ status: 0, data: { value: 'ok' } })),
         notify: vi.fn(),

@@ -4,11 +4,11 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import '../test-support';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { arrayFieldRendererDefinition } from './array-field.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { arrayFieldRendererBinding } from './array-field.js';
 
 afterEach(() => {
   cleanup();
@@ -16,7 +16,7 @@ afterEach(() => {
 
 describe('array-field schema coverage', () => {
   it('extracts scalar item validation metadata during authoring transform', () => {
-    const transformed = arrayFieldRendererDefinition.authoringTransform?.({
+    const transformed = arrayFieldRendererBinding.definition.authoringTransform?.({
       schema: {
         type: 'array-field',
         itemKind: 'scalar',
@@ -30,11 +30,11 @@ describe('array-field schema coverage', () => {
   });
 
   it('honors authored scalarItemValidation metadata on the public schema surface', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
     const env: RendererEnv = {
       fetcher: async function <T>() {
         return { status: 0, data: null as T };
@@ -69,11 +69,11 @@ describe('array-field schema coverage', () => {
   });
 
   it('covers addable and removable authored flags', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
     const env: RendererEnv = {
       fetcher: async function <T>() {
         return { status: 0, data: null as T };

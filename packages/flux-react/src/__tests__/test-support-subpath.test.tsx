@@ -117,9 +117,10 @@ describe('createTestScope / TestRuntimeProvider', () => {
 
 // Harness coverage + behavior pin: drive runContractHonestyGuardSuite against
 // a real on-disk fixture (co-located definition that references its declared
-// event), then against the form (-capabilityProbe) and form-advanced
-// (sibling-wired H7) shapes. The fixture lives outside src/ so it stays out of
-// the package typecheck program and knip project globs (see fixture header).
+// event). The retired capabilityProbe/h7Mode harness knobs were removed with
+// the capability-handle regex channel (M1a Phase 1). The fixture lives outside
+// src/ so it stays out of the package typecheck program and knip project globs
+// (see fixture header).
 const fixtureDir = join(
   import.meta.dirname,
   '..',
@@ -130,7 +131,6 @@ const fixtureDir = join(
 const fixtureDefinitions: RendererDefinition[] = [
   {
     type: 'fixture-dummy',
-    component: () => null,
     fields: [{ key: 'onFake', kind: 'event', contract: { displayName: 'Fake' } }],
   },
 ];
@@ -140,20 +140,6 @@ runContractHonestyGuardSuite({
   definitions: fixtureDefinitions,
   srcDir: fixtureDir,
   discoveryBaseline: { renderers: 1, eventKeys: 1, capabilityHandles: 0 },
-});
-
-runContractHonestyGuardSuite({
-  packageName: 'test-support-subpath fixture (form shape)',
-  definitions: fixtureDefinitions,
-  srcDir: fixtureDir,
-  capabilityProbe: false,
-});
-
-runContractHonestyGuardSuite({
-  packageName: 'test-support-subpath fixture (form-advanced H7 shape)',
-  definitions: fixtureDefinitions,
-  srcDir: fixtureDir,
-  h7Mode: 'sibling-wired',
 });
 
 describe('computeContractHonestyDiscoveryCounts', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createRendererRegistry,
   getCompiledCidState,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   type TemplateNode,
 } from '@nop-chaos/flux-core';
 import {
@@ -15,6 +15,7 @@ import {
   createTestCompiler,
 } from './schema-compiler-registry-fixtures.js';
 import { createSchemaCompiler } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
 function createSimplePageSchema() {
@@ -151,9 +152,9 @@ describe('createSchemaCompiler', () => {
   });
 
   it('applies renderer authoringTransform before compilation', () => {
-    const transformedRenderer: RegisteredRendererDefinition = {
+    const transformedRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'transform-probe',
-      component: () => null,
       authoringTransform: ({ schema }) => {
         const next = { ...schema } as Record<string, unknown>;
         if (next.legacyLabel !== undefined && next.label === undefined) {
@@ -184,9 +185,8 @@ describe('createSchemaCompiler', () => {
   });
 
   it('uses field-level compile when present and leaves other props on default compilation', () => {
-    const customCompileRenderer: RegisteredRendererDefinition = {
+    const customCompileRenderer: RendererDefinition = {
       type: 'custom-compile-probe',
-      component: () => null,
       fields: [
         {
           key: 'config',
@@ -273,10 +273,9 @@ describe('createSchemaCompiler', () => {
   });
 
   it('keeps allowSource value-or-region source carriers on the value channel', () => {
-    const sourceAwareRenderer: RegisteredRendererDefinition = {
+    const sourceAwareRenderer: RendererDefinition = {
       type: 'source-title-probe',
-      component: () => null,
-      fields: [{ key: 'title', kind: 'value-or-region', regionKey: 'title', allowSource: true }],
+      fields: [{ key: 'title', kind: 'region', valueFallback: true, regionKey: 'title', allowSource: true }],
     };
 
     const compiler = createTestCompiler([sourceAwareRenderer]);
@@ -291,9 +290,8 @@ describe('createSchemaCompiler', () => {
   });
 
   it('lets field compile hooks override the compileValue symbolTable', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'symbol-table-probe',
-      component: () => null,
       fields: [
         {
           key: 'config',
@@ -314,7 +312,7 @@ describe('createSchemaCompiler', () => {
     };
 
     const compiler = createSchemaCompiler({
-      registry: createRendererRegistry([renderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(renderer, () => null)])),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 

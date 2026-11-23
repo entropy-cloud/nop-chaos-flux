@@ -10,7 +10,11 @@ export type FluxTestErrorCode =
   | 'gateway-peer-lost'
   | 'gateway-no-peer'
   | 'browser-not-found'
-  | 'not-implemented-in-e1';
+  | 'not-implemented-in-e1'
+  | 'bridge-unknown'
+  | 'bridge-invalid-params'
+  | 'bridge-download-timeout'
+  | 'bridge-peer-lost';
 
 export class FluxTestError extends Error {
   readonly code: FluxTestErrorCode;

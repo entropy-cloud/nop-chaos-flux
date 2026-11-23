@@ -1,24 +1,18 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import {
-  allFormDefs,
-  env,
-  formulaCompiler,
-  scopeSelectorProbeRenderer,
-  objectScopeMutationRenderer,
-} from './__tests__/object-field-test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { allFormDefs, env, formulaCompiler, scopeSelectorProbeRenderer, objectScopeMutationRenderer } from './__tests__/object-field-test-support.js';
 
 describe('object-field scope and state', () => {
   it('publishes object-field scope as value and readOnly while keeping relative child names', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
       scopeSelectorProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -64,11 +58,11 @@ describe('object-field scope and state', () => {
 
   it('reflects parent-owned object replacement through the projected view when no transform actions are declared', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
       scopeSelectorProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -133,11 +127,11 @@ describe('object-field scope and state', () => {
 
   it('supports projected child scope merge replace and nested updates in a form owner', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
       objectScopeMutationRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

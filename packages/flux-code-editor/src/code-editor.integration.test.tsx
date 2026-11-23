@@ -9,7 +9,8 @@ import type { RendererEnv, SchemaInput } from '@nop-chaos/flux-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { registerDataRenderers } from '@nop-chaos/flux-renderers-data';
-import { codeEditorRendererDefinition } from './index.js';
+import { codeEditorRendererBindings, codeEditorRendererDefinition } from './index.js';
+import { installBindings } from '@nop-chaos/flux-react';
 
 const env: RendererEnv = {
   fetcher: async <T,>() => ({ status: 0, data: null as T }),
@@ -25,7 +26,7 @@ const registry = createDefaultRegistry();
 registerBasicRenderers(registry);
 registerFormRenderers(registry);
 registerDataRenderers(registry);
-registry.register(codeEditorRendererDefinition);
+installBindings(registry, codeEditorRendererBindings);
 
 const SchemaRenderer = createSchemaRenderer();
 

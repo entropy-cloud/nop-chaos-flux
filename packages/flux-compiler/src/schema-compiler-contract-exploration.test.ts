@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type {
   HostCapabilityProjectionManifest,
-  RegisteredRendererDefinition, RendererDefinition,
+  RendererDefinition,
   RendererHostContract,
 } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
@@ -14,43 +14,39 @@ import {
   createSchemaCompilerDiagnosticsContext,
 } from './index.js';
 
-function makeCompiler(renderers: RegisteredRendererDefinition[] = []) {
+function makeCompiler(renderers: RendererDefinition[] = []) {
   return createSchemaCompiler({
     registry: createRendererRegistry(renderers),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
 }
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'text',
-  component: () => null,
   fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'string' }, required: true, displayName: 'Text' } }],
 };
 
-const containerRenderer: RegisteredRendererDefinition = {
+const containerRenderer: RendererDefinition = {
   type: 'container',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererDefinition = {
   type: 'button',
-  component: () => null,
   fields: [
     { key: 'label', kind: 'prop' },
     { key: 'onClick', kind: 'event' },
   ],
 };
 
-const openRenderer: RegisteredRendererDefinition = {
+const openRenderer: RendererDefinition = {
   type: 'open',
-  component: () => null,
   fields: [{ key: 'label', kind: 'prop' }],
 };
 
 const _formRenderer: RendererDefinition = {
   type: 'form',
-  component: () => null,
   scopePolicy: 'form',
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   validationDefaults: {
@@ -58,10 +54,9 @@ const _formRenderer: RendererDefinition = {
   },
 };
 
-const valueOrRegionRenderer: RegisteredRendererDefinition = {
+const valueOrRegionRenderer: RendererDefinition = {
   type: 'card',
-  component: () => null,
-  fields: [{ key: 'title', kind: 'value-or-region', regionKey: 'title' }],
+  fields: [{ key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' }],
 };
 
 const testManifest: HostCapabilityProjectionManifest = {
@@ -87,9 +82,8 @@ const testManifest: HostCapabilityProjectionManifest = {
   },
 };
 
-const hostContractRenderer: RegisteredRendererDefinition = {
+const hostContractRenderer: RendererDefinition = {
   type: 'host-owner',
-  component: () => null,
   fields: [
     { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
     { key: 'body', kind: 'region', regionKey: 'body' },
@@ -109,9 +103,8 @@ const hostContractRenderer: RegisteredRendererDefinition = {
   } satisfies RendererHostContract,
 };
 
-const actionRenderer: RegisteredRendererDefinition = {
+const actionRenderer: RendererDefinition = {
   type: 'action-child',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
@@ -222,13 +215,13 @@ describe('contract exploration: shape validation', () => {
     );
   });
 
-  it('H9: null region value IS flagged as invalid-region-node', () => {
+  it('H9: null region value falls through to the prop path without a region diagnostic (M1a merged region)', () => {
     const compiler = makeCompiler([containerRenderer]);
     const diagnostics = compiler.validate?.({
       type: 'container',
       body: null,
     });
-    expect(diagnostics).toEqual(
+    expect(diagnostics).not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: 'invalid-region-node' }),
       ]),
@@ -259,13 +252,13 @@ describe('contract exploration: shape validation', () => {
     );
   });
 
-  it('H12: primitive value in region is flagged as invalid-region-node', () => {
+  it('H12: primitive value in region falls through to the prop path without a region diagnostic (M1a merged region)', () => {
     const compiler = makeCompiler([containerRenderer]);
     const diagnostics = compiler.validate?.({
       type: 'container',
       body: 42,
     });
-    expect(diagnostics).toEqual(
+    expect(diagnostics).not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: 'invalid-region-node' }),
       ]),

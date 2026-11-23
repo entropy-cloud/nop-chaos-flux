@@ -1,12 +1,12 @@
 import React from 'react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { contentRendererDefinitions } from '../content-renderer-definitions.js';
-import type { RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import { contentRendererBindings } from '../content-renderer-definitions.js';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -20,7 +20,7 @@ const env = {
 } as unknown as RendererEnv;
 
 function renderMarkdown(content: string, extra: Record<string, unknown> = {}) {
-  const SchemaRenderer = createSchemaRenderer([pageRenderer, ...contentRendererDefinitions]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, ...contentRendererBindings]));
   return render(
     <SchemaRenderer
       schemaUrl="test://markdown-code-highlight"

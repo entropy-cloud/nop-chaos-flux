@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition, TemplateNode, CompiledValidationNode, SchemaValue } from '@nop-chaos/flux-core';
+import type { RendererDefinition, TemplateNode, CompiledValidationNode, SchemaValue } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
+import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react';
 import { collectValidationModel } from './schema-compiler/validation-collection.js';
 
-const formRenderer: RegisteredRendererDefinition = {
+const formRenderer: RendererDefinition = {
   type: 'form',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   scopePolicy: 'form',
   validation: {
@@ -18,9 +18,8 @@ const formRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const inputRenderer: RegisteredRendererDefinition = {
+const inputRenderer: RendererDefinition = {
   type: 'input-text',
-  component: () => null,
   validation: {
     kind: 'field',
     getFieldPath(schema) {
@@ -32,9 +31,8 @@ const inputRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const arrayInputRenderer: RegisteredRendererDefinition = {
+const arrayInputRenderer: RendererDefinition = {
   type: 'array-input',
-  component: () => null,
   validation: {
     kind: 'field',
     valueKind: 'array',
@@ -50,9 +48,8 @@ const arrayInputRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const objectInputRenderer: RegisteredRendererDefinition = {
+const objectInputRenderer: RendererDefinition = {
   type: 'object-input',
-  component: () => null,
   validation: {
     kind: 'field',
     valueKind: 'object',
@@ -65,9 +62,8 @@ const objectInputRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const blockingInputRenderer: RegisteredRendererDefinition = {
+const blockingInputRenderer: RendererDefinition = {
   type: 'blocking-input',
-  component: () => null,
   validation: {
     kind: 'field',
     getFieldPath(schema) {
@@ -82,9 +78,8 @@ const blockingInputRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const childPrefixRenderer: RegisteredRendererDefinition = {
+const childPrefixRenderer: RendererDefinition = {
   type: 'prefix-input',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   validation: {
     kind: 'field',
@@ -100,9 +95,8 @@ const childPrefixRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const containerRenderer: RegisteredRendererDefinition = {
+const containerRenderer: RendererDefinition = {
   type: 'container',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   validation: {
     kind: 'container',
@@ -125,18 +119,16 @@ function createContainerBranch(depth: number, breadth: number, prefix: string): 
   };
 }
 
-const pageRendererCollector: RegisteredRendererDefinition = {
+const pageRendererCollector: RendererDefinition = {
   type: 'page',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   validationDefaults: {
     collectDescendantValidation: true,
   },
 };
 
-const containerWithoutCollect: RegisteredRendererDefinition = {
+const containerWithoutCollect: RendererDefinition = {
   type: 'container',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
@@ -151,7 +143,7 @@ describe('collectValidationModel', () => {
 
   it('R2.26: page with collectDescendantValidation produces validation plan for child inputs', () => {
     const compiler = createSchemaCompiler({
-      registry: createRendererRegistry([pageRendererCollector, inputRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRendererCollector, () => null), bindComponent(inputRenderer, () => null)])),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 
@@ -212,9 +204,8 @@ describe('collectValidationModel', () => {
   });
 
   it('records explicit child owner metadata for non-form create-owner renderers', () => {
-    const detailRenderer: RegisteredRendererDefinition = {
+    const detailRenderer: RendererDefinition = {
       type: 'detail-view',
-      component: () => null,
       fields: [{ key: 'content', kind: 'region', regionKey: 'content' }],
       scopePolicy: 'form',
       validation: {
@@ -482,9 +473,8 @@ describe('collectValidationModel', () => {
   });
 
   it('handles non-field renderer without getFieldPath', () => {
-    const nonFieldRenderer: RegisteredRendererDefinition = {
+    const nonFieldRenderer: RendererDefinition = {
       type: 'display',
-      component: () => null,
       validation: {
         kind: 'container',
       },
@@ -508,9 +498,8 @@ describe('collectValidationModel', () => {
   });
 
   it('stops validation collection at create-owner boundaries', () => {
-    const nestedFormRenderer: RegisteredRendererDefinition = {
+    const nestedFormRenderer: RendererDefinition = {
       type: 'nested-form',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
       scopePolicy: 'form',
       validation: {
@@ -548,9 +537,8 @@ describe('collectValidationModel', () => {
   });
 
   it('stops validation collection at detail-view create-owner boundary', () => {
-    const detailRenderer: RegisteredRendererDefinition = {
+    const detailRenderer: RendererDefinition = {
       type: 'detail-view',
-      component: () => null,
       fields: [{ key: 'content', kind: 'region', regionKey: 'content' }],
       scopePolicy: 'form',
       validation: {

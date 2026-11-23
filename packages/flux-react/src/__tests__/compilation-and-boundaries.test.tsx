@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { installBindings, toRendererBindings } from '@nop-chaos/flux-react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { createActionScope } from '@nop-chaos/flux-runtime';
@@ -26,7 +27,7 @@ function renderFragmentStub(): null {
 describe('createSchemaRenderer compilation and boundary flags', () => {
   it('compiles runtime boundary flags for form, scope, provider, and class alias changes', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([formRenderer, scopedHostRenderer, textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([formRenderer, scopedHostRenderer, textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(sharedFormulaCompiler),
     });
@@ -46,7 +47,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
   });
 
   it('renders compiled schema in React', () => {
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -60,7 +61,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('keeps the no-import path off the import boundary setup fast path', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -87,7 +88,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('does not install prepared imports when render aborts before commit', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env: {
         ...env,
         importLoader: {
@@ -142,7 +143,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('rejects __xui_actions__ imports without pre-registering a shared-scope placeholder', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env: {
         ...env,
         importLoader: {
@@ -192,7 +193,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       })),
     };
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env: { ...env, importLoader },
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -255,7 +256,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('keeps the no-class-alias path off alias merge and resolution work', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -280,7 +281,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('releases root-level imported namespaces when the schema changes', async () => {
     const dispose = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const actionScope = createActionScope({ id: 'root-import-scope' });
     const importLoader = {
       load: vi.fn(async () => ({
@@ -366,7 +367,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
   });
 
   it('renders precompiled nodes passed through helpers.render', () => {
-    const registry = createRendererRegistry([textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([textRenderer]));
     const runtime = createRendererRuntime({
       registry,
       env,
@@ -377,7 +378,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       type: 'host',
       component: (props: any) => <section>{props.helpers.render(compiledNode as any)}</section>,
     };
-    const SchemaRenderer = createSchemaRenderer([hostRenderer, textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([hostRenderer, textRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -395,7 +396,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       component: (props: any) => <span data-testid="path-probe">{props.path}</span>,
     };
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([pathProbeRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([pathProbeRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -449,7 +450,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       fields: [{ key: 'text', kind: 'prop', allowSource: true }],
     } as const;
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRendererWithBinding]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRendererWithBinding])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -505,7 +506,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('disposes fragment child scopes when fragment identity changes', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -542,7 +543,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('waits for fragment binding commits before rendering descendants', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -583,7 +584,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('returns null for invalid render-node arrays instead of falling through to TemplateNode casts', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -602,7 +603,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('renders a {root} template shell without repeatedTemplates map (CX-2 shell removal)', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -622,7 +623,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
 
   it('still rejects a template-shell object without root (CX-2 guard narrowing)', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });

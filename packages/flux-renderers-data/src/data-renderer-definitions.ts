@@ -1,40 +1,40 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { DataSourceRenderer } from './data-source-renderer.js';
 import { validateTableSchema } from './data-schema-validation.js';
 import { TableRenderer } from './table-renderer.js';
 import { TreeRenderer } from './tree-renderer.js';
-import { crudRendererDefinition } from './crud-renderer-definition.js';
-import { queryFilterRendererDefinition } from './query-filter-definition.js';
-import { batchBarRendererDefinition } from './batch-bar-definition.js';
-import { w2aDataCompositionDefinitions } from './w2a-data-composition-definitions.js';
-import { statTileRendererDefinition } from './stat-tile-renderer-definition.js';
-import { sparklineRendererDefinition } from './sparkline-renderer-definition.js';
-import { listRendererDefinition } from './list-renderer-definition.js';
+import { crudRendererBinding } from './crud-renderer-definition.js';
+import { queryFilterRendererBinding } from './query-filter-definition.js';
+import { batchBarRendererBinding } from './batch-bar-definition.js';
+import { w2aDataCompositionBindings } from './w2a-data-composition-definitions.js';
+import { statTileRendererBinding } from './stat-tile-renderer-definition.js';
+import { sparklineRendererBinding } from './sparkline-renderer-definition.js';
+import { listRendererBinding } from './list-renderer-definition.js';
 import type { ChartSchema } from './chart-schemas.js';
 
 const LazyChartRenderer = createLazyRendererComponent<ChartSchema>(
   () => import('./chart-renderer.js').then((m) => m.ChartRenderer),
 );
 
-export { crudRendererDefinition } from './crud-renderer-definition.js';
-export { queryFilterRendererDefinition } from './query-filter-definition.js';
-export { batchBarRendererDefinition } from './batch-bar-definition.js';
-export { sparklineRendererDefinition } from './sparkline-renderer-definition.js';
-export { echartsRendererDefinition } from './echarts-renderer-definition.js';
-import { echartsRendererDefinition } from './echarts-renderer-definition.js';
+export { crudRendererBinding } from './crud-renderer-definition.js';
+export { queryFilterRendererBinding } from './query-filter-definition.js';
+export { batchBarRendererBinding } from './batch-bar-definition.js';
+export { sparklineRendererBinding } from './sparkline-renderer-definition.js';
+export { echartsRendererBinding } from './echarts-renderer-definition.js';
+import { echartsRendererBinding } from './echarts-renderer-definition.js';
 
-export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const dataRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'table',
     displayName: 'Table',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-data',
-    component: TableRenderer,
-    schemaValidator: validateTableSchema,
+        schemaValidator: validateTableSchema,
     componentCapabilityContracts: [
       {
-        handle: 'refresh',
+        id: 'refresh',
         displayName: 'Refresh',
         description: 'Refresh the current table view and return its pagination snapshot.',
         result: {
@@ -46,13 +46,13 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
       {
-        handle: 'getSelection',
+        id: 'getSelection',
         displayName: 'Get Selection',
         description: 'Return the currently selected row keys.',
         result: { kind: 'array', item: { kind: 'string' } },
       },
       {
-        handle: 'setSelection',
+        id: 'setSelection',
         displayName: 'Set Selection',
         description: 'Replace the current table selection and return the applied row keys.',
         args: {
@@ -83,7 +83,7 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
               kind: 'schema-definition',
               fieldRules: {
                 label: {
-                  kind: 'value-or-region',
+                  kind: 'region',
                   regionKey: 'labelRegionKey',
                 },
                 buttons: {
@@ -118,7 +118,7 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
                   isolate: true,
                 },
                 searchable: {
-                  kind: 'value-or-region',
+                  kind: 'region',
                   regionKey: 'searchableRegionKey',
                 },
               },
@@ -190,8 +190,8 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'sortColumn', kind: 'prop' },
       { key: 'sortDirection', kind: 'prop' },
       { key: 'filters', kind: 'prop' },
-      { key: 'header', kind: 'value-or-region', regionKey: 'header' },
-      { key: 'footer', kind: 'value-or-region', regionKey: 'footer' },
+      { key: 'header', kind: 'region', valueFallback: true, regionKey: 'header' },
+      { key: 'footer', kind: 'region', valueFallback: true, regionKey: 'footer' },
       { key: 'loading', kind: 'prop' },
       { key: 'stripe', kind: 'prop' },
       { key: 'bordered', kind: 'prop' },
@@ -315,17 +315,17 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onPageChange', kind: 'event' },
       { key: 'onSelectionChange', kind: 'event' },
       { key: 'onRefresh', kind: 'event' },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
-      { key: 'loadingContent', kind: 'value-or-region', regionKey: 'loading' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
+      { key: 'loadingContent', kind: 'region', valueFallback: true, regionKey: 'loading' },
     ],
-  },
-  {
+  }, TableRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'data-source',
     displayName: 'Data Source',
     category: 'logic',
     sourcePackage: '@nop-chaos/flux-renderers-data',
-    component: DataSourceRenderer,
-    compilation: {
+        compilation: {
       artifacts: ['data-source'],
     },
     // NOTE: `onSuccess` / `onError` are intentionally NOT declared here as
@@ -338,19 +338,19 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
     // data-source schema type and are surfaced to tooling by the artifact.
     componentCapabilityContracts: [
       {
-        handle: 'refresh',
+        id: 'refresh',
         displayName: 'Refresh',
         description:
           'Trigger a manual refresh. The ActionResult carries `skipped` (boolean) in `data`, reflecting whether the sendOn gate suppressed the request.',
       },
       {
-        handle: 'cancel',
+        id: 'cancel',
         displayName: 'Cancel',
         description:
           'Cancel any in-flight request and stop the controller. No-op when no request is active.',
       },
       {
-        handle: 'start',
+        id: 'start',
         displayName: 'Start',
         description:
           'Start (or resume) the controller. Idempotent: no-op when already started. Used by polling orchestrators (e.g. crud `polling.enabled`) to resume upstream data-source polling.',
@@ -398,16 +398,15 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'control', kind: 'prop' },
       { key: 'retry', kind: 'prop' },
     ],
-  },
-  {
+  }, DataSourceRenderer),
+  bindComponent({
     type: 'chart',
     displayName: 'Chart',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-data',
-    component: LazyChartRenderer,
-    componentCapabilityContracts: [
+        componentCapabilityContracts: [
       {
-        handle: 'resize',
+        id: 'resize',
         displayName: 'Resize',
         description: 'Request the current chart instance to recompute its layout.',
       },
@@ -416,12 +415,12 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'source', kind: 'prop' },
       { key: 'series', kind: 'prop' },
       { key: 'chartType', kind: 'prop' },
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       { key: 'xAxis', kind: 'prop' },
       { key: 'yAxis', kind: 'prop' },
       { key: 'height', kind: 'prop' },
       { key: 'loading', kind: 'prop' },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
       { key: 'legend', kind: 'prop' },
       { key: 'stacked', kind: 'prop' },
       { key: 'grid', kind: 'prop' },
@@ -451,21 +450,20 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, LazyChartRenderer),
+  bindComponent({
     type: 'tree',
     displayName: 'Tree',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-data',
-    component: TreeRenderer,
-    fields: [
+        fields: [
       { key: 'data', kind: 'prop' },
       { key: 'label', kind: 'prop' },
       { key: 'title', kind: 'prop' },
       { key: 'childrenKey', kind: 'prop' },
       { key: 'labelField', kind: 'prop' },
       { key: 'keyField', kind: 'prop' },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
       { key: 'initiallyExpanded', kind: 'prop' },
       { key: 'expandOnClickNode', kind: 'prop' },
       { key: 'statusPath', kind: 'prop' },
@@ -481,13 +479,15 @@ export const dataRendererDefinitions: RegisteredRendererDefinition[] = [
         isolate: false,
       },
     ],
-  },
-  listRendererDefinition,
-  ...w2aDataCompositionDefinitions,
-  statTileRendererDefinition,
-  sparklineRendererDefinition,
-  echartsRendererDefinition,
-  queryFilterRendererDefinition,
-  batchBarRendererDefinition,
-  crudRendererDefinition,
+  }, TreeRenderer),
+listRendererBinding,
+...w2aDataCompositionBindings,
+statTileRendererBinding,
+sparklineRendererBinding,
+echartsRendererBinding,
+queryFilterRendererBinding,
+batchBarRendererBinding,
+crudRendererBinding,
 ];
+
+export const dataRendererDefinitions: RendererDefinition[] = dataRendererBindings.map((binding) => binding.definition);

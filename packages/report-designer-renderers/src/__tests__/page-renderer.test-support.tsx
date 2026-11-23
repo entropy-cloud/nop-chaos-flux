@@ -9,25 +9,25 @@ import {
   createDefaultRegistry,
   createSchemaRenderer,
   useScopeSelector,
+  type RendererBindingInput
 } from '@nop-chaos/flux-react';
-import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createEmptyDocument } from '@nop-chaos/spreadsheet-core';
 import {
   createReportTemplateDocument,
   type ReportDesignerConfig,
   type ReportDesignerProfile,
 } from '@nop-chaos/report-designer-core';
-import {
-  defineReportDesignerPageSchema,
-  registerReportDesignerRenderers,
-} from '../index.js';
+import { defineReportDesignerPageSchema,
+ registerReportDesignerRenderers } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 export const env: RendererEnv = {
   fetcher: async <T,>() => ({ status: 0, data: null as T }),
   notify: () => undefined,
 };
 
-export const actionButtonRenderer: RendererDefinition = {
+export const actionButtonRenderer: RendererBindingInput = {
   type: 'action-button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
@@ -37,12 +37,12 @@ export const actionButtonRenderer: RendererDefinition = {
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-export const textRenderer: RendererDefinition = {
+export const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-export const pageRenderer: RendererDefinition = {
+export const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -59,7 +59,7 @@ function ReportTargetKindProbe() {
   return <span data-testid="report-target-kind">{String(targetKind)}</span>;
 }
 
-export const reportTargetKindProbeRenderer: RendererDefinition = {
+export const reportTargetKindProbeRenderer: RendererBindingInput = {
   type: 'report-target-kind-probe',
   component: ReportTargetKindProbe,
 };
@@ -94,26 +94,33 @@ export function createRuntimeConfig(overrides?: Partial<ReportDesignerConfig>): 
   };
 }
 
-const reportRuntimeDirtyProbeRenderer: RendererDefinition = {
+const reportRuntimeDirtyProbeRenderer: RendererBindingInput = {
   type: 'report-runtime-dirty-probe',
   component: ReportRuntimeDirtyProbe,
 };
 
-const reportStatusProbeRenderer: RendererDefinition = {
+const reportStatusProbeRenderer: RendererBindingInput = {
   type: 'report-status-probe',
   component: ReportStatusProbe,
 };
 
-export function createReportDesignerRegistry(extraRenderers: RendererDefinition[] = []) {
-  const registry = createDefaultRegistry([
+export function createReportDesignerRegistry(extraRenderers: RendererBindingInput[] = []) {
+  // dedupe by type (last wins): extras often re-pass probe inputs that are
+  // already in the base list, and toRendererBindings clones definition
+  // objects, so same-object idempotence no longer applies.
+  const base: RendererBindingInput[] = [
     pageRenderer,
     actionButtonRenderer,
     textRenderer,
     reportRuntimeDirtyProbeRenderer,
     reportTargetKindProbeRenderer,
     reportStatusProbeRenderer,
-    ...extraRenderers,
-  ]);
+  ];
+  const byType = new Map<string, RendererBindingInput>();
+  for (const input of [...base, ...extraRenderers]) {
+    byType.set((input as { type: string }).type, input);
+  }
+  const registry = createDefaultRegistry(toRendererBindings([...byType.values()]));
   registerReportDesignerRenderers(registry);
   return registry;
 }

@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
 afterEach(() => {
@@ -33,7 +34,7 @@ interface RenderOptions {
 
 function renderCheckboxGroup(options: RenderOptions = {}) {
   const { data, fieldProps = {} } = options;
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/checkbox-group-selection"
@@ -431,7 +432,7 @@ describe('checkbox-group checkAll + indeterminate (E2c Phase 4)', () => {
 
 describe('checkbox-group schema property coverage (E2c)', () => {
   it('renders with checkAll, maxSelected, and minSelected declared together on the schema', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://form/checkbox-group-coverage"
@@ -461,7 +462,7 @@ describe('checkbox-group schema property coverage (E2c)', () => {
   });
 
   it('renders with direction property on the schema', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://form/checkbox-group-direction"

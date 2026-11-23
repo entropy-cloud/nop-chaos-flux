@@ -15,11 +15,11 @@ vi.mock('../../flux-renderers-data/src/echarts-setup.js', () => ({
   getECharts: () => ({ init: mockInit, dispose: vi.fn(), registerMap: vi.fn() }),
 }));
 
-import { echartsRendererDefinition } from '@nop-chaos/flux-renderers-data';
+import { echartsRendererBinding } from '@nop-chaos/flux-renderers-data';
 import { createDashboardSchemaRenderer, env, formulaCompiler } from './test-support.js';
 
 function renderDashboard(panels: Array<Record<string, unknown>>, data?: Record<string, unknown>) {
-  const SchemaRenderer = createDashboardSchemaRenderer([echartsRendererDefinition]);
+  const SchemaRenderer = createDashboardSchemaRenderer([echartsRendererBinding]);
   return render(
     <SchemaRenderer
       schemaUrl="test://dashboard/echarts-panel"

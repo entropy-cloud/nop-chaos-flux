@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { resolveRendererPropContracts, type FluxSchemaDefinitionShape } from '@nop-chaos/flux-core';
+import { resolveRendererPropContracts, type SchemaDefinitionShape } from '@nop-chaos/flux-core';
 import { layoutRendererDefinitions } from './layout-renderer-definitions.js';
 import { isStepDisabled } from './wizard-renderer.js';
 
-function getWizardStepsShape(): FluxSchemaDefinitionShape {
+function getWizardStepsShape(): SchemaDefinitionShape {
   const wizardDef = layoutRendererDefinitions.find((def) => def.type === 'wizard');
   // RM-4 (plan 606): prop contracts live on the fields entries — read through
   // the centralized dual-read helper.
@@ -22,10 +22,11 @@ describe('wizard step.disabled — compile-through boolean-literal contract (uni
     // disabled → literal: the compiler auto-wraps into __nopPreserveLiteral.
     expect(itemShape.fieldRules.disabled).toBe('literal');
 
-    // title → value-or-region; body/actions → region with params preserved.
+    // title → region (plain-value fallback via non-schema input, no nested
+    // valueFallback marker); body/actions → region with params preserved.
     expect(itemShape.fieldRules.title).toEqual(
       expect.objectContaining({
-        kind: 'value-or-region',
+        kind: 'region',
         regionKey: 'titleRegionKey',
         params: ['step', 'index', 'key'],
       }),

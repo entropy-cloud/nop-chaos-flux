@@ -4,25 +4,12 @@ import type {
   FormRuntime,
   InstanceFrame,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   ScopeRef,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import {
-    asReactNode,
-  FormContext,
-  FormLayoutContext,
-  ScopeContext,
-  ValidationContext,
-  useCurrentForm,
-  useCurrentFormModelGeneration,
-  useCurrentFormState,
-  useCurrentValidationScope,
-  useFormLayout,
-  useRenderInstancePath,
-  useRenderScope,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { asReactNode, FormContext, FormLayoutContext, ScopeContext, ValidationContext, useCurrentForm, useCurrentFormModelGeneration, useCurrentFormState, useCurrentValidationScope, useFormLayout, useRenderInstancePath, useRenderScope, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { PlusIcon } from 'lucide-react';
 import { cn } from '@nop-chaos/ui';
@@ -31,15 +18,8 @@ import { formFieldRules, shouldValidateOn, useFieldPresentation } from '@nop-cha
 import { createItemFormProxy, createItemScope } from './array-field-runtime.js';
 import { instancePathEqual } from './instance-path-equal.js';
 import { isRemoveBlockedByWhen, isRemoveWhenConfigured } from './remove-when-gating.js';
-import {
-  buildStableObjectItemKeys,
-  useCompatibilityItemKeys,
-} from './composite-item-keys.js';
-import {
-  collectScalarArrayItemErrors,
-  getScalarItemValidationMetadata,
-  publishScalarArrayItemErrors,
-} from './array-field-scalar-validation.js';
+import { buildStableObjectItemKeys, useCompatibilityItemKeys } from './composite-item-keys.js';
+import { collectScalarArrayItemErrors, getScalarItemValidationMetadata, publishScalarArrayItemErrors } from './array-field-scalar-validation.js';
 import { WrappedFieldAction } from '../wrapped-field-action.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
 
@@ -553,12 +533,12 @@ export function ArrayFieldRenderer(props: RendererComponentProps<ArrayFieldSchem
   );
 }
 
-export const arrayFieldRendererDefinition: RegisteredRendererDefinition = {
+export const arrayFieldRendererDefinition: RendererDefinition = {
   type: 'array-field',
   displayName: 'Array Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: ArrayFieldRenderer,
+  
   wrap: true,
   fields: [
     { key: 'name', kind: 'prop' },
@@ -608,3 +588,5 @@ export const arrayFieldRendererDefinition: RegisteredRendererDefinition = {
     };
   },
 };
+
+export const arrayFieldRendererBinding: RendererBinding = bindComponent(arrayFieldRendererDefinition, ArrayFieldRenderer);

@@ -10,6 +10,8 @@ import type {
   ExpressionCompiler,
 } from './compilation.js';
 import type { SchemaCompileDiagnosticsOptions } from './schema-diagnostics-types.js';
+import type { ValueShape } from '../value-shape.js';
+import type { MetaKey } from '../constants.js';
 import type {
   SchemaObject,
   SchemaPath,
@@ -49,29 +51,41 @@ export type ValidationVisibilityTrigger = 'touched' | 'dirty' | 'visited' | 'sub
 export type ScopePolicy = 'inherit' | 'form';
 
 /**
- * Unified field classification vocabulary.
+ * Top-level slot kind vocabulary (7 kinds).
  *
- * Shared by top-level renderer `fields` (`SchemaFieldRule[]`) and nested
- * `fieldRules` (`Record<string, SchemaFieldRule | SchemaFieldKind>`) — one
- * vocabulary, one classification semantics.
+ * Used by top-level renderer `fields` (`SchemaFieldRule[]`). Nested
+ * `fieldRules` use the {@link SchemaDefRuleKind} subset-plus-extension
+ * ({@link SchemaDefRule}).
  *
- * Nested-only kinds (`value`/`schema`/`schema-array`/`action`/`literal`) are
- * incremental additions; `meta`/`reaction`/`ignored` carry top-level
- * semantics only (nested `fieldRules` use the subset they need).
+ * - `value` merged into `prop` (no separate compile branch existed).
+ * - `value-or-region` merged into `region` via `allowSource` (region is
+ *   extracted only for schema-input values; `allowSource` keeps the
+ *   source-carrier escape at compile time).
+ * - `schema`/`schema-array` merged into `schema-def` (nested declaration
+ *   extraction channel).
+ * - `ignored` renamed `raw`: known key, accepted, NOT deep-compiled — the
+ *   declarative raw pass-through channel (distinct from the unknown-key
+ *   `unknownPropPolicy` diagnostic axis).
+ * - Top-level `action` removed (nested-only alias of `event`).
+ * - `literal` is nested-only (`SchemaDefRuleKind`): value preserved verbatim
+ *   without expression evaluation.
  */
-export type SchemaFieldKind =
-  | 'meta'
+export type SlotKind =
   | 'prop'
-  | 'value'
+  | 'meta'
   | 'region'
-  | 'value-or-region'
-  | 'schema'
-  | 'schema-array'
   | 'event'
-  | 'action'
-  | 'literal'
   | 'reaction'
-  | 'ignored';
+  | 'schema-def'
+  | 'raw';
+
+/**
+ * Nested `fieldRules` kind vocabulary: the top-level slots minus `meta`,
+ * plus the nested-only `literal` (verbatim preservation) and `action`
+ * (event synonym).
+ */
+export type SchemaDefRuleKind = Exclude<SlotKind, 'meta'> | 'literal' | 'action';
+
 export type FrameWrapMode = boolean | 'label' | 'group' | 'none';
 
 export interface BaseSchema extends SchemaObject {
@@ -162,6 +176,11 @@ export interface BoundFieldSchemaBase extends BaseSchema {
   format?: 'email' | 'url' | 'integer';
 }
 
+/**
+ * Top-level renderer `fields` entry. Kind vocabulary: {@link SlotKind}.
+ * (The Slot/SchemaDefRule discriminated-union form migration is M1b; the
+ * structural members stay as-is in M1a.)
+ */
 export interface SchemaFieldRule {
   /**
    * Field key. Required in top-level `fields` array form; in nested
@@ -169,7 +188,7 @@ export interface SchemaFieldRule {
    * omitted (when present it must equal the record key).
    */
   key?: string;
-  kind: SchemaFieldKind;
+  kind: SlotKind;
   /**
    * Value shape constraint. Top-level boolean fields use `'boolean'` for
    * literal normalization; nested `fieldRules` may declare the broader
@@ -202,11 +221,19 @@ export interface SchemaFieldRule {
   required?: boolean;
   /** String must be non-empty (combined with `valueType: 'string'`). */
   nonEmpty?: boolean;
+  /**
+   * Region rule that also accepts plain (non-schema) values — the former
+   * `value-or-region` marker (M1a kind merge). Compile dispatch already
+   * falls back on non-schema input; tooling (drop-target/container
+   * detection, e.g. page-designer `getDropRegionKeys` /
+   * `hasStructuralRegion`) uses this to exclude template-slot regions.
+   */
+  valueFallback?: boolean;
   allowSource?: boolean;
   sourceStateKey?: string;
   /**
    * Declared parameter names for parameterized regions.
-   * Only valid when kind is 'region' or 'value-or-region'.
+   * Only valid when kind is 'region'.
    * Names must not start with '$' (reserved for slot-frame metadata).
    * At runtime, these bindings are published under the reserved $slot frame
    * rather than flattened into top-level scope names.
@@ -245,6 +272,101 @@ export interface SchemaFieldRule {
     | import('./renderer-definition-types.js').RendererFieldContract
     | import('./renderer-definition-types.js').RendererEventFieldContract;
 }
+
+/**
+ * Nested `fieldRules` entry: same structural members as {@link SchemaFieldRule}
+ * with the nested-only kind vocabulary {@link SchemaDefRuleKind} (`literal`
+ * verbatim preservation, `action` event synonym; no `meta`).
+ */
+export type SchemaDefRule = Omit<SchemaFieldRule, 'kind'> & { kind: SchemaDefRuleKind };
+
+/**
+ * Tooling metadata carried by a slot alongside its shape (M1a spike snapshot
+ * of the current inline `contract` minus `shape`; the full contract/authoring
+ * convergence is M1b).
+ */
+export interface SlotAuthoring {
+  displayName?: string;
+  description?: string;
+  editorType?: string;
+  defaultValue?: unknown;
+  required?: boolean;
+}
+
+/**
+ * Top-level slot declaration — the roadmap §2.2 target form (M1a Phase 5
+ * spike). Seven discriminated kinds; `value-or-region` is absorbed by
+ * `region.allowSource` and `ignored` renamed `raw` (roadmap §2.2 r4).
+ *
+ * Compiler consumption of this form (fields → slots migration) is M1b; this
+ * type is the spike's Record-completeness probe surface and M1b's target.
+ */
+export type Slot =
+  | {
+      key: string;
+      kind: 'prop';
+      shape: ValueShape;
+      lazyEval?: boolean;
+      compile?: FieldCompileFn;
+      authoring?: SlotAuthoring;
+      /**
+       * Spike discoveries (M1a Phase 5): the roadmap §2.2 sketch omitted the
+       * lazy-eval region params and the source-prop channel members that real
+       * declarations carry — `loop.itemData`/`recurse.itemData` declare
+       * `lazyEval` + `params`; `text.text`/`command-palette.source` declare
+       * `allowSource` + `sourceStateKey`. Without these the merged Slot form
+       * cannot express the current compiler inputs.
+       */
+      params?: readonly string[];
+      allowSource?: boolean;
+      sourceStateKey?: string;
+    }
+  | { key: string; kind: 'meta' }
+  | {
+      key: string;
+      kind: 'region';
+      regionKey?: string;
+      regionKeySuffix?: string;
+      params?: readonly string[];
+      isolate?: boolean;
+      /** Former `value-or-region` marker: the slot also accepts plain (non-schema) values. */
+      valueFallback?: boolean;
+      allowSource?: boolean;
+      sourceStateKey?: string;
+    }
+  | { key: string; kind: 'event'; payload?: ValueShape; authoring?: SlotAuthoring }
+  | { key: string; kind: 'reaction' }
+  | {
+      key: string;
+      kind: 'schema-def';
+      shape: ValueShape;
+      sourceKey?: string;
+      regionKey?: string;
+      regionKeySuffix?: string;
+    }
+  | { key: string; kind: 'raw' };
+
+/**
+ * Named (non-index-signature) keys of T. `SchemaObject` declares
+ * `[key: string]: SchemaValue`, so plain `keyof` on schema interfaces yields
+ * `string | number` and every `Exclude` against it collapses — the roadmap
+ * §2.5 `SlotKey` formula (validated by the M1a Phase 5 spike) only bites when
+ * both sides strip the index signature first.
+ */
+type NamedSchemaKeys<T> = {
+  [K in keyof T as string extends K ? never : number extends K ? never : K]: unknown;
+};
+
+/**
+ * Slot keys of a renderer schema: every named schema key that is not generic
+ * (`BaseSchema`), not a meta key, and not the discriminator itself. The
+ * `Record<SlotKey<S>, Slot>` completeness check (roadmap §2.5) holds only
+ * when every schema key is explicitly slotted.
+ */
+export type SlotKey<S extends BaseSchema> = Exclude<
+  keyof NamedSchemaKeys<BaseSchema & S>,
+  keyof NamedSchemaKeys<BaseSchema> | MetaKey | 'type'
+>;
 
 export interface FieldCompileContext {
   expressionCompiler: ExpressionCompiler;

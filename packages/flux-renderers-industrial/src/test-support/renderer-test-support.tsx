@@ -16,7 +16,7 @@ import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import {
   createRendererRegistry,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   type RendererComponentProps,
   type RendererPlugin,
   type SchemaObject,
@@ -36,7 +36,7 @@ export interface ScadaTestEnvironment {
 }
 
 export function createScadaTestEnvironment(
-  definitions: RegisteredRendererDefinition[],
+  definitions: RendererDefinition[],
   data: Record<string, unknown> = {},
   options?: { plugins?: RendererPlugin[] },
 ): ScadaTestEnvironment {

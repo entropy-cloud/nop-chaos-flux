@@ -6,22 +6,15 @@ import { Button } from '@nop-chaos/ui';
 import type {
   ApiRequestContext,
   RendererComponentProps,
-  RegisteredRendererDefinition,
   RendererEnv,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createDefaultEnv, createSchemaRenderer } from '@nop-chaos/flux-react';
-import {
-  useAggregateError,
-  useCurrentForm,
-  useCurrentFormState,
-  useRenderScope,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from './index.js';
+import { createDefaultEnv, createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { useAggregateError, useCurrentForm, useCurrentFormState, useRenderScope, useScopeSelector } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from './index.js';
 import { Input } from '@nop-chaos/ui';
 import { useFieldHandlers } from '@nop-chaos/flux-renderers-form';
 
@@ -314,7 +307,7 @@ function ContactGroupRenderer(props: RendererComponentProps) {
   );
 }
 
-export const contactGroupRenderer: RegisteredRendererDefinition = {
+export const contactGroupRenderer: RendererBindingInput  = {
   type: 'contact-group',
   validation: {
     kind: 'field',
@@ -345,7 +338,7 @@ function FormStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`form-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const formStateProbeRenderer: RegisteredRendererDefinition = {
+export const formStateProbeRenderer: RendererBindingInput  = {
   type: 'form-state-probe',
   component: FormStateProbeRenderer,
 };
@@ -357,7 +350,7 @@ function ScopeStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`scope-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const scopeStateProbeRenderer: RegisteredRendererDefinition = {
+export const scopeStateProbeRenderer: RendererBindingInput  = {
   type: 'scope-state-probe',
   component: ScopeStateProbeRenderer,
 };
@@ -375,21 +368,21 @@ function HandlerIdentityProbeRenderer(props: RendererComponentProps) {
   return <span data-testid="handler-identity-probe">{name}</span>;
 }
 
-export const handlerIdentityProbeRenderer: RegisteredRendererDefinition = {
+export const handlerIdentityProbeRenderer: RendererBindingInput  = {
   type: 'handler-identity-probe',
   component: HandlerIdentityProbeRenderer,
 };
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 export function createFormSchemaRenderer() {
-  return createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+  return createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 }
 
 export function createFormSchemaRendererWithButton() {
-  return createSchemaRenderer([...allFormDefs, buttonRenderer]);
+  return createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 }
 
-export function createPageSchemaRenderer(extraDefinitions: RegisteredRendererDefinition[] = []) {
-  return createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs, ...extraDefinitions]);
+export function createPageSchemaRenderer(extraDefinitions: RendererBindingInput[] = []) {
+  return createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs, ...extraDefinitions]));
 }

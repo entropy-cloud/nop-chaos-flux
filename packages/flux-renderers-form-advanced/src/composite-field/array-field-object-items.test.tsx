@@ -2,19 +2,12 @@ import type { BaseSchema } from '@nop-chaos/flux-core';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '../test-support';
-import { createDefaultRegistry, createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions, registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
+import { createDefaultRegistry, createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings, registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerDataRenderers } from '@nop-chaos/flux-renderers-data';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { registerFormAdvancedRenderers } from '../index.js';
-import {
-  allFormDefs,
-  arrayItemInstanceProbeRenderer,
-  buttonRenderer,
-  env,
-  formulaCompiler,
-  makeCapturingFetcher,
-} from './array-field.test-support.js';
+import { allFormDefs, arrayItemInstanceProbeRenderer, buttonRenderer, env, formulaCompiler, makeCapturingFetcher } from './array-field.test-support.js';
 
 function createScopeDebugNode(title: string): BaseSchema {
   return {
@@ -71,7 +64,7 @@ function attachScopeDebugToSchema(schema: BaseSchema, title: string): BaseSchema
 describe('array-field renderer (object itemKind)', () => {
   it('renders object items with relative child field names', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -111,7 +104,7 @@ describe('array-field renderer (object itemKind)', () => {
 
   it('publishes object item scope as value index and readOnly while keeping relative child names', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -152,7 +145,7 @@ describe('array-field renderer (object itemKind)', () => {
   it('submits object array with child field changes', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -204,7 +197,7 @@ describe('array-field renderer (object itemKind)', () => {
 
   it('removes object item and does not leave stale child errors', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -247,7 +240,7 @@ describe('array-field renderer (object itemKind)', () => {
   it('second edit to the same object item child is reflected on submit', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -295,11 +288,11 @@ describe('array-field renderer (object itemKind)', () => {
 
   it('keeps object item scope and instance identity stable across page-data reorder when itemKey is configured', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
       arrayItemInstanceProbeRenderer,
-    ]);
+    ]));
     const schema = {
       type: 'page',
       body: [

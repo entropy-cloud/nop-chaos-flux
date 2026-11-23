@@ -5,7 +5,6 @@ import type {
   BaseSchema,
   CompiledDataSource,
   RendererComponentProps,
-  RegisteredRendererDefinition,
   RendererEnv,
 } from '@nop-chaos/flux-core';
 import {
@@ -13,10 +12,12 @@ import {
   useCurrentComponentRegistry,
   useRenderScope,
   useRendererRuntime,
+  type RendererBindingInput
 } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env as sharedEnv, formTestHarness } from './form-test-support.js';
 
 const { submitCalls } = formTestHarness;
@@ -25,12 +26,12 @@ afterEach(() => {
   cleanup();
 });
 
-function makeRenderer(extra: RegisteredRendererDefinition[] = []) {
-  return createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
+function makeRenderer(extra: RendererBindingInput[] = []) {
+  return createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
     ...extra,
-  ]);
+  ]));
 }
 
 const formulaCompiler = createFormulaCompiler();
@@ -83,7 +84,7 @@ function QueryTargetProbeRenderer(props: RendererComponentProps) {
   return <div data-testid="query-target-probe" />;
 }
 
-const queryTargetProbeDefinition: RegisteredRendererDefinition = {
+const queryTargetProbeDefinition: RendererBindingInput  = {
   type: 'query-target-probe',
   component: QueryTargetProbeRenderer,
 };
@@ -121,7 +122,7 @@ function PlainTargetProbeRenderer(props: RendererComponentProps) {
   return <div data-testid="plain-target-probe" />;
 }
 
-const plainTargetProbeDefinition: RegisteredRendererDefinition = {
+const plainTargetProbeDefinition: RendererBindingInput  = {
   type: 'plain-target-probe',
   component: PlainTargetProbeRenderer,
 };
@@ -277,7 +278,7 @@ function StubDataSourceRenderer(props: RendererComponentProps) {
   return null;
 }
 
-const stubDataSourceDefinition: RegisteredRendererDefinition = {
+const stubDataSourceDefinition: RendererBindingInput  = {
   type: 'data-source',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   component: StubDataSourceRenderer,

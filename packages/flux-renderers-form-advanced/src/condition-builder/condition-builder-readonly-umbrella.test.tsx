@@ -2,11 +2,11 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env, formStateProbeRenderer, scopeStateProbeRenderer } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -21,9 +21,9 @@ installFormAdvancedTestHooks();
  * (audit probes A/B red before fix).
  */
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   formStateProbeRenderer,
   scopeStateProbeRenderer,
 ];
@@ -31,7 +31,7 @@ const allDefs = [
 describe('C3.3 condition-builder readOnly umbrella (P1-1)', () => {
   it('disables every mutation affordance when schema readOnly is set', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/readonly-umbrella#1"
@@ -64,7 +64,7 @@ describe('C3.3 condition-builder readOnly umbrella (P1-1)', () => {
 
   it('folds form-level static readOnly into the umbrella', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/readonly-umbrella#2"
@@ -94,7 +94,7 @@ describe('C3.3 condition-builder readOnly umbrella (P1-1)', () => {
 
   it('disables value inputs under readOnly', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/readonly-umbrella#3"
@@ -130,7 +130,7 @@ describe('C3.3 condition-builder readOnly umbrella (P1-1)', () => {
 
   it('does not mutate form state when readOnly chrome is clicked', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/readonly-umbrella#4"
@@ -168,7 +168,7 @@ describe('C3.3 condition-builder readOnly umbrella (P1-1)', () => {
 
   it('control: the same affordances are enabled when readOnly is absent', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/readonly-umbrella#5"

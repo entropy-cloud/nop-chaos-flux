@@ -1,13 +1,7 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  getSourceErrorMessage,
-  useTreeOptionNodeController,
-  useTreeOptionListController,
-  useTreeRemoteSearch,
-  useTreeSelectController,
-} from '.././tree-control-controllers.js';
+import { getSourceErrorMessage, useTreeOptionNodeController, useTreeOptionListController, useTreeRemoteSearch, useTreeSelectController } from '.././tree-control-controllers.js';
 import { buildTreeOptionMetaList, getTreeOptionConfig, type TreeOptionMeta } from '.././tree-options.js';
 
 function FilterHarness(props: { options: TreeOptionMeta[]; searchable: boolean }) {

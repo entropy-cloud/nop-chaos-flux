@@ -11,7 +11,8 @@ import {
 } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { useFormFieldController } from '../field-utils.js';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
 type FieldEvents = Readonly<Record<string, RendererEventHandler | undefined>>;
@@ -294,10 +295,10 @@ describe('useFormFieldController field event dispatch', () => {
 describe('schema-driven field event dispatch through renderers', () => {
   it('dispatches schema-declared onChange action when an input-text value changes', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...formRendererBindings,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -339,10 +340,10 @@ describe('schema-driven field event dispatch through renderers', () => {
 
   it('dispatches schema-declared onBlur action when an input-text blurs', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...formRendererBindings,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

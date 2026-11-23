@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { TestGateway } from './gateway.js';
+import { createBridgeState, disposeBridgeState, handleBridgeRequest } from './bridges.js';
 import { launchBrowser, waitForHttpReady, type BrowserHandle, type LauncherOptions, type PageHandle } from './launcher.js';
 import { bundleSpec, bundleStandalone, specEvaluateExpression } from './spec-loader.js';
 
@@ -53,9 +54,13 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const gateway = options.overrides?.gateway ?? new TestGateway();
   const gatewayPort = options.overrides?.gatewayPort ?? (options.overrides?.gateway ? 0 : await gateway.listen());
   const browser: BrowserHandle = options.overrides?.browser ?? await launchBrowser(options.launcher);
+  const bridgeState = await createBridgeState(browser.client);
   let lastMouse: { x: number; y: number } | null = null;
   gateway.onRequest(async (method, params) => {
     if (!activePage) throw new Error('input channel: no active page');
+    if (method.startsWith('bridge.')) {
+      return handleBridgeRequest(bridgeState, activePage, method, params);
+    }
     if (method === 'input.move' || method === 'input.hover' || method === 'input.click') {
       const x = Number(params.x);
       const y = Number(params.y);
@@ -118,6 +123,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       options.onResult?.(result);
     }
   } finally {
+    disposeBridgeState(bridgeState);
     await browser.close();
     if (!options.overrides?.gateway) {
       await gateway.close();

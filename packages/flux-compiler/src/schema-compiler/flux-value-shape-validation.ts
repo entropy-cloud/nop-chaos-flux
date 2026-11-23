@@ -1,7 +1,7 @@
 import type {
-  FluxValueShape,
+  ValueShape,
 } from '@nop-chaos/flux-core';
-import type { SchemaFieldKind } from '@nop-chaos/flux-core';
+import type { SchemaDefRuleKind } from '@nop-chaos/flux-core';
 import { appendJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 
 function createSilentDiagnosticsContext(): SchemaCompilerDiagnosticsContext {
@@ -43,29 +43,23 @@ function isActionShapeLike(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && typeof (value as { action?: unknown }).action === 'string';
 }
 
-function summarizeSchemaDefinitionKind(kind: SchemaFieldKind): string {
+function summarizeSchemaDefinitionKind(kind: SchemaDefRuleKind): string {
   switch (kind) {
-    case 'value':
     case 'prop':
       return 'value';
     case 'event':
     case 'action':
       return 'action';
-    case 'schema':
     case 'region':
+      return 'region';
+    case 'schema-def':
       return 'schema';
-    case 'schema-array':
-      return 'schema[]';
     case 'literal':
       return 'literal';
-    case 'value-or-region':
-      return 'value-or-region';
-    case 'meta':
-      return 'meta';
+    case 'raw':
+      return 'raw';
     case 'reaction':
       return 'reaction';
-    case 'ignored':
-      return 'ignored';
     default:
       return kind;
   }
@@ -88,7 +82,7 @@ export function isDynamicallyAuthoredSchemaValue(value: unknown): boolean {
   return (value as { type?: unknown }).type === 'source';
 }
 
-export function summarizeExpectedFluxValueShape(shape: FluxValueShape): string {
+export function summarizeExpectedValueShape(shape: ValueShape): string {
   switch (shape.kind) {
     case 'string':
     case 'number':
@@ -99,17 +93,17 @@ export function summarizeExpectedFluxValueShape(shape: FluxValueShape): string {
     case 'literal':
       return describeLiteral(shape.value);
     case 'record':
-      return `record<${summarizeExpectedFluxValueShape(shape.value)}>`;
+      return `record<${summarizeExpectedValueShape(shape.value)}>`;
     case 'array':
-      return `array<${summarizeExpectedFluxValueShape(shape.item)}>`;
+      return `array<${summarizeExpectedValueShape(shape.item)}>`;
     case 'object': {
       const fields = Object.entries(shape.fields).map(
-        ([key, fieldShape]) => `${key}: ${summarizeExpectedFluxValueShape(fieldShape)}`,
+        ([key, fieldShape]) => `${key}: ${summarizeExpectedValueShape(fieldShape)}`,
       );
       return fields.length > 0 ? `object{${fields.join(', ')}}` : 'object';
     }
     case 'union':
-      return shape.anyOf.map((entry) => summarizeExpectedFluxValueShape(entry)).join(' | ');
+      return shape.anyOf.map((entry) => summarizeExpectedValueShape(entry)).join(' | ');
     case 'schema-definition': {
       const ruleSummary = Object.entries(shape.fieldRules).map(
         ([key, spec]) => `${key}: ${summarizeSchemaDefinitionKind(typeof spec === 'string' ? spec : spec.kind)}`,
@@ -149,9 +143,9 @@ export function summarizeActualSchemaValue(value: unknown): string {
   return typeof value;
 }
 
-export function validateFluxValueShape(
+export function validateValueShape(
   value: unknown,
-  shape: FluxValueShape,
+  shape: ValueShape,
   path: string,
   diagnostics: SchemaCompilerDiagnosticsContext,
   issue: {
@@ -235,7 +229,7 @@ export function validateFluxValueShape(
       let valid = true;
       const record = value as Record<string, unknown>;
       for (const [key, entry] of Object.entries(record)) {
-        if (!validateFluxValueShape(entry, shape.value, appendJsonPointer(path, key), diagnostics, issue)) {
+        if (!validateValueShape(entry, shape.value, appendJsonPointer(path, key), diagnostics, issue)) {
           valid = false;
         }
       }
@@ -256,7 +250,7 @@ export function validateFluxValueShape(
       let valid = true;
       value.forEach((item, index) => {
         if (
-          !validateFluxValueShape(item, shape.item, appendJsonPointer(path, index), diagnostics, issue)
+          !validateValueShape(item, shape.item, appendJsonPointer(path, index), diagnostics, issue)
         ) {
           valid = false;
         }
@@ -308,7 +302,7 @@ export function validateFluxValueShape(
           continue;
         }
 
-        if (!validateFluxValueShape(fieldValue, fieldShape, fieldPath, diagnostics, issue)) {
+        if (!validateValueShape(fieldValue, fieldShape, fieldPath, diagnostics, issue)) {
           valid = false;
         }
       }
@@ -320,7 +314,7 @@ export function validateFluxValueShape(
       const branchMessages: string[] = [];
       for (const variant of shape.anyOf) {
         const silentDiagnostics = createSilentDiagnosticsContext();
-        if (validateFluxValueShape(value, variant, path, silentDiagnostics, issue)) {
+        if (validateValueShape(value, variant, path, silentDiagnostics, issue)) {
           return true;
         }
 
@@ -333,7 +327,7 @@ export function validateFluxValueShape(
       diagnostics.emit({
         code: issue.code,
         path,
-        message: `${issue.messagePrefix ?? 'Value does not match any allowed option.'} Expected ${summarizeExpectedFluxValueShape(shape)} but received ${summarizeActualSchemaValue(value)}.${branchMessages.length > 0 ? ` ${formatUnionBranchFailureMessages(branchMessages)}` : ''}`,
+        message: `${issue.messagePrefix ?? 'Value does not match any allowed option.'} Expected ${summarizeExpectedValueShape(shape)} but received ${summarizeActualSchemaValue(value)}.${branchMessages.length > 0 ? ` ${formatUnionBranchFailureMessages(branchMessages)}` : ''}`,
         source: issue.source,
       });
       return false;
@@ -417,8 +411,8 @@ export function validateFluxValueShape(
 
 function validateSchemaDefinitionField(
   value: unknown,
-  kind: SchemaFieldKind,
-  spec: { sourceKey?: string; kind?: SchemaFieldKind },
+  kind: SchemaDefRuleKind,
+  spec: { sourceKey?: string; kind?: SchemaDefRuleKind },
   path: string,
   diagnostics: SchemaCompilerDiagnosticsContext,
   issue: {
@@ -428,12 +422,12 @@ function validateSchemaDefinitionField(
   },
 ): boolean {
   switch (kind) {
-    case 'value':
     case 'prop':
     case 'literal':
-    case 'value-or-region':
-    case 'meta':
-    case 'ignored':
+    case 'raw':
+    case 'region':
+      // `region` is value-or-region merged: extraction happens only for
+      // schema-input values, so a plain value is the legal prop fallback.
       return true;
     case 'event':
     case 'action':
@@ -452,8 +446,9 @@ function validateSchemaDefinitionField(
       });
       return false;
     }
-    case 'schema':
-    case 'region':
+    case 'schema-def':
+      // `schema`/`schema-array` merged: the compile-side container classifier
+      // accepts a single record or an array.
       if (value && typeof value === 'object') {
         return true;
       }
@@ -467,17 +462,6 @@ function validateSchemaDefinitionField(
         code: issue.code,
         path,
         message: `${issue.messagePrefix ?? 'Expected schema subtree.'} Received ${summarizeActualSchemaValue(value)}.`,
-        source: issue.source,
-      });
-      return false;
-    case 'schema-array':
-      if (Array.isArray(value)) {
-        return true;
-      }
-      diagnostics.emit({
-        code: issue.code,
-        path,
-        message: `${issue.messagePrefix ?? 'Expected schema array.'} Received ${summarizeActualSchemaValue(value)}.`,
         source: issue.source,
       });
       return false;

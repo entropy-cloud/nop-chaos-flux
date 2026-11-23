@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { FormContext } from '../contexts.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   env,
   formRenderer,
@@ -47,14 +48,7 @@ describe('createSchemaRenderer import-region reactivity', () => {
         );
       },
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      textRenderer,
-      containerRenderer,
-      importedSummaryProbeRenderer,
-      updateRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, textRenderer, containerRenderer, importedSummaryProbeRenderer, updateRenderer]));
 
     render(
       <SchemaRenderer
@@ -105,13 +99,7 @@ describe('createSchemaRenderer import-region reactivity', () => {
         }),
       }),
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      importedLocalStateHostRenderer,
-      importedSummaryProbeRenderer,
-      textRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, importedLocalStateHostRenderer, importedSummaryProbeRenderer, textRenderer]));
 
     render(
       <SchemaRenderer
@@ -161,13 +149,7 @@ describe('createSchemaRenderer import-region reactivity', () => {
         }),
       }),
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      detailViewLikeRenderer,
-      importedSummaryProbeRenderer,
-      textRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, detailViewLikeRenderer, importedSummaryProbeRenderer, textRenderer]));
 
     render(
       <SchemaRenderer

@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { graphRendererDefinitions } from './graph-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { graphRendererBindings } from './graph-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export type {
   GraphSchema,
   GraphNode,
@@ -10,8 +11,8 @@ export type {
   GraphLevel,
 } from './schemas.js';
 
-export { graphRendererDefinitions } from './graph-definitions.js';
+export { graphRendererDefinitions, graphRendererBindings } from './graph-definitions.js';
 
 export function registerGraphRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, graphRendererDefinitions);
+  return installBindings(registry, graphRendererBindings);
 }

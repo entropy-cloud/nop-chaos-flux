@@ -86,8 +86,8 @@ export const NodeRenderer = memo(function NodeRenderer(props: {
     runtime,
     {
       nodeId: props.node.id,
-      actionScopePolicy: props.node.component.actionScopePolicy,
-      componentRegistryPolicy: props.node.component.componentRegistryPolicy,
+      actionScopePolicy: props.node.component.definition.actionScopePolicy,
+      componentRegistryPolicy: props.node.component.definition.componentRegistryPolicy,
     },
     props.actionScope,
     props.componentRegistry,

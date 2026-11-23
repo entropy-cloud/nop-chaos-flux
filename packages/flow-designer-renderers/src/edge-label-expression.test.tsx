@@ -2,12 +2,11 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, RenderNodes } from '@nop-chaos/flux-react';
-import type { RendererDefinition } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, RenderNodes, installBindings, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { flowDesignerRendererDefinitions } from './index.js';
+import { flowDesignerRendererBindings } from './index.js';
 import type { DesignerConfig, GraphDocument } from '@nop-chaos/flow-designer-core';
 import { normalizeConfig } from '@nop-chaos/flow-designer-core';
 import { createRendererEnv } from './test-support.js';
@@ -21,7 +20,7 @@ const env = {
   notify: () => undefined,
 };
 
-const textWithBody: RendererDefinition = {
+const textWithBody: RendererBindingInput = {
   type: 'text',
   component: (props: any) => (
     <span data-testid="edge-text">{String(props.props.body ?? props.props.text ?? '')}</span>
@@ -99,7 +98,7 @@ const TEST_DOC: GraphDocument = {
 
 describe('Edge label expression rendering', () => {
   it('resolves ${condition} from edge data via RenderNodes + bindings', async () => {
-    const SchemaRenderer = createSchemaRenderer([textWithBody, ...flowDesignerRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textWithBody, ...flowDesignerRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -131,9 +130,9 @@ describe('Edge label expression rendering', () => {
       lineStyle: 'solid',
     };
 
-    createSchemaRenderer([textWithBody]);
+    createSchemaRenderer(toRendererBindings([textWithBody]));
 
-    const hostRenderer: RendererDefinition = {
+    const hostRenderer: RendererBindingInput = {
       type: 'binding-host',
       component: () => (
         <div data-testid="host">
@@ -147,7 +146,7 @@ describe('Edge label expression rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer([textWithBody, hostRenderer]);
+    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, hostRenderer]));
     render(
       <LocalRenderer
         schemaUrl="test://edge-expr-direct"
@@ -173,7 +172,7 @@ describe('Edge label expression rendering', () => {
       lineStyle: 'solid',
     };
 
-    const hostRenderer: RendererDefinition = {
+    const hostRenderer: RendererBindingInput = {
       type: 'empty-host',
       component: () => (
         <div data-testid="host">
@@ -187,7 +186,7 @@ describe('Edge label expression rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer([textWithBody, hostRenderer]);
+    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, hostRenderer]));
     render(
       <LocalRenderer
         schemaUrl="test://edge-expr-empty"
@@ -205,7 +204,7 @@ describe('Edge label expression rendering', () => {
 
 describe('Node body expression rendering', () => {
   it('preserves nested schema expressions inside designer-page config during compile', async () => {
-    const SchemaRenderer = createSchemaRenderer([textWithBody, ...flowDesignerRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textWithBody, ...flowDesignerRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -231,7 +230,7 @@ describe('Node body expression rendering', () => {
   });
 
   it('treats source-provided config as pass-through and does not recursively compile runtime leaves', async () => {
-    const registry = createRendererRegistry([textWithBody, ...flowDesignerRendererDefinitions]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([textWithBody, ...flowDesignerRendererBindings]));
     const runtime = createRendererRuntime({
       registry,
       env: createRendererEnv(),
@@ -283,7 +282,7 @@ describe('Node body expression rendering', () => {
       trigger: 'register',
     };
 
-    const hostRenderer: RendererDefinition = {
+    const hostRenderer: RendererBindingInput = {
       type: 'node-host',
       component: () => (
         <div data-testid="host">
@@ -297,7 +296,7 @@ describe('Node body expression rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer([textWithBody, hostRenderer]);
+    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, hostRenderer]));
     render(
       <LocalRenderer
         schemaUrl="test://node-expr"

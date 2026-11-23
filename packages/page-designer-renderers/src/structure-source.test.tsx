@@ -138,6 +138,7 @@ describe('JsonSourceView', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
+    unknownPropPolicy: 'closed',
         type: 'page',
         defaultSchema: { type: 'page', body: [] },
         fields: [{ key: 'body', kind: 'region', regionKey: 'body' },

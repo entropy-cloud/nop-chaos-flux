@@ -6,7 +6,7 @@ import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { readScadaEditorTestHandle } from './editor-test-handle.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 import type { ScadaConfig } from '../serialization/config-types.js';
 import {
   collectAllSymbols,
@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 function renderEditor(tag: string, config: ScadaConfig) {
-  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
   return render(
     <SchemaRenderer
       schemaUrl={`test://editor-grouping/${tag}`}

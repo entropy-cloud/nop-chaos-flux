@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition, RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
 
 export function compiledRule(rule: any, path: string, index = 0) {
   return {
@@ -14,14 +14,12 @@ export function compiledRule(rule: any, path: string, index = 0) {
   };
 }
 
-export const textRenderer: RegisteredRendererDefinition = {
+export const textRenderer: RendererDefinition = {
   type: 'text',
-  component: () => null,
 };
 
-export const pageRenderer: RegisteredRendererDefinition = {
+export const pageRenderer: RendererDefinition = {
   type: 'page',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   validationDefaults: {
     collectDescendantValidation: true,
@@ -30,27 +28,23 @@ export const pageRenderer: RegisteredRendererDefinition = {
 
 export const cardRenderer: RendererDefinition = {
   type: 'card',
-  component: () => null,
   fields: [
-    { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
     { key: 'body', kind: 'region', regionKey: 'body' },
   ],
 };
 
 export const actionButtonRenderer: RendererDefinition = {
   type: 'action-button',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
 export const importHostRenderer: RendererDefinition = {
   type: 'import-host',
-  component: () => null,
 };
 
-export const formRenderer: RegisteredRendererDefinition = {
+export const formRenderer: RendererDefinition = {
   type: 'form',
-  component: () => null,
   fields: [
     { key: 'body', kind: 'region', regionKey: 'body' },
     { key: 'actions', kind: 'region', regionKey: 'actions' },
@@ -64,9 +58,8 @@ export const formRenderer: RegisteredRendererDefinition = {
   },
 };
 
-export const inputRenderer: RegisteredRendererDefinition = {
+export const inputRenderer: RendererDefinition = {
   type: 'input-text',
-  component: () => null,
   validation: {
     kind: 'field',
     getFieldPath(schema) {

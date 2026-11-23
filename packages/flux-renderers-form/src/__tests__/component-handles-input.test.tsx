@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { BaseSchema } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   env,
@@ -26,11 +27,11 @@ afterEach(() => {
 });
 
 function renderSchema(schema: BaseSchema) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...formRendererDefinitions,
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...formRendererBindings,
     buttonRenderer,
     formStateProbeRenderer,
-  ]);
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://component-handles-input"

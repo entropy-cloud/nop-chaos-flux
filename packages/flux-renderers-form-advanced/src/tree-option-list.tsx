@@ -1,25 +1,10 @@
 import React from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { t } from '@nop-chaos/flux-i18n';
-import {
-  Button,
-  Checkbox,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-  Input,
-  Label,
-  Spinner,
-  cn,
-} from '@nop-chaos/ui';
+import { Button, Checkbox, Empty, EmptyDescription, EmptyHeader, EmptyTitle, Input, Label, Spinner, cn } from '@nop-chaos/ui';
 import { ChevronRightIcon, RotateCwIcon, SearchIcon, XIcon } from 'lucide-react';
 import { flattenTreeOptions, type TreeOptionMeta } from './tree-options.js';
-import {
-  useTreeOptionListController,
-  useTreeOptionNodeController,
-  type TreeLazyNodeState,
-} from './tree-control-controllers.js';
+import { useTreeOptionListController, useTreeOptionNodeController, type TreeLazyNodeState } from './tree-control-controllers.js';
 
 export const DEFAULT_VIRTUAL_THRESHOLD = 100;
 const VIRTUAL_ITEM_ESTIMATE = 32;

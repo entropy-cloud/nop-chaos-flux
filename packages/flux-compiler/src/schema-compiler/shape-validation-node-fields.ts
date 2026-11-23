@@ -13,7 +13,7 @@ import { classifyField } from './fields.js';
 import {
   isDynamicallyAuthoredSchemaValue,
   summarizeActualSchemaValue,
-  validateFluxValueShape,
+  validateValueShape,
 } from './flux-value-shape-validation.js';
 import {
   type ActionValidationContext,
@@ -28,7 +28,6 @@ import {
 import {
   getAcceptedSchemaKeys,
   getSchemaNamespace,
-  hasClosedPropModel,
   isNamespacedSchemaKey,
 } from './shape-validation-utils.js';
 
@@ -59,7 +58,7 @@ function validateKnownPropValue(
     return;
   }
 
-  const valid = validateFluxValueShape(value, contract.shape, keyPath, diagnostics, {
+  const valid = validateValueShape(value, contract.shape, keyPath, diagnostics, {
     code: 'invalid-property-value',
     source: 'core',
     messagePrefix: `Invalid value for property "${key}" on renderer type "${renderer.type}".`,
@@ -237,7 +236,12 @@ export function inspectSchemaNodeFields(
       validateSourceShape(sourceCandidate, keyPath, diagnostics, enabled);
     }
 
-    const closedModel = hasClosedPropModel(renderer);
+    // M1a (roadmap §3 M1): `unknownPropPolicy` replaces the derived
+    // `hasClosedPropModel` as the gate's first conjunct — it only expresses
+    // the structural fact "closed prop model"; the remaining gate terms
+    // (unknown-key, data- prefix, diagnostic policy) and the severity
+    // formula are unchanged.
+    const closedModel = renderer.unknownPropPolicy === 'closed';
     const strictMode = diagnostics.validation.strictMode === true;
 
     if (

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-react';
-import type { RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, createDefaultRegistry, installBindings, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { Button, Checkbox, Label } from '@nop-chaos/ui';
 
-const preventFormSubmitRenderer: RegisteredRendererDefinition = {
+const preventFormSubmitRenderer: RendererBindingInput = {
   type: 'native-submit-form',
   component: (props) => (
     <form
@@ -24,7 +24,7 @@ const preventFormSubmitRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'onSubmit', kind: 'event' }],
 };
 
-const preventLinkRenderer: RegisteredRendererDefinition = {
+const preventLinkRenderer: RendererBindingInput = {
   type: 'native-link',
   component: (props) => (
     <a
@@ -40,7 +40,7 @@ const preventLinkRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-const preventKeydownRenderer: RegisteredRendererDefinition = {
+const preventKeydownRenderer: RendererBindingInput = {
   type: 'native-keydown-input',
   component: (props) => (
     <input
@@ -85,9 +85,11 @@ function Toggle({
 const registry = createDefaultRegistry();
 registerBasicRenderers(registry);
 registerFormRenderers(registry);
-registry.register(preventFormSubmitRenderer);
-registry.register(preventLinkRenderer);
-registry.register(preventKeydownRenderer);
+installBindings(registry, toRendererBindings([
+  preventFormSubmitRenderer,
+  preventLinkRenderer,
+  preventKeydownRenderer,
+]));
 
 const SchemaRenderer = createSchemaRenderer();
 const formulaCompiler = createFormulaCompiler();

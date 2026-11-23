@@ -12,6 +12,8 @@ import {
   ScopeContext,
   SurfaceContext,
   createDefaultEnv,
+  installBindings,
+  toRendererBindings
 } from '@nop-chaos/flux-react';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
@@ -44,7 +46,7 @@ afterEach(() => {
 
 function makeEnvironment() {
   const runtime = createRendererRuntime({
-    registry: createRendererRegistry([]),
+    registry: installBindings(createRendererRegistry(), toRendererBindings([])),
     env: createDefaultEnv(),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });

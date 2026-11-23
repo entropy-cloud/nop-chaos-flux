@@ -3,6 +3,7 @@ import { createRendererRegistry, type RendererEnv } from '@nop-chaos/flux-core';
 import { compileDataSource } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env } from './test-fixtures.js';
 
 const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
@@ -33,7 +34,7 @@ describe('createRendererRuntime source dedup strategies and isolation', () => {
       };
     });
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env: {
         ...env,
         fetcher: ((api, ctx) => fetcher(api, ctx)) as RendererEnv['fetcher'],

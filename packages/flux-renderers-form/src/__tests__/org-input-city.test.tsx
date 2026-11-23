@@ -4,7 +4,8 @@ import type { BaseSchema, RendererEnv } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { inputCityRendererDefinition } from '../definitions.js';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
@@ -61,7 +62,7 @@ const CHILDREN_SOURCE = {
 };
 
 function renderRegionForm(body: Array<Record<string, unknown>>, fetcher: RendererEnv['fetcher']) {
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/input-city"

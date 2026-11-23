@@ -10,6 +10,7 @@ import {
 import { createEmptyDocument } from '@nop-chaos/spreadsheet-core';
 import { createReportTemplateDocument, type FieldSourceSnapshot } from '@nop-chaos/report-designer-core';
 import { defineReportDesignerPageSchema, registerReportDesignerRenderers } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   createRuntimeConfig,
   env,
@@ -65,12 +66,12 @@ describe('ReportDesignerPageRenderer under React StrictMode', { timeout: 15000 }
       }),
       toolbar: [{ type: 'field-source-probe' }],
     });
-    const registry = createDefaultRegistry([
+    const registry = createDefaultRegistry(toRendererBindings([
       pageRenderer,
       actionButtonRenderer,
       textRenderer,
       fieldSourceProbeRenderer,
-    ]);
+    ]));
     registerReportDesignerRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 

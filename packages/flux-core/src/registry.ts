@@ -1,18 +1,11 @@
-import type { RegisteredRendererDefinition, RendererRegistry } from './types.js';
-
-function validateDefinition(definition: RegisteredRendererDefinition): void {
-  if (!definition.component) {
-    throw new Error(`Renderer definition for type "${definition.type}" must specify "component".`);
-  }
-}
+import type { RendererDefinition, RendererRegistry } from './types.js';
 
 export function createRendererRegistry(
-  initialDefinitions: ReadonlyArray<RegisteredRendererDefinition> = [],
+  initialDefinitions: ReadonlyArray<RendererDefinition> = [],
 ): RendererRegistry {
-  const map = new Map<string, RegisteredRendererDefinition>();
+  const map = new Map<string, RendererDefinition>();
 
   for (const definition of initialDefinitions) {
-    validateDefinition(definition);
     if (map.has(definition.type)) {
       throw new Error(`Duplicate renderer definition for type "${definition.type}"`);
     }
@@ -22,7 +15,6 @@ export function createRendererRegistry(
 
   return {
     register(definition, options) {
-      validateDefinition(definition);
       const existing = map.get(definition.type);
 
       if (existing && existing !== definition && !options?.override) {
@@ -47,15 +39,4 @@ export function createRendererRegistry(
       return Array.from(map.values());
     },
   };
-}
-
-export function registerRendererDefinitions(
-  registry: RendererRegistry,
-  definitions: ReadonlyArray<RegisteredRendererDefinition>,
-): RendererRegistry {
-  for (const definition of definitions) {
-    registry.register(definition);
-  }
-
-  return registry;
 }

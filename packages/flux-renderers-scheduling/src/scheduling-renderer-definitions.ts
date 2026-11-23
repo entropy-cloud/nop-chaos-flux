@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import type { GanttSchema, KanbanSchema, CalendarSchema, BarcodeInputSchema } from './schemas.js';
 import { Calendar } from './calendar/calendar.js';
 import { Gantt } from './gantt/gantt.js';
@@ -6,32 +6,34 @@ import { KanbanBoard } from './kanban/kanban-board.js';
 import { BarcodeInputRenderer } from './barcode-input/barcode-input.js';
 import { barcodeInputFieldRules, createBarcodeInputFieldValidation } from './barcode-input/barcode-input-schemas.js';
 
-export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+export const schedulingRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'gantt',
     displayName: 'Gantt',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-scheduling',
     defaultSchema: { type: 'gantt' },
-    component: Gantt,
+    
     componentCapabilityContracts: [
       {
-        handle: 'zoomIn',
+        id: 'zoomIn',
         displayName: 'Zoom In',
         description: 'Zoom the timeline in one level.',
       },
       {
-        handle: 'zoomOut',
+        id: 'zoomOut',
         displayName: 'Zoom Out',
         description: 'Zoom the timeline out one level.',
       },
       {
-        handle: 'scrollToToday',
+        id: 'scrollToToday',
         displayName: 'Scroll To Today',
         description: 'Scroll the timeline to today.',
       },
       {
-        handle: 'scrollToTask',
+        id: 'scrollToTask',
         displayName: 'Scroll To Task',
         description: 'Scroll the timeline to the target task.',
         args: {
@@ -61,7 +63,7 @@ export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
       { key: 'editor', kind: 'region', regionKey: 'editor', params: ['task', 'onSave', 'onCancel'] },
       { key: 'empty', kind: 'region', regionKey: 'empty' },
-      { key: 'loading', kind: 'value-or-region', regionKey: 'loading' },
+      { key: 'loading', kind: 'region', valueFallback: true, regionKey: 'loading' },
       { key: 'text', kind: 'region', regionKey: 'text', params: ['task'] },
       { key: 'start', kind: 'region', regionKey: 'start', params: ['task'] },
       { key: 'end', kind: 'region', regionKey: 'end', params: ['task'] },
@@ -87,29 +89,30 @@ export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'scrollToToday', kind: 'reaction' },
       { key: 'scrollToTask', kind: 'reaction' },
     ],
-  },
-  {
+  }, Gantt),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'kanban',
     displayName: 'Kanban',
     category: 'scheduling',
     sourcePackage: '@nop-chaos/flux-renderers-scheduling',
     defaultSchema: { type: 'kanban' },
-    component: KanbanBoard,
+    
     componentCapabilityContracts: [
       {
-        handle: 'scrollToCard',
+        id: 'scrollToCard',
         displayName: 'Scroll To Card',
         description: 'Scroll the board so the target card is visible.',
         args: { kind: 'object', fields: { cardId: { kind: 'string' } } },
       },
       {
-        handle: 'scrollToColumn',
+        id: 'scrollToColumn',
         displayName: 'Scroll To Column',
         description: 'Scroll the board so the target column is visible.',
         args: { kind: 'object', fields: { columnId: { kind: 'string' } } },
       },
       {
-        handle: 'addCard',
+        id: 'addCard',
         displayName: 'Add Card',
         description: 'Insert a card into the target column (optionally at an index).',
         args: {
@@ -122,13 +125,13 @@ export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
       {
-        handle: 'removeCard',
+        id: 'removeCard',
         displayName: 'Remove Card',
         description: 'Remove the target card from the board.',
         args: { kind: 'object', fields: { cardId: { kind: 'string' } } },
       },
       {
-        handle: 'moveCard',
+        id: 'moveCard',
         displayName: 'Move Card',
         description: 'Move the target card to a column at a data index.',
         args: {
@@ -141,7 +144,7 @@ export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
       {
-        handle: 'collapseColumn',
+        id: 'collapseColumn',
         displayName: 'Collapse Column',
         description: 'Collapse or expand the target column.',
         args: {
@@ -150,7 +153,7 @@ export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
       {
-        handle: 'getData',
+        id: 'getData',
         displayName: 'Get Data',
         description: 'Return a snapshot of the current board data.',
         result: { kind: 'object', fields: {} },
@@ -252,23 +255,24 @@ export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onCardRemove', kind: 'event' },
       { key: 'onColumnAdd', kind: 'event' },
     ],
-  },
-  {
+  }, KanbanBoard),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'calendar',
     displayName: 'Calendar',
     category: 'scheduling',
     sourcePackage: '@nop-chaos/flux-renderers-scheduling',
     defaultSchema: { type: 'calendar', view: 'month' },
-    component: Calendar,
+    
     // P1-MA9.2-001 (plan 748): capability declarations aligned with useImperativeHandle.
     componentCapabilityContracts: [
-      { handle: 'goNext', displayName: 'Next', description: 'Navigate to the next period.' },
-      { handle: 'goPrev', displayName: 'Previous', description: 'Navigate to the previous period.' },
-      { handle: 'goToday', displayName: 'Today', description: 'Navigate to today.' },
-      { handle: 'setView', displayName: 'Set View', description: 'Switch the calendar view (month/week/day).' },
-      { handle: 'scrollToDate', displayName: 'Scroll To Date', description: 'Scroll the calendar to the given date.' },
-      { handle: 'exportToPNG', displayName: 'Export PNG', description: 'Export the calendar as a PNG image.' },
-      { handle: 'exportToPrint', displayName: 'Export Print', description: 'Export the calendar for printing.' },
+      { id: 'goNext', displayName: 'Next', description: 'Navigate to the next period.' },
+      { id: 'goPrev', displayName: 'Previous', description: 'Navigate to the previous period.' },
+      { id: 'goToday', displayName: 'Today', description: 'Navigate to today.' },
+      { id: 'setView', displayName: 'Set View', description: 'Switch the calendar view (month/week/day).' },
+      { id: 'scrollToDate', displayName: 'Scroll To Date', description: 'Scroll the calendar to the given date.' },
+      { id: 'exportToPNG', displayName: 'Export PNG', description: 'Export the calendar as a PNG image.' },
+      { id: 'exportToPrint', displayName: 'Export Print', description: 'Export the calendar for printing.' },
     ],
     fields: [
       {
@@ -399,28 +403,30 @@ export const schedulingRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'importICal', kind: 'reaction' },
       { key: 'exportToICal', kind: 'reaction' },
     ],
-  },
-  {
+  }, Calendar),
+  bindComponent({
     type: 'barcode-input',
     displayName: 'Barcode Input',
     category: 'scheduling',
     // verified: sourcePackage aligns with scheduling package per B-CD-01
     sourcePackage: '@nop-chaos/flux-renderers-scheduling',
     defaultSchema: { type: 'barcode-input', name: 'barcode' },
-    component: BarcodeInputRenderer,
+    
     // P1-MA9.2-001 (plan 748): capability declarations aligned with barcode-input handle methods.
     componentCapabilityContracts: [
-      { handle: 'clear', displayName: 'Clear', description: 'Clear the current barcode value.' },
-      { handle: 'reset', displayName: 'Reset', description: 'Reset the scanner to its initial state.' },
-      { handle: 'focus', displayName: 'Focus', description: 'Focus the barcode input.' },
-      { handle: 'scanNow', displayName: 'Scan Now', description: 'Trigger an immediate barcode scan.' },
-      { handle: 'stopScan', displayName: 'Stop Scan', description: 'Stop the active barcode scan.' },
-      { handle: 'resetWasmPromise', displayName: 'Reset WASM', description: 'Reset the WASM barcode detector promise.' },
+      { id: 'clear', displayName: 'Clear', description: 'Clear the current barcode value.' },
+      { id: 'reset', displayName: 'Reset', description: 'Reset the scanner to its initial state.' },
+      { id: 'focus', displayName: 'Focus', description: 'Focus the barcode input.' },
+      { id: 'scanNow', displayName: 'Scan Now', description: 'Trigger an immediate barcode scan.' },
+      { id: 'stopScan', displayName: 'Stop Scan', description: 'Stop the active barcode scan.' },
+      { id: 'resetWasmPromise', displayName: 'Reset WASM', description: 'Reset the WASM barcode detector promise.' },
     ],
     fields: barcodeInputFieldRules,
     validation: createBarcodeInputFieldValidation(),
     wrap: false,
-  },
+  }, BarcodeInputRenderer),
 ];
+
+export const schedulingRendererDefinitions: RendererDefinition[] = schedulingRendererBindings.map((binding) => binding.definition);
 
 export type SchedulingRendererSchema = GanttSchema | KanbanSchema | CalendarSchema | BarcodeInputSchema;

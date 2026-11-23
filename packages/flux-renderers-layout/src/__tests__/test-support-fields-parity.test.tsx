@@ -24,17 +24,21 @@ const PARITY_TYPES = [
   'timeline',
 ] as const;
 
-const realDefinitions = [
+const realDefinitions = ([
   ...layoutRendererDefinitions,
   wizardRendererDefinition,
   stepsRendererDefinition,
   timelineRendererDefinition,
-].filter((definition) => (PARITY_TYPES as readonly string[]).includes(definition.type));
+] as import('@nop-chaos/flux-core').RendererDefinition[]).filter((definition) =>
+  (PARITY_TYPES as readonly string[]).includes(definition.type),
+);
 
 describe('test-support inline layout definitions fields parity (plan 863 T6)', () => {
   const realByType = new Map(realDefinitions.map((definition) => [definition.type, definition]));
   const testByType = new Map(
-    inlineLayoutTestDefinitions.map((definition) => [definition.type, definition]),
+    inlineLayoutTestDefinitions.map((entry) =>
+      'type' in entry ? ([entry.type, entry] as const) : ([entry.definition.type, entry.definition] as const),
+    ),
   );
 
   it('covers exactly the real layout definition types', () => {

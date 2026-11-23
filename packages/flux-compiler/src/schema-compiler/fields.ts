@@ -21,7 +21,7 @@ export const DEFAULT_FIELD_RULES: Record<string, SchemaFieldRule> = {
   footer: { key: 'footer', kind: 'region', regionKey: 'footer' },
   toolbar: { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
   dialog: { key: 'dialog', kind: 'prop' },
-  columns: { key: 'columns', kind: 'schema-array' },
+  columns: { key: 'columns', kind: 'schema-def' },
 };
 
 const LIFECYCLE_KEYS = new Set(['onMount', 'onUnmount']);
@@ -38,7 +38,9 @@ export function classifyField(renderer: RendererDefinition, key: string): Schema
   }
 
   if (LIFECYCLE_KEYS.has(key)) {
-    return { key, kind: 'ignored' };
+    // Raw pass-through: known key, accepted, not deep-compiled (lifecycle
+    // actions are consumed by the runtime host, not the node compiler).
+    return { key, kind: 'raw' };
   }
 
   if (/^on[A-Z]/.test(key)) {

@@ -2,11 +2,11 @@ import React from 'react';
 import { describe, expect, it, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -14,11 +14,11 @@ installFormAdvancedTestHooks();
 afterEach(() => cleanup());
 
 function createTestRenderer() {
-  return createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
-  ]);
+  return createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
+  ]));
 }
 
 function renderTree(clearable: boolean | undefined, treeMode: 'radio' | 'checkbox') {

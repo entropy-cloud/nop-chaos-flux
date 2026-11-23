@@ -182,6 +182,7 @@ describe('inspector-field-model defensive branches', () => {
 
   it('reads node values over generated defaults and maps option lists', () => {
     const definition = def({
+    unknownPropPolicy: 'closed',
       type: 'opts',
       defaultSchema: { type: 'opts' },
       fields: [

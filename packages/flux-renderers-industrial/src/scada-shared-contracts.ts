@@ -6,17 +6,17 @@ import type { RendererCapabilityContract } from '@nop-chaos/flux-core';
 // sync with the invoke switches in scada-engine / use-editor-handles.
 export const SHARED_SCADA_CONTRACTS: readonly RendererCapabilityContract[] = [
   {
-    handle: 'fit',
+    id: 'fit',
     displayName: 'Fit',
     description: 'Fit the viewport to the scene bounds.',
   },
   {
-    handle: 'center',
+    id: 'center',
     displayName: 'Center',
     description: 'Center the scene at the current scale.',
   },
   {
-    handle: 'getSymbols',
+    id: 'getSymbols',
     displayName: 'Get Symbols',
     description: 'Read-only scene tree snapshot (id + type per symbol).',
     result: {
@@ -28,18 +28,18 @@ export const SHARED_SCADA_CONTRACTS: readonly RendererCapabilityContract[] = [
     },
   },
   {
-    handle: 'getSymbol',
+    id: 'getSymbol',
     displayName: 'Get Symbol',
     description: 'Read a single symbol resolved props by id.',
     args: { kind: 'object', fields: { id: { kind: 'string' } } },
   },
   {
-    handle: 'exportConfig',
+    id: 'exportConfig',
     displayName: 'Export Config',
     description: 'Serialize the current scene config.',
   },
   {
-    handle: 'importConfig',
+    id: 'importConfig',
     displayName: 'Import Config',
     description: 'Parse + validate + apply a new config (full rebuild).',
     args: { kind: 'object', fields: { config: { kind: 'unknown' } } },

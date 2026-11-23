@@ -6,13 +6,14 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env, compiledRule } from './test-fixtures.js';
 
 describe('createRendererRuntime', () => {
   it('blocks form submit when async validation fails', async () => {
     const fetchCalls: any[] = [];
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env: {
         ...env,
         fetcher: async <T>(api: any) => {

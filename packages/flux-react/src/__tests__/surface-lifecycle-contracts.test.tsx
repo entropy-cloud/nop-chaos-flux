@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { buttonRenderer, env, pageRenderer, sharedFormulaCompiler, textRenderer } from '../test-support-probes.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -11,7 +12,7 @@ afterEach(() => {
 
 describe('Surface lifecycle contracts', () => {
   it('H6: closing a dialog removes it from surface store entries', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -52,7 +53,7 @@ describe('Surface lifecycle contracts', () => {
   });
 
   it('H6b: opening and closing a dialog does not leak entries in surface store', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
 
     render(
       <SchemaRenderer

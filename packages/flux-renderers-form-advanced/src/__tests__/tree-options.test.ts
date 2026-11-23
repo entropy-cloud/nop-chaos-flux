@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildTreeOptionMetaList,
-  cascadeDeselectParent,
-  cascadeSelectParent,
-  deriveCheckedState,
-  flattenTreeOptions,
-} from '.././tree-options.js';
+import { buildTreeOptionMetaList, cascadeDeselectParent, cascadeSelectParent, deriveCheckedState, flattenTreeOptions } from '.././tree-options.js';
 
 describe('tree-options — TR2 cascade contract confirmation (down-propagate + up-derive)', () => {
   const tree = () =>

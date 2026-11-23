@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { allFormDefs } from './form-tree-checkbox-fields.shared.js';
 import { env as defaultEnv } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -31,7 +31,7 @@ function renderTree(
   schemaUrlSuffix = 'a',
 ) {
   cleanup();
-  const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
   return render(
     <SchemaRenderer
       schemaUrl={`test://flux-renderers-form-advanced/__tests__/tree-remote-search.test.tsx#${schemaUrlSuffix}`}

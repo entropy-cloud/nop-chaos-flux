@@ -4,14 +4,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type {
   ApiRequestContext,
   RendererComponentProps,
-  RegisteredRendererDefinition,
   RendererEnv,
   RendererRuntime,
 } from '@nop-chaos/flux-core';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, type RendererBindingInput, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -74,7 +73,7 @@ function ExecuteSourceProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid="execute-source-probe">{result}</pre>;
 }
 
-const executeSourceProbe: RegisteredRendererDefinition = {
+const executeSourceProbe: RendererBindingInput  = {
   type: 'execute-source-probe',
   component: ExecuteSourceProbeRenderer,
 };
@@ -92,9 +91,9 @@ function makeProbeEnv(): { env: RendererEnv; seenNeedles: (unknown)[] } {
 }
 
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   executeSourceProbe,
 ];
 
@@ -102,7 +101,7 @@ afterEach(() => cleanup());
 
 function renderSchema(body: Record<string, unknown>[], envOverride?: RendererEnv) {
   const holder: { runtime: RendererRuntime | null } = { runtime: null };
-  const SchemaRenderer = createSchemaRenderer(allDefs);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
   render(
     <SchemaRenderer
       schemaUrl={`test://cx13-execute-source-beneficiary#${body.map((item) => item.type).join('+')}`}

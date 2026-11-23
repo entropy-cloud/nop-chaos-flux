@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { dataRendererDefinitions } from '../index.js';
+import { dataRendererBindings } from '../index.js';
 import type { TableColumnSchema } from '../schemas.js';
 
 afterEach(() => {
@@ -17,7 +17,7 @@ const testEnv = {
 
 describe('T28 dynamic column recompilation', () => {
   it('handles static columns array as before', () => {
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://table/static-columns"
@@ -41,7 +41,7 @@ describe('T28 dynamic column recompilation', () => {
   });
 
   it('falls back to empty columns when the column expression returns non-array', () => {
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://table/invalid-dynamic-columns"

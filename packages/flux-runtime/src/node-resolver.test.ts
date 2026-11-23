@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   createRendererRegistry,
   type NodeInstance,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   type RendererEnv,
   type ResolvedNodeMeta,
   type ScopeRef,
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createComponentHandleRegistry, createRendererRuntime } from './index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 
 const defaultResolvedMeta: ResolvedNodeMeta = {
   visible: true,
@@ -17,9 +18,8 @@ const defaultResolvedMeta: ResolvedNodeMeta = {
   changed: false,
 };
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererDefinition = {
   type: 'text',
-  component: () => null,
 };
 
 const env: RendererEnv = {
@@ -30,7 +30,7 @@ const env: RendererEnv = {
 describe('node identity contracts', () => {
   it('resolveTarget returns undefined for _targetCid when handle is not registered', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -240,7 +240,6 @@ describe('node identity contracts', () => {
         schema: { type: 'text' },
         templatePath: '$.body[0]',
         rendererType: 'text',
-        component: textRenderer,
         propsProgram: { kind: 'static', value: {} },
         metaProgram: {},
         eventPlans: {},
@@ -318,7 +317,6 @@ describe('node identity contracts', () => {
         schema: { type: 'text' },
         templatePath: '$.body[0]',
         rendererType: 'text',
-        component: textRenderer,
         propsProgram: { kind: 'static', value: {} },
         metaProgram: {},
         eventPlans: {},
@@ -399,7 +397,6 @@ describe('node identity contracts', () => {
         schema: { type: 'text' },
         templatePath: '$.body[0]',
         rendererType: 'text',
-        component: textRenderer,
         propsProgram: { kind: 'static', value: {} },
         metaProgram: {},
         eventPlans: {},

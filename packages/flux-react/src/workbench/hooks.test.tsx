@@ -7,6 +7,7 @@ import { isHostProjectionScope, createRendererRuntime } from '@nop-chaos/flux-ru
 import { RuntimeContext, ScopeContext } from '../contexts.js';
 import { useHostScope } from './hooks.js';
 
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 const env = {
   fetcher: async <T,>() => ({ status: 0, data: null as T }),
   notify: () => undefined,
@@ -39,7 +40,7 @@ function HostScopeProbe(props: {
 
 function renderProbe(scopeData: Record<string, unknown>) {
   const runtime = createRendererRuntime({
-    registry: createRendererRegistry([]),
+    registry: installBindings(createRendererRegistry(), toRendererBindings([])),
     env,
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });

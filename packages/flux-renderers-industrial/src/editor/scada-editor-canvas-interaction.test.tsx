@@ -1,15 +1,15 @@
 import React from 'react';
 import { cleanup, render, waitFor, act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RendererComponentProps, RegisteredRendererDefinition, RendererHelpers } from '@nop-chaos/flux-core';
-import { createSchemaRenderer, createDefaultEnv } from '@nop-chaos/flux-react';
+import type { RendererComponentProps, RendererHelpers } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, createDefaultEnv, type RendererBinding } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { registerScadaSymbol, unregisterScadaSymbol } from '../symbols/symbol-registry.js';
 import { validEditorConfig } from '../test-support/editor-config-fixtures.js';
 import { readScadaEditorTestHandle } from './editor-test-handle.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererDefinitions, industrialEditorRendererBindings } from './renderer-definitions.js';
 import { ScadaEditorCanvasRenderer } from './scada-editor-canvas.js';
 import type { ScadaEditorCanvasSchema } from './schemas.js';
 
@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 function renderEditor(tag: string, configOverride?: unknown, events?: Record<string, unknown>) {
-  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
   const schema: Record<string, unknown> = { type: 'scada-editor-canvas' };
   if (configOverride !== undefined) schema.config = configOverride as never;
   else schema.config = validEditorConfig() as never;
@@ -188,7 +188,7 @@ describe('scada-editor-canvas error paths', () => {
 
 describe('scada-editor-canvas mode prop', () => {
   it('renders in preview mode when mode prop is preview', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-mode/preview"
@@ -218,12 +218,12 @@ describe('scada-editor-canvas events dispatch', () => {
   // plan 2026-08-07-1835-2 Phase 5 / multi P1-12：先前 onReady 测试零 dispatch 断言（false-green——
   // onReadyAction = vi.fn() 是 dead code，仅查 data-status）。现用 dispatch-spy 包裹渲染器，
   // 断言 helpers.dispatch 经 scada-editor:ready 事件真实调用（移除 dispatch 实现会让此 test 红）。
-  function createDispatchSpiedDefinitions(dispatchSpy: ReturnType<typeof vi.fn>): RegisteredRendererDefinition[] {
+  function createDispatchSpiedDefinitions(dispatchSpy: ReturnType<typeof vi.fn>): RendererBinding[] {
     function SpiedEditor(props: RendererComponentProps<ScadaEditorCanvasSchema>) {
       const helpers = ({ ...(props.helpers as object), dispatch: dispatchSpy }) as unknown as RendererHelpers;
       return <ScadaEditorCanvasRenderer {...props} helpers={helpers} />;
     }
-    return [{ ...industrialEditorRendererDefinitions[0], component: SpiedEditor }];
+    return [{ definition: { ...industrialEditorRendererDefinitions[0] }, component: SpiedEditor }];
   }
 
   it('dispatches onReady when editor mounts with events prop', async () => {

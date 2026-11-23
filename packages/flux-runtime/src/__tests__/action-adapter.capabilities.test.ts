@@ -144,7 +144,7 @@ describe('createActionRuntimeAdapter component and namespaced actions', () => {
         type: 'tabs',
         componentCapabilityContracts: [
           {
-            handle: 'setValue',
+            id: 'setValue',
             displayName: 'Set Value',
             args: {
               kind: 'object',

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -27,10 +27,10 @@ afterEach(() => {
  * match. The attribute must be the string 'true' or absent.
  */
 function renderTransfer(optionCount: number) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
-  ]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://transfer-indeterminate"

@@ -5,7 +5,8 @@ import type { BaseSchema, RendererEnv } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, env, formStateProbeRenderer } from './form-test-support.js';
 
 beforeEach(() => {
@@ -84,7 +85,7 @@ function orgFetcher(returnError = false) {
 }
 
 function renderOrgForm(body: Array<Record<string, unknown>>, fetcher: RendererEnv['fetcher']) {
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer, buttonRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer, buttonRenderer]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/org-select"

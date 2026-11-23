@@ -1,22 +1,22 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { t } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { describe, expect, it } from 'vitest';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { baseEnv, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
 function createTestRenderer() {
-  return createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
-  ]);
+  return createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
+  ]));
 }
 
 describe('icon-picker renderer', () => {

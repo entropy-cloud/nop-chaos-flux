@@ -1,19 +1,14 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import {
-  allRenderers,
-  baseEnv,
-  formulaCompiler,
-  makeCapturingFetcher,
-} from './composite-form-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { allRenderers, baseEnv, formulaCompiler, makeCapturingFetcher } from './composite-form-support.js';
 
 describe('composite form - variant-field branch-only validation', () => {
   it('submits when only active branch has valid values', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -79,7 +74,7 @@ describe('composite form - variant-field branch-only validation', () => {
 describe('composite form - detail-field draft validation gating', () => {
   it('blocks confirm when child draft has required fields empty', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -124,7 +119,7 @@ describe('composite form - detail-field draft validation gating', () => {
   it('successful confirm writes back value and parent can submit', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -187,7 +182,7 @@ describe('composite form - detail-field draft validation gating', () => {
   it('cancel discards draft and parent value is unchanged', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -249,7 +244,7 @@ describe('composite form - detail-field draft validation gating', () => {
   it('open invalid draft blocks parent submit until the child owner is resolved', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -310,7 +305,7 @@ describe('composite form - detail-field draft validation gating', () => {
 describe('composite form - detail-view draft validation gating', () => {
   it('blocks confirm when draft has required fields empty', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -348,7 +343,7 @@ describe('composite form - detail-view draft validation gating', () => {
 
   it('cancel closes without applying changes', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -391,7 +386,7 @@ describe('composite form - loop renders form data and is not a validation owner'
   it('loop renders items from scope and does not interfere with form validation', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer

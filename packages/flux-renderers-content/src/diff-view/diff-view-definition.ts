@@ -1,4 +1,6 @@
 import { defineRendererFamily } from '@nop-chaos/flux-core';
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { DiffViewRenderer } from './diff-view-renderer.js';
 
 /**
@@ -11,12 +13,12 @@ const defineDiffViewRenderer = defineRendererFamily({
   defaultSchema: (type) => ({ type }),
 });
 
-export const diffViewRendererDefinition = defineDiffViewRenderer({
+export const diffViewRendererBinding: RendererBinding = bindComponent(defineDiffViewRenderer({unknownPropPolicy: 'closed',
+  
   type: 'diff-view',
   displayName: 'Diff View',
   category: 'content',
   defaultSchema: { type: 'diff-view', viewType: 'split', showLineNumbers: true },
-  component: DiffViewRenderer,
   fields: [
     { key: 'oldContent', kind: 'prop' },
     { key: 'newContent', kind: 'prop' },
@@ -89,4 +91,4 @@ export const diffViewRendererDefinition = defineDiffViewRenderer({
     { key: 'expandAll', kind: 'reaction' },
     { key: 'collapseAll', kind: 'reaction' },
   ],
-});
+}), DiffViewRenderer);

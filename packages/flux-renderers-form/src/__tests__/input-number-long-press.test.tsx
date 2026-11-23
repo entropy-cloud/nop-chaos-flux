@@ -5,7 +5,8 @@ import type { BaseSchema } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, env } from './form-test-support.js';
 import '../test-dom-polyfills';
 
@@ -24,7 +25,7 @@ afterEach(() => {
 
 function renderNumberField(schema: BaseSchema) {
   cleanup();
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
   return render(
     <SchemaRenderer
       schemaUrl="test://input-number-long-press"

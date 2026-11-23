@@ -6,20 +6,28 @@ import type {
   BaseSchema,
   RendererComponentProps,
 } from '@nop-chaos/flux-core';
-import type { RendererDefinition } from '../react-contracts.js';
-import { ensureRendererComponent } from '../auto-renderer.js';
+import { createRendererRegistry } from '@nop-chaos/flux-core';
+import {
+  installBindings,
+  resolveRendererComponent,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '../renderer-binding.js';
 
 afterEach(cleanup);
 
-function renderDefinition(definition: RendererDefinition, meta: Record<string, unknown> = {}) {
-  const ensured = ensureRendererComponent(definition);
-  const Comp = ensured.component as unknown as React.ComponentType<Record<string, unknown>>;
+function renderDefinition(input: RendererBindingInput, meta: Record<string, unknown> = {}) {
+  const [binding] = toRendererBindings([input]);
+  installBindings(createRendererRegistry(), [binding]);
+  const Comp = resolveRendererComponent(binding.definition) as unknown as React.ComponentType<
+    Record<string, unknown>
+  >;
   render(
     <Comp
       id="n"
       path="$"
       props={{}}
-      schema={{ type: ensured.type } as BaseSchema}
+      schema={{ type: binding.definition.type } as BaseSchema}
       meta={meta}
       events={{} as RendererComponentProps['events']}
       helpers={{} as never}
@@ -29,7 +37,7 @@ function renderDefinition(definition: RendererDefinition, meta: Record<string, u
       node={{} as never}
     />,
   );
-  return ensured;
+  return binding;
 }
 
 describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
@@ -37,8 +45,7 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
     function DemoWidget() {
       return <section className="nop-demo-widget" data-testid="demo-root" />;
     }
-    renderDefinition(
-      { type: 'demo-widget', component: DemoWidget } as unknown as RendererDefinition,
+    renderDefinition({ type: 'demo-widget', component: DemoWidget },
       { testid: 'demo-root', cid: 'cid-9' },
     );
     const root = screen.getByTestId('demo-root');
@@ -49,8 +56,7 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
     function DemoWidget() {
       return <section data-testid="demo-root" data-renderer="manual" />;
     }
-    renderDefinition(
-      { type: 'demo-widget', component: DemoWidget } as unknown as RendererDefinition,
+    renderDefinition({ type: 'demo-widget', component: DemoWidget },
       {},
     );
     expect(screen.getByTestId('demo-root').getAttribute('data-renderer')).toBe('manual');
@@ -61,7 +67,7 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
       return <div className="nop-exotic" data-testid="exotic-root" />;
     });
     renderDefinition(
-      { type: 'exotic', component: Exotic } as unknown as RendererDefinition,
+      { type: 'exotic', component: Exotic as never },
       { testid: 'exotic-root', cid: 'cid-e' },
     );
     const root = screen.getByTestId('exotic-root');
@@ -79,7 +85,7 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
       );
     }
     renderDefinition(
-      { type: 'frag', component: FragmentWidget } as unknown as RendererDefinition,
+      { type: 'frag', component: FragmentWidget },
       {},
     );
     expect(screen.getByTestId('frag-child')).toBeTruthy();
@@ -89,11 +95,11 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
     function NullWidget() {
       return null;
     }
-    const ensured = renderDefinition(
-      { type: 'nullish', component: NullWidget } as unknown as RendererDefinition,
+    const binding = renderDefinition(
+      { type: 'nullish', component: NullWidget },
       {},
     );
-    expect(ensured.component).toBeTruthy();
+    expect(binding.component).toBeTruthy();
   });
 
   it('descends context-provider chains to stamp the host root (owner renderers)', () => {
@@ -109,7 +115,7 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
     }
     const ScopeContext = FormContext;
     renderDefinition(
-      { type: 'owner', component: OwnerWidget } as unknown as RendererDefinition,
+      { type: 'owner', component: OwnerWidget },
       { testid: 'owner-root', cid: 'cid-o' },
     );
     const root = screen.getByTestId('owner-root');
@@ -125,7 +131,7 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
         type: 'field-widget',
         wrap: true,
         component: FieldWidget,
-      } as unknown as RendererDefinition,
+      },
       { testid: 'field-input' },
     );
     const input = screen.getByTestId('field-input');

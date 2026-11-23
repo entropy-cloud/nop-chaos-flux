@@ -1,11 +1,12 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env, formRenderer, pageRenderer, textRenderer } from '../test-support-core.js';
 
+import { toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 const formulaCompiler = createFormulaCompiler();
 
 let capturedNativeEvent: Event | undefined;
@@ -21,7 +22,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const btnRenderer: RegisteredRendererDefinition = {
+const btnRenderer: RendererBindingInput = {
   type: 'btn',
   component: (props) => (
     <button
@@ -38,7 +39,7 @@ const btnRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-const parentBtnRenderer: RegisteredRendererDefinition = {
+const parentBtnRenderer: RendererBindingInput = {
   type: 'parent-btn',
   component: (props) => (
     <div
@@ -62,7 +63,7 @@ const parentBtnRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-const formBtnRenderer: RegisteredRendererDefinition = {
+const formBtnRenderer: RendererBindingInput = {
   type: 'form-btn',
   component: (props) => (
     <form
@@ -80,8 +81,8 @@ const formBtnRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'onSubmit', kind: 'event' }],
 };
 
-function makeRenderer(extra: RegisteredRendererDefinition[] = []) {
-  return createSchemaRenderer([
+function makeRenderer(extra: RendererBindingInput[] = []) {
+  return createSchemaRenderer(toRendererBindings([
     pageRenderer,
     formRenderer,
     textRenderer,
@@ -89,7 +90,7 @@ function makeRenderer(extra: RegisteredRendererDefinition[] = []) {
     parentBtnRenderer,
     formBtnRenderer,
     ...extra,
-  ]);
+  ]));
 }
 
 describe('X2 schema-driven preventDefault', () => {

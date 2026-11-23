@@ -1,7 +1,8 @@
-import { getIn, type RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { useScopeSelector } from '@nop-chaos/flux-react';
+import { getIn } from '@nop-chaos/flux-core';
+import { useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
+export type { RendererBindingInput } from '@nop-chaos/flux-react';
 
-export const formRendererDefinitions: RegisteredRendererDefinition[] = [
+export const formRendererBindings: RendererBindingInput[] = [
   {
     type: 'form',
     component: (props: any) => <form>{props.regions.body?.render?.()}</form>,
@@ -27,7 +28,7 @@ function ScopeStateProbe(props: any) {
   return <pre data-testid={`scope-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const scopeStateProbeRenderer: RegisteredRendererDefinition = {
+export const scopeStateProbeRenderer: RendererBindingInput  = {
   type: 'scope-state-probe',
   component: ScopeStateProbe,
   fields: [{ key: 'name', kind: 'prop' }],

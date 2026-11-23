@@ -7,19 +7,20 @@ import type {
   BaseSchema,
   CompiledDataSource,
   RendererComponentProps,
-  RegisteredRendererDefinition,
   RendererEnv,
 } from '@nop-chaos/flux-core';
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import {
   createSchemaRenderer,
   useRendererRuntime,
   useRenderScope,
+  type RendererBindingInput
 } from '@nop-chaos/flux-react';
 import { useEffect } from 'react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env as sharedEnv, formStateProbeRenderer } from './form-test-support.js';
 
 beforeEach(async () => {
@@ -54,7 +55,7 @@ function StubDataSourceRenderer(props: RendererComponentProps) {
   return null;
 }
 
-const stubDataSourceDefinition: RegisteredRendererDefinition = {
+const stubDataSourceDefinition: RendererBindingInput  = {
   type: 'data-source',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   component: StubDataSourceRenderer,
@@ -82,12 +83,12 @@ function defaultSuggestionsFetcher() {
 }
 
 function renderForm(schema: BaseSchema, fetcher: RendererEnv['fetcher'] = defaultSuggestionsFetcher()) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
     stubDataSourceDefinition,
     formStateProbeRenderer,
-  ]);
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/input-suggest"

@@ -1,8 +1,8 @@
 import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RendererComponentProps, RegisteredRendererDefinition, RendererRuntime, ScopeRef } from '@nop-chaos/flux-core';
-import { useStructuralLoopContext } from '@nop-chaos/flux-react';
+import type { RendererComponentProps, RendererRuntime, ScopeRef } from '@nop-chaos/flux-core';
+import { useStructuralLoopContext, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 
 // plan 588 CX-10 characterization (WA-basic-004 / WA-basic-005, draft review
@@ -72,7 +72,7 @@ function StructuralCtxProbeRenderer(_props: RendererComponentProps) {
 }
 /* eslint-enable react-compiler/react-compiler, react-hooks/immutability */
 
-const ctxProbeRenderer: RegisteredRendererDefinition = {
+const ctxProbeRenderer: RendererBindingInput  = {
   type: 'ctx-probe',
   component: StructuralCtxProbeRenderer,
   fields: [],

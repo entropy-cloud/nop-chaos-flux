@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { HostCapabilityProjectionManifest, RegisteredRendererDefinition, RendererPlugin } from '@nop-chaos/flux-core';
+import type { HostCapabilityProjectionManifest, RendererDefinition, RendererPlugin } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler, validateSchema } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 
 describe('compile and validate integration', () => {
   it('handles plugins with beforeCompile and afterCompile', () => {
-    const textRenderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const textRenderer: RendererDefinition = { type: 'text' };
     const plugin: RendererPlugin = {
       name: 'uppercase-plugin',
       beforeCompile(schema) {
@@ -21,7 +22,7 @@ describe('compile and validate integration', () => {
       },
     };
     const compilerWithPlugins = createSchemaCompiler({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
       plugins: [plugin],
     });
@@ -33,7 +34,7 @@ describe('compile and validate integration', () => {
   });
 
   it('runs beforeCompile once during validate, matching compile semantics', () => {
-    const textRenderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const textRenderer: RendererDefinition = { type: 'text' };
     let beforeCompileCalls = 0;
     const plugin: RendererPlugin = {
       name: 'count-before-compile',
@@ -56,9 +57,8 @@ describe('compile and validate integration', () => {
   });
 
   it('reports host contract family mismatch', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'host-mismatch',
-      component: () => null,
       hostContract: {
         family: 'designer',
         defaultVersion: '1.0',
@@ -93,9 +93,8 @@ describe('compile and validate integration', () => {
       projection: { fields: {} },
       capabilities: { namespace: 'designer', methods: {} },
     };
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'designer-host',
-      component: () => null,
       fields: [{ key: 'toolbar', kind: 'region', regionKey: 'toolbar' }],
       hostContract: {
         family: 'designer',
@@ -106,9 +105,8 @@ describe('compile and validate integration', () => {
         capabilityPublication: { mode: 'whole-owner' },
       },
     };
-    const childRenderer: RegisteredRendererDefinition = {
+    const childRenderer: RendererDefinition = {
       type: 'child-host',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
       hostContract: {
         family: 'designer',
@@ -140,16 +138,15 @@ describe('compile and validate integration', () => {
   });
 
   it('throws on invalid schema root during compile', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     expect(() => compiler.compile('not-a-schema' as any)).toThrow('Invalid schema root');
   });
 
   it('throws on maximum nesting depth exceeded', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'container',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -163,9 +160,8 @@ describe('compile and validate integration', () => {
   });
 
   it('reports invalid data-source with both formula and action', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'data-source',
-      component: () => null,
       compilation: {
         artifacts: ['data-source'],
       },
@@ -185,9 +181,8 @@ describe('compile and validate integration', () => {
   });
 
   it('reports invalid data-source with neither formula nor action', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'data-source',
-      component: () => null,
       compilation: {
         artifacts: ['data-source'],
       },
@@ -205,9 +200,8 @@ describe('compile and validate integration', () => {
   });
 
   it('validates reaction actions', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'reaction',
-      component: () => null,
       compilation: {
         artifacts: ['reaction'],
       },
@@ -224,9 +218,8 @@ describe('compile and validate integration', () => {
   });
 
   it('validates reaction watch and control fields', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'reaction',
-      component: () => null,
       compilation: {
         artifacts: ['reaction'],
       },
@@ -253,7 +246,7 @@ describe('compile and validate integration', () => {
   });
 
   it('validates missing ajax args payloads', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'button', component: () => null, fields: [{ key: 'onClick', kind: 'event' }] };
+    const renderer: RendererDefinition = { type: 'button', fields: [{ key: 'onClick', kind: 'event' }] };
     const compiler = makeCompiler([renderer]);
 
     expect(compiler.validate?.({ type: 'button', onClick: { action: 'ajax' } } as any)).toEqual(
@@ -264,7 +257,7 @@ describe('compile and validate integration', () => {
   });
 
   it('validates lifecycle action shapes', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     expect(compiler.validate?.({ type: 'text', onMount: 'bad-action' } as any)).toEqual(
@@ -275,7 +268,7 @@ describe('compile and validate integration', () => {
   });
 
   it('reports unknown xui namespace properties', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     expect(
@@ -296,7 +289,7 @@ describe('compile and validate integration', () => {
   });
 
   it('reports invalid xui:imports entries that are not objects', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     expect(
@@ -312,7 +305,7 @@ describe('compile and validate integration', () => {
   });
 
   it('reports xui:imports with non-object options', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     expect(
@@ -331,9 +324,9 @@ describe('compile and validate integration', () => {
   });
 
   it('validates data-source with action args containing api', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'data-source',
-      component: () => null,
       compilation: {
         artifacts: ['data-source'],
       },
@@ -355,7 +348,7 @@ describe('compile and validate integration', () => {
   });
 
   it('compileNode compiles a single node', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     const node = compiler.compileNode?.({ type: 'text', text: 'Hello' }, { path: '$', renderer });
@@ -364,7 +357,7 @@ describe('compile and validate integration', () => {
   });
 
   it('prepare resolves import URLs', async () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     const result = await compiler.prepare?.(
@@ -379,7 +372,7 @@ describe('compile and validate integration', () => {
   });
 
   it('prepare returns empty imports when no xui:imports', async () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     const result = await compiler.prepare?.({ type: 'text', text: 'Hello' });

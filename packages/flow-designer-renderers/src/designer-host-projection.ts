@@ -1,7 +1,7 @@
-import type { FluxValueShape, HostProjectionContract } from '@nop-chaos/flux-core';
+import type { ValueShape, HostProjectionContract } from '@nop-chaos/flux-core';
 import type { DesignerSnapshot, GraphEdge } from '@nop-chaos/flow-designer-core';
 
-const positionShape: FluxValueShape = {
+const positionShape: ValueShape = {
   kind: 'object',
   fields: {
     x: { kind: 'number' },
@@ -9,7 +9,7 @@ const positionShape: FluxValueShape = {
   },
 };
 
-const viewportShape: FluxValueShape = {
+const viewportShape: ValueShape = {
   kind: 'object',
   fields: {
     x: { kind: 'number' },
@@ -18,29 +18,29 @@ const viewportShape: FluxValueShape = {
   },
 };
 
-const nodeDataShape: FluxValueShape = {
+const nodeDataShape: ValueShape = {
   kind: 'object',
   fields: {},
   description: 'Arbitrary node data',
 };
 
-const edgeDataShape: FluxValueShape = {
+const edgeDataShape: ValueShape = {
   kind: 'object',
   fields: {},
   description: 'Arbitrary edge data',
 };
 
-const nodeIdArrayShape: FluxValueShape = {
+const nodeIdArrayShape: ValueShape = {
   kind: 'array',
   item: { kind: 'string' },
 };
 
-const edgeIdArrayShape: FluxValueShape = {
+const edgeIdArrayShape: ValueShape = {
   kind: 'array',
   item: { kind: 'string' },
 };
 
-const nodeSummaryShape: FluxValueShape = {
+const nodeSummaryShape: ValueShape = {
   kind: 'object',
   fields: {
     id: { kind: 'string' },
@@ -50,12 +50,12 @@ const nodeSummaryShape: FluxValueShape = {
   description: 'Node summary for domain export',
 };
 
-const nodesArrayShape: FluxValueShape = {
+const nodesArrayShape: ValueShape = {
   kind: 'array',
   item: nodeSummaryShape,
 };
 
-const edgeSummaryShape: FluxValueShape = {
+const edgeSummaryShape: ValueShape = {
   kind: 'object',
   fields: {
     id: { kind: 'string' },
@@ -68,7 +68,7 @@ const edgeSummaryShape: FluxValueShape = {
   description: 'Edge summary for domain export',
 };
 
-const edgesArrayShape: FluxValueShape = {
+const edgesArrayShape: ValueShape = {
   kind: 'array',
   item: edgeSummaryShape,
 };

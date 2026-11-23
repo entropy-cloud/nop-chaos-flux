@@ -104,7 +104,8 @@ Important current note:
 
 Key contracts:
 
-- `RendererDefinition`
+- `RendererDefinition` (core — no component; M1a 4→2 split)
+- `RendererBinding` + `bindComponent` + `installBindings` (flux-react — the only layer that knows React; plan 2026-11-22-mmr-m1a)
 - `defineRendererFamily({ sourcePackage?, defaultSchema? })` — registration builder; entries state only what varies, output is structurally identical to hand-written literals (flux-core.md "Shared Value Utilities")
 - `RendererRegistry`
 - `SchemaFieldRule`
@@ -118,7 +119,7 @@ Role summary:
 
 - `RendererDefinition` is the unified static discovery entry for one renderer `type`; it binds runtime component registration, policy metadata, ordinary renderer authoring metadata, and optional host-boundary metadata without flattening them into one universal envelope
 - `RendererRegistry` is the lookup table for renderer definitions
-- field rules tell the compiler whether a field is `meta`, `prop`, `region`, `value-or-region`, `event`, or `ignored`
+- field rules tell the compiler whether a field is `prop`, `meta`, `region`, `event`, `reaction`, `schema-def`, or `raw` (M1a 7-kind vocabulary — `value` merged into `prop`, `value-or-region` into `region` via `allowSource`, `schema`/`schema-array` into `schema-def`, `ignored` renamed `raw`; nested `fieldRules` additionally carry `literal`/`action`)
 - field rules may carry `lazyEval` (deferred evaluation into `structuralFields`) or `compile` (renderer-owned custom compilation) for advanced field semantics
 - the `compile` function on a field rule lets the renderer definition control how nested template schemas within a prop are compiled, avoiding default `compileValue` recursion into template expressions that belong to a different scope
 
@@ -126,7 +127,7 @@ Role summary:
 
 Stable field groups:
 
-- Runtime registration: `type`, `component`, `fields`, `scopePolicy`, `actionScopePolicy`, `componentRegistryPolicy`, `wrap`, `schemaValidator`, `validation`, `compilation`, `validationDefaults`, `frameRootTag`, `staticCapable`
+- Runtime registration: `type`, `fields`, `unknownPropPolicy`, `slots?` (M1b target form), `scopePolicy`, `actionScopePolicy`, `componentRegistryPolicy`, `wrap`, `schemaValidator`, `validation`, `compilation`, `validationDefaults`, `frameRootTag`, `staticCapable`
 - Discovery metadata: `displayName`, `icon`, `category`, `sourcePackage`, `defaultSchema`
 - Renderer classification: `rendererClass`, `rendererTraits`, `injectedLocals`
 - Ordinary renderer authoring contracts: inline `fields[].contract` (prop shapes and event payloads — single source since RM-4/RM-5), `componentCapabilityContracts`, `injectedLocals[].shape` (scope exports — single source since RM-6)
@@ -152,7 +153,7 @@ Inline `fields[].contract` (single source since RM-4/plan 606; read through `res
 
 - Responsibility: author-editable schema field metadata for one renderer type
 - Consumers: inspector/editor tooling, autocomplete, authoring adapters, diagnostics closed-prop checks
-- Contract language: uses `FluxValueShape` as the shared structural IR
+- Contract language: uses `ValueShape` (`flux-core/src/value-shape.ts` — M1a moved it out of `manifest.ts` and dropped the `Flux` prefix) as the shared structural IR
 - Important boundary: this is not the same thing as runtime `RendererComponentProps['props']`
 
 Inline event contracts on `fields` entries (single source since RM-5/plan 607; read through `resolveRendererEventContracts`)

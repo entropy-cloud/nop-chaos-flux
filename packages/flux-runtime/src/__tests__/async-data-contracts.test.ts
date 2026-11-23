@@ -3,6 +3,7 @@ import { createRendererRegistry, type ApiSchema, type RendererEnv } from '@nop-c
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { compileAction as _compileAction, compileDataSource } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env } from './test-fixtures.js';
 import { extractScopeData as _extractScopeData, prepareApiData as _prepareApiData } from '../async-data/request-runtime.js';
 import { createDataSourceController } from '../async-data/api-data-source-controller.js';
@@ -19,7 +20,7 @@ describe('async data contracts', () => {
         .mockResolvedValueOnce({ status: 0, data: { run: 1 } })
         .mockResolvedValueOnce({ status: 0, data: { run: 2 } });
       const runtime = createRendererRuntime({
-        registry: createRendererRegistry([textRenderer]),
+        registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
         env: {
           ...env,
           fetcher: fetcher as RendererEnv['fetcher'],

@@ -23,6 +23,7 @@ import {
 } from '../test-support-probes.js';
 import { NodeFrameWrapper } from '../node-frame-wrapper.js';
 
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 const testState: {
   expressionCompiler: ReturnType<typeof createExpressionCompiler>;
 } = {
@@ -90,12 +91,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
         return null;
       },
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      statusProbeRenderer,
-      apiSourceRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, statusProbeRenderer, apiSourceRenderer]));
 
     render(
       <SchemaRenderer
@@ -142,7 +138,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
 
   it('narrows useDataSourceStatus to its status path', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -221,12 +217,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
         return null;
       },
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      userProbeRenderer,
-      apiSourceRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, userProbeRenderer, apiSourceRenderer]));
 
     render(
       <SchemaRenderer
@@ -278,7 +269,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
   });
 
   it('skips FieldFrame when frameWrap is false', () => {
-    const SchemaRenderer = createSchemaRenderer([wrapProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([wrapProbeRenderer]));
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -291,7 +282,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
   });
 
   it('uses group layout when frameWrap is group', () => {
-    const SchemaRenderer = createSchemaRenderer([wrapProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([wrapProbeRenderer]));
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -308,7 +299,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
       <NodeFrameWrapper
         templateNode={{
           type: 'wrap-probe',
-          component: { frameRootTag: 'div' },
+          component: { definition: { frameRootTag: 'div' } },
           schema: {
             type: 'wrap-probe',
             label: 'Schema label',
@@ -340,7 +331,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
       <NodeFrameWrapper
         templateNode={{
           type: 'tag-list',
-          component: { frameRootTag: 'div' },
+          component: { definition: { frameRootTag: 'div' } },
           schema: { type: 'tag-list', label: 'Tags' },
         } as any}
         definitionWrap
@@ -401,7 +392,7 @@ describe('createSchemaRenderer data sources and node identity', () => {
   });
 
   it('does not insert an extra wrapper for non-wrap nodes with cid', () => {
-    const SchemaRenderer = createSchemaRenderer([cidProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([cidProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"

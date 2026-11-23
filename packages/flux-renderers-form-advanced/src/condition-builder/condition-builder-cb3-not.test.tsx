@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env, formStateProbeRenderer } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { sanitizeNode } from './utils.js';
 import { renderGroup } from './__tests__/config-test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -19,9 +19,9 @@ installFormAdvancedTestHooks();
 // - `not` survives the sanitize / AMIS-conversion roundtrip.
 
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   formStateProbeRenderer,
 ];
 
@@ -32,7 +32,7 @@ function readFormValue(): unknown {
 describe('CB3: showNot on runtime-added groups', () => {
   it('a group added at runtime also shows a NOT toggle, and toggling it writes value.not on the new group', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -112,7 +112,7 @@ describe('CB3: not survives serialization roundtrip (sanitize + AMIS conversion)
 
   it('AMIS-format input with not:true is converted and rendered with the active NOT state (root + nested)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -157,7 +157,7 @@ describe('CB3: not survives serialization roundtrip (sanitize + AMIS conversion)
 
   it('write-back roundtrip: toggling NOT off removes the active state and writes not back through the form', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer

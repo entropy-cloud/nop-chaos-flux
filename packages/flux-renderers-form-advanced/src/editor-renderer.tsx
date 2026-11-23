@@ -7,25 +7,16 @@ import Image from '@tiptap/extension-image';
 import Highlight from '@tiptap/extension-highlight';
 import { Placeholder } from '@tiptap/extensions';
 import type { Extensions } from '@tiptap/core';
-import type { BaseSchema, RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
 import { sanitizeHtml } from '@nop-chaos/flux-renderers-content';
 /* Adjudication 01-04: form-advanced depends on content (sanitizeHtml) and form (formFieldRules, useFormFieldController, etc.) — architecturally expected extension-package couplings. Accept-and-annotate: shared primitives live here by design; extraction would create an artificial shared package with no other consumers. The former data leg (CrudColumnSchema/CrudSchema types) moved to devDependencies in plan 634 — non-test sources no longer import data. */
-import { useInputComponentHandle } from '@nop-chaos/flux-react';
+import { useInputComponentHandle, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { Button, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { formFieldRules, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
-import {
-  DEFAULT_EDITOR_TOOLBAR,
-  editorFieldRules,
-  resolveToolbarButtons,
-  type EditorSchema,
-} from './editor-schemas.js';
-import {
-  isSafeLinkUrl,
-  TOOLBAR_BUTTONS,
-  TOOLBAR_ICONS,
-  toolbarButtonTitle,
-} from './editor-toolbar-config.js';
+import { DEFAULT_EDITOR_TOOLBAR, editorFieldRules, resolveToolbarButtons, type EditorSchema } from './editor-schemas.js';
+import { isSafeLinkUrl, TOOLBAR_BUTTONS, TOOLBAR_ICONS, toolbarButtonTitle } from './editor-toolbar-config.js';
 
 export { isSafeLinkUrl };
 
@@ -33,12 +24,12 @@ const EDITOR_METHODS = ['clear', 'focus'] as const;
 
 const EDITOR_CAPABILITY_CONTRACTS = [
   {
-    handle: 'clear',
+    id: 'clear',
     displayName: 'Clear',
     description: 'Clear the rich-text value to an empty string.',
   },
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the rich-text editor.',
   },
@@ -359,12 +350,12 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
   );
 }
 
-export const editorRendererDefinition: RegisteredRendererDefinition = {
+export const editorRendererDefinition: RendererDefinition = {
   type: 'editor',
   displayName: 'Editor',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: EditorRenderer,
+  
   // Rich-text toolbar contains <button> controls: a <label> root would make
   // the first labelable descendant (the bold toolbar button) the label's
   // implicit control, so clicking the contenteditable forwards activation to
@@ -385,5 +376,7 @@ export const editorRendererDefinition: RegisteredRendererDefinition = {
   componentCapabilityContracts: EDITOR_CAPABILITY_CONTRACTS,
   wrap: true,
 };
+
+export const editorRendererBinding: RendererBinding = bindComponent(editorRendererDefinition, EditorRenderer);
 
 export { DEFAULT_EDITOR_TOOLBAR };

@@ -1,12 +1,11 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { t } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer, useCurrentFormState } from '@nop-chaos/flux-react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, useCurrentFormState, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { describe, expect, it } from 'vitest';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { baseEnv, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -19,7 +18,7 @@ function IconValueProbe(props: { name: string; testid: string }) {
   return <span data-testid={props.testid}>{typeof value === 'string' ? value : ''}</span>;
 }
 
-const iconValueProbeRenderer: RegisteredRendererDefinition = {
+const iconValueProbeRenderer: RendererBindingInput  = {
   type: 'icon-value-probe',
   component: (props) => (
     <IconValueProbe
@@ -30,12 +29,12 @@ const iconValueProbeRenderer: RegisteredRendererDefinition = {
 };
 
 function createTestRenderer() {
-  return createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
+  return createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
     iconValueProbeRenderer,
-  ]);
+  ]));
 }
 
 describe('icon-picker selection write-back and ARIA contract (P2-1/P2-3)', () => {

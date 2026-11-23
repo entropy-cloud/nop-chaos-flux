@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 
 describe('shape validation action and source diagnostics', () => {
@@ -12,7 +12,7 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports missing type field as invalid root', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     expect(compiler.validate?.({ label: 'test' } as any)).toEqual(
@@ -21,7 +21,7 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports empty type field', () => {
-    const renderer: RegisteredRendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
     expect(compiler.validate?.({ type: '' })).toEqual(
@@ -37,23 +37,19 @@ describe('shape validation action and source diagnostics', () => {
     );
   });
 
-  it('reports invalid region node', () => {
-    const renderer: RegisteredRendererDefinition = {
+  it('region with non-schema value falls through to the prop path without a region diagnostic (M1a merged region)', () => {
+    const renderer: RendererDefinition = {
       type: 'container',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     };
     const compiler = makeCompiler([renderer]);
 
-    expect(compiler.validate?.({ type: 'container', body: 42 })).toEqual(
-      expect.arrayContaining([expect.objectContaining({ code: 'invalid-region-node' })]),
-    );
+    expect(compiler.validate?.({ type: 'container', body: 42 })).toEqual([]);
   });
 
   it('reports invalid action shape', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -64,9 +60,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports action without action field', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -82,9 +77,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid action args', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -105,9 +99,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid dynamic-renderer loadAction shape through renderer validation', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'dynamic-renderer',
-      component: () => null,
       fields: [{ key: 'loadAction', kind: 'prop' }],
       schemaValidator({ schema, emit }) {
         const loadAction = schema.loadAction;
@@ -139,9 +132,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports non-array parallel in action', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -162,9 +154,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid onSettled action shape', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -186,9 +177,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid action when shape for when field', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -210,9 +200,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid preventDefault shape on action', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -235,9 +224,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid stopPropagation shape on action', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -260,9 +248,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('accepts valid boolean and expression forms for preventDefault and stopPropagation', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -286,9 +273,9 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid source shape', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'page',
-      component: () => null,
       fields: [{ key: 'data', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'data' } }],
     };
     const compiler = makeCompiler([renderer]);
@@ -304,9 +291,9 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid source action type', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'page',
-      component: () => null,
       fields: [{ key: 'data', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'data' } }],
     };
     const compiler = makeCompiler([renderer]);
@@ -322,9 +309,9 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('rejects dynamic structural data-source name and statusPath', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'page',
-      component: () => null,
       fields: [{ key: 'data', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'data' } }],
     };
     const compiler = makeCompiler([renderer]);
@@ -358,9 +345,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports invalid dependsOn entries', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'page',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -384,9 +370,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports non-array dependsOn', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'page',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -402,9 +387,9 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('deduplicates diagnostic entries', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'text',
-      component: () => null,
       fields: [
         { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
       ],
@@ -421,9 +406,9 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('respects maxIssues limit', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'text',
-      component: () => null,
       fields: [
         { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
       ],
@@ -441,9 +426,8 @@ describe('shape validation action and source diagnostics', () => {
   });
 
   it('reports renderer schemaValidator issues', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'validated',
-      component: () => null,
       schemaValidator({ emit }) {
         emit({
           code: 'invalid-property-shape',

@@ -1,10 +1,12 @@
 import React from 'react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import type { RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import type { DesignerConfig } from '@nop-chaos/flow-designer-core';
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { flowDesignerRendererDefinitions } from './index.js';
+import { createSchemaRenderer, type RendererBindingInput } from '@nop-chaos/flux-react';
+export type { RendererBindingInput } from '@nop-chaos/flux-react';
+import { flowDesignerRendererBindings } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 const flowDesignerMocks = vi.hoisted(() => ({
   createDesignerCoreMock: vi.fn(),
@@ -49,12 +51,12 @@ vi.mock('@nop-chaos/flow-designer-core', async () => {
   };
 });
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererBindingInput  = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: () => <section />,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -135,5 +137,5 @@ export function createRendererEnv(notify = vi.fn()): RendererEnv {
 }
 
 export function createDesignerPageSchemaRenderer() {
-  return createSchemaRenderer([pageRenderer, textRenderer, ...flowDesignerRendererDefinitions]);
+  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, ...flowDesignerRendererBindings]));
 }

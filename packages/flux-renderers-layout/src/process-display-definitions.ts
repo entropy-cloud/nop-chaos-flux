@@ -1,14 +1,16 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { StepsRenderer } from './steps-renderer.js';
 import { TimelineRenderer } from './timeline-renderer.js';
 
-export const stepsRendererDefinition: RegisteredRendererDefinition = {
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+export const stepsRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'steps',
   displayName: 'Steps',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: StepsRenderer,
-  fields: [
+    fields: [
     {
       key: 'items',
       kind: 'prop',
@@ -106,12 +108,15 @@ export const stepsRendererDefinition: RegisteredRendererDefinition = {
   ],
 };
 
-export const timelineRendererDefinition: RegisteredRendererDefinition = {
+export const stepsRendererBinding: RendererBinding = bindComponent(stepsRendererDefinition, StepsRenderer);
+
+export const timelineRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'timeline',
   displayName: 'Timeline',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: TimelineRenderer,
+  
   fields: [
     {
       key: 'items',
@@ -240,3 +245,5 @@ export const timelineRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const timelineRendererBinding: RendererBinding = bindComponent(timelineRendererDefinition, TimelineRenderer);

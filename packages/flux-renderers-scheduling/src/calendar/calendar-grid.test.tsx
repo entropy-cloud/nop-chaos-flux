@@ -4,7 +4,7 @@ import React from 'react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
-import { schedulingRendererDefinitions } from '../scheduling-renderer-definitions.js';
+import { schedulingRendererBindings } from '../scheduling-renderer-definitions.js';
 import { getSixWeekGrid, toISODateString } from './utils/calendar-date-utils.js';
 import { CalendarGridView } from './components/calendar-grid-view.js';
 
@@ -46,7 +46,7 @@ describe('CalendarGridView (L4.2)', () => {
 });
 
 describe('calendar monthShape grid (L4.2)', () => {
-  const SchemaRenderer = createSchemaRenderer(schedulingRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(schedulingRendererBindings);
   const env: RendererEnv = {
     fetcher: async function <T>() { return { status: 0, data: null as T }; },
     notify: () => undefined,

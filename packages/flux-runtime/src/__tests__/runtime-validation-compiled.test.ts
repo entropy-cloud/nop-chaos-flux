@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createRendererRegistry,
   type CompiledFormValidationModel,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   getCompiledValidationDependents,
   getCompiledValidationField,
   getCompiledValidationNode,
@@ -16,13 +16,13 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { formRenderer, inputRenderer, env, compiledRule } from './test-fixtures.js';
 
 describe('createRendererRuntime', () => {
   it('compiles validation nodes with array metadata', () => {
-    const arrayRenderer: RegisteredRendererDefinition = {
+    const arrayRenderer: RendererDefinition = {
       type: 'array-editor',
-      component: () => null,
       validation: {
         kind: 'field',
         valueKind: 'array',
@@ -35,7 +35,7 @@ describe('createRendererRuntime', () => {
       },
     };
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([formRenderer, inputRenderer, arrayRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(formRenderer, () => null), bindComponent(inputRenderer, () => null), bindComponent(arrayRenderer, () => null)])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });

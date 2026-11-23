@@ -3,10 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env } from './form-test-support.js';
 
-const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
 afterEach(() => cleanup());
 

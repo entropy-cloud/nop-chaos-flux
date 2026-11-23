@@ -8,6 +8,7 @@ import { FieldFrame } from './field-frame.js';
 import { EMPTY_FORM_STORE_STATE } from './form-state.js';
 import { NodeFrameWrapper } from './node-frame-wrapper.js';
 import { resolveFrameWrapMode } from './node-renderer-utils.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   env,
@@ -266,12 +267,7 @@ describe('renderer slot helpers', () => {
 
 describe('reactive meta and draggable dialogs', () => {
   it('re-evaluates disabled expression when form scope changes', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      probeButtonRenderer,
-      probeQueryInputRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, probeButtonRenderer, probeQueryInputRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -307,7 +303,7 @@ describe('reactive meta and draggable dialogs', () => {
   });
 
   it('re-evaluates disabled expression when page scope changes', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, probeButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, probeButtonRenderer]));
     const schema = {
       type: 'page',
       body: [{ type: 'probe-button', disabled: '${!ready}' }],
@@ -337,7 +333,7 @@ describe('reactive meta and draggable dialogs', () => {
   });
 
   it('renders dialog with drag handle around the title', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -370,7 +366,7 @@ describe('reactive meta and draggable dialogs', () => {
   });
 
   it('applies inline transform for draggable dialogs instead of Tailwind centering', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -401,7 +397,7 @@ describe('reactive meta and draggable dialogs', () => {
   });
 
   it('registers drag listeners on pointerdown and updates transform', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -431,7 +427,7 @@ describe('reactive meta and draggable dialogs', () => {
   });
 
   it('marks drawer host content with a data-slot instead of an internal nop drawer card class', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -466,7 +462,7 @@ describe('reactive meta and draggable dialogs', () => {
         <NodeFrameWrapper
           templateNode={{
             type: 'wrap-probe',
-            component: { frameRootTag: 'div' },
+            component: { definition: { frameRootTag: 'div' } },
             schema: { type: 'wrap-probe', frameWrap: false },
           } as any}
           definitionWrap={true}
@@ -494,7 +490,7 @@ describe('reactive meta and draggable dialogs', () => {
           <NodeFrameWrapper
             templateNode={{
               type: 'wrap-probe',
-              component: { frameRootTag: 'div', frameWrap: definitionFrameWrap },
+              component: { definition: { frameRootTag: 'div', frameWrap: definitionFrameWrap } },
               schema: authored === undefined ? { type: 'wrap-probe' } : { type: 'wrap-probe', frameWrap: authored },
             } as any}
             definitionWrap={true}
@@ -534,7 +530,7 @@ describe('reactive meta and draggable dialogs', () => {
           <NodeFrameWrapper
             templateNode={{
               type: 'wrap-probe',
-              component: { frameRootTag: 'div', frameWrap: definitionFrameWrap },
+              component: { definition: { frameRootTag: 'div', frameWrap: definitionFrameWrap } },
               schema: { type: 'wrap-probe' },
             } as any}
             definitionWrap={definitionWrap}
@@ -569,7 +565,7 @@ describe('reactive meta and draggable dialogs', () => {
         <NodeFrameWrapper
           templateNode={{
             type: 'wrap-probe',
-            component: { frameRootTag: 'div' },
+            component: { definition: { frameRootTag: 'div' } },
             schema: {
               type: 'wrap-probe',
               frameWrap: true,
@@ -622,7 +618,7 @@ describe('reactive meta and draggable dialogs', () => {
         <NodeFrameWrapper
           templateNode={{
             type: 'wrap-probe',
-            component: { frameRootTag: 'div' },
+            component: { definition: { frameRootTag: 'div' } },
             schema: { type: 'wrap-probe', frameWrap: true },
           } as any}
           definitionWrap={true}

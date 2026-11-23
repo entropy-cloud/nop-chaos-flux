@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env as baseEnv } from './test-fixtures.js';
 
 describe('action error notification chain propagation', () => {
@@ -9,7 +10,7 @@ describe('action error notification chain propagation', () => {
   it('propagates ajax error through the action chain and notifies env.notify', async () => {
     const notify = vi.fn();
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env: {
         ...baseEnv,
         fetcher: async () => ({ status: 403, data: { message: 'Forbidden' } }),

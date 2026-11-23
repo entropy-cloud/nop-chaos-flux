@@ -1,6 +1,5 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from './schema-renderer.js';
 import {
@@ -14,6 +13,7 @@ import {
 import { env, pageRenderer, sharedFormulaCompiler } from './test-support-core.js';
 import { useCurrentActionScope } from './hooks.js';
 
+import { toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 describe('createSchemaRenderer import scope boundaries', () => {
   it('creates an import-owned action scope without depending on renderer actionScopePolicy', async () => {
     const importLoader = {
@@ -28,7 +28,7 @@ describe('createSchemaRenderer import scope boundaries', () => {
       })),
     };
     const actionScopeIds: string[] = [];
-    const actionScopeProbeRenderer: RegisteredRendererDefinition = {
+    const actionScopeProbeRenderer: RendererBindingInput = {
       type: 'action-scope-probe',
       component: function ActionScopeProbe(props: any) {
         const actionScope = useCurrentActionScope();
@@ -43,11 +43,7 @@ describe('createSchemaRenderer import scope boundaries', () => {
       },
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      actionScopeProbeRenderer,
-      dispatchProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, actionScopeProbeRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -103,13 +99,7 @@ describe('createSchemaRenderer import scope boundaries', () => {
     const dispatchCaptureRenderer = createDispatchCaptureRenderer((dispatch) => {
       retainedDispatch = dispatch;
     });
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      toggleHostRenderer,
-      scopedHostRenderer,
-      dispatchCaptureRenderer,
-      dispatchProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, toggleHostRenderer, scopedHostRenderer, dispatchCaptureRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -166,13 +156,7 @@ describe('createSchemaRenderer import scope boundaries', () => {
   });
 
   it('prefers nested action scopes and component registries over parent providers', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      scopedHostRenderer,
-      namespaceProviderRenderer,
-      componentHandleProviderRenderer,
-      dispatchProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, scopedHostRenderer, namespaceProviderRenderer, componentHandleProviderRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -250,14 +234,7 @@ describe('createSchemaRenderer import scope boundaries', () => {
     const dispatchCaptureRenderer = createDispatchCaptureRenderer((dispatch) => {
       retainedDispatch = dispatch;
     });
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      toggleHostRenderer,
-      scopedHostRenderer,
-      namespaceProviderRenderer,
-      componentHandleProviderRenderer,
-      dispatchCaptureRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, toggleHostRenderer, scopedHostRenderer, namespaceProviderRenderer, componentHandleProviderRenderer, dispatchCaptureRenderer]));
 
     render(
       <SchemaRenderer

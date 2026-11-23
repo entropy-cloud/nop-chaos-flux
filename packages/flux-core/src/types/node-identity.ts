@@ -86,7 +86,6 @@ export type ScopePlan =
       record?: string;
     };
 
-export type RegistryPlan = Readonly<Record<string, unknown>>;
 export type ValidationPlan = import('./validation.js').CompiledFormValidationModel;
 export type RuntimeProgramState<T = unknown> = RuntimeValueState<T>;
 
@@ -167,7 +166,6 @@ export interface TemplateNode<S extends BaseSchema = BaseSchema> {
   readonly classAliasesPlan?: TemplateClassAliasesPlan;
   readonly importsPlan?: TemplateImportsPlan;
   readonly scopePlan: ScopePlan;
-  readonly registryPlan?: RegistryPlan;
   readonly validationPlan?: ValidationPlan;
   readonly validationOwnerPlan?: import('./validation.js').ValidationOwnerPlan;
   readonly sourcePropKeys: readonly string[];

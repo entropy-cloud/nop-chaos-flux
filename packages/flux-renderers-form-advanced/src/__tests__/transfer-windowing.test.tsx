@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formulaCompiler } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { TRANSFER_PANE_VIRTUAL_THRESHOLD } from '../transfer-renderer.js';
 
 // plan 2026-09-29-6 Phase 3: transfer pane windowing above the threshold,
@@ -50,11 +50,11 @@ function makeOptions(n: number) {
 }
 
 function renderTransfer(options: unknown[], value: string[] = []) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
-  ]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
+  ]));
   render(
     <SchemaRenderer
       schemaUrl="test://transfer-windowing"

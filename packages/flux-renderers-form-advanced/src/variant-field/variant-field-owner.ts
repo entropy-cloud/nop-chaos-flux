@@ -7,11 +7,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import type { VariantFieldSchema } from '../composite-field/composite-schemas.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
-import {
-  collectNamedChildPaths,
-  collectNamedChildPathsFromTemplateNode,
-  type VariantResolvedOption,
-} from './variant-field-helpers.js';
+import { collectNamedChildPaths, collectNamedChildPathsFromTemplateNode, type VariantResolvedOption } from './variant-field-helpers.js';
 import { createVariantFormProxy, createVariantScope } from './variant-field-runtime.js';
 
 interface UseVariantFieldOwnersInput {

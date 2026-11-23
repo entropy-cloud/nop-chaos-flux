@@ -5,6 +5,7 @@ import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env, textRenderer } from '../test-support-core.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 // Characterization pins for the StrictMode-deferred-dispose skeleton in
 // SchemaRenderer (CX-8 plan 586, draft review m2/m4): StrictMode double-invoke
 // timing, zero extra dispose on unrelated prop churn, one-sided ownership gate
@@ -26,7 +27,7 @@ function lastNonNull(calls: unknown[]): any {
 describe('SchemaRenderer deferred dispose (characterization)', () => {
   it('keeps the StrictMode remount simulation from disposing the runtime, and disposes exactly once on real unmount', async () => {
     const onRuntimeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { unmount } = render(
       <React.StrictMode>
         <SchemaRenderer
@@ -56,7 +57,7 @@ describe('SchemaRenderer deferred dispose (characterization)', () => {
   it('keeps the runtime and its scopes when only unrelated props change (no extra dispose)', async () => {
     const onRuntimeChange = vi.fn();
     const formulaCompiler = createFormulaCompiler();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { rerender } = render(
       <SchemaRenderer
         schemaUrl="test://schema-renderer-deferred-dispose-stable"
@@ -93,7 +94,7 @@ describe('SchemaRenderer deferred dispose (characterization)', () => {
     const providedRegistry = { id: 'provided-component-registry', dispose: vi.fn() };
     const onComponentRegistryChange = vi.fn();
     const formulaCompiler = createFormulaCompiler();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { rerender, unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema-renderer-registry-swap"
@@ -145,7 +146,7 @@ describe('SchemaRenderer deferred dispose (characterization)', () => {
     const onRuntimeChange = vi.fn();
     const onActionScopeChange = vi.fn();
     const formulaCompiler = createFormulaCompiler();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { rerender, unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema-renderer-scope-swap-gate"

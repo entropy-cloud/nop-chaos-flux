@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import type { RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { useScopeSelector } from '@nop-chaos/flux-react';
+import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
+export type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { createAiSchemaRenderer } from '../../__tests__/ai-test-support.js';
 import { AiChatRenderer } from '../ai-chat.js';
 import { createMessageEngine } from '../../engine/create-engine.js';
@@ -43,7 +44,7 @@ function MessagesProbe(): React.ReactElement {
   return <span data-testid="messages-probe" />;
 }
 
-export const messagesProbe: RegisteredRendererDefinition = {
+export const messagesProbe: RendererBindingInput  = {
   type: 'messages-probe',
   component: MessagesProbe,
 };
@@ -77,7 +78,7 @@ function SpyAiChat(props: RendererComponentProps<AiChatSchema>): React.ReactElem
   return <Chat {...props} events={wrappedEvents} />;
 }
 
-export const spyChat: RegisteredRendererDefinition = {
+export const spyChat: RendererBindingInput  = {
   type: 'spy-ai-chat',
   component: SpyAiChat,
 };

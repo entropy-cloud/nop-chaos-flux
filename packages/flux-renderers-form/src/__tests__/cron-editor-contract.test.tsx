@@ -17,7 +17,7 @@ describe('cron-editor definition 契约（五点）', () => {
     expect(Object.keys(resolveRendererPropContracts(definition!))).toEqual(
       expect.arrayContaining(['mode', 'showPreview', 'previewCount', 'clearable'])
     );
-    const handles = (definition!.componentCapabilityContracts ?? []).map((c) => c.handle);
+    const handles = (definition!.componentCapabilityContracts ?? []).map((c) => c.id);
     expect(handles).toEqual(['clear', 'reset', 'focus']);
   });
 

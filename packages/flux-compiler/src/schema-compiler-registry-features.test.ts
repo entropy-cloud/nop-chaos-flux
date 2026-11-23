@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type {
-  RegisteredRendererDefinition,
+  RendererDefinition,
   RendererFieldContract,
 } from '@nop-chaos/flux-core';
 import {
@@ -14,7 +14,7 @@ const tableColumnsContract: RendererFieldContract = {
     item: {
       kind: 'schema-definition',
       fieldRules: {
-        label: { kind: 'value-or-region', regionKey: 'labelRegionKey' },
+        label: { kind: 'region', regionKey: 'labelRegionKey' },
         buttons: {
           kind: 'region',
           regionKey: 'buttonsRegionKey',
@@ -71,16 +71,14 @@ describe('createSchemaCompiler', () => {
   });
 
   it('extracts table operation buttons into compiled regions', () => {
-    const tableRenderer: RegisteredRendererDefinition = {
+    const tableRenderer: RendererDefinition = {
       type: 'table',
-      component: () => null,
       fields: [
         { key: 'columns', kind: 'prop', contract: tableColumnsContract },
       ],
     };
-    const buttonRenderer: RegisteredRendererDefinition = {
+    const buttonRenderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
     };
     const compiler = createTestCompiler([tableRenderer, buttonRenderer]);
 
@@ -102,16 +100,14 @@ describe('createSchemaCompiler', () => {
   });
 
   it('extracts table column label fragments into compiled regions', () => {
-    const tableRenderer: RegisteredRendererDefinition = {
+    const tableRenderer: RendererDefinition = {
       type: 'table',
-      component: () => null,
       fields: [
         { key: 'columns', kind: 'prop', contract: tableColumnsContract },
       ],
     };
-    const textRendererLocal: RegisteredRendererDefinition = {
+    const textRendererLocal: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const compiler = createTestCompiler([tableRenderer, textRendererLocal]);
 
@@ -132,16 +128,14 @@ describe('createSchemaCompiler', () => {
   });
 
   it('extracts table column cell fragments into compiled regions', () => {
-    const tableRenderer: RegisteredRendererDefinition = {
+    const tableRenderer: RendererDefinition = {
       type: 'table',
-      component: () => null,
       fields: [
         { key: 'columns', kind: 'prop', contract: tableColumnsContract },
       ],
     };
-    const textRendererLocal: RegisteredRendererDefinition = {
+    const textRendererLocal: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const compiler = createTestCompiler([tableRenderer, textRendererLocal]);
 
@@ -163,16 +157,14 @@ describe('createSchemaCompiler', () => {
   });
 
   it('extracts deep-field nested regions without requiring a custom normalizer', () => {
-    const variantFieldRenderer: RegisteredRendererDefinition = {
+    const variantFieldRenderer: RendererDefinition = {
       type: 'variant-field',
-      component: () => null,
       fields: [
         { key: 'variants', kind: 'prop', contract: variantFieldVariantsContract },
       ],
     };
-    const textRendererLocal: RegisteredRendererDefinition = {
+    const textRendererLocal: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const compiler = createTestCompiler([variantFieldRenderer, textRendererLocal]);
 
@@ -197,17 +189,15 @@ describe('createSchemaCompiler', () => {
   });
 
   it('treats table empty as a plain prop or compiled region based on field metadata', () => {
-    const tableRenderer: RegisteredRendererDefinition = {
+    const tableRenderer: RendererDefinition = {
       type: 'table',
-      component: () => null,
       fields: [
-        { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+        { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
         { key: 'columns', kind: 'prop', contract: tableColumnsContract },
       ],
     };
-    const textRendererLocal: RegisteredRendererDefinition = {
+    const textRendererLocal: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const compiler = createTestCompiler([tableRenderer, textRendererLocal]);
 

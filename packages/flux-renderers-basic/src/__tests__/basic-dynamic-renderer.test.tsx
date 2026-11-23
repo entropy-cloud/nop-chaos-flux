@@ -291,7 +291,7 @@ describe('basicRendererDefinitions dynamic-renderer autoLoad + component:refresh
   it('publishes autoLoad as a boolean prop field and refresh as a capability contract', () => {
     const dynamicRenderer = basicRendererDefinitions.find((definition) => definition.type === 'dynamic-renderer');
     expect(dynamicRenderer?.fields?.find((field) => field.key === 'autoLoad')?.valueType).toBe('boolean');
-    expect(dynamicRenderer?.componentCapabilityContracts?.map((contract) => contract.handle)).toEqual(['refresh']);
+    expect(dynamicRenderer?.componentCapabilityContracts?.map((contract) => contract.id)).toEqual(['refresh']);
   });
 
   it('autoload-false-no-fire: autoLoad:false skips fetcher on mount and shows body region without spinner', () => {

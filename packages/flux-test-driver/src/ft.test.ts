@@ -94,3 +94,64 @@ describe('buildFtGlobal', () => {
     expect(await ft.evaluate('1 + 1')).toBe(2);
   });
 });
+
+describe('special bridges (E3 wave 12): addInitScript / grantPermissions / waitForDownload', () => {
+  type BridgeFn = (method: string, params: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  function installBridge(fn: BridgeFn): { calls: Array<{ method: string; params: Record<string, unknown> }> } {
+    const calls: Array<{ method: string; params: Record<string, unknown> }> = [];
+    (globalThis as { __fluxTestRealInput?: BridgeFn }).__fluxTestRealInput = async (method, params) => {
+      calls.push({ method, params });
+      return fn(method, params);
+    };
+    return { calls };
+  }
+  function removeBridge(): void {
+    delete (globalThis as { __fluxTestRealInput?: BridgeFn }).__fluxTestRealInput;
+  }
+
+  it('throws without the gateway bridge', async () => {
+    removeBridge();
+    const ft = buildFtGlobal(() => makeApi());
+    await expect(ft.addInitScript('x')).rejects.toThrow(/addInitScript: real-input bridge unavailable/);
+    await expect(ft.grantPermissions(['clipboard-read'])).rejects.toThrow(/grantPermissions: real-input bridge unavailable/);
+    await expect(ft.waitForDownload()).rejects.toThrow(/waitForDownload: real-input bridge unavailable/);
+  });
+
+  it('addInitScript relays registration then evaluates immediately (adjudicated post-boot semantics)', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    const evaluated: string[] = [];
+    Object.assign(ft, { evaluate: async (expr: string) => { evaluated.push(expr); return undefined; } });
+    await ft.addInitScript('window.__hook = 1');
+    expect(calls).toEqual([{ method: 'bridge.addInitScript', params: { source: 'window.__hook = 1' } }]);
+    expect(evaluated).toEqual(['window.__hook = 1']);
+    removeBridge();
+  });
+
+  it('grantPermissions relays permissions to bridge.grantPermissions', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    await ft.grantPermissions(['clipboard-read', 'clipboard-write']);
+    expect(calls).toEqual([{ method: 'bridge.grantPermissions', params: { permissions: ['clipboard-read', 'clipboard-write'] } }]);
+    removeBridge();
+  });
+
+  it('waitForDownload arms first, runs trigger, then returns suggestedFilename', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async (method) => {
+      if (method === 'bridge.waitForDownload') {
+        // discriminative: the trigger must already have run when the wait resolves
+        expect(calls.some((entry) => entry.method === 'bridge.trigger.ran')).toBe(true);
+        return { suggestedFilename: 'export-7.csv' };
+      }
+      return { ok: true };
+    });
+    const download = await ft.waitForDownload(() => {
+      calls.push({ method: 'bridge.trigger.ran', params: {} });
+    });
+    expect(download.suggestedFilename).toBe('export-7.csv');
+    expect(calls[0].method).toBe('bridge.armDownload');
+    expect(calls.at(-1)!.method).toBe('bridge.waitForDownload');
+    removeBridge();
+  });
+});

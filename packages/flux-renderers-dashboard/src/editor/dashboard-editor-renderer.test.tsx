@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import {
   createDashboardSchemaRenderer,
   createSpiedEditorDefinition,
   env,
   formulaCompiler,
+  type RendererBindingInput
 } from '../test-support.js';
 
 afterEach(() => {
@@ -354,7 +354,7 @@ describe('DashboardEditorRenderer arrow-key navigation (A2)', () => {
   });
 
   it('ignores Arrow keys while focus is inside an input (early exit branch)', () => {
-    const inputPanelRenderer: RegisteredRendererDefinition = {
+    const inputPanelRenderer: RendererBindingInput  = {
       type: 'input-panel',
       component: () => <input data-testid="panel-input" defaultValue="" readOnly />,
     };

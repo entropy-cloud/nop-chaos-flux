@@ -194,6 +194,12 @@ export interface FtGlobal {
   keyboard: KeyboardApi;
   mouse: MouseApi;
   setViewportSize(width: number, height: number): Promise<void>;
+  /** Register a script to run before any page script on future navigations (bounce pattern: register → ft.goto). */
+  addInitScript(source: string): Promise<void>;
+  /** Grant browser permissions (Playwright names accepted: clipboard-read/clipboard-write via gateway CDP bridge). */
+  grantPermissions(permissions: string[]): Promise<void>;
+  /** Arm the download bridge, run `trigger`, then await the download's suggestedFilename. */
+  waitForDownload(trigger?: () => Promise<void> | void): Promise<{ suggestedFilename: string }>;
   /** Kernel-tracked page errors (white-box: stricter than console error capture). */
   errors(): Array<{ kind: string; message: string }>;
   readonly kernel: { attached: boolean; controllerId?: string; sessionId?: string };

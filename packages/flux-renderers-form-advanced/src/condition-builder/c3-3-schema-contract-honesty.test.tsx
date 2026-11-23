@@ -4,11 +4,11 @@ import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env, formStateProbeRenderer, scopeStateProbeRenderer } from '../test-support.js';
-import { formAdvancedRendererDefinitions, conditionBuilderRendererDefinition } from '../index.js';
+import { formAdvancedRendererBindings, conditionBuilderRendererBinding } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -89,7 +89,7 @@ function parseInterfaceKeys(interfaceName: string): string[] {
 }
 
 function registeredDefinitionKeys(): string[] {
-  return (conditionBuilderRendererDefinition.fields ?? [])
+  return (conditionBuilderRendererBinding.definition.fields ?? [])
     .flatMap((field) => (field.key ? [field.key] : []));
 }
 
@@ -139,13 +139,13 @@ describe('C3.3 condition-builder schema contract honesty (P1-3)', () => {
 
   it('full-props schema renders without crashing (registered-prop coverage fixture)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       formStateProbeRenderer,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

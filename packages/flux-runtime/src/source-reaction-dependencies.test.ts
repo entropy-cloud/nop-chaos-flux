@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   createRendererRegistry,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   type RendererEnv,
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { compileDataSource, compileReaction } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from './index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererDefinition = {
   type: 'text',
-  component: () => null,
 };
 
 const env: RendererEnv = {
@@ -26,7 +26,7 @@ const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
 describe('explicit dependency roots', () => {
   it('uses explicit dependsOn roots for formula sources instead of runtime-collected fallback', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });

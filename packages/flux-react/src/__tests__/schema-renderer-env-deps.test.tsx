@@ -5,6 +5,7 @@ import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env as baseEnv, textRenderer } from '../test-support-core.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 function makeImportLoader(): ImportedLibraryLoader {
   return {
     load: vi.fn(async () => ({} as ImportedLibraryModule)),
@@ -28,7 +29,7 @@ describe('SchemaRenderer root compile env dependencies', () => {
     const importLoader = makeImportLoader();
     const resolveImportUrl = vi.fn((url: string) => url);
     const onRuntimeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     const { rerender } = render(
       <SchemaRenderer
@@ -62,7 +63,7 @@ describe('SchemaRenderer root compile env dependencies', () => {
   it('recompiles when the importLoader identity changes (late injection included)', async () => {
     const resolveImportUrl = vi.fn((url: string) => url);
     const onRuntimeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     const initialImportLoader = makeImportLoader();
     const { rerender } = render(

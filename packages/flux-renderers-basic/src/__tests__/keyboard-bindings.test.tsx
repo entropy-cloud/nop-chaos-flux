@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, act } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
 
-const inputProbeRenderer: RegisteredRendererDefinition = {
+const inputProbeRenderer: RendererBindingInput  = {
   type: 'keyboard-input-probe',
   component: () => <input name="note" data-testid="note-input" readOnly />,
   fields: [],

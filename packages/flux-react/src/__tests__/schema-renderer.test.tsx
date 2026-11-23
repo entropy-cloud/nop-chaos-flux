@@ -8,6 +8,7 @@ import * as fluxRuntime from '@nop-chaos/flux-runtime';
 import { createExpressionCompiler } from '../test-support-probes.js';
 import { env, eventTextRenderer, pageRenderer, textRenderer } from '../test-support-core.js';
 
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -17,7 +18,7 @@ afterEach(() => {
 describe('SchemaRenderer callbacks', () => {
   it('calls onRuntimeChange on mount and null on unmount', async () => {
     const onRuntimeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -38,7 +39,7 @@ describe('SchemaRenderer callbacks', () => {
 
   it('calls onComponentRegistryChange on mount and null on unmount', async () => {
     const onComponentRegistryChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -59,7 +60,7 @@ describe('SchemaRenderer callbacks', () => {
 
   it('calls onActionScopeChange on mount and null on unmount', async () => {
     const onActionScopeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -81,7 +82,7 @@ describe('SchemaRenderer callbacks', () => {
   it('releases owned root action scopes on unmount', async () => {
     const onRuntimeChange = vi.fn();
     const onActionScopeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -118,7 +119,7 @@ describe('SchemaRenderer callbacks', () => {
     } as any;
     const onRuntimeChange = vi.fn();
     const onActionScopeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { rerender } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -158,7 +159,7 @@ describe('SchemaRenderer callbacks', () => {
 
 describe('SchemaRenderer data update', () => {
   it('updates page data when data prop changes', async () => {
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { rerender } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -189,15 +190,15 @@ describe('SchemaRenderer import preparation', () => {
   it('fails fast on strict schema diagnostics in automated test environments', () => {
     (globalThis as Record<string, unknown>).__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ = true;
 
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       eventTextRenderer,
       {
         type: 'form',
         component: () => null,
-        componentCapabilityContracts: [{ handle: 'submit', displayName: 'Submit' }],
+        componentCapabilityContracts: [{ id: 'submit', displayName: 'Submit' }],
       },
       pageRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -224,15 +225,15 @@ describe('SchemaRenderer import preparation', () => {
     );
 
     const compiler = createSchemaCompiler({
-      registry: createRendererRegistry([
+      registry: installBindings(createRendererRegistry(), toRendererBindings([
         eventTextRenderer,
         pageRenderer,
         {
           type: 'form',
           component: () => null,
-          componentCapabilityContracts: [{ handle: 'submit', displayName: 'Submit' }],
+          componentCapabilityContracts: [{ id: 'submit', displayName: 'Submit' }],
         },
-      ]),
+      ])),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 
@@ -270,7 +271,7 @@ describe('SchemaRenderer import preparation', () => {
       }),
     };
 
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -343,7 +344,7 @@ describe('SchemaRenderer import preparation', () => {
       });
 
     try {
-      const SchemaRenderer = createSchemaRenderer([textRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
       const { rerender } = render(
         <SchemaRenderer
           schemaUrl="test://schema-a.json"
@@ -406,7 +407,7 @@ describe('SchemaRenderer import preparation', () => {
       });
 
     try {
-      const SchemaRenderer = createSchemaRenderer([textRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
       const { rerender } = render(
         <SchemaRenderer
           schemaUrl="test://schema-a.json"
@@ -444,7 +445,7 @@ describe('SchemaRenderer import preparation', () => {
 
 describe('SchemaRenderer null rendering', () => {
   it('renders nothing for null compiled root (compilation in progress)', () => {
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -470,7 +471,7 @@ describe('SchemaRenderer null rendering', () => {
       });
 
     try {
-      const SchemaRenderer = createSchemaRenderer([textRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
       render(
         <SchemaRenderer
           schemaUrl="test://schema-compile-error.json"
@@ -493,7 +494,7 @@ describe('SchemaRenderer null rendering', () => {
 describe('SchemaRenderer page modalContainer', () => {
   it('sets modalContainer on page runtime from schema', async () => {
     const onRuntimeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"

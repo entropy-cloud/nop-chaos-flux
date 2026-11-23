@@ -1,6 +1,8 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { ResizableRenderer } from './resizable-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * Capability contracts for collapsible resizable panels: `component:collapse` /
  * `component:expand` / `component:toggle` actions with `componentId` equal to a
@@ -9,31 +11,31 @@ import { ResizableRenderer } from './resizable-renderer.js';
  */
 const resizablePanelCapabilityContracts = [
   {
-    handle: 'collapse',
+    id: 'collapse',
     displayName: 'Collapse',
     description:
       'Collapse the resizable panel to its collapsedSize. No-op when already collapsed; returns { ok: true, skipped: true } in that case.',
   },
   {
-    handle: 'expand',
+    id: 'expand',
     displayName: 'Expand',
     description:
       'Expand a collapsed resizable panel back to its most recent size. No-op when already expanded; returns { ok: true, skipped: true } in that case.',
   },
   {
-    handle: 'toggle',
+    id: 'toggle',
     displayName: 'Toggle',
     description: 'Toggle the resizable panel between collapsed and expanded states.',
   },
 ] as const;
 
-export const resizableRendererDefinition: RegisteredRendererDefinition = {
+export const resizableRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'resizable',
   displayName: 'Resizable',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: ResizableRenderer,
-  componentCapabilityContracts: resizablePanelCapabilityContracts,
+    componentCapabilityContracts: resizablePanelCapabilityContracts,
   fields: [
     {
       key: 'direction',
@@ -97,4 +99,6 @@ export const resizableRendererDefinition: RegisteredRendererDefinition = {
     panels: [{ key: 'left', defaultSize: 30 }, { key: 'right' }],
   },
 };
+
+export const resizableRendererBinding: RendererBinding = bindComponent(resizableRendererDefinition, ResizableRenderer);
 

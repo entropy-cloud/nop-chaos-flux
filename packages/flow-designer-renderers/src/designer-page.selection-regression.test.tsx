@@ -10,7 +10,8 @@ import {
   formulaCompiler,
   installFlowDesignerTestHooks,
 } from './index-test-support.js';
-import { flowDesignerRendererDefinitions } from './index.js';
+import { flowDesignerRendererBindings } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 installFlowDesignerTestHooks();
 
@@ -30,11 +31,11 @@ const actionButtonRenderer = {
 // onSelectionChange 滞后回声——本用例锁定该行为。
 describe('DesignerPageRenderer selection sync regression', () => {
   it('external selectNode/selectEdge commands do not trigger a selection update storm', async () => {
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...basicTestRendererDefinitions,
-      ...flowDesignerRendererDefinitions,
+      ...flowDesignerRendererBindings,
       actionButtonRenderer,
-    ]);
+    ]));
 
     const { container, getByRole } = render(
       <SchemaRenderer

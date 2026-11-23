@@ -4,42 +4,21 @@ import type {
   BaseSchema,
   CompiledRuntimeValue,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   ValidationRule,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
 import { getIn, isRecord } from '@nop-chaos/flux-core';
-import {
-  useCurrentForm,
-  useCurrentFormState,
-  useCurrentValidationScope,
-  useInputComponentHandle,
-  useRenderScope,
-  useRendererEnv,
-  useSchemaProps,
-  useScopeSelector,
-  PickerRuntimeContext,
-} from '@nop-chaos/flux-react';
+import { useCurrentForm, useCurrentFormState, useCurrentValidationScope, useInputComponentHandle, useRenderScope, useRendererEnv, useSchemaProps, useScopeSelector, PickerRuntimeContext, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn } from '@nop-chaos/ui';
 import { XIcon } from 'lucide-react';
 import type { PickerSchema } from './composite-field/composite-schemas.js';
 import { resolveSelectedLabel } from './option-normalize.js';
-import {
-  formFieldRules,
-  useFieldPresentation,
-} from '@nop-chaos/flux-renderers-form';
-import {
-  PICKER_ROWS_STATE_PATH,
-  PICKER_SELECTION_STATE_PATH,
-} from './picker-state.js';
-import {
-  normalizeFieldValues,
-  type PickerValue,
-  extractRowsFromActionResult,
-  mapSelectionRows,
-  selectionToRowKeys,
-} from './picker-helpers.js';
+import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import { PICKER_ROWS_STATE_PATH, PICKER_SELECTION_STATE_PATH } from './picker-state.js';
+import { normalizeFieldValues, type PickerValue, extractRowsFromActionResult, mapSelectionRows, selectionToRowKeys } from './picker-helpers.js';
 import { PickerDropdown } from './picker-dropdown.js';
 
 /**
@@ -598,21 +577,22 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   );
 }
 
-export const pickerRendererDefinition: RegisteredRendererDefinition = {
+export const pickerRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'picker',
   displayName: 'Picker',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: PickerRenderer,
+  
   wrap: true,
   componentCapabilityContracts: [
     {
-      handle: 'open',
+      id: 'open',
       displayName: 'Open',
       description: 'Open the picker popup (registered via useInputComponentHandle).',
     },
     {
-      handle: 'clear',
+      id: 'clear',
       displayName: 'Clear',
       description: 'Clear the committed picker value (registered via useInputComponentHandle).',
     },
@@ -668,3 +648,5 @@ export const pickerRendererDefinition: RegisteredRendererDefinition = {
   },
   frameRootTag: 'div',
 };
+
+export const pickerRendererBinding: RendererBinding = bindComponent(pickerRendererDefinition, PickerRenderer);

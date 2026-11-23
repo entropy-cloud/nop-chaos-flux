@@ -1,13 +1,11 @@
-import type { ExecutableApiRequest, SchemaRendererProps } from '@nop-chaos/flux-core';
+import type { ExecutableApiRequest, RendererRegistry, SchemaRendererProps } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { ensureRendererComponent } from './auto-renderer.js';
-import type { RendererDefinition } from './react-contracts.js';
+import { installBindings } from './renderer-binding.js';
+import type { RendererBinding } from './react-contracts.js';
 
-export function createDefaultRegistry(definitions: RendererDefinition[] = []) {
+export function createDefaultRegistry(bindings: RendererBinding[] = []): RendererRegistry {
   const registry = createRendererRegistry();
-  for (const raw of definitions) {
-    registry.register(ensureRendererComponent(raw));
-  }
+  installBindings(registry, bindings);
   return registry;
 }
 

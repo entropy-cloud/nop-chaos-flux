@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { xlangDebugEditorRendererDefinition } from '@nop-chaos/flux-xlang-debug/definitions';
+import { resolveRendererComponent } from '@nop-chaos/flux-react';
 import {
   FLUX_ROOT_CLASS,
   createDefaultFluxEnv,
@@ -62,7 +63,7 @@ describe('@nop-chaos/flux public entry contract', () => {
     // 懒边界：definition/fields 同步可见，组件为 createLazyRendererComponent 包装
     expect(definition?.fields?.map((f) => f.key)).toEqual(['sourcePath', 'serverUrl', 'initialSource']);
     // registry 契约：同 definition 对象重复注册不抛（幂等）——以轻子路径导出的
-    // RegisteredRendererDefinition 原对象为准（get() 的宽类型不带 sourcePackage 面）
+    // RendererDefinition 原对象为准（get() 的宽类型不带 sourcePackage 面）
     expect(() => registry.register(xlangDebugEditorRendererDefinition)).not.toThrow();
   });
 
@@ -71,7 +72,7 @@ describe('@nop-chaos/flux public entry contract', () => {
     const definition: RendererDefinition | undefined = registry.get('page');
 
     expect(definition?.type).toBe('page');
-    expect(typeof definition?.component).toBe('function');
+    expect(typeof resolveRendererComponent(definition!)).toBe('function');
   });
 
   it('ships narrowed public type declarations for env and registry bridges', () => {

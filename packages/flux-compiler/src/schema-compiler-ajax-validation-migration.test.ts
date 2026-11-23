@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererDefinition = {
   type: 'button',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-const dataSourceRenderer: RegisteredRendererDefinition = {
+const dataSourceRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'data-source',
-  component: () => null,
   compilation: {
     artifacts: ['data-source'],
   },
@@ -20,13 +19,13 @@ const dataSourceRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-const sourceCarrierRenderer: RegisteredRendererDefinition = {
+const sourceCarrierRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'page',
-  component: () => null,
   fields: [{ key: 'data', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'data' } }],
 };
 
-function validateAjaxClick(onClick: unknown, renderer: RegisteredRendererDefinition = buttonRenderer) {
+function validateAjaxClick(onClick: unknown, renderer: RendererDefinition = buttonRenderer) {
   const compiler = makeCompiler([renderer]);
   return compiler.validate?.({ type: renderer.type, onClick } as never) ?? [];
 }

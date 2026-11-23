@@ -1,13 +1,12 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { useCurrentFormState } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { describe, expect, it } from 'vitest';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { keyValueRendererDefinition } from '.././key-value.js';
+import { formAdvancedRendererBindings } from '../index.js';
+import { keyValueRendererBinding } from '.././key-value.js';
 import { keyValueRowPropsEqual, type KeyValueRowProps } from '.././key-value-row.js';
 import { baseEnv, formulaCompiler } from '.././test-support.js';
 import { installFormAdvancedTestHooks } from '.././test-support.js';
@@ -26,7 +25,7 @@ function FormValueProbeRenderer(props: { name: string; testid: string }) {
   return <span data-testid={props.testid}>{JSON.stringify(value)}</span>;
 }
 
-const formValueProbeRenderer: RegisteredRendererDefinition = {
+const formValueProbeRenderer: RendererBindingInput  = {
   type: 'form-key-value-probe',
   component: (props) => (
     <FormValueProbeRenderer
@@ -39,11 +38,11 @@ const formValueProbeRenderer: RegisteredRendererDefinition = {
 describe('key-value renderer', () => {
   it('updates page-scope values when used outside a form', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -80,12 +79,12 @@ describe('key-value renderer', () => {
 
   it('validates child key-value rows and supports add/remove operations in a form', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       formValueProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -136,11 +135,11 @@ describe('key-value renderer', () => {
 
   it('restores focus to the next remove button after deletion', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -176,7 +175,7 @@ describe('key-value renderer', () => {
   });
 
   it('collects unique-key validation rules with default and custom messages', () => {
-    const validation = keyValueRendererDefinition.validation as unknown as KeyValueValidation;
+    const validation = keyValueRendererBinding.definition.validation as unknown as KeyValueValidation;
 
     expect(validation.getFieldPath({ name: 'settings' })).toBe('settings');
     expect(validation.getFieldPath({})).toBeUndefined();
@@ -247,12 +246,12 @@ describe('key-value renderer', () => {
 
   it('keeps sibling rows intact while one row is being edited (R3-P25 identity cache)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       formValueProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

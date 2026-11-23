@@ -9,7 +9,7 @@ export {
   DESIGNER_CAPABILITY_PUBLICATION,
 } from './designer-manifest.js';
 export {
-  flowDesignerRendererDefinitions,
+  flowDesignerRendererBindings, flowDesignerRendererDefinitions,
   registerFlowDesignerRenderers,
   extendFlowDesignerRegistry,
 } from './renderer-definitions.js';

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry, type ComponentHandle, type ScopeRef } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, createComponentHandleRegistry } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 import { findNearestRefreshable } from '../refresh-nearest.js';
 
@@ -39,7 +40,7 @@ function makeScope(id: string, parent?: ScopeRef): ScopeRef {
 
 describe('refreshNearest — Phase 2 find logic', () => {
   it('finds a CRUD in the same scope', async () => {
-    const registry = createRendererRegistry([pageRenderer, textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRenderer, () => null), bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({
       registry,
       env,

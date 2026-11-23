@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { dataRendererDefinitions } from '../index.js';
+import { dataRendererBindings } from '../index.js';
 
 afterEach(() => {
   cleanup();
@@ -17,7 +17,7 @@ const testEnv = {
 } as any;
 
 function renderTable(schema: Record<string, unknown>) {
-  const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
   return render(
     <SchemaRenderer
       schemaUrl="test://table/lazy-children"
@@ -71,7 +71,7 @@ describe('T11 tree-table lazy children', () => {
     }));
 
     const env = { ...testEnv, fetcher };
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     render(
       <SchemaRenderer
         schemaUrl="test://table/lazy-children-trigger"
@@ -105,7 +105,7 @@ describe('T11 tree-table lazy children', () => {
     // resolved to nothing and the resolved URL below would not match.
     const fetcher = vi.fn(async (_request: unknown) => ({ status: 0, data: [] }));
     const env = { ...testEnv, fetcher };
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     render(
       <SchemaRenderer
         schemaUrl="test://table/lazy-children-itemkey-scope"
@@ -143,7 +143,7 @@ describe('T11 tree-table lazy children', () => {
     });
 
     const env = { ...testEnv, fetcher };
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     render(
       <SchemaRenderer
         schemaUrl="test://table/lazy-children-spinner"
@@ -210,7 +210,7 @@ describe('T11 tree-table lazy children', () => {
       });
 
     const env = { ...testEnv, fetcher };
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     render(
       <SchemaRenderer
         schemaUrl="test://table/lazy-children-retry"
@@ -263,7 +263,7 @@ describe('T11 tree-table lazy children', () => {
       });
 
     const env = { ...testEnv, fetcher };
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     render(
       <SchemaRenderer
         schemaUrl="test://table/lazy-children-cache-reuse"

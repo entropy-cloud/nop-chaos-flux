@@ -4,14 +4,16 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import type {
   BaseSchema,
   ExecutableApiRequest,
-  RegisteredRendererDefinition,
   RendererComponentProps,
   RendererRegistry,
 } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import type { RendererDefinition } from '../react-contracts.js';
 import { createDefaultEnv, createDefaultRegistry } from '../defaults.js';
-import { createAutoRendererComponent, ensureRendererComponent } from '../auto-renderer.js';
+import { createAutoRendererComponent } from '../auto-renderer.js';
+import {
+  installBindings,
+  resolveRendererComponent,
+} from '../renderer-binding.js';
 
 describe('defaults and auto renderer', () => {
   it('creates default env and allows input overrides', async () => {
@@ -83,48 +85,37 @@ describe('defaults and auto renderer', () => {
     expect(click).toHaveBeenCalled();
   });
 
-  it('keeps wrap:true field-family definitions and auto-wraps the rest with memoized identity', () => {
+  it('resolves wrap:true field-family components unstamped and memoizes the stamped wrapper per definition', () => {
     const component = () => null;
-    // 字段族（wrap:true）：原样保留，锚点由 FieldFrame 帧根承担。
-    const fieldFamily = ensureRendererComponent({
-      type: 'a',
-      wrap: true,
-      component,
-    } as unknown as RendererDefinition);
-    expect(fieldFamily.component).toBe(component);
+    // 字段族（wrap:true）：原样返回，锚点由 FieldFrame 帧根承担。
+    const fieldFamilyDef = { type: 'a', wrap: true } as const;
+    installBindings(createRendererRegistry(), [{ definition: fieldFamilyDef, component }]);
+    expect(resolveRendererComponent(fieldFamilyDef)).toBe(component);
 
-    // 非字段族：包装且同一 definition 重复 ensure 返回同一包装（注册表身份语义）。
-    const plain = { type: 'b', component } as unknown as RegisteredRendererDefinition;
-    const wrappedOnce = ensureRendererComponent(plain);
-    expect(typeof wrappedOnce.component).toBe('function');
-    expect(ensureRendererComponent(plain)).toBe(wrappedOnce);
+    // 非字段族：包装且同一 definition 重复 resolve 返回同一包装（渲染身份语义）。
+    const plainDef = { type: 'b' } as const;
+    installBindings(createRendererRegistry(), [{ definition: plainDef, component }]);
+    const wrappedOnce = resolveRendererComponent(plainDef);
+    expect(typeof wrappedOnce).toBe('function');
+    expect(resolveRendererComponent(plainDef)).toBe(wrappedOnce);
 
     const registry = createDefaultRegistry([
-      { type: 'x', reactComponent: () => null } as RendererDefinition,
-      { type: 'y', component } as RendererDefinition,
+      { definition: { type: 'y' }, component },
     ]);
-    expect(registry.get('x')?.component).toBeTruthy();
-    expect(typeof registry.get('y')?.component).toBe('function');
+    expect(registry.get('y')).toBeTruthy();
   });
 
-  it('requires caller-provided registries to be core-normalized before register', () => {
+  it('accepts bare definitions in core registries; component resolution is install-side (M1a Phase 2)', () => {
     const registry = createRendererRegistry() as RendererRegistry;
+    const definition = { type: 'plain' };
 
-    expect(() =>
-      registry.register({
-        type: 'plain-react',
-        reactComponent: () => null,
-      } as unknown as RegisteredRendererDefinition),
-    ).toThrow(/must specify "component"/i);
+    registry.register(definition);
+    expect(registry.get('plain')).toBe(definition);
 
-    expect(() =>
-      registry.register(
-        ensureRendererComponent({
-          type: 'normalized-react',
-          reactComponent: () => null,
-        } as RendererDefinition),
-      ),
-    ).not.toThrow();
+    // A definition without an installed binding resolves to undefined —
+    // the render path turns that into a loud error instead of a silent
+    // undefined component (node-renderer-resolved throw).
+    expect(resolveRendererComponent(definition)).toBeUndefined();
   });
 
   it('skips undefined event handlers and omits empty ids', () => {

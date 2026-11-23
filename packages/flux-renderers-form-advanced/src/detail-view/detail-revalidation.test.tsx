@@ -14,6 +14,11 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@nop-chaos/flux-react', () => ({
     asReactNode: (value: unknown) => value as object,
+  // M1a Phase 2 install-channel stubs (definition modules imported through
+  // the mock construct bindings; these tests never render via install).
+  bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
+  toRendererBindings: (entries: { definition?: unknown }[]) =>
+    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
   resolveFrameWrapMode: (_w: unknown, _d: unknown, authored: unknown) => (authored === false || authored === 'none' ? 'none' : authored === 'group' ? 'group' : 'label'),
   resolveRendererSlotContent: () => undefined,
   useCurrentForm: () => state.parentForm,

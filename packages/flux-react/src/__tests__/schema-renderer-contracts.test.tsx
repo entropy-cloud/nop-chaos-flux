@@ -5,6 +5,7 @@ import { createSchemaRenderer } from '../schema-renderer.js';
 import { useRendererRuntime } from '../hooks.js';
 import { env, pageRenderer, sharedFormulaCompiler, textRenderer } from '../test-support-probes.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -12,7 +13,7 @@ afterEach(() => {
 
 describe('SchemaRenderer re-render contracts', () => {
   it('H7: re-compiles when schema identity changes', () => {
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     const { rerender } = render(
       <SchemaRenderer
@@ -50,7 +51,7 @@ describe('SchemaRenderer re-render contracts', () => {
       component: RuntimeIdProbe,
     };
 
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, runtimeProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, runtimeProbeRenderer]));
 
     const { rerender } = render(
       <SchemaRenderer

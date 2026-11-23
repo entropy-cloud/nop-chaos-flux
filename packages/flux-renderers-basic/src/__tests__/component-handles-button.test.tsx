@@ -36,6 +36,6 @@ describe('button component handle: focus', () => {
   it('button publishes component:focus capability contract', async () => {
     const { basicRendererDefinitions } = await import('../index.js');
     const button = basicRendererDefinitions.find((d) => d.type === 'button');
-    expect(button?.componentCapabilityContracts?.map((c) => c.handle)).toEqual(['focus']);
+    expect(button?.componentCapabilityContracts?.map((c) => c.id)).toEqual(['focus']);
   });
 });

@@ -1,11 +1,12 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env, pageRenderer } from '../test-support-core.js';
 
+import { toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 // FM-2 plan 643 P1-1 render-path guard. NOTE: this test exercises the
 // schema-renderer per-instance useMemo root-compile path, which BYPASSES the
 // module-level compile cache — it pins that the render path keeps registries
@@ -16,7 +17,7 @@ import { env, pageRenderer } from '../test-support-core.js';
 
 afterEach(cleanup);
 
-function markerRenderer(mark: string): RegisteredRendererDefinition {
+function markerRenderer(mark: string): RendererBindingInput {
   return {
     type: 'text',
     component: (props: any) => (
@@ -34,8 +35,8 @@ describe('compile cache runtime-identity contract (FM-2 plan 643 P1-1)', () => {
       body: [{ type: 'text', text: 'shared' }],
     };
 
-    const RendererA = createSchemaRenderer([pageRenderer, markerRenderer('A')]);
-    const RendererB = createSchemaRenderer([pageRenderer, markerRenderer('B')]);
+    const RendererA = createSchemaRenderer(toRendererBindings([pageRenderer, markerRenderer('A')]));
+    const RendererB = createSchemaRenderer(toRendererBindings([pageRenderer, markerRenderer('B')]));
 
     render(
       <RendererA

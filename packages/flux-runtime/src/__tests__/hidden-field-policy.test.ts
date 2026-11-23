@@ -7,6 +7,7 @@ import {
   resolveHiddenFieldPolicy,
 } from '@nop-chaos/flux-core';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createManagedFormRuntime } from '../form-runtime.js';
 import { createFormStore } from '../form-store.js';
@@ -642,7 +643,7 @@ describe('notifyFieldHidden idempotency', () => {
 
   it('validation-scope owners honor hidden-field participation without FormRuntime-specific APIs', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });

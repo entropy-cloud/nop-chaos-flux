@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 
 // L1 regression gate: after repeated open/close cycles no SurfaceEntry and no
@@ -17,7 +18,7 @@ import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 // production chain.
 describe('createRendererRuntime - surface teardown GC across repeated cycles', () => {
   function setup() {
-    const registry = createRendererRegistry([pageRenderer, textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRenderer, () => null), bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({
       registry,
       env,

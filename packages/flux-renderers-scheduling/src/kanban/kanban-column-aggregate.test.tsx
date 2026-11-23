@@ -1,9 +1,9 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import type { RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
-import { schedulingRendererDefinitions } from '../scheduling-renderer-definitions.js';
+import type { RendererEnv } from '@nop-chaos/flux-core';
+import { schedulingRendererBindings } from '../scheduling-renderer-definitions.js';
 
 // G-C kanban per-column header aggregate contract (owner plan
 // 2026-08-31-0721-1): board-level `columnAggregate` declaration evaluated per
@@ -11,11 +11,9 @@ import { schedulingRendererDefinitions } from '../scheduling-renderer-definition
 // beside the count badge; region override suppresses it; missing declaration
 // is a zero-regression no-op.
 
-const probeDefinition: RegisteredRendererDefinition = {
+const probeDefinition: RendererBindingInput  = {
   type: 'aggregate-probe',
-  component: ((props: { props: { text?: unknown } }) => (
-    <span>{String(props.props?.text ?? '')}</span>
-  )) as unknown as RegisteredRendererDefinition['component'],
+  component: (props: any) => <span>{String(props.props?.text ?? '')}</span>,
   fields: [{ key: 'text', kind: 'prop' }],
 };
 
@@ -50,7 +48,7 @@ function boardData(): Record<string, unknown> {
 }
 
 function renderBoard(overrides: Record<string, unknown> = {}, data: Record<string, unknown> = boardData()) {
-  const SchemaRenderer = createSchemaRenderer([...schedulingRendererDefinitions, probeDefinition]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...schedulingRendererBindings, probeDefinition]));
   return render(
     <SchemaRenderer
       schema={{ type: 'kanban', draggable: false, columnDraggable: false, data, ...overrides } as any}

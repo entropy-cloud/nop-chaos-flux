@@ -2,15 +2,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { formulaCompiler, formStateProbeRenderer } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allDefinitions = [...formRendererDefinitions, ...formAdvancedRendererDefinitions, formStateProbeRenderer];
+const allDefinitions = [...formRendererBindings, ...formAdvancedRendererBindings, formStateProbeRenderer];
 
 beforeEach(() => {
   resetFluxI18n();
@@ -64,7 +64,7 @@ function gateUploadEnv(): RendererEnv {
 }
 
 function renderUploadField() {
-  const SchemaRenderer = createSchemaRenderer(allDefinitions);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
   render(
     <SchemaRenderer
       schemaUrl="test://upload-maxfiles-inflight"

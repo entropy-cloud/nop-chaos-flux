@@ -2,25 +2,25 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env, formStateProbeRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
 const allFormDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
 ];
 
 describe('tree controls source state and picker branches', () => {
   it('shows loading state and disables input-tree controls while options are loading', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allFormDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <SchemaRenderer
@@ -57,7 +57,7 @@ describe('tree controls source state and picker branches', () => {
 
   it('uses roving focus and arrow/home/end keyboard navigation in input-tree', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allFormDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <SchemaRenderer
@@ -111,7 +111,7 @@ describe('tree controls source state and picker branches', () => {
 
   it('renders object and fallback source errors for input-tree and tree-select', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allFormDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <SchemaRenderer
@@ -160,7 +160,7 @@ describe('tree controls source state and picker branches', () => {
 
   it('filters searchable tree options by child path labels and keeps matching parents visible', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allFormDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <SchemaRenderer
@@ -208,7 +208,7 @@ describe('tree controls source state and picker branches', () => {
 
   it('renders zero-results state and clears searchable tree query through the clear affordance', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allFormDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <SchemaRenderer
@@ -255,7 +255,7 @@ describe('tree controls source state and picker branches', () => {
 
   it('supports clearable tree-select in checkbox mode and renders joined selected labels', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -314,7 +314,7 @@ describe('tree controls source state and picker branches', () => {
 
   it('uses the placeholder when tree-select has no selection', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allFormDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <SchemaRenderer

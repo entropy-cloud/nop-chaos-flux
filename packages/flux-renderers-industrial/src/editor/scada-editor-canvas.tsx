@@ -71,7 +71,7 @@ export function ScadaEditorCanvasRenderer(props: RendererComponentProps<ScadaEdi
   const idCounter = useRef(0);
   const { t } = useFluxTranslation();
 
-  // plan 521 / W2：events 字段在 renderer definition 中为 kind:'ignored'（echarts 同型）——
+  // plan 521 / W2：events 字段在 renderer definition 中为 kind:'raw'（echarts 同型）——
   // 保持 raw schema，args 里的 `${event.*}` 模板在 dispatch 期结合 normalized event 求值。
   // raw schema 优先；props 通道兜底（单测直构 props.props.events 的既有用法不受影响）。
   // plan 522 / L5.4/L5.5：templateStorage/stationStorage（函数成员对象，D-1 同型 'ignored'）与

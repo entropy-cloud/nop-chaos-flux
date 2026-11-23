@@ -86,18 +86,19 @@ export function canonicalizeSchemaInput(
     const rule = classifyField(wrappedRenderer, key);
     const value = canonicalNode[key];
 
-    if (rule.kind === 'region' || (rule.kind === 'value-or-region' && isSchemaInput(value))) {
-      if (isSchemaInput(value)) {
-        nextNode[key] = canonicalizeSchemaInput(
-          value,
-          {
-            ...options,
-            basePath: `${options.basePath}.${rule.regionKey ?? key}`,
-          },
-          diagnostics,
-          depth + 1,
-        );
-      }
+    // Merged region gate (M1a: value-or-region folded into `region`): the
+    // canonicalizer recurses only for schema-input values, mirroring the
+    // compile-side gate (plain values stay as-is for the prop fallback).
+    if (rule.kind === 'region' && isSchemaInput(value)) {
+      nextNode[key] = canonicalizeSchemaInput(
+        value,
+        {
+          ...options,
+          basePath: `${options.basePath}.${rule.regionKey ?? key}`,
+        },
+        diagnostics,
+        depth + 1,
+      );
     }
   }
 

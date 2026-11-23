@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, formTestHarness, formulaCompiler } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -13,8 +13,8 @@ installFormAdvancedTestHooks();
 const { submitCalls } = formTestHarness;
 
 const allDefinitions = [
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   buttonRenderer,
 ];
 
@@ -87,7 +87,7 @@ async function submit() {
 describe('input-file single mode — re-select supersedes in-flight upload (G2-R2-视角5-01)', () => {
   it('aborts the in-flight upload on re-select so its stale completion is discarded', async () => {
     gates.clear();
-    const SchemaRenderer = createSchemaRenderer(allDefinitions);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
     render(
       <SchemaRenderer
         schemaUrl="test://upload-single-reselect"

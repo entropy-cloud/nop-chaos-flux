@@ -1,7 +1,14 @@
 export { asReactNode } from './as-react-node.js';
 export { createDefaultEnv, createDefaultRegistry } from './defaults.js';
 export { createSchemaRenderer } from './schema-renderer.js';
-export { createAutoRendererComponent, ensureRendererComponent } from './auto-renderer.js';
+export { createAutoRendererComponent } from './auto-renderer.js';
+export {
+  bindComponent,
+  installBindings,
+  resolveRendererComponent,
+  toRendererBindings,
+} from './renderer-binding.js';
+export type { RendererBindingInput } from './renderer-binding.js';
 export {
   assertRendererRootAnchors,
   type RendererRootAnchorExpectations,
@@ -25,7 +32,8 @@ export {
 export type { FormLayoutContextValue } from './contexts.js';
 export type {
   RenderRegionHandle,
-  RendererDefinition,
+  RendererBinding,
+  RendererComponent,
   RendererHelpers,
   SchemaRendererComponent,
   StructuralLoopRenderContext,

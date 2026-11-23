@@ -24,7 +24,7 @@ describe('basic renderer static contracts', () => {
   it('publishes tabs component capability contracts for the view-management handle family', () => {
     const tabs = basicRendererDefinitions.find((definition) => definition.type === 'tabs');
 
-    expect(tabs?.componentCapabilityContracts?.map((item) => item.handle)).toEqual([
+    expect(tabs?.componentCapabilityContracts?.map((item) => item.id)).toEqual([
       'setValue',
       'getValue',
       'addTab',

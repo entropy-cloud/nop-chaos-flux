@@ -9,6 +9,7 @@ import {
 import { createScopeRef } from '../scope.js';
 import { createProjectedScopeStore } from '../projected-scope-store.js';
 import { createModuleCache, createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env } from './test-fixtures.js';
 
 describe('createProjectedScopeStore', () => {
@@ -72,7 +73,7 @@ describe('runtime factory utilities', () => {
 
   it('returns empty prepared imports when the schema compiler has no prepare hook', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env,
       schemaCompiler: {
         compile: vi.fn(),

@@ -3,23 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { buttonRenderer, env, submitCalls } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 resetFluxI18n();
 initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
 
-describe('formRendererDefinitions - runtime-registered composite fields', () => {
+describe('formRendererBindings - runtime-registered composite fields', () => {
   it('validates a runtime-registered complex field and blocks submit', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -87,7 +87,7 @@ describe('formRendererDefinitions - runtime-registered composite fields', () => 
 
   it('submits and validates a runtime-registered key-value editor', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -157,7 +157,7 @@ describe('formRendererDefinitions - runtime-registered composite fields', () => 
 
   it('renders child validation state for runtime-registered key-value cells', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -210,7 +210,7 @@ describe('formRendererDefinitions - runtime-registered composite fields', () => 
 
   it('submits and validates a runtime-registered array editor', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -273,7 +273,7 @@ describe('formRendererDefinitions - runtime-registered composite fields', () => 
 
   it('tracks runtime-registered array editor child interaction state', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer

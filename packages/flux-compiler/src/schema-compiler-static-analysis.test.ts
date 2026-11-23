@@ -1,44 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RegisteredRendererDefinition, type TemplateNode } from '@nop-chaos/flux-core';
+import { createRendererRegistry, type RendererDefinition, type TemplateNode } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 import { buildWrapProvidersClosure, PROVIDER_BUILD_ORDER } from './schema-compiler/static-analysis.js';
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererDefinition = {
   type: 'text',
-  component: () => null,
   staticCapable: true,
 };
 
-const containerRenderer: RegisteredRendererDefinition = {
+const containerRenderer: RendererDefinition = {
   type: 'container',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   staticCapable: true,
 };
 
-const iconRenderer: RegisteredRendererDefinition = {
+const iconRenderer: RendererDefinition = {
   type: 'icon',
-  component: () => null,
   staticCapable: true,
 };
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererDefinition = {
   type: 'button',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
   staticCapable: false,
 };
 
-const inputRenderer: RegisteredRendererDefinition = {
+const inputRenderer: RendererDefinition = {
   type: 'input-text',
-  component: () => null,
   staticCapable: false,
 };
 
-const formRenderer: RegisteredRendererDefinition = {
+const formRenderer: RendererDefinition = {
   type: 'form',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
   scopePolicy: 'form',
   validationDefaults: {
@@ -47,7 +41,7 @@ const formRenderer: RegisteredRendererDefinition = {
   staticCapable: false,
 };
 
-function createTestCompiler(renderers: RegisteredRendererDefinition[]) {
+function createTestCompiler(renderers: RendererDefinition[]) {
   const registry = createRendererRegistry(renderers);
   return createSchemaCompiler({
     registry,

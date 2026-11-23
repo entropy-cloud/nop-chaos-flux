@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { treeControlRendererDefinitions } from '../tree-controls.js';
+import { treeControlRendererBindings } from '../tree-controls.js';
 
 /**
  * C3.5 P1-1 guard (C3.4 P1-1 same-type): every schema-declared key of
@@ -55,8 +55,8 @@ function fieldsKeys(definition: { fields?: ReadonlyArray<{ key?: string }> }): s
 }
 
 const TREE_DEFINITIONS = {
-  'InputTreeSchema': treeControlRendererDefinitions[0]!,
-  'TreeSelectSchema': treeControlRendererDefinitions[1]!,
+  'InputTreeSchema': treeControlRendererBindings[0]!.definition,
+  'TreeSelectSchema': treeControlRendererBindings[1]!.definition,
 } as const;
 
 describe('C3.5 tree family schema contract honesty (P1-1)', () => {

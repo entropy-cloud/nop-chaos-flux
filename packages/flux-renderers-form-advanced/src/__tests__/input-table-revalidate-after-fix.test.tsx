@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -19,11 +19,11 @@ afterEach(() => {
 // array-template expansion errors under the template path (`rows.sku`), a
 // field state nothing ever re-committed, so every later submit stayed blocked.
 function renderRowsForm(rows: Array<{ sku: string }>, fetcher: ReturnType<typeof vi.fn>) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
-  ]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://input-table-revalidate-after-fix"

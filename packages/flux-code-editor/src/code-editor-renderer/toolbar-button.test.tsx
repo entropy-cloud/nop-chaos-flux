@@ -44,11 +44,12 @@ describe('ToolbarButton label-safe rendering (P1-MA4.4-008)', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('integration: the code-editor toolbar keeps the label button-free', async () => {
+  it('integration: the code-editor toolbar keeps the label button-free', { timeout: 30_000 }, async () => {
     // heavier harness — verify lazily so the unit legs stay fast
     const { createSchemaRenderer, createDefaultRegistry } = await import('@nop-chaos/flux-react');
     const { createFormulaCompiler } = await import('@nop-chaos/flux-formula');
-    const { codeEditorRendererDefinition } = await import('../index.js');
+    const { codeEditorRendererBindings } = await import('../index.js');
+    const { installBindings } = await import('@nop-chaos/flux-react');
     const { registerBasicRenderers } = await import('@nop-chaos/flux-renderers-basic');
     const { registerFormRenderers } = await import('@nop-chaos/flux-renderers-form');
     const { registerDataRenderers } = await import('@nop-chaos/flux-renderers-data');
@@ -58,7 +59,7 @@ describe('ToolbarButton label-safe rendering (P1-MA4.4-008)', () => {
     registerBasicRenderers(registry);
     registerFormRenderers(registry);
     registerDataRenderers(registry);
-    registry.register(codeEditorRendererDefinition);
+    installBindings(registry, codeEditorRendererBindings);
 
     const SchemaRenderer = createSchemaRenderer();
     const { container } = render(

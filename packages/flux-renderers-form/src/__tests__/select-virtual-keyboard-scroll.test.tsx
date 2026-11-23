@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
 import { env } from './form-test-support.js';
 
 const virtualMock = vi.hoisted(() => ({
@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe('virtualized select keyboard navigation', () => {
   it('scrolls the keyboard-highlighted option into the rendered window past the first page', async () => {
-    const SchemaRenderer = createSchemaRenderer(formRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(formRendererBindings);
     render(
       <SchemaRenderer
         schemaUrl="test://form/select-virtual-keyboard"

@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { mapRendererDefinitions } from './map-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { mapRendererBindings } from './map-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export type {
   MapSchema,
   MapBasemapSchema,
@@ -12,8 +13,8 @@ export type {
   MapType,
 } from './schemas.js';
 
-export { mapRendererDefinitions } from './map-renderer-definitions.js';
+export { mapRendererDefinitions, mapRendererBindings } from './map-renderer-definitions.js';
 
 export function registerMapRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, mapRendererDefinitions);
+  return installBindings(registry, mapRendererBindings);
 }

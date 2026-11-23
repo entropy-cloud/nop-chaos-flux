@@ -5,33 +5,20 @@ import type {
   FormRuntime,
   InstanceFrame,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   ScopeRef,
   ValidationRule,
 } from '@nop-chaos/flux-core';
-import {
-  FormContext,
-  FormLayoutContext,
-  ScopeContext,
-  ValidationContext,
-  useCurrentForm,
-  useCurrentValidationScope,
-  useRenderInstancePath,
-  useRenderScope,
-} from '@nop-chaos/flux-react';
+import { FormContext, FormLayoutContext, ScopeContext, ValidationContext, useCurrentForm, useCurrentValidationScope, useRenderInstancePath, useRenderScope, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn } from '@nop-chaos/ui';
 import { PlusIcon } from 'lucide-react';
 import type { ComboSchema } from './composite-field/composite-schemas.js';
 import { ArrayItemActionButtons, useArrayItemContext } from './array-item-shared.js';
 import { instancePathEqual } from './composite-field/instance-path-equal.js';
-import {
-  COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
-} from './composite-field/composite-editor-capability-contracts.js';
-import {
-  useArrayContainerController,
-  type UseArrayContainerControllerParams,
-} from './composite-field/array-container-controller.js';
+import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
+import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
 import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
 
 type ComboItemProps = {
@@ -361,12 +348,12 @@ export function ComboRenderer(props: RendererComponentProps<ComboSchema>) {
   );
 }
 
-export const comboRendererDefinition: RegisteredRendererDefinition = {
+export const comboRendererDefinition: RendererDefinition = {
   type: 'combo',
   displayName: 'Combo',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: ComboRenderer,
+  
   wrap: true,
   fields: [
     { key: 'name', kind: 'prop' },
@@ -412,3 +399,5 @@ export const comboRendererDefinition: RegisteredRendererDefinition = {
   },
   frameRootTag: 'div',
 };
+
+export const comboRendererBinding: RendererBinding = bindComponent(comboRendererDefinition, ComboRenderer);

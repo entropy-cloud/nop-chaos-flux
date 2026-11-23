@@ -4,16 +4,16 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { wrapProbeRenderer } from '../test-support-runtime.js';
 import { asReactNode } from '../as-react-node.js';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { env, pageRenderer } from '../test-support-core.js';
 
+import { toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 function querySurface(): HTMLElement | null {
   return document.querySelector('[data-slot="context-menu-surface"]');
 }
 
 function renderWithContextMenu(body: Array<Record<string, unknown>>, notify?: ReturnType<typeof vi.fn>) {
-  const SchemaRenderer = createSchemaRenderer([pageRenderer, wrapProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, wrapProbeRenderer]));
   const notifyFn = notify ?? vi.fn();
   render(
     <SchemaRenderer
@@ -189,7 +189,7 @@ describe('contextMenu meta capability (G3I)', () => {
 
   it('ignores declarations on non-wrapped nodes (wrap:false, ctx-wrap-none)', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const SchemaRenderer = createSchemaRenderer([pageRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://context-menu-capability-nowrap"
@@ -213,14 +213,14 @@ describe('contextMenu meta capability (G3I)', () => {
   it('innermost contextMenu wins for nested declarations (stopPropagation)', async () => {
     // Local wrap:true host that renders a body region, so a wrap:true node can
     // be nested inside another wrap:true node's frame root.
-    const wrappedHostRenderer: RegisteredRendererDefinition = {
+    const wrappedHostRenderer: RendererBindingInput = {
       type: 'wrapped-host',
       wrap: true,
       frameRootTag: 'div',
       component: (props: any) => <section>{asReactNode(props.regions.body?.render())}</section>,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     };
-    const SchemaRenderer = createSchemaRenderer([wrappedHostRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([wrappedHostRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://context-menu-capability-nested"

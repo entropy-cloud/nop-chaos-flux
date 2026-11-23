@@ -86,7 +86,7 @@ interface RendererComponentProps<S = BaseSchema, P = RendererResolvedProps<S>> {
 }
 ```
 
-`SchemaFieldKind` = `'meta' | 'prop' | 'value' | 'region' | 'value-or-region' | 'schema' | 'schema-array' | 'event' | 'action' | 'literal' | 'reaction' | 'ignored'`（nested-only kinds：`value`/`schema`/`schema-array`/`action`/`literal`，顶层语义仅 `meta`/`reaction`/`ignored`）。The `kind: 'reaction'` field compiles into `TemplateNode.reactionPlans[key]` (`CompiledReactionPlan`) and is surfaced as `props.reactions[key]` (`ReactionHandle`); it is both reactive (auto-fires on declared `dependsOn` root changes) and imperative (renderer calls `dispatch()`/`force()`), with renderer-owned timing via `ready()`/`pause()`/`resume()`. See `docs/plans/2026-07-07-loadAction-reaction-kind-plan.md`.
+`SlotKind`（顶层 7 值，M1a 收口）= `'prop' | 'meta' | 'region' | 'event' | 'reaction' | 'schema-def' | 'raw'`；nested `SchemaDefRuleKind` = `Exclude<SlotKind,'meta'> | 'literal' | 'action'`（`value`→`prop`、`value-or-region`→`region`+`allowSource`、`schema`/`schema-array`→`schema-def`、`ignored`→`raw`）。The `kind: 'reaction'` field compiles into `TemplateNode.reactionPlans[key]` (`CompiledReactionPlan`) and is surfaced as `props.reactions[key]` (`ReactionHandle`); it is both reactive (auto-fires on declared `dependsOn` root changes) and imperative (renderer calls `dispatch()`/`force()`), with renderer-owned timing via `ready()`/`pause()`/`resume()`. See `docs/plans/2026-07-07-loadAction-reaction-kind-plan.md`.
 
 ### How to read data from props
 
@@ -700,10 +700,10 @@ Every renderer that has a finite enum / literal / boolean / number / string prop
 Since RM-4 (plan 606) the inline form is the only form: a `fields` entry with `kind: 'prop'` carries `contract: { shape, displayName?, editorType?, required? }` directly (`shape` required) — `propContracts` no longer exists, and all validation/tooling surfaces read the entries via `resolveRendererPropContracts`.
 
 ```ts
-import type { RendererDefinition, FluxValueShape } from '@nop-chaos/flux-core';
+import type { RendererDefinition, ValueShape } from '@nop-chaos/flux-core';
 
 // 1. Union of string literals — most common (variant / mode / size / status)
-const VARIANT_SHAPE: FluxValueShape = {
+const VARIANT_SHAPE: ValueShape = {
   kind: 'union',
   anyOf: [
     { kind: 'literal', value: 'default' },

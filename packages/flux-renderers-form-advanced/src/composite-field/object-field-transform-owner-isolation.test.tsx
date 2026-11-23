@@ -1,14 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ActionResult } from '@nop-chaos/flux-core';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import {
-  allFormDefs,
-  env,
-  formulaCompiler,
-  makeCapturingFetcher,
-  submitButtonRenderer,
-} from './__tests__/object-field-test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { allFormDefs, env, formulaCompiler, makeCapturingFetcher, submitButtonRenderer } from './__tests__/object-field-test-support.js';
 
 /**
  * C3.2 P1-1: transformOut stale-suppression must be keyed per component
@@ -45,7 +39,7 @@ describe('object-field transformOut owner isolation', () => {
       })),
     };
 
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, submitButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, submitButtonRenderer]));
 
     render(
       <SchemaRenderer

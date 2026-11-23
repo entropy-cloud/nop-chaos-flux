@@ -2,25 +2,25 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { formStateProbeRenderer, formulaCompiler } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { dataRendererDefinitions } from '@nop-chaos/flux-renderers-data';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { dataRendererBindings } from '@nop-chaos/flux-renderers-data';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
 const allDefinitions = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   // plan 595: pickerSchema fixtures render `type: 'list'` (a
   // flux-renderers-data renderer); under render-path fail-fast an
   // unregistered renderer type is a compile error, so the data package
   // definitions must be part of the fixture registry.
-  ...dataRendererDefinitions,
+  ...dataRendererBindings,
   formStateProbeRenderer,
 ];
 
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 function renderSchema(schema: unknown, env: RendererEnv) {
-  const SchemaRenderer = createSchemaRenderer(allDefinitions);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
   return render(
     <SchemaRenderer
       schemaUrl="test://g1-g11"

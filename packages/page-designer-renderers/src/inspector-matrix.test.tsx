@@ -22,6 +22,7 @@ function def(partial: Partial<RendererDefinition> & { type: string }): RendererD
 }
 
 const MATRIX_DEF: RendererDefinition = def({
+    unknownPropPolicy: 'closed',
   type: 'matrix-widget',
   defaultSchema: { type: 'matrix-widget' },
 
@@ -91,6 +92,7 @@ describe('InspectorField control matrix', () => {
 
   it('renders field descriptions', () => {
     const MATRIX_DESC = def({
+    unknownPropPolicy: 'closed',
       type: 'desc-widget',
       defaultSchema: { type: 'desc-widget' },
       fields: [

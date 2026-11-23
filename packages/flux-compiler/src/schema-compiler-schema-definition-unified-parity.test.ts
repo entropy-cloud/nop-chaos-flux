@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition, SchemaInput } from '@nop-chaos/flux-core';
+import type { RendererDefinition, SchemaInput } from '@nop-chaos/flux-core';
 import {
   createRendererRegistry,
   createSchemaDiagnosticCollector,
@@ -7,6 +7,7 @@ import {
 } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './schema-compiler.js';
 import type { TemplateNode } from '@nop-chaos/flux-core';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import {
   PRESERVE_LITERAL_MARKER,
   compileFixture,
@@ -112,11 +113,10 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
     });
   }
 
-  function legacyDefinition(): RegisteredRendererDefinition {
+  function legacyDefinition(): RendererDefinition {
     return {
       type: 'legacy-fixture',
       displayName: 'Legacy Fixture',
-      component: () => null,
       fields: [{ key: 'items', kind: 'prop' }],
     };
   }
@@ -125,11 +125,11 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
     // Emulate the legacy deepFields pipeline directly (reference semantics),
     // then compile the normalized value through the ordinary prop pipeline.
     const definition = legacyDefinition();
-    const registry = createRendererRegistry([
-      definition,
-      { type: 'text', displayName: 'Text', component: () => null, fields: [{ key: 'text', kind: 'prop' }] },
-      { type: 'button', displayName: 'Button', component: () => null, fields: [{ key: 'label', kind: 'prop' }] },
-    ]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([
+      bindComponent(definition, () => null),
+      bindComponent({ type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] }, () => null),
+      bindComponent({ type: 'button', displayName: 'Button', fields: [{ key: 'label', kind: 'prop' }] }, () => null),
+    ]));
     const compiler = createSchemaCompiler({ registry });
     const regions: Record<string, import('@nop-chaos/flux-core').TemplateRegion> = {};
     const normalized = legacyNormalizeItems({
@@ -155,11 +155,11 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
     return node;
   }
 
-  function unifiedDefinition(): RegisteredRendererDefinition {
+  function unifiedDefinition(): RendererDefinition {
     return {
+    unknownPropPolicy: 'closed',
       type: 'unified-fixture',
       displayName: 'Unified Fixture',
-      component: () => null,
       fields: [{ key: 'items', kind: 'prop', contract: {
           shape: {
             kind: 'array',
@@ -167,7 +167,7 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
               kind: 'schema-definition',
               fieldRules: {
                 title: {
-                  kind: 'value-or-region',
+                  kind: 'region',
                   regionKey: 'titleRegionKey',
                   params: ['item', 'index', 'key'],
                 },
@@ -208,21 +208,20 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
 });
 
 describe('typed item semantics (explicit type → registry definition)', () => {
-  const childCardDefinition: RegisteredRendererDefinition = {
+  const childCardDefinition: RendererDefinition = {
     type: 'child-card',
     displayName: 'Child Card',
-    component: () => null,
     fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'onClick', kind: 'event' },
     ],
   };
 
-  const typedContainerDefinition: RegisteredRendererDefinition = {
+  const typedContainerDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'typed-container',
     displayName: 'Typed Container',
-    component: () => null,
     fields: [{ key: 'items', kind: 'prop', contract: {
         shape: {
           kind: 'array',
@@ -230,7 +229,7 @@ describe('typed item semantics (explicit type → registry definition)', () => {
             kind: 'schema-definition',
             fieldRules: {
               label: {
-                kind: 'value-or-region',
+                kind: 'region',
                 regionKey: 'labelRegionKey',
               },
             },
@@ -242,11 +241,11 @@ describe('typed item semantics (explicit type → registry definition)', () => {
 
   function compileTypedFixture(
     authored: Record<string, unknown>,
-    definitions: RegisteredRendererDefinition[] = [typedContainerDefinition, childCardDefinition],
+    definitions: RendererDefinition[] = [typedContainerDefinition, childCardDefinition],
   ): TemplateNode {
     const registry = createRendererRegistry([
       ...definitions,
-      { type: 'text', displayName: 'Text', component: () => null, fields: [{ key: 'text', kind: 'prop' }] },
+      { type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] },
     ]);
     const compiler = createSchemaCompiler({ registry });
     return compiler.compileNode(
@@ -310,7 +309,7 @@ describe('typed item semantics (explicit type → registry definition)', () => {
     const registry = createRendererRegistry([
       typedContainerDefinition,
       childCardDefinition,
-      { type: 'text', displayName: 'Text', component: () => null, fields: [{ key: 'text', kind: 'prop' }] },
+      { type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] },
     ]);
     const compiler = createSchemaCompiler({ registry });
     const { collector, diagnostics } = createSchemaDiagnosticCollector();
@@ -333,10 +332,10 @@ describe('typed item semantics (explicit type → registry definition)', () => {
   });
 
   it('validates typed item region fields per the child definition (validation side)', () => {
-    const closedText: RegisteredRendererDefinition = {
+    const closedText: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'text',
       displayName: 'Text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     };
     const registry = createRendererRegistry([

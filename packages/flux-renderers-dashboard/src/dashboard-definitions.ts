@@ -1,14 +1,16 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { DashboardRenderer } from './dashboard-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /** dashboard 运行态 renderer definition（编辑态 `dashboard-editor` 见 editor/）。 */
-export const dashboardRendererDefinition: RegisteredRendererDefinition = {
+export const dashboardRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'dashboard',
   displayName: 'Dashboard',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-dashboard',
-  component: DashboardRenderer,
-  fields: [
+    fields: [
     {
       key: 'panels',
       kind: 'prop',
@@ -18,15 +20,15 @@ export const dashboardRendererDefinition: RegisteredRendererDefinition = {
           item: {
             kind: 'schema-definition',
             fieldRules: {
-              id: 'value',
-              type: 'value',
-              title: 'value',
-              x: 'value',
-              y: 'value',
-              w: 'value',
-              h: 'value',
-              props: 'value',
-              source: 'value',
+              id: 'prop',
+              type: 'prop',
+              title: 'prop',
+              x: 'prop',
+              y: 'prop',
+              w: 'prop',
+              h: 'prop',
+              props: 'prop',
+              source: 'prop',
             },
           },
         },
@@ -76,6 +78,8 @@ export const dashboardRendererDefinition: RegisteredRendererDefinition = {
         editorType: 'expression',
       },
     },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
   ],
 };
+
+export const dashboardRendererBinding: RendererBinding = bindComponent(dashboardRendererDefinition, DashboardRenderer);

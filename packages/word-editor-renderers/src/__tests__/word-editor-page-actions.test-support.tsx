@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import React from 'react';
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
-import { createDefaultRegistry, createSchemaRenderer } from '@nop-chaos/flux-react';
-import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import { createDefaultRegistry, createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import { defineWordEditorPageSchema, registerWordEditorRenderers } from '../index.js';
 
 const hoistedMockedCore = vi.hoisted(() => ({
@@ -249,10 +250,10 @@ export function createEnv(notify: RendererEnv['notify'] = () => undefined): Rend
 
 export function renderWordEditor(input?: {
   schema?: Parameters<typeof defineWordEditorPageSchema>[0];
-  extraRenderers?: RendererDefinition[];
+  extraRenderers?: RendererBindingInput[];
   env?: RendererEnv;
 }) {
-  const registry = createDefaultRegistry(input?.extraRenderers ?? []);
+  const registry = createDefaultRegistry(toRendererBindings(input?.extraRenderers ?? []));
   registerWordEditorRenderers(registry);
   const SchemaRenderer = createSchemaRenderer();
 

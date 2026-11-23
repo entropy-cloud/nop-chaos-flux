@@ -4,10 +4,10 @@ import React from 'react';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { resolveRendererEventContracts, resolveRendererPropContracts } from '@nop-chaos/flux-core';
-import type { RendererDefinition } from '@nop-chaos/flux-core';
-import { createDefaultRegistry, createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createDefaultRegistry, createSchemaRenderer, type RendererBindingInput } from '@nop-chaos/flux-react';
 import './word-editor-page-host-scope.test-support.js';
 import { registerWordEditorRenderers, defineWordEditorPageSchema } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   createEnv,
   defaultWordEditorConfig,
@@ -26,7 +26,7 @@ describe('WordEditorPage host scope', () => {
     initFluxI18n();
     resetMockStores();
 
-    const HiddenProbe: RendererDefinition = {
+    const HiddenProbe: RendererBindingInput = {
       type: 'hidden-probe',
       component: () => <span>Hidden probe</span>,
     };
@@ -90,20 +90,20 @@ describe('WordEditorPage host scope', () => {
     initFluxI18n();
     resetMockStores();
 
-    const StatusProbe: RendererDefinition = {
+    const StatusProbe: RendererBindingInput = {
       type: 'status-probe',
       component: function StatusProbeComponent() {
         return <span data-testid="word-editor-status" />;
       },
     };
 
-    const pageRenderer: RendererDefinition = {
+    const pageRenderer: RendererBindingInput = {
       type: 'page',
       component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     };
 
-    const registry = createDefaultRegistry([pageRenderer, StatusProbe]);
+    const registry = createDefaultRegistry(toRendererBindings([pageRenderer, StatusProbe]));
     registerWordEditorRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 

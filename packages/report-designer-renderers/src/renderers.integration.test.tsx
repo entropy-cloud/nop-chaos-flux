@@ -7,27 +7,27 @@ import {
   createSchemaRenderer,
   createDefaultRegistry,
   useScopeSelector,
+  type RendererBindingInput
 } from '@nop-chaos/flux-react';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
-import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createEmptyDocument } from '@nop-chaos/spreadsheet-core';
 import {
   createReportTemplateDocument,
   type ReportDesignerConfig,
   type ReportDesignerProfile,
 } from '@nop-chaos/report-designer-core';
-import {
-  defineReportDesignerPageSchema,
+import { defineReportDesignerPageSchema,
   reportDesignerRendererDefinitions,
-  registerReportDesignerRenderers,
-} from './index.js';
+  registerReportDesignerRenderers } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 const env: RendererEnv = {
   fetcher: async <T,>() => ({ status: 0, data: null as T }),
   notify: () => undefined,
 };
 
-const actionButtonRenderer: RendererDefinition = {
+const actionButtonRenderer: RendererBindingInput = {
   type: 'action-button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
@@ -37,12 +37,12 @@ const actionButtonRenderer: RendererDefinition = {
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-const textRenderer: RendererDefinition = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const pageRenderer: RendererDefinition = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -58,7 +58,7 @@ function WorkbookTitleProbe() {
   return <span data-testid="sheet-title">{String(title)}</span>;
 }
 
-const sheetTitleProbeRenderer: RendererDefinition = {
+const sheetTitleProbeRenderer: RendererBindingInput = {
   type: 'sheet-title-probe',
   component: WorkbookTitleProbe,
 };
@@ -68,7 +68,7 @@ function ReportRuntimeDirtyProbe() {
   return <span data-testid="report-runtime-dirty">{String(Boolean(dirty))}</span>;
 }
 
-const reportRuntimeDirtyProbeRenderer: RendererDefinition = {
+const reportRuntimeDirtyProbeRenderer: RendererBindingInput = {
   type: 'report-runtime-dirty-probe',
   component: ReportRuntimeDirtyProbe,
 };
@@ -81,7 +81,7 @@ function ReportSpreadsheetA1Probe() {
   return <span data-testid="report-spreadsheet-a1">{value == null ? '' : String(value)}</span>;
 }
 
-const reportSpreadsheetA1ProbeRenderer: RendererDefinition = {
+const reportSpreadsheetA1ProbeRenderer: RendererBindingInput = {
   type: 'report-spreadsheet-a1-probe',
   component: ReportSpreadsheetA1Probe,
 };
@@ -125,14 +125,14 @@ function renderReportDesignerPage(input: {
     inspector: input.inspector,
   });
 
-  const registry = createDefaultRegistry([
+  const registry = createDefaultRegistry(toRendererBindings([
     pageRenderer,
     actionButtonRenderer,
     textRenderer,
     sheetTitleProbeRenderer,
     reportSpreadsheetA1ProbeRenderer,
     reportRuntimeDirtyProbeRenderer,
-  ]);
+  ]));
   registerReportDesignerRenderers(registry);
   const SchemaRenderer = createSchemaRenderer();
 

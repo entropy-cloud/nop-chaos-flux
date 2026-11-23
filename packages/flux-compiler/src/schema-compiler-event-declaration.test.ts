@@ -1,29 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition, RendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 import { getAcceptedSchemaKeys } from './schema-compiler/shape-validation-utils.js';
 
-const closedInputRenderer: RegisteredRendererDefinition = {
+const closedInputRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'closed-input',
-  component: () => null,
   fields: [{ key: 'name', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'name' } }],
 };
 
-const openRenderer: RegisteredRendererDefinition = {
+const openRenderer: RendererDefinition = {
   type: 'open-renderer',
-  component: () => null,
   fields: [{ key: 'label', kind: 'prop' }],
 };
 
-const eventRenderer: RegisteredRendererDefinition = {
+const eventRenderer: RendererDefinition = {
   type: 'event-renderer',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-const arrayEditorRenderer: RegisteredRendererDefinition = {
+const arrayEditorRenderer: RendererDefinition = {
   type: 'array-editor',
-  component: () => null,
 };
 
 describe('event field explicit declaration driven classification', () => {
@@ -176,9 +173,8 @@ describe('event field explicit declaration driven classification', () => {
   });
 
   it('keeps explicit declared events outside the vocabulary legal (custom event names)', () => {
-    const customEventRenderer: RegisteredRendererDefinition = {
+    const customEventRenderer: RendererDefinition = {
       type: 'custom-event-renderer',
-      component: () => null,
       fields: [{ key: 'onCustomThing', kind: 'event' }],
     };
     const compiler = makeCompiler([customEventRenderer]);
@@ -245,7 +241,6 @@ describe('getAcceptedSchemaKeys vocabulary coverage', () => {
   it('includes COMMON_EVENT_FIELDS vocabulary keys even without renderer declaration', () => {
     const renderer: RendererDefinition = {
       type: 'bare',
-      component: () => null,
     };
 
     const accepted = getAcceptedSchemaKeys(renderer);
@@ -257,8 +252,8 @@ describe('getAcceptedSchemaKeys vocabulary coverage', () => {
 
   it('keeps renderer-declared field keys and META_FIELDS in accepted keys', () => {
     const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'declared',
-      component: () => null,
       fields: [
         { key: 'label', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'label' } },
         { key: 'onRowClick', kind: 'event' },

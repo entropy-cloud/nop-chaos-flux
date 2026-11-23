@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { BaseSchema, RegisteredRendererDefinition, SchemaRendererProps } from '@nop-chaos/flux-core';
+import type { BaseSchema, SchemaRendererProps } from '@nop-chaos/flux-core';
 import {
   createRendererRegistry,
   isStrictValidationEnabled,
@@ -8,7 +8,8 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { ensureRendererComponent } from './auto-renderer.js';
+import { installBindings } from './renderer-binding.js';
+import type { RendererBinding } from './react-contracts.js';
 import { createDefaultSchemaDiagnosticReporter } from './schema-diagnostics-reporter.js';
 import {
   ActionScopeContext,
@@ -203,8 +204,8 @@ function CompiledSchemaTree(props: {
   );
 }
 
-export function createSchemaRenderer(registryDefinitions: RegisteredRendererDefinition[] = []) {
-  const registry = createRendererRegistry(registryDefinitions.map(ensureRendererComponent));
+export function createSchemaRenderer(bindings: RendererBinding[] = []) {
+  const registry = installBindings(createRendererRegistry(), bindings);
 
   // plan 841 Phase 1: creation failure is a typed variant, not an
   // undefined-cast runtime fake — the old side-channel ref left render-time

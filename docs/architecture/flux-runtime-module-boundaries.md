@@ -111,7 +111,7 @@ Use `docs/references/architecture-guardrails-from-bugs.md` for detailed bug-to-g
 - `packages/flux-compiler/src/schema-compiler/shape-validation-traversal.ts`
   - shape validation tree traversal (validation traversal state, host-action context propagation)
 - `packages/flux-compiler/src/schema-compiler/flux-value-shape-validation.ts`
-  - `FluxValueShape` runtime-shape validation helpers
+  - `ValueShape` runtime-shape validation helpers
 - `packages/flux-compiler/src/schema-compiler/action-selector-validation.ts`
   - action selector classification (built-in / component / namespaced) and capability checks during compile
 - `packages/flux-compiler/src/schema-compiler/runtime-value-compilation.ts`

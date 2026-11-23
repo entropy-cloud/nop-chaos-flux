@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
+import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { flowDesignerRendererDefinitions } from './index.js';
+import { flowDesignerRendererDefinitions, flowDesignerRendererBindings } from './index.js';
+import { installBindings, toRendererBindings } from '@nop-chaos/flux-react';
 import { createTestConfig, createRendererEnv } from './test-support.js';
 
-const textRenderer: RendererDefinition = {
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: () => null,
   fields: [
@@ -17,7 +19,7 @@ const textRenderer: RendererDefinition = {
 
 describe('designer-page resolved props contract', () => {
   it('resolves document and statusPath through renderer prop fields', () => {
-    const registry = createRendererRegistry([textRenderer, ...flowDesignerRendererDefinitions]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([textRenderer, ...flowDesignerRendererBindings]));
     const runtime = createRendererRuntime({
       registry,
       env: createRendererEnv(),

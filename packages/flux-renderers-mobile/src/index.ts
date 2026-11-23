@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { mobileRendererDefinitions } from './mobile-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { mobileRendererBindings } from './mobile-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export type {
   PickerViewSchema,
   WheelPickerOption,
@@ -44,7 +45,7 @@ export { IndexBarRenderer } from './index-bar.js';
 export { NumberKeyboardRenderer } from './number-keyboard.js';
 export { PickerViewRenderer } from './picker-view.js';
 
-export { mobileRendererDefinitions } from './mobile-renderer-definitions.js';
+export { mobileRendererDefinitions, mobileRendererBindings } from './mobile-renderer-definitions.js';
 export type { MobileRendererSchema } from './mobile-renderer-definitions.js';
 
 export { useTouch } from './hooks/use-touch.js';
@@ -76,5 +77,5 @@ export { useLockScroll } from './hooks/use-lock-scroll.js';
 export type { UseLockScrollOptions } from './hooks/use-lock-scroll.js';
 
 export function registerMobileRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, mobileRendererDefinitions);
+  return installBindings(registry, mobileRendererBindings);
 }

@@ -6,10 +6,10 @@ import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { useCurrentForm, useCurrentValidationScope } from '../hooks.js';
 import { env, formRenderer, pageRenderer } from '../test-support-core.js';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 
+import { toRendererBindings, installBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 const validationOwnerProbeRenderer = {
   type: 'validation-owner-probe',
   component: function ValidationOwnerProbe() {
@@ -26,7 +26,7 @@ const testState: {
   latestValidationOwner: undefined,
 };
 
-const validationOwnerStateProbeRenderer: RegisteredRendererDefinition = {
+const validationOwnerStateProbeRenderer: RendererBindingInput = {
   type: 'validation-owner-state-probe',
   component: function ValidationOwnerStateProbe() {
     const validationOwner = useCurrentValidationScope();
@@ -48,7 +48,7 @@ const nestedOwnerProbeState: {
   currentFormScopeId: undefined,
 };
 
-const nestedFormOwnerProbeRenderer: RegisteredRendererDefinition = {
+const nestedFormOwnerProbeRenderer: RendererBindingInput = {
   type: 'nested-form-owner-probe',
   component: function NestedFormOwnerProbe() {
     const validationOwner = useCurrentValidationScope();
@@ -61,7 +61,7 @@ const nestedFormOwnerProbeRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const fieldProbeRenderer: RegisteredRendererDefinition = {
+const fieldProbeRenderer: RendererBindingInput = {
   type: 'field-probe',
   component: () => <span data-testid="field-probe">field</span>,
   validation: {
@@ -94,12 +94,7 @@ describe('createSchemaRenderer validation owner boundary behavior', () => {
     testState.firstPublishedScopeState = undefined;
     testState.latestValidationOwner = undefined;
 
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      validationOwnerProbeRenderer,
-      validationOwnerStateProbeRenderer,
-      fieldProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, validationOwnerProbeRenderer, validationOwnerStateProbeRenderer, fieldProbeRenderer]));
 
     const { rerender } = render(
       <SchemaRenderer
@@ -139,12 +134,7 @@ describe('createSchemaRenderer validation owner boundary behavior', () => {
     testState.firstPublishedScopeState = undefined;
     testState.latestValidationOwner = undefined;
 
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      validationOwnerProbeRenderer,
-      validationOwnerStateProbeRenderer,
-      fieldProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, validationOwnerProbeRenderer, validationOwnerStateProbeRenderer, fieldProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -182,12 +172,7 @@ describe('createSchemaRenderer validation owner boundary behavior', () => {
     testState.firstPublishedScopeState = undefined;
     testState.latestValidationOwner = undefined;
 
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      validationOwnerProbeRenderer,
-      validationOwnerStateProbeRenderer,
-      fieldProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, validationOwnerProbeRenderer, validationOwnerStateProbeRenderer, fieldProbeRenderer]));
     const { rerender } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -237,12 +222,7 @@ describe('createSchemaRenderer validation owner boundary behavior', () => {
     nestedOwnerProbeState.validationOwnerScopeId = undefined;
     nestedOwnerProbeState.currentFormScopeId = undefined;
 
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      nestedFormOwnerProbeRenderer,
-      fieldProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, nestedFormOwnerProbeRenderer, fieldProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -273,7 +253,7 @@ describe('createSchemaRenderer validation owner boundary behavior', () => {
 
   it('keeps managed surface-root owners bootstrapping when the opened body has no compiled validation plan', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([pageRenderer, validationOwnerProbeRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([pageRenderer, validationOwnerProbeRenderer])),
       env,
       expressionCompiler: createFormulaCompiler() as any,
     });
@@ -308,7 +288,7 @@ describe('createSchemaRenderer validation owner boundary behavior', () => {
     } as any;
 
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([pageRenderer]),
+      registry: installBindings(createRendererRegistry(), [pageRenderer]),
       env,
       expressionCompiler: createFormulaCompiler() as any,
       pageStore,
@@ -317,7 +297,7 @@ describe('createSchemaRenderer validation owner boundary behavior', () => {
 
     expect(subscribe).not.toHaveBeenCalled();
 
-    const SchemaRenderer = createSchemaRenderer([pageRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer]));
 
     render(
       <SchemaRenderer

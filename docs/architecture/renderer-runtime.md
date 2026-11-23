@@ -1089,7 +1089,7 @@ Host boundary note:
 
 - `@nop-chaos/flux-core` owns the host-neutral callable shape (`RendererComponentProps`, `RendererHelpers`, `RenderRegionHandle`, `RendererDefinition`) and uses a host-owned render-result alias rather than React element types.
 - `@nop-chaos/flux-react` owns the React-specialized aliases layered on top of that core contract, including `RenderRegionHandle<ReactElement | null>` and the optional `reactComponent` convenience registration path.
-- `reactComponent` normalization only happens on the React-owned entry points that explicitly call `ensureRendererComponent(...)` (`createSchemaRenderer([...])`, `createDefaultRegistry([...])`, or caller code using the helper directly). A prebuilt `RendererRegistry` passed into `SchemaRendererProps.registry` is expected to already satisfy the core `component` contract.
+- Component pairing only happens on the React-owned entry points (M1a 4→2 split, plan 2026-11-22-mmr-m1a): `installBindings(registry, bindings)` / `createDefaultRegistry(bindings?)` pair each core `RendererDefinition` with its component via `RendererBinding` / `bindComponent`, and renderers resolve components through `resolveRendererComponent(definition)` — the single accessor over the install-side WeakMap (bootstrap cache; M2's snapshot map is authoritative). A prebuilt `RendererRegistry` passed into `SchemaRendererProps.registry` is expected to have been assembled through `installBindings`.
 
 Why this is preferred:
 

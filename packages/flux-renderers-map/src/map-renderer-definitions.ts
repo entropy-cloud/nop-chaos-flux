@@ -1,6 +1,7 @@
-import type { RegisteredRendererDefinition, RendererSchemaValidationContext } from '@nop-chaos/flux-core';
+import type { RendererDefinition, RendererSchemaValidationContext } from '@nop-chaos/flux-core';
 import type { BaseSchema } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { MapSchema } from './schemas.js';
 
 const LazyMapRenderer = createLazyRendererComponent<MapSchema>(
@@ -67,14 +68,13 @@ export function validateMapSchema(context: RendererSchemaValidationContext<BaseS
   }
 }
 
-export const mapRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const mapRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'map',
     displayName: 'Map',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-map',
-    component: LazyMapRenderer,
-    schemaValidator: validateMapSchema,
+        schemaValidator: validateMapSchema,
     fields: [
       {
         key: 'mapType',
@@ -230,7 +230,7 @@ export const mapRendererDefinitions: RegisteredRendererDefinition[] = [
           defaultValue: false,
         },
       },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
       {
         key: 'onClick',
         kind: 'event',
@@ -257,5 +257,7 @@ export const mapRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
+  }, LazyMapRenderer),
 ];
+
+export const mapRendererDefinitions: RendererDefinition[] = mapRendererBindings.map((binding) => binding.definition);

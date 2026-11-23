@@ -3,9 +3,10 @@ import { cleanup, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
-const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
 const env = {
   fetcher: async <T,>() => ({ status: 0, data: {} as T }),

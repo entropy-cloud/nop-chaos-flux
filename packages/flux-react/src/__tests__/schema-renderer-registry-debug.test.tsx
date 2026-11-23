@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { createRendererRegistry, type RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import { Button } from '@nop-chaos/ui';
@@ -10,7 +10,8 @@ import { useCurrentActionScope, useCurrentComponentRegistry } from '../hooks.js'
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env, pageRenderer, textRenderer } from '../test-support-core.js';
 
-const inputTextRenderer: RegisteredRendererDefinition = {
+import { toRendererBindings, installBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+const inputTextRenderer: RendererBindingInput = {
   type: 'input-text',
   component: (props: any) => (
     <label className="nop-field" data-cid={props.meta.cid != null ? String(props.meta.cid) : undefined}>
@@ -20,7 +21,7 @@ const inputTextRenderer: RegisteredRendererDefinition = {
   ),
 };
 
-const formRenderer: RegisteredRendererDefinition = {
+const formRenderer: RendererBindingInput = {
   type: 'form',
   component: (props: any) => <form>{props.regions.body?.render?.()}</form>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -30,7 +31,7 @@ const formRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const openDialogButtonRenderer: RegisteredRendererDefinition = {
+const openDialogButtonRenderer: RendererBindingInput = {
   type: 'open-dialog-button',
   component: (props: any) => (
     <Button onClick={(event) => props.events.onClick?.(event)}>
@@ -42,13 +43,9 @@ const openDialogButtonRenderer: RegisteredRendererDefinition = {
 
 describe('SchemaRenderer surface runtime seam', () => {
   it('uses caller-supplied surfaceRuntime for managed surfaces', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      openDialogButtonRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, openDialogButtonRenderer]));
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([pageRenderer, textRenderer, openDialogButtonRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([pageRenderer, textRenderer, openDialogButtonRenderer])),
       env,
     });
     const externalSurfaceRuntime = runtime.createSurfaceRuntime();
@@ -88,7 +85,7 @@ describe('SchemaRenderer surface runtime seam', () => {
 describe('SchemaRenderer debug data gating', () => {
   it('does not publish node debug data until registry debug capture is enabled', async () => {
     const onComponentRegistryChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     render(
       <SchemaRenderer
@@ -113,7 +110,7 @@ describe('SchemaRenderer debug data gating', () => {
 
   it('disposes owned root component registries on unmount', async () => {
     const onComponentRegistryChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -150,10 +147,10 @@ describe('SchemaRenderer debug data gating', () => {
       component: ActionScopeProbe,
     };
     const onRuntimeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       scopeOwnerRenderer as never,
       actionScopeProbeRenderer as never,
-    ]);
+    ]));
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -201,10 +198,10 @@ describe('SchemaRenderer debug data gating', () => {
       type: 'registry-probe',
       component: RegistryProbe,
     };
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       formLikeRenderer as never,
       registryProbeRenderer as never,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -232,7 +229,7 @@ describe('SchemaRenderer debug data gating', () => {
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
       componentRegistryPolicy: 'new' as const,
     };
-    const SchemaRenderer = createSchemaRenderer([formLikeRenderer as never, textRenderer as never]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([formLikeRenderer as never, textRenderer as never]));
 
     render(
       <SchemaRenderer
@@ -261,8 +258,7 @@ describe('SchemaRenderer debug data gating', () => {
   it('keeps form subtree inspectable from the root registry', async () => {
     const onComponentRegistryChange = vi.fn();
     const registry = createDefaultRegistry();
-    registry.register(formRenderer);
-    registry.register(inputTextRenderer);
+    installBindings(registry, toRendererBindings([formRenderer, inputTextRenderer]));
     const SchemaRenderer = createSchemaRenderer();
 
     render(
@@ -302,8 +298,7 @@ describe('SchemaRenderer debug data gating', () => {
   it('keeps form subtree inspectable from the root registry in StrictMode', async () => {
     const onComponentRegistryChange = vi.fn();
     const registry = createDefaultRegistry();
-    registry.register(formRenderer);
-    registry.register(inputTextRenderer);
+    installBindings(registry, toRendererBindings([formRenderer, inputTextRenderer]));
     const SchemaRenderer = createSchemaRenderer();
 
     render(

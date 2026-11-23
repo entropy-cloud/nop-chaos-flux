@@ -2,17 +2,11 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { allFormDefs } from './form-tree-checkbox-fields.shared.js';
-import {
-  buttonRenderer,
-  env,
-  formStateProbeRenderer,
-  scopeStateProbeRenderer,
-  submitCalls,
-} from '../test-support.js';
+import { buttonRenderer, env, formStateProbeRenderer, scopeStateProbeRenderer, submitCalls } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -20,11 +14,11 @@ installFormAdvancedTestHooks();
 describe('checkbox-group values and scope-debug', () => {
   it('preserves non-string checkbox-group values in form state and submit payloads', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...formRendererBindings,
       buttonRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -101,7 +95,7 @@ describe('checkbox-group values and scope-debug', () => {
 
   it('preserves checkbox-group values when updating plain scope data', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, scopeStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, scopeStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -151,7 +145,7 @@ describe('checkbox-group values and scope-debug', () => {
 
   it('lets scope-debug see full form data and rerender when form values change', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 
     render(
       <SchemaRenderer

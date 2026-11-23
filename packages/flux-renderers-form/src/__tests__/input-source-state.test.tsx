@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer, selectOption } from './form-test-support.js';
 
 afterEach(() => {
@@ -12,7 +13,7 @@ afterEach(() => {
 
 describe('input renderer source state branches', () => {
   it('renders a string source error for select options', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -47,7 +48,7 @@ describe('input renderer source state branches', () => {
   });
 
   it('announces async option loading as a polite status message', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -101,7 +102,7 @@ describe('input renderer source state branches', () => {
   });
 
   it('publishes required semantics on select controls', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -127,7 +128,7 @@ describe('input renderer source state branches', () => {
   });
 
   it('updates form state when a select option is chosen in the browser contract path', async () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -166,7 +167,7 @@ describe('input renderer source state branches', () => {
   });
 
   it('renders an object message source error for radio-group options', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -208,7 +209,7 @@ describe('input renderer source state branches', () => {
   });
 
   it('falls back to the default source error message for checkbox-group options', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -246,7 +247,7 @@ describe('input renderer source state branches', () => {
   });
 
   it('adds programmatic group names to radio-group and checkbox-group roots', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -281,10 +282,10 @@ describe('input renderer source state branches', () => {
   });
 
   it('removes checkbox-group values when an already-selected option is unchecked', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...formRendererBindings,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -323,7 +324,7 @@ describe('input renderer source state branches', () => {
   });
 
   it('ignores malformed choice options from dynamic sources instead of rendering broken items', async () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer

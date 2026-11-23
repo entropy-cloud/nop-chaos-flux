@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '../index.js';
 import { env } from '../test-support.js';
 
 afterEach(() => {
@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe('ScopeDebugRenderer', () => {
   it('does not serialize scope until expanded, then reacts to updates', async () => {
-    const SchemaRenderer = createSchemaRenderer(basicRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(basicRendererBindings);
 
     render(
       <SchemaRenderer
@@ -75,7 +75,7 @@ describe('ScopeDebugRenderer', () => {
   });
 
   it('omits undefined object fields while keeping JSON-like array semantics and special encodings', async () => {
-    const SchemaRenderer = createSchemaRenderer(basicRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(basicRendererBindings);
 
     render(
       <SchemaRenderer

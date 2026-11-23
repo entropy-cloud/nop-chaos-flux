@@ -1,17 +1,17 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { createSchemaRenderer, useCurrentForm, useRenderScope } from '@nop-chaos/flux-react';
+import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { formAdvancedRendererBindings } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, useCurrentForm, useRenderScope, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 beforeEach(() => {
   cleanup();
@@ -21,13 +21,13 @@ afterEach(() => {
   cleanup();
 });
 
-function renderSchema(schema: object, extraDefs: RegisteredRendererDefinition[] = []) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...basicRendererDefinitions,
+function renderSchema(schema: object, extraDefs: RendererBindingInput[] = []) {
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
     ...allFormDefs,
     formStateProbeRenderer,
     ...extraDefs,
-  ]);
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://b32-nested-isolation"
@@ -159,7 +159,7 @@ function ItemRenderCountProbe() {
   return <span data-testid={`render-probe-${id}`}>{id}</span>;
 }
 
-const itemRenderCountProbeRenderer: RegisteredRendererDefinition = {
+const itemRenderCountProbeRenderer: RendererBindingInput  = {
   type: 'item-render-probe',
   component: ItemRenderCountProbe,
 };
@@ -230,7 +230,7 @@ function SetFlagButton(props: RendererComponentProps) {
   );
 }
 
-const setFlagButtonRenderer: RegisteredRendererDefinition = {
+const setFlagButtonRenderer: RendererBindingInput  = {
   type: 'set-flag-button',
   component: SetFlagButton,
 };

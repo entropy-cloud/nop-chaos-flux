@@ -96,7 +96,8 @@ vi.mock('./canvas-bridge', async () => {
   };
 });
 
-import { flowDesignerRendererDefinitions } from './index.js';
+import { flowDesignerRendererBindings } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 installFlowDesignerTestHooks();
 
@@ -113,11 +114,11 @@ const statusProbeRenderer = {
   component: DesignerStatusProbe,
 } as RendererDefinition;
 
-const SchemaRenderer = createSchemaRenderer([
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
   ...basicTestRendererDefinitions,
-  ...flowDesignerRendererDefinitions,
+  ...flowDesignerRendererBindings,
   statusProbeRenderer,
-]);
+]));
 
 const testEnv = createRendererEnv();
 

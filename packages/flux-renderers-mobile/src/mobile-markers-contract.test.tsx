@@ -215,6 +215,7 @@ describe('mobile package public API surface (MM-11)', () => {
         'WheelDatePickerRenderer',
         'WheelPickerRenderer',
         'WheelTimePickerRenderer',
+        'mobileRendererBindings',
         'mobileRendererDefinitions',
         'nearest',
         'momentumDistance',

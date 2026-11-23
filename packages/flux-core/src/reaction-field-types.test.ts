@@ -12,14 +12,14 @@ import type {
   ScopeRef,
   ReactiveActionSchema,
   RendererComponentProps,
-  SchemaFieldKind,
+  SlotKind,
 } from './index.js';
 
 describe('kind: "reaction" type contract (Phase 2)', () => {
-  it('SchemaFieldKind includes "reaction"', () => {
-    const kind: SchemaFieldKind = 'reaction';
+  it('SlotKind includes "reaction"', () => {
+    const kind: SlotKind = 'reaction';
     expect(kind).toBe('reaction');
-    expectTypeOf<'reaction'>().toMatchTypeOf<SchemaFieldKind>();
+    expectTypeOf<'reaction'>().toMatchTypeOf<SlotKind>();
   });
 
   it('exposes ReactiveActionSchema extending ActionSchema with required dependsOn and optional ignoreWritesTo', () => {

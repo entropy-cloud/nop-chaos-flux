@@ -1,14 +1,14 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { RendererComponentProps, RegisteredRendererDefinition, ScopeRef } from '@nop-chaos/flux-core';
-import { useRenderScope } from '@nop-chaos/flux-react';
+import type { RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
+import { useRenderScope, type RendererBindingInput, toRendererBindings } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env, formStateProbeRenderer } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -23,15 +23,15 @@ const ScopeIdentityProbeRenderer = (_props: RendererComponentProps) => {
   return <div data-testid="scope-identity-probe" />;
 };
 
-const scopeIdentityProbeDefinition: RegisteredRendererDefinition = {
+const scopeIdentityProbeDefinition: RendererBindingInput  = {
   type: 'scope-identity-probe',
   component: ScopeIdentityProbeRenderer,
 };
 
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   scopeIdentityProbeDefinition,
   formStateProbeRenderer,
 ];
@@ -44,7 +44,7 @@ describe('condition-builder projected form/scope stability (H30)', () => {
   it('keeps the projected scope reference stable across re-renders', async () => {
     cleanup();
     recordedScopes.length = 0;
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer

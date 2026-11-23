@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer, selectOption } from './form-test-support.js';
 
 const virtualMockConfig = vi.hoisted(() => ({
@@ -28,7 +29,7 @@ afterEach(() => {
 });
 
 function renderForm(body: Record<string, unknown>[], data?: Record<string, unknown>) {
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/select-enhancements"

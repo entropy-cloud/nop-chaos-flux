@@ -118,6 +118,7 @@ describe('InspectorPanel', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
+    unknownPropPolicy: 'closed',
         type: 'domain-host-widget',
         rendererClass: 'domain-host-renderer',
         defaultSchema: { type: 'domain-host-widget' },
@@ -168,6 +169,7 @@ describe('InspectorPanel', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
+    unknownPropPolicy: 'closed',
         type: 'jsonish',
         defaultSchema: { type: 'jsonish', payload: { a: 1 } },
         fields: [

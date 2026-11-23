@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { AiChatRenderer } from './renderers/ai-chat.js';
 import { AiMessageListRenderer } from './renderers/ai-message-list.js';
 import { AiBubbleRenderer } from './renderers/ai-bubble/index.js';
@@ -13,6 +13,8 @@ import { AiCitationsRenderer } from './renderers/ai-citations.js';
 import { AiVoiceInputRenderer } from './renderers/ai-voice-input.js';
 import { AiTokenUsageRenderer } from './renderers/ai-token-usage.js';
 import { AiSuggestionsRenderer } from './renderers/ai-suggestions.js';
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import type {
   AiChatSchema,
   AiMessageListSchema,
@@ -70,15 +72,13 @@ const booleanContract = (displayName: string) => ({
   editorType: 'switch',
 });
 
-export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const aiRendererBindings: RendererBinding[] = [  bindComponent({
     type: 'ai-chat',
     displayName: 'AI Chat',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-chat' },
-    component: AiChatRenderer,
-    // P1-MA9.2-001: capability declarations NOT added for ai-chat — the handle
+        // P1-MA9.2-001: capability declarations NOT added for ai-chat — the handle
     // uses invoke-based model (createAiComponentHandle), not flat method
     // registration. Adding standard componentCapabilityContracts caused a
     // component-handle.test.tsx regression (invoke model incompatible with
@@ -104,10 +104,10 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'componentId', kind: 'prop' },
       { key: 'componentName', kind: 'prop' },
       { key: 'header', kind: 'region', regionKey: 'header' },
-      { key: 'beforeMessages', kind: 'value-or-region', regionKey: 'beforeMessages' },
-      { key: 'afterMessages', kind: 'value-or-region', regionKey: 'afterMessages' },
-      { key: 'emptyState', kind: 'value-or-region', regionKey: 'emptyState' },
-      { key: 'footer', kind: 'region', regionKey: 'footer' },
+      { key: 'beforeMessages', kind: 'region', valueFallback: true, regionKey: 'beforeMessages' },
+      { key: 'afterMessages', kind: 'region', valueFallback: true, regionKey: 'afterMessages' },
+      { key: 'emptyState', kind: 'region', valueFallback: true, regionKey: 'emptyState' },
+      { key: 'footer', kind: 'region', valueFallback: true, regionKey: 'footer' },
       { key: 'onResponseComplete', kind: 'event' },
       { key: 'onError', kind: 'event' },
       { key: 'onAbort', kind: 'event' },
@@ -117,29 +117,28 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onBranchChange', kind: 'event' },
       { key: 'onApproval', kind: 'event' },
     ],
-  },
-  {
+  }, AiChatRenderer),
+  bindComponent({
     type: 'ai-message-list',
     displayName: 'AI Message List',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-message-list' },
-    component: AiMessageListRenderer,
-    fields: [
+        fields: [
       { key: 'autoScroll', kind: 'prop', valueType: 'boolean', contract: booleanContract('Auto Scroll') },
       { key: 'showTimestamp', kind: 'prop', valueType: 'boolean', contract: booleanContract('Show Timestamp') },
       { key: 'showAvatar', kind: 'prop', valueType: 'boolean', contract: booleanContract('Show Avatar') },
-      { key: 'emptyRegion', kind: 'value-or-region', regionKey: 'emptyRegion' },
+      { key: 'emptyRegion', kind: 'region', valueFallback: true, regionKey: 'emptyRegion' },
     ],
-  },
-  {
+  }, AiMessageListRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'ai-bubble',
     displayName: 'AI Bubble',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-bubble' },
-    component: AiBubbleRenderer,
-    fields: [
+        fields: [
       { key: 'message', kind: 'prop' },
       {
         key: 'placement',
@@ -175,15 +174,14 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onBranchChange', kind: 'event' },
       { key: 'onApproval', kind: 'event' },
     ],
-  },
-  {
+  }, AiBubbleRenderer),
+  bindComponent({
     type: 'ai-sender',
     displayName: 'AI Sender',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-sender' },
-    component: AiSenderRenderer,
-    fields: [
+        fields: [
       { key: 'placeholder', kind: 'prop' },
       { key: 'loading', kind: 'prop' },
       { key: 'maxLength', kind: 'prop' },
@@ -195,15 +193,14 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onCancel', kind: 'event' },
       { key: 'onChange', kind: 'event' },
     ],
-  },
-  {
+  }, AiSenderRenderer),
+  bindComponent({
     type: 'ai-conversations',
     displayName: 'AI Conversations',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-conversations' },
-    component: AiConversationsRenderer,
-    fields: [
+        fields: [
       { key: 'conversations', kind: 'prop' },
       { key: 'activeId', kind: 'prop' },
       {
@@ -217,15 +214,15 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onItemDelete', kind: 'event' },
       { key: 'onCreate', kind: 'event' },
     ],
-  },
-  {
+  }, AiConversationsRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'ai-welcome',
     displayName: 'AI Welcome',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-welcome' },
-    component: AiWelcomeRenderer,
-    fields: [
+        fields: [
       { key: 'title', kind: 'prop' },
       { key: 'description', kind: 'prop' },
       { key: 'icon', kind: 'prop' },
@@ -243,17 +240,17 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
           defaultValue: 'center',
         },
       },
-      { key: 'footer', kind: 'value-or-region', regionKey: 'footer' },
+      { key: 'footer', kind: 'region', valueFallback: true, regionKey: 'footer' },
     ],
-  },
-  {
+  }, AiWelcomeRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'ai-prompts',
     displayName: 'AI Prompts',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-prompts' },
-    component: AiPromptsRenderer,
-    fields: [
+        fields: [
       { key: 'items', kind: 'prop' },
       {
         key: 'layout',
@@ -283,15 +280,15 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       },
       { key: 'onSelect', kind: 'event' },
     ],
-  },
-  {
+  }, AiPromptsRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'ai-feedback',
     displayName: 'AI Feedback',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-feedback' },
-    component: AiFeedbackRenderer,
-    fields: [
+        fields: [
       { key: 'message', kind: 'prop' },
       {
         key: 'actions',
@@ -311,29 +308,28 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       },
       { key: 'onAction', kind: 'event' },
     ],
-  },
-  {
+  }, AiFeedbackRenderer),
+  bindComponent({
     type: 'ai-tool-call',
     displayName: 'AI Tool Call',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-tool-call' },
-    component: AiToolCallRenderer,
-    fields: [
+        fields: [
       { key: 'toolCall', kind: 'prop' },
       { key: 'state', kind: 'prop' },
       { key: 'defaultOpen', kind: 'prop', valueType: 'boolean', contract: booleanContract('Default Open') },
       { key: 'onApproval', kind: 'event' },
     ],
-  },
-  {
+  }, AiToolCallRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'ai-attachments',
     displayName: 'AI Attachments',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-attachments' },
-    component: AiAttachmentsRenderer,
-    fields: [
+        fields: [
       { key: 'value', kind: 'prop' },
       {
         key: 'mode',
@@ -357,15 +353,15 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onError', kind: 'event' },
       { key: 'onUpload', kind: 'event' },
     ],
-  },
-  {
+  }, AiAttachmentsRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'ai-citations',
     displayName: 'AI Citations',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-citations' },
-    component: AiCitationsRenderer,
-    fields: [
+        fields: [
       { key: 'message', kind: 'prop' },
       { key: 'sources', kind: 'prop' },
       {
@@ -383,45 +379,43 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       },
       { key: 'onSourceClick', kind: 'event' },
     ],
-  },
-  {
+  }, AiCitationsRenderer),
+  bindComponent({
     type: 'ai-voice-input',
     displayName: 'AI Voice Input',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-voice-input' },
-    component: AiVoiceInputRenderer,
-    fields: [
+        fields: [
       { key: 'lang', kind: 'prop' },
       { key: 'continuous', kind: 'prop', valueType: 'boolean', contract: booleanContract('Continuous') },
       { key: 'interimResults', kind: 'prop', valueType: 'boolean', contract: booleanContract('Interim Results') },
       { key: 'onResult', kind: 'event' },
       { key: 'onError', kind: 'event' },
     ],
-  },
-  {
+  }, AiVoiceInputRenderer),
+  bindComponent({
     type: 'ai-token-usage',
     displayName: 'AI Token Usage',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-token-usage' },
-    component: AiTokenUsageRenderer,
-    fields: [
+        fields: [
       { key: 'message', kind: 'prop' },
       { key: 'usage', kind: 'prop' },
       { key: 'contextLimit', kind: 'prop' },
       { key: 'showCost', kind: 'prop', valueType: 'boolean', contract: booleanContract('Show Cost') },
       { key: 'onClick', kind: 'event' },
     ],
-  },
-  {
+  }, AiTokenUsageRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'ai-suggestions',
     displayName: 'AI Suggestions',
     category: 'ai',
     sourcePackage: '@nop-chaos/flux-renderers-ai',
     defaultSchema: { type: 'ai-suggestions' },
-    component: AiSuggestionsRenderer,
-    fields: [
+        fields: [
       { key: 'items', kind: 'prop' },
       {
         key: 'overflowMode',
@@ -439,8 +433,10 @@ export const aiRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'maxVisible', kind: 'prop' },
       { key: 'onSelect', kind: 'event' },
     ],
-  },
+  }, AiSuggestionsRenderer),
 ];
+
+export const aiRendererDefinitions: RendererDefinition[] = aiRendererBindings.map((binding) => binding.definition);
 
 export type AiRendererSchema =
   | AiChatSchema

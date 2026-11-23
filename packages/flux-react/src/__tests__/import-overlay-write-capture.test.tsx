@@ -11,6 +11,7 @@ import {
 } from '../test-support-probes.js';
 import { containerRenderer } from './scope-and-reactivity.test-support.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 // schema-event writer: the renderer itself wires props.events.onClick
 const writeProbeRenderer = {
   type: 'write-probe',
@@ -41,13 +42,7 @@ describe('imports overlay write capture (bug 163 characterization, defect-open)'
         }),
       }),
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      textRenderer,
-      containerRenderer,
-      writeProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, textRenderer, containerRenderer, writeProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://import-overlay-write-capture.json"

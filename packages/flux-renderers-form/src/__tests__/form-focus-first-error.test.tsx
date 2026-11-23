@@ -4,11 +4,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env } from './form-test-support.js';
 
-const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...formRendererDefinitions]);
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...formRendererBindings]));
 const formulaCompiler = createFormulaCompiler();
 
 beforeEach(() => {

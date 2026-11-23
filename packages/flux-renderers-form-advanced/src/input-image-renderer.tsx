@@ -1,4 +1,4 @@
-import type { BaseSchema, RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
 import { cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { formFieldRules } from '@nop-chaos/flux-renderers-form';
@@ -6,6 +6,8 @@ import { UploadFieldRenderer } from './upload-field.js';
 import { imageFieldRules, type UploadResultItem } from './upload-schemas.js';
 import type { ReactNode } from 'react';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 function ImagePreview(props: { item: UploadResultItem; mode: 'thumbnail' | 'fill' }) {
   return (
     <img
@@ -33,12 +35,13 @@ export function InputImageRenderer(props: RendererComponentProps) {
   });
 }
 
-export const inputImageRendererDefinition: RegisteredRendererDefinition = {
+export const inputImageRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
   type: 'input-image',
   displayName: 'Input Image',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: InputImageRenderer,
+  
   fields: [...formFieldRules, ...imageFieldRules],
   validation: {
     kind: 'field',
@@ -52,15 +55,17 @@ export const inputImageRendererDefinition: RegisteredRendererDefinition = {
   },
   componentCapabilityContracts: [
     {
-      handle: 'clear',
+      id: 'clear',
       displayName: 'Clear',
       description: 'Clear the uploaded image value.',
     },
     {
-      handle: 'focus',
+      id: 'focus',
       displayName: 'Focus',
       description: 'Focus the image upload trigger.',
     },
   ],
   wrap: true,
 };
+
+export const inputImageRendererBinding: RendererBinding = bindComponent(inputImageRendererDefinition, InputImageRenderer);

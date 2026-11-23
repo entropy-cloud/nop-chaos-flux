@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveRendererEventContracts, resolveRendererPropContracts } from '@nop-chaos/flux-core';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings, formRendererDefinitions } from '../index.js';
 
 describe('form renderer definition contracts', () => {
   it('form is a flux-owner-renderer with semantic-owner trait', () => {
@@ -11,7 +11,7 @@ describe('form renderer definition contracts', () => {
 
   it('form has component capabilities: submit, validate, reset, setValue, setValues, getValues', () => {
     const form = formRendererDefinitions.find((d) => d.type === 'form');
-    const handles = form?.componentCapabilityContracts?.map((c) => c.handle);
+    const handles = form?.componentCapabilityContracts?.map((c) => c.id);
     expect(handles).toContain('submit');
     expect(handles).toContain('validate');
     expect(handles).toContain('reset');
@@ -36,10 +36,10 @@ describe('form renderer definition contracts', () => {
     expect(form?.hostContract).toBeUndefined();
   });
 
-  it('fieldset is an instance renderer with body region', () => {
-    const fieldset = formRendererDefinitions.find((d) => d.type === 'fieldset');
+  it('fieldset is bound to a component and declares a body region', () => {
+    const fieldset = formRendererBindings.find((d) => d.definition.type === 'fieldset');
     expect(fieldset?.component).toBeTypeOf('function');
-    expect(fieldset?.fields?.some((f) => f.key === 'body' && f.kind === 'region')).toBe(true);
+    expect(fieldset?.definition.fields?.some((f) => f.key === 'body' && f.kind === 'region')).toBe(true);
   });
 
   it('cron-editor is a wrapped field renderer with cron diagnostics validation (cron 轨道 C5, plan 540)', () => {

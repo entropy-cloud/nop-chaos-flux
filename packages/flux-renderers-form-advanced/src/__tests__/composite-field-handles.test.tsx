@@ -2,21 +2,17 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentComponentRegistry } from '@nop-chaos/flux-react';
-import {
-  createCompositeFieldHandle,
-  type CompositeFieldHandleBindings,
-  type CompositeFieldHandleBindingsHolder,
-} from '@nop-chaos/flux-runtime';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, useCurrentComponentRegistry, toRendererBindings } from '@nop-chaos/flux-react';
+import { createCompositeFieldHandle, type CompositeFieldHandleBindings, type CompositeFieldHandleBindingsHolder } from '@nop-chaos/flux-runtime';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env, formStateProbeRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 beforeEach(() => {
   cleanup();
@@ -197,15 +193,15 @@ describe('useCompositeFieldHandle hook registration', () => {
       return null;
     }
 
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
       formStateProbeRenderer,
       {
         type: 'registry-capture',
         component: RegistryCaptureRenderer,
       },
-    ]);
+    ]));
 
     const { rerender } = render(
       <SchemaRenderer
@@ -254,11 +250,11 @@ describe('useCompositeFieldHandle hook registration', () => {
 
 describe('array-editor component handles: addItem / removeItem / moveItem', () => {
   function renderSchema(schema: object) {
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
       formStateProbeRenderer,
-    ]);
+    ]));
     return render(
       <SchemaRenderer
         schemaUrl="test://array-editor-handles"
@@ -453,7 +449,7 @@ describe('array-editor component handles: addItem / removeItem / moveItem', () =
   });
 
   it('component:addItem falls back to scope.update when no form runtime is present', async () => {
-    const PlainScopeSchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const PlainScopeSchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
     render(
       <PlainScopeSchemaRenderer
         schemaUrl="test://array-editor-handle-scope-fallback"
@@ -480,11 +476,11 @@ describe('array-editor component handles: addItem / removeItem / moveItem', () =
 
 describe('key-value component handles: addItem / removeItem / moveItem', () => {
   function renderSchema(schema: object) {
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
       formStateProbeRenderer,
-    ]);
+    ]));
     return render(
       <SchemaRenderer
         schemaUrl="test://key-value-handles"
@@ -622,7 +618,7 @@ describe('key-value component handles: addItem / removeItem / moveItem', () => {
   });
 
   it('component:addItem falls back to scope.update when no form runtime is present', async () => {
-    const PlainScopeSchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const PlainScopeSchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
     render(
       <PlainScopeSchemaRenderer
         schemaUrl="test://key-value-handle-scope-fallback"

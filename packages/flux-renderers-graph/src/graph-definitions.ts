@@ -1,5 +1,6 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { GraphSchema } from './schemas.js';
 
 // 统一延迟加载机制：@xyflow/react + dagre 全量留在 graph 异步 chunk。
@@ -7,25 +8,24 @@ const LazyGraphRenderer = createLazyRendererComponent<GraphSchema>(
   () => import('./graph-renderer.js').then((m) => m.GraphRenderer),
 );
 
-export const graphRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const graphRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'graph',
     displayName: 'Graph',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-graph',
-    component: LazyGraphRenderer,
-    componentCapabilityContracts: [
-      { handle: 'zoomIn', displayName: 'Zoom In', description: 'Zoom the graph viewport in one step.' },
-      { handle: 'zoomOut', displayName: 'Zoom Out', description: 'Zoom the graph viewport out one step.' },
+        componentCapabilityContracts: [
+      { id: 'zoomIn', displayName: 'Zoom In', description: 'Zoom the graph viewport in one step.' },
+      { id: 'zoomOut', displayName: 'Zoom Out', description: 'Zoom the graph viewport out one step.' },
       {
-        handle: 'fitView',
+        id: 'fitView',
         displayName: 'Fit View',
         description: 'Fit the whole graph into the visible viewport.',
         args: { kind: 'object', fields: { padding: { kind: 'number' } } },
       },
-      { handle: 'resetView', displayName: 'Reset View', description: 'Reset the viewport to its initial state.' },
+      { id: 'resetView', displayName: 'Reset View', description: 'Reset the viewport to its initial state.' },
       {
-        handle: 'setLayout',
+        id: 'setLayout',
         displayName: 'Set Layout',
         description: 'Switch layout mode at runtime (flow | hierarchy). Invalid values are ignored.',
         args: {
@@ -42,13 +42,13 @@ export const graphRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
       {
-        handle: 'focusNode',
+        id: 'focusNode',
         displayName: 'Focus Node',
         description: 'Locate and select a node by id; unknown id falls back to a full fitView.',
         args: { kind: 'object', fields: { nodeId: { kind: 'string' } } },
       },
       {
-        handle: 'search',
+        id: 'search',
         displayName: 'Search',
         description: 'Activate local substring search and locate the first match. Empty keyword clears search.',
         args: { kind: 'object', fields: { keyword: { kind: 'string' } } },
@@ -148,7 +148,7 @@ export const graphRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'minZoom', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Min Zoom', defaultValue: 0.2 } },
       { key: 'maxZoom', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Max Zoom', defaultValue: 2 } },
       { key: 'node', kind: 'region', params: ['node', 'nodeId', 'index'] },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
       {
         key: 'onNodeClick',
         kind: 'event',
@@ -199,5 +199,7 @@ export const graphRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
+  }, LazyGraphRenderer),
 ];
+
+export const graphRendererDefinitions: RendererDefinition[] = graphRendererBindings.map((binding) => binding.definition);

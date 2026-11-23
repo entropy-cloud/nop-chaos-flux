@@ -3,7 +3,6 @@ import type {
   BaseSchema,
   FormRuntime,
   RendererComponentProps,
-  RegisteredRendererDefinition,
   RendererDefinition,
   RuntimeFieldRegistration,
   ScopeRef,
@@ -11,7 +10,8 @@ import type {
   ValidationRule,
   ValidationScopeRuntime,
 } from '@nop-chaos/flux-core';
-import { asReactNode,  useCurrentFormModelGeneration, useCurrentValidationScope, useSchemaProps } from '@nop-chaos/flux-react';
+import { asReactNode, useCurrentFormModelGeneration, useCurrentValidationScope, useSchemaProps, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { formFieldRules, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
 import { Button, Popover, PopoverContent, PopoverTrigger, cn } from '@nop-chaos/ui';
@@ -498,22 +498,22 @@ const conditionBuilderValidation: RendererDefinition['validation'] = {
   },
 };
 
-export const conditionBuilderRendererDefinition: RegisteredRendererDefinition = {
+export const conditionBuilderRendererDefinition: RendererDefinition = {
   type: 'condition-builder',
   displayName: 'Condition Builder',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: ConditionBuilderRenderer,
+  
   // The consumed condition-builder props are registered explicitly (design §5
   // classifies fields/operators/formulas/formulaForIf as value props); the
   // compiler default prop classification already resolved them, and the
   // registration freezes the contract against phantom drift (C3.3 P1-3).
   fields: [
     ...formFieldRules,
-    { key: 'fields', kind: 'value' },
-    { key: 'operators', kind: 'value' },
-    { key: 'formulas', kind: 'value' },
-    { key: 'formulaForIf', kind: 'value' },
+    { key: 'fields', kind: 'prop' },
+    { key: 'operators', kind: 'prop' },
+    { key: 'formulas', kind: 'prop' },
+    { key: 'formulaForIf', kind: 'prop' },
     { key: 'builderMode', kind: 'prop' },
     { key: 'embed', kind: 'prop' },
     { key: 'showAndOr', kind: 'prop' },
@@ -533,3 +533,5 @@ export const conditionBuilderRendererDefinition: RegisteredRendererDefinition = 
   wrap: true,
   frameRootTag: 'div',
 };
+
+export const conditionBuilderRendererBinding: RendererBinding = bindComponent(conditionBuilderRendererDefinition, ConditionBuilderRenderer);

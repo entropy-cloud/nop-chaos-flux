@@ -254,18 +254,18 @@ describe('code-editor onEditorMount event (E2h)', () => {
 
   it('fires onEditorMount with editorId payload after mount', async () => {
     // Lazy-import to avoid the vi.mock above leaking into the schema integration.
-    const { createSchemaRenderer, createDefaultRegistry } = await import('@nop-chaos/flux-react');
+    const { createSchemaRenderer, createDefaultRegistry, installBindings } = await import('@nop-chaos/flux-react');
     const { createFormulaCompiler } = await import('@nop-chaos/flux-formula');
     const { registerBasicRenderers } = await import('@nop-chaos/flux-renderers-basic');
     const { registerFormRenderers } = await import('@nop-chaos/flux-renderers-form');
     const { registerDataRenderers } = await import('@nop-chaos/flux-renderers-data');
-    const { codeEditorRendererDefinition } = await import('../index.js');
+    const { codeEditorRendererBindings } = await import('../index.js');
 
     const registry = createDefaultRegistry();
     registerBasicRenderers(registry);
     registerFormRenderers(registry);
     registerDataRenderers(registry);
-    registry.register(codeEditorRendererDefinition);
+    installBindings(registry, codeEditorRendererBindings);
 
     const SchemaRenderer = createSchemaRenderer();
 

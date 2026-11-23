@@ -22,5 +22,9 @@
     "test": "vitest run",
     "lint": "eslint src --ext .ts,.tsx --cache --cache-location node_modules/.cache/eslint"
   },
-  "description": "Schema compiler that transforms XDSL schemas into executable render trees"
+  "description": "Schema compiler that transforms XDSL schemas into executable render trees",
+  "devDependencies": {},
+  "peerDependencies": {
+    "@nop-chaos/flux-react": "workspace:*"
+  }
 }

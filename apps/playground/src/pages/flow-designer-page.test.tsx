@@ -32,6 +32,12 @@ vi.mock('@nop-chaos/flux-formula', () => ({
 }));
 
 vi.mock('@nop-chaos/flux-react', () => ({
+  // M1a Phase 2 install-channel stubs: definition modules imported through
+  // the mock chain construct bindings; these tests never render via install.
+  bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
+  installBindings: () => undefined,
+  toRendererBindings: (entries: { definition?: unknown }[]) =>
+    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
   createSchemaRenderer: () => {
     return function MockSchemaRenderer({ schema }: { schema: Record<string, unknown> }) {
       const config = schema.config as Record<string, unknown> | undefined;

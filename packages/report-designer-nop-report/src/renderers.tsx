@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import type { RegisteredRendererDefinition, RendererComponentProps } from '@nop-chaos/flux-core';
+import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import type {
   ExpressionEditorAdapter,
@@ -108,14 +110,11 @@ function ReferencePickerComponent(args: {
 export function createNopReportRendererDefinitions(args: {
   expressionEditor?: ExpressionEditorAdapter;
   referencePicker?: ReferencePickerAdapter;
-}): RegisteredRendererDefinition[] {
+}): RendererBinding[] {
   return [
-    {
+    bindComponent({
       type: NOP_REPORT_EXPRESSION_RENDERER_TYPE,
       sourcePackage: '@nop-chaos/report-designer-nop-report',
-      component: (props: RendererComponentProps) => (
-        <ExpressionEditorComponent adapters={args} props={props} />
-      ),
       fields: [
         { key: 'name', kind: 'prop' },
         { key: 'label', kind: 'prop' },
@@ -125,13 +124,12 @@ export function createNopReportRendererDefinitions(args: {
         { key: 'onChange', kind: 'event' },
       ],
       wrap: true,
-    },
-    {
+    }, (props: RendererComponentProps) => (
+      <ExpressionEditorComponent adapters={args} props={props} />
+    )),
+    bindComponent({
       type: NOP_REPORT_REFERENCE_RENDERER_TYPE,
       sourcePackage: '@nop-chaos/report-designer-nop-report',
-      component: (props: RendererComponentProps) => (
-        <ReferencePickerComponent adapters={args} props={props} />
-      ),
       fields: [
         { key: 'name', kind: 'prop' },
         { key: 'label', kind: 'prop' },
@@ -141,6 +139,8 @@ export function createNopReportRendererDefinitions(args: {
       ],
       wrap: true,
       frameRootTag: 'div',
-    },
+    }, (props: RendererComponentProps) => (
+      <ReferencePickerComponent adapters={args} props={props} />
+    )),
   ];
 }

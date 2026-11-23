@@ -1,12 +1,12 @@
-import {
+import { 
   isPlainObject,
-  isSchemaInput,
-  registerRendererDefinitions,
-  type FieldCompileContext,
-  type RegisteredRendererDefinition,
+  isSchemaInput, type FieldCompileContext,
+  type RendererDefinition,
   type RendererRegistry,
-} from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+ } from '@nop-chaos/flux-core';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+import { installBindings } from '@nop-chaos/flux-react';
 import type { ActionIntent } from '@nop-chaos/flow-designer-core';
 import { designerHostContract } from './designer-manifest.js';
 import {
@@ -223,17 +223,16 @@ function validateDesignerPageSchema(context: import('@nop-chaos/flux-core').Rend
   validateDesignerPageDocumentPrerequisite(context);
 }
 
-export const flowDesignerRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const flowDesignerRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'designer-page',
-    component: LazyDesignerPageRenderer,
-    displayName: 'Designer Page',
+        displayName: 'Designer Page',
     sourcePackage: '@nop-chaos/flow-designer-renderers',
     rendererClass: 'domain-host-renderer',
     rendererTraits: ['workbench-shell', 'builder-facing'],
     schemaValidator: validateDesignerPageSchema,
     fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       {
         key: 'statusPath',
         kind: 'prop',
@@ -332,41 +331,38 @@ export const flowDesignerRendererDefinitions: RegisteredRendererDefinition[] = [
     ],
     actionScopePolicy: 'new',
     hostContract: designerHostContract,
-  },
-  {
+  }, LazyDesignerPageRenderer),
+  bindComponent({
     type: 'designer-field',
-    component: LazyDesignerFieldRenderer,
-    fields: [
-      { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+        fields: [
+      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
       { key: 'name', kind: 'prop' },
       { key: 'fieldType', kind: 'prop' },
       { key: 'options', kind: 'prop' },
     ],
-  },
-  {
+  }, LazyDesignerFieldRenderer),
+  bindComponent({
     type: 'designer-canvas',
-    component: LazyDesignerCanvasRenderer,
-    fields: [],
-  },
-  {
+        fields: [],
+  }, LazyDesignerCanvasRenderer),
+  bindComponent({
     type: 'designer-palette',
-    component: LazyDesignerPaletteRenderer,
-    fields: [],
-  },
-  {
+        fields: [],
+  }, LazyDesignerPaletteRenderer),
+  bindComponent({
     type: 'designer-node-card',
-    component: LazyDesignerNodeCardRenderer,
-    fields: [{ key: 'nodeId', kind: 'prop' }],
-  },
-  {
+        fields: [{ key: 'nodeId', kind: 'prop' }],
+  }, LazyDesignerNodeCardRenderer),
+  bindComponent({
     type: 'designer-edge-row',
-    component: LazyDesignerEdgeRowRenderer,
-    fields: [{ key: 'edgeId', kind: 'prop' }],
-  },
+        fields: [{ key: 'edgeId', kind: 'prop' }],
+  }, LazyDesignerEdgeRowRenderer),
 ];
 
+export const flowDesignerRendererDefinitions: RendererDefinition[] = flowDesignerRendererBindings.map((binding) => binding.definition);
+
 export function registerFlowDesignerRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, flowDesignerRendererDefinitions);
+  return installBindings(registry, flowDesignerRendererBindings);
 }
 
 export function extendFlowDesignerRegistry(baseRegistry: RendererRegistry): RendererRegistry {

@@ -1,13 +1,15 @@
 import type {
   BaseSchema,
   FieldCompileContext,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   RendererRegistry,
   RendererSchemaValidationContext,
 } from '@nop-chaos/flux-core';
 import type { RendererAuthoringTransformContext } from '@nop-chaos/flux-core';
-import { registerRendererDefinitions } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import {} from '@nop-chaos/flux-core';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+import { installBindings } from '@nop-chaos/flux-react';
 import { reportDesignerHostContract } from './report-designer-manifest.js';
 import type {
   ReportDesignerPageSchemaInput,
@@ -201,48 +203,44 @@ function compileToolbarItem(
 
 export type { ReportDesignerPageSchemaInput, ReportDesignerPageSchema };
 
-export const reportDesignerRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const reportDesignerRendererBindings: RendererBinding[] = [  bindComponent({
     type: 'report-inspector-shell',
-    component: LazyReportInspectorShellRenderer,
-    fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+        fields: [
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       { key: 'noSelectionLabel', kind: 'prop' },
       { key: 'emptyLabel', kind: 'prop' },
       { key: 'errorLabel', kind: 'prop' },
     ],
-  },
-  {
+  }, LazyReportInspectorShellRenderer),
+  bindComponent({
     type: 'report-inspector',
-    component: LazyReportInspectorRenderer,
-    fields: [
+        fields: [
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'emptyLabel', kind: 'prop' },
       { key: 'noSelectionLabel', kind: 'prop' },
     ],
-  },
-  {
+  }, LazyReportInspectorRenderer),
+  bindComponent({
     type: 'report-field-panel',
-    component: LazyReportFieldPanelRenderer,
-      fields: [
-        { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+          fields: [
+        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
         { key: 'fieldSources', kind: 'prop' },
         { key: 'emptyLabel', kind: 'prop' },
         { key: 'showFieldSourceHeader', kind: 'prop' },
         { key: 'dragEnabled', kind: 'prop' },
         { key: 'keyboardInsertEnabled', kind: 'prop' },
       ],
-    },
-  {
+    }, LazyReportFieldPanelRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'report-designer-page',
-    component: LazyReportDesignerPageRenderer,
-    authoringTransform: authoringTransformReportDesignerPage,
+        authoringTransform: authoringTransformReportDesignerPage,
     displayName: 'Report Designer Page',
     sourcePackage: '@nop-chaos/report-designer-renderers',
     rendererClass: 'domain-host-renderer',
     rendererTraits: ['workbench-shell', 'builder-facing'],
     fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       {
         key: 'statusPath',
         kind: 'prop',
@@ -303,11 +301,11 @@ export const reportDesignerRendererDefinitions: RegisteredRendererDefinition[] =
     ],
     actionScopePolicy: 'new',
     hostContract: reportDesignerHostContract,
-  },
-  {
+  }, LazyReportDesignerPageRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'report-toolbar',
-    component: LazyReportToolbarRenderer,
-    schemaValidator: validateReportToolbarItems,
+        schemaValidator: validateReportToolbarItems,
     fields: [{
   key: 'itemsOverride',
   kind: 'prop',
@@ -329,9 +327,11 @@ export const reportDesignerRendererDefinitions: RegisteredRendererDefinition[] =
     editorType: 'object-array',
   },
 }],
-  },
+  }, LazyReportToolbarRenderer),
 ];
 
+export const reportDesignerRendererDefinitions: RendererDefinition[] = reportDesignerRendererBindings.map((binding) => binding.definition);
+
 export function registerReportDesignerRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, reportDesignerRendererDefinitions);
+  return installBindings(registry, reportDesignerRendererBindings);
 }

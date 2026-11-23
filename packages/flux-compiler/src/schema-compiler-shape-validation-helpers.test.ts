@@ -23,17 +23,17 @@ describe('isNamespacedSchemaKey', () => {
 
 describe('applyWrapComponentPlugins', () => {
   it('returns renderer unchanged when no plugins', () => {
-    const renderer: RendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     expect(applyWrapComponentPlugins(renderer, undefined)).toBe(renderer);
   });
 
   it('returns renderer unchanged when plugins is empty', () => {
-    const renderer: RendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     expect(applyWrapComponentPlugins(renderer, [])).toBe(renderer);
   });
 
   it('applies wrapComponent from plugins', () => {
-    const renderer: RendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const plugin: RendererPlugin = {
       name: 'test-plugin',
       wrapComponent(def) {
@@ -46,7 +46,7 @@ describe('applyWrapComponentPlugins', () => {
   });
 
   it('chains multiple plugins', () => {
-    const renderer: RendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const plugin1: RendererPlugin = {
       name: 'p1',
       wrapComponent(def) {
@@ -66,7 +66,7 @@ describe('applyWrapComponentPlugins', () => {
   });
 
   it('skips plugins without wrapComponent', () => {
-    const renderer: RendererDefinition = { type: 'text', component: () => null };
+    const renderer: RendererDefinition = { type: 'text' };
     const plugin: RendererPlugin = {
       name: 'noop',
       beforeCompile(schema) {

@@ -2,34 +2,22 @@ import React from 'react';
 import type {
   BaseSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   RuntimeFieldRegistration,
   ValidationRule,
 } from '@nop-chaos/flux-core';
-import { useCurrentFormModelGeneration } from '@nop-chaos/flux-react';
+import { useCurrentFormModelGeneration, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn } from '@nop-chaos/ui';
 import { PlusIcon } from 'lucide-react';
-import {
-  formFieldRules,
-  getFieldValidationBehavior,
-  useFormFieldFromProps,
-} from '@nop-chaos/flux-renderers-form';
+import { formFieldRules, getFieldValidationBehavior, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
 import type { KeyValuePair, KeyValueSchema } from '@nop-chaos/flux-renderers-form';
 import { KeyValueRow } from './key-value-row.js';
 import { createNextCompositeItemId } from './composite-field/composite-item-id.js';
-import {
-  rawKeyValuePairsEqual,
-  toRawKeyValuePairs,
-  type RawKeyValuePair,
-} from './key-value-normalizer.js';
-import {
-  COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
-} from './composite-field/composite-editor-capability-contracts.js';
-import {
-  useArrayContainerController,
-  type UseArrayContainerControllerParams,
-} from './composite-field/array-container-controller.js';
+import { rawKeyValuePairsEqual, toRawKeyValuePairs, type RawKeyValuePair } from './key-value-normalizer.js';
+import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
+import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
 
 function deriveKeyValuePairs(
   raw: RawKeyValuePair[],
@@ -290,12 +278,12 @@ export function KeyValueRenderer(props: RendererComponentProps<KeyValueSchema>) 
   );
 }
 
-export const keyValueRendererDefinition: RegisteredRendererDefinition = {
+export const keyValueRendererDefinition: RendererDefinition = {
   type: 'key-value',
   displayName: 'Key Value',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: KeyValueRenderer,
+  
   wrap: true,
   frameRootTag: 'div',
   fields: [
@@ -349,3 +337,5 @@ export const keyValueRendererDefinition: RegisteredRendererDefinition = {
     },
   },
 };
+
+export const keyValueRendererBinding: RendererBinding = bindComponent(keyValueRendererDefinition, KeyValueRenderer);

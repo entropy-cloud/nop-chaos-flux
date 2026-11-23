@@ -1,21 +1,6 @@
 import { t } from '@nop-chaos/flux-i18n';
 import { Button } from '@nop-chaos/ui';
-import {
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Popover,
-  PopoverContent,
-} from '@nop-chaos/ui';
+import { Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle, Popover, PopoverContent } from '@nop-chaos/ui';
 
 export type PickerSurfaceType = 'dialog' | 'drawer' | 'popover';
 export type PickerPopupSize = 'xs' | 'sm' | 'default' | 'lg' | 'xl' | 'full';

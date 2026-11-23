@@ -6,7 +6,6 @@ import type {
   ActionSchema,
   DataSourceSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition, RendererDefinition,
   RendererHelpers,
 } from '@nop-chaos/flux-core';
 import { compileDataSource } from '@nop-chaos/flux-compiler';
@@ -35,6 +34,8 @@ import {
   useValidationNodeState,
 } from './hooks.js';
 import { RenderNodes } from './helpers.js';
+import { bindComponent } from './renderer-binding.js';
+import type { RendererBinding } from './react-contracts.js';
 import { fragmentScopedProbeFormSchema } from './test-support-core.js';
 
 function asReactNode(value: unknown): React.ReactNode {
@@ -111,20 +112,22 @@ function CompositeErrorProbe() {
   );
 }
 
-export const compositeProbeRenderer: RendererDefinition = {
-  type: 'composite-probe',
-  component: CompositeErrorProbe,
-};
+export const compositeProbeRenderer: RendererBinding = bindComponent(
+  { type: 'composite-probe' },
+  CompositeErrorProbe,
+);
 
-export const buttonRenderer: RegisteredRendererDefinition = {
-  type: 'button',
-  component: (props) => (
+export const buttonRenderer: RendererBinding = bindComponent(
+  {
+    type: 'button',
+    fields: [{ key: 'onClick', kind: 'event' }],
+  },
+  (props) => (
     <Button variant="ghost" size="sm" onClick={() => void props.events.onClick?.()}>
       {String(props.props.label ?? 'Button')}
     </Button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
-};
+);
 
 function PollingSource(props: RendererComponentProps<DataSourceSchema>) {
   const runtime = useRendererRuntime();
@@ -145,32 +148,34 @@ function PollingSource(props: RendererComponentProps<DataSourceSchema>) {
   return null;
 }
 
-export const pollingSourceRenderer: RegisteredRendererDefinition = {
-  type: 'polling-source',
-  component: PollingSource as RegisteredRendererDefinition['component'],
-};
+export const pollingSourceRenderer: RendererBinding = bindComponent(
+  { type: 'polling-source' },
+  PollingSource as RendererBinding['component'],
+);
 
-export const cidProbeRenderer: RegisteredRendererDefinition = {
-  type: 'cid-probe',
-  component: (props) => (
+export const cidProbeRenderer: RendererBinding = bindComponent(
+  { type: 'cid-probe' },
+  (props) => (
     <span data-testid="cid-root" data-cid={props.meta.cid || undefined}>
       {String(props.props.text ?? 'cid probe')}
     </span>
   ),
-};
+);
 
-export const wrapProbeRenderer: RegisteredRendererDefinition = {
-  type: 'wrap-probe',
-  wrap: true,
-  frameRootTag: 'div',
-  component: (props) => (
+export const wrapProbeRenderer: RendererBinding = bindComponent(
+  {
+    type: 'wrap-probe',
+    wrap: true,
+    frameRootTag: 'div',
+  },
+  (props) => (
     <Input
       aria-label={String(props.props.label ?? 'Wrap probe')}
       data-testid="wrap-probe-input"
       defaultValue={String(props.props.value ?? '')}
     />
   ),
-};
+);
 
 function FragmentRenderHost(props: RendererComponentProps) {
   const [tick, setTick] = React.useState(0);
@@ -215,24 +220,28 @@ function FragmentScopeProbeHost(props: RendererComponentProps) {
   );
 }
 
-export const fragmentRenderHostRenderer: RegisteredRendererDefinition = {
-  type: 'fragment-render-host',
-  component: FragmentRenderHost,
-};
+export const fragmentRenderHostRenderer: RendererBinding = bindComponent(
+  { type: 'fragment-render-host' },
+  FragmentRenderHost,
+);
 
-export const fragmentScopeProbeHostRenderer: RegisteredRendererDefinition = {
-  type: 'fragment-scope-probe-host',
-  component: FragmentScopeProbeHost,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
-};
+export const fragmentScopeProbeHostRenderer: RendererBinding = bindComponent(
+  {
+    type: 'fragment-scope-probe-host',
+    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  },
+  FragmentScopeProbeHost,
+);
 
-export const scopedHostRenderer: RegisteredRendererDefinition = {
-  type: 'scoped-host',
-  component: (props) => <section>{asReactNode(props.regions.body?.render())}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
-  actionScopePolicy: 'new',
-  componentRegistryPolicy: 'new',
-};
+export const scopedHostRenderer: RendererBinding = bindComponent(
+  {
+    type: 'scoped-host',
+    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    actionScopePolicy: 'new',
+    componentRegistryPolicy: 'new',
+  },
+  (props) => <section>{asReactNode(props.regions.body?.render())}</section>,
+);
 
 function NamespaceProvider(props: RendererComponentProps) {
   const actionScope = useCurrentActionScope();
@@ -258,10 +267,10 @@ function NamespaceProvider(props: RendererComponentProps) {
   return <span data-testid={`namespace-scope-${label}`}>{actionScope?.id ?? ''}</span>;
 }
 
-export const namespaceProviderRenderer: RegisteredRendererDefinition = {
-  type: 'namespace-provider',
-  component: NamespaceProvider,
-};
+export const namespaceProviderRenderer: RendererBinding = bindComponent(
+  { type: 'namespace-provider' },
+  NamespaceProvider,
+);
 
 function ComponentHandleProvider(props: RendererComponentProps) {
   const componentRegistry = useCurrentComponentRegistry();
@@ -295,10 +304,10 @@ function ComponentHandleProvider(props: RendererComponentProps) {
   );
 }
 
-export const componentHandleProviderRenderer: RegisteredRendererDefinition = {
-  type: 'component-handle-provider',
-  component: ComponentHandleProvider,
-};
+export const componentHandleProviderRenderer: RendererBinding = bindComponent(
+  { type: 'component-handle-provider' },
+  ComponentHandleProvider,
+);
 
 function DispatchProbe(props: RendererComponentProps) {
   const [resultText, setResultText] = React.useState('');
@@ -322,10 +331,10 @@ function DispatchProbe(props: RendererComponentProps) {
   );
 }
 
-export const dispatchProbeRenderer: RegisteredRendererDefinition = {
-  type: 'dispatch-probe',
-  component: DispatchProbe,
-};
+export const dispatchProbeRenderer: RendererBinding = bindComponent(
+  { type: 'dispatch-probe' },
+  DispatchProbe,
+);
 
 function ToggleHost(props: RendererComponentProps) {
   const [visible, setVisible] = React.useState(true);
@@ -340,15 +349,17 @@ function ToggleHost(props: RendererComponentProps) {
   );
 }
 
-export const toggleHostRenderer: RegisteredRendererDefinition = {
-  type: 'toggle-host',
-  component: ToggleHost,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
-};
+export const toggleHostRenderer: RendererBinding = bindComponent(
+  {
+    type: 'toggle-host',
+    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  },
+  ToggleHost,
+);
 
 export function createDispatchCaptureRenderer(
   onCapture: (dispatch: RendererHelpers['dispatch']) => void,
-): RegisteredRendererDefinition {
+): RendererBinding {
   function DispatchCapture(props: RendererComponentProps) {
     React.useEffect(() => {
       onCapture(props.helpers.dispatch);
@@ -357,10 +368,7 @@ export function createDispatchCaptureRenderer(
     return null;
   }
 
-  return {
-    type: 'dispatch-capture',
-    component: DispatchCapture,
-  };
+  return bindComponent({ type: 'dispatch-capture' }, DispatchCapture);
 }
 
 // Plan 594 (CX-15): the canonical TestRuntimeProvider/createTestScope family

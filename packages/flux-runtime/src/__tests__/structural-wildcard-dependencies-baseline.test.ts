@@ -3,10 +3,11 @@ import {
   createRendererRegistry,
   type NodeRuntimeState,
   type RuntimeValueState,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { env } from './test-fixtures.js';
 
 // plan 2026-09-28-6 Phase 1 — P13 baseline: today ANY dynamic structural
@@ -16,20 +17,21 @@ import { env } from './test-fixtures.js';
 // fallback when un-collectible) must preserve the same render-trigger behavior
 // for nodes without dynamic structural fields.
 
-const structuralRenderer: RegisteredRendererDefinition = {
+function StructuralProbe() {
+  return null;
+}
+
+const structuralRenderer: RendererDefinition = {
   type: 'structural-probe',
   displayName: 'Structural Probe',
   category: 'Test',
   sourcePackage: 'test',
-  component: function StructuralProbe() {
-    return null;
-  },
   wrap: true,
   fields: [
     { key: 'plain', kind: 'prop' },
     { key: 'itemData', kind: 'prop', lazyEval: true, params: ['item', 'index'] },
   ],
-} as unknown as RegisteredRendererDefinition;
+} as unknown as RendererDefinition;
 
 function createRuntimeStateFromTemplateNode(
   node: import('@nop-chaos/flux-core').TemplateNode,
@@ -50,7 +52,7 @@ function createRuntimeStateFromTemplateNode(
 
 describe('structural field wildcard dependencies baseline (plan 2026-09-28-6 P13)', () => {
   it('dynamic structural field forces wildcard propsDependencies (current behavior)', () => {
-    const registry = createRendererRegistry([structuralRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(structuralRenderer, StructuralProbe)]));
     const runtime = createRendererRuntime({
       registry,
       env,

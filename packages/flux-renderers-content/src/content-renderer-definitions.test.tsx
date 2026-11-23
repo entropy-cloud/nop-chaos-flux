@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import React from 'react';
 import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
-import { contentRendererDefinitions } from './content-renderer-definitions.js';
+import { contentRendererBindings, contentRendererDefinitions } from './content-renderer-definitions.js';
 import { createMockRendererProps } from './test-support.js';
 import { createTestRuntime, TestRuntimeProvider } from './test-support-runtime.js';
 import type {
@@ -60,25 +60,26 @@ describe('contentRendererDefinitions', () => {
     }
   });
 
-  it('every definition has a component', () => {
-    for (const def of contentRendererDefinitions) {
-      expect(def.component).toBeTruthy();
+  it('every binding pairs its definition with a component', () => {
+    for (const binding of contentRendererBindings) {
+      expect(binding.component).toBeTruthy();
+      expect(binding.definition.type).toBeTruthy();
     }
   });
 
-  it('card declares header/body/footer/actions regions + onClick event', () => {
+  it('card declares title/header/body/footer/actions regions + onClick event', () => {
     const card = contentRendererDefinitions.find((d) => d.type === 'card');
     const regionKeys = card?.fields?.filter((f) => f.kind === 'region').map((f) => f.key);
-    expect(regionKeys).toEqual(['header', 'body', 'footer', 'actions']);
-    expect(card?.fields?.find((f) => f.key === 'title')?.kind).toBe('value-or-region');
+    expect(regionKeys).toEqual(['title', 'header', 'body', 'footer', 'actions']);
+    expect(card?.fields?.find((f) => f.key === 'title')?.kind).toBe('region');
     expect(card?.fields?.find((f) => f.key === 'onClick')?.kind).toBe('event');
     expect(card?.category).toBe('layout');
   });
 
   it('empty declares title/description value-or-region + actions region', () => {
     const empty = contentRendererDefinitions.find((d) => d.type === 'empty');
-    expect(empty?.fields?.find((f) => f.key === 'title')?.kind).toBe('value-or-region');
-    expect(empty?.fields?.find((f) => f.key === 'description')?.kind).toBe('value-or-region');
+    expect(empty?.fields?.find((f) => f.key === 'title')?.kind).toBe('region');
+    expect(empty?.fields?.find((f) => f.key === 'description')?.kind).toBe('region');
     expect(empty?.fields?.find((f) => f.key === 'actions')?.kind).toBe('region');
   });
 
@@ -86,13 +87,12 @@ describe('contentRendererDefinitions', () => {
     const progress = contentRendererDefinitions.find((d) => d.type === 'progress');
     expect(progress?.fields?.find((f) => f.key === 'value')?.kind).toBe('prop');
     expect(progress?.fields?.find((f) => f.key === 'max')?.kind).toBe('prop');
-    expect(progress?.fields?.find((f) => f.key === 'label')?.kind).toBe('value-or-region');
+    expect(progress?.fields?.find((f) => f.key === 'label')?.kind).toBe('region');
   });
 
   it('separator component renders the nop-separator marker via its definition', () => {
-    const separator = contentRendererDefinitions.find((d) => d.type === 'separator');
     const props = createMockRendererProps<SeparatorSchema>({ schema: { type: 'separator' } });
-    const Comp = separator?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'separator')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     expect(view.container.querySelector('[data-slot="separator"]')?.className).toContain(
       'nop-separator',
@@ -100,34 +100,30 @@ describe('contentRendererDefinitions', () => {
   });
 
   it('spinner component renders via its definition', () => {
-    const spinner = contentRendererDefinitions.find((d) => d.type === 'spinner');
     const props = createMockRendererProps<SpinnerSchema>({ schema: { type: 'spinner' } });
-    const Comp = spinner?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'spinner')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     expect(view.container.querySelector('[data-slot="spinner"]')).toBeTruthy();
   });
 
   it('progress component renders via its definition', () => {
-    const progress = contentRendererDefinitions.find((d) => d.type === 'progress');
     const props = createMockRendererProps<ProgressSchema>({
       schema: { type: 'progress' },
       props: { value: 40 },
     });
-    const Comp = progress?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'progress')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     expect(view.container.querySelector('[data-slot="progress"]')).toBeTruthy();
   });
 
   it('empty component renders via its definition', () => {
-    const empty = contentRendererDefinitions.find((d) => d.type === 'empty');
     const props = createMockRendererProps<EmptySchema>({ schema: { type: 'empty' } });
-    const Comp = empty?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'empty')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     expect(view.container.querySelector('[data-slot="empty"]')).toBeTruthy();
   });
 
   it('card component renders all four regions via its definition', () => {
-    const card = contentRendererDefinitions.find((d) => d.type === 'card');
     const props = createMockRendererProps<CardSchema>({
       schema: { type: 'card' },
       props: { title: 'T' },
@@ -138,7 +134,7 @@ describe('contentRendererDefinitions', () => {
         actions: <i data-testid="a" />,
       },
     });
-    const Comp = card?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'card')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     const root = view.container.querySelector('[data-slot="card"]') as HTMLElement;
     expect(root).toBeTruthy();
@@ -150,7 +146,7 @@ describe('contentRendererDefinitions', () => {
 
   it('link declares label value-or-region + href/target/rel props + onClick event', () => {
     const link = contentRendererDefinitions.find((d) => d.type === 'link');
-    expect(link?.fields?.find((f) => f.key === 'label')?.kind).toBe('value-or-region');
+    expect(link?.fields?.find((f) => f.key === 'label')?.kind).toBe('region');
     expect(link?.fields?.find((f) => f.key === 'href')?.kind).toBe('prop');
     expect(link?.fields?.find((f) => f.key === 'onClick')?.kind).toBe('event');
   });
@@ -166,18 +162,18 @@ describe('contentRendererDefinitions', () => {
   it('json-view declares value/collapsed/showCopy props + empty value-or-region', () => {
     const json = contentRendererDefinitions.find((d) => d.type === 'json-view');
     expect(json?.fields?.find((f) => f.key === 'value')?.kind).toBe('prop');
-    expect(json?.fields?.find((f) => f.key === 'empty')?.kind).toBe('value-or-region');
+    expect(json?.fields?.find((f) => f.key === 'empty')?.kind).toBe('region');
   });
 
   it('markdown/html declare content prop + empty value-or-region + boolean toggle', () => {
     const markdown = contentRendererDefinitions.find((d) => d.type === 'markdown');
     expect(markdown?.fields?.find((f) => f.key === 'content')?.kind).toBe('prop');
     expect(markdown?.fields?.find((f) => f.key === 'allowHtml')?.kind).toBe('prop');
-    expect(markdown?.fields?.find((f) => f.key === 'empty')?.kind).toBe('value-or-region');
+    expect(markdown?.fields?.find((f) => f.key === 'empty')?.kind).toBe('region');
     const html = contentRendererDefinitions.find((d) => d.type === 'html');
     expect(html?.fields?.find((f) => f.key === 'content')?.kind).toBe('prop');
     expect(html?.fields?.find((f) => f.key === 'sanitize')?.kind).toBe('prop');
-    expect(html?.fields?.find((f) => f.key === 'empty')?.kind).toBe('value-or-region');
+    expect(html?.fields?.find((f) => f.key === 'empty')?.kind).toBe('region');
   });
 
   it('link/image/json-view/html components render via their definitions', () => {
@@ -212,12 +208,11 @@ describe('contentRendererDefinitions', () => {
       },
     ];
     for (const c of cases) {
-      const def = contentRendererDefinitions.find((d) => d.type === c.type);
       const props = createMockRendererProps<typeof c.schema>({
         schema: c.schema,
         props: c.props,
       });
-      const Comp = def?.component as React.ComponentType<typeof props>;
+      const Comp = contentRendererBindings.find((b) => b.definition.type === c.type)?.component as React.ComponentType<typeof props>;
       const view = render(<Comp {...props} />);
       expect(view.container.querySelector(`[data-slot="${c.slot}"]`)).toBeTruthy();
       cleanup();
@@ -225,12 +220,11 @@ describe('contentRendererDefinitions', () => {
   });
 
   it('markdown component renders via its definition', () => {
-    const def = contentRendererDefinitions.find((d) => d.type === 'markdown');
     const props = createMockRendererProps<MarkdownSchema>({
       schema: { type: 'markdown' },
       props: { content: '## hi' },
     });
-    const Comp = def?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'markdown')?.component as React.ComponentType<typeof props>;
     const view = render(
       <TestRuntimeProvider runtime={createTestRuntime()}>
         <Comp {...props} />
@@ -262,12 +256,11 @@ describe('contentRendererDefinitions', () => {
   });
 
   it('mapping component renders nop-mapping marker via its definition', () => {
-    const mapping = contentRendererDefinitions.find((d) => d.type === 'mapping');
     const props = createMockRendererProps<MappingSchema>({
       schema: { type: 'mapping' },
       props: { value: 'active', map: { active: 'Active' } },
     });
-    const Comp = mapping?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'mapping')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     const root = view.container.querySelector('[data-slot="mapping-root"]') as HTMLElement;
     expect(root).toBeTruthy();
@@ -276,7 +269,6 @@ describe('contentRendererDefinitions', () => {
   });
 
   it('status component renders nop-status marker via its definition', () => {
-    const status = contentRendererDefinitions.find((d) => d.type === 'status');
     const props = createMockRendererProps<StatusSchema>({
       schema: { type: 'status' },
       props: {
@@ -285,7 +277,7 @@ describe('contentRendererDefinitions', () => {
         levelMap: { ok: 'success' },
       },
     });
-    const Comp = status?.component as React.ComponentType<typeof props>;
+    const Comp = contentRendererBindings.find((b) => b.definition.type === 'status')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     const root = view.container.querySelector('[data-slot="status-root"]') as HTMLElement;
     expect(root).toBeTruthy();

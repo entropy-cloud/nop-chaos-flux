@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type {
-  CapabilityMethodContract,
+  AssertTrue,
+  CapabilityBinding,
   HostCapabilityMethod,
   HostCapabilityProjectionManifest,
   HostManifestResolver,
 } from './manifest.js';
-import { matchesFluxValueShape, validateHostMethodPayload } from './value-shape-runtime.js';
+import { matchesValueShape, validateHostMethodPayload } from './value-shape-runtime.js';
 
 describe('host manifest contracts', () => {
   it('supports resolved and unsupported-version resolver results', () => {
@@ -62,8 +63,26 @@ describe('host manifest contracts', () => {
     expect(manifest.compatibility?.replacedBy?.['designer:legacyExport']).toBe('designer:export');
   });
 
+  it('CapabilityBinding discriminates both drift directions at the type level (retired handle-regex successor)', () => {
+    // M1a Phase 1: the retired `isCapabilityHandleReferenced` source regex is
+    // replaced by this compile-time gate. A matching listMethods()/contract-id
+    // pair satisfies AssertTrue; either drift direction fails to compile —
+    // pinned here with @ts-expect-error so a weakened gate goes red.
+    type Matched = AssertTrue<CapabilityBinding<'clear' | 'reset', 'clear' | 'reset'>>;
+    const matched: Matched = true;
+    expect(matched).toBe(true);
+
+    // declared-but-unimplemented (dropped handle drift)
+    // @ts-expect-error 'reset' is declared but never listed by listMethods()
+    type _DeclaredOnly = AssertTrue<CapabilityBinding<'clear', 'clear' | 'reset'>>;
+
+    // implemented-but-undeclared (drift the regex could not see)
+    // @ts-expect-error 'reset' is listed by listMethods() but never declared
+    type _UndeclaredOnly = AssertTrue<CapabilityBinding<'clear' | 'reset', 'clear'>>;
+  });
+
   it('shares one method contract shape across host and renderer metadata', () => {
-    const method: CapabilityMethodContract = {
+    const method: HostCapabilityMethod = {
       args: {
         kind: 'object',
         fields: {
@@ -80,7 +99,7 @@ describe('host manifest contracts', () => {
 
   it('allows unknown object keys by default but supports explicit closed-object semantics', () => {
     expect(
-      matchesFluxValueShape(
+      matchesValueShape(
         { value: 'ok', extra: true },
         {
           kind: 'object',
@@ -90,7 +109,7 @@ describe('host manifest contracts', () => {
     ).toBe(true);
 
     expect(
-      matchesFluxValueShape(
+      matchesValueShape(
         { value: 'ok', extra: true },
         {
           kind: 'object',
@@ -103,7 +122,7 @@ describe('host manifest contracts', () => {
 
   it('validates record shapes as string-keyed dictionaries', () => {
     expect(
-      matchesFluxValueShape(
+      matchesValueShape(
         { a: { dx: 1, dy: 2 }, b: { dx: -3, dy: 4 } },
         {
           kind: 'record',
@@ -120,7 +139,7 @@ describe('host manifest contracts', () => {
     ).toBe(true);
 
     expect(
-      matchesFluxValueShape(
+      matchesValueShape(
         { a: { dx: 1, dy: 'bad' } },
         {
           kind: 'record',

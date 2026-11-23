@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { dataRendererDefinitions } from '../index.js';
+import { dataRendererBindings } from '../index.js';
 
 afterEach(() => {
   cleanup();
@@ -27,7 +27,7 @@ const NAME_COL = { name: 'name', label: 'Name' };
 
 describe('T29 dynamic columns last-good retention (04-01)', () => {
   it('renders new columns when the columns expression result changes', () => {
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     const { container, rerender } = render(
       <SchemaRenderer
         schemaUrl="test://table/last-good-columns"
@@ -57,7 +57,7 @@ describe('T29 dynamic columns last-good retention (04-01)', () => {
 
   it('keeps the last valid columns and warns when the expression returns an invalid format', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     const { container, rerender } = render(
       <SchemaRenderer
         schemaUrl="test://table/last-good-columns"
@@ -85,7 +85,7 @@ describe('T29 dynamic columns last-good retention (04-01)', () => {
   });
 
   it('falls back to empty columns when the initial expression result is invalid', () => {
-    const SchemaRenderer = createSchemaRenderer(dataRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(dataRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://table/last-good-columns"

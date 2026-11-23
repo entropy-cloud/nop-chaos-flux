@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { BaseSchema, RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { createSchemaRenderer, useCurrentComponentRegistry } from '@nop-chaos/flux-react';
+import type { BaseSchema, RendererComponentProps } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, useCurrentComponentRegistry, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formTestHarness } from './form-test-support.js';
 
 afterEach(() => {
@@ -51,7 +52,7 @@ const nodeProcess = (globalThis as unknown as {
   };
 }).process;
 
-const rejectingTargetDefinition: RegisteredRendererDefinition = {
+const rejectingTargetDefinition: RendererBindingInput  = {
   type: 'rejecting-target-probe',
   component: RejectingTargetProbe,
 };
@@ -62,11 +63,11 @@ describe('form submit target delivery failure (plan 860 B2)', () => {
     nodeProcess.on('unhandledRejection', unhandled);
     formTestHarness.notifyCalls.length = 0;
     try {
-      const SchemaRenderer = createSchemaRenderer([
-        ...basicRendererDefinitions,
-        ...formRendererDefinitions,
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+        ...basicRendererBindings,
+        ...formRendererBindings,
         rejectingTargetDefinition,
-      ]);
+      ]));
       render(
         <SchemaRenderer
           schemaUrl="test://form/submit-target-rejection"

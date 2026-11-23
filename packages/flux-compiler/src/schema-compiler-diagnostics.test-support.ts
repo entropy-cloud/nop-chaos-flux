@@ -1,23 +1,21 @@
-import type { HostCapabilityProjectionManifest, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { HostCapabilityProjectionManifest, RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 
-export const strictTextRenderer: RegisteredRendererDefinition = {
+export const strictTextRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'strict-text',
-  component: () => null,
   fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
 };
 
-export const actionHostRenderer: RegisteredRendererDefinition = {
+export const actionHostRenderer: RendererDefinition = {
   type: 'action-host',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-export const openRenderer: RegisteredRendererDefinition = {
+export const openRenderer: RendererDefinition = {
   type: 'open-renderer',
-  component: () => null,
   fields: [{ key: 'label', kind: 'prop' }],
 };
 
@@ -47,7 +45,7 @@ export const designerManifest: HostCapabilityProjectionManifest = {
   },
 };
 
-export function createCompiler(...definitions: RegisteredRendererDefinition[]) {
+export function createCompiler(...definitions: RendererDefinition[]) {
   return createSchemaCompiler({
     registry: createRendererRegistry(definitions),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),

@@ -1,10 +1,11 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { RegisteredRendererDefinition, RendererComponentProps } from '@nop-chaos/flux-core';
-import { createSchemaRenderer, useRenderScope, useScopeSelector } from '@nop-chaos/flux-react';
+import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, useRenderScope, useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env } from './form-test-support.js';
 
 afterEach(() => {
@@ -15,7 +16,7 @@ function asReactNode(value: unknown): React.ReactNode {
   return value as React.ReactNode;
 }
 
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: (props: RendererComponentProps) => <section>{asReactNode(props.regions.body?.render())}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -61,12 +62,12 @@ const scopeWriterRenderer = {
 } as never;
 
 function renderPage(body: unknown[], data?: Record<string, unknown>) {
-  const SchemaRenderer = createSchemaRenderer([
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
     pageRenderer,
-    ...formRendererDefinitions,
+    ...formRendererBindings,
     echoRenderer,
     scopeWriterRenderer,
-  ]);
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/values-path-publication"

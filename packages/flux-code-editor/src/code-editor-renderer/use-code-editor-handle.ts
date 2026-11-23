@@ -11,7 +11,7 @@ export interface UseCodeEditorHandleOptions {
 
 const HANDLE_TYPE = 'code-editor';
 
-const SUPPORTED_METHODS = ['clear', 'reset', 'focus', 'getEditorView'] as const;
+export const SUPPORTED_METHODS = ['clear', 'reset', 'focus', 'getEditorView'] as const;
 
 /**
  * Registers a `code-editor` component handle exposing four capabilities:

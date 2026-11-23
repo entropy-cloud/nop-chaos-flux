@@ -1,10 +1,11 @@
 import React from 'react';
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import type { SavedDocumentData, Dataset } from '@nop-chaos/word-editor-core';
-import { createDefaultRegistry, createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createDefaultRegistry, createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import {
   registerWordEditorRenderers,
   defineWordEditorPageSchema,
@@ -199,10 +200,10 @@ export function createEnv(notify: RendererEnv['notify'] = () => undefined): Rend
 
 export function renderWordEditor(input?: {
   schema?: Parameters<typeof defineWordEditorPageSchema>[0];
-  extraRenderers?: RendererDefinition[];
+  extraRenderers?: RendererBindingInput[];
   env?: RendererEnv;
 }) {
-  const registry = createDefaultRegistry(input?.extraRenderers ?? []);
+  const registry = createDefaultRegistry(toRendererBindings(input?.extraRenderers ?? []));
   registerWordEditorRenderers(registry);
   const SchemaRenderer = createSchemaRenderer();
 

@@ -5,17 +5,17 @@ import {
   resolveRendererPropContracts,
   resolveRendererScopeExports,
 } from './renderer-prop-contracts.js';
-import type { RegisteredRendererDefinition } from './index.js';
+import type { RendererDefinition } from './index.js';
 
-function makeRenderer(definition: Record<string, unknown>): RegisteredRendererDefinition {
-  return definition as unknown as RegisteredRendererDefinition;
+function makeRenderer(definition: Record<string, unknown>): RendererDefinition {
+  return definition as unknown as RendererDefinition;
 }
 
 describe('resolveRendererPropContracts (RM-4 fields-only)', () => {
   it('maps exactly the prop fields that carry an inline contract', () => {
     const renderer = makeRenderer({
+    unknownPropPolicy: 'closed',
       type: 'legacy',
-      component: () => null,
       fields: [
         { key: 'level', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Level' } },
         {
@@ -35,8 +35,8 @@ describe('resolveRendererPropContracts (RM-4 fields-only)', () => {
 
   it('keeps the first fields occurrence when the same key is declared twice', () => {
     const renderer = makeRenderer({
+    unknownPropPolicy: 'closed',
       type: 'both',
-      component: () => null,
       fields: [
         { key: 'level', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Record Level' } },
         { key: 'level', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Field Level' } },
@@ -56,7 +56,6 @@ describe('resolveRendererPropContracts (RM-4 fields-only)', () => {
     };
     const renderer = makeRenderer({
       type: 'merged',
-      component: () => null,
       fields: [
         { key: 'heading', kind: 'prop', contract },
         { key: 'body', kind: 'region', contract },
@@ -80,8 +79,8 @@ describe('resolveRendererPropContracts (RM-4 fields-only)', () => {
 
   it('defaults the display name to the field key when the contract omits it', () => {
     const renderer = makeRenderer({
+    unknownPropPolicy: 'closed',
       type: 'anon',
-      component: () => null,
       fields: [{ key: 'level', kind: 'prop', contract: { shape: { kind: 'number' } } }],
     });
 
@@ -99,7 +98,6 @@ describe('resolveRendererEventContracts (RM-5 single source)', () => {
   it('surfaces fields-only event contracts as event contracts', () => {
     const renderer = makeRenderer({
       type: 'evt',
-      component: () => null,
       fields: [
         {
           key: 'onClick',
@@ -126,7 +124,6 @@ describe('resolveRendererEventContracts (RM-5 single source)', () => {
   it('defaults the display name to the field key', () => {
     const renderer = makeRenderer({
       type: 'evt2',
-      component: () => null,
       fields: [{ key: 'onRowClick', kind: 'event', contract: { payload: { kind: 'unknown' } } }],
     });
 
@@ -138,7 +135,6 @@ describe('resolveRendererScopeExports (RM-6 single source)', () => {
   it('surfaces injectedLocals entries that carry a shape (crud/form dual-site parity)', () => {
     const renderer = makeRenderer({
       type: 'scope-probe',
-      component: () => null,
       injectedLocals: {
         $crud: {
           kind: 'injected-local',
@@ -158,11 +154,10 @@ describe('resolveRendererScopeExports (RM-6 single source)', () => {
       resolveRendererScopeExports(
         makeRenderer({
           type: 'page-probe',
-          component: () => null,
           injectedLocals: { $page: { kind: 'injected-local' } },
         }),
       ),
     ).toEqual({});
-    expect(resolveRendererScopeExports(makeRenderer({ type: 'bare', component: () => null }))).toEqual({});
+    expect(resolveRendererScopeExports(makeRenderer({ type: 'bare' }))).toEqual({});
   });
 });

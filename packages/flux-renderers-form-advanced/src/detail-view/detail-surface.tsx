@@ -2,24 +2,7 @@ import React from 'react';
 import type { FormRuntime } from '@nop-chaos/flux-core';
 import { FormContext, FormLayoutContext, ScopeContext, ValidationContext } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
-import {
-  Button,
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Drawer,
-  DrawerBody,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  Spinner,
-  useDirtyCloseGuard,
-} from '@nop-chaos/ui';
+import { Button, Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, Spinner, useDirtyCloseGuard } from '@nop-chaos/ui';
 import { XIcon } from 'lucide-react';
 
 export interface DetailSurfaceProps {

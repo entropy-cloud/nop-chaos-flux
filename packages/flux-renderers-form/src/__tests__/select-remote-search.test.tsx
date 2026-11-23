@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { ApiFetcher } from '@nop-chaos/flux-core';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
 afterEach(() => {
@@ -12,7 +13,7 @@ afterEach(() => {
 });
 
 function renderForm(body: Record<string, unknown>[], data?: Record<string, unknown>) {
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/select-remote-search"
@@ -41,7 +42,7 @@ function renderRemoteEchoForm(mode: 'append' | 'replace') {
   }));
   const fetcher = mockFetcher as unknown as ApiFetcher;
   const testEnv = { ...env, fetcher };
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
   const utils = render(
     <SchemaRenderer
       schemaUrl={`test://form/select-remote-echo-${mode}`}
@@ -150,7 +151,7 @@ describe('select remote search (S4)', () => {
     const fetcher = mockFetcher as unknown as ApiFetcher;
 
     const testEnv = { ...env, fetcher };
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://form/select-remote-search-dispatch"
@@ -187,7 +188,7 @@ describe('select remote search (S4)', () => {
     const fetcher = mockFetcher as unknown as ApiFetcher;
 
     const testEnv = { ...env, fetcher };
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://form/select-remote-search-replace"
@@ -235,7 +236,7 @@ describe('select remote search (S4)', () => {
     const fetcher = mockFetcher as unknown as ApiFetcher;
 
     const testEnv = { ...env, fetcher };
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://select/abort-on-unmount"
@@ -271,7 +272,7 @@ describe('select remote search (S4)', () => {
     const fetcher = mockFetcher as unknown as ApiFetcher;
 
     const testEnv = { ...env, fetcher };
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://form/select-remote-search-clear"

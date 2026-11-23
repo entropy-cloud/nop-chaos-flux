@@ -7,7 +7,7 @@ import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import type { ScadaConfig } from '../serialization/config-types.js';
 import { readScadaEditorTestHandle } from './editor-test-handle.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 import { diffScadaConfig } from '../serialization/diff.js';
 import { cloneConfigSnapshot } from './editor-working-helpers.js';
 import { computeInverse, applyDiffToConfig } from './undo-redo/compute-inverse.js';
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 function renderEditor(tag: string, config: ScadaConfig) {
-  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
   return render(
     <SchemaRenderer
       schemaUrl={`test://editor-undo-integrity/${tag}`}

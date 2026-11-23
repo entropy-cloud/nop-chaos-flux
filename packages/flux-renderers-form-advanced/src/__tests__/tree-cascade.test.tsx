@@ -2,14 +2,8 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import {
-  buildTreeOptionMetaList,
-  cascadeDeselectParent,
-  cascadeSelectParent,
-  deriveCheckedState,
-  type TreeOptionMeta,
-} from '../tree-options.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { buildTreeOptionMetaList, cascadeDeselectParent, cascadeSelectParent, deriveCheckedState, type TreeOptionMeta } from '../tree-options.js';
 import { allFormDefs } from './tree-checkbox-fields-test-helpers.js';
 import { env, formStateProbeRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -183,7 +177,7 @@ describe('deriveCheckedState - indeterminate derivation', () => {
 describe('input-tree renderer - cascade checkbox propagation', () => {
   it('clicking a parent checks parent + all descendants; clicking again unchecks all', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -236,7 +230,7 @@ describe('input-tree renderer - cascade checkbox propagation', () => {
 
   it('selecting a subset of children puts the parent into indeterminate state', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -278,7 +272,7 @@ describe('input-tree renderer - cascade checkbox propagation', () => {
 
   it('selecting all children auto-checks the parent', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -318,7 +312,7 @@ describe('input-tree renderer - cascade checkbox propagation', () => {
 
   it('onlyLeaf:true keeps cascade propagation but never writes parent/internal values', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -365,7 +359,7 @@ describe('input-tree renderer - cascade checkbox propagation', () => {
 describe('tree-select renderer - cascade multiple-selection propagation', () => {
   it('clicking a parent in the popover checks parent + all descendants and shows indeterminate for partial', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -410,7 +404,7 @@ describe('tree-select renderer - cascade multiple-selection propagation', () => 
 describe('cascade negative paths (no propagation when disabled)', () => {
   it('cascade:false (default) does not propagate parent->child and shows no indeterminate', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -452,7 +446,7 @@ describe('cascade negative paths (no propagation when disabled)', () => {
 
   it('treeMode:radio + cascade:true preserves single-selection semantics', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -495,7 +489,7 @@ describe('cascade negative paths (no propagation when disabled)', () => {
 describe('showIcon / showOutline deletion (E0b Phase 1裁定: 删字段)', () => {
   it('input-tree never renders a per-node option icon regardless of showIcon/showOutline', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer

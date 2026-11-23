@@ -3,12 +3,16 @@ import type { RendererDefinition } from './types/index.js';
 /**
  * Contract honesty guard utilities.
  *
- * A renderer that declares a `fields(kind:'event')` entry or a
- * `componentCapabilityContracts` entry is advertising a contract to schema
- * authors. The guard verifies that every advertised contract key is actually
- * referenced by the renderer implementation (its component body or registered
- * ComponentHandle), converting a recurring "lying contract" drift into a
- * test-time failure instead of relying on adversarial audits.
+ * A renderer that declares a `fields(kind:'event')` entry is advertising a
+ * contract to schema authors. The guard verifies that every advertised event
+ * key is actually referenced by the renderer implementation (its component
+ * body), converting a recurring "lying contract" drift into a test-time
+ * failure instead of relying on adversarial audits.
+ *
+ * Capability-handle honesty is no longer source-regex checked here: it moved
+ * to the type-level binding between `Capability.id` and the implementing
+ * `listMethods()` literal return types (`CapabilityBinding` / `AssertTrue` in
+ * schema-diagnostics/manifest.ts, M1a plan).
  *
  * The analysis is pure (no filesystem access) so it stays safe for any build
  * target. Per-package tests gather their own component source text and pass it
@@ -18,20 +22,14 @@ import type { RendererDefinition } from './types/index.js';
  * source that is relevant to IT — never a whole-package blob merged across
  * sibling renderers — so a sibling renderer's usage cannot mask a missing
  * implementation. Comment-only references (`// events.onChange`) do not count.
- *
- * Handle anchoring contract (G4): a capability handle counts as referenced only
- * when it appears in a real ComponentHandle wiring context (a `case '<handle>'`,
- * an equality comparison, or as an element of a methods/listMethods array
- * literal) — not as an incidental quoted string (action type, i18n key, etc.).
  */
 export interface ContractHonestyViolation {
   rendererType: string;
   unreferencedEventKeys: string[];
-  unreferencedCapabilityHandles: string[];
 }
 
 /**
- * Per-definition source(s) for a contract-honestity check.
+ * Per-definition source(s) for a contract-honesty check.
  */
 export interface ContractHonestySources {
   /**
@@ -40,14 +38,6 @@ export interface ContractHonestySources {
    * cannot mask a missing one).
    */
   componentSource: string;
-  /**
-   * Optional source where this renderer's capability handles are wired — e.g. a
-   * shared runtime factory the renderer delegates its ComponentHandle to.
-   * Checked per-definition; never merged across sibling renderers, so a
-   * sibling's incidental handle string cannot mask a missing implementation.
-   * Defaults to `componentSource`.
-   */
-  capabilityHandleSource?: string;
 }
 
 /**
@@ -94,54 +84,12 @@ export function isRendererEventKeyReferenced(key: string, sourceText: string): b
 }
 
 /**
- * True when a capability handle is referenced as a real ComponentHandle wiring
- * context. A handle counts only when the quoted literal appears:
- *  - in a dispatch `case '<handle>':` branch,
- *  - in an equality comparison (`method === '<handle>'` / `'<handle>' === ...`),
- *  - or as an element of a methods/listMethods array literal
- *    (`['<handle>', ...]` / `[..., '<handle>']`).
- *
- * Incidental quoted occurrences (action types like `'submit'`, i18n keys,
- * error messages) do NOT count. This makes the implementation honest with its
- * JSDoc and prevents common-word handles from passing when their wiring is
- * silently dropped. Comment-only references are ignored.
- */
-export function isCapabilityHandleReferenced(handle: string, sourceText: string): boolean {
-  const escaped = escapeRegExp(handle);
-  const source = stripComments(sourceText);
-  const patterns: RegExp[] = [
-    new RegExp(`case\\s+['"]${escaped}['"]\\s*:`),
-    new RegExp(`={2,3}\\s*['"]${escaped}['"]`),
-    new RegExp(`['"]${escaped}['"]\\s*={2,3}`),
-    // ComponentHandle method arrays: `methods: [... '<handle>' ...]` /
-    // `listMethods: [...]`. Restricted to a methods/listMethods property so a
-    // common-word handle cannot be incidental-satisfied by an unrelated array
-    // literal (e.g. `labels: ['save', 'cancel']`).
-    new RegExp(`(?:methods|listMethods)\\s*:\\s*\\[[^\\]]*?['"]${escaped}['"]`),
-    // listMethods-style return of a method array: `return [... '<handle>' ...]`.
-    new RegExp(`return\\s+\\[[^\\]]*?['"]${escaped}['"]`),
-  ];
-  return patterns.some((pattern) => pattern.test(source));
-}
-
-/**
  * A package source file located by a test harness. The harness owns filesystem
  * access; the helpers below only index in-memory text, keeping the guard pure.
  */
 export interface ContractHonestySourceFile {
   path: string;
   content: string;
-}
-
-/**
- * A runtime handle-factory whose source a harness wants to mix into a
- * renderer's capability source, but ONLY when that renderer actually delegates
- * to it. `hookPattern` matches the call-site that delegates handles to the
- * factory (e.g. `useInputComponentHandle`, `createCompositeFieldHandle`).
- */
-export interface ContractHonestyHandleFactory {
-  hookPattern: RegExp;
-  source: string;
 }
 
 const SOURCE_EXT = /\.(jsx?|tsx?)$/;
@@ -209,32 +157,118 @@ interface TypeComponentPair {
  * `component: <Ref>` that belongs to the same definition object. The component
  * is taken as the first `component:` literal following the `type:` and preceding
  * the next `type:` (definition objects list `type` before `component`).
+ *
+ * M1a Phase 2 binding shape: definition files now pair components via
+ * `bindComponent(<definition>, X)` / `{ definition, component: X }` instead of
+ * an inline `component:` member — those component refs are collected too and
+ * paired with the nearest preceding `type:` token.
  */
 function associateTypeToComponent(content: string): TypeComponentPair[] {
   const stripped = stripComments(content);
   const tokenPattern = /\b(?:type|component)\s*:\s*(['"][^'"]+['"]|[A-Za-z_$][\w$]*)/g;
-  const tokens: { kind: 'type' | 'component'; value: string }[] = [];
+  const tokens: { kind: 'type' | 'component'; origin: 'member' | 'bind'; inline?: boolean; value: string; at: number }[] = [];
   let match: RegExpExecArray | null;
   while ((match = tokenPattern.exec(stripped)) !== null) {
     const kind = match[0].startsWith('type') ? 'type' : 'component';
     let value = match[1];
     if (value[0] === '"' || value[0] === "'") value = value.slice(1, -1);
-    tokens.push({ kind, value });
+    tokens.push({ kind, origin: 'member', value, at: match.index });
   }
-  const pairs: TypeComponentPair[] = [];
+  // Binding-shape component refs: the identifier argument of a
+  // `bindComponent(...)` pairing call — its definition object (and thus its
+  // `type:` token) FOLLOWS the ref, so pairing walks forward, not backward.
+  const bindPattern = /\bbindComponent\s*\(/g;
+  while ((match = bindPattern.exec(stripped)) !== null) {
+    const ref = trailingCallIdentifier(stripped, match.index + match[0].length - 1);
+    if (ref) {
+      // Inline (definition object / wrapper call opens the argument list) →
+      // the `type:` token FOLLOWS the ref. Plain named definition → the type
+      // token PRECEDES the ref.
+      const head = stripped.slice(match.index + match[0].length, match.index + match[0].length + 80).replace(/^\s*/, '');
+      const wrapperCall = /^[A-Za-z_$][\w$]*\s*\(/.test(head) || head[0] === '{';
+      tokens.push({ kind: 'component', origin: 'bind', inline: wrapperCall, value: ref, at: match.index });
+    }
+  }
+  tokens.sort((a, b) => a.at - b.at);
+  const pairsByType = new Map<string, string>();
+  let lastType: string | undefined;
   for (let i = 0; i < tokens.length; i += 1) {
-    if (tokens[i].kind !== 'type') continue;
-    let componentRef: string | undefined;
-    for (let j = i + 1; j < tokens.length; j += 1) {
-      if (tokens[j].kind === 'type') break; // next definition object
-      if (tokens[j].kind === 'component') {
-        componentRef = tokens[j].value;
-        break;
+    const token = tokens[i];
+    if (token.kind === 'type') {
+      lastType = token.value;
+      continue;
+    }
+    if (token.origin === 'member') {
+      if (lastType === undefined) continue;
+      // `component: X` member sits inside its definition object → owning type
+      // is the nearest preceding `type:` token.
+      pairsByType.set(lastType, token.value);
+    } else {
+      // bindComponent(def, X). Inline-object form (first arg `{`): the ref
+      // precedes its definition object → owning type is the nearest FOLLOWING
+      // `type:` token. Named-definition form (`bindComponent(namedDef, X)`
+      // after the const) has the type BEFORE the ref — pair backward, stopping
+      // at the previous bind ref's claim.
+      let paired = false;
+      if (token.inline) {
+        for (let j = i + 1; j < tokens.length; j += 1) {
+          if (tokens[j].kind === 'type') {
+            pairsByType.set(tokens[j].value, token.value);
+            paired = true;
+            break;
+          }
+          if (tokens[j].origin === 'bind') break; // another wrapper starts first
+        }
+      }
+      if (!paired) {
+        for (let j = i - 1; j >= 0; j -= 1) {
+          if (tokens[j].origin === 'bind') break;
+          if (tokens[j].kind === 'type') {
+            pairsByType.set(tokens[j].value, token.value);
+            break;
+          }
+        }
       }
     }
-    pairs.push({ type: tokens[i].value, componentRef });
+  }
+  const pairs: TypeComponentPair[] = [];
+  for (const [type, componentRef] of pairsByType) {
+    pairs.push({ type, componentRef });
   }
   return pairs;
+}
+
+/**
+ * For a call whose opening paren is at `openParenIndex`, return the trailing
+ * identifier argument (`bindComponent(def, X)` → `X`) when the call has a
+ * simple identifier as its last argument; otherwise undefined.
+ */
+function trailingCallIdentifier(source: string, openParenIndex: number): string | undefined {
+  let depth = 0;
+  let i = openParenIndex;
+  const n = source.length;
+  let lastComma = -1;
+  while (i < n) {
+    const c = source[i];
+    if (c === '(') depth += 1;
+    else if (c === ')') {
+      depth -= 1;
+      if (depth === 0) break;
+    } else if (c === '"' || c === "'" || c === '`') {
+      const quote = c;
+      i += 1;
+      while (i < n && source[i] !== quote) {
+        if (source[i] === '\\') i += 1;
+        i += 1;
+      }
+    } else if (c === ',' && depth === 1) {
+      lastComma = i;
+    }
+    i += 1;
+  }
+  if (depth !== 0 || lastComma === -1) return undefined;
+  const tail = source.slice(lastComma + 1, i).trim();
+  return /^[A-Za-z_$][\w$]*$/.test(tail) ? tail : undefined;
 }
 
 /**
@@ -252,21 +286,12 @@ function associateTypeToComponent(content: string): TypeComponentPair[] {
  *    separate files): the definition's `component: ImportedComponent` is
  *    resolved through the file's relative imports to the component file.
  *
- * CAPABILITY handles are checked against the implementation source plus any
- * runtime handle factory whose call-site the renderer actually references
- * (passed via `factories`). Handles wired in the component itself (case/methods)
- * are satisfied by the implementation source alone; handles delegated to a
- * shared runtime factory are satisfied only for renderers that reference that
- * factory, so a sibling's factory cannot mask a missing implementation.
- *
- * PURE: harnesses walk their package (filesystem) and pass the file list, the
- * declared renderer `type` strings, and — when the package delegates handles to
- * runtime factories — those factory sources.
+ * PURE: harnesses walk their package (filesystem) and pass the file list and
+ * the declared renderer `type` strings.
  */
 export function buildPerRendererSourceResolver(
   files: readonly ContractHonestySourceFile[],
   types: readonly string[],
-  factories: readonly ContractHonestyHandleFactory[] = [],
 ): ContractHonestySourceResolver {
   const fileByStem = new Map<string, ContractHonestySourceFile>();
   const fileByPath = new Map<string, ContractHonestySourceFile>();
@@ -315,7 +340,6 @@ export function buildPerRendererSourceResolver(
   // implementation.
   const declaredTypesByFile = new Map<string, Set<string>>();
   for (const file of files) {
-    if (!/RendererDefinition/.test(file.content)) continue;
     const declared = new Set<string>();
     for (const pair of associateTypeToComponent(file.content)) {
       if (typeSet.has(pair.type)) declared.add(pair.type);
@@ -326,7 +350,9 @@ export function buildPerRendererSourceResolver(
   const implFilesByType = new Map<string, ContractHonestySourceFile[]>();
 
   for (const file of files) {
-    if (!/RendererDefinition/.test(file.content)) continue;
+    // Declaration gate: a file "declares" when its type/component pairing
+    // yields at least one pair — wrapper builders (`defineRendererFamily`) and
+    // plain binding arrays don't spell `RendererDefinition` literally.
     const pairs = associateTypeToComponent(file.content);
     if (pairs.length === 0) continue;
 
@@ -398,28 +424,21 @@ export function buildPerRendererSourceResolver(
   return (definition) => {
     const reachable = reachableByType.get(definition.type) ?? [];
     const componentSource = reachable.map((f) => f.content).join('\n');
-    let capability = componentSource;
-    for (const factory of factories) {
-      if (factory.hookPattern.test(stripComments(capability))) {
-        capability += `\n${factory.source}`;
-      }
-    }
-    return { componentSource, capabilityHandleSource: capability };
+    return { componentSource };
   };
 }
 
 /**
- * Returns every declared event / capability contract that is not referenced in
- * the resolved source for that definition.
+ * Returns every declared event contract that is not referenced in the resolved
+ * source for that definition.
  *
  * `source` may be a single blob (applied to every definition — used by the
  * synthetic probe tests) or a per-definition resolver. Production package tests
  * should pass a resolver that returns each renderer's own implementation source
- * (plus, for handles delegated to a shared factory, that factory's source) so a
- * sibling renderer's usage cannot mask a missing implementation. The resolver
- * source must be renderer implementation source, NOT renderer-definition files
- * (those declare the contracts and would otherwise make every contract look
- * referenced).
+ * so a sibling renderer's usage cannot mask a missing implementation. The
+ * resolver source must be renderer implementation source, NOT
+ * renderer-definition files (those declare the contracts and would otherwise
+ * make every contract look referenced).
  */
 export function findUnreferencedContracts(
   definitions: readonly RendererDefinition[],
@@ -432,8 +451,6 @@ export function findUnreferencedContracts(
       typeof source === 'function' ? source(definition) : source;
     const componentSource =
       typeof resolved === 'string' ? resolved : resolved.componentSource;
-    const capabilitySource =
-      typeof resolved === 'string' ? resolved : (resolved.capabilityHandleSource ?? resolved.componentSource);
 
     const eventKeys = new Set<string>();
     // RM-5 (plan 607): fields is the single event-declaration source — the
@@ -446,21 +463,14 @@ export function findUnreferencedContracts(
       }
     }
 
-    const capabilityHandles =
-      definition.componentCapabilityContracts?.map((contract) => contract.handle) ?? [];
-
     const unreferencedEventKeys = [...eventKeys].filter(
       (key) => !isRendererEventKeyReferenced(key, componentSource),
     );
-    const unreferencedCapabilityHandles = capabilityHandles.filter(
-      (handle) => !isCapabilityHandleReferenced(handle, capabilitySource),
-    );
 
-    if (unreferencedEventKeys.length > 0 || unreferencedCapabilityHandles.length > 0) {
+    if (unreferencedEventKeys.length > 0) {
       violations.push({
         rendererType: definition.type,
         unreferencedEventKeys,
-        unreferencedCapabilityHandles,
       });
     }
   }

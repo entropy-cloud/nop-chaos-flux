@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createFieldHandlers, formRendererDefinitions } from '../index.js';
+import { createFieldHandlers, formRendererBindings } from '../index.js';
 import { env } from './form-test-support.js';
 
 afterEach(() => {
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 function renderField() {
-  const SchemaRenderer = createSchemaRenderer(formRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(formRendererBindings);
   return render(
     <SchemaRenderer
       schemaUrl="test://form/engagement"

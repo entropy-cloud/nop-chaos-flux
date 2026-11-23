@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildCompiledFormValidationModel,
-  buildCompiledValidationDependentMap,
-  buildCompiledValidationOrder,
-  getCompiledValidationDependents,
-  getCompiledValidationField,
-  getCompiledValidationNode,
-  getCompiledValidationNodeMap,
-  getCompiledValidationRootPath,
-  getCompiledValidationTraversalOrder,
-  hasCompiledValidationNodes,
-  resolveHiddenFieldPolicy,
-  type CompiledValidationBehavior,
-  type CompiledValidationNode,
-} from './index.js';
+import { buildCompiledFormValidationModel, buildCompiledValidationDependentMap, buildCompiledValidationOrder, getCompiledValidationDependents, getCompiledValidationField, getCompiledValidationNode, getCompiledValidationNodeMap, getCompiledValidationRootPath, getCompiledValidationTraversalOrder, hasCompiledValidationNodes, resolveHiddenFieldPolicy, type CompiledValidationBehavior, type CompiledValidationNode } from './index.js';
 
 const defaultBehavior: CompiledValidationBehavior = {
   triggers: ['blur'],

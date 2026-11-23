@@ -5,7 +5,8 @@ import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { basicRendererDefinitions } from '../index.js';
+import { basicRendererDefinitions, basicRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 import { scopeStateProbeRenderer } from './basic-page-layout.test-support.js';
 
@@ -32,7 +33,7 @@ describe('basicRendererDefinitions page and tabs status ownership', () => {
   });
 
   it('reroutes dynamic page statusPath publications by clearing the old target and publishing the new target', async () => {
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, scopeStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, scopeStateProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://basic/page-layout-reroute"

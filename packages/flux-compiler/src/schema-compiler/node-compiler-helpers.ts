@@ -2,14 +2,15 @@ import type {
   BaseSchema,
   CompiledRuntimeValue,
   CompileSchemaOptions,
-  FluxSchemaDefinitionShape,
-  FluxValueShape,
+  SchemaDefinitionShape,
+  ValueShape,
   RendererDefinition,
   RendererPropContract,
   RendererRegistry,
   SchemaDiagnosticCode,
   SchemaDiagnosticSeverity,
-  SchemaFieldRule,
+  SchemaDefRule,
+  SchemaDefRuleKind,
   SchemaInput,
   TemplateNode,
   TemplateRegion,
@@ -21,6 +22,7 @@ import {
   isPlainObject,
   isSchemaInput,
   resolveRendererPropContracts,
+  toCompiledRendererContract,
 } from '@nop-chaos/flux-core';
 import { compileRuntimeValueTree } from './runtime-value-compilation.js';
 import { buildWrapProvidersClosure } from './static-analysis.js';
@@ -28,7 +30,6 @@ import { classifyField } from './fields.js';
 
 const compileFailureRenderer: RendererDefinition = {
   type: '__compile-failure__',
-  component: (props) => String(props.props.message ?? 'Schema compilation failed'),
 };
 
 export function isImportSpecCandidate(value: unknown): value is XuiImportSpec {
@@ -57,7 +58,7 @@ export function createCompileFailureNode(input: {
     templatePath: input.path,
     schemaUrl: input.schemaUrl,
     rendererType: compileFailureRenderer.type,
-    component: compileFailureRenderer,
+    component: toCompiledRendererContract(compileFailureRenderer),
     propsProgram: compileRuntimeValueTree({
       message: input.message,
       originalType: input.schema.type,
@@ -84,7 +85,7 @@ export function createCompileFailureNode(input: {
 // ───────────────────────── schema-definition classification ─────────────────────────
 
 export interface SchemaDefinitionShapeMatch {
-  shape: FluxSchemaDefinitionShape;
+  shape: SchemaDefinitionShape;
   /**
    * Key path inside the prop value where the definition applies.
    * Empty array = the whole prop value (array.item / record.value / top-level).
@@ -106,7 +107,7 @@ export function findSchemaDefinitionShape(
 }
 
 function findSchemaDefinitionInShape(
-  shape: FluxValueShape,
+  shape: ValueShape,
   keyPath: readonly string[],
 ): SchemaDefinitionShapeMatch | undefined {
   switch (shape.kind) {
@@ -173,8 +174,22 @@ function writeAlongPath(record: Record<string, unknown>, keyPath: string, value:
   cursor[segments[segments.length - 1]] = value;
 }
 
+/**
+ * Structural region-declaration members shared by the top-level
+ * {@link SchemaFieldRule} and nested {@link SchemaDefRule} vocabularies (the
+ * two kind unions are intentionally disjoint, so region helpers consume the
+ * members they need instead of either full rule type).
+ */
+interface RegionSpecSource {
+  regionKey?: string;
+  regionKeySuffix?: string;
+  params?: readonly string[];
+  isolate?: boolean;
+  sourceKey?: string;
+}
+
 function resolveRegionSpec(
-  spec: SchemaFieldRule,
+  spec: RegionSpecSource,
   fieldKey: string,
 ): {
   regionKeySuffix: string;
@@ -204,7 +219,7 @@ function resolveRegionSpec(
 function extractSchemaDefinitionRegion(input: {
   item: Record<string, unknown>;
   fieldKey: string;
-  spec: SchemaFieldRule;
+  spec: RegionSpecSource;
   itemPath: string;
   itemRegionKeyPrefix: string;
   regions: Record<string, TemplateRegion>;
@@ -274,7 +289,7 @@ function extractSchemaDefinitionRegion(input: {
 
 function classifySchemaDefinitionItem(input: {
   item: unknown;
-  shape: FluxSchemaDefinitionShape;
+  shape: SchemaDefinitionShape;
   itemPath: string;
   itemRegionKeyPrefix: string;
   regions: Record<string, TemplateRegion>;
@@ -328,8 +343,8 @@ function classifySchemaDefinitionItem(input: {
   }
 
   for (const [fieldKey, spec] of Object.entries(shape.fieldRules)) {
-    const rule = typeof spec === 'string' ? ({ kind: spec } as SchemaFieldRule) : spec;
-    const kind = rule.kind;
+    const rule = typeof spec === 'string' ? ({ kind: spec } as SchemaDefRule) : spec;
+    const kind: SchemaDefRuleKind = rule.kind;
     const fieldValue = record[fieldKey];
     if (fieldValue === undefined) {
       continue;
@@ -366,26 +381,21 @@ function classifySchemaDefinitionItem(input: {
         break;
       }
 
-      // region/schema/schema-array/value-or-region → compiler-extracted region
-      // (replaces the field with the region-key reference + compiled key).
-      // Must run BEFORE envelope wrapping so the envelope never hides a
-      // nested schema subtree.
+      // region/schema-def → compiler-extracted region (replaces the field
+      // with the region-key reference + compiled key). `region` is
+      // value-or-region merged: extraction happens only for schema-input
+      // values (extractSchemaDefinitionRegion returns false otherwise, so a
+      // plain value stays in place as the prop fallback). Must run BEFORE
+      // envelope wrapping so the envelope never hides a nested schema subtree.
       case 'region':
-      case 'schema':
-      case 'schema-array':
-      case 'value-or-region': {
-        if (kind === 'value-or-region' && !isSchemaInput(fieldValue)) {
-          if (!(rule.sourceKey && isPlainRecord(fieldValue))) {
-            break;
-          }
-        }
+      case 'schema-def': {
         if (extractSchemaDefinitionRegion({ ...input, item: record, fieldKey, spec: rule })) {
           changed = true;
         }
         break;
       }
 
-      // value/prop/meta/reaction/ignored → expression-evaluated values stay as-is.
+      // prop/raw/reaction → expression-evaluated values stay as-is.
       default:
         break;
     }
@@ -456,31 +466,26 @@ function classifyTypedSchemaDefinitionItem(input: {
     const rule = classifyField(renderer, fieldKey);
     switch (rule.kind) {
       case 'event':
-      case 'action':
         record[fieldKey] = { __nopPreserveLiteral: true, value: fieldValue };
         changed = true;
         break;
-      case 'literal':
-        record[fieldKey] = { __nopPreserveLiteral: true, value: fieldValue };
-        changed = true;
-        break;
+      // region (value-or-region merged): extraction only for schema-input
+      // values — extractSchemaDefinitionRegion returns false otherwise. The
+      // synthesized spec must carry `sourceKey` through (roadmap R5: the
+      // former synthesizer dropped it, silently disabling nested source-leaf
+      // extraction for typed items).
       case 'region':
-      case 'schema':
-      case 'schema-array':
-      case 'value-or-region': {
-        if (rule.kind === 'value-or-region' && !isSchemaInput(fieldValue)) {
-          break;
-        }
+      case 'schema-def': {
         if (extractSchemaDefinitionRegion({
           ...input,
           item: record,
           fieldKey,
           spec: {
-            kind: 'region',
             regionKeySuffix: rule.regionKey ?? fieldKey,
             params: rule.params,
             isolate: rule.isolate,
-          } as SchemaFieldRule,
+            sourceKey: rule.sourceKey,
+          },
         })) {
           changed = true;
         }
@@ -496,7 +501,7 @@ function classifyTypedSchemaDefinitionItem(input: {
 
 function classifySchemaDefinitionContainer(input: {
   value: unknown;
-  shape: FluxSchemaDefinitionShape;
+  shape: SchemaDefinitionShape;
   path: string;
   key: string;
   regions: Record<string, TemplateRegion>;

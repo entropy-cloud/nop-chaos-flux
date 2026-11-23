@@ -10,17 +10,17 @@ import type { RendererFieldContract } from '@nop-chaos/flux-core';
 
 export const SCALAR_INPUT_CAPABILITY_CONTRACTS = [
   {
-    handle: 'clear',
+    id: 'clear',
     displayName: 'Clear',
     description: 'Clear the field value to its empty representation (empty string).',
   },
   {
-    handle: 'reset',
+    id: 'reset',
     displayName: 'Reset',
     description: 'Restore the field to its initial value captured at mount.',
   },
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the underlying input element.',
   },
@@ -28,12 +28,12 @@ export const SCALAR_INPUT_CAPABILITY_CONTRACTS = [
 
 export const FOCUS_CLEAR_CAPABILITY_CONTRACTS = [
   {
-    handle: 'clear',
+    id: 'clear',
     displayName: 'Clear',
     description: 'Clear the group selection back to the empty selection.',
   },
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the control.',
   },
@@ -41,7 +41,7 @@ export const FOCUS_CLEAR_CAPABILITY_CONTRACTS = [
 
 export const FOCUS_ONLY_CAPABILITY_CONTRACTS = [
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the control.',
   },
@@ -49,17 +49,17 @@ export const FOCUS_ONLY_CAPABILITY_CONTRACTS = [
 
 export const SELECT_CAPABILITY_CONTRACTS = [
   {
-    handle: 'clear',
+    id: 'clear',
     displayName: 'Clear',
     description: 'Clear the selection (single-select to undefined, multi-select to []).',
   },
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the select trigger element.',
   },
   {
-    handle: 'open',
+    id: 'open',
     displayName: 'Open',
     description: 'Open the select dropdown menu.',
   },

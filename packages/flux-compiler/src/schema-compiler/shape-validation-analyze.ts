@@ -108,13 +108,13 @@ type AnalyzeSchemaInputFn = (
 ) => void;
 
 function isRegionLikeKind(kind: string): boolean {
-  return kind === 'region' || kind === 'schema' || kind === 'schema-array' || kind === 'value-or-region';
+  return kind === 'region' || kind === 'schema-def';
 }
 
 /**
  * Validation-side counterpart of the compile-side schema-definition
- * classification: recurse into every `region`/`schema`/`schema-array`/
- * `value-or-region` field (per `fieldRules`) as schema input, tracking
+ * classification: recurse into every `region`/`schema-def` field (per
+ * `fieldRules`) as schema input, tracking
  * region params via {@link createRegionTraversalState}.
  *
  * Typed items (§3.8) — items carrying a `type` that resolves in the registry —
@@ -195,10 +195,6 @@ function analyzeSchemaDefinitionField(input: {
         sourcePath = `${itemPath}.${fieldKey}.${rule.sourceKey}`;
       }
 
-      if (rule.kind === 'value-or-region' && !isSchemaInput(fieldValue)) {
-        continue;
-      }
-
       if (!isSchemaInput(fieldValue)) {
         continue;
       }
@@ -263,10 +259,6 @@ function analyzeTypedSchemaDefinitionItem(input: {
 
     const rule = classifyField(input.renderer, fieldKey);
     if (!isRegionLikeKind(rule.kind)) {
-      continue;
-    }
-
-    if (rule.kind === 'value-or-region' && !isSchemaInput(fieldValue)) {
       continue;
     }
 
@@ -458,23 +450,27 @@ export function analyzeSchemaInput(
         continue;
       }
 
-      validateRegionParams(rule.params ?? [], `${path}.${rule.regionKey ?? key}`);
+      const isSourceCarrier =
+        !!value &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        (value as { type?: unknown }).type === 'source';
 
-      if (!isSchemaInput(value)) {
-        diagnostics.emit({
-          code: 'invalid-region-node',
-          path: appendJsonPointer(schemaPathToJsonPointer(path), key),
-          message: `Region "${rule.regionKey ?? key}" must contain schema input.`,
-        });
-        continue;
-      }
-
-      analyzeSchemaInput(
-        value,
-        `${path}.${rule.regionKey ?? key}`,
-        registry,
-        plugins,
-        diagnostics,
+      // Merged region gate (M1a: `value-or-region` folded into `region` with
+      // `allowSource`): mirrors the compile-side gate — traversal only for
+      // schema-input values with the source-carrier escape. A non-schema
+      // value is the prop fallback and needs no region traversal; the former
+      // `invalid-region-node` emission is retired with the merged vocabulary
+      // (a region declaration post-merge cannot distinguish the former
+      // value-or-region fields, whose plain values are legal).
+      if (isSchemaInput(value) && !(rule.allowSource && isSourceCarrier)) {
+        validateRegionParams(rule.params ?? [], `${path}.${rule.regionKey ?? key}`);
+        analyzeSchemaInput(
+          value,
+          `${path}.${rule.regionKey ?? key}`,
+          registry,
+          plugins,
+          diagnostics,
           createRegionTraversalState(
             nodeState,
             rule.regionKey ?? key,
@@ -482,10 +478,11 @@ export function analyzeSchemaInput(
             nodeState.startsHostBoundary,
           ),
         );
+      }
       continue;
     }
 
-    if (rule.kind === 'schema-array' || rule.kind === 'schema') {
+    if (rule.kind === 'schema-def') {
       if (value === undefined) {
         continue;
       }
@@ -513,27 +510,5 @@ export function analyzeSchemaInput(
       continue;
     }
 
-    const isSourceCarrier =
-      !!value &&
-      typeof value === 'object' &&
-      !Array.isArray(value) &&
-      (value as { type?: unknown }).type === 'source';
-
-    if (rule.kind === 'value-or-region' && isSchemaInput(value) && !(rule.allowSource && isSourceCarrier)) {
-      validateRegionParams(rule.params ?? [], `${path}.${rule.regionKey ?? key}`);
-      analyzeSchemaInput(
-        value,
-        `${path}.${rule.regionKey ?? key}`,
-        registry,
-        plugins,
-        diagnostics,
-          createRegionTraversalState(
-            nodeState,
-            rule.regionKey ?? key,
-            rule.params,
-            nodeState.startsHostBoundary,
-          ),
-        );
-    }
   }
 }

@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
 afterEach(() => {
@@ -24,7 +25,7 @@ interface FieldRenderOptions {
 
 function renderBooleanField(options: FieldRenderOptions) {
   const { data, type, name, label, fieldProps = {} } = options;
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formStateProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formStateProbeRenderer]));
   const mergedFieldProps: Record<string, unknown> = { ...fieldProps };
   if (type === 'checkbox' && !mergedFieldProps.option) {
     mergedFieldProps.option = { label };

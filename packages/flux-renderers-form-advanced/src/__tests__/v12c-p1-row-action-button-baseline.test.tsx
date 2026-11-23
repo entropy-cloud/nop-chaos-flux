@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { t } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env, installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -17,10 +17,10 @@ installFormAdvancedTestHooks();
  * (resolved `size-7`, no text/padding of the `sm` size) + `size-4` icons.
  */
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 function renderSchema(body: Record<string, unknown>[], data: Record<string, unknown>) {
-  const SchemaRenderer = createSchemaRenderer(allFormDefs);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
   return render(
     <SchemaRenderer
       schemaUrl="test://flux-renderers-form-advanced/__tests__/v12c-p1-row-action-button-baseline.test.tsx"

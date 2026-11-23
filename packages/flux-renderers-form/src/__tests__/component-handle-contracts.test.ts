@@ -4,7 +4,7 @@ import { formRendererDefinitions } from '../index.js';
 describe('input renderer component capability contracts (X1)', () => {
   function handlesFor(type: string): string[] {
     const def = formRendererDefinitions.find((d) => d.type === type);
-    return (def?.componentCapabilityContracts ?? []).map((c) => c.handle);
+    return (def?.componentCapabilityContracts ?? []).map((c) => c.id);
   }
 
   it('input-text / input-email / input-password publish clear/reset/focus', () => {

@@ -1,7 +1,9 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { LazyScadaCanvasRenderer } from './scada-canvas-lazy.js';
 import { SHARED_SCADA_CONTRACTS } from './scada-shared-contracts.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * 事件载荷共享 shape（design-renderer.md §8.2 `ScadaSymbolEventPayload`）：
  * 图元点击/双击/悬停事件载荷规范化结构。
@@ -44,8 +46,8 @@ const symbolEventPayloadShape = {
  * 与 RM-5 fields 内联事件契约（`kind: 'event'` 条目挂 `contract`），工具链（authoring-contract resolver、
  * shape-validation、文档导出）可发现 5 events + 9 handles，无需运行 renderer 实例。
  */
-export const industrialRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const industrialRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'scada-canvas',
     displayName: 'Scada Canvas',
     category: 'industrial',
@@ -55,12 +57,11 @@ export const industrialRendererDefinitions: RegisteredRendererDefinition[] = [
     // config 字面量与 scada-canvas.tsx EMPTY_SCADA_CONFIG 结构一致（{ version:1, variables:[], symbols:[] }）。
     defaultSchema: { type: 'scada-canvas', config: { version: 1, variables: [], symbols: [] } },
     rendererClass: 'instance-renderer',
-    component: LazyScadaCanvasRenderer,
-    // 9 component handles（design-renderer.md §8.5 表；use-scada-handles.ts SCADA_HANDLE_METHODS）。
+        // 9 component handles（design-renderer.md §8.5 表；use-scada-handles.ts SCADA_HANDLE_METHODS）。
     componentCapabilityContracts: [
       ...SHARED_SCADA_CONTRACTS,
       {
-        handle: 'setPointValue',
+        id: 'setPointValue',
         displayName: 'Set Point Value',
         description: 'Write a point value (through the point store + refresh pipeline).',
         args: {
@@ -69,13 +70,13 @@ export const industrialRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
       {
-        handle: 'getPointTable',
+        id: 'getPointTable',
         displayName: 'Get Point Table',
         description: 'Point table snapshot (all declared points with current values).',
         result: { kind: 'record', value: { kind: 'unknown' } },
       },
       {
-        handle: 'destroy',
+        id: 'destroy',
         displayName: 'Destroy',
         description: 'Imperatively tear down the engine (canvas/events/test handle).',
       },
@@ -198,5 +199,7 @@ export const industrialRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
+  }, LazyScadaCanvasRenderer),
 ];
+
+export const industrialRendererDefinitions: RendererDefinition[] = industrialRendererBindings.map((binding) => binding.definition);

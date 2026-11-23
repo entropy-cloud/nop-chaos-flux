@@ -2,11 +2,11 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env, formStateProbeRenderer, scopeStateProbeRenderer } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -26,9 +26,9 @@ installFormAdvancedTestHooks();
  * host scenario (c3-3-host-surfaces.spec.ts host-cb-custom).
  */
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   formStateProbeRenderer,
   scopeStateProbeRenderer,
 ];
@@ -44,7 +44,7 @@ const customField = {
 describe('C3.3 condition-builder custom editor freeze (P1-2)', () => {
   it('renders a readonly custom editor input under disabled', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/custom-freeze#1"
@@ -80,7 +80,7 @@ describe('C3.3 condition-builder custom editor freeze (P1-2)', () => {
 
   it('renders a readonly custom editor input under readOnly (umbrella P1-1 fold-in)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/custom-freeze#1r"
@@ -116,7 +116,7 @@ describe('C3.3 condition-builder custom editor freeze (P1-2)', () => {
 
   it('programmatic value assignment without events does not land in form state under disabled', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/custom-freeze#2"
@@ -158,7 +158,7 @@ describe('C3.3 condition-builder custom editor freeze (P1-2)', () => {
 
   it('control: custom editor is editable and writes back when enabled', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/condition-builder/custom-freeze#3"

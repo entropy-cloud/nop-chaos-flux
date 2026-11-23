@@ -4,7 +4,7 @@ import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { industrialRendererDefinitions } from './renderer-definitions.js';
+import { industrialRendererBindings } from './renderer-definitions.js';
 import { registerBuiltinScadaSymbols } from './symbols/register-builtin.js';
 import { resetLeaferMock } from './test-support/leafer-ui-mock.js';
 
@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe('scada-canvas render smoke', () => {
   it('compiles and renders the real scada-canvas renderer with scene build', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://industrial/smoke"
@@ -72,7 +72,7 @@ describe('scada-canvas render smoke', () => {
   it('renders ready (empty scene) when config is missing — author-less schema fallback (plan 2026-08-04-1558-1 Phase 3)', async () => {
     // P3 fix: parseAndValidateConfig 兜底返回最小合法空场景 { version:1, variables:[], symbols:[] }，
     // renderer 构建 empty 画布并进入 ready（不再永久 loading）。defaultSchema 元数据同步含 config。
-    const SchemaRenderer = createSchemaRenderer(industrialRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://industrial/smoke-empty"
@@ -97,7 +97,7 @@ describe('scada-canvas render smoke', () => {
   });
 
   it('emits a11y role/aria-label on the canvas wrapper (HCA1 P2-1 / HCAX-2)', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://industrial/smoke-a11y"

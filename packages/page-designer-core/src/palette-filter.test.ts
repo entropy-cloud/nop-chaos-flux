@@ -14,7 +14,7 @@ function def(partial: Partial<RendererDefinition>): RendererDefinition {
 
 function buildRegistry(): RendererRegistry {
   const registry = createRendererRegistry();
-  const definitions: RendererDefinition[] = [
+  const definitions: RendererBindingInput[] = [
     def({ type: 'flex', category: 'layout', displayName: 'Flex', defaultSchema: { type: 'flex', body: [] }, fields: [{ key: 'body', kind: 'region', regionKey: 'body' }] }),
     def({ type: 'input-text', category: 'form', displayName: 'Input', defaultSchema: { type: 'input-text' } }),
     def({ type: 'table', category: 'data', displayName: 'Table', defaultSchema: { type: 'table' } }),

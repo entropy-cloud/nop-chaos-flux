@@ -3,6 +3,7 @@ import { createRendererRegistry, type RendererEnv } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { compileReaction } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import {
   __getGlobalCascadeDepthForTests,
   __setGlobalCascadeDepthForTests,
@@ -11,7 +12,6 @@ import {
 
 const textRenderer = {
   type: 'text' as const,
-  component: () => null,
 };
 
 const notify = vi.fn();
@@ -22,7 +22,7 @@ const env: RendererEnv = {
 
 function createRuntime() {
   return createRendererRuntime({
-    registry: createRendererRegistry([textRenderer]),
+    registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
     env,
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });

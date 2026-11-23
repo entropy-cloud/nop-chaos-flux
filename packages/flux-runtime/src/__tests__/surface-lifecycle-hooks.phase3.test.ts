@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 
 /**
@@ -11,7 +12,7 @@ import { pageRenderer, textRenderer, env } from './test-fixtures.js';
  */
 describe('surface lifecycle hooks — Phase 3 close hook', () => {
   it('triggers onCloseNodes when close() is called', async () => {
-    const registry = createRendererRegistry([pageRenderer, textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRenderer, () => null), bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({
       registry,
       env,

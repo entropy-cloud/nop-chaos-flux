@@ -10,7 +10,8 @@ import { shouldShowFieldError, resolveRendererSlotContent } from '@nop-chaos/flu
 
 export const formLabelFieldRule: SchemaFieldRule = {
   key: 'label',
-  kind: 'value-or-region',
+  kind: 'region',
+  valueFallback: true,
   regionKey: 'label',
 };
 
@@ -20,8 +21,8 @@ export const formBooleanFieldRules: SchemaFieldRule[] = [
 ];
 
 export const formFieldChromeRules: SchemaFieldRule[] = [
-  { key: 'hint', kind: 'value-or-region', regionKey: 'hint' },
-  { key: 'description', kind: 'value-or-region', regionKey: 'description' },
+  { key: 'hint', kind: 'region', valueFallback: true, regionKey: 'hint' },
+  { key: 'description', kind: 'region', valueFallback: true, regionKey: 'description' },
   { key: 'remark', kind: 'prop' },
   { key: 'labelRemark', kind: 'prop' },
   { key: 'labelAlign', kind: 'prop' },
@@ -188,8 +189,8 @@ export const formFieldContractRules: SchemaFieldRule[] = [
   { key: 'notEqualsField', kind: 'prop', contract: formFieldContracts.notEqualsField },
   { key: 'requiredWhen', kind: 'prop', contract: formFieldContracts.requiredWhen },
   { key: 'requiredUnless', kind: 'prop', contract: formFieldContracts.requiredUnless },
-  { key: 'hint', kind: 'value-or-region', regionKey: 'hint' },
-  { key: 'description', kind: 'value-or-region', regionKey: 'description' },
+  { key: 'hint', kind: 'region', valueFallback: true, regionKey: 'hint' },
+  { key: 'description', kind: 'region', valueFallback: true, regionKey: 'description' },
   { key: 'remark', kind: 'prop' },
   { key: 'labelRemark', kind: 'prop' },
   { key: 'labelAlign', kind: 'prop', contract: formFieldContracts.labelAlign },

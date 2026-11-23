@@ -1,12 +1,5 @@
 import { useMemo } from 'react';
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxEmpty,
-  ComboboxInput,
-} from '@nop-chaos/ui';
+import { Combobox, ComboboxContent, ComboboxItem, ComboboxList, ComboboxEmpty, ComboboxInput } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { ConditionField, ConditionFieldGroup } from './types.js';
 

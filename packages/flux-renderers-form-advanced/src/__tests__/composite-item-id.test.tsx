@@ -2,20 +2,20 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env, formStateProbeRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 describe('composite editor hidden ids', () => {
   it('adds array-editor items with collision-free hidden ids after a remove', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -61,7 +61,7 @@ describe('composite editor hidden ids', () => {
 
   it('adds key-value entries with collision-free hidden ids after a remove', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer

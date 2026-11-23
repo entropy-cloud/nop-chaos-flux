@@ -8,6 +8,12 @@ import { readDiagnosticsEnabled } from './route-model';
 const performanceTablePageSpy = vi.fn();
 
 vi.mock('@nop-chaos/flux-react', () => ({
+  // M1a Phase 2 install-channel stubs: definition modules imported through
+  // the mock chain construct bindings; these tests never render via install.
+  bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
+  installBindings: () => undefined,
+  toRendererBindings: (entries: { definition?: unknown }[]) =>
+    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
   createDefaultRegistry: () => ({ register: () => undefined }),
   createSchemaRenderer: () => () => null,
   // graph-definitions（本测试未 mock graph 包）经统一延迟加载机制消费该导出。

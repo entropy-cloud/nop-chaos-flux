@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { dataRendererDefinitions } from '@nop-chaos/flux-renderers-data';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { dataRendererBindings } from '@nop-chaos/flux-renderers-data';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
-const allDefs = [...basicRendererDefinitions, ...allFormDefs, ...dataRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
+const allDefs = [...basicRendererBindings, ...allFormDefs, ...dataRendererBindings];
 
 beforeEach(() => {
   cleanup();
@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 function renderSchema(schema: object) {
-  const SchemaRenderer = createSchemaRenderer([...allDefs]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allDefs]));
   return render(
     <SchemaRenderer
       schemaUrl="test://searchbox-a11y"

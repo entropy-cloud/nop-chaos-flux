@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 /**
  * 编辑器 subpath 入口（`@nop-chaos/flux-renderers-industrial/editor`，E4.2 落地 / E5.1+ 完整实现）。
  *
@@ -32,7 +33,7 @@ export type { PreviewInjectionSurface, PreviewDataInjectorOptions } from './prev
  * （选择性注册 editor renderer / 自建 registry / 顺序控制），与所有兄弟 `flux-renderers-*` 包注册模式对齐。
  * `registerScadaEditorRenderers` 仍是一键全注册便捷入口。
  */
-export { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+export { industrialEditorRendererDefinitions, industrialEditorRendererBindings } from './renderer-definitions.js';
 export {
   SCADA_EDITOR_MANIFEST_V1,
   SCADA_EDITOR_MANIFEST_COMMAND_TYPES,
@@ -55,5 +56,5 @@ export {
  * 不注册 runtime 内置图元（图元库面板经 runtime `registerScadaSymbols` 复用，design-renderer.md §3）。
  */
 export function registerScadaEditorRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, industrialEditorRendererDefinitions);
+  return installBindings(registry, industrialEditorRendererBindings);
 }

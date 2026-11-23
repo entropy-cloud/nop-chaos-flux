@@ -1,23 +1,19 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
-import type { NodeRuntimeState, RegisteredRendererDefinition, RuntimeValueState } from '@nop-chaos/flux-core';
+import type { NodeRuntimeState, RuntimeValueState } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { useCurrentForm, useScopeSelector } from '@nop-chaos/flux-react';
+import { useCurrentForm, useScopeSelector, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  baseEnv,
-  createPageSchemaRenderer,
-  formulaCompiler,
-  scopeStateProbeRenderer,
-} from '../test-support.js';
+import { baseEnv, createPageSchemaRenderer, formulaCompiler, scopeStateProbeRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const detailViewLikeRenderer: RegisteredRendererDefinition = {
+const detailViewLikeRenderer: RendererBindingInput  = {
   type: 'detail-view-like',
   component: function DetailViewLike(props: any) {
     const form = useCurrentForm();
@@ -44,7 +40,7 @@ const detailViewLikeRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'viewer', kind: 'region', regionKey: 'viewer' }],
 };
 
-const importedSummaryProbeRenderer: RegisteredRendererDefinition = {
+const importedSummaryProbeRenderer: RendererBindingInput  = {
   type: 'imported-summary-probe',
   component: function ImportedSummaryProbe() {
     const name = useScopeSelector(
@@ -67,7 +63,7 @@ const importedSummaryProbeRenderer: RegisteredRendererDefinition = {
   },
 };
 
-const propsTextProbeRenderer: RegisteredRendererDefinition = {
+const propsTextProbeRenderer: RendererBindingInput  = {
   type: 'props-text-probe',
   component: function PropsTextProbe(props: any) {
     return <span data-testid={String(props.props.testid ?? 'props-text-probe')}>{String(props.props.text ?? '')}</span>;
@@ -500,7 +496,7 @@ describe('detail-view renderer transform behavior', () => {
 
   it('updates imported text node props in runtime outside React after multi-field form writes', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([...basicRendererDefinitions]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([...basicRendererBindings])),
       env: baseEnv,
       expressionCompiler: createExpressionCompiler(formulaCompiler),
     });
@@ -536,7 +532,7 @@ describe('detail-view renderer transform behavior', () => {
 
   it('records imported text node dependencies for both sibling fields', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([...basicRendererDefinitions]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([...basicRendererBindings])),
       env: baseEnv,
       expressionCompiler: createExpressionCompiler(formulaCompiler),
     });

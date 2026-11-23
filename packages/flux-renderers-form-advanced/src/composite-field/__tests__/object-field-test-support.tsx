@@ -1,12 +1,12 @@
 import '../../test-support';
 import React from 'react';
-import type { ApiRequestContext, RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { useCurrentForm, useRenderScope, useScopeSelector } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../../index.js';
+import { useCurrentForm, useRenderScope, useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../../index.js';
 
-export const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+export const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 export const env: RendererEnv = {
   fetcher: async function <T>() {
@@ -34,7 +34,7 @@ function FieldValueProbeRenderer(props: { name: string; 'data-testid': string })
   return <span data-testid={props['data-testid']}>{JSON.stringify(value)}</span>;
 }
 
-export const fieldValueProbeRenderer: RegisteredRendererDefinition = {
+export const fieldValueProbeRenderer: RendererBindingInput  = {
   type: 'field-value-probe',
   component: (p) => (
     <FieldValueProbeRenderer
@@ -55,7 +55,7 @@ function ScopeSelectorProbeRenderer() {
   return <span data-testid="scope-selector-probe">{JSON.stringify(snapshot)}</span>;
 }
 
-export const scopeSelectorProbeRenderer: RegisteredRendererDefinition = {
+export const scopeSelectorProbeRenderer: RendererBindingInput  = {
   type: 'scope-selector-probe',
   component: () => <ScopeSelectorProbeRenderer />,
 };
@@ -108,12 +108,12 @@ function ObjectScopeMutationRenderer() {
   );
 }
 
-export const objectScopeMutationRenderer: RegisteredRendererDefinition = {
+export const objectScopeMutationRenderer: RendererBindingInput  = {
   type: 'object-scope-mutation-probe',
   component: () => <ObjectScopeMutationRenderer />,
 };
 
-export const submitButtonRenderer: RegisteredRendererDefinition = {
+export const submitButtonRenderer: RendererBindingInput  = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>

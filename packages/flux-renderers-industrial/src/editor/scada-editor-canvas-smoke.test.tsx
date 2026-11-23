@@ -5,7 +5,7 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 
 vi.mock('leafer-ui', () => import('../test-support/leafer-ui-mock.js'));
 vi.mock('@leafer-in/viewport', () => ({}));
@@ -31,7 +31,7 @@ afterEach(() => {
 
 describe('scada-editor-canvas render smoke (E5.1 编辑态画布)', () => {
   it('mounts and reaches ready status (not shell)', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://industrial-editor/smoke"

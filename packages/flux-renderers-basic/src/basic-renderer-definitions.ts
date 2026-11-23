@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { BadgeRenderer } from './badge.js';
 import { ButtonRenderer } from './button.js';
 import { ContainerRenderer } from './container.js';
@@ -12,9 +12,15 @@ import { PageRenderer } from './page.js';
 import { ReactionRenderer } from './reaction.js';
 import { RecurseRenderer } from './recurse.js';
 import { ScopeDebugRenderer } from './scope-debug.js';
-import { tabsRendererDefinition } from './tabs-renderer-definition.js';
+import { tabsRendererBinding } from './tabs-renderer-definition.js';
 import { TextRenderer } from './text.js';
-import { dialogRendererDefinition, drawerRendererDefinition, commandPaletteRendererDefinition } from './surface-renderer-definitions.js';
+import {
+  commandPaletteRendererBinding,
+  dialogRendererBinding,
+  drawerRendererBinding,
+} from './surface-renderer-definitions.js';
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import {
   badgeContracts,
   containerContracts,
@@ -23,21 +29,20 @@ import {
   textContracts,
 } from './basic-renderer-contracts.js';
 
-export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'page',
     displayName: 'Page',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'page', body: [] },
-    component: PageRenderer,
-    injectedLocals: {
+        injectedLocals: {
       $page: {
         kind: 'injected-local',
       },
     },
     fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'header', kind: 'region', regionKey: 'header' },
       { key: 'footer', kind: 'region', regionKey: 'footer' },
@@ -74,15 +79,15 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
     validationDefaults: {
       collectDescendantValidation: true,
     },
-  },
-  {
+  }, PageRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'container',
     displayName: 'Container',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'container', body: [] },
-    component: ContainerRenderer,
-    fields: [
+        fields: [
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'header', kind: 'region', regionKey: 'header' },
       { key: 'footer', kind: 'region', regionKey: 'footer' },
@@ -115,29 +120,27 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
       },
     ],
     staticCapable: true,
-  },
-  {
+  }, ContainerRenderer),
+  bindComponent({
     type: 'fragment',
     displayName: 'Fragment',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'fragment', body: [] },
-    component: FragmentRenderer,
-    fields: [
+        fields: [
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'data', kind: 'prop' },
       { key: 'isolate', kind: 'prop' },
     ],
     staticCapable: true,
-  },
-  {
+  }, FragmentRenderer),
+  bindComponent({
     type: 'loop',
     displayName: 'Loop',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'loop', body: [] },
-    component: LoopRenderer,
-    fields: [
+        fields: [
       { key: 'empty', kind: 'region', regionKey: 'empty' },
       { key: 'items', kind: 'prop' },
       { key: 'itemName', kind: 'prop' },
@@ -147,15 +150,14 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'keyBy', kind: 'prop' },
       { key: 'body', kind: 'region', params: ['item', 'index'] },
     ],
-  },
-  {
+  }, LoopRenderer),
+  bindComponent({
     type: 'recurse',
     displayName: 'Recurse',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'recurse', items: [] },
-    component: RecurseRenderer,
-    fields: [
+        fields: [
       { key: 'items', kind: 'prop' },
       { key: 'itemName', kind: 'prop' },
       { key: 'indexName', kind: 'prop' },
@@ -164,15 +166,15 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'keyBy', kind: 'prop' },
       { key: 'maxDepth', kind: 'prop' },
     ],
-  },
-  {
+  }, RecurseRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'flex',
     displayName: 'Flex',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'flex', body: [] },
-    component: FlexRenderer,
-    fields: [
+        fields: [
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'items', kind: 'region', regionKey: 'items' },
       { key: 'direction', kind: 'prop', contract: flexContracts.direction },
@@ -203,15 +205,15 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
       },
     ],
     staticCapable: true,
-  },
-  {
+  }, FlexRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'text',
     displayName: 'Text',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'text', text: 'Text' },
-    component: TextRenderer,
-    fields: [
+        fields: [
       { key: 'name', kind: 'prop' },
       { key: 'text', kind: 'prop', allowSource: true },
       { key: 'body', kind: 'prop' },
@@ -224,8 +226,9 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'readOnly', kind: 'meta', valueType: 'boolean' },
     ],
     staticCapable: true,
-  },
-  {
+  }, TextRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'button',
     displayName: 'Button',
     category: 'actions',
@@ -233,10 +236,9 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
     defaultSchema: { type: 'button', label: 'Button' },
     rendererClass: 'instance-renderer',
     rendererTraits: ['trigger'],
-    component: ButtonRenderer,
-    componentCapabilityContracts: [
+        componentCapabilityContracts: [
       {
-        handle: 'focus',
+        id: 'focus',
         displayName: 'Focus',
         description: 'Focus the button element.',
       },
@@ -413,55 +415,53 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, ButtonRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'icon',
     displayName: 'Icon',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'icon', icon: 'star' },
-    component: IconRenderer,
-    fields: [
+        fields: [
       { key: 'icon', kind: 'prop', contract: iconContracts.icon },
       { key: 'size', kind: 'prop', contract: iconContracts.size },
       { key: 'color', kind: 'prop' },
     ],
     staticCapable: true,
-  },
-  {
+  }, IconRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'badge',
     displayName: 'Badge',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'badge', text: 'Badge' },
-    component: BadgeRenderer,
-    fields: [
+        fields: [
       { key: 'text', kind: 'prop' },
       { key: 'level', kind: 'prop', contract: badgeContracts.level },
     ],
     staticCapable: true,
-  },
-  {
+  }, BadgeRenderer),
+  bindComponent({
     type: 'scope-debug',
     displayName: 'Scope Debug',
     category: 'advanced',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'scope-debug', title: 'Scope Debug', defaultExpand: false },
-    component: ScopeDebugRenderer,
-    fields: [
+        fields: [
       { key: 'title', kind: 'prop' },
       { key: 'defaultExpand', kind: 'prop' },
       { key: 'dataPaths', kind: 'prop' },
     ],
-  },
-  {
+  }, ScopeDebugRenderer),
+  bindComponent({
     type: 'dynamic-renderer',
     displayName: 'Dynamic Renderer',
     category: 'advanced',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'dynamic-renderer', autoLoad: true },
-    component: DynamicRenderer,
-    schemaValidator({ schema, emit }) {
+        schemaValidator({ schema, emit }) {
       const loadAction = schema.loadAction;
       if (loadAction === undefined) {
         return;
@@ -498,7 +498,7 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
     },
     componentCapabilityContracts: [
       {
-        handle: 'refresh',
+        id: 'refresh',
         displayName: 'Refresh',
         description:
           'Re-evaluate loadAction and reload the dynamic schema. Aborts any in-flight request and returns {ok:true} on success or {ok:false, error} when loadAction is missing or evaluation throws.',
@@ -517,15 +517,14 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'autoLoad', kind: 'prop', valueType: 'boolean' },
       { key: 'body', kind: 'region', regionKey: 'body' },
     ],
-  },
-  {
+  }, DynamicRenderer),
+  bindComponent({
     type: 'reaction',
     displayName: 'Reaction',
     category: 'logic',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'reaction', watch: '', actions: [] },
-    component: ReactionRenderer,
-    compilation: {
+        compilation: {
       artifacts: ['reaction'],
     },
     fields: [
@@ -537,15 +536,15 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'once', kind: 'prop' },
       { key: 'actions', kind: 'prop' },
     ],
-  },
-  {
+  }, ReactionRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'keyboard',
     displayName: 'Keyboard',
     category: 'logic',
     sourcePackage: '@nop-chaos/flux-renderers-basic',
     defaultSchema: { type: 'keyboard', bindings: [] },
-    component: KeyboardRenderer,
-    fields: [
+        fields: [
       {
         key: 'bindings',
         kind: 'prop',
@@ -586,9 +585,11 @@ export const basicRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  dialogRendererDefinition,
-  drawerRendererDefinition,
-  commandPaletteRendererDefinition,
-  tabsRendererDefinition,
+  }, KeyboardRenderer),
+dialogRendererBinding,
+drawerRendererBinding,
+commandPaletteRendererBinding,
+tabsRendererBinding,
 ];
+
+export const basicRendererDefinitions: RendererDefinition[] = basicRendererBindings.map((binding) => binding.definition);

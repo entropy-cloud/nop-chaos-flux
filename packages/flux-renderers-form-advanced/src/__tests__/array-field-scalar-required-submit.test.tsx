@@ -1,10 +1,10 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { createSchemaRenderer, useCurrentFormState } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, useCurrentFormState, toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formulaCompiler, makeCapturingFetcher } from '../test-support.js';
 
 // array-field scalar items have no item-level error render slot (audit
@@ -43,12 +43,12 @@ describe('array-field scalar-item required chain blocks submit (P1-MA4.2-003)', 
   it('submitting an empty required scalar item surfaces the child error and never reaches the submit fetcher; filling it lets submit through', async () => {
     const submitValues: Record<string, unknown>[] = [];
     const fetcher = makeCapturingFetcher(submitValues);
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       childErrorProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

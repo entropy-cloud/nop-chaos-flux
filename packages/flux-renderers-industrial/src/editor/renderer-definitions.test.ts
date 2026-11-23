@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererDefinitions, industrialEditorRendererBindings } from './renderer-definitions.js';
 import { registerScadaEditorRenderers } from './index.js';
+import { installBindings, toRendererBindings } from '@nop-chaos/flux-react';
 import { ScadaEditorCanvasRenderer } from './scada-editor-canvas.js';
 import type { ScadaEditorCanvasSchema, ScadaEditorViewportPolicy } from './schemas.js';
 
@@ -30,7 +31,7 @@ describe('industrialEditorRendererDefinitions (E5.1 完整 fields)', () => {
       mode: 'edit',
       commitPolicy: 'manual',
     });
-    expect(def.component).toBe(ScadaEditorCanvasRenderer);
+    expect(industrialEditorRendererBindings.find((b) => b.definition === def)?.component).toBe(ScadaEditorCanvasRenderer);
     // P3.1（plan 552，review M2）：host 家族 manifest 挂接须配 domain-host-renderer 分类
     //（capability-projection-manifest.md Scope：仅 domain-host-renderer 定义 hostContract）。
     expect(def.rendererClass).toBe('domain-host-renderer');
@@ -57,7 +58,7 @@ describe('industrialEditorRendererDefinitions (E5.1 完整 fields)', () => {
     expect(byKey.get('viewport')).toMatchObject({ key: 'viewport', kind: 'prop' });
     // D-1 裁定：events 为整体字段（非 events.* event 规则）；plan 521 / W2 起 kind='ignored'
     // （echarts 同型）——保持 raw schema，`${event.*}` 模板在 dispatch 期求值，renderer 读 props.schema.events。
-    expect(byKey.get('events')).toMatchObject({ key: 'events', kind: 'ignored' });
+    expect(byKey.get('events')).toMatchObject({ key: 'events', kind: 'raw' });
     // regions
     expect(byKey.get('palette')).toMatchObject({ key: 'palette', kind: 'region' });
     expect(byKey.get('inspector')).toMatchObject({ key: 'inspector', kind: 'region' });
@@ -77,7 +78,7 @@ describe('industrialEditorRendererDefinitions (E5.1 完整 fields)', () => {
     const def = registry.get('scada-editor-canvas');
     expect(def?.type).toBe('scada-editor-canvas');
     expect(def?.sourcePackage).toBe('@nop-chaos/flux-renderers-industrial');
-    expect(def?.component).toBe(ScadaEditorCanvasRenderer);
+    expect(industrialEditorRendererBindings.find((b) => b.definition === def)?.component).toBe(ScadaEditorCanvasRenderer);
   });
 
   it('registerScadaEditorRenderers is independent of registerScadaRenderers (隔离纪律)', () => {
@@ -116,7 +117,7 @@ describe('scada-editor-canvas componentCapabilityContracts (plan 836)', () => {
   it('publishes a contract for every handle the invoke switch supports (no drift vs ALL_HANDLE_METHODS minus destroy)', async () => {
     const { ALL_HANDLE_METHODS } = await import('./editor-handle-names.js');
     const contracts = industrialEditorRendererDefinitions[0].componentCapabilityContracts ?? [];
-    const declared = new Set(contracts.map((contract) => contract.handle));
+    const declared = new Set(contracts.map((contract) => contract.id));
     // destroy tears the engine down imperatively and is NOT reachable through
     // the invoke switch (use-editor-handles.ts default arm) — excluded.
     for (const method of ALL_HANDLE_METHODS) {
@@ -130,8 +131,8 @@ describe('scada-editor-canvas componentCapabilityContracts (plan 836)', () => {
     const { createExpressionCompiler } = await import('@nop-chaos/flux-formula');
     const { createFormulaCompiler } = await import('@nop-chaos/flux-formula');
     const { createRendererRegistry } = await import('@nop-chaos/flux-core');
-    const registry = createRendererRegistry([
-      ...industrialEditorRendererDefinitions,
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([
+      ...industrialEditorRendererBindings,
       {
         type: 'page',
         component: () => null,
@@ -142,7 +143,7 @@ describe('scada-editor-canvas componentCapabilityContracts (plan 836)', () => {
         component: () => null,
         fields: [{ key: 'onClick', kind: 'event' }],
       },
-    ]);
+    ]));
     const schema = {
       type: 'page',
       body: [

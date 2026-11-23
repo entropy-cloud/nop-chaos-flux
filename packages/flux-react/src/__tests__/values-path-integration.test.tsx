@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useScopeSelector } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, useScopeSelector, toRendererBindings } from '@nop-chaos/flux-react';
 import { env, pageRenderer } from '../test-support-core.js';
 import { formRenderer } from '../test-support-core.js';
 
@@ -56,12 +56,7 @@ describe('form valuesPath initial snapshot publication (P1-MA4.5-006)', () => {
   // Ratchet restored 2026-10-31: 737's premature skip-removal left a vacuous
   // always-green body while the defect is live (see RATCHET HISTORY above).
   it.skip('initial data reaches the valuesPath read face without user interaction', () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      inputTextRenderer,
-      echoRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, inputTextRenderer, echoRenderer]));
 
     render(
       <SchemaRenderer

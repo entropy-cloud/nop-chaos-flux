@@ -4,7 +4,7 @@ import type { BaseSchema } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
 import { env } from './form-test-support.js';
 
 beforeEach(() => {
@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 function renderSchema(schema: BaseSchema) {
-  const SchemaRenderer = createSchemaRenderer(formRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(formRendererBindings);
   return render(
     <SchemaRenderer
       schemaUrl="test://m07-period"
@@ -57,14 +57,14 @@ describe('M-07: period family dispatches kind via per-type wrappers, not a runti
     // M-07: the declarative-configuration principle forbids runtime
     // `schema.type` switches. Each period type must map to its own thin wrapper
     // component rather than a single component that branches on schema.type.
-    const periodDefs = formRendererDefinitions.filter(
+    const periodDefs = formRendererBindings.filter(
       (d) =>
-        d.type === 'input-month' || d.type === 'input-quarter' || d.type === 'input-year',
+        d.definition.type === 'input-month' || d.definition.type === 'input-quarter' || d.definition.type === 'input-year',
     );
     expect(periodDefs.length).toBe(3);
     const components = periodDefs.map((d) => d.component);
     expect(new Set(components).size).toBe(3);
-    expect(periodDefs.map((d) => d.type).sort()).toEqual([
+    expect(periodDefs.map((d) => d.definition.type).sort()).toEqual([
       'input-month',
       'input-quarter',
       'input-year',

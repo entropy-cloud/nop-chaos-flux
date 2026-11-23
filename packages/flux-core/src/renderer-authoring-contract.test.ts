@@ -5,8 +5,8 @@ import { resolveRendererAuthoringContract, resolveHostContractManifest } from '.
 describe('resolveRendererAuthoringContract', () => {
   it('assembles ordinary renderer metadata without host-only fields', () => {
     const buttonRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'button',
-      component: () => null,
       rendererClass: 'instance-renderer',
       fields: [
         {
@@ -37,7 +37,6 @@ describe('resolveRendererAuthoringContract', () => {
   it('adapts domain-host renderer manifests into tooling-facing host fields', () => {
     const designerRenderer: RendererDefinition = {
       type: 'designer-page',
-      component: () => null,
       rendererClass: 'domain-host-renderer',
       hostContract: {
         family: 'designer',
@@ -97,7 +96,6 @@ describe('resolveRendererAuthoringContract', () => {
   it('resolves host manifest with explicit version selector', () => {
     const designerRenderer: RendererDefinition = {
       type: 'designer-page',
-      component: () => null,
       rendererClass: 'domain-host-renderer',
       hostContract: {
         family: 'designer',
@@ -126,7 +124,6 @@ describe('resolveHostContractManifest', () => {
   it('returns undefined when renderer has no hostContract', () => {
     const renderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
     };
 
     expect(resolveHostContractManifest(renderer)).toBeUndefined();
@@ -135,7 +132,6 @@ describe('resolveHostContractManifest', () => {
   it('resolves default version when no selector is provided', () => {
     const renderer: RendererDefinition = {
       type: 'designer-page',
-      component: () => null,
       hostContract: {
         family: 'designer',
         defaultVersion: '1.0',
@@ -160,7 +156,6 @@ describe('resolveHostContractManifest', () => {
   it('resolves explicit version selector', () => {
     const renderer: RendererDefinition = {
       type: 'designer-page',
-      component: () => null,
       hostContract: {
         family: 'designer',
         defaultVersion: '1.0',
@@ -184,7 +179,6 @@ describe('resolveHostContractManifest', () => {
   it('returns undefined when version is not supported', () => {
     const renderer: RendererDefinition = {
       type: 'designer-page',
-      component: () => null,
       hostContract: {
         family: 'designer',
         defaultVersion: '1.0',

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import React from 'react';
-import type { RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import {
   aiFormulaCompiler,
   aiMockEnv,
@@ -11,6 +11,7 @@ import { AiChatRenderer } from '../ai-chat.js';
 import { createMessageEngine } from '../../engine/create-engine.js';
 import { createReactMessageAdapter } from '../../adapters/react-adapter.js';
 import type { AiChatSchema } from '../../schemas.js';
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
 import type {
   AiConnector,
   AiConnectorChunk,
@@ -73,7 +74,7 @@ function SpyAiChat(props: RendererComponentProps<AiChatSchema>): React.ReactElem
   return <Chat {...props} events={wrappedEvents} />;
 }
 
-const spyChat: RegisteredRendererDefinition = { type: 'spy-ai-chat', component: SpyAiChat };
+const spyChat: RendererBindingInput  = { type: 'spy-ai-chat', component: SpyAiChat };
 const SchemaRenderer = createAiSchemaRenderer([spyChat]);
 
 function renderChat(engine: MessageEngine): { unmount: () => void } {

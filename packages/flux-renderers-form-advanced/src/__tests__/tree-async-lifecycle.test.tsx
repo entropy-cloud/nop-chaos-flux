@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { allFormDefs } from './form-tree-checkbox-fields.shared.js';
 import { env as defaultEnv } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -39,7 +39,7 @@ function lazyEnv(
 
 function tree(schemaBody: Record<string, unknown>[], env: RendererEnv, suffix: string) {
   cleanup();
-  const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
   return render(
     <SchemaRenderer
       schemaUrl={`test://flux-renderers-form-advanced/__tests__/tree-async-lifecycle.test.tsx#${suffix}`}
@@ -68,7 +68,7 @@ describe('tree remote search debounce survives re-render churn (H8)', () => {
       fruits.filter((f) => f.toLowerCase().includes(q.toLowerCase())).map((label) => ({ label, value: label })),
     );
 
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
     const schemaUrl = 'test://flux-renderers-form-advanced/__tests__/tree-async-lifecycle.test.tsx#h8';
     const schema = {
       type: 'form',
@@ -232,7 +232,7 @@ describe('tree lazy-children async lifecycle (H14)', () => {
     // Swap to a different options identity (e.g. a refresh) while the load is
     // pending. The generation guard must invalidate the in-flight load so it
     // does not stale-merge children into the old base.
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
     view.rerender(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/__tests__/tree-async-lifecycle.test.tsx#h14-stale"

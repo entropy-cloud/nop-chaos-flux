@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import type { RendererComponentProps, RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, useCurrentActionScope } from '@nop-chaos/flux-react';
-import { contentRendererDefinitions } from './content-renderer-definitions.js';
+import { createSchemaRenderer, useCurrentActionScope, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
   fetcher: async function <T>() {
@@ -13,7 +13,7 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -42,17 +42,17 @@ function CaptureProvider(props: RendererComponentProps) {
   );
 }
 
-const captureProviderRenderer: RegisteredRendererDefinition = {
+const captureProviderRenderer: RendererBindingInput  = {
   type: 'capture-provider',
   component: CaptureProvider,
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer([
+  return createSchemaRenderer(toRendererBindings([
     pageRenderer,
     captureProviderRenderer,
-    ...contentRendererDefinitions,
-  ]);
+    ...contentRendererBindings,
+  ]));
 }
 
 const formulaCompiler = createFormulaCompiler();

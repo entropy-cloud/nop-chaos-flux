@@ -11,9 +11,10 @@ import {
 } from '../test-support-runtime.js';
 import { env, pageRenderer, sharedFormulaCompiler, textRenderer } from '../test-support-core.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 describe('dialog container resolution', () => {
   it('renders dialog with showMask: false and no overlay element', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -45,7 +46,7 @@ describe('dialog container resolution', () => {
   });
 
   it('renders dialog with showMask: true (default) and includes overlay element', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -76,7 +77,7 @@ describe('dialog container resolution', () => {
   });
 
   it('opens dialog and closes it successfully', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -109,7 +110,7 @@ describe('dialog container resolution', () => {
 
 describe('drawer container resolution', () => {
   it('renders drawer with showMask: false and no overlay', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -141,7 +142,7 @@ describe('drawer container resolution', () => {
   });
 
   it('renders drawer with showMask: true (default) and includes overlay', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -174,13 +175,7 @@ describe('drawer container resolution', () => {
 
 describe('page modalContainer', () => {
   it('passes modalContainer from page schema to DialogHost', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      scopedHostRenderer,
-      componentHandleProviderRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, scopedHostRenderer, componentHandleProviderRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -210,7 +205,7 @@ describe('page modalContainer', () => {
   });
 
   it('dialog-level container overrides page modalContainer', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -248,15 +243,7 @@ describe('dialog state preservation', () => {
     const dispatchCaptureRenderer = createDispatchCaptureRenderer((dispatch) =>
       capturedDispatches.push(dispatch),
     );
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      scopedHostRenderer,
-      namespaceProviderRenderer,
-      componentHandleProviderRenderer,
-      dispatchCaptureRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, scopedHostRenderer, namespaceProviderRenderer, componentHandleProviderRenderer, dispatchCaptureRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -306,7 +293,7 @@ describe('dialog state preservation', () => {
 
 describe('openDialog styling args contract', () => {
   function renderOpenDialog(args: Record<string, unknown>) {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     return render(
       <SchemaRenderer
         schemaUrl="test://open-dialog-style"

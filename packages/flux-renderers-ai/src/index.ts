@@ -135,14 +135,15 @@ export {
 } from './adapters/use-conversation.js';
 
 // ---- Group 4: Registry & registration (host startup) ----
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { aiRendererDefinitions } from './ai-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { aiRendererBindings } from './ai-renderer-definitions.js';
 
-export { aiRendererDefinitions } from './ai-renderer-definitions.js';
+import { installBindings } from '@nop-chaos/flux-react';
+export { aiRendererDefinitions, aiRendererBindings } from './ai-renderer-definitions.js';
 export type { AiRendererSchema } from './ai-renderer-definitions.js';
 
 export function registerAiRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, aiRendererDefinitions);
+  return installBindings(registry, aiRendererBindings);
 }
 
 export const AI_PACKAGE_VERSION = '0.1.0';

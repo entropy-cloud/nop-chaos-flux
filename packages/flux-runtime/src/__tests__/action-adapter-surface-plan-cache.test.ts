@@ -3,6 +3,7 @@ import type { SchemaValue } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 
 // R3-P2: opening the same dialog/drawer body repeatedly must reuse the cached
@@ -10,7 +11,7 @@ import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 // every open. The cache keys on the body schema object identity.
 describe('surface validation plan compile cache', () => {
   function setup() {
-    const registry = createRendererRegistry([pageRenderer, textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRenderer, () => null), bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({
       registry,
       env,

@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env, formulaCompiler, installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allDefinitions = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allDefinitions = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 beforeEach(() => {
   resetFluxI18n();
@@ -27,7 +27,7 @@ afterEach(() => {
  * composite 家族。契约：Add 按钮内含图标 + 文本，点击仍追加条目。
  */
 function renderArrayField() {
-  const SchemaRenderer = createSchemaRenderer(allDefinitions);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
   render(
     <SchemaRenderer
       schemaUrl="test://array-field-v12f-add-icon"

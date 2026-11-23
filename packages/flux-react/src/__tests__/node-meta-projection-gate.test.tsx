@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env, pageRenderer, sharedFormulaCompiler } from '../test-support-probes.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 // P1-MA4.2-001 regression guard: the FRAMEWORK-level meta projection gate in
 // node-renderer-resolved.tsx (`when === false || !visible || hidden` ->
 // return null) must suppress render AND mount for any plain node. The 28
@@ -29,13 +30,13 @@ function createMountRegistry() {
 describe('framework node meta projection gate (visible/hidden/when -> no render, no mount)', () => {
   it('suppresses rendering and mounting for visible:false, hidden:true, and when:false plain nodes', async () => {
     const { mounts, mountProbeRenderer } = createMountRegistry();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       pageRenderer,
       mountProbeRenderer('invisible'),
       mountProbeRenderer('hidden'),
       mountProbeRenderer('whenfalse'),
       mountProbeRenderer('control'),
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

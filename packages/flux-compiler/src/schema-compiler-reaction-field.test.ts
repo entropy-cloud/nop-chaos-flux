@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 
-const reactionHostRenderer: RegisteredRendererDefinition = {
+const reactionHostRenderer: RendererDefinition = {
   type: 'reaction-host',
-  component: () => null,
   fields: [{ key: 'loadAction', kind: 'reaction' }],
 };
 
 function createCompiler() {
   return createSchemaCompiler({
-    registry: createRendererRegistry([reactionHostRenderer]),
+    registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(reactionHostRenderer, () => null)])),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
 }

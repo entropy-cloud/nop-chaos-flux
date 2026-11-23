@@ -1,18 +1,10 @@
 import React from 'react';
-import type { RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import {
-  useCurrentFormFieldState,
-  useCurrentValidationScope,
-  useRendererRuntime,
-} from '@nop-chaos/flux-react';
+import type { RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
+import { useCurrentFormFieldState, useCurrentValidationScope, useRendererRuntime, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { cn } from '@nop-chaos/ui';
-import {
-  formFieldRules,
-  resolveFieldLabelText,
-  shouldValidateOnOwner,
-  useFormFieldFromProps,
-} from '@nop-chaos/flux-renderers-form';
+import { formFieldRules, resolveFieldLabelText, shouldValidateOnOwner, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
 import type { TagListSchema } from '@nop-chaos/flux-renderers-form';
 import { writeFieldValue } from './write-field-value.js';
 import { attachValidationRejectionHandler, reportValidationFailure } from './validation-rejection.js';
@@ -146,13 +138,15 @@ export function TagListRenderer(props: RendererComponentProps<TagListSchema>) {
   );
 }
 
-export const tagListRendererDefinition: RegisteredRendererDefinition = {
+export const tagListRendererDefinition: RendererDefinition = {
   type: 'tag-list',
   displayName: 'Tag List',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: TagListRenderer,
+  
   wrap: true,
   frameRootTag: 'div',
   fields: [...formFieldRules, { key: 'tags', kind: 'prop', valueType: 'array' }],
 };
+
+export const tagListRendererBinding: RendererBinding = bindComponent(tagListRendererDefinition, TagListRenderer);

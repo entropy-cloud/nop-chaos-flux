@@ -2,8 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import type { RendererDefinition } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import type { DesignerConfig, GraphDocument } from '@nop-chaos/flow-designer-core';
 import { createDesignerCore } from '@nop-chaos/flow-designer-core';
 import { DesignerContext } from './designer-context.js';
@@ -34,7 +33,7 @@ const env = {
   notify: () => undefined,
 };
 
-const textWithBody: RendererDefinition = {
+const textWithBody: RendererBindingInput = {
   type: 'text',
   component: (props: any) => (
     <span data-testid="edge-text">{String(props.props.body ?? props.props.text ?? '')}</span>
@@ -96,7 +95,7 @@ describe('DesignerXyflowEdge label rendering', () => {
   it('renders edge label with resolved expression', async () => {
     const ctx = createDesignerContextValue(TEST_CONFIG, TEST_DOC);
 
-    const edgeHostRenderer: RendererDefinition = {
+    const edgeHostRenderer: RendererBindingInput = {
       type: 'edge-host',
       component: () => (
         <DesignerContext.Provider value={ctx}>
@@ -120,7 +119,7 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer([textWithBody, edgeHostRenderer]);
+    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
     render(
       <LocalRenderer
         schemaUrl="test://edge-render"
@@ -139,7 +138,7 @@ describe('DesignerXyflowEdge label rendering', () => {
   it('publishes stable accessible edge name and selected state', async () => {
     const ctx = createDesignerContextValue(TEST_CONFIG, TEST_DOC);
 
-    const edgeHostRenderer: RendererDefinition = {
+    const edgeHostRenderer: RendererBindingInput = {
       type: 'edge-host',
       component: () => (
         <DesignerContext.Provider value={ctx}>
@@ -163,7 +162,7 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer([textWithBody, edgeHostRenderer]);
+    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
     render(
       <LocalRenderer
         schemaUrl="test://edge-render-selected"
@@ -182,7 +181,7 @@ describe('DesignerXyflowEdge label rendering', () => {
   it('uses public primary token color for branch-focused edge chrome', async () => {
     const ctx = createDesignerContextValue(TEST_CONFIG, TEST_DOC);
 
-    const edgeHostRenderer: RendererDefinition = {
+    const edgeHostRenderer: RendererBindingInput = {
       type: 'edge-host',
       component: () => (
         <DesignerContext.Provider value={ctx}>
@@ -212,7 +211,7 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer([textWithBody, edgeHostRenderer]);
+    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
     render(
       <LocalRenderer
         schemaUrl="test://edge-render-branch-focused"
@@ -241,7 +240,7 @@ describe('DesignerXyflowEdge label rendering', () => {
     document.body.appendChild(canvas);
     const unregister = registerDesignerCanvasFocusHandler(ctx.core, () => canvas.focus());
 
-    const edgeHostRenderer: RendererDefinition = {
+    const edgeHostRenderer: RendererBindingInput = {
       type: 'edge-host',
       component: () => (
         <DesignerContext.Provider value={ctx}>
@@ -265,7 +264,7 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer([textWithBody, edgeHostRenderer]);
+    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
     render(
       <LocalRenderer
         schemaUrl="test://edge-delete-focus"

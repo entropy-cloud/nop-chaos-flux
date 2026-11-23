@@ -1,20 +1,20 @@
 import type {
   CapabilityPublicationAttribution,
-  FluxValueShape,
+  ValueShape,
   HostCapabilityContract,
   HostCapabilityProjectionManifest,
   HostProjectionContract,
   RendererHostContract,
 } from '@nop-chaos/flux-core';
 
-const metadataBagShape: FluxValueShape = {
+const metadataBagShape: ValueShape = {
   kind: 'object',
   fields: {},
   description: 'Report designer metadata bag.',
   unknownKeys: 'allow',
 };
 
-const selectionTargetShape: FluxValueShape = {
+const selectionTargetShape: ValueShape = {
   kind: 'union',
   anyOf: [
     { kind: 'null' },
@@ -81,7 +81,7 @@ const selectionTargetShape: FluxValueShape = {
   ],
 };
 
-const spreadsheetSelectionShape: FluxValueShape = {
+const spreadsheetSelectionShape: ValueShape = {
   kind: 'union',
   anyOf: [
     { kind: 'null' },
@@ -132,7 +132,7 @@ const spreadsheetSelectionShape: FluxValueShape = {
   ],
 };
 
-const fieldDragPayloadShape: FluxValueShape = {
+const fieldDragPayloadShape: ValueShape = {
   kind: 'object',
   fields: {
     type: { kind: 'string' },
@@ -142,7 +142,7 @@ const fieldDragPayloadShape: FluxValueShape = {
   },
 };
 
-const cellOrRangeTargetShape: FluxValueShape = {
+const cellOrRangeTargetShape: ValueShape = {
   kind: 'union',
   anyOf: selectionTargetShape.anyOf.filter(
     (variant) =>
@@ -153,7 +153,7 @@ const cellOrRangeTargetShape: FluxValueShape = {
   ),
 };
 
-const reportDesignerResultEnvelopeShape: FluxValueShape = {
+const reportDesignerResultEnvelopeShape: ValueShape = {
   kind: 'object',
   fields: {
     ok: { kind: 'boolean' },
@@ -166,7 +166,7 @@ const reportDesignerResultEnvelopeShape: FluxValueShape = {
   description: 'Discriminated envelope for report-designer action results.',
 };
 
-const previewResultEnvelopeShape: FluxValueShape = {
+const previewResultEnvelopeShape: ValueShape = {
   kind: 'object',
   fields: {
     ok: { kind: 'boolean' },
@@ -192,7 +192,7 @@ const previewResultEnvelopeShape: FluxValueShape = {
   description: 'Discriminated envelope for report-designer:preview results.',
 };
 
-const exportTemplateResultEnvelopeShape: FluxValueShape = {
+const exportTemplateResultEnvelopeShape: ValueShape = {
   kind: 'object',
   fields: {
     ok: { kind: 'boolean' },
@@ -218,7 +218,7 @@ const exportTemplateResultEnvelopeShape: FluxValueShape = {
   description: 'Discriminated envelope for report-designer:exportTemplate results.',
 };
 
-const fieldSourcesShape: FluxValueShape = {
+const fieldSourcesShape: ValueShape = {
   kind: 'array',
   item: {
     kind: 'object',
@@ -230,7 +230,7 @@ const fieldSourcesShape: FluxValueShape = {
   },
 };
 
-const inspectorShape: FluxValueShape = {
+const inspectorShape: ValueShape = {
   kind: 'object',
   fields: {
     open: { kind: 'boolean' },
@@ -242,7 +242,7 @@ const inspectorShape: FluxValueShape = {
   optional: ['mode', 'resolvedSchema', 'error'],
 };
 
-const previewShape: FluxValueShape = {
+const previewShape: ValueShape = {
   kind: 'object',
   fields: {
     running: { kind: 'boolean' },
@@ -252,7 +252,7 @@ const previewShape: FluxValueShape = {
   optional: ['mode', 'lastResult'],
 };
 
-const runtimeShape: FluxValueShape = {
+const runtimeShape: ValueShape = {
   kind: 'object',
   fields: {
     canUndo: { kind: 'boolean' },
@@ -264,7 +264,7 @@ const runtimeShape: FluxValueShape = {
   optional: ['previewMode'],
 };
 
-const spreadsheetShape: FluxValueShape = {
+const spreadsheetShape: ValueShape = {
   kind: 'object',
   fields: {
     workbook: { kind: 'object', fields: {} },
@@ -388,7 +388,7 @@ const reportDesignerProjection: HostProjectionContract = {
   },
 };
 
-const reportDesignerCapabilities: HostCapabilityContract = {
+const reportDesignerCapabilities = {
   namespace: 'report-designer',
   methods: {
     dropFieldToTarget: {
@@ -490,7 +490,9 @@ const reportDesignerCapabilities: HostCapabilityContract = {
       description: 'Export the report template.',
     },
   },
-};
+} satisfies HostCapabilityContract;
+
+export const REPORT_DESIGNER_HOST_METHOD_CONTRACTS = reportDesignerCapabilities.methods;
 
 export const REPORT_DESIGNER_MANIFEST_V1: HostCapabilityProjectionManifest = {
   family: 'report-designer',

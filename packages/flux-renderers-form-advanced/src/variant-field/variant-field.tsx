@@ -2,18 +2,11 @@ import React from 'react';
 import type {
   BaseSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import {
-  resolveRendererSlotContent,
-  useCurrentForm,
-  useCurrentFormState,
-  useCurrentValidationScope,
-  useRenderScope,
-  useRendererRuntime,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { resolveRendererSlotContent, useCurrentForm, useCurrentFormState, useCurrentValidationScope, useRenderScope, useRendererRuntime, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { formFieldRules, resolveFieldLabelContent } from '@nop-chaos/flux-renderers-form';
 import type { VariantFieldSchema } from '../composite-field/composite-schemas.js';
 import { useVariantFieldController } from './variant-field-controller.js';
@@ -99,12 +92,13 @@ export function VariantFieldRenderer(props: RendererComponentProps<VariantFieldS
   );
 }
 
-export const variantFieldRendererDefinition: RegisteredRendererDefinition<VariantFieldSchema> = {
+export const variantFieldRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'variant-field',
   displayName: 'Variant Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: VariantFieldRenderer,
+  
   fields: [
     ...formFieldRules,
     {
@@ -132,9 +126,9 @@ export const variantFieldRendererDefinition: RegisteredRendererDefinition<Varian
     { key: 'selectorMode', kind: 'prop' },
     { key: 'defaultVariant', kind: 'prop' },
     { key: 'detectVariantAction', kind: 'event' },
-    { key: 'transformInAction', kind: 'ignored' },
-    { key: 'transformOutAction', kind: 'ignored' },
-    { key: 'validateValueAction', kind: 'ignored' },
+    { key: 'transformInAction', kind: 'raw' },
+    { key: 'transformOutAction', kind: 'raw' },
+    { key: 'validateValueAction', kind: 'raw' },
   ],
   validation: {
     kind: 'field',
@@ -150,3 +144,5 @@ export const variantFieldRendererDefinition: RegisteredRendererDefinition<Varian
     },
   },
 };
+
+export const variantFieldRendererBinding: RendererBinding = bindComponent(variantFieldRendererDefinition, VariantFieldRenderer);

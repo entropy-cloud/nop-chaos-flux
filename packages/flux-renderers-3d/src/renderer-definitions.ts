@@ -1,5 +1,7 @@
-import { registerRendererDefinitions, type RegisteredRendererDefinition, type RendererRegistry } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import { type RendererDefinition, type RendererRegistry  } from '@nop-chaos/flux-core';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+import { installBindings } from '@nop-chaos/flux-react';
 import type { ThreeCanvasSchema } from './schemas.js';
 
 // 统一延迟加载机制（flux-react createLazyRendererComponent）：three.js 全量留在
@@ -8,10 +10,10 @@ const LazyThreeCanvasRenderer = createLazyRendererComponent<ThreeCanvasSchema>(
   () => import('./renderer/three-canvas.js').then((m) => m.ThreeCanvasRenderer),
 );
 
-export const threeCanvasRendererDefinition: RegisteredRendererDefinition = {
+export const threeCanvasRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'three-canvas',
-  component: LazyThreeCanvasRenderer,
-  fields: [
+    fields: [
     {
       key: 'scene',
       kind: 'prop',
@@ -89,6 +91,8 @@ export const threeCanvasRendererDefinition: RegisteredRendererDefinition = {
   ],
 };
 
+export const threeCanvasRendererBinding: RendererBinding = bindComponent(threeCanvasRendererDefinition, LazyThreeCanvasRenderer);
+
 export function registerThreeRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, [threeCanvasRendererDefinition]);
+  return installBindings(registry, [threeCanvasRendererBinding]);
 }

@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { RendererRuntime } from '@nop-chaos/flux-core';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { dataRendererDefinitions } from '@nop-chaos/flux-renderers-data';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { dataRendererBindings } from '@nop-chaos/flux-renderers-data';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formulaCompiler, formStateProbeRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 afterEach(() => {
   cleanup();
@@ -21,12 +21,12 @@ afterEach(() => {
 describe('picker autoFill — one-shot scope pairing (09-02)', () => {
   it('disposes the row scope created for autoFill evaluation on confirm', async () => {
     const holder: { runtime: RendererRuntime | null } = { runtime: null };
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
       ...allFormDefs,
-      ...dataRendererDefinitions,
+      ...dataRendererBindings,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

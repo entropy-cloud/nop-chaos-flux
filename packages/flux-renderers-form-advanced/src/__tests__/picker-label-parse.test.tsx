@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { RendererEnv } from '@nop-chaos/flux-core';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { dataRendererDefinitions } from '@nop-chaos/flux-renderers-data';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { dataRendererBindings } from '@nop-chaos/flux-renderers-data';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { formStateProbeRenderer, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 beforeEach(() => {
   cleanup();
@@ -22,16 +22,16 @@ afterEach(() => {
 });
 
 function renderSchema(schema: object, env: RendererEnv) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...basicRendererDefinitions,
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
     ...allFormDefs,
     // plan 595: pickerSchema fixtures render `type: 'list'` (a
     // flux-renderers-data renderer); under render-path fail-fast an
     // unregistered renderer type is a compile error, so the data package
     // definitions must be part of the fixture registry.
-    ...dataRendererDefinitions,
+    ...dataRendererBindings,
     formStateProbeRenderer,
-  ]);
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://picker-label-parse"

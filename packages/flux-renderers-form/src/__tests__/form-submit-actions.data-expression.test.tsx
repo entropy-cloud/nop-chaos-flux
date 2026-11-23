@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   env,
   formStateProbeRenderer,
@@ -15,12 +16,12 @@ describe('formRendererDefinitions - form.data expression lifecycle', () => {
   it('evaluates form.data expressions once into initial form values', async () => {
     cleanup();
     const formulaCompiler = createFormulaCompiler();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -68,11 +69,11 @@ describe('formRendererDefinitions - form.data expression lifecycle', () => {
   it('does not rebind form.data expressions after mount when parent data changes', async () => {
     cleanup();
     const formulaCompiler = createFormulaCompiler();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     const schema = {
       type: 'page',

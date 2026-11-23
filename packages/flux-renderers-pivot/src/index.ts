@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { pivotRendererDefinitions } from './pivot-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { pivotRendererBindings } from './pivot-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export type {
   PivotDimension,
   PivotDimensionSchema,
@@ -18,8 +19,8 @@ export type {
   PivotTableSchema,
 } from './schemas.js';
 
-export { pivotRendererDefinitions } from './pivot-renderer-definitions.js';
+export { pivotRendererDefinitions, pivotRendererBindings } from './pivot-renderer-definitions.js';
 
 export function registerPivotRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, pivotRendererDefinitions);
+  return installBindings(registry, pivotRendererBindings);
 }

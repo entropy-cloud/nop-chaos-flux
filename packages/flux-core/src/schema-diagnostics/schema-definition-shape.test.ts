@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { FluxSchemaDefinitionShape } from './manifest.js';
-import type { SchemaFieldKind, SchemaFieldRule } from '../types/schema.js';
-import { matchesFluxValueShape } from './value-shape-runtime.js';
+import type { SchemaDefinitionShape } from '../value-shape.js';
+import type { SchemaDefRule, SchemaDefRuleKind, SlotKind } from '../types/schema.js';
+import { matchesValueShape } from './value-shape-runtime.js';
 
-const dropdownItemShape: FluxSchemaDefinitionShape = {
+const dropdownItemShape: SchemaDefinitionShape = {
   kind: 'schema-definition',
   fieldRules: {
-    label: 'value',
-    disabled: 'value',
-    destructive: 'value',
+    label: 'prop',
+    disabled: 'prop',
+    destructive: 'prop',
     action: 'event',
     onClick: 'event',
   },
@@ -28,24 +28,24 @@ describe('schema-definition shape matching', () => {
       },
     ];
 
-    expect(matchesFluxValueShape(items, { kind: 'array', item: dropdownItemShape })).toBe(true);
-    expect(matchesFluxValueShape(items[0], dropdownItemShape)).toBe(true);
+    expect(matchesValueShape(items, { kind: 'array', item: dropdownItemShape })).toBe(true);
+    expect(matchesValueShape(items[0], dropdownItemShape)).toBe(true);
   });
 
   it('rejects items whose action field is not action-shaped', () => {
     const bad = [{ label: 'Edit', action: { args: { title: 'no action key' } } }];
 
-    expect(matchesFluxValueShape(bad, { kind: 'array', item: dropdownItemShape })).toBe(false);
+    expect(matchesValueShape(bad, { kind: 'array', item: dropdownItemShape })).toBe(false);
   });
 
   it('rejects non-object, non-array values', () => {
-    expect(matchesFluxValueShape('edit', dropdownItemShape)).toBe(false);
-    expect(matchesFluxValueShape(42, dropdownItemShape)).toBe(false);
+    expect(matchesValueShape('edit', dropdownItemShape)).toBe(false);
+    expect(matchesValueShape(42, dropdownItemShape)).toBe(false);
   });
 
   it('passes unknown keys (loose mode) and expression-evaluated value fields', () => {
     expect(
-      matchesFluxValueShape(
+      matchesValueShape(
         [{ label: '${row.label}', icon: 'Pencil', action: { action: 'openDialog' } }],
         { kind: 'array', item: dropdownItemShape },
       ),
@@ -53,31 +53,31 @@ describe('schema-definition shape matching', () => {
   });
 
   it('honors required object-form rules', () => {
-    const shape: FluxSchemaDefinitionShape = {
+    const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        url: { kind: 'value', required: true, valueType: 'string', nonEmpty: true },
-        method: { kind: 'value' },
+        url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
+        method: { kind: 'prop' },
       },
     };
 
-    expect(matchesFluxValueShape({ method: 'post' }, shape)).toBe(false);
-    expect(matchesFluxValueShape({ url: '/r/entity', method: 'post' }, shape)).toBe(true);
-    expect(matchesFluxValueShape({ url: '/r/entity', method: 'post', extra: 1 }, shape)).toBe(true);
+    expect(matchesValueShape({ method: 'post' }, shape)).toBe(false);
+    expect(matchesValueShape({ url: '/r/entity', method: 'post' }, shape)).toBe(true);
+    expect(matchesValueShape({ url: '/r/entity', method: 'post', extra: 1 }, shape)).toBe(true);
   });
 
   it('matches schema and schema-array fields by container form', () => {
-    const shape: FluxSchemaDefinitionShape = {
+    const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        body: 'schema',
-        actions: 'schema-array',
+        body: 'schema-def',
+        actions: 'schema-def',
         onClose: 'action',
       },
     };
 
     expect(
-      matchesFluxValueShape(
+      matchesValueShape(
         {
           body: { type: 'form', body: [{ type: 'input-text', name: 'x' }] },
           actions: [{ type: 'button', label: 'OK' }],
@@ -87,11 +87,23 @@ describe('schema-definition shape matching', () => {
       ),
     ).toBe(true);
 
+    // `schema-def` = schema/schema-array merged: the compile-side container
+    // classifier accepts a single record or an array, so both forms match.
     expect(
-      matchesFluxValueShape(
+      matchesValueShape(
         {
           body: { type: 'form' },
           actions: { type: 'button', label: 'OK' },
+        },
+        shape,
+      ),
+    ).toBe(true);
+
+    // Scalar values are still rejected (not a schema container).
+    expect(
+      matchesValueShape(
+        {
+          body: 42,
         },
         shape,
       ),
@@ -99,45 +111,57 @@ describe('schema-definition shape matching', () => {
   });
 
   it('supports actionValue whole-value semantics (single ActionSchema)', () => {
-    const actionValueShape: FluxSchemaDefinitionShape = {
+    const actionValueShape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {},
       actionValue: true,
     };
 
     expect(
-      matchesFluxValueShape({ action: 'ajax', args: { url: '/r/x' } }, actionValueShape),
+      matchesValueShape({ action: 'ajax', args: { url: '/r/x' } }, actionValueShape),
     ).toBe(true);
 
-    expect(matchesFluxValueShape({ args: { url: '/r/x' } }, actionValueShape)).toBe(false);
-    expect(matchesFluxValueShape('/r/x', actionValueShape)).toBe(false);
+    expect(matchesValueShape({ args: { url: '/r/x' } }, actionValueShape)).toBe(false);
+    expect(matchesValueShape('/r/x', actionValueShape)).toBe(false);
   });
 });
 
-describe('unified SchemaFieldKind vocabulary', () => {
-  it('covers the nested classification kinds within the unified vocabulary', () => {
-    const kinds: SchemaFieldKind[] = [
-      'meta',
+describe('slot kind vocabulary (SlotKind 7 / SchemaDefRuleKind nested)', () => {
+  it('covers the top-level 7-kind vocabulary', () => {
+    const kinds: SlotKind[] = [
       'prop',
-      'value',
+      'meta',
       'region',
-      'value-or-region',
-      'schema',
-      'schema-array',
       'event',
-      'action',
-      'literal',
       'reaction',
-      'ignored',
+      'schema-def',
+      'raw',
     ];
 
-    const spec: SchemaFieldRule | SchemaFieldKind = kinds[0];
+    const spec: SlotKind = kinds[0];
     expect(typeof spec).toBe('string');
-    expect(kinds.length).toBe(12);
+    expect(kinds.length).toBe(7);
+  });
+
+  it('covers the nested 8-kind vocabulary (no meta; literal/action nested-only)', () => {
+    const kinds: SchemaDefRuleKind[] = [
+      'prop',
+      'region',
+      'event',
+      'reaction',
+      'schema-def',
+      'raw',
+      'literal',
+      'action',
+    ];
+
+    const spec: SchemaDefRule | SchemaDefRuleKind = kinds[0];
+    expect(typeof spec).toBe('string');
+    expect(kinds.length).toBe(8);
   });
 
   it('accepts object-form rules in fieldRules', () => {
-    const shape: FluxSchemaDefinitionShape = {
+    const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
         url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
@@ -145,15 +169,15 @@ describe('unified SchemaFieldKind vocabulary', () => {
       },
     };
 
-    expect(matchesFluxValueShape({ url: '/r/x', data: { a: 1 } }, shape)).toBe(true);
+    expect(matchesValueShape({ url: '/r/x', data: { a: 1 } }, shape)).toBe(true);
   });
 
-  it('accepts SchemaFieldRule object form carrying params/isolate/regionKey', () => {
-    const shape: FluxSchemaDefinitionShape = {
+  it('accepts object form rules carrying params/isolate/regionKey', () => {
+    const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
         title: {
-          kind: 'value-or-region',
+          kind: 'region',
           regionKey: 'titleRegionKey',
           params: ['item', 'index', 'key'],
           isolate: false,
@@ -168,20 +192,20 @@ describe('unified SchemaFieldKind vocabulary', () => {
       },
     };
 
-    expect(matchesFluxValueShape({ title: 'A', disabled: true }, shape)).toBe(true);
-    expect(matchesFluxValueShape({ title: { type: 'text' }, disabled: false }, shape)).toBe(true);
+    expect(matchesValueShape({ title: 'A', disabled: true }, shape)).toBe(true);
+    expect(matchesValueShape({ title: { type: 'text' }, disabled: false }, shape)).toBe(true);
   });
 
-  it('supports value-or-region fields (either value or schema input)', () => {
-    const shape: FluxSchemaDefinitionShape = {
+  it('supports region fields (value-or-region merged: either value or schema input)', () => {
+    const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        searchable: 'value-or-region',
+        searchable: 'region',
       },
     };
 
-    expect(matchesFluxValueShape({ searchable: true }, shape)).toBe(true);
-    expect(matchesFluxValueShape({ searchable: { type: 'input-text', name: 'q' } }, shape)).toBe(
+    expect(matchesValueShape({ searchable: true }, shape)).toBe(true);
+    expect(matchesValueShape({ searchable: { type: 'input-text', name: 'q' } }, shape)).toBe(
       true,
     );
   });

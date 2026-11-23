@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createBaseCompileSymbolTable, validateSchema } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 import { createCompiler, strictTextRenderer, actionHostRenderer } from './schema-compiler-diagnostics.test-support.js';
 
 describe('schema compiler diagnostics', () => {
@@ -243,7 +244,7 @@ describe('schema compiler diagnostics', () => {
   });
 
   it('exposes a validateSchema adapter over compiler-owned analysis', () => {
-    const registry = createRendererRegistry([strictTextRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(strictTextRenderer, () => null)]));
 
     expect(
       validateSchema({

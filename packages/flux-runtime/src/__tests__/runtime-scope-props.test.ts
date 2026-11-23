@@ -7,6 +7,7 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env } from './test-fixtures.js';
 
 function createRuntimeStateFromTemplateNode(
@@ -35,7 +36,7 @@ describe('createRendererRuntime', () => {
   });
 
   it('reuses resolved props references when values stay unchanged', () => {
-    const registry = createRendererRegistry([textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({
       registry,
       env,

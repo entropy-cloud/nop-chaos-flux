@@ -3,6 +3,7 @@ import { createRendererRegistry, type RendererEnv } from '@nop-chaos/flux-core';
 import { compileDataSource, compileReaction } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 
 describe('data-source and reaction lowering interop', () => {
   const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
@@ -22,7 +23,7 @@ describe('data-source and reaction lowering interop', () => {
       data: { items: [1, 2, 3] },
     }));
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env: {
         fetcher,
         notify: vi.fn(),

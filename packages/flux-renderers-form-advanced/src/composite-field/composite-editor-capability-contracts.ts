@@ -4,7 +4,7 @@ export const COMPOSITE_EDITOR_METHODS = ['addItem', 'removeItem', 'moveItem'] as
 
 export const COMPOSITE_EDITOR_CAPABILITY_CONTRACTS: readonly RendererCapabilityContract[] = [
   {
-    handle: 'addItem',
+    id: 'addItem',
     displayName: 'Add Item',
     description: 'Append a new item to the composite editor array.',
     args: {
@@ -14,7 +14,7 @@ export const COMPOSITE_EDITOR_CAPABILITY_CONTRACTS: readonly RendererCapabilityC
     },
   },
   {
-    handle: 'removeItem',
+    id: 'removeItem',
     displayName: 'Remove Item',
     description: 'Remove the item at the given index.',
     args: {
@@ -23,7 +23,7 @@ export const COMPOSITE_EDITOR_CAPABILITY_CONTRACTS: readonly RendererCapabilityC
     },
   },
   {
-    handle: 'moveItem',
+    id: 'moveItem',
     displayName: 'Move Item',
     description: 'Move the item from index `from` to index `to`.',
     args: {

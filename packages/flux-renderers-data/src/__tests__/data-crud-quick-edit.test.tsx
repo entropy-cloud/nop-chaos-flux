@@ -3,11 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   ActionContext,
   RendererComponentProps,
-  RegisteredRendererDefinition,
-} from '@nop-chaos/flux-core';
+  } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button } from '@nop-chaos/ui';
-import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler } from '../test-support.js';
+import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler, type RendererBindingInput } from '../test-support.js';
 
 function SaveProbeRenderer(props: RendererComponentProps) {
   return (
@@ -29,7 +28,7 @@ afterEach(() => {
   cleanup();
 });
 
-const saveProbeRenderer: RegisteredRendererDefinition = {
+const saveProbeRenderer: RendererBindingInput  = {
   type: 'save-probe',
   component: SaveProbeRenderer,
   fields: [{ key: 'onClick', kind: 'event' }],

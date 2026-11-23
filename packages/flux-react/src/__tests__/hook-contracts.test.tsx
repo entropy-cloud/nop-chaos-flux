@@ -23,6 +23,7 @@ import {
 import { useRenderFragment } from '../use-render-fragment.js';
 import { env } from '../test-support-probes.js';
 
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -61,7 +62,7 @@ function createTestScope(data: Record<string, unknown> = {}) {
 
 function createTestRuntime() {
   return createRendererRuntime({
-    registry: createRendererRegistry([]),
+    registry: installBindings(createRendererRegistry(), toRendererBindings([])),
     env,
     expressionCompiler: createFormulaCompiler() as any,
   });

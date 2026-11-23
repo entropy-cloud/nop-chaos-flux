@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { layoutRendererDefinitions } from './layout-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { layoutRendererBindings } from './layout-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export type {
   WizardSchema,
   WizardStepSchema,
@@ -31,8 +32,8 @@ export { DropdownButtonRenderer } from './dropdown-button-renderer.js';
 export { StepsRenderer } from './steps-renderer.js';
 export { TimelineRenderer } from './timeline-renderer.js';
 export { ResponsiveRenderer } from './responsive-renderer.js';
-export { layoutRendererDefinitions } from './layout-renderer-definitions.js';
+export { layoutRendererDefinitions, layoutRendererBindings } from './layout-renderer-definitions.js';
 
 export function registerLayoutRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, layoutRendererDefinitions);
+  return installBindings(registry, layoutRendererBindings);
 }

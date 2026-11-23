@@ -1,6 +1,6 @@
-import type { FluxValueShape, HostProjectionContract } from '@nop-chaos/flux-core';
+import type { ValueShape, HostProjectionContract } from '@nop-chaos/flux-core';
 
-export const cellRefShape: FluxValueShape = {
+export const cellRefShape: ValueShape = {
   kind: 'object',
   fields: {
     sheetId: { kind: 'string' },
@@ -11,7 +11,7 @@ export const cellRefShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-export const rangeShape: FluxValueShape = {
+export const rangeShape: ValueShape = {
   kind: 'object',
   fields: {
     sheetId: { kind: 'string' },
@@ -23,7 +23,7 @@ export const rangeShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-export const selectionKindShape: FluxValueShape = {
+export const selectionKindShape: ValueShape = {
   kind: 'union',
   anyOf: [
     { kind: 'literal', value: 'none' },
@@ -35,7 +35,7 @@ export const selectionKindShape: FluxValueShape = {
   ],
 };
 
-export const searchScopeShape: FluxValueShape = {
+export const searchScopeShape: ValueShape = {
   kind: 'union',
   anyOf: [
     { kind: 'literal', value: 'sheet' },
@@ -44,18 +44,18 @@ export const searchScopeShape: FluxValueShape = {
   ],
 };
 
-export const targetShape: FluxValueShape = {
+export const targetShape: ValueShape = {
   kind: 'union',
   anyOf: [cellRefShape, rangeShape],
 };
 
-export const emptyObjectShape: FluxValueShape = {
+export const emptyObjectShape: ValueShape = {
   kind: 'object',
   fields: {},
   unknownKeys: 'reject',
 };
 
-export const sheetProtectionOptionsShape: FluxValueShape = {
+export const sheetProtectionOptionsShape: ValueShape = {
   kind: 'object',
   fields: {
     selectLockedCells: { kind: 'boolean' },
@@ -82,7 +82,7 @@ export const sheetProtectionOptionsShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-export const selectionResultShape: FluxValueShape = {
+export const selectionResultShape: ValueShape = {
   kind: 'object',
   fields: {
     kind: selectionKindShape,
@@ -96,7 +96,7 @@ export const selectionResultShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-export const viewportShape: FluxValueShape = {
+export const viewportShape: ValueShape = {
   kind: 'object',
   fields: {
     scrollX: { kind: 'number' },
@@ -106,7 +106,7 @@ export const viewportShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-export const clipboardResultShape: FluxValueShape = {
+export const clipboardResultShape: ValueShape = {
   kind: 'object',
   fields: {
     type: { kind: 'string' },
@@ -117,7 +117,7 @@ export const clipboardResultShape: FluxValueShape = {
   },
 };
 
-export const findOptionsShape: FluxValueShape = {
+export const findOptionsShape: ValueShape = {
   kind: 'object',
   fields: {
     query: { kind: 'string' },
@@ -130,7 +130,7 @@ export const findOptionsShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-export const findResultShape: FluxValueShape = {
+export const findResultShape: ValueShape = {
   kind: 'union',
   anyOf: [
     { kind: 'null' },
@@ -150,7 +150,7 @@ export const findResultShape: FluxValueShape = {
   ],
 };
 
-export const runtimeShape: FluxValueShape = {
+export const runtimeShape: ValueShape = {
   kind: 'object',
   fields: {
     canUndo: { kind: 'boolean' },
@@ -162,7 +162,7 @@ export const runtimeShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-export const worksheetShape: FluxValueShape = {
+export const worksheetShape: ValueShape = {
   kind: 'object',
   fields: {
     id: { kind: 'string' },
@@ -175,7 +175,7 @@ export const worksheetShape: FluxValueShape = {
   },
 };
 
-export const workbookShape: FluxValueShape = {
+export const workbookShape: ValueShape = {
   kind: 'object',
   fields: {
     id: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'null' }] },
@@ -184,7 +184,7 @@ export const workbookShape: FluxValueShape = {
   },
 };
 
-export const selectionShape: FluxValueShape = {
+export const selectionShape: ValueShape = {
   kind: 'object',
   fields: {
     kind: selectionKindShape,

@@ -6,7 +6,6 @@ import type {
   ApiSchema,
   ApiRequestContext,
   RendererComponentProps,
-  RegisteredRendererDefinition, RendererDefinition,
   RendererEnv,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
@@ -18,6 +17,7 @@ import {
   useCurrentFormState,
   useRenderScope,
   useScopeSelector,
+  type RendererBindingInput
 } from '@nop-chaos/flux-react';
 import { Input } from '@nop-chaos/ui';
 import { useFieldHandlers } from './field-utils.js';
@@ -186,7 +186,7 @@ export const env: RendererEnv = {
   },
 };
 
-export const buttonRenderer: RegisteredRendererDefinition = {
+export const buttonRenderer: RendererBindingInput  = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={(event) => void props.events.onClick?.(event)}>
@@ -241,7 +241,7 @@ function ContactGroupRenderer(props: RendererComponentProps) {
   );
 }
 
-export const contactGroupRenderer: RendererDefinition = {
+export const contactGroupRenderer: RendererBindingInput = {
   type: 'contact-group',
   validation: {
     kind: 'field',
@@ -272,7 +272,7 @@ function FormStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`form-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const formStateProbeRenderer: RegisteredRendererDefinition = {
+export const formStateProbeRenderer: RendererBindingInput  = {
   type: 'form-state-probe',
   component: FormStateProbeRenderer,
 };
@@ -284,7 +284,7 @@ function ScopeStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`scope-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const scopeStateProbeRenderer: RegisteredRendererDefinition = {
+export const scopeStateProbeRenderer: RendererBindingInput  = {
   type: 'scope-state-probe',
   component: ScopeStateProbeRenderer,
 };
@@ -302,7 +302,7 @@ function HandlerIdentityProbeRenderer(props: RendererComponentProps) {
   return <span data-testid="handler-identity-probe">{name}</span>;
 }
 
-export const handlerIdentityProbeRenderer: RegisteredRendererDefinition = {
+export const handlerIdentityProbeRenderer: RendererBindingInput  = {
   type: 'handler-identity-probe',
   component: HandlerIdentityProbeRenderer,
 };

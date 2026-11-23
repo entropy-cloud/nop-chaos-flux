@@ -8,16 +8,8 @@ import type {
 } from '@nop-chaos/flux-core';
 import { actionAdapter, isAbortError } from '@nop-chaos/flux-core';
 import type { VariantFieldSchema } from '../composite-field/composite-schemas.js';
-import {
-  detectMatchedVariant,
-  extractDetectedVariant,
-  resolveInitialVariant,
-} from './variant-field-matching.js';
-import {
-  reportVariantFieldFailure,
-  type BaseNodeInstance,
-  type VariantResolvedOption,
-} from './variant-field-helpers.js';
+import { detectMatchedVariant, extractDetectedVariant, resolveInitialVariant } from './variant-field-matching.js';
+import { reportVariantFieldFailure, type BaseNodeInstance, type VariantResolvedOption } from './variant-field-helpers.js';
 
 interface UseVariantFieldControllerInput {
   currentValue: unknown;

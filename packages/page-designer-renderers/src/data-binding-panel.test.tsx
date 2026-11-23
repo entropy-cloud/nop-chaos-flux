@@ -17,6 +17,7 @@ function def(partial: Partial<RendererDefinition> & { type: string }): RendererD
 }
 
 const STRING_PROP_DEFINITION = def({
+    unknownPropPolicy: 'closed',
   type: 'widget',
 
   fields: [

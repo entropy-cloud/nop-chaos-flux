@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { FluxSchemaDefinitionShape, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { SchemaDefinitionShape, RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './schema-compiler.js';
 
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 /**
  * §5.3 / Cross-Cutting 2 machine gate (RM-14, plan 619): the per-node compiled
  * snapshot must not grow. A representative multi-node fixture is compiled and
@@ -16,10 +17,10 @@ import { createSchemaCompiler } from './schema-compiler.js';
  * deleting fixture coverage.
  */
 
-const panelFixtureDefinition: RegisteredRendererDefinition = {
+const panelFixtureDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'panel-fixture',
   displayName: 'Panel Fixture',
-  component: () => null,
   fields: [
     { key: 'title', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Title' } },
     {
@@ -29,12 +30,12 @@ const panelFixtureDefinition: RegisteredRendererDefinition = {
     },
     { key: 'body', kind: 'region', regionKey: 'body' },
   ],
-} as unknown as RegisteredRendererDefinition & FluxSchemaDefinitionShape;
+} as unknown as RendererDefinition & SchemaDefinitionShape;
 
-const textFieldFixtureDefinition: RegisteredRendererDefinition = {
+const textFieldFixtureDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'text-fixture',
   displayName: 'Text Fixture',
-  component: () => null,
   fields: [
     {
       key: 'value',
@@ -45,12 +46,9 @@ const textFieldFixtureDefinition: RegisteredRendererDefinition = {
       },
     },
   ],
-} as unknown as RegisteredRendererDefinition & FluxSchemaDefinitionShape;
+} as unknown as RendererDefinition & SchemaDefinitionShape;
 
-const SNAPSHOT_FIXTURE_REGISTRY = createRendererRegistry([
-  panelFixtureDefinition,
-  textFieldFixtureDefinition,
-]);
+const SNAPSHOT_FIXTURE_REGISTRY = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(panelFixtureDefinition, () => null), bindComponent(textFieldFixtureDefinition, () => null)]));
 
 const SNAPSHOT_FIXTURE_SCHEMA = {
   type: 'panel-fixture',

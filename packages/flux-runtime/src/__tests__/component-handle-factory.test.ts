@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, createFormComponentHandle } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env } from './test-fixtures.js';
 
 describe('ComponentHandle factory', () => {
   const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
-  const registry = createRendererRegistry([textRenderer]);
+  const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)]));
 
   it('creates a form ComponentHandle from a real FormRuntime', () => {
     const runtime = createRendererRuntime({ registry, env, expressionCompiler });

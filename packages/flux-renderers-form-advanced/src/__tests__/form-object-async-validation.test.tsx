@@ -3,29 +3,25 @@ import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import {
-  buttonRenderer,
-  contactGroupRenderer,
-  env,
-} from '../test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { buttonRenderer, contactGroupRenderer, env } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
-describe('formRendererDefinitions - object validation, async validation, and field metadata', () => {
+describe('formRendererBindings - object validation, async validation, and field metadata', () => {
   it('supports object-level atLeastOneOf validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       contactGroupRenderer,
       buttonRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -81,11 +77,11 @@ describe('formRendererDefinitions - object validation, async validation, and fie
 
   it('supports object-level allOrNone validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       contactGroupRenderer,
       buttonRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -147,7 +143,7 @@ describe('formRendererDefinitions - object validation, async validation, and fie
         message: 'Username is available',
       },
     }));
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -197,7 +193,7 @@ describe('formRendererDefinitions - object validation, async validation, and fie
 
   it('renders input labels from schema fragments through field metadata', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -227,7 +223,7 @@ describe('formRendererDefinitions - object validation, async validation, and fie
 
   it('renders composite field labels from schema fragments through field metadata', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -256,7 +252,7 @@ describe('formRendererDefinitions - object validation, async validation, and fie
 
   it('renders form body and actions through shared slot helpers', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 
     render(
       <SchemaRenderer

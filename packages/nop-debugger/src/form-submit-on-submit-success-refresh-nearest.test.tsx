@@ -2,10 +2,11 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createNopDebugger } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 
 /**
@@ -38,10 +39,10 @@ describe('form submit → onSubmitSuccess → refreshNearest', () => {
     };
     const env = ctrl.decorateEnv(baseEnv);
 
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer

@@ -1,12 +1,12 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { createDefaultEnv, createSchemaRenderer, useCurrentFormState } from '@nop-chaos/flux-react';
+import { createDefaultEnv, createSchemaRenderer, useCurrentFormState, toRendererBindings } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { mobileRendererDefinitions } from './mobile-renderer-definitions.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { mobileRendererBindings } from './mobile-renderer-definitions.js';
 import { DEFAULT_ROW_HEIGHT, offsetForIndex } from './wheel-column-logic.js';
 
 // Plan 863 T8: the minute-column drag is dispatched with a PINNED synthetic
@@ -70,12 +70,12 @@ const storeProbeRenderer = {
 
 describe('wheel-time-picker real form-owner write path (P1-MA4.3-003)', () => {
   it('confirm writes the picked HH:mm into the form store through setValue', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...mobileRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...mobileRendererBindings,
       storeProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

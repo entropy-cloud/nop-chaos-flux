@@ -2,16 +2,17 @@ import React from 'react';
 import { describe, expect, it, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-react';
-import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, createDefaultRegistry, type RendererBindingInput } from '@nop-chaos/flux-react';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import { registerReportDesignerRenderers } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 const env: RendererEnv = {
   fetcher: async <T,>() => ({ status: 0, data: null as T }),
   notify: () => undefined,
 };
 
-const textRenderer: RendererDefinition = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
@@ -21,7 +22,7 @@ afterEach(() => {
 });
 
 function renderInspector(schemaOverrides: Record<string, unknown> = {}) {
-  const registry = createDefaultRegistry([textRenderer]);
+  const registry = createDefaultRegistry(toRendererBindings([textRenderer]));
   registerReportDesignerRenderers(registry);
   const SchemaRenderer = createSchemaRenderer();
 
@@ -64,7 +65,7 @@ describe('ReportInspectorRenderer', () => {
   });
 
   it('wraps dynamic inspector body in a card container instead of rendering it bare', () => {
-    const registry = createDefaultRegistry([textRenderer]);
+    const registry = createDefaultRegistry(toRendererBindings([textRenderer]));
     registerReportDesignerRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -102,7 +103,7 @@ describe('ReportInspectorRenderer', () => {
   });
 
   it('renders noSelectionLabel when selection is absent', () => {
-    const registry = createDefaultRegistry([textRenderer]);
+    const registry = createDefaultRegistry(toRendererBindings([textRenderer]));
     registerReportDesignerRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -127,7 +128,7 @@ describe('ReportInspectorRenderer', () => {
   });
 
   it('renders inspector-shell through the report-inspector definition path', () => {
-    const registry = createDefaultRegistry([textRenderer]);
+    const registry = createDefaultRegistry(toRendererBindings([textRenderer]));
     registerReportDesignerRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 

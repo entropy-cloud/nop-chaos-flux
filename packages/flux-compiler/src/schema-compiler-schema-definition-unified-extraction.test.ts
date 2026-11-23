@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import {
   PRESERVE_LITERAL_MARKER,
   compileFixture,
@@ -7,10 +7,10 @@ import {
 } from './schema-compiler-schema-definition-unified-test-support.js';
 
 describe('unified fieldRules region extraction (compiledKey semantics)', () => {
-  const tabsFixture: RegisteredRendererDefinition = {
+  const tabsFixture: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'tabs-fixture',
     displayName: 'Tabs Fixture',
-    component: () => null,
     fields: [{ key: 'items', kind: 'prop', contract: {
         shape: {
           kind: 'array',
@@ -18,7 +18,7 @@ describe('unified fieldRules region extraction (compiledKey semantics)', () => {
             kind: 'schema-definition',
             fieldRules: {
               title: {
-                kind: 'value-or-region',
+                kind: 'region',
                 regionKey: 'titleRegionKey',
                 params: ['item', 'index', 'key'],
               },
@@ -94,10 +94,10 @@ describe('unified fieldRules region extraction (compiledKey semantics)', () => {
 });
 
 describe('unified fieldRules nested source region extraction', () => {
-  const tableFixture: RegisteredRendererDefinition = {
+  const tableFixture: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'table-fixture',
     displayName: 'Table Fixture',
-    component: () => null,
     fields: [
       { key: 'columns', kind: 'prop', contract: {
         shape: {
@@ -106,7 +106,7 @@ describe('unified fieldRules nested source region extraction', () => {
             kind: 'schema-definition',
             fieldRules: {
               label: {
-                kind: 'value-or-region',
+                kind: 'region',
                 regionKey: 'labelRegionKey',
               },
               body: {
@@ -237,10 +237,10 @@ describe('unified fieldRules nested source region extraction', () => {
 });
 
 describe('unified fieldRules literal sourceKey (variant match.when)', () => {
-  const variantFixture: RegisteredRendererDefinition = {
+  const variantFixture: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'variant-fixture',
     displayName: 'Variant Fixture',
-    component: () => null,
     fields: [{ key: 'variants', kind: 'prop', contract: {
         shape: {
           kind: 'array',
@@ -279,10 +279,10 @@ describe('unified fieldRules literal sourceKey (variant match.when)', () => {
 });
 
 describe('unified fieldRules value-or-region (crud columns[].searchable)', () => {
-  const searchableFixture: RegisteredRendererDefinition = {
+  const searchableFixture: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'searchable-fixture',
     displayName: 'Searchable Fixture',
-    component: () => null,
     fields: [{ key: 'columns', kind: 'prop', contract: {
         shape: {
           kind: 'array',
@@ -290,7 +290,7 @@ describe('unified fieldRules value-or-region (crud columns[].searchable)', () =>
             kind: 'schema-definition',
             fieldRules: {
               searchable: {
-                kind: 'value-or-region',
+                kind: 'region',
                 regionKey: 'searchableRegionKey',
               },
             },
@@ -333,10 +333,10 @@ describe('unified fieldRules value-or-region (crud columns[].searchable)', () =>
 });
 
 describe('unified fieldRules region extraction keeps the compiled reference (non-nested source)', () => {
-  const fixture: RegisteredRendererDefinition = {
+  const fixture: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'reference-fixture',
     displayName: 'Reference Fixture',
-    component: () => null,
     fields: [{ key: 'columns', kind: 'prop', contract: {
         shape: {
           kind: 'array',

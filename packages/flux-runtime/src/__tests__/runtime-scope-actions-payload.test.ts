@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createActionScope, createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env } from './test-fixtures.js';
 
 describe('createRendererRuntime', () => {
   it('passes namespaced action args through the compiled payload path', async () => {
-    const registry = createRendererRegistry([textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({
       registry,
       env,

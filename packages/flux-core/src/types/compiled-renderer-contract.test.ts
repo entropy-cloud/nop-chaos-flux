@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { toCompiledRendererContract } from './compiled-renderer-contract.js';
-import type { BaseSchema } from './schema.js';
 
-interface ButtonSchema extends BaseSchema {
-  type: 'button';
-  label?: string;
-}
 
 function buttonDefinition() {
   return {
     type: 'button' as const,
-    component: function ButtonRenderer() {
-      return null;
-    },
     scopePolicy: 'inherit' as const,
     actionScopePolicy: 'inherit' as const,
     componentRegistryPolicy: 'inherit' as const,
@@ -28,12 +20,11 @@ function buttonDefinition() {
 
 describe('toCompiledRendererContract', () => {
   it('materializes exactly the contract key set — no more, no fewer', () => {
-    const contract = toCompiledRendererContract<ButtonSchema>(buttonDefinition());
+    const contract = toCompiledRendererContract(buttonDefinition());
     expect(Object.keys(contract).sort()).toEqual(
       [
         'actionScopePolicy',
         'compilation',
-        'component',
         'componentRegistryPolicy',
         'fields',
         'frameRootTag',
@@ -48,11 +39,19 @@ describe('toCompiledRendererContract', () => {
     );
   });
 
-  it('derives every Pick channel plus type/component/validation onto the runtime object', () => {
+  it('carries the definition as a non-enumerable identity reference (snapshot-lean)', () => {
     const definition = buttonDefinition();
-    const contract = toCompiledRendererContract<ButtonSchema>(definition);
+    const contract = toCompiledRendererContract(definition);
+    expect('definition' in contract).toBe(true);
+    expect(contract.definition).toBe(definition);
+    expect(Object.keys(contract)).not.toContain('definition');
+  });
+
+  it('derives every Pick channel plus type/definition/validation onto the runtime object', () => {
+    const definition = buttonDefinition();
+    const contract = toCompiledRendererContract(definition);
     expect(contract.type).toBe('button');
-    expect(contract.component).toBe(definition.component);
+    expect(contract.definition).toBe(definition);
     expect(contract.scopePolicy).toBe('inherit');
     expect(contract.actionScopePolicy).toBe('inherit');
     expect(contract.componentRegistryPolicy).toBe('inherit');
@@ -67,15 +66,15 @@ describe('toCompiledRendererContract', () => {
 
   it('copies channels by reference (no cloning — compiler relies on identity)', () => {
     const definition = buttonDefinition();
-    const contract = toCompiledRendererContract<ButtonSchema>(definition);
+    const contract = toCompiledRendererContract(definition);
     expect(contract.fields).toBe(definition.fields);
     expect(contract.compilation).toBe(definition.compilation);
-    expect(contract.component).toBe(definition.component);
+    expect(contract.definition).toBe(definition);
   });
 
   it('an undefined validation channel stays undefined on the contract face', () => {
     const definition = buttonDefinition();
-    const contract = toCompiledRendererContract<ButtonSchema>(definition);
+    const contract = toCompiledRendererContract(definition);
     expect('validation' in contract).toBe(true);
     expect(contract.validation).toBeUndefined();
   });
@@ -83,14 +82,13 @@ describe('toCompiledRendererContract', () => {
   it('a provided validation contributor is carried through verbatim', () => {
     const contributor = { validate: () => [] } as never;
     const definition = { ...buttonDefinition(), validation: contributor };
-    const contract = toCompiledRendererContract<ButtonSchema>(definition);
+    const contract = toCompiledRendererContract(definition);
     expect(contract.validation).toBe(contributor);
   });
 
   it('optional channels left undefined stay undefined on the contract (no defaults are invented)', () => {
-    const contract = toCompiledRendererContract<ButtonSchema>({
+    const contract = toCompiledRendererContract({
       type: 'button',
-      component: null,
     });
     expect(contract.scopePolicy).toBeUndefined();
     expect(contract.wrap).toBeUndefined();
@@ -106,7 +104,7 @@ describe('toCompiledRendererContract', () => {
       hostContract: { actions: {} } as never,
       sourcePackage: 'test' as never,
     };
-    const contract = toCompiledRendererContract<ButtonSchema>(definition);
+    const contract = toCompiledRendererContract(definition);
     expect('rendererClass' in contract).toBe(false);
     expect('hostContract' in contract).toBe(false);
     expect('sourcePackage' in contract).toBe(false);

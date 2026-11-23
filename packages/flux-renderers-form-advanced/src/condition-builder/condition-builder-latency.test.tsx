@@ -2,20 +2,20 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentForm } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import type { RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, useCurrentForm, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { env } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
 ];
 
 afterEach(() => {
@@ -48,13 +48,13 @@ function FormCommitProbeRenderer(props: RendererComponentProps) {
   return null;
 }
 
-const formCommitProbeRenderer: RegisteredRendererDefinition = {
+const formCommitProbeRenderer: RendererBindingInput  = {
   type: 'form-commit-probe',
   component: FormCommitProbeRenderer,
 };
 
 function renderConditionBuilder() {
-  const SchemaRenderer = createSchemaRenderer([...allDefs, formCommitProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allDefs, formCommitProbeRenderer]));
   const hostWindow = window as typeof window & {
     __NOP_CONDITION_BUILDER_COMMIT_LOG__?: Array<{ timestamp: number; conjunction: unknown }>;
   };

@@ -85,7 +85,7 @@ export function NodeFrameWrapper(props: {
       labelRemark={labelRemarkValue}
       labelAlign={labelAlignValue === 'inherit' ? undefined : labelAlignValue}
       labelWidth={labelWidthValue}
-      rootTag={props.templateNode.component.frameRootTag}
+      rootTag={props.templateNode.component.definition.frameRootTag}
       layout={frameWrapMode === 'group' ? 'checkbox' : 'default'}
       className={props.resolvedMeta.frameClassName}
       testid={props.resolvedMeta.testid}

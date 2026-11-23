@@ -11,6 +11,7 @@ import { containerRenderer } from './scope-and-reactivity.test-support.js';
 import { pageRenderer } from '../test-support-probes.js';
 import type { RendererRuntime } from '@nop-chaos/flux-core';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 // FM-028 F4: the owned import-bindings child scope is now disposed through the
 // shared deferred-dispose contract (liveness-checked, StrictMode-safe) instead
 // of a bare runtime.disposeScope in the layout-effect cleanup. The StrictMode
@@ -31,7 +32,7 @@ describe('import-bindings scope ownership (FM-028 F4 pin)', () => {
     };
 
     let runtimeRef: RendererRuntime | null = null;
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, containerRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, containerRenderer]));
 
     const { unmount } = render(
       <React.StrictMode>

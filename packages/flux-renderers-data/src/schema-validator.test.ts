@@ -2,26 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { dataRendererDefinitions } from './index.js';
+import { dataRendererBindings } from './index.js';
+import { installBindings } from '@nop-chaos/flux-react';
 
-const tableRendererDefinition = dataRendererDefinitions.find(
-  (definition) => definition.type === 'table',
+const tableRendererBinding = dataRendererBindings.find(
+  (binding) => binding.definition.type === 'table',
 );
-const crudRendererDefinition = dataRendererDefinitions.find(
-  (definition) => definition.type === 'crud',
+const crudRendererBinding = dataRendererBindings.find(
+  (binding) => binding.definition.type === 'crud',
 );
 
-if (!tableRendererDefinition) {
-  throw new Error('table renderer definition is required for schema validator tests');
+if (!tableRendererBinding) {
+  throw new Error('table renderer binding is required for schema validator tests');
 }
 
-if (!crudRendererDefinition) {
-  throw new Error('crud renderer definition is required for schema validator tests');
+if (!crudRendererBinding) {
+  throw new Error('crud renderer binding is required for schema validator tests');
 }
 
 describe('table schemaValidator', () => {
   const compiler = createSchemaCompiler({
-    registry: createRendererRegistry([tableRendererDefinition]),
+    registry: installBindings(createRendererRegistry(), [tableRendererBinding]),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
 
@@ -105,12 +106,9 @@ describe('table schemaValidator', () => {
 
 describe('crud schemaValidator', () => {
   const compiler = createSchemaCompiler({
-    registry: createRendererRegistry([
-      crudRendererDefinition,
-      {
-        type: 'text',
-        component: () => null,
-      },
+    registry: installBindings(createRendererRegistry(), [
+      crudRendererBinding,
+      { definition: { type: 'text' }, component: () => null },
     ]),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });

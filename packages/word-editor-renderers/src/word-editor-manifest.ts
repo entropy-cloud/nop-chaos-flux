@@ -1,13 +1,13 @@
 import type {
   CapabilityPublicationAttribution,
-  FluxValueShape,
+  ValueShape,
   HostCapabilityContract,
   HostCapabilityProjectionManifest,
   HostProjectionContract,
   RendererHostContract,
 } from '@nop-chaos/flux-core';
 
-const chartShape: FluxValueShape = {
+const chartShape: ValueShape = {
   kind: 'object',
   fields: {
     id: { kind: 'string' },
@@ -32,7 +32,7 @@ const chartShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-const codeShape: FluxValueShape = {
+const codeShape: ValueShape = {
   kind: 'object',
   fields: {
     id: { kind: 'string' },
@@ -50,7 +50,7 @@ const codeShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-const datasetShape: FluxValueShape = {
+const datasetShape: ValueShape = {
   kind: 'object',
   fields: {
     id: { kind: 'string' },

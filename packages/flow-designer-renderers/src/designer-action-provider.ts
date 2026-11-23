@@ -1,5 +1,10 @@
 import { createHostMethodValidator } from '@nop-chaos/flux-core';
-import type { ActionNamespaceProvider, HostCapabilityContract } from '@nop-chaos/flux-core';
+import type {
+  ActionNamespaceProvider,
+  AssertTrue,
+  CapabilityBinding,
+  HostCapabilityMethod,
+} from '@nop-chaos/flux-core';
 import type { DesignerCore } from '@nop-chaos/flow-designer-core';
 import { createDesignerCommandAdapter } from './designer-command-adapter.js';
 import type { DesignerCommandAdapter } from './designer-command-adapter.js';
@@ -14,8 +19,63 @@ function isCommandRecord(value: unknown): value is CommandRecord {
 
 const validateMethodPayload = createHostMethodValidator(
   'designer',
-  FLOW_DESIGNER_HOST_METHOD_CONTRACTS as HostCapabilityContract['methods'],
+  FLOW_DESIGNER_HOST_METHOD_CONTRACTS satisfies Readonly<Record<string, HostCapabilityMethod>>,
 );
+
+const DESIGNER_PROVIDER_METHODS = [
+  'addNode',
+  'addBranch',
+  'addEdge',
+  'clearSelection',
+  'selectBranch',
+  'selectNode',
+  'selectEdge',
+  'deleteNode',
+  'deleteBranch',
+  'deleteEdge',
+  'deleteSelection',
+  'duplicateNode',
+  'moveNode',
+  'moveBranch',
+  'reconnectEdge',
+  'updateBranchData',
+  'updateNodeData',
+  'updateEdgeData',
+  'insertBranchChild',
+  'relayoutTree',
+  'export',
+  'undo',
+  'redo',
+  'toggleGrid',
+  'togglePalette',
+  'toggleInspector',
+  'setViewport',
+  'setPanelWidths',
+  'save',
+  'restore',
+  'copySelection',
+  'pasteClipboard',
+  'beginTransaction',
+  'commitTransaction',
+  'rollbackTransaction',
+  'toggleNodeSelection',
+  'toggleEdgeSelection',
+  'selectAllNodes',
+  'setSelection',
+  'moveNodes',
+  'updateMultipleNodes',
+] as const;
+
+type DesignerProviderMethod = (typeof DESIGNER_PROVIDER_METHODS)[number];
+
+/**
+ * Type-level capability binding (replaces the retired contract-honesty
+ * source regex): every advertised listMethods() entry must be declared in
+ * the manifest, and every manifest declaration must be advertised.
+ */
+export type AssertDesignerCapabilityBinding = AssertTrue<
+  CapabilityBinding<DesignerProviderMethod, keyof typeof FLOW_DESIGNER_HOST_METHOD_CONTRACTS & string>
+>;
 
 function mapPublishedResult(method: string, actionResult: ReturnType<typeof toActionResult>) {
   if (!actionResult.ok) {
@@ -99,49 +159,7 @@ export function createDesignerActionProvider(
   return {
     kind: 'host',
     listMethods() {
-      return [
-        'addNode',
-        'addBranch',
-        'addEdge',
-        'clearSelection',
-        'selectBranch',
-        'selectNode',
-        'selectEdge',
-        'deleteNode',
-        'deleteBranch',
-        'deleteEdge',
-        'deleteSelection',
-        'duplicateNode',
-        'moveNode',
-        'moveBranch',
-        'reconnectEdge',
-        'updateBranchData',
-        'updateNodeData',
-        'updateEdgeData',
-        'insertBranchChild',
-        'relayoutTree',
-        'export',
-        'undo',
-        'redo',
-        'toggleGrid',
-        'togglePalette',
-        'toggleInspector',
-        'setViewport',
-        'setPanelWidths',
-        'save',
-        'restore',
-        'copySelection',
-        'pasteClipboard',
-        'beginTransaction',
-        'commitTransaction',
-        'rollbackTransaction',
-        'toggleNodeSelection',
-        'toggleEdgeSelection',
-        'selectAllNodes',
-        'setSelection',
-        'moveNodes',
-        'updateMultipleNodes',
-      ];
+      return DESIGNER_PROVIDER_METHODS;
     },
     invoke(method, payload, ctx) {
       if (isTreeMode && GRAPH_ONLY_METHODS.has(method)) {

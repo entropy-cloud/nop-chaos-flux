@@ -2,24 +2,16 @@ import React from 'react';
 import type {
   BaseSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
 import { getIn } from '@nop-chaos/flux-core';
-import {
-  useCurrentForm,
-  useCurrentFormState,
-  useRenderScope,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { useCurrentForm, useCurrentFormState, useRenderScope, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn, Input, Popover, PopoverContent, PopoverTrigger } from '@nop-chaos/ui';
 import { icons, SearchIcon, XIcon } from 'lucide-react';
-import {
-  formFieldRules,
-  useFieldPresentation,
-  useDefaultValuePush,
-} from '@nop-chaos/flux-renderers-form';
+import { formFieldRules, useFieldPresentation, useDefaultValuePush } from '@nop-chaos/flux-renderers-form';
 import { normalizeIconName, resolveLucideIcon } from '@nop-chaos/ui';
 
 export interface IconPickerSchema extends BaseSchema {
@@ -308,12 +300,12 @@ export function IconPickerRenderer(props: RendererComponentProps<IconPickerSchem
   );
 }
 
-export const iconPickerRendererDefinition: RegisteredRendererDefinition = {
+export const iconPickerRendererDefinition: RendererDefinition = {
   type: 'icon-picker',
   displayName: 'Icon Picker',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: IconPickerRenderer,
+  
   wrap: true,
   fields: [
     { key: 'name', kind: 'prop' },
@@ -334,3 +326,5 @@ export const iconPickerRendererDefinition: RegisteredRendererDefinition = {
   },
   frameRootTag: 'div',
 };
+
+export const iconPickerRendererBinding: RendererBinding = bindComponent(iconPickerRendererDefinition, IconPickerRenderer);

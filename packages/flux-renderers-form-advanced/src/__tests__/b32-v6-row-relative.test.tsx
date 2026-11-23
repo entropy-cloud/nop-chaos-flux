@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { formAdvancedRendererDefinitions, arrayFieldRendererDefinition } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { formAdvancedRendererBindings, arrayFieldRendererBinding } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { createPathBinding } from '@nop-chaos/flux-core';
 import { env, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 function renderSchema(schema: object) {
-  const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
   return render(
     <SchemaRenderer
       schemaUrl="test://b32-v6-row-relative"
@@ -31,7 +31,7 @@ describe('array-field: row-local relative cross-field addressing is NOT supporte
     // projected per-item form runtime registration, NOT through the parent
     // owner's static compiled validation graph. There is no per-row path-binding
     // context that would let a relative sibling name resolve to the current row.
-    expect(arrayFieldRendererDefinition.validation?.getChildFieldPathPrefix?.({} as never, {} as never)).toBe(false);
+    expect(arrayFieldRendererBinding.definition.validation?.getChildFieldPathPrefix?.({} as never, {} as never)).toBe(false);
   });
 
   it('path-binding only models a STATIC owner root; it cannot represent per-index row instances', () => {

@@ -1,10 +1,10 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import type { RegisteredRendererDefinition, RendererEnv, SchemaValue } from '@nop-chaos/flux-core';
+import type { RendererEnv, SchemaValue } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { contentRendererDefinitions } from './content-renderer-definitions.js';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
   fetcher: async function <T>() {
@@ -13,19 +13,19 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererBindingInput  = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer([pageRenderer, textRenderer, ...contentRendererDefinitions]);
+  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, ...contentRendererBindings]));
 }
 
 const formulaCompiler = createFormulaCompiler();

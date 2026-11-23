@@ -102,7 +102,7 @@ export function createMouse(): MouseApi {
   return {
     async move(x, y) {
       const r = real();
-      if (r) return r('input.move', { x, y });
+      if (r) { await r('input.move', { x, y }); return; }
       if (typeof document !== 'undefined') {
         const target = document.elementFromPoint(x, y);
         target?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y }));
@@ -110,7 +110,7 @@ export function createMouse(): MouseApi {
     },
     async down() {
       const r = real();
-      if (r) return r('input.mousedown', {});
+      if (r) { await r('input.mousedown', {}); return; }
       if (typeof document !== 'undefined') {
         const target = document.activeElement ?? document.body;
         target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -118,7 +118,7 @@ export function createMouse(): MouseApi {
     },
     async up() {
       const r = real();
-      if (r) return r('input.mouseup', {});
+      if (r) { await r('input.mouseup', {}); return; }
       if (typeof document !== 'undefined') {
         const target = document.activeElement ?? document.body;
         target.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
@@ -126,13 +126,13 @@ export function createMouse(): MouseApi {
     },
     async click(x, y, options) {
       const r = real();
-      if (r) return r('input.click', { x, y, button: options?.button });
+      if (r) { await r('input.click', { x, y, button: options?.button }); return; }
       const target = typeof document !== 'undefined' ? document.elementFromPoint(x, y) : null;
       if (target instanceof HTMLElement) target.click();
     },
     async wheel(deltaX, deltaY) {
       const r = real();
-      if (r) return r('input.wheel', { deltaX, deltaY });
+      if (r) { await r('input.wheel', { deltaX, deltaY }); return; }
       window.scrollBy(deltaX, deltaY);
     },
   };

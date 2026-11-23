@@ -1,13 +1,12 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { useCurrentForm, useCurrentValidationScope, useScopeSelector } from '@nop-chaos/flux-react';
+import { useCurrentForm, useCurrentValidationScope, useScopeSelector, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { Button } from '@nop-chaos/ui';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { baseEnv, createFormSchemaRenderer, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -25,7 +24,7 @@ function ScopeSelectorProbeRenderer() {
   return <span data-testid="scope-selector-probe">{JSON.stringify(snapshot)}</span>;
 }
 
-const scopeSelectorProbeRenderer: RegisteredRendererDefinition = {
+const scopeSelectorProbeRenderer: RendererBindingInput  = {
   type: 'scope-selector-probe',
   component: () => <ScopeSelectorProbeRenderer />,
 };
@@ -70,7 +69,7 @@ function ValidationOwnerExternalErrorProbe() {
   );
 }
 
-const validationOwnerExternalErrorProbeRenderer: RegisteredRendererDefinition = {
+const validationOwnerExternalErrorProbeRenderer: RendererBindingInput  = {
   type: 'validation-owner-external-error-probe',
   component: ValidationOwnerExternalErrorProbe,
 };
@@ -91,7 +90,7 @@ function SetPayloadValueProbe() {
   );
 }
 
-const setPayloadValueProbeRenderer: RegisteredRendererDefinition = {
+const setPayloadValueProbeRenderer: RendererBindingInput  = {
   type: 'set-payload-value-probe',
   component: SetPayloadValueProbe,
 };
@@ -286,12 +285,12 @@ describe('variant-field renderer selector behavior', () => {
 
   it('clears hidden-branch external errors through the page-root validation owner on variant switch', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       validationOwnerExternalErrorProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -348,12 +347,12 @@ describe('variant-field renderer selector behavior', () => {
 
   it('clears hidden-branch external errors for named descendants nested under wrapper nodes', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       validationOwnerExternalErrorProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -473,12 +472,12 @@ describe('variant-field renderer selector behavior', () => {
         getStaticMeta: async () => ({ namespaceMethods: ['detect'] }),
       }),
     };
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       setPayloadValueProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -544,12 +543,12 @@ describe('variant-field renderer selector behavior', () => {
 
   it('publishes projected variant scope through useScopeSelector', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       scopeSelectorProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

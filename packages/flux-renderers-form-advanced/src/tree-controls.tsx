@@ -1,29 +1,13 @@
 import React, { useRef } from 'react';
-import type { RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { useInputComponentHandle } from '@nop-chaos/flux-react';
+import type { RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
+import { useInputComponentHandle, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
-import {
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  cn,
-  useIsMobile,
-} from '@nop-chaos/ui';
+import { Button, Popover, PopoverContent, PopoverTrigger, Sheet, SheetContent, SheetHeader, SheetTitle, cn, useIsMobile } from '@nop-chaos/ui';
 import { ChevronsUpDownIcon, XIcon } from 'lucide-react';
-import {
-  createFieldValidation,
-  formFieldRules,
-  validateInputFieldSchema,
-} from '@nop-chaos/flux-renderers-form';
+import { createFieldValidation, formFieldRules, validateInputFieldSchema } from '@nop-chaos/flux-renderers-form';
 import type { InputTreeSchema, TreeSelectSchema } from '@nop-chaos/flux-renderers-form';
-import {
-  useTreeControlPipeline,
-} from './tree-control-pipeline.js';
+import { useTreeControlPipeline } from './tree-control-pipeline.js';
 import { useTreeSelectController } from './tree-control-controllers.js';
 
 const TREE_METHODS = ['clear', 'focus'] as const;
@@ -281,8 +265,8 @@ function TreeSelectRenderer(props: RendererComponentProps<TreeSelectSchema>) {
   );
 }
 
-export const treeControlRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const treeControlRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'input-tree',
     displayName: 'Input Tree',
     category: 'Form Advanced',
@@ -329,21 +313,22 @@ export const treeControlRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: [
       {
-        handle: 'clear',
+        id: 'clear',
         displayName: 'Clear',
         description: 'Clear the tree selection (multi-select to [], single-select to undefined).',
       },
       {
-        handle: 'focus',
+        id: 'focus',
         displayName: 'Focus',
         description: 'Focus the tree control.',
       },
     ],
     wrap: true,
     frameRootTag: 'div',
-    component: InputTreeRenderer,
-  },
-  {
+    
+  }, InputTreeRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'tree-select',
     displayName: 'Tree Select',
     category: 'Form Advanced',
@@ -390,17 +375,19 @@ export const treeControlRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: [
       {
-        handle: 'clear',
+        id: 'clear',
         displayName: 'Clear',
         description: 'Clear the tree-select selection.',
       },
       {
-        handle: 'focus',
+        id: 'focus',
         displayName: 'Focus',
         description: 'Focus the tree-select trigger.',
       },
     ],
     wrap: true,
-    component: TreeSelectRenderer,
-  },
+    
+  }, TreeSelectRenderer),
 ];
+
+export const treeControlRendererDefinitions: RendererDefinition[] = treeControlRendererBindings.map((binding) => binding.definition);

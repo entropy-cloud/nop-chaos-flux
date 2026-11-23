@@ -28,8 +28,8 @@ export {
 export {
   isDynamicallyAuthoredSchemaValue,
   summarizeActualSchemaValue,
-  summarizeExpectedFluxValueShape,
-  validateFluxValueShape,
+  summarizeExpectedValueShape,
+  validateValueShape,
 } from './schema-compiler/flux-value-shape-validation.js';
 export {
   collectSchemaValidationRules,

@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  detectMatchedVariant,
-  matchesVariant,
-  resolveInitialVariant,
-} from '../variant-field/variant-field-matching.js';
+import { detectMatchedVariant, matchesVariant, resolveInitialVariant } from '../variant-field/variant-field-matching.js';
 
 function createSpyScopeFactory() {
   const created: string[] = [];

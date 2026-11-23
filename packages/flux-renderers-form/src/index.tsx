@@ -1,9 +1,10 @@
-export { formRendererDefinition, formRendererDefinitions, registerFormRenderers } from './definitions.js';
+export { formRendererBinding, formRendererBindings, formRendererDefinition, formRendererDefinitions, registerFormRenderers } from './definitions.js';
 
 export { FormRenderer } from './renderers/form.js';
 export {
   createFieldValidation,
   createInputRenderer,
+  inputRendererBindings,
   inputRendererDefinitions,
   validateInputFieldSchema,
 } from './renderers/input.js';

@@ -1,15 +1,15 @@
 import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
 import { describe, expect, it } from 'vitest';
-import { basicRendererDefinitions } from '../index.js';
+import { basicRendererBindings, basicRendererDefinitions } from '../index.js';
 
 const LAYOUT_TYPES = ['page', 'container', 'flex', 'fragment'];
 const SURFACE_TYPES = ['dialog', 'drawer'];
 
 describe('renderer definition contract smoke tests', () => {
-  it('every renderer definition has a type and component', () => {
-    for (const def of basicRendererDefinitions) {
-      expect(def.type).toBeTruthy();
-      expect(def.component).toBeTypeOf('function');
+  it('every renderer binding pairs a typed definition with a callable component', () => {
+    for (const binding of basicRendererBindings) {
+      expect(binding.definition.type).toBeTruthy();
+      expect(binding.component).toBeTypeOf('function');
     }
   });
 

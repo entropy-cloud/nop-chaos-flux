@@ -1,19 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  actionAdapter,
-  booleanStringAdapter,
-  createActionBackedAdapter,
-  identityAdapter,
-  nullableAdapter,
-  stringAdapter,
-  type ActionSchema,
-  type ActionContext,
-  type AdapterActionContext,
-  type CompiledActionProgram,
-  type FormRuntime,
-  type ScopeRef,
-  type ValueAdaptationAction,
-} from './index.js';
+import { actionAdapter, booleanStringAdapter, createActionBackedAdapter, identityAdapter, nullableAdapter, stringAdapter, type ActionSchema, type ActionContext, type AdapterActionContext, type CompiledActionProgram, type FormRuntime, type ScopeRef, type ValueAdaptationAction } from './index.js';
 
 const scope = {
   id: 'scope:test',

@@ -1,7 +1,8 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { industrialRendererDefinitions } from './renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { industrialRendererBindings } from './renderer-definitions.js';
 
-export { industrialRendererDefinitions } from './renderer-definitions.js';
+import { installBindings } from '@nop-chaos/flux-react';
+export { industrialRendererDefinitions, industrialRendererBindings } from './renderer-definitions.js';
 
 /**
  * jsdom/node-safe registration subpath（`@nop-chaos/flux-renderers-industrial/runtime`，
@@ -15,5 +16,5 @@ export { industrialRendererDefinitions } from './renderer-definitions.js';
  * renderer 组件仍经 `scada-canvas-lazy.ts` 统一延迟装载，图元随异步 chunk 自注册。
  */
 export function registerScadaRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, industrialRendererDefinitions);
+  return installBindings(registry, industrialRendererBindings);
 }

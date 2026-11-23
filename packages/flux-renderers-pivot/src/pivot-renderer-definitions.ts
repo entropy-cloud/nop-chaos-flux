@@ -1,6 +1,7 @@
-import type { BaseSchema, RegisteredRendererDefinition, RendererSchemaValidationContext } from '@nop-chaos/flux-core';
+import type { BaseSchema, RendererDefinition, RendererSchemaValidationContext } from '@nop-chaos/flux-core';
 import { PIVOT_AGGREGATION_TYPES, PIVOT_CELL_TYPES, PIVOT_CORNER_TITLE_VALUES } from './pivot-vocabulary.js';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { PivotTableSchema } from './schemas.js';
 
 // 统一延迟加载机制：@visactor/vtable 全量留在 pivot 异步 chunk。
@@ -121,14 +122,13 @@ function validatePivotSchema(context: RendererSchemaValidationContext<BaseSchema
   }
 }
 
-export const pivotRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'pivot-table',
     displayName: 'Pivot Table',
     category: 'data',
     sourcePackage: '@nop-chaos/flux-renderers-pivot',
-    component: LazyPivotTableRenderer,
-    schemaValidator: validatePivotSchema,
+        schemaValidator: validatePivotSchema,
     fields: [
       { key: 'label', kind: 'prop' },
       {
@@ -336,7 +336,7 @@ export const pivotRendererDefinitions: RegisteredRendererDefinition[] = [
           editorType: 'object',
         },
       },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
       {
         key: 'onCellClick',
         kind: 'event',
@@ -405,5 +405,7 @@ export const pivotRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
+  }, LazyPivotTableRenderer),
 ];
+
+export const pivotRendererDefinitions: RendererDefinition[] = pivotRendererBindings.map((binding) => binding.definition);

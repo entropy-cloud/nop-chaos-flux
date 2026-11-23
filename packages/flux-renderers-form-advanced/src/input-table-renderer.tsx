@@ -3,41 +3,21 @@ import type {
   BaseSchema,
   CompiledRuntimeValue,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   ScopeRef,
   ValidationRule,
 } from '@nop-chaos/flux-core';
-import {
-    asReactNode,
-  hasRendererSlotContent,
-  resolveRendererSlotContent,
-  useCurrentComponentRegistry,
-  useCurrentForm,
-  useCurrentValidationScope,
-  useRenderInstancePath,
-  useRendererRuntime,
-  useRenderScope,
-} from '@nop-chaos/flux-react';
+import { asReactNode, hasRendererSlotContent, resolveRendererSlotContent, useCurrentComponentRegistry, useCurrentForm, useCurrentValidationScope, useRenderInstancePath, useRendererRuntime, useRenderScope, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@nop-chaos/ui';
 import { PlusIcon } from 'lucide-react';
 import type { InputTableColumn, InputTableSchema } from './composite-field/composite-schemas.js';
-import {
-  COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
-} from './composite-field/composite-editor-capability-contracts.js';
-import {
-  useArrayContainerController,
-  type UseArrayContainerControllerParams,
-} from './composite-field/array-container-controller.js';
+import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
+import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
 import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
 import { InputTableRow } from './input-table-row.js';
-import {
-  aggregateColumn,
-  formatAggregateValue,
-  isExprAggregate,
-  isScalarAggregate,
-  isValidSummaryBinding,
-} from './input-table-summary.js';
+import { aggregateColumn, formatAggregateValue, isExprAggregate, isScalarAggregate, isValidSummaryBinding } from './input-table-summary.js';
 
 export { InputTableRow } from './input-table-row.js';
 
@@ -419,12 +399,12 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
   );
 }
 
-export const inputTableRendererDefinition: RegisteredRendererDefinition = {
+export const inputTableRendererDefinition: RendererDefinition = {
   type: 'input-table',
   displayName: 'Input Table',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: InputTableRenderer,
+  
   wrap: true,
   fields: [
     { key: 'name', kind: 'prop' },
@@ -438,7 +418,7 @@ export const inputTableRendererDefinition: RegisteredRendererDefinition = {
     { key: 'maxItems', kind: 'prop' },
     { key: 'removeWhen', kind: 'prop', lazyEval: true, params: ['record', 'index', 'value'] },
     { key: 'readOnly', kind: 'prop' },
-    { key: 'footer', kind: 'value-or-region', regionKey: 'footer' },
+    { key: 'footer', kind: 'region', valueFallback: true, regionKey: 'footer' },
     { key: 'onAdd', kind: 'event' },
     { key: 'onRemove', kind: 'event' },
     { key: 'onReorder', kind: 'event' },
@@ -476,3 +456,5 @@ export const inputTableRendererDefinition: RegisteredRendererDefinition = {
   },
   frameRootTag: 'div',
 };
+
+export const inputTableRendererBinding: RendererBinding = bindComponent(inputTableRendererDefinition, InputTableRenderer);

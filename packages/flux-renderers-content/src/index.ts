@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { contentRendererDefinitions } from './content-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { contentRendererBindings } from './content-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export type {
   SeparatorSchema,
   SpinnerSchema,
@@ -59,9 +60,9 @@ export { ResultRenderer } from './result.js';
 export { DiffViewRenderer } from './diff-view/diff-view-renderer.js';
 export { rehypeStripUnsafeHtml, sanitizeHtml, type SanitizeOptions } from './sanitize.js';
 
-export { contentRendererDefinitions } from './content-renderer-definitions.js';
+export { contentRendererDefinitions, contentRendererBindings } from './content-renderer-definitions.js';
 export type { ContentRendererSchema } from './content-renderer-schema.js';
 
 export function registerContentRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, contentRendererDefinitions);
+  return installBindings(registry, contentRendererBindings);
 }

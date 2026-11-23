@@ -3,6 +3,7 @@ import { createRendererRegistry, type ScopeChange, type ScopeRef, type RendererE
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { compileReaction } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { __setGlobalCascadeDepthForTests, registerReaction } from '../async-data/reaction-runtime.js';
 import { createRuntimeSourceRegistry } from '../async-data/source-registry.js';
 import { createManagedFormRuntime } from '../form-runtime.js';
@@ -87,14 +88,14 @@ describe('CX-3 characterization: cascade depth guards (WA-runtime-005)', () => {
   it('reaction guard boundary: depth 199 still fires the reaction (limit is 200)', async () => {
     __setGlobalCascadeDepthForTests(199);
 
-    const textRenderer = { type: 'text' as const, component: () => null };
+    const textRenderer = { type: 'text' as const };
     const env = {
       fetcher: async () => ({ status: 0, data: null }),
       notify: vi.fn(),
     } as unknown as RendererEnv;
     const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env,
       expressionCompiler,
     });

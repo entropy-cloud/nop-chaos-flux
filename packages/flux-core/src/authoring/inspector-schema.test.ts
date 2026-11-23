@@ -31,6 +31,7 @@ function propFields(contract: ReturnType<typeof resolveRendererAuthoringContract
 }
 
 const LAYOUT_DEF = def({
+    unknownPropPolicy: 'closed',
   type: 'flex',
   category: 'layout',
   defaultSchema: { type: 'flex', body: [] },

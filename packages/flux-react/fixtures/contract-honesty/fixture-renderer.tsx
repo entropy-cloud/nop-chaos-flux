@@ -3,9 +3,9 @@
 // not typechecked by the package tsconfig (which provides only the minimal
 // node builtins), invisible to knip's `src/**` project globs, and not a vitest
 // collect target. The harness reads this file from disk at test runtime.
-import type { RendererDefinition } from '@nop-chaos/flux-core';
 import React from 'react';
 
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
 export function FixtureDummy(props: { events?: { onFake?: () => void } }) {
   return (
     <span
@@ -21,7 +21,7 @@ export function FixtureDummy(props: { events?: { onFake?: () => void } }) {
   );
 }
 
-export const fixtureRendererDefinition: RendererDefinition = {
+export const fixtureRendererDefinition: RendererBindingInput = {
   type: 'fixture-dummy',
   component: FixtureDummy,
   fields: [{ key: 'onFake', kind: 'event', contract: { displayName: 'Fake' } }],

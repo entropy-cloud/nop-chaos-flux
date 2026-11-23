@@ -5,6 +5,7 @@ import { createSchemaRenderer } from './schema-renderer.js';
 import { buttonRenderer, dispatchProbeRenderer } from './test-support-runtime.js';
 import { env, pageRenderer, sharedFormulaCompiler } from './test-support-core.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 describe('createSchemaRenderer import failures and retries', () => {
   it('reports preload failures through env notifications before child render', async () => {
     let resolveModule:
@@ -26,7 +27,7 @@ describe('createSchemaRenderer import failures and retries', () => {
     };
     const notify = vi.fn();
     const onError = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, dispatchProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -70,7 +71,7 @@ describe('createSchemaRenderer import failures and retries', () => {
   it('preserves non-Error preload failure causes and reports via notify', async () => {
     const structuredFailure = { code: 'E_PRELOAD', provider: 'broken-loader' };
     const notify = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([pageRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer]));
 
     render(
       <SchemaRenderer
@@ -107,7 +108,7 @@ describe('createSchemaRenderer import failures and retries', () => {
       }),
     };
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const SchemaRenderer = createSchemaRenderer([buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -131,7 +132,7 @@ describe('createSchemaRenderer import failures and retries', () => {
   it('retries failed imports after env importLoader updates without recreating the tree', async () => {
     let shouldFail = true;
     const notify = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, dispatchProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, dispatchProbeRenderer]));
 
     function Host() {
       const [tick, setTick] = React.useState(0);

@@ -17,6 +17,11 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@nop-chaos/flux-react', () => ({
     asReactNode: (value: unknown) => value as object,
+  // M1a Phase 2 install-channel stubs (definition modules imported through
+  // the mock construct bindings; these tests never render via install).
+  bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
+  toRendererBindings: (entries: { definition?: unknown }[]) =>
+    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
   resolveFrameWrapMode: (_wrap: unknown, _definitionDefault: unknown, authored: unknown) => {
     if (authored === false || authored === 'none') return 'none';
     if (authored === 'group') return 'group';
@@ -334,20 +339,20 @@ describe('variant-field generic owner contracts', () => {
   });
 
   it('models detectVariantAction on the event channel and leaves top-level adaptation actions out of props', async () => {
-    const { variantFieldRendererDefinition } = await import('./variant-field.js');
+    const { variantFieldRendererBinding } = await import('./variant-field.js');
 
     expect(
-      variantFieldRendererDefinition.fields?.find((field) => field.key === 'detectVariantAction'),
+      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'detectVariantAction'),
     ).toMatchObject({ kind: 'event' });
     expect(
-      variantFieldRendererDefinition.fields?.find((field) => field.key === 'transformInAction'),
-    ).toMatchObject({ kind: 'ignored' });
+      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'transformInAction'),
+    ).toMatchObject({ kind: 'raw' });
     expect(
-      variantFieldRendererDefinition.fields?.find((field) => field.key === 'transformOutAction'),
-    ).toMatchObject({ kind: 'ignored' });
+      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'transformOutAction'),
+    ).toMatchObject({ kind: 'raw' });
     expect(
-      variantFieldRendererDefinition.fields?.find((field) => field.key === 'validateValueAction'),
-    ).toMatchObject({ kind: 'ignored' });
+      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'validateValueAction'),
+    ).toMatchObject({ kind: 'raw' });
   });
 
   it('uses the resolved nested transformInAction from normalized variants', async () => {

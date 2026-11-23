@@ -1,11 +1,13 @@
 import type {
-  RegisteredRendererDefinition,
+  RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { CommandPaletteRenderer } from './command-palette.js';
 import { DialogRenderer } from './dialog.js';
 import { DrawerRenderer } from './drawer.js';
 import { compileOpenBinding } from './surface-open-binding.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 const surfaceEventContracts = {
   onOpen: {
     displayName: 'Open',
@@ -100,7 +102,7 @@ const confirmPropContract = {
 };
 
 const sharedSurfaceFields = [
-  { key: 'title', kind: 'value-or-region' as const, regionKey: 'title' },
+  { key: 'title', kind: 'region' as const, valueFallback: true as const, regionKey: 'title' },
   { key: 'body', kind: 'region' as const, regionKey: 'body' },
   { key: 'actions', kind: 'region' as const, regionKey: 'actions' },
   { key: 'header', kind: 'region' as const, regionKey: 'header' },
@@ -117,32 +119,32 @@ const sharedSurfaceFields = [
 
 const surfaceHandleCapabilityContracts = [
   {
-    handle: 'open',
+    id: 'open',
     displayName: 'Open',
     description:
       'Open the declarative surface. No-op when already open or when the surface is externally controlled via the `open` prop; returns { ok: true, skipped: true } in those cases.',
   },
   {
-    handle: 'close',
+    id: 'close',
     displayName: 'Close',
     description:
       'Close the declarative surface. No-op when already closed or when the surface is externally controlled via the `open` prop; returns { ok: true, skipped: true } in those cases.',
   },
   {
-    handle: 'toggle',
+    id: 'toggle',
     displayName: 'Toggle',
     description:
       'Toggle the declarative surface open/close state. No-op when the surface is externally controlled via the `open` prop; returns { ok: true, skipped: true } in that case.',
   },
 ] as const;
 
-export const dialogRendererDefinition: RegisteredRendererDefinition = {
+export const dialogRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
   type: 'dialog',
   displayName: 'Dialog',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
-  component: DialogRenderer,
-  componentCapabilityContracts: surfaceHandleCapabilityContracts,
+    componentCapabilityContracts: surfaceHandleCapabilityContracts,
   fields: sharedSurfaceFields.concat([
     {
       key: 'closeOnOutsideClick',
@@ -224,12 +226,15 @@ export const dialogRendererDefinition: RegisteredRendererDefinition = {
   ]),
 };
 
-export const drawerRendererDefinition: RegisteredRendererDefinition = {
+export const dialogRendererBinding: RendererBinding = bindComponent(dialogRendererDefinition, DialogRenderer);
+
+export const drawerRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
   type: 'drawer',
   displayName: 'Drawer',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
-  component: DrawerRenderer,
+  
   componentCapabilityContracts: surfaceHandleCapabilityContracts,
   fields: sharedSurfaceFields.concat([
     { key: 'side', kind: 'prop' as const },
@@ -320,13 +325,16 @@ export const drawerRendererDefinition: RegisteredRendererDefinition = {
   ]),
 };
 
-export const commandPaletteRendererDefinition: RegisteredRendererDefinition = {
+export const drawerRendererBinding: RendererBinding = bindComponent(drawerRendererDefinition, DrawerRenderer);
+
+export const commandPaletteRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
   type: 'command-palette',
   displayName: 'Command Palette',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
   defaultSchema: { type: 'command-palette', items: [] },
-  component: CommandPaletteRenderer,
+  
   componentCapabilityContracts: surfaceHandleCapabilityContracts,
   fields: [
     { key: 'items', kind: 'prop' as const },
@@ -423,3 +431,5 @@ export const commandPaletteRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const commandPaletteRendererBinding: RendererBinding = bindComponent(commandPaletteRendererDefinition, CommandPaletteRenderer);

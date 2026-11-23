@@ -40,16 +40,16 @@ describe('echarts renderer definition contracts', () => {
     // below. fieldKinds reflects first-declaration semantics accordingly.
     expect(
       (echartsRendererDefinition.fields ?? []).find((field) => field.key === 'events')?.kind,
-    ).toBe('ignored');
-    expect(fieldKinds.empty).toBe('value-or-region');
+    ).toBe('raw');
+    expect(fieldKinds.empty).toBe('region');
   });
 
-  it('keeps events as an ignored field so arg templates survive to dispatch-time evaluation', () => {
+  it('keeps events as a raw field (former ignored) so arg templates survive to dispatch-time evaluation', () => {
     // events 若声明为 prop，编译器会在渲染期深求值 args 模板，而 event 上下文
-    // 此时不存在（E5.1 e2e 实证的 console.error 风暴）。ignored + 渲染器直读
+    // 此时不存在（E5.1 e2e 实证的 console.error 风暴）。raw（原 ignored）+ 渲染器直读
     // raw schema 使 `${event.*}` 在 dispatch 期求值（对齐 button onClick 语义）。
     expect(echartsRendererDefinition.fields?.find((f) => f.key === 'events')?.kind).toBe(
-      'ignored',
+      'raw',
     );
   });
 
@@ -77,7 +77,7 @@ describe('echarts renderer definition contracts', () => {
   });
 
   it('publishes the resize capability and enum/boolean prop contracts', () => {
-    expect(echartsRendererDefinition.componentCapabilityContracts?.map((c) => c.handle)).toEqual([
+    expect(echartsRendererDefinition.componentCapabilityContracts?.map((c) => c.id)).toEqual([
       'resize',
     ]);
     // RM-4 (plan 606): prop contracts live on the fields entries now — read

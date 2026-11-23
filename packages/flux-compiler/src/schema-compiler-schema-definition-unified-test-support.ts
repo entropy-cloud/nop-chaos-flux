@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
+import type { RendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './schema-compiler.js';
 
@@ -13,28 +13,25 @@ export const PRESERVE_LITERAL_MARKER = '__nopPreserveLiteral';
  */
 
 export function compileFixture(
-  definition: RegisteredRendererDefinition,
+  definition: RendererDefinition,
   authored: Record<string, unknown>,
-  extraRenderers: RegisteredRendererDefinition[] = [],
+  extraRenderers: RendererDefinition[] = [],
 ): TemplateNode {
   const registry = createRendererRegistry([
     definition,
     {
       type: 'text',
       displayName: 'Text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop' }],
     },
     {
       type: 'button',
       displayName: 'Button',
-      component: () => null,
       fields: [{ key: 'label', kind: 'prop' }],
     },
     {
       type: 'form',
       displayName: 'Form',
-      component: () => null,
       fields: [{ key: 'submitAction', kind: 'prop' }],
     },
     ...extraRenderers,

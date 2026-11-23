@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
 import { env } from './form-test-support.js';
 
 afterEach(() => {
@@ -14,7 +14,7 @@ afterEach(() => {
 describe('select search highlight', () => {
   it('highlights every repeated match without duplicate React keys', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const SchemaRenderer = createSchemaRenderer(formRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(formRendererBindings);
     render(
       <SchemaRenderer
         schemaUrl="test://form/select-highlight"

@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import {
   SCALAR_INPUT_CAPABILITY_CONTRACTS,
 } from './input-shared.js';
@@ -15,13 +15,15 @@ import { SliderRenderer } from './slider-renderer.js';
 import { RatingRenderer } from './rating-renderer.js';
 import { InputColorRenderer } from './input-color-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * Missing-components L1 form atoms (plan 503): slider / rating / input-color.
  * Registered as a sibling definitions module (date-renderer-definitions
  * precedent) so `renderers/input.tsx` stays under the 700-line check ceiling.
  */
-export const formAtomsRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const formAtomsRendererBindings: RendererBinding[] = [  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'slider',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -34,25 +36,25 @@ export const formAtomsRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: [
       {
-        handle: 'clear',
+        id: 'clear',
         displayName: 'Clear',
         description: 'Clear the slider value to undefined.',
       },
       {
-        handle: 'reset',
+        id: 'reset',
         displayName: 'Reset',
         description: 'Restore the slider value to its current bound value.',
       },
       {
-        handle: 'focus',
+        id: 'focus',
         displayName: 'Focus',
         description: 'Focus the slider thumb element.',
       },
     ],
     wrap: true,
-    component: SliderRenderer,
-  },
-  {
+      }, SliderRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'rating',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -65,9 +67,9 @@ export const formAtomsRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: RatingRenderer,
-  },
-  {
+      }, RatingRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'input-color',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -79,6 +81,7 @@ export const formAtomsRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: InputColorRenderer,
-  },
+      }, InputColorRenderer),
 ];
+
+export const formAtomsRendererDefinitions: RendererDefinition[] = formAtomsRendererBindings.map((binding) => binding.definition);

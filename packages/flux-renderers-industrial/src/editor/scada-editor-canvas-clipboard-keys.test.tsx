@@ -7,7 +7,7 @@ import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { validEditorConfig } from '../test-support/editor-config-fixtures.js';
 import { readScadaEditorTestHandle } from './editor-test-handle.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 
 vi.mock('leafer-ui', () => import('../test-support/leafer-ui-mock.js'));
 vi.mock('@leafer-in/viewport', () => ({}));
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 function renderEditor(tag: string) {
-  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
   return render(
     <SchemaRenderer
       schemaUrl={`test://editor-clipboard-keys/${tag}`}

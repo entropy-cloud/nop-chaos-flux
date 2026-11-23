@@ -2,14 +2,14 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 
-const SchemaRenderer = createSchemaRenderer([
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
-]);
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
+]));
 
 const env = {
   fetcher: async <T,>() => ({ status: 0, data: {} as T }),

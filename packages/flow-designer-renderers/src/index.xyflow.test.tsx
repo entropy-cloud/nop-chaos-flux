@@ -6,8 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import type { DesignerConfig, GraphDocument } from '@nop-chaos/flow-designer-core';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
-import { flowDesignerRendererDefinitions } from './index.js';
-import { basicTestRendererDefinitions } from './index-test-support.js';
+import { flowDesignerRendererBindings } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
+import {
+  basicTestRendererDefinitions,
+} from './index-test-support.js';
 
 beforeEach(async () => {
   resetFluxI18n();
@@ -132,11 +135,11 @@ const statusProbeRenderer = {
 } as RendererDefinition;
 
 function createSchemaRendererForTests() {
-  return createSchemaRenderer([
+  return createSchemaRenderer(toRendererBindings([
     ...basicTestRendererDefinitions,
-    ...flowDesignerRendererDefinitions,
+    ...flowDesignerRendererBindings,
     statusProbeRenderer,
-  ]);
+  ]));
 }
 
 function renderDesignerPage(document: GraphDocument, notify = vi.fn()) {

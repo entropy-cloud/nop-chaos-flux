@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { allRenderers, baseEnv, formulaCompiler } from './composite-form-support.js';
 
 // 19-01: when the parent-side commit validation crashes (async validation
@@ -22,7 +22,7 @@ describe('detail-view commit rollback on parent validation crash (19-01)', () =>
       }
       return { status: 0, data: null };
     });
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer

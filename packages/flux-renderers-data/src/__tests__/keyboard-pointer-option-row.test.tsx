@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, act } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import { createDataSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 
-const keyboardDefinition = basicRendererDefinitions.find((d) => d.type === 'keyboard')!;
+const keyboardBinding = basicRendererBindings.find((b) => b.definition.type === 'keyboard')!;
 
 afterEach(cleanup);
 
@@ -39,7 +39,7 @@ async function flush() {
  */
 describe('keyboard binding × optionRow.value — J/K pointer combination', () => {
   it('moves the highlighted row with J and K via the binding channel + binding projection', async () => {
-    const SchemaRenderer = createDataSchemaRenderer([keyboardDefinition]);
+    const SchemaRenderer = createDataSchemaRenderer([keyboardBinding]);
     render(
       <SchemaRenderer
         schemaUrl="test://keyboard-pointer-option-row"

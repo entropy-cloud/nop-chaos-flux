@@ -1,11 +1,8 @@
-import type {
-  FluxValueShape,
-  FluxSchemaDefinitionShape,
-  HostCapabilityMethod,
-} from './manifest.js';
-import type { SchemaFieldKind } from '../types/schema.js';
+import type { ValueShape, SchemaDefinitionShape } from '../value-shape.js';
+import type { HostCapabilityMethod } from './manifest.js';
+import type { SchemaDefRuleKind } from '../types/schema.js';
 
-export type FluxValueShapePayloadValidationResult =
+export type ValueShapePayloadValidationResult =
   | { ok: true; args: unknown }
   | { ok: false; error: Error };
 
@@ -19,17 +16,18 @@ function isActionLike(value: unknown): boolean {
 
 function matchesSchemaDefinitionField(
   value: unknown,
-  kind: SchemaFieldKind,
+  kind: SchemaDefRuleKind,
   hasSourceKey: boolean,
 ): boolean {
   switch (kind) {
-    case 'value':
     case 'prop':
     case 'literal':
-    case 'value-or-region':
-    case 'meta':
-    case 'ignored':
-      // Expression-evaluated values / metadata cannot be statically rejected.
+    case 'raw':
+    case 'region':
+      // Expression-evaluated / verbatim-preserved / raw pass-through values
+      // cannot be statically rejected. `region` is value-or-region merged:
+      // extraction happens only for schema-input values, so a plain value is
+      // a legal prop fallback (compile-side semantics).
       return true;
     case 'event':
     case 'action':
@@ -38,23 +36,22 @@ function matchesSchemaDefinitionField(
         return true;
       }
       return Array.isArray(value) && value.every(isActionLike);
-    case 'schema':
-    case 'region':
-      // SchemaInput = BaseSchema | BaseSchema[]. Fields declaring a nested
-      // `sourceKey` are dual config/value forms (e.g. `quickEdit: true`,
-      // `popOver: { trigger }`) — the schema leaf is optional.
+    case 'schema-def':
+      // SchemaInput container = BaseSchema record | BaseSchema[] (`schema` and
+      // `schema-array` merged — the compile-side container classifier accepts
+      // both). Fields declaring a nested `sourceKey` are dual config/value
+      // forms (e.g. `quickEdit: true`, `popOver: { trigger }`) — the schema
+      // leaf is optional.
       if (hasSourceKey) {
         return true;
       }
       return isRecord(value) || Array.isArray(value);
-    case 'schema-array':
-      return Array.isArray(value);
     default:
       return false;
   }
 }
 
-function matchesSchemaDefinitionShape(value: unknown, shape: FluxSchemaDefinitionShape): boolean {
+function matchesSchemaDefinitionShape(value: unknown, shape: SchemaDefinitionShape): boolean {
   if (shape.actionValue) {
     return isActionLike(value);
   }
@@ -84,7 +81,7 @@ function matchesSchemaDefinitionShape(value: unknown, shape: FluxSchemaDefinitio
   return true;
 }
 
-export function matchesFluxValueShape(value: unknown, shape: FluxValueShape): boolean {
+export function matchesValueShape(value: unknown, shape: ValueShape): boolean {
   switch (shape.kind) {
     case 'unknown':
       return true;
@@ -99,11 +96,11 @@ export function matchesFluxValueShape(value: unknown, shape: FluxValueShape): bo
     case 'literal':
       return value === shape.value;
     case 'record':
-      return isRecord(value) && Object.values(value).every((entry) => matchesFluxValueShape(entry, shape.value));
+      return isRecord(value) && Object.values(value).every((entry) => matchesValueShape(entry, shape.value));
     case 'array':
-      return Array.isArray(value) && value.every((item) => matchesFluxValueShape(item, shape.item));
+      return Array.isArray(value) && value.every((item) => matchesValueShape(item, shape.item));
     case 'union':
-      return shape.anyOf.some((variant) => matchesFluxValueShape(value, variant));
+      return shape.anyOf.some((variant) => matchesValueShape(value, variant));
     case 'object': {
       if (!isRecord(value)) {
         return false;
@@ -126,7 +123,7 @@ export function matchesFluxValueShape(value: unknown, shape: FluxValueShape): bo
           }
           continue;
         }
-        if (!matchesFluxValueShape(value[key], fieldShape)) {
+        if (!matchesValueShape(value[key], fieldShape)) {
           return false;
         }
       }
@@ -144,7 +141,7 @@ export function validateHostMethodPayload(
   method: string,
   payload: unknown,
   contract: HostCapabilityMethod | undefined,
-): FluxValueShapePayloadValidationResult {
+): ValueShapePayloadValidationResult {
   if (!contract) {
     return {
       ok: false,
@@ -164,7 +161,7 @@ export function validateHostMethodPayload(
   }
 
   const args = payload === undefined ? {} : payload;
-  if (!matchesFluxValueShape(args, contract.args)) {
+  if (!matchesValueShape(args, contract.args)) {
     return {
       ok: false,
       error: new Error(`${namespace}:${method} payload does not match the published host args contract.`),

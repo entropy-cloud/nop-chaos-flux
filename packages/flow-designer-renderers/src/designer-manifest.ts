@@ -11,13 +11,13 @@
 import type {
   HostCapabilityProjectionManifest,
   HostCapabilityContract,
-  FluxValueShape,
+  ValueShape,
   RendererHostContract,
   CapabilityPublicationAttribution,
 } from '@nop-chaos/flux-core';
 import { DESIGNER_HOST_PROJECTION } from './designer-host-projection.js';
 
-const positionShape: FluxValueShape = {
+const positionShape: ValueShape = {
   kind: 'object',
   fields: {
     x: { kind: 'number' },
@@ -25,7 +25,7 @@ const positionShape: FluxValueShape = {
   },
 };
 
-const viewportShape: FluxValueShape = {
+const viewportShape: ValueShape = {
   kind: 'object',
   fields: {
     x: { kind: 'number' },
@@ -34,29 +34,29 @@ const viewportShape: FluxValueShape = {
   },
 };
 
-const nodeDataShape: FluxValueShape = {
+const nodeDataShape: ValueShape = {
   kind: 'object',
   fields: {},
   description: 'Arbitrary node data',
 };
 
-const edgeDataShape: FluxValueShape = {
+const edgeDataShape: ValueShape = {
   kind: 'object',
   fields: {},
   description: 'Arbitrary edge data',
 };
 
-const nodeIdArrayShape: FluxValueShape = {
+const nodeIdArrayShape: ValueShape = {
   kind: 'array',
   item: { kind: 'string' },
 };
 
-const edgeIdArrayShape: FluxValueShape = {
+const edgeIdArrayShape: ValueShape = {
   kind: 'array',
   item: { kind: 'string' },
 };
 
-const nodeDeltaShape: FluxValueShape = {
+const nodeDeltaShape: ValueShape = {
   kind: 'object',
   fields: {
     dx: { kind: 'number' },
@@ -65,17 +65,17 @@ const nodeDeltaShape: FluxValueShape = {
   unknownKeys: 'reject',
 };
 
-const nodeResultShape: FluxValueShape = {
+const nodeResultShape: ValueShape = {
   kind: 'object',
   fields: { nodeId: { kind: 'string' } },
 };
 
-const edgeResultShape: FluxValueShape = {
+const edgeResultShape: ValueShape = {
   kind: 'object',
   fields: { edgeId: { kind: 'string' } },
 };
 
-const designerCapabilities: HostCapabilityContract = {
+const designerCapabilities = {
   namespace: 'designer',
   methods: {
     addNode: {
@@ -460,7 +460,7 @@ const designerCapabilities: HostCapabilityContract = {
       description: 'Update multiple nodes in batch',
     },
   },
-};
+} satisfies HostCapabilityContract;
 
 export const FLOW_DESIGNER_MANIFEST_V1: HostCapabilityProjectionManifest = {
   family: 'designer',

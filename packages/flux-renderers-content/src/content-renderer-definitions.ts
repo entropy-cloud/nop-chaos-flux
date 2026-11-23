@@ -1,5 +1,5 @@
 import { defineRendererFamily } from '@nop-chaos/flux-core';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { AlertRenderer } from './alert-renderer.js';
 import { AmountInWordsRenderer } from './amount-in-words.js';
 import { AudioRenderer } from './audio.js';
@@ -16,25 +16,26 @@ import { MappingRenderer } from './mapping.js';
 import { MarkdownRenderer } from './markdown.js';
 import { ProgressRenderer } from './progress.js';
 import { QrCodeRenderer } from './qrcode.js';
-import { diffViewRendererDefinition } from './diff-view/diff-view-definition.js';
+import { diffViewRendererBinding } from './diff-view/diff-view-definition.js';
 import { ResultRenderer } from './result.js';
 import { SeparatorRenderer } from './separator.js';
 import { SpinnerRenderer } from './spinner.js';
 import { StatusRenderer } from './status.js';
 import { VideoRenderer } from './video.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 const defineContentRenderer = defineRendererFamily({
   sourcePackage: '@nop-chaos/flux-renderers-content',
   defaultSchema: (type) => ({ type }),
 });
 
-export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
-  defineContentRenderer({
+export const contentRendererBindings: RendererBinding[] = [  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'separator',
     displayName: 'Separator',
     category: 'content',
-    component: SeparatorRenderer,
-    fields: [
+        fields: [
       {
         key: 'orientation',
         kind: 'prop',
@@ -54,52 +55,49 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
         valueType: 'boolean',
         contract: { displayName: 'Decorative', shape: { kind: 'boolean' } }
       },
-      { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
     ],
-  }),
-  defineContentRenderer({
+  }), SeparatorRenderer),
+  bindComponent(defineContentRenderer({
     type: 'spinner',
     displayName: 'Spinner',
     category: 'content',
-    component: SpinnerRenderer,
-    fields: [
-      { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+        fields: [
+      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
       { key: 'size', kind: 'prop' },
       { key: 'visible', kind: 'meta' },
     ],
-  }),
-  defineContentRenderer({
+  }), SpinnerRenderer),
+  bindComponent(defineContentRenderer({
     type: 'progress',
     displayName: 'Progress',
     category: 'content',
     defaultSchema: { type: 'progress', value: 0 },
-    component: ProgressRenderer,
-    fields: [
+        fields: [
       { key: 'value', kind: 'prop' },
       { key: 'max', kind: 'prop' },
-      { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
       { key: 'variant', kind: 'prop' },
       { key: 'showValue', kind: 'prop', valueType: 'boolean' },
     ],
-  }),
-  defineContentRenderer({
+  }), ProgressRenderer),
+  bindComponent(defineContentRenderer({
     type: 'empty',
     displayName: 'Empty',
     category: 'content',
-    component: EmptyRenderer,
-    fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
-      { key: 'description', kind: 'value-or-region', regionKey: 'description' },
+        fields: [
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
+      { key: 'description', kind: 'region', valueFallback: true, regionKey: 'description' },
       { key: 'image', kind: 'prop' },
       { key: 'actions', kind: 'region', regionKey: 'actions' },
     ],
-  }),
-  defineContentRenderer({
+  }), EmptyRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'result',
     displayName: 'Result',
     category: 'content',
-    component: ResultRenderer,
-    fields: [
+        fields: [
       {
         key: 'status',
         kind: 'prop',
@@ -126,21 +124,20 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
           editorType: 'expression',
         },
       },
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
-      { key: 'description', kind: 'value-or-region', regionKey: 'description' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
+      { key: 'description', kind: 'region', valueFallback: true, regionKey: 'description' },
       { key: 'actions', kind: 'region', regionKey: 'actions' },
     ],
-  }),
-  defineContentRenderer({
+  }), ResultRenderer),
+  bindComponent(defineContentRenderer({
     type: 'card',
     displayName: 'Card',
     category: 'layout',
     defaultSchema: { type: 'card', body: [] },
-    component: CardRenderer,
-    fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+        fields: [
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       { key: 'header', kind: 'region', regionKey: 'header' },
-      { key: 'body', kind: 'region', regionKey: 'body' },
+      { key: 'body', kind: 'region', valueFallback: true, regionKey: 'body' },
       { key: 'footer', kind: 'region', regionKey: 'footer' },
       { key: 'actions', kind: 'region', regionKey: 'actions' },
       { key: 'image', kind: 'prop' },
@@ -148,14 +145,14 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'variant', kind: 'prop' },
       { key: 'onClick', kind: 'event' },
     ],
-  }),
-  defineContentRenderer({
+  }), CardRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'link',
     displayName: 'Link',
     category: 'content',
-    component: LinkRenderer,
-    fields: [
-      { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+        fields: [
+      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
       { key: 'href', kind: 'prop' },
       {
         key: 'target',
@@ -177,13 +174,13 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'download', kind: 'prop' },
       { key: 'onClick', kind: 'event' },
     ],
-  }),
-  defineContentRenderer({
+  }), LinkRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'image-compare',
     displayName: 'Image Compare',
     category: 'content',
-    component: ImageCompareRenderer,
-    fields: [
+        fields: [
       { key: 'before', kind: 'prop' },
       { key: 'after', kind: 'prop' },
       { key: 'defaultPosition', kind: 'prop', valueType: 'number' },
@@ -204,13 +201,13 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  }),
-  defineContentRenderer({
+  }), ImageCompareRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'image',
     displayName: 'Image',
     category: 'content',
-    component: ImageRenderer,
-    fields: [
+        fields: [
       { key: 'src', kind: 'prop' },
       { key: 'alt', kind: 'prop' },
       { key: 'title', kind: 'prop' },
@@ -233,49 +230,46 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onClick', kind: 'event' },
       { key: 'onLoadError', kind: 'event' },
     ],
-  }),
-  defineContentRenderer({
+  }), ImageRenderer),
+  bindComponent(defineContentRenderer({
     type: 'json-view',
     displayName: 'JSON View',
     category: 'content',
-    component: JsonViewRenderer,
-    fields: [
+        fields: [
       { key: 'value', kind: 'prop' },
       { key: 'collapsed', kind: 'prop' },
       { key: 'showCopy', kind: 'prop', valueType: 'boolean' },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     ],
-  }),
-  defineContentRenderer({
+  }), JsonViewRenderer),
+  bindComponent(defineContentRenderer({
     type: 'markdown',
     displayName: 'Markdown',
     category: 'content',
-    component: MarkdownRenderer,
-    fields: [
+        fields: [
       { key: 'content', kind: 'prop' },
       { key: 'src', kind: 'prop' },
       { key: 'allowHtml', kind: 'prop', valueType: 'boolean' },
       { key: 'codeHighlight', kind: 'prop', valueType: 'boolean' },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     ],
-  }),
-  defineContentRenderer({
+  }), MarkdownRenderer),
+  bindComponent(defineContentRenderer({
     type: 'html',
     displayName: 'HTML',
     category: 'content',
-    component: HtmlRenderer,
-    fields: [
+        fields: [
       { key: 'content', kind: 'prop' },
       { key: 'sanitize', kind: 'prop', valueType: 'boolean' },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     ],
-  }),
-  defineContentRenderer({
+  }), HtmlRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'cards',
     displayName: 'Cards',
     category: 'data',
-    component: CardsRenderer,
-    fields: [
+        fields: [
       {
         key: 'items',
         kind: 'prop',
@@ -351,15 +345,15 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
       { key: 'card', kind: 'region', params: ['item', 'index'], isolate: false },
-      { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     ],
-  }),
-  defineContentRenderer({
+  }), CardsRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'alert',
     displayName: 'Alert',
     category: 'content',
-    component: AlertRenderer,
-    fields: [
+        fields: [
       {
         key: 'level',
         kind: 'prop',
@@ -401,8 +395,8 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
           defaultValue: false,
         },
       },
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
-      { key: 'body', kind: 'value-or-region', regionKey: 'body' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
+      { key: 'body', kind: 'region', valueFallback: true, regionKey: 'body' },
       { key: 'actions', kind: 'region', regionKey: 'actions' },
       {
         key: 'onClose',
@@ -417,13 +411,13 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  }),
-  defineContentRenderer({
+  }), AlertRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'mapping',
     displayName: 'Mapping',
     category: 'content',
-    component: MappingRenderer,
-    fields: [
+        fields: [
       {
         key: 'value',
         kind: 'prop',
@@ -467,13 +461,13 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'source', kind: 'prop' },
       { key: 'item', kind: 'region', regionKey: 'item' },
     ],
-  }),
-  defineContentRenderer({
+  }), MappingRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'status',
     displayName: 'Status',
     category: 'content',
-    component: StatusRenderer,
-    fields: [
+        fields: [
       {
         key: 'value',
         kind: 'prop',
@@ -525,13 +519,13 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  }),
-  defineContentRenderer({
+  }), StatusRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'amount-in-words',
     displayName: 'Amount In Words',
     category: 'content',
-    component: AmountInWordsRenderer,
-    fields: [
+        fields: [
       {
         key: 'value',
         kind: 'prop',
@@ -553,28 +547,26 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  }),
-  defineContentRenderer({
+  }), AmountInWordsRenderer),
+  bindComponent(defineContentRenderer({
     type: 'audio',
     displayName: 'Audio',
     category: 'content',
-    component: AudioRenderer,
-    fields: [
+        fields: [
       { key: 'src', kind: 'prop' },
       { key: 'poster', kind: 'prop' },
       { key: 'autoPlay', kind: 'prop', valueType: 'boolean' },
       { key: 'loop', kind: 'prop', valueType: 'boolean' },
       { key: 'controls', kind: 'prop', valueType: 'boolean' },
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       { key: 'onLoadError', kind: 'event' },
     ],
-  }),
-  defineContentRenderer({
+  }), AudioRenderer),
+  bindComponent(defineContentRenderer({
     type: 'video',
     displayName: 'Video',
     category: 'content',
-    component: VideoRenderer,
-    fields: [
+        fields: [
       { key: 'src', kind: 'prop' },
       { key: 'poster', kind: 'prop' },
       { key: 'autoPlay', kind: 'prop', valueType: 'boolean' },
@@ -583,22 +575,22 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'muted', kind: 'prop', valueType: 'boolean' },
       { key: 'width', kind: 'prop' },
       { key: 'height', kind: 'prop' },
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       { key: 'onLoadError', kind: 'event' },
     ],
-  }),
-  defineContentRenderer({
+  }), VideoRenderer),
+  bindComponent(defineContentRenderer({unknownPropPolicy: 'closed',
+    
     type: 'carousel',
     displayName: 'Carousel',
     category: 'content',
-    component: CarouselRenderer,
-    // plan 836: compile-time target typing for component:next/prev/setValue —
+        // plan 836: compile-time target typing for component:next/prev/setValue —
     // mirrors the invoke switch / hasMethod list in carousel.tsx.
     componentCapabilityContracts: [
-      { handle: 'next', displayName: 'Next', description: 'Scroll to the next slide; result carries the new index.' },
-      { handle: 'prev', displayName: 'Prev', description: 'Scroll to the previous slide; result carries the new index.' },
+      { id: 'next', displayName: 'Next', description: 'Scroll to the next slide; result carries the new index.' },
+      { id: 'prev', displayName: 'Prev', description: 'Scroll to the previous slide; result carries the new index.' },
       {
-        handle: 'setValue',
+        id: 'setValue',
         displayName: 'Set Value',
         description: 'Scroll to the slide at the given numeric index (clamped).',
         args: { kind: 'object', fields: { value: { kind: 'number' } } },
@@ -637,21 +629,22 @@ export const contentRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  }),
-  defineContentRenderer({
+  }), CarouselRenderer),
+  bindComponent(defineContentRenderer({
     type: 'qrcode',
     displayName: 'QR Code',
     category: 'content',
-    component: QrCodeRenderer,
-    fields: [
+        fields: [
       { key: 'value', kind: 'prop' },
       { key: 'size', kind: 'prop' },
       { key: 'level', kind: 'prop' },
       { key: 'foreground', kind: 'prop' },
       { key: 'background', kind: 'prop' },
-      { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
       { key: 'onLoadError', kind: 'event' },
     ],
-  }),
-  diffViewRendererDefinition,
+  }), QrCodeRenderer),
+diffViewRendererBinding,
 ];
+
+export const contentRendererDefinitions: RendererDefinition[] = contentRendererBindings.map((binding) => binding.definition);

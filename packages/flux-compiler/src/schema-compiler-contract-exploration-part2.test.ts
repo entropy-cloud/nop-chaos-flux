@@ -1,45 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
+import type { RendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
-import {
-  createSchemaCompiler,
+import { createSchemaCompiler,
   validateSchema,
   schemaPathToJsonPointer,
-  appendJsonPointer,
-} from './index.js';
+  appendJsonPointer } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 
-function makeCompiler(renderers: RegisteredRendererDefinition[] = []) {
+function makeCompiler(renderers: RendererDefinition[] = []) {
   return createSchemaCompiler({
     registry: createRendererRegistry(renderers),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
 }
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'text',
-  component: () => null,
   fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
 };
 
-const containerRenderer: RegisteredRendererDefinition = {
+const containerRenderer: RendererDefinition = {
   type: 'container',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererDefinition = {
   type: 'button',
-  component: () => null,
   fields: [
     { key: 'label', kind: 'prop' },
     { key: 'onClick', kind: 'event' },
   ],
 };
 
-const multiRegionRenderer: RegisteredRendererDefinition = {
+const multiRegionRenderer: RendererDefinition = {
   type: 'multi-region',
-  component: () => null,
   fields: [
     { key: 'header', kind: 'region', regionKey: 'header' },
     { key: 'body', kind: 'region', regionKey: 'body' },
@@ -77,7 +73,7 @@ describe('contract exploration: compilation idempotency', () => {
   });
 
   it('H37: validateSchema adapter produces same diagnostics as compiler.validate', () => {
-    const registry = createRendererRegistry([textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)]));
     const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
 
     const adapterDiags = validateSchema({
@@ -132,9 +128,8 @@ describe('contract exploration: edge schemas', () => {
   });
 
   it('H41: schema with data-source missing both formula and action is flagged', () => {
-    const dsRenderer: RegisteredRendererDefinition = {
+    const dsRenderer: RendererDefinition = {
       type: 'data-source',
-      component: () => null,
       fields: [],
       compilation: {
         artifacts: ['data-source'],
@@ -142,7 +137,6 @@ describe('contract exploration: edge schemas', () => {
     };
     const compiler = makeCompiler([{
       type: 'page',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     }, dsRenderer]);
     const diagnostics = compiler.validate?.({
@@ -162,9 +156,8 @@ describe('contract exploration: edge schemas', () => {
   });
 
   it('H42: schema with data-source having both formula and action is flagged', () => {
-    const dsRenderer: RegisteredRendererDefinition = {
+    const dsRenderer: RendererDefinition = {
       type: 'data-source',
-      component: () => null,
       fields: [],
       compilation: {
         artifacts: ['data-source'],
@@ -172,7 +165,6 @@ describe('contract exploration: edge schemas', () => {
     };
     const compiler = makeCompiler([{
       type: 'page',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     }, dsRenderer]);
     const diagnostics = compiler.validate?.({
@@ -194,9 +186,8 @@ describe('contract exploration: edge schemas', () => {
   });
 
   it('H43: schema with reaction validates actions shape', () => {
-    const reactionRenderer: RegisteredRendererDefinition = {
+    const reactionRenderer: RendererDefinition = {
       type: 'reaction',
-      component: () => null,
       fields: [],
       compilation: {
         artifacts: ['reaction'],
@@ -204,7 +195,6 @@ describe('contract exploration: edge schemas', () => {
     };
     const compiler = makeCompiler([{
       type: 'page',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     }, reactionRenderer]);
     const diagnostics = compiler.validate?.({

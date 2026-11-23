@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
 import { createSchemaRenderer, useScopeSelector } from '@nop-chaos/flux-react';
 import { cleanup, render, waitFor } from '@testing-library/react';
-import { flowDesignerRendererDefinitions } from './index.js';
+import { flowDesignerRendererBindings } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   basicTestRendererDefinitions,
   createRendererEnv,
@@ -38,11 +39,11 @@ describe('designer-page status publication', () => {
       type: 'designer-status-probe',
       component: StatusProbe,
     } as RendererDefinition;
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...basicTestRendererDefinitions,
-      ...flowDesignerRendererDefinitions,
+      ...flowDesignerRendererBindings,
       statusProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

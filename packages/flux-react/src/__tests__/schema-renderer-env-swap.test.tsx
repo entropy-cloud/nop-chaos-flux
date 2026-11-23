@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { createSchemaRenderer, useRendererRuntime } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   env as baseEnv,
   pageRenderer,
@@ -36,7 +37,7 @@ describe('schema-renderer env replacement without refresh (FM-028 F3 pin)', () =
     const notifyA = vi.fn();
     const notifyB = vi.fn();
 
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, notifyButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, notifyButtonRenderer]));
 
     const schema = { type: 'page', body: [{ type: 'notify-button' }] } as const;
     const { getByRole, rerender } = render(

@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useEffect, useState } from 'react';
-import type { BaseSchema, InstanceFrame, RendererComponentProps, RegisteredRendererDefinition, ScopeRef } from '@nop-chaos/flux-core';
-import { useRenderInstancePath } from '@nop-chaos/flux-react';
+import type { BaseSchema, InstanceFrame, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
+import { useRenderInstancePath, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 
 afterEach(cleanup);
@@ -91,7 +91,7 @@ function StubCardsRenderer(props: RendererComponentProps) {
   );
 }
 
-const stubCardsRenderer: RegisteredRendererDefinition = {
+const stubCardsRenderer: RendererBindingInput  = {
   type: 'cards',
   component: StubCardsRenderer,
   fields: [{ key: 'card', kind: 'region', params: ['item', 'index'], isolate: false }],
@@ -99,7 +99,7 @@ const stubCardsRenderer: RegisteredRendererDefinition = {
 
 function renderCrud(
   schema: BaseSchema,
-  extra: RegisteredRendererDefinition[] = [],
+  extra: RendererBindingInput[] = [],
   options: { strictValidation?: boolean } = {},
 ) {
   const SchemaRenderer = createDataSchemaRenderer([buttonRenderer, ...extra]);

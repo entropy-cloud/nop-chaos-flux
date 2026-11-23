@@ -5,19 +5,18 @@ import { t } from '@nop-chaos/flux-i18n';
 import type {
   ApiSchema,
   ApiRequestContext,
-  RegisteredRendererDefinition,
   RendererEnv,
   FormRuntime,
 } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentForm } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, useCurrentForm, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 const submitCalls: Array<Record<string, any>> = [];
 
@@ -32,9 +31,9 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const PlainScopeSchemaRenderer = createSchemaRenderer(allFormDefs);
+const PlainScopeSchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererBindingInput  = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
@@ -109,12 +108,12 @@ describe('bug: dual state in array-editor and key-value renderers', () => {
       return null;
     }
 
-    const formHandleProbeRenderer: RegisteredRendererDefinition = {
+    const formHandleProbeRenderer: RendererBindingInput  = {
       type: 'form-handle-probe',
       component: FormHandleProbe,
     };
 
-    return createSchemaRenderer([...allFormDefs, buttonRenderer, formHandleProbeRenderer]);
+    return createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer, formHandleProbeRenderer]));
   }
 
   it('array-editor UI should reflect values after form.reset()', async () => {

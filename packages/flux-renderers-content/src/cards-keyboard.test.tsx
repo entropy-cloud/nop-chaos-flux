@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import type { RendererComponentProps, RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, useCurrentActionScope } from '@nop-chaos/flux-react';
-import { contentRendererDefinitions } from './content-renderer-definitions.js';
+import { createSchemaRenderer, useCurrentActionScope, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const mobileState = vi.hoisted(() => ({ isMobile: false }));
 
@@ -23,13 +23,13 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererBindingInput  = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
@@ -57,18 +57,18 @@ function CaptureCounter(props: RendererComponentProps) {
   );
 }
 
-const captureCounterRenderer: RegisteredRendererDefinition = {
+const captureCounterRenderer: RendererBindingInput  = {
   type: 'capture-counter',
   component: CaptureCounter,
 };
 
 function createCardsSchemaRenderer() {
-  return createSchemaRenderer([
+  return createSchemaRenderer(toRendererBindings([
     pageRenderer,
     textRenderer,
     captureCounterRenderer,
-    ...contentRendererDefinitions,
-  ]);
+    ...contentRendererBindings,
+  ]));
 }
 
 const formulaCompiler = createFormulaCompiler();

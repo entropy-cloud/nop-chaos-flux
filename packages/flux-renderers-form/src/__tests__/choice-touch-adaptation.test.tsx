@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 
 const mobileState = vi.hoisted(() => ({ isMobile: false }));
 
@@ -14,10 +14,10 @@ vi.mock('@nop-chaos/ui', async (importOriginal) => {
   };
 });
 
-const { formRendererDefinitions } = await import('../index.js');
+const { formRendererBindings } = await import('../index.js');
 const { env } = await import('./form-test-support.js');
 
-const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
 beforeEach(() => {
   mobileState.isMobile = false;

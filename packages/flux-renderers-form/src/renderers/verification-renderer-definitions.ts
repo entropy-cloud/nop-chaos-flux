@@ -1,8 +1,10 @@
-import type { RegisteredRendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
+import type { RendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
 import { formFieldContractRules } from '../field-utils.js';
 import { createFieldValidation, validateInputFieldSchema } from './input.js';
 import { VerificationCodeRenderer } from './verification-code-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * Missing-components L2.4 (plan 508): verification-code — OTP code field on
  * the ui InputOTP primitive (registration debt). Value invariant: input
@@ -24,7 +26,8 @@ const verificationFieldRules: SchemaFieldRule[] = [
   { key: 'masked', kind: 'prop', valueType: 'boolean', contract: { displayName: 'Masked', shape: { kind: 'boolean' } } },
 ];
 
-export const inputVerificationRendererDefinition: RegisteredRendererDefinition = {
+export const inputVerificationRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'verification-code',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   fields: [...formFieldContractRules, ...verificationFieldRules],
@@ -32,21 +35,22 @@ export const inputVerificationRendererDefinition: RegisteredRendererDefinition =
   schemaValidator: validateInputFieldSchema,
   componentCapabilityContracts: [
     {
-      handle: 'clear',
+      id: 'clear',
       displayName: 'Clear',
       description: 'Clear the code and commit undefined.',
     },
     {
-      handle: 'reset',
+      id: 'reset',
       displayName: 'Reset',
       description: 'Restore the field value to its current bound value.',
     },
     {
-      handle: 'focus',
+      id: 'focus',
       displayName: 'Focus',
       description: 'Focus the first code cell.',
     },
   ],
   wrap: true,
-  component: VerificationCodeRenderer,
-};
+  };
+
+export const inputVerificationRendererBinding: RendererBinding = bindComponent(inputVerificationRendererDefinition, VerificationCodeRenderer);

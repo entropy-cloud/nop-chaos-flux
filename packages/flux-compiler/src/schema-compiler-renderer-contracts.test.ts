@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { createSchemaCompiler, validateSchema } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
 describe('schema compiler renderer contract integration', () => {
   it('treats propContracts as a closed authoring prop model for diagnostics', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'contract-button',
-      component: () => null,
       fields: [
         {
           key: 'onClick',
@@ -33,7 +34,7 @@ describe('schema compiler renderer contract integration', () => {
         label: 'Hello',
         typo: 'unexpected',
       },
-      registry: createRendererRegistry([renderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(renderer, () => null)])),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
       options: {
         validation: {
@@ -51,9 +52,9 @@ describe('schema compiler renderer contract integration', () => {
   });
 
   it('runs authoringTransform before closed prop diagnostics', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'contract-transform-button',
-      component: () => null,
       authoringTransform: ({ schema }) => {
         const next = { ...schema } as Record<string, unknown>;
         if (next.legacyLabel !== undefined && next.label === undefined) {
@@ -88,9 +89,9 @@ describe('schema compiler renderer contract integration', () => {
   });
 
   it('skips invalid finite prop values from prop lowering during compile', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'contract-button',
-      component: () => null,
       fields: [
         { key: 'variant', kind: 'prop', contract: {
           shape: {
@@ -123,9 +124,8 @@ describe('schema compiler renderer contract integration', () => {
   });
 
   it('accepts ${expr} for boolean props and normalizes non-boolean runtime results to undefined', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'contract-boolean',
-      component: () => null,
       fields: [{ key: 'disabled', kind: 'prop', valueType: 'boolean' }],
     };
 
@@ -154,9 +154,8 @@ describe('schema compiler renderer contract integration', () => {
   });
 
   it('rejects ordinary string literals for boolean props', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'contract-boolean',
-      component: () => null,
       fields: [{ key: 'disabled', kind: 'prop', valueType: 'boolean' }],
     };
 
@@ -180,9 +179,8 @@ describe('schema compiler renderer contract integration', () => {
   });
 
   it('prefers explicit validation ownerResolution over scopePolicy form fallback', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'owner-precedence',
-      component: () => null,
       scopePolicy: 'form',
       validation: {
         kind: 'container',
@@ -206,9 +204,8 @@ describe('schema compiler renderer contract integration', () => {
   });
 
   it('throws in strict mode when custom field compilation fails', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'custom-compile',
-      component: () => null,
       fields: [
         {
           key: 'config',
@@ -231,9 +228,8 @@ describe('schema compiler renderer contract integration', () => {
   });
 
   it('replaces the node with an explicit failure surface in continueOnError mode', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'custom-compile',
-      component: () => null,
       fields: [
         {
           key: 'config',

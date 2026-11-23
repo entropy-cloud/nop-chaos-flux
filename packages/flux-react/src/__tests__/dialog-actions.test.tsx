@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   env,
@@ -15,7 +16,7 @@ afterEach(() => {
 
 describe('openDialog surface-level actions region', () => {
   it('renders the body region inside the dialog (control)', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -46,7 +47,7 @@ describe('openDialog surface-level actions region', () => {
   });
 
   it('renders buttons authored under args.actions in the dialog footer', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
 
     render(
       <SchemaRenderer

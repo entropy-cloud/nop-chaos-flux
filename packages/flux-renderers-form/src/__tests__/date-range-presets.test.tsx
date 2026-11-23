@@ -4,14 +4,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import type { BaseSchema } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '../index.js';
 import { buttonRenderer, env, formTestHarness } from './form-test-support.js';
 import { resolvePresetEntry, resolveRelativePreset, sanitizePresets } from '../renderers/date/date-presets.js';
 
 const { submitCalls } = formTestHarness;
 
-const allDefinitions = [...formRendererDefinitions, buttonRenderer];
+const allDefinitions = toRendererBindings([...formRendererBindings, buttonRenderer]);
 
 beforeEach(() => {
   resetFluxI18n();

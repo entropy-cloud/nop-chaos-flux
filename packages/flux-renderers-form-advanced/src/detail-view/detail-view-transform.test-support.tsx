@@ -1,8 +1,8 @@
 import React from 'react';
-import type { NodeRuntimeState, RendererDefinition, RuntimeValueState } from '@nop-chaos/flux-core';
-import { useCurrentForm, useScopeSelector } from '@nop-chaos/flux-react';
+import type { NodeRuntimeState, RuntimeValueState } from '@nop-chaos/flux-core';
+import { useCurrentForm, useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
 
-export const detailViewLikeRenderer: RendererDefinition = {
+export const detailViewLikeRenderer: RendererBindingInput  = {
   type: 'detail-view-like',
   component: function DetailViewLike(props: any) {
     const form = useCurrentForm();
@@ -29,7 +29,7 @@ export const detailViewLikeRenderer: RendererDefinition = {
   fields: [{ key: 'viewer', kind: 'region', regionKey: 'viewer' }],
 };
 
-export const importedSummaryProbeRenderer: RendererDefinition = {
+export const importedSummaryProbeRenderer: RendererBindingInput  = {
   type: 'imported-summary-probe',
   component: function ImportedSummaryProbe() {
     const name = useScopeSelector(

@@ -6,18 +6,18 @@ import {
   createSchemaRenderer,
   createDefaultRegistry,
   useScopeSelector,
+  type RendererBindingInput
 } from '@nop-chaos/flux-react';
 import { createActionScope } from '@nop-chaos/flux-runtime';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
-import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createEmptyDocument } from '@nop-chaos/spreadsheet-core';
-import {
-  createSpreadsheetActionProvider,
-  defineSpreadsheetPageSchema,
-  registerSpreadsheetRenderers,
-  SPREADSHEET_MANIFEST_V1,
-  spreadsheetRendererDefinitions,
-} from '../index.js';
+import { createSpreadsheetActionProvider,
+ defineSpreadsheetPageSchema,
+ registerSpreadsheetRenderers,
+ SPREADSHEET_MANIFEST_V1,
+ spreadsheetRendererDefinitions } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { SPREADSHEET_HOST_METHODS } from '../spreadsheet-manifest.js';
 
 const env: RendererEnv = {
@@ -25,7 +25,7 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const actionButtonRenderer: RendererDefinition = {
+const actionButtonRenderer: RendererBindingInput = {
   type: 'action-button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
@@ -43,7 +43,7 @@ function A1ValueProbe() {
   return <span data-testid="a1-value">{a1Value == null ? '' : String(a1Value)}</span>;
 }
 
-const a1ProbeRenderer: RendererDefinition = {
+const a1ProbeRenderer: RendererBindingInput = {
   type: 'a1-value-probe',
   component: A1ValueProbe,
 };
@@ -53,7 +53,7 @@ function ReadOnlyProbe() {
   return <span data-testid="read-only-value">{String(Boolean(isReadOnly))}</span>;
 }
 
-const readOnlyProbeRenderer: RendererDefinition = {
+const readOnlyProbeRenderer: RendererBindingInput = {
   type: 'read-only-probe',
   component: ReadOnlyProbe,
 };
@@ -63,7 +63,7 @@ function TopLevelReadOnlyProbe() {
   return <span data-testid="top-level-read-only-value">{String(Boolean(isReadOnly))}</span>;
 }
 
-const topLevelReadOnlyProbeRenderer: RendererDefinition = {
+const topLevelReadOnlyProbeRenderer: RendererBindingInput = {
   type: 'top-level-read-only-probe',
   component: TopLevelReadOnlyProbe,
 };
@@ -73,7 +73,7 @@ function TopLevelA1ValueProbe() {
   return <span data-testid="top-level-a1-value">{a1Value == null ? '' : String(a1Value)}</span>;
 }
 
-const topLevelA1ProbeRenderer: RendererDefinition = {
+const topLevelA1ProbeRenderer: RendererBindingInput = {
   type: 'top-level-a1-probe',
   component: TopLevelA1ValueProbe,
 };
@@ -87,7 +87,7 @@ function SpreadsheetStatusProbe() {
   );
 }
 
-const pageRenderer: RendererDefinition = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
@@ -146,11 +146,11 @@ describe('spreadsheet-page schema integration', () => {
       ],
     });
 
-    const registry = createDefaultRegistry([
+    const registry = createDefaultRegistry(toRendererBindings([
       actionButtonRenderer,
       a1ProbeRenderer,
       topLevelA1ProbeRenderer,
-    ]);
+    ]));
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -195,12 +195,12 @@ describe('spreadsheet-page schema integration', () => {
       ],
     });
 
-    const registry = createDefaultRegistry([
+    const registry = createDefaultRegistry(toRendererBindings([
       actionButtonRenderer,
       a1ProbeRenderer,
       readOnlyProbeRenderer,
       topLevelReadOnlyProbeRenderer,
-    ]);
+    ]));
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -233,11 +233,11 @@ describe('spreadsheet-page schema integration', () => {
       ],
     } as any;
 
-    const registry = createDefaultRegistry([
+    const registry = createDefaultRegistry(toRendererBindings([
       a1ProbeRenderer,
       readOnlyProbeRenderer,
       topLevelReadOnlyProbeRenderer,
-    ]);
+    ]));
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -287,12 +287,12 @@ describe('spreadsheet-page schema integration', () => {
       ],
     });
 
-    const statusProbeRenderer: RendererDefinition = {
+    const statusProbeRenderer: RendererBindingInput = {
       type: 'spreadsheet-status-probe',
       component: SpreadsheetStatusProbe,
     };
 
-    const registry = createDefaultRegistry([
+    const registry = createDefaultRegistry(toRendererBindings([
       pageRenderer,
       actionButtonRenderer,
       a1ProbeRenderer,
@@ -300,7 +300,7 @@ describe('spreadsheet-page schema integration', () => {
       topLevelReadOnlyProbeRenderer,
       topLevelA1ProbeRenderer,
       statusProbeRenderer,
-    ]);
+    ]));
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -330,7 +330,7 @@ describe('spreadsheet-page schema integration', () => {
       document: sheetDocument,
     });
 
-    const registry = createDefaultRegistry([]);
+    const registry = createDefaultRegistry(toRendererBindings([]));
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -360,12 +360,12 @@ describe('spreadsheet-page schema integration', () => {
       statusPath: 'spreadsheetStatus',
     });
 
-    const statusProbeRenderer: RendererDefinition = {
+    const statusProbeRenderer: RendererBindingInput = {
       type: 'spreadsheet-status-probe',
       component: SpreadsheetStatusProbe,
     };
 
-    const registry = createDefaultRegistry([pageRenderer, statusProbeRenderer]);
+    const registry = createDefaultRegistry(toRendererBindings([pageRenderer, statusProbeRenderer]));
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 

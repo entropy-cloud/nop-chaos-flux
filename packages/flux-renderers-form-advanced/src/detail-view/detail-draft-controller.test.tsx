@@ -1,13 +1,7 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  useAsyncSequencer,
-  buildDetailDraftInitialValues,
-  readDetailDraftValues,
-  useDetailChildValidationContract,
-  useDetailDraftControllerState,
-} from './detail-draft-controller.js';
+import { useAsyncSequencer, buildDetailDraftInitialValues, readDetailDraftValues, useDetailChildValidationContract, useDetailDraftControllerState } from './detail-draft-controller.js';
 
 describe('detail draft controller helpers', () => {
   it('builds initial values from object, scalar, and fallback inputs', () => {

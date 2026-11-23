@@ -49,7 +49,7 @@ export interface ScadaEditorCanvasSchema extends BaseSchema {
   error?: SchemaInput;
   /**
    * 宿主注入的模板存储回调（plan 522 / L5.4，design-template-station.md §5）。
-   * 对象通道（D-1 同型）：fields 注册 kind:'ignored'，renderer 经 raw schema 读取，不经编译期深求值。
+   * 对象通道（D-1 同型）：fields 注册 kind:'raw'，renderer 经 raw schema 读取，不经编译期深求值。
    * 交叉 `SchemaObject` 仅为满足 BaseSchema 的 SchemaValue 索引签名（schema 文档面 JSON 纯净性）——
    * 函数成员由宿主在 schema 字面量中注入，renderer 侧按 `ScadaTemplateStorage` 消费。
    */

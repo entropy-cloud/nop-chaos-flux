@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 
 const mobileState = vi.hoisted(() => ({ isMobile: false }));
@@ -235,7 +236,7 @@ describe('tabs renderer — responsive (M1d)', () => {
 describe('tabs responsive — uses createSchemaRenderer with basicRendererDefinitions only', () => {
   it('tabs swipe marker absent when rendered through raw schema renderer on desktop', () => {
     mobileState.isMobile = false;
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings]));
     render(
       <SchemaRenderer
         schemaUrl="test://basic/tabs-responsive-raw"

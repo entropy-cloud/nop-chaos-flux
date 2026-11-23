@@ -2,9 +2,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
-import { formRendererDefinitions } from './basic-page-layout.test-support.js';
+import { formRendererBindings } from './basic-page-layout.test-support.js';
 
 describe('basicRendererDefinitions tabs behavior', () => {
   afterEach(() => {
@@ -119,7 +120,7 @@ describe('basicRendererDefinitions tabs behavior', () => {
   });
 
   it('keeps nested form values when switching tabs', async () => {
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...formRendererBindings]));
     render(
       <SchemaRenderer
         schemaUrl="test://basic/page-layout-tabs-form-retention"

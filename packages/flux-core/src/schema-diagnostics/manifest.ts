@@ -7,119 +7,48 @@
  * See: docs/architecture/capability-projection-manifest.md
  */
 
-import type { SchemaFieldKind, SchemaFieldRule } from '../types/schema.js';
+import type { ValueShape } from '../value-shape.js';
 
 /**
- * Structural shape types for manifest field and method declarations.
- * These are compiler/tooling shapes, not author-visible Flux primitives.
+ * Unified capability contract (handle-type and namespace-type merged).
+ *
+ * - Handle-type: `id` is the ComponentHandle method name; `method` is absent.
+ * - Namespace-type: `id` is the namespace and `method` the method within it.
  */
-export type FluxValueShapeKind =
-  | 'string'
-  | 'number'
-  | 'boolean'
-  | 'null'
-  | 'object'
-  | 'record'
-  | 'array'
-  | 'union'
-  | 'literal'
-  | 'schema-definition'
-  | 'unknown';
-
-export interface FluxValueShapeBase {
-  kind: FluxValueShapeKind;
-  description?: string;
-}
-
-export interface FluxStringShape extends FluxValueShapeBase {
-  kind: 'string';
-}
-
-export interface FluxNumberShape extends FluxValueShapeBase {
-  kind: 'number';
-}
-
-export interface FluxBooleanShape extends FluxValueShapeBase {
-  kind: 'boolean';
-}
-
-export interface FluxNullShape extends FluxValueShapeBase {
-  kind: 'null';
-}
-
-export interface FluxObjectShape extends FluxValueShapeBase {
-  kind: 'object';
-  fields: Readonly<Record<string, FluxValueShape>>;
-  optional?: readonly string[];
-  unknownKeys?: 'allow' | 'reject';
-}
-
-export interface FluxRecordShape extends FluxValueShapeBase {
-  kind: 'record';
-  value: FluxValueShape;
-}
-
-export interface FluxArrayShape extends FluxValueShapeBase {
-  kind: 'array';
-  item: FluxValueShape;
-}
-
-export interface FluxUnionShape extends FluxValueShapeBase {
-  kind: 'union';
-  anyOf: readonly FluxValueShape[];
-}
-
-export interface FluxLiteralShape extends FluxValueShapeBase {
-  kind: 'literal';
-  value: string | number | boolean | null;
-}
-
-export interface FluxUnknownShape extends FluxValueShapeBase {
-  kind: 'unknown';
+export interface Capability {
+  readonly id: string;
+  readonly method?: string;
+  readonly args?: ValueShape;
+  readonly result?: ValueShape;
+  readonly description?: string;
+  /** Dispatch is safe to retry (host-method metadata carried over from the former HostCapabilityMethod). */
+  readonly idempotent?: boolean;
+  readonly deprecated?: boolean;
 }
 
 /**
- * Inlined nested schema definition shape.
- *
- * Declares the field classification for a nested structure embedded in a
- * renderer prop (dropdown items, select searchSource, crud quickSaveAction,
- * built-in action args, ...). The container form (array.item / record.value /
- * object.fields) decides which element the definition applies to.
- *
- * - `fieldRules` maps keys to the unified {@link import('../types/schema.js').SchemaFieldKind}
- *   vocabulary — string shorthand (kind name) or the full
- *   {@link import('../types/schema.js').SchemaFieldRule} object form carrying
- *   `params`/`isolate`/`regionKey` (and validation constraints).
- * - `actionValue: true` marks the whole prop value as a single ActionSchema
- *   that must be preserved as a template (not expression-evaluated).
- *
- * @see docs/architecture/nested-schema-field-classification.md §3.3
+ * Compile-time binding check between an implemented method list and the
+ * declared capability ids it must cover. Resolves to `true` only when both
+ * directions hold (no implemented-but-undeclared method, no declared-but-
+ * unimplemented capability); otherwise resolves to the offending union which
+ * fails `AssertTrue`. This type-level constraint replaces the retired
+ * `isCapabilityHandleReferenced` source-regex honesty guard.
  */
-export interface FluxSchemaDefinitionShape extends FluxValueShapeBase {
-  kind: 'schema-definition';
-  fieldRules: Readonly<Record<string, SchemaFieldRule | SchemaFieldKind>>;
-  actionValue?: true;
-}
+export type CapabilityBinding<Methods extends string, Declared extends string> = [
+  Exclude<Methods, Declared> | Exclude<Declared, Methods>,
+] extends [never]
+  ? true
+  : Exclude<Methods, Declared> | Exclude<Declared, Methods>;
 
-export type FluxValueShape =
-  | FluxStringShape
-  | FluxNumberShape
-  | FluxBooleanShape
-  | FluxNullShape
-  | FluxObjectShape
-  | FluxRecordShape
-  | FluxArrayShape
-  | FluxUnionShape
-  | FluxLiteralShape
-  | FluxSchemaDefinitionShape
-  | FluxUnknownShape;
+/** Assertion helper: fails to compile unless `T` resolves to `true`. */
+export type AssertTrue<T extends true> = T;
 
 /**
  * Host projection field declaration.
  * Describes a readonly field that schema expressions may read from the host boundary.
  */
 export interface HostProjectionField {
-  schema: FluxValueShape;
+  schema: ValueShape;
   description?: string;
   deprecated?: boolean;
 }
@@ -133,29 +62,12 @@ export interface HostProjectionContract {
 }
 
 /**
- * Host capability method declaration.
- * Describes a namespaced method that schema may dispatch.
+ * Host capability method declaration (consumer view of {@link Capability}).
+ * Describes a namespaced method that schema may dispatch. The envelope
+ * (`HostCapabilityContract.namespace` plus the record key) carries the
+ * capability `id`/`method`, so the member omits them.
  */
-export interface HostCapabilityMethod {
-  args?: FluxValueShape;
-  result?: FluxValueShape;
-  description?: string;
-  idempotent?: boolean;
-  deprecated?: boolean;
-}
-
-/**
- * Shared method contract language used by both host manifests and ordinary renderer metadata.
- *
- * Host manifests keep their own family/version/projection envelope, while ordinary renderers
- * reuse this shape inside renderer-local prop/event/capability metadata.
- */
-export interface CapabilityMethodContract {
-  args?: FluxValueShape;
-  result?: FluxValueShape;
-  description?: string;
-  deprecated?: boolean;
-}
+export type HostCapabilityMethod = Omit<Capability, 'id' | 'method'>;
 
 /**
  * Host capability contract.

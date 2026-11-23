@@ -1,13 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  arrayFieldRendererDefinition,
-  detailFieldRendererDefinition,
-  detailViewRendererDefinition,
-  objectFieldRendererDefinition,
-  variantFieldRendererDefinition,
-} from '../index.js';
+import { arrayFieldRendererDefinition, detailFieldRendererDefinition, detailViewRendererDefinition, objectFieldRendererDefinition, variantFieldRendererDefinition } from '../index.js';
 
 /**
  * C3.2 P1-1/P1-2 guard: every schema-declared prop must be either a universal
@@ -18,7 +12,7 @@ import {
  *
  * Deliberate exceptions:
  * - VariantFieldSchema transformInAction/transformOutAction/validateValueAction:
- *   top-level zero behavior but explicitly registered as `kind: 'ignored'`
+ *   top-level zero behavior but explicitly registered as `kind: 'raw'`
  *   (per-variant declarations own the semantics) — recorded as variant-field
  *   card P3-2.
  * - VariantOption: nested option shape consumed via `propContracts.fieldRules`

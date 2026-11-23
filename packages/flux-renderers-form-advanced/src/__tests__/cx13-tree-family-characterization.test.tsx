@@ -2,10 +2,10 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env, formStateProbeRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -30,16 +30,16 @@ import { installFormAdvancedTestHooks } from '../test-support.js';
 installFormAdvancedTestHooks();
 
 const allFormDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   formStateProbeRenderer,
 ];
 
 afterEach(() => cleanup());
 
 function renderForm(body: Record<string, unknown>[], data: Record<string, unknown> = {}) {
-  const SchemaRenderer = createSchemaRenderer(allFormDefs);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
   return render(
     <SchemaRenderer
       schemaUrl={`test://cx13-tree-family-characterization#${body.map((item) => item.type).join('+')}`}

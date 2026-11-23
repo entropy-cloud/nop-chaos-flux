@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
-import { formRendererDefinitions } from './basic-page-layout.test-support.js';
+import { formRendererBindings } from './basic-page-layout.test-support.js';
 
 // L9 regression anchor: locks the mountOnEnter / unmountOnExit owner lifecycle.
 // (a) mountOnEnter:true → an inactive tab's body is NOT mounted until first
@@ -52,7 +53,7 @@ describe('TabsRenderer — mountOnEnter / unmountOnExit owner lifecycle (L9)', (
   });
 
   it('(b) unmountOnExit cleanly re-initializes the inner owner on re-entry (no accumulation)', async () => {
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...formRendererBindings]));
     render(
       <SchemaRenderer
         schemaUrl="test://tabs/unmountOnExit"

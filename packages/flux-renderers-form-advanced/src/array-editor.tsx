@@ -4,32 +4,22 @@ import type {
   CompiledValidationBehavior,
   FormRuntime,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   RuntimeFieldRegistration,
   ValidationRule,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
-import { useCurrentFormModelGeneration } from '@nop-chaos/flux-react';
+import { useCurrentFormModelGeneration, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Input, cn } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, Trash2Icon } from 'lucide-react';
-import {
-  formFieldRules,
-  getChildFieldUiState,
-  getFieldValidationBehavior,
-  useCompositeChildFieldState,
-  useFormFieldFromProps,
-} from '@nop-chaos/flux-renderers-form';
+import { formFieldRules, getChildFieldUiState, getFieldValidationBehavior, useCompositeChildFieldState, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
 import type { ArrayEditorItem, ArrayEditorSchema } from '@nop-chaos/flux-renderers-form';
 import { FieldHint } from '@nop-chaos/flux-renderers-form';
 import { createNextCompositeItemId } from './composite-field/composite-item-id.js';
-import {
-  COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
-} from './composite-field/composite-editor-capability-contracts.js';
-import {
-  useArrayContainerController,
-  type UseArrayContainerControllerParams,
-} from './composite-field/array-container-controller.js';
+import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
+import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
 
 function ArrayEditorRow(props: {
   item: ArrayEditorItem;
@@ -423,12 +413,12 @@ export function ArrayEditorRenderer(props: RendererComponentProps<ArrayEditorSch
   );
 }
 
-export const arrayEditorRendererDefinition: RegisteredRendererDefinition = {
+export const arrayEditorRendererDefinition: RendererDefinition = {
   type: 'array-editor',
   displayName: 'Array Editor',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: ArrayEditorRenderer,
+  
   wrap: true,
   fields: [
     ...formFieldRules,
@@ -467,3 +457,5 @@ export const arrayEditorRendererDefinition: RegisteredRendererDefinition = {
   },
   frameRootTag: 'div',
 };
+
+export const arrayEditorRendererBinding: RendererBinding = bindComponent(arrayEditorRendererDefinition, ArrayEditorRenderer);

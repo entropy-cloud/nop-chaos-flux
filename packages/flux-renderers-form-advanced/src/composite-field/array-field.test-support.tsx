@@ -1,12 +1,12 @@
 import React from 'react';
-import type { ApiRequestContext, RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
-import { useRenderScope } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { useRenderScope, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 
-export const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+export const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 resetFluxI18n();
 initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
@@ -30,7 +30,7 @@ export function makeCapturingFetcher(submitValues: Record<string, unknown>[]) {
 
 export const formulaCompiler = createFormulaCompiler();
 
-export const buttonRenderer: RegisteredRendererDefinition = {
+export const buttonRenderer: RendererBindingInput  = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
@@ -40,7 +40,7 @@ export const buttonRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-export const arrayItemInstanceProbeRenderer: RegisteredRendererDefinition = {
+export const arrayItemInstanceProbeRenderer: RendererBindingInput  = {
   type: 'array-item-instance-probe',
   component: (props) => (
     <ArrayItemInstanceProbeWithInstancePath instancePath={props.node.instancePath} />

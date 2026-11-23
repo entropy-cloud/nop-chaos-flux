@@ -7,6 +7,7 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, env } from './test-fixtures.js';
 
 describe('createRendererRuntime', () => {
@@ -16,7 +17,7 @@ describe('createRendererRuntime', () => {
       data: { tick: api.headers?.['x-tick'], source: 'first' } as T,
     }));
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([textRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
       env: {
         ...env,
         fetcher: firstFetcher as RendererEnv['fetcher'],

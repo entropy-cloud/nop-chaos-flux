@@ -1,11 +1,11 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { useCurrentForm } from '../hooks.js';
 import { env, formRenderer, pageRenderer, sharedFormulaCompiler } from '../test-support-probes.js';
 
+import { toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -26,7 +26,7 @@ describe('Form owner boundary cleanup', () => {
       component: FormAwareProbe,
     };
 
-    const toggleFormRenderer: RegisteredRendererDefinition = {
+    const toggleFormRenderer: RendererBindingInput = {
       type: 'toggle-form-host',
       component: function ToggleFormHost(props: any) {
         const [showForm, setShowForm] = React.useState(true);
@@ -51,12 +51,7 @@ describe('Form owner boundary cleanup', () => {
       ],
     };
 
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      formAwareProbeRenderer,
-      toggleFormRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, formAwareProbeRenderer, toggleFormRenderer]));
 
     render(
       <SchemaRenderer

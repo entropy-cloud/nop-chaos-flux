@@ -1,16 +1,18 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { WizardRenderer } from './wizard-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 // RM-4 (plan 606) sibling-extraction precedent (process-display-definitions /
 // resizable-renderer-definition): the wizard definition's absorbed contracts
 // pushed `layout-renderer-definitions.ts` past the 710-line lint ceiling.
-export const wizardRendererDefinition: RegisteredRendererDefinition = {
+export const wizardRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+    
     type: 'wizard',
     displayName: 'Wizard',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-layout',
-    component: WizardRenderer,
-    fields: [
+        fields: [
       {
         key: 'steps',
         kind: 'prop',
@@ -21,7 +23,7 @@ export const wizardRendererDefinition: RegisteredRendererDefinition = {
               kind: 'schema-definition',
               fieldRules: {
                 title: {
-                  kind: 'value-or-region',
+                  kind: 'region',
                   regionKey: 'titleRegionKey',
                   params: ['step', 'index', 'key'],
                   isolate: false,
@@ -202,3 +204,5 @@ export const wizardRendererDefinition: RegisteredRendererDefinition = {
       },
     ],
 };
+
+export const wizardRendererBinding: RendererBinding = bindComponent(wizardRendererDefinition, WizardRenderer);

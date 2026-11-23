@@ -1,15 +1,17 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { TabsRenderer } from './tabs.js';
 
-export const tabsRendererDefinition: RegisteredRendererDefinition = {
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+export const tabsRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'tabs',
   displayName: 'Tabs',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
-  component: TabsRenderer,
-  componentCapabilityContracts: [
+    componentCapabilityContracts: [
     {
-      handle: 'setValue',
+      id: 'setValue',
       displayName: 'Set Value',
       description: 'Set the active tab value on the current tabs instance.',
       args: {
@@ -22,13 +24,13 @@ export const tabsRendererDefinition: RegisteredRendererDefinition = {
       result: { kind: 'unknown' },
     },
     {
-      handle: 'getValue',
+      id: 'getValue',
       displayName: 'Get Value',
       description: 'Read the current active tab value.',
       result: { kind: 'string' },
     },
     {
-      handle: 'addTab',
+      id: 'addTab',
       displayName: 'Add Tab',
       description:
         'Insert a tab item (value auto-generated when absent; out-of-range index appends). Refused under controlled items ownership.',
@@ -43,7 +45,7 @@ export const tabsRendererDefinition: RegisteredRendererDefinition = {
       result: { kind: 'unknown' },
     },
     {
-      handle: 'removeTab',
+      id: 'removeTab',
       displayName: 'Remove Tab',
       description:
         'Remove the tab item by value; removing the active tab migrates the active pointer (nearest-right → nearest-left). The last remaining tab is guarded.',
@@ -56,7 +58,7 @@ export const tabsRendererDefinition: RegisteredRendererDefinition = {
       result: { kind: 'unknown' },
     },
     {
-      handle: 'renameTab',
+      id: 'renameTab',
       displayName: 'Rename Tab',
       description: 'Rename the tab item identified by value (blank titles are refused).',
       args: {
@@ -69,7 +71,7 @@ export const tabsRendererDefinition: RegisteredRendererDefinition = {
       result: { kind: 'unknown' },
     },
     {
-      handle: 'moveTab',
+      id: 'moveTab',
       displayName: 'Move Tab',
       description: 'Move the tab item identified by value to a target index (clamped to the collection bounds).',
       args: {
@@ -95,7 +97,8 @@ export const tabsRendererDefinition: RegisteredRendererDefinition = {
             kind: 'schema-definition',
             fieldRules: {
               title: {
-                kind: 'value-or-region',
+                kind: 'region',
+                allowSource: true,
                 regionKey: 'titleRegionKey',
                 params: ['item', 'index', 'key'],
               },
@@ -109,13 +112,13 @@ export const tabsRendererDefinition: RegisteredRendererDefinition = {
                 regionKey: 'toolbarRegionKey',
                 params: ['item', 'index', 'key'],
               },
-              disabled: 'value',
+              disabled: 'prop',
             },
           },
         },
         displayName: 'Items',
         description:
-          'Tab item collection. Each item carries title (value-or-region) / body / toolbar regions plus key/disabled flags.',
+          'Tab item collection. Each item carries title (region) / body / toolbar regions plus key/disabled flags.',
         editorType: 'object-array',
       },
     },
@@ -200,3 +203,5 @@ export const tabsRendererDefinition: RegisteredRendererDefinition = {
     { key: 'onTabMove', kind: 'event' },
   ],
 };
+
+export const tabsRendererBinding: RendererBinding = bindComponent(tabsRendererDefinition, TabsRenderer);

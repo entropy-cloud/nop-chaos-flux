@@ -2,11 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { sanitizeEditorHtml } from '../editor-renderer.js';
-import {
-  DEFAULT_EDITOR_TOOLBAR,
-  resolveToolbarButtons,
-} from '../editor-schemas.js';
-import { editorRendererDefinition } from '../editor-renderer.js';
+import { DEFAULT_EDITOR_TOOLBAR, resolveToolbarButtons } from '../editor-schemas.js';
+import { editorRendererBinding } from '../editor-renderer.js';
 
 beforeEach(() => {
   resetFluxI18n();
@@ -26,7 +23,7 @@ describe('editor renderer definition — label-activation safety (w3d-editor:28 
     // stored marks (stray <strong> on fresh input) and the focus juggling
     // dropped the first typed keystrokes. A div root keeps the toolbar buttons
     // out of label activation semantics.
-    expect(editorRendererDefinition.frameRootTag).toBe('div');
+    expect(editorRendererBinding.definition.frameRootTag).toBe('div');
   });
 });
 

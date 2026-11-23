@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 
 const mobileState = vi.hoisted(() => ({ isMobile: false }));
@@ -15,7 +15,7 @@ vi.mock('@nop-chaos/ui', async (importOriginal) => {
   };
 });
 
-const { formRendererDefinitions } = await import('../index.js');
+const { formRendererBindings } = await import('../index.js');
 const { env } = await import('./form-test-support.js');
 
 beforeEach(() => {
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 function renderSelect(multiple: boolean) {
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
   return render(
     <SchemaRenderer
       schemaUrl="test://select-mobile-multiple-indicator"

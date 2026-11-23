@@ -1,19 +1,14 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import {
-  allRenderers,
-  baseEnv,
-  formulaCompiler,
-  makeCapturingFetcher,
-} from './composite-form-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { allRenderers, baseEnv, formulaCompiler, makeCapturingFetcher } from './composite-form-support.js';
 
 describe('composite form - six-component integration', () => {
   it('renders all six components together and submits when valid', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -127,7 +122,7 @@ describe('composite form - six-component integration', () => {
 
   it('detail-field confirm gating works within combined form', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -188,7 +183,7 @@ describe('composite form - submit supersedes debounced validation', () => {
 
     try {
       const submitValues: Record<string, unknown>[] = [];
-      const SchemaRenderer = createSchemaRenderer(allRenderers);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
       render(
         <SchemaRenderer

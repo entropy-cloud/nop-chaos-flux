@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 
 const mobileState = vi.hoisted(() => ({ isMobile: false }));
 
@@ -14,7 +14,7 @@ vi.mock('@nop-chaos/ui', async (importOriginal) => {
   };
 });
 
-const { formRendererDefinitions } = await import('../index.js');
+const { formRendererBindings } = await import('../index.js');
 const { env } = await import('./form-test-support.js');
 
 beforeEach(() => {
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 function renderSelectForm(body: Record<string, unknown>[]) {
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
   return render(
     <SchemaRenderer
       schemaUrl="test://form/select-readonly-combobox"
@@ -111,7 +111,7 @@ describe('select combobox readOnly visual freeze (CR condition-builder P2-4 shar
   });
 
   it('readOnly select still echoes the raw value in the trigger', () => {
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
     render(
       <SchemaRenderer
         schemaUrl="test://form/select-readonly-echo"

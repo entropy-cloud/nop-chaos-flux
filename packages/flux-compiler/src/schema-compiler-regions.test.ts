@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry, validateRegionParams } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 
 describe('schema-compiler regions', () => {
   it('rejects any $-prefixed region param name', () => {
@@ -12,9 +13,9 @@ describe('schema-compiler regions', () => {
   });
 
   it('rejects any $-prefixed nested fieldRules region param name through the unified pipeline', () => {
-    const tabsFixture: RegisteredRendererDefinition = {
+    const tabsFixture: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'tabs-fixture',
-      component: () => null,
       fields: [{ key: 'items', kind: 'prop', contract: {
           shape: {
             kind: 'array',
@@ -22,7 +23,7 @@ describe('schema-compiler regions', () => {
               kind: 'schema-definition',
               fieldRules: {
                 title: {
-                  kind: 'value-or-region',
+                  kind: 'region',
                   regionKey: 'titleRegionKey',
                   params: ['$item'],
                 },
@@ -32,11 +33,10 @@ describe('schema-compiler regions', () => {
           displayName: 'Items',
         } }],
     };
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
-    const registry = createRendererRegistry([tabsFixture, textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(tabsFixture, () => null), bindComponent(textRenderer, () => null)]));
     const compiler = createSchemaCompiler({
       registry,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),

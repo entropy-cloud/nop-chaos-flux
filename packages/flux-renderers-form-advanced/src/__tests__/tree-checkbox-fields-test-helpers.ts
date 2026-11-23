@@ -1,4 +1,4 @@
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 
-export const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+export const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];

@@ -1,28 +1,28 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { useCurrentValidationScope } from '../hooks.js';
 import { env, pageRenderer } from '../test-support-probes.js';
 
+import { toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 // RM-7 (plan 609): framework-internal raw schema reads migrate to resolved /
 // compiled channels. These pins discriminate the migrated behavior.
 
-const nameProbeRenderer: RegisteredRendererDefinition = {
+const nameProbeRenderer: RendererBindingInput = {
   type: 'rm7-name-probe',
   component: () => null,
-} as unknown as RegisteredRendererDefinition;
+};
 
 function makeSpyProbe(): {
-  spyProbe: RegisteredRendererDefinition;
+  spyProbe: RendererBindingInput;
   notifyCalls: string[];
   capturedOwner: { current: Record<string, unknown> | undefined };
 } {
   const notifyCalls: string[] = [];
   const capturedOwner: { current: Record<string, unknown> | undefined } = { current: undefined };
-  const spyProbe: RegisteredRendererDefinition = {
+  const spyProbe: RendererBindingInput = {
     type: 'rm7-owner-spy-probe',
     component: function Rm7OwnerSpyProbe() {
       const validationOwner = useCurrentValidationScope() as unknown as
@@ -44,14 +44,14 @@ function makeSpyProbe(): {
       }
       return <span data-testid="rm7-owner-spy-probe">probe</span>;
     },
-  } as unknown as RegisteredRendererDefinition;
+  } as unknown as RendererBindingInput;
   return { spyProbe, notifyCalls, capturedOwner };
 }
 
 describe('RM-7 #2 field-name resolved channel', () => {
   it('expression-form name contributes the evaluated result, not the raw expression (red leg)', async () => {
     const { spyProbe, notifyCalls, capturedOwner } = makeSpyProbe();
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, nameProbeRenderer, spyProbe]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, nameProbeRenderer, spyProbe]));
     render(
       <SchemaRenderer
         schemaUrl="test://rm7.json"

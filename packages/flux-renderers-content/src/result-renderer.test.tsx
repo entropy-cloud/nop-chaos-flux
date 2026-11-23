@@ -3,13 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
   resolveRendererEventContracts,
-  type RegisteredRendererDefinition,
   type RendererEnv,
 } from '@nop-chaos/flux-core';
 import React from 'react';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { contentRendererDefinitions } from './content-renderer-definitions.js';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { contentRendererDefinitions, contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
   fetcher: async function <T>() {
@@ -18,18 +17,18 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererBindingInput  = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererBindingInput  = {
   type: 'button',
   component: (props) => (
     <button type="button" data-testid={props.meta.testid ?? undefined} onClick={() => void props.events.onClick?.()}>
@@ -40,7 +39,7 @@ const buttonRenderer: RegisteredRendererDefinition = {
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer, ...contentRendererDefinitions]);
+  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, ...contentRendererBindings]));
 }
 
 const formulaCompiler = createFormulaCompiler();

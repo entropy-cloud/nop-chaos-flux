@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
 /**
@@ -15,11 +16,11 @@ import { env, formStateProbeRenderer } from './form-test-support.js';
  *
  * 冻结范围与主契约文件一致，见该文件头部说明。
  */
-const SchemaRenderer = createSchemaRenderer([
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+  ...basicRendererBindings,
+  ...formRendererBindings,
   formStateProbeRenderer,
-]);
+]));
 const formulaCompiler = createFormulaCompiler();
 
 afterEach(() => cleanup());

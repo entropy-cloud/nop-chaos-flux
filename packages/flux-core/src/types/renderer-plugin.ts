@@ -1,7 +1,7 @@
 import type { ActionContext, ActionSchema } from './actions.js';
 import type { ErrorMonitorPayload } from './renderer-api.js';
 import type { CompiledTemplate } from './node-identity.js';
-import type { RendererDefinitionShape } from './renderer-definition-types.js';
+import type { RendererDefinition } from './renderer-definition-types.js';
 import type { BaseSchema, SchemaInput } from './schema.js';
 
 export interface RendererPlugin {
@@ -9,7 +9,7 @@ export interface RendererPlugin {
   priority?: number;
   beforeCompile?(schema: SchemaInput): SchemaInput;
   afterCompile?(template: CompiledTemplate): CompiledTemplate;
-  wrapComponent?<S extends BaseSchema>(definition: RendererDefinitionShape<S>): RendererDefinitionShape<S>;
+  wrapComponent?<S extends BaseSchema>(definition: RendererDefinition<S>): RendererDefinition<S>;
   beforeAction?(action: ActionSchema, ctx: ActionContext): ActionSchema | Promise<ActionSchema>;
   afterAction?(outcome: ActionOutcome): void;
   onRender?(span: RenderSpan): void;

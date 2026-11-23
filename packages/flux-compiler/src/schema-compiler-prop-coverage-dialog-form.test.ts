@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import {
   compileNode,
   createCompiler,
   dialogRenderer,
   drawerRenderer,
   formRenderer,
-  noop,
-} from './schema-compiler-prop-coverage.test-support.js';
+  } from './schema-compiler-prop-coverage.test-support.js';
 
 describe('schema property coverage - dialog', () => {
-  const textRenderer: RegisteredRendererDefinition = {
+  const textRenderer: RendererDefinition = {
     type: 'text',
-    component: noop,
     fields: [{ key: 'text', kind: 'prop' }],
   };
   const compiler = createCompiler(dialogRenderer, textRenderer);
@@ -65,9 +63,8 @@ describe('schema property coverage - dialog', () => {
 });
 
 describe('schema property coverage - drawer', () => {
-  const textRenderer: RegisteredRendererDefinition = {
+  const textRenderer: RendererDefinition = {
     type: 'text',
-    component: noop,
     fields: [{ key: 'text', kind: 'prop' }],
   };
   const compiler = createCompiler(drawerRenderer, textRenderer);

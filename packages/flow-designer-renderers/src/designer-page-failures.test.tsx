@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { flowDesignerRendererDefinitions } from './index.js';
+import { flowDesignerRendererBindings } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   basicTestRendererDefinitions,
   createRendererEnv,
@@ -29,11 +30,11 @@ describe('designer-page failure paths', () => {
       ),
       fields: [{ key: 'onClick', kind: 'event' }],
     } as RendererDefinition;
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...basicTestRendererDefinitions,
-      ...flowDesignerRendererDefinitions,
+      ...flowDesignerRendererBindings,
       actionButtonRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -101,12 +102,12 @@ describe('designer-page failure paths', () => {
       type: 'create-dialog-body-probe',
       component: () => <span>Create dialog body</span>,
     } as RendererDefinition;
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...basicTestRendererDefinitions,
-      ...flowDesignerRendererDefinitions,
+      ...flowDesignerRendererBindings,
       actionButtonRenderer,
       createDialogBodyRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

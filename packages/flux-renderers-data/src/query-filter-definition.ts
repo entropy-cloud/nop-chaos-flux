@@ -1,9 +1,11 @@
-import type { ActionSchema, RegisteredRendererDefinition, RendererAuthoringTransformContext, BaseSchema } from '@nop-chaos/flux-core';
+import type { ActionSchema, RendererDefinition, RendererAuthoringTransformContext, BaseSchema } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import { QueryFilterRenderer } from './query-filter.js';
 import type { QueryFilterSchema } from './schemas.js';
 import { buildEmbeddedQueryFormCarrier } from './query-form-carrier.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 function createQueryFilterFormId(nodeId: unknown, path: string): string {
   if (typeof nodeId === 'string' && nodeId.length > 0) {
     return `${nodeId}-filter-form`;
@@ -71,14 +73,14 @@ export function transformQueryFilterAuthoringSchema(
   return { ...schema, filterForm: form };
 }
 
-export const queryFilterRendererDefinition: RegisteredRendererDefinition = {
+export const queryFilterRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'query-filter',
   displayName: 'Query Filter',
   category: 'data',
   sourcePackage: '@nop-chaos/flux-renderers-data',
   authoringTransform: transformQueryFilterAuthoringSchema,
-  component: QueryFilterRenderer,
-  fields: [
+    fields: [
     {
       key: 'body',
       kind: 'prop',
@@ -150,3 +152,5 @@ export const queryFilterRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const queryFilterRendererBinding: RendererBinding = bindComponent(queryFilterRendererDefinition, QueryFilterRenderer);

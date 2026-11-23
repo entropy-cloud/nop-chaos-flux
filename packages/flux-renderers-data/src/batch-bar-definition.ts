@@ -1,12 +1,14 @@
 import type {
   BaseSchema,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   RendererSchemaValidationContext,
 } from '@nop-chaos/flux-core';
 import { toJsonPointer } from '@nop-chaos/flux-core';
 import { BatchBarRenderer } from './batch-bar.js';
 import type { BatchBarSchema } from './schemas.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 export function validateBatchBarSchema(context: RendererSchemaValidationContext<BaseSchema>) {
   if (context.schema.type !== 'batch-bar') {
     return;
@@ -55,14 +57,14 @@ export function validateBatchBarSchema(context: RendererSchemaValidationContext<
   }
 }
 
-export const batchBarRendererDefinition: RegisteredRendererDefinition = {
+export const batchBarRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'batch-bar',
   displayName: 'Batch Bar',
   category: 'data',
   sourcePackage: '@nop-chaos/flux-renderers-data',
   schemaValidator: validateBatchBarSchema,
-  component: BatchBarRenderer,
-  fields: [
+    fields: [
     {
       key: 'selectionPath',
       kind: 'prop',
@@ -111,3 +113,5 @@ export const batchBarRendererDefinition: RegisteredRendererDefinition = {
     { key: 'actions', kind: 'region' },
   ],
 };
+
+export const batchBarRendererBinding: RendererBinding = bindComponent(batchBarRendererDefinition, BatchBarRenderer);

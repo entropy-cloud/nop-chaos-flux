@@ -1,8 +1,5 @@
-import type {
-  CapabilityMethodContract,
-  FluxValueShape,
-  RendererHostContract,
-} from '../schema-diagnostics/index.js';
+import type { Capability, RendererHostContract } from '../schema-diagnostics/index.js';
+import type { ValueShape } from '../value-shape.js';
 import type { BaseSchema, SchemaFieldRule, ScopePolicy } from './schema.js';
 import type { SymbolInfo } from './compilation.js';
 import type {
@@ -20,15 +17,8 @@ export type RendererClass =
   | 'flux-owner-renderer'
   | 'domain-host-renderer';
 
-/**
- * @deprecated Transitional alias for `RendererClass` (RM-1, plan 603).
- * Migrate imports to `RendererClass`; removal tracked by the renderer
- * metamodel roadmap follow-up.
- */
-export type RendererRendererClass = RendererClass;
-
 export interface RendererPropContract {
-  shape: FluxValueShape;
+  shape: ValueShape;
   displayName: string;
   description?: string;
   editorType?: string;
@@ -50,20 +40,20 @@ export interface RendererPropContract {
  * `resolveRendererPropContracts` at authoring/validation time.
  */
 export interface RendererFieldContract {
-  shape: FluxValueShape;
+  shape: ValueShape;
   displayName?: string;
   description?: string;
   editorType?: string;
   defaultValue?: unknown;
   required?: boolean;
-  payload?: FluxValueShape;
+  payload?: ValueShape;
 }
 
 /**
  * Event-entry contract carrier (RM-5, plan 607): a `fields` entry with
  * `kind: 'event'` may carry its authoring metadata inline via `contract` —
  * the single-source replacement for the removed
- * `RendererDefinitionShape.eventContracts` record. Read through
+ * `RendererDefinition.fields` entry record. Read through
  * `resolveRendererEventContracts`; never materialized into `TemplateNode`.
  * Unlike `RendererFieldContract` (prop entries) it carries no `shape` member:
  * the payload shape lives in `payload`.
@@ -71,17 +61,16 @@ export interface RendererFieldContract {
 export interface RendererEventFieldContract {
   displayName?: string;
   description?: string;
-  payload?: FluxValueShape;
+  payload?: ValueShape;
 }
 
 export interface RendererEventContract {
   displayName: string;
   description?: string;
-  payload?: FluxValueShape;
+  payload?: ValueShape;
 }
 
-export interface RendererCapabilityContract extends CapabilityMethodContract {
-  handle: string;
+export interface RendererCapabilityContract extends Capability {
   displayName: string;
 }
 
@@ -96,7 +85,7 @@ export interface RendererCompilationDefinition {
 
 export interface ValidationCollectContext<S extends BaseSchema = BaseSchema> {
   schema: S;
-  renderer: RendererDefinitionShape<S>;
+  renderer: RendererDefinition<S>;
   path: string;
   fieldPathPrefix?: string;
 }
@@ -111,7 +100,17 @@ export interface ValidationContributor<S extends BaseSchema = BaseSchema> {
   getChildFieldPathPrefix?(schema: S, ctx: ValidationCollectContext<S>): string | false | undefined;
 }
 
-export interface RendererDefinitionShape<S extends BaseSchema = BaseSchema> {
+/**
+ * JSON-semantic renderer declaration. Lives in core and knows nothing about
+ * React: it names the schema slots, field rules and contracts a renderer
+ * accepts. The component lives in its `RendererBinding` counterpart
+ * (`@nop-chaos/flux-react`) — exactly one layer knows React.
+ *
+ * M1a (plan 2026-11-22-mmr-m1a-metamodel-core-plan) merged the former
+ * `RendererDefinitionShape` / `RendererDefinition` pair into this single
+ * declaration type.
+ */
+export interface RendererDefinition<S extends BaseSchema = BaseSchema> {
   type: S['type'];
   displayName?: string;
   icon?: string;
@@ -120,9 +119,22 @@ export interface RendererDefinitionShape<S extends BaseSchema = BaseSchema> {
   rendererClass?: RendererClass;
   rendererTraits?: readonly string[];
   componentCapabilityContracts?: readonly RendererCapabilityContract[];
-  injectedLocals?: Readonly<Record<string, Omit<SymbolInfo, 'name'> & { shape?: FluxValueShape }>>;
+  injectedLocals?: Readonly<Record<string, Omit<SymbolInfo, 'name'> & { shape?: ValueShape }>>;
   sourcePackage?: string;
   fields?: readonly SchemaFieldRule[];
+  /**
+   * Whether the renderer's prop model is a closed set (M1a, roadmap §3 M1):
+   * unknown bare properties emit `unknown-property` diagnostics (gated by
+   * strictMode / unknownBarePropertyPolicy / data- prefix). Replaces the
+   * derived `hasClosedPropModel`; declarations must state it explicitly.
+   */
+  unknownPropPolicy?: 'open' | 'closed';
+  /**
+   * Slot-declaration form (roadmap §2.2) — M1b's migration target. M1a keeps
+   * `fields` as the compiler-consumed carrier; this placeholder exists so the
+   * Phase 5 spike's Record-completeness probe types attach to definitions.
+   */
+  slots?: Readonly<Record<string, import('./schema.js').Slot>>;
   authoringTransform?: (context: RendererAuthoringTransformContextLike<S>) => S;
   schemaValidator?: (context: RendererSchemaValidationContextLike<S>) => void;
   scopePolicy?: ScopePolicy;

@@ -1,10 +1,10 @@
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLayoutSchemaRenderer, env, formulaCompiler } from './test-support.js';
-import { resizableRendererDefinition } from './resizable-renderer-definition.js';
+import { resizableRendererBinding } from './resizable-renderer-definition.js';
 import { createResizablePanelCapabilities, normalizePersistedSizes } from './resizable-renderer.js';
 
-const SchemaRenderer = createLayoutSchemaRenderer([resizableRendererDefinition]);
+const SchemaRenderer = createLayoutSchemaRenderer([resizableRendererBinding]);
 
 afterEach(cleanup);
 

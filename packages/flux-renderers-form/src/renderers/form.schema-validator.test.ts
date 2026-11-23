@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinition } from './form-definition.js';
+import { formRendererBinding } from './form-definition.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 describe('form schemaValidator', () => {
   const compiler = createSchemaCompiler({
-    registry: createRendererRegistry([formRendererDefinition]),
+    registry: installBindings(createRendererRegistry(), [formRendererBinding]),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
 

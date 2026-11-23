@@ -1,7 +1,7 @@
 import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { mobileRendererDefinitions } from './mobile-renderer-definitions.js';
+import { mobileRendererBindings, mobileRendererDefinitions } from './mobile-renderer-definitions.js';
 import { createMockRendererProps } from './test-support.js';
 import type { CountdownSchema, NoticeBarSchema } from './schemas.js';
 
@@ -21,9 +21,10 @@ describe('mobileRendererDefinitions', () => {
     }
   });
 
-  it('every definition has a component', () => {
-    for (const def of mobileRendererDefinitions) {
-      expect(typeof def.component).toBe('function');
+  it('every binding pairs its definition with a component', () => {
+    for (const binding of mobileRendererBindings) {
+      expect(binding.definition.type).toBeTruthy();
+      expect(typeof binding.component).toBe('function');
     }
   });
 
@@ -52,7 +53,7 @@ describe('mobileRendererDefinitions', () => {
       schema: { type: 'countdown' },
       props: { time: 5_000, format: 'ss' },
     });
-    const Comp = countdown?.component as React.ComponentType<typeof props>;
+    const Comp = mobileRendererBindings.find((b) => b.definition.type === 'countdown')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     expect(view.container.querySelector('[data-slot="countdown"]')).toBeTruthy();
   });
@@ -64,7 +65,7 @@ describe('mobileRendererDefinitions', () => {
       schema: { type: 'notice-bar' },
       props: { text: 'Hello' },
     });
-    const Comp = noticeBar?.component as React.ComponentType<typeof props>;
+    const Comp = mobileRendererBindings.find((b) => b.definition.type === 'notice-bar')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
     expect(view.container.querySelector('[data-slot="notice-bar"]')?.getAttribute('data-variant')).toBe(
       'info',

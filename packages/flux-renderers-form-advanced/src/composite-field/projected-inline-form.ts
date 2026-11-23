@@ -1,8 +1,5 @@
 import type { FormRuntime, FormStoreApi, FormStoreState } from '@nop-chaos/flux-core';
-import {
-  createProjectedFormRuntime,
-  createProjectedFormStore,
-} from '../detail-view/projected-form-runtime.js';
+import { createProjectedFormRuntime, createProjectedFormStore } from '../detail-view/projected-form-runtime.js';
 
 interface CreateProjectedInlineFormOptions {
   parentForm: FormRuntime;

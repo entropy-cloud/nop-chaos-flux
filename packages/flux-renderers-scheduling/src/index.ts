@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { schedulingRendererDefinitions } from './scheduling-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { schedulingRendererBindings } from './scheduling-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export type {
   GanttSchema,
   GanttResource,
@@ -20,5 +21,5 @@ export type {
 export type { SchedulingRendererSchema } from './scheduling-renderer-definitions.js';
 
 export function registerSchedulingRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, schedulingRendererDefinitions);
+  return installBindings(registry, schedulingRendererBindings);
 }

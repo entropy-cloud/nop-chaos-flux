@@ -16,7 +16,7 @@ vi.mock('../../flux-renderers-data/src/echarts-setup.js', () => ({
   },
 }));
 
-import { echartsRendererDefinition } from '@nop-chaos/flux-renderers-data';
+import { echartsRendererBinding } from '@nop-chaos/flux-renderers-data';
 import { createDashboardSchemaRenderer, env, formulaCompiler } from './test-support.js';
 
 beforeEach(() => {
@@ -31,7 +31,7 @@ afterEach(() => {
 
 describe('dashboard echarts panel degradation isolation', () => {
   it('degrades only the echarts panel to the error placeholder while sibling panels keep rendering', async () => {
-    const SchemaRenderer = createDashboardSchemaRenderer([echartsRendererDefinition]);
+    const SchemaRenderer = createDashboardSchemaRenderer([echartsRendererBinding]);
     render(
       <SchemaRenderer
         schemaUrl="test://dashboard/echarts-panel-failure"

@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { basicRendererDefinitions } from './basic-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { basicRendererBindings } from './basic-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export * from './schemas.js';
 export { PageRenderer } from './page.js';
 export { ContainerRenderer } from './container.js';
@@ -19,10 +20,10 @@ export { FragmentRenderer } from './fragment.js';
 export { LoopRenderer } from './loop.js';
 export { RecurseRenderer } from './recurse.js';
 export { ScopeDebugRenderer } from './scope-debug.js';
-export { basicRendererDefinitions } from './basic-renderer-definitions.js';
+export { basicRendererBindings, basicRendererDefinitions } from './basic-renderer-definitions.js';
 export { copyToClipboard } from './copy-to-clipboard.js';
 export type { CopyToClipboardResult } from './copy-to-clipboard.js';
 
 export function registerBasicRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, basicRendererDefinitions);
+  return installBindings(registry, basicRendererBindings);
 }

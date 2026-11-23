@@ -5,17 +5,8 @@ import { Spinner } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { resolveSourceErrorRefs, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
 import type { InputTreeSchema, TreeSelectSchema } from '@nop-chaos/flux-renderers-form';
-import {
-  buildTreeOptionMetaList,
-  getTreeOptionConfig,
-  type TreeOptionMeta,
-} from './tree-options.js';
-import {
-  getSourceErrorMessage,
-  isMultipleMode,
-  useTreeLazyChildren,
-  useTreeRemoteSearch,
-} from './tree-control-controllers.js';
+import { buildTreeOptionMetaList, getTreeOptionConfig, type TreeOptionMeta } from './tree-options.js';
+import { getSourceErrorMessage, isMultipleMode, useTreeLazyChildren, useTreeRemoteSearch } from './tree-control-controllers.js';
 import { TreeOptionList } from './tree-option-list.js';
 
 /**

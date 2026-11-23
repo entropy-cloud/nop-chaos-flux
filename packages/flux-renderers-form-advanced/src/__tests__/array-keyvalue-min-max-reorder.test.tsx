@@ -2,20 +2,15 @@ import React from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import {
-  buttonRenderer,
-  env,
-  formStateProbeRenderer,
-  submitCalls,
-} from '../test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { buttonRenderer, env, formStateProbeRenderer, submitCalls } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 beforeEach(() => {
   cleanup();
@@ -27,7 +22,7 @@ function resolveArrayValues(testId: string): Array<{ id?: string; value?: string
 
 describe('array-editor minItems / maxItems / reorder', () => {
   it('disables remove buttons when at minItems (minitems-remove)', () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://array-editor-minitems-remove"
@@ -62,7 +57,7 @@ describe('array-editor minItems / maxItems / reorder', () => {
   });
 
   it('disables add button when at maxItems (maxitems-reached)', () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://array-editor-maxitems-reached"
@@ -95,7 +90,7 @@ describe('array-editor minItems / maxItems / reorder', () => {
   });
 
   it('falls back to minItems=1 and no maxItems by default (no regression)', () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://array-editor-default"
@@ -127,11 +122,11 @@ describe('array-editor minItems / maxItems / reorder', () => {
   });
 
   it('moves an item up via moveValue (reorder) and disables move-up on the first row (move-first-row)', async () => {
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       buttonRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
     render(
       <SchemaRenderer
         schemaUrl="test://array-editor-move-up"
@@ -176,11 +171,11 @@ describe('array-editor minItems / maxItems / reorder', () => {
   });
 
   it('moves an item down via moveValue and disables move-down on the last row', async () => {
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       buttonRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
     render(
       <SchemaRenderer
         schemaUrl="test://array-editor-move-down"
@@ -225,7 +220,7 @@ describe('array-editor minItems / maxItems / reorder', () => {
   });
 
   it('reorders via scope.update when no form runtime is present (movevalue-scope-fallback)', async () => {
-    const PlainScopeSchemaRenderer = createSchemaRenderer(allFormDefs);
+    const PlainScopeSchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <PlainScopeSchemaRenderer
@@ -262,7 +257,7 @@ describe('array-editor minItems / maxItems / reorder', () => {
 
 describe('key-value minItems / maxItems / reorder', () => {
   it('disables remove buttons when at minItems (minitems-remove)', () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://key-value-minitems-remove"
@@ -296,7 +291,7 @@ describe('key-value minItems / maxItems / reorder', () => {
   });
 
   it('disables add button when at maxItems (maxitems-reached)', () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://key-value-maxitems-reached"
@@ -328,11 +323,11 @@ describe('key-value minItems / maxItems / reorder', () => {
   });
 
   it('moves an entry up via moveValue and disables move-up on the first row', async () => {
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       buttonRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
     render(
       <SchemaRenderer
         schemaUrl="test://key-value-move-up"
@@ -375,11 +370,11 @@ describe('key-value minItems / maxItems / reorder', () => {
   });
 
   it('moves an entry down via moveValue and disables move-down on the last row', async () => {
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       buttonRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
     render(
       <SchemaRenderer
         schemaUrl="test://key-value-move-down"
@@ -422,7 +417,7 @@ describe('key-value minItems / maxItems / reorder', () => {
   });
 
   it('submit still captures reordered values', async () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://key-value-submit-reordered"
@@ -474,7 +469,7 @@ describe('key-value minItems / maxItems / reorder', () => {
   });
 
   it('reorders via scope.update when no form runtime is present (movevalue-scope-fallback)', async () => {
-    const PlainScopeSchemaRenderer = createSchemaRenderer(allFormDefs);
+    const PlainScopeSchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
     render(
       <PlainScopeSchemaRenderer

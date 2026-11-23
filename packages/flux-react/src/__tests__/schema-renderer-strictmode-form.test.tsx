@@ -14,6 +14,7 @@ import {
 } from '../test-support-core.js';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 function RegionBindingsHost(props: RendererComponentProps) {
   return (
     <section>
@@ -33,7 +34,7 @@ const regionBindingsHostRenderer = {
 
 describe('SchemaRenderer form behavior in StrictMode', () => {
   it('keeps form inputs writable after StrictMode remount simulation', async () => {
-    const SchemaRenderer = createSchemaRenderer([formRenderer, probeInputRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([formRenderer, probeInputRenderer]));
 
     render(
       <React.StrictMode>
@@ -65,7 +66,7 @@ describe('SchemaRenderer form behavior in StrictMode', () => {
   });
 
   it('commits fragment-scoped region content under StrictMode', async () => {
-    const SchemaRenderer = createSchemaRenderer([textRenderer, regionBindingsHostRenderer as any]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer, regionBindingsHostRenderer as any]));
 
     render(
       <React.StrictMode>
@@ -92,7 +93,7 @@ describe('SchemaRenderer form behavior in StrictMode', () => {
   });
 
   it('keeps fragment body rendering when using a prebuilt registry', async () => {
-    const registry = createDefaultRegistry([pageRenderer, textRenderer, fragmentRenderer]);
+    const registry = createDefaultRegistry(toRendererBindings([pageRenderer, textRenderer, fragmentRenderer]));
     const SchemaRenderer = createSchemaRenderer();
 
     render(

@@ -1,6 +1,6 @@
 import {
   createRendererRegistry,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
@@ -10,7 +10,7 @@ const tableColumnsShape = {
   item: {
     kind: 'schema-definition' as const,
     fieldRules: {
-      label: { kind: 'value-or-region' as const, regionKey: 'labelRegionKey' },
+        label: { kind: 'region' as const, regionKey: 'labelRegionKey' },
       buttons: {
         kind: 'region' as const,
         regionKey: 'buttonsRegionKey',
@@ -32,9 +32,9 @@ const tableColumnsShape = {
   },
 };
 
-export const tableRenderer: RegisteredRendererDefinition = {
+export const tableRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'table',
-  component: () => null,
   fields: [
     { key: 'onRowClick', kind: 'event' },
     { key: 'onSortChange', kind: 'event' },
@@ -42,8 +42,8 @@ export const tableRenderer: RegisteredRendererDefinition = {
     { key: 'onPageChange', kind: 'event' },
     { key: 'onSelectionChange', kind: 'event' },
     { key: 'onRefresh', kind: 'event' },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
-    { key: 'loadingContent', kind: 'value-or-region', regionKey: 'loading' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
+    { key: 'loadingContent', kind: 'region', valueFallback: true, regionKey: 'loading' },
     {
       key: 'columns',
       kind: 'prop',
@@ -55,9 +55,9 @@ export const tableRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const crudRenderer: RegisteredRendererDefinition = {
+export const crudRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'crud',
-  component: () => null,
   rendererClass: 'flux-owner-renderer',
   rendererTraits: ['semantic-owner', 'composite'],
   fields: [
@@ -65,7 +65,7 @@ export const crudRenderer: RegisteredRendererDefinition = {
     { key: 'toolbar', kind: 'region' },
     { key: 'listActions', kind: 'region' },
     { key: 'footerToolbar', kind: 'region' },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     { key: 'onRowClick', kind: 'event' },
     { key: 'onSelectionChange', kind: 'event' },
     { key: 'onRefresh', kind: 'event' },
@@ -80,54 +80,47 @@ export const crudRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const dataSourceRenderer: RegisteredRendererDefinition = {
+export const dataSourceRenderer: RendererDefinition = {
   type: 'data-source',
-  component: () => null,
   compilation: {
     artifacts: ['data-source'],
   },
 };
 
-export const localDataRendererDefinitions: RegisteredRendererDefinition[] = [
+export const localDataRendererDefinitions: RendererDefinition[] = [
   tableRenderer,
   crudRenderer,
   dataSourceRenderer,
 ];
 
-export const textRenderer: RegisteredRendererDefinition = {
+export const textRenderer: RendererDefinition = {
   type: 'text',
-  component: () => null,
 };
 
-export const pageRenderer: RegisteredRendererDefinition = {
+export const pageRenderer: RendererDefinition = {
   type: 'page',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-export const cardRenderer: RegisteredRendererDefinition = {
+export const cardRenderer: RendererDefinition = {
   type: 'card',
-  component: () => null,
   fields: [
-    { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
     { key: 'body', kind: 'region', regionKey: 'body' },
   ],
 };
 
-export const actionButtonRenderer: RegisteredRendererDefinition = {
+export const actionButtonRenderer: RendererDefinition = {
   type: 'action-button',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-export const importHostRenderer: RegisteredRendererDefinition = {
+export const importHostRenderer: RendererDefinition = {
   type: 'import-host',
-  component: () => null,
 };
 
-export const formRenderer: RegisteredRendererDefinition = {
+export const formRenderer: RendererDefinition = {
   type: 'form',
-  component: () => null,
   fields: [
     { key: 'body', kind: 'region', regionKey: 'body' },
     { key: 'actions', kind: 'region', regionKey: 'actions' },
@@ -141,9 +134,8 @@ export const formRenderer: RegisteredRendererDefinition = {
   },
 };
 
-export const inputRenderer: RegisteredRendererDefinition = {
+export const inputRenderer: RendererDefinition = {
   type: 'input-text',
-  component: () => null,
   validation: {
     kind: 'field',
     getFieldPath(schema) {
@@ -155,7 +147,7 @@ export const inputRenderer: RegisteredRendererDefinition = {
   },
 };
 
-export function createTestCompiler(definitions: RegisteredRendererDefinition[]) {
+export function createTestCompiler(definitions: RendererDefinition[]) {
   const registry = createRendererRegistry(definitions);
   return createSchemaCompiler({
     registry,

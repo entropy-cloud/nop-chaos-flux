@@ -3,18 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, scopeStateProbeRenderer } from './form-test-support.js';
 
 describe('formRendererDefinitions - valuesPath and data expressions', () => {
   it('publishes initial form values through valuesPath to the parent scope', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -51,11 +52,11 @@ describe('formRendererDefinitions - valuesPath and data expressions', () => {
 
   it('publishes live form value edits through valuesPath to the parent scope', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -100,11 +101,11 @@ describe('formRendererDefinitions - valuesPath and data expressions', () => {
 
   it('reroutes dynamic publication paths by clearing the old targets and publishing to the new targets', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

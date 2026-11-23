@@ -2,25 +2,20 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import {
-  buttonRenderer,
-  env,
-  formStateProbeRenderer,
-  submitCalls,
-} from '../test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { buttonRenderer, env, formStateProbeRenderer, submitCalls } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
-describe('formRendererDefinitions - array and key-value validation', () => {
+describe('formRendererBindings - array and key-value validation', () => {
   it('supports array-level minItems validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -68,7 +63,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('supports array-level maxItems validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -115,11 +110,11 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('preserves remaining array-editor values after removing a middle item', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       buttonRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -187,7 +182,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('supports aggregate atLeastOneFilled validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -237,7 +232,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('associates array-editor child errors with the input', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -273,7 +268,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('does not publish parent array validation on change when validateOn is submit', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -310,7 +305,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('associates key-value child errors with the matching inputs', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -345,7 +340,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('supports aggregate allOrNone validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -398,7 +393,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('clears stale child errors after removing a composite array row', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -439,7 +434,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('supports aggregate uniqueBy validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -491,11 +486,11 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('removes the middle key-value row and preserves the remaining entries', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       ...allFormDefs,
       buttonRenderer,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -573,7 +568,7 @@ describe('formRendererDefinitions - array and key-value validation', () => {
 
   it('supports key-value uniqueKeys shorthand through compiled validation', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer

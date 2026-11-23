@@ -2,13 +2,9 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { allFormDefs } from './form-tree-checkbox-fields.shared.js';
-import {
-  buttonRenderer,
-  env,
-  submitCalls,
-} from '../test-support.js';
+import { buttonRenderer, env, submitCalls } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -16,7 +12,7 @@ installFormAdvancedTestHooks();
 describe('input-tree enableNodePath — TR7', () => {
   it('emits value path string when enableNodePath is true (single select)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -61,7 +57,7 @@ describe('input-tree enableNodePath — TR7', () => {
 
   it('emits path strings for multi-select when enableNodePath is true (checkbox mode)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -112,7 +108,7 @@ describe('input-tree enableNodePath — TR7', () => {
 
   it('emits value path for single root-level node', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -158,7 +154,7 @@ describe('input-tree enableNodePath — TR7', () => {
 
   it('uses pathSeparator in tree-select schema', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -197,7 +193,7 @@ describe('input-tree enableNodePath — TR7', () => {
 
   it('P1-2: custom pathSeparator joins path segments for nested nodes (input-tree)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer

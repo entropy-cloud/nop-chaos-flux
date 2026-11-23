@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { WheelPickerRenderer } from './wheel-picker.js';
 import { WheelDatePickerRenderer } from './wheel-date-picker.js';
 import { WheelTimePickerRenderer } from './wheel-time-picker.js';
@@ -10,21 +10,22 @@ import { ImageViewerRenderer } from './image-viewer.js';
 import { IndexBarRenderer } from './index-bar.js';
 import { NumberKeyboardRenderer } from './number-keyboard.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * M7 wheel family + M8 bottom-panel renderer definitions (plan 665/666).
  * Split out of mobile-renderer-definitions.ts to stay under the file-size
  * lint cap; the main file spreads this array into the single registration
  * surface.
  */
-export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const extendedMobileRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'number-keyboard',
     displayName: 'Number Keyboard',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'number-keyboard' },
-    component: NumberKeyboardRenderer,
-    fields: [
+        fields: [
       {
         key: 'open',
         kind: 'prop',
@@ -97,15 +98,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, NumberKeyboardRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'index-bar',
     displayName: 'Index Bar',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'index-bar', items: [] },
-    component: IndexBarRenderer,
-    fields: [
+        fields: [
       { key: 'items', kind: 'prop' },
       { key: 'targetSelector', kind: 'prop' },
       {
@@ -132,15 +133,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, IndexBarRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'image-viewer',
     displayName: 'Image Viewer',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'image-viewer', images: [] },
-    component: ImageViewerRenderer,
-    fields: [
+        fields: [
       { key: 'images', kind: 'prop' },
       {
         key: 'open',
@@ -186,15 +187,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, ImageViewerRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'wheel-picker',
     displayName: 'Wheel Picker',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'wheel-picker', columns: [] },
-    component: WheelPickerRenderer,
-    fields: [
+        fields: [
       { key: 'label', kind: 'prop' },
       { key: 'name', kind: 'prop' },
       { key: 'columns', kind: 'prop' },
@@ -241,15 +242,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, WheelPickerRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'wheel-date-picker',
     displayName: 'Wheel Date Picker',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'wheel-date-picker' },
-    component: WheelDatePickerRenderer,
-    fields: [
+        fields: [
       { key: 'label', kind: 'prop' },
       { key: 'name', kind: 'prop' },
       { key: 'min', kind: 'prop' },
@@ -297,15 +298,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, WheelDatePickerRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'wheel-time-picker',
     displayName: 'Wheel Time Picker',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'wheel-time-picker' },
-    component: WheelTimePickerRenderer,
-    fields: [
+        fields: [
       { key: 'label', kind: 'prop' },
       { key: 'name', kind: 'prop' },
       { key: 'minuteStep', kind: 'prop' },
@@ -352,15 +353,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, WheelTimePickerRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'wheel-cascader',
     displayName: 'Wheel Cascader',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'wheel-cascader', options: [] },
-    component: WheelCascaderRenderer,
-    fields: [
+        fields: [
       { key: 'label', kind: 'prop' },
       { key: 'name', kind: 'prop' },
       { key: 'options', kind: 'prop' },
@@ -407,15 +408,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, WheelCascaderRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'floating-panel',
     displayName: 'Floating Panel',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'floating-panel', anchors: [120, 320], body: [] },
-    component: FloatingPanelRenderer,
-    fields: [
+        fields: [
       { key: 'anchors', kind: 'prop' },
       { key: 'defaultHeight', kind: 'prop' },
       { key: 'body', kind: 'region', regionKey: 'body' },
@@ -442,15 +443,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, FloatingPanelRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'floating-bubble',
     displayName: 'Floating Bubble',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'floating-bubble' },
-    component: FloatingBubbleRenderer,
-    fields: [
+        fields: [
       { key: 'initialX', kind: 'prop' },
       { key: 'initialY', kind: 'prop' },
       {
@@ -478,15 +479,15 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
-  {
+  }, FloatingBubbleRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'action-sheet',
     displayName: 'Action Sheet',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'action-sheet', items: [] },
-    component: ActionSheetRenderer,
-    fields: [
+        fields: [
       { key: 'triggerText', kind: 'prop' },
       { key: 'title', kind: 'prop' },
       { key: 'items', kind: 'prop' },
@@ -546,5 +547,7 @@ export const extendedMobileRendererDefinitions: RegisteredRendererDefinition[] =
         },
       },
     ],
-  },
+  }, ActionSheetRenderer),
 ];
+
+export const extendedMobileRendererDefinitions: RendererDefinition[] = extendedMobileRendererBindings.map((binding) => binding.definition);

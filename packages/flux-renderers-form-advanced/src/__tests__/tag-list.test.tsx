@@ -1,11 +1,11 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { dataRendererDefinitions } from '@nop-chaos/flux-renderers-data';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { dataRendererBindings } from '@nop-chaos/flux-renderers-data';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { describe, expect, it } from 'vitest';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { baseEnv, formulaCompiler } from '.././test-support.js';
 import { installFormAdvancedTestHooks } from '.././test-support.js';
 
@@ -14,11 +14,11 @@ installFormAdvancedTestHooks();
 describe('tag-list renderer', () => {
   it('toggles page-scope values when used outside a form', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -61,11 +61,11 @@ describe('tag-list renderer', () => {
 
   it('revalidates change-path selections in a form when validateOn includes change', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -108,11 +108,11 @@ describe('tag-list renderer', () => {
 
   it('does not validate on change when validateOn is submit-only', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -151,11 +151,11 @@ describe('tag-list renderer', () => {
 
   it('does not toggle an internal tag action when the wrapped field shell is clicked', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -190,11 +190,11 @@ describe('tag-list renderer', () => {
 
   it('toggles tags with keyboard activation through the same business path as click', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -227,12 +227,12 @@ describe('tag-list renderer', () => {
 
   it('does not show required validation for non-required tag-list cells in page tables', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-      ...dataRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+      ...dataRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -280,11 +280,11 @@ describe('tag-list renderer', () => {
 
   it('does not mutate value when rendered readOnly', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer

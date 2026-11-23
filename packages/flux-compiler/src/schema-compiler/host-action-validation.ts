@@ -5,7 +5,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import type { SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 import { appendJsonPointer } from './diagnostics.js';
-import { validateFluxValueShape } from './flux-value-shape-validation.js';
+import { validateValueShape } from './flux-value-shape-validation.js';
 
 export interface HostActionValidationContext {
   manifest: HostCapabilityProjectionManifest;
@@ -121,7 +121,7 @@ export function validateHostAction(
 
   if (method.args) {
     const argsPath = appendJsonPointer(path, 'args');
-    const validationResult = validateFluxValueShape(
+    const validationResult = validateValueShape(
       args,
       method.args,
       argsPath,

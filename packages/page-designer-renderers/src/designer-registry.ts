@@ -97,7 +97,11 @@ export function createPageDesignerRegistry(): RendererRegistry {
 function hasStructuralRegion(definition: RendererDefinition): boolean {
   return (
     definition.fields?.some(
-      (rule) => rule.kind === 'region' && typeof rule.regionKey === 'string' && rule.regionKey !== '',
+      (rule) =>
+        rule.kind === 'region' &&
+        !rule.valueFallback && // M1a: value-or-region → region + valueFallback（值回退模板槽，非结构落点）
+        typeof rule.regionKey === 'string' &&
+        rule.regionKey !== '',
     ) ?? false
   );
 }

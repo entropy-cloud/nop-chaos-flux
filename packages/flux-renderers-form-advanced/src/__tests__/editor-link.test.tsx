@@ -2,14 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { Editor } from '@tiptap/core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, formulaCompiler } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import {
-  buildEditorExtensions,
-  isSafeLinkUrl,
-} from '../editor-renderer.js';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { buildEditorExtensions, isSafeLinkUrl } from '../editor-renderer.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -138,11 +135,11 @@ describe('editor — URL protocol validation (P1-2, security red line)', () => {
 
 describe('editor — toolbar config + render shell (render-level)', () => {
   const allDefinitions = [
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
     buttonRenderer,
   ];
-  const SchemaRenderer = createSchemaRenderer(allDefinitions);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
   const env = {
     fetcher: async () => ({ status: 0, data: null }),
     notify: () => undefined,

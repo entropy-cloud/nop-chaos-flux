@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   env,
@@ -17,7 +18,7 @@ const { handlerIdentitySnapshots, submitCalls } = formTestHarness;
 describe('formRendererDefinitions - input types and field handlers', () => {
   it('allows appending multiple characters in input-email fields', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -54,7 +55,7 @@ describe('formRendererDefinitions - input types and field handlers', () => {
 
   it('keeps input-text writable under React StrictMode effect replay', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <React.StrictMode>
@@ -89,10 +90,10 @@ describe('formRendererDefinitions - input types and field handlers', () => {
 
   it('keeps field handler object identity stable across host rerenders when inputs are unchanged', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...formRendererBindings,
       handlerIdentityProbeRenderer,
-    ]);
+    ]));
 
     const schema = {
       type: 'form',
@@ -132,7 +133,7 @@ describe('formRendererDefinitions - input types and field handlers', () => {
 
   it('submits checkbox values through shared field handlers', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -186,7 +187,7 @@ describe('formRendererDefinitions - input types and field handlers', () => {
 
   it('submits textarea and radio-group values through shared field helpers', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -252,7 +253,7 @@ describe('formRendererDefinitions - input types and field handlers', () => {
 
   it('submits switch and checkbox-group values through shared field helpers', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -321,7 +322,7 @@ describe('formRendererDefinitions - input types and field handlers', () => {
 
   it('keeps input-text null values rendered as empty string', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -349,7 +350,7 @@ describe('formRendererDefinitions - input types and field handlers', () => {
 
   it('submits checkbox false values through shared field handlers', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer

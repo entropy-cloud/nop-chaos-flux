@@ -3,25 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ApiSchema, ApiRequestContext } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import {
-  buttonRenderer,
-  env,
-  selectOption,
-  submitCalls,
-} from '../test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { buttonRenderer, env, selectOption, submitCalls } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
-describe('formRendererDefinitions - source-backed options', () => {
+describe('formRendererBindings - source-backed options', () => {
   it('resolves source-backed select options before interaction', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -89,7 +84,7 @@ describe('formRendererDefinitions - source-backed options', () => {
           data: Array<{ label: string; value: string }>;
         }) => void)
       | undefined;
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -160,7 +155,7 @@ describe('formRendererDefinitions - source-backed options', () => {
           data: Array<{ label: string; value: string }>;
         }) => void)
       | undefined;
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -228,7 +223,7 @@ describe('formRendererDefinitions - source-backed options', () => {
           data: Array<{ label: string; value: string }>;
         }) => void)
       | undefined;
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -290,7 +285,7 @@ describe('formRendererDefinitions - source-backed options', () => {
 
   it('shows inline error text when source-backed select options fail to load', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -334,7 +329,7 @@ describe('formRendererDefinitions - source-backed options', () => {
 
   it('shows inline error text when source-backed radio-group options fail to load', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -378,7 +373,7 @@ describe('formRendererDefinitions - source-backed options', () => {
 
   it('shows inline error text when source-backed checkbox-group options fail to load', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer

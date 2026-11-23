@@ -2,12 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 import { env } from './test-fixtures.js';
 
 describe('createRendererRuntime host projection scope', () => {
   it('replaces projected host snapshots instead of merging stale keys', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });

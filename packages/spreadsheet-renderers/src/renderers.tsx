@@ -1,10 +1,10 @@
 import '@nop-chaos/spreadsheet-renderers/canvas-styles.css';
-import {
-  registerRendererDefinitions,
-  type RegisteredRendererDefinition,
+import { type RendererDefinition,
   type RendererRegistry,
-} from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+ } from '@nop-chaos/flux-core';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+import { installBindings } from '@nop-chaos/flux-react';
 import { spreadsheetHostContract } from './spreadsheet-manifest.js';
 import type { SpreadsheetPageSchema } from './types.js';
 
@@ -12,16 +12,15 @@ const LazySpreadsheetPageRenderer = createLazyRendererComponent<SpreadsheetPageS
   () => import('./page-renderer.js').then((m) => m.SpreadsheetPageRenderer),
 );
 
-export const spreadsheetRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const spreadsheetRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'spreadsheet-page',
-    component: LazySpreadsheetPageRenderer,
-    displayName: 'Spreadsheet Page',
+        displayName: 'Spreadsheet Page',
     sourcePackage: '@nop-chaos/spreadsheet-renderers',
     rendererClass: 'domain-host-renderer',
     rendererTraits: ['workbench-shell', 'builder-facing'],
     fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       {
         key: 'statusPath',
         kind: 'prop',
@@ -77,9 +76,11 @@ export const spreadsheetRendererDefinitions: RegisteredRendererDefinition[] = [
     ],
     actionScopePolicy: 'new',
     hostContract: spreadsheetHostContract,
-  },
+  }, LazySpreadsheetPageRenderer),
 ];
 
+export const spreadsheetRendererDefinitions: RendererDefinition[] = spreadsheetRendererBindings.map((binding) => binding.definition);
+
 export function registerSpreadsheetRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, spreadsheetRendererDefinitions);
+  return installBindings(registry, spreadsheetRendererBindings);
 }

@@ -3,13 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ApiSchema } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import {
-  buttonRenderer,
-  env,
-  formStateProbeRenderer,
-  submitCalls,
-} from '../test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { buttonRenderer, env, formStateProbeRenderer, submitCalls } from '../test-support.js';
 import { allFormDefs } from './tree-checkbox-fields-test-helpers.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -18,7 +13,7 @@ installFormAdvancedTestHooks();
 describe('tree controls - value binding and form integration', () => {
   it('submits input-tree values through the shared form field path', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -79,7 +74,7 @@ describe('tree controls - value binding and form integration', () => {
 
   it('updates tree-select value through the shared form field path', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -127,7 +122,7 @@ describe('tree controls - value binding and form integration', () => {
 
   it('shows inline error text when source-backed tree-select options fail to load', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -173,7 +168,7 @@ describe('tree controls - value binding and form integration', () => {
 
   it('selects a value in input-tree radio mode after expanding a collapsed parent', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -238,7 +233,7 @@ describe('tree controls - value binding and form integration', () => {
 
   it('does not mutate input-tree value when field is readOnly', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, formStateProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, formStateProbeRenderer]));
 
     render(
       <SchemaRenderer

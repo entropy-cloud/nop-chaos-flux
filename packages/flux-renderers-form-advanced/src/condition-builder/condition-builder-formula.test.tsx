@@ -1,20 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import {
-  env,
-  formStateProbeRenderer,
-  scopeStateProbeRenderer,
-} from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import {
-  makeEmptyGroup,
-  renderGroup,
-  testFields,
-} from './__tests__/config-test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { env, formStateProbeRenderer, scopeStateProbeRenderer } from '../test-support.js';
+import { formAdvancedRendererBindings } from '../index.js';
+import { makeEmptyGroup, renderGroup, testFields } from './__tests__/config-test-support.js';
 import type { ConditionGroupValue, ConditionItemValue } from './types.js';
 import type { EvaluateConditionFormula } from './condition-builder.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -22,9 +14,9 @@ import { installFormAdvancedTestHooks } from '../test-support.js';
 installFormAdvancedTestHooks();
 
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   formStateProbeRenderer,
   scopeStateProbeRenderer,
 ];
@@ -297,7 +289,7 @@ describe('E3 condition-builder formula — evaluateFormula preview', () => {
 describe('E3 condition-builder formula — source-based evaluation (integration)', () => {
   it('renders formula value slot when source is configured (source wired through evaluateFormula)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -351,7 +343,7 @@ describe('E3 condition-builder formula — source-based evaluation (integration)
 describe('E3 condition-builder formula — integration via SchemaRenderer', () => {
   it('renders formula value slot and writes expression back when formulas.enabled=true', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer

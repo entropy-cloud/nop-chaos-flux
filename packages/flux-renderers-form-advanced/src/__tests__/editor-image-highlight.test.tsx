@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Editor } from '@tiptap/core';
 import { cleanup, render } from '@testing-library/react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, formulaCompiler } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { buildEditorExtensions } from '../editor-renderer.js';
 import { isSafeImageUrl } from '../editor-toolbar-config.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -102,11 +102,11 @@ describe('plan 480 Phase 3 — isSafeImageUrl guard (red-first)', () => {
 
 describe('plan 480 Phase 3 — editor toolbar exposes image + highlight buttons', () => {
   const allDefinitions = [
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
     buttonRenderer,
   ];
-  const SchemaRenderer = createSchemaRenderer(allDefinitions);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
   const env = {
     fetcher: async () => ({ status: 0, data: null }),
     notify: () => undefined,

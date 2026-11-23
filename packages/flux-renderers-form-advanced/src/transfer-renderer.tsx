@@ -3,26 +3,19 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type {
   BaseSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   ValidationRule,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
 import { getIn } from '@nop-chaos/flux-core';
-import {
-  useCurrentForm,
-  useCurrentFormState,
-  useRenderScope,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { useCurrentForm, useCurrentFormState, useRenderScope, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Checkbox, Label, cn, Input, Empty } from '@nop-chaos/ui';
 import { ChevronLeftIcon, ChevronRightIcon, SearchIcon } from 'lucide-react';
 import type { TransferSchema } from './composite-field/composite-schemas.js';
 import { normalizeOptions, type NormalizedOption } from './option-normalize.js';
-import {
-  formFieldRules,
-  useFieldPresentation,
-} from '@nop-chaos/flux-renderers-form';
+import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
 
 interface SelectedEntry {
@@ -624,12 +617,12 @@ function TransferPane(props: TransferPaneProps) {
   );
 }
 
-export const transferRendererDefinition: RegisteredRendererDefinition = {
+export const transferRendererDefinition: RendererDefinition = {
   type: 'transfer',
   displayName: 'Transfer',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: TransferRenderer,
+  
   wrap: true,
   fields: [
     { key: 'name', kind: 'prop' },
@@ -671,3 +664,5 @@ export const transferRendererDefinition: RegisteredRendererDefinition = {
   },
   frameRootTag: 'div',
 };
+
+export const transferRendererBinding: RendererBinding = bindComponent(transferRendererDefinition, TransferRenderer);

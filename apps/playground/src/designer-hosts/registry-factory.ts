@@ -1,4 +1,4 @@
-import { createDefaultRegistry } from '@nop-chaos/flux-react';
+import { createDefaultRegistry, installBindings, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import type { RendererRegistry } from '@nop-chaos/flux-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
@@ -22,15 +22,13 @@ import { registerReportDesignerRenderers } from '@nop-chaos/report-designer-rend
  * recipe 常量为本文件单一声明源（页内一行消费）。
  */
 
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-
 /**
- * 注册条目：register 函数（家族注册入口）或 renderer definition（flux-react
- * `createDefaultRegistry` 数组变体语义——`registry.register(definition)`）。
+ * 注册条目：register 函数（家族注册入口）或 renderer binding（flux-react
+ * `installBindings` 语义——definition + component 配对注册）。
  */
 export type DesignerRegistryEntry =
   | ((registry: RendererRegistry) => void)
-  | RegisteredRendererDefinition;
+  | RendererBindingInput;
 
 export type DesignerRegistryRecipe = {
   register: readonly DesignerRegistryEntry[];
@@ -38,13 +36,15 @@ export type DesignerRegistryRecipe = {
 
 export function createDesignerRegistry(recipe: DesignerRegistryRecipe): RendererRegistry {
   const registry = createDefaultRegistry();
+  const bindings: RendererBindingInput[] = [];
   for (const entry of recipe.register) {
     if (typeof entry === 'function') {
       entry(registry);
     } else {
-      registry.register(entry);
+      bindings.push(entry);
     }
   }
+  if (bindings.length) installBindings(registry, toRendererBindings(bindings));
   return registry;
 }
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { allFormDefs } from './form-tree-checkbox-fields.shared.js';
 import { env as defaultEnv } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -34,7 +34,7 @@ function renderTree(
   suffix = 'a',
 ) {
   cleanup();
-  const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
   return render(
     <SchemaRenderer
       schemaUrl={`test://flux-renderers-form-advanced/__tests__/tree-lazy-children.test.tsx#${suffix}`}
@@ -192,7 +192,7 @@ describe('tree controls - async lazy loading (E2d childrenSource)', () => {
     ]);
 
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/__tests__/tree-lazy-children.test.tsx#lazy-cascade"
@@ -245,7 +245,7 @@ describe('tree controls - async lazy loading (E2d childrenSource)', () => {
     ]);
 
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
     render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/__tests__/tree-lazy-children.test.tsx#lazy-echo"
@@ -385,7 +385,7 @@ describe('tree controls - async lazy loading (E2d childrenSource)', () => {
     });
 
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
     render(
       <StrictMode>
         <SchemaRenderer

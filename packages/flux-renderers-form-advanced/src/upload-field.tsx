@@ -6,36 +6,22 @@ import type {
   ActionSchema,
   RendererComponentProps,
 } from '@nop-chaos/flux-core';
-import {
-  useInputComponentHandle,
-  useRenderScope,
-  useRendererRuntime,
-  resolveFieldFrameErrorRefs,
-} from '@nop-chaos/flux-react';
+import { useInputComponentHandle, useRenderScope, useRendererRuntime, resolveFieldFrameErrorRefs } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Spinner, cn } from '@nop-chaos/ui';
-import {
-  formFieldRules,
-  useFormFieldFromProps,
-} from '@nop-chaos/flux-renderers-form';
-import {
-  normalizeUploadValue,
-  readUploadValue,
-  type UploadItemState,
-  type UploadResultItem,
-  type UploadValueMode,
-} from './upload-schemas.js';
+import { formFieldRules, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
+import { normalizeUploadValue, readUploadValue, type UploadItemState, type UploadResultItem, type UploadValueMode } from './upload-schemas.js';
 
 const FILE_FIELD_METHODS = ['clear', 'focus'] as const;
 
 const UPLOAD_CAPABILITY_CONTRACTS = [
   {
-    handle: 'clear',
+    id: 'clear',
     displayName: 'Clear',
     description: 'Clear the uploaded file value to undefined.',
   },
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the upload trigger.',
   },

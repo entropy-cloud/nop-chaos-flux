@@ -1,20 +1,4 @@
-import {
-  BoldIcon,
-  CodeIcon,
-  Heading1Icon,
-  Heading2Icon,
-  HighlighterIcon,
-  ImageIcon,
-  ItalicIcon,
-  LinkIcon,
-  ListIcon,
-  ListOrderedIcon,
-  QuoteIcon,
-  Redo2Icon,
-  StrikethroughIcon,
-  UnderlineIcon,
-  Undo2Icon,
-} from 'lucide-react';
+import { BoldIcon, CodeIcon, Heading1Icon, Heading2Icon, HighlighterIcon, ImageIcon, ItalicIcon, LinkIcon, ListIcon, ListOrderedIcon, QuoteIcon, Redo2Icon, StrikethroughIcon, UnderlineIcon, Undo2Icon } from 'lucide-react';
 import type { Editor } from '@tiptap/core';
 import { t } from '@nop-chaos/flux-i18n';
 import type { EditorToolbarButton } from './editor-schemas.js';

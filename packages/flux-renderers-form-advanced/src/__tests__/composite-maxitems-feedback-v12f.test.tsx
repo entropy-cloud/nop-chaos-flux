@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env, formulaCompiler, installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allDefinitions = [...basicRendererDefinitions, ...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allDefinitions = [...basicRendererBindings, ...formRendererBindings, ...formAdvancedRendererBindings];
 
 beforeEach(() => {
   resetFluxI18n();
@@ -29,7 +29,7 @@ afterEach(() => {
  * 未达上限时不渲染。
  */
 function renderSchema(schema: object) {
-  const SchemaRenderer = createSchemaRenderer(allDefinitions);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
   render(
     <SchemaRenderer
       schemaUrl="test://composite-maxitems-feedback"

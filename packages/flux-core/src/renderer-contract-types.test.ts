@@ -2,7 +2,7 @@ import { describe, expectTypeOf, it } from 'vitest';
 import type {
   BaseSchema,
   CompiledRendererContract,
-  RendererDefinitionShape,
+  RendererDefinition,
   ValidationContributor,
 } from './index.js';
 
@@ -22,13 +22,13 @@ describe('CompiledRendererContract single-source derivation (RM-1)', () => {
 
   it('validationDefaults channel is exactly RendererValidationDefaults', () => {
     expectTypeOf<CompiledRendererContract<BaseSchema>['validationDefaults']>().toEqualTypeOf<
-      RendererDefinitionShape<BaseSchema>['validationDefaults']
+      RendererDefinition<BaseSchema>['validationDefaults']
     >();
   });
 
   it('scopePolicy channel is exactly ScopePolicy', () => {
     expectTypeOf<CompiledRendererContract<BaseSchema>['scopePolicy']>().toEqualTypeOf<
-      RendererDefinitionShape<BaseSchema>['scopePolicy']
+      RendererDefinition<BaseSchema>['scopePolicy']
     >();
   });
 });

@@ -251,12 +251,12 @@ describe('surface component handles: open / close / toggle (X1 Phase 3)', () => 
     const { basicRendererDefinitions } = await import('../index.js');
     const dialog = basicRendererDefinitions.find((d) => d.type === 'dialog');
     const drawer = basicRendererDefinitions.find((d) => d.type === 'drawer');
-    expect(dialog?.componentCapabilityContracts?.map((c) => c.handle)).toEqual([
+    expect(dialog?.componentCapabilityContracts?.map((c) => c.id)).toEqual([
       'open',
       'close',
       'toggle',
     ]);
-    expect(drawer?.componentCapabilityContracts?.map((c) => c.handle)).toEqual([
+    expect(drawer?.componentCapabilityContracts?.map((c) => c.id)).toEqual([
       'open',
       'close',
       'toggle',

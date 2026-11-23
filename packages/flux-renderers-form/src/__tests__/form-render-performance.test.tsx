@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formTestHarness, formStateProbeRenderer } from './form-test-support.js';
 
 const { formStateProbeRenderCounts } = formTestHarness;
@@ -11,10 +12,10 @@ const { formStateProbeRenderCounts } = formTestHarness;
 describe('form render performance optimization', () => {
   it('does not rerender a field-value probe for unrelated field updates', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...formRendererBindings,
       formStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

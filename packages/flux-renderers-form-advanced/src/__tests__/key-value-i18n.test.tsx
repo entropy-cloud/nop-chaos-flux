@@ -3,19 +3,19 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { t } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
 function renderKeyValue() {
-  const SchemaRenderer = createSchemaRenderer([
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
-  ]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://flux-renderers-form-advanced/__tests__/key-value-i18n.test.tsx"

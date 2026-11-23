@@ -13,17 +13,17 @@
  * tests should be replaced by tests that pull the real registry.
  */
 import { describe, it, expect } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createFormulaCompiler, createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { FlexRenderer, ContainerRenderer } from '@nop-chaos/flux-renderers-basic';
 
+import { toRendererBindings, installBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 const FLEX_DIRECTION_LITERALS = ['row', 'column', 'row-reverse', 'column-reverse'] as const;
 const FLEX_ALIGN_LITERALS = ['start', 'center', 'end', 'stretch', 'baseline'] as const;
 const FLEX_JUSTIFY_LITERALS = ['start', 'center', 'end', 'between', 'around', 'evenly'] as const;
 
-const flexRenderer: RegisteredRendererDefinition = {
+const flexRenderer: RendererBindingInput  = {
   type: 'flex',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
   component: FlexRenderer,
@@ -46,7 +46,7 @@ const flexRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-const containerRenderer: RegisteredRendererDefinition = {
+const containerRenderer: RendererBindingInput  = {
   type: 'container',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
   component: ContainerRenderer,
@@ -65,7 +65,7 @@ const containerRenderer: RegisteredRendererDefinition = {
 };
 
 function makeCompiler() {
-  const registry = createRendererRegistry([flexRenderer, containerRenderer]);
+  const registry = installBindings(createRendererRegistry(), toRendererBindings([flexRenderer, containerRenderer]));
   return createSchemaCompiler({
     registry,
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),

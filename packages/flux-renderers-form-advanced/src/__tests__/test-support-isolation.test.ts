@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  formStateProbeRenderCounts,
-  formTestHarness,
-  handlerIdentitySnapshots,
-  notifyCalls,
-  submitCalls,
-} from '../test-support.js';
+import { formStateProbeRenderCounts, formTestHarness, handlerIdentitySnapshots, notifyCalls, submitCalls } from '../test-support.js';
 
 describe('advanced form test support isolation', () => {
   it('keeps exported harness bindings isolated across resets', () => {

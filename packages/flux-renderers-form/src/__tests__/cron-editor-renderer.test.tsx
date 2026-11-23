@@ -3,13 +3,13 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import type { BaseSchema } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import example from '../../../../docs/components/cron-editor/example.json';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
 import { parseCron, validateCronScheduleValue, type CronScheduleValue } from '../cron/index.js';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
-const allDefinitions = [...formRendererDefinitions, formStateProbeRenderer];
+const allDefinitions = toRendererBindings([...formRendererBindings, formStateProbeRenderer]);
 
 beforeEach(() => {
   resetFluxI18n();

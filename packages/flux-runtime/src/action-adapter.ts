@@ -16,7 +16,7 @@ import {
   isSafeNavigationUrl,
   isSchema,
   isSchemaArray,
-  matchesFluxValueShape,
+  matchesValueShape,
   reportRuntimeHostIssue,
   validateHostMethodPayload,
 } from '@nop-chaos/flux-core';
@@ -80,7 +80,7 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
     method: string,
   ) {
     const definition = runtime.registry.get(handle.type);
-    return definition?.componentCapabilityContracts?.find((contract) => contract.handle === method);
+    return definition?.componentCapabilityContracts?.find((contract) => contract.id === method);
   }
 
   const surfaceValidationPlanCache = new WeakMap<object, { plan: unknown }>();
@@ -635,7 +635,7 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
       if (
         capabilityContract?.result &&
         baseResult.ok &&
-        !matchesFluxValueShape(baseResult.data, capabilityContract.result)
+        !matchesValueShape(baseResult.data, capabilityContract.result)
       ) {
         return createComponentContractFailureResult(
           handle,

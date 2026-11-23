@@ -1,23 +1,15 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createSchemaRenderer, useCurrentForm } from '@nop-chaos/flux-react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import {
-  buttonRenderer,
-  env,
-  formStateProbeRenderer,
-  selectOption,
-  sharedFormulaCompiler,
-  submitCalls,
-} from '../test-support.js';
+import { createSchemaRenderer, useCurrentForm, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { buttonRenderer, env, formStateProbeRenderer, selectOption, sharedFormulaCompiler, submitCalls } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 describe(
   'second edit to the same field reflects updated value (bug 30 regression)',
@@ -25,7 +17,7 @@ describe(
   () => {
     it('input-text: second edit to the same field is reflected on submit', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -64,7 +56,7 @@ describe(
 
     it('input-password: second edit to the same field is reflected on submit', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -102,7 +94,7 @@ describe(
 
     it('textarea: second edit to the same field is reflected on submit', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -137,7 +129,7 @@ describe(
 
     it('select: second selection on the same field is reflected on submit', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -182,7 +174,7 @@ describe(
 
     it('checkbox: toggling the same checkbox twice returns to original value', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -219,7 +211,7 @@ describe(
 
     it('switch: toggling the same switch twice returns to original value', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -254,7 +246,7 @@ describe(
 
     it('radio-group: second selection replaces the first', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -299,7 +291,7 @@ describe(
 
     it('checkbox-group: unchecking a previously checked item updates the array', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -343,7 +335,7 @@ describe(
 
     it('input-tree: unchecking a previously checked node updates the array', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -401,16 +393,16 @@ describe(
         );
       }
 
-      const setValueBtnRenderer: RegisteredRendererDefinition = {
+      const setValueBtnRenderer: RendererBindingInput  = {
         type: 'set-value-btn',
         component: SetDepartmentBtn,
       };
 
-      const SchemaRenderer = createSchemaRenderer([
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([
         ...allFormDefs,
         formStateProbeRenderer,
         setValueBtnRenderer,
-      ]);
+      ]));
 
       render(
         <SchemaRenderer
@@ -457,7 +449,7 @@ describe(
 
   it('tag-list: unchecking a previously selected tag updates the array', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -493,7 +485,7 @@ describe(
 
     it('tag-list: clicking the wrapped field shell does not toggle the first tag', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -531,7 +523,7 @@ describe(
 
     it('key-value: user edits the same row value twice and submits the second value', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer
@@ -579,7 +571,7 @@ describe(
 
     it('array-editor: user edits the same cell twice and submits the second value', async () => {
       cleanup();
-      const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
       render(
         <SchemaRenderer

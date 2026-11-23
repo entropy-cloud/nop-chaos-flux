@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import {
   chartRenderer,
   compileNode,
@@ -12,8 +12,7 @@ import {
   tabsRenderer,
   treeRenderer,
   variantFieldRenderer,
-  noop,
-} from './schema-compiler-prop-coverage.test-support.js';
+  } from './schema-compiler-prop-coverage.test-support.js';
 
 describe('schema property coverage - recurse', () => {
   const compiler = createCompiler(recurseRenderer);
@@ -244,9 +243,8 @@ describe('schema property coverage - variant-field', () => {
 });
 
 describe('schema property coverage - detail-field', () => {
-  const textRenderer: RegisteredRendererDefinition = {
+  const textRenderer: RendererDefinition = {
     type: 'text',
-    component: noop,
     fields: [{ key: 'text', kind: 'prop' }],
   };
   const compiler = createCompiler(detailFieldRenderer, textRenderer);
@@ -264,18 +262,16 @@ describe('schema property coverage - detail-field', () => {
 });
 
 describe('schema property coverage - detail-view', () => {
-  const detailViewRenderer: RegisteredRendererDefinition = {
+  const detailViewRenderer: RendererDefinition = {
     type: 'detail-view',
-    component: noop,
     fields: [
       { key: 'name', kind: 'prop' },
       { key: 'viewer', kind: 'region', regionKey: 'viewer' },
       { key: 'content', kind: 'region', regionKey: 'content' },
     ],
   };
-  const textRenderer: RegisteredRendererDefinition = {
+  const textRenderer: RendererDefinition = {
     type: 'text',
-    component: noop,
     fields: [{ key: 'text', kind: 'prop' }],
   };
   const compiler = createCompiler(detailViewRenderer, textRenderer);

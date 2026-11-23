@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createSchemaDiagnosticCollector,
-  SchemaDiagnostic,
-  SchemaDiagnosticCode,
-  SchemaDiagnosticSeverity,
-  SchemaDiagnosticSource,
-} from './index.js';
+import { createSchemaDiagnosticCollector, SchemaDiagnostic, SchemaDiagnosticCode, SchemaDiagnosticSeverity, SchemaDiagnosticSource } from './index.js';
 
 describe('createSchemaDiagnosticCollector', () => {
   it('creates an empty collector', () => {

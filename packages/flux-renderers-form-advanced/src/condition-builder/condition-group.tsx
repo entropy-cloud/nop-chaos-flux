@@ -3,21 +3,9 @@ import type { BaseSchema, FormRuntime, ScopeRef, ValidationScopeRuntime } from '
 import { PlusIcon, GroupIcon, Trash2Icon } from 'lucide-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { cn, Input } from '@nop-chaos/ui';
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
+import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  arrayMove,
-  useSortable,
-} from '@dnd-kit/sortable';
+import { SortableContext, verticalListSortingStrategy, arrayMove, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type {
   BaseConditionField,

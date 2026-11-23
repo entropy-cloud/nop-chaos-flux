@@ -9,6 +9,5 @@ runContractHonestyGuardSuite({
   packageName: 'flux-renderers-form-advanced',
   definitions: formAdvancedRendererDefinitions,
   srcDir: `${import.meta.dirname}/..`,
-  h7Mode: 'sibling-wired',
   discoveryBaseline: { renderers: 19, eventKeys: 26, capabilityHandles: 24 },
 });

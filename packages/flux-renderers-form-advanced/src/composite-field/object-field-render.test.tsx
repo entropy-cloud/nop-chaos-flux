@@ -1,16 +1,9 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { initFluxI18n } from '@nop-chaos/flux-i18n';
-import {
-  allFormDefs,
-  env,
-  formulaCompiler,
-  fieldValueProbeRenderer,
-  submitButtonRenderer,
-  makeCapturingFetcher,
-} from './__tests__/object-field-test-support.js';
+import { allFormDefs, env, formulaCompiler, fieldValueProbeRenderer, submitButtonRenderer, makeCapturingFetcher } from './__tests__/object-field-test-support.js';
 
 // plan 486: the form busy surface now renders i18n text while submitting,
 // which lazily initializes the global i18n instance. Pin the language so
@@ -22,7 +15,7 @@ initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
 describe('object-field renderer', () => {
   it('renders child fields and reads relative paths correctly', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, fieldValueProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, fieldValueProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -72,7 +65,7 @@ describe('object-field renderer', () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
 
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, submitButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, submitButtonRenderer]));
 
     render(
       <SchemaRenderer
@@ -132,7 +125,7 @@ describe('object-field renderer', () => {
 
   it('shows child field validation errors via the object-prefixed path', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -177,7 +170,7 @@ describe('object-field renderer', () => {
 
   it('projects required metadata for relative child fields inside object-field', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -215,7 +208,7 @@ describe('object-field renderer', () => {
 
   it('keeps relative payload paths writable through the shared projected owner scope', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -254,7 +247,7 @@ describe('object-field renderer', () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
 
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, submitButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, submitButtonRenderer]));
 
     render(
       <SchemaRenderer

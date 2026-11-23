@@ -1,12 +1,8 @@
-import type {
-  CapabilityMethodContract,
-  FluxValueShape,
-  HostCapabilityMethod,
-  HostProjectionContract,
-} from '../schema-diagnostics/index.js';
+import type { HostCapabilityMethod, HostProjectionContract } from '../schema-diagnostics/index.js';
+import type { ValueShape } from '../value-shape.js';
 import type {
   RendererDefinition,
-} from './renderer-core.js';
+} from './renderer-definition-types.js';
 import {
   resolveRendererEventContracts,
   resolveRendererPropContracts,
@@ -26,19 +22,10 @@ export interface ResolvedAuthoringContract {
   editableProps: Readonly<Record<string, RendererPropContract>>;
   events: Readonly<Record<string, RendererEventContract>>;
   componentCapabilityContracts: readonly RendererCapabilityContract[];
-  scopeExports: Readonly<Record<string, FluxValueShape>>;
+  scopeExports: Readonly<Record<string, ValueShape>>;
   hostProjection?: HostProjectionContract;
-  hostActions?: Readonly<Record<string, CapabilityMethodContract>>;
+  hostActions?: Readonly<Record<string, HostCapabilityMethod>>;
   hostManifest?: import('../schema-diagnostics/index.js').HostCapabilityProjectionManifest;
-}
-
-function toCapabilityMethodContract(method: HostCapabilityMethod): CapabilityMethodContract {
-  return {
-    args: method.args,
-    result: method.result,
-    description: method.description,
-    deprecated: method.deprecated,
-  };
 }
 
 /**
@@ -89,12 +76,7 @@ export function resolveRendererAuthoringContract(
     scopeExports: resolveRendererScopeExports(definition),
     hostProjection: hostManifest?.projection,
     hostActions: hostManifest
-      ? Object.fromEntries(
-          Object.entries(hostManifest.capabilities.methods).map(([key, method]) => [
-            key,
-            toCapabilityMethodContract(method),
-          ]),
-        )
+      ? Object.fromEntries(Object.entries(hostManifest.capabilities.methods))
       : undefined,
     hostManifest,
   };

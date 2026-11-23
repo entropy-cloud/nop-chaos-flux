@@ -6,6 +6,7 @@ import { createSchemaRenderer } from '../schema-renderer.js';
 import { FormContext, ScopeContext } from '../contexts.js';
 import { useOwnScopeSelector, useScopeSelector } from '../hooks.js';
 import { createRendererRuntime } from '../test-support-probes.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 import {
   createExpressionCompiler,
   createFormulaCompiler,
@@ -26,7 +27,7 @@ import {
 
 describe('createSchemaRenderer scope and reactivity', () => {
   it('exposes template nodes through renderer props and current-node meta hooks', () => {
-    const SchemaRenderer = createSchemaRenderer([nodeIdentityProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([nodeIdentityProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -39,7 +40,7 @@ describe('createSchemaRenderer scope and reactivity', () => {
   });
 
   it('supports useScopeSelector with parent scopes that do not expose a store', () => {
-    const SchemaRenderer = createSchemaRenderer([selectorRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([selectorRenderer]));
     const { rerender } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -85,7 +86,7 @@ describe('createSchemaRenderer scope and reactivity', () => {
   });
 
   it('preserves field state across unrelated host rerenders', () => {
-    const SchemaRenderer = createSchemaRenderer([formRenderer, probeInputRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([formRenderer, probeInputRenderer]));
     function Host() {
       const [tick, setTick] = React.useState(0);
       return (
@@ -111,7 +112,7 @@ describe('createSchemaRenderer scope and reactivity', () => {
   });
 
   it('rerenders sibling consumers after async scope updates', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, asyncPublisherRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, asyncPublisherRenderer]));
 
     render(
       <SchemaRenderer
@@ -131,11 +132,7 @@ describe('createSchemaRenderer scope and reactivity', () => {
   });
 
   it('preserves async scope updates across page refresh ticks', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      asyncPublisherWithRefreshRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, asyncPublisherWithRefreshRenderer]));
 
     render(
       <SchemaRenderer
@@ -159,7 +156,7 @@ describe('createSchemaRenderer scope and reactivity', () => {
 
   it('narrows useScopeSelector subscriptions to declared paths', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -311,12 +308,7 @@ describe('createSchemaRenderer scope and reactivity', () => {
         );
       },
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      textRenderer,
-      updateRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, textRenderer, updateRenderer]));
 
     render(
       <SchemaRenderer

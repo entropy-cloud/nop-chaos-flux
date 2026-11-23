@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   createRendererRegistry,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   type RendererFieldContract,
-  RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
 const tableColumnsContract: RendererFieldContract = {
@@ -14,7 +14,7 @@ const tableColumnsContract: RendererFieldContract = {
     item: {
       kind: 'schema-definition',
       fieldRules: {
-        label: { kind: 'value-or-region', regionKey: 'labelRegionKey' },
+        label: { kind: 'region', regionKey: 'labelRegionKey' },
         buttons: {
           kind: 'region',
           regionKey: 'buttonsRegionKey',
@@ -38,10 +38,9 @@ const tableColumnsContract: RendererFieldContract = {
   displayName: 'Columns',
 };
 
-function makeTableRenderer(extra: Partial<RendererDefinition> = {}): RegisteredRendererDefinition {
+function makeTableRenderer(extra: Partial<RendererDefinition> = {}): RendererDefinition {
   return {
     type: 'table',
-    component: () => null,
     ...extra,
     fields: [
       ...(extra.fields ?? []),
@@ -53,11 +52,10 @@ function makeTableRenderer(extra: Partial<RendererDefinition> = {}): RegisteredR
 describe('createSchemaCompiler', () => {
   it('extracts table column label fragments into compiled regions', () => {
     const tableRenderer = makeTableRenderer();
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
-    const registry = createRendererRegistry([tableRenderer, textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(tableRenderer, () => null), bindComponent(textRenderer, () => null)]));
     const compiler = createSchemaCompiler({
       registry,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
@@ -81,9 +79,8 @@ describe('createSchemaCompiler', () => {
 
   it('extracts table column cell fragments into compiled regions', () => {
     const tableRenderer = makeTableRenderer();
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const registry = createRendererRegistry([tableRenderer, textRenderer]);
     const compiler = createSchemaCompiler({
@@ -110,9 +107,8 @@ describe('createSchemaCompiler', () => {
 
   it('extracts table column body fragments into quick edit compiled regions', () => {
     const tableRenderer = makeTableRenderer();
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const registry = createRendererRegistry([tableRenderer, textRenderer]);
     const compiler = createSchemaCompiler({
@@ -141,11 +137,10 @@ describe('createSchemaCompiler', () => {
 
   it('treats table empty as a plain prop or compiled region based on field metadata', () => {
     const tableRenderer = makeTableRenderer({
-      fields: [{ key: 'empty', kind: 'value-or-region', regionKey: 'empty' }],
+      fields: [{ key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' }],
     });
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const registry = createRendererRegistry([tableRenderer, textRenderer]);
     const compiler = createSchemaCompiler({
@@ -172,9 +167,8 @@ describe('createSchemaCompiler', () => {
 
   it('does not warn when table cells use bare field names (expanded from record)', () => {
     const tableRenderer = makeTableRenderer();
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const registry = createRendererRegistry([tableRenderer, textRenderer]);
     const compiler = createSchemaCompiler({
@@ -201,9 +195,8 @@ describe('createSchemaCompiler', () => {
 
   it('accepts $slot.record in table parameterized slots without slot diagnostics', () => {
     const tableRenderer = makeTableRenderer();
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
       type: 'text',
-      component: () => null,
     };
     const registry = createRendererRegistry([tableRenderer, textRenderer]);
     const compiler = createSchemaCompiler({

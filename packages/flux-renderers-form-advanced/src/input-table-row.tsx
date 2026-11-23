@@ -8,16 +8,7 @@ import type {
   RendererRuntime,
   ScopeRef,
 } from '@nop-chaos/flux-core';
-import {
-    asReactNode,
-  ComponentRegistryContext,
-  FormContext,
-  FormLayoutContext,
-  ScopeContext,
-  ValidationContext,
-  useRenderScope,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { asReactNode, ComponentRegistryContext, FormContext, FormLayoutContext, ScopeContext, ValidationContext, useRenderScope, useScopeSelector } from '@nop-chaos/flux-react';
 import { TableCell, TableRow } from '@nop-chaos/ui';
 import type { InputTableColumn, InputTableSchema } from './composite-field/composite-schemas.js';
 import { instancePathEqual } from './composite-field/instance-path-equal.js';

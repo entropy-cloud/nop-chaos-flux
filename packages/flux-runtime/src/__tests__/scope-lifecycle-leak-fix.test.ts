@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, createModuleCache } from '../index.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 import { createScopeRef } from '../scope.js';
 import { createScopeStore } from '../scope.js';
 import { createHostProjectionScope } from '../runtime-host-projection-scope.js';
@@ -10,7 +11,7 @@ import { env } from './test-fixtures.js';
 describe('createHostProjectionScope dispose', () => {
   it('marks scope as disposed and silently ignores writes after dispose', () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });

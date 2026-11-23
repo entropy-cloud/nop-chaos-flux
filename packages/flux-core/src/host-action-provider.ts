@@ -1,5 +1,5 @@
 import { validateHostMethodPayload } from './schema-diagnostics/value-shape-runtime.js';
-import { type HostCapabilityContract } from './schema-diagnostics/manifest.js';
+import { type HostCapabilityContract, type HostCapabilityMethod } from './schema-diagnostics/manifest.js';
 import type { ActionNamespaceProvider, ActionResult } from './types/actions.js';
 
 /** Shape shared by designer-family host command results (`{ ok, changed, cancelled?, error?, data? }`). */
@@ -47,11 +47,17 @@ export function toHostActionError(error: unknown, fallbackMessage: string): Erro
 export interface HostActionProviderFactoryOptions<
   TCommand extends { type: string },
   TResult extends HostCommandResult,
+  TMethods extends string = string,
 > {
   /** Command namespace, e.g. `spreadsheet` — also the `type:` prefix of dispatched commands. */
   namespace: string;
-  methods: readonly string[];
-  contracts: HostCapabilityContract['methods'];
+  /**
+   * Invokable method names. The type-level binding (`TMethods` also keys
+   * `contracts`) makes the retired capability-honesty source regex redundant:
+   * a listed method without a declared capability contract fails typecheck.
+   */
+  methods: readonly TMethods[];
+  contracts: Readonly<Record<TMethods, HostCapabilityMethod>>;
   dispatch: (command: TCommand) => Promise<TResult>;
   toActionResult: (result: TResult) => ActionResult;
   /** Message used when an object error carries neither `message` nor `code`. */
@@ -70,8 +76,9 @@ export interface HostActionProviderFactoryOptions<
 export function createHostActionProvider<
   TCommand extends { type: string },
   TResult extends HostCommandResult,
+  TMethods extends string = string,
 >(
-  options: HostActionProviderFactoryOptions<TCommand, TResult>,
+  options: HostActionProviderFactoryOptions<TCommand, TResult, TMethods>,
 ): ActionNamespaceProvider {
   const {
     namespace,
@@ -83,6 +90,8 @@ export function createHostActionProvider<
     onInvokeError,
   } = options;
 
+  const contractsByMethod: Readonly<Record<string, HostCapabilityMethod>> = contracts;
+
   return {
     kind: 'host',
     listMethods() {
@@ -93,7 +102,7 @@ export function createHostActionProvider<
         namespace,
         method,
         payload,
-        contracts[method],
+        contractsByMethod[method],
       );
       if (!validation.ok) {
         return {

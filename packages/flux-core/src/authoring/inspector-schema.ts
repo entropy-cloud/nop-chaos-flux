@@ -11,7 +11,7 @@
  *   `select`/`switch`/`input`/`textarea`/`input-number`/`json` 直映 flux form 同名控件
  *   （具名控件别名归 renderers 消费层）；`expression` 值 prop S2 降级为原样文本框
  *   （不解析、不失真；S3 经 `controlAdapters` 换 formula 编辑器，主干不动）。
- *   `editorType` 缺失（或非内置值）时按 `FluxValueShape.kind` 推导兜底：
+ *   `editorType` 缺失（或非内置值）时按 `ValueShape.kind` 推导兜底：
  *   `union`（anyOf 全 literal）→`select`（选项即字面量集）、`boolean`→`switch`、
  *   `number`→`input-number`、`string`→`input`、`object`/`array`/`record`→`json`、其余→只读展示。
  * - **混合 union**（如 `number | 'sm' | 'md'`）：select 附自由输入降级为 `input` +
@@ -27,11 +27,7 @@
  * renderers 消费层替换自定义控件，不触 INV-B。
  */
 
-import type {
-  FluxLiteralShape,
-  FluxUnionShape,
-  FluxValueShape,
-} from '../schema-diagnostics/manifest.js';
+import type { LiteralShape, UnionShape, ValueShape } from '../value-shape.js';
 import type { ResolvedAuthoringContract } from '../types/renderer-authoring-contract.js';
 import type { BaseSchema, SchemaFieldRule, SchemaInput } from '../types/schema.js';
 
@@ -84,7 +80,7 @@ interface ControlChoice {
   shapeHint?: string;
 }
 
-function shapeToHint(shape: FluxValueShape): string {
+function shapeToHint(shape: ValueShape): string {
   switch (shape.kind) {
     case 'string':
       return 'string';
@@ -95,20 +91,20 @@ function shapeToHint(shape: FluxValueShape): string {
     case 'null':
       return 'null';
     case 'literal':
-      return JSON.stringify((shape as FluxLiteralShape).value);
+      return JSON.stringify((shape as LiteralShape).value);
     case 'union':
-      return (shape as FluxUnionShape).anyOf.map(shapeToHint).join(' | ');
+      return (shape as UnionShape).anyOf.map(shapeToHint).join(' | ');
     default:
       return shape.kind;
   }
 }
 
-function isAllLiteralUnion(shape: FluxUnionShape): boolean {
+function isAllLiteralUnion(shape: UnionShape): boolean {
   return shape.anyOf.length > 0 && shape.anyOf.every((item) => item.kind === 'literal');
 }
 
 /** editorType 缺失/非内置值时的 shape 推导兜底（S1 §8.1）。 */
-export function deriveControlFromShape(shape: FluxValueShape): ControlChoice {
+export function deriveControlFromShape(shape: ValueShape): ControlChoice {
   switch (shape.kind) {
     case 'union': {
       if (isAllLiteralUnion(shape)) {
@@ -117,8 +113,8 @@ export function deriveControlFromShape(shape: FluxValueShape): ControlChoice {
           editorType: `shape:${shape.kind}`,
           readOnly: false,
           options: shape.anyOf.map((item) => ({
-            label: String((item as FluxLiteralShape).value),
-            value: (item as FluxLiteralShape).value,
+            label: String((item as LiteralShape).value),
+            value: (item as LiteralShape).value,
           })),
         };
       }
@@ -147,7 +143,7 @@ export function deriveControlFromShape(shape: FluxValueShape): ControlChoice {
 
 function resolveControl(
   editorType: string | undefined,
-  shape: FluxValueShape,
+  shape: ValueShape,
   options: InspectorBuildOptions,
 ): ControlChoice {
   if (editorType !== undefined && options.controlAdapters?.[editorType]) {
@@ -164,15 +160,15 @@ function resolveControl(
 }
 
 /** select 控件附字面量选项（anyOf 全 literal 时，选项即字面量集——与 union 模式互为镜像）。 */
-function withSelectOptions(choice: ControlChoice, shape: FluxValueShape): ControlChoice {
+function withSelectOptions(choice: ControlChoice, shape: ValueShape): ControlChoice {
   if (choice.control !== 'select' || shape.kind !== 'union' || !isAllLiteralUnion(shape)) {
     return choice;
   }
   return {
     ...choice,
     options: shape.anyOf.map((item) => ({
-      label: String((item as FluxLiteralShape).value),
-      value: (item as FluxLiteralShape).value,
+      label: String((item as LiteralShape).value),
+      value: (item as LiteralShape).value,
     })),
   };
 }

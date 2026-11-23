@@ -52,7 +52,7 @@ describe('gantt field consumption verification', () => {
   });
 
   const ganttRegionFields = fields
-    .filter(f => f.kind === 'region' || f.kind === 'value-or-region')
+    .filter(f => f.kind === 'region')
     .map(f => f.key);
   it('gantt region fields are rendered', () => {
     expect(ganttRegionFields).toContain('loading');

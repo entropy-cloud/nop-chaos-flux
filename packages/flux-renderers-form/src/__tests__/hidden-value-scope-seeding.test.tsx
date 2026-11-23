@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { SchemaInput } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env as baseEnv } from '../test-support.js';
 
 // Plan 552 / IS-lab-hidden-001 + IS-lab-hidden-002 regression coverage.
@@ -18,7 +19,7 @@ import { env as baseEnv } from '../test-support.js';
 // evaluation forever (echo stayed empty / kept the pre-clear value).
 
 function makeRenderer() {
-  return createSchemaRenderer([...basicRendererDefinitions, ...formRendererDefinitions]);
+  return createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...formRendererBindings]));
 }
 
 function renderSchema(schema: SchemaInput) {

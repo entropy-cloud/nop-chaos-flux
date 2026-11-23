@@ -5,7 +5,7 @@ import { createSchemaRenderer, createDefaultEnv } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 import type { ScadaConfig } from '../serialization/config-types.js';
 
 vi.mock('leafer-ui', () => import('../test-support/leafer-ui-mock.js'));
@@ -33,7 +33,7 @@ afterEach(() => {
 const emptyConfig: ScadaConfig = { version: 1, variables: [], symbols: [] };
 
 function renderEditor(tag: string, config: ScadaConfig = emptyConfig) {
-  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
   return render(
     <SchemaRenderer
       schemaUrl={`test://editor-shell/${tag}`}

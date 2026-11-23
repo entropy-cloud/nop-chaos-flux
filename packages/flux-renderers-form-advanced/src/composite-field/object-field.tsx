@@ -3,25 +3,13 @@ import type {
   ActionSchema,
   BaseSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   ScopeRef,
 } from '@nop-chaos/flux-core';
 import { actionAdapter, getIn, setIn } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
-import {
-  FormContext,
-  FormLayoutContext,
-  ScopeContext,
-  ValidationContext,
-  resolveRendererSlotContent,
-  useCurrentForm,
-  useCurrentValidationScope,
-  useCurrentFormState,
-  useFormLayout,
-  useRenderScope,
-  useRendererEnv,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { FormContext, FormLayoutContext, ScopeContext, ValidationContext, resolveRendererSlotContent, useCurrentForm, useCurrentValidationScope, useCurrentFormState, useFormLayout, useRenderScope, useRendererEnv, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { ObjectFieldSchema } from './composite-schemas.js';
 import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
 import { cn } from '@nop-chaos/ui';
@@ -500,12 +488,12 @@ export function ObjectFieldRenderer(props: RendererComponentProps<ObjectFieldSch
   );
 }
 
-export const objectFieldRendererDefinition: RegisteredRendererDefinition = {
+export const objectFieldRendererDefinition: RendererDefinition = {
   type: 'object-field',
   displayName: 'Object Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: ObjectFieldRenderer,
+  
   wrap: true,
   fields: [
     ...formFieldRules,
@@ -527,3 +515,5 @@ export const objectFieldRendererDefinition: RegisteredRendererDefinition = {
     },
   },
 };
+
+export const objectFieldRendererBinding: RendererBinding = bindComponent(objectFieldRendererDefinition, ObjectFieldRenderer);

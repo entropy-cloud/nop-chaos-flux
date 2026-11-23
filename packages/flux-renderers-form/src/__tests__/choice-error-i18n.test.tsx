@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import type { ApiFetcher } from '@nop-chaos/flux-core';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
 /**
@@ -20,11 +21,11 @@ vi.mock('@nop-chaos/flux-i18n', () => ({
   resetFluxI18n: () => {},
 }));
 
-const SchemaRenderer = createSchemaRenderer([
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+  ...basicRendererBindings,
+  ...formRendererBindings,
   formStateProbeRenderer,
-]);
+]));
 const formulaCompiler = createFormulaCompiler();
 
 afterEach(() => cleanup());

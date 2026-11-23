@@ -1,20 +1,22 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { ListRenderer } from './list-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * RM-5 (plan 607) sibling-extraction precedent (wizard-renderer-definition /
  * w2a-data-composition-definitions): the list definition's absorbed event
  * contracts pushed `data-renderer-definitions.ts` past the 700-line lint cap.
  */
-export const listRendererDefinition: RegisteredRendererDefinition = {
+export const listRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'list',
   displayName: 'List',
   category: 'data',
   sourcePackage: '@nop-chaos/flux-renderers-data',
-  component: ListRenderer,
-  componentCapabilityContracts: [
+    componentCapabilityContracts: [
     {
-      handle: 'gotoPage',
+      id: 'gotoPage',
       displayName: 'Goto Page',
       description:
         'Clamp and apply a new current page (local/scope ownership). Returns the pagination snapshot. No-op for controlled ownership.',
@@ -30,7 +32,7 @@ export const listRendererDefinition: RegisteredRendererDefinition = {
       },
     },
     {
-      handle: 'getPagination',
+      id: 'getPagination',
       displayName: 'Get Pagination',
       description: 'Return the current pagination snapshot { currentPage, pageSize, totalPages, total }.',
       result: {
@@ -244,6 +246,8 @@ export const listRendererDefinition: RegisteredRendererDefinition = {
       },
     },
     { key: 'item', kind: 'region', params: ['item', 'index'], isolate: false },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
   ],
 };
+
+export const listRendererBinding: RendererBinding = bindComponent(listRendererDefinition, ListRenderer);

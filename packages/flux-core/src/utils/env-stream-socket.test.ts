@@ -1,15 +1,5 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import {
-  StreamChunkParseError,
-  decorateRendererEnv,
-  type ApiFetcher,
-  type ExecutableApiRequest,
-  type RendererEnv,
-  type RendererEnvDecoratorHooks,
-  type StreamApiRequest,
-  type StreamFetchResult,
-  type WebSocketOpener,
-} from '../index.js';
+import { StreamChunkParseError, decorateRendererEnv, type ApiFetcher, type ExecutableApiRequest, type RendererEnv, type RendererEnvDecoratorHooks, type StreamApiRequest, type StreamFetchResult, type WebSocketOpener } from '../index.js';
 
 function createEnv(overrides?: Partial<RendererEnv>): RendererEnv {
   const fetcher: ApiFetcher = async <T>(api: unknown) => ({

@@ -194,7 +194,7 @@ export function createCompileSingleNode(
       const rule = classifyField(renderer, key);
       const value = schema[key];
 
-      if (rule.kind === 'ignored' || rule.kind === 'meta') {
+      if (rule.kind === 'raw' || rule.kind === 'meta') {
         continue;
       }
 
@@ -212,14 +212,16 @@ export function createCompileSingleNode(
         continue;
       }
 
-      const treatValueOrRegionAsRegion =
-        rule.kind === 'value-or-region' && isSchemaInput(value) && !(rule.allowSource && isSourceCarrier(value));
+      // Merged region gate (M1a: `value-or-region` folded into `region`):
+      // extraction happens only for schema-input values, with the
+      // source-carrier escape (`allowSource`) preserved at compile time. A
+      // region rule with a non-schema value falls through to the prop path —
+      // the former value-or-region prop fallback.
+      const treatAsRegion =
+        rule.kind === 'region' && isSchemaInput(value) && !(rule.allowSource && isSourceCarrier(value));
 
-      if (rule.kind === 'region' || treatValueOrRegionAsRegion) {
-        const regionMeta =
-          rule.kind === 'region' || isSchemaInput(value)
-            ? { params: rule.params, isolate: rule.isolate }
-            : undefined;
+      if (treatAsRegion) {
+        const regionMeta = { params: rule.params, isolate: rule.isolate };
         // Loop/recurse rename channel: literal `itemName`/`indexName`/`keyName`
         // props rename the default `item`/`index`/`key` slot params at runtime,
         // so compile-time symbol analysis must accept the renamed members too

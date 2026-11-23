@@ -1,13 +1,12 @@
 import React from 'react';
-import { createSchemaRenderer, createDefaultEnv } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, createDefaultEnv, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { useScopeSelector } from '@nop-chaos/flux-react';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 import { SCADA_EDITOR_MANIFEST_V1 } from './scada-editor-manifest.js';
 
 vi.mock('leafer-ui', () => import('../test-support/leafer-ui-mock.js'));
@@ -45,7 +44,7 @@ function StatusProbe() {
   );
 }
 
-const statusProbeRenderer: RegisteredRendererDefinition = {
+const statusProbeRenderer: RendererBindingInput  = {
   type: 'scada-status-probe',
   component: StatusProbe,
 };
@@ -60,10 +59,10 @@ describe('scada-editor scope projection (P3.3)', () => {
   });
 
   it('publishes the host status summary through statusPath (§2.4 keys + mode/status)', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      ...industrialEditorRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...industrialEditorRendererBindings,
       statusProbeRenderer,
-    ]);
+    ]));
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://industrial-editor/status-path"
@@ -94,10 +93,10 @@ describe('scada-editor scope projection (P3.3)', () => {
 
 describe('scada-editor dirty depth tracking (P3.3)', () => {
   it('dirty is false initially, true after a mutation, false again after save (depth tracking)', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      ...industrialEditorRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...industrialEditorRendererBindings,
       statusProbeRenderer,
-    ]);
+    ]));
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://industrial-editor/dirty-tracking"

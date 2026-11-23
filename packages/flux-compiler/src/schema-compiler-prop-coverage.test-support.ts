@@ -1,9 +1,9 @@
-import type { RegisteredRendererDefinition, RendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 
-export function createCompiler(...definitions: RegisteredRendererDefinition[]) {
+export function createCompiler(...definitions: RendererDefinition[]) {
   return createSchemaCompiler({
     registry: createRendererRegistry(definitions),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
@@ -20,11 +20,10 @@ export function compileNode(
   return Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
 }
 
-export const dialogRenderer: RegisteredRendererDefinition = {
+export const dialogRenderer: RendererDefinition = {
   type: 'dialog',
-  component: noop,
   fields: [
-    { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
     { key: 'body', kind: 'region', regionKey: 'body' },
     { key: 'actions', kind: 'region', regionKey: 'actions' },
     { key: 'onOpen', kind: 'event' },
@@ -34,11 +33,10 @@ export const dialogRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const drawerRenderer: RegisteredRendererDefinition = {
+export const drawerRenderer: RendererDefinition = {
   type: 'drawer',
-  component: noop,
   fields: [
-    { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
     { key: 'body', kind: 'region', regionKey: 'body' },
     { key: 'actions', kind: 'region', regionKey: 'actions' },
     { key: 'onOpen', kind: 'event' },
@@ -48,9 +46,9 @@ export const drawerRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const buttonRenderer: RendererDefinition = {
+export const buttonRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'button',
-  component: noop,
   fields: [
     { key: 'onClick', kind: 'event' },
     { key: 'label', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Label' } },
@@ -74,9 +72,8 @@ export const buttonRenderer: RendererDefinition = {
   ],
 };
 
-export const loopRenderer: RegisteredRendererDefinition = {
+export const loopRenderer: RendererDefinition = {
   type: 'loop',
-  component: noop,
   defaultSchema: { type: 'loop', body: [] },
   fields: [
     { key: 'empty', kind: 'region', regionKey: 'empty' },
@@ -90,9 +87,8 @@ export const loopRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const recurseRenderer: RegisteredRendererDefinition = {
+export const recurseRenderer: RendererDefinition = {
   type: 'recurse',
-  component: noop,
   fields: [
     { key: 'items', kind: 'prop' },
     { key: 'itemName', kind: 'prop' },
@@ -104,9 +100,9 @@ export const recurseRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const tabsRenderer: RegisteredRendererDefinition = {
+export const tabsRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'tabs',
-  component: noop,
   fields: [
     { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
     { key: 'onChange', kind: 'event' },
@@ -116,8 +112,9 @@ export const tabsRenderer: RegisteredRendererDefinition = {
         item: {
           kind: 'schema-definition',
           fieldRules: {
+        label: { kind: 'region', regionKey: 'labelRegionKey' },
             title: {
-              kind: 'value-or-region',
+              kind: 'region',
               regionKey: 'titleRegionKey',
               params: ['item', 'index', 'key'],
               isolate: true,
@@ -143,9 +140,9 @@ export const tabsRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const formRenderer: RegisteredRendererDefinition = {
+export const formRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'form',
-  component: noop,
   defaultSchema: { type: 'form', body: [], actions: [] },
   fields: [
     { key: 'body', kind: 'region', regionKey: 'body' },
@@ -186,9 +183,9 @@ export const formRenderer: RegisteredRendererDefinition = {
   },
 };
 
-export const tableRenderer: RegisteredRendererDefinition = {
+export const tableRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'table',
-  component: noop,
   fields: [
     { key: 'onRowClick', kind: 'event' },
     { key: 'onSortChange', kind: 'event' },
@@ -196,8 +193,8 @@ export const tableRenderer: RegisteredRendererDefinition = {
     { key: 'onPageChange', kind: 'event' },
     { key: 'onSelectionChange', kind: 'event' },
     { key: 'onRefresh', kind: 'event' },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
-    { key: 'loadingContent', kind: 'value-or-region', regionKey: 'loading' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
+    { key: 'loadingContent', kind: 'region', valueFallback: true, regionKey: 'loading' },
   
     { key: 'columns', kind: 'prop', contract: {
       shape: {
@@ -205,7 +202,7 @@ export const tableRenderer: RegisteredRendererDefinition = {
         item: {
           kind: 'schema-definition',
           fieldRules: {
-            label: { kind: 'value-or-region', regionKey: 'labelRegionKey' },
+        label: { kind: 'region', regionKey: 'labelRegionKey' },
             buttons: {
               kind: 'region',
               regionKey: 'buttonsRegionKey',
@@ -230,15 +227,14 @@ export const tableRenderer: RegisteredRendererDefinition = {
     } },],
 };
 
-export const treeRenderer: RegisteredRendererDefinition = {
+export const treeRenderer: RendererDefinition = {
   type: 'tree',
-  component: noop,
   fields: [
     { key: 'data', kind: 'prop' },
     { key: 'childrenKey', kind: 'prop' },
     { key: 'labelField', kind: 'prop' },
     { key: 'keyField', kind: 'prop' },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     { key: 'initiallyExpanded', kind: 'prop' },
     { key: 'expandOnClickNode', kind: 'prop' },
     { key: 'statusPath', kind: 'prop' },
@@ -251,27 +247,26 @@ export const treeRenderer: RegisteredRendererDefinition = {
   ],
 };
 
-export const chartRenderer: RegisteredRendererDefinition = {
+export const chartRenderer: RendererDefinition = {
   type: 'chart',
-  component: noop,
   fields: [
     { key: 'onClick', kind: 'event' },
     { key: 'onHover', kind: 'event' },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     { key: 'componentId', kind: 'prop' },
   ],
 };
 
-export const crudRenderer: RegisteredRendererDefinition = {
+export const crudRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'crud',
-  component: noop,
   fields: [
     { key: 'name', kind: 'prop' },
     { key: 'queryForm', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Query Form' } },
     { key: 'toolbar', kind: 'region' },
     { key: 'listActions', kind: 'region' },
     { key: 'footerToolbar', kind: 'region' },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     { key: 'onQuerySubmit', kind: 'event' },
     { key: 'onQueryReset', kind: 'event' },
     { key: 'onRowClick', kind: 'event' },
@@ -286,7 +281,6 @@ export const crudRenderer: RegisteredRendererDefinition = {
         item: {
           kind: 'schema-definition',
           fieldRules: {
-            label: { kind: 'value-or-region', regionKey: 'labelRegionKey' },
             buttons: {
               kind: 'region',
               regionKey: 'buttonsRegionKey',
@@ -329,35 +323,33 @@ export const crudRenderer: RegisteredRendererDefinition = {
     { key: 'columnSettings', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Column Settings' } },],
 };
 
-export const variantFieldRenderer: RegisteredRendererDefinition = {
+export const variantFieldRenderer: RendererDefinition = {
   type: 'variant-field',
-  component: noop,
   fields: [
-    { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+    { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
     { key: 'variants', kind: 'prop' },
     { key: 'selector', kind: 'prop' },
     { key: 'selectorMode', kind: 'prop' },
     { key: 'defaultVariant', kind: 'prop' },
     { key: 'detectVariantAction', kind: 'event' },
-    { key: 'transformInAction', kind: 'ignored' },
-    { key: 'transformOutAction', kind: 'ignored' },
-    { key: 'validateValueAction', kind: 'ignored' },
+    { key: 'transformInAction', kind: 'raw' },
+    { key: 'transformOutAction', kind: 'raw' },
+    { key: 'validateValueAction', kind: 'raw' },
   ],
 };
 
-export const detailFieldRenderer: RegisteredRendererDefinition = {
+export const detailFieldRenderer: RendererDefinition = {
   type: 'detail-field',
-  component: noop,
   wrap: true,
   fields: [
-    { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+    { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
     { key: 'viewer', kind: 'region', regionKey: 'viewer' },
     { key: 'content', kind: 'region', regionKey: 'content' },
     { key: 'triggerLabel', kind: 'prop' },
     { key: 'readOnly', kind: 'prop' },
-    { key: 'surface', kind: 'ignored' },
-    { key: 'transformInAction', kind: 'ignored' },
-    { key: 'validateValueAction', kind: 'ignored' },
-    { key: 'transformOutAction', kind: 'ignored' },
+    { key: 'surface', kind: 'raw' },
+    { key: 'transformInAction', kind: 'raw' },
+    { key: 'validateValueAction', kind: 'raw' },
+    { key: 'transformOutAction', kind: 'raw' },
   ],
 };

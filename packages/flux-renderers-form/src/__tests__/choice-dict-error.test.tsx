@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formStateProbeRenderer } from './form-test-support.js';
 
 /**
@@ -12,11 +13,11 @@ import { env, formStateProbeRenderer } from './form-test-support.js';
  * 的 error 槽），而不是静默空选项。缺省文案走 t('flux.form.failedToLoadOptions')
  * （en-US 测试环境 = 'Failed to load options.'）。
  */
-const SchemaRenderer = createSchemaRenderer([
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+  ...basicRendererBindings,
+  ...formRendererBindings,
   formStateProbeRenderer,
-]);
+]));
 const formulaCompiler = createFormulaCompiler();
 
 afterEach(() => cleanup());

@@ -6,6 +6,7 @@ import { createSchemaRenderer } from './schema-renderer.js';
 import { buttonRenderer, dispatchProbeRenderer, scopedHostRenderer } from './test-support-runtime.js';
 import { env, pageRenderer, sharedFormulaCompiler, textRenderer } from './test-support-core.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 describe('createSchemaRenderer import basics', () => {
   it('does not invoke import preload when the schema has no xui imports', async () => {
     const importLoader = {
@@ -16,7 +17,7 @@ describe('createSchemaRenderer import basics', () => {
         }),
       })),
     };
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     render(
       <SchemaRenderer
@@ -43,7 +44,7 @@ describe('createSchemaRenderer import basics', () => {
         }),
       })),
     };
-    const SchemaRenderer = createSchemaRenderer([buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -85,7 +86,7 @@ describe('createSchemaRenderer import basics', () => {
         }),
       })),
     };
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     render(
       <SchemaRenderer
@@ -118,11 +119,7 @@ describe('createSchemaRenderer import basics', () => {
         }),
       })),
     };
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      scopedHostRenderer,
-      dispatchProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, scopedHostRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -193,7 +190,7 @@ describe('createSchemaRenderer import basics', () => {
         }),
       })),
     };
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, dispatchProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -251,7 +248,7 @@ describe('createSchemaRenderer import basics', () => {
       new URL(from, schemaUrl).toString(),
     );
     const moduleCache = createModuleCache();
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     render(
       <div>
@@ -312,7 +309,7 @@ describe('createSchemaRenderer import basics', () => {
     const resolveImportUrl = vi.fn(
       (schemaUrl: string, from: string) => `resolved:${schemaUrl}:${from}`,
     );
-    const SchemaRenderer = createSchemaRenderer([textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer]));
 
     render(
       <SchemaRenderer
@@ -362,7 +359,7 @@ describe('createSchemaRenderer import basics', () => {
         }),
       })),
     };
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, scopedHostRenderer, textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, scopedHostRenderer, textRenderer]));
 
     render(
       <SchemaRenderer

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { assertRendererRootAnchors } from '@nop-chaos/flux-react';
-import { resizableRendererDefinition } from './resizable-renderer-definition.js';
+import { resizableRendererBinding } from './resizable-renderer-definition.js';
 import { createLayoutSchemaRenderer, env } from './test-support.js';
 
 afterEach(cleanup);
@@ -97,7 +97,7 @@ describe('layout dom-structure contract (root anchors, plan 532)', () => {
           ],
         },
       ],
-      [resizableRendererDefinition],
+      [resizableRendererBinding],
     );
     const outer = container.querySelector('[data-slot="resizable-root"]')!;
     expect(outer).toBeTruthy();

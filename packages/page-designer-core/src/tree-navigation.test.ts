@@ -31,7 +31,7 @@ function buildRegistry(): ReturnType<typeof createRendererRegistry> {
       fields: [
         { key: 'body', kind: 'region', regionKey: 'body' },
         { key: 'header', kind: 'region', regionKey: 'header' },
-        { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       ],
     }),
   );

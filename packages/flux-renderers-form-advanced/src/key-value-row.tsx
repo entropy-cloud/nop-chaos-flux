@@ -4,11 +4,7 @@ import { writeFieldValue } from './write-field-value.js';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Input } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronUpIcon, Trash2Icon } from 'lucide-react';
-import {
-  getChildFieldUiState,
-  useCompositeChildFieldState,
-  type KeyValuePair,
-} from '@nop-chaos/flux-renderers-form';
+import { getChildFieldUiState, useCompositeChildFieldState, type KeyValuePair } from '@nop-chaos/flux-renderers-form';
 import { FieldHint } from '@nop-chaos/flux-renderers-form';
 
 export interface KeyValueRowProps {

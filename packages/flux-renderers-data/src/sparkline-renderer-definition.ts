@@ -1,20 +1,22 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { SparklineRenderer } from './sparkline-renderer.js';
 import { validateSparklineSchema } from './sparkline-schema-validation.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * `sparkline` renderer definition (自绘 SVG 迷你趋势图原子组件)。
  *
  * Extracted from `data-renderer-definitions.ts` to keep that file under the
  * 700-line lint cap (stat-tile precedent).
  */
-export const sparklineRendererDefinition: RegisteredRendererDefinition = {
+export const sparklineRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'sparkline',
   displayName: 'Sparkline',
   category: 'data',
   sourcePackage: '@nop-chaos/flux-renderers-data',
-  component: SparklineRenderer,
-  schemaValidator: validateSparklineSchema,
+    schemaValidator: validateSparklineSchema,
   fields: [
     {
       key: 'data',
@@ -124,3 +126,5 @@ export const sparklineRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const sparklineRendererBinding: RendererBinding = bindComponent(sparklineRendererDefinition, SparklineRenderer);

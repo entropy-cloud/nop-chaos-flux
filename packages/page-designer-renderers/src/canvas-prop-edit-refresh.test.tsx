@@ -14,7 +14,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { SchemaInput } from '@nop-chaos/flux-core';
-import { createSchemaRenderer, createDefaultEnv } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, createDefaultEnv, toRendererBindings } from '@nop-chaos/flux-react';
 import { createSeededRandom, injectSessionIds } from '@nop-chaos/page-designer-core';
 import { createPageDesignerRegistry } from './designer-registry.js';
 import { PageDesignerCanvas } from './canvas-bridge.js';
@@ -77,7 +77,7 @@ async function insertButtonAndSelect(view: ReturnType<typeof render>) {
 
 describe('P0-MA5.1-003 same-position doc replacement refreshes canvas (react-compiler build)', () => {
   it('SchemaRenderer direct: recompiled template with same derived node id updates DOM text', async () => {
-    const SchemaRenderer = createSchemaRenderer([]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([]));
     const registry = createPageDesignerRegistry();
     const env = createDefaultEnv();
     const doc1 = makeDoc('Button');

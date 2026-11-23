@@ -1,6 +1,7 @@
-import { registerRendererDefinitions, type RendererRegistry } from '@nop-chaos/flux-core';
-import { dataRendererDefinitions } from './data-renderer-definitions.js';
+import { type RendererRegistry  } from '@nop-chaos/flux-core';
+import { dataRendererBindings } from './data-renderer-definitions.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 export * from './schemas.js';
 export * from './crud-schema.js';
 export { TableRenderer } from './table-renderer.js';
@@ -16,14 +17,15 @@ export { QueryFilterRenderer } from './query-filter.js';
 export { BatchBarRenderer } from './batch-bar.js';
 export { createCrudNormalizedSourceContext } from './crud-renderer-state.js';
 export {
+  batchBarRendererBinding,
   batchBarRendererDefinition,
-  crudRendererDefinition,
-  dataRendererDefinitions,
-  echartsRendererDefinition,
-  queryFilterRendererDefinition,
-  sparklineRendererDefinition,
-} from './data-renderer-definitions.js';
+} from './batch-bar-definition.js';
+export { crudRendererBinding, crudRendererDefinition } from './crud-renderer-definition.js';
+export { dataRendererBindings, dataRendererDefinitions } from './data-renderer-definitions.js';
+export { echartsRendererBinding, echartsRendererDefinition } from './echarts-renderer-definition.js';
+export { queryFilterRendererBinding, queryFilterRendererDefinition } from './query-filter-definition.js';
+export { sparklineRendererBinding, sparklineRendererDefinition } from './sparkline-renderer-definition.js';
 
 export function registerDataRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, dataRendererDefinitions);
+  return installBindings(registry, dataRendererBindings);
 }

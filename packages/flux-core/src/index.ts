@@ -1,5 +1,6 @@
 export * from './types.js';
 export * from './schema-diagnostics/index.js';
+export * from './value-shape.js';
 export * from './validation-model.js';
 export * from './constants.js';
 export * from './compiled-cid.js';
@@ -108,7 +109,7 @@ export { isBacktrackingSafePattern } from './utils/safe-regex.js';
 export type { SafeNavigationUrlOptions } from './utils/url.js';
 export { composeAbortSignals } from './utils/abort-signals.js';
 export type { AbortSignalLike } from './utils/abort-signals.js';
-export { matchesFluxValueShape, validateHostMethodPayload } from './schema-diagnostics/value-shape-runtime.js';
+export { matchesValueShape, validateHostMethodPayload } from './schema-diagnostics/value-shape-runtime.js';
 export { defineRendererFamily } from './renderer-definition-builder.js';
 export {
   resolveRendererPropContracts,
@@ -147,7 +148,6 @@ export { isAbortError, buildScopeChain } from './runtime-inspection.js';
 export {
   findUnreferencedContracts,
   isRendererEventKeyReferenced,
-  isCapabilityHandleReferenced,
   buildPerRendererSourceResolver,
 } from './contract-honesty.js';
 export type {
@@ -155,7 +155,6 @@ export type {
   ContractHonestySources,
   ContractHonestySourceResolver,
   ContractHonestySourceFile,
-  ContractHonestyHandleFactory,
 } from './contract-honesty.js';
 export {
   INSPECTOR_ADAPTER_KEY,

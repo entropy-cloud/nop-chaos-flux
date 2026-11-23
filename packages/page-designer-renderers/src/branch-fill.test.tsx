@@ -191,6 +191,7 @@ describe('inspector-field-model event fallback', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
+    unknownPropPolicy: 'closed',
         type: 'plain-events',
         defaultSchema: { type: 'plain-events' },
         fields: [

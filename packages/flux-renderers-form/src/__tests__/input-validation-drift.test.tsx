@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, env } from './form-test-support.js';
 
 beforeEach(async () => {
@@ -20,7 +21,7 @@ afterEach(() => {
 describe('input-text / input-email / input-password - minLength/maxLength/pattern drift', () => {
   it('collects minLength as a runtime validation rule (input "ab" with minLength 5 -> error + aria-invalid)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -58,7 +59,7 @@ describe('input-text / input-email / input-password - minLength/maxLength/patter
 
   it('collects maxLength as a runtime validation rule and renders maxlength native attr', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -95,7 +96,7 @@ describe('input-text / input-email / input-password - minLength/maxLength/patter
 
   it('collects pattern as a runtime validation rule and renders pattern native attr', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -132,7 +133,7 @@ describe('input-text / input-email / input-password - minLength/maxLength/patter
 
   it('input-email keeps email default rule alongside schema maxLength (both rules active)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -175,7 +176,7 @@ describe('input-text / input-email / input-password - minLength/maxLength/patter
 
   it('renders minlength/maxlength/pattern native attrs and omits them when schema does not declare them', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer

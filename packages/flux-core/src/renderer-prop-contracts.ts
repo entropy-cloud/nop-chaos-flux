@@ -1,5 +1,5 @@
-import type { RendererDefinition } from './types/renderer-core.js';
-import type { FluxValueShape } from './schema-diagnostics/index.js';
+import type { RendererDefinition } from './types/renderer-definition-types.js';
+import type { ValueShape } from './value-shape.js';
 import type {
   RendererEventContract,
   RendererPropContract,
@@ -75,8 +75,8 @@ export function resolveRendererEventContracts(
  */
 export function resolveRendererScopeExports(
   renderer: RendererDefinition,
-): Readonly<Record<string, FluxValueShape>> {
-  const exports: Record<string, FluxValueShape> = {};
+): Readonly<Record<string, ValueShape>> {
+  const exports: Record<string, ValueShape> = {};
 
   for (const [name, info] of Object.entries(renderer.injectedLocals ?? {})) {
     if (info.shape) {

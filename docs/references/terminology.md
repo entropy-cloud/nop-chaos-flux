@@ -142,14 +142,15 @@ The renderer metadata entry that tells the compiler how to interpret a schema fi
 
 In active code, field rules can classify a field as:
 
-- `meta`
 - `prop`
+- `meta`
 - `region`
-- `value-or-region`
 - `event`
-- `ignored`
+- `reaction`
+- `schema-def`
+- `raw`（原 `ignored`，M1a 改名）
 
-## `value-or-region`
+## `region` field
 
 A field semantic that allows one schema field name to behave either as:
 

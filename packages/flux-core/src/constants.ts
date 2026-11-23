@@ -1,4 +1,9 @@
-export const META_FIELDS = new Set([
+/**
+ * Meta slot keys (M1a: tuple source of truth — the runtime Set and the
+ * `MetaKey` type derive from the same literal list, eliminating the
+ * 6/8/10-member drift class recorded in roadmap M6 #5).
+ */
+const META_FIELD_KEYS = [
   'id',
   'className',
   'frameClassName',
@@ -9,7 +14,11 @@ export const META_FIELDS = new Set([
   'testid',
   'frameWrap',
   'contextMenu',
-]);
+] as const;
+
+export type MetaKey = (typeof META_FIELD_KEYS)[number];
+
+export const META_FIELDS: ReadonlySet<string> = new Set(META_FIELD_KEYS);
 
 /** BaseSchema 基础属性：所有渲染器都接受的通用字段 */
 export const BASE_SCHEMA_FIELDS = new Set([
@@ -31,7 +40,7 @@ export const COMMON_EVENT_FIELDS = new Set([
   'onInput',
 ]);
 
-import type { SchemaFieldKind, SchemaFieldRule } from './types/schema.js';
+import type { SchemaDefRule, SchemaDefRuleKind } from './types/schema.js';
 
 export interface BuiltInActionDescriptor {
   canonicalName: string;
@@ -100,11 +109,11 @@ export interface BuiltInActionDefinition {
   argsRequired?: boolean;
   /**
    * Args field classification. Applied to the action's `args` object:
-   * `schema`/`schema-array` args are validated recursively as schema input,
+   * `schema-def` args are validated recursively as schema input,
    * `action` args (e.g. onClose/onSubmitSuccess) are preserved raw at dispatch
-   * scope evaluation, `value` args are expression-evaluated.
+   * scope evaluation, `prop` args are expression-evaluated.
    */
-  fieldRules: Readonly<Record<string, SchemaFieldRule | SchemaFieldKind>>;
+  fieldRules: Readonly<Record<string, SchemaDefRule | SchemaDefRuleKind>>;
 }
 
 /**
@@ -117,32 +126,32 @@ export interface BuiltInActionDefinition {
 export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionDefinition>> = {
   setValue: {
     fieldRules: {
-      path: 'value',
-      value: 'value',
+      path: 'prop',
+      value: 'prop',
     },
   },
   setValues: {
     fieldRules: {
-      path: 'value',
-      values: 'value',
+      path: 'prop',
+      values: 'prop',
     },
   },
   ajax: {
     argsRequired: true,
     fieldRules: {
-      url: { kind: 'value', required: true, valueType: 'string', nonEmpty: true },
-      method: { kind: 'value', valueType: 'string' },
-      data: { kind: 'value', valueType: 'object' },
-      params: { kind: 'value', valueType: 'object' },
+      url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
+      method: { kind: 'prop', valueType: 'string' },
+      data: { kind: 'prop', valueType: 'object' },
+      params: { kind: 'prop', valueType: 'object' },
     },
   },
   openDialog: {
     fieldRules: {
-      body: 'schema',
-      actions: 'schema-array',
-      data: 'value',
-      isolate: 'value',
-      closeOnSubmit: { kind: 'value', valueType: 'boolean' },
+      body: 'schema-def',
+      actions: 'schema-def',
+      data: 'prop',
+      isolate: 'prop',
+      closeOnSubmit: { kind: 'prop', valueType: 'boolean' },
       onClose: 'action',
       onSubmitSuccess: 'action',
       onSubmitError: 'action',
@@ -150,11 +159,11 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
   },
   openDrawer: {
     fieldRules: {
-      body: 'schema',
-      actions: 'schema-array',
-      data: 'value',
-      isolate: 'value',
-      closeOnSubmit: { kind: 'value', valueType: 'boolean' },
+      body: 'schema-def',
+      actions: 'schema-def',
+      data: 'prop',
+      isolate: 'prop',
+      closeOnSubmit: { kind: 'prop', valueType: 'boolean' },
       onClose: 'action',
       onSubmitSuccess: 'action',
       onSubmitError: 'action',
@@ -173,41 +182,41 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
   copy: {
     argsRequired: true,
     fieldRules: {
-      content: { kind: 'value', required: true, valueType: 'string', nonEmpty: true },
-      successMessage: { kind: 'value', valueType: 'string' },
+      content: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
+      successMessage: { kind: 'prop', valueType: 'string' },
     },
   },
   download: {
     argsRequired: true,
     fieldRules: {
-      api: 'value',
-      url: { kind: 'value', valueType: 'string' },
-      filename: { kind: 'value', valueType: 'string' },
+      api: 'prop',
+      url: { kind: 'prop', valueType: 'string' },
+      filename: { kind: 'prop', valueType: 'string' },
     },
   },
   navigate: {
     fieldRules: {
-      url: 'value',
-      back: 'value',
-      replace: 'value',
+      url: 'prop',
+      back: 'prop',
+      replace: 'prop',
     },
   },
   confirm: {
     fieldRules: {
-      message: 'value',
-      title: 'value',
+      message: 'prop',
+      title: 'prop',
     },
   },
   alert: {
     fieldRules: {
-      message: 'value',
-      title: 'value',
+      message: 'prop',
+      title: 'prop',
     },
   },
   showToast: {
     fieldRules: {
-      level: 'value',
-      message: 'value',
+      level: 'prop',
+      message: 'prop',
     },
   },
   /**
@@ -218,8 +227,8 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
    */
   pick: {
     fieldRules: {
-      value: 'value',
-      rows: 'value',
+      value: 'prop',
+      rows: 'prop',
     },
   },
 };

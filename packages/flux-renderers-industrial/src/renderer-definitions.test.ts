@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createRendererRegistry, registerRendererDefinitions, resolveRendererPropContracts, resolveRendererEventContracts } from '@nop-chaos/flux-core';
-import { industrialRendererDefinitions } from './renderer-definitions.js';
+import { createRendererRegistry, resolveRendererPropContracts, resolveRendererEventContracts } from '@nop-chaos/flux-core';
+import { industrialRendererDefinitions, industrialRendererBindings } from './renderer-definitions.js';
 import { registerScadaRenderers } from './index.js';
 import { hasScadaSymbol, clearScadaSymbolRegistry } from './symbols/symbol-registry.js';
 import { builtinScadaSymbolDefinitions } from './symbols/register-builtin.js';
@@ -32,11 +32,11 @@ describe('industrialRendererDefinitions', () => {
       type: 'scada-canvas',
       config: { version: 1, variables: [], symbols: [] },
     });
-    expect(def.component).toBeTypeOf('function');
+    expect(industrialRendererBindings.find((b) => b.definition === def)?.component).toBeTypeOf('function');
   });
 
   it('scada-canvas registers the unified lazy wrapper that resolves to ScadaCanvasRenderer (I10.1 + lazy loading)', async () => {
-    expect(industrialRendererDefinitions[0].component).toBe(LazyScadaCanvasRenderer);
+    expect(industrialRendererBindings[0].component).toBe(LazyScadaCanvasRenderer);
     expect(await loadScadaCanvasRenderer()).toBe(ScadaCanvasRenderer);
   });
 
@@ -66,7 +66,7 @@ describe('industrialRendererDefinitions', () => {
       ['onError', 'onReady', 'onSymbolClick', 'onSymbolDblClick', 'onSymbolHover'],
     );
     // componentCapabilityContracts：9 handles（design-renderer.md §8.5 表）
-    const handles = (def.componentCapabilityContracts ?? []).map((c) => c.handle);
+    const handles = (def.componentCapabilityContracts ?? []).map((c) => c.id);
     expect(handles.sort()).toEqual(
       [
         'center',
@@ -90,13 +90,13 @@ describe('industrialRendererDefinitions', () => {
     const def = registry.get('scada-canvas');
     expect(def?.type).toBe('scada-canvas');
     expect(def?.sourcePackage).toBe('@nop-chaos/flux-renderers-industrial');
-    expect(def?.component).toBe(LazyScadaCanvasRenderer);
+    expect(industrialRendererBindings.find((b) => b.definition === def)?.component).toBe(LazyScadaCanvasRenderer);
   });
 
-  it('registerRendererDefinitions should return the registry', () => {
+  it('register accepts definitions and keeps registry identity', () => {
     const registry = createRendererRegistry();
-    const result = registerRendererDefinitions(registry, industrialRendererDefinitions);
-    expect(result).toBe(registry);
+    registry.register(industrialRendererDefinitions[0]);
+    expect(registry.has('scada-canvas')).toBe(true);
   });
 });
 

@@ -1,8 +1,10 @@
-import { toJsonPointer, type BaseSchema, type RegisteredRendererDefinition, type RendererSchemaValidationContext } from '@nop-chaos/flux-core';
+import { toJsonPointer, type BaseSchema, type RendererDefinition, type RendererSchemaValidationContext } from '@nop-chaos/flux-core';
 import { FormRenderer } from './form.js';
 import type { FormSchema } from '../schemas.js';
 import { validateHiddenFieldPolicySchema } from './hidden-field-policy-schema.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 function validateFormSchema(context: RendererSchemaValidationContext<BaseSchema>) {
   if (context.schema.type !== 'form') {
     return;
@@ -94,7 +96,8 @@ function validateFormSchema(context: RendererSchemaValidationContext<BaseSchema>
   validateHiddenFieldPolicySchema(context);
 }
 
-export const formRendererDefinition: RegisteredRendererDefinition = {
+export const formRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'form',
   displayName: 'Form',
   category: 'form',
@@ -104,18 +107,18 @@ export const formRendererDefinition: RegisteredRendererDefinition = {
   rendererTraits: ['semantic-owner', 'interaction-owner'],
   componentCapabilityContracts: [
     {
-      handle: 'submit',
+      id: 'submit',
       displayName: 'Submit',
       description: 'Submit the current form instance.',
     },
     {
-      handle: 'refresh',
+      id: 'refresh',
       displayName: 'Refresh',
       description:
         'Re-runs the form loadAction (same channel the loadAction event contract backs). Takes no args.',
     },
     {
-      handle: 'validate',
+      id: 'validate',
       displayName: 'Validate',
       description: 'Validate the current form and return a validation result.',
       result: {
@@ -128,7 +131,7 @@ export const formRendererDefinition: RegisteredRendererDefinition = {
       },
     },
     {
-      handle: 'reset',
+      id: 'reset',
       displayName: 'Reset',
       description: 'Reset the current form values.',
       args: {
@@ -140,7 +143,7 @@ export const formRendererDefinition: RegisteredRendererDefinition = {
       },
     },
     {
-      handle: 'setValue',
+      id: 'setValue',
       displayName: 'Set Value',
       description: 'Set one field value on the current form.',
       args: {
@@ -152,7 +155,7 @@ export const formRendererDefinition: RegisteredRendererDefinition = {
       },
     },
     {
-      handle: 'setValues',
+      id: 'setValues',
       displayName: 'Set Values',
       description: 'Merge multiple field values into the current form.',
       args: {
@@ -163,7 +166,7 @@ export const formRendererDefinition: RegisteredRendererDefinition = {
       },
     },
     {
-      handle: 'getValues',
+      id: 'getValues',
       displayName: 'Get Values',
       description: 'Read the current form values snapshot.',
       result: {
@@ -194,8 +197,7 @@ export const formRendererDefinition: RegisteredRendererDefinition = {
     },
     },
   },
-  component: FormRenderer,
-  fields: [
+    fields: [
     { key: 'body', kind: 'region', regionKey: 'body' },
     { key: 'actions', kind: 'region', regionKey: 'actions' },
     {
@@ -582,3 +584,5 @@ export const formRendererDefinition: RegisteredRendererDefinition = {
   componentRegistryPolicy: 'new',
   schemaValidator: validateFormSchema,
 };
+
+export const formRendererBinding: RendererBinding = bindComponent(formRendererDefinition, FormRenderer);

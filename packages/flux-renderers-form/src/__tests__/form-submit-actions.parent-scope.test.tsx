@@ -3,18 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, scopeStateProbeRenderer } from './form-test-support.js';
 
 describe('formRendererDefinitions - parent scope publication', () => {
   it('runs submit success in parent scope without exposing form-name value aliases', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -82,11 +83,11 @@ describe('formRendererDefinitions - parent scope publication', () => {
 
   it('writes submit success through the business parent when the immediate parent is a surface shell', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -143,11 +144,11 @@ describe('formRendererDefinitions - parent scope publication', () => {
 
   it('does not implicitly expose local form values to the surface parent write scope', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

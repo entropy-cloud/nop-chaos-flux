@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 
 describe('shape validation region traversal diagnostics', () => {
   it('traverses value-or-region fields during validation', () => {
-    const cardRenderer: RegisteredRendererDefinition = {
+    const cardRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'card',
-      component: () => null,
       fields: [
-        { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
         { key: 'title', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'title' } },
       ],
     };
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'text',
-      component: () => null,
       fields: [
         { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
       ],
@@ -29,10 +29,9 @@ describe('shape validation region traversal diagnostics', () => {
   });
 
   it('does not traverse source carriers on allowSource value-or-region fields', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'card',
-      component: () => null,
-      fields: [{ key: 'title', kind: 'value-or-region', regionKey: 'title', allowSource: true }],
+      fields: [{ key: 'title', kind: 'region', valueFallback: true, regionKey: 'title', allowSource: true }],
     };
     const compiler = makeCompiler([renderer]);
 
@@ -44,12 +43,11 @@ describe('shape validation region traversal diagnostics', () => {
   });
 
   it('rejects any $-prefixed param names on direct regions during validation', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'card',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body', params: ['$record'] }],
     };
-    const compiler = makeCompiler([renderer, { type: 'text', component: () => null }]);
+    const compiler = makeCompiler([renderer, { type: 'text' }]);
 
     expect(compiler.validate?.({ type: 'card', body: { type: 'text' } })).toEqual(
       expect.arrayContaining([
@@ -64,9 +62,9 @@ describe('shape validation region traversal diagnostics', () => {
   });
 
   it('preserves compile failure cause on owner-facing validation diagnostics', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'text',
-      component: () => null,
       fields: [
         { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
       ],
@@ -91,9 +89,9 @@ describe('shape validation region traversal diagnostics', () => {
   });
 
   it('traverses deep extracted table regions during validation', () => {
-    const tableRenderer: RegisteredRendererDefinition = {
+    const tableRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'table',
-      component: () => null,
       fields: [
         { key: 'columns', kind: 'prop', contract: {
           shape: {
@@ -101,7 +99,7 @@ describe('shape validation region traversal diagnostics', () => {
             item: {
               kind: 'schema-definition',
               fieldRules: {
-                label: { kind: 'value-or-region', regionKey: 'labelRegionKey' },
+        label: { kind: 'region', regionKey: 'labelRegionKey' },
                 buttons: {
                   kind: 'region',
                   regionKey: 'buttonsRegionKey',
@@ -126,9 +124,9 @@ describe('shape validation region traversal diagnostics', () => {
         } },
       ],
     };
-    const textRenderer: RegisteredRendererDefinition = {
+    const textRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
       type: 'text',
-      component: () => null,
       fields: [
         { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
       ],

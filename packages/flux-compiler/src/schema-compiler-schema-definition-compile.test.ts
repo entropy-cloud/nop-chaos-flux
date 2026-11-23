@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { FluxSchemaDefinitionShape, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { SchemaDefinitionShape, RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './schema-compiler.js';
 import { classifySchemaDefinitionValue } from './schema-compiler/node-compiler-helpers.js';
 
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 const PRESERVE_LITERAL_MARKER = '__nopPreserveLiteral';
 
 /**
@@ -14,19 +15,19 @@ const PRESERVE_LITERAL_MARKER = '__nopPreserveLiteral';
  * This test is written FIRST (red) and turns green once the propContracts.shape
  * schema-definition pipeline lands in compileSingleNode.
  */
-const dropdownFixtureDefinition: RegisteredRendererDefinition = {
+const dropdownFixtureDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'dropdown-fixture',
   displayName: 'Dropdown Fixture',
-  component: () => null,
   fields: [{ key: 'items', kind: 'prop', contract: {
       shape: {
         kind: 'array',
         item: {
           kind: 'schema-definition',
           fieldRules: {
-            label: 'value',
-            disabled: 'value',
-            destructive: 'value',
+            label: 'prop',
+            disabled: 'prop',
+            destructive: 'prop',
             action: 'event',
             onClick: 'event',
           },
@@ -38,7 +39,7 @@ const dropdownFixtureDefinition: RegisteredRendererDefinition = {
 };
 
 function compileDropdownNode(items: unknown[]) {
-  const registry = createRendererRegistry([dropdownFixtureDefinition]);
+  const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(dropdownFixtureDefinition, () => null)]));
   const compiler = createSchemaCompiler({ registry });
   return compiler.compileNode(
     { type: 'dropdown-fixture', items } as never,
@@ -132,19 +133,19 @@ describe('schema-definition compile pipeline (red-line)', () => {
 });
 
 describe('schema-definition compile region extraction branch', () => {
-  const regionFixtureDefinition: RegisteredRendererDefinition = {
+  const regionFixtureDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'region-fixture',
     displayName: 'Region Fixture',
-    component: () => null,
     fields: [{ key: 'items', kind: 'prop', contract: {
         shape: {
           kind: 'array',
           item: {
             kind: 'schema-definition',
             fieldRules: {
-              label: 'value',
+              label: 'prop',
               body: 'region',
-              toolbar: 'schema-array',
+              toolbar: 'schema-def',
             },
           },
         },
@@ -158,13 +159,11 @@ describe('schema-definition compile region extraction branch', () => {
       {
         type: 'text',
         displayName: 'Text',
-        component: () => null,
         fields: [{ key: 'text', kind: 'prop' }],
       },
       {
         type: 'button',
         displayName: 'Button',
-        component: () => null,
         fields: [{ key: 'label', kind: 'prop' }],
       },
     ]);
@@ -196,7 +195,7 @@ describe('schema-definition compile region extraction branch', () => {
   it('keeps non-schema values untouched in region fields (no extraction, no crash)', () => {
     const registry = createRendererRegistry([
       regionFixtureDefinition,
-      { type: 'text', displayName: 'Text', component: () => null, fields: [{ key: 'text', kind: 'prop' }] },
+      { type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] },
     ]);
     const compiler = createSchemaCompiler({ registry });
     const node = compiler.compileNode(
@@ -216,9 +215,9 @@ describe('schema-definition compile region extraction branch', () => {
 
 describe('schema-definition classifier graceful non-schema field', () => {
   it('leaves non-schema field values untouched when the declared kind is region/schema', () => {
-    const shape: FluxSchemaDefinitionShape = {
+    const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
-      fieldRules: { label: 'value', body: 'region' },
+      fieldRules: { label: 'prop', body: 'region' },
     };
 
     const classified = classifySchemaDefinitionValue({
@@ -237,10 +236,10 @@ describe('schema-definition classifier graceful non-schema field', () => {
 });
 
 describe('schema-definition actionValue compile branch', () => {
-  const actionValueFixtureDefinition: RegisteredRendererDefinition = {
+  const actionValueFixtureDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
     type: 'action-value-fixture',
     displayName: 'Action Value Fixture',
-    component: () => null,
     fields: [
       { key: 'searchSource', kind: 'prop', contract: {
         shape: {
@@ -316,11 +315,10 @@ describe('schema-definition actionValue compile branch', () => {
 });
 
 describe('P0 action-value props are never props-expression polluted', () => {
-  function makeActionValueRenderer(type: string, propKey: string): RegisteredRendererDefinition {
+  function makeActionValueRenderer(type: string, propKey: string): RendererDefinition {
     return {
       type,
       displayName: type,
-      component: () => null,
       fields: [
         {
           key: propKey,

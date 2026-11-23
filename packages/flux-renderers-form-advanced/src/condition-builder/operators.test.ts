@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
-import {
-  OPERATOR_LABEL_KEYS,
-  OPERATORS_BY_TYPE,
-  NO_VALUE_OPS,
-  getBuiltInOperatorLabel,
-  resolveOperators,
-  resolveDefaultOp,
-  resolveOperatorLabel,
-} from './operators.js';
+import { OPERATOR_LABEL_KEYS, OPERATORS_BY_TYPE, NO_VALUE_OPS, getBuiltInOperatorLabel, resolveOperators, resolveDefaultOp, resolveOperatorLabel } from './operators.js';
 
 describe('operators', () => {
   describe('OPERATOR_LABEL_KEYS', () => {

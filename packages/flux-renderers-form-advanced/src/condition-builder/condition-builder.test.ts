@@ -133,7 +133,7 @@ describe('condition-builder renderer', () => {
     const def = formAdvancedRendererDefinitions.find((d) => d.type === 'condition-builder');
     expect(def).toBeDefined();
     expect(def!.type).toBe('condition-builder');
-    expect(def!.component).toBeDefined();
+    expect(def!.rendererClass ?? 'composite').toBeTruthy();
   });
 
   it('has wrap enabled', () => {

@@ -2,16 +2,15 @@ import React from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentFormState } from '@nop-chaos/flux-react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, useCurrentFormState, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
 import { env } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 function ItemsProbe(props: { name: string; testid: string }) {
   const value = useCurrentFormState((state) => state.values[props.name], Object.is, {
@@ -20,7 +19,7 @@ function ItemsProbe(props: { name: string; testid: string }) {
   return <span data-testid={props.testid}>{JSON.stringify(value)}</span>;
 }
 
-const itemsProbeRenderer: RegisteredRendererDefinition = {
+const itemsProbeRenderer: RendererBindingInput  = {
   type: 'array-items-probe',
   component: (props) => (
     <ItemsProbe
@@ -40,7 +39,7 @@ function resolveItems(testId: string): Array<{ id?: string; value?: string }> {
 
 describe('array-editor row editing (dedicated coverage, P2-3)', () => {
   it('writes inline row edits back to the form value', async () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, itemsProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, itemsProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -72,7 +71,7 @@ describe('array-editor row editing (dedicated coverage, P2-3)', () => {
   });
 
   it('appending a row writes the new empty item to the form value', async () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, itemsProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, itemsProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -105,7 +104,7 @@ describe('array-editor row editing (dedicated coverage, P2-3)', () => {
   });
 
   it('freezes rows and chrome when readOnly', async () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, itemsProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, itemsProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -141,7 +140,7 @@ describe('array-editor row editing (dedicated coverage, P2-3)', () => {
   });
 
   it('freezes rows and chrome when disabled', async () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, itemsProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, itemsProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -171,7 +170,7 @@ describe('array-editor row editing (dedicated coverage, P2-3)', () => {
   });
 
   it('restores focus to the input at the removed index after deletion', async () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, itemsProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, itemsProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -209,7 +208,7 @@ describe('array-editor row editing (dedicated coverage, P2-3)', () => {
   });
 
   it('moves focus to the newly appended input after adding a row', async () => {
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, itemsProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, itemsProbeRenderer]));
 
     render(
       <SchemaRenderer

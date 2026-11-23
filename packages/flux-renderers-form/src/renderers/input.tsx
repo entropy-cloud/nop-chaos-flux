@@ -4,7 +4,7 @@ import {
   type BaseSchema,
   stringAdapter,
   type RendererComponentProps,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   type RendererSchemaValidationContext,
   type SchemaFieldRule,
   type ValidationRule,
@@ -16,7 +16,8 @@ import {
   cn,
   useIsMobile,
 } from '@nop-chaos/ui';
-import { resolveFieldFrameErrorRefs } from '@nop-chaos/flux-react';
+import { resolveFieldFrameErrorRefs , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { useStandardFieldHandle } from '../use-standard-field-handle.js';
 import { t } from '@nop-chaos/flux-i18n';
 import { Eye, EyeOff } from 'lucide-react';
@@ -385,38 +386,38 @@ export function createRangeFieldValidation() {
   };
 }
 
-export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const inputRendererBindings: RendererBinding[] = [  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'input-text',
     sourcePackage: '@nop-chaos/flux-renderers-form',
-    component: createInputRenderer('text'),
-    fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
+        fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
     validation: createFieldValidation(),
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
     wrap: true,
-  },
-  {
+  }, createInputRenderer('text')),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'input-email',
     sourcePackage: '@nop-chaos/flux-renderers-form',
-    component: createInputRenderer('email'),
-    fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
+        fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
     validation: createFieldValidation(undefined, true),
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
     wrap: true,
-  },
-  {
+  }, createInputRenderer('email')),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'input-password',
     sourcePackage: '@nop-chaos/flux-renderers-form',
-    component: createInputRenderer('password'),
-    fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
+        fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
     validation: createFieldValidation(),
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
     wrap: true,
-  },
-  {
+  }, createInputRenderer('password')),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'select',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -446,19 +447,19 @@ export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: SELECT_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: SelectRenderer,
-  },
-  {
+      }, SelectRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'textarea',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [...formFieldContractRules, ...textareaEnhancementFieldRules],
-    component: TextareaRenderer,
-    validation: createFieldValidation(),
+        validation: createFieldValidation(),
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
     wrap: true,
-  },
-  {
+  }, TextareaRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'checkbox',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -472,9 +473,9 @@ export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
     validation: createFieldValidation(),
     schemaValidator: validateInputFieldSchema,
     wrap: true,
-    component: CheckboxRenderer,
-  },
-  {
+      }, CheckboxRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'switch',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -488,9 +489,9 @@ export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_ONLY_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: SwitchRenderer,
-  },
-  {
+      }, SwitchRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'radio-group',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -507,9 +508,9 @@ export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
     wrap: true,
     // plan 460 B3: fieldset frame — a <label> wrapper forwards gap clicks to the first option.
     frameWrap: 'group',
-    component: RadioGroupRenderer,
-  },
-  {
+      }, RadioGroupRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'checkbox-group',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -526,9 +527,9 @@ export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
     componentCapabilityContracts: FOCUS_CLEAR_CAPABILITY_CONTRACTS,
     wrap: true,
     frameWrap: 'group', // plan 460 B3: same rationale as radio-group
-    component: CheckboxGroupRenderer,
-  },
-  {
+      }, CheckboxGroupRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'button-group-select',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -543,9 +544,9 @@ export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_ONLY_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: ButtonGroupSelectRenderer,
-  },
-  {
+      }, ButtonGroupSelectRenderer),
+  bindComponent({
+    unknownPropPolicy: 'closed',
     type: 'input-number',
     sourcePackage: '@nop-chaos/flux-renderers-form',
     fields: [
@@ -566,22 +567,23 @@ export const inputRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: [
       {
-        handle: 'clear',
+        id: 'clear',
         displayName: 'Clear',
         description: 'Clear the numeric value to undefined.',
       },
       {
-        handle: 'reset',
+        id: 'reset',
         displayName: 'Reset',
         description: 'Restore the numeric value to its initial value captured at mount.',
       },
       {
-        handle: 'focus',
+        id: 'focus',
         displayName: 'Focus',
         description: 'Focus the underlying number input element.',
       },
     ],
     wrap: true,
-    component: InputNumberRenderer,
-  },
+      }, InputNumberRenderer),
 ];
+
+export const inputRendererDefinitions: RendererDefinition[] = inputRendererBindings.map((binding) => binding.definition);

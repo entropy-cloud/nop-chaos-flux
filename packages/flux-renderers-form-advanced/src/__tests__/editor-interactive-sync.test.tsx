@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, formulaCompiler } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -37,11 +37,11 @@ const noopEnv: RendererEnv = {
  */
 describe('editor — interactive flip syncs editable state (G2-R3-视角3-02)', () => {
   it('a runtime disabled flip makes the editor content non-editable', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      ...formRendererDefinitions,
-      ...formAdvancedRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...formRendererBindings,
+      ...formAdvancedRendererBindings,
       buttonRenderer,
-    ]);
+    ]));
     render(
       <SchemaRenderer
         schemaUrl="test://editor-interactive-sync"

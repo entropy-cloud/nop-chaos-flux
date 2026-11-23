@@ -17,10 +17,11 @@ import {
 import {
   stringAdapter,
   type RendererComponentProps,
-  type RegisteredRendererDefinition,
+  type RendererDefinition,
   type SchemaFieldRule,
 } from '@nop-chaos/flux-core';
-import { resolveFieldFrameErrorRefs } from '@nop-chaos/flux-react';
+import { resolveFieldFrameErrorRefs , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { useStandardFieldHandle } from '../use-standard-field-handle.js';
 import { useFluxTranslation } from '@nop-chaos/flux-i18n';
 import { Button, cn, Textarea, useIsMobile } from '@nop-chaos/ui';
@@ -48,12 +49,12 @@ export const markdownEditorFieldRules: SchemaFieldRule[] = [
 
 const MARKDOWN_EDITOR_CAPABILITY_CONTRACTS = [
   {
-    handle: 'clear',
+    id: 'clear',
     displayName: 'Clear',
     description: 'Clear the markdown source to an empty string.',
   },
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the markdown editor textarea.',
   },
@@ -341,7 +342,7 @@ export function MarkdownEditorRenderer(props: RendererComponentProps<MarkdownEdi
   );
 }
 
-export const markdownEditorRendererDefinition: RegisteredRendererDefinition = {
+export const markdownEditorRendererDefinition: RendererDefinition = {
   type: 'markdown-editor',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   fields: [...formFieldRules, ...markdownEditorFieldRules],
@@ -349,5 +350,6 @@ export const markdownEditorRendererDefinition: RegisteredRendererDefinition = {
   schemaValidator: validateInputFieldSchema,
   componentCapabilityContracts: MARKDOWN_EDITOR_CAPABILITY_CONTRACTS,
   wrap: true,
-  component: MarkdownEditorRenderer,
-};
+  };
+
+export const markdownEditorRendererBinding: RendererBinding = bindComponent(markdownEditorRendererDefinition, MarkdownEditorRenderer);

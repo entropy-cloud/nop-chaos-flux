@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRendererRegistry, type RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { textRenderer } from './schema-compiler-registry-fixtures.js';
 
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 describe('createSchemaCompiler', () => {
   it('fails fast on duplicate initial renderer definitions', () => {
-    expect(() => createRendererRegistry([textRenderer, textRenderer])).toThrow(
+    expect(() => installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null), bindComponent({ ...textRenderer }, () => null)]))).toThrow(
       'Duplicate renderer definition for type "text"',
     );
   });
@@ -13,7 +14,7 @@ describe('createSchemaCompiler', () => {
     const registry = createRendererRegistry([textRenderer]);
 
     expect(() =>
-      registry.register({ ...textRenderer, component: () => 'override' } as RegisteredRendererDefinition),
+      registry.register({ ...textRenderer, component: () => 'override' } as RendererDefinition),
     ).toThrow('Duplicate renderer definition for type "text"');
   });
 
@@ -22,7 +23,7 @@ describe('createSchemaCompiler', () => {
 
     try {
       const registry = createRendererRegistry([textRenderer]);
-      const override = { ...textRenderer, component: () => 'override' } as RegisteredRendererDefinition;
+      const override = { ...textRenderer, component: () => 'override' } as RendererDefinition;
 
       registry.register(override, { override: true });
 
@@ -36,9 +37,8 @@ describe('createSchemaCompiler', () => {
   });
 
   it('preserves renderer metadata through the registry contract', () => {
-    const metadataRenderer: RegisteredRendererDefinition = {
+    const metadataRenderer: RendererDefinition = {
       type: 'metadata-text',
-      component: () => null,
       displayName: 'Metadata Text',
       category: 'content',
       icon: 'type',

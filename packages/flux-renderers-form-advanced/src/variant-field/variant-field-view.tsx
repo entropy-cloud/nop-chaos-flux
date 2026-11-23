@@ -7,29 +7,8 @@ import type {
   ScopeRef,
   ValidationScopeRuntime,
 } from '@nop-chaos/flux-core';
-import {
-    asReactNode,
-  FieldFrame,
-  FormContext,
-  FormLayoutContext,
-  resolveFrameWrapMode,
-  ScopeContext,
-  ValidationContext,
-  toFieldRemarkProps,
-  useFormLayout,
-} from '@nop-chaos/flux-react';
-import {
-  cn,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@nop-chaos/ui';
+import { asReactNode, FieldFrame, FormContext, FormLayoutContext, resolveFrameWrapMode, ScopeContext, ValidationContext, toFieldRemarkProps, useFormLayout } from '@nop-chaos/flux-react';
+import { cn, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import type { VariantFieldSchema } from '../composite-field/composite-schemas.js';
 import type { VariantResolvedOption } from './variant-field-helpers.js';
 

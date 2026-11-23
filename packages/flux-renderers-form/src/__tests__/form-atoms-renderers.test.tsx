@@ -4,11 +4,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { BaseSchema } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '../index.js';
 import { buttonRenderer, env, formStateProbeRenderer } from './form-test-support.js';
 
-const allDefinitions = [...formRendererDefinitions, formStateProbeRenderer, buttonRenderer];
+const allDefinitions = toRendererBindings([...formRendererBindings, formStateProbeRenderer, buttonRenderer]);
 
 beforeEach(() => {
   resetFluxI18n();

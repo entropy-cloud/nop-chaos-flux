@@ -6,7 +6,7 @@ import type {
 import { getBuiltInActionDescriptor } from '@nop-chaos/flux-core';
 import { appendJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 import { isInsideCapableRegion, parseNamespacedAction, type HostActionValidationContext } from './host-action-validation.js';
-import { validateFluxValueShape } from './flux-value-shape-validation.js';
+import { validateValueShape } from './flux-value-shape-validation.js';
 
 export type ActionSelectorClass =
   | 'built-in'
@@ -47,7 +47,7 @@ function resolveComponentContract(input: {
     return undefined;
   }
 
-  return target.componentCapabilityContracts.find((contract) => contract.handle === input.parsedNamespace.method);
+  return target.componentCapabilityContracts.find((contract) => contract.id === input.parsedNamespace.method);
 }
 
 function findImportMetaByAlias(
@@ -198,7 +198,7 @@ export function validateActionSelector(input: {
         // args shape, so an all-optional object args contract (e.g. composite
         // editor `addItem` with optional `value`) accepts a no-args call.
         const argsValue = input.args ?? {};
-        const valid = validateFluxValueShape(
+        const valid = validateValueShape(
           argsValue,
           resolution.componentContract.args,
           argsPath,

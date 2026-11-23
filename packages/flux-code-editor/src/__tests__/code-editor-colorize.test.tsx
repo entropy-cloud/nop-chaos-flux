@@ -2,12 +2,12 @@ import React from 'react';
 import { describe, expect, it, afterEach, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, createDefaultRegistry, installBindings } from '@nop-chaos/flux-react';
 import type { RendererEnv, SchemaInput } from '@nop-chaos/flux-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { registerDataRenderers } from '@nop-chaos/flux-renderers-data';
-import { codeEditorRendererDefinition, ColorizeView, getLanguageParser } from '../index.js';
+import { codeEditorRendererBindings, ColorizeView, getLanguageParser } from '../index.js';
 import type { EditorLanguage } from '../types.js';
 
 const env: RendererEnv = {
@@ -24,7 +24,7 @@ const registry = createDefaultRegistry();
 registerBasicRenderers(registry);
 registerFormRenderers(registry);
 registerDataRenderers(registry);
-registry.register(codeEditorRendererDefinition);
+installBindings(registry, codeEditorRendererBindings);
 
 const SchemaRenderer = createSchemaRenderer();
 

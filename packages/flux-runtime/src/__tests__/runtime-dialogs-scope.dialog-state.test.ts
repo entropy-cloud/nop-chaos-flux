@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 import { textRenderer, pageRenderer, env } from './test-fixtures.js';
 
 describe('createRendererRuntime - dialog state', () => {
   it('stores schema-based dialog title and body as raw schema when opening dialogs', async () => {
-    const registry = createRendererRegistry([pageRenderer, textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRenderer, () => null), bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({
       registry,
       env,
@@ -107,9 +108,8 @@ describe('createRendererRuntime - dialog state', () => {
   });
 
   it('activates action-opened surface validation owners when the opened body compiles a validation plan', async () => {
-    const fieldProbeRenderer: RegisteredRendererDefinition = {
+    const fieldProbeRenderer: RendererDefinition = {
       type: 'field-probe',
-      component: () => null,
       validation: {
         kind: 'field',
         valueKind: 'scalar',
@@ -226,9 +226,8 @@ describe('createRendererRuntime - dialog state', () => {
   });
 
   it('stores ownerNodeInstance in dialog state when opened from a trigger node', async () => {
-    const buttonRenderer: RegisteredRendererDefinition = {
+    const buttonRenderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
     };
     const registry = createRendererRegistry([pageRenderer, textRenderer, buttonRenderer]);
     const runtime = createRendererRuntime({

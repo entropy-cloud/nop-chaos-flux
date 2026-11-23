@@ -2,14 +2,8 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ActionResult } from '@nop-chaos/flux-core';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import {
-  allFormDefs,
-  env,
-  formulaCompiler,
-  submitButtonRenderer,
-  makeCapturingFetcher,
-} from './__tests__/object-field-test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { allFormDefs, env, formulaCompiler, submitButtonRenderer, makeCapturingFetcher } from './__tests__/object-field-test-support.js';
 
 describe('object-field transform actions', () => {
   it('runs transformInAction before publishing child scope values', async () => {
@@ -32,7 +26,7 @@ describe('object-field transform actions', () => {
         }),
       })),
     };
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -102,7 +96,7 @@ describe('object-field transform actions', () => {
       })),
     };
 
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, submitButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, submitButtonRenderer]));
 
     render(
       <SchemaRenderer
@@ -189,7 +183,7 @@ describe('object-field transform actions', () => {
       })),
     };
 
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, submitButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, submitButtonRenderer]));
 
     render(
       <SchemaRenderer
@@ -278,7 +272,7 @@ describe('object-field transform actions', () => {
       })),
     };
 
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, submitButtonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, submitButtonRenderer]));
     const rendered = render(
       <SchemaRenderer
         schemaUrl="test://flux-renderers-form-advanced/composite-field/object-field.test.tsx#9"

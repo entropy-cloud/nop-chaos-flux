@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRendererRegistry, type RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { createModuleCache, createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererDefinition = {
   type: 'text',
-  component: () => null,
 };
 
 const env = {
@@ -46,7 +46,7 @@ describe('createModuleCache', () => {
 
 describe('createRendererRuntime', () => {
   it('returns a runtime with expected structure and default values', () => {
-    const registry = createRendererRegistry([textRenderer]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)]));
     const runtime = createRendererRuntime({ registry, env });
 
     expect(runtime).toBeDefined();

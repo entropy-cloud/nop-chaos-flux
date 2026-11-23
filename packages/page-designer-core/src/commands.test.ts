@@ -22,14 +22,14 @@ function def(partial: Partial<RendererDefinition> & { type: string }): RendererD
 
 function buildRegistry(): RendererRegistry {
   const registry = createRendererRegistry();
-  const definitions: RendererDefinition[] = [
+  const definitions: RendererBindingInput[] = [
     def({
       type: 'page',
       defaultSchema: { type: 'page', body: [] },
       fields: [
         { key: 'body', kind: 'region', regionKey: 'body' },
         { key: 'header', kind: 'region', regionKey: 'header' },
-        { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       ],
     }),
     def({
@@ -38,6 +38,7 @@ function buildRegistry(): RendererRegistry {
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
     }),
     def({
+    unknownPropPolicy: 'closed',
       type: 'input-text',
       defaultSchema: { type: 'input-text', name: 'field' },
       fields: [

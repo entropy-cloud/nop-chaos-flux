@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, env, selectOption } from './form-test-support.js';
 
 describe('formRendererDefinitions - relational and conditional field validation', () => {
   it('supports relational field validation with dependent revalidation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -91,7 +92,7 @@ describe('formRendererDefinitions - relational and conditional field validation'
 
   it('supports not-equals and required-unless relational validation in the UI', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -175,7 +176,7 @@ describe('formRendererDefinitions - relational and conditional field validation'
 
   it('supports disabled and required expressions for conditional field presentation', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -236,7 +237,7 @@ describe('formRendererDefinitions - relational and conditional field validation'
 
   it('supports visible and options expressions for conditional field presentation', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -288,7 +289,7 @@ describe('formRendererDefinitions - relational and conditional field validation'
 
   it('updates non-form required markers when requiredWhen dependencies change', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer

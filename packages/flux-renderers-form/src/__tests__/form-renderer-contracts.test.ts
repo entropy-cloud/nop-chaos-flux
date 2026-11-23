@@ -8,7 +8,7 @@ describe('form renderer static contracts', () => {
     expect(formRendererDefinition.rendererTraits).toContain('semantic-owner');
     // RM-6: scope exports derive from the injectedLocals entry's inline shape
     expect(formRendererDefinition.injectedLocals?.$form?.shape?.kind).toBe('object');
-    expect(formRendererDefinition.componentCapabilityContracts?.map((item) => item.handle)).toEqual(
+    expect(formRendererDefinition.componentCapabilityContracts?.map((item) => item.id)).toEqual(
       ['submit', 'refresh', 'validate', 'reset', 'setValue', 'setValues', 'getValues'],
     );
     expect(resolveRendererEventContracts(formRendererDefinition).submitAction?.displayName).toBe('Submit');

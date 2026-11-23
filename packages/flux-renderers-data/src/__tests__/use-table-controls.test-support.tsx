@@ -17,6 +17,11 @@ export const renderScopeUpdate = vi.fn();
 
 vi.mock('@nop-chaos/flux-react', () => ({
     asReactNode: (value: unknown) => value as object,
+  // M1a Phase 2 install-channel stubs: definition files imported through the
+  // mock chain construct bindings; these tests never render via install.
+  bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
+  toRendererBindings: (entries: { definition?: unknown }[]) =>
+    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
   useRenderScope: () => ({ update: renderScopeUpdate }),
   useScopeSelector: (selector: (value: Record<string, unknown>) => unknown) =>
     selector(mockScopeState.data),

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry, resolveRendererAuthoringContract } from '@nop-chaos/flux-core';
-import { hasClosedPropModel } from './schema-compiler/shape-validation-utils.js';
 import { createSchemaCompiler } from './schema-compiler.js';
 
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 /**
  * RM-3 (plan 605) discriminative pins: a renderer that declares its prop
  * contracts INLINE on `fields` entries (`contract`, no `propContracts`) gets
@@ -12,9 +12,9 @@ import { createSchemaCompiler } from './schema-compiler.js';
  * tooling authoring view. Before the dual-read switch every one of these
  * reads `propContracts` only and the assertions below fail.
  */
-const mergedRenderer: RegisteredRendererDefinition = {
+const mergedRenderer: RendererDefinition = {
   type: 'field-contract-probe',
-  component: () => null,
+  unknownPropPolicy: 'closed',
   fields: [
     {
       key: 'title',
@@ -35,17 +35,13 @@ const mergedRenderer: RegisteredRendererDefinition = {
       },
     },
   ],
-} as unknown as RegisteredRendererDefinition;
+} as unknown as RendererDefinition;
 
 function makeProbeCompiler() {
-  const registry = createRendererRegistry([
-    mergedRenderer,
-    {
-      type: 'text',
-      component: () => null,
-      fields: [{ key: 'text', kind: 'prop' }],
-    },
-  ]);
+  const registry = installBindings(createRendererRegistry(), toRendererBindings([
+    bindComponent(mergedRenderer, () => null),
+    bindComponent({ type: 'text', fields: [{ key: 'text', kind: 'prop' }] }, () => null),
+  ]));
   return createSchemaCompiler({ registry });
 }
 
@@ -80,7 +76,7 @@ describe('fields-inline contract (RM-3 new form)', () => {
   });
 
   it('closes the prop model via inline contracts (unknown keys diagnosed)', () => {
-    expect(hasClosedPropModel(mergedRenderer)).toBe(true);
+    expect(mergedRenderer.unknownPropPolicy).toBe('closed');
     const compiler = makeProbeCompiler();
     const diagnostics = compiler.validate?.({
       type: 'field-contract-probe',

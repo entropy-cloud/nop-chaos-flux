@@ -2,23 +2,19 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import {
-  env,
-  formStateProbeRenderer,
-  scopeStateProbeRenderer,
-} from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { env, formStateProbeRenderer, scopeStateProbeRenderer } from '../test-support.js';
+import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
 const allDefs = [
-  ...basicRendererDefinitions,
-  ...formRendererDefinitions,
-  ...formAdvancedRendererDefinitions,
+  ...basicRendererBindings,
+  ...formRendererBindings,
+  ...formAdvancedRendererBindings,
   formStateProbeRenderer,
   scopeStateProbeRenderer,
 ];
@@ -26,7 +22,7 @@ const allDefs = [
 describe('condition-builder renderer integration', () => {
   it('uses picker placeholder and selected condition count in picker mode', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -100,7 +96,7 @@ describe('condition-builder renderer integration', () => {
 
   it('updates form state when adding a condition in embedded mode', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -148,7 +144,7 @@ describe('condition-builder renderer integration', () => {
 
   it('keeps newly added conditions undefined-valued instead of serializing [undefined]', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -196,7 +192,7 @@ describe('condition-builder renderer integration', () => {
 
   it('renders schema-driven custom value editors and writes back through the value binding', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -270,7 +266,7 @@ describe('condition-builder renderer integration', () => {
 
   it('renders schema-driven custom value editors without a form owner and writes back through page scope', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -348,7 +344,7 @@ describe('condition-builder renderer integration', () => {
     // dropped) while suppressing the fail-fast throw.
     const previousFailFlag = (globalThis as Record<string, unknown>).__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__;
     (globalThis as Record<string, unknown>).__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ = false;
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     const view = render(
       <SchemaRenderer
@@ -407,7 +403,7 @@ describe('condition-builder renderer integration', () => {
 
   it('updates page scope when used without a form owner', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -455,7 +451,7 @@ describe('condition-builder renderer integration', () => {
 
   it('disables picker trigger while the field is disabled', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -489,7 +485,7 @@ describe('condition-builder renderer integration', () => {
 
   it('does not trigger internal add-condition action when the wrapped field shell is clicked', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -533,7 +529,7 @@ describe('condition-builder renderer integration', () => {
 
   it('applies root meta attributes in picker mode', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     const view = render(
       <SchemaRenderer
@@ -574,7 +570,7 @@ describe('condition-builder renderer integration', () => {
 
   it('does not mutate form state when rendered readOnly', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer
@@ -618,7 +614,7 @@ describe('condition-builder renderer integration', () => {
 
   it('publishes pressed state for conjunction toggles and an accessible remove-group action', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allDefs);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefs));
 
     render(
       <SchemaRenderer

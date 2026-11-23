@@ -1,19 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRendererRegistry, registerRendererDefinitions } from './registry.js';
-import type { RegisteredRendererDefinition, RendererDefinition } from './types.js';
-
+import { createRendererRegistry } from './registry.js';
+import type { RendererDefinition } from './types.js';
 function createMockDefinition(
   type: string,
   overrides?: Partial<RendererDefinition>,
-): RegisteredRendererDefinition {
-  // Tests for the defensive runtime throw deliberately pass
-  // `component: undefined` through overrides; the assertion mirrors the
-  // registration-invariant type while keeping that path constructible.
+): RendererDefinition {
   return {
     type,
-    component: vi.fn(),
     ...overrides,
-  } as RegisteredRendererDefinition;
+  };
 }
 
 describe('createRendererRegistry', () => {
@@ -39,14 +34,6 @@ describe('createRendererRegistry', () => {
 
     expect(() => createRendererRegistry([def1, def2])).toThrow(
       'Duplicate renderer definition for type "text"',
-    );
-  });
-
-  it('throws on definition without component', () => {
-    const def = createMockDefinition('text', { component: undefined });
-
-    expect(() => createRendererRegistry([def])).toThrow(
-      'Renderer definition for type "text" must specify "component".',
     );
   });
 
@@ -101,15 +88,6 @@ describe('createRendererRegistry', () => {
       expect(warnSpy).not.toHaveBeenCalled();
       warnSpy.mockRestore();
     });
-
-    it('throws on register of definition without component', () => {
-      const registry = createRendererRegistry();
-      const def = createMockDefinition('text', { component: undefined });
-
-      expect(() => registry.register(def)).toThrow(
-        'Renderer definition for type "text" must specify "component".',
-      );
-    });
   });
 
   describe('get', () => {
@@ -163,26 +141,5 @@ describe('createRendererRegistry', () => {
       expect(list).toHaveLength(1);
       expect(list[0].type).toBe('text');
     });
-  });
-});
-
-describe('registerRendererDefinitions', () => {
-  it('registers all definitions and returns the registry', () => {
-    const registry = createRendererRegistry();
-    const defs = [createMockDefinition('text'), createMockDefinition('button')];
-
-    const result = registerRendererDefinitions(registry, defs);
-
-    expect(result).toBe(registry);
-    expect(registry.has('text')).toBe(true);
-    expect(registry.has('button')).toBe(true);
-  });
-
-  it('throws on duplicate definitions', () => {
-    const defs = [createMockDefinition('text'), createMockDefinition('text')];
-
-    expect(() => registerRendererDefinitions(createRendererRegistry(), defs)).toThrow(
-      'Duplicate renderer definition for type "text"',
-    );
   });
 });

@@ -2,9 +2,11 @@ import React from 'react';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { Button, Input, Label } from '@nop-chaos/ui';
-import type { RendererComponentProps, RegisteredRendererDefinition, RendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createDefaultEnv } from './defaults.js';
+import { bindComponent } from './renderer-binding.js';
+import type { RendererBinding } from './react-contracts.js';
 import { FormContext, ScopeContext } from './contexts.js';
 import {
   useCurrentActionScope,
@@ -30,33 +32,46 @@ export const env: RendererEnv = createDefaultEnv();
 
 export const sharedFormulaCompiler = createFormulaCompiler();
 
-export const textRenderer: RegisteredRendererDefinition = {
-  type: 'text',
-  component: (props) => <span>{String(props.props.text ?? '')}</span>,
-  fields: [{ key: 'text', kind: 'prop', allowSource: true }],
-};
-
-export const eventTextRenderer: RegisteredRendererDefinition = {
-  type: 'event-text',
-  component: (props) => <span>{String(props.props.text ?? '')}</span>,
-  fields: [
-    { key: 'text', kind: 'prop', allowSource: true },
-    { key: 'onClick', kind: 'event' },
-  ],
-};
-
-export const pageRenderer: RegisteredRendererDefinition = {
-  type: 'page',
-  component: (props) => <section>{asReactNode(props.regions.body?.render())}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
-  validationDefaults: {
-    collectDescendantValidation: true,
+export const textRenderer: RendererBinding = bindComponent(
+  {
+    type: 'text',
+    fields: [{ key: 'text', kind: 'prop', allowSource: true }],
   },
-};
+  (props) => <span>{String(props.props.text ?? '')}</span>,
+);
 
-export const fragmentRenderer: RendererDefinition = {
-  type: 'fragment',
-  component: (props) =>
+export const eventTextRenderer: RendererBinding = bindComponent(
+  {
+    type: 'event-text',
+    fields: [
+      { key: 'text', kind: 'prop', allowSource: true },
+      { key: 'onClick', kind: 'event' },
+    ],
+  },
+  (props) => <span>{String(props.props.text ?? '')}</span>,
+);
+
+export const pageRenderer: RendererBinding = bindComponent(
+  {
+    type: 'page',
+    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    validationDefaults: {
+      collectDescendantValidation: true,
+    },
+  },
+  (props) => <section>{asReactNode(props.regions.body?.render())}</section>,
+);
+
+export const fragmentRenderer: RendererBinding = bindComponent(
+  {
+    type: 'fragment',
+    fields: [
+      { key: 'body', kind: 'region', regionKey: 'body' },
+      { key: 'data', kind: 'prop' },
+      { key: 'isolate', kind: 'prop' },
+    ],
+  },
+  (props) =>
     asReactNode(
       props.regions.body?.render({
         bindings: props.props.data as Record<string, unknown> | undefined,
@@ -65,12 +80,7 @@ export const fragmentRenderer: RendererDefinition = {
         scopeKey: `${props.id}:body`,
       }),
     ),
-  fields: [
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'data', kind: 'prop' },
-    { key: 'isolate', kind: 'prop' },
-  ],
-};
+);
 
 function FormStub(props: RendererComponentProps) {
   const runtime = useRendererRuntime();
@@ -104,19 +114,21 @@ function FormStub(props: RendererComponentProps) {
   );
 }
 
-export const formRenderer: RegisteredRendererDefinition = {
-  type: 'form',
-  component: FormStub,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
-  scopePolicy: 'form',
-  componentRegistryPolicy: 'new',
-  validation: {
-    kind: 'container',
+export const formRenderer: RendererBinding = bindComponent(
+  {
+    type: 'form',
+    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    scopePolicy: 'form',
+    componentRegistryPolicy: 'new',
+    validation: {
+      kind: 'container',
+    },
+    validationDefaults: {
+      defaultChildContractMode: 'ignore',
+    },
   },
-  validationDefaults: {
-    defaultChildContractMode: 'ignore',
-  },
-};
+  FormStub,
+);
 
 function ProbeInput() {
   const form = useCurrentForm();
@@ -134,10 +146,7 @@ function ProbeInput() {
   );
 }
 
-export const probeInputRenderer: RegisteredRendererDefinition = {
-  type: 'probe-input',
-  component: ProbeInput,
-};
+export const probeInputRenderer: RendererBinding = bindComponent({ type: 'probe-input' }, ProbeInput);
 
 function ProbeButton() {
   const form = useCurrentForm();
@@ -159,19 +168,16 @@ function ProbeButton() {
   );
 }
 
-export const probeButtonRenderer: RegisteredRendererDefinition = {
-  type: 'probe-button',
-  component: (props) => (
+export const probeButtonRenderer: RendererBinding = bindComponent(
+  { type: 'probe-button' },
+  (props) => (
     <Button variant="ghost" size="sm" disabled={props.props.disabled} aria-label="Search">
       Search
     </Button>
   ),
-};
+);
 
-export const probeQueryInputRenderer: RegisteredRendererDefinition = {
-  type: 'probe-query-input',
-  component: ProbeButton,
-};
+export const probeQueryInputRenderer: RendererBinding = bindComponent({ type: 'probe-query-input' }, ProbeButton);
 
 function PageValueProbe() {
   const name = useScopeSelector(
@@ -180,10 +186,7 @@ function PageValueProbe() {
   return <span data-testid="page-value">{name}</span>;
 }
 
-export const pageValueProbeRenderer: RegisteredRendererDefinition = {
-  type: 'page-value-probe',
-  component: PageValueProbe,
-};
+export const pageValueProbeRenderer: RendererBinding = bindComponent({ type: 'page-value-probe' }, PageValueProbe);
 
 export const probeFormSchema = {
   type: 'form',
@@ -253,10 +256,7 @@ function ActionScopeProbe() {
   );
 }
 
-export const selectorRenderer: RegisteredRendererDefinition = {
-  type: 'selector-text',
-  component: SelectorText,
-};
+export const selectorRenderer: RendererBinding = bindComponent({ type: 'selector-text' }, SelectorText);
 
 function NodeIdentityProbe(props: RendererComponentProps) {
   const nodeMeta = useCurrentNodeMeta();
@@ -269,27 +269,21 @@ function NodeIdentityProbe(props: RendererComponentProps) {
   );
 }
 
-export const nodeIdentityProbeRenderer: RegisteredRendererDefinition = {
-  type: 'node-identity-probe',
-  component: NodeIdentityProbe,
-};
+export const nodeIdentityProbeRenderer: RendererBinding = bindComponent({ type: 'node-identity-probe' }, NodeIdentityProbe);
 
-export const scopeLayerProbeRenderer: RegisteredRendererDefinition = {
-  type: 'scope-layer-probe',
-  component: ScopeLayerProbe,
-};
+export const scopeLayerProbeRenderer: RendererBinding = bindComponent({ type: 'scope-layer-probe' }, ScopeLayerProbe);
 
-export const ownScopeValueProbeRenderer: RegisteredRendererDefinition = {
-  type: 'own-scope-value-probe',
-  component: OwnScopeValueProbe,
-};
+export const ownScopeValueProbeRenderer: RendererBinding = bindComponent(
+  { type: 'own-scope-value-probe' },
+  OwnScopeValueProbe,
+);
 
-export const actionScopeProbeRenderer: RendererDefinition = {
-  type: 'action-scope-probe',
-  component: ActionScopeProbe,
-};
+export const actionScopeProbeRenderer: RendererBinding = bindComponent(
+  { type: 'action-scope-probe' },
+  ActionScopeProbe,
+);
 
-export const countingTextRenderer: RegisteredRendererDefinition = {
-  type: 'counting-text',
-  component: (props) => <span>{String(props.props.text ?? '')}</span>,
-};
+export const countingTextRenderer: RendererBinding = bindComponent(
+  { type: 'counting-text' },
+  (props) => <span>{String(props.props.text ?? '')}</span>,
+);

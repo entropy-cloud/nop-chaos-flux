@@ -2,40 +2,19 @@ import React from 'react';
 import type {
   ActionSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
 } from '@nop-chaos/flux-core';
-import { resolveRendererSlotContent } from '@nop-chaos/flux-react';
-import {
-  useCurrentForm,
-  useCurrentFormState,
-  useRendererRuntime,
-  useRenderScope,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { resolveRendererSlotContent, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+import { useCurrentForm, useCurrentFormState, useRendererRuntime, useRenderScope, useScopeSelector } from '@nop-chaos/flux-react';
 import { getIn, setIn } from '@nop-chaos/flux-core';
 import { Button, cn, Spinner } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { DetailViewSchema } from '../composite-field/composite-schemas.js';
-import {
-  formFieldRules,
-  resolveFieldLabelContent,
-  FieldLabel,
-} from '@nop-chaos/flux-renderers-form';
-import {
-  publishValidateResultErrors,
-  runTransformIn,
-  runTransformOut,
-  runValidate,
-} from './value-adaptation-helper.js';
+import { formFieldRules, resolveFieldLabelContent, FieldLabel } from '@nop-chaos/flux-renderers-form';
+import { publishValidateResultErrors, runTransformIn, runTransformOut, runValidate } from './value-adaptation-helper.js';
 import { DetailDraftBody, DetailDraftFooter, DetailSurface } from './detail-surface.js';
-import {
-  buildDetailDraftInitialValues,
-  isDetailDraftDirty,
-  readDetailDraftValues,
-  useDetailAdaptationAction,
-  useDetailChildValidationContract,
-  useDetailDraftControllerState,
-} from './detail-draft-controller.js';
+import { buildDetailDraftInitialValues, isDetailDraftDirty, readDetailDraftValues, useDetailAdaptationAction, useDetailChildValidationContract, useDetailDraftControllerState } from './detail-draft-controller.js';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
 
 export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchema>) {
@@ -622,12 +601,12 @@ function compileDetailValueAdaptationAction(value: unknown, context: {
   return value;
 }
 
-export const detailViewRendererDefinition: RegisteredRendererDefinition<DetailViewSchema> = {
+export const detailViewRendererDefinition: RendererDefinition = {
   type: 'detail-view',
   displayName: 'Detail View',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: DetailViewRenderer,
+  
   fields: [
     { key: 'name', kind: 'prop' },
     { key: 'viewer', kind: 'region', regionKey: 'viewer' },
@@ -649,3 +628,5 @@ export const detailViewRendererDefinition: RegisteredRendererDefinition<DetailVi
     childContractMode: 'summary-gate',
   },
 };
+
+export const detailViewRendererBinding: RendererBinding = bindComponent(detailViewRendererDefinition, DetailViewRenderer);

@@ -5,12 +5,12 @@ import {
   createEmptyDocument,
   type SpreadsheetCore,
 } from '@nop-chaos/spreadsheet-core';
-import {
-  createSpreadsheetBridge,
-  deriveHostSnapshot,
-  registerSpreadsheetRenderers,
-  type SpreadsheetBridge,
-} from './index.js';
+import { createSpreadsheetBridge,
+ deriveHostSnapshot,
+ registerSpreadsheetRenderers,
+ type SpreadsheetBridge } from './index.js';
+import { installBindings } from '@nop-chaos/flux-react';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 describe('deriveHostSnapshot', () => {
   let core: SpreadsheetCore;
@@ -241,7 +241,7 @@ describe('createSpreadsheetBridge', () => {
 
 describe('registerSpreadsheetRenderers', () => {
   it('registers spreadsheet-page renderer definition', () => {
-    const registry = createRendererRegistry([]);
+    const registry = installBindings(createRendererRegistry(), toRendererBindings([]));
 
     registerSpreadsheetRenderers(registry);
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { allFormDefs } from './form-tree-checkbox-fields.shared.js';
 import { env } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -46,7 +46,7 @@ function buildFlatOptions(count: number) {
 
 function renderTree(schemaBody: Record<string, unknown>[]) {
   cleanup();
-  const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
   return render(
     <SchemaRenderer
       schemaUrl="test://flux-renderers-form-advanced/__tests__/tree-virtualization.test.tsx"

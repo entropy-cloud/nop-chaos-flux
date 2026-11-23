@@ -1,4 +1,4 @@
-import type { RegisteredRendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
+import type { RendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
 import { InputDateRenderer } from './input-date-renderer.js';
 import { InputDatetimeRenderer } from './input-datetime-renderer.js';
 import { InputTimeRenderer } from './input-time-renderer.js';
@@ -7,6 +7,8 @@ import { MonthPeriodRenderer, QuarterPeriodRenderer, YearPeriodRenderer } from '
 import { formFieldRules } from '../field-utils.js';
 import { createFieldValidation, createRangeFieldValidation, validateInputFieldSchema } from './input.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 export const dateFieldRules: SchemaFieldRule[] = [
   { key: 'valueFormat', kind: 'prop' },
   { key: 'displayFormat', kind: 'prop' },
@@ -31,19 +33,18 @@ export const periodFieldRules: SchemaFieldRule[] = [
 
 const FOCUS_CAPABILITY_CONTRACTS = [
   {
-    handle: 'clear',
+    id: 'clear',
     displayName: 'Clear',
     description: 'Clear the date value to undefined.',
   },
   {
-    handle: 'focus',
+    id: 'focus',
     displayName: 'Focus',
     description: 'Focus the date picker trigger.',
   },
 ] as const;
 
-export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const dateRendererBindings: RendererBinding[] = [  bindComponent({
     type: 'input-date',
     displayName: 'Input Date',
     category: 'Date',
@@ -53,9 +54,8 @@ export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: InputDateRenderer,
-  },
-  {
+      }, InputDateRenderer),
+  bindComponent({
     type: 'input-datetime',
     displayName: 'Input Datetime',
     category: 'Date',
@@ -78,9 +78,8 @@ export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: InputDatetimeRenderer,
-  },
-  {
+      }, InputDatetimeRenderer),
+  bindComponent({
     type: 'input-time',
     displayName: 'Input Time',
     category: 'Date',
@@ -101,9 +100,8 @@ export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: InputTimeRenderer,
-  },
-  {
+      }, InputTimeRenderer),
+  bindComponent({
     type: 'date-range',
     displayName: 'Date Range',
     category: 'Date',
@@ -126,9 +124,8 @@ export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: DateRangeRenderer,
-  },
-  {
+      }, DateRangeRenderer),
+  bindComponent({
     type: 'input-month',
     displayName: 'Input Month',
     category: 'Date',
@@ -138,9 +135,8 @@ export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: MonthPeriodRenderer,
-  },
-  {
+      }, MonthPeriodRenderer),
+  bindComponent({
     type: 'input-quarter',
     displayName: 'Input Quarter',
     category: 'Date',
@@ -150,9 +146,8 @@ export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: QuarterPeriodRenderer,
-  },
-  {
+      }, QuarterPeriodRenderer),
+  bindComponent({
     type: 'input-year',
     displayName: 'Input Year',
     category: 'Date',
@@ -162,6 +157,7 @@ export const dateRendererDefinitions: RegisteredRendererDefinition[] = [
     schemaValidator: validateInputFieldSchema,
     componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
     wrap: true,
-    component: YearPeriodRenderer,
-  },
+      }, YearPeriodRenderer),
 ];
+
+export const dateRendererDefinitions: RendererDefinition[] = dateRendererBindings.map((binding) => binding.definition);

@@ -85,7 +85,7 @@ describe('nop-report interaction adapters (plan 752)', () => {
       expressionEditor: createNopReportExpressionEditorAdapter(),
       referencePicker: createNopReportReferencePickerAdapter({ selectAddress: () => 'B7' }),
     });
-    expect(expressionDef.type).toBe('nop-report-expression-editor');
+    expect(expressionDef.definition.type).toBe('nop-report-expression-editor');
 
     render(expressionDef.component({ props: { value: '${x}' } } as never) as never);
     const editor = document.querySelector(`[data-slot="${NOP_REPORT_EXPRESSION_EDITOR_SLOT}"]`);

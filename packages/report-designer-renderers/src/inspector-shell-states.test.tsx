@@ -9,9 +9,10 @@ import React from 'react';
 import { describe, expect, it, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-react';
-import type { RendererDefinition, RendererEnv, SchemaInput } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, createDefaultRegistry, type RendererBindingInput } from '@nop-chaos/flux-react';
+import type { RendererEnv, SchemaInput } from '@nop-chaos/flux-core';
 import { registerReportDesignerRenderers } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 afterEach(() => {
   cleanup();
@@ -22,13 +23,13 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const textRenderer: RendererDefinition = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
 function renderShell(scopeData: Record<string, unknown>, schemaOverrides: Record<string, unknown> = {}) {
-  const registry = createDefaultRegistry([textRenderer]);
+  const registry = createDefaultRegistry(toRendererBindings([textRenderer]));
   registerReportDesignerRenderers(registry);
   const SchemaRenderer = createSchemaRenderer();
 

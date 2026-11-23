@@ -6,18 +6,10 @@ import type {
   ScopeRef,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import {
-  useCompositeFieldHandle,
-  useCurrentFormState,
-  useScopeSelector,
-} from '@nop-chaos/flux-react';
+import { useCompositeFieldHandle, useCurrentFormState, useScopeSelector } from '@nop-chaos/flux-react';
 import { shouldValidateOn } from '@nop-chaos/flux-renderers-form';
 import { COMPOSITE_EDITOR_METHODS } from './composite-editor-capability-contracts.js';
-import {
-  buildStableObjectItemKeys,
-  useCompatibilityItemKeys,
-  type ObjectItemKeyResolution,
-} from './composite-item-keys.js';
+import { buildStableObjectItemKeys, useCompatibilityItemKeys, type ObjectItemKeyResolution } from './composite-item-keys.js';
 import { isRemoveBlockedByWhen, isRemoveWhenConfigured } from './remove-when-gating.js';
 import { createItemScope } from './array-field-runtime.js';
 import { writeFieldValue } from '../write-field-value.js';

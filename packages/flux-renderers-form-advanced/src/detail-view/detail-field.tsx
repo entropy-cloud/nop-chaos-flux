@@ -3,36 +3,19 @@ import type {
   ActionSchema,
   BaseSchema,
   RendererComponentProps,
-  RegisteredRendererDefinition,
+  RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import { resolveRendererSlotContent } from '@nop-chaos/flux-react';
-import {
-  useCurrentForm,
-  useRendererRuntime,
-  useRenderScope,
-  useScopeSelector,
-  useCurrentFormState,
-} from '@nop-chaos/flux-react';
+import { resolveRendererSlotContent, bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+import { useCurrentForm, useRendererRuntime, useRenderScope, useScopeSelector, useCurrentFormState } from '@nop-chaos/flux-react';
 import { Button, Input, cn, Spinner } from '@nop-chaos/ui';
 import type { DetailFieldSchema } from '../composite-field/composite-schemas.js';
 import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
 import { t } from '@nop-chaos/flux-i18n';
-import {
-  publishValidateResultErrors,
-  runTransformIn,
-  runTransformOut,
-  runValidate,
-} from './value-adaptation-helper.js';
+import { publishValidateResultErrors, runTransformIn, runTransformOut, runValidate } from './value-adaptation-helper.js';
 import { DetailDraftBody, DetailDraftFooter, DetailSurface } from './detail-surface.js';
-import {
-  buildDetailDraftInitialValues,
-  isDetailDraftDirty,
-  readDetailDraftValues,
-  useDetailAdaptationAction,
-  useDetailChildValidationContract,
-  useDetailDraftControllerState,
-} from './detail-draft-controller.js';
+import { buildDetailDraftInitialValues, isDetailDraftDirty, readDetailDraftValues, useDetailAdaptationAction, useDetailChildValidationContract, useDetailDraftControllerState } from './detail-draft-controller.js';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
 
 function logDetailFieldAsyncError(action: 'open' | 'confirm', error: unknown) {
@@ -631,12 +614,12 @@ function compileDetailValueAdaptationAction(value: unknown, context: {
   return value;
 }
 
-export const detailFieldRendererDefinition: RegisteredRendererDefinition<DetailFieldSchema> = {
+export const detailFieldRendererDefinition: RendererDefinition = {
   type: 'detail-field',
   displayName: 'Detail Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  component: DetailFieldRenderer,
+  
   wrap: true,
   frameRootTag: 'div',
   fields: [
@@ -666,3 +649,5 @@ export const detailFieldRendererDefinition: RegisteredRendererDefinition<DetailF
     },
   },
 };
+
+export const detailFieldRendererBinding: RendererBinding = bindComponent(detailFieldRendererDefinition, DetailFieldRenderer);

@@ -5,6 +5,7 @@ import {
   useMemo,
   memo,
 } from 'react';
+import type React from 'react';
 import type {
   ActionScope,
   ComponentHandleRegistry,
@@ -35,6 +36,7 @@ import {
 import { useCurrentForm, useCurrentValidationScope } from './hooks/use-form-hooks.js';
 import { useRendererRuntimeContext } from './runtime-context-hooks.js';
 import { NodeFrameWrapper } from './node-frame-wrapper.js';
+import { resolveRendererComponent } from './renderer-binding.js';
 import { createNodeInstance, createTemplateNodeRuntimeState } from './node-instance.js';
 import { useNodeDebugData } from './use-node-debug-data.js';
 import { useNodeSourceProps } from './use-node-source-props.js';
@@ -398,7 +400,20 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
     helpers,
   };
 
-  const Comp = templateNode.component.component as React.ComponentType<RendererComponentProps>;
+  const ResolvedComp = resolveRendererComponent(templateNode.component.definition);
+  if (!ResolvedComp) {
+    // M1a Phase 2: the definition reference replaced the embedded callable.
+    // A definition without an installed binding is a registration-assembly
+    // bug, not a render-time soft state — throw so the root error boundary
+    // surfaces it instead of React crashing on an undefined element type.
+    throw new Error(
+      `No installed component for renderer "${templateNode.rendererType}" (type "${templateNode.type}"). ` +
+        'Register it via installBindings/createDefaultRegistry with a RendererBinding.',
+    );
+  }
+  // Renderer components return the React-agnostic `RendererRenderOutput`;
+  // this is the single render-path bridge to the JSX component type.
+  const Comp = ResolvedComp as unknown as React.ComponentType<RendererComponentProps>;
   const lifecycleActionsValue = lifecycleActions
     ? {
         onMount: lifecycleActions.onMount,
@@ -442,8 +457,8 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
   const content = (
     <NodeFrameWrapper
       templateNode={props.node}
-      definitionWrap={props.node.component.wrap}
-      definitionFrameWrap={props.node.component.frameWrap}
+      definitionWrap={props.node.component.definition.wrap}
+      definitionFrameWrap={props.node.component.definition.frameWrap}
       resolvedMeta={finalResolvedMeta}
       resolvedPropsValue={resolvedComponentProps}
       regions={regions}
@@ -461,7 +476,7 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
       nodeInstance={nodeInstance}
       actionScope={activeActionScope}
       provideActionScope={
-        props.node.component.actionScopePolicy !== 'new' &&
+        props.node.component.definition.actionScopePolicy !== 'new' &&
         Boolean(props.node.importsPlan?.preparedImports.length)
       }
       componentRegistry={activeComponentRegistry}

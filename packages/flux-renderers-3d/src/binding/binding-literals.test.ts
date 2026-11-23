@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createRendererRegistry, type TemplateNode } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { threeCanvasRendererDefinition } from '../renderer-definitions.js';
+import { threeCanvasRendererBinding } from '../renderer-definitions.js';
 import { normalizePreservedBinding } from './binding-literals.js';
 
+import { installBindings } from '@nop-chaos/flux-react';
 /**
  * RED-LINE contract（plan 469 Fix）：schema 面-authored 的 `bindings.source.expression`
  * 必须以原始表达式字符串到达渲染器（design-data-binding.md §1 契约；表达式一元化的求值
@@ -22,7 +23,7 @@ function compileThreeCanvasProps(schema: Record<string, unknown>): {
   bindings: unknown[];
 } {
   const compiler = createSchemaCompiler({
-    registry: createRendererRegistry([threeCanvasRendererDefinition]),
+    registry: installBindings(createRendererRegistry(), [threeCanvasRendererBinding]),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
   const compiled = compiler.compile(schema as never);

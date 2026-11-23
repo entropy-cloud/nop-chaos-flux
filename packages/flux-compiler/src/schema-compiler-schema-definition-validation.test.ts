@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import type { FluxSchemaDefinitionShape, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { matchesFluxValueShape } from '@nop-chaos/flux-core';
+import type { SchemaDefinitionShape, RendererDefinition } from '@nop-chaos/flux-core';
+import { matchesValueShape } from '@nop-chaos/flux-core';
 import { createSchemaCompilerDiagnosticsContext } from './schema-compiler/diagnostics.js';
 import {
-  summarizeExpectedFluxValueShape,
-  validateFluxValueShape,
+  summarizeExpectedValueShape,
+  validateValueShape,
 } from './schema-compiler/flux-value-shape-validation.js';
 import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 
-const dropdownItemShape: FluxSchemaDefinitionShape = {
+const dropdownItemShape: SchemaDefinitionShape = {
   kind: 'schema-definition',
   fieldRules: {
-    label: 'value',
-    disabled: 'value',
-    destructive: 'value',
+    label: 'prop',
+    disabled: 'prop',
+    destructive: 'prop',
     action: 'event',
     onClick: 'event',
   },
 };
 
-function validate(value: unknown, shape: FluxSchemaDefinitionShape) {
+function validate(value: unknown, shape: SchemaDefinitionShape) {
   const diagnostics = createSchemaCompilerDiagnosticsContext(undefined, 'validate');
-  const valid = validateFluxValueShape(value, shape, '/items', diagnostics, {
+  const valid = validateValueShape(value, shape, '/items', diagnostics, {
     code: 'invalid-property-value',
     source: 'core',
     messagePrefix: 'Invalid items value.',
@@ -62,11 +62,11 @@ describe('schema-definition shape validation (flux-compiler)', () => {
   });
 
   it('reports missing required fields declared via object-form rules', () => {
-    const ajaxArgsShape: FluxSchemaDefinitionShape = {
+    const ajaxArgsShape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        url: { kind: 'value', required: true, valueType: 'string', nonEmpty: true },
-        method: { kind: 'value', valueType: 'string' },
+        url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
+        method: { kind: 'prop', valueType: 'string' },
       },
     };
 
@@ -84,11 +84,11 @@ describe('schema-definition shape validation (flux-compiler)', () => {
   });
 
   it('validates valueType/nonEmpty constraints and exempts dynamic expressions', () => {
-    const ajaxArgsShape: FluxSchemaDefinitionShape = {
+    const ajaxArgsShape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        url: { kind: 'value', required: true, valueType: 'string', nonEmpty: true },
-        method: { kind: 'value', valueType: 'string' },
+        url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
+        method: { kind: 'prop', valueType: 'string' },
       },
     };
 
@@ -99,7 +99,7 @@ describe('schema-definition shape validation (flux-compiler)', () => {
   });
 
   it('validates actionValue whole-value semantics', () => {
-    const searchSourceShape: FluxSchemaDefinitionShape = {
+    const searchSourceShape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {},
       actionValue: true,
@@ -123,11 +123,11 @@ describe('schema-definition shape validation (flux-compiler)', () => {
   });
 
   it('validates schema and schema-array fields by container form', () => {
-    const openDialogArgsShape: FluxSchemaDefinitionShape = {
+    const openDialogArgsShape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        body: 'schema',
-        actions: 'schema-array',
+        body: 'schema-def',
+        actions: 'schema-def',
         onClose: 'action',
       },
     };
@@ -157,7 +157,7 @@ describe('schema-definition shape validation (flux-compiler)', () => {
 });
 
 describe('schema-definition symmetry between matches and validate', () => {
-  const cases: Array<{ value: unknown; shape: FluxSchemaDefinitionShape; label: string }> = [
+  const cases: Array<{ value: unknown; shape: SchemaDefinitionShape; label: string }> = [
     {
       label: 'static action item',
       value: { label: 'Edit', action: { action: 'openDialog' } },
@@ -193,31 +193,31 @@ describe('schema-definition symmetry between matches and validate', () => {
       value: { body: 'form', onClose: [{ action: 'closeSurface' }] },
       shape: {
         kind: 'schema-definition',
-        fieldRules: { body: 'schema', onClose: 'action' },
+        fieldRules: { body: 'schema-def', onClose: 'action' },
       },
     },
   ];
 
   for (const { label, value, shape } of cases) {
     it(`agree on: ${label}`, () => {
-      const matchResult = matchesFluxValueShape(value, shape);
+      const matchResult = matchesValueShape(value, shape);
       const { valid } = validate(value, shape);
       expect(valid).toBe(matchResult);
     });
   }
 });
 
-describe('summarizeExpectedFluxValueShape for schema-definition', () => {
+describe('summarizeExpectedValueShape for schema-definition', () => {
   it('summarizes fieldRules and actionValue marker', () => {
     expect(
-      summarizeExpectedFluxValueShape({
+      summarizeExpectedValueShape({
         kind: 'schema-definition',
-        fieldRules: { label: 'value', action: 'event', body: 'schema' },
+        fieldRules: { label: 'prop', action: 'event', body: 'schema-def' },
       }),
     ).toBe('schema-definition{label: value, action: action, body: schema}');
 
     expect(
-      summarizeExpectedFluxValueShape({
+      summarizeExpectedValueShape({
         kind: 'schema-definition',
         fieldRules: {},
         actionValue: true,
@@ -227,22 +227,19 @@ describe('summarizeExpectedFluxValueShape for schema-definition', () => {
 });
 
 describe('built-in action definition args validation', () => {
-  const actionButtonRenderer: RegisteredRendererDefinition = {
+  const actionButtonRenderer: RendererDefinition = {
     type: 'button',
     displayName: 'Button',
-    component: () => null,
     fields: [{ key: 'label', kind: 'prop' }, { key: 'onClick', kind: 'event' }],
   };
-  const formRenderer: RegisteredRendererDefinition = {
+  const formRenderer: RendererDefinition = {
     type: 'form',
     displayName: 'Form',
-    component: () => null,
     fields: [{ key: 'body', kind: 'region' }, { key: 'actions', kind: 'region' }],
   };
-  const textRenderer: RegisteredRendererDefinition = {
+  const textRenderer: RendererDefinition = {
     type: 'input-text',
     displayName: 'Input Text',
-    component: () => null,
     fields: [{ key: 'name', kind: 'prop' }],
   };
 

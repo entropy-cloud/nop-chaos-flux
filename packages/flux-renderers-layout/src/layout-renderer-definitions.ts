@@ -1,22 +1,23 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { GridRenderer } from './grid-renderer.js';
 import { CollapseRenderer } from './collapse-renderer.js';
 import { ButtonGroupRenderer } from './button-group-renderer.js';
 import { DropdownButtonRenderer } from './dropdown-button-renderer.js';
 import { ResponsiveRenderer } from './responsive-renderer.js';
-import { stepsRendererDefinition, timelineRendererDefinition } from './process-display-definitions.js';
-import { wizardRendererDefinition } from './wizard-renderer-definition.js';
-import { resizableRendererDefinition } from './resizable-renderer-definition.js';
+import { stepsRendererBinding, timelineRendererBinding } from './process-display-definitions.js';
+import { wizardRendererBinding } from './wizard-renderer-definition.js';
+import { resizableRendererBinding } from './resizable-renderer-definition.js';
 
-export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
-  wizardRendererDefinition,
-  {
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'grid',
     displayName: 'Grid',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-layout',
-    component: GridRenderer,
-    fields: [
+        fields: [
       {
         key: 'items',
         kind: 'prop',
@@ -116,14 +117,14 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, GridRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'collapse',
     displayName: 'Collapse',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-layout',
-    component: CollapseRenderer,
-    fields: [
+        fields: [
       {
         key: 'items',
         kind: 'prop',
@@ -134,7 +135,7 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
               kind: 'schema-definition',
               fieldRules: {
                 title: {
-                  kind: 'value-or-region',
+                  kind: 'region',
                   regionKey: 'titleRegionKey',
                   params: ['item', 'index', 'key'],
                   isolate: false,
@@ -151,7 +152,7 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
                   params: ['item', 'index', 'key'],
                   isolate: false,
                 },
-                count: 'value',
+                count: 'prop',
                 tone: 'literal',
                 disabled: 'literal',
               },
@@ -253,14 +254,14 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, CollapseRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'button-group',
     displayName: 'Button Group',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-layout',
-    component: ButtonGroupRenderer,
-    fields: [
+        fields: [
       {
         key: 'items',
         kind: 'prop',
@@ -270,11 +271,11 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
             item: {
               kind: 'schema-definition',
               fieldRules: {
-                key: 'value',
-                label: 'value',
+                key: 'prop',
+                label: 'prop',
                 action: 'event',
-                variant: 'value',
-                disabled: 'value',
+                variant: 'prop',
+                disabled: 'prop',
               },
             },
           },
@@ -396,15 +397,15 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, ButtonGroupRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'dropdown-button',
     displayName: 'Dropdown Button',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-layout',
-    component: DropdownButtonRenderer,
-    fields: [
-      { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+        fields: [
+      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
       {
         key: 'icon',
         kind: 'prop',
@@ -462,12 +463,12 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
             item: {
               kind: 'schema-definition',
               fieldRules: {
-                label: 'value',
+                label: 'prop',
                 action: 'event',
                 onClick: 'event',
-                disabled: 'value',
-                destructive: 'value',
-                key: 'value',
+                disabled: 'prop',
+                destructive: 'prop',
+                key: 'prop',
               },
             },
           },
@@ -584,16 +585,16 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  stepsRendererDefinition,
-  timelineRendererDefinition,
-  {
+  }, DropdownButtonRenderer),
+stepsRendererBinding,
+timelineRendererBinding,
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'responsive',
     displayName: 'Responsive',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-layout',
-    component: ResponsiveRenderer,
-    fields: [
+        fields: [
       {
         key: 'variants',
         kind: 'prop',
@@ -622,6 +623,8 @@ export const layoutRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  resizableRendererDefinition,
+  }, ResponsiveRenderer),
+resizableRendererBinding,
 ];
+
+export const layoutRendererDefinitions: RendererDefinition[] = layoutRendererBindings.map((binding) => binding.definition);

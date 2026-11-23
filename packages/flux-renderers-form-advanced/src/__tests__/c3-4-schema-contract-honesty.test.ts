@@ -1,12 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  arrayEditorRendererDefinition,
-  iconPickerRendererDefinition,
-  keyValueRendererDefinition,
-  tagListRendererDefinition,
-} from '../index.js';
+import { arrayEditorRendererDefinition, iconPickerRendererDefinition, keyValueRendererDefinition, tagListRendererDefinition } from '../index.js';
 
 /**
  * C3.4 P1-1 guard: every schema-declared prop must be either a universal

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type {
   HostCapabilityProjectionManifest,
-  RegisteredRendererDefinition,
+  RendererDefinition,
   RendererHostContract,
 } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { validateSchema } from './index.js';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 
 const automaticHostManifest: HostCapabilityProjectionManifest = {
   family: 'designer',
@@ -43,9 +44,8 @@ const automaticHostContract: RendererHostContract = {
   },
 };
 
-const automaticHostOwnerRenderer: RegisteredRendererDefinition = {
+const automaticHostOwnerRenderer: RendererDefinition = {
   type: 'designer-page',
-  component: () => null,
   fields: [
     { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
     { key: 'body', kind: 'region', regionKey: 'body' },
@@ -53,9 +53,8 @@ const automaticHostOwnerRenderer: RegisteredRendererDefinition = {
   hostContract: automaticHostContract,
 };
 
-const automaticHostButtonRenderer: RegisteredRendererDefinition = {
+const automaticHostButtonRenderer: RendererDefinition = {
   type: 'toolbar-button',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
@@ -69,7 +68,7 @@ describe('automatic host contract validation from renderer definitions', () => {
           onClick: { action: 'designer:unknownMethod' },
         },
       },
-      registry: createRendererRegistry([automaticHostOwnerRenderer, automaticHostButtonRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(automaticHostOwnerRenderer, () => null), bindComponent(automaticHostButtonRenderer, () => null)])),
     });
 
     expect(diagnostics).toEqual([

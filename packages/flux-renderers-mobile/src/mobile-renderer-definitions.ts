@@ -1,5 +1,5 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { extendedMobileRendererDefinitions } from './mobile-renderer-definitions-extended.js';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
+import { extendedMobileRendererBindings } from './mobile-renderer-definitions-extended.js';
 import type {
   ActionSheetSchema,
   CountdownSchema,
@@ -22,16 +22,18 @@ import { PickerViewRenderer } from './picker-view.js';
 import { PullRefreshRenderer } from './pull-refresh.js';
 import { SwipeCellRenderer } from './swipe-cell.js';
 
-export const mobileRendererDefinitions: RegisteredRendererDefinition[] = [
-  ...extendedMobileRendererDefinitions,
-  {
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+export const mobileRendererBindings: RendererBinding[] = [
+  ...extendedMobileRendererBindings,
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'pull-refresh',
     displayName: 'Pull Refresh',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'pull-refresh', body: [] },
-    component: PullRefreshRenderer,
-    fields: [
+        fields: [
       { key: 'body', kind: 'region', regionKey: 'body' },
       // OA-14: `direction` is locked to 'down' (pull-up loading belongs to
       // `infinite-scroll`). Kept as a field so existing schemas with
@@ -78,15 +80,15 @@ export const mobileRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, PullRefreshRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'infinite-scroll',
     displayName: 'Infinite Scroll',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'infinite-scroll', body: [] },
-    component: InfiniteScrollRenderer,
-    fields: [
+        fields: [
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'distance', kind: 'prop' },
       {
@@ -134,15 +136,15 @@ export const mobileRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, InfiniteScrollRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'swipe-cell',
     displayName: 'Swipe Cell',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'swipe-cell', body: [] },
-    component: SwipeCellRenderer,
-    fields: [
+        fields: [
       { key: 'body', kind: 'region', regionKey: 'body' },
       { key: 'left', kind: 'region', regionKey: 'left' },
       { key: 'right', kind: 'region', regionKey: 'right' },
@@ -221,15 +223,15 @@ export const mobileRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, SwipeCellRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'countdown',
     displayName: 'Countdown',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'countdown', time: 60_000 },
-    component: CountdownRenderer,
-    fields: [
+        fields: [
       { key: 'time', kind: 'prop' },
       { key: 'targetTime', kind: 'prop' },
       { key: 'format', kind: 'prop' },
@@ -269,15 +271,15 @@ export const mobileRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, CountdownRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'picker-view',
     displayName: 'Picker View',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'picker-view', columns: [] },
-    component: PickerViewRenderer,
-    fields: [
+        fields: [
       { key: 'columns', kind: 'prop' },
       { key: 'value', kind: 'prop' },
       { key: 'rowHeight', kind: 'prop' },
@@ -308,15 +310,15 @@ export const mobileRendererDefinitions: RegisteredRendererDefinition[] = [
         },
       },
     ],
-  },
-  {
+  }, PickerViewRenderer),
+  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'notice-bar',
     displayName: 'Notice Bar',
     category: 'content',
     sourcePackage: '@nop-chaos/flux-renderers-mobile',
     defaultSchema: { type: 'notice-bar', text: 'Notice' },
-    component: NoticeBarRenderer,
-    fields: [
+        fields: [
       { key: 'text', kind: 'prop' },
       {
         key: 'scrollable',
@@ -370,8 +372,10 @@ export const mobileRendererDefinitions: RegisteredRendererDefinition[] = [
       { key: 'onClick', kind: 'event' },
       { key: 'onClose', kind: 'event' },
     ],
-  },
+  }, NoticeBarRenderer),
 ];
+
+export const mobileRendererDefinitions: RendererDefinition[] = mobileRendererBindings.map((binding) => binding.definition);
 
 export type MobileRendererSchema =
   | PullRefreshSchema

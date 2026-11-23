@@ -2,6 +2,9 @@ import { memo, Profiler, useCallback, useEffect } from 'react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
   createDefaultRegistry,
+  installBindings,
+  toRendererBindings,
+  type RendererBindingInput,
   createSchemaRenderer,
   useCurrentForm,
   useCurrentPage,
@@ -12,8 +15,7 @@ import type {
   FormRuntime,
   PageRuntime,
   RendererComponentProps,
-  RegisteredRendererDefinition,
-  RendererEnv,
+    RendererEnv,
 } from '@nop-chaos/flux-core';
 import type { NopDebuggerController } from '@nop-chaos/nop-debugger';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
@@ -129,7 +131,7 @@ function PerfFormRuntimeProbeRenderer() {
   return <span data-testid="perf-form-runtime-probe" className="sr-only" />;
 }
 
-const perfPingButtonRendererDefinition: RegisteredRendererDefinition = {
+const perfPingButtonRendererDefinition: RendererBindingInput = {
   type: 'perf-ping-button',
   displayName: 'Performance Ping Button',
   category: 'basic',
@@ -140,7 +142,7 @@ const perfPingButtonRendererDefinition: RegisteredRendererDefinition = {
   ],
 };
 
-const perfRenderProbeRendererDefinition: RegisteredRendererDefinition = {
+const perfRenderProbeRendererDefinition: RendererBindingInput = {
   type: 'perf-render-probe',
   displayName: 'Performance Render Probe',
   category: 'basic',
@@ -151,7 +153,7 @@ const perfRenderProbeRendererDefinition: RegisteredRendererDefinition = {
   ],
 };
 
-const perfFormRuntimeProbeRendererDefinition: RegisteredRendererDefinition = {
+const perfFormRuntimeProbeRendererDefinition: RendererBindingInput = {
   type: 'perf-form-runtime-probe',
   displayName: 'Performance Form Runtime Probe',
   category: 'basic',
@@ -163,9 +165,7 @@ registerBasicRenderers(registry);
 registerFormRenderers(registry);
 registerFormAdvancedRenderers(registry);
 registerDataRenderers(registry);
-registry.register(perfPingButtonRendererDefinition);
-registry.register(perfRenderProbeRendererDefinition);
-registry.register(perfFormRuntimeProbeRendererDefinition);
+installBindings(registry, toRendererBindings([perfPingButtonRendererDefinition, perfRenderProbeRendererDefinition, perfFormRuntimeProbeRendererDefinition]));
 
 export interface PerformanceSchemaStageProps {
   mode: PerformanceMode;

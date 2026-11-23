@@ -7,7 +7,7 @@ import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { validEditorConfig } from '../test-support/editor-config-fixtures.js';
 import { readScadaEditorTestHandle } from './editor-test-handle.js';
-import { industrialEditorRendererDefinitions } from './renderer-definitions.js';
+import { industrialEditorRendererBindings } from './renderer-definitions.js';
 import type { ScadaConfig } from '../serialization/config-types.js';
 
 vi.mock('leafer-ui', () => import('../test-support/leafer-ui-mock.js'));
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 function renderEditor(tag: string) {
-  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+  const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
   const result = render(
     <SchemaRenderer
       schemaUrl={`test://editor-ops/${tag}`}
@@ -211,7 +211,7 @@ describe('scada-editor-canvas operations (add/update/remove via test handle)', (
         },
       ],
     };
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-ops/child"
@@ -232,7 +232,7 @@ describe('scada-editor-canvas operations (add/update/remove via test handle)', (
   });
 
   it('renders with explicit width/height props', async () => {
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-ops/wh"
@@ -384,7 +384,7 @@ describe('HCA11-P2-1: save committedBaseline isolates custom from working copy (
         { id: 'dev-save', type: 'scada-rect', x: 200, y: 0, width: 60, height: 60 },
       ],
     };
-    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererDefinitions);
+    const SchemaRenderer = createSchemaRenderer(industrialEditorRendererBindings);
     const { container } = render(
       <SchemaRenderer
         schemaUrl="test://editor-ops/save-baseline-custom"

@@ -1,22 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
+import type { RendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './index.js';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
-const containerRenderer: RegisteredRendererDefinition = {
+const containerRenderer: RendererDefinition = {
   type: 'container',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region' }],
 };
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererDefinition = {
   type: 'button',
-  component: () => null,
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-function createCompiler(...definitions: RegisteredRendererDefinition[]) {
+function createCompiler(...definitions: RendererDefinition[]) {
   return createSchemaCompiler({
     registry: createRendererRegistry(definitions),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),

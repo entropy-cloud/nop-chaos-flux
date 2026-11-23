@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { HostCapabilityProjectionManifest, RegisteredRendererDefinition, RendererHostContract, SchemaDiagnostic, TemplateNode } from '@nop-chaos/flux-core';
+import type { HostCapabilityProjectionManifest, RendererDefinition, RendererHostContract, SchemaDiagnostic, TemplateNode } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
@@ -9,28 +9,26 @@ import {
   isInsideCapableRegion,
 } from './index.js';
 
-function makeCompiler(renderers: RegisteredRendererDefinition[] = []) {
+function makeCompiler(renderers: RendererDefinition[] = []) {
   return createSchemaCompiler({
     registry: createRendererRegistry(renderers),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
 }
 
-const textRenderer: RegisteredRendererDefinition = {
+const textRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'text',
-  component: () => null,
   fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
 };
 
-const containerRenderer: RegisteredRendererDefinition = {
+const containerRenderer: RendererDefinition = {
   type: 'container',
-  component: () => null,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererDefinition = {
   type: 'button',
-  component: () => null,
   fields: [
     { key: 'label', kind: 'prop' },
     { key: 'onClick', kind: 'event' },
@@ -154,9 +152,8 @@ describe('contract exploration: diagnostics context edge cases', () => {
 
 describe('contract exploration: source validation', () => {
   it('H69: source without formula/action/args is flagged', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'page',
-      component: () => null,
       fields: [{ key: 'data', kind: 'prop' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -175,9 +172,8 @@ describe('contract exploration: source validation', () => {
   });
 
   it('H70: source with valid formula is not flagged', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'page',
-      component: () => null,
       fields: [{ key: 'data', kind: 'prop' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -190,9 +186,8 @@ describe('contract exploration: source validation', () => {
   });
 
   it('H71: source with action and valid args is not flagged', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'page',
-      component: () => null,
       fields: [{ key: 'data', kind: 'prop' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -298,9 +293,8 @@ describe('contract exploration: deep probes and additional candidates', () => {
       projection: { fields: {} },
       capabilities: { namespace: 'test', methods: {} },
     };
-    const parentRenderer: RegisteredRendererDefinition = {
+    const parentRenderer: RendererDefinition = {
       type: 'parent-host',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
       hostContract: {
         family: 'test',
@@ -308,9 +302,8 @@ describe('contract exploration: deep probes and additional candidates', () => {
         resolveManifest: (s) => s === '1.0' ? v1Manifest : undefined,
       } satisfies RendererHostContract,
     };
-    const childRenderer: RegisteredRendererDefinition = {
+    const childRenderer: RendererDefinition = {
       type: 'child-host',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
       hostContract: {
         family: 'test',
@@ -386,9 +379,8 @@ describe('contract exploration: deep probes and additional candidates', () => {
 
   it('H86: FIXED - schemaValidator called exactly once in validate', () => {
     const seen: Array<{ path: string }> = [];
-    const validatedRenderer: RegisteredRendererDefinition = {
+    const validatedRenderer: RendererDefinition = {
       type: 'validated',
-      component: () => null,
       schemaValidator({ schema: _schema, path, emit: _emit }) {
         seen.push({ path });
       },
@@ -421,9 +413,8 @@ describe('contract exploration: deep probes and additional candidates', () => {
   });
 
   it('H88: source with dependsOn validates dependency paths', () => {
-    const renderer: RegisteredRendererDefinition = {
+    const renderer: RendererDefinition = {
       type: 'page',
-      component: () => null,
       fields: [{ key: 'data', kind: 'prop' }],
     };
     const compiler = makeCompiler([renderer]);
@@ -452,9 +443,8 @@ describe('contract exploration: deep probes and additional candidates', () => {
       projection: { fields: {} },
       capabilities: { namespace: 'test', methods: {} },
     };
-    const mismatchRenderer: RegisteredRendererDefinition = {
+    const mismatchRenderer: RendererDefinition = {
       type: 'mismatch-host',
-      component: () => null,
       hostContract: {
         family: 'test',
         defaultVersion: '1.0',

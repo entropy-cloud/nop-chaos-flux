@@ -1,21 +1,18 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formulaCompiler, pageRenderer, textRenderer, buttonRenderer } from './test-support.js';
-import { layoutRendererDefinitions } from './layout-renderer-definitions.js';
+import { layoutRendererBindings } from './layout-renderer-definitions.js';
 
 // Real dropdown-button definition only (carries the schema-definition
 // propContracts); no duplicate registration with the inline test-support set.
-const realDropdownButtonDefinition = layoutRendererDefinitions.find(
-  (definition) => definition.type === 'dropdown-button',
-)!;
 
-const SchemaRenderer = createSchemaRenderer([
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
   pageRenderer,
   textRenderer,
   buttonRenderer,
-  realDropdownButtonDefinition,
-]);
+  layoutRendererBindings.find((b) => b.definition.type === 'dropdown-button')!,
+]));
 
 /**
  * RED-LINE runtime contract (turns green): fully-static dropdown-button items

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { validateSchema } from './index.js';
+import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react';
 
-const buttonRenderer: RegisteredRendererDefinition = {
+const buttonRenderer: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'button',
-  component: () => null,
   fields: [
     { key: 'onClick', kind: 'event' },
     { key: 'label', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'label' } },
@@ -34,7 +35,7 @@ describe('validateSchema host contract adapter', () => {
         label: 'Test',
         onClick: { action: 'designer:unknownMethod' },
       },
-      registry: createRendererRegistry([buttonRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(buttonRenderer, () => null)])),
       options: {
         validation: {
           hostContractContext: {

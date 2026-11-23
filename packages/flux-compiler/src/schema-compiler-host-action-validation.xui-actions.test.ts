@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createBaseCompileSymbolTable } from './compile-symbol-table.js';
 import { eventRenderer, pageRenderer, createCompiler } from './schema-compiler-host-action-validation.test-support.js';
 
 describe('host action validation xui:actions validation', () => {
   it('rejects non-object xui:actions', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -30,8 +30,8 @@ describe('host action validation xui:actions validation', () => {
 
   it('rejects array xui:actions', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -54,8 +54,8 @@ describe('host action validation xui:actions validation', () => {
 
   it('rejects null xui:actions', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -78,8 +78,8 @@ describe('host action validation xui:actions validation', () => {
 
   it('errors on name containing colon', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -105,8 +105,8 @@ describe('host action validation xui:actions validation', () => {
 
   it('warns on name conflicting with built-in action', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -132,8 +132,8 @@ describe('host action validation xui:actions validation', () => {
 
   it('errors on non-object action entry', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -158,8 +158,8 @@ describe('host action validation xui:actions validation', () => {
 
   it('warns on direct self-reference', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -185,8 +185,8 @@ describe('host action validation xui:actions validation', () => {
 
   it('accepts valid xui:actions', () => {
     const compiler = createCompiler({
+    unknownPropPolicy: 'closed',
       type: 'strict-text',
-      component: () => null,
       fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
     });
 
@@ -264,14 +264,12 @@ describe('host action validation xui:actions validation', () => {
   });
 
   it('uses child xui:actions shadowing before unresolved diagnostics', () => {
-    const containerRenderer: RegisteredRendererDefinition = {
+    const containerRenderer: RendererDefinition = {
       type: 'container',
-      component: () => null,
       fields: [{ key: 'body', kind: 'region' as const }],
     };
-    const buttonRenderer: RegisteredRendererDefinition = {
+    const buttonRenderer: RendererDefinition = {
       type: 'button',
-      component: () => null,
       fields: [{ key: 'onClick', kind: 'event' as const }],
     };
     const compiler = createCompiler(containerRenderer, buttonRenderer);
@@ -333,16 +331,15 @@ describe('host action validation xui:actions validation', () => {
   });
 
   it('validates component selector args when a unique componentId resolves to a published renderer contract', () => {
-    const formRendererWithContracts: RegisteredRendererDefinition = {
+    const formRendererWithContracts: RendererDefinition = {
       type: 'form',
-      component: () => null,
       componentCapabilityContracts: [
         {
-          handle: 'validate',
+          id: 'validate',
           displayName: 'Validate',
         },
         {
-          handle: 'setValue',
+          id: 'setValue',
           displayName: 'Set Value',
           args: {
             kind: 'object',
@@ -379,12 +376,11 @@ describe('host action validation xui:actions validation', () => {
   });
 
   it('rejects component submit args when the published capability does not accept a payload', () => {
-    const formRendererWithContracts: RegisteredRendererDefinition = {
+    const formRendererWithContracts: RendererDefinition = {
       type: 'form',
-      component: () => null,
       componentCapabilityContracts: [
         {
-          handle: 'submit',
+          id: 'submit',
           displayName: 'Submit',
         },
       ],
@@ -418,12 +414,11 @@ describe('host action validation xui:actions validation', () => {
   });
 
   it('accepts omitted args for a component capability whose args shape is an all-optional object (mirrors runtime undefined→{})', () => {
-    const editorRendererWithContracts: RegisteredRendererDefinition = {
+    const editorRendererWithContracts: RendererDefinition = {
       type: 'array-editor',
-      component: () => null,
       componentCapabilityContracts: [
         {
-          handle: 'addItem',
+          id: 'addItem',
           displayName: 'Add Item',
           args: {
             kind: 'object',
@@ -454,12 +449,11 @@ describe('host action validation xui:actions validation', () => {
   });
 
   it('keeps component selectors warning-only when componentId is duplicate or componentName-based', () => {
-    const formRendererWithContracts: RegisteredRendererDefinition = {
+    const formRendererWithContracts: RendererDefinition = {
       type: 'form',
-      component: () => null,
       componentCapabilityContracts: [
         {
-          handle: 'setValue',
+          id: 'setValue',
           displayName: 'Set Value',
           args: {
             kind: 'object',

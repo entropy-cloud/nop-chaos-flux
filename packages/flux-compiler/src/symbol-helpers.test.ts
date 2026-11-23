@@ -267,7 +267,6 @@ describe('symbol-helpers', () => {
         table,
         {
           type: 'text',
-          component: () => null,
         },
         'id',
       );
@@ -281,7 +280,6 @@ describe('symbol-helpers', () => {
         table,
         {
           type: 'text',
-          component: () => null,
           injectedLocals: {},
         },
         'id',
@@ -296,7 +294,6 @@ describe('symbol-helpers', () => {
         table,
         {
           type: 'text',
-          component: () => null,
           injectedLocals: {
             $record: { kind: 'import-alias' as const },
           },

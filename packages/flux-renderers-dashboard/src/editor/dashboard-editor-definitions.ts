@@ -1,22 +1,24 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { DashboardEditorRenderer } from './dashboard-editor-renderer.js';
 import { dashboardEditorHostContract } from './dashboard-editor-manifest.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /** dashboard editor renderer definition（编辑态：palette/canvas/inspector + editor-core 会话）。 */
-export const dashboardEditorRendererDefinition: RegisteredRendererDefinition = {
+export const dashboardEditorRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'dashboard-editor',
   displayName: 'Dashboard Editor',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-dashboard',
   rendererClass: 'domain-host-renderer',
-  component: DashboardEditorRenderer,
-  hostContract: dashboardEditorHostContract,
+    hostContract: dashboardEditorHostContract,
   // P1-MA9.2-001 (plan 748): capability declarations aligned with editor-core undo/redo/save.
   componentCapabilityContracts: [
-    { handle: 'undo', displayName: 'Undo', description: 'Undo the last editor operation.' },
-    { handle: 'redo', displayName: 'Redo', description: 'Redo the last undone editor operation.' },
-    { handle: 'save', displayName: 'Save', description: 'Serialize and persist the dashboard layout.' },
-    { handle: 'setMode', displayName: 'Set Mode', description: 'Switch between edit and preview mode.' },
+    { id: 'undo', displayName: 'Undo', description: 'Undo the last editor operation.' },
+    { id: 'redo', displayName: 'Redo', description: 'Redo the last undone editor operation.' },
+    { id: 'save', displayName: 'Save', description: 'Serialize and persist the dashboard layout.' },
+    { id: 'setMode', displayName: 'Set Mode', description: 'Switch between edit and preview mode.' },
   ],
   fields: [
     {
@@ -180,3 +182,5 @@ export const dashboardEditorRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const dashboardEditorRendererBinding: RendererBinding = bindComponent(dashboardEditorRendererDefinition, DashboardEditorRenderer);

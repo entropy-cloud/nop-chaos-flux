@@ -5,9 +5,9 @@ import { afterEach } from 'vitest';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
-import { schedulingRendererDefinitions } from './scheduling-renderer-definitions.js';
+import { schedulingRendererBindings } from './scheduling-renderer-definitions.js';
 
-const SchemaRenderer = createSchemaRenderer(schedulingRendererDefinitions);
+const SchemaRenderer = createSchemaRenderer(schedulingRendererBindings);
 
 const env: RendererEnv = {
   fetcher: async function <T>() { return { status: 0, data: null as T }; },

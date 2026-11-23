@@ -1,29 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { validateSchema } from './schema-compiler.js';
 
-const arrayEditorRenderer: RegisteredRendererDefinition = {
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+const arrayEditorRenderer: RendererDefinition = {
   type: 'array-editor',
-  component: (() => null) as any,
 };
-const inputNumberRenderer: RegisteredRendererDefinition = {
+const inputNumberRenderer: RendererDefinition = {
   type: 'input-number',
-  component: (() => null) as any,
   fields: [
     { key: 'name', kind: 'prop' },
     { key: 'onChange', kind: 'event' },
   ],
 };
-const pageRenderer: RegisteredRendererDefinition = {
+const pageRenderer: RendererDefinition = {
   type: 'page',
-  component: (() => null) as any,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
 const ec = createExpressionCompiler(createFormulaCompiler());
-const registry = createRendererRegistry([arrayEditorRenderer, inputNumberRenderer, pageRenderer]);
+const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(arrayEditorRenderer, () => null), bindComponent(inputNumberRenderer, () => null), bindComponent(pageRenderer, () => null)]));
 
 describe('columns schema-array recursive validation', () => {
   it('reports diagnostics for column onEvent (AMIS event-map shape not recognized by flux)', () => {

@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { allFormDefs } from './form-tree-checkbox-fields.shared.js';
 import { env } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -12,7 +12,7 @@ installFormAdvancedTestHooks();
 describe('tree controls - DOM structure, markers, and expand/collapse', () => {
   it('lets FieldFrame own tree control field chrome while tree controls publish control slots', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -68,7 +68,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('publishes tree search and popover option structure through data-slot markers', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -109,7 +109,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('collapses and expands input-tree child nodes via the chevron toggle', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -168,7 +168,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('collapses and expands tree-select child nodes via the chevron toggle', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -228,7 +228,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('renders input-tree with correct data-depth and data-slot markers on option nodes', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -273,7 +273,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('publishes a tree and group ARIA structure for nested tree controls', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -335,7 +335,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('adds accessible names to input-tree and tree-select tree roots', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -376,7 +376,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('does not collapse input-tree parent nodes when clicking the node label', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -428,7 +428,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('applies shared tree keyboard semantics inside tree-select popovers', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -479,7 +479,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('honors custom childrenKey/labelField/valueField and showPathLabel (input-tree)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -523,7 +523,7 @@ describe('tree controls - DOM structure, markers, and expand/collapse', () => {
 
   it('honors custom childrenKey/labelField/valueField and onlyLeaf (tree-select)', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer

@@ -4,6 +4,8 @@ import {
   createSchemaRenderer,
   createDefaultEnv,
   WorkbenchShell,
+  installBindings,
+  toRendererBindings,
 } from '@nop-chaos/flux-react';
 import { notifyWithToast } from './notify-toast.js';
 import { createDesignerRegistry, REPORT_DESIGNER_DEMO_RECIPE } from '../designer-hosts/registry-factory.js';
@@ -59,7 +61,7 @@ const dropAdapter: FieldDropAdapter = {
 
 const SchemaRenderer = createSchemaRenderer();
 const inspectorRegistry = createDesignerRegistry(REPORT_DESIGNER_DEMO_RECIPE);
-inspectorRegistry.register(reportCellStylePanelDefinition as never);
+installBindings(inspectorRegistry, toRendererBindings([reportCellStylePanelDefinition as never]));
 const inspectorEnv = createDefaultEnv({ notify: notifyWithToast });
 const inspectorFormulaCompiler = createFormulaCompiler();
 

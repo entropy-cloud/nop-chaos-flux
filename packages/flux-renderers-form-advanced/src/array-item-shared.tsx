@@ -7,7 +7,7 @@ import type {
   ScopeRef,
   ValidationScopeRuntime,
 } from '@nop-chaos/flux-core';
-import { asReactNode,  useFormLayout, type FormLayoutContextValue } from '@nop-chaos/flux-react';
+import { asReactNode, useFormLayout, type FormLayoutContextValue } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronUpIcon, Trash2Icon } from 'lucide-react';

@@ -1,9 +1,9 @@
 import { appendJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 import { getBuiltInActionDefinition, isPlainObject } from '@nop-chaos/flux-core';
-import type { BuiltInActionDefinition, FluxSchemaDefinitionShape } from '@nop-chaos/flux-core';
+import type { BuiltInActionDefinition, SchemaDefinitionShape } from '@nop-chaos/flux-core';
 import { validateHostAction } from './host-action-validation.js';
 import { classifyActionSelector, validateActionSelector } from './action-selector-validation.js';
-import { validateFluxValueShape } from './flux-value-shape-validation.js';
+import { validateValueShape } from './flux-value-shape-validation.js';
 import { emitSchemaDiagnostic, type ActionValidationContext } from './shape-validation-predicates.js';
 
 export type { ActionValidationContext };
@@ -54,12 +54,12 @@ function validateBuiltInActionArgsByDefinition(
     return;
   }
 
-  const shape: FluxSchemaDefinitionShape = {
+  const shape: SchemaDefinitionShape = {
     kind: 'schema-definition',
     fieldRules: definition.fieldRules,
   };
 
-  validateFluxValueShape(value.args, shape, appendJsonPointer(path, 'args'), diagnostics, {
+  validateValueShape(value.args, shape, appendJsonPointer(path, 'args'), diagnostics, {
     code: 'invalid-action-shape',
     source: 'core',
     messagePrefix: `Invalid args for built-in action "${String(value.action)}".`,
@@ -71,16 +71,14 @@ function validateBuiltInActionArgsByDefinition(
 
   for (const [key, spec] of Object.entries(definition.fieldRules)) {
     const kind = typeof spec === 'string' ? spec : spec.kind;
-    if (kind !== 'schema' && kind !== 'region' && kind !== 'schema-array') {
+    // `schema-def` = schema/schema-array merged; `region` = value-or-region
+    // merged (built-in action fieldRules use schema-def/prop/action).
+    if (kind !== 'schema-def' && kind !== 'region') {
       continue;
     }
 
     const argValue = (value.args as Record<string, unknown>)[key];
     if (argValue === undefined) {
-      continue;
-    }
-
-    if (kind === 'schema-array' && !Array.isArray(argValue)) {
       continue;
     }
 

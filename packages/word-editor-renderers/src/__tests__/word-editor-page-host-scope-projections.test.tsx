@@ -3,15 +3,16 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import type { SavedDocumentData, Dataset } from '@nop-chaos/word-editor-core';
-import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import './word-editor-page-host-scope.test-support.js';
 import {
   createDefaultRegistry,
   createSchemaRenderer,
   useScopeSelector,
+  type RendererBindingInput
 } from '@nop-chaos/flux-react';
 import { registerWordEditorRenderers, defineWordEditorPageSchema } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   createEnv,
   datasetStore,
@@ -31,7 +32,7 @@ describe('WordEditorPage host projections', () => {
     resetFluxI18n();
     initFluxI18n();
 
-    const HostDatasetProbe: RendererDefinition = {
+    const HostDatasetProbe: RendererBindingInput = {
       type: 'host-dataset-probe',
       component: function HostDatasetProbeComponent() {
         const count = useScopeSelector(
@@ -67,7 +68,7 @@ describe('WordEditorPage host projections', () => {
     resetFluxI18n();
     initFluxI18n();
 
-    const RuntimeProbe: RendererDefinition = {
+    const RuntimeProbe: RendererBindingInput = {
       type: 'runtime-probe',
       component: function RuntimeProbeComponent() {
         const runtime = useScopeSelector(
@@ -125,7 +126,7 @@ describe('WordEditorPage host projections', () => {
     resetFluxI18n();
     initFluxI18n();
 
-    const DocumentProbe: RendererDefinition = {
+    const DocumentProbe: RendererBindingInput = {
       type: 'document-probe',
       component: function DocumentProbeComponent() {
         const doc = useScopeSelector(
@@ -175,7 +176,7 @@ describe('WordEditorPage host projections', () => {
     initFluxI18n();
     resetMockStores();
 
-    const DocumentProbe: RendererDefinition = {
+    const DocumentProbe: RendererBindingInput = {
       type: 'document-live-extra-probe',
       component: function DocumentLiveExtraProbe() {
         const doc = useScopeSelector(
@@ -212,7 +213,7 @@ describe('WordEditorPage host projections', () => {
     initFluxI18n();
     resetMockStores();
 
-    const DocumentProbe: RendererDefinition = {
+    const DocumentProbe: RendererBindingInput = {
       type: 'document-count-probe',
       component: function DocumentCountProbe() {
         const doc = useScopeSelector(
@@ -259,7 +260,7 @@ describe('WordEditorPage host projections', () => {
     initFluxI18n();
     resetMockStores();
 
-    const ScopeProbe: RendererDefinition = {
+    const ScopeProbe: RendererBindingInput = {
       type: 'scope-probe',
       component: function ScopeProbeComponent() {
         const summary = useScopeSelector((data: any) => {
@@ -271,7 +272,7 @@ describe('WordEditorPage host projections', () => {
       },
     };
 
-    const registry = createDefaultRegistry([ScopeProbe]);
+    const registry = createDefaultRegistry(toRendererBindings([ScopeProbe]));
     registerWordEditorRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -347,7 +348,7 @@ describe('WordEditorPage host projections', () => {
       datasets: [],
     });
 
-    const DocumentValueProbe: RendererDefinition = {
+    const DocumentValueProbe: RendererBindingInput = {
       type: 'document-value-probe',
       component: function DocumentValueProbeComponent() {
         const text = useScopeSelector((data: any) => data.document?.main?.[0]?.value ?? '');
@@ -446,7 +447,7 @@ describe('WordEditorPage host projections', () => {
       datasets: initialDatasets ?? [],
     }));
 
-    const DocumentProbe: RendererDefinition = {
+    const DocumentProbe: RendererBindingInput = {
       type: 'schema-seed-probe',
       component: function SchemaSeedProbeComponent() {
         const summary = useScopeSelector((data: any) => ({

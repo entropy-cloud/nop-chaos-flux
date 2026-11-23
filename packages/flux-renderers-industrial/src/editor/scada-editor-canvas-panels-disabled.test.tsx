@@ -10,6 +10,8 @@ import {
   SurfaceContext,
   ActionScopeContext,
   createDefaultEnv,
+  installBindings,
+  toRendererBindings
 } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
@@ -44,7 +46,7 @@ afterEach(() => {
 
 function makeEnvironment() {
   const runtime = createRendererRuntime({
-    registry: createRendererRegistry([]),
+    registry: installBindings(createRendererRegistry(), toRendererBindings([])),
     env: createDefaultEnv(),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });

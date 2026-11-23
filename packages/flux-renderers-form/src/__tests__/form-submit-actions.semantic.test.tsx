@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   env,
@@ -18,7 +19,7 @@ const { notifyCalls, submitCalls } = formTestHarness;
 describe('formRendererDefinitions - submit and init actions', () => {
   it('runs form-owned submitAction and follow-up branches through component:submit', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -71,7 +72,7 @@ describe('formRendererDefinitions - submit and init actions', () => {
 
   it('runs form-owned onSubmitError when submitAction fails', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -128,7 +129,7 @@ describe('formRendererDefinitions - submit and init actions', () => {
 
   it('runs form-owned onValidateError when semantic submit is blocked by validation', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -189,11 +190,11 @@ describe('formRendererDefinitions - submit and init actions', () => {
 
   it('runs form-owned initAction once per activation instance', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
       scopeStateProbeRenderer,
-    ]);
+    ]));
 
     const { rerender } = render(
       <SchemaRenderer
@@ -256,7 +257,7 @@ describe('formRendererDefinitions - submit and init actions', () => {
 
   it('submits updated form values from input and select renderers', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer

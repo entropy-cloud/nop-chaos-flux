@@ -1,9 +1,9 @@
-import {
-  registerRendererDefinitions,
-  type RegisteredRendererDefinition,
+import { type RendererDefinition,
   type RendererRegistry,
-} from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+ } from '@nop-chaos/flux-core';
+import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+import { installBindings } from '@nop-chaos/flux-react';
 import { wordEditorHostContract } from './word-editor-manifest.js';
 import type { WordEditorPageSchema } from './types.js';
 import { WordEditorPage } from './word-editor-page.js';
@@ -28,7 +28,7 @@ const wordEditorPanelConfigShape = {
 };
 
 // P3.2（plan 553，裁决③）：payload 统一 `serialized` primary；旧 SavedDocumentData 三顶层键
-// 保留一版兼容读（description 注记 deprecated；FluxValueShape 无结构化 deprecated 标志）。
+// 保留一版兼容读（description 注记 deprecated；ValueShape 无结构化 deprecated 标志）。
 const savedDocumentDataShape = {
   kind: 'object' as const,
   fields: {
@@ -39,16 +39,15 @@ const savedDocumentDataShape = {
   },
 };
 
-export const wordEditorRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const wordEditorRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'word-editor-page',
-    component: LazyWordEditorPage,
-    displayName: 'Word Editor Page',
+        displayName: 'Word Editor Page',
     sourcePackage: '@nop-chaos/word-editor-renderers',
     rendererClass: 'domain-host-renderer',
     rendererTraits: ['workbench-shell', 'builder-facing'],
     fields: [
-      { key: 'title', kind: 'value-or-region', regionKey: 'title' },
+      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
       {
         key: 'config',
         kind: 'prop',
@@ -149,9 +148,11 @@ export const wordEditorRendererDefinitions: RegisteredRendererDefinition[] = [
     ],
     actionScopePolicy: 'new',
     hostContract: wordEditorHostContract,
-  },
+  }, LazyWordEditorPage),
 ];
 
+export const wordEditorRendererDefinitions: RendererDefinition[] = wordEditorRendererBindings.map((binding) => binding.definition);
+
 export function registerWordEditorRenderers(registry: RendererRegistry) {
-  return registerRendererDefinitions(registry, wordEditorRendererDefinitions);
+  return installBindings(registry, wordEditorRendererBindings);
 }

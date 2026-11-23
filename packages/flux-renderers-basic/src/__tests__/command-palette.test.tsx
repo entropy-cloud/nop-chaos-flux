@@ -35,7 +35,7 @@ describe('command-palette definition contracts', () => {
     expect(definition?.category).toBe('layout');
     expect(definition?.displayName).toBe('Command Palette');
     expect(definition?.sourcePackage).toBe('@nop-chaos/flux-renderers-basic');
-    expect(definition?.componentCapabilityContracts?.map((c) => c.handle)).toEqual([
+    expect(definition?.componentCapabilityContracts?.map((c) => c.id)).toEqual([
       'open',
       'close',
       'toggle',

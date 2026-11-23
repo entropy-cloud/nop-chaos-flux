@@ -53,18 +53,21 @@
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 925,
+    "discover-audit-suspects": 942,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
-    "find-async-without-failure-path": 408,
+    "find-async-without-failure-path": 413,
     "find-react19-optimization-candidates": 689,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
     "find-missing-renderer-markers": 15,
     "find-fieldframe-bypasses": 12,
     "find-reactive-render-reads": 21,
-    "find-performance-suspects": 97,
-    "find-non-retained-renderer-references": 161
-  }
+    "find-performance-suspects": 109,
+    "find-non-retained-renderer-references": 162
+  },
+  "notes": [
+    "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan，4→2 类型拆分 + install 通道 + kind 12→7 收口全仓迁移）: discover-audit-suspects 925 -> 942 / find-async-without-failure-path 408 -> 413 / find-performance-suspects 97 -> 109 / find-non-retained-renderer-references 161 -> 162。新增命中为 M1a 全仓 bindings 迁移引入的测试装配形态（测试内 bindComponent/toRendererBindings 包装、定义数组导出、installBindings 装配）与既有 spec 面的机械迁移重写，无产品行为回归（typecheck/build/lint/test/check 全链复验绿）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array."
+  ]
 }

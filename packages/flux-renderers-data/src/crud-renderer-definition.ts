@@ -1,8 +1,11 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { CrudRenderer } from './crud-renderer.js';
 import { transformCrudAuthoringSchema, validateCrudSchema } from './data-schema-validation.js';
 
-export const crudRendererDefinition: RegisteredRendererDefinition = {
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
+export const crudRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'crud',
   displayName: 'CRUD',
   category: 'data',
@@ -13,12 +16,12 @@ export const crudRendererDefinition: RegisteredRendererDefinition = {
   schemaValidator: validateCrudSchema,
   componentCapabilityContracts: [
     {
-      handle: 'refresh',
+      id: 'refresh',
       displayName: 'Refresh',
       description: 'Refresh the CRUD table source.',
     },
     {
-      handle: 'querySubmit',
+      id: 'querySubmit',
       displayName: 'Query Submit',
       description:
         'Apply the embedded query form values and reload (the query-form default Search button target).',
@@ -31,31 +34,31 @@ export const crudRendererDefinition: RegisteredRendererDefinition = {
       },
     },
     {
-      handle: 'queryReset',
+      id: 'queryReset',
       displayName: 'Query Reset',
       description:
         'Reset the embedded query form values and reload (the query-form default Reset button target).',
     },
     {
-      handle: 'getSelection',
+      id: 'getSelection',
       displayName: 'Get Selection',
       description: 'Return selected row keys.',
       result: { kind: 'array', item: { kind: 'string' } },
     },
     {
-      handle: 'clearSelection',
+      id: 'clearSelection',
       displayName: 'Clear Selection',
       description: 'Clear the current selection.',
     },
     {
-      handle: 'toggleSelection',
+      id: 'toggleSelection',
       displayName: 'Toggle Selection',
       description:
         'Toggle a single row key in the CRUD-owned selectionStatePath (used by non-table carrier templates to express selection).',
       args: { kind: 'object', fields: { key: { kind: 'string' } } },
     },
     {
-      handle: 'loadMore',
+      id: 'loadMore',
       displayName: 'Load More',
       description:
         'Load the next page of data when the CRUD pagination mode is "infinite". Triggers the loadAction or source refresh.',
@@ -84,8 +87,7 @@ export const crudRendererDefinition: RegisteredRendererDefinition = {
     },
     },
   },
-  component: CrudRenderer,
-  fields: [
+    fields: [
     { key: 'name', kind: 'prop' },
     {
       key: 'statusPath',
@@ -124,7 +126,7 @@ export const crudRendererDefinition: RegisteredRendererDefinition = {
             kind: 'schema-definition',
             fieldRules: {
               label: {
-                kind: 'value-or-region',
+                kind: 'region',
                 regionKey: 'labelRegionKey',
               },
               buttons: {
@@ -151,7 +153,7 @@ export const crudRendererDefinition: RegisteredRendererDefinition = {
                 regionKeySuffix: 'quickEditBody',
               },
               searchable: {
-                kind: 'value-or-region',
+                kind: 'region',
                 regionKey: 'searchableRegionKey',
               },
             },
@@ -478,7 +480,7 @@ export const crudRendererDefinition: RegisteredRendererDefinition = {
     { key: 'toolbar', kind: 'region' },
     { key: 'listActions', kind: 'region' },
     { key: 'footerToolbar', kind: 'region' },
-    { key: 'empty', kind: 'value-or-region', regionKey: 'empty' },
+    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
     { key: 'headerClassName', kind: 'prop' },
     { key: 'bodyClassName', kind: 'prop' },
     {
@@ -590,3 +592,5 @@ export const crudRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const crudRendererBinding: RendererBinding = bindComponent(crudRendererDefinition, CrudRenderer);

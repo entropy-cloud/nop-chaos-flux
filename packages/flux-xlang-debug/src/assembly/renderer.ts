@@ -1,10 +1,11 @@
 import type {
-  RegisteredRendererDefinition,
+  RendererDefinition,
   SchemaFieldRule,
   BaseSchema,
   RendererRegistry,
 } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent , bindComponent, installBindings} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 
 export { createCompileService, type CompileFetcherAdapterOptions } from './compile-service.js';
 
@@ -63,15 +64,17 @@ export const xlangDebugEditorFieldRules: SchemaFieldRule[] = [
   },
 ];
 
-export const xlangDebugEditorRendererDefinition: RegisteredRendererDefinition = {
+export const xlangDebugEditorRendererDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'xlang-debug-editor',
-  component: LazyXlangDebugEditorRenderer,
-  sourcePackage: '@nop-chaos/flux-xlang-debug',
+    sourcePackage: '@nop-chaos/flux-xlang-debug',
   fields: xlangDebugEditorFieldRules,
 };
+
+export const xlangDebugEditorRendererBinding: RendererBinding = bindComponent(xlangDebugEditorRendererDefinition, LazyXlangDebugEditorRenderer);
 
 
 /** 注册进 flux renderer registry（照 registerCodeEditorRenderers 先例）。 */
 export function registerXlangDebugEditorRenderers(registry: RendererRegistry): void {
-  registry.register(xlangDebugEditorRendererDefinition);
+  installBindings(registry, [xlangDebugEditorRendererBinding]);
 }

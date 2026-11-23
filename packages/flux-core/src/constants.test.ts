@@ -126,24 +126,24 @@ describe('built-in action definition table', () => {
     expect(openDialog.fieldRules.onClose).toBe('action');
     expect(openDialog.fieldRules.onSubmitSuccess).toBe('action');
     expect(openDialog.fieldRules.onSubmitError).toBe('action');
-    expect(openDialog.fieldRules.body).toBe('schema');
-    expect(openDialog.fieldRules.actions).toBe('schema-array');
+    expect(openDialog.fieldRules.body).toBe('schema-def');
+    expect(openDialog.fieldRules.actions).toBe('schema-def');
   });
 
   it('declares closeOnSubmit as a boolean value in openDialog/openDrawer fieldRules', () => {
     const openDialog = BUILT_IN_ACTION_DEFINITIONS.openDialog;
     expect(openDialog.fieldRules.closeOnSubmit).toEqual({
-      kind: 'value',
+      kind: 'prop',
       valueType: 'boolean',
     });
 
     const openDrawer = BUILT_IN_ACTION_DEFINITIONS.openDrawer;
     expect(openDrawer.fieldRules.closeOnSubmit).toEqual({
-      kind: 'value',
+      kind: 'prop',
       valueType: 'boolean',
     });
-    expect(openDrawer.fieldRules.body).toBe('schema');
-    expect(openDrawer.fieldRules.actions).toBe('schema-array');
+    expect(openDrawer.fieldRules.body).toBe('schema-def');
+    expect(openDrawer.fieldRules.actions).toBe('schema-def');
     expect(openDrawer.fieldRules.onClose).toBe('action');
     expect(openDrawer.fieldRules.onSubmitSuccess).toBe('action');
     expect(openDrawer.fieldRules.onSubmitError).toBe('action');
@@ -153,13 +153,13 @@ describe('built-in action definition table', () => {
     const ajax = BUILT_IN_ACTION_DEFINITIONS.ajax;
     expect(ajax.argsRequired).toBe(true);
     expect(ajax.fieldRules.url).toEqual({
-      kind: 'value',
+      kind: 'prop',
       required: true,
       valueType: 'string',
       nonEmpty: true,
     });
-    expect(ajax.fieldRules.method).toEqual({ kind: 'value', valueType: 'string' });
-    expect(ajax.fieldRules.data).toEqual({ kind: 'value', valueType: 'object' });
+    expect(ajax.fieldRules.method).toEqual({ kind: 'prop', valueType: 'string' });
+    expect(ajax.fieldRules.data).toEqual({ kind: 'prop', valueType: 'object' });
   });
 
   it('resolves definitions through compatibility aliases', () => {

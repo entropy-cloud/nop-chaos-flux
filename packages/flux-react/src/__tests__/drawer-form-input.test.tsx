@@ -2,6 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createSchemaRenderer } from '../schema-renderer.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   env,
@@ -18,7 +19,7 @@ afterEach(() => {
 
 describe('form input inside drawer surface', () => {
   it('accepts character input in a textarea rendered inside an openDrawer surface', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -50,13 +51,7 @@ describe('form input inside drawer surface', () => {
   });
 
   it('opens a drawer with a form and input-text that accepts character input', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      formRenderer,
-      probeInputRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, formRenderer, probeInputRenderer]));
 
     render(
       <SchemaRenderer
@@ -98,13 +93,7 @@ describe('form input inside drawer surface', () => {
   });
 
   it('opens a dialog with a form and input that accepts character input', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      formRenderer,
-      probeInputRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, formRenderer, probeInputRenderer]));
 
     render(
       <SchemaRenderer
@@ -145,13 +134,7 @@ describe('form input inside drawer surface', () => {
   });
 
   it('preserves form input value across multiple change events in a drawer', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      formRenderer,
-      probeInputRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, formRenderer, probeInputRenderer]));
 
     render(
       <SchemaRenderer

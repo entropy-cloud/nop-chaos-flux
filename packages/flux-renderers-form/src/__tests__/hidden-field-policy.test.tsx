@@ -5,14 +5,14 @@ import '../test-dom-polyfills';
 import type {
   ApiSchema,
   ApiRequestContext,
-  RegisteredRendererDefinition,
   RendererEnv,
   FormRuntime,
   SchemaInput,
 } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentForm } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, useCurrentForm, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 const sharedFormulaCompiler = createFormulaCompiler();
 
@@ -41,12 +41,12 @@ async function renderWithFormProbe(schema: SchemaInput): Promise<FormRuntime> {
     return null;
   }
 
-  const formProbeRenderer: RegisteredRendererDefinition = {
+  const formProbeRenderer: RendererBindingInput  = {
     type: 'form-probe',
     component: FormProbe,
   };
 
-  const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, formProbeRenderer]);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, formProbeRenderer]));
 
   await act(async () => {
     render(

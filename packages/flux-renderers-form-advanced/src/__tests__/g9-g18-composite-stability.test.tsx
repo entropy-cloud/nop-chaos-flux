@@ -1,18 +1,18 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import type { RendererComponentProps, RegisteredRendererDefinition, FormRuntime } from '@nop-chaos/flux-core';
+import { formAdvancedRendererBindings } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import type { RendererComponentProps, FormRuntime } from '@nop-chaos/flux-core';
 import { useCurrentForm, useScopeSelector } from '@nop-chaos/flux-react';
 import { env, formulaCompiler } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const allFormDefs = [...formRendererDefinitions, ...formAdvancedRendererDefinitions];
+const allFormDefs = [...formRendererBindings, ...formAdvancedRendererBindings];
 
 beforeEach(() => {
   cleanup();
@@ -66,7 +66,7 @@ function FormRegisterSpyRenderer(_props: RendererComponentProps) {
   return null;
 }
 
-const formRegisterSpyRenderer: RegisteredRendererDefinition = {
+const formRegisterSpyRenderer: RendererBindingInput  = {
   type: 'form-register-spy',
   component: FormRegisterSpyRenderer,
 };
@@ -78,19 +78,19 @@ function ScalarValueDisplayRenderer(_props: RendererComponentProps) {
   return <span data-testid="scalar-item">{String(value ?? '')}</span>;
 }
 
-const scalarValueDisplayRenderer: RegisteredRendererDefinition = {
+const scalarValueDisplayRenderer: RendererBindingInput  = {
   type: 'scalar-value-display',
   component: ScalarValueDisplayRenderer,
 };
 
-function renderSchema(schema: object, extra: RegisteredRendererDefinition[] = []) {
-  const SchemaRenderer = createSchemaRenderer([
-    ...basicRendererDefinitions,
+function renderSchema(schema: object, extra: RendererBindingInput[] = []) {
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
     ...allFormDefs,
     formRegisterSpyRenderer,
     scalarValueDisplayRenderer,
     ...extra,
-  ]);
+  ]));
   return render(
     <SchemaRenderer
       schemaUrl="test://g9-g18-composite-stability"

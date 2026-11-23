@@ -1,9 +1,10 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import { createSchemaRenderer } from '../index.js';
 import { useCurrentComponentRegistry } from '../hooks.js';
+import { toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   componentHandleProviderRenderer,
@@ -53,7 +54,7 @@ function ComponentHandleWithIdProvider(props: RendererComponentProps) {
   return <span data-testid={`component-id-registry-scope-${label}`}>{componentRegistry?.id ?? ''}</span>;
 }
 
-const componentHandleWithIdProviderRenderer: RegisteredRendererDefinition = {
+const componentHandleWithIdProviderRenderer: RendererBindingInput = {
   type: 'component-handle-with-id-provider',
   component: ComponentHandleWithIdProvider,
 };
@@ -68,15 +69,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
     const dispatchCaptureRenderer = createDispatchCaptureRenderer((dispatch) =>
       capturedDispatches.push(dispatch),
     );
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      scopedHostRenderer,
-      namespaceProviderRenderer,
-      componentHandleProviderRenderer,
-      dispatchCaptureRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, scopedHostRenderer, namespaceProviderRenderer, componentHandleProviderRenderer, dispatchCaptureRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -124,13 +117,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
   });
 
   it('resolves component actions through the mounted child registry before falling back to outer handles', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      buttonRenderer,
-      scopedHostRenderer,
-      componentHandleProviderRenderer,
-      dispatchProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, buttonRenderer, scopedHostRenderer, componentHandleProviderRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -190,7 +177,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
         };
       }),
     };
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, scopedHostRenderer, textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, scopedHostRenderer, textRenderer]));
 
     const { rerender } = render(
       <SchemaRenderer
@@ -241,12 +228,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
   });
 
   it('resolves component actions by componentId through mounted child registries', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      scopedHostRenderer,
-      componentHandleWithIdProviderRenderer,
-      dispatchProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, scopedHostRenderer, componentHandleWithIdProviderRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -297,12 +279,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
   });
 
   it('surfaces ambiguous componentId targets within a mounted child registry', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      scopedHostRenderer,
-      componentHandleWithIdProviderRenderer,
-      dispatchProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, scopedHostRenderer, componentHandleWithIdProviderRenderer, dispatchProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -353,7 +330,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
   });
 
   it('renders dialog content after dispatching a dialog action', async () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -379,13 +356,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
   });
 
   it('preserves dialog form state while dialog content keeps inheriting page data updates', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      formRenderer,
-      probeInputRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, formRenderer, probeInputRenderer]));
     function Host() {
       const [tick, setTick] = React.useState(0);
       const [name, setName] = React.useState('Architect');
@@ -439,12 +410,7 @@ describe('createSchemaRenderer dialog and provider behavior', () => {
 
   it('stops dialog-scoped polling data sources after closing the dialog', async () => {
     const fetcherSpy = vi.fn(async () => ({ status: 0, data: { value: 'polled' } }));
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      textRenderer,
-      buttonRenderer,
-      pollingSourceRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, pollingSourceRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"

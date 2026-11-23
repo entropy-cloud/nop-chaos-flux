@@ -111,9 +111,33 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
     keyboard: createKeyboard(),
     mouse: createMouse(),
     async setViewportSize(width, height) {
-      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<void> }).__fluxTestRealInput;
+      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
       if (!real) throw new Error('viewport: real-input bridge unavailable (gateway not connected)');
       await real('emulation.viewport', { width, height });
+    },
+    async addInitScript(source) {
+      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+      if (!real) throw new Error('addInitScript: real-input bridge unavailable (gateway not connected)');
+      // Adjudicated semantics (wave 12): specs run in-page, so a fresh
+      // navigation destroys the spec code — Playwright's pre-boot guarantee is
+      // not reachable. Register runner-side for future same-target navigations
+      // AND evaluate now; batch-12 usages are window hooks consulted lazily at
+      // request/interaction time, which post-boot injection satisfies.
+      await real('bridge.addInitScript', { source });
+      await this.evaluate(source);
+    },
+    async grantPermissions(permissions) {
+      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+      if (!real) throw new Error('grantPermissions: real-input bridge unavailable (gateway not connected)');
+      await real('bridge.grantPermissions', { permissions });
+    },
+    async waitForDownload(trigger) {
+      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+      if (!real) throw new Error('waitForDownload: real-input bridge unavailable (gateway not connected)');
+      await real('bridge.armDownload', {});
+      if (trigger) await trigger();
+      const result = await real('bridge.waitForDownload', {});
+      return { suggestedFilename: String(result.suggestedFilename ?? '') };
     },
     errors() {
       const kernel = requireKernel(api);

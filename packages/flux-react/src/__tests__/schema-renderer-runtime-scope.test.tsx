@@ -1,12 +1,12 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
 import { useScopeSelector } from '../hooks.js';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
+import { toRendererBindings, installBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import {
   countingTextRenderer,
   env,
@@ -32,7 +32,7 @@ function FormStatusProbeRenderer() {
   return <div data-testid="form-status-probe">{JSON.stringify(formStatus)}</div>;
 }
 
-const formStatusProbeRendererDefinition: RegisteredRendererDefinition = {
+const formStatusProbeRendererDefinition: RendererBindingInput = {
   type: 'form-status-probe',
   component: FormStatusProbeRenderer,
 };
@@ -40,7 +40,7 @@ const formStatusProbeRendererDefinition: RegisteredRendererDefinition = {
 describe('createSchemaRenderer scope behavior', () => {
   it('does not recompute unrelated NodeRenderer props and meta on unrelated path changes', async () => {
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([pageRenderer, countingTextRenderer]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([pageRenderer, countingTextRenderer])),
       env,
       expressionCompiler: createExpressionCompiler(sharedFormulaCompiler),
     });
@@ -93,11 +93,7 @@ describe('createSchemaRenderer scope behavior', () => {
       env,
       expressionCompiler: createExpressionCompiler(sharedFormulaCompiler),
     }).createPageRuntime({ shared: 'parent-a' }).store;
-    const SchemaRenderer = createSchemaRenderer([
-      fragmentScopeProbeHostRenderer,
-      scopeLayerProbeRenderer,
-      ownScopeValueProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([fragmentScopeProbeHostRenderer, scopeLayerProbeRenderer, ownScopeValueProbeRenderer]));
     render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -126,11 +122,7 @@ describe('createSchemaRenderer scope behavior', () => {
       env,
       expressionCompiler: createExpressionCompiler(sharedFormulaCompiler),
     }).createPageRuntime({ shared: 'parent-a', child: 'parent-child' }).store;
-    const SchemaRenderer = createSchemaRenderer([
-      fragmentScopeProbeHostRenderer,
-      scopeLayerProbeRenderer,
-      ownScopeValueProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([fragmentScopeProbeHostRenderer, scopeLayerProbeRenderer, ownScopeValueProbeRenderer]));
 
     render(
       <SchemaRenderer
@@ -170,11 +162,7 @@ describe('createSchemaRenderer scope behavior', () => {
         env,
         expressionCompiler: createExpressionCompiler(sharedFormulaCompiler),
       }).createPageRuntime({ shared: 'parent-a', child: 'parent-child' }).store;
-      const SchemaRenderer = createSchemaRenderer([
-        fragmentScopeProbeHostRenderer,
-        scopeLayerProbeRenderer,
-        ownScopeValueProbeRenderer,
-      ]);
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings([fragmentScopeProbeHostRenderer, scopeLayerProbeRenderer, ownScopeValueProbeRenderer]));
 
       render(
         <SchemaRenderer
@@ -205,12 +193,7 @@ describe('createSchemaRenderer scope behavior', () => {
   });
 
   it('updates page scope data without recreating the form runtime', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      pageRenderer,
-      formRenderer,
-      probeInputRenderer,
-      pageValueProbeRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, probeInputRenderer, pageValueProbeRenderer]));
     function Host() {
       const [name, setName] = React.useState('Architect');
       return (
@@ -238,11 +221,7 @@ describe('createSchemaRenderer scope behavior', () => {
   });
 
   it('preserves form state when fragment render data is recreated on host rerender', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      fragmentRenderHostRenderer,
-      formRenderer,
-      probeInputRenderer,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([fragmentRenderHostRenderer, formRenderer, probeInputRenderer]));
     const view = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -259,12 +238,7 @@ describe('createSchemaRenderer scope behavior', () => {
   });
 
   it('publishes $form through useScopeSelector on the form scope', async () => {
-    const SchemaRenderer = createSchemaRenderer([
-      formRenderer,
-      probeInputRenderer,
-      pageRenderer,
-      formStatusProbeRendererDefinition,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([formRenderer, probeInputRenderer, pageRenderer, formStatusProbeRendererDefinition]));
 
     render(
       <SchemaRenderer

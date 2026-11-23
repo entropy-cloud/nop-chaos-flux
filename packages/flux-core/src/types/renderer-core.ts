@@ -35,9 +35,9 @@ import type {
 } from './render-fragment-types.js';
 import type { RendererPlugin } from './renderer-plugin.js';
 import type { ReactionHandle } from './renderer-reaction-handle-types.js';
-import type {
-  RendererDefinitionShape,
-} from './renderer-definition-types.js';
+import type { RendererDefinition } from './renderer-definition-types.js';
+
+export type { RendererDefinition } from './renderer-definition-types.js';
 import type {
   DataSourceController,
   DataSourceRefreshOutcome,
@@ -57,10 +57,6 @@ import type {
 import type { CreateScopeOptions, ScopeRef } from './scope.js';
 import type { CompiledFormValidationModel } from './validation.js';
 import type { CompiledTemplate } from './node-identity.js';
-
-type BivariantCallback<Args extends readonly unknown[], Result> = {
-  bivarianceHack(...args: Args): Result;
-}['bivarianceHack'];
 
 type RemoveIndexSignature<T> = {
   [K in keyof T as string extends K
@@ -213,27 +209,8 @@ export interface RendererComponentProps<
   helpers: RendererHelpers;
 }
 
-export interface RendererDefinition<
-  S extends BaseSchema = BaseSchema,
-  P extends Record<string, unknown> = RendererResolvedProps<S>,
-> extends RendererDefinitionShape<S> {
-  component?: BivariantCallback<[RendererComponentProps<S, P>], RendererRenderOutput>;
-}
-
-/**
- * Registration-invariant view of `RendererDefinition`: `component` is required
- * in the type. `RendererRegistry.register` enforces the same invariant with a
- * defensive runtime throw (RM-1 plan 603).
- */
-export interface RegisteredRendererDefinition<
-  S extends BaseSchema = BaseSchema,
-  P extends Record<string, unknown> = RendererResolvedProps<S>,
-> extends RendererDefinition<S, P> {
-  component: BivariantCallback<[RendererComponentProps<S, P>], RendererRenderOutput>;
-}
-
 export interface RendererRegistry {
-  register(definition: RegisteredRendererDefinition, options?: { override?: boolean }): void;
+  register(definition: RendererDefinition, options?: { override?: boolean }): void;
   get(type: string): RendererDefinition | undefined;
   has(type: string): boolean;
   list(): RendererDefinition[];

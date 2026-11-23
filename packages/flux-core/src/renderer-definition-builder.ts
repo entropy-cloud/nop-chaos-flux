@@ -1,18 +1,15 @@
-import type {
-  RegisteredRendererDefinition,
-  RendererDefinition,
-} from './types/renderer-core.js';
+import type { RendererDefinition } from './types/renderer-definition-types.js';
 
 /**
- * Builder for `RendererDefinition` registration literals (cq-2 Phase 5).
+ * Builder for `RendererDefinition` declaration literals (cq-2 Phase 5).
  * `family` pins the package-wide invariants (category/sourcePackage and a
- * defaultSchema factory) once; each entry then only states what varies. The
- * output type is `RegisteredRendererDefinition` (RM-1 plan 603): entries must
- * carry `component`, matching the registry's registration invariant without a
- * second runtime-only guarantee. The produced objects are structurally
- * identical to the former hand-written literals, so registry behavior and the
- * contract gates (`schema-prop-coverage`, `finite-prop-contracts`) are
- * unaffected.
+ * defaultSchema factory) once; each entry then only states what varies.
+ * Since M1a Phase 2 the declaration carries no component — the component is
+ * paired with the produced definition in a `RendererBinding`
+ * (`@nop-chaos/flux-react`). The produced objects are structurally identical
+ * to the former hand-written literals minus `component`, so registry behavior
+ * and the contract gates (`schema-prop-coverage`, `finite-prop-contracts`)
+ * are unaffected.
  */
 export function defineRendererFamily(options: {
   sourcePackage?: string;
@@ -20,12 +17,11 @@ export function defineRendererFamily(options: {
 }) {
   const { defaultSchema: familyDefaultSchema, ...familyRest } = options;
   return function defineRenderer<S extends Record<string, unknown>>(
-    entry: Omit<RendererDefinition, 'sourcePackage' | 'defaultSchema' | 'type' | 'component'> & {
+    entry: Omit<RendererDefinition, 'sourcePackage' | 'defaultSchema' | 'type'> & {
       type: string;
-      component: NonNullable<RendererDefinition['component']>;
       defaultSchema?: S;
     },
-  ): RegisteredRendererDefinition {
+  ): RendererDefinition {
     return {
       ...familyRest,
       ...entry,
@@ -34,6 +30,6 @@ export function defineRendererFamily(options: {
         (familyDefaultSchema
           ? (familyDefaultSchema as (type: string) => Record<string, unknown>)(entry.type)
           : undefined),
-    } as RegisteredRendererDefinition;
+    } as RendererDefinition;
   };
 }

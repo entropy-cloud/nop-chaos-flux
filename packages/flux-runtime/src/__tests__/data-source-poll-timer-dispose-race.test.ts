@@ -3,6 +3,7 @@ import { createRendererRegistry, type RendererEnv } from '@nop-chaos/flux-core';
 import { compileAction } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 
 describe('data source poll timer dispose-race', () => {
   const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
@@ -10,7 +11,7 @@ describe('data source poll timer dispose-race', () => {
   it('clears poll timer on stop before first poll fires', () => {
     vi.useFakeTimers();
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env: {
         fetcher: vi.fn(),
         notify: vi.fn(),

@@ -1,8 +1,10 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { ScadaEditorCanvasRenderer } from './scada-editor-canvas.js';
 import { scadaEditorHostContract } from './scada-editor-manifest.js';
 import { SHARED_SCADA_CONTRACTS } from '../scada-shared-contracts.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * `scada-editor-canvas` renderer 定义（E5.1 完整 fields，design-renderer.md §4.3 D-1 裁定）。
  *
@@ -15,8 +17,8 @@ import { SHARED_SCADA_CONTRACTS } from '../scada-shared-contracts.js';
  * **不并入** runtime `registerScadaRenderers`（`src/index.ts`），保证 runtime bundle 不拉入
  * `@leafer-in/editor`（design-architecture.md §4.4.1 模块图隔离证明）。
  */
-export const industrialEditorRendererDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const industrialEditorRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
+    
     type: 'scada-editor-canvas',
     displayName: 'Scada Editor Canvas',
     category: 'industrial',
@@ -28,8 +30,7 @@ export const industrialEditorRendererDefinitions: RegisteredRendererDefinition[]
       commitPolicy: 'manual',
     },
     rendererClass: 'domain-host-renderer',
-    component: ScadaEditorCanvasRenderer,
-    hostContract: scadaEditorHostContract,
+        hostContract: scadaEditorHostContract,
     // plan 836: compile-time target typing for `component:*` selectors needs
     // these contracts (unvalidated-component-target fires without them in
     // strict mode, tripping the e2e console gate on scada-editor-demo /
@@ -39,7 +40,7 @@ export const industrialEditorRendererDefinitions: RegisteredRendererDefinition[]
     componentCapabilityContracts: [
       ...SHARED_SCADA_CONTRACTS,
       {
-        handle: 'setPointValue',
+        id: 'setPointValue',
         displayName: 'Set Point Value',
         description: 'Not supported in editor mode (reachable, always errors).',
         args: {
@@ -48,62 +49,62 @@ export const industrialEditorRendererDefinitions: RegisteredRendererDefinition[]
         },
       },
       {
-        handle: 'getPointTable',
+        id: 'getPointTable',
         displayName: 'Get Point Table',
         description: 'Point table snapshot (empty in editor mode).',
         result: { kind: 'record', value: { kind: 'unknown' } },
       },
       {
-        handle: 'addSymbol',
+        id: 'addSymbol',
         displayName: 'Add Symbol',
         description: 'Add a symbol node to the working config.',
         args: { kind: 'object', fields: { node: { kind: 'unknown' } } },
       },
       {
-        handle: 'removeSymbol',
+        id: 'removeSymbol',
         displayName: 'Remove Symbol',
         description: 'Remove a symbol node from the working config.',
         args: { kind: 'object', fields: { nodeId: { kind: 'string' } } },
       },
       {
-        handle: 'updateSymbol',
+        id: 'updateSymbol',
         displayName: 'Update Symbol',
         description: 'Patch a symbol node in the working config.',
         args: { kind: 'object', fields: { nodeId: { kind: 'string' }, patch: { kind: 'unknown' } } },
       },
       {
-        handle: 'save',
+        id: 'save',
         displayName: 'Save',
         description: 'Commit the working config; returns the serialized config.',
       },
       {
-        handle: 'load',
+        id: 'load',
         displayName: 'Load',
         description: 'Replace the working config.',
         args: { kind: 'object', fields: { config: { kind: 'unknown' } } },
       },
-      { handle: 'undo', displayName: 'Undo', description: 'Undo the last working-config mutation.' },
-      { handle: 'redo', displayName: 'Redo', description: 'Redo the last undone mutation.' },
+      { id: 'undo', displayName: 'Undo', description: 'Undo the last working-config mutation.' },
+      { id: 'redo', displayName: 'Redo', description: 'Redo the last undone mutation.' },
       {
-        handle: 'group',
+        id: 'group',
         displayName: 'Group',
         description: 'Group the selected symbols into a scada-group node.',
         args: { kind: 'object', fields: { nodeIds: { kind: 'array', item: { kind: 'string' } } } },
       },
       {
-        handle: 'ungroup',
+        id: 'ungroup',
         displayName: 'Ungroup',
         description: 'Dissolve a scada-group node.',
         args: { kind: 'object', fields: { groupId: { kind: 'string' } } },
       },
       {
-        handle: 'previewInject',
+        id: 'previewInject',
         displayName: 'Preview Inject',
         description: 'Inject preview point values (preview mode).',
         args: { kind: 'object', fields: { values: { kind: 'record', value: { kind: 'unknown' } } } },
       },
       {
-        handle: 'previewClear',
+        id: 'previewClear',
         displayName: 'Preview Clear',
         description: 'Clear injected preview values.',
       },
@@ -190,11 +191,11 @@ export const industrialEditorRendererDefinitions: RegisteredRendererDefinition[]
       // args 里的 `${event.*}` 模板（如 onSave 载荷 serializedConfig）必须在 dispatch 期结合 normalized
       // event 求值；'prop' 通道会在渲染期无 event 上下文时深求值 → props 解析降级（config 丢失）。
       // renderer 侧经 `props.schema.events`（raw）读取，props 通道兜底。
-      { key: 'events', kind: 'ignored' },
+      { key: 'events', kind: 'raw' },
       // plan 522 / L5.4（design-template-station.md §5）：宿主注入的 storage 回调对象（含函数成员），
       // 同 events 纪律走 'ignored'（raw schema 读取），不经编译期深求值。
-      { key: 'templateStorage', kind: 'ignored' },
-      { key: 'stationStorage', kind: 'ignored' },
+      { key: 'templateStorage', kind: 'raw' },
+      { key: 'stationStorage', kind: 'raw' },
       // plan 522 / L5.5（design-renderer.md §13.3）：preview 态内置模拟数据源开关。
       {
         key: 'previewMock',
@@ -348,5 +349,7 @@ export const industrialEditorRendererDefinitions: RegisteredRendererDefinition[]
         },
       },
     ],
-  },
+  }, ScadaEditorCanvasRenderer),
 ];
+
+export const industrialEditorRendererDefinitions: RendererDefinition[] = industrialEditorRendererBindings.map((binding) => binding.definition);

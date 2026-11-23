@@ -1,20 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '../test-support';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import {
-  allFormDefs,
-  buttonRenderer,
-  env,
-  formulaCompiler,
-  makeCapturingFetcher,
-} from './array-field.test-support.js';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { allFormDefs, buttonRenderer, env, formulaCompiler, makeCapturingFetcher } from './array-field.test-support.js';
 
 describe('array-field renderer (scalar)', () => {
   it('renders initial scalar items', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -58,7 +52,7 @@ describe('array-field renderer (scalar)', () => {
   it('adds and removes scalar items correctly', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -120,7 +114,7 @@ describe('array-field renderer (scalar)', () => {
 
   it('publishes scalar item scope as value index and readOnly', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -158,7 +152,7 @@ describe('array-field renderer (scalar)', () => {
 
   it('publishes parameterized item region bindings through $slot while preserving owner scope', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...basicRendererDefinitions, ...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -195,7 +189,7 @@ describe('array-field renderer (scalar)', () => {
 
   it('preserves scalar required marker from the compiled item region contract', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -228,7 +222,7 @@ describe('array-field renderer (scalar)', () => {
 
   it('does not trigger add-item when the wrapped field shell is clicked', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer
@@ -260,7 +254,7 @@ describe('array-field renderer (scalar)', () => {
 
   it('removes an item when the wrapped remove action is activated from the keyboard', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allFormDefs]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allFormDefs]));
 
     render(
       <SchemaRenderer

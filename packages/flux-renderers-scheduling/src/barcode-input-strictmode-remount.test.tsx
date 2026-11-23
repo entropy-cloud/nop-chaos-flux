@@ -14,6 +14,11 @@ vi.mock('./barcode-input/barcode-scanner-overlay.js', () => ({
 }));
 
 vi.mock('@nop-chaos/flux-react', () => ({
+  // M1a Phase 2 install-channel stubs: definition modules imported through
+  // the mock chain construct bindings; these tests never render via install.
+  bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
+  toRendererBindings: (entries: { definition?: unknown }[]) =>
+    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
   useCurrentForm: vi.fn(() => undefined),
   useCurrentFormState: vi.fn(() => ''),
   useCurrentFormError: vi.fn(() => undefined),

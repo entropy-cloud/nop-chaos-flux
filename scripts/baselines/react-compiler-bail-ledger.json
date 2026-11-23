@@ -7,7 +7,7 @@
   "entries": [
     {
       "file": "packages/flux-react/src/node-renderer-resolved.tsx",
-      "line": 66,
+      "line": 68,
       "reason": "docs/context/codebase-map.md:33 登记 \"hand-memoized — Do not strip its memoization; React Compiler is opted out\"；P0-MA5.1-003 逐节点刷新管线（selector fork 直接消费面），删证标准判定保留：包级 vitest 不构成编译面安全证明，编译面回归网属收口全量 e2e。",
       "registeredBy": "docs/plans/2026-11-22-mmr-m0-react-hotfix-plan.md"
     },

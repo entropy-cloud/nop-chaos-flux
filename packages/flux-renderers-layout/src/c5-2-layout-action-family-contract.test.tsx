@@ -205,14 +205,14 @@ describe('C5.2 contract: items fieldRules classification honesty', () => {
     expect(Object.keys(fieldRules)).not.toContain('icon');
   });
 
-  it('button-group classifies item key as a value field', () => {
+  it('button-group classifies item key as a prop field (M1a: nested value→prop)', () => {
     const def = layoutRendererDefinitions.find((d) => d.type === 'button-group');
     expect(def).toBeTruthy();
     const itemsShape = resolveRendererPropContracts(def!).items?.shape as
       | { kind: 'array'; item: { fieldRules?: Record<string, string> } }
       | undefined;
     const fieldRules = itemsShape?.item.fieldRules ?? {};
-    expect(fieldRules.key).toBe('value');
+    expect(fieldRules.key).toBe('prop');
   });
 });
 

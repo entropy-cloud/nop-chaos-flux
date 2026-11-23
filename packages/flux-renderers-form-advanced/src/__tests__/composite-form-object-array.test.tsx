@@ -1,15 +1,9 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { useScopeSelector } from '@nop-chaos/flux-react';
-import {
-  allRenderers,
-  baseEnv,
-  formulaCompiler,
-  makeCapturingFetcher,
-} from './composite-form-support.js';
+import { allRenderers, baseEnv, formulaCompiler, makeCapturingFetcher } from './composite-form-support.js';
 
 function ScopeSelectorProbeRenderer() {
   const snapshot = useScopeSelector(
@@ -23,7 +17,7 @@ function ScopeSelectorProbeRenderer() {
   return <span data-testid="scope-selector-probe">{JSON.stringify(snapshot)}</span>;
 }
 
-const scopeSelectorProbeRenderer: RegisteredRendererDefinition = {
+const scopeSelectorProbeRenderer: RendererBindingInput  = {
   type: 'scope-selector-probe',
   component: () => <ScopeSelectorProbeRenderer />,
 };
@@ -32,7 +26,7 @@ describe('composite form - object-field validation', () => {
   it('blocks submit when required child field is empty', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -84,7 +78,7 @@ describe('composite form - object-field validation', () => {
   it('submits with valid object-field nested values', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -135,7 +129,7 @@ describe('composite form - object-field validation', () => {
   it('editing an object-field child field updates parent form values on submit', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -189,7 +183,7 @@ describe('composite form - object-field validation', () => {
 describe('composite form - array-field add/remove', () => {
   it('renders existing items and supports add/remove', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -227,7 +221,7 @@ describe('composite form - array-field add/remove', () => {
   it('blocks submit when required array items have empty values', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -277,7 +271,7 @@ describe('composite form - array-field add/remove', () => {
   it('submits valid array-field values', async () => {
     cleanup();
     const submitValues: Record<string, unknown>[] = [];
-    const SchemaRenderer = createSchemaRenderer(allRenderers);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings(allRenderers));
 
     render(
       <SchemaRenderer
@@ -324,7 +318,7 @@ describe('composite form - array-field add/remove', () => {
 
   it('publishes projected array item scope through useScopeSelector', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...allRenderers, scopeSelectorProbeRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allRenderers, scopeSelectorProbeRenderer]));
 
     render(
       <SchemaRenderer

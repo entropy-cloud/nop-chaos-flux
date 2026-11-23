@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createLifecycleGuard,
-  createWriteDrain,
-  invokeIsolated,
-  linkDisposal,
-  runWithExitResets,
-} from './index.js';
+import { createLifecycleGuard, createWriteDrain, invokeIsolated, linkDisposal, runWithExitResets } from './index.js';
 
 // Each `it` title starts with a Test ID from docs/audits/async-lifecycle/invariant-catalog.md;
 // invariant-catalog.test.ts enforces the two sets are identical.

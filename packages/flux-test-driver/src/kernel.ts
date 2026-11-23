@@ -131,15 +131,17 @@ export function installFt(options: { gateway?: boolean; waitForKernelMs?: number
           }
           const id = nextId++;
           socket.send(JSON.stringify({ id, method, params }));
-          await new Promise<void>((resolve, reject) => {
-            const timer = setTimeout(() => reject(new Error('real-input timeout')), 5_000);
+          return await new Promise<Record<string, unknown>>((resolve, reject) => {
+            // bridge.* (initScript/permissions/download capture) can hold the
+            // runner-side handler open well past the 5s input budget.
+            const timer = setTimeout(() => reject(new Error('real-input timeout')), method.startsWith('bridge.') ? 30_000 : 5_000);
             const onMessage = (event: MessageEvent) => {
-              const msg = JSON.parse(String(event.data)) as { id?: number; error?: { message: string } };
+              const msg = JSON.parse(String(event.data)) as { id?: number; error?: { message: string }; result?: Record<string, unknown> };
               if (msg.id !== id) return;
               clearTimeout(timer);
               socket.removeEventListener('message', onMessage);
               if (msg.error) reject(new Error(msg.error.message));
-              else resolve();
+              else resolve(msg.result ?? {});
             };
             socket.addEventListener('message', onMessage);
           });

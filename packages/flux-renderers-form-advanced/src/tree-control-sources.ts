@@ -2,12 +2,7 @@ import React from 'react';
 import type { SourceSchema } from '@nop-chaos/flux-core';
 import type { RendererHelpers } from '@nop-chaos/flux-react';
 import type { TreeSourceConfig } from '@nop-chaos/flux-renderers-form';
-import {
-  buildTreeOptionMetaList,
-  mergeChildOptions,
-  type TreeOptionConfig,
-  type TreeOptionMeta,
-} from './tree-options.js';
+import { buildTreeOptionMetaList, mergeChildOptions, type TreeOptionConfig, type TreeOptionMeta } from './tree-options.js';
 import { t } from '@nop-chaos/flux-i18n';
 
 export interface TreeRemoteSearchResult {

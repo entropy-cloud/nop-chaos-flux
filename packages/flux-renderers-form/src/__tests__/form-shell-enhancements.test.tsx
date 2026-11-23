@@ -2,20 +2,20 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import { createSchemaRenderer, type RendererBindingInput } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { env, formTestHarness } from './form-test-support.js';
 
 const { submitCalls } = formTestHarness;
 
-function makeRenderer(extra: RegisteredRendererDefinition[] = []) {
-  return createSchemaRenderer([
-    ...basicRendererDefinitions,
-    ...formRendererDefinitions,
+function makeRenderer(extra: RendererBindingInput[] = []) {
+  return createSchemaRenderer(toRendererBindings([
+    ...basicRendererBindings,
+    ...formRendererBindings,
     ...extra,
-  ]);
+  ]));
 }
 
 const formulaCompiler = createFormulaCompiler();

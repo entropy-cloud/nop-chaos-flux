@@ -3,10 +3,10 @@ import { cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, formulaCompiler } from '../test-support.js';
-import { formAdvancedRendererDefinitions } from '../index.js';
-import { formRendererDefinitions } from '@nop-chaos/flux-renderers-form';
+import { formAdvancedRendererBindings } from '../index.js';
+import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -36,11 +36,11 @@ afterEach(() => {
 
 describe('R3 — editor placeholder visibility (plan 480 Phase 1)', () => {
   const allDefinitions = [
-    ...formRendererDefinitions,
-    ...formAdvancedRendererDefinitions,
+    ...formRendererBindings,
+    ...formAdvancedRendererBindings,
     buttonRenderer,
   ];
-  const SchemaRenderer = createSchemaRenderer(allDefinitions);
+  const SchemaRenderer = createSchemaRenderer(toRendererBindings(allDefinitions));
   const env = {
     fetcher: async () => ({ status: 0, data: null }),
     notify: () => undefined,

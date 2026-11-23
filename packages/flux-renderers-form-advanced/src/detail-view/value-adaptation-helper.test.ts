@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  publishValidateResultErrors,
-  runTransformIn,
-  runTransformOut,
-  runValidate,
-} from './value-adaptation-helper.js';
+import { publishValidateResultErrors, runTransformIn, runTransformOut, runValidate } from './value-adaptation-helper.js';
 
 describe('detail value adaptation helpers', () => {
   it('falls back to raw and working values when no action is provided', async () => {

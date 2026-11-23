@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BaseSchema, RendererComponentProps, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
-import { resolveRendererSlotContent, hasRendererSlotContent } from '@nop-chaos/flux-react';
+import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
+import { resolveRendererSlotContent, hasRendererSlotContent , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { resolveGap } from '@nop-chaos/flux-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, cn } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
@@ -136,14 +137,14 @@ function FieldsetRenderer(props: RendererComponentProps<FieldsetSchema>) {
 
 export { FieldsetRenderer };
 
-export const fieldsetRendererDefinition: RegisteredRendererDefinition = {
+export const fieldsetRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'fieldset',
   displayName: 'FieldSet',
   category: 'form',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   defaultSchema: { type: 'fieldset', body: [] },
-  component: FieldsetRenderer,
-  // ux-r10 PD-5 裁定：补 propContracts（此前缺失 → page-designer inspector 落原始
+    // ux-r10 PD-5 裁定：补 propContracts（此前缺失 → page-designer inspector 落原始
   // JSON 直编兜底）。键集与下方 fields: 元数据 1:1（body 为 region 键，不入契约）。
   fields: [
     {
@@ -222,3 +223,5 @@ export const fieldsetRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const fieldsetRendererBinding: RendererBinding = bindComponent(fieldsetRendererDefinition, FieldsetRenderer);

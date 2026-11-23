@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry, type ApiSchema, type RendererEnv } from '@nop-chaos/flux-core';
 import { compileAction } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from '../index.js';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
 
 describe('createDataSourceController', () => {
   it('stops polling once stopWhen becomes true', async () => {
     vi.useFakeTimers();
     let callCount = 0;
     const runtime = createRendererRuntime({
-      registry: createRendererRegistry([]),
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
       env: {
         fetcher: vi.fn(async () => {
           callCount += 1;

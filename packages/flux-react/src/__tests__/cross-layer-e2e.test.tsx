@@ -4,6 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env, pageRenderer, textRenderer, sharedFormulaCompiler } from '../test-support-probes.js';
 
+import { toRendererBindings } from '@nop-chaos/flux-react';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -11,7 +12,7 @@ afterEach(() => {
 
 describe('cross-layer e2e: compile→runtime→react→renderer', () => {
   it('compiles a page schema, creates runtime, renders with React, and verifies the output', () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer]));
 
     render(
       <SchemaRenderer
@@ -29,7 +30,7 @@ describe('cross-layer e2e: compile→runtime→react→renderer', () => {
   });
 
   it('re-renders when schema changes and preserves runtime', () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer]));
 
     const { rerender } = render(
       <SchemaRenderer
@@ -62,7 +63,7 @@ describe('cross-layer e2e: compile→runtime→react→renderer', () => {
   });
 
   it('renders multiple nodes inside a page body', () => {
-    const SchemaRenderer = createSchemaRenderer([pageRenderer, textRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer]));
 
     render(
       <SchemaRenderer

@@ -1,19 +1,21 @@
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { StatTileRenderer } from './stat-tile-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * `stat-tile` renderer definition (BI KPI card).
  *
  * Extracted from `data-renderer-definitions.ts` to keep that file under the
  * 700-line lint cap.
  */
-export const statTileRendererDefinition: RegisteredRendererDefinition = {
+export const statTileRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'stat-tile',
   displayName: 'Stat Tile',
   category: 'data',
   sourcePackage: '@nop-chaos/flux-renderers-data',
-  component: StatTileRenderer,
-  fields: [
+    fields: [
     {
       key: 'value',
       kind: 'prop',
@@ -25,7 +27,7 @@ export const statTileRendererDefinition: RegisteredRendererDefinition = {
         editorType: 'expression',
       },
     },
-    { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+    { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
     { key: 'prefix', kind: 'prop' },
     { key: 'suffix', kind: 'prop' },
     {
@@ -106,3 +108,5 @@ export const statTileRendererDefinition: RegisteredRendererDefinition = {
     },
   ],
 };
+
+export const statTileRendererBinding: RendererBinding = bindComponent(statTileRendererDefinition, StatTileRenderer);

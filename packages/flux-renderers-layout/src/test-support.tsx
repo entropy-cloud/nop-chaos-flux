@@ -1,6 +1,7 @@
-import type { RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createDefaultEnv, createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createDefaultEnv, createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+export type { RendererBindingInput } from '@nop-chaos/flux-react';
 import React from 'react';
 
 // Plan 594 (CX-15): hand-written env stub → shared createDefaultEnv.
@@ -10,7 +11,7 @@ const wizardStepsShape = {
     kind: 'schema-definition' as const,
     fieldRules: {
       title: {
-        kind: 'value-or-region' as const,
+        kind: 'region' as const,
         regionKey: 'titleRegionKey',
         params: ['step', 'index', 'key'],
         isolate: false,
@@ -55,7 +56,7 @@ const collapseItemsShape = {
     kind: 'schema-definition' as const,
     fieldRules: {
       title: {
-        kind: 'value-or-region' as const,
+        kind: 'region' as const,
         regionKey: 'titleRegionKey',
         params: ['item', 'index', 'key'],
         isolate: false,
@@ -72,7 +73,7 @@ const collapseItemsShape = {
         params: ['item', 'index', 'key'],
         isolate: false,
       },
-      count: 'value' as const,
+      count: 'prop' as const,
       tone: 'literal' as const,
       disabled: 'literal' as const,
     },
@@ -99,18 +100,18 @@ const responsiveVariantsShape = {
 
 const env: RendererEnv = createDefaultEnv();
 
-export const pageRenderer: RegisteredRendererDefinition = {
+export const pageRenderer: RendererBindingInput  = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
   fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
 };
 
-export const textRenderer: RegisteredRendererDefinition = {
+export const textRenderer: RendererBindingInput  = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-export const buttonRenderer: RegisteredRendererDefinition = {
+export const buttonRenderer: RendererBindingInput  = {
   type: 'button',
   component: (props) => (
     <button
@@ -124,8 +125,9 @@ export const buttonRenderer: RegisteredRendererDefinition = {
   fields: [{ key: 'onClick', kind: 'event' }],
 };
 
-export const inlineLayoutTestDefinitions: RegisteredRendererDefinition[] = [
-  {
+export const inlineLayoutTestDefinitions: RendererBindingInput[] = [
+  {unknownPropPolicy: 'closed',
+    
     type: 'wizard',
     displayName: 'Wizard',
     category: 'layout',
@@ -157,7 +159,8 @@ export const inlineLayoutTestDefinitions: RegisteredRendererDefinition[] = [
     { key: 'onStepError', kind: 'event' },
   ],
 },
-{
+{unknownPropPolicy: 'closed',
+  
   type: 'grid',
   displayName: 'Grid',
   category: 'layout',
@@ -180,7 +183,8 @@ export const inlineLayoutTestDefinitions: RegisteredRendererDefinition[] = [
     { key: 'justifyItems', kind: 'prop' },
   ],
 },
-{
+{unknownPropPolicy: 'closed',
+  
   type: 'collapse',
   displayName: 'Collapse',
   category: 'layout',
@@ -204,7 +208,8 @@ export const inlineLayoutTestDefinitions: RegisteredRendererDefinition[] = [
     { key: 'onChange', kind: 'event' },
   ],
 },
-{
+{unknownPropPolicy: 'closed',
+  
   type: 'responsive',
   displayName: 'Responsive',
   category: 'layout',
@@ -245,7 +250,7 @@ export const inlineLayoutTestDefinitions: RegisteredRendererDefinition[] = [
   sourcePackage: '@nop-chaos/flux-renderers-layout',
   component: DropdownButtonRendererForTest,
   fields: [
-    { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+    { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
     { key: 'icon', kind: 'prop' },
     { key: 'variant', kind: 'prop' },
     { key: 'size', kind: 'prop' },
@@ -296,15 +301,15 @@ export const inlineLayoutTestDefinitions: RegisteredRendererDefinition[] = [
 ];
 
 
-export function createLayoutSchemaRenderer(extra: RegisteredRendererDefinition[] = []) {
-  return createSchemaRenderer([
+export function createLayoutSchemaRenderer(extra: RendererBindingInput[] = []) {
+  return createSchemaRenderer(toRendererBindings([
     pageRenderer,
     textRenderer,
     buttonRenderer,
     ...extra,
     // Inline minimal layout definitions to avoid import cycle with the package entry.
     ...inlineLayoutTestDefinitions,
-  ]);
+  ]));
 }
 
 import { GridRenderer as GridRendererForTest } from './grid-renderer.js';

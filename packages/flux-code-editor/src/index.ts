@@ -1,8 +1,8 @@
 import type { RendererRegistry } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent, installBindings } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { CodeEditorSchema } from './types.js';
 import {
-  CodeEditorRenderer,
   codeEditorRendererDefinition as _codeEditorRendererDefinition,
 } from './code-editor-renderer.js';
 
@@ -65,16 +65,14 @@ export {
 export { ColorizeView } from './code-editor-renderer/colorize.js';
 export type { ColorizeViewProps } from './code-editor-renderer/colorize.js';
 
-export { CodeEditorRenderer };
-export const codeEditorRendererDefinition: typeof _codeEditorRendererDefinition = {
-  ..._codeEditorRendererDefinition,
+export { CodeEditorRenderer, codeEditorRendererDefinition } from './code-editor-renderer.js';
+export const codeEditorRendererBinding: RendererBinding = {
+  definition: _codeEditorRendererDefinition,
   component: LazyCodeEditorRenderer,
 };
-export const codeEditorRendererDefinitions = [codeEditorRendererDefinition] as const;
+export const codeEditorRendererDefinitions = [_codeEditorRendererDefinition] as const;
+export const codeEditorRendererBindings = [codeEditorRendererBinding] as const;
 
 export function registerCodeEditorRenderers(registry: RendererRegistry) {
-  for (const definition of codeEditorRendererDefinitions) {
-    registry.register(definition);
-  }
-  return registry;
+  return installBindings(registry, codeEditorRendererBindings);
 }

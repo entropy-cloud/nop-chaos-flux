@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataRendererDefinitions } from '../index.js';
+import { dataRendererBindings, dataRendererDefinitions } from '../index.js';
 import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
 import { crudRendererDefinition } from '../crud-renderer-definition.js';
 import { transformCrudAuthoringSchema } from '../data-schema-validation.js';
@@ -8,10 +8,10 @@ describe('data renderer definition contracts', () => {
   const _LAYOUT_RENDERER_TYPES = new Set(['table', 'crud']);
   const _DATA_WIDGET_TYPES = new Set(['tree', 'chart']);
 
-  it('every data renderer has a type and component', () => {
-    for (const def of dataRendererDefinitions) {
-      expect(def.type).toBeTruthy();
-      expect(def.component).toBeTypeOf('function');
+  it('every data binding pairs a typed definition with a component', () => {
+    for (const binding of dataRendererBindings) {
+      expect(binding.definition.type).toBeTruthy();
+      expect(binding.component).toBeTypeOf('function');
     }
   });
 
@@ -56,7 +56,7 @@ describe('data renderer definition contracts', () => {
   it('table publishes component capabilities for refresh and selection control', () => {
     const table = dataRendererDefinitions.find((d) => d.type === 'table');
 
-    expect(table?.componentCapabilityContracts?.map((item) => item.handle)).toEqual([
+    expect(table?.componentCapabilityContracts?.map((item) => item.id)).toEqual([
       'refresh',
       'getSelection',
       'setSelection',
@@ -79,7 +79,7 @@ describe('data renderer definition contracts', () => {
 
     expect(chart?.componentCapabilityContracts).toEqual([
       {
-        handle: 'resize',
+        id: 'resize',
         displayName: 'Resize',
         description: 'Request the current chart instance to recompute its layout.',
       },
@@ -97,7 +97,7 @@ describe('data renderer definition contracts', () => {
   });
 
   it('crud has component capabilities: refresh, getSelection, clearSelection', () => {
-    const handles = crudRendererDefinition.componentCapabilityContracts?.map((c) => c.handle);
+    const handles = crudRendererDefinition.componentCapabilityContracts?.map((c) => c.id);
     expect(handles).toContain('refresh');
     expect(handles).toContain('getSelection');
     expect(handles).toContain('clearSelection');
@@ -159,13 +159,13 @@ describe('data renderer definition contracts', () => {
     expect(keys).toContain('retry');
   });
 
-  it('table renderer has value-or-region fields for empty and loadingContent', () => {
+  it('table renderer has region (value-or-region merged) fields for empty and loadingContent', () => {
     const table = dataRendererDefinitions.find((d) => d.type === 'table');
     expect(
-      table?.fields?.some((f) => f.key === 'empty' && f.kind === 'value-or-region'),
+      table?.fields?.some((f) => f.key === 'empty' && f.kind === 'region'),
     ).toBe(true);
     expect(
-      table?.fields?.some((f) => f.key === 'loadingContent' && f.kind === 'value-or-region'),
+      table?.fields?.some((f) => f.key === 'loadingContent' && f.kind === 'region'),
     ).toBe(true);
   });
 });

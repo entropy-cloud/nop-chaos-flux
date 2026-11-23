@@ -6,6 +6,7 @@ import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import { createDefaultRegistry } from '../defaults.js';
 import { normalizeNodeInput } from '../render-nodes.js';
 import { createSchemaRenderer } from '../schema-renderer.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   env as testEnv,
   pageRenderer,
@@ -21,7 +22,7 @@ import {
 
 function buildStrictRuntime(env: RendererEnv) {
   return createRendererRuntime({
-    registry: createDefaultRegistry([textRenderer, pageRenderer]),
+    registry: createDefaultRegistry(toRendererBindings([textRenderer, pageRenderer])),
     env,
     expressionCompiler: createExpressionCompiler(sharedFormulaCompiler),
     strictMode: true,
@@ -62,7 +63,7 @@ describe('strict render schema-diagnostics enforcement (plan 595)', () => {
   it('surfaces root compile fail-fast through env.notify (old implementation stayed silent)', async () => {
     (globalThis as Record<string, unknown>).__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ = true;
     const notify = vi.fn();
-    const SchemaRenderer = createSchemaRenderer([textRenderer, pageRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer, pageRenderer]));
 
     render(
       <SchemaRenderer

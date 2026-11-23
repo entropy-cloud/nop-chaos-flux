@@ -1,8 +1,10 @@
 import React from 'react';
-import type { RendererComponentProps, RegisteredRendererDefinition, RendererEnv } from '@nop-chaos/flux-core';
+import type { RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createDefaultEnv, createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from './index.js';
+import { createDefaultEnv, createSchemaRenderer, type RendererBindingInput } from '@nop-chaos/flux-react';
+export type { RendererBindingInput } from '@nop-chaos/flux-react';
+import { basicRendererBindings } from './index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 
 // Plan 594 (CX-15): hand-written env stub → shared createDefaultEnv.
 export const env: RendererEnv = createDefaultEnv();
@@ -16,14 +18,14 @@ function ScopeProbeRenderer(props: RendererComponentProps) {
   );
 }
 
-export const scopeProbeRenderer: RegisteredRendererDefinition = {
+export const scopeProbeRenderer: RendererBindingInput  = {
   type: 'scope-probe',
   component: ScopeProbeRenderer,
   fields: [{ key: 'value', kind: 'prop' }],
 };
 
-export function createBasicSchemaRenderer(extra: RegisteredRendererDefinition[] = []) {
-  return createSchemaRenderer([...basicRendererDefinitions, ...extra]);
+export function createBasicSchemaRenderer(extra: RendererBindingInput[] = []) {
+  return createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...extra]));
 }
 
 export const formulaCompiler = createFormulaCompiler();

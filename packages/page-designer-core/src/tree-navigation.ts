@@ -21,16 +21,20 @@ import { getSessionId } from './round-trip.js';
 import type { SessionNodeId } from './types.js';
 
 function isStructuralKind(rule: SchemaFieldRule): boolean {
-  return rule.kind === 'region' || rule.kind === 'value-or-region';
+  // M1a vocabulary: former `value-or-region` fields are `region` + valueFallback.
+  // All regions remain traversal containers; plain (always-region) rules are
+  // the drop targets, value-fallback template slots (form label/hint) are not.
+  return rule.kind === 'region';
 }
 
 /**
- * 结构 region 键（`kind: 'region'`，S1 §5.3 容器判定 + insert 的合法落点）。
+ * 结构 region 键（`kind: 'region'` 且非 `valueFallback`——S1 §5.3 容器判定 +
+ * insert 的合法落点；value-fallback 模板槽 region（form label/hint 等）不算）。
  */
 export function getDropRegionKeys(definition: RendererDefinition | undefined): string[] {
   if (!definition?.fields) return [];
   return definition.fields
-    .filter((rule) => rule.kind === 'region')
+    .filter((rule) => rule.kind === 'region' && !rule.valueFallback)
     .map((rule) => rule.regionKey ?? rule.key ?? '');
 }
 

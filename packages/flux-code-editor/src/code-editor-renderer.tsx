@@ -1,8 +1,15 @@
 import './code-editor-styles.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { RegisteredRendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
+import type {
+  AssertTrue,
+  CapabilityBinding,
+  RendererCapabilityContract,
+  RendererDefinition,
+  SchemaFieldRule,
+} from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
-import { resolveRendererSlotContent, useRenderScope } from '@nop-chaos/flux-react';
+import { resolveRendererSlotContent, useRenderScope , bindComponent} from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 import { formFieldChromeRules } from '@nop-chaos/flux-renderers-form';
 /* Adjudication 01-06: cross-package coupling code-editor→form for formFieldChromeRules. Minimal scope (1 function). Accept-and-annotate: extraction to shared package not warranted until a 3rd consumer appears. */
 import { cn } from '@nop-chaos/ui';
@@ -11,7 +18,7 @@ import { ToolbarButton } from './code-editor-renderer/toolbar-button.js';
 import type { CodeEditorRendererProps } from './code-editor-renderer/shared.js';
 import { ColorizeView } from './code-editor-renderer/colorize.js';
 import { useCodeEditorBinding } from './code-editor-renderer/use-code-editor-binding.js';
-import { useCodeEditorHandle } from './code-editor-renderer/use-code-editor-handle.js';
+import { SUPPORTED_METHODS, useCodeEditorHandle } from './code-editor-renderer/use-code-editor-handle.js';
 import { useSQLEditorSlots, hasSQLToolbarFlags } from './code-editor-renderer/sql-editor-assembly.js';
 import { createBaseExtensions } from './extensions/base.js';
 import {
@@ -51,7 +58,7 @@ function sanitizeSqlConfig(value: unknown): SQLEditorConfig | undefined {
 }
 
 export const codeEditorFieldRules: SchemaFieldRule[] = [
-  { key: 'label', kind: 'value-or-region', regionKey: 'label' },
+  { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
   ...formFieldChromeRules,
   {
     key: 'value',
@@ -493,34 +500,36 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   );
 }
 
-export const codeEditorRendererDefinition: RegisteredRendererDefinition = {
+const codeEditorCapabilityContracts = [
+  {
+    id: 'clear',
+    displayName: 'Clear',
+    description: 'Clear the editor content (sets value to empty string).',
+  },
+  {
+    id: 'reset',
+    displayName: 'Reset',
+    description: 'Reset the editor content to its initial value.',
+  },
+  {
+    id: 'focus',
+    displayName: 'Focus',
+    description: 'Focus the editor.',
+  },
+  {
+    id: 'getEditorView',
+    displayName: 'Get EditorView',
+    description:
+      'Return the underlying CodeMirror EditorView instance. Result is an unserializable EditorView reference (treat as opaque handle).',
+    result: { kind: 'unknown' },
+  },
+] as const satisfies readonly RendererCapabilityContract[];
+
+export const codeEditorRendererDefinition: RendererDefinition = {
+    unknownPropPolicy: 'closed',
   type: 'code-editor',
-  component: CodeEditorRenderer,
-  sourcePackage: '@nop-chaos/flux-code-editor',
-  componentCapabilityContracts: [
-    {
-      handle: 'clear',
-      displayName: 'Clear',
-      description: 'Clear the editor content (sets value to empty string).',
-    },
-    {
-      handle: 'reset',
-      displayName: 'Reset',
-      description: 'Reset the editor content to its initial value.',
-    },
-    {
-      handle: 'focus',
-      displayName: 'Focus',
-      description: 'Focus the editor.',
-    },
-    {
-      handle: 'getEditorView',
-      displayName: 'Get EditorView',
-      description:
-        'Return the underlying CodeMirror EditorView instance. Result is an unserializable EditorView reference (treat as opaque handle).',
-      result: { kind: 'unknown' },
-    },
-  ],
+    sourcePackage: '@nop-chaos/flux-code-editor',
+  componentCapabilityContracts: codeEditorCapabilityContracts,
   fields: codeEditorFieldRules,
   validation: {
     kind: 'field',
@@ -538,3 +547,16 @@ export const codeEditorRendererDefinition: RegisteredRendererDefinition = {
   },
   wrap: true,
 };
+
+export const codeEditorRendererBinding: RendererBinding = bindComponent(codeEditorRendererDefinition, CodeEditorRenderer);
+
+type CodeEditorCapabilityId = (typeof codeEditorCapabilityContracts)[number]['id'];
+
+/**
+ * Type-level capability binding (replaces the retired contract-honesty source
+ * regex): the handle's `listMethods()` literals and the declared capability
+ * ids must match in both directions.
+ */
+export type AssertCodeEditorCapabilityBinding = AssertTrue<
+  CapabilityBinding<(typeof SUPPORTED_METHODS)[number], CodeEditorCapabilityId>
+>;

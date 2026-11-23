@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '../schema-renderer.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   env,
   formRenderer,
@@ -45,12 +46,12 @@ function createMountRegistry() {
 describe('structuralWhen compile->runtime->react render-gating handoff', () => {
   it('does not render or mount a node with static when:false, and renders the when:true control', async () => {
     const { mounts, mountProbeRenderer } = createMountRegistry();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       pageRenderer,
       formRenderer,
       mountProbeRenderer('gated'),
       mountProbeRenderer('control'),
-    ]);
+    ]));
 
     render(
       <SchemaRenderer
@@ -81,12 +82,12 @@ describe('structuralWhen compile->runtime->react render-gating handoff', () => {
 
   it('reactively re-evaluates when via expression after the scope value flips (fallback branch live)', async () => {
     const { mounts, mountProbeRenderer } = createMountRegistry();
-    const SchemaRenderer = createSchemaRenderer([
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
       pageRenderer,
       formRenderer,
       gateFlipWriterRenderer,
       mountProbeRenderer('reactive'),
-    ]);
+    ]));
 
     render(
       <SchemaRenderer

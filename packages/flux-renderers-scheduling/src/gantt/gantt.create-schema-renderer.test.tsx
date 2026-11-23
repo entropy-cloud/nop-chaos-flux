@@ -1,22 +1,22 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
-import { schedulingRendererDefinitions } from '../scheduling-renderer-definitions.js';
+import { schedulingRendererBindings } from '../scheduling-renderer-definitions.js';
 
-const SchemaRenderer = createSchemaRenderer([
-  ...schedulingRendererDefinitions,
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+  ...schedulingRendererBindings,
   {
     type: 'text',
     displayName: 'Text',
     category: 'basic',
     sourcePackage: 'test-host',
     defaultSchema: { type: 'text' },
-    component: (props: { props: { text?: unknown } }) => <>{String(props.props.text ?? '')}</>,
+    component: (props: any) => <>{String(props.props.text ?? '')}</>,
   },
-] as never);
+]) as never);
 
 const env: RendererEnv = {
   fetcher: async function <T>() { return { status: 0, data: null as T }; },

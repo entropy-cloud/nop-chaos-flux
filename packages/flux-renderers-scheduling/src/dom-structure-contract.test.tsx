@@ -2,8 +2,8 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, assertRendererRootAnchors } from '@nop-chaos/flux-react';
-import { schedulingRendererDefinitions } from './scheduling-renderer-definitions.js';
+import { createSchemaRenderer, assertRendererRootAnchors, toRendererBindings } from '@nop-chaos/flux-react';
+import { schedulingRendererBindings } from './scheduling-renderer-definitions.js';
 
 afterEach(cleanup);
 
@@ -11,17 +11,17 @@ const formulaCompiler = createFormulaCompiler();
 
 function createRenderer() {
   // gantt 默认列 region 渲染 text 子节点，需与既有集成测试一致地注册 text
-  return createSchemaRenderer([
-    ...schedulingRendererDefinitions,
+  return createSchemaRenderer(toRendererBindings([
+    ...schedulingRendererBindings,
     {
       type: 'text',
       displayName: 'Text',
       category: 'basic',
       sourcePackage: 'test-host',
       defaultSchema: { type: 'text' },
-      component: (props: { props: { text?: unknown } }) => <>{String(props.props.text ?? '')}</>,
+      component: (props: any) => <>{String(props.props.text ?? '')}</>,
     },
-  ] as never);
+  ]) as never);
 }
 
 function renderSchema(schema: Record<string, unknown>) {

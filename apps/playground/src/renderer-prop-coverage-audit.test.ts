@@ -63,7 +63,7 @@ function collectDefinitions(): Map<string, RendererDefinition> {
   return map;
 }
 
-function isPropField(rule: SchemaFieldRule | string | undefined): rule is { key: string; kind: 'prop' | 'value' } {
+function isPropField(rule: SchemaFieldRule | string | undefined): rule is { key: string; kind: 'prop' } {
   return Boolean(rule) && typeof rule === 'object' && (rule as { kind?: string }).kind === 'prop';
 }
 
@@ -89,8 +89,8 @@ describe('plan 462 — prop-contract coverage audit (RM-4 fields-only view)', ()
       const propFields = (def.fields ?? []).filter(isPropField);
       const contracts = Object.keys(resolveRendererPropContracts(def));
       const missing = propFields
-        .filter((f) => f.kind === 'prop' && !contracts.includes(f.key))
-        .map((f) => f.key);
+        .filter((f) => f.kind === 'prop' && f.key !== undefined && !contracts.includes(f.key))
+        .map((f) => f.key as string);
       if (propFields.length === 0) continue;
       rows.push({
         type: def.type,

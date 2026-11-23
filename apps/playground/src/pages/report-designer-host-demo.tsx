@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createSchemaRenderer, createDefaultEnv } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, createDefaultEnv, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { notifyWithToast } from './notify-toast.js';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { ReportDesignerConfig } from '@nop-chaos/report-designer-core';
 import { defineReportDesignerPageSchema } from '@nop-chaos/report-designer-renderers';
 import { useScopeSelector } from '@nop-chaos/flux-react';
-import type { RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+
 import { Button, cn } from '@nop-chaos/ui';
 import { createDesignerRegistry, REPORT_DESIGNER_DEMO_RECIPE } from '../designer-hosts/registry-factory.js';
 import {
@@ -106,7 +106,7 @@ function HostDirtyProbe() {
   );
 }
 
-const hostDirtyProbeRenderer: RegisteredRendererDefinition = {
+const hostDirtyProbeRenderer: RendererBindingInput = {
   type: 'host-dirty-probe',
   component: HostDirtyProbe,
 };

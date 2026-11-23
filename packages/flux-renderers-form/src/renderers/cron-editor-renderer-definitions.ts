@@ -1,9 +1,11 @@
-import type { RegisteredRendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
+import type { RendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
 import { formFieldContractRules } from '../field-utils.js';
 import { createFieldValidation } from './input.js';
 import { validateCronEditorSchema } from './cron-editor-schema-validator.js';
 import { CronEditorRenderer } from './cron-editor-renderer.js';
 
+import { bindComponent } from '@nop-chaos/flux-react';
+import type { RendererBinding } from '@nop-chaos/flux-react';
 /**
  * cron-editor（cron 轨道 C5/C6，plan 540/541）：定时计划编辑字段。contract
  * 实挂全部七个 prop：v1 四 prop（mode/showPreview/previewCount/clearable）+ C6
@@ -108,7 +110,8 @@ const cronFieldRules: SchemaFieldRule[] = [
   },
 ];
 
-export const cronEditorRendererDefinition: RegisteredRendererDefinition = {
+export const cronEditorRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
+  
   type: 'cron-editor',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   fields: [...formFieldContractRules, ...cronFieldRules],
@@ -116,21 +119,22 @@ export const cronEditorRendererDefinition: RegisteredRendererDefinition = {
   schemaValidator: validateCronEditorSchema,
   componentCapabilityContracts: [
     {
-      handle: 'clear',
+      id: 'clear',
       displayName: 'Clear',
       description: 'Clear the schedule value (commit undefined).',
     },
     {
-      handle: 'reset',
+      id: 'reset',
       displayName: 'Reset',
       description: 'Restore the field value to its current bound value.',
     },
     {
-      handle: 'focus',
+      id: 'focus',
       displayName: 'Focus',
       description: 'Focus the primary input of the current mode.',
     },
   ],
   wrap: true,
-  component: CronEditorRenderer,
-};
+  };
+
+export const cronEditorRendererBinding: RendererBinding = bindComponent(cronEditorRendererDefinition, CronEditorRenderer);

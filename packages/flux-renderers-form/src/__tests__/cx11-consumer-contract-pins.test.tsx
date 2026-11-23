@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { formRendererDefinitions } from '../index.js';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import {
   buttonRenderer,
   env,
@@ -33,11 +34,11 @@ import {
  * the FieldFrame-harness face.
  */
 
-const SchemaRenderer = createSchemaRenderer([
-  ...formRendererDefinitions,
+const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+  ...formRendererBindings,
   buttonRenderer,
   formStateProbeRenderer,
-]);
+]));
 const formulaCompiler = createFormulaCompiler();
 
 afterEach(() => {

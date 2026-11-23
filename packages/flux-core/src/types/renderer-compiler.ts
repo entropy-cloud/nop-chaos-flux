@@ -8,7 +8,7 @@ import type {
 import type { CompiledCidState } from '../compiled-cid.js';
 import type { CompiledTemplate } from './node-identity.js';
 import type { CompileSymbolTable } from './compilation.js';
-import type { RendererDefinitionShape } from './renderer-definition-types.js';
+import type { RendererDefinition } from './renderer-definition-types.js';
 import type { SchemaCompileDiagnosticsOptions, SchemaDiagnostic } from './schema-diagnostics-types.js';
 import type { SchemaCompileValidationOptions } from './schema-validation-types.js';
 
@@ -44,7 +44,7 @@ export interface CompileNodeOptions {
   schemaUrl?: string;
   symbolTable?: CompileSymbolTable;
   preparedImports?: ReadonlyMap<string, import('./compilation.js').PreparedImportSpec>;
-  renderer: RendererDefinitionShape;
+  renderer: RendererDefinition;
   fieldRules?: readonly SchemaFieldRule[];
   diagnostics?: { enabled?: boolean };
 }

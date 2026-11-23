@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { BaseSchema, RegisteredRendererDefinition } from '@nop-chaos/flux-core';
+import type { BaseSchema } from '@nop-chaos/flux-core';
 import { resetFluxI18n, initFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { formRendererDefinitions } from '../index.js';
+import { createSchemaRenderer, type RendererBindingInput, toRendererBindings } from '@nop-chaos/flux-react';
+import { formRendererBindings } from '../index.js';
 import { buttonRenderer, env, formTestHarness } from './form-test-support.js';
 
 const { submitCalls } = formTestHarness;
@@ -16,7 +16,7 @@ const { submitCalls } = formTestHarness;
  * node at runtime; this stub surfaces the resolved content via a data attribute,
  * letting tests assert the editor→preview composition contract.
  */
-const stubMarkdownRenderer: RegisteredRendererDefinition = {
+const stubMarkdownRenderer: RendererBindingInput  = {
   type: 'markdown',
   fields: [{ key: 'content', kind: 'prop' }],
   component: (props) => (
@@ -24,7 +24,7 @@ const stubMarkdownRenderer: RegisteredRendererDefinition = {
   ),
 };
 
-const allDefinitions = [...formRendererDefinitions, stubMarkdownRenderer, buttonRenderer];
+const allDefinitions = toRendererBindings([...formRendererBindings, stubMarkdownRenderer, buttonRenderer]);
 
 beforeEach(() => {
   resetFluxI18n();

@@ -6,7 +6,7 @@ import {
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { describe, expect, it } from 'vitest';
 import { validateSchema } from '@nop-chaos/flux-compiler';
-import { flowDesignerRendererDefinitions } from './index.js';
+import { flowDesignerRendererDefinitions, flowDesignerRendererBindings } from './index.js';
 
 describe('flowDesignerRendererDefinitions', () => {
   it('includes designer-page renderer', () => {
@@ -25,15 +25,15 @@ describe('flowDesignerRendererDefinitions', () => {
   });
 
   it('designer-canvas and designer-palette remain live registered renderer wrappers', () => {
-    const canvasDef = flowDesignerRendererDefinitions.find((definition) => definition.type === 'designer-canvas');
-    const paletteDef = flowDesignerRendererDefinitions.find((definition) => definition.type === 'designer-palette');
+    const canvasBinding = flowDesignerRendererBindings.find((binding) => binding.definition.type === 'designer-canvas');
+    const paletteBinding = flowDesignerRendererBindings.find((binding) => binding.definition.type === 'designer-palette');
 
-    expect(canvasDef?.component).toBeTruthy();
-    expect(paletteDef?.component).toBeTruthy();
-    expect(canvasDef?.fields).toEqual([]);
-    expect(paletteDef?.fields).toEqual([]);
-    expect(canvasDef?.component?.name).toBe('DesignerCanvasRenderer');
-    expect(paletteDef?.component?.name).toBe('DesignerPaletteRenderer');
+    expect(canvasBinding?.component).toBeTruthy();
+    expect(paletteBinding?.component).toBeTruthy();
+    expect(canvasBinding?.definition.fields).toEqual([]);
+    expect(paletteBinding?.definition.fields).toEqual([]);
+    expect(canvasBinding?.component.name).toBe('DesignerCanvasRenderer');
+    expect(paletteBinding?.component.name).toBe('DesignerPaletteRenderer');
   });
 
   it('designer-page renderer includes hostContract metadata', () => {

@@ -5,8 +5,9 @@ import type { ApiSchema, ApiRequestContext } from '@nop-chaos/flux-core';
 import { changeLanguage, initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
-import { basicRendererDefinitions } from '@nop-chaos/flux-renderers-basic';
-import { formRendererDefinitions } from '../index.js';
+import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
+import { formRendererBindings } from '../index.js';
+import { toRendererBindings } from '@nop-chaos/flux-react';
 import { buttonRenderer, env, formTestHarness } from './form-test-support.js';
 
 const { submitCalls } = formTestHarness;
@@ -24,7 +25,7 @@ afterEach(() => {
 describe('formRendererDefinitions - validation timing and visibility', () => {
   it('blocks submit when compiled validation rules fail', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -79,7 +80,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
           data: { valid: boolean; message?: string };
         }) => void)
       | undefined;
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -147,7 +148,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('only shows field errors after touch and marks field state classes', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -193,7 +194,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('binds validation errors to the real input-text and textarea controls', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -261,7 +262,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('keeps form semantic markers free of implicit layout classes', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     const { container } = render(
       <SchemaRenderer
@@ -285,7 +286,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('omits the actions slot when no actions region is present', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     const { container } = render(
       <SchemaRenderer
@@ -307,7 +308,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('supports visited-only error visibility without changing validation timing', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -362,7 +363,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('supports dirty-based field visibility override', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -400,7 +401,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('respects submit-only validation policy until form submission', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -460,7 +461,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('respects field-level change validation override', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions, buttonRenderer]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings, buttonRenderer]));
 
     render(
       <SchemaRenderer
@@ -499,10 +500,10 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('validates page-owned root fields outside form on blur', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([
-      ...basicRendererDefinitions,
-      ...formRendererDefinitions,
-    ]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
+      ...basicRendererBindings,
+      ...formRendererBindings,
+    ]));
 
     render(
       <SchemaRenderer
@@ -532,7 +533,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('adds required and alert semantics to radio-group async errors', async () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
@@ -562,7 +563,7 @@ describe('formRendererDefinitions - validation timing and visibility', () => {
 
   it('adds group semantics to checkbox-group roots', () => {
     cleanup();
-    const SchemaRenderer = createSchemaRenderer([...formRendererDefinitions]);
+    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...formRendererBindings]));
 
     render(
       <SchemaRenderer
