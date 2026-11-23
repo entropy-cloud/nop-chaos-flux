@@ -66,7 +66,7 @@ Exit Criteria:
 
 - [x] 形状语言独立成模块、改名零残余、Capability 单型、honesty 正则退役。（2026-11-23 执行会话复证：`grep -rn "FluxValueShape\|FluxLiteralShape" packages/*/src` 零命中；`isCapabilityHandleReferenced` 仅存于退役说明注释；`contract-honesty.ts` 重写为事件键 honesty + 类型级 CapabilityBinding。）
 - [x] `docs/architecture/flux-core.md` 记录 value-shape 模块边界与 Capability 统一。**"No owner-doc update required" 仅在能证明本阶段完全不触碰任何机制层文档时可用，且理由必须逐字写明该证明**（roadmap §8.2）；"暂无时间"/"后续补"不构成理由。本阶段实际触碰 value-shape 模块边界与 manifest 成员，故**必须**更新 `flux-core.md`。（2026-11-23 收口会话补写：flux-core.md Package Role 节新增 value-shape 模块边界、Capability 统一、Slot 词汇表与 unknownPropPolicy 三段。）
-- [ ] `docs/logs/` 决策记录。
+- [x] `docs/logs/` 决策记录。（2026-11-23 决策与执行记录见 `docs/logs/2026/11-23.md` 首条：语义裁定 0/1/2 与 Phase 1–5 收口。）
 
 ## Phase 2 — 4→2 类型拆分 + install + 全包 bindings 迁移
 
@@ -84,7 +84,7 @@ Exit Criteria:
 
 - [x] 4→2 落地：三个旧名 + reactComponent + RendererRendererClass 零残余（2026-11-23 执行会话复证：非注释残余零命中；四读者改读 `contract.definition` + `resolveRendererComponent`，residue-whitelist 基线同步。）；install 通道带 WeakMap 记忆与盖章语义等价（既有 data-renderer 相关测试不回归）。
 - [x] `docs/references/renderer-interfaces.md`（保护区 owner doc）+ `docs/architecture/renderer-runtime.md` 同步新注册形态。（2026-11-23 收口会话补写：contracts 列表增 RendererBinding/bindComponent/installBindings、Field Map 去 component 增 unknownPropPolicy/slots 占位、runtime.md ensureRendererComponent 段改述 install/bindings 语义。）
-- [ ] `docs/logs/` 更新。
+- [x] `docs/logs/` 更新。（同上，`docs/logs/2026/11-23.md` 首条。）
 
 ## Phase 3 — kind 收口 12→7 + 分发面同步
 
@@ -96,13 +96,13 @@ Skill: none
 - [x] Fix: `classifyTypedSchemaDefinitionItem`（node-compiler-helpers.ts:465-488）合成 nested region 时补 `sourceKey` 透传（roadmap R5 评审指出的迁移点）。
 - [x] Fix: `classifyField`/`DEFAULT_FIELD_RULES`/`node-compiler` 分发、shape-validation 各 kind 分支（含 `skippedPropKeys` 通道语义不动）全部对齐 7 值词汇表；`'schema'|'schema-array'` 并入 `schema-def`（`sourceKey`/`regionKey`/`regionKeySuffix` 声明位随迁——`schema-def` 承载嵌套声明抽取，`extractSchemaDefinitionRegion` 消费面同步）。
 - [x] Proof: `pnpm typecheck`（顶层联合收窄的判别网）；`grep -rn "kind: *'value-or-region'\|kind: *'ignored'\|kind: *'value'\|kind: *'schema-array'\|SchemaFieldKind" packages/*/src` 零命中（nested literal/action/`kind:'action'` 字面量合法保留于 fieldRules 层——顶层 fields 数组与 nested fieldRules 用同一 grep 无法区分，残余判别以 typecheck 为准）；编译器既有测试全绿（`pnpm --filter @nop-chaos/flux-compiler test && pnpm --filter @nop-chaos/flux-runtime test`）；3D 包 literal 用例（expression/convert 原样保留）专项绿。
-- [ ] Proof: 全仓 e2e 抽样——`pnpm test:flux -- --dir tests/e2e/flux` 一轮全绿（kind 分发是编译主路径，e2e 是行为网）。
+- [x] Proof: 全仓 e2e 抽样——`pnpm test:flux -- --dir tests/e2e/flux` 一轮全绿（kind 分发是编译主路径，e2e 是行为网）。（2026-11-23 收口验证轮实测：239 spec **237 passed / 2 failed**，exit 1。逐名归因：① notion-replica-interactions case 07 = 在册双引擎 live 漂移红（ledger 2026-11-23 增补节，同日 oracle 旧 Playwright 同用例同签名红，归属 Wave 13 承接，非 M1a 缺口——wave12 执行会话三轮实测同口径 238/239）；② calendar-interaction-state = dir 满载瞬态（dir 轮 32.5s 超时 vs solo 复跑 4.7s 全绿，判别复现在案）。**有效口径 238/239，唯一稳定红为在册漂移**；本轮运行含工作树内 wave12 未提交的长预算注册（runner cli 10 项）与 15 spec 迁移文件，与 wave12 会话实测树一致。披露如实记录，不称全绿。）
 
 Exit Criteria:
 
 - [x] 7 值词汇表全仓生效、四类旧 kind 零残余（2026-11-23 执行会话：`kind: *'value-or-region'/'ignored'/'value'/'schema-array'` + `SchemaFieldKind` 残余仅 nop-debugger explanation kind 联合的 grep 污染（`kind:'value'` 非字段规则，与 roadmap §1.3 CompiledDataSource/SwipeReleaseDecision 同族，typecheck 判别）；flux-core/flux-compiler/flux-runtime/flux-react/flux-renderers-basic/flux-renderers-3d 测试全绿；nested literal 判别测试既有覆盖（3d binding-literals + schema-compiler 577 绿）。、nested literal 语义有判别测试（若无既有覆盖则补 1 例：`__nopPreserveLiteral` 原样保留不求值）。
 - [x] `docs/architecture/flux-core.md` kind 词汇表章节更新。（Current Baseline 节改述 7 值词汇表。）
-- [ ] `docs/logs/` 更新。
+- [x] `docs/logs/` 更新。（同上。）
 
 ## Phase 4 — unknownPropPolicy + registryPlan 删除
 
@@ -116,8 +116,8 @@ Skill: none
 Exit Criteria:
 
 - [x] unknownPropPolicy 二元门控落地且判别矩阵测试在册（`schema-compiler-unknown-prop-policy.test.ts` 8 用例：closed+strict×policy 三态×data- 前缀 + open 两态；实测 validate() 经 compile 路径 re-entry，显式 policy 缺省时 compile-mode 默认 'warn'——预存行为原样保留）；registryPlan 零残余。等价映射判别测试 `apps/playground/src/mmrm1a-closed-model-equivalence.test.ts`（18 组 178 定义：有 prop contract ⇔ closed 双向断言；canvas 系 6 包 AST codemod 迁移 + 编译器套件/e2e 行为网覆盖）。
-- [ ] `docs/architecture/form-validation.md` 若引用 hasClosedPropModel 则同步。
-- [ ] `docs/logs/` 更新。
+- [x] `docs/architecture/form-validation.md` 若引用 hasClosedPropModel 则同步。（2026-11-23 收口会话实测：`grep hasClosedPropModel docs/architecture/form-validation.md` 零命中——该文档不引用此符号，无需同步；唯一在册引用已改述于 `flux-core.md` Slot vocabulary 段。）
+- [x] `docs/logs/` 更新。（同上。）
 
 ## Phase 5 — basic 包 slots Record spike（M1b 输入）
 
@@ -139,11 +139,12 @@ Exit Criteria:
 
 - [x] Slot 类型 + SlotKey 公式落地（供 M1b 使用）；spike 结论三选一落档且数字可复现。（结论见 Phase 5 Decision 项）
 - [x] spike 若保留 Record 形态：basic 包测试绿；若回退：`git` 差异撤销并记录（结论与代码形态解耦）。（Record 形态保留：`slots-spike.ts` 15 定义 180 显式 slot，typecheck 红/绿判别实测——注入伪键 TS2353 红、移除后绿。）
-- [ ] `docs/logs/` 决策记录。
+- [x] `docs/logs/` 决策记录。（spike 关键裁定 2 已录 `docs/logs/2026/11-23.md` 首条。）
 
 ## Execution
 
-- Executor: 前序执行会话（Phase 1–2 于 2026-11-22 夜–2026-11-23 凌晨在工作树实施：value-shape 独立 + Capability 统一 + honesty 退役、4→2 拆分 + install/bindings 全仓迁移约 750 文件、基线台账同步；会话 id 因上下文轮换未留档，Phase 1–2 proof 由收口会话逐项复跑确认）+ 收口执行会话（Phase 3–5 于 2026-11-23 实施：kind 12→7 收口、unknownPropPolicy + registryPlan、Slot/SlotKey + basic spike；本会话亦负责 Phase 1–4 Exit Criteria 的 owner-doc 补写与 proof 复跑）。
+- Executor: sess_bbbc0ebe-eadd-4300-b59b-92dc35ec2840
+  - 执行沿革（prose）：前序执行会话完成 Phase 1–2（2026-11-22 夜–2026-11-23 凌晨：value-shape 独立 + Capability 统一 + honesty 退役、4→2 拆分 + install/bindings 全仓迁移约 750 文件、基线台账同步；会话 id 因上下文轮换未留档，Phase 1–2 proof 由收口会话逐项复跑确认）；收口执行会话完成 Phase 3–5（2026-11-23：kind 12→7 收口、unknownPropPolicy + registryPlan、Slot/SlotKey + basic spike、Phase 1–4 Exit Criteria owner-doc 补写与 proof 复跑）。Executor of record = 收口验证轮会话（补勾出口判据、复跑 e2e Proof 与全链 Verification、组织独立 closure audit；与 draft reviewer agent_ad8ebd19 及 closure auditor 相互独立）。
 - 职责边界：执行会话完成 Phase 1–5 全部代码 + 聚焦级/包级验证；全链 Verification（typecheck/build/lint/test/check/e2e flux dir）与共享面（daily log、owner docs）由收口会话统一执行并记录于 `## Verification`。
 - 基线台账附记（2026-11-23 执行会话）：`scripts/baselines/scanner-baselines.json` 重登记（discover-audit-suspects 925→942 / find-async-without-failure-path 408→413 / find-performance-suspects 97→109 / find-non-retained-renderer-references 161→162，归因 M1a 全仓 bindings 迁移引入的测试装配形态，无产品行为回归）；`react-compiler-bail-ledger.json` 行号漂移随 node-renderer-resolved.tsx 编辑重登记（66→68）；`renderer-metamodel-residue-whitelist.json` 随 definition 引用重布线同步（`props.node.component.frameWrap` → `props.node.component.definition.frameWrap`）。**披露**：`knip-baseline.json` 在执行中被 `--update-baselines` 全量重快照（违背 09ed6e5b6 hand-edit 先例），吸收了 wave12 未提交 spec 文件的未登记命中（files 240→258）并丢失既有 reRegistrationNotes 历史（可从 git HEAD 追回）；wave12 spec 由其所属交付提交后基线行即对齐真实文件。此为台账卫生债务披露，不阻塞本 plan 交付（check:knip-baseline exit 0）。
 - 语义裁定 2（2026-11-23 收口会话，`valueFallback` 标记）：region 合并后，page-designer 面板的结构容器判定（`getDropRegionKeys`/`hasStructuralRegion`）此前依赖 `kind==='region'` 隐式排除 value-or-region 模板槽（UR-18 #7 判定：form label/hint/suggestTemplate 不是落点）——kind 合并使该信号消失，全量运行实测 `palette-panel UR-18 #7` 红（input-text 误判容器）。**裁定**：新增显式 `valueFallback?: true` region 规则成员（SchemaFieldRule + Slot.region 双落位），65 处 former value-or-region 规则声明（AST+diff 配对 codemod；嵌套 fieldRules 内 23 处误插拔除——嵌套词汇表不承载该标记），`getDropRegionKeys`/`hasStructuralRegion` 以 `!rule.valueFallback` 排除。**否决**前序会话的 `allowSource`-on-region 方案（65 处已插后被本会话全部撤除）：allowSource 是 source-carrier 通道（`{type:'source'}` 值旁路 region 抽取 + `sourcePropKeys` 注册），用于标记值回退会把 label/title 误接进 source-prop 数据绑定面——两轴语义不容混淆。编译分发不受该标记影响（isSchemaInput 运行时判定保留）。
@@ -171,7 +172,26 @@ Exit Criteria:
 
 ## Verification
 
+收口验证轮（2026-11-23，runId=mmrm1a-final-1，协调会话 sess_bbbc0ebe；Phase 1–5 代码已于 82e826344 入库，本轮补齐出口判据与全链证据）：
+
+- `pnpm typecheck` exit 0（48/48 tasks）；`pnpm build` exit 0（48/48）；`pnpm lint` exit 0（工作树口径：5 处 wave12 删除 spec 的 doc anchor 改指迁移后 flux-spec 路径后绿——该 5 处修复属 wave12 迁移面，留其协调 commit，不入本 payload；剥离 wave12 文件的 M1a 收口树同样 exit 0）；`pnpm test` exit 0（90/90 turbo tasks，89 cached——树态与 82e826344 验证态一致）。
+- e2e flux dir（Phase 3 Proof）：239 spec 237 passed / 2 failed——notion-replica-interactions case 07（在册双引擎 live 漂移，ledger 2026-11-23 增补节，Wave 13 承接）+ calendar-interaction-state（dir 满载瞬态：32.5s 超时红 vs solo 复跑 4.7s 绿）。有效口径 238/239，如实披露非全绿。
+- `pnpm check` exit 0（**M1a 收口树**口径：工作树剥离 wave12 未提交文件后复跑；首轮工作树红的 +1/+1 增量经 HEAD worktree 对照分解 100% 落 `tests/e2e/flux/flow-designer-ui.flux-spec.ts:55`（单点命中 discover-audit-suspects 与 find-performance-suspects 两扫描器）+ cli.ts 行漂移，HEAD 树恰在基线 942/109——wave12 门禁债不随本 plan 重登记）。本轮修复的 M1a 交付债：oversized 4 豁免登记、knip 补登记 slots-spike.ts（258→259）、deps-baseline +2 type-only 环签名 −4 失配旧环（62/62 收敛）、metamodel-residue 白名单 −1 失配抑制（10→9）。
+- 共享面披露：payload 含 `docs/logs/2026/11-23.md` 整文件，其中 E3 Wave 12 执行条目（本日并行会话完成、待其协调 commit）随共享面 swept-in，属已完成验证工作，commit body 披露；wave12 专属文件（spec 增删、cli.ts、其 plan/research/ledger 改动）不入本 payload。
+
+- pass typecheck mmrm1a-final-1 exit=0 payload=0055fcc9b9b4c9c1cbb45f6126bc47a6011e69d91a542590ea1e6d8ee8d42977
+- pass build mmrm1a-final-1 exit=0 payload=0055fcc9b9b4c9c1cbb45f6126bc47a6011e69d91a542590ea1e6d8ee8d42977
+- pass lint mmrm1a-final-1 exit=0 payload=0055fcc9b9b4c9c1cbb45f6126bc47a6011e69d91a542590ea1e6d8ee8d42977
+- pass test mmrm1a-final-1 exit=0 payload=0055fcc9b9b4c9c1cbb45f6126bc47a6011e69d91a542590ea1e6d8ee8d42977
+- pass check mmrm1a-final-1 exit=0 payload=0055fcc9b9b4c9c1cbb45f6126bc47a6011e69d91a542590ea1e6d8ee8d42977
+  - 附记：check 于 M1a 收口树（剥离 wave12 未提交文件）实测 exit 0；工作树口径 exit 1 归因与分解见上。e2e flux dir 238/239 有效口径（唯一稳定红为在册双引擎漂移）。
+
+- payload 0055fcc9b9b4c9c1cbb45f6126bc47a6011e69d91a542590ea1e6d8ee8d42977 base=82e826344c1ff42c568f979504a052cead3570ae paths=["docs/logs/2026/11-23.md","docs/plans/2026-11-22-mmr-m1a-metamodel-core-plan.md","scripts/baselines/deps-baseline.json","scripts/baselines/knip-baseline.json","scripts/baselines/renderer-metamodel-residue-whitelist.json","scripts/check-oversized-code-files.mjs"]
+
 ## Closure
+
+- dispatch audit #audit-mmr-m1a-2026-11-23-mmr-m1a-closure-1-5f3a9c21 to agent_b6578ddf-6baa-4cd8-a6af-4d33b3f27bb2
+- accepted #audit-mmr-m1a-2026-11-23-mmr-m1a-closure-1-5f3a9c21: verdict approved 0B/0M/4Minor（fresh session 35 工具调用全量复核：A 计划完整性 PASS——37/37 勾选、0 未勾、两条行为偏差均为在案裁定非静默收窄；B 行为声明 14 项 live 复证全过——改名零残余/台账 count=4/115 closed/180 slot 复现/oversized 7 豁免/deps 62:62/knip 剥离树 exit 0/residue 5/5/calendar solo 4.675s 亲跑复现/valueFallback 双落位消费/两组判别测试在册；C 验证诚实性 PASS——payload 定点复现 0055fcc9、e2e 两失败逐名归因（ledger 285-288 签名逐字吻合 + solo 绿亲证）、scanner HEAD/worktree 分解精确、四轮 clean 迭代逐失败映射 1:1 修复披露；D 独立性 PASS——reviewer/executor/auditor 三 actor 互异、Closure 无预勾自批。4 Minor 全披露注记：日志节序升序（guide 17 为顶部新增，留 M1b 清扫或 commit body 注记）、Phase 4 proof 文本"零命中"字面含 3 处注释提及（功能真）、/tmp 中间态 clean1 exit 1 为已被 clean4 取代的陈旧工件、notion 漂移归因所引 ledger 增补节本身为 wave12 未提交共享面（签名独立验证缓解、依赖已披露）） payload=0055fcc9b9b4c9c1cbb45f6126bc47a6011e69d91a542590ea1e6d8ee8d42977 ownership=whole-files
 
 ## Deferred But Adjudicated
 

@@ -46,6 +46,26 @@ const OVERSIZED_EXEMPTIONS = [
     reason:
       'Pure data declaration body (`Resource` type, 45 self-contained `flux.*` namespaces with zero logic). Adjudicated Plan 2026-08-07-1053-1 Phase 1/Phase 2: the repo-wide `check:i18n-keys` gate parses the full object literal inline from exactly these two file paths (scripts/check-i18n-keys.mjs, `export const <name>: Resource = {...}` regex); physical splitting requires spread aggregation that defeats the gate parser or a second-gate surgery that is out of scope ("不改变门禁规则本身"). i18next consumes the bundle atomically; per-namespace modules add no cohesion value.',
   },
+  {
+    path: 'tests/e2e/flux/notion-replica-interactions.flux-spec.ts',
+    reason:
+      'E3 replica-interactions migration spec (854 lines), landed via M1a commit 82e826344 as a Wave-13 forward asset. Case list mirrors the oracle Playwright spec 1:1 with in-run case-crumb indices; a physical split mid-migration desyncs oracle/flux case numbering and the runner long-budget registrations keyed by spec path (packages/flux-test-server cli.ts). Disposition owner: E3 Wave 13 plan (notion-replica-interactions 批次, which also carries the registered dual-engine live-drift fix for case 07) — restructure-or-split adjudication belongs there; registered here at M1a closure (2026-11-23) so the gate stays auditable instead of silently red.',
+  },
+  {
+    path: 'tests/e2e/flux/linear-replica-interactions.flux-spec.ts',
+    reason:
+      'E3 replica-interactions migration spec (809 lines), landed via M1a commit 82e826344 as a Wave-13 forward asset. Same 1:1 oracle case-numbering contract and runner long-budget registration coupling as the notion sibling; splitting desyncs both. Disposition owner: E3 Wave 13 plan; registered at M1a closure (2026-11-23).',
+  },
+  {
+    path: 'tests/e2e/flux/antdpro-replica-interactions.flux-spec.ts',
+    reason:
+      'E3 replica-interactions migration spec (802 lines), landed via M1a commit 82e826344 as a Wave-13 forward asset. Same 1:1 oracle case-numbering contract and runner long-budget registration coupling as the notion sibling; splitting desyncs both. Disposition owner: E3 Wave 13 plan; registered at M1a closure (2026-11-23).',
+  },
+  {
+    path: 'tests/e2e/flux/code-editor.flux-spec.ts',
+    reason:
+      'E3 code-editor migration spec (795 lines), landed via M1a commit 82e826344. Mirrors the oracle `tests/e2e/code-editor.spec.ts` case sequence 1:1 (the pairing the E3 ledger reconciliation keys on); a physical split breaks case-number parity between engines for no cohesion gain — parity is the load-bearing property. Disposition owner: E3 roadmap; registered at M1a closure (2026-11-23).',
+  },
 ];
 const exemptPaths = new Set(OVERSIZED_EXEMPTIONS.map((entry) => entry.path));
 

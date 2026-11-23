@@ -2,9 +2,9 @@
   "_header": {
     "description": "knip baseline: registered dead-code inventory. New hits fail check:knip-baseline; shrink via --update-baselines.",
     "knipVersion": "6.9.0",
-    "lastUpdated": "2026-11-22",
+    "lastUpdated": "2026-11-23",
     "counts": {
-      "files": 258,
+      "files": 259,
       "exports": 358,
       "types": 574,
       "dependencies": 0,
@@ -13,7 +13,8 @@
     },
     "unlistedReconciliation": "CQ-S17 reconciled 2026-09-30: check-workspace-manifest-deps forward check scans packages/*/src only (apps/ and scripts/ are out of scope), so the two tools are complementary, not contradictory. unlisted=35 (plan 624 sync 2026-10-17, was 30 at 2026-09-30 reconciliation): apps/playground 11 (graph/pivot/industrial imports incl. tests+demo pages), scripts/visual-quality 18 (root-manifest renderer imports + playwright), flux-renderers-data test jsdom 1 (workspace-scoping quirk; package devDeps declares jsdom). All resolve via pnpm workspace hoisting today. Cleanup transferred to cq-6 Phase 5 (declare playground graph/pivot/industrial deps).",
     "notes": [
-      "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan）: exports/types 基线重同步——全仓 bindings 迁移引入 xxxRendererBindings 导出（spreadsheet/word-editor 等）与 CapabilityBinding 类型判别导出（Assert*CapabilityBinding、RendererBindingInput test-support 重导出）；BridgeState（flux-test-server bridges 模块内部状态类型）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array."
+      "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan）: exports/types 基线重同步——全仓 bindings 迁移引入 xxxRendererBindings 导出（spreadsheet/word-editor 等）与 CapabilityBinding 类型判别导出（Assert*CapabilityBinding、RendererBindingInput test-support 重导出）；BridgeState（flux-test-server bridges 模块内部状态类型）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
+      "2026-11-23 mmr M1a 收口验证轮: files 基线补登记 packages/flux-renderers-basic/src/slots-spike.ts（M1a Phase 5 spike 产物，类型级 Record 完备性探针，无运行时 importer 属设计使然——M1b slots 迁移的消费输入，迁移后随定义收口退役）。Hand-edited per 09ed6e5b6 precedent；258→259。"
     ]
   },
   "files": [
@@ -21,6 +22,7 @@
     "flux-guide/flux-types/index.ts",
     "flux-guide/flux-types/schema.d.ts",
     "flux-guide/scripts/validate-pages-setup-docs-components.mjs",
+    "packages/flux-renderers-basic/src/slots-spike.ts",
     "packages/flux-renderers-form-advanced/src/detail-view/detail-view-transform.test-support.tsx",
     "packages/flux-renderers-industrial/src/test-support/editor-mock.ts",
     "packages/flux-test-server/src/console/app.tsx",
