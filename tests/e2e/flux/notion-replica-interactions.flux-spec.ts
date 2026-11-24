@@ -263,7 +263,7 @@ async function cardInColumn(ft: FtGlobal, columnTitle: string, cardId: string): 
 async function boardColumnHeaderText(ft: FtGlobal, title: string): Promise<string> {
   const index = await boardColumnIndex(ft, title);
   return ft.evaluate<string>(
-    `(() => { const cols = Array.from(document.querySelectorAll('${BOARD} [data-slot="kanban-column"]')); return ((cols[${index}].querySelector('[data-slot="kanban-column-header"]') ?? {}) as { textContent?: string }).textContent ?? ''; })()`,
+    `(() => { const cols = Array.from(document.querySelectorAll('${BOARD} [data-slot="kanban-column"]')); const h = cols[${index}] ? cols[${index}].querySelector('[data-slot="kanban-column-header"]') : null; return h ? (h.textContent ?? '') : ''; })()`,
   );
 }
 
@@ -712,6 +712,9 @@ async function run(ft: FtGlobal): Promise<{ cases: number }> {
   // cases) ──
   await openNotion(ft);
   await clearNotionSearchIfSet(ft);
+  // activeView 经 URL 物化跨 remount 持久（case 13 留下的排期月历）——本例断言
+  // 全部锚定表格分支，先显式切回全部记录视图。
+  await openViewTab(ft, '全部记录', 'notion-views-table');
 
   await ft.getByTestId('notion-settings-trigger').click();
   await ft.expectWeb(ft.getByTestId('notion-settings-drawer')).toBeVisible();
@@ -726,11 +729,15 @@ async function run(ft: FtGlobal): Promise<{ cases: number }> {
   await pickSelectItemByText(ft, '已完成');
 
   {
+    // 字段选择落在 combobox input 的 value（不在 textContent）；op/value 读触发器
+    // 用户可见文案——op 必须渲染「等于」标签而非内部 token（select_equals 类；
+    // 触发器 textContent 尾随 chevron 字形，用 includes 判定）。
     const rule = await ft.evaluate<string>(
-      `(() => { const b = document.querySelector('[data-testid="notion-settings-filter-builder"]'); return b ? (b.textContent ?? '') : 'missing'; })()`,
+      `(() => { const b = document.querySelector('[data-testid="notion-settings-filter-builder"]'); if (!b) return 'missing'; const field = b.querySelector('[role="combobox"][aria-label="条件字段"]'); const op = b.querySelector('[data-slot="select-trigger"][aria-label="条件操作符"]'); const value = b.querySelector('[data-slot="select-trigger"][aria-label="条件值"]'); return JSON.stringify({ field: field ? (field.value || '') : '', op: op ? (op.textContent ?? '').trim() : '', value: value ? (value.textContent ?? '').trim() : '' }); })()`,
     );
-    if (!rule.includes('状态') || !rule.includes('已完成')) {
-      throw new Error(`condition rule should read 状态=已完成 before apply, got: ${rule.slice(0, 200)}`);
+    const parsed = JSON.parse(rule) as { field: string; op: string; value: string };
+    if (parsed.field !== '状态' || !parsed.value.includes('已完成') || !parsed.op.includes('等于') || /select_|equals/i.test(parsed.op)) {
+      throw new Error(`condition rule should read 状态=已完成 with user-visible op label before apply, got: ${rule.slice(0, 200)}`);
     }
   }
   const configBefore07 = await callCount(ft, 'Notion__updateViewConfig');
@@ -739,14 +746,17 @@ async function run(ft: FtGlobal): Promise<{ cases: number }> {
   await expectEndpointDelta(ft, 'Notion__updateViewConfig', configBefore07, 1);
   await ft.keyboard.press('Escape');
 
-  // 仅已完成行（11 条状态样本中首页为已完成行）
+  // 仅已完成行（11 条状态样本中首页为已完成行）。TODO(migrate-debt) 同款可见面
+  // 规则：cell testids 在每个 keepMounted 视图分支都渲染，未过滤查询会读到
+  // 隐藏分支的陈旧 cells（probe 证据 2026-11-24：case 13 留下的月历分支可见时
+  // 未过滤断言恒红）——断言只读 VISIBLE 表格分支的 cells。
   await expectNoText(ft, '当前筛选条件下没有记录', 10_000);
   await retryEvaluate<string[]>(
     ft,
-    `Array.from(document.querySelectorAll('[data-testid="notion-cell-status"]')).map((el) => (el.textContent ?? '').trim())`,
+    `Array.from(document.querySelectorAll('[data-testid="notion-views-table"] [data-testid="notion-cell-status"]')).filter((el) => !!(el.offsetWidth || el.offsetHeight)).map((el) => (el.textContent ?? '').trim())`,
     (texts) => texts.length > 0 && texts.every((t) => t.includes('已完成')),
     10_000,
-    'every visible status cell is 已完成',
+    'every visible table status cell is 已完成',
   );
 
   // nt-filter-empty 对称面：无值条件判不命中 → 空态文案

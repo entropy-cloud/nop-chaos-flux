@@ -10,7 +10,13 @@ interface OperatorSelectProps {
   disabled?: boolean;
 }
 
-export function OperatorSelect({ triggerId, operators, value, onChange, disabled }: OperatorSelectProps) {
+export function OperatorSelect({
+  triggerId,
+  operators,
+  value,
+  onChange,
+  disabled,
+}: OperatorSelectProps) {
   if (operators.length === 0) return null;
   if (operators.length === 1) {
     return (
@@ -27,6 +33,7 @@ export function OperatorSelect({ triggerId, operators, value, onChange, disabled
         if (op != null) onChange(op);
       }}
       disabled={disabled}
+      items={Object.fromEntries(operators.map((op) => [op.value, op.label]))}
     >
       <SelectTrigger
         id={triggerId}

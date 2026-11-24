@@ -97,8 +97,16 @@ function alignmentViolations(snapshot: AlignmentSnapshot, contract: AlignmentCon
   if (contract.flexDirection !== undefined && snapshot.flexDirection !== contract.flexDirection) {
     violations.push(`flex-direction=${snapshot.flexDirection} (expected ${contract.flexDirection})`);
   }
-  if (contract.justify !== undefined && snapshot.justify !== contract.justify) {
-    violations.push(`justify-content=${snapshot.justify} (expected ${contract.justify})`);
+  // Chrome 158 (Box Alignment computed-value update) serializes flex-end as
+  // flow-end at the computed-value level — same resolved alignment, new
+  // serialization (probe evidence 2026-11-24: bundled chromium=flex-end,
+  // channel:chrome@158=flow-end). Accept both faces.
+  const JUSTIFY_ALIASES: Record<string, string[]> = { 'flex-end': ['flex-end', 'flow-end'] };
+  if (contract.justify !== undefined) {
+    const accepted = JUSTIFY_ALIASES[contract.justify] ?? [contract.justify];
+    if (!accepted.includes(snapshot.justify)) {
+      violations.push(`justify-content=${snapshot.justify} (expected ${contract.justify})`);
+    }
   }
   if (contract.minButtonWidth !== undefined) {
     const floor = contract.minButtonWidth - (contract.tolerancePx ?? 2);

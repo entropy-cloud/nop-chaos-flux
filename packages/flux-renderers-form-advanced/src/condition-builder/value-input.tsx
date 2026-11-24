@@ -1,13 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import type { BaseSchema, FormRuntime, ScopeRef, ValidationScopeRuntime } from '@nop-chaos/flux-core';
-import { FormContext, FormLayoutContext, ScopeContext, ValidationContext } from '@nop-chaos/flux-react';
+import type {
+  BaseSchema,
+  FormRuntime,
+  ScopeRef,
+  ValidationScopeRuntime,
+} from '@nop-chaos/flux-core';
+import {
+  FormContext,
+  FormLayoutContext,
+  ScopeContext,
+  ValidationContext,
+} from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Input } from '@nop-chaos/ui';
 import { XIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nop-chaos/ui';
 import { NativeSelect, NativeSelectOption } from '@nop-chaos/ui';
 import { Badge } from '@nop-chaos/ui';
-import type { ConditionCustomField, ConditionField, ConditionFormulaConfig, ConditionSelectField } from './types.js';
+import type {
+  ConditionCustomField,
+  ConditionField,
+  ConditionFormulaConfig,
+  ConditionSelectField,
+} from './types.js';
 import type { EvaluateConditionFormula } from './condition-builder.js';
 
 interface ValueInputProps {
@@ -120,15 +135,39 @@ export function ValueInput({
         />
       );
     case 'number':
-      return <NumberInput inputId={inputIdPrefix} value={scalar} onChange={onChange} disabled={disabled} />;
+      return (
+        <NumberInput
+          inputId={inputIdPrefix}
+          value={scalar}
+          onChange={onChange}
+          disabled={disabled}
+        />
+      );
     case 'select':
       return (
-        <SelectInput inputId={inputIdPrefix} field={field} op={op} value={value} onChange={onChange} disabled={disabled} />
+        <SelectInput
+          inputId={inputIdPrefix}
+          field={field}
+          op={op}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+        />
       );
     case 'boolean':
-      return <BooleanInput inputId={inputIdPrefix} field={field} value={scalar} onChange={onChange} disabled={disabled} />;
+      return (
+        <BooleanInput
+          inputId={inputIdPrefix}
+          field={field}
+          value={scalar}
+          onChange={onChange}
+          disabled={disabled}
+        />
+      );
     default:
-      return <TextInput inputId={inputIdPrefix} value={scalar} onChange={onChange} disabled={disabled} />;
+      return (
+        <TextInput inputId={inputIdPrefix} value={scalar} onChange={onChange} disabled={disabled} />
+      );
   }
 }
 
@@ -223,7 +262,10 @@ function FormulaValueSlot({
         />
       </div>
       {displayPreview && (
-        <span data-slot="condition-formula-preview" className="text-[10px] text-muted-foreground truncate">
+        <span
+          data-slot="condition-formula-preview"
+          className="text-[10px] text-muted-foreground truncate"
+        >
           {displayPreview}
         </span>
       )}
@@ -306,9 +348,9 @@ function SelectInput({
 
   if (isMulti) {
     return (
-        <MultiSelectInput
-          inputIdPrefix={inputId}
-          options={options}
+      <MultiSelectInput
+        inputIdPrefix={inputId}
+        options={options}
         value={value}
         onChange={onChange}
         disabled={disabled}
@@ -319,7 +361,12 @@ function SelectInput({
 
   const stringValue = value == null ? '' : String(value);
   return (
-    <Select value={stringValue} onValueChange={(v) => onChange(v)} disabled={disabled}>
+    <Select
+      value={stringValue}
+      onValueChange={(v) => onChange(v)}
+      disabled={disabled}
+      items={Object.fromEntries(options.map((opt) => [String(opt.value), opt.label]))}
+    >
       <SelectTrigger
         id={inputId}
         size="sm"

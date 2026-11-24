@@ -31,9 +31,14 @@ vi.mock('@nop-chaos/ui', () => {
 
   const MockSelectValue = ({ placeholder }: any) => <span>{placeholder}</span>;
 
-  function MockSelect({ children, value, onValueChange, disabled }: any) {
+  function MockSelect({ children, value, onValueChange, disabled, items }: any) {
     return (
-      <div data-testid="mock-select" data-value={value} data-disabled={disabled ?? false}>
+      <div
+        data-testid="mock-select"
+        data-value={value}
+        data-disabled={disabled ?? false}
+        data-items={items ? JSON.stringify(items) : undefined}
+      >
         <button
           type="button"
           data-testid="mock-select-trigger"
@@ -114,5 +119,16 @@ describe('OperatorSelect', () => {
   it('passes empty string when value is undefined', () => {
     render(<OperatorSelect operators={operators} value={undefined} onChange={() => {}} />);
     expect(screen.getByTestId('mock-select').dataset.value).toBe('');
+  });
+
+  // bug 100: without the items map the Base UI SelectValue renders the raw
+  // internal operator token (select_equals) instead of the user label.
+  it('passes the full value→label items map to the select root', () => {
+    render(<OperatorSelect operators={operators} value="equal" onChange={() => {}} />);
+    expect(JSON.parse(screen.getByTestId('mock-select').dataset.items ?? 'null')).toEqual({
+      equal: 'Equal',
+      not_equal: 'Not equal',
+      like: 'Like',
+    });
   });
 });
