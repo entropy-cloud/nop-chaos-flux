@@ -1,5 +1,5 @@
 ---
-status: draft
+status: active
 mission: flux-debugger-roadmap
 work-item: E5-WI1
 verify: [flux-dir, full-check]
@@ -55,18 +55,18 @@ Exit Criteria:
 - [ ] 试点 spec 零 `ft.getByTestId`/`ft.locator`/`ft.evaluate`；两 pilot spec 单飞绿。
 - [ ] 兼容层缺口清单回灌设计文档 §5.1（改述或补 API）。
 
-## Phase 2 — 批量语义改写（4–6 Wave，每 Wave ≤20 spec）
+## Phase 2 — 批量语义改写（12–15 Wave，每 Wave ≤20 spec——249 spec 中含三模式改写面 247 个，4–6 Wave 容量不可达，2026-11-26 draft review B1 修订）
 
 Targets: `tests/e2e/flux/*.flux-spec.ts`（分批名单执行时实测）
 Skill: none
 
-- [ ] Wave 1..N：每批"语义改写 + 新全绿"同 commit；断言强度不降级（内核语义门 ≥ 旧 DOM 判断面；确需降级处 `TODO(migrate-debt)` 登记——目标是清零而非新增）；`check:e2e-dom-assertion-gate` evaluate/getByTestId/locator 计数随批下降并同步基线。（Fix）
-- [ ] Proof: 每 Wave flux-dir 单飞批内 spec 全绿 + 全量 dir 一轮（红项 solo 归因纪律延续）。
+- [ ] Wave 1..N（N = ceil(247/20) ≈ 13，12–15 区间按每 Wave 实际改写量浮动）：每批"语义改写 + 新全绿"同 commit；断言强度不降级（内核语义门 ≥ 旧 DOM 判断面；确需降级处 `TODO(migrate-debt)` 登记——目标是清零而非新增）；`check:e2e-dom-assertion-gate` evaluate/getByTestId/locator 计数随批下降并同步基线。（Fix）
+- [ ] Proof: 每 Wave flux-dir 单飞批内 spec 全绿 + 全量 dir 一轮（红项 solo 归因纪律延续）；每 Wave commit message 附改写前后断言计数对照（2026-11-26 draft review M2：断言强度不降级的机器可判代理证据）。（Proof）
 
 Exit Criteria:
 
 - [ ] 全量 spec 改写完成：`grep -rn "ft.getByTestId\|ft.locator\|ft.evaluate" tests/e2e/flux` 零命中（白名单类目内 DOM 操作除外——visual 截图/axe/真输入/跨 tab 通道面）。
-- [ ] `TODO(migrate-debt)` 361 → 0（清零后该计数口径从 handbook §4 删除）。
+- [ ] `TODO(migrate-debt)` 361 → 0——计数口径原文 `grep -rn "TODO(migrate-debt)" tests/e2e/flux | wc -l`（仅 tests/e2e/flux 域，与 handbook §4 同源；2026-11-26 draft review M1）（清零后该计数口径从 handbook §4 删除）。
 
 ## Phase 3 — 兼容层删除 + 门禁终态收口
 
@@ -79,7 +79,7 @@ Skill: none
 
 Exit Criteria:
 
-- [ ] driver 包零 Locator 兼容层导出；flus spec 零兼容层 import。
+- [ ] driver 包零 Locator 兼容层导出；flux spec 零兼容层 import。
 - [ ] handbook 终稿：§2 历史档 + §4 白名单终态 + "终态无 DOM 判断"声明（措辞仍受 B1 红线约束——不声称超越 Cypress）。
 
 ## Phase 4 — 台账/roadmap/log 收口
@@ -101,6 +101,13 @@ Exit Criteria:
 理由：driver 语义断言 API 属公共契约面（先红后绿）；每批改写即回归测试本体；门禁基线即机器证明。
 
 ## Draft Review Record
+
+- dispatch review #review-20261126-2026-11-26-e5-t4-semantic-zero-plan-1-c3a18f04 to agent_d777dece
+- 2026-11-26：iteration 1，共识 rejected #review-20261126-2026-11-26-e5-t4-semantic-zero-plan-1-c3a18f04
+  - blocking B1：Phase 2 "4–6 Wave × ≤20 spec" 与 247 个含改写面 spec 的清零目标算术矛盾（容量上界 120）；major 0；minor 2（M1 TODO 计数未附 grep 原文、M2 断言强度判别缺机器代理指标）。基线数字（getByTestId 2099/locator 1994/evaluate 1736/TODO 361/门禁五类目）实测逐项一致；E4/M4 前置收敛实测成立；verify 键绑定与反 slack 措辞通过。
+- dispatch review #review-20261126-2026-11-26-e5-t4-semantic-zero-plan-2-9f2c41d7 to agent_a3e7c5d2
+- 2026-11-26：iteration 2，共识 pass #review-20261126-2026-11-26-e5-t4-semantic-zero-plan-2-9f2c41d7
+  - B1 修复实测成立：grep 实测含改写面文件 247 / spec 总数 249，ceil(247/20)≈13 落在 12–15 Wave 区间，三模式零命中 Exit Criteria 可达；M1（TODO grep 原文入 line 69）、M2（每 Wave commit 断言计数对照入 Proof）均已落地；TODO 361 实测一致；基线数字、verify 键、Non-Goals、白名单终态未破坏；minor：line 82 "flus" typo（iteration 1 即存在，不阻塞）。
 
 ## Verification
 
