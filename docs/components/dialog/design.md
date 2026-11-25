@@ -183,7 +183,7 @@ Current live implementation note:
 - **移除条件（升级出口）**：**上游修复落地并经真浏览器验证后，整体删除 `use-surface-focus-wrap.ts`
   模块**，四面 Popup 恢复无补偿 handler；同步删除对应测试文件并回填本节状态。不得在补偿层内做增量
   特性开发。
-- **判别锚**：`tests/e2e/component-lab/c1-1-host-surfaces.spec.ts`（实浏览器 Tab 环游 / 焦点入面）。
+- **判别锚**：tests/e2e/component-lab/c1-1-host-surfaces.spec.ts（实浏览器 Tab 环游 / 焦点入面；**已随 E4 Playwright 退出删除，2026-11-26**——判别面由 flux 侧 host-surface spec 族承接，路径留档）。
   happy-dom 无法观测真浏览器焦点时序（B 形 `checkVisibility` 路径与 fixed 元素入环游增量均属
   happy-dom 不可判别面，unit 层以 mock 注入缝判别）。
 

@@ -108,6 +108,79 @@ describe('Console v1 server', () => {
   });
 });
 
+describe('Console v2 run-history routes', () => {
+  it('persists a finished run and serves list/detail/artifact routes', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const runsDir = mkdtempSync(join(tmpdir(), 'flux-console-runs-'));
+    cleanups.push(async () => {
+      const { rmSync } = await import('node:fs');
+      rmSync(runsDir, { recursive: true, force: true });
+    });
+    writeFileSync(join(runsDir, 'seed-run'), ''); // non-dir junk must be skipped
+
+    let runId = '';
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runsDir,
+      runOverride: async () => ({
+        results: [{
+          spec: 'visual-page.flux-spec.ts',
+          status: 'failed',
+          durationMs: 20,
+          error: { message: 'hash mismatch hash=aaa111bbb222 vs hash=ccc333ddd444; diffRatio=0.3' },
+          diagnostics: { sessionId: 'sess-7' },
+        }],
+        exitCode: 1,
+      }),
+    }));
+
+    // empty history first
+    const empty = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs`);
+    expect(((await empty.json()) as { runs: unknown[] }).runs).toEqual([]);
+
+    await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/run`, {
+      method: 'POST',
+      body: JSON.stringify({ spec: 'visual-page.flux-spec.ts' }),
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const list = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs`);
+    const listBody = (await list.json()) as { runs: Array<{ runId: string; failed: number; total: number }> };
+    expect(listBody.runs).toHaveLength(1);
+    expect(listBody.runs[0]!.failed).toBe(1);
+    expect(listBody.runs[0]!.total).toBe(1);
+    runId = listBody.runs[0]!.runId;
+    expect(runId).toContain('visual-page');
+
+    const detail = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/${encodeURIComponent(runId)}`);
+    expect(detail.status).toBe(200);
+    const record = (await detail.json()) as {
+      baseUrl: string;
+      results: Array<{ spec: string; status: string; diagnostics?: { sessionId?: string }; visual?: Array<{ kind: string; diffRatio?: number }> }>;
+    };
+    expect(record.baseUrl).toBe('http://127.0.0.1:59998');
+    expect(record.results[0]!.diagnostics?.sessionId).toBe('sess-7');
+    expect(record.results[0]!.visual?.map((v) => v.kind)).toEqual(expect.arrayContaining(['screenshot-hash', 'yiq-diff']));
+
+    const missing = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/does-not-exist`);
+    expect(missing.status).toBe(404);
+
+    const traversal = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/..%2Fescape`);
+    expect(traversal.status).toBe(404);
+
+    // artifact route: results.json itself is servable; unknown files 404
+    const artifact = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/${encodeURIComponent(runId)}/artifacts/results.json`);
+    expect(artifact.status).toBe(200);
+    expect(((await artifact.json()) as { runId: string }).runId).toBe(runId);
+    const artifactMissing = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/${encodeURIComponent(runId)}/artifacts/nope.png`);
+    expect(artifactMissing.status).toBe(404);
+  });
+});
+
 describe('gateway external-server attach', () => {
   it('routes /gateway upgrades and leaves other paths alone', async () => {
     const server = createServer();

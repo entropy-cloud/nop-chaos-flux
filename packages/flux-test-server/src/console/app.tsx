@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
+import { DiagnosticsPage } from './history.js';
 
 interface SpecEntry {
   spec: string;
@@ -32,6 +33,7 @@ export function ConsoleApp(): React.ReactElement {
   const [error, setError] = useState<string | null>(null);
   const [watching, setWatching] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [tab, setTab] = useState<'runner' | 'diagnostics'>('runner');
   const nextIdRef = useRef(1);
   const logsRef = useRef<KernelLogEntry[]>([]);
   useEffect(() => {
@@ -131,8 +133,12 @@ export function ConsoleApp(): React.ReactElement {
           <Button size="sm" variant={watching ? 'default' : 'outline'} onClick={() => void toggleWatch()}>
             {watching ? 'Watch: on' : 'Watch: off'}
           </Button>
+          <span style={{ flex: 1 }} />
+          <Button size="sm" variant={tab === 'runner' ? 'default' : 'outline'} onClick={() => setTab('runner')}>Runner</Button>
+          <Button size="sm" variant={tab === 'diagnostics' ? 'default' : 'outline'} onClick={() => setTab('diagnostics')}>诊断</Button>
         </div>
-        <section style={{ minHeight: 120 }}>
+        {tab === 'diagnostics' ? <DiagnosticsPage /> : null}
+        <section style={{ minHeight: 120, display: tab === 'runner' ? undefined : 'none' }}>
           <h2 style={{ fontSize: 13, margin: '0 0 6px' }}>Results</h2>
           {results.length === 0 ? (
             <div style={{ fontSize: 12, opacity: 0.6 }}>尚无结果</div>
@@ -167,7 +173,7 @@ export function ConsoleApp(): React.ReactElement {
             ))
           )}
         </section>
-        <section style={{ flex: 1 }}>
+        <section style={{ flex: 1, display: tab === 'runner' ? undefined : 'none' }}>
           <h2 style={{ fontSize: 13, margin: '0 0 6px' }}>
             Command Log {dropped > 0 ? <span style={{ opacity: 0.6 }}>({dropped} dropped)</span> : null}
           </h2>

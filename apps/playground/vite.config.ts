@@ -15,8 +15,9 @@ export default defineConfig(({ mode }) => ({
     alias: workspacePackageAliases,
   },
   // plan 2476（item 22）：xlang 在线调试 e2e——dev 代理至 D1 mock 服务器
-  // （tests/e2e/xlang-debug-mock-server.mjs，playwright webServer 拉起；无 mock 服务器时
-  // 仅这两个路径不可用，其余 dev 功能不受影响）
+  // （scripts/__tests__/fixtures/xlang-debug-mock-server.mjs，E4 起 Node harness 孵化，
+  // 见 e2e-legacy-xlang-debug.harness.test.ts；无 mock 服务器时仅这两个路径不可用，
+  // 其余 dev 功能不受影响）
   server: {
     proxy: {
       '/ws/xlang-debugger': {

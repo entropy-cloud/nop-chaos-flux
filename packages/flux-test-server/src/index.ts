@@ -7,4 +7,5 @@ export { runSpecs, type RunSummary, type SpecResult, type RunnerOptions } from '
 export { reportToTerminal, reportToJson } from './reporter.js';
 export { runCli, collectSpecFiles, type CliArgs } from './cli.js';
 export { startConsoleServer, type ConsoleHandle, type ConsoleServerOptions } from './console-server.js';
+export { persistRunHistory, listRunHistory, readRunHistory, extractVisualArtifacts, defaultRunsDir, type RunHistoryRecord, type RunHistoryEntry, type VisualArtifact } from './run-history.js';
 export { CONSOLE_PEER_ID } from './gateway.js';

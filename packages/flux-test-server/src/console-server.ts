@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TestGateway } from './gateway.js';
 import { collectSpecFiles } from './spec-discovery.js';
-import { runSpecs } from './runner.js';
+import { runSpecs, type SpecResult } from './runner.js';
+import { listRunHistory, persistRunHistory, readRunHistory, resolveRunArtifact } from './run-history.js';
 
 export interface ConsoleServerOptions {
   specsDir: string;
@@ -12,6 +13,8 @@ export interface ConsoleServerOptions {
   timeoutMs: number;
   driverEntryPath?: string;
   reportPath?: string;
+  /** History persistence dir (defaults to <cwd>/_tmp/flux-runs). */
+  runsDir?: string;
   /** Test hook: replace the real runner (which needs a browser). */
   runOverride?: (specFullPath: string) => Promise<unknown>;
   /** Test hook: replace gateway wiring (unit tests). */
@@ -87,6 +90,37 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
         res.end(JSON.stringify({ started: true }));
         void startRun(full);
       });
+      return;
+    }
+    if (url.pathname === '/__flux_test__/api/runs' && req.method === 'GET') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ runs: listRunHistory(options.runsDir) }));
+      return;
+    }
+    const runDetailMatch = url.pathname.match(/^\/__flux_test__\/api\/runs\/([^/]+)$/);
+    if (runDetailMatch && req.method === 'GET') {
+      const record = readRunHistory(decodeURIComponent(runDetailMatch[1]!), options.runsDir);
+      if (!record) {
+        res.writeHead(404, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'run-not-found' }));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(record));
+      return;
+    }
+    const runArtifactMatch = url.pathname.match(/^\/__flux_test__\/api\/runs\/([^/]+)\/artifacts\/([^/]+)$/);
+    if (runArtifactMatch && req.method === 'GET') {
+      const file = resolveRunArtifact(decodeURIComponent(runArtifactMatch[1]!), decodeURIComponent(runArtifactMatch[2]!), options.runsDir);
+      if (!file) {
+        res.writeHead(404, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'artifact-not-found' }));
+        return;
+      }
+      const ext = path.extname(file).toLowerCase();
+      const type = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.json' ? 'application/json' : 'application/octet-stream';
+      res.writeHead(200, { 'content-type': type });
+      res.end(readFileSync(file));
       return;
     }
     if (url.pathname === '/__flux_test__/api/watch' && req.method === 'POST') {
@@ -182,11 +216,25 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
   let running = false;
   const startRun = (specFullPath: string): Promise<void> => {
     running = true;
+    const startedAt = new Date().toISOString();
     gateway.notifyConsole('console.run.started', { spec: path.basename(specFullPath) });
     return runOne(specFullPath)
       .then((summary: unknown) => {
-        const typed = summary as { results?: unknown; exitCode?: number };
-        gateway.notifyConsole('console.run.finished', { spec: path.basename(specFullPath), summary: { results: typed.results ?? [], exitCode: typed.exitCode ?? 0 } });
+        const typed = summary as { results?: unknown; exitCode?: number; passed?: number; failed?: number };
+        const results = (typed.results ?? []) as SpecResult[];
+        const failed = results.filter((r) => r.status === 'failed' || r.status === 'timeout').length;
+        let runId: string | undefined;
+        try {
+          runId = persistRunHistory({
+            summary: { results, passed: typed.passed ?? results.length - failed, failed: typed.failed ?? failed, exitCode: typed.exitCode ?? 0 },
+            baseUrl: options.baseUrl,
+            startedAt,
+            runsDir: options.runsDir,
+          }).runId;
+        } catch {
+          // history persistence must never break the live run stream
+        }
+        gateway.notifyConsole('console.run.finished', { spec: path.basename(specFullPath), runId, summary: { results, exitCode: typed.exitCode ?? 0 } });
       })
       .finally(() => {
         running = false;

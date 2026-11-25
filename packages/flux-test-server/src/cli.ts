@@ -5,6 +5,7 @@ import { reportToJson, reportToTerminal } from './reporter.js';
 import { runSpecs, type RunSummary } from './runner.js';
 import { startConsoleServer } from './console-server.js';
 import { collectSpecFiles } from './spec-discovery.js';
+import { persistRunHistory } from './run-history.js';
 
 export interface CliArgs {
   spec?: string;
@@ -185,6 +186,13 @@ export async function runCli(argv: string[]): Promise<number> {
     reportPath: args.report ?? 'tests/e2e/artifacts/flux-test-report.json',
     driverEntryPath: args.noDriver ? undefined : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts'),
   });
+  try {
+    const history = persistRunHistory({ summary, baseUrl: args.baseUrl });
+    // eslint-disable-next-line no-console -- CLI 本职：历史 run 落盘位置
+    console.log(`run history: ${history.dir}`);
+  } catch {
+    // history persistence must never flip the exit code
+  }
   // eslint-disable-next-line no-console -- CLI 的本职就是向终端输出报告
   console.log(reportToTerminal(summary));
   if (args.report) {

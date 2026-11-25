@@ -115,7 +115,7 @@ jobs:
       - run: pnpm test:coverage
 
   e2e:
-    name: E2E
+    name: E2E (flux runner)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -129,9 +129,31 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm exec playwright install --with-deps chromium
+      # Playwright 依赖已删除（E4，plan docs/plans/2026-11-24-e4-playwright-exit-console-v2-plan.md）：
+      # e2e 改 flux-test runner 真实 Chrome 通道（ubuntu-latest 预装 Google Chrome stable）。
+      - name: Verify Chrome available
+        run: |
+          CHROME="${CHROME_PATH:-/usr/bin/google-chrome}"
+          if [ ! -x "$CHROME" ] && [ -x "/opt/google/chrome/chrome" ]; then CHROME=/opt/google/chrome/chrome; fi
+          "$CHROME" --version
+          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
 
-      - run: pnpm test:e2e
+      - run: pnpm --filter @nop-chaos/flux-test-server build
+
+      - name: Start playground dev server (4175)
+        run: |
+          cd apps/playground
+          __FLUX_STRICT_VALIDATION__=true __FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__=true PLAYWRIGHT=true \
+            nohup npx vite --host 127.0.0.1 --port 4175 --strictPort > /tmp/playground-dev.log 2>&1 &
+          for i in $(seq 1 120); do
+            curl -fsS http://127.0.0.1:4175 >/dev/null 2>&1 && exit 0
+            sleep 1
+          done
+          echo "playground dev server never became reachable" >&2
+          tail -50 /tmp/playground-dev.log >&2
+          exit 1
+
+      - run: pnpm test:flux -- --dir tests/e2e/flux
 
   format:
     name: Format Check

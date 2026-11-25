@@ -5,12 +5,21 @@ import { createBridgeState, disposeBridgeState, handleBridgeRequest } from './br
 import { launchBrowser, waitForHttpReady, type BrowserHandle, type LauncherOptions, type PageHandle } from './launcher.js';
 import { bundleSpec, bundleStandalone, specEvaluateExpression } from './spec-loader.js';
 
+export interface SpecDiagnostics {
+  /** M5 DevSession: in-page kernel sessionId (window.__NOP_DEBUGGER_API__). */
+  sessionId?: string;
+  /** Deferred (M5 replay link; reopen = Console exposing a stable replayer URL): the M5
+   * replay entry is the debugger panel; reserved until it exposes one. */
+  replayUrl?: string;
+}
+
 export interface SpecResult {
   spec: string;
   status: 'passed' | 'failed' | 'timeout' | 'expected-failure';
   durationMs: number;
   error?: { message: string; stack?: string };
   assertions?: { passed: number; failed: number };
+  diagnostics?: SpecDiagnostics;
 }
 
 export interface RunnerOptions {
@@ -130,10 +139,11 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       bridgeState.axeInjected = false;
       const expectFail = expected.has(name.replace(/\.flux-spec\.ts$/, '')) || expected.has(name);
       let result: SpecResult;
+      const diagnosticsRef: { current?: SpecDiagnostics } = {};
       try {
         const specTimeout = options.specTimeouts?.[name] ?? timeoutMs;
-        await runSingleSpec({ specPath, baseUrl: options.baseUrl, browser, gatewayPort, timeoutMs: specTimeout, viewport: options.viewport, driverCode });
-        result = { spec: name, status: expectFail ? 'failed' : 'passed', durationMs: Date.now() - started };
+        await runSingleSpec({ specPath, baseUrl: options.baseUrl, browser, gatewayPort, timeoutMs: specTimeout, viewport: options.viewport, driverCode, diagnosticsRef });
+        result = { spec: name, status: expectFail ? 'failed' : 'passed', durationMs: Date.now() - started, diagnostics: diagnosticsRef.current };
         if (expectFail) {
           result.error = { message: 'spec passed but was marked expected-failure' };
         }
@@ -145,6 +155,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           status: isTimeout ? 'timeout' : expectFail ? 'expected-failure' : 'failed',
           durationMs: Date.now() - started,
           error: { message, stack: err instanceof Error ? err.stack : undefined },
+          diagnostics: diagnosticsRef.current,
         };
       }
       results.push(result);
@@ -174,6 +185,7 @@ interface SingleSpecOptions {
   timeoutMs: number;
   viewport?: { width: number; height: number };
   driverCode?: string;
+  diagnosticsRef?: { current?: SpecDiagnostics };
 }
 
 async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
@@ -193,6 +205,16 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     );
     await Promise.race([specPromise, timeout]);
   } finally {
+    // M5 DevSession hook: grab the in-page kernel sessionId before the page
+    // goes away so failed specs can link to a diagnostic session.
+    if (options.diagnosticsRef) {
+      try {
+        const sessionId = await page.evaluate('window.__NOP_DEBUGGER_API__ && window.__NOP_DEBUGGER_API__.sessionId || ""', 2_000);
+        if (sessionId) options.diagnosticsRef.current = { sessionId: String(sessionId) };
+      } catch {
+        // page already gone (crash/timeout) — diagnostics stay undefined
+      }
+    }
     await page.close();
   }
 }

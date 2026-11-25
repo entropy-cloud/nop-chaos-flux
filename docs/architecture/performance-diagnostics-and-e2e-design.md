@@ -39,7 +39,7 @@ E2E 可以做性能诊断，但应做 count-based locality diagnostics 和 regre
 - `apps/playground/src/pages/performance-table/measurement.ts`
 - `apps/playground/src/App.tsx`
 - `tests/e2e/flux/performance-table.flux-spec.ts`（原 Playwright 同名 spec，2026-11-20 随 E3 Wave 7 迁移）
-- `tests/e2e/exploratory/performance-table-deep-state.spec.ts`
+- tests/e2e/exploratory/performance-table-deep-state.spec.ts（已随 E4 删除，2026-11-26；路径留档不作 anchor）
 - `packages/nop-debugger/src/types.ts`
 - `packages/nop-debugger/src/controller.ts`
 - `packages/nop-debugger/src/adapters.ts`
@@ -116,7 +116,7 @@ The page is designed for same-environment comparison. A valid manual workflow to
 - supported table single-row locality diagnostics gate
 - supported array item visible locality diagnostics gate
 
-`tests/e2e/exploratory/performance-table-deep-state.spec.ts` 仍额外检查 scope-owned selection、pagination、sorting、row action behavior、以及 debugger failure cleanliness。supported locality gates 已经迁入 `tests/e2e/flux/performance-table.flux-spec.ts`，所以 exploratory spec 现在是补充性的 deep-state surface，而不是 locality 真相来源。
+tests/e2e/exploratory/performance-table-deep-state.spec.ts（已随 E4 Playwright 退出删除，2026-11-26；路径留档不作 anchor）曾额外检查 scope-owned selection、pagination、sorting、row action behavior、以及 debugger failure cleanliness。supported locality gates 已经迁入 `tests/e2e/flux/performance-table.flux-spec.ts`——该 flux spec 现为 locality 真相来源（exploratory 补充面随旧引擎退出，deep-state 覆盖以 flux spec 既有断言面为准）。
 
 These tests are correctness and stability tests with diagnostic value, and the supported locality scenarios now also act as local-refresh regression gates for changed-row keys, probe deltas, and unchanged-row unmount stability.
 
@@ -435,7 +435,7 @@ Until array-field gets a stronger item-scope publication substrate, E2E should p
 
 Playwright can reliably perform deterministic diagnostics when the scenario exposes structured counters:
 
-- import `test`, `expect`, and `assertTrackedPageErrors` from `tests/e2e/fixtures.ts`
+- import `test`, `expect`, and `assertTrackedPageErrors` from tests/e2e/fixtures.ts（**E4 前历史口径**——fixtures.ts 已随 E4 Playwright 退出删除，2026-11-26；现行 = flux runner 内核门 `expectNoPageErrors` + `__NOP_DEBUGGER_API__` 页内读取，路径留档不作 anchor）
 - use the fixture-managed `page`, not an untracked extra page, for supported diagnostics
 - enter the page and enforce zero `console.error` / `pageerror`
 - call `assertTrackedPageErrors(page)` only after the page-specific ready signal is visible

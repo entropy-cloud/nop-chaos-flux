@@ -1,0 +1,13 @@
+{
+  "_header": {
+    "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/references/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
+    "lastUpdated": "2026-11-25"
+  },
+  "categories": {
+    "visual": 19,
+    "axe": 5,
+    "realInput": 684,
+    "crossTab": 0,
+    "evaluate": 1736
+  }
+}

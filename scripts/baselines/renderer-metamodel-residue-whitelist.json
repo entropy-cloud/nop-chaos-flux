@@ -1,23 +1,24 @@
 {
   "_header": {
     "description": "RM-9 (plan 611) metamodel residue adjudication baseline. suppressions[] = point hits keyed `ruleId::path::normalizedLineText` — CONTENT-anchored (directive 2026-10-19: live-tree constraints must not key on line numbers; keys survive edits above the line and identical statements share one adjudication). registry[] = adjudicated range/by-design items (their `ref` fields are historical pointers, exempt from the rule). Unregistered hits fail check:audit-renderer-metamodel-residue. Shrink-only: --update-baselines may remove vanished suppressions but never adds entries (roadmap Cross-Cutting 6; new exemptions require human confirmation). Format migration 2026-10-19: `ruleId::path:line` -> content key, entries remapped from HEAD line contents.",
-    "lastUpdated": "2026-11-23",
-    "count": 9,
+    "lastUpdated": "2026-11-24",
+    "count": 8,
     "adjudication": "suppressions 11 (deduped to content keys: identical statement forms share one adjudication): A5-frame-wrap (6) — the frame family's deliberate path members after RM-2 (compiled-contract pass-through, resolver input, wiring, consumer, meta resolution); B7 (3) — base-definition optional component widened by RegisteredRendererDefinition plus the opaque compiled face; A8 (3) — the TemplateNode renderer-type triad carrier declarations (rendererType=living, TemplateNode.type=test-only, component.type=consumer-less; dead-carrier contraction owned by successor). registry 4: roadmap explicit-exclusion trio + the §5.3 snapshot-volume constraint (awaiting human confirmation on machine-ization).",
     "notes": [
       "2026-11-23 mmr M1a 收口：mmrm1a-closed-model-probe.test.ts 是 M1a Phase 4 unknownPropPolicy 迁移的闭模型审计探针（跨包 definitions 映射 propContracts 计数断言），其 propContracts 读取为有意审计面而非生产 residue——adjudicated suppression 登记（plan 2026-11-22-mmr-m1a-metamodel-core-plan）。",
       "2026-11-23 mmr M1a 收口：renderer-core.ts 的 `component?: BivariantCallback<...>` 成员随 4→2 拆分删除（component 移入 RendererBinding/install 通道），suppression shrink-only 移除。",
-      "2026-11-23 mmr M1a 收口验证轮: 下向清除 1 条失效抑制——rm-a2 指向的 mmrm1a-closed-model-probe.test.ts 在提交前更名（equivalence/probe-stubs 两文件入库），抑制点随之失配（shrink-only 清理，10→9）。"
+      "2026-11-23 mmr M1a 收口验证轮: 下向清除 1 条失效抑制——rm-a2 指向的 mmrm1a-closed-model-probe.test.ts 在提交前更名（equivalence/probe-stubs 两文件入库），抑制点随之失配（shrink-only 清理，10→9）。",
+      "2026-11-24 mmr M1b Phase 3：a8 抑制内容键重映射——node-identity.ts:144 `CompiledRendererContract<S>` → `CompiledRendererContract`（Phase 3 瘦身删除零读者 Pick 拷贝后 component 面退化为非泛型；同判定、同行文本漂移，content-key remap 先例 2026-10-19）。",
+      "2026-11-24 mmr M1b Phase 3：a5 下向清除 1 条失效抑制——compiled-renderer-contract.ts 的 frameWrap Pick 拷贝随零读者瘦身删除（toCompiledRendererContract 收缩），抑制点随 live 树消失（shrink-only，9→8）。"
     ]
   },
   "suppressions": [
-    "rm-a5-frame-wrap-dual-path::packages/flux-core/src/types/compiled-renderer-contract.ts::frameWrap: definition.frameWrap,",
     "rm-a5-frame-wrap-dual-path::packages/flux-react/src/node-frame-wrapper.tsx::props.resolvedMeta.frameWrap,",
     "rm-a5-frame-wrap-dual-path::packages/flux-react/src/node-renderer-resolved.tsx::definitionFrameWrap={props.node.component.definition.frameWrap}",
     "rm-a5-frame-wrap-dual-path::packages/flux-renderers-form-advanced/src/variant-field/variant-field-view.tsx::const frameWrap = meta.frameWrap ?? schemaProps.frameWrap;",
     "rm-a5-frame-wrap-dual-path::packages/flux-runtime/src/node-runtime.ts::meta.frameWrap as CompiledRuntimeValue<boolean | 'label' | 'group' | 'none' | undefined> | undefined,",
     "rm-a5-frame-wrap-dual-path::packages/flux-runtime/src/node-runtime.ts::state?.meta.frameWrap as RuntimeValueState<unknown> | undefined,",
-    "rm-a8-renderer-type-triad::packages/flux-core/src/types/node-identity.ts::readonly component: CompiledRendererContract<S>;",
+    "rm-a8-renderer-type-triad::packages/flux-core/src/types/node-identity.ts::readonly component: CompiledRendererContract;",
     "rm-a8-renderer-type-triad::packages/flux-core/src/types/node-identity.ts::readonly rendererType: string;",
     "rm-a8-renderer-type-triad::packages/flux-core/src/types/node-identity.ts::readonly type: S['type'];"
   ],

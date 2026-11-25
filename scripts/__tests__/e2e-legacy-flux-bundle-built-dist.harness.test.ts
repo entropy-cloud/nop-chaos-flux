@@ -1,15 +1,19 @@
-// Built-dist browser verification harness for the @nop-chaos/flux bundle.
-//
-// Covers the plan-2026-08-07-1023-2 (18-01) gap: neither check:flux-bundle-pack
-// (static tarball checks) nor dev-server e2e (workspace src aliases active) can
-// prove the BUILT dist/index.js works in a real browser. This spec:
-//   1. rebuilds packages/flux-bundle/dist (the artifact under test),
-//   2. builds a consumer-style page (no workspace src aliases; the
-//      '@nop-chaos/flux' bare specifier resolves to the dist artifact),
-//   3. serves the page statically and asserts the 6-family registration
-//      surface + a real render including the editor-renderer (tiptap) path
-//      with zero shim-related page/console errors.
-import { expect, test, type Page } from '@playwright/test';
+/**
+ * E4 Phase 1 harness:承接已删除的 tests/e2e/flux-bundle-built-dist.spec.ts
+ * （docs/plans/2026-11-24-e4-playwright-exit-console-v2-plan.md；批次 9 Failure
+ * Path w9-bundle-spec-semantic 裁决：Node 侧 vite 构建消费面 + 静态服务 + 真浏览器
+ * 加载冒烟，浏览器内 flux runner 不可等价，须以 runner 外 Node harness 承接）。
+ *
+ * 用例语义 1:1 对齐旧 spec（git show HEAD:tests/e2e/flux-bundle-built-dist.spec.ts）：
+ *   1. built dist registers all 6 renderer families without shim errors
+ *   2. built dist renders basic + editor (tiptap) paths in browser ESM
+ *
+ * 执行体：pnpm 构建 packages/flux-bundle/dist → vite build 消费页（bare specifier
+ * 解析到 dist 产物）→ 自孵化 http 静态服务（随机空闲端口）→ launchBrowser CDP
+ * 真浏览器加载 → 页内 __fluxHarness 状态断言。全链自持生命周期（Wave 14 infra
+ * finding：harness 自孵化自清理，不依赖外部 dev server）。
+ */
+import { describe, it, afterAll } from 'vitest';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -17,12 +21,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { build } from 'vite';
+import { launchBrowser } from '../../packages/flux-test-server/src/launcher.js';
+import { CdpPageDriver, waitFor } from './lib/legacy-e2e-browser.js';
 
 const execFileAsync = promisify(execFile);
 const isWin = process.platform === 'win32';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const HARNESS_DIR = path.join(__dirname, 'flux-bundle-built-dist');
+const HARNESS_DIR = path.join(__dirname, 'fixtures', 'flux-bundle-built-dist');
 const REPO_ROOT = path.join(__dirname, '..', '..');
 const DIST_DIR = path.join(REPO_ROOT, 'packages', 'flux-bundle', 'dist');
 const FLUX_BUNDLE_NM = path.join(REPO_ROOT, 'packages', 'flux-bundle', 'node_modules');
@@ -118,7 +124,8 @@ function startStaticServer(dir: string) {
     }
   });
 
-  return new Promise<{ port: number; close: () => Promise<void> }>((resolve) => {
+  return new Promise<{ port: number; close: () => Promise<void> }>((resolve, reject) => {
+    server.on('error', reject);
     server.listen(0, '127.0.0.1', () => {
       const address = server.address() as { port: number };
       resolve({
@@ -129,90 +136,91 @@ function startStaticServer(dir: string) {
   });
 }
 
-async function getHarnessState(page: Page): Promise<HarnessState | undefined> {
-  return page.evaluate(() => (window as unknown as { __fluxHarness?: HarnessState }).__fluxHarness);
-}
-
-test.describe.configure({ mode: 'serial' });
-test.setTimeout(120_000);
-
 let baseUrl = '';
+let driver: CdpPageDriver | undefined;
+let browser: Awaited<ReturnType<typeof launchBrowser>> | undefined;
 let staticServer: { port: number; close: () => Promise<void> } | undefined;
 
-test.beforeAll(async () => {
+async function bootHarness(): Promise<CdpPageDriver> {
+  if (driver) return driver;
   await buildFluxBundleDist();
   await buildHarnessPage();
   staticServer = await startStaticServer(OUT_DIR);
   baseUrl = `http://127.0.0.1:${staticServer.port}`;
-}, { timeout: 300_000 });
+  browser = await launchBrowser();
+  const page = await browser.newPage(baseUrl);
+  driver = new CdpPageDriver(browser, page);
+  return driver;
+}
 
-test.afterAll(async () => {
+async function harnessState(): Promise<HarnessState | undefined> {
+  return driver!.evaluate<HarnessState | undefined>('window.__fluxHarness');
+}
+
+afterAll(async () => {
+  await browser?.close();
   await staticServer?.close();
 });
 
-test('built dist registers all 6 renderer families without shim errors', async ({ page }) => {
-  const pageErrors: string[] = [];
-  page.on('pageerror', (error) => pageErrors.push(`[pageerror] ${error.message}`));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      pageErrors.push(`[console.error] ${msg.text()}`);
+describe('flux-bundle built-dist browser harness (legacy spec承接)', () => {
+  it('built dist registers all 6 renderer families without shim errors', { timeout: 600_000 }, async () => {
+    const d = await bootHarness();
+    await waitFor(
+      d.page,
+      'window.__fluxHarness !== undefined',
+      30_000,
+      '__fluxHarness exposure',
+    );
+
+    const state = (await harnessState())!;
+    if (state.mountError !== null) {
+      throw new Error(`expected mountError to be null, got: ${state.mountError}`);
     }
+
+    const expected = [
+      'basic:text',
+      'basic:container',
+      'basic:button',
+      'form:form',
+      'form:input-text',
+      'form:textarea',
+      'form-advanced:editor',
+      'data:table',
+      'data:list',
+      'content:card',
+      'content:link',
+      'layout:grid',
+      'layout:wizard',
+    ];
+    const missing = expected.filter((key) => !state.registered[key]);
+    if (missing.length > 0) {
+      throw new Error(`renderers should be registered, missing: ${missing.join(', ')}`);
+    }
+    d.assertErrorsWithinAllowance('flux-bundle-built-dist:registration');
   });
 
-  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(
-    () => (window as unknown as { __fluxHarness?: HarnessState }).__fluxHarness !== undefined,
-    undefined,
-    { timeout: 30_000 },
-  );
+  it('built dist renders basic + editor (tiptap) paths in browser ESM', { timeout: 120_000 }, async () => {
+    const d = await bootHarness();
+    await waitFor(
+      d.page,
+      '(() => { const s = window.__fluxHarness; return s !== undefined && s.rendered && s.editorHtml !== null; })()',
+      30_000,
+      'rendered + editorHtml exposure',
+    );
 
-  const state = (await getHarnessState(page))!;
-  expect(state.mountError).toBeNull();
-
-  const expected = [
-    'basic:text',
-    'basic:container',
-    'basic:button',
-    'form:form',
-    'form:input-text',
-    'form:textarea',
-    'form-advanced:editor',
-    'data:table',
-    'data:list',
-    'content:card',
-    'content:link',
-    'layout:grid',
-    'layout:wizard',
-  ];
-  for (const key of expected) {
-    expect(state.registered[key], `renderer ${key} should be registered`).toBe(true);
-  }
-  expect(pageErrors).toEqual([]);
-});
-
-test('built dist renders basic + editor (tiptap) paths in browser ESM', async ({ page }) => {
-  const pageErrors: string[] = [];
-  page.on('pageerror', (error) => pageErrors.push(`[pageerror] ${error.message}`));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      pageErrors.push(`[console.error] ${msg.text()}`);
+    const state = (await harnessState())!;
+    if (state.mountError !== null) {
+      throw new Error(`expected mountError to be null, got: ${state.mountError}`);
     }
+    if (state.textRendered !== true) {
+      throw new Error('expected textRendered to be true');
+    }
+    if (!state.editorHtml || !state.editorHtml.includes('<strong>rich</strong>')) {
+      throw new Error(`expected editorHtml to contain '<strong>rich</strong>', got: ${state.editorHtml}`);
+    }
+    if (!(await d.querySelectorVisible('.ProseMirror'))) {
+      throw new Error('expected .ProseMirror to be visible');
+    }
+    d.assertErrorsWithinAllowance('flux-bundle-built-dist:render');
   });
-
-  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(
-    () => {
-      const state = (window as unknown as { __fluxHarness?: HarnessState }).__fluxHarness;
-      return state !== undefined && state.rendered && state.editorHtml !== null;
-    },
-    undefined,
-    { timeout: 30_000 },
-  );
-
-  const state = (await getHarnessState(page))!;
-  expect(state.mountError).toBeNull();
-  expect(state.textRendered).toBe(true);
-  expect(state.editorHtml).toContain('<strong>rich</strong>');
-  await expect(page.locator('.ProseMirror')).toBeVisible();
-  expect(pageErrors).toEqual([]);
 });
