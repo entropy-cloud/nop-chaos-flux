@@ -14,7 +14,9 @@ export type FluxTestErrorCode =
   | 'bridge-unknown'
   | 'bridge-invalid-params'
   | 'bridge-download-timeout'
-  | 'bridge-peer-lost';
+  | 'bridge-peer-lost'
+  | 'bridge-upload-failed'
+  | 'axe-source-unavailable';
 
 export class FluxTestError extends Error {
   readonly code: FluxTestErrorCode;

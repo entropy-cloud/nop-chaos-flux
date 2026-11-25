@@ -28,6 +28,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/ws": "^8.18.0",
+    "axe-core": "^4.11.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

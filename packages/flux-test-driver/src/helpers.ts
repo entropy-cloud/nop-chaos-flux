@@ -14,3 +14,17 @@ export async function expectNoPageErrors(ft: FtGlobal, marker?: string): Promise
     throw new Error(`page errors detected${marker ? ` (${marker})` : ''}: ${latest.length} tracked; first: ${first}`);
   }
 }
+
+/**
+ * Monotonic wall-clock for retry deadlines: `performance.timeOrigin +
+ * performance.now()` keeps advancing even when the fake-clock shim
+ * (ft.clock.setFixedTime) freezes `Date` — deadline loops in the driver must
+ * never hang under a frozen page clock.
+ */
+export function monotonicNow(): number {
+  try {
+    return performance.timeOrigin + performance.now();
+  } catch {
+    return Date.now();
+  }
+}

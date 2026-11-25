@@ -1,5 +1,5 @@
 ---
-status: active
+status: completed
 mission: flux-debugger-roadmap
 work-item: E3-WI12
 verify: [flux-dir, full-check]

@@ -97,6 +97,18 @@ export function pageHandlers(broadcast: (event: string, params?: Record<string, 
         return { data: Buffer.from('png-bytes').toString('base64') };
       case 'Emulation.setDeviceMetricsOverride':
         return {};
+      case 'Emulation.setTimezoneOverride':
+        return {};
+      case 'Emulation.setTouchEmulationEnabled':
+        return {};
+      case 'DOM.getDocument':
+        return { root: { nodeId: 1 } };
+      case 'DOM.querySelector':
+        return { nodeId: 7 };
+      case 'DOM.setFileInputFiles':
+        return {};
+      case 'Input.dispatchTouchEvent':
+        return {};
       case 'Target.closeTarget':
         return {};
       default:

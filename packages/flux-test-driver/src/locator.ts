@@ -1,5 +1,6 @@
 import type { DebuggerApiView, Locator, LocatorOptions } from './types.js';
 import { getRealInput, type RealInputFn } from './real-input.js';
+import { monotonicNow } from './helpers.js';
 
 type DocGetter = () => Document;
 
@@ -8,11 +9,16 @@ function realInput(): RealInputFn | undefined {
 }
 
 async function centerOf(element: Element): Promise<{ x: number; y: number }> {
-  element.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+  element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' as ScrollBehavior });
   // allow layout to settle after the scroll
   await new Promise((resolve) => setTimeout(resolve, 120));
   const rect = element.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  // clamp into the viewport: elements wider/taller than the scrollable area
+  // (horizontal overflow) keep their center off-viewport, and a real mouse
+  // event dispatched outside the viewport silently hits nothing
+  const x = Math.min(Math.max(rect.left + rect.width / 2, 1), window.innerWidth - 1);
+  const y = Math.min(Math.max(rect.top + rect.height / 2, 1), window.innerHeight - 1);
+  return { x, y };
 }
 
 export function createLocator(getDoc: DocGetter, selector: string, options: LocatorOptions = {}, getApi: () => DebuggerApiView | undefined = () => undefined): Locator {
@@ -23,11 +29,11 @@ export function createLocator(getDoc: DocGetter, selector: string, options: Loca
   const queryOne = (): Element | null => Array.from(getDoc().querySelectorAll(selector)).find(matches) ?? null;
 
   const retry = async <T>(probe: () => T | null, timeoutMs: number): Promise<T> => {
-    const deadline = Date.now() + timeoutMs;
+    const deadline = monotonicNow() + timeoutMs;
     const intervalMs = options.intervalMs ?? 50;
     let result = probe();
     while (result === null || result === false) {
-      if (Date.now() >= deadline) break;
+      if (monotonicNow() >= deadline) break;
       await sleep(intervalMs);
       result = probe();
     }
@@ -40,8 +46,8 @@ export function createLocator(getDoc: DocGetter, selector: string, options: Loca
   const stabilityGate = async (): Promise<void> => {
     const tracker = getApi()?.getStability;
     if (!tracker) return;
-    const deadline = Date.now() + 2_000;
-    while (!tracker().stable && Date.now() < deadline) {
+    const deadline = monotonicNow() + 2_000;
+    while (!tracker().stable && monotonicNow() < deadline) {
       await sleep(50);
     }
   };

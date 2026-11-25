@@ -202,5 +202,54 @@ export interface FtGlobal {
   waitForDownload(trigger?: () => Promise<void> | void): Promise<{ suggestedFilename: string }>;
   /** Kernel-tracked page errors (white-box: stricter than console error capture). */
   errors(): Array<{ kind: string; message: string }>;
+  /** Set files on a file input (Playwright setInputFiles parity): local paths or buffer payloads, single or array. */
+  setInputFiles(selector: string, files: string | FluxTestFilePayload | Array<string | FluxTestFilePayload>): Promise<void>;
+  /** Override the page timezone (Playwright timezoneId parity): Emulation.setTimezoneOverride via the gateway CDP bridge. */
+  setTimezone(timezoneId: string): Promise<void>;
+  /** Real touch input: Input.dispatchTouchEvent sequences (real TouchEvents). */
+  readonly touchscreen: TouchscreenApi;
+  /** In-page axe-core analysis (AxeBuilder parity), injected by the runner — no @axe-core/playwright in the driver. */
+  readonly axe: AxeApi;
+  /** Fake clock (Playwright clock.setFixedTime parity): Date frozen, timers keep running. */
+  readonly clock: ClockApi;
   readonly kernel: { attached: boolean; controllerId?: string; sessionId?: string };
+}
+
+/** Upload payload: buffer-carrying file (path form is a plain string). */
+export interface FluxTestFilePayload {
+  name: string;
+  mimeType?: string;
+  /** Raw bytes (serialized base64 across the gateway). */
+  buffer: Uint8Array;
+}
+
+export interface TouchscreenApi {
+  tap(x: number, y: number): Promise<void>;
+  drag(from: { x: number; y: number }, to: { x: number; y: number }, options?: { steps?: number }): Promise<void>;
+}
+
+export interface AxeViolationSummary {
+  id: string;
+  impact: string | null;
+  tags: string[];
+  nodeCount: number;
+  nodes: Array<{ target: string[]; html: string }>;
+}
+
+export interface AxeRunSummary {
+  violations: AxeViolationSummary[];
+  passes: number;
+  incomplete: number;
+  inapplicable: number;
+}
+
+export interface AxeApi {
+  run(options?: { withTags?: string[]; withRules?: string[] }): Promise<AxeRunSummary>;
+}
+
+export interface ClockApi {
+  /** Freeze Date at the given instant (timers keep running). */
+  setFixedTime(time: number | string | Date): Promise<void>;
+  /** Undo the takeover: real clock, real timers. */
+  restore(): Promise<void>;
 }

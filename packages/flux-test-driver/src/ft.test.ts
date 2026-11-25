@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { buildFtGlobal, requireKernel } from './ft.js';
 import type { DebuggerApiView } from './types.js';
 
@@ -153,5 +153,115 @@ describe('special bridges (E3 wave 12): addInitScript / grantPermissions / waitF
     expect(calls[0].method).toBe('bridge.armDownload');
     expect(calls.at(-1)!.method).toBe('bridge.waitForDownload');
     removeBridge();
+  });
+});
+
+describe('capability bridges (E3 wave 14): setInputFiles / setTimezone / touchscreen / axe / clock', () => {
+  type BridgeFn = (method: string, params: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  function installBridge(fn: BridgeFn): { calls: Array<{ method: string; params: Record<string, unknown> }> } {
+    const calls: Array<{ method: string; params: Record<string, unknown> }> = [];
+    (globalThis as { __fluxTestRealInput?: BridgeFn }).__fluxTestRealInput = async (method, params) => {
+      calls.push({ method, params });
+      return fn(method, params);
+    };
+    return { calls };
+  }
+  function removeBridge(): void {
+    delete (globalThis as { __fluxTestRealInput?: BridgeFn }).__fluxTestRealInput;
+  }
+  afterEach(() => removeBridge());
+
+  it('setInputFiles serializes buffer payloads to base64 over bridge.setInputFiles', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    await ft.setInputFiles('[data-testid="upload"]', [{ name: 'scene-1.png', mimeType: 'image/png', buffer: new Uint8Array([1, 2, 3]) }]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].method).toBe('bridge.setInputFiles');
+    expect(calls[0].params.selector).toBe('[data-testid="upload"]');
+    const files = calls[0].params.files as Array<{ name: string; mimeType: string; bufferBase64: string }>;
+    expect(files).toHaveLength(1);
+    expect(files[0].name).toBe('scene-1.png');
+    expect(files[0].mimeType).toBe('image/png');
+    // 1,2,3 → AQID
+    expect(files[0].bufferBase64).toBe('AQID');
+  });
+
+  it('setInputFiles accepts multi-file arrays and bare paths', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    await ft.setInputFiles('input[type=file]', ['/tmp/a.png', { name: 'b.png', buffer: new Uint8Array([9]) }]);
+    const files = calls[0].params.files as Array<Record<string, unknown>>;
+    expect(files).toHaveLength(2);
+    expect(files[0]).toEqual({ path: '/tmp/a.png' });
+    expect(files[1].bufferBase64).toBe(btoa(String.fromCharCode(9)));
+    expect(files[1].name).toBe('b.png');
+  });
+
+  it('setInputFiles / setTimezone throw without the gateway bridge', async () => {
+    removeBridge();
+    const ft = buildFtGlobal(() => makeApi());
+    await expect(ft.setInputFiles('input', [{ name: 'x', buffer: new Uint8Array(0) }])).rejects.toThrow(/setInputFiles: real-input bridge unavailable/);
+    await expect(ft.setTimezone('Asia/Shanghai')).rejects.toThrow(/setTimezone: real-input bridge unavailable/);
+    await expect(ft.touchscreen.tap(1, 2)).rejects.toThrow(/touchscreen\.tap: real-input bridge unavailable/);
+    await expect(ft.axe.run()).rejects.toThrow(/axe\.run: real-input bridge unavailable/);
+    await expect(ft.clock.setFixedTime(1)).rejects.toThrow(/clock\.setFixedTime: real-input bridge unavailable/);
+  });
+
+  it('setTimezone relays timezoneId over bridge.setTimezoneOverride', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    await ft.setTimezone('America/New_York');
+    expect(calls).toEqual([{ method: 'bridge.setTimezoneOverride', params: { timezoneId: 'America/New_York' } }]);
+  });
+
+  it('touchscreen.tap relays input.touch.tap coordinates', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    await ft.touchscreen.tap(120, 240);
+    expect(calls).toEqual([{ method: 'input.touch.tap', params: { x: 120, y: 240 } }]);
+  });
+
+  it('touchscreen.drag relays from/to plus steps over input.touch.drag', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    await ft.touchscreen.drag({ x: 10, y: 20 }, { x: 110, y: 320 }, { steps: 12 });
+    expect(calls).toEqual([{ method: 'input.touch.drag', params: { from: { x: 10, y: 20 }, to: { x: 110, y: 320 }, steps: 12 } }]);
+    await ft.touchscreen.drag({ x: 0, y: 0 }, { x: 5, y: 5 });
+    expect(calls[1]!.params.steps).toBe(8);
+  });
+
+  it('axe.run relays options and normalizes the violations summary shape', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({
+      violations: [{ id: 'image-alt', impact: 'critical', tags: ['wcag2a'], nodeCount: 2, nodes: [{ target: ['img'], html: '<img>' }] }],
+      passes: 7,
+      incomplete: 1,
+      inapplicable: 40,
+    }));
+    const summary = await ft.axe.run({ withRules: ['image-alt'] });
+    expect(calls[0]).toEqual({ method: 'bridge.axeRun', params: { withTags: undefined, withRules: ['image-alt'] } });
+    expect(summary.violations).toHaveLength(1);
+    expect(summary.violations[0]).toMatchObject({ id: 'image-alt', nodeCount: 2 });
+    expect(summary.passes).toBe(7);
+    expect(summary.incomplete).toBe(1);
+  });
+
+  it('clock.setFixedTime resolves number/string/Date to epochMs over bridge.clockSetFixedTime', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ fixed: 1 }));
+    await ft.clock.setFixedTime(1_700_000_000_000);
+    expect(calls[0]).toEqual({ method: 'bridge.clockSetFixedTime', params: { epochMs: 1_700_000_000_000 } });
+    await ft.clock.setFixedTime('2026-09-03T02:00:00+08:00');
+    expect(calls[1]!.params.epochMs).toBe(Date.parse('2026-09-03T02:00:00+08:00'));
+    await ft.clock.setFixedTime(new Date(123_456));
+    expect(calls[2]!.params.epochMs).toBe(123_456);
+    await expect(ft.clock.setFixedTime('not-a-date')).rejects.toThrow(/cannot resolve time/);
+  });
+
+  it('clock.restore relays bridge.clockRestore', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ restored: true }));
+    await ft.clock.restore();
+    expect(calls).toEqual([{ method: 'bridge.clockRestore', params: {} }]);
   });
 });

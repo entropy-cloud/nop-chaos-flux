@@ -1,9 +1,11 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { FluxTestError } from './errors.js';
 import type { CdpClient } from './cdp-client.js';
 import type { PageHandle } from './launcher.js';
+import { buildAxeRunExpression, resolveAxeSource, type AxeRunOptions } from './axe-runner.js';
+import { buildClockRestoreSource, buildClockShimSource } from './clock-shim.js';
 
 /** Playwright permission names → CDP Browser.grantPermissions names. */
 const PERMISSION_MAP: Record<string, string> = {
@@ -14,15 +16,19 @@ const PERMISSION_MAP: Record<string, string> = {
 export interface BridgeState {
   client: CdpClient;
   downloadDir: string;
+  uploadDir: string;
   downloadBehaviorSet: boolean;
   downloadUnsubscribe: (() => void) | null;
   capturedDownload: { suggestedFilename: string; guid: string } | null;
   downloadWaiters: Array<{ resolve: (value: { suggestedFilename: string; guid: string }) => void; reject: (err: Error) => void; timer: NodeJS.Timeout }>;
+  /** axe-core has been injected into the active page session. */
+  axeInjected: boolean;
 }
 
 export async function createBridgeState(client: CdpClient): Promise<BridgeState> {
   const downloadDir = await mkdtemp(path.join(tmpdir(), 'flux-test-downloads-'));
-  return { client, downloadDir, downloadBehaviorSet: false, downloadUnsubscribe: null, capturedDownload: null, downloadWaiters: [] };
+  const uploadDir = await mkdtemp(path.join(tmpdir(), 'flux-test-uploads-'));
+  return { client, downloadDir, uploadDir, downloadBehaviorSet: false, downloadUnsubscribe: null, capturedDownload: null, downloadWaiters: [], axeInjected: false };
 }
 
 function captureDownload(state: BridgeState, params: { suggestedFilename?: string; guid?: string }): void {
@@ -89,6 +95,64 @@ export async function handleBridgeRequest(state: BridgeState, page: PageHandle, 
         }, timeoutMs);
         state.downloadWaiters.push({ resolve, reject, timer });
       });
+    }
+    case 'bridge.setInputFiles': {
+      const selector = String(params.selector ?? '');
+      const raw = Array.isArray(params.files) ? (params.files as Array<Record<string, unknown>>) : [];
+      if (!selector) throw new FluxTestError('bridge-invalid-params', 'bridge.setInputFiles requires selector');
+      if (raw.length === 0) throw new FluxTestError('bridge-invalid-params', 'bridge.setInputFiles requires files');
+      const base64Of = (file: Record<string, unknown>): string =>
+        typeof file.bufferBase64 === 'string'
+          ? file.bufferBase64
+          : Buffer.from(String(file.buffer ?? '')).toString('base64');
+      const files: string[] = [];
+      const batchDir = path.join(state.uploadDir, `${Date.now()}-${process.pid}`);
+      await mkdir(batchDir, { recursive: true });
+      for (const [index, file] of raw.entries()) {
+        const name = String(file.name ?? `upload-${index}`);
+        // Basename-only temp file: Chrome derives the input's File.name from
+        // the path basename, so a per-request batch dir keeps names intact.
+        const target = path.join(batchDir, path.basename(name) || `upload-${index}`);
+        await writeFile(target, Buffer.from(base64Of(file), 'base64'));
+        files.push(target);
+      }
+      // CDP file-upload path: node id → matching input → files attribute.
+      const document = await state.client.send('DOM.getDocument', {}, page.sessionId);
+      const rootNodeId = Number((document.root as { nodeId?: number } | undefined)?.nodeId ?? 0);
+      if (!rootNodeId) throw new FluxTestError('bridge-upload-failed', 'DOM.getDocument returned no root node');
+      const query = await state.client.send('DOM.querySelector', { nodeId: rootNodeId, selector }, page.sessionId);
+      const nodeId = Number((query as { nodeId?: number }).nodeId ?? 0);
+      if (!nodeId) throw new FluxTestError('bridge-upload-failed', `no element matches ${selector}`);
+      await state.client.send('DOM.setFileInputFiles', { files, nodeId }, page.sessionId);
+      return { ok: true, count: files.length };
+    }
+    case 'bridge.setTimezoneOverride': {
+      const timezoneId = String(params.timezoneId ?? '');
+      if (!timezoneId) throw new FluxTestError('bridge-invalid-params', 'bridge.setTimezoneOverride requires timezoneId');
+      await state.client.send('Emulation.setTimezoneOverride', { timezoneId }, page.sessionId);
+      return { ok: true };
+    }
+    case 'bridge.axeRun': {
+      const options: AxeRunOptions = {
+        withTags: Array.isArray(params.withTags) ? (params.withTags as string[]) : undefined,
+        withRules: Array.isArray(params.withRules) ? (params.withRules as string[]) : undefined,
+      };
+      if (!state.axeInjected) {
+        // Value-terminate the UMD source so Runtime.evaluate's returnByValue
+        // serializes `true` instead of axe's circular export surface.
+        await page.evaluate(`${resolveAxeSource()}; true`);
+        state.axeInjected = true;
+      }
+      const summary = await page.evaluate(buildAxeRunExpression(options));
+      return summary as Record<string, unknown>;
+    }
+    case 'bridge.clockSetFixedTime': {
+      const epochMs = Number(params.epochMs);
+      if (!Number.isFinite(epochMs)) throw new FluxTestError('bridge-invalid-params', 'bridge.clockSetFixedTime requires epochMs');
+      return (await page.evaluate(buildClockShimSource(epochMs))) as Record<string, unknown>;
+    }
+    case 'bridge.clockRestore': {
+      return (await page.evaluate(buildClockRestoreSource())) as Record<string, unknown>;
     }
     default:
       throw new FluxTestError('bridge-unknown', `unknown bridge method ${method}`);

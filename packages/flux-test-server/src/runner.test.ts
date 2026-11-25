@@ -49,6 +49,10 @@ function fakeBrowser(script: FakePageScript): BrowserHandle {
         keyPress: async () => {},
         mouseMove: async () => {},
         mouseClick: async () => {},
+        enableTouch: async () => {},
+        touchStart: async () => {},
+        touchMove: async () => {},
+        touchEnd: async () => {},
         close: async () => {},
       };
       pages.push(page);

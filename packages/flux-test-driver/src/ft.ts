@@ -139,6 +139,63 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
       const result = await real('bridge.waitForDownload', {});
       return { suggestedFilename: String(result.suggestedFilename ?? '') };
     },
+    async setInputFiles(selector, files) {
+      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+      if (!real) throw new Error('setInputFiles: real-input bridge unavailable (gateway not connected)');
+      const list = Array.isArray(files) ? files : [files];
+      const payloads = list.map((file) => {
+        if (typeof file === 'string') return { path: file };
+        const bytes = file.buffer instanceof Uint8Array ? file.buffer : Uint8Array.from(file.buffer as ArrayLike<number>);
+        let binary = '';
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        return { name: file.name, mimeType: file.mimeType ?? '', bufferBase64: btoa(binary) };
+      });
+      await real('bridge.setInputFiles', { selector, files: payloads });
+    },
+    async setTimezone(timezoneId) {
+      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+      if (!real) throw new Error('setTimezone: real-input bridge unavailable (gateway not connected)');
+      await real('bridge.setTimezoneOverride', { timezoneId });
+    },
+    touchscreen: {
+      async tap(x, y) {
+        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+        if (!real) throw new Error('touchscreen.tap: real-input bridge unavailable (gateway not connected)');
+        await real('input.touch.tap', { x, y });
+      },
+      async drag(from, to, options) {
+        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+        if (!real) throw new Error('touchscreen.drag: real-input bridge unavailable (gateway not connected)');
+        await real('input.touch.drag', { from, to, steps: options?.steps ?? 8 });
+      },
+    },
+    axe: {
+      async run(options) {
+        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+        if (!real) throw new Error('axe.run: real-input bridge unavailable (gateway not connected)');
+        const result = await real('bridge.axeRun', { withTags: options?.withTags, withRules: options?.withRules });
+        return {
+          violations: Array.isArray(result.violations) ? (result.violations as import('./types.js').AxeViolationSummary[]) : [],
+          passes: Number(result.passes ?? 0),
+          incomplete: Number(result.incomplete ?? 0),
+          inapplicable: Number(result.inapplicable ?? 0),
+        };
+      },
+    },
+    clock: {
+      async setFixedTime(time) {
+        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+        if (!real) throw new Error('clock.setFixedTime: real-input bridge unavailable (gateway not connected)');
+        const epochMs = typeof time === 'number' ? time : typeof time === 'string' ? Date.parse(time) : time.getTime();
+        if (!Number.isFinite(epochMs)) throw new Error(`clock.setFixedTime: cannot resolve time ${String(time)}`);
+        await real('bridge.clockSetFixedTime', { epochMs });
+      },
+      async restore() {
+        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+        if (!real) throw new Error('clock.restore: real-input bridge unavailable (gateway not connected)');
+        await real('bridge.clockRestore', {});
+      },
+    },
     errors() {
       const kernel = requireKernel(api);
       const latest = kernel.getLatestErrors?.() ?? [];

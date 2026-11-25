@@ -1,6 +1,7 @@
 import type { DebuggerApiView, FtGlobal } from './types.js';
 import { getRealInput as getBridge } from './real-input.js';
 import { buildFtGlobal } from './ft.js';
+import { monotonicNow } from './helpers.js';
 
 declare global {
   interface Window {
@@ -90,7 +91,7 @@ export function installFt(options: { gateway?: boolean; waitForKernelMs?: number
     return Promise.reject(new Error('installFt must run in a browser page'));
   }
   const getApi = (): DebuggerApiView | undefined => window.__NOP_DEBUGGER_API__;
-  const deadline = Date.now() + (options.waitForKernelMs ?? 0);
+  const deadline = monotonicNow() + (options.waitForKernelMs ?? 0);
 
   const install = (): KernelAttachResult => {
     const api = getApi();
@@ -104,7 +105,7 @@ export function installFt(options: { gateway?: boolean; waitForKernelMs?: number
   };
 
   const waitForKernel = async (): Promise<KernelAttachResult> => {
-    while (!getApi() && Date.now() < deadline) {
+    while (!getApi() && monotonicNow() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     const result = install();

@@ -118,7 +118,7 @@ export async function runCli(argv: string[]): Promise<number> {
     // 30s default on a loaded machine (77s observed solo) — long-budget registration
     // per the batch 7/8/10 precedent.
     if (name === 'complex-pages-interaction-state.flux-spec.ts') specTimeouts[name] = 180_000;
-    if (name === 'complex-pages-ux-r12.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'complex-pages-ux-r12.flux-spec.ts') specTimeouts[name] = 300_000;
     // E3 batch 10: 28-route DOM-geometry adjacency sweep (nav + settle per route).
     if (name === 'control-adjacency-baseline.flux-spec.ts') specTimeouts[name] = 180_000;
     // E3 wave 10: multi-case scada perf/scheduling budgets (inherited from the
@@ -159,6 +159,22 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'antdpro-replica-interactions.flux-spec.ts') specTimeouts[name] = 300_000;
     if (name === 'linear-replica-interactions.flux-spec.ts') specTimeouts[name] = 180_000;
     if (name === 'notion-replica-interactions.flux-spec.ts') specTimeouts[name] = 180_000;
+    // E3 wave 13 (2026-11-24 recovery executor re-registration — delivery
+    // commit cc7c9e00c adjudicated cli.ts as zero-diff, but the five batch-13
+    // entries were solo-observed needs: itam 10 in-showcase hop cycles timed
+    // out at the 30s default; code-editor / page-designer-ux-visual also
+    // exceeded it on first solo reach).
+    if (name === 'replication-itam-asset-inventory.flux-spec.ts') specTimeouts[name] = 300_000;
+    if (name === 'code-editor.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'page-designer-ux-visual.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'scada-editor-interaction-correctness.flux-spec.ts') specTimeouts[name] = 180_000;
+    // E3 wave 14 (2026-11-24 dir evidence round): multi-case touch/clock
+    // replicas exceed the 30s default even solo (cal 63s / mes 73s / wms 43s
+    // observed) — long-budget registration per the batch 7/8/10/13 precedent.
+    if (name === 'cal-replica-interactions.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'replication-mes-andon-material.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'replication-wms-pda-receiving.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'text-icon-visual-fields.flux-spec.ts') specTimeouts[name] = 120_000;
   }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,

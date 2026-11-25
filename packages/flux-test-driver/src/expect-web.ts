@@ -1,4 +1,5 @@
 import type { Locator, WebExpectNotify, WebExpectApi, WebLocatorExpectation } from './types.js';
+import { monotonicNow } from './helpers.js';
 
 export const WEB_ASSERT_DEFAULT_TIMEOUT_MS = 5_000;
 
@@ -22,9 +23,9 @@ export function createWebExpect(notify: WebExpectNotify): WebExpectApi {
 function buildExpectation(locator: Locator, inverted: boolean, notify: WebExpectNotify): WebLocatorExpectation {
   const assert = async (kind: string, expected: unknown, probe: Probe, options?: { timeoutMs?: number }): Promise<void> => {
     const timeoutMs = options?.timeoutMs ?? WEB_ASSERT_DEFAULT_TIMEOUT_MS;
-    const deadline = Date.now() + timeoutMs;
+    const deadline = monotonicNow() + timeoutMs;
     let last: ProbeOutcome = { pass: false, actual: undefined };
-    while (Date.now() < deadline) {
+    while (monotonicNow() < deadline) {
       last = await probe();
       if (last.pass !== inverted) {
         notify({ passed: true, kind, actual: last.actual, expected });

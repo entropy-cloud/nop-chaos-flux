@@ -88,6 +88,32 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       await activePage.keyPress(String(params.key ?? ''), Number(params.modifiers ?? 0));
       return { ok: true };
     }
+    if (method === 'input.touch.tap') {
+      // Touch-capable context first: without it Chromium headless does not
+      // synthesize TouchEvents from dispatchTouchEvent sequences.
+      await activePage.enableTouch();
+      const x = Number(params.x);
+      const y = Number(params.y);
+      await activePage.touchStart(x, y);
+      await activePage.touchEnd();
+      return { ok: true };
+    }
+    if (method === 'input.touch.drag') {
+      await activePage.enableTouch();
+      const from = (params.from ?? {}) as { x?: number; y?: number };
+      const to = (params.to ?? {}) as { x?: number; y?: number };
+      const x0 = Number(from.x);
+      const y0 = Number(from.y);
+      const x1 = Number(to.x);
+      const y1 = Number(to.y);
+      const steps = Math.max(1, Number(params.steps ?? 8));
+      await activePage.touchStart(x0, y0);
+      for (let i = 1; i <= steps; i += 1) {
+        await activePage.touchMove(x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps);
+      }
+      await activePage.touchEnd();
+      return { ok: true };
+    }
     if (method === 'emulation.viewport') {
       await activePage.setViewport(Number(params.width), Number(params.height));
       return { ok: true };
@@ -100,6 +126,8 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     for (const specPath of options.specPaths) {
       const started = Date.now();
       const name = path.basename(specPath);
+      // fresh page per spec → axe-core must be re-injected for this session
+      bridgeState.axeInjected = false;
       const expectFail = expected.has(name.replace(/\.flux-spec\.ts$/, '')) || expected.has(name);
       let result: SpecResult;
       try {

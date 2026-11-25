@@ -30,6 +30,12 @@ export interface PageHandle {
   mouseWheel(x: number, y: number, deltaX: number, deltaY: number): Promise<void>;
   /** Single key press: down + (printable) char insertion + up, CDP Input.dispatchKeyEvent. */
   keyPress(key: string, modifiers?: number): Promise<void>;
+  /** Enable the per-page touch context (Emulation.setTouchEmulationEnabled) — idempotent. */
+  enableTouch(): Promise<void>;
+  /** Raw touch sequences, CDP Input.dispatchTouchEvent (real TouchEvents). */
+  touchStart(x: number, y: number): Promise<void>;
+  touchMove(x: number, y: number): Promise<void>;
+  touchEnd(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -211,6 +217,8 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
 
       // Left-button press state for CDP mouse drags (see mouseMove below).
       let mouseButtons = 0;
+      // Touch context armed lazily on the first touch request (see enableTouch).
+      let touchEnabled = false;
 
       const page: PageHandle = {
         targetId: String(targetId),
@@ -248,6 +256,24 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
         },
         mouseWheel: async (x, y, deltaX, deltaY) => {
           await sessionSend('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX, deltaY });
+        },
+        enableTouch: async () => {
+          if (touchEnabled) return;
+          // Per-page touch context (stable variant): Emulation.setTouchEmulationEnabled
+          // on this tab's session — no relaunch, no global launcher flags. The
+          // launcher-arg alternative (--touch-events) would be process-global and
+          // requires a fresh browser; the per-page channel is the one kept.
+          await sessionSend('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+          touchEnabled = true;
+        },
+        touchStart: async (x, y) => {
+          await sessionSend('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(x), y: Math.round(y) }] });
+        },
+        touchMove: async (x, y) => {
+          await sessionSend('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x), y: Math.round(y) }] });
+        },
+        touchEnd: async () => {
+          await sessionSend('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         },
         keyPress: async (key, modifiers = 0) => {
           const descriptor = resolveKeyDescriptor(key);

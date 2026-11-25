@@ -1,4 +1,5 @@
 import { escapeAttr } from './escape-attr.js';
+import { monotonicNow } from './helpers.js';
 import type { AssertCheck, DebuggerApiView, EventExpectation, ExpectApi, SnapshotPathExpectation } from './types.js';
 
 type Notify = (check: AssertCheck) => void;
@@ -148,9 +149,9 @@ function readScopePath(api: DebuggerApiView | undefined, path: string): unknown 
 }
 
 async function poll<T>(read: () => T, timeoutMs: number, intervalMs: number): Promise<T> {
-  const deadline = Date.now() + timeoutMs;
+  const deadline = monotonicNow() + timeoutMs;
   let value = read();
-  while (Date.now() < deadline) {
+  while (monotonicNow() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
     value = read();
     if (value !== sentinelMissing) return value;
