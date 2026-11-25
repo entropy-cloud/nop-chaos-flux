@@ -192,7 +192,7 @@
 
 ## M6 Java 网关与全栈拦截 + 媒体归档（nop-entropy 侧）
 
-> 状态（2026-11-18 勘误附注）：**BLOCKED——nop-entropy 仓库不在本机工作区**（~/sources 无 nop-entropy 目录；本仓库为 flux 前端 monorepo）。M6 为跨仓库人工门禁项（见"里程碑节奏建议"末条），需 nop-entropy 平台侧排期后按 M0 冻结协议实现；前端消费面（GatewayClient、capture.upload/replay 对接点）已在 M0 协议与 M2 capture 管线中预留。
+> 状态（2026-11-26 勘误附注，取代 2026-11-18 BLOCKED 附注）：nop-entropy 仓库实位于本机 `~/app/nop-entropy`（旧勘误的 ~/sources 检索面失效），M6 解锁。**M6-WI1 已落地**（nop-entropy 侧 plan `ai-dev/plans/2594-nop-devtools-gateway-wi1.md` completed：新模块 nop-devtools-gateway——M0 协议 Java 符合性闭环〔fixtures 15 valid+21 invalid 正反双向〕+ WSS 容器无关 handler 会话三方法/租约清扫+forceDetach 推送/权限位三值 fail-closed/log 环形缓冲/拦截帧引擎 continue-modify-shortCircuit-超时 degraded + before 帧只读，23/23 测试绿，两轮对抗审查 + 两轮独立 closure audit）；随批修复本仓库 methods.schema.json 两处等值重复 "type" 键（语义不变）。Deferred：服务边界织入 + correlate（WI2）、store/archive/ffmpeg/视觉基线库（WI3）、前端 GatewayClient 接入（WI4，flux 侧后继 plan）。
 
 **目标**：Cypress net-stubbing 的全栈版 + 媒体/会话服务端归档。（总体 §10 · 采集 §9）
 

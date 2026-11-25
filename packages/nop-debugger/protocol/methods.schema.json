@@ -6,7 +6,6 @@
   "type": "object",
   "definitions": {
     "devLogEntry": {
-      "type": "object",
       "required": ["id", "kind", "label", "status", "startedAt"],
       "additionalProperties": false,
       "properties": {
@@ -233,7 +232,6 @@
       "properties": { "ok": { "const": true } }
     }
   },
-  "type": "object",
   "required": ["protocol", "version", "methods"],
   "additionalProperties": false,
   "properties": {
