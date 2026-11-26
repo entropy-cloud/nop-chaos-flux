@@ -15,6 +15,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): evaluate fallback — the segment fill count
  * (`:not([class*="bg-muted"])` pseudo-filter) is read via ft.evaluate +
  * querySelectorAll on the stage instead of a locator chain.
+ *
+ * E5 T4 Wave 1 adjudication: the stage arrival gate stays a DOM visibility
+ * expectation — the scenario-stage wrapper is page-level DOM without a
+ * `data-cid` anywhere in its ancestry, so `ft.expect.cid(...)` cannot resolve
+ * it (kernel `inspectByElement` guards on data-cid + runtime root; measured
+ * solo failure 2026-11-26). Registered as a semantic-zero residual for Phase 3
+ * terminal adjudication. The stage locator stays for the real-input fill chain
+ * and the meter count/aria attribute reads (count + attribute assertions
+ * have no kernel semantic equivalent either); the segment fill count keeps
+ * the pre-registered evaluate fallback marker on its read site
+ * (style-pseudo-filter reads have no semantic face).
  */
 
 async function filledSegments(ft: FtGlobal): Promise<number> {

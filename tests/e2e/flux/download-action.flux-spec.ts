@@ -13,7 +13,23 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * (ajax → setValue) asserted with the stability-gated web expectation after
  * the real download event resolved (order proof: download began BEFORE the
  * on-page state update is awaited).
+ *
+ * E5 T4 Wave 1 semantic rewrite: the page arrival gate travels the kernel
+ * semantic face (`ft.expect.cid('crud-views-export-page').visible()` retry).
+ * The export button stays a real-input locator click (whitelist class) and
+ * the export-report chain keeps its rendered-text expectation (text has no
+ * kernel semantic equivalent — Phase 3 terminal adjudication).
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 export default async function downloadAction(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
@@ -23,7 +39,7 @@ export default async function downloadAction(ft: FtGlobal): Promise<{ cases: num
   await ft.goto('/#/');
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
   await ft.goto('/#/complex-pages/crud-views-export');
-  await ft.expectWeb(ft.getByTestId('crud-views-export-page')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'crud-views-export-page', 30_000);
 
   // Host-channels contract (plan 512 L3.3): the backend generates the file;
   // the `download` action fetches it and triggers the browser save flow.

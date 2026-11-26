@@ -8,6 +8,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * offset star clicks via real CDP mouse coordinates (locator click has no
  * `position` option) and kernel white-box error check in place of
  * assertTrackedPageErrors).
+ *
+ * E5 T4 Wave 1 adjudication: the lab/stage arrival gates stay DOM visibility
+ * expectations — the multi-scenario-lab and scenario-stage wrappers are
+ * page-level DOM without a `data-cid` anywhere in their ancestry, so
+ * `ft.expect.cid(...)` cannot resolve them (kernel `inspectByElement` guards
+ * on data-cid + runtime root; measured solo failure 2026-11-26). Registered
+ * as semantic-zero residuals for Phase 3 terminal adjudication. The stage
+ * locators stay for the star counts, real-input star clicks and the value
+ * text reads (count/text assertions have no kernel semantic equivalent
+ * either).
  */
 
 async function openRatingLab(ft: FtGlobal): Promise<void> {

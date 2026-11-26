@@ -13,7 +13,23 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * sleeps became a stability gate + explicit settle/resize retry loops that
  * carry the last actual width into the failure, plus kernel
  * expectNoPageErrors. Single-case spec: one old test() case.
+ *
+ * E5 T4 Wave 1 semantic rewrite: the group arrival gate travels the kernel
+ * semantic face (`ft.expect.cid('demo-resizable').visible()` retry). The
+ * group locator stays for the panel geometry reads (bounding-box settle and
+ * shrink checks — geometry has no kernel semantic equivalent) and the
+ * separator real-input click (Phase 3 terminal adjudication).
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 export default async function resizableLayout(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
@@ -22,8 +38,8 @@ export default async function resizableLayout(ft: FtGlobal): Promise<{ cases: nu
   // Phase 3): schema-driven split panes — keyboard resize on the focused
   // separator is deterministic (native react-resizable-panels behavior).
   await ft.goto('/#/lab/resizable');
+  await waitSemanticallyVisible(ft, 'demo-resizable', 15_000);
   const group = ft.getByTestId('demo-resizable');
-  await ft.expectWeb(group).toBeVisible({ timeoutMs: 15_000 });
 
   const left = group.locator('[data-panel-key="left"]');
   const handle = group.locator('[data-slot="resizable-panel-handle"]').first();

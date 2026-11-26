@@ -24,6 +24,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 const STAGE = 'submit-publishes-form-values-to-parent-scope-valuespath';
 
+// E5 T4 Wave 1 adjudication: the stage arrival gate stays a DOM visibility
+// expectation — the scenario-stage wrapper is page-level DOM without a
+// `data-cid` anywhere in its ancestry, so `ft.expect.cid(...)` cannot resolve
+// it (kernel `inspectByElement` guards on data-cid + runtime root; measured
+// solo failure 2026-11-26). Registered as a semantic-zero residual for Phase 3
+// terminal adjudication. The stage locator stays for the real-input fill/press
+// chain and the echo text read (text and input-value assertions have no
+// kernel semantic equivalent either).
 async function openStage(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });

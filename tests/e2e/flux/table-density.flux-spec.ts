@@ -8,7 +8,23 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *
  * Migrated from tests/e2e/table-density.spec.ts (E3 batch 1, engine swap +
  * kernel white-box error check in place of assertTrackedPageErrors).
+ *
+ * E5 T4 Wave 1 semantic rewrite: the density-compact arrival gate travels the
+ * kernel semantic face (`ft.expect.cid('density-compact').visible()` retry).
+ * The per-tier root locator stays for the data-density attribute read and the
+ * body-cell height ladder (attribute + geometry assertions have no kernel
+ * semantic equivalent — Phase 3 terminal adjudication).
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 const TIERS = [
   { id: 'density-compact', attr: 'compact', height: 32 },
@@ -18,7 +34,7 @@ const TIERS = [
 
 export default async function tableDensity(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/lab/table');
-  await ft.expectWeb(ft.locator('[data-testid="density-compact"]')).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'density-compact', 10_000);
 
   for (const tier of TIERS) {
     const root = ft.locator(`[data-testid="${tier.id}"]`);
