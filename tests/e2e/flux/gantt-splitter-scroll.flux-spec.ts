@@ -14,7 +14,19 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * sequenced to not depend on a reset — each case reads a fresh "before" value).
  */
 
+/**
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite spec. No bare-testid
+ * root arrival gate exists to convert to the kernel semantic face: the route
+ * arrival gates are a heading role locator and a `data-slot="gantt-bar"`
+ * first-element visible gate (data-slot target, no cid anchor), the splitter
+ * interaction is a real mouse/keyboard chain, and the aria-valuenow compares,
+ * the scroll-overflow probes, the scrollTop manipulation, and the row/bar
+ * pitch aggregation are in-page evaluate probes / attribute-geometry reads —
+ * registered irreplaceable debt with no kernel semantic equivalent.
+ */
+
 const HEADING = /Gantt Chart Demo/i;
+
 
 async function openGantt(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');

@@ -23,6 +23,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   Playwright's actionability wait).
  * - raw expect() → if/throw guards with the same thresholds.
  *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite. The only arrival
+ * gate is a react-flow__node toHaveCount(6) — flow-designer canvas pages have
+ * no cid anchor (registered kernel gap ③) and count assertions are never
+ * convertible. Residuals (Phase 3 terminal adjudication): the node click via
+ * the react-flow__node locator (canvas internal), the minimap-fill /
+ * selected-card / tabs-overlap / edge-label-contrast / toolbar-overlap /
+ * action-tree reads are in-page string-eval computed-style and DOM-geometry
+ * probes with no kernel semantic equivalent (migrate-debt-registered).
+ *
  * Strength upgrades (above the old spec):
  * - fd1: the old spec only required >0 readable fills (its nodeCountOk helper
  *   checked merely that a `count` field existed); the migrated case requires

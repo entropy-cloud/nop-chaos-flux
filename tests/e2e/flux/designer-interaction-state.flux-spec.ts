@@ -28,6 +28,17 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
  * - every case ends with a kernel-tracked error check scoped to errors raised
  *   after the previous case (session-persisting entries: the failing-paste
  *   notify feedback is expected and allow-listed in case 1).
+ *
+ * E5 T4 Wave 4 semantic rewrite adjudication: zero converted sites in this
+ * spec. The canvas gates target react-flow internals (.react-flow__pane,
+ * .react-flow__node) and designer/spreadsheet wrapper DOM
+ * (.react-flow__node[data-id], data-slot spreadsheet-cell/grid, role
+ * tab/button/menuitem/gridcell) — no kernel cid anchors (registered gap ③
+ * class; react-flow internals are the registered never-convert class). The
+ * remaining checks are toHaveCount(0), toBeDisabled/toBeEnabled state gates,
+ * bounding-box geometry for the drag path, toast text via the whole-page
+ * in-page evaluate probe, and the synthetic contextmenu dispatch (real-input
+ * gap, in-page evaluate probe). Phase 3 terminal adjudication.
  */
 
 function sleep(ms: number): Promise<void> {

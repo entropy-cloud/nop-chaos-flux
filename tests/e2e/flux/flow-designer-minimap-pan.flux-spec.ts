@@ -16,6 +16,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * - raw expect() → if/throw guards with the same thresholds.
  * - waitForTimeout(300) settles → bounded poll loops on the transform value.
  *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite spec. The page is a
+ * flow-designer canvas (react-flow internals) with no cid anchor (registered
+ * gap ③), so the arrival gates (`.react-flow` visible, `.react-flow__node`
+ * count + first-node visible) stay locator-based; the transform reads, the
+ * settle poll, the minimap boundingBox, and the synthetic wheel dispatch are
+ * in-page evaluate probes / geometry reads / canvas interactions — registered
+ * irreplaceable debt with no kernel semantic equivalent.
+ *
  * Strength upgrades (above the old spec):
  * - pan case additionally asserts the drag moves the viewport monotonically
  *   (an intermediate read must differ from the initial transform), proving the

@@ -13,6 +13,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *
  * TODO(migrate-debt): evaluate fallback (scrollIntoViewIfNeeded missing from
  * the driver; scroll done via evaluate + scrollIntoView before fills).
+ *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-conversion file. The only
+ * page targets are report echo elements asserted with toContainText/toHaveText,
+ * compound descendant input locators for real fill/selectOption interactions,
+ * a data-selection-mode attribute read, and the scroll fallback (in-page
+ * evaluate probe, registered irreplaceable debt). No bare-testid root visible
+ * gate exists, so no semantic-cid conversion is applicable.
  */
 
 async function openW3d(ft: FtGlobal): Promise<void> {

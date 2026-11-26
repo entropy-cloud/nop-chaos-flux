@@ -12,6 +12,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * waitForTimeout(300) after the pinned jump-to-bottom replaced by an explicit
  * reachability poll that re-evaluates until the note geometry stabilizes —
  * with the last actual snapshot in the error).
+ *
+ * E5 T4 Wave 4 semantic rewrite adjudication: zero converted sites in this
+ * spec. Every visible gate targets `data-slot`-rooted chat wrapper DOM
+ * (ai-chat-root, ai-message-list, ai-sender-cancel, ai-message-list-aborted)
+ * with no kernel cid anchor (registered gap ③ class — page/chat-level wrapper
+ * without a data-cid ancestor chain). The remaining checks are an attribute
+ * presence poll, a count-over-queryAll in-page evaluate probe, a jump-to-bottom
+ * in-page evaluate probe, and the bottom-edge reachability geometry read —
+ * all with no kernel semantic equivalent. Real-input fill/click stays
+ * locator-based regardless. Phase 3 terminal adjudication.
  */
 
 type Reachability = {

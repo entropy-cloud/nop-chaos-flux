@@ -20,6 +20,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   in the driver takes exact strings only).
  * - raw expect() → if/throw guards with the same thresholds.
  *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite. No bare-testid
+ * element-arrival gate exists in this spec to convert to the semantic
+ * visible-gate helper. Residuals (Phase 3 terminal adjudication): the
+ * arrival gates target react-flow canvas internals (`.react-flow`,
+ * `.react-flow__node` first/count) — flow-designer canvas pages have no cid
+ * anchor (registered kernel gap ③); the designer-node-body arrival gate is a
+ * data-slot internal; the node-rect / computed-style / edge-integrity /
+ * box-geometry reads are in-page string-eval probes with no kernel semantic
+ * equivalent (migrate-debt-registered).
+ *
  * Strength upgrades (above the old spec):
  * - Cases 1 and 4: the "M"-anchored `d` check covers ALL edge paths, not just
  *   the first one; case 1 also asserts every edge path sits inside an edge

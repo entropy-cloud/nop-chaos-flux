@@ -11,6 +11,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * if/throw assertions (no assertion strength downgrade: the scrollWidth <=
  * clientWidth checks and title-truthiness checks are preserved verbatim).
  * waitForTimeout settles became waitFor stability gating.
+ *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite. No bare-testid
+ * element-arrival gate exists to convert to the semantic visible-gate
+ * helper. Residuals (Phase 3 terminal adjudication): the arrival gates target
+ * data-slot internals (gantt-grid toHaveCount 0/not-0, gantt-bar first,
+ * data-bar-type milestone count) — internal targets with no cid anchor and
+ * count assertions are never convertible; the scrollWidth/clientWidth,
+ * scrollLeft walk-up, and title-attribute reads are in-page string-eval
+ * geometry probes with no kernel semantic equivalent
+ * (migrate-debt-registered).
  */
 
 async function openGantt(ft: FtGlobal): Promise<void> {

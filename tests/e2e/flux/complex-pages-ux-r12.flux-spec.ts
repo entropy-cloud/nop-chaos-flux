@@ -34,6 +34,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   content pane, not merely "not the min-h-screen shell" — this pins the hit
  *   landing inside the flexible pane rather than any non-shell element
  *   (e.g. a sibling fixed rail would have passed the old check).
+ *
+ * E5 T4 Wave 4 semantic rewrite adjudication: zero converted sites in this
+ * spec. There are no element-arrival visible gates at all — every case is a
+ * whole-page in-page evaluate probe reading geometry, computed styles, class
+ * membership, or text content (elementFromPoint hit descent, adjacent-cell
+ * collision boxes, overflow computed values), followed by if/throw guards.
+ * The replica pages also ride the complex-pages wrapper DOM with no data-cid
+ * ancestor chain (registered gap ③ class). The testid references inside the
+ * probe strings are attribute reads over querySelector, not bare-testid
+ * arrival gates. Phase 3 terminal adjudication.
  */
 
 function sleep(ms: number): Promise<void> {

@@ -13,6 +13,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * openDemoPage() bounces through '/#/' with a stability gate so the route
  * remounts (ft.reload() is unusable mid-spec).
+ *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-conversion file. All page
+ * targets are data-slot internals (table-cell-popover-trigger/content/title/
+ * empty) with .first()/.last() disambiguation on repeated matches, plus the
+ * count-based pre-click absence check and the in-page evaluate probe walking
+ * td elements for the copyable coexistence check (registered irreplaceable
+ * debt). No bare-testid root arrival gate exists, so no semantic-cid
+ * conversion is applicable.
  */
 
 async function openDemoPage(ft: FtGlobal): Promise<void> {

@@ -14,6 +14,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * openSignatureLab() bounces through '/#/' with a stability gate so the route
  * remounts (ft.reload() is unusable mid-spec).
+ *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite. Every
+ * element-arrival gate targets a testid whose DOM sits inside the
+ * multi-scenario-lab page wrapper (lab root + scenario-stage-* roots) —
+ * registered kernel gap ③: these wrapper roots are not kernel-resolvable,
+ * so a semantic visible-gate conversion cannot anchor on them. Residuals
+ * (Phase 3 terminal adjudication): the real-input signature drawing chains
+ * (mouse stroke sequences on the canvas bounding box) stay locator-based;
+ * the data-slot internals (signature-canvas/undo/clear), the disabled-state
+ * check, the canvas pixel-echo / ink-count / DPR geometry in-page string-eval
+ * probes, and the Value-probe retry loop have no kernel semantic equivalent
+ * (migrate-debt-registered).
  */
 
 // TODO(migrate-debt): evaluate fallback (getByText(...).evaluate(innerText) and

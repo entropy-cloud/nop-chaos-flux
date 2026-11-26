@@ -24,6 +24,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   only five independent > 100 checks, closing the gap where a clipped
  *   overflow-hidden canvas could pass with a collapsed child.
  *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite spec. No bare-testid
+ * root arrival gates exist here to convert to the kernel semantic face — every
+ * gate below is either a react-flow internals target (`.react-flow__node`
+ * count gate; the canvas page has no cid anchor, registered gap ③), or an
+ * in-page evaluate probe (registered irreplaceable debt: whole-page JS string
+ * measurement of computed styles/rects, the console.warn wrap, and the
+ * hierarchy dump), or a geometry read with if/throw guards. The bare
+ * `data-testid="rf__wrapper"` references appear only INSIDE probe JS strings
+ * as document.querySelector targets, not as driver locator gates.
+ *
  * Case notes:
  * - the old "checks Tailwind CSS generation" test had NO assertion (pure
  *   logging diagnostic); it is preserved as the tailwind probe logging inside

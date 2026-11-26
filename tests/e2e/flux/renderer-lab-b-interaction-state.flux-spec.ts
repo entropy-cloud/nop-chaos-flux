@@ -24,6 +24,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
  *   the disabled next-unvisited one (the gate is directional, not blanket).
  * - wizard-back-preserves: the forward move is asserted before going back
  *   (active step index 1), so the round-trip conviction is causal.
+ *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-conversion file. All page
+ * targets are the scenario-stage-* wrapper DOM (registered kernel gap ③ —
+ * unresolvable cids, live-kernel attempts would burn the spec budget) or
+ * data-slot wizard internals scoped under those stages; arrival/read gates
+ * travel the DOM face and the step-index probes are in-page evaluate probes
+ * (registered irreplaceable debt). No bare-testid root arrival gate exists in
+ * this spec, so no semantic-cid conversion is applicable.
  */
 
 function sleep(ms: number): Promise<void> {

@@ -21,6 +21,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   when count was 0).
  * - case 4/5 assert edge-label presence before the content checks.
  * - per-case kernel expectNoPageErrors markers.
+ *
+ * E5 T4 Wave 4 semantic rewrite adjudication: zero converted sites in this
+ * spec. This is a flow-designer canvas page (react-flow internals, assumed
+ * no cid anchor — registered gap ③ / never-convert class): the open gates are
+ * .react-flow / .react-flow__node visible/count checks, and every content
+ * check is a whole-page in-page evaluate probe over node-card internals
+ * (.nop-text font-semibold/line-clamp-2 classes, .fd-edge-label texts,
+ * testid-or-data-id fallback querySelector) with content equality and
+ * raw-expression scans — no kernel semantic equivalent for class-scoped
+ * text extraction. Phase 3 terminal adjudication.
  */
 
 async function openFlowDesigner(ft: FtGlobal): Promise<void> {

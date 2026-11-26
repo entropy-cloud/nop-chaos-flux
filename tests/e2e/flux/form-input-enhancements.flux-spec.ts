@@ -15,7 +15,20 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * remounts (ft.reload() is unusable mid-spec).
  */
 
+/**
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite spec. No bare-testid
+ * root arrival gate exists to convert to the kernel semantic face: the route
+ * arrival gate is a heading role locator, the stepper arrival gate targets a
+ * `data-slot` child (no cid anchor), the value assertions are toHaveValue
+ * retry assertions, the reorder interactions are real nth()/click input
+ * chains, and the disabled/value polling helpers are retained explicit retry
+ * loops (style choice per the note below, not a workaround). The count read
+ * is an in-page evaluate probe returning textContent (attribute/content read,
+ * not a visibility gate).
+ */
+
 const HEADING = '表单输入控件增强 — 长按步进 + min/max + 重排';
+
 
 async function resetRoute(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');

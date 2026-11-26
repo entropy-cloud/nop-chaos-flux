@@ -18,6 +18,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): whole-page evaluate fallbacks — the driver has no
  * locator.evaluate/nth-composition, so bar identity is read page-level
  * (data-task-id of the nth bar) and re-addressed via attribute selectors.
+ *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite. No bare-testid
+ * element-arrival gate exists to convert to the semantic visible-gate
+ * helper. Residuals (Phase 3 terminal adjudication): the remount gate is a
+ * NOT-visible negation (never convertible) and the heading gate is a
+ * toContainText content check; the post-remount arrival gate targets the
+ * data-slot gantt-bar internal (no cid anchor); the scrollLeft read/write,
+ * style.left geometry, and nth-bar data-task-id identity reads are in-page
+ * string-eval probes with no kernel semantic equivalent
+ * (migrate-debt-registered).
  */
 
 const TIMELINE = '[data-slot="gantt-scale"]';

@@ -13,6 +13,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): evaluate fallback — getComputedStyle font-size of the fx
  * indicator and the bold class read go through ft.evaluate + querySelector
  * (first canvas match = Playwright .first() parity).
+ *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-conversion file. Every
+ * arrival gate targets a data-slot root with a .first() suffix
+ * (report-designer-spreadsheet-canvas) or a td[data-row][data-col] geometry
+ * descendant — no bare `[data-testid]` root visible gate exists, so no
+ * semantic-cid conversion is applicable. The computed-style reads and the
+ * bold-class retry loop stay as in-page evaluate probes (registered
+ * irreplaceable debt); report-style-bold stays a real locator click.
  */
 
 async function openReportDesigner(ft: FtGlobal): Promise<void> {

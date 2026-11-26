@@ -18,6 +18,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   probe (TODO(migrate-debt): no driver locator.evaluate equivalent).
  * - raw expect() → if/throw guards with the same thresholds.
  *
+ * E5 T4 Wave 4 semantic rewrite: adjudicated zero-rewrite spec. The page is a
+ * flow-designer canvas (react-flow internals) with no cid anchor (registered
+ * gap ③): the arrival gates are `.react-flow__node` count/visible targets and
+ * a `.react-flow__node[data-id]` compound selector, plus role/aria-label
+ * locators (tab / 添加节点 button / Add node menu / 审批人 item) — none is a
+ * bare-testid root. The node transform reads and the node-count polls are
+ * in-page evaluate probes, the drag chain is a real-input interaction, and
+ * the visibility substitutes are boundingBox geometry reads — all registered
+ * irreplaceable debt.
+ *
  * Strength upgrades (above the old spec):
  * - case 2 additionally asserts the committed transform delta is real graph
  *   movement (both x and y changed by >=40px screen space), not a re-render

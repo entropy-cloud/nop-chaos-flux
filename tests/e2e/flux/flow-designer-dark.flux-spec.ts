@@ -24,6 +24,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   old spec just reset the attribute and stopped).
  * - the dark grid/accent token reads poll until non-empty instead of assuming
  *   an instant CSS-variable flip.
+ *
+ * E5 T4 Wave 4 semantic rewrite adjudication: zero converted sites in this
+ * spec. This is a flow-designer canvas page (react-flow internals, assumed
+ * no cid anchor — registered gap ③ / never-convert class): the open gates are
+ * .react-flow__node toHaveCount(6) and a first-node visible check, and the
+ * substance of the spec is dark-mode token/computed-style in-page probes
+ * (--fd-* token reads, backgroundColor computed values, round-trip
+ * restoration) — registered irreplaceable debt with no kernel semantic
+ * equivalent. The sign-in handshake stays role-locator-based. Phase 3
+ * terminal adjudication.
  */
 
 function sleep(ms: number): Promise<void> {
