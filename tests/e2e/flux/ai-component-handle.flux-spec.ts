@@ -12,6 +12,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * resetRoute() bounces through '/#/' with a stability gate so the demo route
  * remounts (ft.reload() is unusable — it destroys the CDP context mid-spec).
+ *
+ * E5 T4 Wave 3 semantic rewrite: zero convertible gates — comment-only
+ * adjudication. The arrival gates target the `data-slot="ai-chat-root"` and
+ * composite `[data-slot="ai-bubble"][data-role="user"]` DOM anchors (no kernel
+ * cid anchor), the external-component-send testid locator is a real-input
+ * click chain, and the transcript state read is an in-page evaluate probe
+ * (registered debt). The negated not.toBeVisible gate is a remount check that
+ * must stay DOM-negated. No conversion performed.
  */
 
 async function resetRoute(ft: FtGlobal): Promise<void> {

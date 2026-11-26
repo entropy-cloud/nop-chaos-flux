@@ -7,6 +7,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Migrated from tests/e2e/ai-attachments.spec.ts (E3 batch 1, engine swap +
  * count assertions upgraded to retry-polling expectWeb / waitFor and kernel
  * white-box error check in place of assertTrackedPageErrors).
+ *
+ * E5 T4 Wave 3 semantic rewrite: zero convertible gates — comment-only
+ * adjudication. Every locator in this spec targets `data-slot` anchors
+ * (ai-chat-root / ai-attachments-*), not bare testid roots, so none has a
+ * kernel cid anchor; the toHaveCount(0)/count() reads, the remove click, the
+ * hidden file-input DataTransfer bridge and its in-page evaluate probe are
+ * real-input/irreplaceable debt. No conversion performed.
  */
 
 // 1x1 transparent PNG.

@@ -21,6 +21,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * inlined constants (the driver channel is expression-string based); the
  * awaitPromise path resolves the returned Promises (launcher sets
  * awaitPromise: true). assertZeroPageErrors → kernel expectNoPageErrors.
+ *
+ * E5 T4 Wave 3 semantic rewrite: zero convertible gates — comment-only
+ * adjudication. No bare testid root arrival gate exists: the only visibility
+ * gate targets the `canvas` descendant of the demo root (a canvas/DPR/WebGL
+ * internal target with no kernel cid anchor), the ready-wait polls the
+ * `data-three-scene-state` attribute read, and the rAF/fps/pixel probes are
+ * in-page evaluate probes (registered irreplaceable debt). No conversion
+ * performed.
  */
 
 const DEMO_TESTID = 'three-demo-canvas';

@@ -7,6 +7,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Migrated from tests/e2e/form-atoms-input-color.spec.ts (E3 batch 1, engine
  * swap + toHaveCSS upgraded to a retry-polling computed-style probe and
  * kernel white-box error check in place of assertTrackedPageErrors).
+ *
+ * E5 T4 Wave 3 semantic rewrite adjudication: zero converted sites in this
+ * spec — a correct semantic-zero outcome. The lab/stage arrival gates target
+ * `multi-scenario-lab` and `scenario-stage-*`, page-level wrapper DOM without
+ * a `data-cid` anywhere in their ancestry, so `ft.expect.cid(...)` cannot
+ * resolve them (registered kernel gap ③; Wave 1 measured solo failures). All
+ * remaining gates are data-slot internals (swatch/panel/preset sub-locators),
+ * toHaveValue/containText reads, or real-input click/fill chains; the
+ * computed-style retry helper stays an in-page evaluate-style probe — driver
+ * has no CSS-value web assertion (registered debt). Phase 3 terminal
+ * adjudication.
  */
 
 async function openColorLab(ft: FtGlobal): Promise<void> {

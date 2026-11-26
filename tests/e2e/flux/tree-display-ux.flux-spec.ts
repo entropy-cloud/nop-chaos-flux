@@ -10,9 +10,30 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * locator.getByText(count) has no driver equivalent → tree-level
  * (not-)toContainText probes with the same semantics; the highlight text probe
  * now asserts case-insensitively on the first highlight marker via locator text.
+ *
+ * E5 T4 Wave 3 semantic rewrite: the four bare-testid tree-root arrival gates
+ * (tdx-search-tree / tdx-icon-tree / tdx-guide-tree / tdx-combined-tree) travel
+ * the kernel semantic face via the waitSemanticallyVisible retry helper
+ * (`ft.expect.cid(...).visible()`). Adjudicated residuals with no kernel
+ * semantic equivalent (Phase 3 terminal adjudication): the h1 heading gates
+ * (role/name anchored, no cid anchor), the data-slot child probes
+ * (tree-search-input / tree-empty / tree-node-icon / tree-guide-line /
+ * tree-search-highlight internals), all toContainText content checks, the
+ * count() attribute-family reads, and the real-input fill chains stay
+ * DOM-based.
  */
 
 const HEADING_NAME = 'tree 搜索/图标/引导线';
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function resetRoute(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');
@@ -34,7 +55,7 @@ export default async function treeDisplayUx(ft: FtGlobal): Promise<{ cases: numb
     await openTreeDisplayUxPage(ft);
 
     const tree = ft.getByTestId('tdx-search-tree');
-    await ft.expectWeb(tree).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'tdx-search-tree', 10_000);
 
     const searchInput = tree.locator('[data-slot="tree-search-input"]');
     await ft.expectWeb(searchInput).toBeVisible();
@@ -104,7 +125,7 @@ export default async function treeDisplayUx(ft: FtGlobal): Promise<{ cases: numb
     await openTreeDisplayUxPage(ft);
 
     const tree = ft.getByTestId('tdx-icon-tree');
-    await ft.expectWeb(tree).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'tdx-icon-tree', 10_000);
 
     const iconCount = await tree.locator('[data-slot="tree-node-icon"]').count();
     if (iconCount < 1) throw new Error(`icon tree rendered ${iconCount} node icons, expected >= 1`);
@@ -117,7 +138,7 @@ export default async function treeDisplayUx(ft: FtGlobal): Promise<{ cases: numb
     await openTreeDisplayUxPage(ft);
 
     const tree = ft.getByTestId('tdx-guide-tree');
-    await ft.expectWeb(tree).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'tdx-guide-tree', 10_000);
 
     const guideCount = await tree.locator('[data-slot="tree-guide-line"]').count();
     if (guideCount < 1) throw new Error(`guide tree rendered ${guideCount} guide-lines, expected >= 1`);
@@ -130,7 +151,7 @@ export default async function treeDisplayUx(ft: FtGlobal): Promise<{ cases: numb
     await openTreeDisplayUxPage(ft);
 
     const tree = ft.getByTestId('tdx-combined-tree');
-    await ft.expectWeb(tree).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'tdx-combined-tree', 10_000);
 
     await ft.expectWeb(tree.locator('[data-slot="tree-search-input"]')).toBeVisible();
     const iconCountBefore = await tree.locator('[data-slot="tree-node-icon"]').count();

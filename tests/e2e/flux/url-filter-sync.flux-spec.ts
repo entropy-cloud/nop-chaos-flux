@@ -10,11 +10,30 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * hash into the failure, gated route arrival on the user-crud marker, and
  * the unique [data-slot="crud-query-search"] attribute selector in place of
  * the hasText button lookup).
+ *
+ * E5 T4 Wave 3 semantic rewrite: the bare-testid page-root arrival gate
+ * (user-crud) travels the kernel semantic face via the waitSemanticallyVisible
+ * retry helper (`ft.expect.cid(...).visible()`). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the placeholder
+ * attribute-locator input chains and their toHaveValue content checks, the
+ * hash reads and the programmatic 搜索-button click fallback (in-page evaluate
+ * probes / real-input interactions), and migrate-debt-registered evaluate
+ * fallback stays as-is.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function openCrudPage(ft: FtGlobal, route: string): Promise<void> {
   await ft.goto(route);
-  await ft.expectWeb(ft.getByTestId('user-crud')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'user-crud', 30_000);
 }
 
 async function retryUntilHashContains(ft: FtGlobal, needle: string, timeoutMs: number): Promise<void> {

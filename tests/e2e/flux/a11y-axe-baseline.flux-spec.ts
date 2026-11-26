@@ -40,6 +40,17 @@ import axeBaselineJson from '../__fixtures__/axe-baseline.json';
  *
  * UPGRADE points over the old spec: render-proof title gate, kernel
  * white-box expectNoPageErrors over the whole scan session, stability gates.
+ *
+ * E5 T4 Wave 3 semantic rewrite: ZERO conversions — adjudicated in full
+ * (Phase 3 terminal adjudication). The axe runs are a permanent-whitelist
+ * channel (axe scans stay unconverted by rule); the route readiness gate
+ * targets the ROOT_SELECTOR union (`[data-slot="page-root"], main,
+ * [data-slot="gantt-layout"]`) — a composite selector with no bare-testid
+ * kernel cid anchor; the storage-clear / scroll-reset / pending-image poll /
+ * sentinel-removal / render-proof title read are all in-page evaluate probes
+ * that ARE the feature under test (scan setup), not arrival gates; no
+ * toHaveCount/toContainText/toHaveValue/toHaveAttribute faces and no
+ * real-input interaction chains exist in this spec.
  */
 
 const BASELINE = axeBaselineJson as unknown as Baseline;

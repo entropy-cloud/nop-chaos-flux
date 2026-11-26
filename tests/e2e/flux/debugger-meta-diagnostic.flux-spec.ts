@@ -16,6 +16,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * ft.evaluate poll loop; page.evaluate body → single ft.evaluate expression.
  * No strength downgrade; upgrade: the cid poll now also fails fast with the
  * last observed value.
+ *
+ * E5 T4 Wave 3 semantic rewrite: ZERO conversions — adjudicated in full
+ * (Phase 3 terminal adjudication). Every arrival gate here is anchored on an
+ * aria-label / ARIA-role face (`aria-label="Username"`, `aria-label="Search
+ * Users"`, the Role combobox, the Admin option) — none targets a bare
+ * `[data-testid]` root, so there is no kernel cid anchor to convert to; the
+ * Admin Code cid resolution poll and the debugger-API inspect/explainNodeMeta
+ * read are white-box in-page evaluate probes that ARE the feature under test
+ * (not arrival gates); the fill/click chains are real-input interactions
+ * (never convertible); the toHaveAttribute aria-expanded check stays
+ * attribute-family.
  */
 
 async function sleepInPage(ft: FtGlobal, ms: number): Promise<void> {

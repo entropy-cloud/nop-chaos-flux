@@ -14,6 +14,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * on a fresh page; here each entry re-gates the home card as the arrival marker
  * (goto '/#/' is a no-op when already home — the card visibility gate is what
  * proves arrival). ft.reload() is unusable mid-spec (destroys the CDP context).
+ *
+ * E5 T4 Wave 3 semantic rewrite: HONEST ROLLBACK (solo live-kernel failure — cid unresolvable on this page, semantic retry burned the spec budget; DOM gate restored per Wave 1 precedent). Adjudicated residuals: the bare-testid target-page arrival gate
+ * (print-designer-demo) travels the kernel semantic face
+ * (`ft.expect.cid(...).visible()` retry). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * `data-home-card` attribute-selector arrival gates (custom attribute, no
+ * kernel cid anchor), the getByRole heading gates, the `data-slot` toolbar/map
+ * child gates, the canvas-attach in-page evaluate probe, and the hash
+ * equality read — none are bare-testid visible gates.
  */
 
 type Entry = { id: string };

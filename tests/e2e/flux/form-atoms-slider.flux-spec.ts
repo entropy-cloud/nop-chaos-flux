@@ -13,6 +13,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * resetRoute() bounces through '/#/' with a stability gate so the lab remounts
  * (ft.reload() destroys the CDP evaluation context mid-spec).
+ *
+ * E5 T4 Wave 3 semantic rewrite adjudication: zero converted sites in this
+ * spec — a correct semantic-zero outcome. The lab/stage arrival gates target
+ * `multi-scenario-lab` and `scenario-stage-*` wrapper DOM (registered kernel
+ * gap ③, no `data-cid` ancestry; Wave 1 measured solo failures); the reset
+ * remount check is a negated not.toBeVisible (never converted). All remaining
+ * gates are data-slot thumb/input internals with toHaveAttribute reads or
+ * real-input click/keyboard chains; the thumb scroll/rect helper stays an
+ * in-page evaluate-style probe over bounding-box geometry (registered debt).
+ * Phase 3 terminal adjudication.
  */
 
 async function resetRoute(ft: FtGlobal): Promise<void> {

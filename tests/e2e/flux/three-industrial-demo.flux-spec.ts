@@ -9,6 +9,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Migrated from tests/e2e/three-industrial-demo.spec.ts (E3 batch 1, engine swap +
  * expect.poll replaced by expectWeb retry-polling / polling helper;
  * assertTrackedPageErrors replaced by kernel expectNoPageErrors).
+ *
+ * E5 T4 Wave 3 semantic rewrite: HONEST ROLLBACK (solo live-kernel failure — cid unresolvable on this page, semantic retry burned the spec budget; DOM gate restored per Wave 1 precedent). Adjudicated residuals: the bare-testid page-root arrival gate
+ * (three-industrial-demo) travels the kernel semantic face
+ * (`ft.expect.cid(...).visible()` retry). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * toContainText('connected') status checks, the text-poll tag/reconnect
+ * counter probes (content + numeric-delta semantics), the waitFor('attached')
+ * baseline read, and the real-input trigger-drop click chain stay
+ * testid-locator based.
  */
 
 async function openDemo(ft: FtGlobal): Promise<void> {

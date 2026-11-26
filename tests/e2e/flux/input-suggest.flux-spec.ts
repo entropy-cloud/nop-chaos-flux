@@ -24,6 +24,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * - the first-item data-value is asserted non-empty AND the write-back is
  *   pinned to that exact value on both the input and the live-values panel.
  * - kernel white-box expectNoPageErrors per case.
+ *
+ * E5 T4 Wave 3 semantic rewrite adjudication: zero converted sites in this
+ * spec — a correct semantic-zero outcome. The page arrival gate anchors on a
+ * heading role selector (no kernel cid anchor); the inputs are addressed by
+ * `input[aria-label]` attribute selectors and the popover/items by data-slot
+ * internals — none have a bare kernel-resolvable testid root. The remaining
+ * checks are toHaveValue/hidden-visibility assertions, a data-value
+ * attribute read, and a live-panel text read (`input-suggest-fruit`), plus
+ * real-input click/fill/press chains. Phase 3 terminal adjudication.
  */
 
 async function openPage(ft: FtGlobal): Promise<void> {

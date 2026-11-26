@@ -15,6 +15,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * - evidence reachability loop stays as a single in-page expression.
  * - Upgrade: suggestSelector's returned selector is additionally asserted
  *   UNIQUE in the DOM (queryAll count === 1), not merely resolving.
+ *
+ * E5 T4 Wave 3 semantic rewrite: zero convertible gates — comment-only
+ * adjudication. The spec already travels the kernel semantic face wherever a
+ * face exists (cid discovery, why/queryDependencyImpact/suggestSelector);
+ * every remaining driver call is an in-page evaluate probe against the
+ * `__NOP_DEBUGGER_API__` white-box or a settle beat, and the only visible gate
+ * targets a role-based heading with no testid root. No conversion performed.
  */
 
 async function openFluxBasic(ft: FtGlobal, tag: string): Promise<void> {

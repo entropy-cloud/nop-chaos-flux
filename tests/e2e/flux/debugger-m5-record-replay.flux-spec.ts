@@ -20,6 +20,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * two wired modes AND that the byteLength matches the reported frame product
  * (frames fed from real screenshots), plus the divergences-vs-step detail is
  * type-checked instead of only length-checked in case 2.
+ *
+ * E5 T4 Wave 3 semantic rewrite: zero convertible gates — comment-only
+ * adjudication. The spec already travels the kernel semantic face (DevSession
+ * record/replay/video APIs, stability gates); every remaining driver call is
+ * an in-page evaluate probe against the `__NOP_DEBUGGER_API__` white-box or a
+ * settle beat, and the only visible gates target a role-based heading with no
+ * testid root. No conversion performed.
  */
 
 interface ReplayResult {

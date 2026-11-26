@@ -18,6 +18,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * probing need page-level script execution; the driver has no locator.evaluate
  * and no typed-arg evaluate, so measureFps/waitForRenderFrames/scrollTop are
  * inlined as JS strings below with the same rAF math and thresholds).
+ *
+ * E5 T4 Wave 3 semantic rewrite: adjudicated zero conversion (Phase 3 terminal
+ * adjudication). All gates target `[data-slot="gantt-bar(s)"]` internals —
+ * widget-internal anchors with no kernel cid equivalent (registered
+ * irreplaceable debt) — and the not.toBeVisible remount check is a negated
+ * gate that must stay DOM-based. The fps/scroll/drag flows are in-page
+ * evaluate probes plus boundingBox geometry and real mouse-input chains.
+ * No bare-testid visible gate exists to lift onto the kernel semantic face.
  */
 
 interface FpsResult {

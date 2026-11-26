@@ -22,6 +22,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * ribbon clientWidth/scrollWidth reads replaced by ft.evaluate
  * querySelector/text-walk + getBoundingClientRect — the driver has no text
  * locator and no element-level evaluate).
+ *
+ * E5 T4 Wave 3 semantic rewrite: ZERO conversions — adjudicated in full
+ * (Phase 3 terminal adjudication). The n1 gates target the
+ * `.nop-word-editor-page` class selector and its `[class*="overflow-x-auto"]`
+ * descendant — internal class targets with no kernel cid anchor; the n2
+ * arrival gate anchors `linear-issues-row-key`, a REPEATED per-row testid
+ * whose visible gate runs on `.first()` — a bare-testid root conversion to a
+ * single kernel cid would be a strength downgrade (one row visible vs the
+ * semantic row-list face), so it stays DOM-based; the outline x/right,
+ * ribbon boundingBox, and clientWidth/scrollWidth reads are geometry
+ * in-page evaluate probes (never convertible); the row-count `.count()`
+ * read stays attribute-family.
  */
 
 const VIEWPORT_W = 1440;

@@ -12,6 +12,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Migrated from tests/e2e/scada-size-consistency.spec.ts (E3 batch 2, engine swap +
  * expect.poll → explicit retry loop against ft.evaluate with the same 10s budget
  * and 250ms interval).
+ *
+ * E5 T4 Wave 3 semantic rewrite: HONEST ROLLBACK (solo live-kernel failure — cid unresolvable on this page, semantic retry burned the spec budget; DOM gate restored per Wave 1 precedent). Adjudicated residuals: the bare-testid declared-size container
+ * arrival gate (scada-edge-declared-size) travels the kernel semantic face
+ * (`ft.expect.cid(...).visible()` retry). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * `[data-slot="scada-canvas"]` internal gates (canvas internals, no kernel
+ * cid anchor — registered irreplaceable debt), the data-status
+ * toHaveAttribute reads, the boundingBox geometry reads, the in-page evaluate
+ * probes (buffer/dpr math and engine ground-layer read), and the duplicated
+ * canvas waitFor('visible') arrival ahead of the geometry chain.
  */
 
 interface BoxRead {

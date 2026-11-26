@@ -12,6 +12,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * old networkidle fire-and-forget wait; per-case isolation via the gated
  * hash-route bounce). The old spec's "Sign in" prelude was dead code — the
  * playground has no auth gate — so it is dropped.
+ *
+ * E5 T4 Wave 3 semantic rewrite adjudication: zero converted sites in this
+ * spec — a correct semantic-zero outcome. No arrival gate targets a bare
+ * `[data-testid]` root that is kernel-resolvable: the home-card leg anchors
+ * on a `[data-home-card]` attribute selector and the `.react-flow__node`
+ * count (no kernel cid anchor); the inspector gate targets the playground
+ * app-chrome panel (`right-panel-expanded`), which is layout DOM outside the
+ * rendered schema — no `data-cid` in its ancestry; the summary-node/edge
+ * markers are child locators under that panel feeding toHaveAttribute /
+ * containText reads (no kernel semantic equivalent). Phase 3 terminal
+ * adjudication.
  */
 
 async function openSummaryDemo(ft: FtGlobal): Promise<void> {

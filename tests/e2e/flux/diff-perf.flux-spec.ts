@@ -15,6 +15,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
  *
  * TODO(migrate-debt): evaluate fallback (perf timing/rAF measurement must run
  * in page context; the driver has no page.clock/rAF primitive).
+ *
+ * E5 T4 Wave 3 semantic rewrite: adjudicated zero conversion (Phase 3 terminal
+ * adjudication). Every gate in this spec targets a non-cid anchor: the
+ * `[class*="nop-hero"]` warm-up gate, the body toContainText heading check,
+ * and the `[data-diff-type="add|delete|context"]` first-row arrival gates are
+ * class/attribute-selector targets with no kernel cid equivalent; the
+ * first()/count() reads and the render-time/hash guards are in-page evaluate
+ * probes (registered irreplaceable perf debt). No bare-testid visible gate
+ * exists to lift onto the kernel semantic face.
  */
 
 async function measureDiffScreen(ft: FtGlobal): Promise<number> {
