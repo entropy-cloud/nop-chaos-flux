@@ -27,6 +27,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   utilities / @media / @supports) — the old flat top-level cssRules scan
  *   never saw any of these terms (they all printed NONE in the old logs).
  * - every case ends with kernel-tracked expectNoPageErrors.
+ *
+ * E5 T4 Wave 2 semantic rewrite: no gates converted. The spec has no
+ * `[data-testid]`-root arrival gates at all — its assertions are computed-style
+ * probes, stylesheet rule collection, and count assertions (toHaveCount for
+ * react-flow nodes and the Sign-in button dismissal), all registered
+ * irreplaceable evaluate/count categories; role-based interaction chains
+ * (Sign-in handshake, Visual Workflow click) stay as real-input interactions
+ * (Phase 3 terminal adjudication).
  */
 
 async function openFlowDesigner(ft: FtGlobal): Promise<void> {

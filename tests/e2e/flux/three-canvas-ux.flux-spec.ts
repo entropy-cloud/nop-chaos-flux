@@ -15,6 +15,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * resetRoute() bounces through '/#/' with a stability gate so the demo route
  * remounts (ft.reload() is unusable — it destroys the CDP context mid-spec).
+ *
+ * E5 T4 Wave 2 semantic rewrite: audited — NO conversion. Both arrival gates use
+ * the composite selector `[data-testid="three-demo-canvas"] canvas[role="application"]`;
+ * a kernel cid gate would anchor the `three-demo-canvas` testid root and lose the
+ * inner-canvas role=application constraint (assertion-strength degradation —
+ * Phase 3 adjudication). The resetRoute not.toBeVisible gate is a negated
+ * remount check, not an arrival gate. The a11y attr polling loop (attr reads)
+ * and the canvas buffer/DPR in-page evaluate probe (registered irreplaceable debt)
+ * stay unchanged.
  */
 
 async function resetRoute(ft: FtGlobal): Promise<void> {

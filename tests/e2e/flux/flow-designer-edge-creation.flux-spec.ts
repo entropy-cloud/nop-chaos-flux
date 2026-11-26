@@ -17,6 +17,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * focus is applied programmatically through ft.evaluate (find button by aria-label,
  * .focus(), verify document.activeElement) with retry polling, then committed with
  * a real CDP ft.keyboard.press('Enter').
+ *
+ * E5 T4 Wave 2 semantic rewrite adjudication: zero converted sites in this
+ * spec. The canvas open gate targets `.react-flow` and the node/edge gates
+ * are `.react-flow__node`/`.react-flow__edge` internals — third-party react-flow
+ * class roots with no kernel semantic cid face (registered never-convert
+ * class), and the node/edge expectations are toHaveCount. The final edge
+ * check is a bounding-box geometry read (no kernel semantic equivalent) and
+ * the body "7 条连线" gate is a containText. The handle-focus chain keeps its
+ * pre-registered evaluate fallback (programmatic focus is irreplaceable
+ * debt). Phase 3 terminal adjudication.
  */
 
 async function openFlowDesigner(ft: FtGlobal): Promise<void> {

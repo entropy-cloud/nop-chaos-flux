@@ -17,6 +17,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): evaluate fallback (VirtualBody DOM state probes + scroll
  * container scrollTop manipulation via ft.evaluate querySelector — no driver
  * element-evaluate / scroll APIs).
+ *
+ * E5 T4 Wave 2 semantic rewrite: no gates converted. Both arrival gates
+ * target non-testid roots (getByRole heading; structural
+ * `tbody tr:not([aria-hidden="true"])` first-row locator) — the kernel
+ * semantic face has no equivalent for either, and the state probes /
+ * scrollTop manipulation are registered evaluate debt (Phase 3 terminal
+ * adjudication).
  */
 
 async function openVirtualizedMode(ft: FtGlobal): Promise<void> {

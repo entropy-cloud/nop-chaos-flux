@@ -10,7 +10,27 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Playwright setInputFiles replaced by an in-page DataTransfer dispatch (the
  * driver has no file-picker bridge); visibility/text waits upgraded to
  * expectWeb retry-polling).
+ *
+ * E5 T4 Wave 2 semantic rewrite: the input-image thumbnail arrival gate
+ * travels the kernel semantic face (`ft.expect.cid('nop-input-image-thumbnail')
+ * .visible()` retry). Residuals kept by adjudication: the page heading gate
+ * (heading role locator has no kernel cid), the done-item gate (compound
+ * `[data-testid][data-item-status]` + .first() — a bare-cid lookup would drop
+ * the status filter and weaken the assertion), the report text/attribute
+ * expectations (text and attribute assertions have no kernel semantic
+ * equivalent — Phase 3 terminal adjudication), and the DataTransfer
+ * setInputFiles dispatch evaluate (pre-registered migrate-debt fallback).
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function openW3d(ft: FtGlobal): Promise<void> {
   await ft.goto('#/w3d-advanced-input-family');
@@ -63,8 +83,8 @@ async function caseInputImageThumbnail(ft: FtGlobal): Promise<void> {
 
   await setInputFilesViaEvaluate(ft, 'nop-input-image-input', 'avatar.png', 'image/png', 'fake-png-bytes');
 
+  await waitSemanticallyVisible(ft, 'nop-input-image-thumbnail', 10_000);
   const thumb = ft.locator('[data-testid="nop-input-image-thumbnail"]').first();
-  await ft.expectWeb(thumb).toBeVisible({ timeoutMs: 10_000 });
   await ft.expectWeb(thumb).toHaveAttribute('src', 'https://cdn.example.com/avatar.png');
 
   const report = ft.locator('[data-testid="image-report"]');

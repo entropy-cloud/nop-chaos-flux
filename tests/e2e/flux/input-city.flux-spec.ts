@@ -12,6 +12,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * resetRoute() bounces through '/#/' with a stability gate so the lab remounts
  * (ft.reload() is unusable — it destroys the CDP evaluation context mid-spec).
+ *
+ * E5 T4 Wave 2 semantic rewrite adjudication: zero converted sites in this
+ * spec — a correct semantic-zero outcome. The page/stage arrival gates target
+ * `multi-scenario-lab` and `scenario-stage-*`, which are page-level wrapper
+ * DOM without a `data-cid` anywhere in their ancestry, so `ft.expect.cid(...)`
+ * cannot resolve them (registered kernel gap ③, kernel `inspectByElement`
+ * guard; Wave 1 measured solo failures). All remaining gates are data-slot
+ * internals (`[data-slot="region-*"]` sub-locators under the stage), text
+ * equality reads, or real-input click chains — none have a kernel semantic
+ * equivalent. Phase 3 terminal adjudication.
  */
 
 async function resetRoute(ft: FtGlobal): Promise<void> {

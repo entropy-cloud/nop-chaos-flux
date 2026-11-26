@@ -18,6 +18,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * and getComputedStyle().pointerEvents are not expressible with locators; both reads
  * go through ft.evaluate with page-side JSON.stringify, mirroring the old
  * page.evaluate bodies.
+ *
+ * E5 T4 Wave 2 semantic rewrite adjudication: zero converted sites in this
+ * spec. The only visibility gate targets the `[data-slot="scada-canvas"]`
+ * internal (data-slot internals are a registered never-convert class) and the
+ * canvas geometry read is a boundingBox. The elementFromPoint hit-test, the
+ * placeholder computed pointerEvents read, and the `window.__flux_scada_<cid>`
+ * handle probe keep their pre-registered evaluate fallback markers (window
+ * globals and computed-style reads are irreplaceable debt). Phase 3 terminal
+ * adjudication.
  */
 
 async function getScadaCid(ft: FtGlobal): Promise<string> {

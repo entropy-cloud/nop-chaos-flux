@@ -7,6 +7,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *
  * Migrated from tests/e2e/ai-tools.spec.ts (E3 batch 1, engine swap +
  * assertTrackedPageErrors → kernel expectNoPageErrors).
+ *
+ * E5 T4 Wave 2 semantic rewrite: nothing convertible — every visible gate,
+ * interaction, and assertion here targets `data-slot`-based ui-component
+ * internals (ai-chat-root, ai-sender-input/submit, ai-tool-call,
+ * ai-bubble[data-role=assistant]) which have no kernel cid anchor (registered
+ * gap ③ class — page/chat-level wrapper DOM without a data-cid ancestor
+ * chain). All locator chains stay by adjudication (Phase 3 terminal
+ * adjudication); real-input interactions (fill/click) must remain locator-
+ * based regardless.
  */
 
 async function openAiToolsDemo(ft: FtGlobal): Promise<void> {

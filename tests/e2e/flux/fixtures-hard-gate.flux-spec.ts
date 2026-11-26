@@ -36,6 +36,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   rejection message prefix.
  * - case 2: the getLatestErrors stub identity must be restored before the
  *   case ends (the gate must be re-entrant for later callers in the session).
+ *
+ * E5 T4 Wave 2 semantic rewrite: nothing convertible — the spec is pure
+ * kernel introspection (window.__NOP_DEBUGGER_API__ reads/stubs, gate throw
+ * message checks, a console.error channel probe) via the evaluate channel; these are
+ * registered irreplaceable debt with no semantic equivalent and there are no
+ * `[data-testid]` arrival gates (Phase 3 terminal adjudication).
  */
 
 function sleep(ms: number): Promise<void> {

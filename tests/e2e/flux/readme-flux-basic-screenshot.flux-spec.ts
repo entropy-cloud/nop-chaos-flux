@@ -22,6 +22,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *
  * Upgrade points: kernel white-box expectNoPageErrors per gate (old skipped
  * body had no error tracking); networkidle catch → stability wait.
+ *
+ * E5 T4 Wave 2 semantic rewrite: no gates converted. None of the three
+ * arrival gates targets a `[data-testid]` root (button text-predicate
+ * locator, aria-label/name locator, `.react-flow__node` count + first-node
+ * visible); the count assertion has no kernel semantic equivalent and the
+ * remaining locators are structural DOM — all residual by adjudication
+ * (registered irreplaceable categories, Phase 3 terminal adjudication).
  */
 
 export default async function readmeFluxBasicScreenshot(ft: FtGlobal): Promise<{ cases: number }> {

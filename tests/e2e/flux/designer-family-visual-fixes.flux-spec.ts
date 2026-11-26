@@ -29,6 +29,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * - both probes additionally assert the affected text content is still
  *   rendered (the overflow fix must not have been achieved by hiding the
  *   preview/KPI content outright).
+ *
+ * E5 T4 Wave 2 semantic rewrite: nothing convertible — the two arrival gates
+ * target `.nop-word-editor-page` (class locator) and
+ * `[data-slot="stat-tile-value"]` (ui-component internal), neither has a
+ * `[data-testid]` root / kernel cid anchor (registered gap ③ class). The
+ * whole-page evaluate-style geometry/CSS/text probes are registered
+ * irreplaceable debt (no semantic equivalent — Phase 3 terminal
+ * adjudication); all locator usage stays by adjudication.
  */
 
 function sleep(ms: number): Promise<void> {

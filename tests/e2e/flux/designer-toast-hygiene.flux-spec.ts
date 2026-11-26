@@ -25,6 +25,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * preserved with try/catch.
  * TODO(migrate-debt): the force-click substitution uses locator.click with
  * try/catch tolerance; toast reads are whole-page ft.evaluate probes.
+ *
+ * E5 T4 Wave 2 semantic rewrite: nothing convertible — the spec has no
+ * `[data-testid]` visible gates. The `.react-flow__node` count/click stays a
+ * locator chain (real-input interaction, no kernel cid anchor); the
+ * initScript recorder, `__toastLog` reset, and toast reads are whole-page
+ * evaluate-style probes over window globals — registered irreplaceable debt
+ * (Phase 3 terminal adjudication).
  */
 
 const INSTALL_RECORDER = `

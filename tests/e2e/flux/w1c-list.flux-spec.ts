@@ -14,6 +14,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * resetRoute() bounces through '/#/' with a stability gate so the lab remounts
  * and every scenario block re-initializes (ft.reload() is unusable mid-spec —
  * it destroys the CDP evaluation context).
+ *
+ * E5 T4 Wave 2 semantic rewrite: no gates converted — adjudicated under
+ * registered kernel gap ③ (ft.expect.cid cannot resolve page-level wrapper
+ * DOM without a data-cid ancestor chain; kernel buildInspectByElement guard,
+ * Phase 3 terminal adjudication). Every arrival gate here targets that
+ * wrapper family: `component-lab-renderer-list` / `multi-scenario-lab` lab
+ * roots, the per-slug `scenario-stage-*` stage blocks, and the `demo-list-*`
+ * testids live inside those stage wrappers, so the child gates inherit the
+ * same non-resolvability. Count / attribute (data-selected, data-empty,
+ * aria-current) / containText / click-interaction assertions likewise have no
+ * semantic equivalent and stay as-is.
  */
 
 const SLUG_ITEMS = 'collection-with-item-template';

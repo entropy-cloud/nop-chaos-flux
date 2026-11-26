@@ -13,6 +13,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * on a fresh page and ft.reload() destroys the CDP context mid-spec; upgrade:
  * every case now carries an explicit expectNoPageErrors kernel check with a
  * per-case marker, matching the old assertTrackedPageErrors per-test calls).
+ *
+ * E5 T4 Wave 2 semantic rewrite: audited — this spec has NO `[data-testid]`-rooted
+ * arrival gates to convert. Every visible gate targets `[data-slot="gantt-bar"]`,
+ * `[data-slot="gantt-grid-row"]`, `[role="dialog"]`, dialog-title, or
+ * `input[id$="-edit-*"]` DOM targets (plus role-based heading/button selectors) —
+ * no kernel cid anchor (registered Wave 1 gap ③ adjudication: data-slot/role/
+ * composite targets stay on the DOM face). Field value/attribute reads
+ * (toHaveValue/toHaveAttribute/inputValue), dblclick/fill/keyboard real-input
+ * chains, and the not.toBeVisible dialog-dismiss gates all stay unchanged.
  */
 
 function demoIso(offsetDays: number): string {

@@ -15,7 +15,23 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * elements; raw CDP mouse move/down/up sequences do not initiate native drag
  * interception in the flux driver, so the dragstart/drop pair is synthesized
  * with DataTransfer payloads matching the component's channel).
+ *
+ * E5 T4 Wave 2 semantic rewrite: the table arrival gate travels the kernel
+ * semantic face (`waitSemanticallyVisible` retry on `ft.expect.cid`). The
+ * header-order retry loop stays DOM (in-page evaluate probe over thead th — no
+ * driver element-evaluate equivalent), and the drag synthesis, drag-handle /
+ * item count assertions and attribute read stay by adjudication (registered
+ * irreplaceable categories, Phase 3 terminal adjudication).
  */
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function readHeaderLabels(ft: FtGlobal): Promise<string[]> {
   const raw = await ft.evaluate(
@@ -31,8 +47,7 @@ async function readHeaderLabels(ft: FtGlobal): Promise<string[]> {
 export default async function tableColumnDrag(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await ft.goto('/#/lab/table');
-  const table = ft.locator('[data-testid="column-drag-table"]');
-  await ft.expectWeb(table).toBeVisible({ timeoutMs: 15_000 });
+  await waitSemanticallyVisible(ft, 'column-drag-table', 15_000);
 
   const settingsPanel = ft.locator('[data-slot="table-column-settings"]').last();
   await settingsPanel.locator('button').first().click();

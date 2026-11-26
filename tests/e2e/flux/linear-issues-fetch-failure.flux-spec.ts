@@ -23,7 +23,26 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
  * is failure visibility and retry recovery, not zero-error hygiene).
  * TODO(migrate-debt): locator.waitFor / retry-poll substitutions for
  * expect-poll-style waits; row recovery uses whole-page ft.evaluate probes.
+ *
+ * E5 T4 Wave 2 semantic rewrite: the post-retry row arrival gate travels the
+ * kernel semantic face (`waitSemanticallyVisible` retry on cid
+ * linear-issues-row-key, replacing the rowKeys.first() DOM visible gate with the
+ * same 30s timeout — first-row visible is equivalent to any-row-present here).
+ * The `.ln-empty` empty-state and `.ln-empty button` retry-reveal gates have no
+ * kernel cid anchor (registered Wave 1 gap ③ adjudication: class-selector
+ * targets stay on the DOM face). The retryEvaluate page-probe channels (registered
+ * irreplaceable debt) and the retry click (real interaction) stay unchanged.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -69,7 +88,6 @@ export default async function linearIssuesFetchFailure(ft: FtGlobal): Promise<{ 
   // a second retry then deterministically passes (credits exhausted).
   const retry = ft.locator('.ln-empty button', { predicate: (el) => (el.textContent ?? '').includes('重试') });
   await ft.expectWeb(retry).toBeVisible();
-  const rowKeys = ft.locator('[data-testid="linear-issues-row-key"]');
   await retry.click();
   const recovered = await retryEvaluate<boolean>(
     ft,
@@ -80,7 +98,7 @@ export default async function linearIssuesFetchFailure(ft: FtGlobal): Promise<{ 
   ).then(() => true).catch(() => false);
   if (!recovered) {
     await retry.click();
-    await ft.expectWeb(rowKeys.first()).toBeVisible({ timeoutMs: 30_000 });
+    await waitSemanticallyVisible(ft, 'linear-issues-row-key', 30_000);
   }
 
   return { cases: 1 };

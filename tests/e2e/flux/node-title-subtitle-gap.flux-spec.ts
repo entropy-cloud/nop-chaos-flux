@@ -10,6 +10,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * ft.evaluate JS string; raw expect() assertions became if/throw guards with
  * the same thresholds (gap >= 0, gap < 48). The sign-in handshake follows the
  * word-editor-template-expr pattern (isVisible polling + real CDP input).
+ *
+ * E5 T4 Wave 2 semantic rewrite: audited — this spec has NO `[data-testid]`-rooted
+ * arrival gates to convert. The node-arrival face is `.react-flow__node` (flow
+ * canvas internal DOM, no kernel cid anchor — registered Wave 1 gap ③
+ * adjudication) with a toHaveCount(6) assertion that must never convert; the
+ * `[data-testid="rf__node-task-1"]` locator is a real click interaction, not an
+ * arrival gate. The entire diagnostics body is an in-page evaluate probe (registered
+ * irreplaceable debt: computed-style + geometry introspection) and the sign-in
+ * handshake stays as real CDP input by adjudication.
  */
 
 interface GapDiag {

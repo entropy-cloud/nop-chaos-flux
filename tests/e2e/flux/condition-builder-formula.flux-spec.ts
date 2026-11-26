@@ -13,6 +13,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): evaluate fallback (nth(i).locator(sub) loses the index
  * in the flux driver, so the literal-builder slot count is read via
  * querySelectorAll on the second .nop-condition-builder).
+ *
+ * E5 T4 Wave 2 semantic rewrite adjudication: zero converted sites in this
+ * spec. Every arrival gate here targets data-slot internals
+ * (`[data-slot="condition-formula-value"]`,
+ * `[data-slot="condition-group-if-formula"]`) or the `.nop-condition-builder`
+ * class root — internal widget structure with no kernel semantic cid face,
+ * so a bare-cid lookup cannot express the same predicate (registered
+ * never-convert class; Phase 3 terminal adjudication). The page heading gate
+ * keeps its role locator (headings carry no data-cid), the fill/toHaveValue
+ * and containText chains keep their locator faces (input-value and text
+ * assertions have no kernel semantic equivalent), and the literal-slot-count
+ * evaluate keeps its pre-registered migrate-debt marker.
  */
 
 async function openFormulaPage(ft: FtGlobal): Promise<void> {

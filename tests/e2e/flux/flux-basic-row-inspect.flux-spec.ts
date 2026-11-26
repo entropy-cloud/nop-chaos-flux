@@ -13,6 +13,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): evaluate fallback — the window.__NOP_DEBUGGER_API__ white-box
  * snapshot is not expressible with locators; read goes through ft.evaluate with
  * page-side JSON.stringify, mirroring the old page.evaluate body.
+ *
+ * E5 T4 Wave 2 semantic rewrite: audited — this spec has NO `[data-testid]`-rooted
+ * arrival gates to convert. All visible gates target role selectors (heading,
+ * Inspect buttons) or `[data-slot="dialog-surface"]` DOM targets, which have no
+ * kernel cid anchor (registered Wave 1 gap ③ adjudication: data-slot/role targets
+ * stay on the DOM face). The dialog toHaveCount(0) close gate, toContainText
+ * content assertions, and the __NOP_DEBUGGER_API__ evaluate snapshot (registered
+ * irreplaceable debt) all stay unchanged.
  */
 
 const EXPECTED_ROWS = [
