@@ -230,7 +230,9 @@ export const DOMAIN_ROUTE_PAGES: Record<string, (ctx: DomainPageContext) => Reac
   ),
   'component-handles': (ctx) => <ComponentHandlesDemoPage onBack={ctx.goHome} />,
   'event-prevention': (ctx) => <EventPreventionDemoPage onBack={ctx.goHome} />,
-  'boolean-control-value-contract': (ctx) => <BooleanControlValueContractDemoPage onBack={ctx.goHome} />,
+  'boolean-control-value-contract': (ctx) => (
+    <BooleanControlValueContractDemoPage debuggerController={ctx.debuggerController} onBack={ctx.goHome} />
+  ),
   'text-icon-visual-fields': (ctx) => <TextIconVisualFieldsDemoPage onBack={ctx.goHome} />,
   'layout-family-enhancements': (ctx) => <LayoutFamilyEnhancementsDemoPage onBack={ctx.goHome} />,
   'form-input-enhancements': (ctx) => <FormInputEnhancementsDemoPage onBack={ctx.goHome} />,

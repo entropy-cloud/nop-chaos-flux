@@ -14,6 +14,7 @@ export interface DebuggerApiView {
   why?(cid: number): Promise<WhyReportView>;
   inspectByCid?(cid: number): InspectResultView | undefined;
   inspectByElement?(element: Element): InspectResultView | undefined;
+  evaluateNodeExpression?(args: { cid: number; expression: string }): { ok: boolean; value?: unknown; error?: string; usedScopeLabel?: string };
   queryEvents?(query?: { kind?: string; limit?: number }): DebugEventView[];
   getLatestErrors?(): Array<{ id?: number; kind?: string; level?: string; summary?: string; message?: string }>;
   screenshot?(options?: unknown): Promise<unknown>;
@@ -198,6 +199,12 @@ export interface FtGlobal {
   goto(url: string): Promise<void>;
   reload(): Promise<void>;
   byCid(id: string | number): InspectResultView | undefined;
+  /**
+   * Kernel semantic expression evaluation at a node's scope (V2
+   * `evaluateNodeExpression`): numeric cid evaluates directly; string ids
+   * resolve through the inspect surface first. Rejects on kernel `ok:false`.
+   */
+  evalNode(cid: string | number, expression: string): Promise<unknown>;
   dispatch(cid: string, action: unknown): Promise<unknown>;
   waitFor(predicate: WaitForPredicate, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }): Promise<WaitForResult>;
   scope<T = unknown>(path: string): T;

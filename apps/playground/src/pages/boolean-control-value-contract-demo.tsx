@@ -1,5 +1,6 @@
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-react';
+import type { NopDebuggerController } from '@nop-chaos/nop-debugger';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
@@ -115,10 +116,12 @@ const pageEnv: RendererEnv = {
 };
 
 interface BooleanControlValueContractDemoPageProps {
+  debuggerController?: NopDebuggerController;
   onBack: () => void;
 }
 
 export function BooleanControlValueContractDemoPage({
+  debuggerController,
   onBack,
 }: BooleanControlValueContractDemoPageProps) {
   return (
@@ -148,6 +151,12 @@ export function BooleanControlValueContractDemoPage({
             env={pageEnv}
             registry={registry as any}
             formulaCompiler={formulaCompiler}
+            onRuntimeChange={(runtime) => debuggerController?.setRuntime(runtime)}
+            onComponentRegistryChange={(componentRegistry) =>
+              debuggerController?.setComponentRegistry(componentRegistry)
+            }
+            onActionScopeChange={(actionScope) => debuggerController?.setActionScope(actionScope)}
+            onActionError={debuggerController?.onActionError}
           />
         </div>
       </section>

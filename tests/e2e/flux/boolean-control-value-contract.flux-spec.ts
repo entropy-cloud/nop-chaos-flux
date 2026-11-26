@@ -1,86 +1,122 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 
 /**
- * T0 interaction pilot (E2): migrated from tests/e2e/boolean-control-value-contract.spec.ts.
+ * T0 interaction pilot (E2) — semantic rewrite (E5 Phase 1 pilot revival; plan
+ * 2026-11-26 kernel-semantic-data-plane-runner-liveness Phase 2).
  *
- * Engine swap (Playwright → flux-test) with assertion strength upgrades:
- * - `expect.poll(text)` replaced by kernel `ft.waitFor({type:'stability'})`
- *   gating after each click (counter includes the scope write);
- * - `assertTrackedPageErrors` replaced by kernel `getLatestError` white-box
- *   check (stricter: sees runtime-level failures, not just console errors).
+ * Assertion channels are kernel-semantic only: `ft.byCid` (inspect surface),
+ * `ft.evalNode` (V2 `evaluateNodeExpression` at the node scope), `ft.expect.cid`
+ * (meta/rendered), `ft.expect.why` (attribution report) and the white-box
+ * `ft.errors()` gate. The only DOM channel left is the real-input click on the
+ * `role="checkbox"` / `role="switch"` controls (whitelist class: real input).
+ * The previous HEAD version read value labels via `ft.getByTestId(...).text()`,
+ * gated errors via `ft.evaluate`, and polled the `h1` heading through a locator.
+ *
+ * Value contract under test: checkbox/switch store their schema-level
+ * `trueValue` / `falseValue` (1/0, "yes"/"no") instead of raw booleans;
+ * fields without the mapping fall back to `true`/`false`.
  */
 
-async function readValue(ft: FtGlobal, testid: string): Promise<string> {
-  const text = await ft.getByTestId(testid).text();
-  return text ?? '';
+interface BooleanContractCase {
+  name: string;
+  displayTestid: string;
+  role: 'checkbox' | 'switch';
+  controlNth: number;
+  on: unknown;
+  off: unknown;
 }
 
-async function expectNoKernelError(ft: FtGlobal, marker: string): Promise<void> {
-  // kernel white-box: the debugger automation surface tracks the latest error
-  const latest = await ft.evaluate(
-    `window.__NOP_DEBUGGER_API__ && window.__NOP_DEBUGGER_API__.getLatestError ? window.__NOP_DEBUGGER_API__.getLatestError() : null`,
-  );
-  if (latest) {
+const CASES: BooleanContractCase[] = [
+  { name: 'enabled', displayTestid: 'boolean-contract-value-enabled', role: 'checkbox', controlNth: 0, on: 1, off: 0 },
+  { name: 'notify', displayTestid: 'boolean-contract-value-notify', role: 'switch', controlNth: 0, on: 'yes', off: 'no' },
+  { name: 'agree', displayTestid: 'boolean-contract-value-agree', role: 'checkbox', controlNth: 1, on: true, off: false },
+  { name: 'featured', displayTestid: 'boolean-contract-value-featured', role: 'switch', controlNth: 1, on: true, off: false },
+];
+
+function expectNoKernelError(ft: FtGlobal, marker: string): void {
+  // kernel white-box: the debugger automation surface tracks the latest errors
+  const latest = ft.errors();
+  if (latest.length > 0) {
     throw new Error(`kernel error detected (${marker}): ${JSON.stringify(latest).slice(0, 300)}`);
   }
 }
 
-async function toggleAndExpect(
+async function openPilotPage(ft: FtGlobal): Promise<void> {
+  await ft.goto('/#/');
+  const homeStable = await ft.waitFor({ type: 'stability' }, { timeoutMs: 20_000 });
+  if (!homeStable.ok) throw new Error('home page never stabilized');
+  await ft.goto('/#/boolean-control-value-contract');
+  // hash route swap renders lazily; gate on the kernel inspect surface seeing
+  // the first value-display node instead of polling DOM heading text
+  for (let i = 0; i < 50; i++) {
+    const display = ft.byCid(CASES[0]!.displayTestid);
+    if (display && typeof display.cid === 'number') break;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  const stable = await ft.waitFor({ type: 'stability' }, { timeoutMs: 15_000 });
+  if (!stable.ok) throw new Error('pilot page never stabilized');
+}
+
+function requireDisplayCid(ft: FtGlobal, scenario: BooleanContractCase): number {
+  const display = ft.byCid(scenario.displayTestid);
+  if (!display || typeof display.cid !== 'number') {
+    throw new Error(`kernel inspect surface cannot resolve ${scenario.displayTestid}`);
+  }
+  return display.cid;
+}
+
+async function assertValue(
   ft: FtGlobal,
-  selector: string,
-  nth: number,
-  testid: string,
-  expectedOn: string,
-  expectedOff: string,
+  scenario: BooleanContractCase,
+  displayCid: number,
+  expected: unknown,
   marker: string,
 ): Promise<void> {
-  const control = ft.locator(selector).nth(nth);
-  await control.waitFor('visible', { timeoutMs: 10_000 });
-
-  if (!(await readValue(ft, testid)).includes(expectedOff)) {
-    throw new Error(`${marker}: initial value should contain "${expectedOff}", got "${await readValue(ft, testid)}"`);
+  const actual = await ft.evalNode(displayCid, scenario.name);
+  if (actual !== expected) {
+    throw new Error(
+      `${marker}: ${scenario.name} expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`,
+    );
   }
-
-  await control.click();
-  const stableOn = await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
-  if (!stableOn.ok) throw new Error(`${marker}: page did not stabilize after toggling on`);
-  if (!(await readValue(ft, testid)).includes(expectedOn)) {
-    throw new Error(`${marker}: after on expected "${expectedOn}", got "${await readValue(ft, testid)}"`);
-  }
-
-  await control.click();
-  const stableOff = await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
-  if (!stableOff.ok) throw new Error(`${marker}: page did not stabilize after toggling off`);
-  if (!(await readValue(ft, testid)).includes(expectedOff)) {
-    throw new Error(`${marker}: after off expected "${expectedOff}", got "${await readValue(ft, testid)}"`);
-  }
-
-  await expectNoKernelError(ft, marker);
 }
 
 export default async function booleanContractSpec(ft: FtGlobal): Promise<{ cases: number }> {
-  await ft.goto('/#/boolean-control-value-contract');
-  const stable = await ft.waitFor({ type: 'stability' }, { timeoutMs: 30_000 });
-  if (!stable.ok) throw new Error('page never stabilized');
+  await ft.setViewportSize(1280, 800);
+  await openPilotPage(ft);
 
-  // hash route swap renders lazily; poll until the target page's h1 shows up
-  let heading = '';
-  for (let i = 0; i < 50; i++) {
-    heading = (await ft.locator('h1').text()) ?? '';
-    if (heading.includes('布尔控件值契约')) break;
-    await new Promise((resolve) => setTimeout(resolve, 200));
+  // kernel semantic face: every value display node resolves through the inspect
+  // surface and reports visible+mounted meta; the why attribution channel is wired
+  for (const scenario of CASES) {
+    const displayCid = requireDisplayCid(ft, scenario);
+    const metaCheck = await ft.expect.cid(displayCid).meta({ visible: true, disabled: false });
+    if (!metaCheck.passed) throw new Error(`${scenario.name} meta: ${metaCheck.because}`);
+    const renderedCheck = await ft.expect.cid(displayCid).rendered();
+    if (!renderedCheck.passed) throw new Error(`${scenario.name} rendered: ${renderedCheck.because}`);
   }
-  if (!heading.includes('布尔控件值契约')) {
-    throw new Error(`wrong page: heading = ${heading.slice(0, 60)}`);
-  }
-  await ft.waitFor({ type: 'stability' }, { timeoutMs: 15_000 });
+  const whyEvidence = await ft.expect.why(CASES[0]!.displayTestid).evidenceType('cid');
+  if (!whyEvidence.passed) throw new Error(`why channel not evidencing cid: ${whyEvidence.because}`);
 
-  // checkbox stores trueValue(1)/falseValue(0); switch stores yes/no;
-  // fallback pairs store raw booleans. checkbox #0=Enabled, #1=Agree; switch #0=Notify, #1=Featured.
-  await toggleAndExpect(ft, '[role="checkbox"]', 0, 'boolean-contract-value-enabled', 'enabled = 1', 'enabled = 0', 'enabled');
-  await toggleAndExpect(ft, '[role="switch"]', 0, 'boolean-contract-value-notify', 'notify = yes', 'notify = no', 'notify');
-  await toggleAndExpect(ft, '[role="checkbox"]', 1, 'boolean-contract-value-agree', 'agree = true', 'agree = false', 'agree');
-  await toggleAndExpect(ft, '[role="switch"]', 1, 'boolean-contract-value-featured', 'featured = true', 'featured = false', 'featured');
+  // value contract: toggle each control and assert the stored business value
+  // through the kernel expression channel (not the rendered label text)
+  for (const scenario of CASES) {
+    const displayCid = requireDisplayCid(ft, scenario);
+    const control = ft.locator(`[role="${scenario.role}"]`).nth(scenario.controlNth);
+    await control.waitFor('visible', { timeoutMs: 10_000 });
+
+    await assertValue(ft, scenario, displayCid, scenario.off, `${scenario.name}:initial`);
+
+    await control.click();
+    const stableOn = await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
+    if (!stableOn.ok) throw new Error(`${scenario.name}: page did not stabilize after toggling on`);
+    await assertValue(ft, scenario, displayCid, scenario.on, `${scenario.name}:on`);
+
+    await control.click();
+    const stableOff = await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
+    if (!stableOff.ok) throw new Error(`${scenario.name}: page did not stabilize after toggling off`);
+    await assertValue(ft, scenario, displayCid, scenario.off, `${scenario.name}:off`);
+
+    expectNoKernelError(ft, scenario.name);
+  }
 
   return { cases: 4 };
 }

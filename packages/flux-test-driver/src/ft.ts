@@ -41,6 +41,28 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
       if (!element) return undefined;
       return kernel.inspectByElement?.(element);
     },
+    async evalNode(cid: string | number, expression: string): Promise<unknown> {
+      const kernel = requireKernel(api);
+      const evaluate = kernel.evaluateNodeExpression;
+      if (!evaluate) {
+        throw new Error('kernel-not-attached: evaluateNodeExpression not wired');
+      }
+      let numericCid: number;
+      if (typeof cid === 'number') {
+        numericCid = cid;
+      } else {
+        const inspect = ft.byCid(cid);
+        if (!inspect || typeof inspect.cid !== 'number') {
+          throw new Error(`kernel-not-attached: no cid resolved for ${cid}`);
+        }
+        numericCid = inspect.cid;
+      }
+      const result = await evaluate({ cid: numericCid, expression });
+      if (!result || result.ok === false) {
+        throw new Error(result?.error ?? `expression evaluation failed: ${expression}`);
+      }
+      return result.value;
+    },
     async dispatch(cid: string, action: unknown) {
       const kernel = requireKernel(api);
       const inspect = ft.byCid(cid);
