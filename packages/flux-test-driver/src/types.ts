@@ -3,6 +3,8 @@ export interface DebuggerApiView {
   readonly controllerId: string;
   readonly sessionId: string;
   getSnapshot(): unknown;
+  /** ForestSnapshot scope data (scopeId -> data); the live V2 face for scope assertions. */
+  getLatestSnapshotScopes?(): Record<string, Record<string, unknown>> | null;
   getStability?(): { stable: boolean; degraded?: boolean; counters: Record<string, number> };
   getSnapshotAt?(epoch: number): unknown | null;
   getSnapshotEpochs?(): number[];
@@ -151,6 +153,9 @@ export interface MouseApi {
 
 export interface ExpectApi {
   cid(id: string | number): CidExpectation;
+  why(id: string | number): WhyExpectation;
+  meta(id: string | number, expected: Record<string, unknown>): Promise<AssertCheck>;
+  prop(id: string | number, name: string, expected: unknown): Promise<AssertCheck>;
   scope(path: string): ScopeExpectation;
   event(name: string): EventExpectation;
   snapshotPath(path: string): SnapshotPathExpectation;
@@ -160,7 +165,21 @@ export interface CidExpectation {
   meta(expected: Record<string, unknown>): Promise<AssertCheck>;
   prop(name: string, expected: unknown): Promise<AssertCheck>;
   rendered(): Promise<AssertCheck>;
+  /** Semantic visibility from kernel meta data (`metaSummary.visible`, falling back to mount state). */
+  visible(): Promise<AssertCheck>;
+  /** Semantic invisibility — the mirror of `visible()`. */
+  hidden(): Promise<AssertCheck>;
   not: { rendered(options?: { because?: string }): Promise<AssertCheck> };
+}
+
+/** Assertion view over the M4 `why(cid)` attribution report (five verdict families). */
+export interface WhyExpectation {
+  /** Assert the overall verdict string (e.g. `meta:disabled`, `not-rendered:region-inactive`). */
+  verdict(expected: string, options?: { because?: string }): Promise<AssertCheck>;
+  /** Assert a part verdict by attribution category (meta / unrendered / reaction / data / ...). */
+  part(category: string, expectedVerdict: string, options?: { because?: string }): Promise<AssertCheck>;
+  /** Assert that at least one evidence link of the given type is reachable. */
+  evidenceType(type: string, options?: { because?: string }): Promise<AssertCheck>;
 }
 
 export interface ScopeExpectation {

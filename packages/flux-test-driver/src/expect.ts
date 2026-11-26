@@ -1,6 +1,6 @@
 import { escapeAttr } from './escape-attr.js';
 import { monotonicNow } from './helpers.js';
-import type { AssertCheck, DebuggerApiView, EventExpectation, ExpectApi, SnapshotPathExpectation } from './types.js';
+import type { AssertCheck, DebuggerApiView, EventExpectation, ExpectApi, SnapshotPathExpectation, WhyExpectation, WhyReportView } from './types.js';
 
 type Notify = (check: AssertCheck) => void;
 
@@ -63,18 +63,133 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
         });
       },
       rendered: async () => renderedCheck(true),
+      async visible() {
+        let actual: unknown;
+        try {
+          const meta = requireInspect(id).metaSummary ?? {};
+          actual = (meta as Record<string, unknown>).visible ?? requireInspect(id).mounted;
+        } catch (err) {
+          return check({ passed: false, kind: 'visible', actual: null, expected: true, because: String(err) });
+        }
+        return check({
+          passed: actual === true,
+          kind: 'visible',
+          actual,
+          expected: true,
+          because: actual === true ? undefined : `cid ${id} visible=${String(actual)}`,
+        });
+      },
+      async hidden() {
+        let actual: unknown;
+        try {
+          const inspect = requireInspect(id);
+          const meta = (inspect.metaSummary ?? {}) as Record<string, unknown>;
+          actual = meta.visible ?? inspect.mounted;
+        } catch {
+          actual = false;
+        }
+        return check({
+          passed: actual === false,
+          kind: 'visible',
+          actual,
+          expected: false,
+          because: actual === false ? undefined : `cid ${id} visible=${String(actual)}`,
+        });
+      },
       not: {
         rendered: async (options?: { because?: string }) => renderedCheck(false, options?.because),
       },
     };
   };
 
+  const whyExpectation = (id: string | number): WhyExpectation => {
+    const readWhy = async (): Promise<WhyReportView> => {
+      const api = getApi();
+      if (!api) throw new Error('kernel-not-attached: no __NOP_DEBUGGER_API__');
+      const inspect = typeof id === 'number' ? api.inspectByCid?.(id) : resolveBySelector(api, String(id));
+      const cid = inspect?.cid ?? (typeof id === 'number' ? id : Number(id));
+      const report = await api.why?.(cid);
+      if (!report) throw new Error(`kernel-not-attached: why channel unavailable for cid ${id}`);
+      return report;
+    };
+    return {
+      async verdict(expected: string, options?: { because?: string }) {
+        let actual: unknown = null;
+        let because: string | undefined = options?.because;
+        try {
+          const report = await readWhy();
+          actual = report.verdict;
+          if (report.verdict !== expected) because = `${because ? `${because} — ` : ''}why verdict actual=${report.verdict}`;
+        } catch (err) {
+          actual = null;
+          because = `${because ? `${because} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
+        }
+        return check({ passed: actual === expected, kind: 'why', actual, expected, because });
+      },
+      async part(category: string, expectedVerdict: string, options?: { because?: string }) {
+        let actual: unknown = null;
+        let passed = false;
+        let because: string | undefined = options?.because;
+        try {
+          const report = await readWhy();
+          const part = report.parts.find((entry) => entry.category === category);
+          actual = part?.verdict ?? null;
+          passed = part?.verdict === expectedVerdict;
+          if (!passed) because = `${because ? `${because} — ` : ''}why part ${category} actual=${String(part?.verdict ?? 'absent')}`;
+        } catch (err) {
+          because = `${because ? `${because} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
+        }
+        return check({ passed, kind: 'why-part', actual, expected: expectedVerdict, because });
+      },
+      async evidenceType(type: string, options?: { because?: string }) {
+        let actual: unknown = null;
+        let passed = false;
+        let because: string | undefined = options?.because;
+        try {
+          const report = await readWhy();
+          const types = report.evidence.map((entry) => entry.type);
+          actual = types;
+          passed = types.includes(type);
+          if (!passed) because = `${because ? `${because} — ` : ''}why evidence types=${JSON.stringify(types)}`;
+        } catch (err) {
+          because = `${because ? `${because} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
+        }
+        return check({ passed, kind: 'why-evidence', actual, expected: type, because });
+      },
+    };
+  };
+
   return {
     cid: cidExpectation,
+    why: whyExpectation,
+    async meta(id: string | number, expected: Record<string, unknown>) {
+      return cidExpectation(id).meta(expected);
+    },
+    async prop(id: string | number, name: string, expected: unknown) {
+      return cidExpectation(id).prop(name, expected);
+    },
     scope(path) {
       return {
         async toEqual(expected: unknown, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }) {
           const api = getApi();
+          if (api?.waitForScopePath) {
+            // Live V2 face: the ForestSnapshot collector owns scope data; the
+            // panel snapshot (getSnapshot()) carries none. [scopeId] head +
+            // dotted tail map onto the kernel scopeId/path predicate.
+            const [head, ...rest] = path.split('.');
+            const result = await api.waitForScopePath({ scopeId: head, path: rest.join('.'), op: 'eq', value: expected }, {
+              timeoutMs: options?.timeoutMs ?? 5_000,
+              intervalMs: options?.intervalMs ?? 100,
+            });
+            const actual = readLatestScopePath(api, head, rest);
+            return check({
+              passed: result.ok,
+              kind: 'scope',
+              actual,
+              expected,
+              because: result.ok ? undefined : result.lastError ? `scope path ${path}: ${result.lastError}` : `scope path not found or mismatch: ${path}`,
+            });
+          }
           const settled = await poll(async () => {
             try {
               return readScopePath(api, path);
@@ -130,6 +245,19 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
 }
 
 const sentinelMissing = Symbol('scope-path-missing');
+
+function readLatestScopePath(api: DebuggerApiView | undefined, scopeId: string, segments: string[]): unknown {
+  const latest = api?.getLatestSnapshotScopes?.();
+  let current: unknown = latest?.[scopeId];
+  for (const segment of segments) {
+    if (current && typeof current === 'object' && segment in (current as Record<string, unknown>)) {
+      current = (current as Record<string, unknown>)[segment];
+    } else {
+      return current;
+    }
+  }
+  return current;
+}
 
 function readScopePath(api: DebuggerApiView | undefined, path: string): unknown {
   if (!api) throw new Error('kernel-not-attached');

@@ -252,6 +252,14 @@ interface Locator {          // Playwright Locator 语义子集
 > 6. `viewport` 由 runner CDP `Emulation.setDeviceMetricsOverride` 承接（E1 已有），Console 页面预览另需投影（E3）。
 >    另：`waitForValue`（input value 轮询）以 `ft.evaluate` 读原生 value 兜底；E3 语义重写目标为 `ft.expect.prop/scope` 白盒断言。
 
+#> 兼容层缺口清单（2026-11-26 勘误附注，E5 T4 Phase 1 pilot 实测，plan `docs/plans/2026-11-26-e5-t4-semantic-zero-plan.md` Phase 1）：
+
+> 1. **driver `ft.expect.scope` 错绑数据面（已修，red-green 在案）**：原实现读 `getSnapshot().scopes`——那是面板 UI 状态快照（enabled/panelOpen/events…），`scopes` 恒为空，live 内核上 `ft.expect.scope` 必失败。已改绑内核 V2 语义面 `waitForScopePath`（ForestSnapshot 收集器）+ `getLatestSnapshotScopes`（actual 读数），`[scopeId]` 头段 + 点路径尾段映射内核 scopeId/path 谓词；旧 getSnapshot 路径保留为无 waitForScopePath 内核的 fallback。driver 单测 95→97 全绿。**缺口残留**：`ft.scope()`（ft.ts 直读面）仍绑面板快照，同型错绑未修。
+> 2. **内核语义数据面在 flux-test runner 上下文整体不活（blocking，2026-11-26 实测）**：`window.__NOP_DEBUGGER__` flag enabled、面板已挂载、automation V2 面应答正常，但——ForestSnapshot 收集器恒空（store 写观察者未产生数据，点击写值后 `waitForScopePath` 仍 `ok:false`、`getSnapshotEpochs()` 空）；`inspectByCid(cid)` 对已渲染节点返回 undefined；`why(cid)` 对 schema 渲染节点返回 `verdict:'unknown'/confidence:low/无 parts/evidence`；`evaluateNodeExpression` 返回 "Node scope is unavailable for expression evaluation"；`getComponentTree()` 空；**全 playground 路由（含完整接线 flux-basic）DOM 零 `data-cid`**——编译 cid enrichment 未落到 `props.props.cid`（auto-renderer `data-cid` 恒空）。即 M4 cid/why/scope 数据面在 playground 编译/注册链路上未激活，runner 上下文内可活的 driver 语义面仅剩：inspectByElement 派生的 `cid().rendered/visible`（element→cid 映射存活）、stability/event/errors 门。**Phase 2 批量 Wave 的 scope/prop/why 改写面在此缺口闭合前不可开工**——需先立"内核语义数据面 runner 活性"前置工作项（cid enrichment 落 props + store 写观察者接线 + component registry 注册，三层归因最小复现：playground 任意 schema 页）。
+> 3. **页面接线缺口**：`boolean-control-value-contract` 等直接自建 registry/SchemaRenderer 的 demo 页未接 `debuggerController`（标准接线 = `onRuntimeChange→setRuntime` / `onComponentRegistryChange→setComponentRegistry` / `onActionScopeChange→setActionScope`，flux-basic-page 为样板）。Phase 1 已实测：即使补齐该接线（试改后还原），cid 面仍不活（缺口 2 的编译层在先）。
+> 4. **visual/几何面无语义等价物（终态缺口）**：实测 19 个 `*visual*` spec 的三模式面均为 scrollWidth/getBoundingClientRect/getComputedStyle/文本探测类（最小 designer-family-visual-fixes 5 处、建议 pilot cal-replica-visual 68 处：5 个 evaluate helper 定义 + ~45 getByTestId expectWeb 文本/样式断言 + locator 链），内核语义通道无 text/style/geometry/count/attr faces 且按本设计不应有（DOM 派生值伪装语义面 = 伪语义）。该类目的终态归属：真实截图视觉断言（§5.3 hash 断言）或登记永久白名单，不清零。
+> 5. **runner dev server 绑定**：vite 默认仅绑 `::1`，runner canary 探测 `http://127.0.0.1:4175/__healthcanary__` → `page-load-timeout`；外部 dev server 须 `--host 127.0.0.1` 启动（infra finding 已在册，补操作面细节）。
+
 ## 5.2 分阶段迁移
 
 - **T0 试点**（选 2 个 spec：1 个纯交互 + 1 个 visual）：验证 runner/兼容层/截图/CI 报告全链路。产出兼容层缺口清单回灌设计。
