@@ -1,107 +1,217 @@
 import type { ChangeEvent, ComponentProps } from 'react';
 import { useRef, useState } from 'react';
 import {
-  type BaseSchema,
   stringAdapter,
   type RendererComponentProps,
   type RendererDefinition,
-  type RendererSchemaValidationContext,
-  type SchemaFieldRule,
-  type ValidationRule,
 } from '@nop-chaos/flux-core';
-import {
-  Input,
-  InputGroupButton,
-  InputGroupInput,
-  cn,
-  useIsMobile,
-} from '@nop-chaos/ui';
-import { resolveFieldFrameErrorRefs , bindComponent} from '@nop-chaos/flux-react';
+import { Input, InputGroupButton, InputGroupInput, cn, useIsMobile } from '@nop-chaos/ui';
+import { resolveFieldFrameErrorRefs, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { useStandardFieldHandle } from '../use-standard-field-handle.js';
 import { t } from '@nop-chaos/flux-i18n';
 import { Eye, EyeOff } from 'lucide-react';
-import { formFieldContractRules, useFormFieldFromProps } from '../field-utils.js';
 import {
-  buttonGroupSelectSpecificContracts,
-  checkboxGroupSpecificContracts,
-  checkboxSpecificContracts,
-  inputNumberSpecificContracts,
-  radioGroupSpecificContracts,
-  selectSpecificContracts,
-} from './input-contracts.js';
+  formFieldContractSlots,
+  formFieldContractGenericSlots,
+  useFormFieldFromProps,
+} from '../field-utils.js';
+import { selectSpecificContracts } from './input-contracts.js';
 import { InputGroupFieldControl } from './input-group-field-control.js';
 import { PasswordStrengthMeter } from './input-password-strength.js';
-import type {
-  InputSchema,
-} from '../schemas.js';
-import { validateHiddenFieldPolicySchema } from './hidden-field-policy-schema.js';
+import type { InputSchema } from '../schemas.js';
 import { useInputSuggest } from './input-suggest.js';
 import { resolveInputMode, scrollRefIntoViewOnMobile } from './mobile-touch-utils.js';
-import {
-  CheckboxRenderer,
-  RadioGroupRenderer,
-  SelectRenderer,
-  SwitchRenderer,
-} from './input-choice-renderers.js';
-import { CheckboxGroupRenderer } from './checkbox-group-renderer.js';
-import { ButtonGroupSelectRenderer } from './button-group-select-renderer.js';
-import { InputNumberRenderer } from './input-number-renderer.js';
+import { SelectRenderer } from './input-choice-renderers.js';
 import { TextareaRenderer } from './textarea-renderer.js';
 import {
-  FOCUS_CLEAR_CAPABILITY_CONTRACTS,
-  FOCUS_ONLY_CAPABILITY_CONTRACTS,
   SCALAR_INPUT_CAPABILITY_CONTRACTS,
   SELECT_CAPABILITY_CONTRACTS,
   searchSourcePropContract,
   validatePropContract,
 } from './input-shared.js';
+import type { Slot } from '@nop-chaos/flux-core';
+import { inputAuxRendererBindings } from './input-renderer-definitions-aux.js';
 
-export function validateInputFieldSchema(context: RendererSchemaValidationContext<BaseSchema>) {
-  validateHiddenFieldPolicySchema(context);
-}
+export {
+  validateInputFieldSchema,
+  createFieldValidation,
+  createRangeFieldValidation,
+} from './input-field-validation.js';
+import { createFieldValidation, validateInputFieldSchema } from './input-field-validation.js';
 
 const INPUT_TEXT_METHODS = ['clear', 'reset', 'focus'] as const;
 
-export const inputEnhancementFieldRules: SchemaFieldRule[] = [
-  { key: 'prefix', kind: 'prop' },
-  { key: 'suffix', kind: 'prop' },
-  { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-  { key: 'trimContents', kind: 'prop', valueType: 'boolean' },
-  { key: 'showCounter', kind: 'prop', valueType: 'boolean' },
-  { key: 'nativeAutoComplete', kind: 'prop' },
-  { key: 'inputMode', kind: 'prop' },
-  { key: 'revealPassword', kind: 'prop', valueType: 'boolean' },
-  { key: 'showStrength', kind: 'prop', valueType: 'boolean' },
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'minLength', kind: 'prop' },
-  { key: 'maxLength', kind: 'prop' },
-  { key: 'pattern', kind: 'prop' },
-  { key: 'validate', kind: 'prop', contract: validatePropContract },
-  { key: 'hiddenFieldPolicy', kind: 'prop' },
-  { key: 'suggestSource', kind: 'prop' },
-  { key: 'suggestDebounce', kind: 'prop' },
-  { key: 'suggestTrigger', kind: 'prop' },
-  { key: 'suggestMinInputLength', kind: 'prop' },
-  { key: 'suggestTemplate', kind: 'region', params: ['suggestion', 'index'] },
-  { key: 'suggestEmpty', kind: 'prop' },
-];
+export const inputEnhancementFieldRules: Record<string, Slot> = {
+  prefix: {
+    key: 'prefix',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  suffix: {
+    key: 'suffix',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  clearable: {
+    key: 'clearable',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  trimContents: {
+    key: 'trimContents',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  showCounter: {
+    key: 'showCounter',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  nativeAutoComplete: {
+    key: 'nativeAutoComplete',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  inputMode: {
+    key: 'inputMode',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  revealPassword: {
+    key: 'revealPassword',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  showStrength: {
+    key: 'showStrength',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  minLength: {
+    key: 'minLength',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxLength: {
+    key: 'maxLength',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  pattern: {
+    key: 'pattern',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  validate: {
+    key: 'validate',
+    kind: 'prop',
+    ...validatePropContract,
+  },
+  hiddenFieldPolicy: {
+    key: 'hiddenFieldPolicy',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  suggestSource: {
+    key: 'suggestSource',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  suggestDebounce: {
+    key: 'suggestDebounce',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  suggestTrigger: {
+    key: 'suggestTrigger',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  suggestMinInputLength: {
+    key: 'suggestMinInputLength',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  suggestTemplate: {
+    key: 'suggestTemplate',
+    kind: 'region',
+    params: ['suggestion', 'index'],
+  },
+  suggestEmpty: {
+    key: 'suggestEmpty',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+};
 
-export const textareaEnhancementFieldRules: SchemaFieldRule[] = [
-  { key: 'rows', kind: 'prop' },
-  { key: 'minRows', kind: 'prop' },
-  { key: 'maxRows', kind: 'prop' },
-  { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-  { key: 'trimContents', kind: 'prop', valueType: 'boolean' },
-  { key: 'showCounter', kind: 'prop', valueType: 'boolean' },
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'minLength', kind: 'prop' },
-  { key: 'maxLength', kind: 'prop' },
-  { key: 'pattern', kind: 'prop' },
-  { key: 'validate', kind: 'prop', contract: validatePropContract },
-  { key: 'hiddenFieldPolicy', kind: 'prop' },
-];
-
+export const textareaEnhancementFieldRules: Record<string, Slot> = {
+  rows: {
+    key: 'rows',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  minRows: {
+    key: 'minRows',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxRows: {
+    key: 'maxRows',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  clearable: {
+    key: 'clearable',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  trimContents: {
+    key: 'trimContents',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  showCounter: {
+    key: 'showCounter',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  minLength: {
+    key: 'minLength',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxLength: {
+    key: 'maxLength',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  pattern: {
+    key: 'pattern',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  validate: {
+    key: 'validate',
+    kind: 'prop',
+    ...validatePropContract,
+  },
+  hiddenFieldPolicy: {
+    key: 'hiddenFieldPolicy',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+};
 
 export function createInputRenderer(inputType: string) {
   return function InputRenderer(props: RendererComponentProps<InputSchema>) {
@@ -146,17 +256,23 @@ export function createInputRenderer(inputType: string) {
 
     const strengthEnabled = inputType === 'password' && props.props.showStrength === true;
     const strengthSlot =
-      strengthEnabled && inputValue.length > 0 ? <PasswordStrengthMeter value={inputValue} /> : null;
+      strengthEnabled && inputValue.length > 0 ? (
+        <PasswordStrengthMeter value={inputValue} />
+      ) : null;
 
     const suggest = useInputSuggest({
       config: {
-        suggestSource: typeof props.props.suggestSource === 'string' ? props.props.suggestSource : undefined,
-        suggestDebounce: typeof props.props.suggestDebounce === 'number' ? props.props.suggestDebounce : undefined,
+        suggestSource:
+          typeof props.props.suggestSource === 'string' ? props.props.suggestSource : undefined,
+        suggestDebounce:
+          typeof props.props.suggestDebounce === 'number' ? props.props.suggestDebounce : undefined,
         suggestTrigger: props.props.suggestTrigger as 'input' | 'focus' | 'manual' | undefined,
-        suggestMinInputLength: typeof props.props.suggestMinInputLength === 'number'
-          ? props.props.suggestMinInputLength
-          : undefined,
-        suggestEmpty: typeof props.props.suggestEmpty === 'string' ? props.props.suggestEmpty : undefined,
+        suggestMinInputLength:
+          typeof props.props.suggestMinInputLength === 'number'
+            ? props.props.suggestMinInputLength
+            : undefined,
+        suggestEmpty:
+          typeof props.props.suggestEmpty === 'string' ? props.props.suggestEmpty : undefined,
       },
       regions: props.regions,
       helpers: props.helpers,
@@ -177,8 +293,10 @@ export function createInputRenderer(inputType: string) {
       nativeAttrs.pattern = props.props.pattern;
     }
 
-    const prefix = typeof props.props.prefix === 'string' && props.props.prefix ? props.props.prefix : undefined;
-    const suffix = typeof props.props.suffix === 'string' && props.props.suffix ? props.props.suffix : undefined;
+    const prefix =
+      typeof props.props.prefix === 'string' && props.props.prefix ? props.props.prefix : undefined;
+    const suffix =
+      typeof props.props.suffix === 'string' && props.props.suffix ? props.props.suffix : undefined;
     const clearable = props.props.clearable === true;
     const trimContents = props.props.trimContents === true;
     const showCounter = props.props.showCounter === true;
@@ -188,7 +306,10 @@ export function createInputRenderer(inputType: string) {
         : undefined;
 
     const showClearButton =
-      clearable && presentation.interactive && typeof inputValue === 'string' && inputValue.length > 0;
+      clearable &&
+      presentation.interactive &&
+      typeof inputValue === 'string' &&
+      inputValue.length > 0;
 
     function handleBlur() {
       if (trimContents && typeof inputValue === 'string' && inputValue.length > 0) {
@@ -275,7 +396,9 @@ export function createInputRenderer(inputType: string) {
     const rootMarker = `nop-input-${inputType}`;
 
     if (!needsInputGroup) {
-      const bareControl = <Input {...sharedInputProps} className={cn(rootMarker, props.meta.className)} />;
+      const bareControl = (
+        <Input {...sharedInputProps} className={cn(rootMarker, props.meta.className)} />
+      );
       // Wrapper stays mounted for the whole strengthEnabled lifetime: swapping
       // bare input ↔ wrapped div across empty/non-empty transitions would
       // remount the input and detach it mid-interaction.
@@ -317,273 +440,197 @@ export function createInputRenderer(inputType: string) {
   };
 }
 
-export function createFieldValidation(
-  nameResolver?: (schema: InputSchema) => string | undefined,
-  email?: boolean,
-) {
-  return {
-    kind: 'field' as const,
-    valueKind: 'scalar' as const,
-    getFieldPath(schema: InputSchema) {
-      return nameResolver ? nameResolver(schema) : schema.name;
-    },
-    collectRules(schema: InputSchema) {
-      const rules: Array<
-        | { kind: 'email' }
-        | { kind: 'url' }
-        | { kind: 'integer' }
-        | { kind: 'format'; value: string }
-        | {
-            kind: 'async';
-            action: import('@nop-chaos/flux-core').ActionSchema;
-            debounce?: number;
-            message?: string;
-          }
-      > = email ? [{ kind: 'email' }] : [];
 
-      // Support format property for validation
-      const format = (schema as { format?: string }).format;
-      if (format) {
-        rules.push({ kind: 'format', value: format });
-      }
-
-      if (schema.validate?.action) {
-        rules.push({
-          kind: 'async',
-          action: schema.validate.action,
-          debounce: schema.validate.debounce,
-          message: schema.validate.message,
-        });
-      }
-
-      return rules;
-    },
-  };
-}
-
-/**
- * Field validation for delimited range fields (e.g. date-range). In addition to
- * the base field rules, when the schema is `required` it contributes a
- * range-aware `requiredRange` rule: a partial range (one bound filled, the other
- * empty — value shaped like `'2024-06-01,'`) must fail required, while the
- * generic `required` rule handles the fully-empty case. Both rules are
- * mutually exclusive in practice (partial → requiredRange, empty → required).
- */
-export function createRangeFieldValidation() {
-  const base = createFieldValidation();
-  return {
-    kind: 'field' as const,
-    valueKind: 'scalar' as const,
-    getFieldPath: base.getFieldPath,
-    collectRules(schema: BaseSchema) {
-      const rules: ValidationRule[] = [...(base.collectRules?.(schema as InputSchema) ?? [])];
-      const rangeSchema = schema as { required?: boolean; delimiter?: string };
-      if (rangeSchema.required) {
-        rules.push({ kind: 'requiredRange', delimiter: rangeSchema.delimiter ?? ',' });
-      }
-      return rules;
-    },
-  };
-}
-
-export const inputRendererBindings: RendererBinding[] = [  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'input-text',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-        fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
-    wrap: true,
-  }, createInputRenderer('text')),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'input-email',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-        fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
-    validation: createFieldValidation(undefined, true),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
-    wrap: true,
-  }, createInputRenderer('email')),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'input-password',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-        fields: [...formFieldContractRules, ...inputEnhancementFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
-    wrap: true,
-  }, createInputRenderer('password')),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'select',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'options', kind: 'prop', allowSource: true, sourceStateKey: 'optionsSourceState' },
-      // Runtime-injected source transient state (node-source-prop-controller
-      // publishes loading/error under this prop when `options` uses a source).
-      { key: 'optionsSourceState', kind: 'prop' },
-      { key: 'dict', kind: 'prop' },
-      { key: 'groups', kind: 'prop' },
-      { key: 'multiple', kind: 'prop', valueType: 'boolean', contract: selectSpecificContracts.multiple },
-      { key: 'searchable', kind: 'prop', valueType: 'boolean', contract: selectSpecificContracts.searchable },
-      { key: 'clearable', kind: 'prop', valueType: 'boolean', contract: selectSpecificContracts.clearable },
-      { key: 'filterOption', kind: 'prop' },
-      { key: 'searchPlaceholder', kind: 'prop' },
-      { key: 'noResultsText', kind: 'prop' },
-      { key: 'noMatchText', kind: 'prop' },
-      { key: 'virtual', kind: 'prop', valueType: 'boolean', contract: selectSpecificContracts.virtual },
-      { key: 'optionTemplate', kind: 'region', params: ['option', 'index'] },
-      { key: 'searchSource', kind: 'prop', contract: searchSourcePropContract },
-      { key: 'searchMergeMode', kind: 'prop', contract: selectSpecificContracts.searchMergeMode },
-      { key: 'placeholder', kind: 'prop' },
-      { key: 'defaultValue', kind: 'prop' },
-      { key: 'validate', kind: 'prop', contract: validatePropContract },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: SELECT_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, SelectRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'textarea',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [...formFieldContractRules, ...textareaEnhancementFieldRules],
-        validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
-    wrap: true,
-  }, TextareaRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'checkbox',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'option', kind: 'prop' },
-      { key: 'trueValue', kind: 'prop' },
-      { key: 'falseValue', kind: 'prop' },
-      { key: 'shape', kind: 'prop', contract: checkboxSpecificContracts.shape },
-      { key: 'defaultValue', kind: 'prop' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    wrap: true,
-      }, CheckboxRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'switch',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'option', kind: 'prop' },
-      { key: 'trueValue', kind: 'prop' },
-      { key: 'falseValue', kind: 'prop' },
-      { key: 'defaultValue', kind: 'prop' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_ONLY_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, SwitchRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'radio-group',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'options', kind: 'prop', allowSource: true, sourceStateKey: 'optionsSourceState' },
-      // Runtime-injected source transient state (node-source-prop-controller
-      // publishes loading/error under this prop when `options` uses a source).
-      { key: 'optionsSourceState', kind: 'prop' },
-      { key: 'direction', kind: 'prop', contract: radioGroupSpecificContracts.direction },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_ONLY_CAPABILITY_CONTRACTS,
-    wrap: true,
-    // plan 460 B3: fieldset frame — a <label> wrapper forwards gap clicks to the first option.
-    frameWrap: 'group',
-      }, RadioGroupRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'checkbox-group',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'options', kind: 'prop', allowSource: true, sourceStateKey: 'optionsSourceState' },
-      { key: 'optionsSourceState', kind: 'prop' },
-      { key: 'checkAll', kind: 'prop', valueType: 'boolean', contract: checkboxGroupSpecificContracts.checkAll },
-      { key: 'maxSelected', kind: 'prop' },
-      { key: 'minSelected', kind: 'prop' },
-      { key: 'direction', kind: 'prop', contract: checkboxGroupSpecificContracts.direction },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CLEAR_CAPABILITY_CONTRACTS,
-    wrap: true,
-    frameWrap: 'group', // plan 460 B3: same rationale as radio-group
-      }, CheckboxGroupRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'button-group-select',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'options', kind: 'prop', allowSource: true, sourceStateKey: 'optionsSourceState' },
-      { key: 'optionsSourceState', kind: 'prop' },
-      { key: 'multiple', kind: 'prop', valueType: 'boolean', contract: buttonGroupSelectSpecificContracts.multiple },
-      { key: 'direction', kind: 'prop', contract: buttonGroupSelectSpecificContracts.direction },
-      { key: 'dict', kind: 'prop' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_ONLY_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, ButtonGroupSelectRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'input-number',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'precision', kind: 'prop', contract: inputNumberSpecificContracts.precision },
-      { key: 'precisionMode', kind: 'prop', contract: inputNumberSpecificContracts.precisionMode },
-      { key: 'placeholder', kind: 'prop' },
-      { key: 'prefix', kind: 'prop' },
-      { key: 'suffix', kind: 'prop' },
-      { key: 'showStepper', kind: 'prop', valueType: 'boolean' },
-      { key: 'inputMode', kind: 'prop' },
-      { key: 'min', kind: 'prop' },
-      { key: 'max', kind: 'prop' },
-      { key: 'step', kind: 'prop' },
-      { key: 'defaultValue', kind: 'prop' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: [
-      {
-        id: 'clear',
-        displayName: 'Clear',
-        description: 'Clear the numeric value to undefined.',
+export const inputRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'input-text',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        ...inputEnhancementFieldRules,
       },
-      {
-        id: 'reset',
-        displayName: 'Reset',
-        description: 'Restore the numeric value to its initial value captured at mount.',
+      genericSlots: {
+        ...formFieldContractGenericSlots,
       },
-      {
-        id: 'focus',
-        displayName: 'Focus',
-        description: 'Focus the underlying number input element.',
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    createInputRenderer('text'),
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'input-email',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        ...inputEnhancementFieldRules,
       },
-    ],
-    wrap: true,
-      }, InputNumberRenderer),
+      genericSlots: {
+        ...formFieldContractGenericSlots,
+      },
+      validation: createFieldValidation(undefined, true),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    createInputRenderer('email'),
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'input-password',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        ...inputEnhancementFieldRules,
+      },
+      genericSlots: {
+        ...formFieldContractGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    createInputRenderer('password'),
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'select',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        options: {
+          key: 'options',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          allowSource: true,
+          sourceStateKey: 'optionsSourceState',
+        },
+        optionsSourceState: {
+          key: 'optionsSourceState',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        dict: {
+          key: 'dict',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        groups: {
+          key: 'groups',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        multiple: {
+          key: 'multiple',
+          kind: 'prop',
+          ...selectSpecificContracts.multiple,
+        },
+        searchable: {
+          key: 'searchable',
+          kind: 'prop',
+          ...selectSpecificContracts.searchable,
+        },
+        clearable: {
+          key: 'clearable',
+          kind: 'prop',
+          ...selectSpecificContracts.clearable,
+        },
+        filterOption: {
+          key: 'filterOption',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        searchPlaceholder: {
+          key: 'searchPlaceholder',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        noResultsText: {
+          key: 'noResultsText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        noMatchText: {
+          key: 'noMatchText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        virtual: {
+          key: 'virtual',
+          kind: 'prop',
+          ...selectSpecificContracts.virtual,
+        },
+        optionTemplate: {
+          key: 'optionTemplate',
+          kind: 'region',
+          params: ['option', 'index'],
+        },
+        searchSource: {
+          key: 'searchSource',
+          kind: 'prop',
+          ...searchSourcePropContract,
+        },
+        searchMergeMode: {
+          key: 'searchMergeMode',
+          kind: 'prop',
+          ...selectSpecificContracts.searchMergeMode,
+        },
+        placeholder: {
+          key: 'placeholder',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        defaultValue: {
+          key: 'defaultValue',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        validate: {
+          key: 'validate',
+          kind: 'prop',
+          ...validatePropContract,
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldContractGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: SELECT_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    SelectRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'textarea',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        ...textareaEnhancementFieldRules,
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldContractGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    TextareaRenderer,
+  ),
+  ...inputAuxRendererBindings,
 ];
 
-export const inputRendererDefinitions: RendererDefinition[] = inputRendererBindings.map((binding) => binding.definition);
+export const inputRendererDefinitions: RendererDefinition[] = inputRendererBindings.map(
+  (binding) => binding.definition,
+);

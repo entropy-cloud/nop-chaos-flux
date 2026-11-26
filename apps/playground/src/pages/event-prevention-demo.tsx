@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, createDefaultRegistry, installBindings, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  createDefaultRegistry,
+  installBindings,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
@@ -21,7 +27,12 @@ const preventFormSubmitRenderer: RendererBindingInput = {
       </button>
     </form>
   ),
-  fields: [{ key: 'onSubmit', kind: 'event' }],
+  slots: {
+    onSubmit: {
+      key: 'onSubmit',
+      kind: 'event',
+    },
+  },
 };
 
 const preventLinkRenderer: RendererBindingInput = {
@@ -37,7 +48,12 @@ const preventLinkRenderer: RendererBindingInput = {
       {String(props.props.label ?? 'Link')}
     </a>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 const preventKeydownRenderer: RendererBindingInput = {
@@ -52,7 +68,12 @@ const preventKeydownRenderer: RendererBindingInput = {
       }}
     />
   ),
-  fields: [{ key: 'onKeyDown', kind: 'event' }],
+  slots: {
+    onKeyDown: {
+      key: 'onKeyDown',
+      kind: 'event',
+    },
+  },
 };
 
 interface EventPreventionDemoPageProps {
@@ -71,10 +92,7 @@ function Toggle({
   return (
     <Label className="inline-flex items-center gap-2 text-sm">
       <span>{label}</span>
-      <Checkbox
-        checked={value}
-        onCheckedChange={(checked) => onChange(checked === true)}
-      />
+      <Checkbox checked={value} onCheckedChange={(checked) => onChange(checked === true)} />
       <span className="font-mono text-xs">
         {value ? 'preventDefault: true' : 'preventDefault: false'}
       </span>
@@ -85,11 +103,10 @@ function Toggle({
 const registry = createDefaultRegistry();
 registerBasicRenderers(registry);
 registerFormRenderers(registry);
-installBindings(registry, toRendererBindings([
-  preventFormSubmitRenderer,
-  preventLinkRenderer,
-  preventKeydownRenderer,
-]));
+installBindings(
+  registry,
+  toRendererBindings([preventFormSubmitRenderer, preventLinkRenderer, preventKeydownRenderer]),
+);
 
 const SchemaRenderer = createSchemaRenderer();
 const formulaCompiler = createFormulaCompiler();

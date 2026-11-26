@@ -2,7 +2,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '@nop-chaos/ui';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
-import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler, type RendererBindingInput } from '../test-support.js';
+import {
+  buttonRenderer,
+  createDataSchemaRenderer,
+  env,
+  formulaCompiler,
+  type RendererBindingInput,
+} from '../test-support.js';
 
 afterEach(cleanup);
 
@@ -19,10 +25,15 @@ function DisabledAwareButtonRenderer(props: RendererComponentProps) {
   );
 }
 
-const disabledAwareButtonRenderer: RendererBindingInput  = {
+const disabledAwareButtonRenderer: RendererBindingInput = {
   type: 'button',
   component: DisabledAwareButtonRenderer,
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 describe('CRUD selection and features', () => {
@@ -567,8 +578,8 @@ describe('CRUD selection and features', () => {
       const allCheckboxes = document.querySelectorAll('[data-slot="checkbox"]');
       expect(allCheckboxes.length).toBe(4);
 
-      const rowCheckboxes = Array.from(allCheckboxes).filter(
-        (cb) => (cb.closest('td') || cb.closest('th'))?.closest('tbody'),
+      const rowCheckboxes = Array.from(allCheckboxes).filter((cb) =>
+        (cb.closest('td') || cb.closest('th'))?.closest('tbody'),
       );
       expect(rowCheckboxes.length).toBe(3);
 
@@ -634,7 +645,10 @@ describe('CRUD selection shorthand forms', () => {
     renderCrud(true);
     const cols = await selectionColumnCount();
     expect(cols).toBe(1);
-    expect(document.querySelectorAll('thead [data-slot="table-select-column"] [data-slot="checkbox"]').length).toBe(1);
+    expect(
+      document.querySelectorAll('thead [data-slot="table-select-column"] [data-slot="checkbox"]')
+        .length,
+    ).toBe(1);
   });
 
   it("selection: 'multiple' enables checkbox multi-select", async () => {

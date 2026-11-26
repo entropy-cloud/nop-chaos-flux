@@ -1,6 +1,10 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { schedulingRendererBindings } from '../scheduling-renderer-definitions.js';
@@ -11,10 +15,16 @@ import { schedulingRendererBindings } from '../scheduling-renderer-definitions.j
 // beside the count badge; region override suppresses it; missing declaration
 // is a zero-regression no-op.
 
-const probeDefinition: RendererBindingInput  = {
+const probeDefinition: RendererBindingInput = {
   type: 'aggregate-probe',
   component: (props: any) => <span>{String(props.props?.text ?? '')}</span>,
-  fields: [{ key: 'text', kind: 'prop' }],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 afterEach(() => {
@@ -34,24 +44,60 @@ function boardData(): Record<string, unknown> {
   return {
     root: { id: 'root', type: 'root', children: ['col1', 'col2'], data: {}, meta: {} },
     col1: {
-      id: 'col1', type: 'column', parentId: 'root', children: ['c1', 'c2'],
-      data: { title: 'Backlog' }, meta: {},
+      id: 'col1',
+      type: 'column',
+      parentId: 'root',
+      children: ['c1', 'c2'],
+      data: { title: 'Backlog' },
+      meta: {},
     },
     col2: {
-      id: 'col2', type: 'column', parentId: 'root', children: ['c3'],
-      data: { title: 'Done' }, meta: {},
+      id: 'col2',
+      type: 'column',
+      parentId: 'root',
+      children: ['c3'],
+      data: { title: 'Done' },
+      meta: {},
     },
-    c1: { id: 'c1', type: 'card', parentId: 'col1', children: [], data: { title: 'A', points: 10 }, meta: {} },
-    c2: { id: 'c2', type: 'card', parentId: 'col1', children: [], data: { title: 'B', points: 20 }, meta: {} },
-    c3: { id: 'c3', type: 'card', parentId: 'col2', children: [], data: { title: 'C', points: 40 }, meta: {} },
+    c1: {
+      id: 'c1',
+      type: 'card',
+      parentId: 'col1',
+      children: [],
+      data: { title: 'A', points: 10 },
+      meta: {},
+    },
+    c2: {
+      id: 'c2',
+      type: 'card',
+      parentId: 'col1',
+      children: [],
+      data: { title: 'B', points: 20 },
+      meta: {},
+    },
+    c3: {
+      id: 'c3',
+      type: 'card',
+      parentId: 'col2',
+      children: [],
+      data: { title: 'C', points: 40 },
+      meta: {},
+    },
   };
 }
 
-function renderBoard(overrides: Record<string, unknown> = {}, data: Record<string, unknown> = boardData()) {
-  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...schedulingRendererBindings, probeDefinition]));
+function renderBoard(
+  overrides: Record<string, unknown> = {},
+  data: Record<string, unknown> = boardData(),
+) {
+  const SchemaRenderer = createSchemaRenderer(
+    toRendererBindings([...schedulingRendererBindings, probeDefinition]),
+  );
   return render(
     <SchemaRenderer
-      schema={{ type: 'kanban', draggable: false, columnDraggable: false, data, ...overrides } as any}
+      schema={
+        { type: 'kanban', draggable: false, columnDraggable: false, data, ...overrides } as any
+      }
       schemaUrl="/kanban-aggregate"
       env={env}
       formulaCompiler={formulaCompiler}
@@ -102,7 +148,9 @@ describe('kanban column aggregate — render integration', () => {
   it('without a columnAggregate declaration the header is aggregate-free (zero regression)', async () => {
     renderBoard();
 
-    await waitFor(() => expect(document.querySelectorAll('[data-slot="kanban-column"]')).toHaveLength(2));
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-slot="kanban-column"]')).toHaveLength(2),
+    );
     expect(aggregateTexts()).toHaveLength(0);
   });
 

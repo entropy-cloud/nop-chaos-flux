@@ -91,9 +91,7 @@ describe('createTestScope / TestRuntimeProvider', () => {
   function RuntimeProbe() {
     const runtime = useRendererRuntime();
     const scope = useRenderScope();
-    return (
-      <span data-testid="probe">{`${runtime.runtimeId}:${scope.id}`}</span>
-    );
+    return <span data-testid="probe">{`${runtime.runtimeId}:${scope.id}`}</span>;
   }
 
   it('TestRuntimeProvider provides runtime and a root scope', () => {
@@ -121,17 +119,17 @@ describe('createTestScope / TestRuntimeProvider', () => {
 // the capability-handle regex channel (M1a Phase 1). The fixture lives outside
 // src/ so it stays out of the package typecheck program and knip project globs
 // (see fixture header).
-const fixtureDir = join(
-  import.meta.dirname,
-  '..',
-  '..',
-  'fixtures',
-  'contract-honesty',
-);
+const fixtureDir = join(import.meta.dirname, '..', '..', 'fixtures', 'contract-honesty');
 const fixtureDefinitions: RendererDefinition[] = [
   {
     type: 'fixture-dummy',
-    fields: [{ key: 'onFake', kind: 'event', contract: { displayName: 'Fake' } }],
+    slots: {
+      onFake: {
+        key: 'onFake',
+        kind: 'event',
+        authoring: { displayName: 'Fake' },
+      },
+    },
   },
 ];
 

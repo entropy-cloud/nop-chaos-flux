@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { createRendererRegistry, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import { registerDataRenderers } from '../index.js';
 import type { TableSchema } from '../schemas.js';
 import type { CrudSchema } from '../crud-schema.js';
@@ -37,8 +37,7 @@ describe('RM-13 data family itemKey unification', () => {
     for (const type of ['table', 'crud'] as const) {
       const definition = registry.get(type);
       expect(definition, `${type} registered`).toBeDefined();
-      const fields =
-        (definition as { fields?: Array<{ key: string; kind: string }> }).fields ?? [];
+      const fields = definition ? resolveExplicitFieldRules(definition) : [];
       const keys = fields.map((field) => field.key);
       expect(keys, `${type} fields`).toContain('itemKey');
       expect(keys, `${type} fields`).not.toContain('rowKey');

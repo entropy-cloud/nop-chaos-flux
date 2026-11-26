@@ -1,5 +1,10 @@
 import type { RendererDefinition, RendererPlugin } from '@nop-chaos/flux-core';
-import { BASE_SCHEMA_FIELDS, COMMON_EVENT_FIELDS, META_FIELDS } from '@nop-chaos/flux-core';
+import {
+  BASE_SCHEMA_FIELDS,
+  COMMON_EVENT_FIELDS,
+  META_FIELDS,
+  resolveExplicitFieldRules,
+} from '@nop-chaos/flux-core';
 
 export function applyWrapComponentPlugins(
   renderer: RendererDefinition,
@@ -43,9 +48,11 @@ export function getAcceptedSchemaKeys(renderer: RendererDefinition): Set<string>
     keys.add(key);
   }
 
-  for (const field of renderer.fields ?? []) {
-    if (field.key) {
-      keys.add(field.key);
+  // M1b Phase 1: explicit declarations read through the dual-source view
+  // (slots → genericSlots → fields).
+  for (const rule of resolveExplicitFieldRules(renderer)) {
+    if (rule.key) {
+      keys.add(rule.key);
     }
   }
 

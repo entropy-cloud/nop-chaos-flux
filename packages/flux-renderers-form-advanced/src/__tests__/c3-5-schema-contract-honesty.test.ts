@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -50,8 +51,8 @@ function parseInterfaceKeys(source: string, interfaceName: string): string[] {
   return keys;
 }
 
-function fieldsKeys(definition: { fields?: ReadonlyArray<{ key?: string }> }): string[] {
-  return (definition.fields ?? []).flatMap((field) => (field.key ? [field.key] : []));
+function fieldsKeys(definition: RendererDefinition): string[] {
+  return Object.keys(definition.slots ?? {});
 }
 
 const TREE_DEFINITIONS = {

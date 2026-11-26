@@ -27,10 +27,20 @@ const structuralRenderer: RendererDefinition = {
   category: 'Test',
   sourcePackage: 'test',
   wrap: true,
-  fields: [
-    { key: 'plain', kind: 'prop' },
-    { key: 'itemData', kind: 'prop', lazyEval: true, params: ['item', 'index'] },
-  ],
+  slots: {
+    plain: {
+      key: 'plain',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemData: {
+      key: 'itemData',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      lazyEval: true,
+      params: ['item', 'index'],
+    },
+  },
 } as unknown as RendererDefinition;
 
 function createRuntimeStateFromTemplateNode(
@@ -52,7 +62,10 @@ function createRuntimeStateFromTemplateNode(
 
 describe('structural field wildcard dependencies baseline (plan 2026-09-28-6 P13)', () => {
   it('dynamic structural field forces wildcard propsDependencies (current behavior)', () => {
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(structuralRenderer, StructuralProbe)]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([bindComponent(structuralRenderer, StructuralProbe)]),
+    );
     const runtime = createRendererRuntime({
       registry,
       env,

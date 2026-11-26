@@ -36,7 +36,12 @@ const btnRenderer: RendererBindingInput = {
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 const parentBtnRenderer: RendererBindingInput = {
@@ -60,7 +65,12 @@ const parentBtnRenderer: RendererBindingInput = {
       </button>
     </div>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 const formBtnRenderer: RendererBindingInput = {
@@ -78,19 +88,26 @@ const formBtnRenderer: RendererBindingInput = {
       </button>
     </form>
   ),
-  fields: [{ key: 'onSubmit', kind: 'event' }],
+  slots: {
+    onSubmit: {
+      key: 'onSubmit',
+      kind: 'event',
+    },
+  },
 };
 
 function makeRenderer(extra: RendererBindingInput[] = []) {
-  return createSchemaRenderer(toRendererBindings([
-    pageRenderer,
-    formRenderer,
-    textRenderer,
-    btnRenderer,
-    parentBtnRenderer,
-    formBtnRenderer,
-    ...extra,
-  ]));
+  return createSchemaRenderer(
+    toRendererBindings([
+      pageRenderer,
+      formRenderer,
+      textRenderer,
+      btnRenderer,
+      parentBtnRenderer,
+      formBtnRenderer,
+      ...extra,
+    ]),
+  );
 }
 
 describe('X2 schema-driven preventDefault', () => {
@@ -299,7 +316,9 @@ describe('X2 schema-driven preventDefault', () => {
 
     await waitFor(() => {
       const lifecycleWarnCalled = warnSpy.mock.calls.some((call) =>
-        String(call[0] ?? '').toLowerCase().includes('preventdefault'),
+        String(call[0] ?? '')
+          .toLowerCase()
+          .includes('preventdefault'),
       );
       expect(lifecycleWarnCalled).toBe(true);
     });

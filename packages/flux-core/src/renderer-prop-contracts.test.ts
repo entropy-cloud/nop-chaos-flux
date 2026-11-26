@@ -1,5 +1,4 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import type { RendererFieldContract } from './index.js';
 import {
   resolveRendererEventContracts,
   resolveRendererPropContracts,
@@ -14,17 +13,31 @@ function makeRenderer(definition: Record<string, unknown>): RendererDefinition {
 describe('resolveRendererPropContracts (RM-4 fields-only)', () => {
   it('maps exactly the prop fields that carry an inline contract', () => {
     const renderer = makeRenderer({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'legacy',
-      fields: [
-        { key: 'level', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Level' } },
-        {
+      slots: {
+        level: {
+          key: 'level',
+          kind: 'prop',
+          shape: { kind: 'number' },
+          authoring: { displayName: 'Level' },
+        },
+        body: {
+          key: 'body',
+          kind: 'region',
+        },
+      },
+      genericSlots: {
+        title: {
           key: 'title',
           kind: 'prop',
-          contract: { shape: { kind: 'string' }, displayName: 'Title', editorType: 'text' },
+          shape: { kind: 'string' },
+          authoring: {
+            displayName: 'Title',
+            editorType: 'text',
+          },
         },
-        { key: 'body', kind: 'region' },
-      ],
+      },
     });
 
     expect(resolveRendererPropContracts(renderer)).toEqual({
@@ -35,32 +48,36 @@ describe('resolveRendererPropContracts (RM-4 fields-only)', () => {
 
   it('keeps the first fields occurrence when the same key is declared twice', () => {
     const renderer = makeRenderer({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'both',
-      fields: [
-        { key: 'level', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Record Level' } },
-        { key: 'level', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Field Level' } },
-      ],
+      slots: {
+        level: {
+          key: 'level',
+          kind: 'prop',
+          shape: { kind: 'number' },
+          authoring: { displayName: 'Record Level' },
+        },
+      },
     });
 
     const resolved = resolveRendererPropContracts(renderer);
     expect(resolved.level).toEqual({ shape: { kind: 'number' }, displayName: 'Record Level' });
   });
 
-  it('surfaces fields-only inline contracts (kind prop) as prop contracts', () => {
-    const contract: RendererFieldContract = {
-      shape: { kind: 'string' },
-      displayName: 'Heading',
-      editorType: 'text',
-      required: true,
-    };
+  it('surfaces contract-bearing prop slots as prop contracts (required from the slot axis)', () => {
     const renderer = makeRenderer({
       type: 'merged',
-      fields: [
-        { key: 'heading', kind: 'prop', contract },
-        { key: 'body', kind: 'region', contract },
-        { key: 'title', kind: 'event' },
-      ],
+      slots: {
+        heading: {
+          key: 'heading',
+          kind: 'prop',
+          shape: { kind: 'string' },
+          required: true,
+          authoring: { displayName: 'Heading', editorType: 'text' },
+        },
+        body: { key: 'body', kind: 'region' },
+        title: { key: 'title', kind: 'event', payload: { kind: 'string' } },
+      },
     });
 
     const resolved = resolveRendererPropContracts(renderer);
@@ -72,22 +89,24 @@ describe('resolveRendererPropContracts (RM-4 fields-only)', () => {
       defaultValue: undefined,
       required: true,
     });
-    // non-prop kinds never enter the map even when they carry a contract
+    // non-prop kinds never enter the map
     expect(resolved.body).toBeUndefined();
     expect(resolved.title).toBeUndefined();
   });
 
-  it('defaults the display name to the field key when the contract omits it', () => {
+  it('defaults the display name to the field key when authoring omits it', () => {
     const renderer = makeRenderer({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'anon',
-      fields: [{ key: 'level', kind: 'prop', contract: { shape: { kind: 'number' } } }],
+      slots: {
+        level: { key: 'level', kind: 'prop', shape: { kind: 'number' }, authoring: {} },
+      },
     });
 
     expect(resolveRendererPropContracts(renderer).level?.displayName).toBe('level');
   });
 
-  it('keeps the helper output structurally assignable to RendererPropContract records', () => {
+  it('keeps the helper output structurally assignable to prop view records', () => {
     expectTypeOf(resolveRendererPropContracts).returns.toMatchTypeOf<
       Readonly<Record<string, { shape: unknown; displayName: string }>>
     >();
@@ -98,17 +117,18 @@ describe('resolveRendererEventContracts (RM-5 single source)', () => {
   it('surfaces fields-only event contracts as event contracts', () => {
     const renderer = makeRenderer({
       type: 'evt',
-      fields: [
-        {
+      slots: {
+        onClick: {
           key: 'onClick',
           kind: 'event',
-          contract: {
-            displayName: 'Click',
-            payload: { kind: 'object', fields: { row: { kind: 'unknown' } } },
-          },
+          payload: { kind: 'object', fields: { row: { kind: 'unknown' } } },
+          authoring: { displayName: 'Click' },
         },
-        { key: 'onBlur', kind: 'event' },
-      ],
+        onBlur: {
+          key: 'onBlur',
+          kind: 'event',
+        },
+      },
     });
 
     const events = resolveRendererEventContracts(renderer);
@@ -124,7 +144,13 @@ describe('resolveRendererEventContracts (RM-5 single source)', () => {
   it('defaults the display name to the field key', () => {
     const renderer = makeRenderer({
       type: 'evt2',
-      fields: [{ key: 'onRowClick', kind: 'event', contract: { payload: { kind: 'unknown' } } }],
+      slots: {
+        onRowClick: {
+          key: 'onRowClick',
+          kind: 'event',
+          payload: { kind: 'unknown' },
+        },
+      },
     });
 
     expect(resolveRendererEventContracts(renderer).onRowClick?.displayName).toBe('onRowClick');
@@ -159,5 +185,139 @@ describe('resolveRendererScopeExports (RM-6 single source)', () => {
       ),
     ).toEqual({});
     expect(resolveRendererScopeExports(makeRenderer({ type: 'bare' }))).toEqual({});
+  });
+});
+
+describe('fields/slots dual-form contract views (M1b Phase 1)', () => {
+  it('excludes valueType-only props from the slot-form view', () => {
+    const renderer = makeRenderer({
+      type: 'dual-1',
+      slots: {
+        plain: {
+          key: 'plain',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        titled: {
+          key: 'titled',
+          kind: 'prop',
+          shape: { kind: 'string' },
+          authoring: { displayName: 'Titled' },
+        },
+      },
+    });
+
+    expect(Object.keys(resolveRendererPropContracts(renderer))).toEqual(['titled']);
+  });
+
+  it('counts unknown-shape props whose authoring is present', () => {
+    const renderer = makeRenderer({
+      type: 'dual-2',
+      slots: {
+        mystery: {
+          key: 'mystery',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'Mystery' },
+        },
+      },
+    });
+
+    expect(Object.keys(resolveRendererPropContracts(renderer))).toEqual(['mystery']);
+  });
+
+  it('never lets event slot contracts enter the prop view', () => {
+    const renderer = makeRenderer({
+      type: 'dual-3',
+      slots: {
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
+          payload: { kind: 'string' },
+          authoring: { displayName: 'Click' },
+        },
+      },
+    });
+
+    expect(resolveRendererPropContracts(renderer)).toEqual({});
+    expect(Object.keys(resolveRendererEventContracts(renderer))).toEqual(['onClick']);
+  });
+
+  it('counts carrier-kind uploads (region/reaction/raw/meta with shape or authoring)', () => {
+    const renderer = makeRenderer({
+      type: 'dual-4',
+      slots: {
+        toolbar: {
+          key: 'toolbar',
+          kind: 'region',
+          regionKey: 'toolbar',
+          shape: { kind: 'string' },
+          authoring: { displayName: 'Toolbar' },
+        },
+        events: {
+          key: 'events',
+          kind: 'raw',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'Events' },
+        },
+        loadAction: { key: 'loadAction', kind: 'reaction', shape: { kind: 'string' } },
+        plain: { key: 'plain', kind: 'prop', shape: { kind: 'unknown' } },
+      },
+    });
+
+    expect(Object.keys(resolveRendererPropContracts(renderer))).toEqual([
+      'toolbar',
+      'events',
+      'loadAction',
+    ]);
+  });
+
+  it('reads meta carriers from genericSlots', () => {
+    const renderer = makeRenderer({
+      type: 'dual-5',
+      genericSlots: {
+        disabled: {
+          key: 'disabled',
+          kind: 'meta',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Disabled' },
+        },
+      },
+    });
+
+    expect(Object.keys(resolveRendererPropContracts(renderer))).toEqual(['disabled']);
+  });
+
+  it('defaults displayName to the slot key', () => {
+    const renderer = makeRenderer({
+      type: 'dual-6',
+      slots: {
+        named: {
+          key: 'named',
+          kind: 'prop',
+          shape: { kind: 'string' },
+          authoring: { editorType: 'text' },
+        },
+      },
+    });
+
+    expect(resolveRendererPropContracts(renderer).named?.displayName).toBe('named');
+  });
+
+  it('carries the prop required axis from the slot member (SlotAuthoring.required deleted)', () => {
+    const renderer = makeRenderer({
+      type: 'dual-7',
+      slots: {
+        must: {
+          key: 'must',
+          kind: 'prop',
+          shape: { kind: 'string' },
+          required: true,
+          authoring: { displayName: 'Must' },
+        },
+      },
+    });
+
+    expect(resolveRendererPropContracts(renderer).must?.required).toBe(true);
   });
 });

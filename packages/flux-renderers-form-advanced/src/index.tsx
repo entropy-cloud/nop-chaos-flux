@@ -39,7 +39,8 @@ export { InputImageRenderer, inputImageRendererDefinition, inputImageRendererBin
 export { InputTableRenderer, inputTableRendererDefinition, inputTableRendererBinding } from './input-table-renderer.js';
 export { KeyValueRenderer, keyValueRendererDefinition, keyValueRendererBinding } from './key-value.js';
 export { ObjectFieldRenderer, objectFieldRendererDefinition, objectFieldRendererBinding } from './composite-field/object-field.js';
-export { PickerRenderer, pickerRendererDefinition, pickerRendererBinding } from './picker-renderer.js';
+export { PickerRenderer, pickerRendererBinding } from './picker-renderer.js';
+export { pickerRendererDefinition } from './picker-renderer-definition.js';
 export { TagListRenderer, tagListRendererDefinition, tagListRendererBinding } from './tag-list.js';
 export { TransferRenderer, transferRendererDefinition, transferRendererBinding } from './transfer-renderer.js';
 export { treeControlRendererDefinitions } from './tree-controls.js';

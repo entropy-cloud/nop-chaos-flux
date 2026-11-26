@@ -1,8 +1,8 @@
-import type { RendererCapabilityContract } from '@nop-chaos/flux-core';
+import type { CapabilityContract } from '@nop-chaos/flux-core';
 
 export const COMPOSITE_EDITOR_METHODS = ['addItem', 'removeItem', 'moveItem'] as const;
 
-export const COMPOSITE_EDITOR_CAPABILITY_CONTRACTS: readonly RendererCapabilityContract[] = [
+export const COMPOSITE_EDITOR_CAPABILITY_CONTRACTS: readonly CapabilityContract[] = [
   {
     id: 'addItem',
     displayName: 'Add Item',

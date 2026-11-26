@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createDataSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 import { dataRendererDefinitions } from '../index.js';
 import { t } from '@nop-chaos/flux-i18n';
+import { resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 
 /**
  * C4.1 Phase 2 regression suite — schema contract honesty for `table`.
@@ -230,7 +231,7 @@ describe('table C4.1 controlled sort/filter input props (P1-6)', () => {
   it('declares controlled sort + filters inputs in the definition fields', () => {
     const definition = dataRendererDefinitions.find((d) => d.type === 'table');
     expect(definition).toBeTruthy();
-    const keys = definition!.fields?.map((f) => f.key) ?? [];
+    const keys = resolveExplicitFieldRules(definition!).map((f) => f.key);
     for (const key of ['sort', 'sortEntries', 'sortColumn', 'sortDirection', 'filters']) {
       expect(keys).toContain(key);
     }

@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv, SchemaValue } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
@@ -13,10 +17,16 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 function createContentSchemaRenderer() {
@@ -75,9 +85,9 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
       ],
       'test://status/label',
     );
-    expect(container.querySelector('[data-testid="s1"] [data-slot="status-badge"]')?.textContent).toBe(
-      'Completed',
-    );
+    expect(
+      container.querySelector('[data-testid="s1"] [data-slot="status-badge"]')?.textContent,
+    ).toBe('Completed');
   });
 
   it('projects levelMap to Badge variant classes (status-level)', () => {
@@ -115,7 +125,7 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
         .querySelector('[data-testid="success"] [data-slot="status-badge"]')
         ?.className.split(' ')
         .some((c) => c.startsWith('bg-success')),
-        // plan 489 G6-视角7-01: badge success/warning variants now ride the --success/--warning tokens
+      // plan 489 G6-视角7-01: badge success/warning variants now ride the --success/--warning tokens
     ).toBe(true);
 
     expect(container.querySelector('[data-testid="warn"]')?.getAttribute('data-level')).toBe(
@@ -193,7 +203,9 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
       'test://status/no-icon',
     );
     expect(
-      container.querySelector('[data-testid="s1"] [data-slot="status-badge"]')?.querySelector('svg'),
+      container
+        .querySelector('[data-testid="s1"] [data-slot="status-badge"]')
+        ?.querySelector('svg'),
     ).toBeNull();
   });
 
@@ -211,7 +223,9 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
       'test://status/unknown-icon',
     );
     expect(
-      container.querySelector('[data-testid="s1"] [data-slot="status-badge"]')?.querySelector('svg'),
+      container
+        .querySelector('[data-testid="s1"] [data-slot="status-badge"]')
+        ?.querySelector('svg'),
     ).toBeNull();
   });
 

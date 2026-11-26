@@ -7,25 +7,23 @@ import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux
 describe('schema compiler renderer contract integration', () => {
   it('treats propContracts as a closed authoring prop model for diagnostics', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'contract-button',
-      fields: [
-        {
+      slots: {
+        onClick: {
           key: 'onClick',
           kind: 'event',
-          contract: {
-            displayName: 'Click',
-          },
+          authoring: { displayName: 'Click' },
         },
-        {
+      },
+      genericSlots: {
+        label: {
           key: 'label',
           kind: 'prop',
-          contract: {
-            shape: { kind: 'string' },
-            displayName: 'Label',
-          },
+          shape: { kind: 'string' },
+          authoring: { displayName: 'Label' },
         },
-      ],
+      },
     };
 
     const diagnostics = validateSchema({
@@ -34,7 +32,10 @@ describe('schema compiler renderer contract integration', () => {
         label: 'Hello',
         typo: 'unexpected',
       },
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(renderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(renderer, () => null)]),
+      ),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
       options: {
         validation: {
@@ -53,7 +54,7 @@ describe('schema compiler renderer contract integration', () => {
 
   it('runs authoringTransform before closed prop diagnostics', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'contract-transform-button',
       authoringTransform: ({ schema }) => {
         const next = { ...schema } as Record<string, unknown>;
@@ -63,12 +64,14 @@ describe('schema compiler renderer contract integration', () => {
         }
         return next as any;
       },
-      fields: [
-        { key: 'label', kind: 'prop', contract: {
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Label',
-        } },
-      ],
+          authoring: { displayName: 'Label' },
+        },
+      },
     };
 
     const diagnostics = validateSchema({
@@ -90,17 +93,19 @@ describe('schema compiler renderer contract integration', () => {
 
   it('skips invalid finite prop values from prop lowering during compile', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'contract-button',
-      fields: [
-        { key: 'variant', kind: 'prop', contract: {
+      slots: {
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [{ kind: 'literal', value: 'default' }],
           },
-          displayName: 'Variant',
-        } },
-      ],
+          authoring: { displayName: 'Variant' },
+        },
+      },
     };
 
     const compiler = createSchemaCompiler({
@@ -108,12 +113,9 @@ describe('schema compiler renderer contract integration', () => {
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 
-    const compiled = compiler.compile(
-      { type: 'contract-button', variant: 'primary' } as any,
-      {
-        diagnostics: { enabled: true, continueOnError: true },
-      },
-    );
+    const compiled = compiler.compile({ type: 'contract-button', variant: 'primary' } as any, {
+      diagnostics: { enabled: true, continueOnError: true },
+    });
 
     const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
     expect(root).toBeTruthy();
@@ -126,7 +128,13 @@ describe('schema compiler renderer contract integration', () => {
   it('accepts ${expr} for boolean props and normalizes non-boolean runtime results to undefined', () => {
     const renderer: RendererDefinition = {
       type: 'contract-boolean',
-      fields: [{ key: 'disabled', kind: 'prop', valueType: 'boolean' }],
+      genericSlots: {
+        disabled: {
+          key: 'disabled',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+      },
     };
 
     const diagnostics = validateSchema({
@@ -156,7 +164,13 @@ describe('schema compiler renderer contract integration', () => {
   it('rejects ordinary string literals for boolean props', () => {
     const renderer: RendererDefinition = {
       type: 'contract-boolean',
-      fields: [{ key: 'disabled', kind: 'prop', valueType: 'boolean' }],
+      genericSlots: {
+        disabled: {
+          key: 'disabled',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+      },
     };
 
     const diagnostics = validateSchema({
@@ -206,15 +220,16 @@ describe('schema compiler renderer contract integration', () => {
   it('throws in strict mode when custom field compilation fails', () => {
     const renderer: RendererDefinition = {
       type: 'custom-compile',
-      fields: [
-        {
+      slots: {
+        config: {
           key: 'config',
           kind: 'prop',
+          shape: { kind: 'unknown' },
           compile: () => {
             throw new Error('broken compiler');
           },
         },
-      ],
+      },
     };
 
     const compiler = createSchemaCompiler({
@@ -222,23 +237,24 @@ describe('schema compiler renderer contract integration', () => {
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 
-    expect(() => compiler.compile({ type: 'custom-compile', config: { enabled: true } } as any)).toThrow(
-      'Custom field compilation failed: broken compiler',
-    );
+    expect(() =>
+      compiler.compile({ type: 'custom-compile', config: { enabled: true } } as any),
+    ).toThrow('Custom field compilation failed: broken compiler');
   });
 
   it('replaces the node with an explicit failure surface in continueOnError mode', () => {
     const renderer: RendererDefinition = {
       type: 'custom-compile',
-      fields: [
-        {
+      slots: {
+        config: {
           key: 'config',
           kind: 'prop',
+          shape: { kind: 'unknown' },
           compile: () => {
             throw new Error('broken compiler');
           },
         },
-      ],
+      },
     };
 
     const compiler = createSchemaCompiler({

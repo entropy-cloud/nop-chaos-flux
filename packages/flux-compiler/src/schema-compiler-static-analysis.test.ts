@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RendererDefinition, type TemplateNode } from '@nop-chaos/flux-core';
+import {
+  createRendererRegistry,
+  type RendererDefinition,
+  type TemplateNode,
+} from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
-import { buildWrapProvidersClosure, PROVIDER_BUILD_ORDER } from './schema-compiler/static-analysis.js';
+import {
+  buildWrapProvidersClosure,
+  PROVIDER_BUILD_ORDER,
+} from './schema-compiler/static-analysis.js';
 
 const textRenderer: RendererDefinition = {
   type: 'text',
@@ -11,7 +18,13 @@ const textRenderer: RendererDefinition = {
 
 const containerRenderer: RendererDefinition = {
   type: 'container',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   staticCapable: true,
 };
 
@@ -22,7 +35,12 @@ const iconRenderer: RendererDefinition = {
 
 const buttonRenderer: RendererDefinition = {
   type: 'button',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
   staticCapable: false,
 };
 
@@ -33,7 +51,13 @@ const inputRenderer: RendererDefinition = {
 
 const formRenderer: RendererDefinition = {
   type: 'form',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   scopePolicy: 'form',
   validationDefaults: {
     defaultChildContractMode: 'ignore',
@@ -338,7 +362,11 @@ describe('static analysis', () => {
         calls.push(kind);
         return `${kind}(${child})`;
       };
-      const result = fn(wp as any, { actionScope: 'AS', componentRegistry: 'CR', classAliases: 'CA' } as any, 'child');
+      const result = fn(
+        wp as any,
+        { actionScope: 'AS', componentRegistry: 'CR', classAliases: 'CA' } as any,
+        'child',
+      );
       expect(result).toBe('classAliases(componentRegistry(actionScope(child)))');
       expect(calls).toEqual([...PROVIDER_BUILD_ORDER]);
     });

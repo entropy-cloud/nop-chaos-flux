@@ -26,7 +26,7 @@ afterEach(() => {
 describe('basicRendererDefinitions dynamic-renderer', () => {
   it('publishes loadAction as a raw prop (evaluated by the renderer, not a renderer event)', () => {
     const dynamicRenderer = basicRendererDefinitions.find((definition) => definition.type === 'dynamic-renderer');
-    expect(dynamicRenderer?.fields?.find((field) => field.key === 'loadAction')?.kind).toBe('prop');
+    expect(dynamicRenderer?.slots?.loadAction?.kind).toBe('prop');
   });
 
   it('renders body content while loading', () => {
@@ -290,7 +290,8 @@ describe('basicRendererDefinitions dynamic-renderer', () => {
 describe('basicRendererDefinitions dynamic-renderer autoLoad + component:refresh (E3)', () => {
   it('publishes autoLoad as a boolean prop field and refresh as a capability contract', () => {
     const dynamicRenderer = basicRendererDefinitions.find((definition) => definition.type === 'dynamic-renderer');
-    expect(dynamicRenderer?.fields?.find((field) => field.key === 'autoLoad')?.valueType).toBe('boolean');
+    const autoLoadSlot = dynamicRenderer?.slots?.autoLoad;
+    expect(autoLoadSlot && autoLoadSlot.kind === 'prop' ? autoLoadSlot.shape.kind : undefined).toBe('boolean');
     expect(dynamicRenderer?.componentCapabilityContracts?.map((contract) => contract.id)).toEqual(['refresh']);
   });
 

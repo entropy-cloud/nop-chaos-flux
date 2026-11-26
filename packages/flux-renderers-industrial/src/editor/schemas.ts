@@ -19,6 +19,25 @@ export type ScadaEditorViewportPolicy = { fit?: 'contain' | 'fill'; center?: boo
  * 仅匹配顶层 key，ActionSchema 字面量经 props 通道保留）。
  */
 export interface ScadaEditorCanvasSchema extends BaseSchema {
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onLoad?: ActionSchema | ActionSchema[];
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onSave?: ActionSchema | ActionSchema[];
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onSessionChange?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onModeChange?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onSelectionChange?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onError?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onReady?: ActionSchema | ActionSchema[];
+
   type: 'scada-editor-canvas';
   /** 编辑会话初始组态（启动编辑器时装载的画面）；缺省为空场景。 */
   config?: string | (ScadaConfig & SchemaObject);

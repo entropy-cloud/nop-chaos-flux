@@ -12,7 +12,7 @@ import {
   tabsRenderer,
   treeRenderer,
   variantFieldRenderer,
-  } from './schema-compiler-prop-coverage.test-support.js';
+} from './schema-compiler-prop-coverage.test-support.js';
 
 describe('schema property coverage - recurse', () => {
   const compiler = createCompiler(recurseRenderer);
@@ -46,7 +46,11 @@ describe('schema property coverage - recurse', () => {
     });
     expect(root.propsProgram.value.itemData).toBeUndefined();
     expect(root.structuralFields?.itemData?.kind).toBe('static');
-    expect(root.structuralFields?.itemData && 'value' in root.structuralFields.itemData ? root.structuralFields.itemData.value : undefined).toEqual({ extra: true });
+    expect(
+      root.structuralFields?.itemData && 'value' in root.structuralFields.itemData
+        ? root.structuralFields.itemData.value
+        : undefined,
+    ).toEqual({ extra: true });
   });
 
   it('compiles recurse with keyBy', () => {
@@ -245,7 +249,13 @@ describe('schema property coverage - variant-field', () => {
 describe('schema property coverage - detail-field', () => {
   const textRenderer: RendererDefinition = {
     type: 'text',
-    fields: [{ key: 'text', kind: 'prop' }],
+    slots: {
+      text: {
+        key: 'text',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   };
   const compiler = createCompiler(detailFieldRenderer, textRenderer);
 
@@ -264,15 +274,35 @@ describe('schema property coverage - detail-field', () => {
 describe('schema property coverage - detail-view', () => {
   const detailViewRenderer: RendererDefinition = {
     type: 'detail-view',
-    fields: [
-      { key: 'name', kind: 'prop' },
-      { key: 'viewer', kind: 'region', regionKey: 'viewer' },
-      { key: 'content', kind: 'region', regionKey: 'content' },
-    ],
+    slots: {
+      viewer: {
+        key: 'viewer',
+        kind: 'region',
+        regionKey: 'viewer',
+      },
+      content: {
+        key: 'content',
+        kind: 'region',
+        regionKey: 'content',
+      },
+    },
+    genericSlots: {
+      name: {
+        key: 'name',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   };
   const textRenderer: RendererDefinition = {
     type: 'text',
-    fields: [{ key: 'text', kind: 'prop' }],
+    slots: {
+      text: {
+        key: 'text',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   };
   const compiler = createCompiler(detailViewRenderer, textRenderer);
 
@@ -301,7 +331,11 @@ describe('schema property coverage - loop', () => {
     });
     expect(root.propsProgram.value.itemData).toBeUndefined();
     expect(root.structuralFields?.itemData?.kind).toBe('static');
-    expect(root.structuralFields?.itemData && 'value' in root.structuralFields.itemData ? root.structuralFields.itemData.value : undefined).toEqual({ extra: true });
+    expect(
+      root.structuralFields?.itemData && 'value' in root.structuralFields.itemData
+        ? root.structuralFields.itemData.value
+        : undefined,
+    ).toEqual({ extra: true });
   });
 });
 

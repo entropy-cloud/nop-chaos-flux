@@ -1,7 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useEffect, useState } from 'react';
-import type { BaseSchema, InstanceFrame, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
+import type {
+  BaseSchema,
+  InstanceFrame,
+  RendererComponentProps,
+  ScopeRef,
+} from '@nop-chaos/flux-core';
 import { useRenderInstancePath, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 
@@ -75,7 +80,10 @@ function StubCardsRenderer(props: RendererComponentProps) {
       {items.map((item, index) => {
         const record = item as Record<string, unknown> | null;
         const rawKey = record ? record[keyField] : undefined;
-        const key = rawKey !== undefined && rawKey !== null && rawKey !== '' ? String(rawKey) : `card:${index}`;
+        const key =
+          rawKey !== undefined && rawKey !== null && rawKey !== ''
+            ? String(rawKey)
+            : `card:${index}`;
         return (
           <StubCardItemView
             key={key}
@@ -91,10 +99,17 @@ function StubCardsRenderer(props: RendererComponentProps) {
   );
 }
 
-const stubCardsRenderer: RendererBindingInput  = {
+const stubCardsRenderer: RendererBindingInput = {
   type: 'cards',
   component: StubCardsRenderer,
-  fields: [{ key: 'card', kind: 'region', params: ['item', 'index'], isolate: false }],
+  slots: {
+    card: {
+      key: 'card',
+      kind: 'region',
+      params: ['item', 'index'],
+      isolate: false,
+    },
+  },
 };
 
 function renderCrud(
@@ -163,7 +178,9 @@ describe('CRUD listMode carrier selection', () => {
 
     // Footer pagination writes to CRUD paginationStatePath; the list (scope-owned pagination) reacts.
     fireEvent.click(
-      (listPaginationFooter() as HTMLElement).querySelector('[data-slot="pagination-link"]:last-of-type') as HTMLElement,
+      (listPaginationFooter() as HTMLElement).querySelector(
+        '[data-slot="pagination-link"]:last-of-type',
+      ) as HTMLElement,
     );
 
     await waitFor(() => {
@@ -200,7 +217,9 @@ describe('CRUD listMode carrier selection', () => {
 
     // Advancing pagination causes CRUD to re-slice carrierRows to the second page (5 items).
     fireEvent.click(
-      (listPaginationFooter() as HTMLElement).querySelector('[data-slot="pagination-link"]:last-of-type') as HTMLElement,
+      (listPaginationFooter() as HTMLElement).querySelector(
+        '[data-slot="pagination-link"]:last-of-type',
+      ) as HTMLElement,
     );
 
     await waitFor(() => {

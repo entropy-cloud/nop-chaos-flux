@@ -7,7 +7,13 @@
 import React, { useEffect } from 'react';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentActionScope, useScopeSelector, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  useCurrentActionScope,
+  useScopeSelector,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 export type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import type { AiConnector, AiConnectorChunk, AiConnectorRequest } from '../engine/types.js';
@@ -17,25 +23,40 @@ import { aiRendererBindings } from '../ai-renderer-definitions.js';
 resetFluxI18n();
 initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-const textRenderer: RendererBindingInput  = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const buttonRenderer: RendererBindingInput  = {
+const buttonRenderer: RendererBindingInput = {
   type: 'test-button',
   component: (props) => (
-    <button type="button" data-testid={props.meta.testid ?? 'test-button'} onClick={() => void props.events.onClick?.()}>
+    <button
+      type="button"
+      data-testid={props.meta.testid ?? 'test-button'}
+      onClick={() => void props.events.onClick?.()}
+    >
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 /**
@@ -44,12 +65,13 @@ const buttonRenderer: RendererBindingInput  = {
  */
 function AiScopeProbe() {
   const actionScope = useCurrentActionScope();
-  const aiState = useScopeSelector<{ isProcessing?: boolean; activeConversationId?: string | null }>(
-    (data) => ({
-      isProcessing: (data as { isProcessing?: boolean }).isProcessing,
-      activeConversationId: (data as { activeConversationId?: string | null }).activeConversationId,
-    }),
-  );
+  const aiState = useScopeSelector<{
+    isProcessing?: boolean;
+    activeConversationId?: string | null;
+  }>((data) => ({
+    isProcessing: (data as { isProcessing?: boolean }).isProcessing,
+    activeConversationId: (data as { activeConversationId?: string | null }).activeConversationId,
+  }));
   useEffect(() => {
     capturedScopeHolder.current = actionScope;
   }, [actionScope]);
@@ -69,35 +91,38 @@ const capturedScopeHolder: { current: import('@nop-chaos/flux-core').ActionScope
 // Package-private (knip: the probe renderer is consumed only by
 // createAiSchemaRenderer below; the holder accessors had zero consumers and
 // were removed with the WA-ai-006 relocation).
-const aiScopeProbeRenderer: RendererBindingInput  = {
+const aiScopeProbeRenderer: RendererBindingInput = {
   type: 'ai-scope-probe',
   component: AiScopeProbe,
 };
 
 export function createAiSchemaRenderer(extra: RendererBindingInput[] = []) {
-  return createSchemaRenderer(toRendererBindings([
-    pageRenderer,
-    textRenderer,
-    buttonRenderer,
-    aiScopeProbeRenderer,
-    ...extra,
-    ...aiRendererBindings,
-  ]));
+  return createSchemaRenderer(
+    toRendererBindings([
+      pageRenderer,
+      textRenderer,
+      buttonRenderer,
+      aiScopeProbeRenderer,
+      ...extra,
+      ...aiRendererBindings,
+    ]),
+  );
 }
 
 export function mockStreamConnector(chunks: AiConnectorChunk[], delayMs = 0): AiConnector {
   const env: RendererEnv = {
     fetcher: (async () => ({ status: 0, data: null })) as RendererEnv['fetcher'],
     notify: () => undefined,
-    stream: async () => ({
-      response: { status: 200, headers: {} },
-      chunks: (async function* gen() {
-        for (const c of chunks) {
-          if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
-          yield c;
-        }
-      })(),
-    }) as never,
+    stream: async () =>
+      ({
+        response: { status: 200, headers: {} },
+        chunks: (async function* gen() {
+          for (const c of chunks) {
+            if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
+            yield c;
+          }
+        })(),
+      }) as never,
   };
   return createStreamBasedAiConnector({
     env,
@@ -113,10 +138,11 @@ export function aiMockEnv(): RendererEnv {
   return {
     fetcher: (async () => ({ status: 0, data: null })) as RendererEnv['fetcher'],
     notify: () => undefined,
-    stream: async () => ({
-      response: { status: 200, headers: {} },
-      chunks: (async function* empty() {})(),
-    }) as never,
+    stream: async () =>
+      ({
+        response: { status: 200, headers: {} },
+        chunks: (async function* empty() {})(),
+      }) as never,
   };
 }
 

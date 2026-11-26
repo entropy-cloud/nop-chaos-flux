@@ -7,7 +7,13 @@ export const containerRenderer = {
   component: (props: { regions: { body?: { render(): React.ReactNode } } }) => (
     <div>{props.regions.body?.render()}</div>
   ),
-  fields: [{ key: 'body', kind: 'region' as const, regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region' as const,
+      regionKey: 'body',
+    },
+  },
 };
 
 export const importedSummaryProbeRenderer = {
@@ -59,7 +65,13 @@ export const importedLocalStateHostRenderer = {
       </div>
     );
   },
-  fields: [{ key: 'body', kind: 'region' as const, regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region' as const,
+      regionKey: 'body',
+    },
+  },
 };
 
 export const detailViewLikeRenderer = {
@@ -88,7 +100,13 @@ export const detailViewLikeRenderer = {
       </div>
     );
   },
-  fields: [{ key: 'viewer', kind: 'region' as const, regionKey: 'viewer' }],
+  slots: {
+    viewer: {
+      key: 'viewer',
+      kind: 'region' as const,
+      regionKey: 'viewer',
+    },
+  },
 };
 
 export const asyncPublisherRenderer = {

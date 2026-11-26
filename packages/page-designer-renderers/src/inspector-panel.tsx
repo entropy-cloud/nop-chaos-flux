@@ -26,10 +26,14 @@ import {
 } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { BaseSchema, RendererDefinition } from '@nop-chaos/flux-core';
-import { resolveRendererAuthoringContract } from '@nop-chaos/flux-core';
+import { resolveRendererAuthoringContract, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import type { SessionNodeId } from '@nop-chaos/page-designer-core';
 import { buildInspectorSchema } from '@nop-chaos/page-designer-core';
-import { buildInspectorPanelModel, buildRawJsonText, type InspectorFieldModel } from './inspector-field-model.js';
+import {
+  buildInspectorPanelModel,
+  buildRawJsonText,
+  type InspectorFieldModel,
+} from './inspector-field-model.js';
 import type { PageDesignerControlAdapter } from './inspector-adapters.js';
 import { ActionsEditorPanel } from './actions-editor.js';
 import { DataBindingPanel } from './data-binding-panel.js';
@@ -85,7 +89,12 @@ function InspectorField(props: {
     return (
       <div className="space-y-1" data-inspector-field={field.name} data-inspector-readonly="true">
         <Label htmlFor={fieldId}>{field.label}</Label>
-        <Input id={fieldId} value={props.value === undefined || props.value === null ? '' : String(props.value)} readOnly disabled />
+        <Input
+          id={fieldId}
+          value={props.value === undefined || props.value === null ? '' : String(props.value)}
+          readOnly
+          disabled
+        />
       </div>
     );
   }
@@ -152,7 +161,10 @@ function InspectorField(props: {
           <Input
             id={fieldId}
             type="number"
-            value={numberDraft ?? (props.value === undefined || props.value === null ? '' : String(props.value))}
+            value={
+              numberDraft ??
+              (props.value === undefined || props.value === null ? '' : String(props.value))
+            }
             onChange={(event) => {
               setNumberDraft(event.target.value);
               callbacks.onFieldChange(parseNumberInput(event.target.value));
@@ -236,7 +248,11 @@ export function InspectorPanel(props: InspectorPanelProps) {
   const schema = useMemo(() => {
     if (!node || !definition) return null;
     const contract = resolveRendererAuthoringContract(definition);
-    return buildInspectorSchema(contract, { fieldRules: definition.fields, controlAdapters: props.controlAdapters });
+    // M1b Phase 1: fieldRules read through the dual-source 归一只读视图.
+    return buildInspectorSchema(contract, {
+      fieldRules: resolveExplicitFieldRules(definition),
+      controlAdapters: props.controlAdapters,
+    });
   }, [node, definition, props.controlAdapters]);
 
   const model = useMemo(
@@ -295,7 +311,10 @@ export function InspectorPanel(props: InspectorPanelProps) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-1" data-testid="page-designer-inspector">
+    <div
+      className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-1"
+      data-testid="page-designer-inspector"
+    >
       <div className="flex items-center justify-between gap-2">
         <Badge variant="outline">{model.rendererType}</Badge>
         <div className="flex items-center gap-1">
@@ -359,7 +378,9 @@ export function InspectorPanel(props: InspectorPanelProps) {
               }}
             />
             {field.description ? (
-              <p className="mt-1 text-[11px] text-[var(--nop-body-copy,#6b7280)]">{field.description}</p>
+              <p className="mt-1 text-[11px] text-[var(--nop-body-copy,#6b7280)]">
+                {field.description}
+              </p>
             ) : null}
           </div>
         ))

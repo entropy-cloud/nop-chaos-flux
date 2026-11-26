@@ -1,4 +1,10 @@
-import type { ActionSchema, BaseSchema, SchemaInput, SchemaObject, SchemaValue } from '@nop-chaos/flux-core';
+import type {
+  ActionSchema,
+  BaseSchema,
+  SchemaInput,
+  SchemaObject,
+  SchemaValue,
+} from '@nop-chaos/flux-core';
 
 export interface DiffFileMeta extends SchemaObject {
   /** 文件名（含路径） */
@@ -25,9 +31,9 @@ export interface DiffViewSchema extends BaseSchema {
   files?: DiffFileMeta[];
   /** 当前查看的文件索引，默认 0 */
   activeFileIndex?: number;
-  /** 语法高亮语言标识 */ 
+  /** 语法高亮语言标识 */
   language?: string;
-  /** 视图模式 split/unified，默认 split */  
+  /** 视图模式 split/unified，默认 split */
   viewType?: 'split' | 'unified';
   /** 是否显示行号 */
   showLineNumbers?: boolean;
@@ -37,6 +43,11 @@ export interface DiffViewSchema extends BaseSchema {
   defaultCollapsedLines?: number;
   /** 是否自动换行 */
   wrapLines?: boolean;
+  /** 声明 reaction 槽（接口补全 M1b Phase 2——renderer 反应通道键）。 */
+  toggleViewType?: boolean;
+  setViewType?: string;
+  expandAll?: boolean;
+  collapseAll?: boolean;
   onLineClick?: ActionSchema | ActionSchema[];
   onHunkExpand?: ActionSchema | ActionSchema[];
 }
@@ -175,7 +186,6 @@ export interface ImageSchema extends BaseSchema {
   /** 加载失败回调（触发后显示回退占位） */
   onLoadError?: ActionSchema | ActionSchema[];
 }
-
 
 export interface ImageCompareSchema extends BaseSchema {
   type: 'image-compare';

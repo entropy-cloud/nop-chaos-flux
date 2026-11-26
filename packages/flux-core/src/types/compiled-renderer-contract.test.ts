@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { toCompiledRendererContract } from './compiled-renderer-contract.js';
+import type { RendererDefinition } from '../index.js';
 
 
-function buttonDefinition() {
+function buttonDefinition(): RendererDefinition {
   return {
     type: 'button' as const,
     scopePolicy: 'inherit' as const,
     actionScopePolicy: 'inherit' as const,
     componentRegistryPolicy: 'inherit' as const,
-    fields: [{ name: 'label', kind: 'static' }] as never,
+    slots: {
+      label: { key: 'label', kind: 'prop', shape: { kind: 'string' } },
+    },
     validationDefaults: { validateWhenHidden: false } as never,
-    compilation: { staticCapable: true } as never,
+    compilation: { artifacts: [] } as never,
     wrap: true,
     frameRootTag: 'label' as const,
     frameWrap: 'label' as const,
@@ -18,23 +21,14 @@ function buttonDefinition() {
   };
 }
 
-describe('toCompiledRendererContract', () => {
+describe('toCompiledRendererContract (M1b-slimmed face)', () => {
   it('materializes exactly the contract key set — no more, no fewer', () => {
     const contract = toCompiledRendererContract(buttonDefinition());
     expect(Object.keys(contract).sort()).toEqual(
       [
         'actionScopePolicy',
-        'compilation',
         'componentRegistryPolicy',
-        'fields',
-        'frameRootTag',
-        'frameWrap',
-        'scopePolicy',
-        'staticCapable',
-        'type',
         'validation',
-        'validationDefaults',
-        'wrap',
       ].sort(),
     );
   });
@@ -47,28 +41,21 @@ describe('toCompiledRendererContract', () => {
     expect(Object.keys(contract)).not.toContain('definition');
   });
 
-  it('derives every Pick channel plus type/definition/validation onto the runtime object', () => {
+  it('keeps the policy members and the definition reference (read via component.definition.X at runtime)', () => {
     const definition = buttonDefinition();
     const contract = toCompiledRendererContract(definition);
-    expect(contract.type).toBe('button');
-    expect(contract.definition).toBe(definition);
-    expect(contract.scopePolicy).toBe('inherit');
     expect(contract.actionScopePolicy).toBe('inherit');
     expect(contract.componentRegistryPolicy).toBe('inherit');
-    expect(contract.fields).toBe(definition.fields);
-    expect(contract.validationDefaults).toBe(definition.validationDefaults);
-    expect(contract.compilation).toBe(definition.compilation);
-    expect(contract.wrap).toBe(true);
-    expect(contract.frameRootTag).toBe('label');
-    expect(contract.frameWrap).toBe('label');
-    expect(contract.staticCapable).toBe(true);
+    expect(contract.definition).toBe(definition);
+    expect(contract.definition.type).toBe('button');
+    expect(contract.definition.scopePolicy).toBe('inherit');
+    expect(contract.definition.wrap).toBe(true);
   });
 
   it('copies channels by reference (no cloning — compiler relies on identity)', () => {
     const definition = buttonDefinition();
     const contract = toCompiledRendererContract(definition);
-    expect(contract.fields).toBe(definition.fields);
-    expect(contract.compilation).toBe(definition.compilation);
+    expect(contract.validation).toBe(definition.validation);
     expect(contract.definition).toBe(definition);
   });
 
@@ -90,11 +77,24 @@ describe('toCompiledRendererContract', () => {
     const contract = toCompiledRendererContract({
       type: 'button',
     });
-    expect(contract.scopePolicy).toBeUndefined();
-    expect(contract.wrap).toBeUndefined();
-    expect(contract.frameRootTag).toBeUndefined();
-    expect(contract.staticCapable).toBeUndefined();
-    expect(contract.type).toBe('button');
+    expect(contract.actionScopePolicy).toBeUndefined();
+    expect(contract.componentRegistryPolicy).toBeUndefined();
+    expect(contract.validation).toBeUndefined();
+  });
+
+  it('does not re-materialize the deleted zero-reader Pick copies (M1b Phase 3 瘦身)', () => {
+    const definition = buttonDefinition();
+    const contract = toCompiledRendererContract(definition);
+    expect('type' in contract).toBe(false);
+    expect('scopePolicy' in contract).toBe(false);
+    expect('fields' in contract).toBe(false);
+    expect('slots' in contract).toBe(false);
+    expect('validationDefaults' in contract).toBe(false);
+    expect('compilation' in contract).toBe(false);
+    expect('wrap' in contract).toBe(false);
+    expect('frameRootTag' in contract).toBe(false);
+    expect('frameWrap' in contract).toBe(false);
+    expect('staticCapable' in contract).toBe(false);
   });
 
   it('does not leak non-contract shape members (rendererClass / hostContract stay off the face)', () => {

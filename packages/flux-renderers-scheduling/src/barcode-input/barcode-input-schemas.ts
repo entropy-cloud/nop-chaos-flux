@@ -1,4 +1,4 @@
-import type { SchemaFieldRule, ValidationRule } from '@nop-chaos/flux-core';
+import type { ValidationRule, Slot } from '@nop-chaos/flux-core';
 import type { BarcodeInputSchema } from './barcode-input.types.js';
 
 /**
@@ -21,8 +21,10 @@ export function createBarcodeInputFieldValidation(): {
     collectRules(schema) {
       const rules: ValidationRule[] = [];
       if (schema.required) rules.push({ kind: 'required' });
-      if (typeof schema.minLength === 'number') rules.push({ kind: 'minLength', value: schema.minLength });
-      if (typeof schema.maxLength === 'number') rules.push({ kind: 'maxLength', value: schema.maxLength });
+      if (typeof schema.minLength === 'number')
+        rules.push({ kind: 'minLength', value: schema.minLength });
+      if (typeof schema.maxLength === 'number')
+        rules.push({ kind: 'maxLength', value: schema.maxLength });
       if (schema.pattern) rules.push({ kind: 'pattern', value: schema.pattern });
       if (schema.validate?.action) {
         rules.push({
@@ -37,35 +39,135 @@ export function createBarcodeInputFieldValidation(): {
   };
 }
 
-const formFieldRules: SchemaFieldRule[] = [
-  { key: 'name', kind: 'prop' },
-  { key: 'label', kind: 'prop' },
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'required', kind: 'prop', valueType: 'boolean' },
-  { key: 'disabled', kind: 'prop', valueType: 'boolean' },
-  { key: 'readOnly', kind: 'prop', valueType: 'boolean' },
-  { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-  { key: 'trimContents', kind: 'prop', valueType: 'boolean' },
-  { key: 'minLength', kind: 'prop' },
-  { key: 'maxLength', kind: 'prop' },
-  { key: 'pattern', kind: 'prop' },
-  { key: 'validate', kind: 'prop' },
-];
+const formFieldRules: Record<string, Slot> = {
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  required: {
+    key: 'required',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  readOnly: {
+    key: 'readOnly',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  clearable: {
+    key: 'clearable',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  trimContents: {
+    key: 'trimContents',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  minLength: {
+    key: 'minLength',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxLength: {
+    key: 'maxLength',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  pattern: {
+    key: 'pattern',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  validate: {
+    key: 'validate',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  name: {
+    key: 'name',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  label: {
+    key: 'label',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  disabled: {
+    key: 'disabled',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+};
 
-export const barcodeInputFieldRules: SchemaFieldRule[] = [
+export const barcodeInputFieldRules: Record<string, Slot> = {
   ...formFieldRules,
-  { key: 'formats', kind: 'prop' },
-  { key: 'continuousScan', kind: 'prop', valueType: 'boolean' },
-  { key: 'scanButton', kind: 'prop', valueType: 'boolean' },
-  { key: 'scanInterval', kind: 'prop' },
-  { key: 'batchMode', kind: 'prop', valueType: 'boolean' },
-  { key: 'torchButton', kind: 'prop', valueType: 'boolean' },
-  { key: 'wasmUrl', kind: 'prop' },
-  { key: 'scanButtonClassName', kind: 'prop' },
-  { key: 'autoSubmit', kind: 'prop', valueType: 'boolean' },
-  { key: 'scanOnFocus', kind: 'prop', valueType: 'boolean' },
-  { key: 'onMount', kind: 'event' },
-  { key: 'onUnmount', kind: 'event' },
-  { key: 'onScan', kind: 'event' },
-  { key: 'onScanError', kind: 'event' },
-];
+  formats: {
+    key: 'formats',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  continuousScan: {
+    key: 'continuousScan',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  scanButton: {
+    key: 'scanButton',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  scanInterval: {
+    key: 'scanInterval',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  batchMode: {
+    key: 'batchMode',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  torchButton: {
+    key: 'torchButton',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  wasmUrl: {
+    key: 'wasmUrl',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  scanButtonClassName: {
+    key: 'scanButtonClassName',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  autoSubmit: {
+    key: 'autoSubmit',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  scanOnFocus: {
+    key: 'scanOnFocus',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  onScan: {
+    key: 'onScan',
+    kind: 'event',
+  },
+  onScanError: {
+    key: 'onScanError',
+    kind: 'event',
+  },
+  onMount: {
+    key: 'onMount',
+    kind: 'event',
+  },
+  onUnmount: {
+    key: 'onUnmount',
+    kind: 'event',
+  },
+};

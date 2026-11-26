@@ -1,40 +1,80 @@
 import type { RendererDefinition } from './types/renderer-definition-types.js';
 import type { ValueShape } from './value-shape.js';
-import type {
-  RendererEventContract,
-  RendererPropContract,
-} from './types/renderer-definition-types.js';
+import { resolveDefinitionSlots } from './renderer-definition-slots.js';
 
 /**
- * Contract view over a renderer's `fields` entries (RM-3 plan 605; RM-4 plan
- * 606 removed the former `propContracts` record — the inline `contract` on
- * `kind: 'prop'` entries is the single source).
+ * Prop-contract view (M1b Phase 3): the tooling face over a renderer's prop
+ * slots — the former prop-contract record re-homed as a local view type
+ * derived from slots (RM-3 plan 605 / RM-4 plan 606 lineage; the inline
+ * `contract` envelope and the `fields` array are deleted).
+ */
+export interface PropContractView {
+  shape: ValueShape;
+  displayName: string;
+  description?: string;
+  editorType?: string;
+  defaultValue?: unknown;
+  required?: boolean;
+}
+
+/**
+ * Event-contract view (M1b Phase 3): the tooling face over a renderer's
+ * event slots — the former event-contract record re-homed as a local view
+ * type derived from slots (RM-5 plan 607 lineage).
+ */
+export interface EventContractView {
+  displayName: string;
+  description?: string;
+  payload?: ValueShape;
+}
+
+/**
+ * Contract view over a renderer's slot declarations. Slot-form prop
+ * membership is judged by `authoring` presence (never by `shape ≠ unknown`,
+ * which would pull the ~90 shape-only props into the view); the four carrier
+ * kinds (`region`/`reaction`/`raw`/`meta`) surface their uploaded alternate
+ * prop-form contract (`shape` ∨ `authoring` present); `event` and
+ * `schema-def` never enter the prop view. `required` is read from the prop
+ * slot's own `required` member (the M1b Phase 3 落位定案 — one axis, one
+ * member; not an authoring member).
  */
 export function resolveRendererPropContracts(
   renderer: RendererDefinition,
-): Readonly<Record<string, RendererPropContract>> {
-  const contracts: Record<string, RendererPropContract> = {};
+): Readonly<Record<string, PropContractView>> {
+  const contracts: Record<string, PropContractView> = {};
 
-  for (const field of renderer.fields ?? []) {
-    if (field.kind !== 'prop' || !field.key) {
+  for (const slot of resolveDefinitionSlots(renderer)) {
+    if (!slot.key || slot.key in contracts) {
       continue;
     }
-    // Union carrier (RM-5): prop contracts must carry `shape` (plan 605
-    // adjudication); event-entry contracts are shapeless and never surface
-    // in the prop view.
-    if (!field.contract || !('shape' in field.contract)) {
+    if (slot.kind === 'event' || slot.kind === 'schema-def') {
       continue;
     }
-    if (field.key in contracts) {
+    if (slot.kind === 'prop') {
+      if (!slot.authoring) {
+        continue;
+      }
+      contracts[slot.key] = {
+        shape: slot.shape ?? { kind: 'unknown' },
+        displayName: slot.authoring.displayName ?? slot.key,
+        description: slot.authoring.description,
+        editorType: slot.authoring.editorType,
+        defaultValue: slot.authoring.defaultValue,
+        required: slot.required,
+      };
       continue;
     }
-    contracts[field.key] = {
-      shape: field.contract.shape,
-      displayName: field.contract.displayName ?? field.key,
-      description: field.contract.description,
-      editorType: field.contract.editorType,
-      defaultValue: field.contract.defaultValue,
-      required: field.contract.required,
+    // Carrier kinds: the alternate prop-form contract metadata uploaded by
+    // the duplicate-key merge rule (compile kind stays the carrier's).
+    if (!slot.shape && !slot.authoring) {
+      continue;
+    }
+    contracts[slot.key] = {
+      shape: slot.shape ?? { kind: 'unknown' },
+      displayName: slot.authoring?.displayName ?? slot.key,
+      description: slot.authoring?.description,
+      editorType: slot.authoring?.editorType,
+      defaultValue: slot.authoring?.defaultValue,
     };
   }
 
@@ -42,25 +82,28 @@ export function resolveRendererPropContracts(
 }
 
 /**
- * Event-contract view over a renderer's `fields` entries (RM-5, plan 607):
- * entries with `kind: 'event'` and an inline `contract` surface their
- * `payload` / `displayName` / `description` as `RendererEventContract`s.
- * Entries without a contract are classified events with no authoring
- * metadata and do not appear in the view.
+ * Event-contract view over a renderer's slot declarations (RM-5, plan 607
+ * lineage): `kind: 'event'` slots carrying contract metadata surface their
+ * `payload` / `displayName` / `description` as `EventContractView`s. Slots
+ * without any metadata are classified events with no authoring metadata and
+ * do not appear in the view.
  */
 export function resolveRendererEventContracts(
   renderer: RendererDefinition,
-): Readonly<Record<string, RendererEventContract>> {
-  const events: Record<string, RendererEventContract> = {};
+): Readonly<Record<string, EventContractView>> {
+  const events: Record<string, EventContractView> = {};
 
-  for (const field of renderer.fields ?? []) {
-    if (field.kind !== 'event' || !field.key || !field.contract) {
+  for (const slot of resolveDefinitionSlots(renderer)) {
+    if (slot.kind !== 'event' || !slot.key || slot.key in events) {
       continue;
     }
-    events[field.key] = {
-      displayName: field.contract.displayName ?? field.key,
-      description: field.contract.description,
-      payload: field.contract.payload,
+    if (!slot.payload && !slot.authoring) {
+      continue;
+    }
+    events[slot.key] = {
+      displayName: slot.authoring?.displayName ?? slot.key,
+      description: slot.authoring?.description,
+      payload: slot.payload,
     };
   }
 

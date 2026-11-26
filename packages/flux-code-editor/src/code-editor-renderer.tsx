@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AssertTrue,
   CapabilityBinding,
-  RendererCapabilityContract,
+  CapabilityContract,
   RendererDefinition,
-  SchemaFieldRule,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
-import { resolveRendererSlotContent, useRenderScope , bindComponent} from '@nop-chaos/flux-react';
+import { resolveRendererSlotContent, useRenderScope, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-import { formFieldChromeRules } from '@nop-chaos/flux-renderers-form';
+import { formFieldChromeSlots } from '@nop-chaos/flux-renderers-form';
 /* Adjudication 01-06: cross-package coupling code-editor→form for formFieldChromeRules. Minimal scope (1 function). Accept-and-annotate: extraction to shared package not warranted until a 3rd consumer appears. */
 import { cn } from '@nop-chaos/ui';
 import { Maximize2Icon, XIcon } from 'lucide-react';
@@ -18,8 +18,14 @@ import { ToolbarButton } from './code-editor-renderer/toolbar-button.js';
 import type { CodeEditorRendererProps } from './code-editor-renderer/shared.js';
 import { ColorizeView } from './code-editor-renderer/colorize.js';
 import { useCodeEditorBinding } from './code-editor-renderer/use-code-editor-binding.js';
-import { SUPPORTED_METHODS, useCodeEditorHandle } from './code-editor-renderer/use-code-editor-handle.js';
-import { useSQLEditorSlots, hasSQLToolbarFlags } from './code-editor-renderer/sql-editor-assembly.js';
+import {
+  SUPPORTED_METHODS,
+  useCodeEditorHandle,
+} from './code-editor-renderer/use-code-editor-handle.js';
+import {
+  useSQLEditorSlots,
+  hasSQLToolbarFlags,
+} from './code-editor-renderer/sql-editor-assembly.js';
 import { createBaseExtensions } from './extensions/base.js';
 import {
   useResolvedFunctions,
@@ -33,11 +39,7 @@ import type {
   ExpressionEditorConfig,
   SQLEditorConfig,
 } from './types.js';
-import {
-  getDefaultAutoHeight,
-  getDefaultHeight,
-  getDefaultLineNumbers,
-} from './types.js';
+import { getDefaultAutoHeight, getDefaultHeight, getDefaultLineNumbers } from './types.js';
 import { useCodeMirror } from './use-code-mirror.js';
 import { useMergeView } from './use-merge-view.js';
 
@@ -57,214 +59,226 @@ function sanitizeSqlConfig(value: unknown): SQLEditorConfig | undefined {
   return value && typeof value === 'object' ? (value as SQLEditorConfig) : undefined;
 }
 
-export const codeEditorFieldRules: SchemaFieldRule[] = [
-  { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
-  ...formFieldChromeRules,
-  {
+export const codeEditorFieldRules: Record<string, Slot> = {
+  ...formFieldChromeSlots,
+  value: {
     key: 'value',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    authoring: {
       displayName: 'Value',
       description: 'Initial or controlled editor text value.',
       editorType: 'textarea',
     },
   },
-  {
+  diffValue: {
     key: 'diffValue',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    authoring: {
       displayName: 'Diff Value',
       description:
         'Original text for side-by-side diff rendering. When set, the editor switches to a two-pane MergeView (left = diffValue, right = value).',
       editorType: 'textarea',
     },
   },
-  {
+  colorize: {
     key: 'colorize',
     kind: 'prop',
-    valueType: 'boolean',
-    contract: {
-      shape: { kind: 'boolean' },
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Colorize',
       description:
         'When true (and diffValue is not set), render the value as a read-only statically-highlighted <pre> without instantiating an EditorView. Orthogonal to readOnly.',
       editorType: 'boolean',
     },
   },
-  {
+  language: {
     key: 'language',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    required: true,
+    authoring: {
       displayName: 'Language',
       description: 'Code editor language mode.',
       editorType: 'select',
-      required: true,
     },
   },
-  {
+  mode: {
     key: 'mode',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    authoring: {
       displayName: 'Mode',
       description: 'Optional editor mode override such as template mode.',
       editorType: 'text',
     },
   },
-  {
+  placeholder: {
     key: 'placeholder',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    authoring: {
       displayName: 'Placeholder',
       description: 'Placeholder shown when the editor is empty.',
       editorType: 'text',
     },
   },
-  { key: 'readOnly', kind: 'prop', valueType: 'boolean' },
-  { key: 'required', kind: 'prop', valueType: 'boolean' },
-  {
+  readOnly: {
+    key: 'readOnly',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  required: {
+    key: 'required',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  expressionConfig: {
     key: 'expressionConfig',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'object', fields: {} },
+    shape: { kind: 'object', fields: {} },
+    authoring: {
       displayName: 'Expression Config',
       description: 'Expression-mode variables, functions, and lint settings.',
       editorType: 'object',
     },
   },
-  {
+  sqlConfig: {
     key: 'sqlConfig',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'object', fields: {} },
+    shape: { kind: 'object', fields: {} },
+    authoring: {
       displayName: 'SQL Config',
       description: 'SQL-mode tables, dialect, snippets, variables, and preview settings.',
       editorType: 'object',
     },
   },
-  {
+  editorTheme: {
     key: 'editorTheme',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    authoring: {
       displayName: 'Editor Theme',
       description: 'Editor color theme.',
       editorType: 'select',
     },
   },
-  {
+  lineNumbers: {
     key: 'lineNumbers',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'boolean' },
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Line Numbers',
       description: 'Whether to show line numbers.',
       editorType: 'boolean',
     },
   },
-  {
+  folding: {
     key: 'folding',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'boolean' },
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Folding',
       description: 'Whether code folding affordances are enabled.',
       editorType: 'boolean',
     },
   },
-  {
+  autoHeight: {
     key: 'autoHeight',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'boolean' },
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Auto Height',
       description: 'Whether the editor grows with its content.',
       editorType: 'boolean',
     },
   },
-  {
+  allowFullscreen: {
     key: 'allowFullscreen',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'boolean' },
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Allow Fullscreen',
       description: 'Whether the editor exposes fullscreen controls.',
       editorType: 'boolean',
     },
   },
-  {
+  options: {
     key: 'options',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'object', fields: {} },
+    shape: { kind: 'object', fields: {} },
+    authoring: {
       displayName: 'Options',
       description: 'Additional editor options bag.',
       editorType: 'object',
     },
   },
-  {
+  height: {
     key: 'height',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'unknown' },
+    shape: { kind: 'unknown' },
+    authoring: {
       displayName: 'Height',
       description: 'Editor height.',
       editorType: 'text',
     },
   },
-  {
+  width: {
     key: 'width',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'unknown' },
+    shape: { kind: 'unknown' },
+    authoring: {
       displayName: 'Width',
       description: 'Editor width.',
       editorType: 'text',
     },
   },
-  {
+  onChange: {
     key: 'onChange',
     kind: 'event',
-    contract: {
+    payload: { kind: 'string' },
+    authoring: {
       displayName: 'Change',
       description: 'Runs when the editor value changes.',
-      payload: { kind: 'string' },
     },
   },
-  {
+  onFocus: {
     key: 'onFocus',
     kind: 'event',
-    contract: {
+    authoring: {
       displayName: 'Focus',
       description: 'Runs when the editor receives focus.',
     },
   },
-  {
+  onBlur: {
     key: 'onBlur',
     kind: 'event',
-    contract: {
+    authoring: {
       displayName: 'Blur',
       description: 'Runs when the editor loses focus.',
     },
   },
-  {
+  onEditorMount: {
     key: 'onEditorMount',
     kind: 'event',
-    contract: {
+    payload: {
+      kind: 'object',
+      fields: { editorId: { kind: 'string' } },
+    },
+    authoring: {
       displayName: 'Editor Mount',
       description:
         'Runs after the CodeMirror editor (or MergeView) is mounted. Payload: { editorId }. Use the `getEditorView` component handle for imperative access to the EditorView instance.',
-      payload: {
-        kind: 'object',
-        fields: { editorId: { kind: 'string' } },
-      },
     },
   },
-];
+  label: {
+    key: 'label',
+    kind: 'region',
+    regionKey: 'label',
+    valueFallback: true,
+  },
+};
 
 export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   const scope = useRenderScope();
@@ -333,18 +347,17 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   })();
 
   const extensions = createBaseExtensions({
-        language,
-        mode,
-        lineNumbers,
-        folding,
-        autoHeight,
-        editorTheme,
-        sqlDialect: sqlConfig?.dialect,
-        completionConfig,
-        lintConfig: language === 'expression' ? expressionConfig?.lint : undefined,
-        showFriendlyNames:
-          language === 'expression' ? expressionConfig?.showFriendlyNames : undefined,
-      });
+    language,
+    mode,
+    lineNumbers,
+    folding,
+    autoHeight,
+    editorTheme,
+    sqlDialect: sqlConfig?.dialect,
+    completionConfig,
+    lintConfig: language === 'expression' ? expressionConfig?.lint : undefined,
+    showFriendlyNames: language === 'expression' ? expressionConfig?.showFriendlyNames : undefined,
+  });
 
   const height = (props.props.height as number | string | undefined) ?? getDefaultHeight(language);
   const width = (props.props.width as number | string | undefined) ?? '100%';
@@ -422,8 +435,7 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   });
 
   const hasSQLToolbar = isSQL && hasSQLToolbarFlags(sqlConfig);
-  const showToolbar =
-    (allowFullscreen && !isFullscreen) || hasSQLToolbar;
+  const showToolbar = (allowFullscreen && !isFullscreen) || hasSQLToolbar;
 
   if (isColorizeMode) {
     return (
@@ -442,8 +454,7 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
           style={{
             margin: 0,
             padding: '8px 12px',
-            fontFamily:
-              "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
+            fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
             fontSize: '13px',
             lineHeight: 1.5,
             overflow: autoHeight ? undefined : 'auto',
@@ -523,14 +534,14 @@ const codeEditorCapabilityContracts = [
       'Return the underlying CodeMirror EditorView instance. Result is an unserializable EditorView reference (treat as opaque handle).',
     result: { kind: 'unknown' },
   },
-] as const satisfies readonly RendererCapabilityContract[];
+] as const satisfies readonly CapabilityContract[];
 
 export const codeEditorRendererDefinition: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'code-editor',
-    sourcePackage: '@nop-chaos/flux-code-editor',
+  sourcePackage: '@nop-chaos/flux-code-editor',
   componentCapabilityContracts: codeEditorCapabilityContracts,
-  fields: codeEditorFieldRules,
+  slots: codeEditorFieldRules,
   validation: {
     kind: 'field',
     valueKind: 'scalar',
@@ -548,7 +559,10 @@ export const codeEditorRendererDefinition: RendererDefinition = {
   wrap: true,
 };
 
-export const codeEditorRendererBinding: RendererBinding = bindComponent(codeEditorRendererDefinition, CodeEditorRenderer);
+export const codeEditorRendererBinding: RendererBinding = bindComponent(
+  codeEditorRendererDefinition,
+  CodeEditorRenderer,
+);
 
 type CodeEditorCapabilityId = (typeof codeEditorCapabilityContracts)[number]['id'];
 

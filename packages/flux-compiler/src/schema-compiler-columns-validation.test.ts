@@ -10,18 +10,40 @@ const arrayEditorRenderer: RendererDefinition = {
 };
 const inputNumberRenderer: RendererDefinition = {
   type: 'input-number',
-  fields: [
-    { key: 'name', kind: 'prop' },
-    { key: 'onChange', kind: 'event' },
-  ],
+  slots: {
+    onChange: {
+      key: 'onChange',
+      kind: 'event',
+    },
+  },
+  genericSlots: {
+    name: {
+      key: 'name',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 const pageRenderer: RendererDefinition = {
   type: 'page',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 const ec = createExpressionCompiler(createFormulaCompiler());
-const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(arrayEditorRenderer, () => null), bindComponent(inputNumberRenderer, () => null), bindComponent(pageRenderer, () => null)]));
+const registry = installBindings(
+  createRendererRegistry(),
+  toRendererBindings([
+    bindComponent(arrayEditorRenderer, () => null),
+    bindComponent(inputNumberRenderer, () => null),
+    bindComponent(pageRenderer, () => null),
+  ]),
+);
 
 describe('columns schema-array recursive validation', () => {
   it('reports diagnostics for column onEvent (AMIS event-map shape not recognized by flux)', () => {
@@ -45,9 +67,9 @@ describe('columns schema-array recursive validation', () => {
       options: { validation: { strictMode: true } },
     });
     expect(diagnostics.length).toBeGreaterThan(0);
-    expect(
-      diagnostics.some((d) => d.path.includes('columns') && d.path.includes('onEvent')),
-    ).toBe(true);
+    expect(diagnostics.some((d) => d.path.includes('columns') && d.path.includes('onEvent'))).toBe(
+      true,
+    );
   });
 
   it('accepts column onChange (renderer-declared event) with valid flux action', () => {

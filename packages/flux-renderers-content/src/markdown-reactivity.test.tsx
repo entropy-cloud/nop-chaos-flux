@@ -4,7 +4,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
@@ -14,29 +18,49 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-const textRenderer: RendererBindingInput  = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const buttonRenderer: RendererBindingInput  = {
+const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.({}, {})}>
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'label', kind: 'prop' }, { key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, ...contentRendererBindings]));
+  return createSchemaRenderer(
+    toRendererBindings([pageRenderer, textRenderer, buttonRenderer, ...contentRendererBindings]),
+  );
 }
 
 const formulaCompiler = createFormulaCompiler();
@@ -54,17 +78,19 @@ describe('MarkdownRenderer — scope reactivity (DD8)', () => {
     render(
       <SchemaRenderer
         schemaUrl="test://content/markdown-reactive"
-        schema={{
-          type: 'page',
-          body: [
-            { type: 'markdown', content: '${md}' },
-            {
-              type: 'button',
-              label: 'Update',
-              onClick: { action: 'setValue', args: { path: 'md', value: '## Updated Title' } },
-            },
-          ],
-        } as any}
+        schema={
+          {
+            type: 'page',
+            body: [
+              { type: 'markdown', content: '${md}' },
+              {
+                type: 'button',
+                label: 'Update',
+                onClick: { action: 'setValue', args: { path: 'md', value: '## Updated Title' } },
+              },
+            ],
+          } as any
+        }
         data={{ md: '## Original Title' }}
         env={env}
         formulaCompiler={formulaCompiler}
@@ -72,13 +98,17 @@ describe('MarkdownRenderer — scope reactivity (DD8)', () => {
     );
 
     await waitFor(() => {
-      expect(document.querySelector('[data-slot="markdown"] h2')?.textContent).toBe('Original Title');
+      expect(document.querySelector('[data-slot="markdown"] h2')?.textContent).toBe(
+        'Original Title',
+      );
     });
 
     fireEvent.click(screen.getByText('Update'));
 
     await waitFor(() => {
-      expect(document.querySelector('[data-slot="markdown"] h2')?.textContent).toBe('Updated Title');
+      expect(document.querySelector('[data-slot="markdown"] h2')?.textContent).toBe(
+        'Updated Title',
+      );
     });
   });
 });

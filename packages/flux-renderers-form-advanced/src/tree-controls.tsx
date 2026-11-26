@@ -3,9 +3,25 @@ import type { RendererComponentProps, RendererDefinition } from '@nop-chaos/flux
 import { useInputComponentHandle, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
-import { Button, Popover, PopoverContent, PopoverTrigger, Sheet, SheetContent, SheetHeader, SheetTitle, cn, useIsMobile } from '@nop-chaos/ui';
+import {
+  Button,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  cn,
+  useIsMobile,
+} from '@nop-chaos/ui';
 import { ChevronsUpDownIcon, XIcon } from 'lucide-react';
-import { createFieldValidation, formFieldRules, validateInputFieldSchema } from '@nop-chaos/flux-renderers-form';
+import {
+  createFieldValidation,
+  formFieldSlots,
+  formFieldGenericSlots,
+  validateInputFieldSchema,
+} from '@nop-chaos/flux-renderers-form';
 import type { InputTreeSchema, TreeSelectSchema } from '@nop-chaos/flux-renderers-form';
 import { useTreeControlPipeline } from './tree-control-pipeline.js';
 import { useTreeSelectController } from './tree-control-controllers.js';
@@ -38,10 +54,7 @@ function InputTreeRenderer(props: RendererComponentProps<InputTreeSchema>) {
   const hasSelection = multiple
     ? Array.isArray(value) && value.length > 0
     : value !== undefined && value !== null && value !== '';
-  if (
-    !lazyEnabled &&
-    baseOptions.some((opt) => opt.deferChildren === true)
-  ) {
+  if (!lazyEnabled && baseOptions.some((opt) => opt.deferChildren === true)) {
     console.warn(
       '[input-tree] Node has deferChildren=true but no childrenSource declared. ' +
         'Lazy children will not load; node degrades to no children.',
@@ -56,7 +69,8 @@ function InputTreeRenderer(props: RendererComponentProps<InputTreeSchema>) {
     type: 'input-tree',
     cid: props.meta.cid,
     methods: TREE_METHODS,
-    getFocusTarget: () => rootRef.current?.querySelector<HTMLElement>('input, button, [tabindex]') ?? rootRef.current,
+    getFocusTarget: () =>
+      rootRef.current?.querySelector<HTMLElement>('input, button, [tabindex]') ?? rootRef.current,
     isInteractive: () => presentation.interactive,
     isVisible: () => props.meta.visible !== false,
     clearValue: () => handlers.onChange(multiple ? [] : undefined),
@@ -265,129 +279,268 @@ function TreeSelectRenderer(props: RendererComponentProps<TreeSelectSchema>) {
   );
 }
 
-export const treeControlRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'input-tree',
-    displayName: 'Input Tree',
-    category: 'Form Advanced',
-    sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-    fields: [
-      ...formFieldRules,
-      { key: 'options', kind: 'prop', allowSource: true, sourceStateKey: 'optionsSourceState' },
-      { key: 'optionsSourceState', kind: 'prop' },
-      { key: 'treeMode', kind: 'prop' },
-      { key: 'childrenKey', kind: 'prop' },
-      { key: 'labelField', kind: 'prop' },
-      { key: 'valueField', kind: 'prop' },
-      { key: 'cascade', kind: 'prop', valueType: 'boolean' },
-      { key: 'searchable', kind: 'prop', valueType: 'boolean' },
-      { key: 'onlyLeaf', kind: 'prop', valueType: 'boolean' },
-      { key: 'showPathLabel', kind: 'prop', valueType: 'boolean' },
-      { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-      { key: 'virtualThreshold', kind: 'prop' },
-      {
-        key: 'childrenSource',
-        kind: 'prop',
-        contract: {
+export const treeControlRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'input-tree',
+      displayName: 'Input Tree',
+      category: 'Form Advanced',
+      sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
+      slots: {
+        ...formFieldSlots,
+        options: {
+          key: 'options',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          allowSource: true,
+          sourceStateKey: 'optionsSourceState',
+        },
+        optionsSourceState: {
+          key: 'optionsSourceState',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        treeMode: {
+          key: 'treeMode',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        childrenKey: {
+          key: 'childrenKey',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        labelField: {
+          key: 'labelField',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        valueField: {
+          key: 'valueField',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        cascade: {
+          key: 'cascade',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        searchable: {
+          key: 'searchable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        onlyLeaf: {
+          key: 'onlyLeaf',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        showPathLabel: {
+          key: 'showPathLabel',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        clearable: {
+          key: 'clearable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        virtualThreshold: {
+          key: 'virtualThreshold',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        childrenSource: {
+          key: 'childrenSource',
+          kind: 'prop',
           shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-          displayName: 'Children Source',
-          description:
-            'On-demand lazy child source descriptor (ActionSchema). Template-preserved; ${expandedNodeValue} evaluated at dispatch.',
+          authoring: {
+            displayName: 'Children Source',
+            description:
+              'On-demand lazy child source descriptor (ActionSchema). Template-preserved; ${expandedNodeValue} evaluated at dispatch.',
+          },
+        },
+        searchSource: {
+          key: 'searchSource',
+          kind: 'prop',
+          shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
+          authoring: {
+            displayName: 'Search Source',
+            description:
+              'On-demand remote search action descriptor (ActionSchema). Template-preserved; ${searchQuery} evaluated at dispatch.',
+          },
+        },
+        enableNodePath: {
+          key: 'enableNodePath',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        pathSeparator: {
+          key: 'pathSeparator',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        placeholder: {
+          key: 'placeholder',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
       },
-      {
-        key: 'searchSource',
-        kind: 'prop',
-        contract: {
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: [
+        {
+          id: 'clear',
+          displayName: 'Clear',
+          description: 'Clear the tree selection (multi-select to [], single-select to undefined).',
+        },
+        {
+          id: 'focus',
+          displayName: 'Focus',
+          description: 'Focus the tree control.',
+        },
+      ],
+      wrap: true,
+      frameRootTag: 'div',
+    },
+    InputTreeRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'tree-select',
+      displayName: 'Tree Select',
+      category: 'Form Advanced',
+      sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
+      slots: {
+        ...formFieldSlots,
+        options: {
+          key: 'options',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          allowSource: true,
+          sourceStateKey: 'optionsSourceState',
+        },
+        optionsSourceState: {
+          key: 'optionsSourceState',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        treeMode: {
+          key: 'treeMode',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        childrenKey: {
+          key: 'childrenKey',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        labelField: {
+          key: 'labelField',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        valueField: {
+          key: 'valueField',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        cascade: {
+          key: 'cascade',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        searchable: {
+          key: 'searchable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        onlyLeaf: {
+          key: 'onlyLeaf',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        showPathLabel: {
+          key: 'showPathLabel',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        clearable: {
+          key: 'clearable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        placeholder: {
+          key: 'placeholder',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        virtualThreshold: {
+          key: 'virtualThreshold',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        childrenSource: {
+          key: 'childrenSource',
+          kind: 'prop',
           shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-          displayName: 'Search Source',
-          description:
-            'On-demand remote search action descriptor (ActionSchema). Template-preserved; ${searchQuery} evaluated at dispatch.',
+          authoring: {
+            displayName: 'Children Source',
+            description:
+              'On-demand lazy child source descriptor (ActionSchema). Template-preserved; ${expandedNodeValue} evaluated at dispatch.',
+          },
+        },
+        searchSource: {
+          key: 'searchSource',
+          kind: 'prop',
+          shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
+          authoring: {
+            displayName: 'Search Source',
+            description:
+              'On-demand remote search action descriptor (ActionSchema). Template-preserved; ${searchQuery} evaluated at dispatch.',
+          },
+        },
+        enableNodePath: {
+          key: 'enableNodePath',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        pathSeparator: {
+          key: 'pathSeparator',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
       },
-      { key: 'enableNodePath', kind: 'prop', valueType: 'boolean' },
-      { key: 'pathSeparator', kind: 'prop' },
-      { key: 'placeholder', kind: 'prop' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: [
-      {
-        id: 'clear',
-        displayName: 'Clear',
-        description: 'Clear the tree selection (multi-select to [], single-select to undefined).',
+      genericSlots: {
+        ...formFieldGenericSlots,
       },
-      {
-        id: 'focus',
-        displayName: 'Focus',
-        description: 'Focus the tree control.',
-      },
-    ],
-    wrap: true,
-    frameRootTag: 'div',
-    
-  }, InputTreeRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'tree-select',
-    displayName: 'Tree Select',
-    category: 'Form Advanced',
-    sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-    fields: [
-      ...formFieldRules,
-      { key: 'options', kind: 'prop', allowSource: true, sourceStateKey: 'optionsSourceState' },
-      { key: 'optionsSourceState', kind: 'prop' },
-      { key: 'treeMode', kind: 'prop' },
-      { key: 'childrenKey', kind: 'prop' },
-      { key: 'labelField', kind: 'prop' },
-      { key: 'valueField', kind: 'prop' },
-      { key: 'cascade', kind: 'prop', valueType: 'boolean' },
-      { key: 'searchable', kind: 'prop', valueType: 'boolean' },
-      { key: 'onlyLeaf', kind: 'prop', valueType: 'boolean' },
-      { key: 'showPathLabel', kind: 'prop', valueType: 'boolean' },
-      { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-      { key: 'placeholder', kind: 'prop' },
-      { key: 'virtualThreshold', kind: 'prop' },
-      {
-        key: 'childrenSource',
-        kind: 'prop',
-        contract: {
-          shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-          displayName: 'Children Source',
-          description:
-            'On-demand lazy child source descriptor (ActionSchema). Template-preserved; ${expandedNodeValue} evaluated at dispatch.',
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: [
+        {
+          id: 'clear',
+          displayName: 'Clear',
+          description: 'Clear the tree-select selection.',
         },
-      },
-      {
-        key: 'searchSource',
-        kind: 'prop',
-        contract: {
-          shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-          displayName: 'Search Source',
-          description:
-            'On-demand remote search action descriptor (ActionSchema). Template-preserved; ${searchQuery} evaluated at dispatch.',
+        {
+          id: 'focus',
+          displayName: 'Focus',
+          description: 'Focus the tree-select trigger.',
         },
-      },
-      { key: 'enableNodePath', kind: 'prop', valueType: 'boolean' },
-      { key: 'pathSeparator', kind: 'prop' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: [
-      {
-        id: 'clear',
-        displayName: 'Clear',
-        description: 'Clear the tree-select selection.',
-      },
-      {
-        id: 'focus',
-        displayName: 'Focus',
-        description: 'Focus the tree-select trigger.',
-      },
-    ],
-    wrap: true,
-    
-  }, TreeSelectRenderer),
+      ],
+      wrap: true,
+    },
+    TreeSelectRenderer,
+  ),
 ];
 
-export const treeControlRendererDefinitions: RendererDefinition[] = treeControlRendererBindings.map((binding) => binding.definition);
+export const treeControlRendererDefinitions: RendererDefinition[] = treeControlRendererBindings.map(
+  (binding) => binding.definition,
+);

@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { createRendererRegistry, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import { registerFormAdvancedRenderers } from '../index.js';
 import type { InputTableSchema } from '../composite-field/composite-schemas.js';
 
@@ -44,7 +44,7 @@ describe('RM-12 input-table itemKey unification', () => {
     const definition = registry.get('input-table');
     expect(definition, 'input-table registered').toBeDefined();
 
-    const fields = (definition as { fields?: Array<{ key: string; kind: string }> }).fields ?? [];
+    const fields = definition ? resolveExplicitFieldRules(definition) : [];
     const keys = fields.map((field) => field.key);
     expect(keys).toContain('itemKey');
     expect(keys).not.toContain('rowKey');

@@ -14,9 +14,12 @@ describe('schema-compiler regions', () => {
 
   it('rejects any $-prefixed nested fieldRules region param name through the unified pipeline', () => {
     const tabsFixture: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'tabs-fixture',
-      fields: [{ key: 'items', kind: 'prop', contract: {
+      slots: {
+        items: {
+          key: 'items',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -30,13 +33,20 @@ describe('schema-compiler regions', () => {
               },
             },
           },
-          displayName: 'Items',
-        } }],
+          authoring: { displayName: 'Items' },
+        },
+      },
     };
     const textRenderer: RendererDefinition = {
       type: 'text',
     };
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(tabsFixture, () => null), bindComponent(textRenderer, () => null)]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([
+        bindComponent(tabsFixture, () => null),
+        bindComponent(textRenderer, () => null),
+      ]),
+    );
     const compiler = createSchemaCompiler({
       registry,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),

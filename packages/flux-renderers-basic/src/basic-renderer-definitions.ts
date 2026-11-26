@@ -1,17 +1,14 @@
-import type { RendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { BadgeRenderer } from './badge.js';
 import { ButtonRenderer } from './button.js';
 import { ContainerRenderer } from './container.js';
-import { DynamicRenderer } from './dynamic-renderer.js';
 import { FlexRenderer } from './flex.js';
 import { FragmentRenderer } from './fragment.js';
 import { IconRenderer } from './icon.js';
 import { KeyboardRenderer } from './keyboard.js';
 import { LoopRenderer } from './loop.js';
 import { PageRenderer } from './page.js';
-import { ReactionRenderer } from './reaction.js';
 import { RecurseRenderer } from './recurse.js';
-import { ScopeDebugRenderer } from './scope-debug.js';
 import { tabsRendererBinding } from './tabs-renderer-definition.js';
 import { TextRenderer } from './text.js';
 import {
@@ -20,6 +17,7 @@ import {
   drawerRendererBinding,
 } from './surface-renderer-definitions.js';
 import { bindComponent } from '@nop-chaos/flux-react';
+import { auxRendererBindings } from './aux-renderer-definitions.js';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import {
   badgeContracts,
@@ -28,84 +26,117 @@ import {
   iconContracts,
   textContracts,
 } from './basic-renderer-contracts.js';
+import type { KeyboardSchema } from './schemas.js';
+import type { BadgeSchema } from './schemas.js';
+import type { IconSchema } from './schemas.js';
+import type { ButtonSchema } from './schemas.js';
+import type { TextSchema } from './schemas.js';
+import type { FlexSchema } from './schemas.js';
+import type { RecurseSchema } from './schemas.js';
+import type { LoopSchema } from './schemas.js';
+import type { FragmentSchema } from './schemas.js';
+import type { ContainerSchema } from './schemas.js';
+import type { PageSchema } from './schemas.js';
 
-export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'page',
-    displayName: 'Page',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'page', body: [] },
-        injectedLocals: {
-      $page: {
-        kind: 'injected-local',
+export const basicRendererBindings: RendererBinding[] = [
+  ...auxRendererBindings,
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'page',
+      displayName: 'Page',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'page', body: [] },
+      injectedLocals: {
+        $page: {
+          kind: 'injected-local',
+        },
       },
-    },
-    fields: [
-      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'header', kind: 'region', regionKey: 'header' },
-      { key: 'footer', kind: 'region', regionKey: 'footer' },
-      { key: 'aside', kind: 'region', regionKey: 'aside' },
-      { key: 'extra', kind: 'region', regionKey: 'extra' },
-      {
-        key: 'breadcrumb',
-        kind: 'prop',
-        contract: {
+      slots: {
+        body: { key: 'body', kind: 'region', regionKey: 'body' },
+        header: { key: 'header', kind: 'region', regionKey: 'header' },
+        footer: { key: 'footer', kind: 'region', regionKey: 'footer' },
+        aside: { key: 'aside', kind: 'region', regionKey: 'aside' },
+        extra: { key: 'extra', kind: 'region', regionKey: 'extra' },
+        breadcrumb: {
+          key: 'breadcrumb',
+          kind: 'prop',
           shape: { kind: 'array', item: { kind: 'unknown' } },
-          displayName: 'Breadcrumb',
-          description:
-            'Page-header breadcrumb entries ({ label, href? }); accepts an array or an expression resolving to one. Rendered above the title row; malformed entries are skipped.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Breadcrumb',
+            description:
+              'Page-header breadcrumb entries ({ label, href? }); accepts an array or an expression resolving to one. Rendered above the title row; malformed entries are skipped.',
+            editorType: 'expression',
+          },
         },
+        data: { key: 'data', kind: 'prop', shape: { kind: 'unknown' } },
+        subTitle: { key: 'subTitle', kind: 'prop', shape: { kind: 'unknown' } },
+        remark: { key: 'remark', kind: 'prop', shape: { kind: 'unknown' } },
+        asidePosition: { key: 'asidePosition', kind: 'prop', shape: { kind: 'unknown' } },
+        asideResizable: { key: 'asideResizable', kind: 'prop', shape: { kind: 'boolean' } },
+        asideMinWidth: { key: 'asideMinWidth', kind: 'prop', shape: { kind: 'unknown' } },
+        asideMaxWidth: { key: 'asideMaxWidth', kind: 'prop', shape: { kind: 'unknown' } },
+        asideSticky: { key: 'asideSticky', kind: 'prop', shape: { kind: 'boolean' } },
+        modalContainer: { key: 'modalContainer', kind: 'prop', shape: { kind: 'unknown' } },
+        statusPath: { key: 'statusPath', kind: 'prop', shape: { kind: 'unknown' } },
+        asideClassName: { key: 'asideClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        bodyClassName: { key: 'bodyClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        headerClassName: { key: 'headerClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        footerClassName: { key: 'footerClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        toolbarClassName: { key: 'toolbarClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        footerFixed: { key: 'footerFixed', kind: 'prop', shape: { kind: 'boolean' } },
+      } satisfies Record<SlotKey<PageSchema>, Slot>,
+      genericSlots: {
+        title: { key: 'title', kind: 'region', regionKey: 'title', valueFallback: true },
       },
-      { key: 'data', kind: 'prop' },
-      { key: 'subTitle', kind: 'prop' },
-      { key: 'remark', kind: 'prop' },
-      { key: 'asidePosition', kind: 'prop' },
-      { key: 'asideResizable', kind: 'prop', valueType: 'boolean' },
-      { key: 'asideMinWidth', kind: 'prop' },
-      { key: 'asideMaxWidth', kind: 'prop' },
-      { key: 'asideSticky', kind: 'prop', valueType: 'boolean' },
-      { key: 'modalContainer', kind: 'prop' },
-      { key: 'statusPath', kind: 'prop' },
-      { key: 'asideClassName', kind: 'prop' },
-      { key: 'bodyClassName', kind: 'prop' },
-      { key: 'headerClassName', kind: 'prop' },
-      { key: 'footerClassName', kind: 'prop' },
-      { key: 'toolbarClassName', kind: 'prop' },
-      { key: 'footerFixed', kind: 'prop', valueType: 'boolean' },
-    ],
-    validationDefaults: {
-      collectDescendantValidation: true,
+      validationDefaults: {
+        collectDescendantValidation: true,
+      },
     },
-  }, PageRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'container',
-    displayName: 'Container',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'container', body: [] },
-        fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'header', kind: 'region', regionKey: 'header' },
-      { key: 'footer', kind: 'region', regionKey: 'footer' },
-      { key: 'direction', kind: 'prop', contract: containerContracts.direction },
-      { key: 'wrap', kind: 'prop', valueType: 'boolean', contract: containerContracts.wrap },
-      { key: 'align', kind: 'prop', contract: containerContracts.align },
-      { key: 'gap', kind: 'prop' },
-      { key: 'responsiveDirection', kind: 'prop' },
-      { key: 'responsiveWrap', kind: 'prop' },
-      { key: 'bodyClassName', kind: 'prop' },
-      { key: 'headerClassName', kind: 'prop' },
-      { key: 'footerClassName', kind: 'prop' },
-      {
-        key: 'onClick',
-        kind: 'event',
-        contract: {
-          displayName: 'Click',
-          description: 'Runs when the container root is activated.',
+    PageRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'container',
+      displayName: 'Container',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'container', body: [] },
+      slots: {
+        body: { key: 'body', kind: 'region', regionKey: 'body' },
+        header: { key: 'header', kind: 'region', regionKey: 'header' },
+        footer: { key: 'footer', kind: 'region', regionKey: 'footer' },
+        direction: {
+          key: 'direction',
+          kind: 'prop',
+          ...containerContracts.direction,
+        },
+        wrap: {
+          key: 'wrap',
+          kind: 'prop',
+          ...containerContracts.wrap,
+        },
+        align: {
+          key: 'align',
+          kind: 'prop',
+          ...containerContracts.align,
+        },
+        gap: { key: 'gap', kind: 'prop', shape: { kind: 'unknown' } },
+        responsiveDirection: {
+          key: 'responsiveDirection',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        responsiveWrap: { key: 'responsiveWrap', kind: 'prop', shape: { kind: 'unknown' } },
+        bodyClassName: { key: 'bodyClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        headerClassName: { key: 'headerClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        footerClassName: { key: 'footerClassName', kind: 'prop', shape: { kind: 'unknown' } },
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -116,81 +147,133 @@ export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknow
             },
             optional: ['nativeEvent', 'currentTarget', 'target'],
           },
+          authoring: {
+            displayName: 'Click',
+            description: 'Runs when the container root is activated.',
+          },
         },
-      },
-    ],
-    staticCapable: true,
-  }, ContainerRenderer),
-  bindComponent({
-    type: 'fragment',
-    displayName: 'Fragment',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'fragment', body: [] },
-        fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'data', kind: 'prop' },
-      { key: 'isolate', kind: 'prop' },
-    ],
-    staticCapable: true,
-  }, FragmentRenderer),
-  bindComponent({
-    type: 'loop',
-    displayName: 'Loop',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'loop', body: [] },
-        fields: [
-      { key: 'empty', kind: 'region', regionKey: 'empty' },
-      { key: 'items', kind: 'prop' },
-      { key: 'itemName', kind: 'prop' },
-      { key: 'indexName', kind: 'prop' },
-      { key: 'keyName', kind: 'prop' },
-      { key: 'itemData', kind: 'prop', lazyEval: true, params: ['item', 'index', 'key'] },
-      { key: 'keyBy', kind: 'prop' },
-      { key: 'body', kind: 'region', params: ['item', 'index'] },
-    ],
-  }, LoopRenderer),
-  bindComponent({
-    type: 'recurse',
-    displayName: 'Recurse',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'recurse', items: [] },
-        fields: [
-      { key: 'items', kind: 'prop' },
-      { key: 'itemName', kind: 'prop' },
-      { key: 'indexName', kind: 'prop' },
-      { key: 'keyName', kind: 'prop' },
-      { key: 'itemData', kind: 'prop', lazyEval: true, params: ['item', 'index', 'key'] },
-      { key: 'keyBy', kind: 'prop' },
-      { key: 'maxDepth', kind: 'prop' },
-    ],
-  }, RecurseRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'flex',
-    displayName: 'Flex',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'flex', body: [] },
-        fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'items', kind: 'region', regionKey: 'items' },
-      { key: 'direction', kind: 'prop', contract: flexContracts.direction },
-      { key: 'wrap', kind: 'prop', valueType: 'boolean', contract: flexContracts.wrap },
-      { key: 'align', kind: 'prop', contract: flexContracts.align },
-      { key: 'justify', kind: 'prop', contract: flexContracts.justify },
-      { key: 'alignContent', kind: 'prop', contract: flexContracts.alignContent },
-      { key: 'gap', kind: 'prop' },
-      { key: 'responsiveDirection', kind: 'prop' },
-      { key: 'responsiveWrap', kind: 'prop' },
-      {
-        key: 'onClick',
-        kind: 'event',
-        contract: {
-          displayName: 'Click',
-          description: 'Runs when the flex root is activated.',
+      } satisfies Record<SlotKey<ContainerSchema>, Slot>,
+      staticCapable: true,
+    },
+    ContainerRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'fragment',
+      displayName: 'Fragment',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'fragment', body: [] },
+      slots: {
+        body: { key: 'body', kind: 'region', regionKey: 'body' },
+        data: { key: 'data', kind: 'prop', shape: { kind: 'unknown' } },
+        isolate: { key: 'isolate', kind: 'prop', shape: { kind: 'unknown' } },
+      } satisfies Record<SlotKey<FragmentSchema>, Slot>,
+      staticCapable: true,
+    },
+    FragmentRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'loop',
+      displayName: 'Loop',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'loop', body: [] },
+      slots: {
+        empty: { key: 'empty', kind: 'region', regionKey: 'empty' },
+        items: { key: 'items', kind: 'prop', shape: { kind: 'unknown' } },
+        itemName: { key: 'itemName', kind: 'prop', shape: { kind: 'unknown' } },
+        indexName: { key: 'indexName', kind: 'prop', shape: { kind: 'unknown' } },
+        keyName: { key: 'keyName', kind: 'prop', shape: { kind: 'unknown' } },
+        itemData: {
+          key: 'itemData',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          lazyEval: true,
+          params: ['item', 'index', 'key'],
+        },
+        keyBy: { key: 'keyBy', kind: 'prop', shape: { kind: 'unknown' } },
+        body: {
+          key: 'body',
+          kind: 'region',
+          params: ['item', 'index'],
+        },
+      } satisfies Record<SlotKey<LoopSchema>, Slot>,
+    },
+    LoopRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'recurse',
+      displayName: 'Recurse',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'recurse', items: [] },
+      slots: {
+        items: { key: 'items', kind: 'prop', shape: { kind: 'unknown' } },
+        itemName: { key: 'itemName', kind: 'prop', shape: { kind: 'unknown' } },
+        indexName: { key: 'indexName', kind: 'prop', shape: { kind: 'unknown' } },
+        keyName: { key: 'keyName', kind: 'prop', shape: { kind: 'unknown' } },
+        itemData: {
+          key: 'itemData',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          lazyEval: true,
+          params: ['item', 'index', 'key'],
+        },
+        keyBy: { key: 'keyBy', kind: 'prop', shape: { kind: 'unknown' } },
+        maxDepth: { key: 'maxDepth', kind: 'prop', shape: { kind: 'unknown' } },
+      } satisfies Record<SlotKey<RecurseSchema>, Slot>,
+    },
+    RecurseRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'flex',
+      displayName: 'Flex',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'flex', body: [] },
+      slots: {
+        body: { key: 'body', kind: 'region', regionKey: 'body' },
+        items: { key: 'items', kind: 'region', regionKey: 'items' },
+        direction: {
+          key: 'direction',
+          kind: 'prop',
+          ...flexContracts.direction,
+        },
+        wrap: {
+          key: 'wrap',
+          kind: 'prop',
+          ...flexContracts.wrap,
+        },
+        align: {
+          key: 'align',
+          kind: 'prop',
+          ...flexContracts.align,
+        },
+        justify: {
+          key: 'justify',
+          kind: 'prop',
+          ...flexContracts.justify,
+        },
+        alignContent: {
+          key: 'alignContent',
+          kind: 'prop',
+          ...flexContracts.alignContent,
+        },
+        gap: { key: 'gap', kind: 'prop', shape: { kind: 'unknown' } },
+        responsiveDirection: {
+          key: 'responsiveDirection',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        responsiveWrap: { key: 'responsiveWrap', kind: 'prop', shape: { kind: 'unknown' } },
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -201,64 +284,76 @@ export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknow
             },
             optional: ['nativeEvent', 'currentTarget', 'target'],
           },
+          authoring: {
+            displayName: 'Click',
+            description: 'Runs when the flex root is activated.',
+          },
         },
-      },
-    ],
-    staticCapable: true,
-  }, FlexRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'text',
-    displayName: 'Text',
-    category: 'content',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'text', text: 'Text' },
-        fields: [
-      { key: 'name', kind: 'prop' },
-      { key: 'text', kind: 'prop', allowSource: true },
-      { key: 'body', kind: 'prop' },
-      { key: 'tag', kind: 'prop', contract: textContracts.tag },
-      { key: 'copyable', kind: 'prop', valueType: 'boolean', contract: textContracts.copyable },
-      { key: 'maxLine', kind: 'prop' },
-      { key: 'maxLineToggle', kind: 'prop', valueType: 'boolean', contract: textContracts.maxLineToggle },
-      { key: 'label', kind: 'prop' },
-      { key: 'required', kind: 'meta', valueType: 'boolean' },
-      { key: 'readOnly', kind: 'meta', valueType: 'boolean' },
-    ],
-    staticCapable: true,
-  }, TextRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'button',
-    displayName: 'Button',
-    category: 'actions',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'button', label: 'Button' },
-    rendererClass: 'instance-renderer',
-    rendererTraits: ['trigger'],
-        componentCapabilityContracts: [
-      {
-        id: 'focus',
-        displayName: 'Focus',
-        description: 'Focus the button element.',
-      },
-    ],
-    fields: [
-      {
-        key: 'label',
-        kind: 'prop',
-        contract: {
-          shape: { kind: 'string' },
-          displayName: 'Label',
-          description: 'Button text content.',
-          editorType: 'text',
-          defaultValue: 'Button',
+      } satisfies Record<SlotKey<FlexSchema>, Slot>,
+      staticCapable: true,
+    },
+    FlexRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'text',
+      displayName: 'Text',
+      category: 'content',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'text', text: 'Text' },
+      slots: {
+        text: { key: 'text', kind: 'prop', shape: { kind: 'unknown' }, allowSource: true },
+        body: { key: 'body', kind: 'prop', shape: { kind: 'unknown' } },
+        tag: {
+          key: 'tag',
+          kind: 'prop',
+          ...textContracts.tag,
         },
+        copyable: {
+          key: 'copyable',
+          kind: 'prop',
+          ...textContracts.copyable,
+        },
+        maxLine: { key: 'maxLine', kind: 'prop', shape: { kind: 'unknown' } },
+        maxLineToggle: {
+          key: 'maxLineToggle',
+          kind: 'prop',
+          ...textContracts.maxLineToggle,
+        },
+        required: { key: 'required', kind: 'meta' },
+        readOnly: { key: 'readOnly', kind: 'meta' },
+      } satisfies Record<SlotKey<TextSchema>, Slot>,
+      genericSlots: {
+        name: { key: 'name', kind: 'prop', shape: { kind: 'unknown' } },
+        label: { key: 'label', kind: 'prop', shape: { kind: 'unknown' } },
       },
-      {
-        key: 'variant',
-        kind: 'prop',
-        contract: {
+      staticCapable: true,
+    },
+    TextRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'button',
+      displayName: 'Button',
+      category: 'actions',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'button', label: 'Button' },
+      rendererClass: 'instance-renderer',
+      rendererTraits: ['trigger'],
+      componentCapabilityContracts: [
+        {
+          id: 'focus',
+          displayName: 'Focus',
+          description: 'Focus the button element.',
+        },
+      ],
+      slots: {
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -277,15 +372,15 @@ export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknow
               { kind: 'literal', value: 'dark' },
             ],
           },
-          displayName: 'Variant',
-          editorType: 'select',
-          defaultValue: 'default',
+          authoring: {
+            displayName: 'Variant',
+            editorType: 'select',
+            defaultValue: 'default',
+          },
         },
-      },
-      {
-        key: 'size',
-        kind: 'prop',
-        contract: {
+        size: {
+          key: 'size',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -299,30 +394,26 @@ export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknow
               { kind: 'literal', value: 'icon-lg' },
             ],
           },
-          displayName: 'Size',
-          editorType: 'select',
-          defaultValue: 'default',
+          authoring: {
+            displayName: 'Size',
+            editorType: 'select',
+            defaultValue: 'default',
+          },
         },
-      },
-      { key: 'disabled', kind: 'meta' },
-      {
-        key: 'loading',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        loading: {
+          key: 'loading',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Loading',
-          description:
-            'Shows a spinner and forces disabled. Accepts an expression string (subsumes amis loadingOn).',
-          editorType: 'switch',
+          authoring: {
+            displayName: 'Loading',
+            description:
+              'Shows a spinner and forces disabled. Accepts an expression string (subsumes amis loadingOn).',
+            editorType: 'switch',
+          },
         },
-      },
-      {
-        key: 'onClick',
-        kind: 'event',
-        contract: {
-          displayName: 'Click',
-          description: 'Runs when the user activates the button.',
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -333,246 +424,185 @@ export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknow
             },
             optional: ['nativeEvent', 'currentTarget', 'target'],
           },
+          authoring: {
+            displayName: 'Click',
+            description: 'Runs when the user activates the button.',
+          },
         },
-      },
-      {
-        key: 'icon',
-        kind: 'prop',
-        contract: {
+        icon: {
+          key: 'icon',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Icon',
-          description: 'Lucide icon name rendered before the label.',
-          editorType: 'text',
+          authoring: {
+            displayName: 'Icon',
+            description: 'Lucide icon name rendered before the label.',
+            editorType: 'text',
+          },
         },
-      },
-      {
-        key: 'rightIcon',
-        kind: 'prop',
-        contract: {
+        rightIcon: {
+          key: 'rightIcon',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Right Icon',
-          description: 'Lucide icon name rendered after the label.',
-          editorType: 'text',
+          authoring: {
+            displayName: 'Right Icon',
+            description: 'Lucide icon name rendered after the label.',
+            editorType: 'text',
+          },
         },
-      },
-      {
-        key: 'tooltip',
-        kind: 'prop',
-        contract: {
+        tooltip: {
+          key: 'tooltip',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Tooltip',
-          description: 'Hover tooltip text shown when the button is enabled.',
-          editorType: 'text',
+          authoring: {
+            displayName: 'Tooltip',
+            description: 'Hover tooltip text shown when the button is enabled.',
+            editorType: 'text',
+          },
         },
-      },
-      {
-        key: 'disabledTip',
-        kind: 'prop',
-        contract: {
+        disabledTip: {
+          key: 'disabledTip',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Disabled Tip',
-          description: 'Tooltip text shown when the button is disabled (overrides tooltip).',
-          editorType: 'text',
+          authoring: {
+            displayName: 'Disabled Tip',
+            description: 'Tooltip text shown when the button is disabled (overrides tooltip).',
+            editorType: 'text',
+          },
         },
-      },
-      { key: 'tooltipPlacement', kind: 'prop' },
-      { key: 'countDown', kind: 'prop' },
-      { key: 'countDownTpl', kind: 'prop' },
-      { key: 'countDownStorage', kind: 'prop' },
-      { key: 'href', kind: 'prop' },
-      { key: 'target', kind: 'prop' },
-      { key: 'rel', kind: 'prop' },
-      {
-        key: 'block',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        tooltipPlacement: { key: 'tooltipPlacement', kind: 'prop', shape: { kind: 'unknown' } },
+        countDown: { key: 'countDown', kind: 'prop', shape: { kind: 'unknown' } },
+        countDownTpl: { key: 'countDownTpl', kind: 'prop', shape: { kind: 'unknown' } },
+        countDownStorage: { key: 'countDownStorage', kind: 'prop', shape: { kind: 'unknown' } },
+        href: { key: 'href', kind: 'prop', shape: { kind: 'unknown' } },
+        target: { key: 'target', kind: 'prop', shape: { kind: 'unknown' } },
+        rel: { key: 'rel', kind: 'prop', shape: { kind: 'unknown' } },
+        block: {
+          key: 'block',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Block',
-          description: 'Renders the button at full width.',
-          editorType: 'switch',
+          authoring: {
+            displayName: 'Block',
+            description: 'Renders the button at full width.',
+            editorType: 'switch',
+          },
         },
-      },
-      {
-        key: 'active',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        active: {
+          key: 'active',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Active',
-          description: 'Toggle/pressed state. Adds data-active and aria-pressed.',
-          editorType: 'switch',
+          authoring: {
+            displayName: 'Active',
+            description: 'Toggle/pressed state. Adds data-active and aria-pressed.',
+            editorType: 'switch',
+          },
         },
-      },
-      {
-        key: 'disabled',
-        kind: 'prop',
-        contract: {
+      } satisfies Record<SlotKey<ButtonSchema>, Slot>,
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
+          shape: { kind: 'string' },
+          authoring: {
+            displayName: 'Label',
+            description: 'Button text content.',
+            editorType: 'text',
+            defaultValue: 'Button',
+          },
+        },
+        disabled: {
+          key: 'disabled',
+          kind: 'meta',
           shape: { kind: 'boolean' },
-          displayName: 'Disabled',
-          description: 'Disables user interaction when true.',
-          editorType: 'switch',
+          authoring: {
+            displayName: 'Disabled',
+            description: 'Disables user interaction when true.',
+            editorType: 'switch',
+          },
         },
       },
-    ],
-  }, ButtonRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'icon',
-    displayName: 'Icon',
-    category: 'content',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'icon', icon: 'star' },
-        fields: [
-      { key: 'icon', kind: 'prop', contract: iconContracts.icon },
-      { key: 'size', kind: 'prop', contract: iconContracts.size },
-      { key: 'color', kind: 'prop' },
-    ],
-    staticCapable: true,
-  }, IconRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'badge',
-    displayName: 'Badge',
-    category: 'content',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'badge', text: 'Badge' },
-        fields: [
-      { key: 'text', kind: 'prop' },
-      { key: 'level', kind: 'prop', contract: badgeContracts.level },
-    ],
-    staticCapable: true,
-  }, BadgeRenderer),
-  bindComponent({
-    type: 'scope-debug',
-    displayName: 'Scope Debug',
-    category: 'advanced',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'scope-debug', title: 'Scope Debug', defaultExpand: false },
-        fields: [
-      { key: 'title', kind: 'prop' },
-      { key: 'defaultExpand', kind: 'prop' },
-      { key: 'dataPaths', kind: 'prop' },
-    ],
-  }, ScopeDebugRenderer),
-  bindComponent({
-    type: 'dynamic-renderer',
-    displayName: 'Dynamic Renderer',
-    category: 'advanced',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'dynamic-renderer', autoLoad: true },
-        schemaValidator({ schema, emit }) {
-      const loadAction = schema.loadAction;
-      if (loadAction === undefined) {
-        return;
-      }
-
-      if (!loadAction || typeof loadAction !== 'object' || Array.isArray(loadAction)) {
-        emit({
-          code: 'invalid-action-shape',
-          path: '/loadAction',
-          message: 'Action entries must be objects.',
-        });
-        return;
-      }
-
-      const action = loadAction as Record<string, unknown>;
-      if (typeof action.action !== 'string' || action.action.length === 0) {
-        emit({
-          code: 'invalid-action-shape',
-          path: '/loadAction/action',
-          message: 'Action objects require a non-empty action field.',
-        });
-      }
-
-      if (
-        action.args !== undefined &&
-        (!action.args || typeof action.args !== 'object' || Array.isArray(action.args))
-      ) {
-        emit({
-          code: 'invalid-action-shape',
-          path: '/loadAction/args',
-          message: 'Action args must be an object when provided.',
-        });
-      }
     },
-    componentCapabilityContracts: [
-      {
-        id: 'refresh',
-        displayName: 'Refresh',
-        description:
-          'Re-evaluate loadAction and reload the dynamic schema. Aborts any in-flight request and returns {ok:true} on success or {ok:false, error} when loadAction is missing or evaluation throws.',
-      },
-    ],
-    fields: [
-      // NOTE: `loadAction` is intentionally NOT declared as `kind:'event'`. It is a
-      // prop whose `${}` templates the compiler pre-compiles into the node's
-      // propsProgram (compile-once). The renderer consumes the reactively-resolved
-      // value from `props.props.loadAction` and dispatches it itself (with a custom
-      // AbortSignal + reload change-detection). Declaring it as an event would be a
-      // "lying contract" (compiles an unused RendererEventHandler) and would hide
-      // the resolved-action change-detection the renderer relies on for reload
-      // reactivity. Its shape is validated by the schemaValidator above.
-      { key: 'loadAction', kind: 'prop' },
-      { key: 'autoLoad', kind: 'prop', valueType: 'boolean' },
-      { key: 'body', kind: 'region', regionKey: 'body' },
-    ],
-  }, DynamicRenderer),
-  bindComponent({
-    type: 'reaction',
-    displayName: 'Reaction',
-    category: 'logic',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'reaction', watch: '', actions: [] },
-        compilation: {
-      artifacts: ['reaction'],
+    ButtonRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'icon',
+      displayName: 'Icon',
+      category: 'content',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'icon', icon: 'star' },
+      slots: {
+        icon: {
+          key: 'icon',
+          kind: 'prop',
+          ...iconContracts.icon,
+        },
+        size: {
+          key: 'size',
+          kind: 'prop',
+          ...iconContracts.size,
+        },
+        color: { key: 'color', kind: 'prop', shape: { kind: 'unknown' } },
+      } satisfies Record<SlotKey<IconSchema>, Slot>,
+      staticCapable: true,
     },
-    fields: [
-      { key: 'watch', kind: 'prop' },
-      { key: 'when', kind: 'prop' },
-      { key: 'dependsOn', kind: 'prop' },
-      { key: 'immediate', kind: 'prop' },
-      { key: 'debounce', kind: 'prop' },
-      { key: 'once', kind: 'prop' },
-      { key: 'actions', kind: 'prop' },
-    ],
-  }, ReactionRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'keyboard',
-    displayName: 'Keyboard',
-    category: 'logic',
-    sourcePackage: '@nop-chaos/flux-renderers-basic',
-    defaultSchema: { type: 'keyboard', bindings: [] },
-        fields: [
-      {
-        key: 'bindings',
-        kind: 'prop',
-        contract: {
+    IconRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'badge',
+      displayName: 'Badge',
+      category: 'content',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'badge', text: 'Badge' },
+      slots: {
+        text: { key: 'text', kind: 'prop', shape: { kind: 'unknown' } },
+        level: {
+          key: 'level',
+          kind: 'prop',
+          ...badgeContracts.level,
+        },
+      } satisfies Record<SlotKey<BadgeSchema>, Slot>,
+      staticCapable: true,
+    },
+    BadgeRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'keyboard',
+      displayName: 'Keyboard',
+      category: 'logic',
+      sourcePackage: '@nop-chaos/flux-renderers-basic',
+      defaultSchema: { type: 'keyboard', bindings: [] },
+      slots: {
+        bindings: {
+          key: 'bindings',
+          kind: 'prop',
           shape: { kind: 'array', item: { kind: 'unknown' } },
-          displayName: 'Bindings',
-          description:
-            'Keyboard bindings: `keys` (single combo "mod+shift+s" or space-separated chord "g o"), optional `when` (raw expression, no ${}), `allowInInput` (default false), `preventDefault` (default true), `action` (static dispatch track).',
-          editorType: 'object-array',
+          authoring: {
+            displayName: 'Bindings',
+            description:
+              'Keyboard bindings: `keys` (single combo "mod+shift+s" or space-separated chord "g o"), optional `when` (raw expression, no ${}), `allowInInput` (default false), `preventDefault` (default true), `action` (static dispatch track).',
+            editorType: 'object-array',
+          },
         },
-      },
-      {
-        key: 'chordTimeout',
-        kind: 'prop',
-        contract: {
+        chordTimeout: {
+          key: 'chordTimeout',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Chord Timeout',
-          description:
-            'Chord window in ms. A token after the first must arrive within this window to continue a sequence; on timeout the buffer resets (falling back to a complete prefix binding when one exists). Default 1000.',
-          editorType: 'number',
+          authoring: {
+            displayName: 'Chord Timeout',
+            description:
+              'Chord window in ms. A token after the first must arrive within this window to continue a sequence; on timeout the buffer resets (falling back to a complete prefix binding when one exists). Default 1000.',
+            editorType: 'number',
+          },
         },
-      },
-      {
-        key: 'onTrigger',
-        kind: 'event',
-        contract: {
-          displayName: 'Trigger',
-          description: 'Runs on every binding hit, after the static action track.',
+        onTrigger: {
+          key: 'onTrigger',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -582,14 +612,21 @@ export const basicRendererBindings: RendererBinding[] = [  bindComponent({unknow
             },
             optional: ['nativeEvent'],
           },
+          authoring: {
+            displayName: 'Trigger',
+            description: 'Runs on every binding hit, after the static action track.',
+          },
         },
-      },
-    ],
-  }, KeyboardRenderer),
-dialogRendererBinding,
-drawerRendererBinding,
-commandPaletteRendererBinding,
-tabsRendererBinding,
+      } satisfies Record<SlotKey<KeyboardSchema>, Slot>,
+    },
+    KeyboardRenderer,
+  ),
+  dialogRendererBinding,
+  drawerRendererBinding,
+  commandPaletteRendererBinding,
+  tabsRendererBinding,
 ];
 
-export const basicRendererDefinitions: RendererDefinition[] = basicRendererBindings.map((binding) => binding.definition);
+export const basicRendererDefinitions: RendererDefinition[] = basicRendererBindings.map(
+  (binding) => binding.definition,
+);

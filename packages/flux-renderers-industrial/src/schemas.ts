@@ -1,7 +1,11 @@
 import type { ActionSchema, BaseSchema, SchemaInput, SchemaObject } from '@nop-chaos/flux-core';
 import type { ScadaConfig } from './serialization/config-types.js';
 
-export type { ScadaConfig, ScadaSymbolNode, ScadaPointDeclaration } from './serialization/config-types.js';
+export type {
+  ScadaConfig,
+  ScadaSymbolNode,
+  ScadaPointDeclaration,
+} from './serialization/config-types.js';
 
 /**
  * `scada-canvas` renderer schema（契约：`docs/components/industrial-hmi/design-renderer.md` §4.1）。
@@ -10,6 +14,20 @@ export type { ScadaConfig, ScadaSymbolNode, ScadaPointDeclaration } from './seri
  * `parseScadaConfig`/`validateScadaConfig` 收紧为 `ScadaConfig` 结构。
  */
 export interface ScadaCanvasSchema extends BaseSchema {
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onReady?: ActionSchema | ActionSchema[];
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onError?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onSymbolHover?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onSymbolDblClick?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onSymbolClick?: ActionSchema | ActionSchema[];
+
   type: 'scada-canvas';
   /** 组态 JSON：内嵌字符串（JSON 文本）或对象（已解析）；支持表达式绑定（source-enabled） */
   config: string | (ScadaConfig & SchemaObject);

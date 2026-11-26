@@ -64,13 +64,17 @@ describe('controller inspector advanced DOM and registry lookup', () => {
                       : undefined;
                   },
                 },
-                fields: [
-                  { key: 'config', kind: 'prop', contract: {
-                    displayName: 'Config',
+                slots: {
+                  config: {
+                    key: 'config',
+                    kind: 'prop',
                     shape: { kind: 'object' },
                     required: true,
-                  } },
-                  ],
+                    authoring: {
+                      displayName: 'Config',
+                    },
+                  },
+                },
               }
             : undefined,
         ),
@@ -88,11 +92,16 @@ describe('controller inspector advanced DOM and registry lookup', () => {
         editableProps: {
           config: expect.objectContaining({ displayName: 'Config', required: true }),
         },
-        hostManifest: expect.objectContaining({ family: 'designer', version: '1.0' }),
-        hostProjection: expect.objectContaining({
-          fields: expect.objectContaining({ activeNode: expect.any(Object) }),
+        hostManifest: expect.objectContaining({
+          family: 'designer',
+          version: '1.0',
+          projection: expect.objectContaining({
+            fields: expect.objectContaining({ activeNode: expect.any(Object) }),
+          }),
+          capabilities: expect.objectContaining({
+            methods: expect.objectContaining({ addNode: expect.any(Object) }),
+          }),
         }),
-        hostActions: expect.objectContaining({ addNode: expect.any(Object) }),
       },
     });
   });
@@ -316,7 +325,9 @@ describe('controller inspector advanced DOM and registry lookup', () => {
     ctrl.setComponentRegistry({
       id: 'reg-tree-missing',
       getDebugSnapshot: () => ({
-        handles: [{ cid: 902, id: 'node-902', name: 'missingRootNode', type: 'page', mounted: true }],
+        handles: [
+          { cid: 902, id: 'node-902', name: 'missingRootNode', type: 'page', mounted: true },
+        ],
       }),
       getHandleDebugData: () => ({ rendererType: 'page' }),
     } as never);

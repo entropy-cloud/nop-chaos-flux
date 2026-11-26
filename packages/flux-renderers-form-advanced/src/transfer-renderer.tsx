@@ -5,17 +5,28 @@ import type {
   RendererComponentProps,
   RendererDefinition,
   ValidationRule,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
 import { getIn } from '@nop-chaos/flux-core';
-import { useCurrentForm, useCurrentFormState, useRenderScope, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import {
+  useCurrentForm,
+  useCurrentFormState,
+  useRenderScope,
+  useScopeSelector,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Checkbox, Label, cn, Input, Empty } from '@nop-chaos/ui';
 import { ChevronLeftIcon, ChevronRightIcon, SearchIcon } from 'lucide-react';
 import type { TransferSchema } from './composite-field/composite-schemas.js';
 import { normalizeOptions, type NormalizedOption } from './option-normalize.js';
-import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFieldPresentation,
+} from '@nop-chaos/flux-renderers-form';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
 
 interface SelectedEntry {
@@ -550,66 +561,66 @@ function TransferPane(props: TransferPaneProps) {
           >
             {paneVirtualRows
               ? (paneVirtualRows as Array<{ index: number; start: number }>).map((entry) => {
-              const index = entry.index;
-              const option = props.options[index]!;
-              const isChecked = props.checked.has(option.value);
-              const isActive = activeVisible && index === activeIndex;
-              return (
-                <li
-                  key={String(option.value)}
-                  ref={paneVirtualizer.measureElement}
-                  data-index={index}
-                  aria-disabled={option.disabled || undefined}
-                  data-active={isActive ? 'true' : undefined}
-                  className={cn('absolute inset-x-1', isActive && 'rounded bg-accent')}
-                  style={{ transform: `translateY(${entry.start}px)` }}
-                >
-                  <Label
-                    className={cn(
-                      'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-normal hover:bg-accent',
-                      props.interactionDisabled && 'cursor-not-allowed opacity-60',
-                    )}
-                  >
-                    <Checkbox
-                      checked={isChecked}
-                      disabled={props.interactionDisabled || option.disabled}
-                      onCheckedChange={() => props.onToggle(option.value)}
-                      data-slot={`transfer-option-${props.kind}`}
-                      aria-label={option.label}
-                    />
-                    <span className="truncate">{option.label}</span>
-                  </Label>
-                </li>
-              );
-              })
+                  const index = entry.index;
+                  const option = props.options[index]!;
+                  const isChecked = props.checked.has(option.value);
+                  const isActive = activeVisible && index === activeIndex;
+                  return (
+                    <li
+                      key={String(option.value)}
+                      ref={paneVirtualizer.measureElement}
+                      data-index={index}
+                      aria-disabled={option.disabled || undefined}
+                      data-active={isActive ? 'true' : undefined}
+                      className={cn('absolute inset-x-1', isActive && 'rounded bg-accent')}
+                      style={{ transform: `translateY(${entry.start}px)` }}
+                    >
+                      <Label
+                        className={cn(
+                          'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-normal hover:bg-accent',
+                          props.interactionDisabled && 'cursor-not-allowed opacity-60',
+                        )}
+                      >
+                        <Checkbox
+                          checked={isChecked}
+                          disabled={props.interactionDisabled || option.disabled}
+                          onCheckedChange={() => props.onToggle(option.value)}
+                          data-slot={`transfer-option-${props.kind}`}
+                          aria-label={option.label}
+                        />
+                        <span className="truncate">{option.label}</span>
+                      </Label>
+                    </li>
+                  );
+                })
               : props.options.map((option, index) => {
-              const isChecked = props.checked.has(option.value);
-              const isActive = activeVisible && index === activeIndex;
-              return (
-                <li
-                  key={String(option.value)}
-                  aria-disabled={option.disabled || undefined}
-                  data-active={isActive ? 'true' : undefined}
-                  className={cn(isActive && 'rounded bg-accent')}
-                >
-                  <Label
-                    className={cn(
-                      'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-normal hover:bg-accent',
-                      props.interactionDisabled && 'cursor-not-allowed opacity-60',
-                    )}
-                  >
-                    <Checkbox
-                      checked={isChecked}
-                      disabled={props.interactionDisabled || option.disabled}
-                      onCheckedChange={() => props.onToggle(option.value)}
-                      data-slot={`transfer-option-${props.kind}`}
-                      aria-label={option.label}
-                    />
-                    <span className="truncate">{option.label}</span>
-                  </Label>
-                </li>
-              );
-              })}
+                  const isChecked = props.checked.has(option.value);
+                  const isActive = activeVisible && index === activeIndex;
+                  return (
+                    <li
+                      key={String(option.value)}
+                      aria-disabled={option.disabled || undefined}
+                      data-active={isActive ? 'true' : undefined}
+                      className={cn(isActive && 'rounded bg-accent')}
+                    >
+                      <Label
+                        className={cn(
+                          'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-normal hover:bg-accent',
+                          props.interactionDisabled && 'cursor-not-allowed opacity-60',
+                        )}
+                      >
+                        <Checkbox
+                          checked={isChecked}
+                          disabled={props.interactionDisabled || option.disabled}
+                          onCheckedChange={() => props.onToggle(option.value)}
+                          data-slot={`transfer-option-${props.kind}`}
+                          aria-label={option.label}
+                        />
+                        <span className="truncate">{option.label}</span>
+                      </Label>
+                    </li>
+                  );
+                })}
           </ul>
         )}
       </div>
@@ -622,29 +633,90 @@ export const transferRendererDefinition: RendererDefinition = {
   displayName: 'Transfer',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
-  fields: [
-    { key: 'name', kind: 'prop' },
-    ...formFieldRules,
-    { key: 'options', kind: 'prop' },
-    { key: 'multiple', kind: 'prop', valueType: 'boolean' },
-    { key: 'valueKey', kind: 'prop' },
-    { key: 'labelKey', kind: 'prop' },
-    { key: 'searchable', kind: 'prop', valueType: 'boolean' },
-    { key: 'searchOnly', kind: 'prop', valueType: 'boolean' },
-    { key: 'searchPlaceholder', kind: 'prop' },
-    { key: 'checkAll', kind: 'prop', valueType: 'boolean' },
-    { key: 'checkAllLabel', kind: 'prop' },
-    { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-    { key: 'selectTitle', kind: 'prop' },
-    { key: 'resultTitle', kind: 'prop' },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'onAdd', kind: 'event' },
-    { key: 'onRemove', kind: 'event' },
-    { key: 'onChange', kind: 'event' },
-    { key: 'onSelectAll', kind: 'event' },
-  ],
+  slots: {
+    ...formFieldSlots,
+    options: {
+      key: 'options',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    multiple: {
+      key: 'multiple',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    valueKey: {
+      key: 'valueKey',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    labelKey: {
+      key: 'labelKey',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    searchable: {
+      key: 'searchable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    searchOnly: {
+      key: 'searchOnly',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    searchPlaceholder: {
+      key: 'searchPlaceholder',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    checkAll: {
+      key: 'checkAll',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    checkAllLabel: {
+      key: 'checkAllLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    clearable: {
+      key: 'clearable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    selectTitle: {
+      key: 'selectTitle',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    resultTitle: {
+      key: 'resultTitle',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    onAdd: {
+      key: 'onAdd',
+      kind: 'event',
+    },
+    onRemove: {
+      key: 'onRemove',
+      kind: 'event',
+    },
+    onChange: {
+      key: 'onChange',
+      kind: 'event',
+    },
+    onSelectAll: {
+      key: 'onSelectAll',
+      kind: 'event',
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: {
     kind: 'field',
     valueKind: 'array',
@@ -665,4 +737,7 @@ export const transferRendererDefinition: RendererDefinition = {
   frameRootTag: 'div',
 };
 
-export const transferRendererBinding: RendererBinding = bindComponent(transferRendererDefinition, TransferRenderer);
+export const transferRendererBinding: RendererBinding = bindComponent(
+  transferRendererDefinition,
+  TransferRenderer,
+);

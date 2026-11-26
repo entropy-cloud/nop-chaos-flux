@@ -92,7 +92,8 @@ vi.mock('@nop-chaos/ui', () => ({
 }));
 
 vi.mock('@nop-chaos/flux-renderers-form', () => ({
-  formFieldRules: [],
+  formFieldSlots: {},
+  formFieldGenericSlots: {},
   resolveFieldLabelContent: (props: {
     props?: Record<string, unknown>;
     regions?: Record<string, { render?: () => unknown }>;
@@ -342,16 +343,16 @@ describe('variant-field generic owner contracts', () => {
     const { variantFieldRendererBinding } = await import('./variant-field.js');
 
     expect(
-      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'detectVariantAction'),
+      variantFieldRendererBinding.definition.slots?.detectVariantAction,
     ).toMatchObject({ kind: 'event' });
     expect(
-      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'transformInAction'),
+      variantFieldRendererBinding.definition.slots?.transformInAction,
     ).toMatchObject({ kind: 'raw' });
     expect(
-      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'transformOutAction'),
+      variantFieldRendererBinding.definition.slots?.transformOutAction,
     ).toMatchObject({ kind: 'raw' });
     expect(
-      variantFieldRendererBinding.definition.fields?.find((field) => field.key === 'validateValueAction'),
+      variantFieldRendererBinding.definition.slots?.validateValueAction,
     ).toMatchObject({ kind: 'raw' });
   });
 

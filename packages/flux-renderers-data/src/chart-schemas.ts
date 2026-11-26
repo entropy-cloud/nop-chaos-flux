@@ -1,4 +1,4 @@
-import type { BaseSchema, SchemaObject, SchemaValue } from '@nop-chaos/flux-core';
+import type { BaseSchema, SchemaObject, SchemaValue, ActionSchema } from '@nop-chaos/flux-core';
 
 export type ChartType = 'bar' | 'line' | 'pie' | 'scatter' | 'area' | 'heatmap';
 
@@ -53,6 +53,12 @@ export interface ChartYAxisSchema extends SchemaObject {
 }
 
 export interface ChartSchema extends BaseSchema {
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onHover?: ActionSchema | ActionSchema[];
+
+  /** Declared event slot (interface completion M1b Phase 2). */
+  onClick?: ActionSchema | ActionSchema[];
+
   type: 'chart';
   componentId?: string;
   chartType?: ChartType;

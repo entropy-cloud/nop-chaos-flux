@@ -1,10 +1,10 @@
 import type {
   RendererDefinition,
-  SchemaFieldRule,
   BaseSchema,
   RendererRegistry,
+  Slot,
 } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent , bindComponent, installBindings} from '@nop-chaos/flux-react';
+import { createLazyRendererComponent, bindComponent, installBindings } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 
 export { createCompileService, type CompileFetcherAdapterOptions } from './compile-service.js';
@@ -26,53 +26,54 @@ export interface XlangDebugEditorSchema extends BaseSchema {
  * 本模块属 **轻路径**（@nop-chaos/flux-xlang-debug/definitions 注册面，bundle 门面
  * 唯一 import 点）——不得静态 import 重模块，lazy-loading-guard.test.ts 守卫。
  */
-const LazyXlangDebugEditorRenderer = createLazyRendererComponent<XlangDebugEditorSchema>(
-  () => import('./xlang-debug-editor.js').then((m) => m.XlangDebugEditorRenderer),
+const LazyXlangDebugEditorRenderer = createLazyRendererComponent<XlangDebugEditorSchema>(() =>
+  import('./xlang-debug-editor.js').then((m) => m.XlangDebugEditorRenderer),
 );
 
-export const xlangDebugEditorFieldRules: SchemaFieldRule[] = [
-  {
+export const xlangDebugEditorFieldRules: Record<string, Slot> = {
+  sourcePath: {
     key: 'sourcePath',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    required: true,
+    authoring: {
       displayName: 'Source Path',
       description: 'Debug document anchor shared by gutter/sync/diagnostics.',
-      // plan 621 审计 B7：缺省 '' 会让下行三族按 sourcePath 过滤全空（静默无装饰）
-      required: true,
     },
   },
-  {
+  serverUrl: {
     key: 'serverUrl',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    required: true,
+    authoring: {
       displayName: 'Server URL',
       description: 'WS gateway address (/ws/xlang-debugger).',
-      required: true,
     },
   },
-  {
+  initialSource: {
     key: 'initialSource',
     kind: 'prop',
-    contract: {
-      shape: { kind: 'string' },
+    shape: { kind: 'string' },
+    authoring: {
       displayName: 'Initial Source',
       description: 'Initial xlang source text.',
       editorType: 'textarea',
     },
   },
-];
-
-export const xlangDebugEditorRendererDefinition: RendererDefinition = {
-    unknownPropPolicy: 'closed',
-  type: 'xlang-debug-editor',
-    sourcePackage: '@nop-chaos/flux-xlang-debug',
-  fields: xlangDebugEditorFieldRules,
 };
 
-export const xlangDebugEditorRendererBinding: RendererBinding = bindComponent(xlangDebugEditorRendererDefinition, LazyXlangDebugEditorRenderer);
+export const xlangDebugEditorRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+  type: 'xlang-debug-editor',
+  sourcePackage: '@nop-chaos/flux-xlang-debug',
+  slots: xlangDebugEditorFieldRules,
+};
 
+export const xlangDebugEditorRendererBinding: RendererBinding = bindComponent(
+  xlangDebugEditorRendererDefinition,
+  LazyXlangDebugEditorRenderer,
+);
 
 /** 注册进 flux renderer registry（照 registerCodeEditorRenderers 先例）。 */
 export function registerXlangDebugEditorRenderers(registry: RendererRegistry): void {

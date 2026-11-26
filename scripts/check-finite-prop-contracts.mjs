@@ -65,7 +65,7 @@ const checks = [
       /export interface DialogSchema[\s\S]*?size\?:\s*SurfaceSize[\s\S]*?footerClassName\?:\s*string[\s\S]*?export interface DrawerSchema[\s\S]*?size\?:\s*SurfaceSize/,
     contractFile: 'packages/flux-renderers-basic/src/surface-renderer-definitions.ts',
     contractPattern:
-      /sizePropContract[\s\S]*?value:\s*'xs'[\s\S]*?value:\s*'sm'[\s\S]*?value:\s*'md'[\s\S]*?value:\s*'lg'[\s\S]*?value:\s*'xl'[\s\S]*?value:\s*'full'[\s\S]*?contract:\s*sizePropContract/,
+      /sizePropContract[\s\S]*?value:\s*'xs'[\s\S]*?value:\s*'sm'[\s\S]*?value:\s*'md'[\s\S]*?value:\s*'lg'[\s\S]*?value:\s*'xl'[\s\S]*?value:\s*'full'[\s\S]*?\.\.\.sizePropContract/,
     label: 'dialog.size + drawer.size finite union',
   },
   {

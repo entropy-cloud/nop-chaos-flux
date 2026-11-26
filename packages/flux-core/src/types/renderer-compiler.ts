@@ -1,6 +1,6 @@
 import type {
   BaseSchema,
-  SchemaFieldRule,
+  SlotRule,
   SchemaInput,
   SchemaPath,
   ScopePolicy,
@@ -45,7 +45,7 @@ export interface CompileNodeOptions {
   symbolTable?: CompileSymbolTable;
   preparedImports?: ReadonlyMap<string, import('./compilation.js').PreparedImportSpec>;
   renderer: RendererDefinition;
-  fieldRules?: readonly SchemaFieldRule[];
+  fieldRules?: readonly SlotRule[];
   diagnostics?: { enabled?: boolean };
 }
 

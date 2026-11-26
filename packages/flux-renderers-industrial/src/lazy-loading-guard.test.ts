@@ -33,7 +33,8 @@ describe('scada-canvas unified lazy-loading guard', () => {
   it('definitions delegate the component to the lazy wrapper (scada-canvas-lazy)', async () => {
     const source = await readSource('renderer-definitions.ts');
     expect(source).toContain("LazyScadaCanvasRenderer } from './scada-canvas-lazy.js'");
-    expect(source).toContain('}, LazyScadaCanvasRenderer),');
+    // M1b codemod reflowed the bindComponent close onto its own line.
+    expect(source).toContain('LazyScadaCanvasRenderer,\n  ),');
   });
 
   it('renderer-definitions has no static import of leafer or the renderer/engine/symbols modules', async () => {

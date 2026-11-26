@@ -207,6 +207,12 @@ export interface CrudMigrationHints extends SchemaObject {
 }
 
 export interface CrudSchema extends BaseSchema {
+  /** Declared slot (interface completion M1b Phase 2). */
+  bodyClassName?: string;
+
+  /** Declared slot (interface completion M1b Phase 2). */
+  headerClassName?: string;
+
   type: 'crud';
   name?: string;
   statusPath?: string;
@@ -291,7 +297,6 @@ export interface CrudSchema extends BaseSchema {
   quickSaveAction?: ActionSchema;
   quickSaveItemAction?: ActionSchema;
   /** Authoring-only migration metadata (AMIS import hints); not consumed at runtime. */
-  migrationHints?: CrudMigrationHints;
   onQuerySubmit?: ActionSchema | ActionSchema[];
   onQueryReset?: ActionSchema | ActionSchema[];
   onRowClick?: ActionSchema | ActionSchema[];

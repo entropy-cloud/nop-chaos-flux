@@ -9,7 +9,7 @@ import {
   useCurrentComponentRegistry,
   useRenderScope,
   useScopeSelector,
-  type RendererBindingInput
+  type RendererBindingInput,
 } from '@nop-chaos/flux-react';
 export type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
@@ -24,29 +24,48 @@ import { toRendererBindings } from '@nop-chaos/flux-react';
 // semantics without the import-order side effect.
 export const env: RendererEnv = createDefaultEnv();
 
-export const pageRenderer: RendererBindingInput  = {
+export const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-export const textRenderer: RendererBindingInput  = {
+export const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
   // Mirrors the real `text` definition's declared fields (basic-renderer-definitions);
   // without the declaration the fixtures' `text` prop is an unknown-property diagnostic.
-  fields: [{ key: 'text', kind: 'prop', allowSource: true }],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      allowSource: true,
+    },
+  },
 };
 
-export const iconRenderer: RendererBindingInput  = {
+export const iconRenderer: RendererBindingInput = {
   type: 'icon',
   component: (props) => (
     <span data-testid={props.meta.testid ?? undefined}>{String(props.props.icon ?? '')}</span>
   ),
-  fields: [{ key: 'icon', kind: 'prop' }],
+  slots: {
+    icon: {
+      key: 'icon',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
-export const nodeInstanceProbeRenderer: RendererBindingInput  = {
+export const nodeInstanceProbeRenderer: RendererBindingInput = {
   type: 'node-instance-probe',
   component: (props) => (
     <span data-testid="node-instance-probe">{JSON.stringify(props.node.instancePath ?? null)}</span>
@@ -58,19 +77,19 @@ function RowScopeIdProbeRenderer() {
   return <span data-testid="row-scope-id-probe">{scope.id}</span>;
 }
 
-export const rowScopeIdProbeRenderer: RendererBindingInput  = {
+export const rowScopeIdProbeRenderer: RendererBindingInput = {
   type: 'row-scope-id-probe',
   component: RowScopeIdProbeRenderer,
 };
 
 function RowRecordNameProbeRenderer() {
-  const name = useScopeSelector(
-    (scope: { $slot?: { record?: { name?: unknown } } }) => String(scope.$slot?.record?.name ?? ''),
+  const name = useScopeSelector((scope: { $slot?: { record?: { name?: unknown } } }) =>
+    String(scope.$slot?.record?.name ?? ''),
   );
   return <span data-testid="row-record-name-probe">{name}</span>;
 }
 
-export const rowRecordNameProbeRenderer: RendererBindingInput  = {
+export const rowRecordNameProbeRenderer: RendererBindingInput = {
   type: 'row-record-name-probe',
   component: RowRecordNameProbeRenderer,
 };
@@ -79,7 +98,7 @@ function ResolvedNameProbeRenderer(props: RendererComponentProps) {
   return <span data-testid="resolved-name-probe">{String(props.props.name ?? '')}</span>;
 }
 
-export const resolvedNameProbeRenderer: RendererBindingInput  = {
+export const resolvedNameProbeRenderer: RendererBindingInput = {
   type: 'resolved-name-probe',
   component: ResolvedNameProbeRenderer,
 };
@@ -97,7 +116,7 @@ function DispatchProbeRenderer(props: RendererComponentProps) {
   );
 }
 
-export const dispatchProbeRenderer: RendererBindingInput  = {
+export const dispatchProbeRenderer: RendererBindingInput = {
   type: 'dispatch-probe',
   component: DispatchProbeRenderer,
 };
@@ -152,10 +171,15 @@ function TestButtonRenderer(props: RendererComponentProps) {
   );
 }
 
-export const buttonRenderer: RendererBindingInput  = {
+export const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: TestButtonRenderer,
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 export function createDataSchemaRenderer(extra: RendererBindingInput[] = []) {
@@ -163,13 +187,15 @@ export function createDataSchemaRenderer(extra: RendererBindingInput[] = []) {
   // 自模块求值期移入工厂，WA-content-009 模式；form 工厂先例）。
   resetFluxI18n();
   initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
-  return createSchemaRenderer(toRendererBindings([
-    pageRenderer,
-    textRenderer,
-    ...formRendererBindings,
-    ...extra,
-    ...dataRendererBindings,
-  ]));
+  return createSchemaRenderer(
+    toRendererBindings([
+      pageRenderer,
+      textRenderer,
+      ...formRendererBindings,
+      ...extra,
+      ...dataRendererBindings,
+    ]),
+  );
 }
 
 export const formulaCompiler = createFormulaCompiler();

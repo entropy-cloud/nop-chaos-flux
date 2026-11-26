@@ -1,4 +1,10 @@
-import type { BaseSchema, SchemaInput, SchemaObject, ActionSchema, SchemaValue } from '@nop-chaos/flux-core';
+import type {
+  BaseSchema,
+  SchemaInput,
+  SchemaObject,
+  ActionSchema,
+  SchemaValue,
+} from '@nop-chaos/flux-core';
 
 export type GanttId = string | number;
 
@@ -51,7 +57,11 @@ export interface GanttTask extends GanttTaskData {
   $target: GanttId[];
 }
 
-export type GanttLinkType = 'finish_to_start' | 'start_to_start' | 'finish_to_finish' | 'start_to_finish';
+export type GanttLinkType =
+  | 'finish_to_start'
+  | 'start_to_start'
+  | 'finish_to_finish'
+  | 'start_to_finish';
 
 export interface GanttLinkData extends SchemaObject {
   id: GanttId;
@@ -104,7 +114,10 @@ export interface GanttZoomLevel extends SchemaObject {
   scales: GanttScale[];
 }
 
-export interface CalendarEntry { id: string; calendar: import('./utils/worktime.js').WorkCalendar; }
+export interface CalendarEntry {
+  id: string;
+  calendar: import('./utils/worktime.js').WorkCalendar;
+}
 
 export interface GanttStoreApi {
   subscribe: (l: () => void) => () => void;
@@ -131,7 +144,8 @@ export interface GanttStoreApi {
   taskRevision: number;
   linkRevision: number;
   treeRevision: number;
-  layoutRevision: number; scrollRevision: number;
+  layoutRevision: number;
+  scrollRevision: number;
   scrollLeft: number;
   selectedTaskId: GanttId | null;
   selectTask: (v: GanttId | null) => void;
@@ -139,12 +153,22 @@ export interface GanttStoreApi {
   editTask: (v: GanttId | null) => void;
   calendarManager: import('./utils/worktime.js').CalendarManager;
   revertTask: (id: GanttId, previousData: Partial<GanttTaskData>) => void;
-  parse: (tasks: GanttTaskData[], links: GanttLinkData[], resources?: GanttResource[], assignments?: GanttAssignment[], calendars?: CalendarEntry[]) => void;
+  parse: (
+    tasks: GanttTaskData[],
+    links: GanttLinkData[],
+    resources?: GanttResource[],
+    assignments?: GanttAssignment[],
+    calendars?: CalendarEntry[],
+  ) => void;
   recalcLayout: () => void;
   updateTask: (id: GanttId, partial: Partial<GanttTaskData>) => void;
   updateLink: (id: GanttId, partial: Partial<GanttLink>) => void;
   getVisibleTasks: () => GanttTask[];
-  getVisibleTaskWindow: (scrollTop: number, viewportHeight: number, overscan?: number) => { tasks: GanttTask[]; totalHeight: number };
+  getVisibleTaskWindow: (
+    scrollTop: number,
+    viewportHeight: number,
+    overscan?: number,
+  ) => { tasks: GanttTask[]; totalHeight: number };
   isOpen: (taskId: GanttId) => boolean;
   toggleOpen: (taskId: GanttId) => void;
   expandAll: () => void;
@@ -164,33 +188,26 @@ export interface GanttStoreApi {
 }
 
 export interface GanttSchema extends BaseSchema {
+  /** Declared region slots (interface completion M1b Phase 2). */
+  duration?: SchemaInput;
+  predecessor?: SchemaInput;
+  /** Declared slots (interface completion M1b Phase 2). */
+  text?: string;
+  start?: string;
+  end?: string;
   type: 'gantt';
   tasks?: GanttTaskData[];
   links?: GanttLinkData[];
   resources?: GanttResource[];
   assignments?: GanttAssignment[];
   columns?: GanttColumn[];
-  /** @deprecated Use `zoomLevels` instead. */
-  scales?: GanttScale[];
   zoomLevels?: GanttZoomLevel[];
   defaultZoom?: string;
   cellWidth?: number;
-  /** @deprecated Dates are per-task on `GanttTaskData.start`/`.end`; use `zoomLevels` for range control. */
-  startDate?: string;
-  /** @deprecated Dates are per-task on `GanttTaskData.start`/`.end`; use `zoomLevels` for range control. */
-  endDate?: string;
-  /** @deprecated Tasks use `children: GanttTaskData[]` directly on each task. */
-  childrenField?: string;
-  /** @deprecated Tasks use `children` nesting for hierarchy; expand/collapse is runtime-state-driven. */
-  initiallyExpanded?: boolean;
   draggable?: boolean;
   editable?: boolean;
   linkable?: boolean;
   taskBarHeight?: number;
-  /** @deprecated Use `taskBarHeight` instead. */
-  progressBarHeight?: number;
-  /** @deprecated Calendar configuration is now per-`parse()` call via `CalendarEntry[]`. */
-  calendar?: string;
   showWeekends?: boolean;
   showToday?: boolean;
   onTaskClick?: ActionSchema | ActionSchema[];

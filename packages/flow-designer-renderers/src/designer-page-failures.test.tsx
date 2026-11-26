@@ -28,13 +28,20 @@ describe('designer-page failure paths', () => {
           {String(props.props.label ?? 'Action')}
         </button>
       ),
-      fields: [{ key: 'onClick', kind: 'event' }],
+      slots: {
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
+        },
+      },
     } as RendererDefinition;
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-      actionButtonRenderer,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        ...basicTestRendererDefinitions,
+        ...flowDesignerRendererBindings,
+        actionButtonRenderer,
+      ]),
+    );
 
     render(
       <SchemaRenderer
@@ -85,10 +92,8 @@ describe('designer-page failure paths', () => {
       timedOut: true,
       cause: { reason: 'timeout' },
     };
-    let registeredActionScope:
-      | import('@nop-chaos/flux-core').ActionScope
-      | null
-      | undefined = undefined;
+    let registeredActionScope: import('@nop-chaos/flux-core').ActionScope | null | undefined =
+      undefined;
     const actionButtonRenderer = {
       type: 'action-button',
       component: (props: { props: { label?: string }; events: { onClick?: () => void } }) => (
@@ -96,18 +101,25 @@ describe('designer-page failure paths', () => {
           {String(props.props.label ?? 'Action')}
         </button>
       ),
-      fields: [{ key: 'onClick', kind: 'event' }],
+      slots: {
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
+        },
+      },
     } as RendererDefinition;
     const createDialogBodyRenderer = {
       type: 'create-dialog-body-probe',
       component: () => <span>Create dialog body</span>,
     } as RendererDefinition;
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-      actionButtonRenderer,
-      createDialogBodyRenderer,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        ...basicTestRendererDefinitions,
+        ...flowDesignerRendererBindings,
+        actionButtonRenderer,
+        createDialogBodyRenderer,
+      ]),
+    );
 
     render(
       <SchemaRenderer

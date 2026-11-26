@@ -4,19 +4,37 @@ import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 import { getAcceptedSchemaKeys } from './schema-compiler/shape-validation-utils.js';
 
 const closedInputRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'closed-input',
-  fields: [{ key: 'name', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'name' } }],
+  genericSlots: {
+    name: {
+      key: 'name',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      authoring: { displayName: 'name' },
+    },
+  },
 };
 
 const openRenderer: RendererDefinition = {
   type: 'open-renderer',
-  fields: [{ key: 'label', kind: 'prop' }],
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 const eventRenderer: RendererDefinition = {
   type: 'event-renderer',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 const arrayEditorRenderer: RendererDefinition = {
@@ -175,7 +193,12 @@ describe('event field explicit declaration driven classification', () => {
   it('keeps explicit declared events outside the vocabulary legal (custom event names)', () => {
     const customEventRenderer: RendererDefinition = {
       type: 'custom-event-renderer',
-      fields: [{ key: 'onCustomThing', kind: 'event' }],
+      slots: {
+        onCustomThing: {
+          key: 'onCustomThing',
+          kind: 'event',
+        },
+      },
     };
     const compiler = makeCompiler([customEventRenderer]);
 
@@ -252,12 +275,22 @@ describe('getAcceptedSchemaKeys vocabulary coverage', () => {
 
   it('keeps renderer-declared field keys and META_FIELDS in accepted keys', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'declared',
-      fields: [
-        { key: 'label', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'label' } },
-        { key: 'onRowClick', kind: 'event' },
-      ],
+      slots: {
+        onRowClick: {
+          key: 'onRowClick',
+          kind: 'event',
+        },
+      },
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'label' },
+        },
+      },
     };
 
     const accepted = getAcceptedSchemaKeys(renderer);

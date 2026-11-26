@@ -7,7 +7,8 @@
  *     These only need to be tested once across any renderer type.
  *     Includes: META_FIELDS, lifecycle keys, namespaced keys, and other BaseSchema keys.
  *   - LAYER 2 (renderer-specific): Properties declared in a specific renderer's
- *     fields[] (incl. inline `contract` entries), regions, defaultSchema.
+ *     slots/genericSlots record keys (M1b: the single declaration
+ *     carrier), defaultSchema.
  *     Each must be tested for the owning renderer.
  *
  * Usage:
@@ -100,6 +101,45 @@ function findArrayContent(text, fieldName) {
   return text.slice(start + 1, end);
 }
 
+function findObjectContent(text, fieldName) {
+  const re = new RegExp(fieldName + '\\s*:\\s*\\{');
+  const m = re.exec(text);
+  if (!m) return null;
+  const start = text.indexOf('{', m.index + fieldName.length);
+  const end = findMatchingBrace(text, start);
+  if (end === -1) return null;
+  return text.slice(start + 1, end);
+}
+
+/**
+ * Top-level record keys (M1b slots re-anchor): walk the record body and
+ * capture `ident:` / `'quoted':` at depth 0 only, skipping the value of each
+ * entry (brace-aware) so nested shape objects (e.g. schema-def shapes with
+ * nested fieldRules records) never leak their inner keys.
+ */
+function extractTopLevelRecordKeys(recordText) {
+  const keys = new Set();
+  const entryRe = /(?:['"]([^'"]+)['"]|([A-Za-z_$][\w$]*))\s*:/g;
+  let m;
+  while ((m = entryRe.exec(recordText)) !== null) {
+    const key = m[1] || m[2];
+    if (!key || key === 'type') continue;
+    keys.add(key);
+    // skip the entry's value: from the char after ':' find the matching
+    // close of the value's opening brace/bracket (if any)
+    let i = m.index + m[0].length;
+    // advance to first non-space
+    while (i < recordText.length && /\s/.test(recordText[i])) i++;
+    if (recordText[i] === '{' || recordText[i] === '[') {
+      const close = findMatchingBrace(recordText, i);
+      if (close !== -1) {
+        entryRe.lastIndex = close + 1;
+      }
+    }
+  }
+  return keys;
+}
+
 
 // ─── Phase 1: Extract declared keys ──────────────────────────────────────────
 
@@ -119,18 +159,14 @@ function extractKeysFromRendererObject(objText) {
     }
   }
 
-  // regions: ['key1', 'key2']
-  const regArr = findArrayContent(objText, 'regions');
-  if (regArr) {
-    for (const m of regArr.matchAll(/['"](\w+)['"]/g)) keys.add(m[1]);
+  // slots: { key: {...}, ... } (M1b: the single declaration carrier; the
+  // former `fields` array / legacy `regions` parsing are deleted)
+  for (const recordField of ['slots', 'genericSlots']) {
+    const record = findObjectContent(objText, recordField);
+    if (record) {
+      for (const k of extractTopLevelRecordKeys(record)) keys.add(k);
+    }
   }
-
-  // fields: [ { key: 'xxx', ... }, ... ]
-  const fieldsArr = findArrayContent(objText, 'fields');
-  if (fieldsArr) {
-    for (const m of fieldsArr.matchAll(/key\s*:\s*['"]([^'"]+)['"]/g)) keys.add(m[1]);
-  }
-
 
   return keys;
 }

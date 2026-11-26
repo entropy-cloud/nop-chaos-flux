@@ -12,8 +12,13 @@ function querySurface(): HTMLElement | null {
   return document.querySelector('[data-slot="context-menu-surface"]');
 }
 
-function renderWithContextMenu(body: Array<Record<string, unknown>>, notify?: ReturnType<typeof vi.fn>) {
-  const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, wrapProbeRenderer]));
+function renderWithContextMenu(
+  body: Array<Record<string, unknown>>,
+  notify?: ReturnType<typeof vi.fn>,
+) {
+  const SchemaRenderer = createSchemaRenderer(
+    toRendererBindings([pageRenderer, wrapProbeRenderer]),
+  );
   const notifyFn = notify ?? vi.fn();
   render(
     <SchemaRenderer
@@ -27,7 +32,8 @@ function renderWithContextMenu(body: Array<Record<string, unknown>>, notify?: Re
 }
 
 function frameRoot(): HTMLElement {
-  const root = document.querySelector('.nop-field, [data-testid="wrap-probe-input"]')
+  const root = document
+    .querySelector('.nop-field, [data-testid="wrap-probe-input"]')
     ?.closest('div');
   if (!root) {
     throw new Error('Expected wrap:true frame root');
@@ -196,9 +202,7 @@ describe('contextMenu meta capability (G3I)', () => {
         schema={
           {
             type: 'page',
-            body: [
-              { type: 'text', text: 'plain', contextMenu: { items: [{ label: 'X' }] } },
-            ],
+            body: [{ type: 'text', text: 'plain', contextMenu: { items: [{ label: 'X' }] } }],
           } as never
         }
         env={env}
@@ -218,7 +222,13 @@ describe('contextMenu meta capability (G3I)', () => {
       wrap: true,
       frameRootTag: 'div',
       component: (props: any) => <section>{asReactNode(props.regions.body?.render())}</section>,
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     };
     const SchemaRenderer = createSchemaRenderer(toRendererBindings([wrappedHostRenderer]));
     render(
@@ -261,9 +271,7 @@ describe('contextMenu meta capability (G3I)', () => {
   });
 
   it('does not attach handlers for an empty items array (ctx-empty-items)', async () => {
-    renderWithContextMenu([
-      { type: 'wrap-probe', label: 'Probe', contextMenu: { items: [] } },
-    ]);
+    renderWithContextMenu([{ type: 'wrap-probe', label: 'Probe', contextMenu: { items: [] } }]);
     fireEvent.contextMenu(frameRoot());
     expect(querySurface()).toBeNull();
   });

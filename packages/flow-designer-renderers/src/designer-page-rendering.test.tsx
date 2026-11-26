@@ -29,7 +29,12 @@ describe('designer-page rendering contracts', () => {
           {String(props.props.label ?? 'Action')}
         </button>
       ),
-      fields: [{ key: 'onClick', kind: 'event' }],
+      slots: {
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
+        },
+      },
     } as RendererDefinition;
 
     function RegionProbe() {
@@ -45,12 +50,14 @@ describe('designer-page rendering contracts', () => {
       type: 'designer-region-probe',
       component: RegionProbe,
     } as RendererDefinition;
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-      actionButtonRenderer,
-      regionProbeRenderer,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        ...basicTestRendererDefinitions,
+        ...flowDesignerRendererBindings,
+        actionButtonRenderer,
+        regionProbeRenderer,
+      ]),
+    );
 
     render(
       <SchemaRenderer
@@ -165,10 +172,10 @@ describe('designer-page rendering contracts', () => {
       (definition) => definition.type === 'designer-field',
     );
 
-    expect(fieldDef?.fields?.map((field) => field.key)).toEqual([
+    expect(Object.keys({ ...fieldDef?.genericSlots, ...fieldDef?.slots }).sort()).toEqual([
+      'fieldType',
       'label',
       'name',
-      'fieldType',
       'options',
     ]);
 
@@ -206,10 +213,9 @@ describe('designer-page rendering contracts', () => {
   });
 
   it('renders designer-field label regions when label is authored as schema input', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     render(
       <SchemaRenderer
@@ -242,10 +248,9 @@ describe('designer-page rendering contracts', () => {
   });
 
   it('passes meta.disabled through designer-field control variants', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     const view = render(
       <SchemaRenderer
@@ -295,16 +300,15 @@ describe('designer-page rendering contracts', () => {
       true,
     );
     expect((view.container.querySelector('textarea') as HTMLTextAreaElement)?.disabled).toBe(true);
-    expect((view.container.querySelector('input[type="number"]') as HTMLInputElement)?.disabled).toBe(
-      true,
-    );
+    expect(
+      (view.container.querySelector('input[type="number"]') as HTMLInputElement)?.disabled,
+    ).toBe(true);
   });
 
   it('renders title as a supported value-or-region contract above the toolbar', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     render(
       <SchemaRenderer
@@ -332,16 +336,13 @@ describe('designer-page rendering contracts', () => {
     const designerPageDef = flowDesignerRendererDefinitions.find(
       (definition) => definition.type === 'designer-page',
     );
-    expect(
-      designerPageDef?.fields?.some((field) => field.key === 'title' && field.regionKey === 'title'),
-    ).toBe(true);
+    expect(designerPageDef?.genericSlots?.title?.regionKey === 'title').toBe(true);
   });
 
   it('renders the designer page with xyflow canvas', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     const view = render(
       <SchemaRenderer
@@ -391,10 +392,9 @@ describe('designer-page rendering contracts', () => {
   });
 
   it('renders a fallback when document or config is missing', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     const view = render(
       <SchemaRenderer
@@ -412,10 +412,9 @@ describe('designer-page rendering contracts', () => {
   });
 
   it('keeps root meta on fallback branches', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     const view = render(
       <SchemaRenderer
@@ -423,7 +422,11 @@ describe('designer-page rendering contracts', () => {
         // plan 595 opt-out: fixture deliberately omits the required config/document
         // props to pin the fallback branch while keeping root meta.
         strictValidation={false}
-        schema={{ type: 'designer-page', className: 'designer-fallback-root', testid: 'designer-fallback' }}
+        schema={{
+          type: 'designer-page',
+          className: 'designer-fallback-root',
+          testid: 'designer-fallback',
+        }}
         env={createRendererEnv() as RendererEnv}
         formulaCompiler={formulaCompiler}
       />,
@@ -435,10 +438,9 @@ describe('designer-page rendering contracts', () => {
   });
 
   it('hides sides without resolved palette or inspector config', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     render(
       <SchemaRenderer
@@ -480,10 +482,9 @@ describe('designer-page rendering contracts', () => {
   });
 
   it('uses data-slot for the node quick toolbar instead of internal toolbar marker classes', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicTestRendererDefinitions, ...flowDesignerRendererBindings]),
+    );
 
     const view = render(
       <SchemaRenderer

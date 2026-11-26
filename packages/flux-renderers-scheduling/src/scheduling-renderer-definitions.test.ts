@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { resolveDefinitionSlots } from '@nop-chaos/flux-core';
 import { schedulingRendererDefinitions } from './scheduling-renderer-definitions.js';
 
 describe('schedulingRendererDefinitions', () => {
@@ -41,7 +42,7 @@ describe('schedulingRendererDefinitions', () => {
 
 describe('gantt field consumption verification', () => {
   const ganttDef = schedulingRendererDefinitions.find(d => d.type === 'gantt')!;
-  const fields = ganttDef.fields ?? [];
+  const fields = resolveDefinitionSlots(ganttDef);
 
   const ganttEventFields = fields.filter(f => f.kind === 'event').map(f => f.key);
   it('all gantt event fields fire at interaction points', () => {
@@ -78,7 +79,7 @@ describe('gantt field consumption verification', () => {
 
 describe('kanban field consumption verification', () => {
   const kanbanDef = schedulingRendererDefinitions.find(d => d.type === 'kanban')!;
-  const fields = kanbanDef.fields ?? [];
+  const fields = resolveDefinitionSlots(kanbanDef);
 
   const kanbanEventFields = fields.filter(f => f.kind === 'event').map(f => f.key);
   it('all kanban event fields fire at interaction points', () => {
@@ -99,7 +100,7 @@ describe('kanban field consumption verification', () => {
 
 describe('calendar field consumption verification', () => {
   const calendarDef = schedulingRendererDefinitions.find(d => d.type === 'calendar')!;
-  const fields = calendarDef.fields ?? [];
+  const fields = resolveDefinitionSlots(calendarDef);
 
   const calendarEventFields = fields.filter(f => f.kind === 'event').map(f => f.key);
   it('all calendar event fields fire at interaction points', () => {
@@ -119,7 +120,7 @@ describe('calendar field consumption verification', () => {
 
 describe('barcode-input field consumption verification', () => {
   const barcodeDef = schedulingRendererDefinitions.find(d => d.type === 'barcode-input')!;
-  const fields = barcodeDef.fields ?? [];
+  const fields = resolveDefinitionSlots(barcodeDef);
 
   it('barcode-input lifecycle events use event kind', () => {
     const onMountField = fields.find(f => f.key === 'onMount');

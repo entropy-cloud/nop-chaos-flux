@@ -239,7 +239,7 @@ Meaning:
 - `helpers` exposes stable imperative runtime helpers
 - `templateNode.lifecycleActions` carries compiled `onMount` / `onUnmount` actions when the schema declares them
 - `templateNode.structuralWhen` is the compiled structural-activation guard for node-local `when`; React/runtime code owns executing this guard before renderer render and lifecycle/effect participation
-- `templateNode.structuralFields` is a generic `Record<string, CompiledRuntimeValue>` holding fields declared with `lazyEval: true` on `SchemaFieldRule`. The compiler compiles these fields into this record instead of `propsProgram`, and each renderer evaluates them at a time and scope of its choosing via `helpers.evaluateCompiled()`. Currently used by `loop` / `recurse` `itemData`, but any renderer can declare lazy-eval fields.
+- `templateNode.structuralFields` is a generic `Record<string, CompiledRuntimeValue>` holding slots declared with `lazyEval: true` (`Slot.prop`). The compiler compiles these fields into this record instead of `propsProgram`, and each renderer evaluates them at a time and scope of its choosing via `helpers.evaluateCompiled()`. Currently used by `loop` / `recurse` `itemData`, but any renderer can declare lazy-eval fields.
 - renderer event handlers consume `Partial<ActionContext>`; component capability handlers receive the looser `ComponentCapabilityActionContext`, so renderer/package adapters must explicitly bridge only the fields they actually need instead of assuming the capability context is a full action context
 
 ### Channel Authority (renderer-metamodel RM-0 pin)
@@ -339,22 +339,22 @@ Violations of this principle include:
 
 Instead, all renderer-specific behavior must be declared on `RendererDefinition` so that each renderer self-describes its needs:
 
-| Current hardcoded location                                   | What it controls                                                                      | Declarative home                                                                   |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `node-frame-wrapper.tsx` type list                           | Whether `FieldFrame` root uses `<div>` vs default tag                                 | `RendererDefinition.frameRootTag?: string`                                         |
-| `shape-validation-node-fields.ts` type checks                | Per-item boolean field validation inside deep item containers                         | `fields[].contract.shape` schema-definition `literal` kind                         |
-| `node-compiler.ts` `schema.type === 'form'`                  | Default child validation contract mode                                                | `RendererDefinition.validationDefaults?.defaultChildContractMode`                  |
-| `node-compiler.ts` `schema.type === 'page'`                  | Descendant validation-model collection without a form owner                           | `RendererDefinition.validationDefaults?.collectDescendantValidation`               |
-| `node-compiler.ts` `data-source` / `reaction`                | Compile-time attachment of runtime artifacts                                          | `RendererDefinition.compilation` metadata                                          |
-| `shape-validation-node-fields.ts` `data-source` / `reaction` | Renderer-specific node shape validation                                               | `RendererDefinition.schemaValidator(...)`                                          |
-| `node-compiler-helpers.ts` classification pipeline           | Deep field normalization (region extraction / literal envelope / action preservation) | `fields[].contract.shape` schema-definition fieldRules (unified `SchemaFieldKind`) |
+| Current hardcoded location                                   | What it controls                                                                      | Declarative home                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `node-frame-wrapper.tsx` type list                           | Whether `FieldFrame` root uses `<div>` vs default tag                                 | `RendererDefinition.frameRootTag?: string`                             |
+| `shape-validation-node-fields.ts` type checks                | Per-item boolean field validation inside deep item containers                         | slot `shape` schema-definition `literal` kind                          |
+| `node-compiler.ts` `schema.type === 'form'`                  | Default child validation contract mode                                                | `RendererDefinition.validationDefaults?.defaultChildContractMode`      |
+| `node-compiler.ts` `schema.type === 'page'`                  | Descendant validation-model collection without a form owner                           | `RendererDefinition.validationDefaults?.collectDescendantValidation`   |
+| `node-compiler.ts` `data-source` / `reaction`                | Compile-time attachment of runtime artifacts                                          | `RendererDefinition.compilation` metadata                              |
+| `shape-validation-node-fields.ts` `data-source` / `reaction` | Renderer-specific node shape validation                                               | `RendererDefinition.schemaValidator(...)`                              |
+| `node-compiler-helpers.ts` classification pipeline           | Deep field normalization (region extraction / literal envelope / action preservation) | slot `shape` schema-definition fieldRules (`SlotRule`/`SchemaDefRule`) |
 
 Existing mechanisms that already follow this principle:
 
 - `rendererTraits: readonly string[]` — semantic trait tags like `'trigger'`, `'semantic-owner'`, `'composite'`
 - `scopePolicy: ScopePolicy` — per-renderer scope boundary declaration
 - `wrap: boolean` — per-renderer FieldFrame opt-in
-- `fields: readonly SchemaFieldRule[]` — per-renderer field classification
+- `slots` / `genericSlots` records (M1b: the single declaration carrier) — per-renderer field classification
 
 New renderers must be able to opt into any of the above behaviors by declaring appropriate metadata, without requiring changes to compiler or runtime core code.
 
@@ -368,7 +368,7 @@ The current baseline uses three distinct renderer-owned metadata surfaces for fo
 2. `validationDefaults`
 3. `compilation`
 
-(plus the `fields` channel with inline `contract` shapes — see the schema-definition section below). They have different responsibilities and must not be collapsed into one generic catch-all field.
+(plus the slots channel with `shape` + `authoring` contract metadata — see the schema-definition section below). They have different responsibilities and must not be collapsed into one generic catch-all field.
 
 #### `frameRootTag`
 

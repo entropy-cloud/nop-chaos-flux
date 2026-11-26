@@ -3,15 +3,22 @@ import { fireEvent, screen } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { Button } from '@nop-chaos/ui';
-import type {
-  ApiRequestContext,
-  RendererComponentProps,
-  RendererEnv,
-} from '@nop-chaos/flux-core';
+import type { ApiRequestContext, RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createDefaultEnv, createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
-import { useAggregateError, useCurrentForm, useCurrentFormState, useRenderScope, useScopeSelector } from '@nop-chaos/flux-react';
+import {
+  createDefaultEnv,
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
+import {
+  useAggregateError,
+  useCurrentForm,
+  useCurrentFormState,
+  useRenderScope,
+  useScopeSelector,
+} from '@nop-chaos/flux-react';
 import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { formAdvancedRendererBindings } from './index.js';
@@ -22,7 +29,10 @@ type PointerEventCtor = typeof globalThis.PointerEvent;
 
 export function installTestDomPolyfills(): () => void {
   const originalScrollIntoView = Element.prototype.scrollIntoView;
-  const hadOwnScrollIntoView = Object.prototype.hasOwnProperty.call(Element.prototype, 'scrollIntoView');
+  const hadOwnScrollIntoView = Object.prototype.hasOwnProperty.call(
+    Element.prototype,
+    'scrollIntoView',
+  );
   const originalPointerEvent = globalThis.PointerEvent;
   const hadPointerEvent = typeof originalPointerEvent !== 'undefined';
 
@@ -102,7 +112,9 @@ export async function selectOption(labelText: string, optionText: string) {
   const nativeSelect = screen.queryByLabelText(labelText, { selector: 'select' });
 
   if (nativeSelect instanceof HTMLSelectElement) {
-    const matchingOption = Array.from(nativeSelect.options).find((option) => option.text === optionText);
+    const matchingOption = Array.from(nativeSelect.options).find(
+      (option) => option.text === optionText,
+    );
     if (!matchingOption) {
       throw new Error(`Expected option ${optionText}`);
     }
@@ -246,7 +258,12 @@ export const buttonRenderer = {
       {String(props.props.label ?? props.meta.label ?? 'Button')}
     </Button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' as const }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event' as const,
+    },
+  },
 };
 
 // Plan 594 (CX-15): hand-written env stub → shared createDefaultEnv with the
@@ -307,7 +324,7 @@ function ContactGroupRenderer(props: RendererComponentProps) {
   );
 }
 
-export const contactGroupRenderer: RendererBindingInput  = {
+export const contactGroupRenderer: RendererBindingInput = {
   type: 'contact-group',
   validation: {
     kind: 'field',
@@ -338,7 +355,7 @@ function FormStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`form-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const formStateProbeRenderer: RendererBindingInput  = {
+export const formStateProbeRenderer: RendererBindingInput = {
   type: 'form-state-probe',
   component: FormStateProbeRenderer,
 };
@@ -350,7 +367,7 @@ function ScopeStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`scope-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const scopeStateProbeRenderer: RendererBindingInput  = {
+export const scopeStateProbeRenderer: RendererBindingInput = {
   type: 'scope-state-probe',
   component: ScopeStateProbeRenderer,
 };
@@ -368,7 +385,7 @@ function HandlerIdentityProbeRenderer(props: RendererComponentProps) {
   return <span data-testid="handler-identity-probe">{name}</span>;
 }
 
-export const handlerIdentityProbeRenderer: RendererBindingInput  = {
+export const handlerIdentityProbeRenderer: RendererBindingInput = {
   type: 'handler-identity-probe',
   component: HandlerIdentityProbeRenderer,
 };
@@ -384,5 +401,7 @@ export function createFormSchemaRendererWithButton() {
 }
 
 export function createPageSchemaRenderer(extraDefinitions: RendererBindingInput[] = []) {
-  return createSchemaRenderer(toRendererBindings([...basicRendererBindings, ...allFormDefs, ...extraDefinitions]));
+  return createSchemaRenderer(
+    toRendererBindings([...basicRendererBindings, ...allFormDefs, ...extraDefinitions]),
+  );
 }

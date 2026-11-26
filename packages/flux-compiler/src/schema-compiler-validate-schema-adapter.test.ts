@@ -4,12 +4,22 @@ import { validateSchema } from './index.js';
 import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react';
 
 const buttonRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'button',
-  fields: [
-    { key: 'onClick', kind: 'event' },
-    { key: 'label', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'label' } },
-  ],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      authoring: { displayName: 'label' },
+    },
+  },
 };
 
 describe('validateSchema host contract adapter', () => {
@@ -35,7 +45,10 @@ describe('validateSchema host contract adapter', () => {
         label: 'Test',
         onClick: { action: 'designer:unknownMethod' },
       },
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(buttonRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(buttonRenderer, () => null)]),
+      ),
       options: {
         validation: {
           hostContractContext: {

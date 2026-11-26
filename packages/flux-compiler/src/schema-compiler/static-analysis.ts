@@ -52,7 +52,7 @@ export function computeStaticAnalysis(
   node: TemplateNode,
   schema: BaseSchema,
 ): StaticAnalysisResult {
-  const renderer = node.component;
+  const renderer = node.component.definition;
 
   if (!renderer.staticCapable) {
     return {

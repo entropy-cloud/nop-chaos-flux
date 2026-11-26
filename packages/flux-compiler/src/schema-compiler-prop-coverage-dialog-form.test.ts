@@ -6,12 +6,18 @@ import {
   dialogRenderer,
   drawerRenderer,
   formRenderer,
-  } from './schema-compiler-prop-coverage.test-support.js';
+} from './schema-compiler-prop-coverage.test-support.js';
 
 describe('schema property coverage - dialog', () => {
   const textRenderer: RendererDefinition = {
     type: 'text',
-    fields: [{ key: 'text', kind: 'prop' }],
+    slots: {
+      text: {
+        key: 'text',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   };
   const compiler = createCompiler(dialogRenderer, textRenderer);
 
@@ -65,7 +71,13 @@ describe('schema property coverage - dialog', () => {
 describe('schema property coverage - drawer', () => {
   const textRenderer: RendererDefinition = {
     type: 'text',
-    fields: [{ key: 'text', kind: 'prop' }],
+    slots: {
+      text: {
+        key: 'text',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   };
   const compiler = createCompiler(drawerRenderer, textRenderer);
 

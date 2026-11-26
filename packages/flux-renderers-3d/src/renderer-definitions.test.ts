@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, resolveRendererPropContracts } from '@nop-chaos/flux-core';
+import { createRendererRegistry, resolveDefinitionSlots, resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { registerThreeRenderers, threeCanvasRendererDefinition } from './renderer-definitions.js';
 
 describe('three-canvas renderer definition (plan 465 Phase 2)', () => {
@@ -18,7 +18,7 @@ describe('three-canvas renderer definition (plan 465 Phase 2)', () => {
   });
 
   it('declares scene/bindings/dataSources/events as prop fields (D3: events object as single prop; animations 已随 559 后记删除; dataSources 随 plan 470 I3.2 新增)', () => {
-    const fields = threeCanvasRendererDefinition.fields ?? [];
+    const fields = resolveDefinitionSlots(threeCanvasRendererDefinition);
     const kindOf = (key: string) => fields.find((f) => f.key === key)?.kind;
     expect(kindOf('scene')).toBe('prop');
     expect(kindOf('bindings')).toBe('prop');
@@ -28,13 +28,13 @@ describe('three-canvas renderer definition (plan 465 Phase 2)', () => {
   });
 
   it('declares loading/empty as regions', () => {
-    const fields = threeCanvasRendererDefinition.fields ?? [];
+    const fields = resolveDefinitionSlots(threeCanvasRendererDefinition);
     const loading = fields.find((f) => f.key === 'loading');
     const empty = fields.find((f) => f.key === 'empty');
     expect(loading?.kind).toBe('region');
-    expect(loading && 'regionKey' in loading && loading.regionKey).toBe('loading');
+    expect(loading && loading.kind === 'region' ? loading.regionKey : undefined).toBe('loading');
     expect(empty?.kind).toBe('region');
-    expect(empty && 'regionKey' in empty && empty.regionKey).toBe('empty');
+    expect(empty && empty.kind === 'region' ? empty.regionKey : undefined).toBe('empty');
   });
 
   it('exposes propContracts for the source-enabled props', () => {

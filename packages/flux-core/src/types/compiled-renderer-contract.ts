@@ -1,69 +1,37 @@
 import type { CompiledActionProgram } from './actions.js';
-import type { BaseSchema } from './schema.js';
-import type {
-  RendererDefinition,
-  ValidationContributor,
-} from './renderer-definition-types.js';
+import type { RendererDefinition, ValidationContributor } from './renderer-definition-types.js';
 
 /**
  * Runtime subset of `RendererDefinition` materialized onto every compiled
- * template node. Derived from the definition (RM-1 plan 603): the
- * non-generic channels are `Pick`ed (renaming or removing a definition key
- * breaks here at compile time) and `validation` references `ValidationContributor`
- * by name, so new members of shared channel types flow through without a
- * hand-copy to miss. `definition` is the identity reference back to the
- * registered declaration — the React-side component is resolved from it via
- * the install channel (`resolveRendererComponent`, M1a Phase 2), never
- * embedded as a callable here.
+ * template node. Derived from the definition (RM-1 plan 603). M1b Phase 3
+ * 瘦身: the zero-reader `Pick` copies are deleted (fields, validationDefaults,
+ * compilation, scopePolicy, staticCapable, type, wrap, frameRootTag,
+ * frameWrap — all read through `component.definition.X` at runtime); the
+ * kept face is `validation` plus the two policy members and the `definition`
+ * identity reference — the React-side component is resolved from it via the
+ * install channel (`resolveRendererComponent`, M1a Phase 2), never embedded
+ * as a callable here.
  *
- * Variance constraint (RM-1 execution finding): `S` must appear only in the
- * covariant `type` slot. Generic-schema slots (`validation?: ValidationContributor<S>`)
- * or `Pick`ing S-generic members make cross-instantiation comparisons
- * (`CompiledRendererContract<PageSchema>` → `CompiledRendererContract<BaseSchema>`
- * under `TemplateNode`) resolve through the same-generic-interface shortcut,
- * which measures `S` as invariant and breaks every concrete-schema renderer's
- * `definition` assignment. The non-generic `ValidationContributor` reference
- * keeps the runtime objects identical (the compiler copies `definition.validation`
- * wholesale) while keeping the type-level chain covariant. For the same reason
- * the `definition` member is stored in its `BaseSchema`-erased form: a
- * concrete-schema `RendererDefinition<S>` is assignable to it, but a generic
- * member would measure `S` as invariant across instantiations.
+ * The former generic `<S extends BaseSchema>` parameter existed only to make
+ * the deleted covariant `type: S['type']` copy check out; with the copies
+ * gone the face is non-generic and the `definition` member stores its
+ * `BaseSchema`-erased form (a concrete-schema `RendererDefinition<S>` is
+ * assignable to it).
  */
-export type CompiledRendererContract<S extends BaseSchema = BaseSchema> = {
-  type: S['type'];
+export interface CompiledRendererContract {
   validation?: ValidationContributor;
-} & Pick<
-  RendererDefinition<S>,
-  | 'scopePolicy'
-  | 'actionScopePolicy'
-  | 'componentRegistryPolicy'
-  | 'fields'
-  | 'validationDefaults'
-  | 'compilation'
-  | 'wrap'
-  | 'frameRootTag'
-  | 'frameWrap'
-  | 'staticCapable'
-> & {
+  actionScopePolicy?: 'inherit' | 'new';
+  componentRegistryPolicy?: 'inherit' | 'new';
   definition: RendererDefinition;
-};
+}
 
 export function toCompiledRendererContract(
   definition: RendererDefinition,
 ): CompiledRendererContract {
   const contract = {
-    type: definition.type,
-    scopePolicy: definition.scopePolicy,
     actionScopePolicy: definition.actionScopePolicy,
     componentRegistryPolicy: definition.componentRegistryPolicy,
-    fields: definition.fields,
     validation: definition.validation,
-    validationDefaults: definition.validationDefaults,
-    compilation: definition.compilation,
-    wrap: definition.wrap,
-    frameRootTag: definition.frameRootTag,
-    frameWrap: definition.frameWrap,
-    staticCapable: definition.staticCapable,
   };
   // `definition` is an identity reference, not copied payload: defined
   // non-enumerably so serialized compiled snapshots (JSON.stringify /

@@ -26,26 +26,56 @@ function buildRegistry(): RendererRegistry {
     def({
       type: 'page',
       defaultSchema: { type: 'page', body: [] },
-      fields: [
-        { key: 'body', kind: 'region', regionKey: 'body' },
-        { key: 'header', kind: 'region', regionKey: 'header' },
-        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-      ],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+        header: {
+          key: 'header',
+          kind: 'region',
+          regionKey: 'header',
+        },
+      },
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          regionKey: 'title',
+          valueFallback: true,
+        },
+      },
     }),
     def({
       type: 'container',
       defaultSchema: { type: 'container', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
     def({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'input-text',
       defaultSchema: { type: 'input-text', name: 'field' },
-      fields: [
-        { key: 'label', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Label' } },
-        ],
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
+          shape: { kind: 'string' },
+          authoring: { displayName: 'Label' },
+        },
+      },
     }),
-    def({ type: 'domain-widget', rendererClass: 'domain-host-renderer', defaultSchema: { type: 'domain-widget' } }),
+    def({
+      type: 'domain-widget',
+      rendererClass: 'domain-host-renderer',
+      defaultSchema: { type: 'domain-widget' },
+    }),
   ];
   for (const definition of definitions) registry.register(definition);
   return registry;
@@ -77,7 +107,13 @@ function seedDocument(): { session: PageDesignerSession; sids: Record<string, st
   const imported: SchemaInput = {
     type: 'page',
     body: [
-      { type: 'container', body: [{ type: 'input-text', name: 'a' }, { type: 'input-text', name: 'b' }] },
+      {
+        type: 'container',
+        body: [
+          { type: 'input-text', name: 'a' },
+          { type: 'input-text', name: 'b' },
+        ],
+      },
       { type: 'input-text', name: 'c' },
     ],
     header: { type: 'input-text', name: 'header-atom' },
@@ -133,7 +169,10 @@ describe('importDocument', () => {
 
   it('rejects non-schema documents', () => {
     const session = createSession();
-    const result = session.dispatch({ kind: 'importDocument', doc: { noType: true } as unknown as SchemaInput });
+    const result = session.dispatch({
+      kind: 'importDocument',
+      doc: { noType: true } as unknown as SchemaInput,
+    });
     expect(result.ok).toBe(false);
   });
 
@@ -159,7 +198,11 @@ describe('insertNode', () => {
     });
     expect(result.ok).toBe(true);
     expect(result.nodeId).toMatch(/^psid-/);
-    const container = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
+    const container = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
     const body = container.body as Record<string, unknown>[];
     expect(body.length).toBe(3);
     expect((body[1] as Record<string, unknown>).name).toBe('new');
@@ -170,11 +213,20 @@ describe('insertNode', () => {
   it('undo/redo round-trip restores exact doc with same sids', () => {
     const { session, sids } = seedDocument();
     const before = JSON.stringify(session.getSnapshot().working);
-    session.dispatch({ kind: 'insertNode', parentId: sids.container, regionKey: 'body', node: { type: 'input-text', name: 'n' } });
+    session.dispatch({
+      kind: 'insertNode',
+      parentId: sids.container,
+      regionKey: 'body',
+      node: { type: 'input-text', name: 'n' },
+    });
     expect(session.core.undo()).toBe(true);
     expect(JSON.stringify(session.getSnapshot().working)).toBe(before);
     expect(session.core.redo()).toBe(true);
-    const container = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
+    const container = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
     expect((container.body as unknown[]).length).toBe(3);
     expect(session.core.undo()).toBe(true);
     expect(JSON.stringify(session.getSnapshot().working)).toBe(before);
@@ -182,22 +234,71 @@ describe('insertNode', () => {
 
   it('appends by default and clamps out-of-range indexes', () => {
     const { session, sids } = seedDocument();
-    session.dispatch({ kind: 'insertNode', parentId: sids.page, regionKey: 'body', index: 99, node: { type: 'input-text', name: 'tail' } });
+    session.dispatch({
+      kind: 'insertNode',
+      parentId: sids.page,
+      regionKey: 'body',
+      index: 99,
+      node: { type: 'input-text', name: 'tail' },
+    });
     const doc = workingRecord(session);
     expect(((doc.body as unknown[]).at(-1) as Record<string, unknown>).name).toBe('tail');
-    session.dispatch({ kind: 'insertNode', parentId: sids.page, regionKey: 'body', index: -5, node: { type: 'input-text', name: 'head' } });
-    expect(((workingRecord(session).body as unknown[])[0]) as Record<string, unknown>).toMatchObject({ name: 'head' });
+    session.dispatch({
+      kind: 'insertNode',
+      parentId: sids.page,
+      regionKey: 'body',
+      index: -5,
+      node: { type: 'input-text', name: 'head' },
+    });
+    expect((workingRecord(session).body as unknown[])[0] as Record<string, unknown>).toMatchObject({
+      name: 'head',
+    });
   });
 
   it('drop-invalid-target: unknown parent / invalid region / single-object region', () => {
     const { session, sids } = seedDocument();
-    expect(session.dispatch({ kind: 'insertNode', parentId: 'psid-nope', regionKey: 'body', node: { type: 'input-text', name: 'x' } }).error).toBe('unknown-parent');
-    expect(session.dispatch({ kind: 'insertNode', parentId: sids.container, regionKey: 'footer', node: { type: 'input-text', name: 'x' } }).error).toBe('invalid-region');
+    expect(
+      session.dispatch({
+        kind: 'insertNode',
+        parentId: 'psid-nope',
+        regionKey: 'body',
+        node: { type: 'input-text', name: 'x' },
+      }).error,
+    ).toBe('unknown-parent');
+    expect(
+      session.dispatch({
+        kind: 'insertNode',
+        parentId: sids.container,
+        regionKey: 'footer',
+        node: { type: 'input-text', name: 'x' },
+      }).error,
+    ).toBe('invalid-region');
     // value-or-region 非容器：insert 不允许（kind 'region' 之外不可作为落点）。
-    expect(session.dispatch({ kind: 'insertNode', parentId: sids.page, regionKey: 'title', node: { type: 'input-text', name: 'x' } }).error).toBe('invalid-region');
+    expect(
+      session.dispatch({
+        kind: 'insertNode',
+        parentId: sids.page,
+        regionKey: 'title',
+        node: { type: 'input-text', name: 'x' },
+      }).error,
+    ).toBe('invalid-region');
     // 单节点 region（header）不可 insert。
-    expect(session.dispatch({ kind: 'insertNode', parentId: sids.page, regionKey: 'header', node: { type: 'input-text', name: 'x' } }).error).toBe('invalid-target');
-    expect(session.dispatch({ kind: 'insertNode', parentId: sids.page, regionKey: 'body', node: { broken: true } as unknown as SchemaInput }).error).toBe('invalid-node');
+    expect(
+      session.dispatch({
+        kind: 'insertNode',
+        parentId: sids.page,
+        regionKey: 'header',
+        node: { type: 'input-text', name: 'x' },
+      }).error,
+    ).toBe('invalid-target');
+    expect(
+      session.dispatch({
+        kind: 'insertNode',
+        parentId: sids.page,
+        regionKey: 'body',
+        node: { broken: true } as unknown as SchemaInput,
+      }).error,
+    ).toBe('invalid-node');
   });
 });
 
@@ -206,14 +307,20 @@ describe('removeNode', () => {
     const { session, sids } = seedDocument();
     const result = session.dispatch({ kind: 'removeNode', nodeId: sids.container });
     expect(result.ok).toBe(true);
-    expect(findNodeById(session.getSnapshot().working, sids.container, session.registry)).toBeUndefined();
+    expect(
+      findNodeById(session.getSnapshot().working, sids.container, session.registry),
+    ).toBeUndefined();
     // selection 修剪（getDocumentIds 投影）。
     session.core.setSelection([sids.container, sids.atomC]);
     expect(session.getSnapshot().selection).toEqual([sids.atomC]);
     session.core.undo();
-    const restored = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
+    const restored = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
     expect(restored['xui:sid']).toBe(sids.container);
-    expect(getSessionId(((restored.body as Record<string, unknown>[])[0]))).toBe(sids.atomA);
+    expect(getSessionId((restored.body as Record<string, unknown>[])[0])).toBe(sids.atomA);
   });
 
   it('removes single-node region child by deleting the region key', () => {
@@ -227,8 +334,12 @@ describe('removeNode', () => {
 
   it('rejects unknown node and root removal', () => {
     const { session, sids } = seedDocument();
-    expect(session.dispatch({ kind: 'removeNode', nodeId: 'psid-nope' }).error).toBe('unknown-node');
-    expect(session.dispatch({ kind: 'removeNode', nodeId: sids.page }).error).toBe('invalid-target');
+    expect(session.dispatch({ kind: 'removeNode', nodeId: 'psid-nope' }).error).toBe(
+      'unknown-node',
+    );
+    expect(session.dispatch({ kind: 'removeNode', nodeId: sids.page }).error).toBe(
+      'invalid-target',
+    );
   });
 
   it('rejects key-frame removal when holder type is unregistered (defensive path)', () => {
@@ -238,11 +349,16 @@ describe('removeNode', () => {
       kind: 'insertNode',
       parentId: sids.page,
       regionKey: 'body',
-      node: { type: 'mystery', header: { type: 'input-text', name: 'x' } } as unknown as SchemaInput,
+      node: {
+        type: 'mystery',
+        header: { type: 'input-text', name: 'x' },
+      } as unknown as SchemaInput,
     });
     const doc = workingRecord(session);
     const body = doc.body as Record<string, unknown>[];
-    const mysteryNode = body.find((node) => (node as Record<string, unknown>).type === 'mystery') as Record<string, unknown>;
+    const mysteryNode = body.find(
+      (node) => (node as Record<string, unknown>).type === 'mystery',
+    ) as Record<string, unknown>;
     const childSid = (mysteryNode.header as Record<string, unknown>)['xui:sid'] as string;
     expect(session.dispatch({ kind: 'removeNode', nodeId: childSid }).error).toBe('invalid-target');
   });
@@ -264,7 +380,11 @@ describe('moveNode', () => {
     const doc = workingRecord(session);
     const body = doc.body as Record<string, unknown>[];
     expect((body[1] as Record<string, unknown>)['xui:sid']).toBe(sids.atomA);
-    const container = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
+    const container = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
     expect((container.body as unknown[]).length).toBe(1);
   });
 
@@ -279,12 +399,23 @@ describe('moveNode', () => {
       index: 2,
     });
     expect(result.ok).toBe(true);
-    const container = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
+    const container = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
     const body = container.body as Record<string, unknown>[];
     expect(body.map((node) => node['xui:sid'])).toEqual([sids.atomB, sids.atomA]);
     session.core.undo();
-    const restored = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
-    expect((restored.body as Record<string, unknown>[]).map((node) => node['xui:sid'])).toEqual([sids.atomA, sids.atomB]);
+    const restored = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
+    expect((restored.body as Record<string, unknown>[]).map((node) => node['xui:sid'])).toEqual([
+      sids.atomA,
+      sids.atomB,
+    ]);
   });
 
   it('rejects moving a node into its own subtree', () => {
@@ -295,8 +426,12 @@ describe('moveNode', () => {
       regionKey: 'body',
       node: { type: 'container', body: [] },
     });
-    const outerContainer = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
-    const nested = ((outerContainer.body as Record<string, unknown>[])[2])['xui:sid'] as string;
+    const outerContainer = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
+    const nested = (outerContainer.body as Record<string, unknown>[])[2]['xui:sid'] as string;
     const result = session.dispatch({
       kind: 'moveNode',
       nodeId: sids.container,
@@ -313,13 +448,22 @@ describe('moveNode', () => {
     const beforeDrag = JSON.stringify(session.getSnapshot().working);
     const depthBefore = session.getSnapshot().undoDepth;
     session.core.beginTransaction();
-    session.dispatch({ kind: 'moveNode', nodeId: sids.atomA, targetParentId: sids.page, targetRegionKey: 'body', index: 1 });
+    session.dispatch({
+      kind: 'moveNode',
+      nodeId: sids.atomA,
+      targetParentId: sids.page,
+      targetRegionKey: 'body',
+      index: 1,
+    });
     session.dispatch({ kind: 'updateProps', nodeId: sids.atomA, props: { label: 'dragged' } });
     expect(session.getSnapshot().undoDepth).toBe(depthBefore);
     session.core.endTransaction();
     expect(session.getSnapshot().undoDepth).toBe(depthBefore + 1);
     const doc = workingRecord(session);
-    expect(((doc.body as Record<string, unknown>[])[1]) as Record<string, unknown>).toMatchObject({ name: 'a', label: 'dragged' });
+    expect((doc.body as Record<string, unknown>[])[1] as Record<string, unknown>).toMatchObject({
+      name: 'a',
+      label: 'dragged',
+    });
     session.core.undo();
     expect(JSON.stringify(session.getSnapshot().working)).toBe(beforeDrag);
   });
@@ -328,13 +472,23 @@ describe('moveNode', () => {
 describe('updateProps', () => {
   it('merges props shallowly without touching other keys', () => {
     const { session, sids } = seedDocument();
-    const result = session.dispatch({ kind: 'updateProps', nodeId: sids.atomA, props: { label: 'L', value: 'v' } });
+    const result = session.dispatch({
+      kind: 'updateProps',
+      nodeId: sids.atomA,
+      props: { label: 'L', value: 'v' },
+    });
     expect(result.ok).toBe(true);
-    const atom = findNodeById(session.getSnapshot().working, sids.atomA, session.registry) as Record<string, unknown>;
+    const atom = findNodeById(
+      session.getSnapshot().working,
+      sids.atomA,
+      session.registry,
+    ) as Record<string, unknown>;
     expect(atom).toMatchObject({ name: 'a', label: 'L', value: 'v' });
     expect(atom['xui:sid']).toBe(sids.atomA);
     session.core.undo();
-    expect(findNodeById(session.getSnapshot().working, sids.atomA, session.registry)).toMatchObject({ name: 'a' });
+    expect(findNodeById(session.getSnapshot().working, sids.atomA, session.registry)).toMatchObject(
+      { name: 'a' },
+    );
   });
 
   it('inspector edit session: changes fold into one undo step on blur (S1 §8.3)', () => {
@@ -347,33 +501,51 @@ describe('updateProps', () => {
     expect(session.getSnapshot().undoDepth).toBe(depthBefore);
     session.core.endTransaction();
     expect(session.getSnapshot().undoDepth).toBe(depthBefore + 1);
-    expect(findNodeById(session.getSnapshot().working, sids.atomA, session.registry)).toMatchObject({ label: 'second', value: '${x}' });
+    expect(findNodeById(session.getSnapshot().working, sids.atomA, session.registry)).toMatchObject(
+      { label: 'second', value: '${x}' },
+    );
     session.core.undo();
-    expect(findNodeById(session.getSnapshot().working, sids.atomA, session.registry)).toMatchObject({ name: 'a' });
+    expect(findNodeById(session.getSnapshot().working, sids.atomA, session.registry)).toMatchObject(
+      { name: 'a' },
+    );
   });
 
   it('removes keys whose value is undefined (S3 panel clear semantics, no phantom key)', () => {
     const { session, sids } = seedDocument();
-    session.dispatch({ kind: 'updateProps', nodeId: sids.atomA, props: { label: 'bound', value: '${u.f}' } });
+    session.dispatch({
+      kind: 'updateProps',
+      nodeId: sids.atomA,
+      props: { label: 'bound', value: '${u.f}' },
+    });
     const result = session.dispatch({
       kind: 'updateProps',
       nodeId: sids.atomA,
       props: { label: undefined, value: '${u.g}', keep: 1 },
     });
     expect(result.ok).toBe(true);
-    const atom = findNodeById(session.getSnapshot().working, sids.atomA, session.registry) as Record<string, unknown>;
+    const atom = findNodeById(
+      session.getSnapshot().working,
+      sids.atomA,
+      session.registry,
+    ) as Record<string, unknown>;
     expect('label' in atom).toBe(false);
     expect(atom.value).toBe('${u.g}');
     expect(atom.keep).toBe(1);
     // undo 恢复到删除前的键（inverse patch 对称）。
     session.core.undo();
-    const restored = findNodeById(session.getSnapshot().working, sids.atomA, session.registry) as Record<string, unknown>;
+    const restored = findNodeById(
+      session.getSnapshot().working,
+      sids.atomA,
+      session.registry,
+    ) as Record<string, unknown>;
     expect(restored.label).toBe('bound');
   });
 
   it('rejects unknown node', () => {
     const { session } = seedDocument();
-    expect(session.dispatch({ kind: 'updateProps', nodeId: 'psid-nope', props: {} }).error).toBe('unknown-node');
+    expect(session.dispatch({ kind: 'updateProps', nodeId: 'psid-nope', props: {} }).error).toBe(
+      'unknown-node',
+    );
   });
 });
 
@@ -384,21 +556,37 @@ describe('replaceRegion', () => {
       kind: 'replaceRegion',
       nodeId: sids.container,
       regionKey: 'body',
-      node: [{ type: 'input-text', name: 'r1' }, { type: 'input-text', name: 'r2' }],
+      node: [
+        { type: 'input-text', name: 'r1' },
+        { type: 'input-text', name: 'r2' },
+      ],
     });
     expect(result.ok).toBe(true);
-    const container = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
+    const container = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
     const body = container.body as Record<string, unknown>[];
     expect(body.length).toBe(2);
     expect(body.map((node) => node['xui:sid'])).not.toEqual([sids.atomA, sids.atomB]);
     session.core.undo();
-    const restored = findNodeById(session.getSnapshot().working, sids.container, session.registry) as Record<string, unknown>;
-    expect(((restored.body as Record<string, unknown>[])[0])['xui:sid']).toBe(sids.atomA);
+    const restored = findNodeById(
+      session.getSnapshot().working,
+      sids.container,
+      session.registry,
+    ) as Record<string, unknown>;
+    expect((restored.body as Record<string, unknown>[])[0]['xui:sid']).toBe(sids.atomA);
   });
 
   it('replaceRegion(null) removes the region key and restores on undo', () => {
     const { session, sids } = seedDocument();
-    const result = session.dispatch({ kind: 'replaceRegion', nodeId: sids.page, regionKey: 'header', node: null });
+    const result = session.dispatch({
+      kind: 'replaceRegion',
+      nodeId: sids.page,
+      regionKey: 'header',
+      node: null,
+    });
     expect(result.ok).toBe(true);
     expect(workingRecord(session).header).toBeUndefined();
     session.core.undo();
@@ -407,8 +595,18 @@ describe('replaceRegion', () => {
 
   it('rejects invalid region / node', () => {
     const { session, sids } = seedDocument();
-    expect(session.dispatch({ kind: 'replaceRegion', nodeId: sids.atomA, regionKey: 'body', node: null }).error).toBe('invalid-region');
-    expect(session.dispatch({ kind: 'replaceRegion', nodeId: sids.container, regionKey: 'body', node: 42 as unknown as SchemaInput }).error).toBe('invalid-node');
+    expect(
+      session.dispatch({ kind: 'replaceRegion', nodeId: sids.atomA, regionKey: 'body', node: null })
+        .error,
+    ).toBe('invalid-region');
+    expect(
+      session.dispatch({
+        kind: 'replaceRegion',
+        nodeId: sids.container,
+        regionKey: 'body',
+        node: 42 as unknown as SchemaInput,
+      }).error,
+    ).toBe('invalid-node');
   });
 });
 
@@ -451,7 +649,16 @@ describe('session plumbing', () => {
 
   it('default sid PRNG (no sidRandom option) still yields unique sids', () => {
     const session = createPageDesignerSession({ registry: buildRegistry(), env: ENV });
-    session.dispatch({ kind: 'importDocument', doc: { type: 'page', body: [{ type: 'input-text', name: 'a' }, { type: 'input-text', name: 'b' }] } });
+    session.dispatch({
+      kind: 'importDocument',
+      doc: {
+        type: 'page',
+        body: [
+          { type: 'input-text', name: 'a' },
+          { type: 'input-text', name: 'b' },
+        ],
+      },
+    });
     const sids = collectSessionIds(session.getSnapshot().working);
     expect(new Set(sids).size).toBe(sids.length);
   });
@@ -472,7 +679,10 @@ describe('session plumbing', () => {
     const unsubscribe = session.subscribe((state) => seen.push(state.undoDepth));
     session.dispatch({ kind: 'importDocument', doc: { type: 'page', body: [] } });
     unsubscribe();
-    session.dispatch({ kind: 'importDocument', doc: { type: 'page', body: [{ type: 'input-text', name: 'x' }] } });
+    session.dispatch({
+      kind: 'importDocument',
+      doc: { type: 'page', body: [{ type: 'input-text', name: 'x' }] },
+    });
     expect(seen).toEqual([1]);
   });
 });

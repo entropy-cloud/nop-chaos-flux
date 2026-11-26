@@ -1,9 +1,9 @@
 import type {
   ActionSchema,
   BoundFieldSchemaBase,
-  RendererFieldContract,
-  SchemaFieldRule,
   SchemaObject,
+  SlotContractPair,
+  Slot,
 } from '@nop-chaos/flux-core';
 
 /**
@@ -11,18 +11,22 @@ import type {
  * ActionSchema[]) preserved as a template via schema-definition actionValue —
  * never row-scope expression-evaluated at compile/render time.
  */
-const uploadActionPropContract: RendererFieldContract = {
+const uploadActionPropContract: SlotContractPair = {
   shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-  displayName: 'Upload Action',
-  description:
-    'Host action reference that performs the upload (ActionSchema | ActionSchema[]). Template-preserved.',
+  authoring: {
+    displayName: 'Upload Action',
+    description:
+      'Host action reference that performs the upload (ActionSchema | ActionSchema[]). Template-preserved.',
+  },
 };
 
-const deleteActionPropContract: RendererFieldContract = {
+const deleteActionPropContract: SlotContractPair = {
   shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-  displayName: 'Delete Action',
-  description:
-    'Action dispatched to delete an uploaded file (ActionSchema | ActionSchema[]). Template-preserved.',
+  authoring: {
+    displayName: 'Delete Action',
+    description:
+      'Action dispatched to delete an uploaded file (ActionSchema | ActionSchema[]). Template-preserved.',
+  },
 };
 
 /**
@@ -107,29 +111,91 @@ export interface InputImageSchema extends BoundFieldSchemaBase {
   onUploadError?: ActionSchema | ActionSchema[];
 }
 
-export const uploadFieldRules: SchemaFieldRule[] = [
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'multiple', kind: 'prop', valueType: 'boolean' },
-  { key: 'accept', kind: 'prop' },
-  { key: 'maxFiles', kind: 'prop' },
-  { key: 'maxSize', kind: 'prop' },
-  { key: 'uploadAction', kind: 'prop', contract: uploadActionPropContract },
-  { key: 'deleteAction', kind: 'prop', contract: deleteActionPropContract },
-  { key: 'valueMode', kind: 'prop' },
-  { key: 'buttonText', kind: 'prop' },
-  { key: 'onReject', kind: 'event' },
-  { key: 'onDelete', kind: 'event' },
-  { key: 'onDeleteSuccess', kind: 'event' },
-  { key: 'onDeleteFail', kind: 'event' },
-  { key: 'onUploadSuccess', kind: 'event' },
-  { key: 'onUploadError', kind: 'event' },
-];
+export const uploadFieldRules: Record<string, Slot> = {
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  multiple: {
+    key: 'multiple',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  accept: {
+    key: 'accept',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxFiles: {
+    key: 'maxFiles',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxSize: {
+    key: 'maxSize',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  uploadAction: {
+    key: 'uploadAction',
+    kind: 'prop',
+    ...uploadActionPropContract,
+  },
+  deleteAction: {
+    key: 'deleteAction',
+    kind: 'prop',
+    ...deleteActionPropContract,
+  },
+  valueMode: {
+    key: 'valueMode',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  buttonText: {
+    key: 'buttonText',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  onReject: {
+    key: 'onReject',
+    kind: 'event',
+  },
+  onDelete: {
+    key: 'onDelete',
+    kind: 'event',
+  },
+  onDeleteSuccess: {
+    key: 'onDeleteSuccess',
+    kind: 'event',
+  },
+  onDeleteFail: {
+    key: 'onDeleteFail',
+    kind: 'event',
+  },
+  onUploadSuccess: {
+    key: 'onUploadSuccess',
+    kind: 'event',
+  },
+  onUploadError: {
+    key: 'onUploadError',
+    kind: 'event',
+  },
+};
 
-export const imageFieldRules: SchemaFieldRule[] = [
+export const imageFieldRules: Record<string, Slot> = {
   ...uploadFieldRules,
-  { key: 'previewMode', kind: 'prop' },
-  { key: 'crop', kind: 'prop' },
-];
+  previewMode: {
+    key: 'previewMode',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  crop: {
+    key: 'crop',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+};
 
 export type UploadItemState =
   | { status: 'pending'; id: string; name: string }
@@ -151,8 +217,7 @@ export function normalizeUploadValue(
   mode: UploadValueMode,
   multiple: boolean,
 ): unknown {
-  const asEntry = (item: UploadResultItem): unknown =>
-    mode === 'url' ? item.url : item;
+  const asEntry = (item: UploadResultItem): unknown => (mode === 'url' ? item.url : item);
   const forceArray = multiple || mode === 'array';
 
   if (forceArray) {
@@ -170,10 +235,7 @@ export function normalizeUploadValue(
  * Read the field value back into a list of {@link UploadResultItem} for display
  * (file list / image thumbnails).
  */
-export function readUploadValue(
-  value: unknown,
-  multiple: boolean,
-): UploadResultItem[] {
+export function readUploadValue(value: unknown, multiple: boolean): UploadResultItem[] {
   if (value === undefined || value === null || value === '') {
     return [];
   }

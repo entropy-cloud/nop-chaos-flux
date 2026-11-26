@@ -9,11 +9,22 @@ import type {
   SourceSchema,
   ValidationRule,
   ValidationScopeRuntime,
+  Slot,
 } from '@nop-chaos/flux-core';
-import { asReactNode, useCurrentFormModelGeneration, useCurrentValidationScope, useSchemaProps, bindComponent } from '@nop-chaos/flux-react';
+import {
+  asReactNode,
+  useCurrentFormModelGeneration,
+  useCurrentValidationScope,
+  useSchemaProps,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
-import { formFieldRules, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFormFieldFromProps,
+} from '@nop-chaos/flux-renderers-form';
 import { Button, Popover, PopoverContent, PopoverTrigger, cn } from '@nop-chaos/ui';
 import { ChevronDownIcon } from 'lucide-react';
 import type {
@@ -26,7 +37,14 @@ import type {
 } from './types.js';
 import { ConditionGroup } from './condition-group.js';
 import { genId } from './id-utils.js';
-import { groupValuesEqual, readNestedPath, rewriteItemRight, sanitizeNode, sanitizeRight, setNestedPath } from './utils.js';
+import {
+  groupValuesEqual,
+  readNestedPath,
+  rewriteItemRight,
+  sanitizeNode,
+  sanitizeRight,
+  setNestedPath,
+} from './utils.js';
 
 import { createProjectedInlineForm } from '../composite-field/projected-inline-form.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
@@ -38,10 +56,16 @@ function convertAmisRule(rule: unknown): ConditionGroupValue | ConditionItemValu
   }
   const r = rule as Record<string, unknown>;
   if ('rules' in r || 'children' in r) {
-    const raw = r as { combinator?: string; conjunction?: string; rules?: unknown[]; children?: unknown[]; not?: boolean };
+    const raw = r as {
+      combinator?: string;
+      conjunction?: string;
+      rules?: unknown[];
+      children?: unknown[];
+      not?: boolean;
+    };
     return {
       id: genId('group'),
-      conjunction: (raw.combinator === 'or' || raw.conjunction === 'or') ? 'or' : 'and',
+      conjunction: raw.combinator === 'or' || raw.conjunction === 'or' ? 'or' : 'and',
       not: raw.not,
       children: ((raw.rules ?? raw.children ?? []) as unknown[]).map(convertAmisRule),
     };
@@ -224,11 +248,15 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
           return readNestedPath(item.right, path) !== undefined;
         },
         setNestedValue(path, nextValue) {
-          syncValueRef.current(rewriteItemRight(valueRef.current, id, setNestedPath(item.right, path, nextValue)));
+          syncValueRef.current(
+            rewriteItemRight(valueRef.current, id, setNestedPath(item.right, path, nextValue)),
+          );
         },
         merge(data) {
           if (data && typeof data === 'object' && 'value' in (data as Record<string, unknown>)) {
-            syncValueRef.current(rewriteItemRight(valueRef.current, id, (data as Record<string, unknown>).value));
+            syncValueRef.current(
+              rewriteItemRight(valueRef.current, id, (data as Record<string, unknown>).value),
+            );
             return;
           }
 
@@ -236,7 +264,9 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
         },
         replace(data) {
           if (data && typeof data === 'object' && 'value' in (data as Record<string, unknown>)) {
-            syncValueRef.current(rewriteItemRight(valueRef.current, id, (data as Record<string, unknown>).value));
+            syncValueRef.current(
+              rewriteItemRight(valueRef.current, id, (data as Record<string, unknown>).value),
+            );
             return;
           }
 
@@ -281,7 +311,9 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
             return;
           }
 
-          syncValueRef.current(rewriteItemRight(valueRef.current, id, setNestedPath(item.right, path, nextValue)));
+          syncValueRef.current(
+            rewriteItemRight(valueRef.current, id, setNestedPath(item.right, path, nextValue)),
+          );
         },
         setValues(values) {
           if ('value' in values) {
@@ -322,7 +354,16 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
   );
 
   const renderCustomSchema = useCallback(
-    (schema: BaseSchema, options: { field: Extract<ConditionField, { type: 'custom' }>; op: string; value: unknown; disabled?: boolean; scope: ScopeRef }) =>
+    (
+      schema: BaseSchema,
+      options: {
+        field: Extract<ConditionField, { type: 'custom' }>;
+        op: string;
+        value: unknown;
+        disabled?: boolean;
+        scope: ScopeRef;
+      },
+    ) =>
       asReactNode(
         props.helpers.render(schema, {
           scope: options.scope,
@@ -377,9 +418,7 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
   }
 
   return (
-    <div
-      className={cn('nop-condition-builder', props.meta.className)}
-    >
+    <div className={cn('nop-condition-builder', props.meta.className)}>
       <ConditionGroup
         value={effectiveValue}
         schema={schemaProps}
@@ -426,7 +465,16 @@ function PickerModeContent({
   formulas?: ConditionFormulaConfig;
   formulaForIf?: ConditionFormulaConfig;
   evaluateFormula?: EvaluateConditionFormula;
-  renderCustomSchema?: (schema: BaseSchema, options: { field: Extract<ConditionField, { type: 'custom' }>; op: string; value: unknown; disabled?: boolean; scope: ScopeRef }) => React.ReactNode;
+  renderCustomSchema?: (
+    schema: BaseSchema,
+    options: {
+      field: Extract<ConditionField, { type: 'custom' }>;
+      op: string;
+      value: unknown;
+      disabled?: boolean;
+      scope: ScopeRef;
+    },
+  ) => React.ReactNode;
   projectedFormFactory?: (item: ConditionItemValue) => FormRuntime | undefined;
   projectedScopeFactory?: (item: ConditionItemValue) => ScopeRef;
   projectedValidationFactory?: (item: ConditionItemValue) => ValidationScopeRuntime | undefined;
@@ -503,35 +551,113 @@ export const conditionBuilderRendererDefinition: RendererDefinition = {
   displayName: 'Condition Builder',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   // The consumed condition-builder props are registered explicitly (design §5
   // classifies fields/operators/formulas/formulaForIf as value props); the
   // compiler default prop classification already resolved them, and the
   // registration freezes the contract against phantom drift (C3.3 P1-3).
-  fields: [
-    ...formFieldRules,
-    { key: 'fields', kind: 'prop' },
-    { key: 'operators', kind: 'prop' },
-    { key: 'formulas', kind: 'prop' },
-    { key: 'formulaForIf', kind: 'prop' },
-    { key: 'builderMode', kind: 'prop' },
-    { key: 'embed', kind: 'prop' },
-    { key: 'showAndOr', kind: 'prop' },
-    { key: 'showNot', kind: 'prop' },
-    { key: 'showIf', kind: 'prop' },
-    { key: 'draggable', kind: 'prop' },
-    { key: 'uniqueFields', kind: 'prop' },
-    { key: 'maxDepth', kind: 'prop' },
-    { key: 'maxItemsPerGroup', kind: 'prop' },
-    { key: 'placeholder', kind: 'prop' },
-    { key: 'addConditionLabel', kind: 'prop' },
-    { key: 'addGroupLabel', kind: 'prop' },
-    { key: 'removeConditionLabel', kind: 'prop' },
-    { key: 'removeGroupLabel', kind: 'prop' },
-  ],
+  slots: {
+    ...formFieldSlots,
+    fields: {
+      key: 'fields',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    operators: {
+      key: 'operators',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    formulas: {
+      key: 'formulas',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    formulaForIf: {
+      key: 'formulaForIf',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    builderMode: {
+      key: 'builderMode',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    embed: {
+      key: 'embed',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    showAndOr: {
+      key: 'showAndOr',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    showNot: {
+      key: 'showNot',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    showIf: {
+      key: 'showIf',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    draggable: {
+      key: 'draggable',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    uniqueFields: {
+      key: 'uniqueFields',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    maxDepth: {
+      key: 'maxDepth',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    maxItemsPerGroup: {
+      key: 'maxItemsPerGroup',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    placeholder: {
+      key: 'placeholder',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    addConditionLabel: {
+      key: 'addConditionLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    addGroupLabel: {
+      key: 'addGroupLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    removeConditionLabel: {
+      key: 'removeConditionLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    removeGroupLabel: {
+      key: 'removeGroupLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: conditionBuilderValidation,
   wrap: true,
   frameRootTag: 'div',
 };
 
-export const conditionBuilderRendererBinding: RendererBinding = bindComponent(conditionBuilderRendererDefinition, ConditionBuilderRenderer);
+export const conditionBuilderRendererBinding: RendererBinding = bindComponent(
+  conditionBuilderRendererDefinition,
+  ConditionBuilderRenderer,
+);

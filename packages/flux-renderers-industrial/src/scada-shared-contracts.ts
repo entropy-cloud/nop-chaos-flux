@@ -1,10 +1,10 @@
-import type { RendererCapabilityContract } from '@nop-chaos/flux-core';
+import type { CapabilityContract } from '@nop-chaos/flux-core';
 
 // Capability contracts with identical semantics in both scada-canvas (runtime)
 // and scada-editor-canvas (editor) modes. Mode-specific entries (setPointValue,
 // getPointTable, editor-only handles) stay in each definition file. Keep in
 // sync with the invoke switches in scada-engine / use-editor-handles.
-export const SHARED_SCADA_CONTRACTS: readonly RendererCapabilityContract[] = [
+export const SHARED_SCADA_CONTRACTS: readonly CapabilityContract[] = [
   {
     id: 'fit',
     displayName: 'Fit',

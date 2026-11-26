@@ -45,13 +45,23 @@ describe('Form owner boundary cleanup', () => {
           </div>
         );
       },
-      fields: [
-        { key: 'withForm', kind: 'region', regionKey: 'withForm' },
-        { key: 'withoutForm', kind: 'region', regionKey: 'withoutForm' },
-      ],
+      slots: {
+        withForm: {
+          key: 'withForm',
+          kind: 'region',
+          regionKey: 'withForm',
+        },
+        withoutForm: {
+          key: 'withoutForm',
+          kind: 'region',
+          regionKey: 'withoutForm',
+        },
+      },
     };
 
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, formAwareProbeRenderer, toggleFormRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, formRenderer, formAwareProbeRenderer, toggleFormRenderer]),
+    );
 
     render(
       <SchemaRenderer

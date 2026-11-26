@@ -21,8 +21,8 @@
  * via a skip + log so the test passes as a baseline witness.
  */
 import { describe, it, expect } from 'vitest';
-import type { RendererDefinition, RendererRegistry, SchemaFieldRule } from '@nop-chaos/flux-core';
-import { createRendererRegistry, resolveRendererPropContracts } from '@nop-chaos/flux-core';
+import type { RendererDefinition, RendererRegistry, SlotRule } from '@nop-chaos/flux-core';
+import { createRendererRegistry, resolveDefinitionSlots, resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { createDefaultRegistry } from '@nop-chaos/flux-react';
 import { createFormulaCompiler, createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
@@ -63,7 +63,7 @@ function collectDefinitions(): Map<string, RendererDefinition> {
   return map;
 }
 
-function isPropField(rule: SchemaFieldRule | string | undefined): rule is { key: string; kind: 'prop' } {
+function isPropField(rule: SlotRule | string | undefined): rule is { key: string; kind: 'prop' } {
   return Boolean(rule) && typeof rule === 'object' && (rule as { kind?: string }).kind === 'prop';
 }
 
@@ -86,7 +86,7 @@ describe('plan 462 — prop-contract coverage audit (RM-4 fields-only view)', ()
   it('emits a per-renderer prop-contract coverage report', () => {
     const rows: Array<{ type: string; propFields: number; contracts: number; missing: string[] }> = [];
     for (const def of allRenderers) {
-      const propFields = (def.fields ?? []).filter(isPropField);
+      const propFields = resolveDefinitionSlots(def).filter(isPropField);
       const contracts = Object.keys(resolveRendererPropContracts(def));
       const missing = propFields
         .filter((f) => f.kind === 'prop' && f.key !== undefined && !contracts.includes(f.key))

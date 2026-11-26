@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trash2Icon, UploadCloudIcon, XIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type {
-  ActionResult,
-  ActionSchema,
-  RendererComponentProps,
-} from '@nop-chaos/flux-core';
-import { useInputComponentHandle, useRenderScope, useRendererRuntime, resolveFieldFrameErrorRefs } from '@nop-chaos/flux-react';
+import type { ActionResult, ActionSchema, RendererComponentProps } from '@nop-chaos/flux-core';
+import {
+  useInputComponentHandle,
+  useRenderScope,
+  useRendererRuntime,
+  resolveFieldFrameErrorRefs,
+} from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Spinner, cn } from '@nop-chaos/ui';
-import { formFieldRules, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
-import { normalizeUploadValue, readUploadValue, type UploadItemState, type UploadResultItem, type UploadValueMode } from './upload-schemas.js';
+import {
+  useFormFieldFromProps,
+} from '@nop-chaos/flux-renderers-form';
+import {
+  normalizeUploadValue,
+  readUploadValue,
+  type UploadItemState,
+  type UploadResultItem,
+  type UploadValueMode,
+} from './upload-schemas.js';
 
 const FILE_FIELD_METHODS = ['clear', 'focus'] as const;
 
@@ -37,10 +46,7 @@ export interface UploadFieldRenderOptions {
   renderPreview?: (item: UploadResultItem) => ReactNode;
 }
 
-function resolveValueMode(
-  raw: unknown,
-  multiple: boolean,
-): UploadValueMode {
+function resolveValueMode(raw: unknown, multiple: boolean): UploadValueMode {
   if (raw === 'url' || raw === 'object' || raw === 'array') {
     return raw;
   }
@@ -60,7 +66,11 @@ function readResultItem(result: ActionResult): UploadResultItem | undefined {
     }
     // Some hosts wrap the payload under a `data`/`result` key.
     const inner = candidate.data ?? candidate.result;
-    if (inner && typeof inner === 'object' && typeof (inner as { url?: unknown }).url === 'string') {
+    if (
+      inner &&
+      typeof inner === 'object' &&
+      typeof (inner as { url?: unknown }).url === 'string'
+    ) {
       return inner as UploadResultItem;
     }
   }
@@ -101,9 +111,7 @@ export function UploadFieldRenderer(
   const name = String(props.props.name ?? '');
   const multiple = props.props.multiple === true;
   const accept =
-    typeof props.props.accept === 'string' && props.props.accept
-      ? props.props.accept
-      : undefined;
+    typeof props.props.accept === 'string' && props.props.accept ? props.props.accept : undefined;
   const maxFiles =
     typeof props.props.maxFiles === 'number' && props.props.maxFiles > 0
       ? Math.floor(props.props.maxFiles)
@@ -269,8 +277,8 @@ export function UploadFieldRenderer(
         throw new Error(
           typeof result.error === 'string'
             ? result.error
-            : (result.error as { message?: string } | undefined)?.message ??
-              t('flux.form.uploadFailed'),
+            : ((result.error as { message?: string } | undefined)?.message ??
+                t('flux.form.uploadFailed')),
         );
       }
       const item = readResultItem(result);
@@ -364,23 +372,28 @@ export function UploadFieldRenderer(
       for (const file of selected) {
         if (file.size > maxSize) {
           oversized.push(file);
-          rejectFile(file, t('flux.form.fileTooLarge', { defaultValue: 'File exceeds maximum size' }));
+          rejectFile(
+            file,
+            t('flux.form.fileTooLarge', { defaultValue: 'File exceeds maximum size' }),
+          );
         } else {
           valid.push(file);
         }
       }
       if (oversized.length > 0) {
         notices.push(
-          oversized
-            .map((file) => `${file.name}: ${t('flux.form.fileTooLarge')}`)
-            .join('; '),
+          oversized.map((file) => `${file.name}: ${t('flux.form.fileTooLarge')}`).join('; '),
         );
       }
       selected = valid;
       if (selected.length === 0) {
         setRejectionNotice(notices.join(' '));
         if (inputRef.current) {
-          try { inputRef.current.value = ''; } catch { /* best-effort */ }
+          try {
+            inputRef.current.value = '';
+          } catch {
+            /* best-effort */
+          }
         }
         return;
       }
@@ -416,16 +429,14 @@ export function UploadFieldRenderer(
 
     const newEntries: UploadItemState[] = selected.map((file) => ({
       status: 'pending',
-            // Deliberately not flux-core genId: composite `${name}-${size}-${ts}-${rand}` file id.
+      // Deliberately not flux-core genId: composite `${name}-${size}-${ts}-${rand}` file id.
       id: `${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name: file.name,
     }));
     setItems((prev) => (multiple ? [...prev, ...newEntries] : newEntries));
     handlersRef.current.onFocus();
 
-    await Promise.all(
-      selected.map((file, index) => performUpload(file, newEntries[index]!.id)),
-    );
+    await Promise.all(selected.map((file, index) => performUpload(file, newEntries[index]!.id)));
 
     if (inputRef.current) {
       try {
@@ -642,10 +653,7 @@ export function UploadFieldRenderer(
                     </Button>
                   </>
                 ) : (
-                  <span
-                    className="ml-auto text-xs text-destructive"
-                    data-slot="upload-error"
-                  >
+                  <span className="ml-auto text-xs text-destructive" data-slot="upload-error">
                     {entry.message}
                   </span>
                 )}
@@ -674,5 +682,4 @@ export function UploadFieldRenderer(
 export {
   FILE_FIELD_METHODS,
   UPLOAD_CAPABILITY_CONTRACTS,
-  formFieldRules as uploadSharedFieldRules,
 };

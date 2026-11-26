@@ -1,4 +1,10 @@
-export { formRendererBinding, formRendererBindings, formRendererDefinition, formRendererDefinitions, registerFormRenderers } from './definitions.js';
+export {
+  formRendererBinding,
+  formRendererBindings,
+  formRendererDefinition,
+  formRendererDefinitions,
+  registerFormRenderers,
+} from './definitions.js';
 
 export { FormRenderer } from './renderers/form.js';
 export {
@@ -17,10 +23,13 @@ export {
   getValidationBehaviorForOwner,
   shouldValidateOn,
   shouldValidateOnOwner,
-  formLabelFieldRule,
-  formBooleanFieldRules,
-  formFieldChromeRules,
-  formFieldRules,
+  formLabelSlot,
+  formBooleanSlots,
+  formFieldChromeSlots,
+  formFieldSlots,
+  formFieldGenericSlots,
+  formFieldContractSlots,
+  formFieldContractGenericSlots,
   resolveFieldLabelContent,
   resolveFieldLabelText,
   getChildFieldUiState,

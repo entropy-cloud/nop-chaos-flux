@@ -15,7 +15,7 @@ import type {
   FormRuntime,
   PageRuntime,
   RendererComponentProps,
-    RendererEnv,
+  RendererEnv,
 } from '@nop-chaos/flux-core';
 import type { NopDebuggerController } from '@nop-chaos/nop-debugger';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
@@ -73,8 +73,7 @@ function PerfPingButtonRenderer(props: RendererComponentProps<any>) {
 }
 
 function PerfRenderProbeRenderer(props: RendererComponentProps<any>) {
-  const diagnostics =
-    typeof window !== 'undefined' ? window.__NOP_PERF_DIAGNOSTICS__ : undefined;
+  const diagnostics = typeof window !== 'undefined' ? window.__NOP_PERF_DIAGNOSTICS__ : undefined;
   const instancePath = JSON.stringify(props.node.instancePath ?? null);
   const probeKey = String(props.props.probeKey ?? 'probe');
   const trackedValue = props.props.trackedValue;
@@ -136,10 +135,20 @@ const perfPingButtonRendererDefinition: RendererBindingInput = {
   displayName: 'Performance Ping Button',
   category: 'basic',
   component: PerfPingButtonRenderer,
-  fields: [
-    { key: 'label', kind: 'prop' },
-    { key: 'size', kind: 'prop' },
-  ],
+  slots: {
+    size: {
+      key: 'size',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 const perfRenderProbeRendererDefinition: RendererBindingInput = {
@@ -147,10 +156,18 @@ const perfRenderProbeRendererDefinition: RendererBindingInput = {
   displayName: 'Performance Render Probe',
   category: 'basic',
   component: PerfRenderProbeRenderer,
-  fields: [
-    { key: 'probeKey', kind: 'prop' },
-    { key: 'trackedValue', kind: 'prop' },
-  ],
+  slots: {
+    probeKey: {
+      key: 'probeKey',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    trackedValue: {
+      key: 'trackedValue',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 const perfFormRuntimeProbeRendererDefinition: RendererBindingInput = {
@@ -165,7 +182,14 @@ registerBasicRenderers(registry);
 registerFormRenderers(registry);
 registerFormAdvancedRenderers(registry);
 registerDataRenderers(registry);
-installBindings(registry, toRendererBindings([perfPingButtonRendererDefinition, perfRenderProbeRendererDefinition, perfFormRuntimeProbeRendererDefinition]));
+installBindings(
+  registry,
+  toRendererBindings([
+    perfPingButtonRendererDefinition,
+    perfRenderProbeRendererDefinition,
+    perfFormRuntimeProbeRendererDefinition,
+  ]),
+);
 
 export interface PerformanceSchemaStageProps {
   mode: PerformanceMode;
@@ -196,8 +220,10 @@ export const PerformanceSchemaStage = memo(function PerformanceSchemaStage({
     onProfilerCommit(actualDuration);
   };
 
-  const decoratedEnv = diagnosticsEnabled && debuggerController ? debuggerController.decorateEnv(env) : env;
-  const plugins = diagnosticsEnabled && debuggerController ? [debuggerController.plugin] : undefined;
+  const decoratedEnv =
+    diagnosticsEnabled && debuggerController ? debuggerController.decorateEnv(env) : env;
+  const plugins =
+    diagnosticsEnabled && debuggerController ? [debuggerController.plugin] : undefined;
 
   return (
     <Profiler id="performance-table-page" onRender={handleProfilerRender}>
@@ -226,7 +252,9 @@ export const PerformanceSchemaStage = memo(function PerformanceSchemaStage({
             ? (actionScope) => debuggerController.setActionScope(actionScope)
             : undefined
         }
-        onActionError={diagnosticsEnabled && debuggerController ? debuggerController.onActionError : undefined}
+        onActionError={
+          diagnosticsEnabled && debuggerController ? debuggerController.onActionError : undefined
+        }
       />
     </Profiler>
   );
@@ -277,7 +305,9 @@ export function readDebuggerSessionSummary(input: {
     sinceTimestamp: input.startedAt,
   });
   const failures = automation.getRecentFailures({ sinceTimestamp: input.startedAt, limit: 10 });
-  const runtimeId = inspected ? controller.getComponentTree()[0]?.path ?? 'performance-table-runtime' : undefined;
+  const runtimeId = inspected
+    ? (controller.getComponentTree()[0]?.path ?? 'performance-table-runtime')
+    : undefined;
   const covered =
     Boolean(inspected?.rendererType) &&
     Boolean(inspected?.path?.includes('performance-table') || inspected?.instancePath?.length) &&

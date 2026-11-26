@@ -35,7 +35,8 @@ vi.mock('@nop-chaos/ui', () => ({
 }));
 
 vi.mock('@nop-chaos/flux-renderers-form', () => ({
-  formFieldRules: [],
+  formFieldSlots: {},
+  formFieldGenericSlots: {},
   resolveFieldLabelContent: () => undefined,
   FieldLabel: () => null,
   useFieldPresentation: () => ({ effectiveDisabled: false }),

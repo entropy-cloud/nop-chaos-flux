@@ -1,3 +1,4 @@
+import { resolveDefinitionSlots } from '@nop-chaos/flux-core';
 import { cleanup, fireEvent, render, screen, act } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
@@ -6,7 +7,6 @@ import type { RendererBindingInput } from '@nop-chaos/flux-react';
 const inputProbeRenderer: RendererBindingInput  = {
   type: 'keyboard-input-probe',
   component: () => <input name="note" data-testid="note-input" readOnly />,
-  fields: [],
 };
 
 afterEach(() => {
@@ -53,7 +53,7 @@ describe('keyboard definition contracts', () => {
     expect(definition).toBeTruthy();
     expect(definition?.category).toBe('logic');
     expect(definition?.sourcePackage).toBe('@nop-chaos/flux-renderers-basic');
-    const fieldKeys = definition?.fields?.map((f) => f.key);
+    const fieldKeys = resolveDefinitionSlots(definition ?? { type: 'keyboard' }).map((f) => f.key);
     expect(fieldKeys).toContain('bindings');
     expect(fieldKeys).toContain('chordTimeout');
     expect(fieldKeys).toContain('onTrigger');

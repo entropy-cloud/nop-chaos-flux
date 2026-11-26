@@ -5,7 +5,6 @@ import type {
   SchemaDefinitionShape,
   ValueShape,
   RendererDefinition,
-  RendererPropContract,
   RendererRegistry,
   SchemaDiagnosticCode,
   SchemaDiagnosticSeverity,
@@ -24,6 +23,7 @@ import {
   resolveRendererPropContracts,
   toCompiledRendererContract,
 } from '@nop-chaos/flux-core';
+import type { PropContractView } from '@nop-chaos/flux-core';
 import { compileRuntimeValueTree } from './runtime-value-compilation.js';
 import { buildWrapProvidersClosure } from './static-analysis.js';
 import { classifyField } from './fields.js';
@@ -98,7 +98,7 @@ export interface SchemaDefinitionShapeMatch {
  * traversing container shapes (array.item / record.value / object.fields).
  */
 export function findSchemaDefinitionShape(
-  contract: RendererPropContract | undefined,
+  contract: PropContractView | undefined,
 ): SchemaDefinitionShapeMatch | undefined {
   if (!contract) {
     return undefined;
@@ -175,10 +175,10 @@ function writeAlongPath(record: Record<string, unknown>, keyPath: string, value:
 }
 
 /**
- * Structural region-declaration members shared by the top-level
- * {@link SchemaFieldRule} and nested {@link SchemaDefRule} vocabularies (the
- * two kind unions are intentionally disjoint, so region helpers consume the
- * members they need instead of either full rule type).
+ * Structural region-declaration members shared by the top-level {@link SlotRule}
+ * and nested {@link SchemaDefRule} vocabularies (the two kind unions are
+ * intentionally disjoint, so region helpers consume the members they need
+ * instead of either full rule type).
  */
 interface RegionSpecSource {
   regionKey?: string;

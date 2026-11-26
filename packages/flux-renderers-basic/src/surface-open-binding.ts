@@ -1,7 +1,4 @@
-import type {
-  FieldCompileContext,
-  SchemaFieldRule,
-} from '@nop-chaos/flux-core';
+import type { FieldCompileContext, Slot } from '@nop-chaos/flux-core';
 
 /** Compile-time sentinel marking the resolved `open` wrapper object (see compileOpenBinding). */
 export const OPEN_BINDING_KIND = 'command-palette-open' as const;
@@ -18,9 +15,10 @@ export interface SurfaceOpenBinding {
  * back (dialog plan-459 reopen parity) WITHOUT a runtime raw-schema read
  * (compile-once: the raw value is only ever seen by this compile hook).
  */
-export const compileOpenBinding: SchemaFieldRule = {
+export const compileOpenBinding: Slot = {
   key: 'open',
   kind: 'prop',
+  shape: { kind: 'unknown' },
   compile: (value: unknown, context: FieldCompileContext) => {
     let path: string | undefined;
     if (typeof value === 'string') {

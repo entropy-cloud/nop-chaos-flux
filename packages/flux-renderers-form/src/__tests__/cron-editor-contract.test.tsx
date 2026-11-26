@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resolveDefinitionSlots } from '@nop-chaos/flux-core';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { formRendererDefinitions } from '../definitions.js';
 import { parseCron, validateCronScheduleValue, fireSequence } from '../cron/index.js';
@@ -42,7 +43,7 @@ describe('cron-editor definition 契约（五点）', () => {
   });
 
   it('fields 覆盖 v1 消费 prop（mode/previewCount/showPreview）', () => {
-    const keys = (definition!.fields ?? []).map((f) => (typeof f === 'object' && 'key' in f ? f.key : null));
+    const keys = resolveDefinitionSlots(definition!).map((f) => f.key);
     expect(keys).toEqual(expect.arrayContaining(['mode', 'previewCount', 'showPreview']));
   });
 });

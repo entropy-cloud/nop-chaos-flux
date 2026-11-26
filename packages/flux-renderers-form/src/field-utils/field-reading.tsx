@@ -2,32 +2,37 @@ import {
   type CompiledValidationBehavior,
   type FormFieldStateSnapshot,
   type RendererComponentProps,
-  type RendererFieldContract,
-  type SchemaFieldRule,
+  type Slot,
+  type SlotContractPair,
   type ValidationError,
 } from '@nop-chaos/flux-core';
 import { shouldShowFieldError, resolveRendererSlotContent } from '@nop-chaos/flux-react';
 
-export const formLabelFieldRule: SchemaFieldRule = {
+export const formLabelSlot: Slot = {
   key: 'label',
   kind: 'region',
   valueFallback: true,
   regionKey: 'label',
 };
 
-export const formBooleanFieldRules: SchemaFieldRule[] = [
-  { key: 'readOnly', kind: 'prop', valueType: 'boolean' },
-  { key: 'required', kind: 'prop', valueType: 'boolean' },
-];
+export const formBooleanSlots: Record<string, Slot> = {
+  readOnly: { key: 'readOnly', kind: 'prop', shape: { kind: 'boolean' } },
+  required: { key: 'required', kind: 'prop', shape: { kind: 'boolean' } },
+};
 
-export const formFieldChromeRules: SchemaFieldRule[] = [
-  { key: 'hint', kind: 'region', valueFallback: true, regionKey: 'hint' },
-  { key: 'description', kind: 'region', valueFallback: true, regionKey: 'description' },
-  { key: 'remark', kind: 'prop' },
-  { key: 'labelRemark', kind: 'prop' },
-  { key: 'labelAlign', kind: 'prop' },
-  { key: 'labelWidth', kind: 'prop' },
-];
+export const formFieldChromeSlots: Record<string, Slot> = {
+  hint: { key: 'hint', kind: 'region', valueFallback: true, regionKey: 'hint' },
+  description: {
+    key: 'description',
+    kind: 'region',
+    valueFallback: true,
+    regionKey: 'description',
+  },
+  remark: { key: 'remark', kind: 'prop', shape: { kind: 'unknown' } },
+  labelRemark: { key: 'labelRemark', kind: 'prop', shape: { kind: 'unknown' } },
+  labelAlign: { key: 'labelAlign', kind: 'prop', shape: { kind: 'unknown' } },
+  labelWidth: { key: 'labelWidth', kind: 'prop', shape: { kind: 'unknown' } },
+};
 
 /**
  * Plan 462: shared `propContracts` for the form-field fields that every
@@ -48,12 +53,7 @@ const validationVisibilityLiterals = ['touched', 'dirty', 'visited', 'submit'].m
   value: v,
 }));
 
-const requiredDependentContract = (
-  displayName: string,
-  description: string,
-): RendererFieldContract => ({
-  displayName,
-  description,
+const requiredDependentContract = (displayName: string, description: string): SlotContractPair => ({
   shape: {
     kind: 'object',
     fields: {
@@ -63,25 +63,31 @@ const requiredDependentContract = (
     },
     optional: ['equals', 'message'],
   },
-  editorType: 'object',
+  authoring: {
+    displayName,
+    description,
+    editorType: 'object',
+  },
 });
 
-const formFieldContracts: Record<string, RendererFieldContract> = {
+const formFieldContracts: Record<string, SlotContractPair> = {
   readOnly: {
-    displayName: 'Read Only',
-    description: 'Renders the field as non-editable; user input is ignored.',
     shape: { kind: 'boolean' },
-    editorType: 'switch',
+    authoring: {
+      displayName: 'Read Only',
+      description: 'Renders the field as non-editable; user input is ignored.',
+      editorType: 'switch',
+    },
   },
   required: {
-    displayName: 'Required',
-    description: 'Field is mandatory; empty submission fails validation.',
     shape: { kind: 'boolean' },
-    editorType: 'switch',
+    authoring: {
+      displayName: 'Required',
+      description: 'Field is mandatory; empty submission fails validation.',
+      editorType: 'switch',
+    },
   },
   validateOn: {
-    displayName: 'Validate On',
-    description: 'Validation triggers for this field (single trigger or array); defaults to the form policy.',
     shape: {
       kind: 'union',
       anyOf: [
@@ -89,11 +95,14 @@ const formFieldContracts: Record<string, RendererFieldContract> = {
         { kind: 'array', item: { kind: 'union', anyOf: validationTriggerLiterals } },
       ],
     },
-    editorType: 'select',
+    authoring: {
+      displayName: 'Validate On',
+      description:
+        'Validation triggers for this field (single trigger or array); defaults to the form policy.',
+      editorType: 'select',
+    },
   },
   showErrorOn: {
-    displayName: 'Show Error On',
-    description: 'When this field\'s error becomes visible (single trigger or array); defaults to the form policy.',
     shape: {
       kind: 'union',
       anyOf: [
@@ -101,17 +110,26 @@ const formFieldContracts: Record<string, RendererFieldContract> = {
         { kind: 'array', item: { kind: 'union', anyOf: validationVisibilityLiterals } },
       ],
     },
-    editorType: 'select',
+    authoring: {
+      displayName: 'Show Error On',
+      description:
+        "When this field's error becomes visible (single trigger or array); defaults to the form policy.",
+      editorType: 'select',
+    },
   },
   equalsField: {
-    displayName: 'Equals Field',
-    description: 'Value must equal the current value of the named sibling field.',
     shape: { kind: 'string' },
+    authoring: {
+      displayName: 'Equals Field',
+      description: 'Value must equal the current value of the named sibling field.',
+    },
   },
   notEqualsField: {
-    displayName: 'Not Equals Field',
-    description: 'Value must differ from the current value of the named sibling field.',
     shape: { kind: 'string' },
+    authoring: {
+      displayName: 'Not Equals Field',
+      description: 'Value must differ from the current value of the named sibling field.',
+    },
   },
   requiredWhen: requiredDependentContract(
     'Required When',
@@ -122,18 +140,19 @@ const formFieldContracts: Record<string, RendererFieldContract> = {
     'Field is mandatory unless the referenced scope path equals the given value.',
   ),
   labelAlign: {
-    displayName: 'Label Align',
-    description: 'Position of the label relative to the input. top stacks; left/right are inline.',
     shape: {
       kind: 'union',
       anyOf: ['top', 'left', 'right'].map((v) => ({ kind: 'literal', value: v })),
     },
-    editorType: 'select',
-    defaultValue: 'left',
+    authoring: {
+      displayName: 'Label Align',
+      description:
+        'Position of the label relative to the input. top stacks; left/right are inline.',
+      editorType: 'select',
+      defaultValue: 'left',
+    },
   },
   format: {
-    displayName: 'Format',
-    description: 'Value format validation rule (email, url, integer).',
     shape: {
       kind: 'union',
       anyOf: [
@@ -142,61 +161,82 @@ const formFieldContracts: Record<string, RendererFieldContract> = {
         { kind: 'literal', value: 'integer' },
       ],
     },
-    editorType: 'select',
+    authoring: {
+      displayName: 'Format',
+      description: 'Value format validation rule (email, url, integer).',
+      editorType: 'select',
+    },
   },
 };
 
-export const formFieldRules: SchemaFieldRule[] = [
-  formLabelFieldRule,
-  { key: 'name', kind: 'prop' },
-  { key: 'value', kind: 'prop' },
-  ...formBooleanFieldRules,
+/**
+ * Shared form-field slot fragment (M1b Phase 2 split of `formFieldRules`):
+ * `formFieldSlots` carries the schema-own keys, `formFieldGenericSlots` the
+ * generic BaseSchema-face keys (`label` / `name` / `validateOn` /
+ * `showErrorOn`). The dual export preserves the legacy single-array order —
+ * consumers spread both fragments into `slots` / `genericSlots`.
+ */
+export const formFieldSlots: Record<string, Slot> = {
+  value: { key: 'value', kind: 'prop', shape: { kind: 'unknown' } },
+  ...formBooleanSlots,
   // Compiler-consumed validation behavior/rules (flux-compiler
   // validation-collection + validation-lowering read these from any
   // field-contributing schema node).
-  { key: 'validateOn', kind: 'prop' },
-  { key: 'showErrorOn', kind: 'prop' },
-  { key: 'equalsField', kind: 'prop' },
-  { key: 'notEqualsField', kind: 'prop' },
-  { key: 'requiredWhen', kind: 'prop' },
-  { key: 'requiredUnless', kind: 'prop' },
-  ...formFieldChromeRules,
-];
+  equalsField: { key: 'equalsField', kind: 'prop', shape: { kind: 'unknown' } },
+  notEqualsField: { key: 'notEqualsField', kind: 'prop', shape: { kind: 'unknown' } },
+  requiredWhen: { key: 'requiredWhen', kind: 'prop', shape: { kind: 'unknown' } },
+  requiredUnless: { key: 'requiredUnless', kind: 'prop', shape: { kind: 'unknown' } },
+  ...formFieldChromeSlots,
+};
+
+export const formFieldGenericSlots: Record<string, Slot> = {
+  label: formLabelSlot,
+  name: { key: 'name', kind: 'prop', shape: { kind: 'unknown' } },
+  validateOn: { key: 'validateOn', kind: 'prop', shape: { kind: 'unknown' } },
+  showErrorOn: { key: 'showErrorOn', kind: 'prop', shape: { kind: 'unknown' } },
+};
 
 /**
- * RM-4 (plan 606): contract-bearing variant of `formFieldRules` for the
- * input-renderer family that used to spread `formFieldContracts` into its
- * per-renderer prop-contract records. Each rule carries its
- * `formFieldContracts` entry by reference (single object, not a copy);
- * `format` existed only in the former contract record (no rule side) and
- * is appended as a standalone entry. The plain `formFieldRules` stays
- * contract-free for consumers that never declared the shared contract
- * surface (form-advanced fields, date/hidden renderers, ...) — attaching
- * the contracts there would have grown their resolved contract view.
+ * RM-4 (plan 606): contract-bearing variant of the form-field slot fragment
+ * for the input-renderer family. Each slot carries its `formFieldContracts`
+ * entry by spread (single object, not a copy); `format` existed only in the
+ * former contract record (no rule side) and is appended as a standalone
+ * entry. The plain `formFieldSlots` stays contract-free for consumers that
+ * never declared the shared contract surface (form-advanced fields,
+ * date/hidden renderers, ...) — attaching the contracts there would have
+ * grown their resolved contract view.
  */
-export const formFieldContractRules: SchemaFieldRule[] = [
-  formLabelFieldRule,
-  { key: 'name', kind: 'prop' },
-  { key: 'value', kind: 'prop' },
-  { key: 'readOnly', kind: 'prop', valueType: 'boolean', contract: formFieldContracts.readOnly },
-  { key: 'required', kind: 'prop', valueType: 'boolean', contract: formFieldContracts.required },
+export const formFieldContractSlots: Record<string, Slot> = {
+  value: { key: 'value', kind: 'prop', shape: { kind: 'unknown' } },
+  readOnly: { key: 'readOnly', kind: 'prop', ...formFieldContracts.readOnly },
+  required: { key: 'required', kind: 'prop', ...formFieldContracts.required },
   // Compiler-consumed validation behavior/rules (flux-compiler
   // validation-collection + validation-lowering read these from any
   // field-contributing schema node).
-  { key: 'validateOn', kind: 'prop', contract: formFieldContracts.validateOn },
-  { key: 'showErrorOn', kind: 'prop', contract: formFieldContracts.showErrorOn },
-  { key: 'equalsField', kind: 'prop', contract: formFieldContracts.equalsField },
-  { key: 'notEqualsField', kind: 'prop', contract: formFieldContracts.notEqualsField },
-  { key: 'requiredWhen', kind: 'prop', contract: formFieldContracts.requiredWhen },
-  { key: 'requiredUnless', kind: 'prop', contract: formFieldContracts.requiredUnless },
-  { key: 'hint', kind: 'region', valueFallback: true, regionKey: 'hint' },
-  { key: 'description', kind: 'region', valueFallback: true, regionKey: 'description' },
-  { key: 'remark', kind: 'prop' },
-  { key: 'labelRemark', kind: 'prop' },
-  { key: 'labelAlign', kind: 'prop', contract: formFieldContracts.labelAlign },
-  { key: 'labelWidth', kind: 'prop' },
-  { key: 'format', kind: 'prop', contract: formFieldContracts.format },
-];
+  equalsField: { key: 'equalsField', kind: 'prop', ...formFieldContracts.equalsField },
+  notEqualsField: { key: 'notEqualsField', kind: 'prop', ...formFieldContracts.notEqualsField },
+  requiredWhen: { key: 'requiredWhen', kind: 'prop', ...formFieldContracts.requiredWhen },
+  requiredUnless: { key: 'requiredUnless', kind: 'prop', ...formFieldContracts.requiredUnless },
+  hint: { key: 'hint', kind: 'region', valueFallback: true, regionKey: 'hint' },
+  description: {
+    key: 'description',
+    kind: 'region',
+    valueFallback: true,
+    regionKey: 'description',
+  },
+  remark: { key: 'remark', kind: 'prop', shape: { kind: 'unknown' } },
+  labelRemark: { key: 'labelRemark', kind: 'prop', shape: { kind: 'unknown' } },
+  labelAlign: { key: 'labelAlign', kind: 'prop', ...formFieldContracts.labelAlign },
+  labelWidth: { key: 'labelWidth', kind: 'prop', shape: { kind: 'unknown' } },
+  format: { key: 'format', kind: 'prop', ...formFieldContracts.format },
+};
+
+export const formFieldContractGenericSlots: Record<string, Slot> = {
+  label: formLabelSlot,
+  name: { key: 'name', kind: 'prop', shape: { kind: 'unknown' } },
+  validateOn: { key: 'validateOn', kind: 'prop', ...formFieldContracts.validateOn },
+  showErrorOn: { key: 'showErrorOn', kind: 'prop', ...formFieldContracts.showErrorOn },
+};
 
 export function resolveFieldLabelContent(
   props: Pick<RendererComponentProps, 'props' | 'meta' | 'regions'>,

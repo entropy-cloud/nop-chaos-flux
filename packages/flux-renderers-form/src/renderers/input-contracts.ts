@@ -11,83 +11,127 @@
  * absorbed into the renderers' `fields` entries — renderers reference
  * these records per key (`contract: selectSpecificContracts.multiple`).
  */
-import type { RendererFieldContract } from '@nop-chaos/flux-core';
+import type { SlotContractPair } from '@nop-chaos/flux-core';
 
-export const selectSpecificContracts: Record<string, RendererFieldContract> = {
-  multiple: { displayName: 'Multiple', shape: { kind: 'boolean' } },
-  searchable: { displayName: 'Searchable', shape: { kind: 'boolean' } },
-  clearable: { displayName: 'Clearable', shape: { kind: 'boolean' } },
-  virtual: { displayName: 'Virtual', shape: { kind: 'boolean' } },
+export const selectSpecificContracts: Record<string, SlotContractPair> = {
+  multiple: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Multiple' },
+  },
+  searchable: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Searchable' },
+  },
+  clearable: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Clearable' },
+  },
+  virtual: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Virtual' },
+  },
   searchMergeMode: {
-    displayName: 'Search Merge Mode',
     shape: {
       kind: 'union',
-      anyOf: [{ kind: 'literal', value: 'append' }, { kind: 'literal', value: 'replace' }],
+      anyOf: [
+        { kind: 'literal', value: 'append' },
+        { kind: 'literal', value: 'replace' },
+      ],
     },
-    editorType: 'select',
-    defaultValue: 'append',
+    authoring: {
+      displayName: 'Search Merge Mode',
+      editorType: 'select',
+      defaultValue: 'append',
+    },
   },
 };
 
-export const checkboxSpecificContracts: Record<string, RendererFieldContract> = {
+export const checkboxSpecificContracts: Record<string, SlotContractPair> = {
   shape: {
-    displayName: 'Shape',
     shape: {
       kind: 'union',
-      anyOf: [{ kind: 'literal', value: 'square' }, { kind: 'literal', value: 'circle' }],
+      anyOf: [
+        { kind: 'literal', value: 'square' },
+        { kind: 'literal', value: 'circle' },
+      ],
     },
-    editorType: 'select',
-    defaultValue: 'square',
+    authoring: {
+      displayName: 'Shape',
+      editorType: 'select',
+      defaultValue: 'square',
+    },
   },
 };
 
-export const radioGroupSpecificContracts: Record<string, RendererFieldContract> = {
+export const radioGroupSpecificContracts: Record<string, SlotContractPair> = {
   direction: {
-    displayName: 'Direction',
     shape: {
       kind: 'union',
-      anyOf: [{ kind: 'literal', value: 'horizontal' }, { kind: 'literal', value: 'vertical' }],
+      anyOf: [
+        { kind: 'literal', value: 'horizontal' },
+        { kind: 'literal', value: 'vertical' },
+      ],
     },
-    editorType: 'select',
-    defaultValue: 'horizontal',
+    authoring: {
+      displayName: 'Direction',
+      editorType: 'select',
+      defaultValue: 'horizontal',
+    },
   },
 };
 
-export const checkboxGroupSpecificContracts: Record<string, RendererFieldContract> = {
-  checkAll: { displayName: 'Check All', shape: { kind: 'boolean' } },
+export const checkboxGroupSpecificContracts: Record<string, SlotContractPair> = {
+  checkAll: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Check All' },
+  },
   direction: {
-    displayName: 'Direction',
     shape: {
       kind: 'union',
-      anyOf: [{ kind: 'literal', value: 'horizontal' }, { kind: 'literal', value: 'vertical' }],
+      anyOf: [
+        { kind: 'literal', value: 'horizontal' },
+        { kind: 'literal', value: 'vertical' },
+      ],
     },
-    editorType: 'select',
-    defaultValue: 'horizontal',
+    authoring: {
+      displayName: 'Direction',
+      editorType: 'select',
+      defaultValue: 'horizontal',
+    },
   },
 };
 
-export const buttonGroupSelectSpecificContracts: Record<string, RendererFieldContract> = {
-  multiple: { displayName: 'Multiple', shape: { kind: 'boolean' } },
+export const buttonGroupSelectSpecificContracts: Record<string, SlotContractPair> = {
+  multiple: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Multiple' },
+  },
   direction: {
-    displayName: 'Direction',
     shape: {
       kind: 'union',
-      anyOf: [{ kind: 'literal', value: 'horizontal' }, { kind: 'literal', value: 'vertical' }],
+      anyOf: [
+        { kind: 'literal', value: 'horizontal' },
+        { kind: 'literal', value: 'vertical' },
+      ],
     },
-    editorType: 'select',
-    defaultValue: 'horizontal',
+    authoring: {
+      displayName: 'Direction',
+      editorType: 'select',
+      defaultValue: 'horizontal',
+    },
   },
 };
 
-export const inputNumberSpecificContracts: Record<string, RendererFieldContract> = {
+export const inputNumberSpecificContracts: Record<string, SlotContractPair> = {
   precision: {
-    displayName: 'Precision',
     shape: { kind: 'number' },
-    description: 'Number of decimal places to display.',
-    editorType: 'number',
+    authoring: {
+      displayName: 'Precision',
+      description: 'Number of decimal places to display.',
+      editorType: 'number',
+    },
   },
   precisionMode: {
-    displayName: 'Precision Mode',
     shape: {
       kind: 'union',
       anyOf: [
@@ -97,91 +141,130 @@ export const inputNumberSpecificContracts: Record<string, RendererFieldContract>
         { kind: 'literal', value: 'floor' },
       ],
     },
-    editorType: 'select',
-    defaultValue: 'round',
+    authoring: {
+      displayName: 'Precision Mode',
+      editorType: 'select',
+      defaultValue: 'round',
+    },
   },
 };
 
-export const sliderSpecificContracts: Record<string, RendererFieldContract> = {
+export const sliderSpecificContracts: Record<string, SlotContractPair> = {
   min: {
-    displayName: 'Min',
     shape: { kind: 'number' },
-    editorType: 'number',
-    defaultValue: 0,
+    authoring: {
+      displayName: 'Min',
+      editorType: 'number',
+      defaultValue: 0,
+    },
   },
   max: {
-    displayName: 'Max',
     shape: { kind: 'number' },
-    editorType: 'number',
-    defaultValue: 100,
+    authoring: {
+      displayName: 'Max',
+      editorType: 'number',
+      defaultValue: 100,
+    },
   },
   step: {
-    displayName: 'Step',
     shape: { kind: 'number' },
-    description: 'Drag increment; must be > 0 (falls back to 1).',
-    editorType: 'number',
-    defaultValue: 1,
+    authoring: {
+      displayName: 'Step',
+      description: 'Drag increment; must be > 0 (falls back to 1).',
+      editorType: 'number',
+      defaultValue: 1,
+    },
   },
 };
 
-export const ratingSpecificContracts: Record<string, RendererFieldContract> = {
+export const ratingSpecificContracts: Record<string, SlotContractPair> = {
   count: {
-    displayName: 'Count',
     shape: { kind: 'number' },
-    description: 'Star count (clamped to >= 1).',
-    editorType: 'number',
-    defaultValue: 5,
+    authoring: {
+      displayName: 'Count',
+      description: 'Star count (clamped to >= 1).',
+      editorType: 'number',
+      defaultValue: 5,
+    },
   },
-  allowHalf: { displayName: 'Allow Half', shape: { kind: 'boolean' } },
-  allowClear: { displayName: 'Allow Clear', shape: { kind: 'boolean' } },
+  allowHalf: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Allow Half' },
+  },
+  allowClear: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Allow Clear' },
+  },
 };
 
-export const inputColorSpecificContracts: Record<string, RendererFieldContract> = {
+export const inputColorSpecificContracts: Record<string, SlotContractPair> = {
   valueFormat: {
-    displayName: 'Value Format',
     shape: {
       kind: 'union',
-      anyOf: [{ kind: 'literal', value: 'hex' }, { kind: 'literal', value: 'rgba' }],
+      anyOf: [
+        { kind: 'literal', value: 'hex' },
+        { kind: 'literal', value: 'rgba' },
+      ],
     },
-    description: 'Commit format: hex (alpha dropped) or alpha-preserving string.',
-    editorType: 'select',
-    defaultValue: 'hex',
+    authoring: {
+      displayName: 'Value Format',
+      description: 'Commit format: hex (alpha dropped) or alpha-preserving string.',
+      editorType: 'select',
+      defaultValue: 'hex',
+    },
   },
   presetColors: {
-    displayName: 'Preset Colors',
     shape: { kind: 'array', item: { kind: 'string' } },
-    description: 'Preset swatches (hex/rgba strings) shown above the input.',
+    authoring: {
+      displayName: 'Preset Colors',
+      description: 'Preset swatches (hex/rgba strings) shown above the input.',
+    },
   },
 };
 
-const orgSourceContract = (displayName: string, description: string): RendererFieldContract => ({
+const orgSourceContract = (displayName: string, description: string): SlotContractPair => ({
   shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-  displayName,
-  description,
+  authoring: { displayName, description },
 });
 
-export const orgSelectSpecificContracts: Record<string, RendererFieldContract> = {
-  multiple: { displayName: 'Multiple', shape: { kind: 'boolean' } },
-  searchable: { displayName: 'Searchable', shape: { kind: 'boolean' } },
+export const orgSelectSpecificContracts: Record<string, SlotContractPair> = {
+  multiple: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Multiple' },
+  },
+  searchable: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Searchable' },
+  },
   searchMergeMode: {
-    displayName: 'Search Merge Mode',
     shape: {
       kind: 'union',
-      anyOf: [{ kind: 'literal', value: 'append' }, { kind: 'literal', value: 'replace' }],
+      anyOf: [
+        { kind: 'literal', value: 'append' },
+        { kind: 'literal', value: 'replace' },
+      ],
     },
-    editorType: 'select',
-    defaultValue: 'append',
+    authoring: {
+      displayName: 'Search Merge Mode',
+      editorType: 'select',
+      defaultValue: 'append',
+    },
   },
   selectableTypes: {
-    displayName: 'Selectable Types',
     shape: { kind: 'array', item: { kind: 'string' } },
-    description: 'Node types that can be selected; untyped nodes are selectable. Others stay navigable only.',
+    authoring: {
+      displayName: 'Selectable Types',
+      description:
+        'Node types that can be selected; untyped nodes are selectable. Others stay navigable only.',
+    },
   },
   pageSize: {
-    displayName: 'Page Size',
     shape: { kind: 'number' },
-    editorType: 'number',
-    defaultValue: 50,
+    authoring: {
+      displayName: 'Page Size',
+      editorType: 'number',
+      defaultValue: 50,
+    },
   },
   sourceChildren: orgSourceContract(
     'Children Source',
@@ -196,9 +279,12 @@ export const orgSelectSpecificContracts: Record<string, RendererFieldContract> =
     'Echo resolution (ActionSchema). Scope var: orgValues (array of ids). Returns full nodes for display.',
   ),
   extraParams: {
-    displayName: 'Extra Params',
     shape: { kind: 'object', fields: {} },
-    description: 'Injected into every request scope; string values are form-scope expressions. Keys override protocol vars.',
+    authoring: {
+      displayName: 'Extra Params',
+      description:
+        'Injected into every request scope; string values are form-scope expressions. Keys override protocol vars.',
+    },
   },
 };
 
@@ -209,33 +295,43 @@ export const orgSelectSpecificContracts: Record<string, RendererFieldContract> =
 // through its filtered `inputCityFieldRules` (the narrowed keys are dropped
 // from the fields list, so the authored-props contract face stays narrowed).
 
-
-export const signatureSpecificContracts: Record<string, RendererFieldContract> = {
+export const signatureSpecificContracts: Record<string, SlotContractPair> = {
   penColor: {
-    displayName: 'Pen Color',
     shape: { kind: 'string' },
-    description: 'Stroke color (CSS color string).',
-    defaultValue: '#1f2937',
+    authoring: {
+      displayName: 'Pen Color',
+      description: 'Stroke color (CSS color string).',
+      defaultValue: '#1f2937',
+    },
   },
   penWidth: {
-    displayName: 'Pen Width',
     shape: { kind: 'number' },
-    editorType: 'number',
-    description: 'Stroke width in CSS pixels (> 0, falls back to 2).',
-    defaultValue: 2,
+    authoring: {
+      displayName: 'Pen Width',
+      editorType: 'number',
+      description: 'Stroke width in CSS pixels (> 0, falls back to 2).',
+      defaultValue: 2,
+    },
   },
   height: {
-    displayName: 'Height',
     shape: { kind: 'number' },
-    editorType: 'number',
-    description: 'Canvas height in CSS pixels (> 0, falls back to 160).',
-    defaultValue: 160,
+    authoring: {
+      displayName: 'Height',
+      editorType: 'number',
+      description: 'Canvas height in CSS pixels (> 0, falls back to 160).',
+      defaultValue: 160,
+    },
   },
   backgroundColor: {
-    displayName: 'Background',
     shape: { kind: 'string' },
-    description: 'Canvas background rendered under the strokes and exported into the PNG.',
-    defaultValue: '#ffffff',
+    authoring: {
+      displayName: 'Background',
+      description: 'Canvas background rendered under the strokes and exported into the PNG.',
+      defaultValue: '#ffffff',
+    },
   },
-  clearable: { displayName: 'Clearable', shape: { kind: 'boolean' } },
+  clearable: {
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Clearable' },
+  },
 };

@@ -26,19 +26,37 @@ function buildRegistry(): RendererRegistry {
     def({
       type: 'page',
       defaultSchema: { type: 'page', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
     def({
       type: 'container',
       defaultSchema: { type: 'container', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
     def({ type: 'text', defaultSchema: { type: 'text' } }),
     def({
       type: 'opaque-widget',
       rendererClass: 'domain-host-renderer',
       defaultSchema: { type: 'opaque-widget', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
   ]) {
     registry.register(definition);
@@ -54,7 +72,13 @@ const DOC: SchemaInput = injectSessionIds(
   {
     type: 'page',
     body: [
-      { type: 'container', body: [{ type: 'text', text: 'a' }, { type: 'text', text: 'b' }] },
+      {
+        type: 'container',
+        body: [
+          { type: 'text', text: 'a' },
+          { type: 'text', text: 'b' },
+        ],
+      },
       { type: 'text', text: 'c' },
     ],
   },
@@ -148,7 +172,7 @@ describe('canvas-layout', () => {
     const doc = injectSessionIds({ type: 'text', text: 'root' }, createSeededRandom(9));
     const sid = (doc as Record<string, unknown>)['xui:sid'] as string;
     const model = buildCanvasLayoutModel(doc, registry, {
-      anchorOf: () => ({ sid } as unknown as Element),
+      anchorOf: () => ({ sid }) as unknown as Element,
       resolveRect: () => rect(0, 0, 100, 40),
     });
     const hint = computeDropHintAt({ model, registry, findNode: () => null }, 50, 20);
@@ -166,10 +190,13 @@ describe('canvas-layout', () => {
 
   it('rejects inside-drop on opaque-leaf containers (sibling hint instead)', () => {
     const registry = buildRegistry();
-    const doc = injectSessionIds({ type: 'page', body: [{ type: 'opaque-widget' }] }, createSeededRandom(11));
+    const doc = injectSessionIds(
+      { type: 'page', body: [{ type: 'opaque-widget' }] },
+      createSeededRandom(11),
+    );
     const findNode = (sid: string): unknown => locateNode(doc, sid, registry)?.node ?? null;
     const model = buildCanvasLayoutModel(doc, registry, {
-      anchorOf: () => ({ sid: 'x' } as unknown as Element),
+      anchorOf: () => ({ sid: 'x' }) as unknown as Element,
       resolveRect: () => rect(0, 0, 10, 10),
     });
     const hint = computeDropHintAt({ model, registry, findNode }, 5, 5);

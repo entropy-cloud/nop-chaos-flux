@@ -11,7 +11,10 @@ describe('unified fieldRules region extraction (compiledKey semantics)', () => {
     unknownPropPolicy: 'closed',
     type: 'tabs-fixture',
     displayName: 'Tabs Fixture',
-    fields: [{ key: 'items', kind: 'prop', contract: {
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
         shape: {
           kind: 'array',
           item: {
@@ -36,8 +39,9 @@ describe('unified fieldRules region extraction (compiledKey semantics)', () => {
             },
           },
         },
-        displayName: 'Items',
-      } }],
+        authoring: { displayName: 'Items' },
+      },
+    },
   };
 
   it('extracts schema fields into regions and writes compiled keys (old normalize shape)', () => {
@@ -98,8 +102,10 @@ describe('unified fieldRules nested source region extraction', () => {
     unknownPropPolicy: 'closed',
     type: 'table-fixture',
     displayName: 'Table Fixture',
-    fields: [
-      { key: 'columns', kind: 'prop', contract: {
+    slots: {
+      columns: {
+        key: 'columns',
+        kind: 'prop',
         shape: {
           kind: 'array',
           item: {
@@ -131,9 +137,11 @@ describe('unified fieldRules nested source region extraction', () => {
             },
           },
         },
-        displayName: 'Columns',
-      } },
-      { key: 'expandable', kind: 'prop', contract: {
+        authoring: { displayName: 'Columns' },
+      },
+      expandable: {
+        key: 'expandable',
+        kind: 'prop',
         shape: {
           kind: 'schema-definition',
           fieldRules: {
@@ -145,9 +153,9 @@ describe('unified fieldRules nested source region extraction', () => {
             },
           },
         },
-        displayName: 'Expandable',
-      } },
-    ],
+        authoring: { displayName: 'Expandable' },
+      },
+    },
   };
 
   it('extracts quickEdit.body (nested sourceKey) to the shared quickEditBodyRegionKey', () => {
@@ -184,7 +192,11 @@ describe('unified fieldRules nested source region extraction', () => {
       columns: [
         {
           name: 'name',
-          popOver: { trigger: 'click', placement: 'top', content: { type: 'text', text: 'Detail' } },
+          popOver: {
+            trigger: 'click',
+            placement: 'top',
+            content: { type: 'text', text: 'Detail' },
+          },
         },
       ],
     });
@@ -241,7 +253,10 @@ describe('unified fieldRules literal sourceKey (variant match.when)', () => {
     unknownPropPolicy: 'closed',
     type: 'variant-fixture',
     displayName: 'Variant Fixture',
-    fields: [{ key: 'variants', kind: 'prop', contract: {
+    slots: {
+      variants: {
+        key: 'variants',
+        kind: 'prop',
         shape: {
           kind: 'array',
           item: {
@@ -251,8 +266,9 @@ describe('unified fieldRules literal sourceKey (variant match.when)', () => {
             },
           },
         },
-        displayName: 'Variants',
-      } }],
+        authoring: { displayName: 'Variants' },
+      },
+    },
   };
 
   it('preserves expression match.when via envelope without coercing the raw source', () => {
@@ -283,7 +299,10 @@ describe('unified fieldRules value-or-region (crud columns[].searchable)', () =>
     unknownPropPolicy: 'closed',
     type: 'searchable-fixture',
     displayName: 'Searchable Fixture',
-    fields: [{ key: 'columns', kind: 'prop', contract: {
+    slots: {
+      columns: {
+        key: 'columns',
+        kind: 'prop',
         shape: {
           kind: 'array',
           item: {
@@ -296,8 +315,9 @@ describe('unified fieldRules value-or-region (crud columns[].searchable)', () =>
             },
           },
         },
-        displayName: 'Columns',
-      } }],
+        authoring: { displayName: 'Columns' },
+      },
+    },
   };
 
   it('keeps boolean searchable inline (value form)', () => {
@@ -337,7 +357,10 @@ describe('unified fieldRules region extraction keeps the compiled reference (non
     unknownPropPolicy: 'closed',
     type: 'reference-fixture',
     displayName: 'Reference Fixture',
-    fields: [{ key: 'columns', kind: 'prop', contract: {
+    slots: {
+      columns: {
+        key: 'columns',
+        kind: 'prop',
         shape: {
           kind: 'array',
           item: {
@@ -356,8 +379,9 @@ describe('unified fieldRules region extraction keeps the compiled reference (non
             },
           },
         },
-        displayName: 'Columns',
-      } }],
+        authoring: { displayName: 'Columns' },
+      },
+    },
   };
 
   it('a directly authored popOver schema keeps a dotted compiled reference to its region', () => {

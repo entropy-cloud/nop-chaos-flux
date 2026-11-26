@@ -49,14 +49,22 @@ const echoRenderer = {
     }, Object.is);
     return <span data-testid="values-echo">{rendered}</span>;
   },
-  fields: [{ key: 'path', kind: 'prop' }],
+  slots: {
+    path: {
+      key: 'path',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 } as never;
 
 describe('form valuesPath initial snapshot publication (P1-MA4.5-006)', () => {
   // Ratchet restored 2026-10-31: 737's premature skip-removal left a vacuous
   // always-green body while the defect is live (see RATCHET HISTORY above).
   it.skip('initial data reaches the valuesPath read face without user interaction', () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, inputTextRenderer, echoRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, formRenderer, inputTextRenderer, echoRenderer]),
+    );
 
     render(
       <SchemaRenderer

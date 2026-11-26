@@ -17,16 +17,20 @@ function def(partial: Partial<RendererDefinition> & { type: string }): RendererD
 }
 
 const EXPRESSION_PROP_DEFINITION = def({
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'expr-widget',
 
-  fields: [
-    { key: 'breadcrumb', kind: 'prop', contract: {
+  slots: {
+    breadcrumb: {
+      key: 'breadcrumb',
+      kind: 'prop',
       shape: { kind: 'string' },
-      displayName: 'Breadcrumb',
-      editorType: 'expression',
-    } },
-    ],
+      authoring: {
+        displayName: 'Breadcrumb',
+        editorType: 'expression',
+      },
+    },
+  },
 });
 
 describe('createFormulaExpressionAdapter', () => {
@@ -35,13 +39,25 @@ describe('createFormulaExpressionAdapter', () => {
     const onCommit = vi.fn();
     const adapter = createFormulaExpressionAdapter();
     const view = render(
-      <div>{adapter.renderCell({ value: '${users.name}', onChange, onCommit, fieldId: 'f1', fieldLabel: 'Breadcrumb' })}</div>,
+      <div>
+        {adapter.renderCell({
+          value: '${users.name}',
+          onChange,
+          onCommit,
+          fieldId: 'f1',
+          fieldLabel: 'Breadcrumb',
+        })}
+      </div>,
     );
-    const textarea = view.getByTestId('page-designer-formula-cell').querySelector('textarea') as HTMLTextAreaElement;
+    const textarea = view
+      .getByTestId('page-designer-formula-cell')
+      .querySelector('textarea') as HTMLTextAreaElement;
     expect(textarea.value).toBe('${users.name}');
     fireEvent.change(textarea, { target: { value: '${users.tag}' } });
     expect(onChange).toHaveBeenCalledWith('${users.tag}');
-    expect(view.getByTestId('page-designer-formula-cell').getAttribute('data-formula-state')).toBe('valid');
+    expect(view.getByTestId('page-designer-formula-cell').getAttribute('data-formula-state')).toBe(
+      'valid',
+    );
     fireEvent.blur(textarea);
     expect(onCommit).toHaveBeenCalled();
   });
@@ -50,19 +66,23 @@ describe('createFormulaExpressionAdapter', () => {
     const onChange = vi.fn();
     const onCommit = vi.fn();
     const adapter = createFormulaExpressionAdapter();
-    const view = render(
-      <div>{adapter.renderCell({ value: '', onChange, onCommit })}</div>,
-    );
-    const textarea = view.getByTestId('page-designer-formula-cell').querySelector('textarea') as HTMLTextAreaElement;
+    const view = render(<div>{adapter.renderCell({ value: '', onChange, onCommit })}</div>);
+    const textarea = view
+      .getByTestId('page-designer-formula-cell')
+      .querySelector('textarea') as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: '${oops +}' } });
     expect(onChange).not.toHaveBeenCalled();
     expect(view.getByTestId('page-designer-formula-error').textContent).toMatch(/表达式不合法/);
-    expect(view.getByTestId('page-designer-formula-cell').getAttribute('data-formula-state')).toBe('invalid');
+    expect(view.getByTestId('page-designer-formula-cell').getAttribute('data-formula-state')).toBe(
+      'invalid',
+    );
   });
 });
 
 describe('InspectorPanel adapter mounting', () => {
-  function renderInspector(onUpdateProps: (props: Record<string, unknown>, stage: 'transient' | 'commit') => void) {
+  function renderInspector(
+    onUpdateProps: (props: Record<string, unknown>, stage: 'transient' | 'commit') => void,
+  ) {
     const definition = EXPRESSION_PROP_DEFINITION;
     const node = injectSessionIds({ type: 'expr-widget' }, createSeededRandom(8)) as never;
     return render(
@@ -93,9 +113,14 @@ describe('InspectorPanel adapter mounting', () => {
   it('blocks invalid expression writes at the panel boundary', () => {
     const onUpdateProps = vi.fn();
     const view = renderInspector(onUpdateProps);
-    const textarea = document.querySelector('[data-inspector-field="breadcrumb"] textarea') as HTMLTextAreaElement;
+    const textarea = document.querySelector(
+      '[data-inspector-field="breadcrumb"] textarea',
+    ) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: '${oops +}' } });
-    expect(onUpdateProps).not.toHaveBeenCalledWith(expect.objectContaining({ breadcrumb: '${oops +}' }), 'transient');
+    expect(onUpdateProps).not.toHaveBeenCalledWith(
+      expect.objectContaining({ breadcrumb: '${oops +}' }),
+      'transient',
+    );
     expect(view.getByTestId('page-designer-formula-error')).toBeTruthy();
   });
 });

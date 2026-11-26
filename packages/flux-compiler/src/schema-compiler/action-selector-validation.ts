@@ -1,7 +1,7 @@
 import type {
+  CapabilityContract,
   CompileSymbolTable,
   PreparedImportSpec,
-  RendererCapabilityContract,
 } from '@nop-chaos/flux-core';
 import { getBuiltInActionDescriptor } from '@nop-chaos/flux-core';
 import { appendJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
@@ -24,7 +24,7 @@ export interface ActionSelectorResolution {
   parsedNamespace?: { namespace: string; method: string };
   importMeta?: PreparedImportSpec;
   isAlias?: boolean;
-  componentContract?: RendererCapabilityContract;
+  componentContract?: CapabilityContract;
 }
 
 function resolveComponentContract(input: {
@@ -35,7 +35,7 @@ function resolveComponentContract(input: {
     import('./shape-validation-traversal.js').ComponentTargetContractResolution
   >;
   actionValue?: Record<string, unknown>;
-}): RendererCapabilityContract | undefined {
+}): CapabilityContract | undefined {
   const componentId =
     typeof input.actionValue?.componentId === 'string' ? input.actionValue.componentId : undefined;
   if (!componentId) {

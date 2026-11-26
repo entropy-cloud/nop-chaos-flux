@@ -2,18 +2,28 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import React from 'react';
 import type { NodeRuntimeState, RuntimeValueState } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { useCurrentForm, useScopeSelector, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import {
+  useCurrentForm,
+  useScopeSelector,
+  toRendererBindings,
+  installBindings,
+} from '@nop-chaos/flux-react';
 import type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import { describe, expect, it, vi } from 'vitest';
-import { baseEnv, createPageSchemaRenderer, formulaCompiler, scopeStateProbeRenderer } from '../test-support.js';
+import {
+  baseEnv,
+  createPageSchemaRenderer,
+  formulaCompiler,
+  scopeStateProbeRenderer,
+} from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
 
-const detailViewLikeRenderer: RendererBindingInput  = {
+const detailViewLikeRenderer: RendererBindingInput = {
   type: 'detail-view-like',
   component: function DetailViewLike(props: any) {
     const form = useCurrentForm();
@@ -37,10 +47,16 @@ const detailViewLikeRenderer: RendererBindingInput  = {
       </div>
     );
   },
-  fields: [{ key: 'viewer', kind: 'region', regionKey: 'viewer' }],
+  slots: {
+    viewer: {
+      key: 'viewer',
+      kind: 'region',
+      regionKey: 'viewer',
+    },
+  },
 };
 
-const importedSummaryProbeRenderer: RendererBindingInput  = {
+const importedSummaryProbeRenderer: RendererBindingInput = {
   type: 'imported-summary-probe',
   component: function ImportedSummaryProbe() {
     const name = useScopeSelector(
@@ -63,15 +79,29 @@ const importedSummaryProbeRenderer: RendererBindingInput  = {
   },
 };
 
-const propsTextProbeRenderer: RendererBindingInput  = {
+const propsTextProbeRenderer: RendererBindingInput = {
   type: 'props-text-probe',
   component: function PropsTextProbe(props: any) {
-    return <span data-testid={String(props.props.testid ?? 'props-text-probe')}>{String(props.props.text ?? '')}</span>;
+    return (
+      <span data-testid={String(props.props.testid ?? 'props-text-probe')}>
+        {String(props.props.text ?? '')}
+      </span>
+    );
   },
-  fields: [
-    { key: 'text', kind: 'prop', allowSource: true },
-    { key: 'testid', kind: 'meta' },
-  ],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      allowSource: true,
+    },
+  },
+  genericSlots: {
+    testid: {
+      key: 'testid',
+      kind: 'meta',
+    },
+  },
 };
 
 function createRuntimeStateFromTemplateNode(
@@ -265,7 +295,9 @@ describe('detail-view renderer transform behavior', () => {
       expect(screen.getByTestId('viewer-name').textContent).toBe('Edited Draft Final'),
     );
     await waitFor(() =>
-      expect(screen.getByTestId('scope-state:summary').textContent).toContain('"status":"published"'),
+      expect(screen.getByTestId('scope-state:summary').textContent).toContain(
+        '"status":"published"',
+      ),
     );
     await waitFor(() => expect(screen.getByTestId('viewer-status').textContent).toBe('published'));
 
@@ -459,9 +491,13 @@ describe('detail-view renderer transform behavior', () => {
                   type: 'detail-view-like',
                   'xui:imports': [{ from: 'detail-view-lib', as: 'detailViewLib' }],
                   viewer: [
-                     { type: 'imported-summary-probe' },
-                     { type: 'props-text-probe', text: '${summary.name}', testid: 'viewer-name' },
-                     { type: 'props-text-probe', text: '${summary.status}', testid: 'viewer-status' },
+                    { type: 'imported-summary-probe' },
+                    { type: 'props-text-probe', text: '${summary.name}', testid: 'viewer-name' },
+                    {
+                      type: 'props-text-probe',
+                      text: '${summary.status}',
+                      testid: 'viewer-status',
+                    },
                   ],
                 },
                 { type: 'scope-state-probe', name: 'summary' },
@@ -484,19 +520,26 @@ describe('detail-view renderer transform behavior', () => {
     fireEvent.click(screen.getByText('Confirm detail-like edit'));
 
     await waitFor(() =>
-      expect(screen.getByTestId('scope-state:summary').textContent).toContain('"status":"published"'),
+      expect(screen.getByTestId('scope-state:summary').textContent).toContain(
+        '"status":"published"',
+      ),
     );
     await waitFor(() => expect(screen.getByTestId('probe-name').textContent).toBe('Changed Name'));
     await waitFor(() => expect(screen.getByTestId('probe-status').textContent).toBe('published'));
     expect(screen.getByTestId('viewer-name').getAttribute('data-cid')).toBe(initialViewerNameCid);
-    expect(screen.getByTestId('viewer-status').getAttribute('data-cid')).toBe(initialViewerStatusCid);
+    expect(screen.getByTestId('viewer-status').getAttribute('data-cid')).toBe(
+      initialViewerStatusCid,
+    );
     await waitFor(() => expect(screen.getByTestId('viewer-name').textContent).toBe('Changed Name'));
     await waitFor(() => expect(screen.getByTestId('viewer-status').textContent).toBe('published'));
   });
 
   it('updates imported text node props in runtime outside React after multi-field form writes', () => {
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([...basicRendererBindings])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([...basicRendererBindings]),
+      ),
       env: baseEnv,
       expressionCompiler: createExpressionCompiler(formulaCompiler),
     });
@@ -506,10 +549,14 @@ describe('detail-view renderer transform behavior', () => {
       initialValues: { summary: { name: 'Original', status: 'draft' } },
       parentScope: page.scope,
     });
-    const importScope = runtime.createChildScope(form.scope, { detailViewLib: {} }, {
-      pathSuffix: 'imports',
-      scopeKey: 'detail-view-like:imports',
-    });
+    const importScope = runtime.createChildScope(
+      form.scope,
+      { detailViewLib: {} },
+      {
+        pathSuffix: 'imports',
+        scopeKey: 'detail-view-like:imports',
+      },
+    );
 
     const compiledName = runtime.compile({ type: 'text', text: '${summary.name}' });
     const compiledStatus = runtime.compile({ type: 'text', text: '${summary.status}' });
@@ -526,13 +573,20 @@ describe('detail-view renderer transform behavior', () => {
       'summary.status': 'published',
     });
 
-    expect(runtime.resolveNodeProps(nameNode, importScope, nameState).value.text).toBe('Changed Name');
-    expect(runtime.resolveNodeProps(statusNode, importScope, statusState).value.text).toBe('published');
+    expect(runtime.resolveNodeProps(nameNode, importScope, nameState).value.text).toBe(
+      'Changed Name',
+    );
+    expect(runtime.resolveNodeProps(statusNode, importScope, statusState).value.text).toBe(
+      'published',
+    );
   });
 
   it('records imported text node dependencies for both sibling fields', () => {
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([...basicRendererBindings])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([...basicRendererBindings]),
+      ),
       env: baseEnv,
       expressionCompiler: createExpressionCompiler(formulaCompiler),
     });
@@ -552,10 +606,14 @@ describe('detail-view renderer transform behavior', () => {
       },
     );
     const page = runtime.createPageRuntime({ summary: { name: 'Original', status: 'draft' } });
-    const importScope = runtime.createChildScope(page.scope, { detailViewLib: {} }, {
-      pathSuffix: 'imports',
-      scopeKey: 'detail-view-like:imports',
-    });
+    const importScope = runtime.createChildScope(
+      page.scope,
+      { detailViewLib: {} },
+      {
+        pathSuffix: 'imports',
+        scopeKey: 'detail-view-like:imports',
+      },
+    );
     const nameState = createRuntimeStateFromTemplateNode(nameNode);
     const statusState = createRuntimeStateFromTemplateNode(statusNode);
 
@@ -574,4 +632,3 @@ describe('detail-view renderer transform behavior', () => {
     });
   });
 });
-

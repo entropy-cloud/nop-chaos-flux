@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { industrialEditorRendererDefinitions, industrialEditorRendererBindings } from './renderer-definitions.js';
+import {
+  industrialEditorRendererDefinitions,
+  industrialEditorRendererBindings,
+} from './renderer-definitions.js';
 import { registerScadaEditorRenderers } from './index.js';
 import { installBindings, toRendererBindings } from '@nop-chaos/flux-react';
 import { ScadaEditorCanvasRenderer } from './scada-editor-canvas.js';
@@ -31,7 +34,9 @@ describe('industrialEditorRendererDefinitions (E5.1 完整 fields)', () => {
       mode: 'edit',
       commitPolicy: 'manual',
     });
-    expect(industrialEditorRendererBindings.find((b) => b.definition === def)?.component).toBe(ScadaEditorCanvasRenderer);
+    expect(industrialEditorRendererBindings.find((b) => b.definition === def)?.component).toBe(
+      ScadaEditorCanvasRenderer,
+    );
     // P3.1（plan 552，review M2）：host 家族 manifest 挂接须配 domain-host-renderer 分类
     //（capability-projection-manifest.md Scope：仅 domain-host-renderer 定义 hostContract）。
     expect(def.rendererClass).toBe('domain-host-renderer');
@@ -39,7 +44,7 @@ describe('industrialEditorRendererDefinitions (E5.1 完整 fields)', () => {
   });
 
   it('scada-editor-canvas complete fields registered (E5.1: props + regions + events whole-object)', () => {
-    const fields = industrialEditorRendererDefinitions[0].fields ?? [];
+    const fields = Object.values(industrialEditorRendererDefinitions[0].slots ?? {});
     // RM-4 (plan 606): the events prop CONTRACT rides a second fields entry;
     // classification reads the first declaration (find) — byKey follows
     // first-declaration semantics to stay honest about kind.
@@ -78,7 +83,9 @@ describe('industrialEditorRendererDefinitions (E5.1 完整 fields)', () => {
     const def = registry.get('scada-editor-canvas');
     expect(def?.type).toBe('scada-editor-canvas');
     expect(def?.sourcePackage).toBe('@nop-chaos/flux-renderers-industrial');
-    expect(industrialEditorRendererBindings.find((b) => b.definition === def)?.component).toBe(ScadaEditorCanvasRenderer);
+    expect(industrialEditorRendererBindings.find((b) => b.definition === def)?.component).toBe(
+      ScadaEditorCanvasRenderer,
+    );
   });
 
   it('registerScadaEditorRenderers is independent of registerScadaRenderers (隔离纪律)', () => {
@@ -131,28 +138,58 @@ describe('scada-editor-canvas componentCapabilityContracts (plan 836)', () => {
     const { createExpressionCompiler } = await import('@nop-chaos/flux-formula');
     const { createFormulaCompiler } = await import('@nop-chaos/flux-formula');
     const { createRendererRegistry } = await import('@nop-chaos/flux-core');
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([
-      ...industrialEditorRendererBindings,
-      {
-        type: 'page',
-        component: () => null,
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
-      },
-      {
-        type: 'button',
-        component: () => null,
-        fields: [{ key: 'onClick', kind: 'event' }],
-      },
-    ]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([
+        ...industrialEditorRendererBindings,
+        {
+          type: 'page',
+          component: () => null,
+          slots: {
+            body: {
+              key: 'body',
+              kind: 'region',
+              regionKey: 'body',
+            },
+          },
+        },
+        {
+          type: 'button',
+          component: () => null,
+          slots: {
+            onClick: {
+              key: 'onClick',
+              kind: 'event',
+            },
+          },
+        },
+      ]),
+    );
     const schema = {
       type: 'page',
       body: [
         { type: 'scada-editor-canvas', id: 'editor-canvas' },
         { type: 'button', onClick: { action: 'component:save', componentId: 'editor-canvas' } },
-        { type: 'button', onClick: { action: 'component:load', componentId: 'editor-canvas', args: { config: {} } } },
-        { type: 'button', onClick: { action: 'component:exportConfig', componentId: 'editor-canvas' } },
-        { type: 'button', onClick: { action: 'component:previewInject', componentId: 'editor-canvas', args: { values: {} } } },
-        { type: 'button', onClick: { action: 'component:previewClear', componentId: 'editor-canvas' } },
+        {
+          type: 'button',
+          onClick: { action: 'component:load', componentId: 'editor-canvas', args: { config: {} } },
+        },
+        {
+          type: 'button',
+          onClick: { action: 'component:exportConfig', componentId: 'editor-canvas' },
+        },
+        {
+          type: 'button',
+          onClick: {
+            action: 'component:previewInject',
+            componentId: 'editor-canvas',
+            args: { values: {} },
+          },
+        },
+        {
+          type: 'button',
+          onClick: { action: 'component:previewClear', componentId: 'editor-canvas' },
+        },
       ],
     };
     const diagnostics = validateSchema({
@@ -161,9 +198,7 @@ describe('scada-editor-canvas componentCapabilityContracts (plan 836)', () => {
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
     expect(diagnostics).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'unvalidated-component-target' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ code: 'unvalidated-component-target' })]),
     );
   });
 });

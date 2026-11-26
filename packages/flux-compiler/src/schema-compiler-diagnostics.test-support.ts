@@ -3,20 +3,39 @@ import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 
-export const strictTextRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const strictTextRenderer: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'strict-text',
-  fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      authoring: { displayName: 'text' },
+    },
+  },
 };
 
 export const actionHostRenderer: RendererDefinition = {
   type: 'action-host',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 export const openRenderer: RendererDefinition = {
   type: 'open-renderer',
-  fields: [{ key: 'label', kind: 'prop' }],
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 export const designerManifest: HostCapabilityProjectionManifest = {

@@ -61,7 +61,7 @@ export interface TemplateRegion {
   path: SchemaPath;
   node: TemplateNode | readonly TemplateNode[] | null;
   /**
-   * Declared parameter names for parameterized regions (see SchemaFieldRule.params).
+   * Declared parameter names for parameterized regions (see SlotRule.params).
    * When present, region instantiation publishes a reserved $slot frame containing
    * the provided bindings rather than flattening them into ordinary top-level scope names.
    */
@@ -141,7 +141,7 @@ export interface TemplateNode<S extends BaseSchema = BaseSchema> {
   readonly templatePath: SchemaPath;
   readonly schemaUrl?: string;
   readonly rendererType: string;
-  readonly component: CompiledRendererContract<S>;
+  readonly component: CompiledRendererContract;
   readonly propsProgram: CompiledRuntimeValue<Record<string, unknown>>;
   readonly metaProgram: NodeMetaProgram;
   readonly structuralWhen?: CompiledRuntimeValue<boolean | unknown>;

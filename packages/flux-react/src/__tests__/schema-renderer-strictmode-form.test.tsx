@@ -18,10 +18,12 @@ import { toRendererBindings } from '@nop-chaos/flux-react';
 function RegionBindingsHost(props: RendererComponentProps) {
   return (
     <section>
-      {props.regions.body?.render({
-        bindings: { child: 'child-a' as const },
-        pathSuffix: 'fragment',
-      }) as React.ReactNode}
+      {
+        props.regions.body?.render({
+          bindings: { child: 'child-a' as const },
+          pathSuffix: 'fragment',
+        }) as React.ReactNode
+      }
     </section>
   );
 }
@@ -29,12 +31,20 @@ function RegionBindingsHost(props: RendererComponentProps) {
 const regionBindingsHostRenderer = {
   type: 'region-bindings-host',
   component: RegionBindingsHost,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 } as const;
 
 describe('SchemaRenderer form behavior in StrictMode', () => {
   it('keeps form inputs writable after StrictMode remount simulation', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([formRenderer, probeInputRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([formRenderer, probeInputRenderer]),
+    );
 
     render(
       <React.StrictMode>
@@ -66,7 +76,9 @@ describe('SchemaRenderer form behavior in StrictMode', () => {
   });
 
   it('commits fragment-scoped region content under StrictMode', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textRenderer, regionBindingsHostRenderer as any]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([textRenderer, regionBindingsHostRenderer as any]),
+    );
 
     render(
       <React.StrictMode>
@@ -93,7 +105,9 @@ describe('SchemaRenderer form behavior in StrictMode', () => {
   });
 
   it('keeps fragment body rendering when using a prebuilt registry', async () => {
-    const registry = createDefaultRegistry(toRendererBindings([pageRenderer, textRenderer, fragmentRenderer]));
+    const registry = createDefaultRegistry(
+      toRendererBindings([pageRenderer, textRenderer, fragmentRenderer]),
+    );
     const SchemaRenderer = createSchemaRenderer();
 
     render(

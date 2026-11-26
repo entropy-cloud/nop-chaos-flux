@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv, SchemaValue } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
@@ -13,10 +17,16 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 function createContentSchemaRenderer() {
@@ -44,7 +54,9 @@ describe('AmountInWordsRenderer (plan 785 — zh-CN financial uppercase display)
   });
 
   it('renders the uppercase words for a numeric value with the resolved marker', () => {
-    const { container } = renderAmountInWords([{ type: 'amount-in-words', testid: 'a1', value: 1234.56 }]);
+    const { container } = renderAmountInWords([
+      { type: 'amount-in-words', testid: 'a1', value: 1234.56 },
+    ]);
     const root = container.querySelector('[data-testid="a1"]') as HTMLElement;
     expect(root).toBeTruthy();
     expect(root.getAttribute('data-slot')).toBe('amount-in-words-root');

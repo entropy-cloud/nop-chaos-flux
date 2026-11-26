@@ -29,7 +29,6 @@ describe('CRUD loadAction dependsOn reactive refetch', () => {
         }, [scope]);
         return null;
       },
-      fields: [],
     };
 
     const SchemaRenderer = createDataSchemaRenderer([scopeWriter]);

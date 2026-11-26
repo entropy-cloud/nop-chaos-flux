@@ -22,97 +22,241 @@ export function compileNode(
 
 export const dialogRenderer: RendererDefinition = {
   type: 'dialog',
-  fields: [
-    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'actions', kind: 'region', regionKey: 'actions' },
-    { key: 'onOpen', kind: 'event' },
-    { key: 'onClose', kind: 'event' },
-    { key: 'container', kind: 'prop' },
-    { key: 'showMask', kind: 'prop' },
-  ],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+    actions: {
+      key: 'actions',
+      kind: 'region',
+      regionKey: 'actions',
+    },
+    onOpen: {
+      key: 'onOpen',
+      kind: 'event',
+    },
+    onClose: {
+      key: 'onClose',
+      kind: 'event',
+    },
+    container: {
+      key: 'container',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    showMask: {
+      key: 'showMask',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'region',
+      regionKey: 'title',
+      valueFallback: true,
+    },
+  },
 };
 
 export const drawerRenderer: RendererDefinition = {
   type: 'drawer',
-  fields: [
-    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'actions', kind: 'region', regionKey: 'actions' },
-    { key: 'onOpen', kind: 'event' },
-    { key: 'onClose', kind: 'event' },
-    { key: 'container', kind: 'prop' },
-    { key: 'showMask', kind: 'prop' },
-  ],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+    actions: {
+      key: 'actions',
+      kind: 'region',
+      regionKey: 'actions',
+    },
+    onOpen: {
+      key: 'onOpen',
+      kind: 'event',
+    },
+    onClose: {
+      key: 'onClose',
+      kind: 'event',
+    },
+    container: {
+      key: 'container',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    showMask: {
+      key: 'showMask',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'region',
+      regionKey: 'title',
+      valueFallback: true,
+    },
+  },
 };
 
-export const buttonRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const buttonRenderer: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'button',
-  fields: [
-    { key: 'onClick', kind: 'event' },
-    { key: 'label', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Label' } },
-    {
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+    variant: {
       key: 'variant',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'union', anyOf: [{ kind: 'literal', value: 'default' }] },
-        displayName: 'Variant',
-      },
+      shape: { kind: 'union', anyOf: [{ kind: 'literal', value: 'default' }] },
+      authoring: { displayName: 'Variant' },
     },
-    {
+    size: {
       key: 'size',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'union', anyOf: [{ kind: 'literal', value: 'default' }] },
-        displayName: 'Size',
-      },
+      shape: { kind: 'union', anyOf: [{ kind: 'literal', value: 'default' }] },
+      authoring: { displayName: 'Size' },
     },
-    { key: 'disabled', kind: 'prop', contract: { shape: { kind: 'boolean' }, displayName: 'Disabled' } },
-  ],
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: { displayName: 'Label' },
+    },
+    disabled: {
+      key: 'disabled',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+      authoring: { displayName: 'Disabled' },
+    },
+  },
 };
 
 export const loopRenderer: RendererDefinition = {
   type: 'loop',
   defaultSchema: { type: 'loop', body: [] },
-  fields: [
-    { key: 'empty', kind: 'region', regionKey: 'empty' },
-    { key: 'items', kind: 'prop' },
-    { key: 'itemName', kind: 'prop' },
-    { key: 'indexName', kind: 'prop' },
-    { key: 'keyName', kind: 'prop' },
-    { key: 'itemData', kind: 'prop', lazyEval: true, params: ['item', 'index', 'key'] },
-    { key: 'keyBy', kind: 'prop' },
-    { key: 'body', kind: 'region', params: ['item', 'index'] },
-  ],
+  slots: {
+    empty: {
+      key: 'empty',
+      kind: 'region',
+      regionKey: 'empty',
+    },
+    items: {
+      key: 'items',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemName: {
+      key: 'itemName',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    indexName: {
+      key: 'indexName',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    keyName: {
+      key: 'keyName',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemData: {
+      key: 'itemData',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      lazyEval: true,
+      params: ['item', 'index', 'key'],
+    },
+    keyBy: {
+      key: 'keyBy',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    body: {
+      key: 'body',
+      kind: 'region',
+      params: ['item', 'index'],
+    },
+  },
 };
 
 export const recurseRenderer: RendererDefinition = {
   type: 'recurse',
-  fields: [
-    { key: 'items', kind: 'prop' },
-    { key: 'itemName', kind: 'prop' },
-    { key: 'indexName', kind: 'prop' },
-    { key: 'keyName', kind: 'prop' },
-    { key: 'itemData', kind: 'prop', lazyEval: true, params: ['item', 'index', 'key'] },
-    { key: 'keyBy', kind: 'prop' },
-    { key: 'maxDepth', kind: 'prop' },
-  ],
+  slots: {
+    items: {
+      key: 'items',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemName: {
+      key: 'itemName',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    indexName: {
+      key: 'indexName',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    keyName: {
+      key: 'keyName',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemData: {
+      key: 'itemData',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      lazyEval: true,
+      params: ['item', 'index', 'key'],
+    },
+    keyBy: {
+      key: 'keyBy',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    maxDepth: {
+      key: 'maxDepth',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
-export const tabsRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const tabsRenderer: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'tabs',
-  fields: [
-    { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
-    { key: 'onChange', kind: 'event' },
-    { key: 'items', kind: 'prop', contract: {
+  slots: {
+    toolbar: {
+      key: 'toolbar',
+      kind: 'region',
+      regionKey: 'toolbar',
+    },
+    onChange: {
+      key: 'onChange',
+      kind: 'event',
+    },
+    items: {
+      key: 'items',
+      kind: 'prop',
       shape: {
         kind: 'array',
         item: {
           kind: 'schema-definition',
           fieldRules: {
-        label: { kind: 'region', regionKey: 'labelRegionKey' },
+            label: { kind: 'region', regionKey: 'labelRegionKey' },
             title: {
               kind: 'region',
               regionKey: 'titleRegionKey',
@@ -135,31 +279,83 @@ export const tabsRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
           },
         },
       },
-      displayName: 'Items',
-    } },
-  ],
+      authoring: { displayName: 'Items' },
+    },
+  },
 };
 
-export const formRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const formRenderer: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'form',
   defaultSchema: { type: 'form', body: [], actions: [] },
-  fields: [
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'actions', kind: 'region', regionKey: 'actions' },
-    { key: 'initAction', kind: 'event' },
-    { key: 'submitAction', kind: 'event' },
-    { key: 'onSubmitSuccess', kind: 'event' },
-    { key: 'onSubmitError', kind: 'event' },
-    { key: 'onValidateError', kind: 'event' },
-    { key: 'statusPath', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Status Path' } },
-    { key: 'valuesPath', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Values Path' } },
-    { key: 'mode', kind: 'prop' },
-    { key: 'labelAlign', kind: 'prop' },
-    { key: 'labelWidth', kind: 'prop' },
-  
-    { key: 'data', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Data' } },
-    { key: 'hiddenFieldPolicy', kind: 'prop', contract: {
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+    actions: {
+      key: 'actions',
+      kind: 'region',
+      regionKey: 'actions',
+    },
+    initAction: {
+      key: 'initAction',
+      kind: 'event',
+    },
+    submitAction: {
+      key: 'submitAction',
+      kind: 'event',
+    },
+    onSubmitSuccess: {
+      key: 'onSubmitSuccess',
+      kind: 'event',
+    },
+    onSubmitError: {
+      key: 'onSubmitError',
+      kind: 'event',
+    },
+    onValidateError: {
+      key: 'onValidateError',
+      kind: 'event',
+    },
+    statusPath: {
+      key: 'statusPath',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: { displayName: 'Status Path' },
+    },
+    valuesPath: {
+      key: 'valuesPath',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: { displayName: 'Values Path' },
+    },
+    mode: {
+      key: 'mode',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    labelAlign: {
+      key: 'labelAlign',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    labelWidth: {
+      key: 'labelWidth',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    data: {
+      key: 'data',
+      kind: 'prop',
+      shape: { kind: 'object', fields: {} },
+      authoring: { displayName: 'Data' },
+    },
+    hiddenFieldPolicy: {
+      key: 'hiddenFieldPolicy',
+      kind: 'prop',
       shape: {
         kind: 'union',
         anyOf: [
@@ -175,34 +371,65 @@ export const formRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
           },
         ],
       },
-      displayName: 'Hidden Field Policy',
-    } },],
+      authoring: { displayName: 'Hidden Field Policy' },
+    },
+  },
   scopePolicy: 'form',
   validationDefaults: {
     defaultChildContractMode: 'ignore',
   },
 };
 
-export const tableRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const tableRenderer: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'table',
-  fields: [
-    { key: 'onRowClick', kind: 'event' },
-    { key: 'onSortChange', kind: 'event' },
-    { key: 'onFilterChange', kind: 'event' },
-    { key: 'onPageChange', kind: 'event' },
-    { key: 'onSelectionChange', kind: 'event' },
-    { key: 'onRefresh', kind: 'event' },
-    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-    { key: 'loadingContent', kind: 'region', valueFallback: true, regionKey: 'loading' },
-  
-    { key: 'columns', kind: 'prop', contract: {
+  slots: {
+    onRowClick: {
+      key: 'onRowClick',
+      kind: 'event',
+    },
+    onSortChange: {
+      key: 'onSortChange',
+      kind: 'event',
+    },
+    onFilterChange: {
+      key: 'onFilterChange',
+      kind: 'event',
+    },
+    onPageChange: {
+      key: 'onPageChange',
+      kind: 'event',
+    },
+    onSelectionChange: {
+      key: 'onSelectionChange',
+      kind: 'event',
+    },
+    onRefresh: {
+      key: 'onRefresh',
+      kind: 'event',
+    },
+    empty: {
+      key: 'empty',
+      kind: 'region',
+      regionKey: 'empty',
+      valueFallback: true,
+    },
+    loadingContent: {
+      key: 'loadingContent',
+      kind: 'region',
+      regionKey: 'loading',
+      valueFallback: true,
+    },
+    columns: {
+      key: 'columns',
+      kind: 'prop',
       shape: {
         kind: 'array',
         item: {
           kind: 'schema-definition',
           fieldRules: {
-        label: { kind: 'region', regionKey: 'labelRegionKey' },
+            label: { kind: 'region', regionKey: 'labelRegionKey' },
             buttons: {
               kind: 'region',
               regionKey: 'buttonsRegionKey',
@@ -223,133 +450,187 @@ export const tableRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
           },
         },
       },
-      displayName: 'Columns',
-    } },],
+      authoring: { displayName: 'Columns' },
+    },
+  },
 };
 
 export const treeRenderer: RendererDefinition = {
   type: 'tree',
-  fields: [
-    { key: 'data', kind: 'prop' },
-    { key: 'childrenKey', kind: 'prop' },
-    { key: 'labelField', kind: 'prop' },
-    { key: 'keyField', kind: 'prop' },
-    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-    { key: 'initiallyExpanded', kind: 'prop' },
-    { key: 'expandOnClickNode', kind: 'prop' },
-    { key: 'statusPath', kind: 'prop' },
-    {
+  slots: {
+    data: {
+      key: 'data',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    childrenKey: {
+      key: 'childrenKey',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    labelField: {
+      key: 'labelField',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    keyField: {
+      key: 'keyField',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    empty: {
+      key: 'empty',
+      kind: 'region',
+      regionKey: 'empty',
+      valueFallback: true,
+    },
+    initiallyExpanded: {
+      key: 'initiallyExpanded',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    expandOnClickNode: {
+      key: 'expandOnClickNode',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    statusPath: {
+      key: 'statusPath',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    node: {
       key: 'node',
       kind: 'region',
       params: ['node', 'index', 'depth', 'key', 'parentNode'],
       isolate: false,
     },
-  ],
+  },
 };
 
 export const chartRenderer: RendererDefinition = {
   type: 'chart',
-  fields: [
-    { key: 'onClick', kind: 'event' },
-    { key: 'onHover', kind: 'event' },
-    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-    { key: 'componentId', kind: 'prop' },
-  ],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+    onHover: {
+      key: 'onHover',
+      kind: 'event',
+    },
+    empty: {
+      key: 'empty',
+      kind: 'region',
+      regionKey: 'empty',
+      valueFallback: true,
+    },
+    componentId: {
+      key: 'componentId',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
-export const crudRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
-  type: 'crud',
-  fields: [
-    { key: 'name', kind: 'prop' },
-    { key: 'queryForm', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Query Form' } },
-    { key: 'toolbar', kind: 'region' },
-    { key: 'listActions', kind: 'region' },
-    { key: 'footerToolbar', kind: 'region' },
-    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-    { key: 'onQuerySubmit', kind: 'event' },
-    { key: 'onQueryReset', kind: 'event' },
-    { key: 'onRowClick', kind: 'event' },
-    { key: 'onSelectionChange', kind: 'event' },
-    { key: 'onRefresh', kind: 'event' },
-  
-    { key: 'statusPath', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Status Path' } },
-    { key: 'source', kind: 'prop', contract: { shape: { kind: 'union', anyOf: [] }, displayName: 'Source' } },
-    { key: 'columns', kind: 'prop', contract: {
-      shape: {
-        kind: 'array',
-        item: {
-          kind: 'schema-definition',
-          fieldRules: {
-            buttons: {
-              kind: 'region',
-              regionKey: 'buttonsRegionKey',
-              params: ['record', 'index'],
-              isolate: true,
-            },
-            cell: {
-              kind: 'region',
-              regionKey: 'cellRegionKey',
-              params: ['record', 'index'],
-              isolate: true,
-            },
-            body: {
-              kind: 'region',
-              regionKey: 'quickEditBodyRegionKey',
-              regionKeySuffix: 'quickEditBody',
-            },
-          },
-        },
-      },
-      displayName: 'Columns',
-    } },
-    { key: 'itemKey', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Row Key' } },
-    { key: 'pageField', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Page Field' } },
-    { key: 'pageSizeField', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Page Size Field' } },
-    { key: 'defaultParams', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Default Params' } },
-    { key: 'toolbar', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'Toolbar' } },
-    { key: 'listActions', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'List Actions' } },
-    { key: 'footerToolbar', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'Footer Toolbar' } },
-    { key: 'toolbarLayout', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Toolbar Layout' } },
-    { key: 'selection', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Selection' } },
-    { key: 'selectionStatePath', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Selection Path' } },
-    { key: 'selectionOwnership', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Selection Ownership' } },
-    { key: 'paginationOwnership', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Pagination Ownership' } },
-    { key: 'paginationStatePath', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Pagination Path' } },
-    { key: 'sortOwnership', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Sort Ownership' } },
-    { key: 'sortStatePath', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Sort Path' } },
-    { key: 'filterOwnership', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Filter Ownership' } },
-    { key: 'filterStatePath', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Filter Path' } },
-    { key: 'columnSettings', kind: 'prop', contract: { shape: { kind: 'object', fields: {} }, displayName: 'Column Settings' } },],
-};
-
+export { crudRenderer } from './schema-compiler-prop-coverage-crud-fixture.js';
 export const variantFieldRenderer: RendererDefinition = {
   type: 'variant-field',
-  fields: [
-    { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
-    { key: 'variants', kind: 'prop' },
-    { key: 'selector', kind: 'prop' },
-    { key: 'selectorMode', kind: 'prop' },
-    { key: 'defaultVariant', kind: 'prop' },
-    { key: 'detectVariantAction', kind: 'event' },
-    { key: 'transformInAction', kind: 'raw' },
-    { key: 'transformOutAction', kind: 'raw' },
-    { key: 'validateValueAction', kind: 'raw' },
-  ],
+  slots: {
+    variants: {
+      key: 'variants',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    selector: {
+      key: 'selector',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    selectorMode: {
+      key: 'selectorMode',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    defaultVariant: {
+      key: 'defaultVariant',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    detectVariantAction: {
+      key: 'detectVariantAction',
+      kind: 'event',
+    },
+    transformInAction: {
+      key: 'transformInAction',
+      kind: 'raw',
+    },
+    transformOutAction: {
+      key: 'transformOutAction',
+      kind: 'raw',
+    },
+    validateValueAction: {
+      key: 'validateValueAction',
+      kind: 'raw',
+    },
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'region',
+      regionKey: 'label',
+      valueFallback: true,
+    },
+  },
 };
 
 export const detailFieldRenderer: RendererDefinition = {
   type: 'detail-field',
   wrap: true,
-  fields: [
-    { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
-    { key: 'viewer', kind: 'region', regionKey: 'viewer' },
-    { key: 'content', kind: 'region', regionKey: 'content' },
-    { key: 'triggerLabel', kind: 'prop' },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'surface', kind: 'raw' },
-    { key: 'transformInAction', kind: 'raw' },
-    { key: 'validateValueAction', kind: 'raw' },
-    { key: 'transformOutAction', kind: 'raw' },
-  ],
+  slots: {
+    viewer: {
+      key: 'viewer',
+      kind: 'region',
+      regionKey: 'viewer',
+    },
+    content: {
+      key: 'content',
+      kind: 'region',
+      regionKey: 'content',
+    },
+    triggerLabel: {
+      key: 'triggerLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    readOnly: {
+      key: 'readOnly',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    surface: {
+      key: 'surface',
+      kind: 'raw',
+    },
+    transformInAction: {
+      key: 'transformInAction',
+      kind: 'raw',
+    },
+    validateValueAction: {
+      key: 'validateValueAction',
+      kind: 'raw',
+    },
+    transformOutAction: {
+      key: 'transformOutAction',
+      kind: 'raw',
+    },
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'region',
+      regionKey: 'label',
+      valueFallback: true,
+    },
+  },
 };

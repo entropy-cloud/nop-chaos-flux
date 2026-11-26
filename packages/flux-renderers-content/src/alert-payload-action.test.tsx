@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, useCurrentActionScope, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  useCurrentActionScope,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
@@ -13,10 +18,16 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 // Captures the evaluated `value` arg of a `capture:record` namespaced action into the DOM.
@@ -42,17 +53,15 @@ function CaptureProvider(props: RendererComponentProps) {
   );
 }
 
-const captureProviderRenderer: RendererBindingInput  = {
+const captureProviderRenderer: RendererBindingInput = {
   type: 'capture-provider',
   component: CaptureProvider,
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer(toRendererBindings([
-    pageRenderer,
-    captureProviderRenderer,
-    ...contentRendererBindings,
-  ]));
+  return createSchemaRenderer(
+    toRendererBindings([pageRenderer, captureProviderRenderer, ...contentRendererBindings]),
+  );
 }
 
 const formulaCompiler = createFormulaCompiler();

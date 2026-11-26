@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { HostCapabilityProjectionManifest, RendererDefinition, RendererHostContract, SchemaDiagnostic, TemplateNode } from '@nop-chaos/flux-core';
+import type {
+  HostCapabilityProjectionManifest,
+  RendererDefinition,
+  RendererHostContract,
+  SchemaDiagnostic,
+  TemplateNode,
+} from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
@@ -17,22 +23,44 @@ function makeCompiler(renderers: RendererDefinition[] = []) {
 }
 
 const textRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'text',
-  fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      authoring: { displayName: 'text' },
+    },
+  },
 };
 
 const containerRenderer: RendererDefinition = {
   type: 'container',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 const buttonRenderer: RendererDefinition = {
   type: 'button',
-  fields: [
-    { key: 'label', kind: 'prop' },
-    { key: 'onClick', kind: 'event' },
-  ],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 const testManifest: HostCapabilityProjectionManifest = {
@@ -62,25 +90,17 @@ describe('contract exploration: compile mode diagnostics', () => {
   it('H61: compile with diagnostics enabled and continueOnError skips unknown renderer', () => {
     const compiler = makeCompiler([textRenderer]);
     const issues: SchemaDiagnostic[] = [];
-    const result = compiler.compile(
-      [
-        { type: 'text', text: 'ok' },
-        { type: 'unknown-type' },
-      ],
-      {
-        diagnostics: {
-          enabled: true,
-          continueOnError: true,
-          reporter: (d) => issues.push(d),
-        },
+    const result = compiler.compile([{ type: 'text', text: 'ok' }, { type: 'unknown-type' }], {
+      diagnostics: {
+        enabled: true,
+        continueOnError: true,
+        reporter: (d) => issues.push(d),
       },
-    );
+    });
     const nodes = Array.isArray(result.root) ? result.root : [result.root];
     expect(nodes).toHaveLength(1);
     expect(issues).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'unknown-renderer-type' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ code: 'unknown-renderer-type' })]),
     );
   });
 
@@ -154,7 +174,13 @@ describe('contract exploration: source validation', () => {
   it('H69: source without formula/action/args is flagged', () => {
     const renderer: RendererDefinition = {
       type: 'page',
-      fields: [{ key: 'data', kind: 'prop' }],
+      slots: {
+        data: {
+          key: 'data',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
     const diagnostics = compiler.validate?.({
@@ -174,7 +200,13 @@ describe('contract exploration: source validation', () => {
   it('H70: source with valid formula is not flagged', () => {
     const renderer: RendererDefinition = {
       type: 'page',
-      fields: [{ key: 'data', kind: 'prop' }],
+      slots: {
+        data: {
+          key: 'data',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
     const diagnostics = compiler.validate?.({
@@ -188,7 +220,13 @@ describe('contract exploration: source validation', () => {
   it('H71: source with action and valid args is not flagged', () => {
     const renderer: RendererDefinition = {
       type: 'page',
-      fields: [{ key: 'data', kind: 'prop' }],
+      slots: {
+        data: {
+          key: 'data',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
     const diagnostics = compiler.validate?.({
@@ -295,20 +333,32 @@ describe('contract exploration: deep probes and additional candidates', () => {
     };
     const parentRenderer: RendererDefinition = {
       type: 'parent-host',
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
       hostContract: {
         family: 'test',
         defaultVersion: '1.0',
-        resolveManifest: (s) => s === '1.0' ? v1Manifest : undefined,
+        resolveManifest: (s) => (s === '1.0' ? v1Manifest : undefined),
       } satisfies RendererHostContract,
     };
     const childRenderer: RendererDefinition = {
       type: 'child-host',
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
       hostContract: {
         family: 'test',
         defaultVersion: '2.0',
-        resolveManifest: (s) => s === '2.0' ? v2Manifest : undefined,
+        resolveManifest: (s) => (s === '2.0' ? v2Manifest : undefined),
       } satisfies RendererHostContract,
     };
     const compiler = makeCompiler([parentRenderer, childRenderer]);
@@ -396,10 +446,7 @@ describe('contract exploration: deep probes and additional candidates', () => {
       type: 'button',
       onClick: {
         action: 'step1',
-        parallel: [
-          { action: 'step2' },
-          'bad-entry',
-        ],
+        parallel: [{ action: 'step2' }, 'bad-entry'],
       },
     });
     expect(diagnostics).toEqual(
@@ -415,7 +462,13 @@ describe('contract exploration: deep probes and additional candidates', () => {
   it('H88: source with dependsOn validates dependency paths', () => {
     const renderer: RendererDefinition = {
       type: 'page',
-      fields: [{ key: 'data', kind: 'prop' }],
+      slots: {
+        data: {
+          key: 'data',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
     const diagnostics = compiler.validate?.({

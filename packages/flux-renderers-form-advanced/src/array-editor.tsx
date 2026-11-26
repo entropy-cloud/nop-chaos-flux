@@ -14,12 +14,22 @@ import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Input, cn } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, Trash2Icon } from 'lucide-react';
-import { formFieldRules, getChildFieldUiState, getFieldValidationBehavior, useCompositeChildFieldState, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  getChildFieldUiState,
+  getFieldValidationBehavior,
+  useCompositeChildFieldState,
+  useFormFieldFromProps,
+} from '@nop-chaos/flux-renderers-form';
 import type { ArrayEditorItem, ArrayEditorSchema } from '@nop-chaos/flux-renderers-form';
 import { FieldHint } from '@nop-chaos/flux-renderers-form';
 import { createNextCompositeItemId } from './composite-field/composite-item-id.js';
 import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
-import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
+import {
+  useArrayContainerController,
+  type UseArrayContainerControllerParams,
+} from './composite-field/array-container-controller.js';
 
 function ArrayEditorRow(props: {
   item: ArrayEditorItem;
@@ -65,7 +75,9 @@ function ArrayEditorRow(props: {
     behavior: childBehavior,
     fieldState: itemFieldState,
   });
-  const labelBase = itemLabel ? `${itemLabel} ${index + 1}` : t('flux.form.itemEntry', { index: index + 1 });
+  const labelBase = itemLabel
+    ? `${itemLabel} ${index + 1}`
+    : t('flux.form.itemEntry', { index: index + 1 });
   const canRemove = totalCount > minItems;
   const canMoveUp = index > 0;
   const canMoveDown = index < totalCount - 1;
@@ -352,7 +364,9 @@ export function ArrayEditorRenderer(props: RendererComponentProps<ArrayEditorSch
     };
 
     const handle = currentForm.registerField(registration);
-    registrationRef.current = handle.accepted ? { registrationId: handle.registrationId } : undefined;
+    registrationRef.current = handle.accepted
+      ? { registrationId: handle.registrationId }
+      : undefined;
     return handle.unregister;
   }, [childPaths, currentForm, modelGeneration, name, itemsRef, props.props.itemLabel]);
 
@@ -405,7 +419,11 @@ export function ArrayEditorRenderer(props: RendererComponentProps<ArrayEditorSch
       </Button>
       {atMaxItems && maxItems !== undefined ? (
         // [G2-R2-视角4-02] the cap disabled Add silently; announce count/cap.
-        <span role="status" data-slot="array-editor-max-items" className="text-xs text-muted-foreground">
+        <span
+          role="status"
+          data-slot="array-editor-max-items"
+          className="text-xs text-muted-foreground"
+        >
           {t('flux.form.maxItemsReached', { count: items.length, max: maxItems })}
         </span>
       ) : null}
@@ -418,14 +436,29 @@ export const arrayEditorRendererDefinition: RendererDefinition = {
   displayName: 'Array Editor',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
-  fields: [
-    ...formFieldRules,
-    { key: 'itemLabel', kind: 'prop' },
-    { key: 'minItems', kind: 'prop', valueType: 'number' },
-    { key: 'maxItems', kind: 'prop', valueType: 'number' },
-  ],
+  slots: {
+    ...formFieldSlots,
+    itemLabel: {
+      key: 'itemLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    minItems: {
+      key: 'minItems',
+      kind: 'prop',
+      shape: { kind: 'number' },
+    },
+    maxItems: {
+      key: 'maxItems',
+      kind: 'prop',
+      shape: { kind: 'number' },
+    },
+  },
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   componentCapabilityContracts: COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
   validation: {
     kind: 'field',
@@ -436,7 +469,9 @@ export const arrayEditorRendererDefinition: RendererDefinition = {
     collectRules(schema: BaseSchema) {
       const arraySchema = schema as ArrayEditorSchema;
       const configuredMinItems =
-        typeof arraySchema.minItems === 'number' ? Math.max(0, Math.floor(arraySchema.minItems)) : 1;
+        typeof arraySchema.minItems === 'number'
+          ? Math.max(0, Math.floor(arraySchema.minItems))
+          : 1;
       const rules: ValidationRule[] = [
         {
           kind: 'minItems',
@@ -458,4 +493,7 @@ export const arrayEditorRendererDefinition: RendererDefinition = {
   frameRootTag: 'div',
 };
 
-export const arrayEditorRendererBinding: RendererBinding = bindComponent(arrayEditorRendererDefinition, ArrayEditorRenderer);
+export const arrayEditorRendererBinding: RendererBinding = bindComponent(
+  arrayEditorRendererDefinition,
+  ArrayEditorRenderer,
+);

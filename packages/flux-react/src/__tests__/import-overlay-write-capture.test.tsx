@@ -20,7 +20,12 @@ const writeProbeRenderer = {
       write-probe
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' as const }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event' as const,
+    },
+  },
 };
 
 // P1-MA4.1-007 / bug 163 regression guard — FIXED by R2.15 (plan 737):
@@ -42,7 +47,15 @@ describe('imports overlay write capture (bug 163 characterization, defect-open)'
         }),
       }),
     };
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, formRenderer, textRenderer, containerRenderer, writeProbeRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        pageRenderer,
+        formRenderer,
+        textRenderer,
+        containerRenderer,
+        writeProbeRenderer,
+      ]),
+    );
     render(
       <SchemaRenderer
         schemaUrl="test://import-overlay-write-capture.json"
@@ -61,9 +74,7 @@ describe('imports overlay write capture (bug 163 characterization, defect-open)'
         {
           type: 'form',
           data: { summary: { name: 'Original' } },
-          body: [
-            { type: 'container', body: [writer, { type: 'text', text: '${summary.name}' }] },
-          ],
+          body: [{ type: 'container', body: [writer, { type: 'text', text: '${summary.name}' }] }],
         },
       ],
     } as never);

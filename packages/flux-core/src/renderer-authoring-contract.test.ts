@@ -5,22 +5,24 @@ import { resolveRendererAuthoringContract, resolveHostContractManifest } from '.
 describe('resolveRendererAuthoringContract', () => {
   it('assembles ordinary renderer metadata without host-only fields', () => {
     const buttonRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'button',
       rendererClass: 'instance-renderer',
-      fields: [
-        {
+      slots: {
+        onClick: {
           key: 'onClick',
           kind: 'event',
-          contract: {
-            displayName: 'Click',
-          },
+          authoring: { displayName: 'Click' },
         },
-        { key: 'label', kind: 'prop', contract: {
+      },
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Label',
-        } },
-      ],
+          authoring: { displayName: 'Label' },
+        },
+      },
     };
 
     const contract = resolveRendererAuthoringContract(buttonRenderer);
@@ -29,8 +31,6 @@ describe('resolveRendererAuthoringContract', () => {
     expect(contract.rendererClass).toBe('instance-renderer');
     expect(contract.editableProps.label?.shape.kind).toBe('string');
     expect(contract.events.onClick?.displayName).toBe('Click');
-    expect(contract.hostProjection).toBeUndefined();
-    expect(contract.hostActions).toBeUndefined();
     expect(contract.hostManifest).toBeUndefined();
   });
 
@@ -86,11 +86,13 @@ describe('resolveRendererAuthoringContract', () => {
 
     const contract = resolveRendererAuthoringContract(designerRenderer);
 
-    expect(contract.hostProjection?.fields.activeNode?.schema.kind).toBe('union');
-    expect(contract.hostActions?.addNode?.args?.kind).toBe('object');
-    expect(contract.hostActions?.addNode?.result?.kind).toBe('object');
+    // Single host form (M1b Phase 3 三遍输出收敛): projection and capability
+    // methods are derived from the resolved manifest by consumers.
     expect(contract.hostManifest?.family).toBe('designer');
     expect(contract.hostManifest?.version).toBe('1.0');
+    expect(contract.hostManifest?.projection.fields.activeNode?.schema.kind).toBe('union');
+    expect(contract.hostManifest?.capabilities.methods.addNode?.args?.kind).toBe('object');
+    expect(contract.hostManifest?.capabilities.methods.addNode?.result?.kind).toBe('object');
   });
 
   it('resolves host manifest with explicit version selector', () => {

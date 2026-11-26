@@ -11,13 +11,10 @@
  * 脚手架（缺省脚手架是「新节点产生合法 schema」的前提，S1 §9.1 规则 2）。
  */
 
-import { createRendererRegistry, isSchema } from '@nop-chaos/flux-core';
+import { createRendererRegistry, isSchema, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import type { RendererDefinition, RendererRegistry, SchemaInput } from '@nop-chaos/flux-core';
 import type { PaletteItem } from '@nop-chaos/page-designer-core';
-import {
-  buildPaletteItems,
-  classifyNode,
-} from '@nop-chaos/page-designer-core';
+import { buildPaletteItems, classifyNode } from '@nop-chaos/page-designer-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form/definitions';
 import { registerLayoutRenderers } from '@nop-chaos/flux-renderers-layout';
@@ -34,7 +31,12 @@ const DESIGNER_SCAFFOLDS: Readonly<Record<string, SchemaInput>> = {
   'input-number': { type: 'input-number', name: 'number1', label: 'Number' },
   select: { type: 'select', name: 'select1', label: 'Select', options: [] },
   checkbox: { type: 'checkbox', name: 'checkbox1', label: 'Checkbox' },
-  'checkbox-group': { type: 'checkbox-group', name: 'checkboxes1', label: 'Checkboxes', options: [] },
+  'checkbox-group': {
+    type: 'checkbox-group',
+    name: 'checkboxes1',
+    label: 'Checkboxes',
+    options: [],
+  },
   'radio-group': { type: 'radio-group', name: 'radio1', label: 'Radio', options: [] },
   textarea: { type: 'textarea', name: 'textarea1', label: 'Textarea' },
   switch: { type: 'switch', name: 'switch1', label: 'Switch' },
@@ -95,18 +97,21 @@ export function createPageDesignerRegistry(): RendererRegistry {
  * 本判定与 `isContainerDefinition` 在它们上零差异。
  */
 function hasStructuralRegion(definition: RendererDefinition): boolean {
-  return (
-    definition.fields?.some(
-      (rule) =>
-        rule.kind === 'region' &&
-        !rule.valueFallback && // M1a: value-or-region → region + valueFallback（值回退模板槽，非结构落点）
-        typeof rule.regionKey === 'string' &&
-        rule.regionKey !== '',
-    ) ?? false
+  // M1b Phase 1: explicit declarations read through the dual-source view
+  // (slots → genericSlots → fields).
+  return resolveExplicitFieldRules(definition).some(
+    (rule) =>
+      rule.kind === 'region' &&
+      !rule.valueFallback && // M1a: value-or-region → region + valueFallback（值回退模板槽，非结构落点）
+      typeof rule.regionKey === 'string' &&
+      rule.regionKey !== '',
   );
 }
 
-function toScaffoldedItem(type: string, definition: NonNullable<ReturnType<RendererRegistry['get']>>): PaletteItem {
+function toScaffoldedItem(
+  type: string,
+  definition: NonNullable<ReturnType<RendererRegistry['get']>>,
+): PaletteItem {
   return {
     type,
     displayName: definition.displayName ?? PALETTE_DISPLAY_NAME_FALLBACKS[type] ?? type,
@@ -138,7 +143,10 @@ export function buildMvpPaletteItems(registry: RendererRegistry): PaletteItem[] 
 }
 
 /** palette 落节点脚手架：definition 优先，设计器侧兜底。 */
-export function resolvePaletteScaffold(type: string, registry: RendererRegistry): SchemaInput | null {
+export function resolvePaletteScaffold(
+  type: string,
+  registry: RendererRegistry,
+): SchemaInput | null {
   const definition = registry.get(type);
   const candidate = definition?.defaultSchema ?? DESIGNER_SCAFFOLDS[type];
   if (!definition || !isSchema(candidate)) return null;

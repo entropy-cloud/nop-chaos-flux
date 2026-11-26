@@ -26,7 +26,11 @@ describe('inspector-field-model junk-field branches', () => {
         'not-a-schema',
         { type: 'input' },
         { type: 'input', name: '' },
-        { type: 'select', name: 'opts', options: [{ label: 'A', value: 1 }, 'junk', { label: 'B' }] },
+        {
+          type: 'select',
+          name: 'opts',
+          options: [{ label: 'A', value: 1 }, 'junk', { label: 'B' }],
+        },
         { name: 'no-type' },
         { type: 'input', name: 'described', description: 'Has description' },
       ],
@@ -38,7 +42,9 @@ describe('inspector-field-model junk-field branches', () => {
     expect(names).toEqual(['opts', 'described']);
     const opts = model.fields.find((field) => field.name === 'opts')!;
     expect(opts.options).toEqual([{ label: 'A', value: 1 }]);
-    expect(model.fields.find((field) => field.name === 'described')?.description).toBe('Has description');
+    expect(model.fields.find((field) => field.name === 'described')?.description).toBe(
+      'Has description',
+    );
   });
 
   it('infers renderer type fallback for typeless nodes', () => {
@@ -55,7 +61,13 @@ describe('canvas-layout malformed-doc branches', () => {
       def({
         type: 'container',
         defaultSchema: { type: 'container', body: [] },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
       }),
     );
     registry.register(def({ type: 'atom' }));
@@ -65,7 +77,13 @@ describe('canvas-layout malformed-doc branches', () => {
         type: 'opaque',
         rendererClass: 'domain-host-renderer',
         defaultSchema: { type: 'opaque', body: [] },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
       }),
     );
 
@@ -87,7 +105,9 @@ describe('canvas-layout malformed-doc branches', () => {
     // 根回退：数组空根 / 无 sid 根 / 无 region 根 → null 或 invalid。
     expect(buildRootDropHint([], registry)).toBeNull();
     expect(buildRootDropHint({ type: 'container', body: [] } as SchemaInput, registry)).toBeNull();
-    expect(buildRootDropHint({ type: 'atom', 'xui:sid': 'psid-a' } as SchemaInput, registry)).toEqual({
+    expect(
+      buildRootDropHint({ type: 'atom', 'xui:sid': 'psid-a' } as SchemaInput, registry),
+    ).toEqual({
       kind: 'invalid',
     });
 
@@ -103,7 +123,13 @@ describe('palette/registry/structure-tree branch fill', () => {
     render(
       <PalettePanel
         items={[
-          { type: 'b', displayName: 'B', group: 'mystery', isContainer: false, isOpaqueLeaf: false },
+          {
+            type: 'b',
+            displayName: 'B',
+            group: 'mystery',
+            isContainer: false,
+            isOpaqueLeaf: false,
+          },
           { type: 'a', displayName: 'A', group: 'layout', isContainer: true, isOpaqueLeaf: false },
         ]}
         onItemClick={vi.fn()}
@@ -136,11 +162,22 @@ describe('palette/registry/structure-tree branch fill', () => {
         type: 'page',
         displayName: 'Page',
         defaultSchema: { type: 'page', body: [] },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
       }),
     );
     const doc = [
-      { type: 'page', name: 'root-page', body: [{ type: 'mystery-type', 'xui:sid': 'psid-m' }], 'xui:sid': 'psid-p' },
+      {
+        type: 'page',
+        name: 'root-page',
+        body: [{ type: 'mystery-type', 'xui:sid': 'psid-m' }],
+        'xui:sid': 'psid-p',
+      },
       'junk',
     ] as unknown as SchemaInput;
     render(<StructureTree document={doc} registry={registry} selection={[]} onSelect={vi.fn()} />);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resolveDefinitionSlots } from '@nop-chaos/flux-core';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { formRendererDefinitions } from '../definitions.js';
 import { deriveFrequency, parseCron, serializeCron } from '../cron/index.js';
@@ -12,7 +13,7 @@ describe('cron-editor v2 契约（cron 轨道 C6, plan 541）', () => {
     for (const key of ['showRepeat', 'showRange', 'presets']) {
       expect(resolved[key], `propContracts.${key}`).toBeDefined();
     }
-    const keys = (def?.fields ?? []).map((f) => (typeof f === 'object' && 'key' in f ? f.key : null));
+    const keys = resolveDefinitionSlots(def!).map((f) => f.key);
     expect(keys).toEqual(expect.arrayContaining(['showRepeat', 'showRange', 'presets']));
   });
 

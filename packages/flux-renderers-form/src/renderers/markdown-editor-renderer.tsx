@@ -18,16 +18,16 @@ import {
   stringAdapter,
   type RendererComponentProps,
   type RendererDefinition,
-  type SchemaFieldRule,
 } from '@nop-chaos/flux-core';
-import { resolveFieldFrameErrorRefs , bindComponent} from '@nop-chaos/flux-react';
+import { resolveFieldFrameErrorRefs, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { useStandardFieldHandle } from '../use-standard-field-handle.js';
 import { useFluxTranslation } from '@nop-chaos/flux-i18n';
 import { Button, cn, Textarea, useIsMobile } from '@nop-chaos/ui';
-import { formFieldRules, useFormFieldFromProps } from '../field-utils.js';
+import { formFieldSlots, formFieldGenericSlots, useFormFieldFromProps } from '../field-utils.js';
 import type { MarkdownEditorSchema } from '../schemas.js';
 import { createFieldValidation, validateInputFieldSchema } from './input.js';
+import type { Slot } from '@nop-chaos/flux-core';
 
 const stringValueAdapter = stringAdapter();
 const MARKDOWN_EDITOR_METHODS = ['clear', 'focus'] as const;
@@ -41,11 +41,23 @@ const MARKDOWN_EDITOR_METHODS = ['clear', 'focus'] as const;
  */
 const MARKDOWN_TEXTAREA_MAX_HEIGHT_PX = 480;
 
-export const markdownEditorFieldRules: SchemaFieldRule[] = [
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'viewMode', kind: 'prop' },
-  { key: 'toolbar', kind: 'prop', valueType: 'boolean' },
-];
+export const markdownEditorFieldRules: Record<string, Slot> = {
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  viewMode: {
+    key: 'viewMode',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  toolbar: {
+    key: 'toolbar',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+};
 
 const MARKDOWN_EDITOR_CAPABILITY_CONTRACTS = [
   {
@@ -68,27 +80,94 @@ interface ToolbarAction {
 }
 
 function prefixLines(text: string, prefix: (line: string, index: number) => string): string {
-  return text.split('\n').map((line, i) => prefix(line, i)).join('\n');
+  return text
+    .split('\n')
+    .map((line, i) => prefix(line, i))
+    .join('\n');
 }
 
 const TOOLBAR_GROUPS: ToolbarAction[][] = [
   [
-    { id: 'bold', icon: <BoldIcon className="size-4" />, titleKey: 'markdown.bold', apply: (s) => ({ text: `**${s || 'bold'}**` }) },
-    { id: 'italic', icon: <ItalicIcon className="size-4" />, titleKey: 'markdown.italic', apply: (s) => ({ text: `*${s || 'italic'}*` }) },
-    { id: 'strike', icon: <StrikethroughIcon className="size-4" />, titleKey: 'markdown.strikethrough', apply: (s) => ({ text: `~~${s || 'strikethrough'}~~` }) },
-    { id: 'code', icon: <CodeIcon className="size-4" />, titleKey: 'markdown.code', apply: (s) => ({ text: s.includes('\n') ? `\`\`\`\n${s || 'code'}\n\`\`\`` : `\`${s || 'code'}\`` }) },
+    {
+      id: 'bold',
+      icon: <BoldIcon className="size-4" />,
+      titleKey: 'markdown.bold',
+      apply: (s) => ({ text: `**${s || 'bold'}**` }),
+    },
+    {
+      id: 'italic',
+      icon: <ItalicIcon className="size-4" />,
+      titleKey: 'markdown.italic',
+      apply: (s) => ({ text: `*${s || 'italic'}*` }),
+    },
+    {
+      id: 'strike',
+      icon: <StrikethroughIcon className="size-4" />,
+      titleKey: 'markdown.strikethrough',
+      apply: (s) => ({ text: `~~${s || 'strikethrough'}~~` }),
+    },
+    {
+      id: 'code',
+      icon: <CodeIcon className="size-4" />,
+      titleKey: 'markdown.code',
+      apply: (s) => ({
+        text: s.includes('\n') ? `\`\`\`\n${s || 'code'}\n\`\`\`` : `\`${s || 'code'}\``,
+      }),
+    },
   ],
   [
-    { id: 'heading', icon: <Heading2Icon className="size-4" />, titleKey: 'markdown.heading', apply: (s) => ({ text: `## ${s || 'heading'}` }) },
-    { id: 'quote', icon: <QuoteIcon className="size-4" />, titleKey: 'markdown.quote', apply: (s) => ({ text: s ? prefixLines(s, (l) => `> ${l}`) : '> quote' }) },
-    { id: 'ul', icon: <ListIcon className="size-4" />, titleKey: 'markdown.bulletedList', apply: (s) => ({ text: s ? prefixLines(s, (l) => `- ${l}`) : '- item' }) },
-    { id: 'ol', icon: <ListOrderedIcon className="size-4" />, titleKey: 'markdown.numberedList', apply: (s) => ({ text: s ? prefixLines(s, (l, i) => `${i + 1}. ${l}`) : '1. item' }) },
-    { id: 'hr', icon: <MinusIcon className="size-4" />, titleKey: 'markdown.horizontalRule', apply: (s) => ({ text: s ? `${s}\n\n---` : '---' }) },
+    {
+      id: 'heading',
+      icon: <Heading2Icon className="size-4" />,
+      titleKey: 'markdown.heading',
+      apply: (s) => ({ text: `## ${s || 'heading'}` }),
+    },
+    {
+      id: 'quote',
+      icon: <QuoteIcon className="size-4" />,
+      titleKey: 'markdown.quote',
+      apply: (s) => ({ text: s ? prefixLines(s, (l) => `> ${l}`) : '> quote' }),
+    },
+    {
+      id: 'ul',
+      icon: <ListIcon className="size-4" />,
+      titleKey: 'markdown.bulletedList',
+      apply: (s) => ({ text: s ? prefixLines(s, (l) => `- ${l}`) : '- item' }),
+    },
+    {
+      id: 'ol',
+      icon: <ListOrderedIcon className="size-4" />,
+      titleKey: 'markdown.numberedList',
+      apply: (s) => ({ text: s ? prefixLines(s, (l, i) => `${i + 1}. ${l}`) : '1. item' }),
+    },
+    {
+      id: 'hr',
+      icon: <MinusIcon className="size-4" />,
+      titleKey: 'markdown.horizontalRule',
+      apply: (s) => ({ text: s ? `${s}\n\n---` : '---' }),
+    },
   ],
   [
-    { id: 'link', icon: <LinkIcon className="size-4" />, titleKey: 'markdown.link', apply: (s) => ({ text: `[${s || 'link'}](https://)` }) },
-    { id: 'image', icon: <ImageIcon className="size-4" />, titleKey: 'markdown.image', apply: (s) => ({ text: `![${s || 'alt text'}](https://)` }) },
-    { id: 'table', icon: <TableIcon className="size-4" />, titleKey: 'markdown.table', apply: () => ({ text: '| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Cell | Cell | Cell |' }) },
+    {
+      id: 'link',
+      icon: <LinkIcon className="size-4" />,
+      titleKey: 'markdown.link',
+      apply: (s) => ({ text: `[${s || 'link'}](https://)` }),
+    },
+    {
+      id: 'image',
+      icon: <ImageIcon className="size-4" />,
+      titleKey: 'markdown.image',
+      apply: (s) => ({ text: `![${s || 'alt text'}](https://)` }),
+    },
+    {
+      id: 'table',
+      icon: <TableIcon className="size-4" />,
+      titleKey: 'markdown.table',
+      apply: () => ({
+        text: '| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Cell | Cell | Cell |',
+      }),
+    },
   ],
 ];
 
@@ -252,10 +331,10 @@ export function MarkdownEditorRenderer(props: RendererComponentProps<MarkdownEdi
   // keeps `flux-renderers-form` free of react-markdown while guaranteeing the
   // preview tracks every keystroke (W3d design §10).
   const previewNode = showPreview
-    ? (props.helpers.render(
-        { type: 'markdown', content: '${__mdPreview}' } as never,
-        { bindings: { __mdPreview: source }, pathSuffix: 'preview' },
-      ) as ReactNode)
+    ? (props.helpers.render({ type: 'markdown', content: '${__mdPreview}' } as never, {
+        bindings: { __mdPreview: source },
+        pathSuffix: 'preview',
+      }) as ReactNode)
     : null;
 
   return (
@@ -316,7 +395,9 @@ export function MarkdownEditorRenderer(props: RendererComponentProps<MarkdownEdi
               aria-invalid={presentation.showError ? true : undefined}
               aria-describedby={describedBy}
               placeholder={
-                props.props.placeholder ? String(props.props.placeholder) : t('markdown.placeholder')
+                props.props.placeholder
+                  ? String(props.props.placeholder)
+                  : t('markdown.placeholder')
               }
               className="font-mono text-sm"
               data-testid="markdown-editor-textarea"
@@ -345,11 +426,20 @@ export function MarkdownEditorRenderer(props: RendererComponentProps<MarkdownEdi
 export const markdownEditorRendererDefinition: RendererDefinition = {
   type: 'markdown-editor',
   sourcePackage: '@nop-chaos/flux-renderers-form',
-  fields: [...formFieldRules, ...markdownEditorFieldRules],
+  slots: {
+    ...formFieldSlots,
+    ...markdownEditorFieldRules,
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: createFieldValidation(),
   schemaValidator: validateInputFieldSchema,
   componentCapabilityContracts: MARKDOWN_EDITOR_CAPABILITY_CONTRACTS,
   wrap: true,
-  };
+};
 
-export const markdownEditorRendererBinding: RendererBinding = bindComponent(markdownEditorRendererDefinition, MarkdownEditorRenderer);
+export const markdownEditorRendererBinding: RendererBinding = bindComponent(
+  markdownEditorRendererDefinition,
+  MarkdownEditorRenderer,
+);

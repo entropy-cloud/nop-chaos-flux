@@ -1,9 +1,13 @@
-import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
+import { resolveRendererEventContracts, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mobileRendererBindings, mobileRendererDefinitions } from './mobile-renderer-definitions.js';
 import { createMockRendererProps } from './test-support.js';
 import type { CountdownSchema, NoticeBarSchema } from './schemas.js';
+
+const rulesOf = (definition: RendererDefinition | undefined) =>
+  definition ? resolveExplicitFieldRules(definition) : [];
 
 afterEach(() => {
   cleanup();
@@ -30,19 +34,19 @@ describe('mobileRendererDefinitions', () => {
 
   it('pull-refresh definition declares body region + onRefresh event', () => {
     const pullRefresh = mobileRendererDefinitions.find((d) => d.type === 'pull-refresh');
-    expect(pullRefresh?.fields?.find((f) => f.key === 'body')?.kind).toBe('region');
-    expect(pullRefresh?.fields?.find((f) => f.key === 'onRefresh')?.kind).toBe('event');
+    expect(pullRefresh ? resolveExplicitFieldRules(pullRefresh).find((f) => f.key === 'body')?.kind : undefined).toBe('region');
+    expect(pullRefresh ? resolveExplicitFieldRules(pullRefresh).find((f) => f.key === 'onRefresh')?.kind : undefined).toBe('event');
   });
 
   it('infinite-scroll definition declares body region + onLoadMore event', () => {
     const infiniteScroll = mobileRendererDefinitions.find((d) => d.type === 'infinite-scroll');
-    expect(infiniteScroll?.fields?.find((f) => f.key === 'body')?.kind).toBe('region');
-    expect(infiniteScroll?.fields?.find((f) => f.key === 'onLoadMore')?.kind).toBe('event');
+    expect(infiniteScroll ? resolveExplicitFieldRules(infiniteScroll).find((f) => f.key === 'body')?.kind : undefined).toBe('region');
+    expect(infiniteScroll ? resolveExplicitFieldRules(infiniteScroll).find((f) => f.key === 'onLoadMore')?.kind : undefined).toBe('event');
   });
 
   it('swipe-cell definition declares body/left/right regions', () => {
     const swipeCell = mobileRendererDefinitions.find((d) => d.type === 'swipe-cell');
-    const regionKeys = swipeCell?.fields?.filter((f) => f.kind === 'region').map((f) => f.key);
+    const regionKeys = rulesOf(swipeCell).filter((f) => f.kind === 'region').map((f) => f.key);
     expect(regionKeys).toEqual(['body', 'left', 'right']);
   });
 

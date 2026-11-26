@@ -5,13 +5,32 @@ import type {
   RendererComponentProps,
   RendererDefinition,
   ScopeRef,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { actionAdapter, getIn, setIn } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
-import { FormContext, FormLayoutContext, ScopeContext, ValidationContext, resolveRendererSlotContent, useCurrentForm, useCurrentValidationScope, useCurrentFormState, useFormLayout, useRenderScope, useRendererEnv, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import {
+  FormContext,
+  FormLayoutContext,
+  ScopeContext,
+  ValidationContext,
+  resolveRendererSlotContent,
+  useCurrentForm,
+  useCurrentValidationScope,
+  useCurrentFormState,
+  useFormLayout,
+  useRenderScope,
+  useRendererEnv,
+  useScopeSelector,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { ObjectFieldSchema } from './composite-schemas.js';
-import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFieldPresentation,
+} from '@nop-chaos/flux-renderers-form';
 import { cn } from '@nop-chaos/ui';
 import { createProjectedInlineForm } from './projected-inline-form.js';
 import { createProjectedOwnerScope } from '../projected-owner-scope.js';
@@ -65,7 +84,10 @@ export async function applyNonFormObjectFieldCommit(input: {
   name: string;
   committedValue: unknown;
   parentScope: Pick<ScopeRef, 'update'>;
-  parentValidationOwner?: Pick<NonNullable<ReturnType<typeof useCurrentValidationScope>>, 'validateSubtree'>;
+  parentValidationOwner?: Pick<
+    NonNullable<ReturnType<typeof useCurrentValidationScope>>,
+    'validateSubtree'
+  >;
 }): Promise<void> {
   input.parentScope.update(input.name, input.committedValue);
   await revalidateProjectedOwner(input.parentValidationOwner, input.name);
@@ -236,9 +258,7 @@ export function ObjectFieldRenderer(props: RendererComponentProps<ObjectFieldSch
   const parentLayout = useFormLayout();
   const bodyLayout = React.useMemo(() => {
     if (readOnly || presentation.effectiveDisabled) {
-      return parentLayout
-        ? { ...parentLayout, staticReadOnly: true }
-        : { staticReadOnly: true };
+      return parentLayout ? { ...parentLayout, staticReadOnly: true } : { staticReadOnly: true };
     }
     return parentLayout;
   }, [parentLayout, readOnly, presentation.effectiveDisabled]);
@@ -472,9 +492,7 @@ export function ObjectFieldRenderer(props: RendererComponentProps<ObjectFieldSch
   }, [name, parentForm, pendingTransformOutOwner, schemaProps.transformOutAction]);
 
   return (
-    <div
-      className={cn('nop-object-field', props.meta.className)}
-    >
+    <div className={cn('nop-object-field', props.meta.className)}>
       <FormContext.Provider value={childForm ?? undefined}>
         <ScopeContext.Provider value={childScope}>
           <ValidationContext.Provider value={childValidationOwner}>
@@ -493,14 +511,29 @@ export const objectFieldRendererDefinition: RendererDefinition = {
   displayName: 'Object Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
-  fields: [
-    ...formFieldRules,
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'transformInAction', kind: 'prop' },
-    { key: 'transformOutAction', kind: 'prop' },
-  ],
+  slots: {
+    ...formFieldSlots,
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+    transformInAction: {
+      key: 'transformInAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    transformOutAction: {
+      key: 'transformOutAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: {
     kind: 'field',
     valueKind: 'object',
@@ -516,4 +549,7 @@ export const objectFieldRendererDefinition: RendererDefinition = {
   },
 };
 
-export const objectFieldRendererBinding: RendererBinding = bindComponent(objectFieldRendererDefinition, ObjectFieldRenderer);
+export const objectFieldRendererBinding: RendererBinding = bindComponent(
+  objectFieldRendererDefinition,
+  ObjectFieldRenderer,
+);

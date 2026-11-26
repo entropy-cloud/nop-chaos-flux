@@ -49,7 +49,10 @@ describe('page branch closure', () => {
   it('drop with an unregistered palette type is rejected (toast, no insert)', async () => {
     const view = render(<PageDesigner />);
     await waitFor(() => expect(document.querySelector('[data-psid]')).toBeTruthy());
-    dropOn(view.getByTestId('page-designer-canvas'), { source: 'palette', type: 'domain-only-type' });
+    dropOn(view.getByTestId('page-designer-canvas'), {
+      source: 'palette',
+      type: 'domain-only-type',
+    });
     dropOn(view.getByTestId('page-designer-canvas'), { source: 'canvas', nodeId: 'psid-x' });
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(document.querySelectorAll('[data-psid]').length).toBe(1);
@@ -110,7 +113,9 @@ describe('page branch closure', () => {
 
   it('two transient edits stay inside one transaction', async () => {
     await openAndSelectText();
-    const tagSelect = document.querySelector('[data-inspector-field="tag"] select') as HTMLSelectElement;
+    const tagSelect = document.querySelector(
+      '[data-inspector-field="tag"] select',
+    ) as HTMLSelectElement;
     fireEvent.change(tagSelect, { target: { value: 'h1' } });
     fireEvent.change(tagSelect, { target: { value: 'h2' } });
     fireEvent.blur(tagSelect);
@@ -118,7 +123,9 @@ describe('page branch closure', () => {
     fireEvent.click(undo);
     fireEvent.click(screen.getByTestId('page-designer-redo'));
     await openSourceTabOf();
-    expect((screen.getByTestId('page-designer-source-textarea') as HTMLTextAreaElement).value).toContain('"h2"');
+    expect(
+      (screen.getByTestId('page-designer-source-textarea') as HTMLTextAreaElement).value,
+    ).toContain('"h2"');
   });
 });
 
@@ -134,25 +141,30 @@ describe('structure-tree label branches', () => {
       def({
         type: 'page',
         defaultSchema: { type: 'page', body: [] },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
       }),
     );
     registry.register(def({ type: 'bare-type' }));
     const doc = injectSessionIds(
       {
         type: 'page',
-        body: [
-          { type: 'page', label: 'Labeled' },
-          { type: 'bare-type' },
-        ],
+        body: [{ type: 'page', label: 'Labeled' }, { type: 'bare-type' }],
       },
       createSeededRandom(51),
     );
     render(<StructureTree document={doc} registry={registry} selection={[]} onSelect={vi.fn()} />);
-    const types = [...document.querySelectorAll('[data-tree-node-type]')].map((el) => el.getAttribute('data-tree-node-type'));
+    const types = [...document.querySelectorAll('[data-tree-node-type]')].map((el) =>
+      el.getAttribute('data-tree-node-type'),
+    );
     expect(types).toContain('bare-type');
-    const labeled = [...document.querySelectorAll('[data-tree-node-type]')].find(
-      (el) => el.textContent?.includes('Labeled'),
+    const labeled = [...document.querySelectorAll('[data-tree-node-type]')].find((el) =>
+      el.textContent?.includes('Labeled'),
     );
     expect(labeled).toBeTruthy();
   });
@@ -182,17 +194,27 @@ describe('inspector-field-model defensive branches', () => {
 
   it('reads node values over generated defaults and maps option lists', () => {
     const definition = def({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'opts',
       defaultSchema: { type: 'opts' },
-      fields: [
-        { key: 'mode', kind: 'prop', contract: {
-          shape: { kind: 'union', anyOf: [{ kind: 'literal', value: 'a' }, { kind: 'literal', value: 'b' }] },
-          displayName: 'Mode',
-          editorType: 'select',
-          defaultValue: 'a',
-        } },
-        ],
+      slots: {
+        mode: {
+          key: 'mode',
+          kind: 'prop',
+          shape: {
+            kind: 'union',
+            anyOf: [
+              { kind: 'literal', value: 'a' },
+              { kind: 'literal', value: 'b' },
+            ],
+          },
+          authoring: {
+            displayName: 'Mode',
+            editorType: 'select',
+            defaultValue: 'a',
+          },
+        },
+      },
     });
     const node = injectSessionIds({ type: 'opts', mode: 'b' }, createSeededRandom(62)) as never;
     const schema = buildInspectorSchema(resolveRendererAuthoringContract(definition));

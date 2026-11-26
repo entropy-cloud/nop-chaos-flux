@@ -50,7 +50,9 @@ describe('inspector-field-model', () => {
     expect(model.rendererType).toBe('text');
     expect(model.events.length).toBe(0);
     // tag select 携带字面量选项集（生成器 options 投影）。
-    expect(model.fields.find((field) => field.name === 'tag')?.options?.map((option) => option.value)).toContain('h1');
+    expect(
+      model.fields.find((field) => field.name === 'tag')?.options?.map((option) => option.value),
+    ).toContain('h1');
   });
 
   it('degrades to raw JSON model for renderers without propContracts', () => {
@@ -67,7 +69,9 @@ describe('inspector-field-model', () => {
 
 describe('InspectorPanel', () => {
   it('renders no-selection empty state', () => {
-    render(<InspectorPanel nodeId={null} node={null} definition={undefined} onUpdateProps={vi.fn()} />);
+    render(
+      <InspectorPanel nodeId={null} node={null} definition={undefined} onUpdateProps={vi.fn()} />,
+    );
     expect(screen.getByTestId('page-designer-inspector-empty')).toBeTruthy();
   });
 
@@ -80,9 +84,16 @@ describe('InspectorPanel', () => {
     ) as never;
     const onUpdateProps = vi.fn();
     render(
-      <InspectorPanel nodeId="psid-1" node={node} definition={definition} onUpdateProps={onUpdateProps} />,
+      <InspectorPanel
+        nodeId="psid-1"
+        node={node}
+        definition={definition}
+        onUpdateProps={onUpdateProps}
+      />,
     );
-    const labelInput = document.querySelector('[data-inspector-field="label"] input') as HTMLInputElement;
+    const labelInput = document.querySelector(
+      '[data-inspector-field="label"] input',
+    ) as HTMLInputElement;
     expect(labelInput.value).toBe('Hello');
     fireEvent.change(labelInput, { target: { value: 'Changed' } });
     expect(onUpdateProps).toHaveBeenCalledWith({ label: 'Changed' }, 'transient');
@@ -96,9 +107,16 @@ describe('InspectorPanel', () => {
     const node = injectSessionIds({ type: 'text' }, createSeededRandom(7)) as never;
     const onUpdateProps = vi.fn();
     render(
-      <InspectorPanel nodeId="psid-2" node={node} definition={definition} onUpdateProps={onUpdateProps} />,
+      <InspectorPanel
+        nodeId="psid-2"
+        node={node}
+        definition={definition}
+        onUpdateProps={onUpdateProps}
+      />,
     );
-    const tagSelect = document.querySelector('[data-inspector-field="tag"] select') as HTMLSelectElement;
+    const tagSelect = document.querySelector(
+      '[data-inspector-field="tag"] select',
+    ) as HTMLSelectElement;
     expect(tagSelect).toBeTruthy();
     fireEvent.change(tagSelect, { target: { value: 'h1' } });
     expect(onUpdateProps).toHaveBeenCalledWith({ tag: 'h1' }, 'transient');
@@ -118,12 +136,25 @@ describe('InspectorPanel', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
-    unknownPropPolicy: 'closed',
+        unknownPropPolicy: 'closed',
         type: 'domain-host-widget',
         rendererClass: 'domain-host-renderer',
         defaultSchema: { type: 'domain-host-widget' },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' },
-        { key: 'title', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Title' } },],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
+        genericSlots: {
+          title: {
+            key: 'title',
+            kind: 'prop',
+            shape: { kind: 'string' },
+            authoring: { displayName: 'Title' },
+          },
+        },
       }),
     );
     const definition = registry.get('domain-host-widget');
@@ -133,7 +164,12 @@ describe('InspectorPanel', () => {
     ) as never;
     const onUpdateProps = vi.fn();
     render(
-      <InspectorPanel nodeId="psid-3" node={node} definition={definition} onUpdateProps={onUpdateProps} />,
+      <InspectorPanel
+        nodeId="psid-3"
+        node={node}
+        definition={definition}
+        onUpdateProps={onUpdateProps}
+      />,
     );
     expect(document.querySelector('[data-inspector-field="title"] input')).toBeTruthy();
     expect(screen.queryByTestId('page-designer-inspector-raw')).toBeNull();
@@ -147,7 +183,12 @@ describe('InspectorPanel', () => {
     const node = injectSessionIds({ type: 'bare', size: 2 }, createSeededRandom(9)) as never;
     const onUpdateProps = vi.fn();
     render(
-      <InspectorPanel nodeId="psid-4" node={node} definition={definition} onUpdateProps={onUpdateProps} />,
+      <InspectorPanel
+        nodeId="psid-4"
+        node={node}
+        definition={definition}
+        onUpdateProps={onUpdateProps}
+      />,
     );
     const raw = screen.getByTestId('page-designer-inspector-raw');
     const textarea = raw.querySelector('textarea') as HTMLTextAreaElement;
@@ -169,16 +210,20 @@ describe('InspectorPanel', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
-    unknownPropPolicy: 'closed',
+        unknownPropPolicy: 'closed',
         type: 'jsonish',
         defaultSchema: { type: 'jsonish', payload: { a: 1 } },
-        fields: [
-          { key: 'payload', kind: 'prop', contract: {
+        slots: {
+          payload: {
+            key: 'payload',
+            kind: 'prop',
             shape: { kind: 'object', fields: {} },
-            displayName: 'Payload',
-            description: 'structured payload',
-          } },
-          ],
+            authoring: {
+              displayName: 'Payload',
+              description: 'structured payload',
+            },
+          },
+        },
       }) as unknown as RendererDefinition,
     );
     const definition = registry.get('jsonish');
@@ -223,14 +268,28 @@ describe('InspectorPanel', () => {
     const nodeB = injectSessionIds({ type: 'button', label: 'B' }, createSeededRandom(11)) as never;
     const onUpdateProps = vi.fn();
     const view = render(
-      <InspectorPanel nodeId="psid-a" node={nodeA} definition={definition} onUpdateProps={onUpdateProps} />,
+      <InspectorPanel
+        nodeId="psid-a"
+        node={nodeA}
+        definition={definition}
+        onUpdateProps={onUpdateProps}
+      />,
     );
-    const input = document.querySelector('[data-inspector-field="label"] input') as HTMLInputElement;
+    const input = document.querySelector(
+      '[data-inspector-field="label"] input',
+    ) as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'draft' } });
     view.rerender(
-      <InspectorPanel nodeId="psid-b" node={nodeB} definition={definition} onUpdateProps={onUpdateProps} />,
+      <InspectorPanel
+        nodeId="psid-b"
+        node={nodeB}
+        definition={definition}
+        onUpdateProps={onUpdateProps}
+      />,
     );
-    const inputB = document.querySelector('[data-inspector-field="label"] input') as HTMLInputElement;
+    const inputB = document.querySelector(
+      '[data-inspector-field="label"] input',
+    ) as HTMLInputElement;
     expect(inputB.value).toBe('B');
   });
 });

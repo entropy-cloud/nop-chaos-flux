@@ -153,7 +153,7 @@ describe('createSchemaCompiler', () => {
 
   it('applies renderer authoringTransform before compilation', () => {
     const transformedRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'transform-probe',
       authoringTransform: ({ schema }) => {
         const next = { ...schema } as Record<string, unknown>;
@@ -163,12 +163,14 @@ describe('createSchemaCompiler', () => {
         }
         return next as any;
       },
-      fields: [
-        { key: 'label', kind: 'prop', contract: {
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Label',
-        } },
-      ],
+          authoring: { displayName: 'Label' },
+        },
+      },
     };
 
     const compiler = createTestCompiler([transformedRenderer]);
@@ -187,10 +189,11 @@ describe('createSchemaCompiler', () => {
   it('uses field-level compile when present and leaves other props on default compilation', () => {
     const customCompileRenderer: RendererDefinition = {
       type: 'custom-compile-probe',
-      fields: [
-        {
+      slots: {
+        config: {
           key: 'config',
           kind: 'prop',
+          shape: { kind: 'unknown' },
           compile(value, context) {
             const record = value as Record<string, unknown>;
             return {
@@ -199,8 +202,14 @@ describe('createSchemaCompiler', () => {
             };
           },
         },
-        { key: 'title', kind: 'prop' },
-      ],
+      },
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     };
 
     const compiler = createTestCompiler([customCompileRenderer]);
@@ -275,7 +284,15 @@ describe('createSchemaCompiler', () => {
   it('keeps allowSource value-or-region source carriers on the value channel', () => {
     const sourceAwareRenderer: RendererDefinition = {
       type: 'source-title-probe',
-      fields: [{ key: 'title', kind: 'region', valueFallback: true, regionKey: 'title', allowSource: true }],
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          regionKey: 'title',
+          valueFallback: true,
+          allowSource: true,
+        },
+      },
     };
 
     const compiler = createTestCompiler([sourceAwareRenderer]);
@@ -292,10 +309,11 @@ describe('createSchemaCompiler', () => {
   it('lets field compile hooks override the compileValue symbolTable', () => {
     const renderer: RendererDefinition = {
       type: 'symbol-table-probe',
-      fields: [
-        {
+      slots: {
+        config: {
           key: 'config',
           kind: 'prop',
+          shape: { kind: 'unknown' },
           compile(value, context) {
             return context.compileValue(value, context.sourcePath, {
               symbolTable: context.symbolTable.push({
@@ -308,11 +326,14 @@ describe('createSchemaCompiler', () => {
             });
           },
         },
-      ],
+      },
     };
 
     const compiler = createSchemaCompiler({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(renderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(renderer, () => null)]),
+      ),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 

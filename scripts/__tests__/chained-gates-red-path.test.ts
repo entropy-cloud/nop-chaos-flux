@@ -182,7 +182,7 @@ describe('mandatory-chain gates red paths (plan 767 Phase 4)', () => {
   it('check:schema-prop-coverage fails on a staged renderer field with no test usage', async () => {
     await stageAppend(
       'packages/flux-renderers-basic/src/index.tsx',
-      "\n// __p767 probe (removed by the test's afterAll)\nexport const __p767ProbeDefinition = {\n  type: '__p767-probe',\n  sourcePackage: '@nop-chaos/flux-renderers-basic',\n  component: () => null,\n  fields: [{ key: '__p767UndeclaredProbe', kind: 'prop' }],\n} as never;\n",
+      "\n// __p767 probe (removed by the test's afterAll)\nexport const __p767ProbeDefinition = {\n  type: '__p767-probe',\n  sourcePackage: '@nop-chaos/flux-renderers-basic',\n  component: () => null,\n  slots: { __p767UndeclaredProbe: { key: '__p767UndeclaredProbe', kind: 'prop', shape: { kind: 'string' } } },\n} as never;\n",
     );
     await expect(run('check-schema-prop-coverage.mjs')).rejects.toMatchObject({
       stdout: expect.stringContaining('__p767UndeclaredProbe'),

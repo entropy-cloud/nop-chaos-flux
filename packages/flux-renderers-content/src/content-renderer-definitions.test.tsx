@@ -1,7 +1,8 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import React from 'react';
-import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
+import { resolveRendererEventContracts, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { contentRendererBindings, contentRendererDefinitions } from './content-renderer-definitions.js';
 import { createMockRendererProps } from './test-support.js';
 import { createTestRuntime, TestRuntimeProvider } from './test-support-runtime.js';
@@ -19,6 +20,9 @@ import type {
   SpinnerSchema,
   StatusSchema,
 } from './schemas.js';
+
+const rulesOf = (definition: RendererDefinition | undefined) =>
+  definition ? resolveExplicitFieldRules(definition) : [];
 
 afterEach(() => {
   cleanup();
@@ -69,25 +73,29 @@ describe('contentRendererDefinitions', () => {
 
   it('card declares title/header/body/footer/actions regions + onClick event', () => {
     const card = contentRendererDefinitions.find((d) => d.type === 'card');
-    const regionKeys = card?.fields?.filter((f) => f.kind === 'region').map((f) => f.key);
-    expect(regionKeys).toEqual(['title', 'header', 'body', 'footer', 'actions']);
-    expect(card?.fields?.find((f) => f.key === 'title')?.kind).toBe('region');
-    expect(card?.fields?.find((f) => f.key === 'onClick')?.kind).toBe('event');
+    const cardRules = card ? resolveExplicitFieldRules(card) : [];
+    const regionKeys = cardRules.filter((f) => f.kind === 'region').map((f) => f.key);
+    // M1b: card title is a generic key and lands via genericSlots, after the
+    // explicit slots entries (resolveDefinitionSlots = slots then genericSlots).
+    expect(regionKeys).toEqual(['header', 'body', 'footer', 'actions', 'title']);
+    expect(cardRules.find((f) => f.key === 'title')?.kind).toBe('region');
+    expect(cardRules.find((f) => f.key === 'onClick')?.kind).toBe('event');
     expect(card?.category).toBe('layout');
   });
 
   it('empty declares title/description value-or-region + actions region', () => {
     const empty = contentRendererDefinitions.find((d) => d.type === 'empty');
-    expect(empty?.fields?.find((f) => f.key === 'title')?.kind).toBe('region');
-    expect(empty?.fields?.find((f) => f.key === 'description')?.kind).toBe('region');
-    expect(empty?.fields?.find((f) => f.key === 'actions')?.kind).toBe('region');
+    const emptyRules = empty ? resolveExplicitFieldRules(empty) : [];
+    expect(emptyRules.find((f) => f.key === 'title')?.kind).toBe('region');
+    expect(emptyRules.find((f) => f.key === 'description')?.kind).toBe('region');
+    expect(emptyRules.find((f) => f.key === 'actions')?.kind).toBe('region');
   });
 
   it('progress declares value/max props + label value-or-region', () => {
     const progress = contentRendererDefinitions.find((d) => d.type === 'progress');
-    expect(progress?.fields?.find((f) => f.key === 'value')?.kind).toBe('prop');
-    expect(progress?.fields?.find((f) => f.key === 'max')?.kind).toBe('prop');
-    expect(progress?.fields?.find((f) => f.key === 'label')?.kind).toBe('region');
+    expect(rulesOf(progress).find((f) => f.key === 'value')?.kind).toBe('prop');
+    expect(rulesOf(progress).find((f) => f.key === 'max')?.kind).toBe('prop');
+    expect(rulesOf(progress).find((f) => f.key === 'label')?.kind).toBe('region');
   });
 
   it('separator component renders the nop-separator marker via its definition', () => {
@@ -146,34 +154,34 @@ describe('contentRendererDefinitions', () => {
 
   it('link declares label value-or-region + href/target/rel props + onClick event', () => {
     const link = contentRendererDefinitions.find((d) => d.type === 'link');
-    expect(link?.fields?.find((f) => f.key === 'label')?.kind).toBe('region');
-    expect(link?.fields?.find((f) => f.key === 'href')?.kind).toBe('prop');
-    expect(link?.fields?.find((f) => f.key === 'onClick')?.kind).toBe('event');
+    expect(rulesOf(link).find((f) => f.key === 'label')?.kind).toBe('region');
+    expect(rulesOf(link).find((f) => f.key === 'href')?.kind).toBe('prop');
+    expect(rulesOf(link).find((f) => f.key === 'onClick')?.kind).toBe('event');
   });
 
   it('image declares src/alt/fit props + onClick/onLoadError events', () => {
     const image = contentRendererDefinitions.find((d) => d.type === 'image');
-    expect(image?.fields?.find((f) => f.key === 'src')?.kind).toBe('prop');
-    expect(image?.fields?.find((f) => f.key === 'lazy')?.kind).toBe('prop');
-    expect(image?.fields?.find((f) => f.key === 'onClick')?.kind).toBe('event');
-    expect(image?.fields?.find((f) => f.key === 'onLoadError')?.kind).toBe('event');
+    expect(rulesOf(image).find((f) => f.key === 'src')?.kind).toBe('prop');
+    expect(rulesOf(image).find((f) => f.key === 'lazy')?.kind).toBe('prop');
+    expect(rulesOf(image).find((f) => f.key === 'onClick')?.kind).toBe('event');
+    expect(rulesOf(image).find((f) => f.key === 'onLoadError')?.kind).toBe('event');
   });
 
   it('json-view declares value/collapsed/showCopy props + empty value-or-region', () => {
     const json = contentRendererDefinitions.find((d) => d.type === 'json-view');
-    expect(json?.fields?.find((f) => f.key === 'value')?.kind).toBe('prop');
-    expect(json?.fields?.find((f) => f.key === 'empty')?.kind).toBe('region');
+    expect(rulesOf(json).find((f) => f.key === 'value')?.kind).toBe('prop');
+    expect(rulesOf(json).find((f) => f.key === 'empty')?.kind).toBe('region');
   });
 
   it('markdown/html declare content prop + empty value-or-region + boolean toggle', () => {
     const markdown = contentRendererDefinitions.find((d) => d.type === 'markdown');
-    expect(markdown?.fields?.find((f) => f.key === 'content')?.kind).toBe('prop');
-    expect(markdown?.fields?.find((f) => f.key === 'allowHtml')?.kind).toBe('prop');
-    expect(markdown?.fields?.find((f) => f.key === 'empty')?.kind).toBe('region');
+    expect(rulesOf(markdown).find((f) => f.key === 'content')?.kind).toBe('prop');
+    expect(rulesOf(markdown).find((f) => f.key === 'allowHtml')?.kind).toBe('prop');
+    expect(rulesOf(markdown).find((f) => f.key === 'empty')?.kind).toBe('region');
     const html = contentRendererDefinitions.find((d) => d.type === 'html');
-    expect(html?.fields?.find((f) => f.key === 'content')?.kind).toBe('prop');
-    expect(html?.fields?.find((f) => f.key === 'sanitize')?.kind).toBe('prop');
-    expect(html?.fields?.find((f) => f.key === 'empty')?.kind).toBe('region');
+    expect(rulesOf(html).find((f) => f.key === 'content')?.kind).toBe('prop');
+    expect(rulesOf(html).find((f) => f.key === 'sanitize')?.kind).toBe('prop');
+    expect(rulesOf(html).find((f) => f.key === 'empty')?.kind).toBe('region');
   });
 
   it('link/image/json-view/html components render via their definitions', () => {
@@ -235,23 +243,23 @@ describe('contentRendererDefinitions', () => {
 
   it('mapping declares value/map/defaultLabel/placeholder props + item region', () => {
     const mapping = contentRendererDefinitions.find((d) => d.type === 'mapping');
-    expect(mapping?.fields?.find((f) => f.key === 'value')?.kind).toBe('prop');
-    expect(mapping?.fields?.find((f) => f.key === 'map')?.kind).toBe('prop');
-    expect(mapping?.fields?.find((f) => f.key === 'defaultLabel')?.kind).toBe('prop');
-    expect(mapping?.fields?.find((f) => f.key === 'placeholder')?.kind).toBe('prop');
-    expect(mapping?.fields?.find((f) => f.key === 'item')?.kind).toBe('region');
+    expect(rulesOf(mapping).find((f) => f.key === 'value')?.kind).toBe('prop');
+    expect(rulesOf(mapping).find((f) => f.key === 'map')?.kind).toBe('prop');
+    expect(rulesOf(mapping).find((f) => f.key === 'defaultLabel')?.kind).toBe('prop');
+    expect(rulesOf(mapping).find((f) => f.key === 'placeholder')?.kind).toBe('prop');
+    expect(rulesOf(mapping).find((f) => f.key === 'item')?.kind).toBe('region');
     expect(mapping?.category).toBe('content');
   });
 
   it('status declares value/labelMap/levelMap/iconMap/placeholder props (no events/regions)', () => {
     const status = contentRendererDefinitions.find((d) => d.type === 'status');
-    expect(status?.fields?.find((f) => f.key === 'value')?.kind).toBe('prop');
-    expect(status?.fields?.find((f) => f.key === 'labelMap')?.kind).toBe('prop');
-    expect(status?.fields?.find((f) => f.key === 'levelMap')?.kind).toBe('prop');
-    expect(status?.fields?.find((f) => f.key === 'iconMap')?.kind).toBe('prop');
-    expect(status?.fields?.find((f) => f.key === 'placeholder')?.kind).toBe('prop');
-    expect(status?.fields?.some((f) => f.kind === 'region')).toBe(false);
-    expect(status?.fields?.some((f) => f.kind === 'event')).toBe(false);
+    expect(rulesOf(status).find((f) => f.key === 'value')?.kind).toBe('prop');
+    expect(rulesOf(status).find((f) => f.key === 'labelMap')?.kind).toBe('prop');
+    expect(rulesOf(status).find((f) => f.key === 'levelMap')?.kind).toBe('prop');
+    expect(rulesOf(status).find((f) => f.key === 'iconMap')?.kind).toBe('prop');
+    expect(rulesOf(status).find((f) => f.key === 'placeholder')?.kind).toBe('prop');
+    expect(rulesOf(status).some((f) => f.kind === 'region')).toBe(false);
+    expect(rulesOf(status).some((f) => f.kind === 'event')).toBe(false);
     expect(status?.category).toBe('content');
   });
 

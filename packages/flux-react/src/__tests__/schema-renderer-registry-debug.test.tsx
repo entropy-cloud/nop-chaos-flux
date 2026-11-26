@@ -10,11 +10,18 @@ import { useCurrentActionScope, useCurrentComponentRegistry } from '../hooks.js'
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { env, pageRenderer, textRenderer } from '../test-support-core.js';
 
-import { toRendererBindings, installBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  toRendererBindings,
+  installBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 const inputTextRenderer: RendererBindingInput = {
   type: 'input-text',
   component: (props: any) => (
-    <label className="nop-field" data-cid={props.meta.cid != null ? String(props.meta.cid) : undefined}>
+    <label
+      className="nop-field"
+      data-cid={props.meta.cid != null ? String(props.meta.cid) : undefined}
+    >
       <span>{String(props.props.label ?? '')}</span>
       <input aria-label={String(props.props.label ?? '')} name={String(props.props.name ?? '')} />
     </label>
@@ -24,7 +31,13 @@ const inputTextRenderer: RendererBindingInput = {
 const formRenderer: RendererBindingInput = {
   type: 'form',
   component: (props: any) => <form>{props.regions.body?.render?.()}</form>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   scopePolicy: 'form',
   validationDefaults: {
     defaultChildContractMode: 'ignore',
@@ -38,14 +51,24 @@ const openDialogButtonRenderer: RendererBindingInput = {
       {String(props.props.label ?? '')}
     </Button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 describe('SchemaRenderer surface runtime seam', () => {
   it('uses caller-supplied surfaceRuntime for managed surfaces', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, openDialogButtonRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, textRenderer, openDialogButtonRenderer]),
+    );
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([pageRenderer, textRenderer, openDialogButtonRenderer])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([pageRenderer, textRenderer, openDialogButtonRenderer]),
+      ),
       env,
     });
     const externalSurfaceRuntime = runtime.createSurfaceRuntime();
@@ -139,7 +162,13 @@ describe('SchemaRenderer debug data gating', () => {
     const scopeOwnerRenderer = {
       type: 'scope-owner',
       component: (props: any) => <>{props.regions.body?.render()}</>,
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
       actionScopePolicy: 'new' as const,
     };
     const actionScopeProbeRenderer = {
@@ -147,10 +176,9 @@ describe('SchemaRenderer debug data gating', () => {
       component: ActionScopeProbe,
     };
     const onRuntimeChange = vi.fn();
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      scopeOwnerRenderer as never,
-      actionScopeProbeRenderer as never,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([scopeOwnerRenderer as never, actionScopeProbeRenderer as never]),
+    );
     const { unmount } = render(
       <SchemaRenderer
         schemaUrl="test://schema.json"
@@ -170,14 +198,18 @@ describe('SchemaRenderer debug data gating', () => {
       expect(nestedActionScopeId).toContain(':action-scope');
     });
 
-    const runtime = onRuntimeChange.mock.calls[0][0] as { releaseActionScope: (scope: { id?: string }) => void };
+    const runtime = onRuntimeChange.mock.calls[0][0] as {
+      releaseActionScope: (scope: { id?: string }) => void;
+    };
     const releaseSpy = vi.spyOn(runtime, 'releaseActionScope');
 
     unmount();
 
     await waitFor(() =>
       expect(
-        releaseSpy.mock.calls.some(([scope]) => (scope as { id?: string } | undefined)?.id === nestedActionScopeId),
+        releaseSpy.mock.calls.some(
+          ([scope]) => (scope as { id?: string } | undefined)?.id === nestedActionScopeId,
+        ),
       ).toBe(true),
     );
   });
@@ -191,17 +223,22 @@ describe('SchemaRenderer debug data gating', () => {
     const formLikeRenderer = {
       type: 'form-like',
       component: (props: any) => <>{props.regions.body?.render()}</>,
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
       componentRegistryPolicy: 'new' as const,
     };
     const registryProbeRenderer = {
       type: 'registry-probe',
       component: RegistryProbe,
     };
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      formLikeRenderer as never,
-      registryProbeRenderer as never,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([formLikeRenderer as never, registryProbeRenderer as never]),
+    );
 
     render(
       <SchemaRenderer
@@ -226,10 +263,18 @@ describe('SchemaRenderer debug data gating', () => {
     const formLikeRenderer = {
       type: 'form-like',
       component: (props: any) => <>{props.regions.body?.render()}</>,
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
       componentRegistryPolicy: 'new' as const,
     };
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([formLikeRenderer as never, textRenderer as never]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([formLikeRenderer as never, textRenderer as never]),
+    );
 
     render(
       <SchemaRenderer
@@ -251,7 +296,9 @@ describe('SchemaRenderer debug data gating', () => {
     await waitFor(() => {
       const rootInspect = rootRegistry.inspectCid?.(2);
       expect(rootInspect?.kind).toBe('resolved');
-      expect(rootInspect?.payload?.state?.resolvedMeta ?? rootInspect?.payload?.resolvedMeta).toBeTruthy();
+      expect(
+        rootInspect?.payload?.state?.resolvedMeta ?? rootInspect?.payload?.resolvedMeta,
+      ).toBeTruthy();
     });
   });
 
@@ -291,7 +338,9 @@ describe('SchemaRenderer debug data gating', () => {
       const cid = Number(field?.getAttribute('data-cid'));
       const inspected = rootRegistry.inspectCid?.(cid);
       expect(inspected?.kind).toBe('resolved');
-      expect(inspected?.payload?.state?.resolvedMeta ?? inspected?.payload?.resolvedMeta).toBeTruthy();
+      expect(
+        inspected?.payload?.state?.resolvedMeta ?? inspected?.payload?.resolvedMeta,
+      ).toBeTruthy();
     });
   });
 
@@ -341,7 +390,9 @@ describe('SchemaRenderer debug data gating', () => {
       const cid = Number(field?.getAttribute('data-cid'));
       const inspected = rootRegistry.inspectCid?.(cid);
       expect(inspected?.kind).toBe('resolved');
-      expect(inspected?.payload?.state?.resolvedMeta ?? inspected?.payload?.resolvedMeta).toBeTruthy();
+      expect(
+        inspected?.payload?.state?.resolvedMeta ?? inspected?.payload?.resolvedMeta,
+      ).toBeTruthy();
     });
   });
 });

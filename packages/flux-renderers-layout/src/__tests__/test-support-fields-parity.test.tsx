@@ -46,17 +46,16 @@ describe('test-support inline layout definitions fields parity (plan 863 T6)', (
   });
 
   for (const type of realByType.keys()) {
-    it(`fields keys of ${type} match the real definition`, () => {
+    it(`slots keys of ${type} match the real definition`, () => {
       const real = realByType.get(type);
       const test = testByType.get(type);
       expect(test, `test-support is missing the ${type} definition`).toBeDefined();
 
-      // unique sets: the real dropdown-button declares `label` twice
-      // (value-or-region + prop overloads) — see plan 863 执行中裁决
-      const realKeys = [...new Set((real?.fields ?? []).map((field) => field.key))].sort();
-      const testKeys = [...new Set((test?.fields ?? []).map((field) => field.key))].sort();
+      // key sets over the slots record (M1b: the single declaration carrier)
+      const realKeys = Object.keys(real?.slots ?? {}).sort();
+      const testKeys = Object.keys(test?.slots ?? {}).sort();
 
-      expect(testKeys, `${type} fields keys drifted from the real definition`).toEqual(realKeys);
+      expect(testKeys, `${type} slots keys drifted from the real definition`).toEqual(realKeys);
     });
   }
 });

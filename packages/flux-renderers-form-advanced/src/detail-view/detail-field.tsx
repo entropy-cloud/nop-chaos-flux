@@ -4,18 +4,41 @@ import type {
   BaseSchema,
   RendererComponentProps,
   RendererDefinition,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
 import { resolveRendererSlotContent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-import { useCurrentForm, useRendererRuntime, useRenderScope, useScopeSelector, useCurrentFormState } from '@nop-chaos/flux-react';
+import {
+  useCurrentForm,
+  useRendererRuntime,
+  useRenderScope,
+  useScopeSelector,
+  useCurrentFormState,
+} from '@nop-chaos/flux-react';
 import { Button, Input, cn, Spinner } from '@nop-chaos/ui';
 import type { DetailFieldSchema } from '../composite-field/composite-schemas.js';
-import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFieldPresentation,
+} from '@nop-chaos/flux-renderers-form';
 import { t } from '@nop-chaos/flux-i18n';
-import { publishValidateResultErrors, runTransformIn, runTransformOut, runValidate } from './value-adaptation-helper.js';
+import {
+  publishValidateResultErrors,
+  runTransformIn,
+  runTransformOut,
+  runValidate,
+} from './value-adaptation-helper.js';
 import { DetailDraftBody, DetailDraftFooter, DetailSurface } from './detail-surface.js';
-import { buildDetailDraftInitialValues, isDetailDraftDirty, readDetailDraftValues, useDetailAdaptationAction, useDetailChildValidationContract, useDetailDraftControllerState } from './detail-draft-controller.js';
+import {
+  buildDetailDraftInitialValues,
+  isDetailDraftDirty,
+  readDetailDraftValues,
+  useDetailAdaptationAction,
+  useDetailChildValidationContract,
+  useDetailDraftControllerState,
+} from './detail-draft-controller.js';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
 
 function logDetailFieldAsyncError(action: 'open' | 'confirm', error: unknown) {
@@ -315,9 +338,9 @@ export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSch
   const editContent = resolveRendererSlotContent(props, 'content');
 
   const inlineMode = schemaProps.editMode === 'inline';
-  const [inlinePhase, setInlinePhase] = React.useState<'idle' | 'opening' | 'editing' | 'confirming'>(
-    'idle',
-  );
+  const [inlinePhase, setInlinePhase] = React.useState<
+    'idle' | 'opening' | 'editing' | 'confirming'
+  >('idle');
   const [inlineDraft, setInlineDraft] = React.useState('');
   const [inlineError, setInlineError] = React.useState<string | undefined>(undefined);
   const inlineBusyRef = React.useRef(false);
@@ -497,11 +520,7 @@ export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSch
                 }}
               />
               {inlineError ? (
-                <span
-                  data-slot="detail-field-inline-error"
-                  role="status"
-                  aria-live="assertive"
-                >
+                <span data-slot="detail-field-inline-error" role="status" aria-live="assertive">
                   {inlineError}
                 </span>
               ) : null}
@@ -521,9 +540,7 @@ export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSch
                 });
               }}
             >
-              {inlinePhase === 'opening' ? (
-                <Spinner className="size-4" aria-hidden="true" />
-              ) : null}
+              {inlinePhase === 'opening' ? <Spinner className="size-4" aria-hidden="true" /> : null}
               {viewerContent ?? (
                 <span>
                   {fieldValue !== undefined && fieldValue !== null ? String(fieldValue) : '—'}
@@ -584,7 +601,11 @@ export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSch
           />
         }
       >
-        <DetailDraftBody form={draftForm} bodySlot="detail-field-draft-body" staticReadOnly={readOnly}>
+        <DetailDraftBody
+          form={draftForm}
+          bodySlot="detail-field-draft-body"
+          staticReadOnly={readOnly}
+        >
           {editContent}
         </DetailDraftBody>
       </DetailSurface>
@@ -592,13 +613,16 @@ export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSch
   );
 }
 
-function compileDetailValueAdaptationAction(value: unknown, context: {
-  compileActions: (
-    input: ActionSchema | ActionSchema[],
-    sourcePath?: string,
-  ) => import('@nop-chaos/flux-core').CompiledActionProgram;
-  sourcePath: string;
-}) {
+function compileDetailValueAdaptationAction(
+  value: unknown,
+  context: {
+    compileActions: (
+      input: ActionSchema | ActionSchema[],
+      sourcePath?: string,
+    ) => import('@nop-chaos/flux-core').CompiledActionProgram;
+    sourcePath: string;
+  },
+) {
   if (!value) {
     return value;
   }
@@ -619,22 +643,58 @@ export const detailFieldRendererDefinition: RendererDefinition = {
   displayName: 'Detail Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
   frameRootTag: 'div',
-  fields: [
-    { key: 'name', kind: 'prop' },
-    { key: 'viewer', kind: 'region', regionKey: 'viewer' },
-    { key: 'content', kind: 'region', regionKey: 'content' },
-    ...formFieldRules,
-    { key: 'triggerLabel', kind: 'prop' },
-    { key: 'editMode', kind: 'prop' },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'surface', kind: 'prop' },
-    { key: 'transformInAction', kind: 'prop', compile: compileDetailValueAdaptationAction },
-    { key: 'validateValueAction', kind: 'prop', compile: compileDetailValueAdaptationAction },
-    { key: 'transformOutAction', kind: 'prop', compile: compileDetailValueAdaptationAction },
-  ],
+  slots: {
+    ...formFieldSlots,
+    viewer: {
+      key: 'viewer',
+      kind: 'region',
+      regionKey: 'viewer',
+    },
+    content: {
+      key: 'content',
+      kind: 'region',
+      regionKey: 'content',
+    },
+    triggerLabel: {
+      key: 'triggerLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    editMode: {
+      key: 'editMode',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    surface: {
+      key: 'surface',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    transformInAction: {
+      key: 'transformInAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      compile: compileDetailValueAdaptationAction,
+    },
+    validateValueAction: {
+      key: 'validateValueAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      compile: compileDetailValueAdaptationAction,
+    },
+    transformOutAction: {
+      key: 'transformOutAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      compile: compileDetailValueAdaptationAction,
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   scopePolicy: 'form',
   validation: {
     kind: 'field',
@@ -650,4 +710,7 @@ export const detailFieldRendererDefinition: RendererDefinition = {
   },
 };
 
-export const detailFieldRendererBinding: RendererBinding = bindComponent(detailFieldRendererDefinition, DetailFieldRenderer);
+export const detailFieldRendererBinding: RendererBinding = bindComponent(
+  detailFieldRendererDefinition,
+  DetailFieldRenderer,
+);

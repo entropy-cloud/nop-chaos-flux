@@ -10,16 +10,28 @@ import type { RendererBindingInput } from '@nop-chaos/flux-react';
 const textRenderer: RendererBindingInput = {
   type: 'text',
   component: () => null,
-  fields: [
-    { key: 'text', kind: 'prop', allowSource: true },
-    { key: 'body', kind: 'prop' },
-  ],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      allowSource: true,
+    },
+    body: {
+      key: 'body',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
   staticCapable: true,
 };
 
 describe('designer-page resolved props contract', () => {
   it('resolves document and statusPath through renderer prop fields', () => {
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([textRenderer, ...flowDesignerRendererBindings]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([textRenderer, ...flowDesignerRendererBindings]),
+    );
     const runtime = createRendererRuntime({
       registry,
       env: createRendererEnv(),
@@ -134,7 +146,11 @@ describe('designer-page resolved props contract', () => {
           items: [
             { type: 'title', body: '${doc.name}' },
             { type: 'text', text: 'Container: ${doc.name}' },
-            { type: 'badge', text: '${doc.nodes.length} nodes', level: "${isDirty ? 'warning' : 'success'}" },
+            {
+              type: 'badge',
+              text: '${doc.nodes.length} nodes',
+              level: "${isDirty ? 'warning' : 'success'}",
+            },
           ],
         },
       },

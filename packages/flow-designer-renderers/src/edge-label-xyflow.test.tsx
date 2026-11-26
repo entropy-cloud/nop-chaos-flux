@@ -2,7 +2,11 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import type { DesignerConfig, GraphDocument } from '@nop-chaos/flow-designer-core';
 import { createDesignerCore } from '@nop-chaos/flow-designer-core';
 import { DesignerContext } from './designer-context.js';
@@ -13,7 +17,9 @@ afterEach(() => cleanup());
 
 vi.mock('@xyflow/react', () => {
   return {
-    BaseEdge: ({ style, ..._props }: any) => <svg data-testid="base-edge" data-style={JSON.stringify(style ?? null)} />,
+    BaseEdge: ({ style, ..._props }: any) => (
+      <svg data-testid="base-edge" data-style={JSON.stringify(style ?? null)} />
+    ),
     EdgeLabelRenderer: ({ children }: any) => (
       <div data-testid="edge-label-renderer">{children}</div>
     ),
@@ -38,10 +44,19 @@ const textWithBody: RendererBindingInput = {
   component: (props: any) => (
     <span data-testid="edge-text">{String(props.props.body ?? props.props.text ?? '')}</span>
   ),
-  fields: [
-    { key: 'text', kind: 'prop', allowSource: true },
-    { key: 'body', kind: 'prop' },
-  ],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      allowSource: true,
+    },
+    body: {
+      key: 'body',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
   staticCapable: true,
 };
 
@@ -71,7 +86,13 @@ const TEST_DOC: GraphDocument = {
     { id: 'node-2', type: 'start', position: { x: 300, y: 0 }, data: { label: 'B' } },
   ],
   edges: [
-    { id: 'edge-1', type: 'default', source: 'node-1', target: 'node-2', data: { condition: '触发条件' } },
+    {
+      id: 'edge-1',
+      type: 'default',
+      source: 'node-1',
+      target: 'node-2',
+      data: { condition: '触发条件' },
+    },
   ],
 };
 
@@ -119,7 +140,9 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
+    const LocalRenderer = createSchemaRenderer(
+      toRendererBindings([textWithBody, edgeHostRenderer]),
+    );
     render(
       <LocalRenderer
         schemaUrl="test://edge-render"
@@ -129,10 +152,13 @@ describe('DesignerXyflowEdge label rendering', () => {
       />,
     );
 
-    await waitFor(() => {
-      const textEl = screen.getByTestId('edge-text');
-      expect(textEl.textContent).toBe('触发条件');
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        const textEl = screen.getByTestId('edge-text');
+        expect(textEl.textContent).toBe('触发条件');
+      },
+      { timeout: 3000 },
+    );
   });
 
   it('publishes stable accessible edge name and selected state', async () => {
@@ -152,7 +178,12 @@ describe('DesignerXyflowEdge label rendering', () => {
             targetY={0}
             sourcePosition="right"
             targetPosition="left"
-            data={{ condition: '触发条件', lineStyle: 'solid', typeId: 'default', label: '审批连线' }}
+            data={{
+              condition: '触发条件',
+              lineStyle: 'solid',
+              typeId: 'default',
+              label: '审批连线',
+            }}
             selected={true}
             type="designerEdge"
           />
@@ -162,7 +193,9 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
+    const LocalRenderer = createSchemaRenderer(
+      toRendererBindings([textWithBody, edgeHostRenderer]),
+    );
     render(
       <LocalRenderer
         schemaUrl="test://edge-render-selected"
@@ -211,7 +244,9 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
+    const LocalRenderer = createSchemaRenderer(
+      toRendererBindings([textWithBody, edgeHostRenderer]),
+    );
     render(
       <LocalRenderer
         schemaUrl="test://edge-render-branch-focused"
@@ -254,7 +289,12 @@ describe('DesignerXyflowEdge label rendering', () => {
             targetY={0}
             sourcePosition="right"
             targetPosition="left"
-            data={{ condition: '触发条件', lineStyle: 'solid', typeId: 'default', label: '审批连线' }}
+            data={{
+              condition: '触发条件',
+              lineStyle: 'solid',
+              typeId: 'default',
+              label: '审批连线',
+            }}
             selected={true}
             type="designerEdge"
           />
@@ -264,7 +304,9 @@ describe('DesignerXyflowEdge label rendering', () => {
       staticCapable: true,
     };
 
-    const LocalRenderer = createSchemaRenderer(toRendererBindings([textWithBody, edgeHostRenderer]));
+    const LocalRenderer = createSchemaRenderer(
+      toRendererBindings([textWithBody, edgeHostRenderer]),
+    );
     render(
       <LocalRenderer
         schemaUrl="test://edge-delete-focus"

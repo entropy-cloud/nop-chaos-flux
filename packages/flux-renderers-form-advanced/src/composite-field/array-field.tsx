@@ -6,20 +6,45 @@ import type {
   RendererComponentProps,
   RendererDefinition,
   ScopeRef,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import { asReactNode, FormContext, FormLayoutContext, ScopeContext, ValidationContext, useCurrentForm, useCurrentFormModelGeneration, useCurrentFormState, useCurrentValidationScope, useFormLayout, useRenderInstancePath, useRenderScope, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import {
+  asReactNode,
+  FormContext,
+  FormLayoutContext,
+  ScopeContext,
+  ValidationContext,
+  useCurrentForm,
+  useCurrentFormModelGeneration,
+  useCurrentFormState,
+  useCurrentValidationScope,
+  useFormLayout,
+  useRenderInstancePath,
+  useRenderScope,
+  useScopeSelector,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { PlusIcon } from 'lucide-react';
 import { cn } from '@nop-chaos/ui';
 import type { ArrayFieldSchema } from './composite-schemas.js';
-import { formFieldRules, shouldValidateOn, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  shouldValidateOn,
+  useFieldPresentation,
+} from '@nop-chaos/flux-renderers-form';
 import { createItemFormProxy, createItemScope } from './array-field-runtime.js';
 import { instancePathEqual } from './instance-path-equal.js';
 import { isRemoveBlockedByWhen, isRemoveWhenConfigured } from './remove-when-gating.js';
 import { buildStableObjectItemKeys, useCompatibilityItemKeys } from './composite-item-keys.js';
-import { collectScalarArrayItemErrors, getScalarItemValidationMetadata, publishScalarArrayItemErrors } from './array-field-scalar-validation.js';
+import {
+  collectScalarArrayItemErrors,
+  getScalarItemValidationMetadata,
+  publishScalarArrayItemErrors,
+} from './array-field-scalar-validation.js';
 import { WrappedFieldAction } from '../wrapped-field-action.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
 
@@ -79,9 +104,7 @@ function ArrayItemView(props: ArrayItemProps) {
   const parentLayout = useFormLayout();
   const itemLayout = React.useMemo(() => {
     if (readOnly) {
-      return parentLayout
-        ? { ...parentLayout, staticReadOnly: true }
-        : { staticReadOnly: true };
+      return parentLayout ? { ...parentLayout, staticReadOnly: true } : { staticReadOnly: true };
     }
     return parentLayout;
   }, [parentLayout, readOnly]);
@@ -123,7 +146,9 @@ function ArrayItemView(props: ArrayItemProps) {
         <FormLayoutContext.Provider value={itemLayout}>
           <FormContext.Provider value={itemForm ?? undefined}>
             <ScopeContext.Provider value={itemScope}>
-              <ValidationContext.Provider value={itemValidationOwner}>{itemContent}</ValidationContext.Provider>
+              <ValidationContext.Provider value={itemValidationOwner}>
+                {itemContent}
+              </ValidationContext.Provider>
             </ScopeContext.Provider>
           </FormContext.Provider>
         </FormLayoutContext.Provider>
@@ -382,31 +407,34 @@ export function ArrayFieldRenderer(props: RendererComponentProps<ArrayFieldSchem
     [removeBlockedByIndex],
   );
 
-  const handleRemove = React.useCallback((index: number) => {
-    if (isRemoveBlockedAt(index)) {
-      return;
-    }
-    if (itemKind === 'scalar') {
-      setCompatibilityItemKeys((current) =>
-        current.filter((_, currentIndex) => currentIndex !== index),
-      );
-    } else {
-      objectCompatRemoveAt(index);
-    }
-
-    if (parentForm) {
-      parentForm.removeValue(name, index);
-      if (shouldValidateOn(name, parentForm, 'change')) {
-        void parentForm.validateSubtree(name, 'change');
+  const handleRemove = React.useCallback(
+    (index: number) => {
+      if (isRemoveBlockedAt(index)) {
+        return;
       }
-    } else {
-      // P0-6: scope-only mode — drop the item and write the next array back to scope.
-      parentScope.update(
-        name,
-        itemsRef.current.filter((_, currentIndex) => currentIndex !== index),
-      );
-    }
-  }, [isRemoveBlockedAt, itemKind, name, parentForm, parentScope, objectCompatRemoveAt]);
+      if (itemKind === 'scalar') {
+        setCompatibilityItemKeys((current) =>
+          current.filter((_, currentIndex) => currentIndex !== index),
+        );
+      } else {
+        objectCompatRemoveAt(index);
+      }
+
+      if (parentForm) {
+        parentForm.removeValue(name, index);
+        if (shouldValidateOn(name, parentForm, 'change')) {
+          void parentForm.validateSubtree(name, 'change');
+        }
+      } else {
+        // P0-6: scope-only mode — drop the item and write the next array back to scope.
+        parentScope.update(
+          name,
+          itemsRef.current.filter((_, currentIndex) => currentIndex !== index),
+        );
+      }
+    },
+    [isRemoveBlockedAt, itemKind, name, parentForm, parentScope, objectCompatRemoveAt],
+  );
 
   React.useLayoutEffect(() => {
     if (!parentForm || !name || itemKind !== 'scalar' || scalarChildPaths.length === 0) {
@@ -439,7 +467,15 @@ export function ArrayFieldRenderer(props: RendererComponentProps<ArrayFieldSchem
         registration.unregister();
       }
     };
-  }, [itemKind, modelGeneration, name, parentForm, scalarChildPaths, scalarItemLabel, scalarItemRequired]);
+  }, [
+    itemKind,
+    modelGeneration,
+    name,
+    parentForm,
+    scalarChildPaths,
+    scalarItemLabel,
+    scalarItemRequired,
+  ]);
 
   React.useEffect(() => {
     if (!parentForm || !name || itemKind !== 'scalar') {
@@ -496,9 +532,7 @@ export function ArrayFieldRenderer(props: RendererComponentProps<ArrayFieldSchem
   }, [itemKind, name, parentForm, scalarChildPaths, scalarItemLabel, scalarItemRequired]);
 
   return (
-    <div
-      className={cn('nop-array-field', props.meta.className)}
-    >
+    <div className={cn('nop-array-field', props.meta.className)}>
       <div data-slot="array-field-body">
         {itemEntries.map(({ item, index, itemIdentity, itemInstancePath }) => {
           return (
@@ -538,20 +572,52 @@ export const arrayFieldRendererDefinition: RendererDefinition = {
   displayName: 'Array Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
-  fields: [
-    { key: 'name', kind: 'prop' },
-    ...formFieldRules,
-    { key: 'itemKind', kind: 'prop' },
-    { key: 'itemKey', kind: 'prop' },
-    { key: 'addable', kind: 'prop' },
-    { key: 'removable', kind: 'prop' },
-    { key: 'removeWhen', kind: 'prop', lazyEval: true, params: ['record', 'index', 'value'] },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'scalarItemValidation', kind: 'prop' },
-    { key: 'item', kind: 'region', regionKey: 'item', params: ['index', 'value'] },
-  ],
+  slots: {
+    ...formFieldSlots,
+    itemKind: {
+      key: 'itemKind',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemKey: {
+      key: 'itemKey',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    addable: {
+      key: 'addable',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    removable: {
+      key: 'removable',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    removeWhen: {
+      key: 'removeWhen',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      lazyEval: true,
+      params: ['record', 'index', 'value'],
+    },
+    scalarItemValidation: {
+      key: 'scalarItemValidation',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    item: {
+      key: 'item',
+      kind: 'region',
+      regionKey: 'item',
+      params: ['index', 'value'],
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: {
     kind: 'field',
     valueKind: 'array',
@@ -589,4 +655,7 @@ export const arrayFieldRendererDefinition: RendererDefinition = {
   },
 };
 
-export const arrayFieldRendererBinding: RendererBinding = bindComponent(arrayFieldRendererDefinition, ArrayFieldRenderer);
+export const arrayFieldRendererBinding: RendererBinding = bindComponent(
+  arrayFieldRendererDefinition,
+  ArrayFieldRenderer,
+);

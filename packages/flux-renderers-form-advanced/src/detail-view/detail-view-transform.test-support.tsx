@@ -2,7 +2,7 @@ import React from 'react';
 import type { NodeRuntimeState, RuntimeValueState } from '@nop-chaos/flux-core';
 import { useCurrentForm, useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
 
-export const detailViewLikeRenderer: RendererBindingInput  = {
+export const detailViewLikeRenderer: RendererBindingInput = {
   type: 'detail-view-like',
   component: function DetailViewLike(props: any) {
     const form = useCurrentForm();
@@ -26,10 +26,16 @@ export const detailViewLikeRenderer: RendererBindingInput  = {
       </div>
     );
   },
-  fields: [{ key: 'viewer', kind: 'region', regionKey: 'viewer' }],
+  slots: {
+    viewer: {
+      key: 'viewer',
+      kind: 'region',
+      regionKey: 'viewer',
+    },
+  },
 };
 
-export const importedSummaryProbeRenderer: RendererBindingInput  = {
+export const importedSummaryProbeRenderer: RendererBindingInput = {
   type: 'imported-summary-probe',
   component: function ImportedSummaryProbe() {
     const name = useScopeSelector(
@@ -59,7 +65,10 @@ export function createRuntimeStateFromTemplateNode(
     meta: Object.fromEntries(
       Object.entries(node.metaProgram)
         .filter(([, value]) => value && typeof value === 'object' && value.kind === 'dynamic')
-        .map(([key, value]) => [key, (value as { createState(): RuntimeValueState<unknown> }).createState()]),
+        .map(([key, value]) => [
+          key,
+          (value as { createState(): RuntimeValueState<unknown> }).createState(),
+        ]),
     ),
     props: node.propsProgram.kind === 'dynamic' ? node.propsProgram.createState() : undefined,
   };

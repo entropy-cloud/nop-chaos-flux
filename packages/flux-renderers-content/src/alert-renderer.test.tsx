@@ -4,7 +4,11 @@ import { t } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
@@ -14,29 +18,46 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-const textRenderer: RendererBindingInput  = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const buttonRenderer: RendererBindingInput  = {
+const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
-    <button type="button" data-testid={props.meta.testid ?? undefined} onClick={() => void props.events.onClick?.()}>
+    <button
+      type="button"
+      data-testid={props.meta.testid ?? undefined}
+      onClick={() => void props.events.onClick?.()}
+    >
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, ...contentRendererBindings]));
+  return createSchemaRenderer(
+    toRendererBindings([pageRenderer, textRenderer, buttonRenderer, ...contentRendererBindings]),
+  );
 }
 
 const formulaCompiler = createFormulaCompiler();

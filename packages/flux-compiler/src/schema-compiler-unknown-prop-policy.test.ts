@@ -25,19 +25,26 @@ function makeCompiler(...renderers: RendererDefinition[]) {
 const closedRenderer: RendererDefinition = {
   type: 'policy-closed-probe',
   unknownPropPolicy: 'closed',
-  fields: [
-    {
+  slots: {
+    text: {
       key: 'text',
       kind: 'prop',
-      contract: { shape: { kind: 'string' }, displayName: 'Text' },
+      shape: { kind: 'string' },
+      authoring: { displayName: 'Text' },
     },
-  ],
+  },
 };
 
 const openRenderer: RendererDefinition = {
   type: 'policy-open-probe',
   unknownPropPolicy: 'open',
-  fields: [{ key: 'text', kind: 'prop' }],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 function validate(
@@ -48,7 +55,9 @@ function validate(
   return compiler.validate?.(schema as never, { validation }) ?? [];
 }
 
-function unknownProperty(diagnostics: readonly { code?: string; path?: string; severity?: string }[]) {
+function unknownProperty(
+  diagnostics: readonly { code?: string; path?: string; severity?: string }[],
+) {
   return diagnostics.filter((d) => d.code === 'unknown-property');
 }
 
@@ -57,7 +66,11 @@ describe('unknownPropPolicy gate matrix', () => {
     const compiler = makeCompiler(closedRenderer);
     expect(
       unknownProperty(
-        validate(compiler, { type: 'policy-closed-probe', typo: 1 }, { strictMode: true, unknownBarePropertyPolicy: 'ignore' }),
+        validate(
+          compiler,
+          { type: 'policy-closed-probe', typo: 1 },
+          { strictMode: true, unknownBarePropertyPolicy: 'ignore' },
+        ),
       ),
     ).toEqual([]);
   });
@@ -65,7 +78,9 @@ describe('unknownPropPolicy gate matrix', () => {
   it('closed + strict (policy default) → error', () => {
     const compiler = makeCompiler(closedRenderer);
     expect(
-      unknownProperty(validate(compiler, { type: 'policy-closed-probe', typo: 1 }, { strictMode: true })),
+      unknownProperty(
+        validate(compiler, { type: 'policy-closed-probe', typo: 1 }, { strictMode: true }),
+      ),
     ).toEqual([expect.objectContaining({ path: '/typo', severity: 'error' })]);
   });
 
@@ -73,7 +88,11 @@ describe('unknownPropPolicy gate matrix', () => {
     const compiler = makeCompiler(closedRenderer);
     expect(
       unknownProperty(
-        validate(compiler, { type: 'policy-closed-probe', typo: 1 }, { unknownBarePropertyPolicy: 'warn' }),
+        validate(
+          compiler,
+          { type: 'policy-closed-probe', typo: 1 },
+          { unknownBarePropertyPolicy: 'warn' },
+        ),
       ),
     ).toEqual([expect.objectContaining({ path: '/typo', severity: 'warning' })]);
   });
@@ -89,7 +108,11 @@ describe('unknownPropPolicy gate matrix', () => {
     const compiler = makeCompiler(closedRenderer);
     expect(
       unknownProperty(
-        validate(compiler, { type: 'policy-closed-probe', typo: 1 }, { unknownBarePropertyPolicy: 'error' }),
+        validate(
+          compiler,
+          { type: 'policy-closed-probe', typo: 1 },
+          { unknownBarePropertyPolicy: 'error' },
+        ),
       ),
     ).toEqual([expect.objectContaining({ path: '/typo', severity: 'error' })]);
   });
@@ -97,13 +120,17 @@ describe('unknownPropPolicy gate matrix', () => {
   it('open + strict → warning (strictMode path keeps the open severity)', () => {
     const compiler = makeCompiler(openRenderer);
     expect(
-      unknownProperty(validate(compiler, { type: 'policy-open-probe', typo: 1 }, { strictMode: true })),
+      unknownProperty(
+        validate(compiler, { type: 'policy-open-probe', typo: 1 }, { strictMode: true }),
+      ),
     ).toEqual([expect.objectContaining({ path: '/typo', severity: 'warning' })]);
   });
 
   it('open + lenient → no diagnostic', () => {
     const compiler = makeCompiler(openRenderer);
-    expect(unknownProperty(validate(compiler, { type: 'policy-open-probe', typo: 1 }, {}))).toEqual([]);
+    expect(unknownProperty(validate(compiler, { type: 'policy-open-probe', typo: 1 }, {}))).toEqual(
+      [],
+    );
   });
 
   it('data- prefixed keys are exempt on closed + strict', () => {

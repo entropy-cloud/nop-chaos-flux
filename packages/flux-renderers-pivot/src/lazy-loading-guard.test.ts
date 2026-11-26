@@ -19,7 +19,7 @@ function findStaticImports(source: string, specifier: string): string[] {
   const escaped = specifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const patterns = [
     new RegExp(`^[ \\t]*import\\s+(?!type\\b)[^;\\n]*from\\s*['"]${escaped}['"]`, 'gm'),
-    new RegExp(`^[ \\t]*import\\s*\\(?\\s*['"]${escaped}['"]`, 'gm'),
+    new RegExp(`^[ \\t]*import\\s+['"]${escaped}['"]`, 'gm'),
     new RegExp(`^[ \\t]*export\\s+[^;\\n]*from\\s*['"]${escaped}['"]`, 'gm'),
   ];
   return patterns.flatMap((pattern) => source.match(pattern) ?? []);

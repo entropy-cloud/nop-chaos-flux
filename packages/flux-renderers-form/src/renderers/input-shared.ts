@@ -6,7 +6,7 @@
  * specific contracts) compose with `formFieldContracts` (shared base)
  * in the parent.
  */
-import type { RendererFieldContract } from '@nop-chaos/flux-core';
+import type { SlotContractPair } from '@nop-chaos/flux-core';
 
 export const SCALAR_INPUT_CAPABILITY_CONTRACTS = [
   {
@@ -69,7 +69,7 @@ export const SELECT_CAPABILITY_CONTRACTS = [
  * Async validation configuration contract: `validate.action` is an action
  * value (whole-value template preservation via schema-definition actionValue).
  */
-export const validatePropContract: RendererFieldContract = {
+export const validatePropContract: SlotContractPair = {
   shape: {
     kind: 'object',
     fields: {
@@ -79,18 +79,22 @@ export const validatePropContract: RendererFieldContract = {
     },
     optional: ['action', 'debounce', 'message'],
   },
-  displayName: 'Validate',
-  description:
-    'Async validation configuration: { action, debounce, message }. action is preserved as a template (not row-scope evaluated).',
+  authoring: {
+    displayName: 'Validate',
+    description:
+      'Async validation configuration: { action, debounce, message }. action is preserved as a template (not row-scope evaluated).',
+  },
 };
 
 /**
  * Remote search action contract: the whole `searchSource` value is an
  * ActionSchema preserved as a template (actionValue).
  */
-export const searchSourcePropContract: RendererFieldContract = {
+export const searchSourcePropContract: SlotContractPair = {
   shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-  displayName: 'Search Source',
-  description:
-    'On-demand remote search action (ActionSchema). Preserved as a template; ${searchQuery} is evaluated at dispatch time.',
+  authoring: {
+    displayName: 'Search Source',
+    description:
+      'On-demand remote search action (ActionSchema). Preserved as a template; ${searchQuery} is evaluated at dispatch time.',
+  },
 };

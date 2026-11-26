@@ -6,18 +6,52 @@ import type {
   RendererDefinition,
   ScopeRef,
   ValidationRule,
+  Slot,
 } from '@nop-chaos/flux-core';
-import { asReactNode, hasRendererSlotContent, resolveRendererSlotContent, useCurrentComponentRegistry, useCurrentForm, useCurrentValidationScope, useRenderInstancePath, useRendererRuntime, useRenderScope, bindComponent } from '@nop-chaos/flux-react';
+import {
+  asReactNode,
+  hasRendererSlotContent,
+  resolveRendererSlotContent,
+  useCurrentComponentRegistry,
+  useCurrentForm,
+  useCurrentValidationScope,
+  useRenderInstancePath,
+  useRendererRuntime,
+  useRenderScope,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
-import { Button, cn, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@nop-chaos/ui';
+import {
+  Button,
+  cn,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@nop-chaos/ui';
 import { PlusIcon } from 'lucide-react';
 import type { InputTableColumn, InputTableSchema } from './composite-field/composite-schemas.js';
 import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
-import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
-import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import {
+  useArrayContainerController,
+  type UseArrayContainerControllerParams,
+} from './composite-field/array-container-controller.js';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFieldPresentation,
+} from '@nop-chaos/flux-renderers-form';
 import { InputTableRow } from './input-table-row.js';
-import { aggregateColumn, formatAggregateValue, isExprAggregate, isScalarAggregate, isValidSummaryBinding } from './input-table-summary.js';
+import {
+  aggregateColumn,
+  formatAggregateValue,
+  isExprAggregate,
+  isScalarAggregate,
+  isValidSummaryBinding,
+} from './input-table-summary.js';
 
 export { InputTableRow } from './input-table-row.js';
 
@@ -163,7 +197,18 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
     events,
   };
   const controller = useArrayContainerController(controllerParams);
-  const { items, itemEntries, atMaxItems, maxItems, minItems, handleAdd, handleRemove, handleMoveUp, handleMoveDown, isRemoveBlockedAt } = controller;
+  const {
+    items,
+    itemEntries,
+    atMaxItems,
+    maxItems,
+    minItems,
+    handleAdd,
+    handleRemove,
+    handleMoveUp,
+    handleMoveDown,
+    isRemoveBlockedAt,
+  } = controller;
 
   // plan 785 — onRowChange: diff the previous item snapshot against the current
   // one after each controller update; dispatch { record, index, name, value }
@@ -196,9 +241,7 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
       index: changedIndex,
       name: changedName,
       value:
-        changedName !== undefined
-          ? (record as Record<string, unknown>)[changedName]
-          : undefined,
+        changedName !== undefined ? (record as Record<string, unknown>)[changedName] : undefined,
     };
     // Event passthrough convention (renderer-runtime.md): the payload doubles
     // as evaluationBindings so action-args templates resolve bare names.
@@ -310,7 +353,10 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
           <TableBody>
             {itemEntries.length === 0 ? (
               <TableRow data-slot="input-table-empty-row">
-                <TableCell colSpan={headerColumnCount + (showActionColumn ? 1 : 0)} className="text-center text-sm text-muted-foreground">
+                <TableCell
+                  colSpan={headerColumnCount + (showActionColumn ? 1 : 0)}
+                  className="text-center text-sm text-muted-foreground"
+                >
                   {t('flux.form.noItems', { defaultValue: 'No items' })}
                 </TableCell>
               </TableRow>
@@ -353,7 +399,8 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
                       key={columnKeys[index]}
                       data-slot="input-table-summary-cell"
                       style={
-                        typeof columns[index].width === 'number' || typeof columns[index].width === 'string'
+                        typeof columns[index].width === 'number' ||
+                        typeof columns[index].width === 'string'
                           ? { width: columns[index].width as string | number }
                           : undefined
                       }
@@ -362,7 +409,9 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
                     </TableCell>
                   ))
                 ) : (
-                  <TableCell data-slot="input-table-summary-cell">{t('flux.form.totalRow')}</TableCell>
+                  <TableCell data-slot="input-table-summary-cell">
+                    {t('flux.form.totalRow')}
+                  </TableCell>
                 )}
                 {showActionColumn && <TableCell aria-hidden="true" />}
               </TableRow>
@@ -386,7 +435,11 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
           </Button>
           {atMaxItems && maxItems !== undefined ? (
             // [G2-R2-视角4-02] the cap disabled Add silently; announce count/cap.
-            <span role="status" data-slot="input-table-max-items" className="text-xs text-muted-foreground">
+            <span
+              role="status"
+              data-slot="input-table-max-items"
+              className="text-xs text-muted-foreground"
+            >
               {t('flux.form.maxItemsReached', { count: items.length, max: maxItems })}
             </span>
           ) : null}
@@ -404,29 +457,94 @@ export const inputTableRendererDefinition: RendererDefinition = {
   displayName: 'Input Table',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
-  fields: [
-    { key: 'name', kind: 'prop' },
-    ...formFieldRules,
-    { key: 'columns', kind: 'prop' },
-    { key: 'itemKey', kind: 'prop' },
-    { key: 'addable', kind: 'prop', valueType: 'boolean' },
-    { key: 'removable', kind: 'prop', valueType: 'boolean' },
-    { key: 'reorderable', kind: 'prop', valueType: 'boolean' },
-    { key: 'minItems', kind: 'prop' },
-    { key: 'maxItems', kind: 'prop' },
-    { key: 'removeWhen', kind: 'prop', lazyEval: true, params: ['record', 'index', 'value'] },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'footer', kind: 'region', valueFallback: true, regionKey: 'footer' },
-    { key: 'onAdd', kind: 'event' },
-    { key: 'onRemove', kind: 'event' },
-    { key: 'onReorder', kind: 'event' },
-    { key: 'summaryVisible', kind: 'prop', valueType: 'boolean' },
-    { key: 'summaryBinding', kind: 'prop' },
-    { key: 'onRowChange', kind: 'event' },
-    { key: 'item', kind: 'region', regionKey: 'item', params: ['index', 'value'] },
-  ],
+  slots: {
+    ...formFieldSlots,
+    columns: {
+      key: 'columns',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemKey: {
+      key: 'itemKey',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    addable: {
+      key: 'addable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    removable: {
+      key: 'removable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    reorderable: {
+      key: 'reorderable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    minItems: {
+      key: 'minItems',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    maxItems: {
+      key: 'maxItems',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    removeWhen: {
+      key: 'removeWhen',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      lazyEval: true,
+      params: ['record', 'index', 'value'],
+    },
+    footer: {
+      key: 'footer',
+      kind: 'region',
+      regionKey: 'footer',
+      valueFallback: true,
+    },
+    onAdd: {
+      key: 'onAdd',
+      kind: 'event',
+    },
+    onRemove: {
+      key: 'onRemove',
+      kind: 'event',
+    },
+    onReorder: {
+      key: 'onReorder',
+      kind: 'event',
+    },
+    summaryVisible: {
+      key: 'summaryVisible',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    summaryBinding: {
+      key: 'summaryBinding',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    onRowChange: {
+      key: 'onRowChange',
+      kind: 'event',
+    },
+    item: {
+      key: 'item',
+      kind: 'region',
+      regionKey: 'item',
+      params: ['index', 'value'],
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   componentCapabilityContracts: COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
   validation: {
     kind: 'field',
@@ -457,4 +575,7 @@ export const inputTableRendererDefinition: RendererDefinition = {
   frameRootTag: 'div',
 };
 
-export const inputTableRendererBinding: RendererBinding = bindComponent(inputTableRendererDefinition, InputTableRenderer);
+export const inputTableRendererBinding: RendererBinding = bindComponent(
+  inputTableRendererDefinition,
+  InputTableRenderer,
+);

@@ -1,14 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createBaseCompileSymbolTable } from './compile-symbol-table.js';
-import { eventRenderer, pageRenderer, createCompiler } from './schema-compiler-host-action-validation.test-support.js';
+import {
+  eventRenderer,
+  pageRenderer,
+  createCompiler,
+} from './schema-compiler-host-action-validation.test-support.js';
 
 describe('host action validation xui:actions validation', () => {
   it('rejects non-object xui:actions', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -30,9 +41,16 @@ describe('host action validation xui:actions validation', () => {
 
   it('rejects array xui:actions', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -54,9 +72,16 @@ describe('host action validation xui:actions validation', () => {
 
   it('rejects null xui:actions', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -78,9 +103,16 @@ describe('host action validation xui:actions validation', () => {
 
   it('errors on name containing colon', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -105,9 +137,16 @@ describe('host action validation xui:actions validation', () => {
 
   it('warns on name conflicting with built-in action', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -132,9 +171,16 @@ describe('host action validation xui:actions validation', () => {
 
   it('errors on non-object action entry', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -158,9 +204,16 @@ describe('host action validation xui:actions validation', () => {
 
   it('warns on direct self-reference', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -185,9 +238,16 @@ describe('host action validation xui:actions validation', () => {
 
   it('accepts valid xui:actions', () => {
     const compiler = createCompiler({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'strict-text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     });
 
     expect(
@@ -266,11 +326,21 @@ describe('host action validation xui:actions validation', () => {
   it('uses child xui:actions shadowing before unresolved diagnostics', () => {
     const containerRenderer: RendererDefinition = {
       type: 'container',
-      fields: [{ key: 'body', kind: 'region' as const }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region' as const,
+        },
+      },
     };
     const buttonRenderer: RendererDefinition = {
       type: 'button',
-      fields: [{ key: 'onClick', kind: 'event' as const }],
+      slots: {
+        onClick: {
+          key: 'onClick',
+          kind: 'event' as const,
+        },
+      },
     };
     const compiler = createCompiler(containerRenderer, buttonRenderer);
 
@@ -497,7 +567,11 @@ describe('host action validation xui:actions validation', () => {
           {
             type: 'event-text',
             text: 'Hello',
-            onClick: { action: 'component:setValue', componentName: 'userForm', args: { name: 123 } },
+            onClick: {
+              action: 'component:setValue',
+              componentName: 'userForm',
+              args: { name: 123 },
+            },
           },
         ],
       } as any),

@@ -22,7 +22,12 @@ const actionButtonRenderer = {
       {String(props.props.label ?? 'Action')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 } as RendererDefinition;
 
 // 回归：外部入口（摘要面板/工具条命令）触发 selectNode/selectEdge 后，core → RF 推送
@@ -31,11 +36,13 @@ const actionButtonRenderer = {
 // onSelectionChange 滞后回声——本用例锁定该行为。
 describe('DesignerPageRenderer selection sync regression', () => {
   it('external selectNode/selectEdge commands do not trigger a selection update storm', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      ...basicTestRendererDefinitions,
-      ...flowDesignerRendererBindings,
-      actionButtonRenderer,
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        ...basicTestRendererDefinitions,
+        ...flowDesignerRendererBindings,
+        actionButtonRenderer,
+      ]),
+    );
 
     const { container, getByRole } = render(
       <SchemaRenderer
@@ -48,12 +55,28 @@ describe('DesignerPageRenderer selection sync regression', () => {
             name: 'Selection Sync',
             version: '1.0',
             nodes: [
-              { id: 'start-1', type: 'task', position: { x: 80, y: 160 }, data: { label: 'Start' } },
-              { id: 'task-1', type: 'task', position: { x: 320, y: 160 }, data: { label: 'Send Email' } },
+              {
+                id: 'start-1',
+                type: 'task',
+                position: { x: 80, y: 160 },
+                data: { label: 'Start' },
+              },
+              {
+                id: 'task-1',
+                type: 'task',
+                position: { x: 320, y: 160 },
+                data: { label: 'Send Email' },
+              },
               { id: 'end-1', type: 'end', position: { x: 560, y: 160 }, data: { label: 'End' } },
             ],
             edges: [
-              { id: 'edge-start-task', type: 'default', source: 'start-1', target: 'task-1', data: {} },
+              {
+                id: 'edge-start-task',
+                type: 'default',
+                source: 'start-1',
+                target: 'task-1',
+                data: {},
+              },
               { id: 'edge-task-end', type: 'default', source: 'task-1', target: 'end-1', data: {} },
             ],
             viewport: { x: 0, y: 0, zoom: 1 },
@@ -95,13 +118,19 @@ describe('DesignerPageRenderer selection sync regression', () => {
 
     fireEvent.click(pickTask);
     await waitFor(() => {
-      expect(container.querySelector('[data-id="task-1"]')?.classList.contains('selected')).toBe(true);
+      expect(container.querySelector('[data-id="task-1"]')?.classList.contains('selected')).toBe(
+        true,
+      );
     });
 
     fireEvent.click(pickStart);
     await waitFor(() => {
-      expect(container.querySelector('[data-id="start-1"]')?.classList.contains('selected')).toBe(true);
-      expect(container.querySelector('[data-id="task-1"]')?.classList.contains('selected')).toBe(false);
+      expect(container.querySelector('[data-id="start-1"]')?.classList.contains('selected')).toBe(
+        true,
+      );
+      expect(container.querySelector('[data-id="task-1"]')?.classList.contains('selected')).toBe(
+        false,
+      );
     });
 
     // happy-dom 不渲染 RF 边元素（handleBounds 需真实布局），selectEdge 只断言
@@ -113,8 +142,12 @@ describe('DesignerPageRenderer selection sync regression', () => {
 
     fireEvent.click(pickTask);
     await waitFor(() => {
-      expect(container.querySelector('[data-id="task-1"]')?.classList.contains('selected')).toBe(true);
-      expect(container.querySelector('[data-id="start-1"]')?.classList.contains('selected')).toBe(false);
+      expect(container.querySelector('[data-id="task-1"]')?.classList.contains('selected')).toBe(
+        true,
+      );
+      expect(container.querySelector('[data-id="start-1"]')?.classList.contains('selected')).toBe(
+        false,
+      );
     });
   });
 });

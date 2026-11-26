@@ -1,6 +1,11 @@
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createDefaultEnv, createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createDefaultEnv,
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 export type { RendererBindingInput } from '@nop-chaos/flux-react';
 import React from 'react';
 
@@ -100,18 +105,24 @@ const responsiveVariantsShape = {
 
 const env: RendererEnv = createDefaultEnv();
 
-export const pageRenderer: RendererBindingInput  = {
+export const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-export const textRenderer: RendererBindingInput  = {
+export const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-export const buttonRenderer: RendererBindingInput  = {
+export const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
     <button
@@ -122,194 +133,446 @@ export const buttonRenderer: RendererBindingInput  = {
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 export const inlineLayoutTestDefinitions: RendererBindingInput[] = [
-  {unknownPropPolicy: 'closed',
-    
+  {
+    unknownPropPolicy: 'closed',
+
     type: 'wizard',
     displayName: 'Wizard',
     category: 'layout',
     sourcePackage: '@nop-chaos/flux-renderers-layout',
     component: WizardRendererForTest,
-    fields: [
-    {
-      key: 'steps',
-      kind: 'prop',
-      contract: {
+    slots: {
+      steps: {
+        key: 'steps',
+        kind: 'prop',
         shape: wizardStepsShape,
-        displayName: 'Steps',
+        authoring: { displayName: 'Steps' },
+      },
+      value: {
+        key: 'value',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      defaultValue: {
+        key: 'defaultValue',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      statusPath: {
+        key: 'statusPath',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      mode: {
+        key: 'mode',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      linear: {
+        key: 'linear',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      allowStepJump: {
+        key: 'allowStepJump',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      mountOnEnter: {
+        key: 'mountOnEnter',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      unmountOnExit: {
+        key: 'unmountOnExit',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      actionFinishLabel: {
+        key: 'actionFinishLabel',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      actionNextLabel: {
+        key: 'actionNextLabel',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      actionPrevLabel: {
+        key: 'actionPrevLabel',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      onChange: {
+        key: 'onChange',
+        kind: 'event',
+      },
+      onStepCommit: {
+        key: 'onStepCommit',
+        kind: 'event',
+      },
+      onComplete: {
+        key: 'onComplete',
+        kind: 'event',
+      },
+      onStepError: {
+        key: 'onStepError',
+        kind: 'event',
       },
     },
-    { key: 'value', kind: 'prop' },
-    { key: 'defaultValue', kind: 'prop' },
-    { key: 'statusPath', kind: 'prop' },
-    { key: 'mode', kind: 'prop' },
-    { key: 'linear', kind: 'prop', valueType: 'boolean' },
-    { key: 'allowStepJump', kind: 'prop', valueType: 'boolean' },
-    { key: 'mountOnEnter', kind: 'prop', valueType: 'boolean' },
-    { key: 'unmountOnExit', kind: 'prop', valueType: 'boolean' },
-    { key: 'actionFinishLabel', kind: 'prop' },
-    { key: 'actionNextLabel', kind: 'prop' },
-    { key: 'actionPrevLabel', kind: 'prop' },
-    { key: 'onChange', kind: 'event' },
-    { key: 'onStepCommit', kind: 'event' },
-    { key: 'onComplete', kind: 'event' },
-    { key: 'onStepError', kind: 'event' },
-  ],
-},
-{unknownPropPolicy: 'closed',
-  
-  type: 'grid',
-  displayName: 'Grid',
-  category: 'layout',
-  sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: GridRendererForTest,
-  fields: [
-    {
-      key: 'items',
-      kind: 'prop',
-      contract: {
+  },
+  {
+    unknownPropPolicy: 'closed',
+
+    type: 'grid',
+    displayName: 'Grid',
+    category: 'layout',
+    sourcePackage: '@nop-chaos/flux-renderers-layout',
+    component: GridRendererForTest,
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
         shape: gridItemsShape,
-        displayName: 'Items',
+        authoring: { displayName: 'Items' },
+      },
+      columns: {
+        key: 'columns',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      responsiveColumns: {
+        key: 'responsiveColumns',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      gap: {
+        key: 'gap',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      autoFlow: {
+        key: 'autoFlow',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      alignItems: {
+        key: 'alignItems',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      justifyItems: {
+        key: 'justifyItems',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
       },
     },
-    { key: 'columns', kind: 'prop' },
-    { key: 'responsiveColumns', kind: 'prop' },
-    { key: 'gap', kind: 'prop' },
-    { key: 'autoFlow', kind: 'prop' },
-    { key: 'alignItems', kind: 'prop' },
-    { key: 'justifyItems', kind: 'prop' },
-  ],
-},
-{unknownPropPolicy: 'closed',
-  
-  type: 'collapse',
-  displayName: 'Collapse',
-  category: 'layout',
-  sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: CollapseRendererForTest,
-  fields: [
-    {
-      key: 'items',
-      kind: 'prop',
-      contract: {
+  },
+  {
+    unknownPropPolicy: 'closed',
+
+    type: 'collapse',
+    displayName: 'Collapse',
+    category: 'layout',
+    sourcePackage: '@nop-chaos/flux-renderers-layout',
+    component: CollapseRendererForTest,
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
         shape: collapseItemsShape,
-        displayName: 'Items',
+        authoring: { displayName: 'Items' },
+      },
+      value: {
+        key: 'value',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      defaultValue: {
+        key: 'defaultValue',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      valueOwnership: {
+        key: 'valueOwnership',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      valueStatePath: {
+        key: 'valueStatePath',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      multiple: {
+        key: 'multiple',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      collapsible: {
+        key: 'collapsible',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      onChange: {
+        key: 'onChange',
+        kind: 'event',
       },
     },
-    { key: 'value', kind: 'prop' },
-    { key: 'defaultValue', kind: 'prop' },
-    { key: 'valueOwnership', kind: 'prop' },
-    { key: 'valueStatePath', kind: 'prop' },
-    { key: 'multiple', kind: 'prop', valueType: 'boolean' },
-    { key: 'collapsible', kind: 'prop', valueType: 'boolean' },
-    { key: 'onChange', kind: 'event' },
-  ],
-},
-{unknownPropPolicy: 'closed',
-  
-  type: 'responsive',
-  displayName: 'Responsive',
-  category: 'layout',
-  sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: ResponsiveRendererForTest,
-  fields: [
-    {
-      key: 'variants',
-      kind: 'prop',
-      contract: {
+  },
+  {
+    unknownPropPolicy: 'closed',
+
+    type: 'responsive',
+    displayName: 'Responsive',
+    category: 'layout',
+    sourcePackage: '@nop-chaos/flux-renderers-layout',
+    component: ResponsiveRendererForTest,
+    slots: {
+      variants: {
+        key: 'variants',
+        kind: 'prop',
         shape: responsiveVariantsShape,
-        displayName: 'Variants',
+        authoring: { displayName: 'Variants' },
       },
     },
-  ],
-},
-{
-  type: 'button-group',
-  displayName: 'Button Group',
-  category: 'layout',
-  sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: ButtonGroupRendererForTest,
-  fields: [
-    { key: 'items', kind: 'prop' },
-    { key: 'orientation', kind: 'prop' },
-    { key: 'variant', kind: 'prop' },
-    { key: 'size', kind: 'prop' },
-    { key: 'selectionMode', kind: 'prop' },
-    { key: 'value', kind: 'prop' },
-    { key: 'defaultValue', kind: 'prop' },
-    { key: 'onChange', kind: 'event' },
-  ],
-},
-{
-  type: 'dropdown-button',
-  displayName: 'Dropdown Button',
-  category: 'layout',
-  sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: DropdownButtonRendererForTest,
-  fields: [
-    { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
-    { key: 'icon', kind: 'prop' },
-    { key: 'variant', kind: 'prop' },
-    { key: 'size', kind: 'prop' },
-    { key: 'items', kind: 'prop' },
-    { key: 'trigger', kind: 'prop' },
-    { key: 'disabled', kind: 'prop', valueType: 'boolean' },
-    { key: 'side', kind: 'prop' },
-    { key: 'align', kind: 'prop' },
-    { key: 'sideOffset', kind: 'prop', valueType: 'number' },
-    { key: 'split', kind: 'prop', valueType: 'boolean' },
-    { key: 'mainAction', kind: 'event' },
-  ],
-},
-{
-  type: 'steps',
-  displayName: 'Steps',
-  category: 'layout',
-  sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: StepsRendererForTest,
-  fields: [
-    { key: 'items', kind: 'prop' },
-    { key: 'value', kind: 'prop' },
-    { key: 'defaultValue', kind: 'prop' },
-    { key: 'valueOwnership', kind: 'prop' },
-    { key: 'valueStatePath', kind: 'prop' },
-    { key: 'orientation', kind: 'prop' },
-    { key: 'onChange', kind: 'event' },
-  ],
-},
-{
-  type: 'timeline',
-  displayName: 'Timeline',
-  category: 'layout',
-  sourcePackage: '@nop-chaos/flux-renderers-layout',
-  component: TimelineRendererForTest,
-  fields: [
-    { key: 'items', kind: 'prop' },
-    { key: 'value', kind: 'prop' },
-    { key: 'defaultValue', kind: 'prop' },
-    { key: 'valueOwnership', kind: 'prop' },
-    { key: 'valueStatePath', kind: 'prop' },
-    { key: 'mode', kind: 'prop' },
-    { key: 'orientation', kind: 'prop' },
-    { key: 'reverse', kind: 'prop', valueType: 'boolean' },
-    { key: 'onChange', kind: 'event' },
-  ],
-},
+  },
+  {
+    type: 'button-group',
+    displayName: 'Button Group',
+    category: 'layout',
+    sourcePackage: '@nop-chaos/flux-renderers-layout',
+    component: ButtonGroupRendererForTest,
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      orientation: {
+        key: 'orientation',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      variant: {
+        key: 'variant',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      size: {
+        key: 'size',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      selectionMode: {
+        key: 'selectionMode',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      value: {
+        key: 'value',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      defaultValue: {
+        key: 'defaultValue',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      onChange: {
+        key: 'onChange',
+        kind: 'event',
+      },
+    },
+  },
+  {
+    type: 'dropdown-button',
+    displayName: 'Dropdown Button',
+    category: 'layout',
+    sourcePackage: '@nop-chaos/flux-renderers-layout',
+    component: DropdownButtonRendererForTest,
+    slots: {
+      icon: {
+        key: 'icon',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      variant: {
+        key: 'variant',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      size: {
+        key: 'size',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      items: {
+        key: 'items',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      trigger: {
+        key: 'trigger',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      side: {
+        key: 'side',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      align: {
+        key: 'align',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      sideOffset: {
+        key: 'sideOffset',
+        kind: 'prop',
+        shape: { kind: 'number' },
+      },
+      split: {
+        key: 'split',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      mainAction: {
+        key: 'mainAction',
+        kind: 'event',
+      },
+    },
+    genericSlots: {
+      label: {
+        key: 'label',
+        kind: 'region',
+        regionKey: 'label',
+        valueFallback: true,
+      },
+      disabled: {
+        key: 'disabled',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+    },
+  },
+  {
+    type: 'steps',
+    displayName: 'Steps',
+    category: 'layout',
+    sourcePackage: '@nop-chaos/flux-renderers-layout',
+    component: StepsRendererForTest,
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      value: {
+        key: 'value',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      defaultValue: {
+        key: 'defaultValue',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      valueOwnership: {
+        key: 'valueOwnership',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      valueStatePath: {
+        key: 'valueStatePath',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      orientation: {
+        key: 'orientation',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      onChange: {
+        key: 'onChange',
+        kind: 'event',
+      },
+    },
+  },
+  {
+    type: 'timeline',
+    displayName: 'Timeline',
+    category: 'layout',
+    sourcePackage: '@nop-chaos/flux-renderers-layout',
+    component: TimelineRendererForTest,
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      value: {
+        key: 'value',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      defaultValue: {
+        key: 'defaultValue',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      valueOwnership: {
+        key: 'valueOwnership',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      valueStatePath: {
+        key: 'valueStatePath',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      mode: {
+        key: 'mode',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      orientation: {
+        key: 'orientation',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      reverse: {
+        key: 'reverse',
+        kind: 'prop',
+        shape: { kind: 'boolean' },
+      },
+      onChange: {
+        key: 'onChange',
+        kind: 'event',
+      },
+    },
+  },
 ];
 
-
 export function createLayoutSchemaRenderer(extra: RendererBindingInput[] = []) {
-  return createSchemaRenderer(toRendererBindings([
-    pageRenderer,
-    textRenderer,
-    buttonRenderer,
-    ...extra,
-    // Inline minimal layout definitions to avoid import cycle with the package entry.
-    ...inlineLayoutTestDefinitions,
-  ]));
+  return createSchemaRenderer(
+    toRendererBindings([
+      pageRenderer,
+      textRenderer,
+      buttonRenderer,
+      ...extra,
+      // Inline minimal layout definitions to avoid import cycle with the package entry.
+      ...inlineLayoutTestDefinitions,
+    ]),
+  );
 }
 
 import { GridRenderer as GridRendererForTest } from './grid-renderer.js';
@@ -320,6 +583,14 @@ import { WizardRenderer as WizardRendererForTest } from './wizard-renderer.js';
 import { StepsRenderer as StepsRendererForTest } from './steps-renderer.js';
 import { TimelineRenderer as TimelineRendererForTest } from './timeline-renderer.js';
 import { ResponsiveRenderer as ResponsiveRendererForTest } from './responsive-renderer.js';
+
+
+
+
+
+
+
+
 
 export { env };
 export const formulaCompiler = createFormulaCompiler();

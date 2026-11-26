@@ -211,15 +211,18 @@ type RendererResolvedProps<S extends BaseSchema = BaseSchema> = {
 ```ts
 interface RendererDefinition<S extends BaseSchema = BaseSchema, P = RendererResolvedProps<S>> {
   type: S['type'];
-  component?: (props: RendererComponentProps<S, P>) => RendererRenderOutput;
   validation?: ValidationContributor<S>;
   validationDefaults?: RendererValidationDefaults;
   compilation?: RendererCompilationDefinition;
-  fields?: readonly SchemaFieldRule[];
+  slots?: Readonly<Record<string, Slot>>; // M1b: single declaration carrier
+  genericSlots?: Readonly<Partial<Record<GenericSchemaKey, Slot>>>;
+  unknownPropPolicy?: 'open' | 'closed';
 }
 ```
 
-Register: `registry.register({ type: 'my-type', component: MyRenderer })`
+The component lives in the React layer's `RendererBinding` (`bindComponent(definition, Component)`; M1a 4→2 split) — M1b deleted the `fields` array and the five inline-contract types; contract metadata rides on slot `shape` + `authoring`.
+
+Register: `installBindings(createRendererRegistry(), toRendererBindings([bindComponent(definition, MyRenderer)]))`
 
 ---
 
@@ -695,9 +698,9 @@ interface PageRuntime {
 
 ## Prop contract enum/literal pattern (plan 462; single source since RM-4/plan 606)
 
-Every renderer that has a finite enum / literal / boolean / number / string prop must declare a contract on its `fields` entry (`contract: { shape, ... }`). Without it, the schema compiler's `validateFluxValueShape` early-returns and the typo silently reaches runtime. See `docs/architecture/renderer-runtime.md §propContracts Coverage Discipline` for the full checklist; canonical patterns below.
+Every renderer that has a finite enum / literal / boolean / number / string prop must declare contract metadata on its slot (`shape` + `authoring`). Without it, the schema compiler's `validateFluxValueShape` early-returns and the typo silently reaches runtime. See `docs/architecture/renderer-runtime.md §propContracts Coverage Discipline` for the full checklist; canonical patterns below.
 
-Since RM-4 (plan 606) the inline form is the only form: a `fields` entry with `kind: 'prop'` carries `contract: { shape, displayName?, editorType?, required? }` directly (`shape` required) — `propContracts` no longer exists, and all validation/tooling surfaces read the entries via `resolveRendererPropContracts`.
+Since RM-4 (plan 606) the inline form is the only form; since M1b it rides on the slot: a `kind: 'prop'` slot carries `shape` + `authoring: { displayName?, editorType?, ... }` directly (`shape` required; `required` sits on the slot, not in authoring) — all validation/tooling surfaces read the slots via `resolveRendererPropContracts` into `PropContractView`s.
 
 ```ts
 import type { RendererDefinition, ValueShape } from '@nop-chaos/flux-core';
@@ -772,9 +775,9 @@ The `kind: 'literal'` value can also be a number (`{ kind: 'literal', value: 0 }
 shape: { kind: 'union', anyOf: [{ kind: 'number' }, { kind: 'literal', value: 'sm' }, { kind: 'literal', value: 'md' }, { kind: 'literal', value: 'lg' }] }
 ```
 
-**Do NOT** give `regions` / `events` entries a value-shape `contract` — those are classified via `fields: { key, kind: 'region' | 'event' | 'reaction' | 'value-or-region' }` and validated through `validateActionShape` / `findSchemaDefinitionShape`. Adding a literal-shape contract to a region field would conflict with the action-shape validator and emit false `invalid-property-value` diagnostics on every action-bearing schema.
+**Do NOT** give `region` / `event` slots a value-shape contract — those are validated through `validateActionShape` / `findSchemaDefinitionShape`. Adding a literal shape to a region/event slot (outside the carrier-kind alternate prop-form upload) would conflict with the action-shape validator and emit false `invalid-property-value` diagnostics on every action-bearing schema.
 
-**Shared fields across multiple renderers** (e.g. form inputs that all share `readOnly` / `required` / `labelAlign`): declare the contracts once in a sibling module and attach them per key in the shared rules array (`contract: sharedContracts.K`, see `packages/flux-renderers-form/src/field-utils/field-reading.tsx` for the `formFieldContracts` pattern).
+**Shared slots across multiple renderers** (e.g. form inputs that all share `readOnly` / `required` / `labelAlign`): declare the `{ shape, authoring }` pairs once in a sibling module and spread them per key into the shared slots record (`foo: { key: 'foo', kind: 'prop', ...sharedContracts.foo }`, see `packages/flux-renderers-form/src/field-utils/field-reading.tsx` for the `formFieldSlots` pattern).
 
 ---
 

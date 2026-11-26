@@ -117,7 +117,13 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
     return {
       type: 'legacy-fixture',
       displayName: 'Legacy Fixture',
-      fields: [{ key: 'items', kind: 'prop' }],
+      slots: {
+        items: {
+          key: 'items',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     };
   }
 
@@ -125,11 +131,40 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
     // Emulate the legacy deepFields pipeline directly (reference semantics),
     // then compile the normalized value through the ordinary prop pipeline.
     const definition = legacyDefinition();
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([
-      bindComponent(definition, () => null),
-      bindComponent({ type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] }, () => null),
-      bindComponent({ type: 'button', displayName: 'Button', fields: [{ key: 'label', kind: 'prop' }] }, () => null),
-    ]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([
+        bindComponent(definition, () => null),
+        bindComponent(
+          {
+            type: 'text',
+            displayName: 'Text',
+            slots: {
+              text: {
+                key: 'text',
+                kind: 'prop',
+                shape: { kind: 'unknown' },
+              },
+            },
+          },
+          () => null,
+        ),
+        bindComponent(
+          {
+            type: 'button',
+            displayName: 'Button',
+            genericSlots: {
+              label: {
+                key: 'label',
+                kind: 'prop',
+                shape: { kind: 'unknown' },
+              },
+            },
+          },
+          () => null,
+        ),
+      ]),
+    );
     const compiler = createSchemaCompiler({ registry });
     const regions: Record<string, import('@nop-chaos/flux-core').TemplateRegion> = {};
     const normalized = legacyNormalizeItems({
@@ -137,30 +172,32 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
       path: '$.items',
       regions,
       compileSchema: (_schemaInput, _options, _regionMeta) =>
-        compiler.compileNode(
-          { type: 'text', text: 'nested' } as never,
-          { path: '$.nested', renderer: definition },
-        ),
+        compiler.compileNode({ type: 'text', text: 'nested' } as never, {
+          path: '$.nested',
+          renderer: definition,
+        }),
     });
-    const node = compiler.compileNode(
-      { type: 'legacy-fixture', items: normalized } as never,
-      { path: '$', renderer: definition },
-    );
+    const node = compiler.compileNode({ type: 'legacy-fixture', items: normalized } as never, {
+      path: '$',
+      renderer: definition,
+    });
     // Attach the emulated legacy regions (the real deepFields normalize wrote
     // them into the compiled node's regions during compileSingleNode).
     for (const [key, region] of Object.entries(regions)) {
-      (node.regions as Record<string, import('@nop-chaos/flux-core').TemplateRegion>)[key] =
-        region;
+      (node.regions as Record<string, import('@nop-chaos/flux-core').TemplateRegion>)[key] = region;
     }
     return node;
   }
 
   function unifiedDefinition(): RendererDefinition {
     return {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'unified-fixture',
       displayName: 'Unified Fixture',
-      fields: [{ key: 'items', kind: 'prop', contract: {
+      slots: {
+        items: {
+          key: 'items',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -180,8 +217,9 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
               },
             },
           },
-          displayName: 'Items',
-        } }],
+          authoring: { displayName: 'Items' },
+        },
+      },
     };
   }
 
@@ -193,9 +231,7 @@ describe('对照: unified pipeline vs legacy manual normalize (语义一致)', (
     const unifiedItems = compiledPropValue<Array<Record<string, unknown>>>(unifiedNode, 'items');
 
     expect(unifiedItems).toEqual(legacyItems);
-    expect(Object.keys(unifiedNode.regions).sort()).toEqual(
-      Object.keys(legacyNode.regions).sort(),
-    );
+    expect(Object.keys(unifiedNode.regions).sort()).toEqual(Object.keys(legacyNode.regions).sort());
 
     for (const key of Object.keys(legacyNode.regions)) {
       const legacyRegion = legacyNode.regions[key];
@@ -211,18 +247,35 @@ describe('typed item semantics (explicit type → registry definition)', () => {
   const childCardDefinition: RendererDefinition = {
     type: 'child-card',
     displayName: 'Child Card',
-    fields: [
-      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'onClick', kind: 'event' },
-    ],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+      onClick: {
+        key: 'onClick',
+        kind: 'event',
+      },
+    },
+    genericSlots: {
+      title: {
+        key: 'title',
+        kind: 'region',
+        regionKey: 'title',
+        valueFallback: true,
+      },
+    },
   };
 
   const typedContainerDefinition: RendererDefinition = {
     unknownPropPolicy: 'closed',
     type: 'typed-container',
     displayName: 'Typed Container',
-    fields: [{ key: 'items', kind: 'prop', contract: {
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
         shape: {
           kind: 'array',
           item: {
@@ -235,8 +288,9 @@ describe('typed item semantics (explicit type → registry definition)', () => {
             },
           },
         },
-        displayName: 'Items',
-      } }],
+        authoring: { displayName: 'Items' },
+      },
+    },
   };
 
   function compileTypedFixture(
@@ -245,13 +299,23 @@ describe('typed item semantics (explicit type → registry definition)', () => {
   ): TemplateNode {
     const registry = createRendererRegistry([
       ...definitions,
-      { type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] },
+      {
+        type: 'text',
+        displayName: 'Text',
+        slots: {
+          text: {
+            key: 'text',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+        },
+      },
     ]);
     const compiler = createSchemaCompiler({ registry });
-    return compiler.compileNode(
-      { type: 'typed-container', ...authored } as never,
-      { path: '$', renderer: typedContainerDefinition },
-    );
+    return compiler.compileNode({ type: 'typed-container', ...authored } as never, {
+      path: '$',
+      renderer: typedContainerDefinition,
+    });
   }
 
   it('classifies typed items per the child registry definition (region + event semantics)', () => {
@@ -309,7 +373,17 @@ describe('typed item semantics (explicit type → registry definition)', () => {
     const registry = createRendererRegistry([
       typedContainerDefinition,
       childCardDefinition,
-      { type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] },
+      {
+        type: 'text',
+        displayName: 'Text',
+        slots: {
+          text: {
+            key: 'text',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+        },
+      },
     ]);
     const compiler = createSchemaCompiler({ registry });
     const { collector, diagnostics } = createSchemaDiagnosticCollector();
@@ -333,10 +407,17 @@ describe('typed item semantics (explicit type → registry definition)', () => {
 
   it('validates typed item region fields per the child definition (validation side)', () => {
     const closedText: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'text',
       displayName: 'Text',
-      fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     };
     const registry = createRendererRegistry([
       typedContainerDefinition,

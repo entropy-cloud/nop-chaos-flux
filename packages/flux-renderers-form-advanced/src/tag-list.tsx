@@ -1,24 +1,33 @@
 import React from 'react';
 import type { RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
-import { useCurrentFormFieldState, useCurrentValidationScope, useRendererRuntime, bindComponent } from '@nop-chaos/flux-react';
+import {
+  useCurrentFormFieldState,
+  useCurrentValidationScope,
+  useRendererRuntime,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { cn } from '@nop-chaos/ui';
-import { formFieldRules, resolveFieldLabelText, shouldValidateOnOwner, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  resolveFieldLabelText,
+  shouldValidateOnOwner,
+  useFormFieldFromProps,
+} from '@nop-chaos/flux-renderers-form';
 import type { TagListSchema } from '@nop-chaos/flux-renderers-form';
 import { writeFieldValue } from './write-field-value.js';
-import { attachValidationRejectionHandler, reportValidationFailure } from './validation-rejection.js';
+import {
+  attachValidationRejectionHandler,
+  reportValidationFailure,
+} from './validation-rejection.js';
 import { WrappedFieldAction } from './wrapped-field-action.js';
 
 export function TagListRenderer(props: RendererComponentProps<TagListSchema>) {
   const name = String(props.props.name ?? '');
   const required = props.props.required ?? false;
-  const {
-    currentForm,
-    scope,
-    value: boundValue,
-    presentation,
-  } = useFormFieldFromProps(props);
+  const { currentForm, scope, value: boundValue, presentation } = useFormFieldFromProps(props);
   const value = Array.isArray(boundValue) ? boundValue.map((item) => String(item)) : [];
   const labelText = resolveFieldLabelText(props, name);
   const tags = Array.isArray(props.props.tags) ? (props.props.tags as string[]) : [];
@@ -35,10 +44,12 @@ export function TagListRenderer(props: RendererComponentProps<TagListSchema>) {
       return;
     }
 
-    if (currentValidationScope?.touchField && shouldValidateOnOwner(name, currentValidationScope, 'change')) {
-      attachValidationRejectionHandler(
-        currentValidationScope.validateAt(name, 'change'),
-        (error) => reportValidationFailure(runtime?.env, name, error),
+    if (
+      currentValidationScope?.touchField &&
+      shouldValidateOnOwner(name, currentValidationScope, 'change')
+    ) {
+      attachValidationRejectionHandler(currentValidationScope.validateAt(name, 'change'), (error) =>
+        reportValidationFailure(runtime?.env, name, error),
       );
     }
   }, [currentForm, currentValidationScope, name, runtime]);
@@ -85,29 +96,28 @@ export function TagListRenderer(props: RendererComponentProps<TagListSchema>) {
         const active = value.includes(tag);
 
         return (
-            <WrappedFieldAction
-              key={tag}
-              variant="outline"
-              size="sm"
-              disabled={presentation.effectiveDisabled || presentation.readOnly}
-              className={cn(
-                active &&
-                  'bg-primary/10 text-primary border-primary/30 hover:bg-primary/15',
-              )}
-                onFocus={() => {
-                  if (currentForm && name) {
-                    currentForm.visitField(name);
-                } else if (currentValidationScope && name) {
-                  currentValidationScope.visitField?.(name);
-                }
-              }}
-              aria-pressed={active}
-              onClick={() => {
-                if (presentation.readOnly) {
-                  return;
-                }
+          <WrappedFieldAction
+            key={tag}
+            variant="outline"
+            size="sm"
+            disabled={presentation.effectiveDisabled || presentation.readOnly}
+            className={cn(
+              active && 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/15',
+            )}
+            onFocus={() => {
+              if (currentForm && name) {
+                currentForm.visitField(name);
+              } else if (currentValidationScope && name) {
+                currentValidationScope.visitField?.(name);
+              }
+            }}
+            aria-pressed={active}
+            onClick={() => {
+              if (presentation.readOnly) {
+                return;
+              }
 
-                const nextValue = active ? value.filter((item) => item !== tag) : [...value, tag];
+              const nextValue = active ? value.filter((item) => item !== tag) : [...value, tag];
 
               if (currentForm) {
                 if (!currentForm.isTouched(name)) {
@@ -143,10 +153,23 @@ export const tagListRendererDefinition: RendererDefinition = {
   displayName: 'Tag List',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
   frameRootTag: 'div',
-  fields: [...formFieldRules, { key: 'tags', kind: 'prop', valueType: 'array' }],
+  slots: {
+    ...formFieldSlots,
+    tags: {
+      key: 'tags',
+      kind: 'prop',
+      shape: { kind: 'array', item: { kind: 'unknown' } },
+    },
+  },
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
 };
 
-export const tagListRendererBinding: RendererBinding = bindComponent(tagListRendererDefinition, TagListRenderer);
+export const tagListRendererBinding: RendererBinding = bindComponent(
+  tagListRendererDefinition,
+  TagListRenderer,
+);

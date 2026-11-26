@@ -1,12 +1,22 @@
-import type { BaseSchema, RendererDefinition, RendererSchemaValidationContext } from '@nop-chaos/flux-core';
-import { PIVOT_AGGREGATION_TYPES, PIVOT_CELL_TYPES, PIVOT_CORNER_TITLE_VALUES } from './pivot-vocabulary.js';
-import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type {
+  BaseSchema,
+  RendererDefinition,
+  RendererSchemaValidationContext,
+  Slot,
+  SlotKey,
+} from '@nop-chaos/flux-core';
+import {
+  PIVOT_AGGREGATION_TYPES,
+  PIVOT_CELL_TYPES,
+  PIVOT_CORNER_TITLE_VALUES,
+} from './pivot-vocabulary.js';
+import { createLazyRendererComponent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { PivotTableSchema } from './schemas.js';
 
 // 统一延迟加载机制：@visactor/vtable 全量留在 pivot 异步 chunk。
-const LazyPivotTableRenderer = createLazyRendererComponent<PivotTableSchema>(
-  () => import('./pivot-renderer.js').then((m) => m.PivotTableRenderer),
+const LazyPivotTableRenderer = createLazyRendererComponent<PivotTableSchema>(() =>
+  import('./pivot-renderer.js').then((m) => m.PivotTableRenderer),
 );
 
 // WA-pivot-001 (plan 568): vocabulary lives in pivot-vocabulary.ts (single
@@ -122,40 +132,41 @@ function validatePivotSchema(context: RendererSchemaValidationContext<BaseSchema
   }
 }
 
-export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'pivot-table',
-    displayName: 'Pivot Table',
-    category: 'data',
-    sourcePackage: '@nop-chaos/flux-renderers-pivot',
-        schemaValidator: validatePivotSchema,
-    fields: [
-      { key: 'label', kind: 'prop' },
-      {
-        key: 'records',
-        kind: 'prop',
-        contract: {
+export const pivotRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'pivot-table',
+      displayName: 'Pivot Table',
+      category: 'data',
+      sourcePackage: '@nop-chaos/flux-renderers-pivot',
+      schemaValidator: validatePivotSchema,
+      slots: {
+        records: {
+          key: 'records',
+          kind: 'prop',
           shape: { kind: 'array', item: { kind: 'object', fields: {} } },
-          displayName: 'Records',
-          description:
-            '直接数据入口（对象数组）。与 source 互斥，二者同设时 source 优先 + dev warn。',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Records',
+            description:
+              '直接数据入口（对象数组）。与 source 互斥，二者同设时 source 优先 + dev warn。',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'source',
-        kind: 'prop',
-        contract: {
+        source: {
+          key: 'source',
+          kind: 'prop',
           shape: { kind: 'array', item: { kind: 'object', fields: {} } },
-          displayName: 'Source',
-          description: '原始数据集入口（对象数组），优先于 records。',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Source',
+            description: '原始数据集入口（对象数组），优先于 records。',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'rowDimensions',
-        kind: 'prop',
-        contract: {
+        rowDimensions: {
+          key: 'rowDimensions',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -174,15 +185,15 @@ export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknow
               ],
             },
           },
-          displayName: 'Row Dimensions',
-          description: '行维度：字符串或 { dimensionKey, title?, headerStyle?, width? } 对象。',
-          editorType: 'array',
+          authoring: {
+            displayName: 'Row Dimensions',
+            description: '行维度：字符串或 { dimensionKey, title?, headerStyle?, width? } 对象。',
+            editorType: 'array',
+          },
         },
-      },
-      {
-        key: 'columnDimensions',
-        kind: 'prop',
-        contract: {
+        columnDimensions: {
+          key: 'columnDimensions',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -201,15 +212,15 @@ export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknow
               ],
             },
           },
-          displayName: 'Column Dimensions',
-          description: '列维度：字符串或 { dimensionKey, title?, headerStyle?, width? } 对象。',
-          editorType: 'array',
+          authoring: {
+            displayName: 'Column Dimensions',
+            description: '列维度：字符串或 { dimensionKey, title?, headerStyle?, width? } 对象。',
+            editorType: 'array',
+          },
         },
-      },
-      {
-        key: 'indicators',
-        kind: 'prop',
-        contract: {
+        indicators: {
+          key: 'indicators',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -240,25 +251,25 @@ export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknow
               optional: ['title', 'aggregationType', 'cellType'],
             },
           },
-          displayName: 'Indicators',
-          description: '指标（值列）：field + 聚合类型 + cellType。',
-          editorType: 'array',
+          authoring: {
+            displayName: 'Indicators',
+            description: '指标（值列）：field + 聚合类型 + cellType。',
+            editorType: 'array',
+          },
         },
-      },
-      {
-        key: 'dataConfig',
-        kind: 'prop',
-        contract: {
+        dataConfig: {
+          key: 'dataConfig',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Data Config',
-          description: '聚合/排序/过滤/小计总计配置（totals/sortRules/filterRules）。',
-          editorType: 'object',
+          authoring: {
+            displayName: 'Data Config',
+            description: '聚合/排序/过滤/小计总计配置（totals/sortRules/filterRules）。',
+            editorType: 'object',
+          },
         },
-      },
-      {
-        key: 'widthMode',
-        kind: 'prop',
-        contract: {
+        widthMode: {
+          key: 'widthMode',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -268,15 +279,16 @@ export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknow
               { kind: 'literal', value: 'standard' },
             ],
           },
-          displayName: 'Width Mode',
-          description: '列宽模式：autoWidth 按内容自适应（schema 值 `auto` 会归一化为 autoWidth）。缺省 adaptive。',
-          defaultValue: 'adaptive',
+          authoring: {
+            displayName: 'Width Mode',
+            description:
+              '列宽模式：autoWidth 按内容自适应（schema 值 `auto` 会归一化为 autoWidth）。缺省 adaptive。',
+            defaultValue: 'adaptive',
+          },
         },
-      },
-      {
-        key: 'cornerTitleOnDimension',
-        kind: 'prop',
-        contract: {
+        cornerTitleOnDimension: {
+          key: 'cornerTitleOnDimension',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -286,62 +298,52 @@ export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknow
               { kind: 'literal', value: 'all' },
             ],
           },
-          displayName: 'Corner Title On Dimension',
-          description: '角标 titleOnDimension 映射。',
-          editorType: 'select',
-        },
-      },
-      {
-        key: 'widthMode',
-        kind: 'prop',
-        contract: {
-          shape: {
-            kind: 'union',
-            anyOf: [
-              { kind: 'literal', value: 'adaptive' },
-              { kind: 'literal', value: 'auto' },
-              { kind: 'literal', value: 'standard' },
-            ],
+          authoring: {
+            displayName: 'Corner Title On Dimension',
+            description: '角标 titleOnDimension 映射。',
+            editorType: 'select',
           },
-          displayName: 'Width Mode',
-          description: 'VTable 列宽模式：auto 按内容自适应（配合横向滚动避免数字截断）。缺省 adaptive。',
-          editorType: 'select',
-          defaultValue: 'adaptive',
         },
-      },
-      {
-        key: 'height',
-        kind: 'prop',
-        contract: {
+        height: {
+          key: 'height',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [{ kind: 'number' }, { kind: 'string' }],
           },
-          displayName: 'Height',
-          defaultValue: 320,
+          authoring: {
+            displayName: 'Height',
+            defaultValue: 320,
+          },
         },
-      },
-      {
-        key: 'loading',
-        kind: 'prop',
-        contract: { shape: { kind: 'boolean' }, displayName: 'Loading', defaultValue: false }
-      },
-      {
-        key: 'theme',
-        kind: 'prop',
-        contract: {
+        loading: {
+          key: 'loading',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: {
+            displayName: 'Loading',
+            defaultValue: false,
+          },
+        },
+        theme: {
+          key: 'theme',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Theme',
-          description: 'VTable theme 覆盖（映射层产出后按 key 覆盖）。',
-          editorType: 'object',
+          authoring: {
+            displayName: 'Theme',
+            description: 'VTable theme 覆盖（映射层产出后按 key 覆盖）。',
+            editorType: 'object',
+          },
         },
-      },
-      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-      {
-        key: 'onCellClick',
-        kind: 'event',
-        contract: {
-          displayName: 'On Cell Click',
+        empty: {
+          key: 'empty',
+          kind: 'region',
+          regionKey: 'empty',
+          valueFallback: true,
+        },
+        onCellClick: {
+          key: 'onCellClick',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -350,62 +352,65 @@ export const pivotRendererBindings: RendererBinding[] = [  bindComponent({unknow
               row: { kind: 'number' },
             },
           },
+          authoring: { displayName: 'On Cell Click' },
         },
-      },
-      {
-        key: 'onSelectionChange',
-        kind: 'event',
-        contract: {
-          displayName: 'On Selection Change',
+        onSelectionChange: {
+          key: 'onSelectionChange',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
               type: { kind: 'literal', value: 'pivot:selection-change' },
             },
           },
+          authoring: { displayName: 'On Selection Change' },
         },
-      },
-      {
-        key: 'onSort',
-        kind: 'event',
-        contract: {
-          displayName: 'On Sort Click',
+        onSort: {
+          key: 'onSort',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
               type: { kind: 'literal', value: 'pivot:sort-click' },
             },
           },
+          authoring: { displayName: 'On Sort Click' },
         },
-      },
-      {
-        key: 'onDrill',
-        kind: 'event',
-        contract: {
-          displayName: 'On Drill Click',
+        onDrill: {
+          key: 'onDrill',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
               type: { kind: 'literal', value: 'pivot:drill-click' },
             },
           },
+          authoring: { displayName: 'On Drill Click' },
         },
-      },
-      {
-        key: 'onCellEdit',
-        kind: 'event',
-        contract: {
-          displayName: 'On Cell Edit',
+        onCellEdit: {
+          key: 'onCellEdit',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
               type: { kind: 'literal', value: 'pivot:cell-edit' },
             },
           },
+          authoring: { displayName: 'On Cell Edit' },
+        },
+      } satisfies Record<SlotKey<PivotTableSchema>, Slot>,
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
       },
-    ],
-  }, LazyPivotTableRenderer),
+    },
+    LazyPivotTableRenderer,
+  ),
 ];
 
-export const pivotRendererDefinitions: RendererDefinition[] = pivotRendererBindings.map((binding) => binding.definition);
+export const pivotRendererDefinitions: RendererDefinition[] = pivotRendererBindings.map(
+  (binding) => binding.definition,
+);

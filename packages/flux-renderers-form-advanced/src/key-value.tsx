@@ -11,13 +11,25 @@ import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn } from '@nop-chaos/ui';
 import { PlusIcon } from 'lucide-react';
-import { formFieldRules, getFieldValidationBehavior, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  getFieldValidationBehavior,
+  useFormFieldFromProps,
+} from '@nop-chaos/flux-renderers-form';
 import type { KeyValuePair, KeyValueSchema } from '@nop-chaos/flux-renderers-form';
 import { KeyValueRow } from './key-value-row.js';
 import { createNextCompositeItemId } from './composite-field/composite-item-id.js';
-import { rawKeyValuePairsEqual, toRawKeyValuePairs, type RawKeyValuePair } from './key-value-normalizer.js';
+import {
+  rawKeyValuePairsEqual,
+  toRawKeyValuePairs,
+  type RawKeyValuePair,
+} from './key-value-normalizer.js';
 import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
-import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
+import {
+  useArrayContainerController,
+  type UseArrayContainerControllerParams,
+} from './composite-field/array-container-controller.js';
 
 function deriveKeyValuePairs(
   raw: RawKeyValuePair[],
@@ -119,7 +131,12 @@ export function KeyValueRenderer(props: RendererComponentProps<KeyValueSchema>) 
   const pairs = React.useMemo<KeyValuePair[]>(() => {
     const next = items.map((pair, index) => {
       const cached = pairIdentityCache[index];
-      if (cached && cached.id === pair.id && cached.key === pair.key && cached.value === pair.value) {
+      if (
+        cached &&
+        cached.id === pair.id &&
+        cached.key === pair.key &&
+        cached.value === pair.value
+      ) {
         return cached;
       }
       return { id: pair.id, key: pair.key, value: pair.value };
@@ -229,14 +246,14 @@ export function KeyValueRenderer(props: RendererComponentProps<KeyValueSchema>) 
     };
 
     const handle = currentForm.registerField(registration);
-    registrationRef.current = handle.accepted ? { registrationId: handle.registrationId } : undefined;
+    registrationRef.current = handle.accepted
+      ? { registrationId: handle.registrationId }
+      : undefined;
     return handle.unregister;
   }, [childPaths, currentForm, modelGeneration, name, itemsRef]);
 
   return (
-    <div
-      className={cn('nop-key-value', 'grid gap-3', props.meta.className)}
-    >
+    <div className={cn('nop-key-value', 'grid gap-3', props.meta.className)}>
       {pairs.map((pair, index) => {
         return (
           <KeyValueRow
@@ -283,16 +300,35 @@ export const keyValueRendererDefinition: RendererDefinition = {
   displayName: 'Key Value',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
   frameRootTag: 'div',
-  fields: [
-    ...formFieldRules,
-    { key: 'addLabel', kind: 'prop' },
-    { key: 'uniqueKeys', kind: 'prop' },
-    { key: 'minItems', kind: 'prop', valueType: 'number' },
-    { key: 'maxItems', kind: 'prop', valueType: 'number' },
-  ],
+  slots: {
+    ...formFieldSlots,
+    addLabel: {
+      key: 'addLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    uniqueKeys: {
+      key: 'uniqueKeys',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    minItems: {
+      key: 'minItems',
+      kind: 'prop',
+      shape: { kind: 'number' },
+    },
+    maxItems: {
+      key: 'maxItems',
+      kind: 'prop',
+      shape: { kind: 'number' },
+    },
+  },
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   componentCapabilityContracts: COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
   validation: {
     kind: 'field',
@@ -338,4 +374,7 @@ export const keyValueRendererDefinition: RendererDefinition = {
   },
 };
 
-export const keyValueRendererBinding: RendererBinding = bindComponent(keyValueRendererDefinition, KeyValueRenderer);
+export const keyValueRendererBinding: RendererBinding = bindComponent(
+  keyValueRendererDefinition,
+  KeyValueRenderer,
+);

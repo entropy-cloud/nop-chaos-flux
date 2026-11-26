@@ -51,15 +51,21 @@ vi.mock('@nop-chaos/flow-designer-core', async () => {
   };
 });
 
-const textRenderer: RendererBindingInput  = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: () => <section />,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 class ResizeObserverMock {
@@ -137,5 +143,7 @@ export function createRendererEnv(notify = vi.fn()): RendererEnv {
 }
 
 export function createDesignerPageSchemaRenderer() {
-  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, ...flowDesignerRendererBindings]));
+  return createSchemaRenderer(
+    toRendererBindings([pageRenderer, textRenderer, ...flowDesignerRendererBindings]),
+  );
 }

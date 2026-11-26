@@ -4,25 +4,47 @@ import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 
 const buttonRenderer: RendererDefinition = {
   type: 'button',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 const dataSourceRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'data-source',
   compilation: {
     artifacts: ['data-source'],
   },
-  fields: [
-    { key: 'action', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'action' } },
-    { key: 'args', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'args' } },
-  ],
+  slots: {
+    action: {
+      key: 'action',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      authoring: { displayName: 'action' },
+    },
+    args: {
+      key: 'args',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      authoring: { displayName: 'args' },
+    },
+  },
 };
 
 const sourceCarrierRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'page',
-  fields: [{ key: 'data', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'data' } }],
+  slots: {
+    data: {
+      key: 'data',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      authoring: { displayName: 'data' },
+    },
+  },
 };
 
 function validateAjaxClick(onClick: unknown, renderer: RendererDefinition = buttonRenderer) {
@@ -55,7 +77,10 @@ describe('ajax validation migration (definition-driven)', () => {
   });
 
   it('reports missing ajax url', () => {
-    const diagnostics = validateAjaxClick({ action: 'ajax', args: { method: 'post', data: { a: 1 } } });
+    const diagnostics = validateAjaxClick({
+      action: 'ajax',
+      args: { method: 'post', data: { a: 1 } },
+    });
 
     expect(diagnostics).toEqual(
       expect.arrayContaining([
@@ -113,9 +138,7 @@ describe('ajax validation migration (definition-driven)', () => {
     });
 
     expect(diagnostics).toEqual(
-      expect.not.arrayContaining([
-        expect.objectContaining({ code: 'invalid-action-shape' }),
-      ]),
+      expect.not.arrayContaining([expect.objectContaining({ code: 'invalid-action-shape' })]),
     );
   });
 
@@ -126,9 +149,7 @@ describe('ajax validation migration (definition-driven)', () => {
     });
 
     expect(diagnostics).toEqual(
-      expect.not.arrayContaining([
-        expect.objectContaining({ code: 'invalid-action-shape' }),
-      ]),
+      expect.not.arrayContaining([expect.objectContaining({ code: 'invalid-action-shape' })]),
     );
   });
 

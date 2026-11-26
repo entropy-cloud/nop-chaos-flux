@@ -2,14 +2,14 @@ import React from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { t } from '@nop-chaos/flux-i18n';
-import type {
-  ApiSchema,
-  ApiRequestContext,
-  RendererEnv,
-  FormRuntime,
-} from '@nop-chaos/flux-core';
+import type { ApiSchema, ApiRequestContext, RendererEnv, FormRuntime } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentForm, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  useCurrentForm,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { formAdvancedRendererBindings } from '../index.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
@@ -24,7 +24,7 @@ const env: RendererEnv = {
   fetcher: async function <T>(_api: ApiSchema, ctx: ApiRequestContext) {
     submitCalls.push(ctx.scope.readOwn());
     return {
-            status: 0,
+      status: 0,
       data: ctx.scope.readOwn() as T,
     };
   },
@@ -33,14 +33,19 @@ const env: RendererEnv = {
 
 const PlainScopeSchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
 
-const buttonRenderer: RendererBindingInput  = {
+const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 function PlainScopeArrayHost() {
@@ -108,12 +113,14 @@ describe('bug: dual state in array-editor and key-value renderers', () => {
       return null;
     }
 
-    const formHandleProbeRenderer: RendererBindingInput  = {
+    const formHandleProbeRenderer: RendererBindingInput = {
       type: 'form-handle-probe',
       component: FormHandleProbe,
     };
 
-    return createSchemaRenderer(toRendererBindings([...allFormDefs, buttonRenderer, formHandleProbeRenderer]));
+    return createSchemaRenderer(
+      toRendererBindings([...allFormDefs, buttonRenderer, formHandleProbeRenderer]),
+    );
   }
 
   it('array-editor UI should reflect values after form.reset()', async () => {
@@ -251,10 +258,14 @@ describe('bug: dual state in array-editor and key-value renderers', () => {
     capturedForm!.reset({ metadata: [{ id: 'pair-0', key: 'env', value: 'prod' }] });
 
     await waitFor(() => {
-      expect((screen.getByPlaceholderText(t('flux.form.key')) as HTMLInputElement).value).toBe('env');
+      expect((screen.getByPlaceholderText(t('flux.form.key')) as HTMLInputElement).value).toBe(
+        'env',
+      );
     });
     await waitFor(() => {
-      expect((screen.getByPlaceholderText(t('flux.form.value')) as HTMLInputElement).value).toBe('prod');
+      expect((screen.getByPlaceholderText(t('flux.form.value')) as HTMLInputElement).value).toBe(
+        'prod',
+      );
     });
   });
 
@@ -303,10 +314,14 @@ describe('bug: dual state in array-editor and key-value renderers', () => {
     capturedForm!.setValue('metadata', [{ id: 'pair-0', key: 'region', value: 'us-east' }]);
 
     await waitFor(() => {
-      expect((screen.getByPlaceholderText(t('flux.form.key')) as HTMLInputElement).value).toBe('region');
+      expect((screen.getByPlaceholderText(t('flux.form.key')) as HTMLInputElement).value).toBe(
+        'region',
+      );
     });
     await waitFor(() => {
-      expect((screen.getByPlaceholderText(t('flux.form.value')) as HTMLInputElement).value).toBe('us-east');
+      expect((screen.getByPlaceholderText(t('flux.form.value')) as HTMLInputElement).value).toBe(
+        'us-east',
+      );
     });
   });
 
@@ -342,10 +357,14 @@ describe('bug: dual state in array-editor and key-value renderers', () => {
     fireEvent.click(screen.getByText('Reset plain metadata'));
 
     await waitFor(() => {
-      expect((screen.getByPlaceholderText(t('flux.form.key')) as HTMLInputElement).value).toBe('region');
+      expect((screen.getByPlaceholderText(t('flux.form.key')) as HTMLInputElement).value).toBe(
+        'region',
+      );
     });
     await waitFor(() => {
-      expect((screen.getByPlaceholderText(t('flux.form.value')) as HTMLInputElement).value).toBe('us-east');
+      expect((screen.getByPlaceholderText(t('flux.form.value')) as HTMLInputElement).value).toBe(
+        'us-east',
+      );
     });
   });
 });

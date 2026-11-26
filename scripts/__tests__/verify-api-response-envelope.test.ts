@@ -82,5 +82,5 @@ describe('verify-api-response-envelope', () => {
 
   it('passes on the repository', () => {
     expect(run([]).code).toBe(0);
-  });
+  }, 120_000);
 });

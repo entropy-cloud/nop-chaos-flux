@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
-import { resolveRendererSlotContent, hasRendererSlotContent , bindComponent} from '@nop-chaos/flux-react';
+import type {
+  BaseSchema,
+  RendererComponentProps,
+  RendererDefinition,
+  Slot,
+  SlotKey,
+} from '@nop-chaos/flux-core';
+import {
+  resolveRendererSlotContent,
+  hasRendererSlotContent,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { resolveGap } from '@nop-chaos/flux-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, cn } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
-
 export interface FieldsetSchema extends BaseSchema {
   type: 'fieldset';
   title?: string;
@@ -63,7 +72,11 @@ function FieldsetRenderer(props: RendererComponentProps<FieldsetSchema>) {
   const bodyStyle = collapsed
     ? { display: 'none', ...fieldsetGap.style }
     : showGrid
-      ? { display: 'grid', gridTemplateColumns: `repeat(${resolvedColumnCount}, minmax(0, 1fr))`, ...fieldsetGap.style }
+      ? {
+          display: 'grid',
+          gridTemplateColumns: `repeat(${resolvedColumnCount}, minmax(0, 1fr))`,
+          ...fieldsetGap.style,
+        }
       : fieldsetGap.style;
 
   return (
@@ -137,91 +150,99 @@ function FieldsetRenderer(props: RendererComponentProps<FieldsetSchema>) {
 
 export { FieldsetRenderer };
 
-export const fieldsetRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const fieldsetRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'fieldset',
   displayName: 'FieldSet',
   category: 'form',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   defaultSchema: { type: 'fieldset', body: [] },
-    // ux-r10 PD-5 裁定：补 propContracts（此前缺失 → page-designer inspector 落原始
+  // ux-r10 PD-5 裁定：补 propContracts（此前缺失 → page-designer inspector 落原始
   // JSON 直编兜底）。键集与下方 fields: 元数据 1:1（body 为 region 键，不入契约）。
-  fields: [
-    {
-      key: 'title',
-      kind: 'prop',
-      contract: {
-        shape: { kind: 'string' },
-        displayName: 'Title',
-        description: 'Fieldset legend text shown above the grouped fields.',
-        editorType: 'text',
-      },
-    },
-    {
+  slots: {
+    collapsible: {
       key: 'collapsible',
       kind: 'prop',
-      valueType: 'boolean',
-      contract: {
-        shape: { kind: 'boolean' },
+      shape: { kind: 'boolean' },
+      authoring: {
         displayName: 'Collapsible',
         description: 'When true, the fieldset body can be collapsed via its header.',
         editorType: 'boolean',
       },
     },
-    {
+    collapsed: {
       key: 'collapsed',
       kind: 'prop',
-      valueType: 'boolean',
-      contract: {
-        shape: { kind: 'boolean' },
+      shape: { kind: 'boolean' },
+      authoring: {
         displayName: 'Collapsed',
         description: 'Initial collapsed state when collapsible is true.',
         editorType: 'boolean',
       },
     },
-    {
+    columnCount: {
       key: 'columnCount',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'number' },
+      shape: { kind: 'number' },
+      authoring: {
         displayName: 'Column Count',
         description:
           'Renders the fieldset body as a CSS grid with the given number of columns. Values < 1 are clamped to 1 (single column).',
         editorType: 'number',
       },
     },
-    {
+    gap: {
       key: 'gap',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'unknown' },
+      shape: { kind: 'unknown' },
+      authoring: {
         displayName: 'Gap',
         description: 'Spacing between body fields (stack-*/hstack-* aliases or a raw length).',
         editorType: 'gap',
       },
     },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+    bodyClassName: {
       key: 'bodyClassName',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'string' },
+      shape: { kind: 'string' },
+      authoring: {
         displayName: 'Body Class Name',
         description: 'Additional className applied to the fieldset body region.',
         editorType: 'text',
       },
     },
-    {
+    titleClassName: {
       key: 'titleClassName',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'string' },
+      shape: { kind: 'string' },
+      authoring: {
         displayName: 'Title Class Name',
         description: 'Additional className applied to the fieldset title.',
         editorType: 'text',
       },
     },
-  ],
+  } satisfies Record<SlotKey<FieldsetSchema>, Slot>,
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: {
+        displayName: 'Title',
+        description: 'Fieldset legend text shown above the grouped fields.',
+        editorType: 'text',
+      },
+    },
+  },
 };
 
-export const fieldsetRendererBinding: RendererBinding = bindComponent(fieldsetRendererDefinition, FieldsetRenderer);
+export const fieldsetRendererBinding: RendererBinding = bindComponent(
+  fieldsetRendererDefinition,
+  FieldsetRenderer,
+);

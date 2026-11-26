@@ -5,7 +5,7 @@ import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { registerFormAdvancedRenderers } from '@nop-chaos/flux-renderers-form-advanced';
 import { registerDataRenderers } from '@nop-chaos/flux-renderers-data';
-import { codeEditorRendererDefinition } from '@nop-chaos/flux-code-editor';
+import { registerCodeEditorRenderers } from '@nop-chaos/flux-code-editor';
 import { Button } from '@nop-chaos/ui';
 
 const schema = {
@@ -361,7 +361,7 @@ registerBasicRenderers(registry);
 registerFormRenderers(registry);
 registerFormAdvancedRenderers(registry);
 registerDataRenderers(registry);
-registry.register(codeEditorRendererDefinition);
+registerCodeEditorRenderers(registry);
 
 const SchemaRenderer = createSchemaRenderer();
 const formulaCompiler = createFormulaCompiler();

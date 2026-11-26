@@ -1,7 +1,4 @@
-import {
-  createRendererRegistry,
-  type RendererDefinition,
-} from '@nop-chaos/flux-core';
+import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 
@@ -10,7 +7,7 @@ const tableColumnsShape = {
   item: {
     kind: 'schema-definition' as const,
     fieldRules: {
-        label: { kind: 'region' as const, regionKey: 'labelRegionKey' },
+      label: { kind: 'region' as const, regionKey: 'labelRegionKey' },
       buttons: {
         kind: 'region' as const,
         regionKey: 'buttonsRegionKey',
@@ -32,52 +29,105 @@ const tableColumnsShape = {
   },
 };
 
-export const tableRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const tableRenderer: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'table',
-  fields: [
-    { key: 'onRowClick', kind: 'event' },
-    { key: 'onSortChange', kind: 'event' },
-    { key: 'onFilterChange', kind: 'event' },
-    { key: 'onPageChange', kind: 'event' },
-    { key: 'onSelectionChange', kind: 'event' },
-    { key: 'onRefresh', kind: 'event' },
-    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-    { key: 'loadingContent', kind: 'region', valueFallback: true, regionKey: 'loading' },
-    {
+  slots: {
+    onRowClick: {
+      key: 'onRowClick',
+      kind: 'event',
+    },
+    onSortChange: {
+      key: 'onSortChange',
+      kind: 'event',
+    },
+    onFilterChange: {
+      key: 'onFilterChange',
+      kind: 'event',
+    },
+    onPageChange: {
+      key: 'onPageChange',
+      kind: 'event',
+    },
+    onSelectionChange: {
+      key: 'onSelectionChange',
+      kind: 'event',
+    },
+    onRefresh: {
+      key: 'onRefresh',
+      kind: 'event',
+    },
+    empty: {
+      key: 'empty',
+      kind: 'region',
+      regionKey: 'empty',
+      valueFallback: true,
+    },
+    loadingContent: {
+      key: 'loadingContent',
+      kind: 'region',
+      regionKey: 'loading',
+      valueFallback: true,
+    },
+    columns: {
       key: 'columns',
       kind: 'prop',
-      contract: {
-        shape: tableColumnsShape,
-        displayName: 'Columns',
-      },
+      shape: tableColumnsShape,
+      authoring: { displayName: 'Columns' },
     },
-  ],
+  },
 };
 
-export const crudRenderer: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const crudRenderer: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'crud',
   rendererClass: 'flux-owner-renderer',
   rendererTraits: ['semantic-owner', 'composite'],
-  fields: [
-    { key: 'queryForm', kind: 'prop' },
-    { key: 'toolbar', kind: 'region' },
-    { key: 'listActions', kind: 'region' },
-    { key: 'footerToolbar', kind: 'region' },
-    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-    { key: 'onRowClick', kind: 'event' },
-    { key: 'onSelectionChange', kind: 'event' },
-    { key: 'onRefresh', kind: 'event' },
-    {
+  slots: {
+    queryForm: {
+      key: 'queryForm',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    toolbar: {
+      key: 'toolbar',
+      kind: 'region',
+    },
+    listActions: {
+      key: 'listActions',
+      kind: 'region',
+    },
+    footerToolbar: {
+      key: 'footerToolbar',
+      kind: 'region',
+    },
+    empty: {
+      key: 'empty',
+      kind: 'region',
+      regionKey: 'empty',
+      valueFallback: true,
+    },
+    onRowClick: {
+      key: 'onRowClick',
+      kind: 'event',
+    },
+    onSelectionChange: {
+      key: 'onSelectionChange',
+      kind: 'event',
+    },
+    onRefresh: {
+      key: 'onRefresh',
+      kind: 'event',
+    },
+    columns: {
       key: 'columns',
       kind: 'prop',
-      contract: {
-        shape: tableColumnsShape,
-        displayName: 'Columns',
-      },
+      shape: tableColumnsShape,
+      authoring: { displayName: 'Columns' },
     },
-  ],
+  },
 };
 
 export const dataSourceRenderer: RendererDefinition = {
@@ -99,20 +149,42 @@ export const textRenderer: RendererDefinition = {
 
 export const pageRenderer: RendererDefinition = {
   type: 'page',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 export const cardRenderer: RendererDefinition = {
   type: 'card',
-  fields: [
-    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-  ],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'region',
+      regionKey: 'title',
+      valueFallback: true,
+    },
+  },
 };
 
 export const actionButtonRenderer: RendererDefinition = {
   type: 'action-button',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 export const importHostRenderer: RendererDefinition = {
@@ -121,10 +193,18 @@ export const importHostRenderer: RendererDefinition = {
 
 export const formRenderer: RendererDefinition = {
   type: 'form',
-  fields: [
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'actions', kind: 'region', regionKey: 'actions' },
-  ],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+    actions: {
+      key: 'actions',
+      kind: 'region',
+      regionKey: 'actions',
+    },
+  },
   scopePolicy: 'form',
   validation: {
     kind: 'container',

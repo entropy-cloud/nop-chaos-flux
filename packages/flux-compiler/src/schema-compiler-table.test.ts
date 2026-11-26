@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   createRendererRegistry,
   type RendererDefinition,
-  type RendererFieldContract,
+  type SlotContractPair,
 } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './index.js';
 import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
-const tableColumnsContract: RendererFieldContract = {
+const tableColumnsContract: SlotContractPair = {
   shape: {
     kind: 'array',
     item: {
@@ -35,17 +35,19 @@ const tableColumnsContract: RendererFieldContract = {
       },
     },
   },
-  displayName: 'Columns',
+  authoring: {
+    displayName: 'Columns',
+  },
 };
 
 function makeTableRenderer(extra: Partial<RendererDefinition> = {}): RendererDefinition {
   return {
     type: 'table',
     ...extra,
-    fields: [
-      ...(extra.fields ?? []),
-      { key: 'columns', kind: 'prop', contract: tableColumnsContract },
-    ],
+    slots: {
+      columns: { key: 'columns', kind: 'prop', ...tableColumnsContract },
+      ...(extra.slots ?? {}),
+    },
   };
 }
 
@@ -55,7 +57,13 @@ describe('createSchemaCompiler', () => {
     const textRenderer: RendererDefinition = {
       type: 'text',
     };
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(tableRenderer, () => null), bindComponent(textRenderer, () => null)]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([
+        bindComponent(tableRenderer, () => null),
+        bindComponent(textRenderer, () => null),
+      ]),
+    );
     const compiler = createSchemaCompiler({
       registry,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
@@ -137,7 +145,14 @@ describe('createSchemaCompiler', () => {
 
   it('treats table empty as a plain prop or compiled region based on field metadata', () => {
     const tableRenderer = makeTableRenderer({
-      fields: [{ key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' }],
+      slots: {
+        empty: {
+          key: 'empty',
+          kind: 'region',
+          regionKey: 'empty',
+          valueFallback: true,
+        },
+      },
     });
     const textRenderer: RendererDefinition = {
       type: 'text',
@@ -187,9 +202,7 @@ describe('createSchemaCompiler', () => {
     });
 
     // Record fields are now expanded to top level, so bare field names are valid.
-    const slotWarnings = diagnostics?.filter(
-      (d) => d.code === 'unknown-slot-param',
-    ) ?? [];
+    const slotWarnings = diagnostics?.filter((d) => d.code === 'unknown-slot-param') ?? [];
     expect(slotWarnings).toHaveLength(0);
   });
 

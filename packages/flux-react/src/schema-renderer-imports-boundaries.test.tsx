@@ -41,9 +41,17 @@ describe('createSchemaRenderer import scope boundaries', () => {
 
         return <div>{props.regions.body?.render()}</div>;
       },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     };
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, actionScopeProbeRenderer, dispatchProbeRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, actionScopeProbeRenderer, dispatchProbeRenderer]),
+    );
 
     render(
       <SchemaRenderer
@@ -99,7 +107,15 @@ describe('createSchemaRenderer import scope boundaries', () => {
     const dispatchCaptureRenderer = createDispatchCaptureRenderer((dispatch) => {
       retainedDispatch = dispatch;
     });
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, toggleHostRenderer, scopedHostRenderer, dispatchCaptureRenderer, dispatchProbeRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        pageRenderer,
+        toggleHostRenderer,
+        scopedHostRenderer,
+        dispatchCaptureRenderer,
+        dispatchProbeRenderer,
+      ]),
+    );
 
     render(
       <SchemaRenderer
@@ -156,7 +172,15 @@ describe('createSchemaRenderer import scope boundaries', () => {
   });
 
   it('prefers nested action scopes and component registries over parent providers', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, scopedHostRenderer, namespaceProviderRenderer, componentHandleProviderRenderer, dispatchProbeRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        pageRenderer,
+        scopedHostRenderer,
+        namespaceProviderRenderer,
+        componentHandleProviderRenderer,
+        dispatchProbeRenderer,
+      ]),
+    );
 
     render(
       <SchemaRenderer
@@ -234,7 +258,16 @@ describe('createSchemaRenderer import scope boundaries', () => {
     const dispatchCaptureRenderer = createDispatchCaptureRenderer((dispatch) => {
       retainedDispatch = dispatch;
     });
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([pageRenderer, toggleHostRenderer, scopedHostRenderer, namespaceProviderRenderer, componentHandleProviderRenderer, dispatchCaptureRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        pageRenderer,
+        toggleHostRenderer,
+        scopedHostRenderer,
+        namespaceProviderRenderer,
+        componentHandleProviderRenderer,
+        dispatchCaptureRenderer,
+      ]),
+    );
 
     render(
       <SchemaRenderer

@@ -23,45 +23,64 @@ const FLEX_DIRECTION_LITERALS = ['row', 'column', 'row-reverse', 'column-reverse
 const FLEX_ALIGN_LITERALS = ['start', 'center', 'end', 'stretch', 'baseline'] as const;
 const FLEX_JUSTIFY_LITERALS = ['start', 'center', 'end', 'between', 'around', 'evenly'] as const;
 
-const flexRenderer: RendererBindingInput  = {
+const flexRenderer: RendererBindingInput = {
   type: 'flex',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
   component: FlexRenderer,
-  fields: [
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'direction', kind: 'prop', contract: {
-      displayName: 'Direction',
-      editorType: 'select',
+  slots: {
+    body: { key: 'body', kind: 'region', regionKey: 'body' },
+    direction: {
+      key: 'direction',
+      kind: 'prop',
       shape: { kind: 'union', anyOf: FLEX_DIRECTION_LITERALS.map((v) => ({ kind: 'literal', value: v })) },
-    } },
-    { key: 'wrap', kind: 'prop', valueType: 'boolean', contract: { displayName: 'Wrap', shape: { kind: 'boolean' } } },
-    { key: 'align', kind: 'prop', contract: {
-      displayName: 'Align',
+      authoring: { displayName: 'Direction', editorType: 'select' },
+    },
+    wrap: {
+      key: 'wrap',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+      authoring: { displayName: 'Wrap' },
+    },
+    align: {
+      key: 'align',
+      kind: 'prop',
       shape: { kind: 'union', anyOf: FLEX_ALIGN_LITERALS.map((v) => ({ kind: 'literal', value: v })) },
-    } },
-    { key: 'justify', kind: 'prop', contract: {
-      displayName: 'Justify',
+      authoring: { displayName: 'Align' },
+    },
+    justify: {
+      key: 'justify',
+      kind: 'prop',
       shape: { kind: 'union', anyOf: FLEX_JUSTIFY_LITERALS.map((v) => ({ kind: 'literal', value: v })) },
-    } },
-  ],
+      authoring: { displayName: 'Justify' },
+    },
+  },
 };
 
-const containerRenderer: RendererBindingInput  = {
+const containerRenderer: RendererBindingInput = {
   type: 'container',
   sourcePackage: '@nop-chaos/flux-renderers-basic',
   component: ContainerRenderer,
-  fields: [
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'direction', kind: 'prop', contract: {
-      displayName: 'Direction',
+  slots: {
+    body: { key: 'body', kind: 'region', regionKey: 'body' },
+    direction: {
+      key: 'direction',
+      kind: 'prop',
       shape: { kind: 'union', anyOf: [{ kind: 'literal', value: 'row' }, { kind: 'literal', value: 'column' }] },
-    } },
-    { key: 'align', kind: 'prop', contract: {
-      displayName: 'Align',
+      authoring: { displayName: 'Direction' },
+    },
+    align: {
+      key: 'align',
+      kind: 'prop',
       shape: { kind: 'union', anyOf: ['start', 'center', 'end', 'stretch'].map((v) => ({ kind: 'literal', value: v })) },
-    } },
-    { key: 'wrap', kind: 'prop', valueType: 'boolean', contract: { displayName: 'Wrap', shape: { kind: 'boolean' } } },
-  ],
+      authoring: { displayName: 'Align' },
+    },
+    wrap: {
+      key: 'wrap',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+      authoring: { displayName: 'Wrap' },
+    },
+  },
 };
 
 function makeCompiler() {
@@ -123,8 +142,8 @@ describe('plan 462 — flex direction / align union enforcement (Phase 1 baselin
   it('rejects flex.wrap="yes" (boolean-typed prop received non-boolean)', () => {
     const diagnostics = validate({ type: 'flex', wrap: 'yes', body: [] });
     const valueErrors = diagnostics.filter((d) => d.code === 'invalid-property-value');
-    // Two independent validations fire: the boolean propContract + the
-    // field rule with valueType: 'boolean'. Both are valid; we only
+    // The merged slot carries one shape ({ kind: 'boolean' }) feeding both
+    // the boolean-normalization read and the authored-value validation; we
     // assert that *some* error mentions `wrap` and that at least one fires.
     expect(valueErrors.length).toBeGreaterThanOrEqual(1);
     expect(valueErrors.some((d) => d.message.includes('wrap'))).toBe(true);

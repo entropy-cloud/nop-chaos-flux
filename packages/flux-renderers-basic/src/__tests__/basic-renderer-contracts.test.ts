@@ -1,3 +1,4 @@
+import { resolveDefinitionSlots } from '@nop-chaos/flux-core';
 import { describe, expect, it } from 'vitest';
 import { resolveRendererEventContracts, resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { basicRendererDefinitions } from '../index.js';
@@ -39,17 +40,22 @@ describe('basic renderer static contracts', () => {
   it('registers text tag as a resolved prop field', () => {
     const text = basicRendererDefinitions.find((definition) => definition.type === 'text');
 
-    expect(text?.fields?.map((field) => field.key)).toEqual([
-      'name',
-      'text',
+    // M1b: the declaration carrier is slots + genericSlots (generic keys like
+    // name/label live in genericSlots, appended after slots) — assert the key
+    // SET; the fields-array declaration order no longer exists.
+    expect(
+      resolveDefinitionSlots(text ?? { type: 'text' }).map((field) => field.key).sort(),
+    ).toEqual([
       'body',
-      'tag',
       'copyable',
+      'label',
       'maxLine',
       'maxLineToggle',
-      'label',
-      'required',
+      'name',
       'readOnly',
+      'required',
+      'tag',
+      'text',
     ]);
   });
 });

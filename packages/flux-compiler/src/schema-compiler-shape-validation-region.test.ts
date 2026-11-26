@@ -5,19 +5,30 @@ import { makeCompiler } from './schema-compiler-shape-validation-test-utils.js';
 describe('shape validation region traversal diagnostics', () => {
   it('traverses value-or-region fields during validation', () => {
     const cardRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'card',
-      fields: [
-        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-        { key: 'title', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'title' } },
-      ],
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'title' },
+          regionKey: 'title',
+          valueFallback: true,
+        },
+      },
     };
     const textRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'text',
-      fields: [
-        { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
-      ],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     };
     const compiler = makeCompiler([cardRenderer, textRenderer]);
 
@@ -31,7 +42,15 @@ describe('shape validation region traversal diagnostics', () => {
   it('does not traverse source carriers on allowSource value-or-region fields', () => {
     const renderer: RendererDefinition = {
       type: 'card',
-      fields: [{ key: 'title', kind: 'region', valueFallback: true, regionKey: 'title', allowSource: true }],
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          regionKey: 'title',
+          valueFallback: true,
+          allowSource: true,
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
 
@@ -45,7 +64,14 @@ describe('shape validation region traversal diagnostics', () => {
   it('rejects any $-prefixed param names on direct regions during validation', () => {
     const renderer: RendererDefinition = {
       type: 'card',
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body', params: ['$record'] }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+          params: ['$record'],
+        },
+      },
     };
     const compiler = makeCompiler([renderer, { type: 'text' }]);
 
@@ -63,11 +89,16 @@ describe('shape validation region traversal diagnostics', () => {
 
   it('preserves compile failure cause on owner-facing validation diagnostics', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'text',
-      fields: [
-        { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
-      ],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
 
@@ -90,16 +121,18 @@ describe('shape validation region traversal diagnostics', () => {
 
   it('traverses deep extracted table regions during validation', () => {
     const tableRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'table',
-      fields: [
-        { key: 'columns', kind: 'prop', contract: {
+      slots: {
+        columns: {
+          key: 'columns',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
               kind: 'schema-definition',
               fieldRules: {
-        label: { kind: 'region', regionKey: 'labelRegionKey' },
+                label: { kind: 'region', regionKey: 'labelRegionKey' },
                 buttons: {
                   kind: 'region',
                   regionKey: 'buttonsRegionKey',
@@ -120,16 +153,21 @@ describe('shape validation region traversal diagnostics', () => {
               },
             },
           },
-          displayName: 'Columns',
-        } },
-      ],
+          authoring: { displayName: 'Columns' },
+        },
+      },
     };
     const textRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'text',
-      fields: [
-        { key: 'text', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'text' } },
-      ],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'text' },
+        },
+      },
     };
     const compiler = makeCompiler([tableRenderer, textRenderer]);
 

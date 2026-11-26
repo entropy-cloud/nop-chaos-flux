@@ -65,8 +65,8 @@ describe('schema-definition shape validation (flux-compiler)', () => {
     const ajaxArgsShape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
-        method: { kind: 'prop', valueType: 'string' },
+        url: { kind: 'prop', required: true, shape: { kind: 'string' }, nonEmpty: true },
+        method: { kind: 'prop', shape: { kind: 'string' } },
       },
     };
 
@@ -87,8 +87,8 @@ describe('schema-definition shape validation (flux-compiler)', () => {
     const ajaxArgsShape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
-        method: { kind: 'prop', valueType: 'string' },
+        url: { kind: 'prop', required: true, shape: { kind: 'string' }, nonEmpty: true },
+        method: { kind: 'prop', shape: { kind: 'string' } },
       },
     };
 
@@ -230,17 +230,44 @@ describe('built-in action definition args validation', () => {
   const actionButtonRenderer: RendererDefinition = {
     type: 'button',
     displayName: 'Button',
-    fields: [{ key: 'label', kind: 'prop' }, { key: 'onClick', kind: 'event' }],
+    slots: {
+      onClick: {
+        key: 'onClick',
+        kind: 'event',
+      },
+    },
+    genericSlots: {
+      label: {
+        key: 'label',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   };
   const formRenderer: RendererDefinition = {
     type: 'form',
     displayName: 'Form',
-    fields: [{ key: 'body', kind: 'region' }, { key: 'actions', kind: 'region' }],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+      },
+      actions: {
+        key: 'actions',
+        kind: 'region',
+      },
+    },
   };
   const textRenderer: RendererDefinition = {
     type: 'input-text',
     displayName: 'Input Text',
-    fields: [{ key: 'name', kind: 'prop' }],
+    genericSlots: {
+      name: {
+        key: 'name',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   };
 
   it('rejects openDialog args whose body is not schema-shaped', () => {
@@ -248,7 +275,10 @@ describe('built-in action definition args validation', () => {
 
     const diagnostics = compiler.validate?.({
       type: 'button',
-      onClick: { action: 'openDialog', args: { body: 'not-a-schema', onClose: { action: 'closeSurface' } } },
+      onClick: {
+        action: 'openDialog',
+        args: { body: 'not-a-schema', onClose: { action: 'closeSurface' } },
+      },
     } as never);
 
     expect(diagnostics).toEqual(

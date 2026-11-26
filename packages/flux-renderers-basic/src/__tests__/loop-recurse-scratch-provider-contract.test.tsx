@@ -75,7 +75,6 @@ function StructuralCtxProbeRenderer(_props: RendererComponentProps) {
 const ctxProbeRenderer: RendererBindingInput  = {
   type: 'ctx-probe',
   component: StructuralCtxProbeRenderer,
-  fields: [],
 };
 
 function renderWithProbe(schema: unknown, data: Record<string, unknown>) {

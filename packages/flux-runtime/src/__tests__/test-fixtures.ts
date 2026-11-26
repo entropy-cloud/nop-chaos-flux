@@ -20,7 +20,13 @@ export const textRenderer: RendererDefinition = {
 
 export const pageRenderer: RendererDefinition = {
   type: 'page',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   validationDefaults: {
     collectDescendantValidation: true,
   },
@@ -28,15 +34,31 @@ export const pageRenderer: RendererDefinition = {
 
 export const cardRenderer: RendererDefinition = {
   type: 'card',
-  fields: [
-    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-  ],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'region',
+      regionKey: 'title',
+      valueFallback: true,
+    },
+  },
 };
 
 export const actionButtonRenderer: RendererDefinition = {
   type: 'action-button',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 export const importHostRenderer: RendererDefinition = {
@@ -45,10 +67,18 @@ export const importHostRenderer: RendererDefinition = {
 
 export const formRenderer: RendererDefinition = {
   type: 'form',
-  fields: [
-    { key: 'body', kind: 'region', regionKey: 'body' },
-    { key: 'actions', kind: 'region', regionKey: 'actions' },
-  ],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+    actions: {
+      key: 'actions',
+      kind: 'region',
+      regionKey: 'actions',
+    },
+  },
   scopePolicy: 'form',
   validation: {
     kind: 'container',

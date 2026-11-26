@@ -56,7 +56,7 @@ describe('schema-definition shape matching', () => {
     const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
+        url: { kind: 'prop', required: true, shape: { kind: 'string' }, nonEmpty: true },
         method: { kind: 'prop' },
       },
     };
@@ -164,8 +164,8 @@ describe('slot kind vocabulary (SlotKind 7 / SchemaDefRuleKind nested)', () => {
     const shape: SchemaDefinitionShape = {
       kind: 'schema-definition',
       fieldRules: {
-        url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
-        data: { kind: 'prop', valueType: 'object' },
+        url: { kind: 'prop', required: true, shape: { kind: 'string' }, nonEmpty: true },
+        data: { kind: 'prop', shape: { kind: 'object', fields: {} } },
       },
     };
 

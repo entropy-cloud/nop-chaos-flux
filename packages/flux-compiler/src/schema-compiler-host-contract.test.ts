@@ -46,16 +46,29 @@ const automaticHostContract: RendererHostContract = {
 
 const automaticHostOwnerRenderer: RendererDefinition = {
   type: 'designer-page',
-  fields: [
-    { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-  ],
+  slots: {
+    toolbar: {
+      key: 'toolbar',
+      kind: 'region',
+      regionKey: 'toolbar',
+    },
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   hostContract: automaticHostContract,
 };
 
 const automaticHostButtonRenderer: RendererDefinition = {
   type: 'toolbar-button',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 describe('automatic host contract validation from renderer definitions', () => {
@@ -68,7 +81,13 @@ describe('automatic host contract validation from renderer definitions', () => {
           onClick: { action: 'designer:unknownMethod' },
         },
       },
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(automaticHostOwnerRenderer, () => null), bindComponent(automaticHostButtonRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([
+          bindComponent(automaticHostOwnerRenderer, () => null),
+          bindComponent(automaticHostButtonRenderer, () => null),
+        ]),
+      ),
     });
 
     expect(diagnostics).toEqual([

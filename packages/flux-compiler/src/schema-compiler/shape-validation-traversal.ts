@@ -1,4 +1,4 @@
-import type { BaseSchema, RendererCapabilityContract, RendererDefinition } from '@nop-chaos/flux-core';
+import type { BaseSchema, CapabilityContract, RendererDefinition } from '@nop-chaos/flux-core';
 import { schemaPathToJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 import {
   createHostActionValidationContext,
@@ -15,7 +15,7 @@ export interface ValidationTraversalState {
 
 export interface ComponentTargetContractResolution {
   rendererType: string;
-  componentCapabilityContracts: readonly RendererCapabilityContract[];
+  componentCapabilityContracts: readonly CapabilityContract[];
 }
 
 function collectComponentTargets(

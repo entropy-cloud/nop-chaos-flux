@@ -7,10 +7,12 @@ import { validateValueShape } from './schema-compiler/flux-value-shape-validatio
 describe('shape validation finite prop and value-shape diagnostics', () => {
   it('reports invalid finite prop values from propContracts', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'button',
-      fields: [
-        { key: 'variant', kind: 'prop', contract: {
+      slots: {
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -18,9 +20,9 @@ describe('shape validation finite prop and value-shape diagnostics', () => {
               { kind: 'literal', value: 'outline' },
             ],
           },
-          displayName: 'Variant',
-        } },
-      ],
+          authoring: { displayName: 'Variant' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
 
@@ -70,10 +72,12 @@ describe('shape validation finite prop and value-shape diagnostics', () => {
 
   it('accepts valid finite prop values from propContracts', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'button',
-      fields: [
-        { key: 'variant', kind: 'prop', contract: {
+      slots: {
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -81,9 +85,9 @@ describe('shape validation finite prop and value-shape diagnostics', () => {
               { kind: 'literal', value: 'outline' },
             ],
           },
-          displayName: 'Variant',
-        } },
-      ],
+          authoring: { displayName: 'Variant' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
 
@@ -92,17 +96,19 @@ describe('shape validation finite prop and value-shape diagnostics', () => {
 
   it('skips dynamic prop values during compile-time finite-value validation', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'button',
-      fields: [
-        { key: 'variant', kind: 'prop', contract: {
+      slots: {
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [{ kind: 'literal', value: 'default' }],
           },
-          displayName: 'Variant',
-        } },
-      ],
+          authoring: { displayName: 'Variant' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
 

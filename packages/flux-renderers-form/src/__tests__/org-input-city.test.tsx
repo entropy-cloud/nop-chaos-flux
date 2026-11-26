@@ -121,7 +121,7 @@ describe('input-city region-load-more (plan 859 Phase 1)', () => {
 
 describe('input-city definition contract face (plan 506 closure r2)', () => {
   it('narrowed accepted keys exclude the four OrgSelect-only fields', () => {
-    const accepted = (inputCityRendererDefinition.fields ?? []).map((rule) => rule.key as string);
+    const accepted = Object.keys(inputCityRendererDefinition.slots ?? {});
     for (const key of ['sourceSearch', 'multiple', 'searchable', 'searchMergeMode']) {
       expect(accepted).not.toContain(key);
     }

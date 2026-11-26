@@ -170,10 +170,10 @@ describe('createRendererRuntime', () => {
         path: '$',
         renderer: {
           ...registry.get('text')!,
-          fields: [
-            ...(registry.get('text')!.fields ?? []),
-            { key: 'disabled', kind: 'prop', valueType: 'boolean' },
-          ],
+          slots: {
+            ...(registry.get('text')!.slots ?? {}),
+            disabled: { key: 'disabled', kind: 'prop', shape: { kind: 'boolean' } },
+          },
         },
       },
     );

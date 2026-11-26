@@ -28,7 +28,7 @@ afterEach(() => {
 /**
  * FIND-01 (2026-08-11, plan 2026-08-11-0008-1): capture harness that observes
  * `onApproval` dispatch through the REAL compiled pipeline — a registered
- * ActionScope provider (schema → `RendererDefinition.fields` → `eventPlans` →
+ * ActionScope provider (schema → `RendererDefinition.slots` → `eventPlans` →
  * `props.events.onApproval` → runtime dispatch → provider.invoke). No
  * `{ ...props.events, onApproval: spy }` injection: the tests below only
  * declare `onApproval` in the schema and observe the dispatch side.
@@ -95,7 +95,7 @@ const SchemaRenderer = createAiSchemaRenderer();
 // ============================================================================
 // multi-audit FIND-01 (plan 2026-08-11-0008-1): `onApproval` was declared in
 // the schemas + consumed by the renderers but NEVER registered in
-// `RendererDefinition.fields` — `classifyField` put it into `kind:'prop'`, so
+// `RendererDefinition.slots`（迁移前 fields）— `classifyField` put it into `kind:'prop'`, so
 // `props.events.onApproval` was permanently `undefined`. The P2-4 regression
 // test masked this by injecting the handler into `props.events` via a spy
 // wrapper (fake-green: the test schema did not even contain `onApproval`).

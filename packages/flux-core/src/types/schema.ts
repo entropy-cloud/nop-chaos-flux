@@ -1,8 +1,4 @@
-import type {
-  ActionSchema,
-  ActionShapeFields,
-  CompiledActionProgram,
-} from './actions.js';
+import type { ActionSchema, ActionShapeFields, CompiledActionProgram } from './actions.js';
 import type {
   CompileSymbolTable,
   CompiledRuntimeValue,
@@ -12,12 +8,7 @@ import type {
 import type { SchemaCompileDiagnosticsOptions } from './schema-diagnostics-types.js';
 import type { ValueShape } from '../value-shape.js';
 import type { MetaKey } from '../constants.js';
-import type {
-  SchemaObject,
-  SchemaPath,
-  SchemaValue,
-  XuiImportSpec,
-} from './schema-base-types.js';
+import type { SchemaObject, SchemaPath, SchemaValue, XuiImportSpec } from './schema-base-types.js';
 
 export type {
   ApiSchema,
@@ -53,7 +44,7 @@ export type ScopePolicy = 'inherit' | 'form';
 /**
  * Top-level slot kind vocabulary (7 kinds).
  *
- * Used by top-level renderer `fields` (`SchemaFieldRule[]`). Nested
+ * Used by the compiler's classified working form ({@link SlotRule}). Nested
  * `fieldRules` use the {@link SchemaDefRuleKind} subset-plus-extension
  * ({@link SchemaDefRule}).
  *
@@ -70,14 +61,7 @@ export type ScopePolicy = 'inherit' | 'form';
  * - `literal` is nested-only (`SchemaDefRuleKind`): value preserved verbatim
  *   without expression evaluation.
  */
-export type SlotKind =
-  | 'prop'
-  | 'meta'
-  | 'region'
-  | 'event'
-  | 'reaction'
-  | 'schema-def'
-  | 'raw';
+export type SlotKind = 'prop' | 'meta' | 'region' | 'event' | 'reaction' | 'schema-def' | 'raw';
 
 /**
  * Nested `fieldRules` kind vocabulary: the top-level slots minus `meta`,
@@ -177,28 +161,47 @@ export interface BoundFieldSchemaBase extends BaseSchema {
 }
 
 /**
- * Top-level renderer `fields` entry. Kind vocabulary: {@link SlotKind}.
- * (The Slot/SchemaDefRule discriminated-union form migration is M1b; the
- * structural members stay as-is in M1a.)
+ * Compiler working rule form (M1b Phase 3): the classified per-key rule the
+ * compiler and validation read after slot normalization. Kind vocabulary is
+ * the union of the top-level {@link SlotKind} and the nested-only members
+ * (`literal`/`action`); top-level classification never produces
+ * `literal`/`action`, nested entries never produce `meta` — each surface is
+ * constrained by its declaration type ({@link Slot} / {@link SchemaDefRule}).
  */
-export interface SchemaFieldRule {
+export type SlotRuleKind = SlotKind | 'literal' | 'action';
+
+/**
+ * Compiler working rule (per-key classified form). This is NOT a declaration
+ * surface: top-level declarations are `Slot` records (`slots` / `genericSlots`),
+ * nested `fieldRules` entries are {@link SchemaDefRule}. The compiler
+ * normalizes slots into this form to keep one structural reader face.
+ */
+export interface SlotRule {
   /**
-   * Field key. Required in top-level `fields` array form; in nested
-   * `fieldRules` record form the record key provides it and `key` may be
-   * omitted (when present it must equal the record key).
+   * Field key. In nested `fieldRules` record form the record key provides it
+   * and `key` may be omitted (when present it must equal the record key).
    */
   key?: string;
-  kind: SlotKind;
+  kind: SlotRuleKind;
   /**
-   * Value shape constraint. Top-level boolean fields use `'boolean'` for
-   * literal normalization; nested `fieldRules` may declare the broader
-   * union. Expression strings (`${...}`) are exempt at validation time.
+   * Value shape constraint. Top-level boolean fields use `'boolean'` (or a
+   * boolean-containing union) for literal normalization; nested `fieldRules`
+   * may declare the broader union. Expression strings (`${...}`) are exempt
+   * at validation time. Never feeds the contract views (those read slot
+   * `shape`/`authoring` directly through the prop-contract resolvers).
    */
-  valueType?: 'boolean' | 'string' | 'number' | 'object' | 'array';
+  shape?: ValueShape;
+  /**
+   * Slot-carried boolean-normalization signal (see {@link Slot} prop variant
+   * `booleanLike`); the compiler's boolean literal gate reads this member
+   * together with `shape.kind === 'boolean'` — never a union scan, which
+   * would over-fire on plain boolean|string props (dialog `confirm`).
+   */
+  booleanLike?: boolean;
   /**
    * Compiled-key carrier with dual semantics (resolved by context):
-   * - top-level `fields`: the region key under which the extracted subtree
-   *   is registered (`renderer` reads `props.regions[regionKey]`);
+   * - top-level region slots: the region key under which the extracted
+   *   subtree is registered (renderer reads `props.regions[regionKey]`);
    * - nested `fieldRules`: the compiled key written into the item that
    *   receives the region key string (renderer reads `item.<regionKey>`
    *   e.g. `item.titleRegionKey`).
@@ -219,7 +222,7 @@ export interface SchemaFieldRule {
   sourceKey?: string;
   /** Field is required (missing value is reported) — nested validation. */
   required?: boolean;
-  /** String must be non-empty (combined with `valueType: 'string'`). */
+  /** String must be non-empty (combined with a string shape). */
   nonEmpty?: boolean;
   /**
    * Region rule that also accepts plain (non-schema) values — the former
@@ -259,44 +262,66 @@ export interface SchemaFieldRule {
    * compilation semantics, such as props that contain nested template schemas.
    */
   compile?: FieldCompileFn;
-  /**
-   * Inline value-shape + tooling contract (RM-3, plan 605): the single-entry
-   * alternative to declaring the same prop a second time in the renderer's
-   * `propContracts`. Only meaningful for `kind: 'prop'` entries. Read through
-   * `resolveRendererPropContracts`; never materialized into `TemplateNode`.
-   * `kind: 'event'` entries (RM-5, plan 607) carry the event-form carrier
-   * `RendererEventFieldContract` (displayName/description/payload, no shape),
-   * read through `resolveRendererEventContracts`.
-   */
-  contract?:
-    | import('./renderer-definition-types.js').RendererFieldContract
-    | import('./renderer-definition-types.js').RendererEventFieldContract;
 }
 
 /**
- * Nested `fieldRules` entry: same structural members as {@link SchemaFieldRule}
+ * Nested `fieldRules` entry: same structural members as {@link SlotRule}
  * with the nested-only kind vocabulary {@link SchemaDefRuleKind} (`literal`
  * verbatim preservation, `action` event synonym; no `meta`).
  */
-export type SchemaDefRule = Omit<SchemaFieldRule, 'kind'> & { kind: SchemaDefRuleKind };
+export type SchemaDefRule = Omit<SlotRule, 'kind'> & { kind: SchemaDefRuleKind };
 
 /**
- * Tooling metadata carried by a slot alongside its shape (M1a spike snapshot
- * of the current inline `contract` minus `shape`; the full contract/authoring
- * convergence is M1b).
+ * Tooling metadata carried by a slot alongside its shape (the former inline
+ * `contract` minus `shape` — the contract/authoring convergence landed with
+ * M1b). `required` is NOT an authoring member: the top-level required axis
+ * lives on `Slot.prop.required` (compile-time missing-property diagnostic +
+ * tooling surface); nested `SchemaDefRule.required` is the separate nested
+ * validation axis.
  */
 export interface SlotAuthoring {
   displayName?: string;
   description?: string;
   editorType?: string;
   defaultValue?: unknown;
-  required?: boolean;
+}
+
+/**
+ * Shared prop-contract fragment (M1b Phase 2): the `{ shape, authoring }`
+ * pair that shared contract constant families export after the `contract:`
+ * envelope split. Prop slot literals consume them by spread —
+ * `foo: { key: 'foo', kind: 'prop', ...sharedContracts.foo }` — keeping one
+ * source object per shared contract. `shape` is required so the spread
+ * satisfies `Slot` (prop variant) without casts.
+ */
+export interface SlotContractPair {
+  shape: ValueShape;
+  authoring?: SlotAuthoring;
+}
+
+/**
+ * Shared event-contract fragment (M1b Phase 2): the `{ payload, authoring }`
+ * pair for `kind: 'event'` slot spreads. `payload` is optional, matching the
+ * event slot member.
+ */
+export interface SlotEventPair {
+  payload?: ValueShape;
+  authoring?: SlotAuthoring;
 }
 
 /**
  * Top-level slot declaration — the roadmap §2.2 target form (M1a Phase 5
  * spike). Seven discriminated kinds; `value-or-region` is absorbed by
  * `region.allowSource` and `ignored` renamed `raw` (roadmap §2.2 r4).
+ *
+ * Dual-form carrier (M1b Goals, duplicate-key adjudication): when a legacy
+ * `fields` array declared the same key twice — once as a carrier kind
+ * (`region`/`reaction`/`raw`/`meta`, find-first wins compilation) and once
+ * as a `prop` entry carrying an inline contract — the merged slot keeps the
+ * carrier compile kind and uploads the prop contract as `shape` + `authoring`
+ * on the carrier variant (alternate prop-form contract metadata). The compile
+ * kind is unchanged; the derived prop view (`resolveRendererPropContracts`)
+ * still includes the key so tooling does not lose the editable field.
  *
  * Compiler consumption of this form (fields → slots migration) is M1b; this
  * type is the spike's Record-completeness probe surface and M1b's target.
@@ -310,6 +335,26 @@ export type Slot =
       compile?: FieldCompileFn;
       authoring?: SlotAuthoring;
       /**
+       * Required-axis member (M1b Phase 3 落位定案): compile-time
+       * missing-property diagnostic + tooling surface (the former
+       * former inline contract envelope's `required`). Deliberately NOT on
+       * `SlotAuthoring` — one axis, one member; nested validation required
+       * stays on `SchemaDefRule.required`.
+       */
+      required?: boolean;
+      /**
+       * Legacy `valueType: 'boolean'` carrier (M1b Phase 5 correction):
+       * conflict-migrated sites whose contract shape is a wider union (e.g.
+       * form `static`'s `union { boolean, string }`) lost the boolean signal
+       * when `valueType` was deleted — a shape-derived criterion cannot
+       * distinguish them from plain boolean|string props (dialog `confirm`)
+       * that were never boolean-normalized. Declare `booleanLike: true` on
+       * exactly those slots to keep the top-level boolean normalization +
+       * authored-boolean diagnostic firing. Pure `{ kind: 'boolean' }` shapes
+       * do not need it.
+       */
+      booleanLike?: boolean;
+      /**
        * Spike discoveries (M1a Phase 5): the roadmap §2.2 sketch omitted the
        * lazy-eval region params and the source-prop channel members that real
        * declarations carry — `loop.itemData`/`recurse.itemData` declare
@@ -321,7 +366,7 @@ export type Slot =
       allowSource?: boolean;
       sourceStateKey?: string;
     }
-  | { key: string; kind: 'meta' }
+  | { key: string; kind: 'meta'; shape?: ValueShape; authoring?: SlotAuthoring }
   | {
       key: string;
       kind: 'region';
@@ -333,9 +378,11 @@ export type Slot =
       valueFallback?: boolean;
       allowSource?: boolean;
       sourceStateKey?: string;
+      shape?: ValueShape;
+      authoring?: SlotAuthoring;
     }
   | { key: string; kind: 'event'; payload?: ValueShape; authoring?: SlotAuthoring }
-  | { key: string; kind: 'reaction' }
+  | { key: string; kind: 'reaction'; shape?: ValueShape; authoring?: SlotAuthoring }
   | {
       key: string;
       kind: 'schema-def';
@@ -344,7 +391,7 @@ export type Slot =
       regionKey?: string;
       regionKeySuffix?: string;
     }
-  | { key: string; kind: 'raw' };
+  | { key: string; kind: 'raw'; shape?: ValueShape; authoring?: SlotAuthoring };
 
 /**
  * Named (non-index-signature) keys of T. `SchemaObject` declares
@@ -353,7 +400,7 @@ export type Slot =
  * §2.5 `SlotKey` formula (validated by the M1a Phase 5 spike) only bites when
  * both sides strip the index signature first.
  */
-type NamedSchemaKeys<T> = {
+export type NamedSchemaKeys<T> = {
   [K in keyof T as string extends K ? never : number extends K ? never : K]: unknown;
 };
 
@@ -386,7 +433,6 @@ export interface FieldCompileContext {
 }
 
 export type FieldCompileFn = (value: unknown, context: FieldCompileContext) => unknown;
-
 
 export interface BaseDataSourceSchema extends BaseSchema {
   type: 'data-source';

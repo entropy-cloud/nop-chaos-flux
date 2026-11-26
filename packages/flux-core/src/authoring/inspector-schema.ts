@@ -16,7 +16,7 @@
  *   `number`→`input-number`、`string`→`input`、`object`/`array`/`record`→`json`、其余→只读展示。
  * - **混合 union**（如 `number | 'sm' | 'md'`）：select 附自由输入降级为 `input` +
  *   shape 校验提示（description 追加），不静默截断选项。
- * - **region/event 分流**：`options.fieldRules`（来自 `definition.fields`）中
+ * - **region/event 分流**：`options.fieldRules`（来自 `definition.slots` 归一视图）中
  *   `kind: 'region'` 键从属性面板剔除（region 属结构树子树编辑）；`kind: 'event' | 'reaction'`
  *   键与 `contract.events` 一并路由到事件面板位（form 根 `xui:events` 只读清单，
  *   S2 只读 + S3 可视化编排）——propContracts 纪律在生成器侧强制执行，零泄漏。
@@ -29,7 +29,7 @@
 
 import type { LiteralShape, UnionShape, ValueShape } from '../value-shape.js';
 import type { ResolvedAuthoringContract } from '../types/renderer-authoring-contract.js';
-import type { BaseSchema, SchemaFieldRule, SchemaInput } from '../types/schema.js';
+import type { BaseSchema, SlotRule, SchemaInput } from '../types/schema.js';
 
 /**
  * 自定义控件适配位（S3 formula 编辑器挂点，S1 §8.1/§11.2）。
@@ -44,10 +44,10 @@ export interface InspectorBuildOptions {
   /** editorType 覆盖位：键为 `editorType` 字符串（如 `'expression'`）。 */
   controlAdapters?: Readonly<Record<string, InspectorControlAdapter>>;
   /**
-   * `definition.fields` 规则（region/event 分流信息载体，S1 §8.1）。
+   * `definition.slots` 归一规则（region/event 分流信息载体，S1 §8.1）。
    * host（session 消费层）持有 definition，经此传入。
    */
-  fieldRules?: readonly SchemaFieldRule[];
+  fieldRules?: readonly SlotRule[];
 }
 
 /** form 根事件面板位（只读清单）。 */

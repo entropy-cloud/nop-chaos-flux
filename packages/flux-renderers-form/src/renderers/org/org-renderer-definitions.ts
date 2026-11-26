@@ -1,5 +1,5 @@
-import type { RendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
-import { formFieldContractRules } from '../../field-utils.js';
+import type { RendererDefinition, Slot } from '@nop-chaos/flux-core';
+import { formFieldContractSlots, formFieldContractGenericSlots } from '../../field-utils.js';
 import { createFieldValidation, validateInputFieldSchema } from '../input.js';
 import { orgSelectSpecificContracts } from '../input-contracts.js';
 import { UserSelectRenderer } from './user-select-renderer.js';
@@ -14,26 +14,72 @@ import type { RendererBinding } from '@nop-chaos/flux-react';
  * Sibling definitions module (form-atoms precedent) so `renderers/input.tsx`
  * stays under the 700-line ceiling.
  */
-const orgFieldRules: SchemaFieldRule[] = [
-  { key: 'options', kind: 'prop' },
-  { key: 'sourceChildren', kind: 'prop', contract: orgSelectSpecificContracts.sourceChildren },
-  { key: 'sourceSearch', kind: 'prop', contract: orgSelectSpecificContracts.sourceSearch },
-  { key: 'sourceResolve', kind: 'prop', contract: orgSelectSpecificContracts.sourceResolve },
-  { key: 'multiple', kind: 'prop', valueType: 'boolean', contract: orgSelectSpecificContracts.multiple },
-  { key: 'searchable', kind: 'prop', valueType: 'boolean', contract: orgSelectSpecificContracts.searchable },
-  { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-  { key: 'searchMergeMode', kind: 'prop', contract: orgSelectSpecificContracts.searchMergeMode },
-  { key: 'selectableTypes', kind: 'prop', contract: orgSelectSpecificContracts.selectableTypes },
-  { key: 'pageSize', kind: 'prop', valueType: 'number', contract: orgSelectSpecificContracts.pageSize },
-  { key: 'extraParams', kind: 'prop', contract: orgSelectSpecificContracts.extraParams },
-];
+const orgFieldRules: Record<string, Slot> = {
+  options: {
+    key: 'options',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  sourceChildren: {
+    key: 'sourceChildren',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.sourceChildren,
+  },
+  sourceSearch: {
+    key: 'sourceSearch',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.sourceSearch,
+  },
+  sourceResolve: {
+    key: 'sourceResolve',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.sourceResolve,
+  },
+  multiple: {
+    key: 'multiple',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.multiple,
+  },
+  searchable: {
+    key: 'searchable',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.searchable,
+  },
+  clearable: {
+    key: 'clearable',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  searchMergeMode: {
+    key: 'searchMergeMode',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.searchMergeMode,
+  },
+  selectableTypes: {
+    key: 'selectableTypes',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.selectableTypes,
+  },
+  pageSize: {
+    key: 'pageSize',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.pageSize,
+  },
+  extraParams: {
+    key: 'extraParams',
+    kind: 'prop',
+    ...orgSelectSpecificContracts.extraParams,
+  },
+};
 
 // input-city (plan 506 closure r2 Major-2): the accepted-schema-keys face
 // must match the narrowed type — the four OrgSelect-only keys are dropped so
 // leftover props (e.g. after switching type from user-select) get unknown-
 // property diagnostics instead of silently no-oping.
-const inputCityFieldRules: SchemaFieldRule[] = orgFieldRules.filter(
-  (rule) => rule.key != null && !['sourceSearch', 'multiple', 'searchable', 'searchMergeMode'].includes(rule.key),
+const inputCityFieldRules: Record<string, Slot> = Object.fromEntries(
+  Object.entries(orgFieldRules).filter(
+    ([key]) => !['sourceSearch', 'multiple', 'searchable', 'searchMergeMode'].includes(key),
+  ),
 );
 
 const orgSelectCapabilityContracts = [
@@ -59,29 +105,50 @@ const orgSelectCapabilityContracts = [
   },
 ] as const;
 
-export const orgSelectRendererBindings: RendererBinding[] = [  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'user-select',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [...formFieldContractRules, ...orgFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: orgSelectCapabilityContracts,
-    wrap: true,
-      }, UserSelectRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'department-select',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [...formFieldContractRules, ...orgFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: orgSelectCapabilityContracts,
-    wrap: true,
-      }, DepartmentSelectRenderer),
+export const orgSelectRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'user-select',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        ...orgFieldRules,
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldContractGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: orgSelectCapabilityContracts,
+      wrap: true,
+    },
+    UserSelectRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'department-select',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        ...orgFieldRules,
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldContractGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: orgSelectCapabilityContracts,
+      wrap: true,
+    },
+    DepartmentSelectRenderer,
+  ),
 ];
 
-export const orgSelectRendererDefinitions: RendererDefinition[] = orgSelectRendererBindings.map((binding) => binding.definition);
+export const orgSelectRendererDefinitions: RendererDefinition[] = orgSelectRendererBindings.map(
+  (binding) => binding.definition,
+);
 
 /**
  * Missing-components L2.2 (plan 506): input-city — region cascade picker on
@@ -89,14 +156,23 @@ export const orgSelectRendererDefinitions: RendererDefinition[] = orgSelectRende
  * default; orgDepth = province 0 / city 1 / district 2).
  */
 export const inputCityRendererDefinition: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'input-city',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   validation: createFieldValidation(),
   schemaValidator: validateInputFieldSchema,
   componentCapabilityContracts: orgSelectCapabilityContracts,
-  fields: [...formFieldContractRules, ...inputCityFieldRules],
+  slots: {
+    ...formFieldContractSlots,
+    ...inputCityFieldRules,
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldContractGenericSlots,
+  },
   wrap: true,
-  };
+};
 
-export const inputCityRendererBinding: RendererBinding = bindComponent(inputCityRendererDefinition, InputCityRenderer);
+export const inputCityRendererBinding: RendererBinding = bindComponent(
+  inputCityRendererDefinition,
+  InputCityRenderer,
+);

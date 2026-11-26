@@ -2,7 +2,13 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, RenderNodes, installBindings, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  RenderNodes,
+  installBindings,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
@@ -25,10 +31,19 @@ const textWithBody: RendererBindingInput = {
   component: (props: any) => (
     <span data-testid="edge-text">{String(props.props.body ?? props.props.text ?? '')}</span>
   ),
-  fields: [
-    { key: 'text', kind: 'prop', allowSource: true },
-    { key: 'body', kind: 'prop' },
-  ],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      allowSource: true,
+    },
+    body: {
+      key: 'body',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
   staticCapable: true,
 };
 
@@ -98,7 +113,9 @@ const TEST_DOC: GraphDocument = {
 
 describe('Edge label expression rendering', () => {
   it('resolves ${condition} from edge data via RenderNodes + bindings', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textWithBody, ...flowDesignerRendererBindings]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([textWithBody, ...flowDesignerRendererBindings]),
+    );
 
     render(
       <SchemaRenderer
@@ -109,11 +126,14 @@ describe('Edge label expression rendering', () => {
       />,
     );
 
-    await waitFor(() => {
-      const designerPage = screen.queryByTestId('designer-page-root')
-        ?? document.querySelector('[data-runtime-id]');
-      expect(designerPage).toBeTruthy();
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        const designerPage =
+          screen.queryByTestId('designer-page-root') ?? document.querySelector('[data-runtime-id]');
+        expect(designerPage).toBeTruthy();
+      },
+      { timeout: 3000 },
+    );
   });
 
   it('compiles edgeType.body schema and resolves expression in fragment scope', async () => {
@@ -204,7 +224,9 @@ describe('Edge label expression rendering', () => {
 
 describe('Node body expression rendering', () => {
   it('preserves nested schema expressions inside designer-page config during compile', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([textWithBody, ...flowDesignerRendererBindings]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([textWithBody, ...flowDesignerRendererBindings]),
+    );
 
     render(
       <SchemaRenderer
@@ -215,11 +237,14 @@ describe('Node body expression rendering', () => {
       />,
     );
 
-    await waitFor(() => {
-      const designerPage = screen.queryByTestId('designer-page-root')
-        ?? document.querySelector('[data-runtime-id]');
-      expect(designerPage).toBeTruthy();
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        const designerPage =
+          screen.queryByTestId('designer-page-root') ?? document.querySelector('[data-runtime-id]');
+        expect(designerPage).toBeTruthy();
+      },
+      { timeout: 3000 },
+    );
 
     const normalized = normalizeConfig(TEST_CONFIG);
     const nodeType = normalized.nodeTypes.get('start');
@@ -230,7 +255,10 @@ describe('Node body expression rendering', () => {
   });
 
   it('treats source-provided config as pass-through and does not recursively compile runtime leaves', async () => {
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([textWithBody, ...flowDesignerRendererBindings]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([textWithBody, ...flowDesignerRendererBindings]),
+    );
     const runtime = createRendererRuntime({
       registry,
       env: createRendererEnv(),
@@ -276,7 +304,12 @@ describe('Node body expression rendering', () => {
 
     const nodeRenderData = {
       config: { trigger: 'register' },
-      node: { id: 'node-1', type: 'start', label: '开始', data: { label: '开始', config: { trigger: 'register' } } },
+      node: {
+        id: 'node-1',
+        type: 'start',
+        label: '开始',
+        data: { label: '开始', config: { trigger: 'register' } },
+      },
       data: { label: '开始', config: { trigger: 'register' } },
       label: '开始',
       trigger: 'register',

@@ -16,10 +16,13 @@ const PRESERVE_LITERAL_MARKER = '__nopPreserveLiteral';
  * schema-definition pipeline lands in compileSingleNode.
  */
 const dropdownFixtureDefinition: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'dropdown-fixture',
   displayName: 'Dropdown Fixture',
-  fields: [{ key: 'items', kind: 'prop', contract: {
+  slots: {
+    items: {
+      key: 'items',
+      kind: 'prop',
       shape: {
         kind: 'array',
         item: {
@@ -33,21 +36,29 @@ const dropdownFixtureDefinition: RendererDefinition = {
           },
         },
       },
-      displayName: 'Items',
-      description: 'Menu item collection with action/onClick event fields.',
-    } }],
+      authoring: {
+        displayName: 'Items',
+        description: 'Menu item collection with action/onClick event fields.',
+      },
+    },
+  },
 };
 
 function compileDropdownNode(items: unknown[]) {
-  const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(dropdownFixtureDefinition, () => null)]));
-  const compiler = createSchemaCompiler({ registry });
-  return compiler.compileNode(
-    { type: 'dropdown-fixture', items } as never,
-    { path: '$', renderer: dropdownFixtureDefinition },
+  const registry = installBindings(
+    createRendererRegistry(),
+    toRendererBindings([bindComponent(dropdownFixtureDefinition, () => null)]),
   );
+  const compiler = createSchemaCompiler({ registry });
+  return compiler.compileNode({ type: 'dropdown-fixture', items } as never, {
+    path: '$',
+    renderer: dropdownFixtureDefinition,
+  });
 }
 
-function compiledItems(node: ReturnType<typeof compileDropdownNode>): Array<Record<string, unknown>> {
+function compiledItems(
+  node: ReturnType<typeof compileDropdownNode>,
+): Array<Record<string, unknown>> {
   const propsRuntime = node.propsProgram.node as { kind: string; value?: { items?: unknown } };
   expect(propsRuntime.kind).toBe('static-node');
   const items = propsRuntime.value?.items;
@@ -111,7 +122,8 @@ describe('schema-definition compile pipeline (red-line)', () => {
     const propsRuntime = node.propsProgram.node as { kind: string };
     expect(propsRuntime.kind).toBe('object-node');
 
-    const itemsEntry = (node.propsProgram.node as { entries: Record<string, unknown> }).entries.items;
+    const itemsEntry = (node.propsProgram.node as { entries: Record<string, unknown> }).entries
+      .items;
     const itemsNode = itemsEntry as { kind: string; items: unknown[] };
     expect(itemsNode.kind).toBe('array-node');
 
@@ -123,7 +135,10 @@ describe('schema-definition compile pipeline (red-line)', () => {
 
     // event field: static-node carrying the RAW action template — never
     // expression-evaluated (${row.title} must survive compilation).
-    const actionNode = itemNode.entries.action as { kind: 'static-node'; value: Record<string, unknown> };
+    const actionNode = itemNode.entries.action as {
+      kind: 'static-node';
+      value: Record<string, unknown>;
+    };
     expect(actionNode.kind).toBe('static-node');
     expect(actionNode.value.action).toBe('openDialog');
     expect(
@@ -137,7 +152,10 @@ describe('schema-definition compile region extraction branch', () => {
     unknownPropPolicy: 'closed',
     type: 'region-fixture',
     displayName: 'Region Fixture',
-    fields: [{ key: 'items', kind: 'prop', contract: {
+    slots: {
+      items: {
+        key: 'items',
+        kind: 'prop',
         shape: {
           kind: 'array',
           item: {
@@ -149,8 +167,9 @@ describe('schema-definition compile region extraction branch', () => {
             },
           },
         },
-        displayName: 'Items',
-      } }],
+        authoring: { displayName: 'Items' },
+      },
+    },
   };
 
   it('extracts region/schema-array fields into node regions (replaces field with region key)', () => {
@@ -159,12 +178,24 @@ describe('schema-definition compile region extraction branch', () => {
       {
         type: 'text',
         displayName: 'Text',
-        fields: [{ key: 'text', kind: 'prop' }],
+        slots: {
+          text: {
+            key: 'text',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+        },
       },
       {
         type: 'button',
         displayName: 'Button',
-        fields: [{ key: 'label', kind: 'prop' }],
+        genericSlots: {
+          label: {
+            key: 'label',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+        },
       },
     ]);
     const compiler = createSchemaCompiler({ registry });
@@ -195,7 +226,17 @@ describe('schema-definition compile region extraction branch', () => {
   it('keeps non-schema values untouched in region fields (no extraction, no crash)', () => {
     const registry = createRendererRegistry([
       regionFixtureDefinition,
-      { type: 'text', displayName: 'Text', fields: [{ key: 'text', kind: 'prop' }] },
+      {
+        type: 'text',
+        displayName: 'Text',
+        slots: {
+          text: {
+            key: 'text',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+        },
+      },
     ]);
     const compiler = createSchemaCompiler({ registry });
     const node = compiler.compileNode(
@@ -240,16 +281,20 @@ describe('schema-definition actionValue compile branch', () => {
     unknownPropPolicy: 'closed',
     type: 'action-value-fixture',
     displayName: 'Action Value Fixture',
-    fields: [
-      { key: 'searchSource', kind: 'prop', contract: {
+    slots: {
+      searchSource: {
+        key: 'searchSource',
+        kind: 'prop',
         shape: {
           kind: 'schema-definition',
           fieldRules: {},
           actionValue: true,
         },
-        displayName: 'Search Source',
-      } },
-      { key: 'validate', kind: 'prop', contract: {
+        authoring: { displayName: 'Search Source' },
+      },
+      validate: {
+        key: 'validate',
+        kind: 'prop',
         shape: {
           kind: 'object',
           fields: {
@@ -263,9 +308,9 @@ describe('schema-definition actionValue compile branch', () => {
           },
           optional: ['debounce', 'message'],
         },
-        displayName: 'Validate',
-      } },
-    ],
+        authoring: { displayName: 'Validate' },
+      },
+    },
   };
 
   it('wraps whole actionValue prop in a preserve-literal envelope', () => {
@@ -279,7 +324,10 @@ describe('schema-definition actionValue compile branch', () => {
       { path: '$', renderer: actionValueFixtureDefinition },
     );
 
-    const propsRuntime = node.propsProgram.node as { kind: string; value?: { searchSource?: unknown } };
+    const propsRuntime = node.propsProgram.node as {
+      kind: string;
+      value?: { searchSource?: unknown };
+    };
     const searchSource = propsRuntime.value?.searchSource as Record<string, unknown>;
     // Fully-static path: the envelope keeps the whole action as a raw template —
     // ${searchQuery} must NOT be evaluated at compile/render time.
@@ -319,20 +367,23 @@ describe('P0 action-value props are never props-expression polluted', () => {
     return {
       type,
       displayName: type,
-      fields: [
-        {
+      slots: {
+        [propKey]: {
           key: propKey,
           kind: 'prop',
-          contract: {
-            shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-            displayName: propKey,
-          },
+          shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
+          authoring: { displayName: propKey },
         },
-      ],
+      },
     };
   }
 
-  const cases: Array<{ label: string; type: string; propKey: string; authored: Record<string, unknown> }> = [
+  const cases: Array<{
+    label: string;
+    type: string;
+    propKey: string;
+    authored: Record<string, unknown>;
+  }> = [
     {
       label: 'select searchSource',
       type: 'select',
@@ -373,12 +424,15 @@ describe('P0 action-value props are never props-expression polluted', () => {
       const definition = makeActionValueRenderer(type, propKey);
       const registry = createRendererRegistry([definition]);
       const compiler = createSchemaCompiler({ registry });
-      const node = compiler.compileNode(
-        { type, [propKey]: authored } as never,
-        { path: '$', renderer: definition },
-      );
+      const node = compiler.compileNode({ type, [propKey]: authored } as never, {
+        path: '$',
+        renderer: definition,
+      });
 
-      const propsRuntime = node.propsProgram.node as { kind: string; value?: Record<string, unknown> };
+      const propsRuntime = node.propsProgram.node as {
+        kind: string;
+        value?: Record<string, unknown>;
+      };
       const compiled = propsRuntime.value?.[propKey] as Record<string, unknown> | undefined;
 
       // Whole-value template preservation: the authored action object survives

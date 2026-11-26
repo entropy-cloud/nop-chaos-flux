@@ -1,7 +1,11 @@
 import React from 'react';
 import type { RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createDefaultEnv, createSchemaRenderer, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createDefaultEnv,
+  createSchemaRenderer,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 export type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { basicRendererBindings } from './index.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
@@ -18,10 +22,16 @@ function ScopeProbeRenderer(props: RendererComponentProps) {
   );
 }
 
-export const scopeProbeRenderer: RendererBindingInput  = {
+export const scopeProbeRenderer: RendererBindingInput = {
   type: 'scope-probe',
   component: ScopeProbeRenderer,
-  fields: [{ key: 'value', kind: 'prop' }],
+  slots: {
+    value: {
+      key: 'value',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 export function createBasicSchemaRenderer(extra: RendererBindingInput[] = []) {

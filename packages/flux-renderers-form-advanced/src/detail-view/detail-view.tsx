@@ -3,18 +3,42 @@ import type {
   ActionSchema,
   RendererComponentProps,
   RendererDefinition,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { resolveRendererSlotContent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-import { useCurrentForm, useCurrentFormState, useRendererRuntime, useRenderScope, useScopeSelector } from '@nop-chaos/flux-react';
+import {
+  useCurrentForm,
+  useCurrentFormState,
+  useRendererRuntime,
+  useRenderScope,
+  useScopeSelector,
+} from '@nop-chaos/flux-react';
 import { getIn, setIn } from '@nop-chaos/flux-core';
 import { Button, cn, Spinner } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { DetailViewSchema } from '../composite-field/composite-schemas.js';
-import { formFieldRules, resolveFieldLabelContent, FieldLabel } from '@nop-chaos/flux-renderers-form';
-import { publishValidateResultErrors, runTransformIn, runTransformOut, runValidate } from './value-adaptation-helper.js';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  resolveFieldLabelContent,
+  FieldLabel,
+} from '@nop-chaos/flux-renderers-form';
+import {
+  publishValidateResultErrors,
+  runTransformIn,
+  runTransformOut,
+  runValidate,
+} from './value-adaptation-helper.js';
 import { DetailDraftBody, DetailDraftFooter, DetailSurface } from './detail-surface.js';
-import { buildDetailDraftInitialValues, isDetailDraftDirty, readDetailDraftValues, useDetailAdaptationAction, useDetailChildValidationContract, useDetailDraftControllerState } from './detail-draft-controller.js';
+import {
+  buildDetailDraftInitialValues,
+  isDetailDraftDirty,
+  readDetailDraftValues,
+  useDetailAdaptationAction,
+  useDetailChildValidationContract,
+  useDetailDraftControllerState,
+} from './detail-draft-controller.js';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
 
 export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchema>) {
@@ -32,7 +56,8 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
   const labelContent = resolveFieldLabelContent(props);
   const labelText = typeof labelContent === 'string' && labelContent ? labelContent : undefined;
   const triggerLabel = String(
-    schemaProps.triggerLabel ?? t('flux.common.editItem', { item: labelText ?? t('flux.common.detail') }),
+    schemaProps.triggerLabel ??
+      t('flux.common.editItem', { item: labelText ?? t('flux.common.detail') }),
   );
   const validationMessage = t('flux.common.detailDraftValidationError');
   const openFailureMessage = t('flux.common.saveFailed');
@@ -162,10 +187,11 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
     currentDraftValues: Record<string, unknown>,
   ): Record<string, unknown> {
     if ('patch' in draftValues && Array.isArray(draftValues.patch)) {
-      return (draftValues.patch as Array<{ path: string; value: unknown }>).reduce<Record<string, unknown>>(
-        (acc, patch) => setIn(acc, patch.path, patch.value) as Record<string, unknown>,
-        { ...currentDraftValues },
-      );
+      return (draftValues.patch as Array<{ path: string; value: unknown }>).reduce<
+        Record<string, unknown>
+      >((acc, patch) => setIn(acc, patch.path, patch.value) as Record<string, unknown>, {
+        ...currentDraftValues,
+      });
     }
 
     if (
@@ -224,7 +250,9 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
     }
 
     const updates =
-      draftValues.updates !== undefined ? (draftValues.updates as Record<string, unknown>) : commitValue;
+      draftValues.updates !== undefined
+        ? (draftValues.updates as Record<string, unknown>)
+        : commitValue;
 
     return updates as Record<string, unknown>;
   }
@@ -232,7 +260,9 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
   function readCurrentValueAtPath(path: string): unknown {
     if (parentForm) {
       if (!scopePath) {
-        return path ? getIn(formProjectedValue as Record<string, unknown>, path) : formProjectedValue;
+        return path
+          ? getIn(formProjectedValue as Record<string, unknown>, path)
+          : formProjectedValue;
       }
 
       if (path === scopePath) {
@@ -571,7 +601,11 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
           />
         }
       >
-        <DetailDraftBody form={draftForm} bodySlot="detail-view-draft-body" staticReadOnly={readOnly}>
+        <DetailDraftBody
+          form={draftForm}
+          bodySlot="detail-view-draft-body"
+          staticReadOnly={readOnly}
+        >
           {editContent}
         </DetailDraftBody>
       </DetailSurface>
@@ -579,13 +613,16 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
   );
 }
 
-function compileDetailValueAdaptationAction(value: unknown, context: {
-  compileActions: (
-    input: ActionSchema | ActionSchema[],
-    sourcePath?: string,
-  ) => import('@nop-chaos/flux-core').CompiledActionProgram;
-  sourcePath: string;
-}) {
+function compileDetailValueAdaptationAction(
+  value: unknown,
+  context: {
+    compileActions: (
+      input: ActionSchema | ActionSchema[],
+      sourcePath?: string,
+    ) => import('@nop-chaos/flux-core').CompiledActionProgram;
+    sourcePath: string;
+  },
+) {
   if (!value) {
     return value;
   }
@@ -606,21 +643,61 @@ export const detailViewRendererDefinition: RendererDefinition = {
   displayName: 'Detail View',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
-  fields: [
-    { key: 'name', kind: 'prop' },
-    { key: 'viewer', kind: 'region', regionKey: 'viewer' },
-    { key: 'content', kind: 'region', regionKey: 'content' },
-    ...formFieldRules,
-    { key: 'scopePath', kind: 'prop' },
-    { key: 'data', kind: 'prop' },
-    { key: 'triggerLabel', kind: 'prop' },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'surface', kind: 'prop' },
-    { key: 'transformInAction', kind: 'prop', compile: compileDetailValueAdaptationAction },
-    { key: 'validateValueAction', kind: 'prop', compile: compileDetailValueAdaptationAction },
-    { key: 'transformOutAction', kind: 'prop', compile: compileDetailValueAdaptationAction },
-  ],
+
+  slots: {
+    ...formFieldSlots,
+    viewer: {
+      key: 'viewer',
+      kind: 'region',
+      regionKey: 'viewer',
+    },
+    content: {
+      key: 'content',
+      kind: 'region',
+      regionKey: 'content',
+    },
+    scopePath: {
+      key: 'scopePath',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    data: {
+      key: 'data',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    triggerLabel: {
+      key: 'triggerLabel',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    surface: {
+      key: 'surface',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    transformInAction: {
+      key: 'transformInAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      compile: compileDetailValueAdaptationAction,
+    },
+    validateValueAction: {
+      key: 'validateValueAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      compile: compileDetailValueAdaptationAction,
+    },
+    transformOutAction: {
+      key: 'transformOutAction',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      compile: compileDetailValueAdaptationAction,
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   scopePolicy: 'form',
   validation: {
     kind: 'container',
@@ -629,4 +706,7 @@ export const detailViewRendererDefinition: RendererDefinition = {
   },
 };
 
-export const detailViewRendererBinding: RendererBinding = bindComponent(detailViewRendererDefinition, DetailViewRenderer);
+export const detailViewRendererBinding: RendererBinding = bindComponent(
+  detailViewRendererDefinition,
+  DetailViewRenderer,
+);

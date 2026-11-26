@@ -1,5 +1,10 @@
-import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
-import { formFieldRules } from '@nop-chaos/flux-renderers-form';
+import type {
+  BaseSchema,
+  RendererComponentProps,
+  RendererDefinition,
+  Slot,
+} from '@nop-chaos/flux-core';
+import { formFieldSlots, formFieldGenericSlots } from '@nop-chaos/flux-renderers-form';
 import { UploadFieldRenderer } from './upload-field.js';
 import { uploadFieldRules } from './upload-schemas.js';
 
@@ -15,8 +20,14 @@ export const inputFileRendererDefinition: RendererDefinition = {
   displayName: 'Input File',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
-  fields: [...formFieldRules, ...uploadFieldRules],
+
+  slots: {
+    ...formFieldSlots,
+    ...uploadFieldRules,
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: {
     kind: 'field',
     valueKind: 'scalar',
@@ -42,4 +53,7 @@ export const inputFileRendererDefinition: RendererDefinition = {
   wrap: true,
 };
 
-export const inputFileRendererBinding: RendererBinding = bindComponent(inputFileRendererDefinition, InputFileRenderer);
+export const inputFileRendererBinding: RendererBinding = bindComponent(
+  inputFileRendererDefinition,
+  InputFileRenderer,
+);

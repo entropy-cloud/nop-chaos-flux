@@ -8,8 +8,19 @@ import type {
   RendererDefinition,
   ScopeRef,
   ValidationRule,
+  Slot,
 } from '@nop-chaos/flux-core';
-import { FormContext, FormLayoutContext, ScopeContext, ValidationContext, useCurrentForm, useCurrentValidationScope, useRenderInstancePath, useRenderScope, bindComponent } from '@nop-chaos/flux-react';
+import {
+  FormContext,
+  FormLayoutContext,
+  ScopeContext,
+  ValidationContext,
+  useCurrentForm,
+  useCurrentValidationScope,
+  useRenderInstancePath,
+  useRenderScope,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn } from '@nop-chaos/ui';
@@ -18,8 +29,15 @@ import type { ComboSchema } from './composite-field/composite-schemas.js';
 import { ArrayItemActionButtons, useArrayItemContext } from './array-item-shared.js';
 import { instancePathEqual } from './composite-field/instance-path-equal.js';
 import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
-import { useArrayContainerController, type UseArrayContainerControllerParams } from './composite-field/array-container-controller.js';
-import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import {
+  useArrayContainerController,
+  type UseArrayContainerControllerParams,
+} from './composite-field/array-container-controller.js';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFieldPresentation,
+} from '@nop-chaos/flux-renderers-form';
 
 type ComboItemProps = {
   itemIdentity: string;
@@ -65,24 +83,20 @@ function ComboItemView(props: ComboItemProps) {
     itemRegion,
   } = props;
 
-  const {
-    itemScope,
-    itemForm,
-    itemValidationOwner,
-    itemContent,
-    itemLayout,
-  } = useArrayItemContext({
-    parentScope,
-    parentForm,
-    parentValidationOwner,
-    arrayPath,
-    index,
-    readOnly,
-    itemIdentity,
-    item,
-    itemInstancePath,
-    itemRegion,
-  });
+  const { itemScope, itemForm, itemValidationOwner, itemContent, itemLayout } = useArrayItemContext(
+    {
+      parentScope,
+      parentForm,
+      parentValidationOwner,
+      arrayPath,
+      index,
+      readOnly,
+      itemIdentity,
+      item,
+      itemInstancePath,
+      itemRegion,
+    },
+  );
 
   const resolvedColumnCount =
     props.columnCount !== undefined && Number.isFinite(props.columnCount)
@@ -103,7 +117,9 @@ function ComboItemView(props: ComboItemProps) {
           <FormLayoutContext.Provider value={itemLayout}>
             <FormContext.Provider value={itemForm ?? undefined}>
               <ScopeContext.Provider value={itemScope}>
-                <ValidationContext.Provider value={itemValidationOwner}>{itemContent}</ValidationContext.Provider>
+                <ValidationContext.Provider value={itemValidationOwner}>
+                  {itemContent}
+                </ValidationContext.Provider>
               </ScopeContext.Provider>
             </FormContext.Provider>
           </FormLayoutContext.Provider>
@@ -131,25 +147,27 @@ function ComboItemView(props: ComboItemProps) {
   );
 }
 
-export const ComboItem = React.memo(ComboItemView, (prev, next) =>
-  prev.itemIdentity === next.itemIdentity &&
-  prev.index === next.index &&
-  prev.arrayPath === next.arrayPath &&
-  prev.parentScope === next.parentScope &&
-  prev.parentForm === next.parentForm &&
-  prev.parentValidationOwner === next.parentValidationOwner &&
-  prev.readOnly === next.readOnly &&
-  prev.removable === next.removable &&
-  prev.reorderable === next.reorderable &&
-  prev.totalCount === next.totalCount &&
-  prev.minItems === next.minItems &&
-  prev.removeBlocked === next.removeBlocked &&
-  prev.onRemove === next.onRemove &&
-  prev.onMoveUp === next.onMoveUp &&
-  prev.onMoveDown === next.onMoveDown &&
-  prev.item === next.item &&
-  instancePathEqual(prev.itemInstancePath, next.itemInstancePath) &&
-  prev.itemRegion === next.itemRegion,
+export const ComboItem = React.memo(
+  ComboItemView,
+  (prev, next) =>
+    prev.itemIdentity === next.itemIdentity &&
+    prev.index === next.index &&
+    prev.arrayPath === next.arrayPath &&
+    prev.parentScope === next.parentScope &&
+    prev.parentForm === next.parentForm &&
+    prev.parentValidationOwner === next.parentValidationOwner &&
+    prev.readOnly === next.readOnly &&
+    prev.removable === next.removable &&
+    prev.reorderable === next.reorderable &&
+    prev.totalCount === next.totalCount &&
+    prev.minItems === next.minItems &&
+    prev.removeBlocked === next.removeBlocked &&
+    prev.onRemove === next.onRemove &&
+    prev.onMoveUp === next.onMoveUp &&
+    prev.onMoveDown === next.onMoveDown &&
+    prev.item === next.item &&
+    instancePathEqual(prev.itemInstancePath, next.itemInstancePath) &&
+    prev.itemRegion === next.itemRegion,
 );
 
 function toArrayItems(value: unknown): unknown[] {
@@ -281,7 +299,18 @@ export function ComboRenderer(props: RendererComponentProps<ComboSchema>) {
     events,
   };
   const controller = useArrayContainerController(controllerParams);
-  const { items, itemEntries, atMaxItems, maxItems, minItems, handleAdd, handleRemove, handleMoveUp, handleMoveDown, isRemoveBlockedAt } = controller;
+  const {
+    items,
+    itemEntries,
+    atMaxItems,
+    maxItems,
+    minItems,
+    handleAdd,
+    handleRemove,
+    handleMoveUp,
+    handleMoveDown,
+    isRemoveBlockedAt,
+  } = controller;
 
   if (!props.meta.visible) {
     return null;
@@ -338,7 +367,11 @@ export function ComboRenderer(props: RendererComponentProps<ComboSchema>) {
           </Button>
           {atMaxItems && maxItems !== undefined ? (
             // [G2-R2-视角4-02] the cap disabled Add silently; announce count/cap.
-            <span role="status" data-slot="combo-max-items" className="text-xs text-muted-foreground">
+            <span
+              role="status"
+              data-slot="combo-max-items"
+              className="text-xs text-muted-foreground"
+            >
               {t('flux.form.maxItemsReached', { count: items.length, max: maxItems })}
             </span>
           ) : null}
@@ -353,25 +386,74 @@ export const comboRendererDefinition: RendererDefinition = {
   displayName: 'Combo',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
-  fields: [
-    { key: 'name', kind: 'prop' },
-    ...formFieldRules,
-    { key: 'columnCount', kind: 'prop' },
-    { key: 'addable', kind: 'prop', valueType: 'boolean' },
-    { key: 'removable', kind: 'prop', valueType: 'boolean' },
-    { key: 'reorderable', kind: 'prop', valueType: 'boolean' },
-    { key: 'minItems', kind: 'prop' },
-    { key: 'maxItems', kind: 'prop' },
-    { key: 'itemKey', kind: 'prop' },
-    { key: 'removeWhen', kind: 'prop', lazyEval: true, params: ['record', 'index', 'value'] },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'onAdd', kind: 'event' },
-    { key: 'onRemove', kind: 'event' },
-    { key: 'onReorder', kind: 'event' },
-    { key: 'items', kind: 'region', regionKey: 'items', params: ['index', 'value'] },
-  ],
+  slots: {
+    ...formFieldSlots,
+    columnCount: {
+      key: 'columnCount',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    addable: {
+      key: 'addable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    removable: {
+      key: 'removable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    reorderable: {
+      key: 'reorderable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    minItems: {
+      key: 'minItems',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    maxItems: {
+      key: 'maxItems',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    itemKey: {
+      key: 'itemKey',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    removeWhen: {
+      key: 'removeWhen',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+      lazyEval: true,
+      params: ['record', 'index', 'value'],
+    },
+    onAdd: {
+      key: 'onAdd',
+      kind: 'event',
+    },
+    onRemove: {
+      key: 'onRemove',
+      kind: 'event',
+    },
+    onReorder: {
+      key: 'onReorder',
+      kind: 'event',
+    },
+    items: {
+      key: 'items',
+      kind: 'region',
+      regionKey: 'items',
+      params: ['index', 'value'],
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   componentCapabilityContracts: COMPOSITE_EDITOR_CAPABILITY_CONTRACTS,
   validation: {
     kind: 'field',
@@ -400,4 +482,7 @@ export const comboRendererDefinition: RendererDefinition = {
   frameRootTag: 'div',
 };
 
-export const comboRendererBinding: RendererBinding = bindComponent(comboRendererDefinition, ComboRenderer);
+export const comboRendererBinding: RendererBinding = bindComponent(
+  comboRendererDefinition,
+  ComboRenderer,
+);

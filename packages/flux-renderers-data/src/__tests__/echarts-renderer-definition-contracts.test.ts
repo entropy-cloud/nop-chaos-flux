@@ -1,4 +1,4 @@
-import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
+import { resolveRendererEventContracts, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import { describe, expect, it } from 'vitest';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
@@ -19,7 +19,7 @@ describe('echarts renderer definition contracts', () => {
 
   it('declares skeleton fields plus E2.1 events/empty channels', () => {
     const fieldKinds = Object.fromEntries(
-      (echartsRendererDefinition.fields ?? []).map((field) => [field.key, field.kind]),
+      resolveExplicitFieldRules(echartsRendererDefinition).map((field) => [field.key, field.kind]),
     );
     for (const key of [
       'option',
@@ -39,7 +39,7 @@ describe('echarts renderer definition contracts', () => {
     // entry (find), which stays 'ignored' — asserted by the dedicated test
     // below. fieldKinds reflects first-declaration semantics accordingly.
     expect(
-      (echartsRendererDefinition.fields ?? []).find((field) => field.key === 'events')?.kind,
+      resolveExplicitFieldRules(echartsRendererDefinition).find((field) => field.key === 'events')?.kind,
     ).toBe('raw');
     expect(fieldKinds.empty).toBe('region');
   });
@@ -48,7 +48,7 @@ describe('echarts renderer definition contracts', () => {
     // events 若声明为 prop，编译器会在渲染期深求值 args 模板，而 event 上下文
     // 此时不存在（E5.1 e2e 实证的 console.error 风暴）。raw（原 ignored）+ 渲染器直读
     // raw schema 使 `${event.*}` 在 dispatch 期求值（对齐 button onClick 语义）。
-    expect(echartsRendererDefinition.fields?.find((f) => f.key === 'events')?.kind).toBe(
+    expect(resolveExplicitFieldRules(echartsRendererDefinition).find((f) => f.key === 'events')?.kind).toBe(
       'raw',
     );
   });

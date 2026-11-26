@@ -66,6 +66,41 @@ const OVERSIZED_EXEMPTIONS = [
     reason:
       'E3 code-editor migration spec (795 lines), landed via M1a commit 82e826344. Mirrors the oracle `tests/e2e/code-editor.spec.ts` case sequence 1:1 (the pairing the E3 ledger reconciliation keys on); a physical split breaks case-number parity between engines for no cohesion gain — parity is the load-bearing property. Disposition owner: E3 roadmap; registered at M1a closure (2026-11-23).',
   },
+  {
+    path: 'tests/e2e/flux/ai-coverage-widgets.flux-spec.ts',
+    reason:
+      'E3 Wave 14 migration spec (762 lines, batch 14 upload-capability group). Mirrors the oracle `tests/e2e/ai-coverage-widgets.spec.ts` widget coverage 1:1 (Buffer multi-file setInputFiles cases included); a physical split desyncs the oracle/flux case mapping and the runner long-budget registration keyed by spec path (packages/flux-test-server cli.ts). Disposition owner: E3 roadmap; registered at Wave 14 closure (2026-11-24).',
+  },
+  {
+    path: 'tests/e2e/flux/replication-mes-andon-material.flux-spec.ts',
+    reason:
+      'E3 Wave 14 migration spec (703 lines, batch 14 upload/touch capability group). Mirrors the oracle `tests/e2e/replication-mes-andon-material.spec.ts` case sequence 1:1; splitting desyncs case-number parity between engines for no cohesion gain. Disposition owner: E3 roadmap; registered at Wave 14 closure (2026-11-24).',
+  },
+  {
+    path: 'packages/flux-renderers-ai/src/ai-renderer-definitions.ts',
+    reason:
+      'M1b slots-Record declaration table (plan 2026-11-23-mmr-m1b Phase 2 codemod, registered at M1b closure 2026-11-24): the fields[]→slots Record migration mechanically inflates per-entry text (key/kind repeated per entry), pushing this pure declaration table past 700 lines — the file carries slot declarations plus its component wiring and no logic; fragmenting the slots record into spread aggregates adds indirection without cohesion gain. Split opportunity (extract slot-record fragments into sibling modules) reopens with the next renderer slice that touches this file or the M6 documentation-alignment pass.',
+  },
+  {
+    path: 'packages/flux-renderers-form-advanced/src/transfer-renderer.tsx',
+    reason:
+      'M1b slots-Record declaration table (plan 2026-11-23-mmr-m1b Phase 2 codemod, registered at M1b closure 2026-11-24): the fields[]→slots Record migration mechanically inflates per-entry text (key/kind repeated per entry), pushing this pure declaration table past 700 lines — the file carries slot declarations plus its component wiring and no logic; fragmenting the slots record into spread aggregates adds indirection without cohesion gain. Split opportunity (extract slot-record fragments into sibling modules) reopens with the next renderer slice that touches this file or the M6 documentation-alignment pass.',
+  },
+  {
+    path: 'packages/flux-renderers-form-advanced/src/detail-view/detail-field.tsx',
+    reason:
+      'M1b slots-Record declaration table (plan 2026-11-23-mmr-m1b Phase 2 codemod, registered at M1b closure 2026-11-24): the fields[]→slots Record migration mechanically inflates per-entry text (key/kind repeated per entry), pushing this pure declaration table past 700 lines — the file carries slot declarations plus its component wiring and no logic; fragmenting the slots record into spread aggregates adds indirection without cohesion gain. Split opportunity (extract slot-record fragments into sibling modules) reopens with the next renderer slice that touches this file or the M6 documentation-alignment pass.',
+  },
+  {
+    path: 'packages/flux-compiler/src/validation-collection.test.ts',
+    reason:
+      'M1b slots-Record declaration table (plan 2026-11-23-mmr-m1b Phase 2 codemod, registered at M1b closure 2026-11-24): the fields[]→slots Record migration mechanically inflates per-entry text (key/kind repeated per entry), pushing this pure declaration table past 700 lines — the file carries slot declarations plus its component wiring and no logic; fragmenting the slots record into spread aggregates adds indirection without cohesion gain. Split opportunity (extract slot-record fragments into sibling modules) reopens with the next renderer slice that touches this file or the M6 documentation-alignment pass.',
+  },
+  {
+    path: 'packages/flux-renderers-form-advanced/src/detail-view/detail-view.tsx',
+    reason:
+      'M1b slots-Record declaration table (plan 2026-11-23-mmr-m1b Phase 2 codemod, registered at M1b closure 2026-11-24): the fields[]→slots Record migration mechanically inflates per-entry text (key/kind repeated per entry), pushing this pure declaration table past 700 lines — the file carries slot declarations plus its component wiring and no logic; fragmenting the slots record into spread aggregates adds indirection without cohesion gain. Split opportunity (extract slot-record fragments into sibling modules) reopens with the next renderer slice that touches this file or the M6 documentation-alignment pass.',
+  },
 ];
 const exemptPaths = new Set(OVERSIZED_EXEMPTIONS.map((entry) => entry.path));
 

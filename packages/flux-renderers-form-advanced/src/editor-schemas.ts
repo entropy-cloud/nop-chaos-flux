@@ -1,4 +1,4 @@
-import type { BoundFieldSchemaBase, SchemaFieldRule } from '@nop-chaos/flux-core';
+import type { BoundFieldSchemaBase, Slot } from '@nop-chaos/flux-core';
 
 export interface EditorSchema extends BoundFieldSchemaBase {
   type: 'editor';
@@ -14,11 +14,23 @@ export interface EditorSchema extends BoundFieldSchemaBase {
   outputFormat?: 'html' | 'json';
 }
 
-export const editorFieldRules: SchemaFieldRule[] = [
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'toolbar', kind: 'prop' },
-  { key: 'outputFormat', kind: 'prop' },
-];
+export const editorFieldRules: Record<string, Slot> = {
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  toolbar: {
+    key: 'toolbar',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  outputFormat: {
+    key: 'outputFormat',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+};
 
 export type EditorToolbarButton =
   | 'bold'
@@ -60,9 +72,7 @@ export function resolveToolbarButtons(toolbar: unknown): EditorToolbarButton[] |
     return null;
   }
   if (Array.isArray(toolbar)) {
-    return DEFAULT_EDITOR_TOOLBAR.filter((button) =>
-      (toolbar as unknown[]).includes(button),
-    );
+    return DEFAULT_EDITOR_TOOLBAR.filter((button) => (toolbar as unknown[]).includes(button));
   }
   return DEFAULT_EDITOR_TOOLBAR;
 }

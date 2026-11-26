@@ -6,7 +6,13 @@ export const formRendererBindings: RendererBindingInput[] = [
   {
     type: 'form',
     component: (props: any) => <form>{props.regions.body?.render?.()}</form>,
-    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+    },
   },
   {
     type: 'input-text',
@@ -28,8 +34,14 @@ function ScopeStateProbe(props: any) {
   return <pre data-testid={`scope-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const scopeStateProbeRenderer: RendererBindingInput  = {
+export const scopeStateProbeRenderer: RendererBindingInput = {
   type: 'scope-state-probe',
   component: ScopeStateProbe,
-  fields: [{ key: 'name', kind: 'prop' }],
+  genericSlots: {
+    name: {
+      key: 'name',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };

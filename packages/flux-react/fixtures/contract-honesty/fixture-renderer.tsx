@@ -24,5 +24,11 @@ export function FixtureDummy(props: { events?: { onFake?: () => void } }) {
 export const fixtureRendererDefinition: RendererBindingInput = {
   type: 'fixture-dummy',
   component: FixtureDummy,
-  fields: [{ key: 'onFake', kind: 'event', contract: { displayName: 'Fake' } }],
+  slots: {
+    onFake: {
+      key: 'onFake',
+      kind: 'event',
+      authoring: { displayName: 'Fake' },
+    },
+  },
 };

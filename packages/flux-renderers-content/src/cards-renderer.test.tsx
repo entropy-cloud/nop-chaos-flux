@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const mobileState = vi.hoisted(() => ({ isMobile: false }));
@@ -24,19 +28,27 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-const textRenderer: RendererBindingInput  = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, ...contentRendererBindings]));
+  return createSchemaRenderer(
+    toRendererBindings([pageRenderer, textRenderer, ...contentRendererBindings]),
+  );
 }
 
 const formulaCompiler = createFormulaCompiler();
@@ -166,7 +178,12 @@ describe('CardsRenderer (W2a — content package card collection)', () => {
             },
           ],
         }}
-        data={{ rows: [{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }] }}
+        data={{
+          rows: [
+            { id: 'a', label: 'Alpha' },
+            { id: 'b', label: 'Beta' },
+          ],
+        }}
         env={env}
         formulaCompiler={formulaCompiler}
       />,
@@ -221,9 +238,9 @@ describe('CardsRenderer (W2a — content package card collection)', () => {
     expect(cards[0].getAttribute('data-selected')).toBe('true');
     expect(cards[2].getAttribute('data-selected')).toBe('true');
     expect(cards[1].getAttribute('data-selected')).toBeNull();
-    expect(
-      document.querySelectorAll('[data-slot="cards-item"][data-selected="true"]').length,
-    ).toBe(2);
+    expect(document.querySelectorAll('[data-slot="cards-item"][data-selected="true"]').length).toBe(
+      2,
+    );
   });
 
   it('does NOT declare a second collection field (single items field principle)', () => {

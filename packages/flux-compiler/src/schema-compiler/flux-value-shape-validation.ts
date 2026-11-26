@@ -1,6 +1,4 @@
-import type {
-  ValueShape,
-} from '@nop-chaos/flux-core';
+import type { ValueShape } from '@nop-chaos/flux-core';
 import type { SchemaDefRuleKind } from '@nop-chaos/flux-core';
 import { appendJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 
@@ -40,7 +38,12 @@ function describeLiteral(value: string | number | boolean | null) {
 }
 
 function isActionShapeLike(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && typeof (value as { action?: unknown }).action === 'string';
+  return (
+    Boolean(value) &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    typeof (value as { action?: unknown }).action === 'string'
+  );
 }
 
 function summarizeSchemaDefinitionKind(kind: SchemaDefRuleKind): string {
@@ -106,7 +109,8 @@ export function summarizeExpectedValueShape(shape: ValueShape): string {
       return shape.anyOf.map((entry) => summarizeExpectedValueShape(entry)).join(' | ');
     case 'schema-definition': {
       const ruleSummary = Object.entries(shape.fieldRules).map(
-        ([key, spec]) => `${key}: ${summarizeSchemaDefinitionKind(typeof spec === 'string' ? spec : spec.kind)}`,
+        ([key, spec]) =>
+          `${key}: ${summarizeSchemaDefinitionKind(typeof spec === 'string' ? spec : spec.kind)}`,
       );
       const parts = [`schema-definition{${ruleSummary.join(', ')}}`];
       if (shape.actionValue) {
@@ -229,7 +233,9 @@ export function validateValueShape(
       let valid = true;
       const record = value as Record<string, unknown>;
       for (const [key, entry] of Object.entries(record)) {
-        if (!validateValueShape(entry, shape.value, appendJsonPointer(path, key), diagnostics, issue)) {
+        if (
+          !validateValueShape(entry, shape.value, appendJsonPointer(path, key), diagnostics, issue)
+        ) {
           valid = false;
         }
       }
@@ -388,14 +394,23 @@ export function validateValueShape(
 
           const specObject = typeof spec === 'object' ? spec : {};
           if (
-            !validateSchemaDefinitionField(fieldValue, kind, specObject, fieldPath, diagnostics, issue)
+            !validateSchemaDefinitionField(
+              fieldValue,
+              kind,
+              specObject,
+              fieldPath,
+              diagnostics,
+              issue,
+            )
           ) {
             valid = false;
             continue;
           }
 
-          if (typeof spec === 'object' && (spec.valueType !== undefined || spec.nonEmpty)) {
-            if (!validateSchemaDefinitionConstraints(fieldValue, spec, fieldPath, diagnostics, issue)) {
+          if (typeof spec === 'object' && (spec.shape !== undefined || spec.nonEmpty)) {
+            if (
+              !validateSchemaDefinitionConstraints(fieldValue, spec, fieldPath, diagnostics, issue)
+            ) {
               valid = false;
             }
           }
@@ -472,7 +487,10 @@ function validateSchemaDefinitionField(
 
 function validateSchemaDefinitionConstraints(
   value: unknown,
-  spec: { valueType?: 'boolean' | 'string' | 'number' | 'object' | 'array'; nonEmpty?: boolean },
+  spec: {
+    shape?: ValueShape;
+    nonEmpty?: boolean;
+  },
   path: string,
   diagnostics: SchemaCompilerDiagnosticsContext,
   issue: {
@@ -483,9 +501,10 @@ function validateSchemaDefinitionConstraints(
 ): boolean {
   let valid = true;
 
-  if (spec.valueType !== undefined && !isDynamicallyAuthoredSchemaValue(value)) {
+  const effectiveSpecShape = spec.shape;
+  if (effectiveSpecShape !== undefined && !isDynamicallyAuthoredSchemaValue(value)) {
     const typeOk = (() => {
-      switch (spec.valueType) {
+      switch (effectiveSpecShape.kind) {
         case 'boolean':
           return typeof value === 'boolean';
         case 'string':
@@ -505,7 +524,7 @@ function validateSchemaDefinitionConstraints(
       diagnostics.emit({
         code: issue.code,
         path,
-        message: `${issue.messagePrefix ?? 'Invalid field value.'} Expected ${spec.valueType}, received ${summarizeActualSchemaValue(value)}.`,
+        message: `${issue.messagePrefix ?? 'Invalid field value.'} Expected ${effectiveSpecShape.kind}, received ${summarizeActualSchemaValue(value)}.`,
         source: issue.source,
       });
       valid = false;

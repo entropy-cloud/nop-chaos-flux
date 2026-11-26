@@ -1,5 +1,5 @@
-import type { RendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
-import { formFieldContractRules } from '../field-utils.js';
+import type { RendererDefinition, Slot } from '@nop-chaos/flux-core';
+import { formFieldContractSlots, formFieldContractGenericSlots } from '../field-utils.js';
 import { createFieldValidation, validateInputFieldSchema } from './input.js';
 import { VerificationCodeRenderer } from './verification-code-renderer.js';
 
@@ -10,27 +10,38 @@ import type { RendererBinding } from '@nop-chaos/flux-react';
  * the ui InputOTP primitive (registration debt). Value invariant: input
  * length < `length` ⇔ `undefined`.
  */
-const verificationFieldRules: SchemaFieldRule[] = [
-  {
+const verificationFieldRules: Record<string, Slot> = {
+  length: {
     key: 'length',
     kind: 'prop',
-    valueType: 'number',
-    contract: {
+    shape: { kind: 'number' },
+    authoring: {
       displayName: 'Length',
-      shape: { kind: 'number' },
       description: 'Cell count (defaults to 6; non-positive/non-integer falls back to 6).',
       editorType: 'number',
       defaultValue: 6,
     },
   },
-  { key: 'masked', kind: 'prop', valueType: 'boolean', contract: { displayName: 'Masked', shape: { kind: 'boolean' } } },
-];
+  masked: {
+    key: 'masked',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+    authoring: { displayName: 'Masked' },
+  },
+};
 
-export const inputVerificationRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const inputVerificationRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'verification-code',
   sourcePackage: '@nop-chaos/flux-renderers-form',
-  fields: [...formFieldContractRules, ...verificationFieldRules],
+  slots: {
+    ...formFieldContractSlots,
+    ...verificationFieldRules,
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldContractGenericSlots,
+  },
   validation: createFieldValidation(),
   schemaValidator: validateInputFieldSchema,
   componentCapabilityContracts: [
@@ -51,6 +62,9 @@ export const inputVerificationRendererDefinition: RendererDefinition = {unknownP
     },
   ],
   wrap: true,
-  };
+};
 
-export const inputVerificationRendererBinding: RendererBinding = bindComponent(inputVerificationRendererDefinition, VerificationCodeRenderer);
+export const inputVerificationRendererBinding: RendererBinding = bindComponent(
+  inputVerificationRendererDefinition,
+  VerificationCodeRenderer,
+);

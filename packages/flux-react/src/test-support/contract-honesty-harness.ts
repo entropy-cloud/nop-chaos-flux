@@ -49,7 +49,10 @@ export function readContractHonestySourceFiles(root: string): ContractHonestySou
       }
       if (!/\.(ts|tsx)$/.test(extname(full))) continue;
       if (/\.test\./.test(full)) continue;
-      out.push({ path: relative(root, full).split(/[\\/]/).join('/'), content: readFileSync(full, 'utf8') });
+      out.push({
+        path: relative(root, full).split(/[\\/]/).join('/'),
+        content: readFileSync(full, 'utf8'),
+      });
     }
   }
   walk(root);
@@ -61,10 +64,10 @@ export function computeContractHonestyDiscoveryCounts(
 ): ContractHonestyDiscoveryBaseline {
   return {
     renderers: definitions.length,
-    // RM-5 (plan 607): fields kind:'event' entries are the single event
-    // declaration surface (the former `eventContracts` record is gone).
+    // RM-5 (plan 607) lineage; M1b: the single event declaration surface is
+    // the slots record (the former `fields` array is deleted).
     eventKeys: definitions.reduce(
-      (n, d) => n + (d.fields?.filter((f) => f.kind === 'event' && f.key).length ?? 0),
+      (n, d) => n + Object.values(d.slots ?? {}).filter((s) => s.kind === 'event' && s.key).length,
       0,
     ),
     capabilityHandles: definitions.reduce(
@@ -95,15 +98,17 @@ export function runContractHonestyGuardSuite(options: ContractHonestyHarnessOpti
     });
 
     it('per-renderer isolation: a probe is flagged even when a sibling wires its contract (H7)', () => {
-      // RM-5 (plan 607): probes synthesize `fields` kind:'event' entries —
+      // RM-5 (plan 607) lineage; M1b: probes find slots kind:'event' entries —
       // the single event-declaration channel.
-      const real = options.definitions.find(
-        (d) => d.fields?.some((f) => f.kind === 'event'),
+      const real = options.definitions.find((d) =>
+        Object.values(d.slots ?? {}).some((s) => s.kind === 'event'),
       );
-      const eventKey = real?.fields?.find((f) => f.kind === 'event' && f.key)?.key;
+      const eventKey = Object.values(real?.slots ?? {}).find((s) => s.kind === 'event' && s.key)?.key;
       const probe: RendererDefinition = {
         type: '__contract_probe__',
-        ...(eventKey ? { fields: [{ key: eventKey, kind: 'event' as const }] } : {}),
+        ...(eventKey
+          ? { slots: { [eventKey]: { key: eventKey, kind: 'event' as const } } }
+          : {}),
       };
 
       const violations = findUnreferencedContracts([...options.definitions, probe], resolver);
@@ -120,7 +125,12 @@ export function runContractHonestyGuardSuite(options: ContractHonestyHarnessOpti
     it('guard mechanism is effective: an injected unreferenced event contract is flagged', () => {
       const probe: RendererDefinition = {
         type: '__contract_probe__',
-        fields: [{ key: 'onInjectedFakeEvent', kind: 'event' }],
+        slots: {
+          onInjectedFakeEvent: {
+            key: 'onInjectedFakeEvent',
+            kind: 'event',
+          },
+        },
       };
 
       const violations = findUnreferencedContracts([probe], resolver);

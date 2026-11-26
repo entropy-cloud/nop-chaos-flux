@@ -143,8 +143,11 @@ describe('condition-builder renderer', () => {
 
   it('has label field rule', () => {
     const def = formAdvancedRendererDefinitions.find((d) => d.type === 'condition-builder');
-    expect(def!.fields).toBeDefined();
-    expect(def!.fields!.some((field) => field.key === 'label')).toBe(true);
+    expect(def!.slots).toBeDefined();
+    // M1b: label is a generic key — declared via the formFieldGenericSlots
+    // spread, not the explicit slots record.
+    expect('label' in def!.slots!).toBe(false);
+    expect('label' in def!.genericSlots!).toBe(true);
   });
 
   it('has field validation kind', () => {

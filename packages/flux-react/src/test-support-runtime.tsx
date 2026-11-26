@@ -120,7 +120,12 @@ export const compositeProbeRenderer: RendererBinding = bindComponent(
 export const buttonRenderer: RendererBinding = bindComponent(
   {
     type: 'button',
-    fields: [{ key: 'onClick', kind: 'event' }],
+    slots: {
+      onClick: {
+        key: 'onClick',
+        kind: 'event',
+      },
+    },
   },
   (props) => (
     <Button variant="ghost" size="sm" onClick={() => void props.events.onClick?.()}>
@@ -153,14 +158,11 @@ export const pollingSourceRenderer: RendererBinding = bindComponent(
   PollingSource as RendererBinding['component'],
 );
 
-export const cidProbeRenderer: RendererBinding = bindComponent(
-  { type: 'cid-probe' },
-  (props) => (
-    <span data-testid="cid-root" data-cid={props.meta.cid || undefined}>
-      {String(props.props.text ?? 'cid probe')}
-    </span>
-  ),
-);
+export const cidProbeRenderer: RendererBinding = bindComponent({ type: 'cid-probe' }, (props) => (
+  <span data-testid="cid-root" data-cid={props.meta.cid || undefined}>
+    {String(props.props.text ?? 'cid probe')}
+  </span>
+));
 
 export const wrapProbeRenderer: RendererBinding = bindComponent(
   {
@@ -228,7 +230,13 @@ export const fragmentRenderHostRenderer: RendererBinding = bindComponent(
 export const fragmentScopeProbeHostRenderer: RendererBinding = bindComponent(
   {
     type: 'fragment-scope-probe-host',
-    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+    },
   },
   FragmentScopeProbeHost,
 );
@@ -236,7 +244,13 @@ export const fragmentScopeProbeHostRenderer: RendererBinding = bindComponent(
 export const scopedHostRenderer: RendererBinding = bindComponent(
   {
     type: 'scoped-host',
-    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+    },
     actionScopePolicy: 'new',
     componentRegistryPolicy: 'new',
   },
@@ -352,7 +366,13 @@ function ToggleHost(props: RendererComponentProps) {
 export const toggleHostRenderer: RendererBinding = bindComponent(
   {
     type: 'toggle-host',
-    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+    },
   },
   ToggleHost,
 );

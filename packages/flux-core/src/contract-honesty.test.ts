@@ -33,17 +33,30 @@ describe('contract-honesty per-definition isolation (G15)', () => {
     // nothing. With the old whole-package blob, B was masked by A.
     const rendererA = defineRenderer({
       type: 'alpha',
-      fields: [{ key: 'onChange', kind: 'event' }],
+      slots: {
+        onChange: {
+          key: 'onChange',
+          kind: 'event',
+        },
+      },
     });
     const rendererB = defineRenderer({
       type: 'beta',
-      fields: [{ key: 'onChange', kind: 'event' }],
+      slots: {
+        onChange: {
+          key: 'onChange',
+          kind: 'event',
+        },
+      },
     });
     const sourceA = `props.events.onChange();`;
     const sourceB = `// beta does not wire onChange yet`;
 
     const byType: Record<string, string> = { alpha: sourceA, beta: sourceB };
-    const violations = findUnreferencedContracts([rendererA, rendererB], (def) => byType[def.type] ?? '');
+    const violations = findUnreferencedContracts(
+      [rendererA, rendererB],
+      (def) => byType[def.type] ?? '',
+    );
 
     expect(violations).toEqual([{ rendererType: 'beta', unreferencedEventKeys: ['onChange'] }]);
   });
@@ -57,7 +70,16 @@ describe('contract-honesty per-definition isolation (G15)', () => {
     expect(isRendererEventKeyReferenced('onChange', source)).toBe(false);
     expect(
       findUnreferencedContracts(
-        [defineRenderer({ fields: [{ key: 'onChange', kind: 'event' }] })],
+        [
+          defineRenderer({
+            slots: {
+              onChange: {
+                key: 'onChange',
+                kind: 'event',
+              },
+            },
+          }),
+        ],
         source,
       ),
     ).toHaveLength(1);
@@ -65,7 +87,12 @@ describe('contract-honesty per-definition isolation (G15)', () => {
 
   it('keeps the synthetic probe true-negative (a fully unknown event contract is flagged) with a blob source', () => {
     const probe = defineRenderer({
-      fields: [{ key: 'onInjectedFakeEvent', kind: 'event' }],
+      slots: {
+        onInjectedFakeEvent: {
+          key: 'onInjectedFakeEvent',
+          kind: 'event',
+        },
+      },
     });
 
     const violations = findUnreferencedContracts([probe], 'const x = 1;');
@@ -110,8 +137,24 @@ describe('contract-honesty per-renderer source resolver (H7)', () => {
 
     const violations = findUnreferencedContracts(
       [
-        { type: 'alpha', fields: [{ key: 'onChange', kind: 'event' }] },
-        { type: 'beta', fields: [{ key: 'onChange', kind: 'event' }] },
+        {
+          type: 'alpha',
+          slots: {
+            onChange: {
+              key: 'onChange',
+              kind: 'event',
+            },
+          },
+        },
+        {
+          type: 'beta',
+          slots: {
+            onChange: {
+              key: 'onChange',
+              kind: 'event',
+            },
+          },
+        },
       ],
       resolver,
     );
@@ -144,7 +187,17 @@ describe('contract-honesty per-renderer source resolver (H7)', () => {
     const resolver = buildPerRendererSourceResolver(files, ['table']);
 
     const violations = findUnreferencedContracts(
-      [{ type: 'table', fields: [{ key: 'onChange', kind: 'event' }] }],
+      [
+        {
+          type: 'table',
+          slots: {
+            onChange: {
+              key: 'onChange',
+              kind: 'event',
+            },
+          },
+        },
+      ],
       resolver,
     );
 
@@ -187,12 +240,22 @@ describe('contract-honesty per-renderer source resolver (H7)', () => {
         {
           type: 'a',
           componentCapabilityContracts: [{ id: 'clear', displayName: 'Clear' }],
-          fields: [{ key: 'onChange', kind: 'event' }],
+          slots: {
+            onChange: {
+              key: 'onChange',
+              kind: 'event',
+            },
+          },
         },
         {
           type: 'b',
           componentCapabilityContracts: [{ id: 'clear', displayName: 'Clear' }],
-          fields: [{ key: 'onChange', kind: 'event' }],
+          slots: {
+            onChange: {
+              key: 'onChange',
+              kind: 'event',
+            },
+          },
         },
       ],
       resolver,

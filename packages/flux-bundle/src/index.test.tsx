@@ -61,7 +61,7 @@ describe('@nop-chaos/flux public entry contract', () => {
     const definition = registry.get('xlang-debug-editor');
     expect(definition).toBeDefined();
     // 懒边界：definition/fields 同步可见，组件为 createLazyRendererComponent 包装
-    expect(definition?.fields?.map((f) => f.key)).toEqual(['sourcePath', 'serverUrl', 'initialSource']);
+    expect(Object.keys(definition?.slots ?? {})).toEqual(['sourcePath', 'serverUrl', 'initialSource']);
     // registry 契约：同 definition 对象重复注册不抛（幂等）——以轻子路径导出的
     // RendererDefinition 原对象为准（get() 的宽类型不带 sourcePackage 面）
     expect(() => registry.register(xlangDebugEditorRendererDefinition)).not.toThrow();

@@ -19,7 +19,9 @@ function findStaticImports(source: string, specifier: string): string[] {
   const escaped = specifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const patterns = [
     new RegExp(`^[ \\t]*import\\s+(?!type\\b)[^;\\n]*from\\s*['"]${escaped}['"]`, 'gm'),
-    new RegExp(`^[ \\t]*import\\s*\\(?\\s*['"]${escaped}['"]`, 'gm'),
+    // 裸副作用 import 仅无括号形态；`import('x')` 是 lazy 通道的动态 import（M1b
+    // codemod 将箭头体 reflow 到行首，勿误报）。
+    new RegExp(`^[ \\t]*import(?![ \\t]*\\()[ \\t]*['"]${escaped}['"]`, 'gm'),
     new RegExp(`^[ \\t]*export\\s+[^;\\n]*from\\s*['"]${escaped}['"]`, 'gm'),
   ];
   return patterns.flatMap((pattern) => source.match(pattern) ?? []);

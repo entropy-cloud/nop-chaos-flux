@@ -113,7 +113,7 @@ export function collectValidationModel(
     if (contributor?.kind === 'field') {
       const ctx = {
         schema: entry.schema,
-        renderer: entry.component,
+        renderer: entry.component.definition,
         path: entry.templatePath,
         fieldPathPrefix,
       };
@@ -215,7 +215,7 @@ export function collectValidationModel(
     const contributor2 = entry.component.validation;
     const childPrefix2 = contributor2?.getChildFieldPathPrefix?.(entry.schema, {
       schema: entry.schema,
-      renderer: entry.component,
+      renderer: entry.component.definition,
       path: entry.templatePath,
       fieldPathPrefix,
     });

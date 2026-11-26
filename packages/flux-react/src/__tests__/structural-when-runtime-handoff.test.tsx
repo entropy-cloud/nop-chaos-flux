@@ -3,12 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
-import {
-  env,
-  formRenderer,
-  pageRenderer,
-  sharedFormulaCompiler,
-} from '../test-support-probes.js';
+import { env, formRenderer, pageRenderer, sharedFormulaCompiler } from '../test-support-probes.js';
 
 // schema events are wired by the renderer itself (props.events contract)
 const gateFlipWriterRenderer = {
@@ -18,7 +13,12 @@ const gateFlipWriterRenderer = {
       flip-gate
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' as const }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event' as const,
+    },
+  },
 };
 
 // P1-MA4.1-005 / bug 51 regression guard: the structuralWhen handoff chain
@@ -46,12 +46,14 @@ function createMountRegistry() {
 describe('structuralWhen compile->runtime->react render-gating handoff', () => {
   it('does not render or mount a node with static when:false, and renders the when:true control', async () => {
     const { mounts, mountProbeRenderer } = createMountRegistry();
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      pageRenderer,
-      formRenderer,
-      mountProbeRenderer('gated'),
-      mountProbeRenderer('control'),
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        pageRenderer,
+        formRenderer,
+        mountProbeRenderer('gated'),
+        mountProbeRenderer('control'),
+      ]),
+    );
 
     render(
       <SchemaRenderer
@@ -82,12 +84,14 @@ describe('structuralWhen compile->runtime->react render-gating handoff', () => {
 
   it('reactively re-evaluates when via expression after the scope value flips (fallback branch live)', async () => {
     const { mounts, mountProbeRenderer } = createMountRegistry();
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-      pageRenderer,
-      formRenderer,
-      gateFlipWriterRenderer,
-      mountProbeRenderer('reactive'),
-    ]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([
+        pageRenderer,
+        formRenderer,
+        gateFlipWriterRenderer,
+        mountProbeRenderer('reactive'),
+      ]),
+    );
 
     render(
       <SchemaRenderer

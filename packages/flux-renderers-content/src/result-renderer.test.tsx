@@ -1,14 +1,18 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import {
-  resolveRendererEventContracts,
-  type RendererEnv,
-} from '@nop-chaos/flux-core';
+import { resolveRendererEventContracts, type RendererEnv, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import React from 'react';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
-import { contentRendererDefinitions, contentRendererBindings } from './content-renderer-definitions.js';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
+import {
+  contentRendererDefinitions,
+  contentRendererBindings,
+} from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
   fetcher: async function <T>() {
@@ -17,29 +21,46 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-const textRenderer: RendererBindingInput  = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
-const buttonRenderer: RendererBindingInput  = {
+const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
-    <button type="button" data-testid={props.meta.testid ?? undefined} onClick={() => void props.events.onClick?.()}>
+    <button
+      type="button"
+      data-testid={props.meta.testid ?? undefined}
+      onClick={() => void props.events.onClick?.()}
+    >
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, buttonRenderer, ...contentRendererBindings]));
+  return createSchemaRenderer(
+    toRendererBindings([pageRenderer, textRenderer, buttonRenderer, ...contentRendererBindings]),
+  );
 }
 
 const formulaCompiler = createFormulaCompiler();
@@ -70,7 +91,7 @@ describe('result definition contracts', () => {
     expect(definition).toBeTruthy();
     expect(definition?.category).toBe('content');
     expect(definition?.sourcePackage).toBe('@nop-chaos/flux-renderers-content');
-    const fieldKeys = definition?.fields?.map((f) => f.key);
+    const fieldKeys = definition ? resolveExplicitFieldRules(definition).map((f) => f.key) : [];
     for (const key of ['status', 'icon', 'title', 'description', 'actions']) {
       expect(fieldKeys).toContain(key);
     }
@@ -117,9 +138,7 @@ describe('result status mapping matrix', () => {
       body: [{ type: 'result', status: 'catastrophic' }],
     });
     expect(queryResult()?.getAttribute('data-status')).toBe('info');
-    expect(
-      warnSpy.mock.calls.some((call) => String(call[0]).includes('status')),
-    ).toBe(true);
+    expect(warnSpy.mock.calls.some((call) => String(call[0]).includes('status'))).toBe(true);
     warnSpy.mockRestore();
   });
 });
@@ -146,7 +165,9 @@ describe('result content regions', () => {
     });
     const root = queryResult() as HTMLElement;
     expect(root).not.toBeNull();
-    expect(root.querySelector('[data-slot="result-title"]')?.textContent).toBe('Operation complete');
+    expect(root.querySelector('[data-slot="result-title"]')?.textContent).toBe(
+      'Operation complete',
+    );
     expect(root.querySelector('[data-slot="result-description"]')?.textContent).toBe(
       'The record has been archived.',
     );

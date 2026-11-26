@@ -7,7 +7,7 @@ import {
   createSchemaRenderer,
   createDefaultRegistry,
   useScopeSelector,
-  type RendererBindingInput
+  type RendererBindingInput,
 } from '@nop-chaos/flux-react';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import type { RendererEnv } from '@nop-chaos/flux-core';
@@ -17,9 +17,11 @@ import {
   type ReportDesignerConfig,
   type ReportDesignerProfile,
 } from '@nop-chaos/report-designer-core';
-import { defineReportDesignerPageSchema,
+import {
+  defineReportDesignerPageSchema,
   reportDesignerRendererDefinitions,
-  registerReportDesignerRenderers } from './index.js';
+  registerReportDesignerRenderers,
+} from './index.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
 
 const env: RendererEnv = {
@@ -34,7 +36,12 @@ const actionButtonRenderer: RendererBindingInput = {
       {String(props.props.label ?? 'Action')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 const textRenderer: RendererBindingInput = {
@@ -45,7 +52,13 @@ const textRenderer: RendererBindingInput = {
 const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 function WorkbookTitleProbe() {
@@ -125,14 +138,16 @@ function renderReportDesignerPage(input: {
     inspector: input.inspector,
   });
 
-  const registry = createDefaultRegistry(toRendererBindings([
-    pageRenderer,
-    actionButtonRenderer,
-    textRenderer,
-    sheetTitleProbeRenderer,
-    reportSpreadsheetA1ProbeRenderer,
-    reportRuntimeDirtyProbeRenderer,
-  ]));
+  const registry = createDefaultRegistry(
+    toRendererBindings([
+      pageRenderer,
+      actionButtonRenderer,
+      textRenderer,
+      sheetTitleProbeRenderer,
+      reportSpreadsheetA1ProbeRenderer,
+      reportRuntimeDirtyProbeRenderer,
+    ]),
+  );
   registerReportDesignerRenderers(registry);
   const SchemaRenderer = createSchemaRenderer();
 
@@ -304,5 +319,4 @@ describe('report-designer namespaced actions integration', { timeout: 15000 }, (
       expect(screen.getByTestId('report-runtime-dirty').textContent).toBe('true');
     });
   });
-
 });

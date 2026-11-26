@@ -18,37 +18,55 @@ import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/f
  */
 
 const panelFixtureDefinition: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'panel-fixture',
   displayName: 'Panel Fixture',
-  fields: [
-    { key: 'title', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Title' } },
-    {
+  slots: {
+    onClick: {
       key: 'onClick',
       kind: 'event',
-      contract: { displayName: 'Click', description: 'Panel clicked.' },
+      authoring: {
+        displayName: 'Click',
+        description: 'Panel clicked.',
+      },
     },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-  ],
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: { displayName: 'Title' },
+    },
+  },
 } as unknown as RendererDefinition & SchemaDefinitionShape;
 
 const textFieldFixtureDefinition: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'text-fixture',
   displayName: 'Text Fixture',
-  fields: [
-    {
+  slots: {
+    value: {
       key: 'value',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
-        displayName: 'Value',
-      },
+      shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
+      authoring: { displayName: 'Value' },
     },
-  ],
+  },
 } as unknown as RendererDefinition & SchemaDefinitionShape;
 
-const SNAPSHOT_FIXTURE_REGISTRY = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(panelFixtureDefinition, () => null), bindComponent(textFieldFixtureDefinition, () => null)]));
+const SNAPSHOT_FIXTURE_REGISTRY = installBindings(
+  createRendererRegistry(),
+  toRendererBindings([
+    bindComponent(panelFixtureDefinition, () => null),
+    bindComponent(textFieldFixtureDefinition, () => null),
+  ]),
+);
 
 const SNAPSHOT_FIXTURE_SCHEMA = {
   type: 'panel-fixture',
@@ -83,7 +101,7 @@ function snapshotByteSize(): number {
 
 // Recorded on the current tree at RM-14 (plan 619). Ratchet: raise only with a
 // deliberate, justified change to the compiled snapshot payload.
-const COMPILED_SNAPSHOT_BYTE_BUDGET = 5_000; // measured 4,928 on the RM-14 tree (plan 619); ratchet — raise only deliberately
+const COMPILED_SNAPSHOT_BYTE_BUDGET = 4_000; // measured 3,878 on the M1b tree (plan 2026-11-23-mmr-m1b Phase 3 slimming: zero-reader component Pick copies deleted); prior 4,928 on RM-14 (plan 619); ratchet — raise only deliberately
 
 describe('§5.3 compiled snapshot size budget (Cross-Cutting 2 ratchet)', () => {
   it('representative fixture compiles deterministically', () => {

@@ -1,3 +1,6 @@
+import { resolveDefinitionSlots, type RendererDefinition } from '@nop-chaos/flux-core';
+
+const slotsOf = (d: RendererDefinition | undefined) => resolveDefinitionSlots(d ?? { type: '__none__' });
 import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
 import { describe, expect, it } from 'vitest';
 import { basicRendererBindings, basicRendererDefinitions } from '../index.js';
@@ -53,43 +56,43 @@ describe('renderer definition contract smoke tests', () => {
     const container = basicRendererDefinitions.find((d) => d.type === 'container');
     const flex = basicRendererDefinitions.find((d) => d.type === 'flex');
 
-    expect(page?.fields?.some((f) => f.key === 'body' && f.kind === 'region')).toBe(true);
-    expect(container?.fields?.some((f) => f.key === 'body' && f.kind === 'region')).toBe(true);
-    expect(flex?.fields?.some((f) => f.key === 'body' && f.kind === 'region')).toBe(true);
+    expect(page && slotsOf(page).some((s) => s.key === 'body' && s.kind === 'region')).toBe(true);
+    expect(container && slotsOf(container).some((s) => s.key === 'body' && s.kind === 'region')).toBe(true);
+    expect(flex && slotsOf(flex).some((s) => s.key === 'body' && s.kind === 'region')).toBe(true);
   });
 
   it('text renderer supports value-or-source fields', () => {
     const text = basicRendererDefinitions.find((d) => d.type === 'text');
-    const textField = text?.fields?.find((f) => f.key === 'text');
+    const textField = slotsOf(text).find((s) => s.key === 'text');
     expect(textField?.kind).toBe('prop');
-    expect(textField?.allowSource).toBe(true);
+    expect(textField && textField.kind === 'prop' ? textField.allowSource : undefined).toBe(true);
   });
 
   it('dialog and drawer have onOpen and onClose events', () => {
     for (const type of SURFACE_TYPES) {
       const def = basicRendererDefinitions.find((d) => d.type === type);
-      expect(def?.fields?.some((f) => f.key === 'onOpen' && f.kind === 'event')).toBe(true);
-      expect(def?.fields?.some((f) => f.key === 'onClose' && f.kind === 'event')).toBe(true);
+      expect(def && slotsOf(def).some((s) => s.key === 'onOpen' && s.kind === 'event')).toBe(true);
+      expect(def && slotsOf(def).some((s) => s.key === 'onClose' && s.kind === 'event')).toBe(true);
     }
   });
 
   it('tabs renderer has onChange event', () => {
     const tabs = basicRendererDefinitions.find((d) => d.type === 'tabs');
-    expect(tabs?.fields?.some((f) => f.key === 'onChange' && f.kind === 'event')).toBe(true);
+    expect(tabs && slotsOf(tabs).some((s) => s.key === 'onChange' && s.kind === 'event')).toBe(true);
   });
 
   it('loop renderer declares params on body region', () => {
     const loop = basicRendererDefinitions.find((d) => d.type === 'loop');
-    const bodyField = loop?.fields?.find((f) => f.key === 'body');
+    const bodyField = slotsOf(loop).find((s) => s.key === 'body');
     expect(bodyField?.kind).toBe('region');
-    expect(bodyField?.params).toEqual(['item', 'index']);
+    expect(bodyField && bodyField.kind === 'region' ? bodyField.params : undefined).toEqual(['item', 'index']);
   });
 
   it('loop renderer declares lazyEval on itemData', () => {
     const loop = basicRendererDefinitions.find((d) => d.type === 'loop');
-    const itemDataField = loop?.fields?.find((f) => f.key === 'itemData');
-    expect(itemDataField?.lazyEval).toBe(true);
-    expect(itemDataField?.params).toEqual(['item', 'index', 'key']);
+    const itemDataField = slotsOf(loop).find((s) => s.key === 'itemData');
+    expect(itemDataField && itemDataField.kind === 'prop' ? itemDataField.lazyEval : undefined).toBe(true);
+    expect(itemDataField && itemDataField.kind === 'prop' ? itemDataField.params : undefined).toEqual(['item', 'index', 'key']);
   });
 
   it('page renderer has injectedLocals for $page', () => {
@@ -99,7 +102,7 @@ describe('renderer definition contract smoke tests', () => {
 
   it('reaction renderer declares dependsOn field (compileReaction + runtime consume it)', () => {
     const reaction = basicRendererDefinitions.find((d) => d.type === 'reaction');
-    const dependsOnField = reaction?.fields?.find((f) => f.key === 'dependsOn');
+    const dependsOnField = slotsOf(reaction).find((s) => s.key === 'dependsOn');
     expect(dependsOnField?.kind).toBe('prop');
   });
 
@@ -123,14 +126,14 @@ describe('renderer definition contract smoke tests', () => {
 
   it('badge declares text/level fields', () => {
     const badge = basicRendererDefinitions.find((d) => d.type === 'badge');
-    const keys = badge?.fields?.map((f) => f.key) ?? [];
+    const keys = slotsOf(badge).map((s) => s.key);
     expect(keys).toContain('text');
     expect(keys).toContain('level');
   });
 
   it('button declares label/variant/size fields (authoring contract completeness)', () => {
     const button = basicRendererDefinitions.find((d) => d.type === 'button');
-    const keys = button?.fields?.map((f) => f.key) ?? [];
+    const keys = slotsOf(button).map((s) => s.key);
     expect(keys).toContain('label');
     expect(keys).toContain('variant');
     expect(keys).toContain('size');
@@ -138,7 +141,7 @@ describe('renderer definition contract smoke tests', () => {
 
   it('button declares countDownStorage as a prop field (host-injected adapter)', () => {
     const button = basicRendererDefinitions.find((d) => d.type === 'button');
-    const storageField = button?.fields?.find((f) => f.key === 'countDownStorage');
+    const storageField = slotsOf(button).find((s) => s.key === 'countDownStorage');
     expect(storageField?.kind).toBe('prop');
   });
 });

@@ -20,7 +20,9 @@ export function findStaticImports(source: string, specifier: string): string[] {
   const patterns = [
     // closure audit M-1 家族镜像（plan 2474）：有界跨行——prettier 多行折叠 import 不再漏检
     new RegExp(`^[ \\t]*import\\s+(?!type\\b)[\\s\\S]{0,400}?from\\s*['"]${escaped}['"]`, 'gm'),
-    new RegExp(`^[ \\t]*import\\s*\\(?\\s*['"]${escaped}['"]`, 'gm'),
+    // 裸副作用 import 仅无括号形态；`import('x')` 是 lazy 通道的动态 import（M1b
+    // codemod reflow 后行首动态 import 勿误报）。
+    new RegExp(`^[ \\t]*import(?![ \\t]*\\()[ \\t]*['"]${escaped}['"]`, 'gm'),
     new RegExp(`^[ \\t]*export\\s+[\\s\\S]{0,400}?from\\s*['"]${escaped}['"]`, 'gm'),
   ];
   return patterns.flatMap((pattern) => source.match(pattern) ?? []);

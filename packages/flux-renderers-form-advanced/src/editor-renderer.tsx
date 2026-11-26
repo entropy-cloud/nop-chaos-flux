@@ -7,16 +7,35 @@ import Image from '@tiptap/extension-image';
 import Highlight from '@tiptap/extension-highlight';
 import { Placeholder } from '@tiptap/extensions';
 import type { Extensions } from '@tiptap/core';
-import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
+import type {
+  BaseSchema,
+  RendererComponentProps,
+  RendererDefinition,
+  Slot,
+} from '@nop-chaos/flux-core';
 import { sanitizeHtml } from '@nop-chaos/flux-renderers-content';
 /* Adjudication 01-04: form-advanced depends on content (sanitizeHtml) and form (formFieldRules, useFormFieldController, etc.) — architecturally expected extension-package couplings. Accept-and-annotate: shared primitives live here by design; extraction would create an artificial shared package with no other consumers. The former data leg (CrudColumnSchema/CrudSchema types) moved to devDependencies in plan 634 — non-test sources no longer import data. */
 import { useInputComponentHandle, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { Button, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
-import { formFieldRules, useFormFieldFromProps } from '@nop-chaos/flux-renderers-form';
-import { DEFAULT_EDITOR_TOOLBAR, editorFieldRules, resolveToolbarButtons, type EditorSchema } from './editor-schemas.js';
-import { isSafeLinkUrl, TOOLBAR_BUTTONS, TOOLBAR_ICONS, toolbarButtonTitle } from './editor-toolbar-config.js';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFormFieldFromProps,
+} from '@nop-chaos/flux-renderers-form';
+import {
+  DEFAULT_EDITOR_TOOLBAR,
+  editorFieldRules,
+  resolveToolbarButtons,
+  type EditorSchema,
+} from './editor-schemas.js';
+import {
+  isSafeLinkUrl,
+  TOOLBAR_BUTTONS,
+  TOOLBAR_ICONS,
+  toolbarButtonTitle,
+} from './editor-toolbar-config.js';
 
 export { isSafeLinkUrl };
 
@@ -111,8 +130,7 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
   const editorAttributes: Record<string, string> = {
     class: 'nop-editor-content focus:outline-none',
     'data-testid': 'editor-content',
-    'aria-label':
-      String((props.props.label ?? name) || '') || t('flux.editor.richTextEditor'),
+    'aria-label': String((props.props.label ?? name) || '') || t('flux.editor.richTextEditor'),
     'aria-multiline': 'true',
     role: 'textbox',
   };
@@ -194,9 +212,7 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
       return;
     }
     const nextContent: Content =
-      outputFormat === 'json'
-        ? (next as Content)
-        : sanitizeEditorHtml(String(next ?? ''));
+      outputFormat === 'json' ? (next as Content) : sanitizeEditorHtml(String(next ?? ''));
     try {
       editor.commands.setContent(nextContent || '', { emitUpdate: false });
       lastCommittedRef.current = next;
@@ -255,8 +271,6 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
     };
   }, [editor]);
 
-
-
   useInputComponentHandle({
     id: props.id,
     name,
@@ -275,7 +289,11 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
   if (!editor) {
     return (
       <div
-        className={cn('nop-editor', 'min-h-[80px] rounded-md border border-border bg-muted/30', props.meta.className)}
+        className={cn(
+          'nop-editor',
+          'min-h-[80px] rounded-md border border-border bg-muted/30',
+          props.meta.className,
+        )}
         data-slot="editor"
         data-loading=""
       />
@@ -291,10 +309,7 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
       data-invalid={presentation.showError ? '' : undefined}
     >
       {buttons && !readOnly ? (
-        <div
-          className="nop-editor-toolbar flex flex-wrap gap-1"
-          data-slot="editor-toolbar"
-        >
+        <div className="nop-editor-toolbar flex flex-wrap gap-1" data-slot="editor-toolbar">
           {buttons.map((id) => {
             const config = TOOLBAR_BUTTONS[id];
             const Icon = TOOLBAR_ICONS[id];
@@ -343,7 +358,10 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
         </p>
       ) : null}
 
-      <div data-slot="editor-content-frame" className="rounded-md border border-input bg-background">
+      <div
+        data-slot="editor-content-frame"
+        className="rounded-md border border-input bg-background"
+      >
         <EditorContent editor={editor} />
       </div>
     </div>
@@ -355,14 +373,20 @@ export const editorRendererDefinition: RendererDefinition = {
   displayName: 'Editor',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   // Rich-text toolbar contains <button> controls: a <label> root would make
   // the first labelable descendant (the bold toolbar button) the label's
   // implicit control, so clicking the contenteditable forwards activation to
   // the toolbar button — toggling bold marks and stealing the first typed
   // keystrokes (w3d-editor:28 click+type race, adjudicated 2026-08-08).
   frameRootTag: 'div',
-  fields: [...formFieldRules, ...editorFieldRules],
+  slots: {
+    ...formFieldSlots,
+    ...editorFieldRules,
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: {
     kind: 'field',
     valueKind: 'scalar',
@@ -377,6 +401,9 @@ export const editorRendererDefinition: RendererDefinition = {
   wrap: true,
 };
 
-export const editorRendererBinding: RendererBinding = bindComponent(editorRendererDefinition, EditorRenderer);
+export const editorRendererBinding: RendererBinding = bindComponent(
+  editorRendererDefinition,
+  EditorRenderer,
+);
 
 export { DEFAULT_EDITOR_TOOLBAR };

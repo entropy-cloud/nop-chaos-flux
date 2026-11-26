@@ -1,30 +1,24 @@
-import type { HostCapabilityMethod, HostProjectionContract } from '../schema-diagnostics/index.js';
 import type { ValueShape } from '../value-shape.js';
-import type {
-  RendererDefinition,
-} from './renderer-definition-types.js';
+import type { RendererDefinition } from './renderer-definition-types.js';
 import {
   resolveRendererEventContracts,
   resolveRendererPropContracts,
   resolveRendererScopeExports,
 } from '../renderer-prop-contracts.js';
 import type {
-  RendererEventContract,
-  RendererPropContract,
-  RendererClass,
-  RendererCapabilityContract,
-} from './renderer-definition-types.js';
+  EventContractView,
+  PropContractView,
+} from '../renderer-prop-contracts.js';
+import type { RendererClass, CapabilityContract } from './renderer-definition-types.js';
 
 export interface ResolvedAuthoringContract {
   rendererType: string;
   rendererClass: RendererClass;
   rendererTraits: readonly string[];
-  editableProps: Readonly<Record<string, RendererPropContract>>;
-  events: Readonly<Record<string, RendererEventContract>>;
-  componentCapabilityContracts: readonly RendererCapabilityContract[];
+  editableProps: Readonly<Record<string, PropContractView>>;
+  events: Readonly<Record<string, EventContractView>>;
+  componentCapabilityContracts: readonly CapabilityContract[];
   scopeExports: Readonly<Record<string, ValueShape>>;
-  hostProjection?: HostProjectionContract;
-  hostActions?: Readonly<Record<string, HostCapabilityMethod>>;
   hostManifest?: import('../schema-diagnostics/index.js').HostCapabilityProjectionManifest;
 }
 
@@ -59,6 +53,12 @@ export function resolveHostContractManifest(
  * This assembles one discovery object for authoring/autocomplete/inspection without changing
  * runtime ownership boundaries. `editableProps` describes authored schema fields, not the
  * runtime-resolved `RendererComponentProps['props']` object.
+ *
+ * Host capability output is a single form (M1b Phase 3 三遍输出收敛): the
+ * resolved `hostManifest` is the only host member — `projection` and the
+ * capability method record are derivable from it
+ * (`hostManifest.projection` / `hostManifest.capabilities.methods`), so the
+ * former parallel `hostProjection` / `hostActions` copies are deleted.
  */
 export function resolveRendererAuthoringContract(
   definition: RendererDefinition,
@@ -74,10 +74,6 @@ export function resolveRendererAuthoringContract(
     events: resolveRendererEventContracts(definition),
     componentCapabilityContracts: definition.componentCapabilityContracts ?? [],
     scopeExports: resolveRendererScopeExports(definition),
-    hostProjection: hostManifest?.projection,
-    hostActions: hostManifest
-      ? Object.fromEntries(Object.entries(hostManifest.capabilities.methods))
-      : undefined,
     hostManifest,
   };
 }

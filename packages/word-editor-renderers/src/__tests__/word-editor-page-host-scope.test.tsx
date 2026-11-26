@@ -4,7 +4,11 @@ import React from 'react';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { resolveRendererEventContracts, resolveRendererPropContracts } from '@nop-chaos/flux-core';
-import { createDefaultRegistry, createSchemaRenderer, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createDefaultRegistry,
+  createSchemaRenderer,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import './word-editor-page-host-scope.test-support.js';
 import { registerWordEditorRenderers, defineWordEditorPageSchema } from '../index.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
@@ -100,7 +104,13 @@ describe('WordEditorPage host scope', () => {
     const pageRenderer: RendererBindingInput = {
       type: 'page',
       component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     };
 
     const registry = createDefaultRegistry(toRendererBindings([pageRenderer, StatusProbe]));
@@ -177,7 +187,10 @@ describe('WordEditorPage host scope', () => {
     expect(resolveRendererEventContracts(definition!).onSave?.payload).toEqual({
       kind: 'object',
       fields: {
-        serialized: { kind: 'string', description: 'Serialized document JSON (primary, P3.2 裁决③).' },
+        serialized: {
+          kind: 'string',
+          description: 'Serialized document JSON (primary, P3.2 裁决③).',
+        },
         data: {
           kind: 'object',
           fields: {},

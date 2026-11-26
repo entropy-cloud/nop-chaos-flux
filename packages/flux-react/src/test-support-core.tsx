@@ -35,7 +35,14 @@ export const sharedFormulaCompiler = createFormulaCompiler();
 export const textRenderer: RendererBinding = bindComponent(
   {
     type: 'text',
-    fields: [{ key: 'text', kind: 'prop', allowSource: true }],
+    slots: {
+      text: {
+        key: 'text',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+        allowSource: true,
+      },
+    },
   },
   (props) => <span>{String(props.props.text ?? '')}</span>,
 );
@@ -43,10 +50,18 @@ export const textRenderer: RendererBinding = bindComponent(
 export const eventTextRenderer: RendererBinding = bindComponent(
   {
     type: 'event-text',
-    fields: [
-      { key: 'text', kind: 'prop', allowSource: true },
-      { key: 'onClick', kind: 'event' },
-    ],
+    slots: {
+      text: {
+        key: 'text',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+        allowSource: true,
+      },
+      onClick: {
+        key: 'onClick',
+        kind: 'event',
+      },
+    },
   },
   (props) => <span>{String(props.props.text ?? '')}</span>,
 );
@@ -54,7 +69,13 @@ export const eventTextRenderer: RendererBinding = bindComponent(
 export const pageRenderer: RendererBinding = bindComponent(
   {
     type: 'page',
-    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+    },
     validationDefaults: {
       collectDescendantValidation: true,
     },
@@ -65,11 +86,23 @@ export const pageRenderer: RendererBinding = bindComponent(
 export const fragmentRenderer: RendererBinding = bindComponent(
   {
     type: 'fragment',
-    fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'data', kind: 'prop' },
-      { key: 'isolate', kind: 'prop' },
-    ],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+      data: {
+        key: 'data',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+      isolate: {
+        key: 'isolate',
+        kind: 'prop',
+        shape: { kind: 'unknown' },
+      },
+    },
   },
   (props) =>
     asReactNode(
@@ -117,7 +150,13 @@ function FormStub(props: RendererComponentProps) {
 export const formRenderer: RendererBinding = bindComponent(
   {
     type: 'form',
-    fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+    slots: {
+      body: {
+        key: 'body',
+        kind: 'region',
+        regionKey: 'body',
+      },
+    },
     scopePolicy: 'form',
     componentRegistryPolicy: 'new',
     validation: {
@@ -146,7 +185,10 @@ function ProbeInput() {
   );
 }
 
-export const probeInputRenderer: RendererBinding = bindComponent({ type: 'probe-input' }, ProbeInput);
+export const probeInputRenderer: RendererBinding = bindComponent(
+  { type: 'probe-input' },
+  ProbeInput,
+);
 
 function ProbeButton() {
   const form = useCurrentForm();
@@ -177,7 +219,10 @@ export const probeButtonRenderer: RendererBinding = bindComponent(
   ),
 );
 
-export const probeQueryInputRenderer: RendererBinding = bindComponent({ type: 'probe-query-input' }, ProbeButton);
+export const probeQueryInputRenderer: RendererBinding = bindComponent(
+  { type: 'probe-query-input' },
+  ProbeButton,
+);
 
 function PageValueProbe() {
   const name = useScopeSelector(
@@ -186,7 +231,10 @@ function PageValueProbe() {
   return <span data-testid="page-value">{name}</span>;
 }
 
-export const pageValueProbeRenderer: RendererBinding = bindComponent({ type: 'page-value-probe' }, PageValueProbe);
+export const pageValueProbeRenderer: RendererBinding = bindComponent(
+  { type: 'page-value-probe' },
+  PageValueProbe,
+);
 
 export const probeFormSchema = {
   type: 'form',
@@ -256,7 +304,10 @@ function ActionScopeProbe() {
   );
 }
 
-export const selectorRenderer: RendererBinding = bindComponent({ type: 'selector-text' }, SelectorText);
+export const selectorRenderer: RendererBinding = bindComponent(
+  { type: 'selector-text' },
+  SelectorText,
+);
 
 function NodeIdentityProbe(props: RendererComponentProps) {
   const nodeMeta = useCurrentNodeMeta();
@@ -269,9 +320,15 @@ function NodeIdentityProbe(props: RendererComponentProps) {
   );
 }
 
-export const nodeIdentityProbeRenderer: RendererBinding = bindComponent({ type: 'node-identity-probe' }, NodeIdentityProbe);
+export const nodeIdentityProbeRenderer: RendererBinding = bindComponent(
+  { type: 'node-identity-probe' },
+  NodeIdentityProbe,
+);
 
-export const scopeLayerProbeRenderer: RendererBinding = bindComponent({ type: 'scope-layer-probe' }, ScopeLayerProbe);
+export const scopeLayerProbeRenderer: RendererBinding = bindComponent(
+  { type: 'scope-layer-probe' },
+  ScopeLayerProbe,
+);
 
 export const ownScopeValueProbeRenderer: RendererBinding = bindComponent(
   { type: 'own-scope-value-probe' },

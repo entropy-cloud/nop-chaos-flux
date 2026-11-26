@@ -17,7 +17,7 @@ import {
   useCurrentFormState,
   useRenderScope,
   useScopeSelector,
-  type RendererBindingInput
+  type RendererBindingInput,
 } from '@nop-chaos/flux-react';
 import { Input } from '@nop-chaos/ui';
 import { useFieldHandlers } from './field-utils.js';
@@ -40,7 +40,9 @@ export async function selectOption(labelText: string, optionText: string) {
   const nativeSelect = screen.queryByLabelText(labelText, { selector: 'select' });
 
   if (nativeSelect instanceof HTMLSelectElement) {
-    const matchingOption = Array.from(nativeSelect.options).find((option) => option.text === optionText);
+    const matchingOption = Array.from(nativeSelect.options).find(
+      (option) => option.text === optionText,
+    );
     if (!matchingOption) {
       throw new Error(`Expected option ${optionText}`);
     }
@@ -177,7 +179,7 @@ export const env: RendererEnv = {
   fetcher: async function <T>(_api: ApiSchema, ctx: ApiRequestContext) {
     currentFormTestHarness.submitCalls.push(ctx.scope.readOwn());
     return {
-            status: 0,
+      status: 0,
       data: ctx.scope.readOwn() as T,
     };
   },
@@ -186,14 +188,19 @@ export const env: RendererEnv = {
   },
 };
 
-export const buttonRenderer: RendererBindingInput  = {
+export const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={(event) => void props.events.onClick?.(event)}>
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 function ContactGroupRenderer(props: RendererComponentProps) {
@@ -272,7 +279,7 @@ function FormStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`form-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const formStateProbeRenderer: RendererBindingInput  = {
+export const formStateProbeRenderer: RendererBindingInput = {
   type: 'form-state-probe',
   component: FormStateProbeRenderer,
 };
@@ -284,7 +291,7 @@ function ScopeStateProbeRenderer(props: RendererComponentProps) {
   return <pre data-testid={`scope-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
 }
 
-export const scopeStateProbeRenderer: RendererBindingInput  = {
+export const scopeStateProbeRenderer: RendererBindingInput = {
   type: 'scope-state-probe',
   component: ScopeStateProbeRenderer,
 };
@@ -302,7 +309,7 @@ function HandlerIdentityProbeRenderer(props: RendererComponentProps) {
   return <span data-testid="handler-identity-probe">{name}</span>;
 }
 
-export const handlerIdentityProbeRenderer: RendererBindingInput  = {
+export const handlerIdentityProbeRenderer: RendererBindingInput = {
   type: 'handler-identity-probe',
   component: HandlerIdentityProbeRenderer,
 };

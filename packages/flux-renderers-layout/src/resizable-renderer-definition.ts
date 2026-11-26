@@ -1,8 +1,9 @@
-import type { RendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { ResizableRenderer } from './resizable-renderer.js';
 
 import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
+import type { ResizableSchema } from './schemas.js';
 /**
  * Capability contracts for collapsible resizable panels: `component:collapse` /
  * `component:expand` / `component:toggle` actions with `componentId` equal to a
@@ -29,70 +30,71 @@ const resizablePanelCapabilityContracts = [
   },
 ] as const;
 
-export const resizableRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const resizableRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'resizable',
   displayName: 'Resizable',
   category: 'layout',
   sourcePackage: '@nop-chaos/flux-renderers-layout',
-    componentCapabilityContracts: resizablePanelCapabilityContracts,
-  fields: [
-    {
+  componentCapabilityContracts: resizablePanelCapabilityContracts,
+  slots: {
+    direction: {
       key: 'direction',
       kind: 'prop',
-      contract: {
-        shape: {
-          kind: 'union',
-          anyOf: ['horizontal', 'vertical'].map((v) => ({ kind: 'literal', value: v })),
-        },
+      shape: {
+        kind: 'union',
+        anyOf: ['horizontal', 'vertical'].map((v) => ({ kind: 'literal', value: v })),
+      },
+      authoring: {
         displayName: 'Direction',
         description: "Split axis. Default 'horizontal' (side-by-side columns).",
         editorType: 'select',
         defaultValue: 'horizontal',
       },
     },
-    {
+    persistStatePath: {
       key: 'persistStatePath',
       kind: 'prop',
-      contract: {
-        shape: { kind: 'string' },
+      shape: { kind: 'string' },
+      authoring: {
         displayName: 'Persist State Path',
         description:
           'Scope path receiving the panel size percentages after each drag settle; seeded back on mount (corrupt values fall back to defaultSize). Omit for no persistence.',
         editorType: 'expression',
       },
     },
-    {
+    panels: {
       key: 'panels',
       kind: 'prop',
-      contract: {
-        shape: {
-          kind: 'array',
-          item: {
-            kind: 'schema-definition',
-            fieldRules: {
-              key: 'literal',
-              defaultSize: 'literal',
-              min: 'literal',
-              max: 'literal',
-              collapsible: 'literal',
-              collapsedSize: 'literal',
-              defaultCollapsed: 'literal',
-              body: {
-                kind: 'region',
-                regionKey: 'bodyRegionKey',
-                isolate: false,
-              },
+      shape: {
+        kind: 'array',
+        item: {
+          kind: 'schema-definition',
+          fieldRules: {
+            key: 'literal',
+            defaultSize: 'literal',
+            min: 'literal',
+            max: 'literal',
+            collapsible: 'literal',
+            collapsedSize: 'literal',
+            defaultCollapsed: 'literal',
+            body: {
+              kind: 'region',
+              regionKey: 'bodyRegionKey',
+              isolate: false,
             },
           },
         },
+      },
+      authoring: {
         displayName: 'Panels',
         description:
           'Split panes in order. key is required and unique; defaultSize/min/max are percentages; each panel body renders its own schema. A collapsible panel snaps to collapsedSize when dragged below min and exposes collapse/expand/toggle component methods (componentId = panel key).',
         editorType: 'object-array',
       },
     },
-  ],
+  } satisfies Record<SlotKey<ResizableSchema>, Slot>,
   defaultSchema: {
     type: 'resizable',
     direction: 'horizontal',
@@ -100,5 +102,7 @@ export const resizableRendererDefinition: RendererDefinition = {unknownPropPolic
   },
 };
 
-export const resizableRendererBinding: RendererBinding = bindComponent(resizableRendererDefinition, ResizableRenderer);
-
+export const resizableRendererBinding: RendererBinding = bindComponent(
+  resizableRendererDefinition,
+  ResizableRenderer,
+);

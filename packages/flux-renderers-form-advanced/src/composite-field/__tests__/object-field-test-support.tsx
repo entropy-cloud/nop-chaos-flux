@@ -2,7 +2,12 @@ import '../../test-support';
 import React from 'react';
 import type { ApiRequestContext, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { useCurrentForm, useRenderScope, useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  useCurrentForm,
+  useRenderScope,
+  useScopeSelector,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { formAdvancedRendererBindings } from '../../index.js';
 
@@ -34,7 +39,7 @@ function FieldValueProbeRenderer(props: { name: string; 'data-testid': string })
   return <span data-testid={props['data-testid']}>{JSON.stringify(value)}</span>;
 }
 
-export const fieldValueProbeRenderer: RendererBindingInput  = {
+export const fieldValueProbeRenderer: RendererBindingInput = {
   type: 'field-value-probe',
   component: (p) => (
     <FieldValueProbeRenderer
@@ -55,7 +60,7 @@ function ScopeSelectorProbeRenderer() {
   return <span data-testid="scope-selector-probe">{JSON.stringify(snapshot)}</span>;
 }
 
-export const scopeSelectorProbeRenderer: RendererBindingInput  = {
+export const scopeSelectorProbeRenderer: RendererBindingInput = {
   type: 'scope-selector-probe',
   component: () => <ScopeSelectorProbeRenderer />,
 };
@@ -108,17 +113,22 @@ function ObjectScopeMutationRenderer() {
   );
 }
 
-export const objectScopeMutationRenderer: RendererBindingInput  = {
+export const objectScopeMutationRenderer: RendererBindingInput = {
   type: 'object-scope-mutation-probe',
   component: () => <ObjectScopeMutationRenderer />,
 };
 
-export const submitButtonRenderer: RendererBindingInput  = {
+export const submitButtonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };

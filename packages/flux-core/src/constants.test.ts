@@ -74,7 +74,7 @@ describe('COMMON_EVENT_FIELDS', () => {
     expect(COMMON_EVENT_FIELDS.size).toBe(6);
   });
 
-  it('does not contain renderer-specific events (declared in renderer.fields)', () => {
+  it('does not contain renderer-specific events (declared in renderer.slots)', () => {
     expect(COMMON_EVENT_FIELDS.has('onClick')).toBe(false);
     expect(COMMON_EVENT_FIELDS.has('onSelectionChange')).toBe(false);
   });
@@ -134,13 +134,13 @@ describe('built-in action definition table', () => {
     const openDialog = BUILT_IN_ACTION_DEFINITIONS.openDialog;
     expect(openDialog.fieldRules.closeOnSubmit).toEqual({
       kind: 'prop',
-      valueType: 'boolean',
+      shape: { kind: 'boolean' },
     });
 
     const openDrawer = BUILT_IN_ACTION_DEFINITIONS.openDrawer;
     expect(openDrawer.fieldRules.closeOnSubmit).toEqual({
       kind: 'prop',
-      valueType: 'boolean',
+      shape: { kind: 'boolean' },
     });
     expect(openDrawer.fieldRules.body).toBe('schema-def');
     expect(openDrawer.fieldRules.actions).toBe('schema-def');
@@ -155,11 +155,11 @@ describe('built-in action definition table', () => {
     expect(ajax.fieldRules.url).toEqual({
       kind: 'prop',
       required: true,
-      valueType: 'string',
+      shape: { kind: 'string' },
       nonEmpty: true,
     });
-    expect(ajax.fieldRules.method).toEqual({ kind: 'prop', valueType: 'string' });
-    expect(ajax.fieldRules.data).toEqual({ kind: 'prop', valueType: 'object' });
+    expect(ajax.fieldRules.method).toEqual({ kind: 'prop', shape: { kind: 'string' } });
+    expect(ajax.fieldRules.data).toEqual({ kind: 'prop', shape: { kind: 'object', fields: {} } });
   });
 
   it('resolves definitions through compatibility aliases', () => {

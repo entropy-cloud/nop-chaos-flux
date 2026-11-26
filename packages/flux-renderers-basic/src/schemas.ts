@@ -20,7 +20,9 @@ export type { ResponsiveBreakpoint } from '@nop-chaos/flux-core';
 
 export type ResponsiveFlexDirection = Partial<Record<ResponsiveBreakpoint, FlexDirection>>;
 
-export type ResponsiveContainerDirection = Partial<Record<ResponsiveBreakpoint, ContainerDirection>>;
+export type ResponsiveContainerDirection = Partial<
+  Record<ResponsiveBreakpoint, ContainerDirection>
+>;
 
 export type ResponsiveWrap = Partial<Record<ResponsiveBreakpoint, boolean>>;
 
@@ -172,6 +174,8 @@ export type TabsMode =
 
 export interface TabsSchema extends BaseSchema {
   type: 'tabs';
+  /** Active-tab change event (declared slot; interface completion M1b Phase 2). */
+  onChange?: ActionSchema | ActionSchema[];
   items?: TabsItemSchema[];
   value?: string | number;
   defaultValue?: string | number;
@@ -296,6 +300,10 @@ export interface CountDownStorage {
 export interface TextSchema extends BaseSchema {
   type: 'text';
   text?: string;
+  /** Field-required flag (declared slot; interface completion M1b Phase 2). */
+  required?: boolean | string;
+  /** Read-only display flag (declared slot; interface completion M1b Phase 2). */
+  readOnly?: boolean | string;
   body?: string;
   tag?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'div';
   copyable?: boolean;
@@ -306,6 +314,8 @@ export interface TextSchema extends BaseSchema {
 export interface ButtonSchema extends BaseSchema {
   type: 'button';
   label?: string;
+  /** Click event (declared slot; interface completion M1b Phase 2). */
+  onClick?: ActionSchema | ActionSchema[];
   variant?: 'default' | 'primary' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
   size?: 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
   disabled?: boolean | string;
@@ -359,6 +369,10 @@ export interface BadgeSchema extends BaseSchema {
 
 export interface FlexSchema extends BaseSchema {
   type: 'flex';
+  /** Flex children (declared slot; the interface completion is M1b Phase 2). */
+  body?: BaseSchema[];
+  /** Alias region for select-style item children. */
+  items?: BaseSchema[];
   direction?: FlexDirection;
   wrap?: boolean;
   align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline';

@@ -1,9 +1,10 @@
-import type { RendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { LazyScadaCanvasRenderer } from './scada-canvas-lazy.js';
 import { SHARED_SCADA_CONTRACTS } from './scada-shared-contracts.js';
 
 import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
+import type { ScadaCanvasSchema } from './schemas.js';
 /**
  * 事件载荷共享 shape（design-renderer.md §8.2 `ScadaSymbolEventPayload`）：
  * 图元点击/双击/悬停事件载荷规范化结构。
@@ -46,149 +47,158 @@ const symbolEventPayloadShape = {
  * 与 RM-5 fields 内联事件契约（`kind: 'event'` 条目挂 `contract`），工具链（authoring-contract resolver、
  * shape-validation、文档导出）可发现 5 events + 9 handles，无需运行 renderer 实例。
  */
-export const industrialRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'scada-canvas',
-    displayName: 'Scada Canvas',
-    category: 'industrial',
-    sourcePackage: '@nop-chaos/flux-renderers-industrial',
-    // defaultSchema 含合法 config（author-less schema 不再永久 loading——Phase 3 renderer 兜底）。
-    // 平台不 merge defaultSchema 到 props，行为修复在 renderer 侧 parseAndValidateConfig 空场景兜底。
-    // config 字面量与 scada-canvas.tsx EMPTY_SCADA_CONFIG 结构一致（{ version:1, variables:[], symbols:[] }）。
-    defaultSchema: { type: 'scada-canvas', config: { version: 1, variables: [], symbols: [] } },
-    rendererClass: 'instance-renderer',
-        // 9 component handles（design-renderer.md §8.5 表；use-scada-handles.ts SCADA_HANDLE_METHODS）。
-    componentCapabilityContracts: [
-      ...SHARED_SCADA_CONTRACTS,
-      {
-        id: 'setPointValue',
-        displayName: 'Set Point Value',
-        description: 'Write a point value (through the point store + refresh pipeline).',
-        args: {
-          kind: 'object',
-          fields: { pointId: { kind: 'string' }, value: { kind: 'unknown' } },
+export const industrialRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'scada-canvas',
+      displayName: 'Scada Canvas',
+      category: 'industrial',
+      sourcePackage: '@nop-chaos/flux-renderers-industrial',
+      // defaultSchema 含合法 config（author-less schema 不再永久 loading——Phase 3 renderer 兜底）。
+      // 平台不 merge defaultSchema 到 props，行为修复在 renderer 侧 parseAndValidateConfig 空场景兜底。
+      // config 字面量与 scada-canvas.tsx EMPTY_SCADA_CONFIG 结构一致（{ version:1, variables:[], symbols:[] }）。
+      defaultSchema: { type: 'scada-canvas', config: { version: 1, variables: [], symbols: [] } },
+      rendererClass: 'instance-renderer',
+      // 9 component handles（design-renderer.md §8.5 表；use-scada-handles.ts SCADA_HANDLE_METHODS）。
+      componentCapabilityContracts: [
+        ...SHARED_SCADA_CONTRACTS,
+        {
+          id: 'setPointValue',
+          displayName: 'Set Point Value',
+          description: 'Write a point value (through the point store + refresh pipeline).',
+          args: {
+            kind: 'object',
+            fields: { pointId: { kind: 'string' }, value: { kind: 'unknown' } },
+          },
         },
-      },
-      {
-        id: 'getPointTable',
-        displayName: 'Get Point Table',
-        description: 'Point table snapshot (all declared points with current values).',
-        result: { kind: 'record', value: { kind: 'unknown' } },
-      },
-      {
-        id: 'destroy',
-        displayName: 'Destroy',
-        description: 'Imperatively tear down the engine (canvas/events/test handle).',
-      },
-    ],
-    fields: [
-      {
-        key: 'config',
-        kind: 'prop',
-        contract: {
-          // 组态 JSON：内嵌字符串（JSON 文本）或对象（已解析）；source-enabled。
+        {
+          id: 'getPointTable',
+          displayName: 'Get Point Table',
+          description: 'Point table snapshot (all declared points with current values).',
+          result: { kind: 'record', value: { kind: 'unknown' } },
+        },
+        {
+          id: 'destroy',
+          displayName: 'Destroy',
+          description: 'Imperatively tear down the engine (canvas/events/test handle).',
+        },
+      ],
+      slots: {
+        config: {
+          key: 'config',
+          kind: 'prop',
           shape: { kind: 'unknown' },
-          displayName: 'Config',
-          description:
-            'Scada scene config JSON (string JSON-text or parsed object). Validated at runtime via parseScadaConfig/validateScadaConfig. Supports expression binding.',
-          editorType: 'code',
-          required: false,
+          authoring: {
+            displayName: 'Config',
+            description:
+              'Scada scene config JSON (string JSON-text or parsed object). Validated at runtime via parseScadaConfig/validateScadaConfig. Supports expression binding.',
+            editorType: 'code',
+          },
         },
-      },
-      {
-        key: 'width',
-        kind: 'prop',
-        contract: {
+        width: {
+          key: 'width',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Width',
-          description: 'Canvas width in px; omit to fill container.',
-          editorType: 'number',
+          authoring: {
+            displayName: 'Width',
+            description: 'Canvas width in px; omit to fill container.',
+            editorType: 'number',
+          },
         },
-      },
-      {
-        key: 'height',
-        kind: 'prop',
-        contract: {
+        height: {
+          key: 'height',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Height',
-          description: 'Canvas height in px; omit to fill container.',
-          editorType: 'number',
+          authoring: {
+            displayName: 'Height',
+            description: 'Canvas height in px; omit to fill container.',
+            editorType: 'number',
+          },
         },
-      },
-      {
-        key: 'viewport',
-        kind: 'prop',
-        contract: {
+        viewport: {
+          key: 'viewport',
+          kind: 'prop',
           shape: {
             kind: 'object',
             fields: {
-              fit: { kind: 'union', anyOf: [{ kind: 'literal', value: 'contain' }, { kind: 'literal', value: 'fill' }] },
+              fit: {
+                kind: 'union',
+                anyOf: [
+                  { kind: 'literal', value: 'contain' },
+                  { kind: 'literal', value: 'fill' },
+                ],
+              },
               center: { kind: 'boolean' },
             },
             optional: ['fit', 'center'],
           },
-          displayName: 'Viewport',
-          description: 'Initial viewport policy (fit/center).',
+          authoring: {
+            displayName: 'Viewport',
+            description: 'Initial viewport policy (fit/center).',
+          },
         },
-      },
-      {
-        key: 'events',
-        kind: 'prop',
-        contract: {
-          // ActionSchema 对象整体（onSymbolClick/onSymbolDblClick/onSymbolHover/onReady/onError）。
+        events: {
+          key: 'events',
+          kind: 'prop',
           shape: { kind: 'unknown' },
-          displayName: 'Events',
-          description:
-            'Schema-level event hooks (onSymbolClick/onSymbolDblClick/onSymbolHover/onReady/onError). Dispatched via createNormalizedActionEvent + helpers.dispatch (see the fields event contracts for payload shapes).',
+          authoring: {
+            displayName: 'Events',
+            description:
+              'Schema-level event hooks (onSymbolClick/onSymbolDblClick/onSymbolHover/onReady/onError). Dispatched via createNormalizedActionEvent + helpers.dispatch (see the fields event contracts for payload shapes).',
+          },
         },
-      },
-      { key: 'loading', kind: 'region', regionKey: 'loading' },
-      { key: 'empty', kind: 'region', regionKey: 'empty' },
-      // RM-5（plan 607）：事件契约自 `eventContracts` 记录迁入 fields 条目（尾部追加，
-      // contract 成员逐字同源）。
-      {
-        key: 'onSymbolClick',
-        kind: 'event',
-        contract: {
-          displayName: 'Symbol Click',
-          description: 'Fires when a symbol is clicked (global hook outside per-symbol event declarations).',
+        loading: {
+          key: 'loading',
+          kind: 'region',
+          regionKey: 'loading',
+        },
+        empty: {
+          key: 'empty',
+          kind: 'region',
+          regionKey: 'empty',
+        },
+        onSymbolClick: {
+          key: 'onSymbolClick',
+          kind: 'event',
           payload: symbolEventPayloadShape,
+          authoring: {
+            displayName: 'Symbol Click',
+            description:
+              'Fires when a symbol is clicked (global hook outside per-symbol event declarations).',
+          },
         },
-      },
-      {
-        key: 'onSymbolDblClick',
-        kind: 'event',
-        contract: {
-          displayName: 'Symbol Double Click',
-          description: 'Fires when a symbol is double-clicked.',
+        onSymbolDblClick: {
+          key: 'onSymbolDblClick',
+          kind: 'event',
           payload: symbolEventPayloadShape,
+          authoring: {
+            displayName: 'Symbol Double Click',
+            description: 'Fires when a symbol is double-clicked.',
+          },
         },
-      },
-      {
-        key: 'onSymbolHover',
-        kind: 'event',
-        contract: {
-          displayName: 'Symbol Hover',
-          description: 'Fires when the pointer enters a symbol.',
+        onSymbolHover: {
+          key: 'onSymbolHover',
+          kind: 'event',
           payload: symbolEventPayloadShape,
+          authoring: {
+            displayName: 'Symbol Hover',
+            description: 'Fires when the pointer enters a symbol.',
+          },
         },
-      },
-      {
-        key: 'onReady',
-        kind: 'event',
-        contract: {
-          displayName: 'Ready',
-          description:
-            'Fires when the scene build completes (scada:ready). Change-baseline guarded: empty-diff reruns do not fire (P1-3).',
+        onReady: {
+          key: 'onReady',
+          kind: 'event',
+          authoring: {
+            displayName: 'Ready',
+            description:
+              'Fires when the scene build completes (scada:ready). Change-baseline guarded: empty-diff reruns do not fire (P1-3).',
+          },
         },
-      },
-      {
-        key: 'onError',
-        kind: 'event',
-        contract: {
-          displayName: 'Error',
-          description:
-            'Fires on config validation/build failure (scada:error). Runtime data errors do NOT escalate to canvas error (P1-8).',
+        onError: {
+          key: 'onError',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -196,10 +206,18 @@ export const industrialRendererBindings: RendererBinding[] = [  bindComponent({u
               message: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'Error',
+            description:
+              'Fires on config validation/build failure (scada:error). Runtime data errors do NOT escalate to canvas error (P1-8).',
+          },
         },
-      },
-    ],
-  }, LazyScadaCanvasRenderer),
+      } satisfies Record<SlotKey<ScadaCanvasSchema>, Slot>,
+    },
+    LazyScadaCanvasRenderer,
+  ),
 ];
 
-export const industrialRendererDefinitions: RendererDefinition[] = industrialRendererBindings.map((binding) => binding.definition);
+export const industrialRendererDefinitions: RendererDefinition[] = industrialRendererBindings.map(
+  (binding) => binding.definition,
+);

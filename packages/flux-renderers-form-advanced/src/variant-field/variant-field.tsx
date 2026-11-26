@@ -3,11 +3,25 @@ import type {
   BaseSchema,
   RendererComponentProps,
   RendererDefinition,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import { resolveRendererSlotContent, useCurrentForm, useCurrentFormState, useCurrentValidationScope, useRenderScope, useRendererRuntime, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import {
+  resolveRendererSlotContent,
+  useCurrentForm,
+  useCurrentFormState,
+  useCurrentValidationScope,
+  useRenderScope,
+  useRendererRuntime,
+  useScopeSelector,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-import { formFieldRules, resolveFieldLabelContent } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  resolveFieldLabelContent,
+} from '@nop-chaos/flux-renderers-form';
 import type { VariantFieldSchema } from '../composite-field/composite-schemas.js';
 import { useVariantFieldController } from './variant-field-controller.js';
 import type { VariantResolvedOption } from './variant-field-helpers.js';
@@ -23,11 +37,13 @@ export function VariantFieldRenderer(props: RendererComponentProps<VariantFieldS
   const name = String(schemaProps.name ?? '');
   const readOnly = schemaProps.readOnly === true;
   const variants = React.useMemo(
-    () => ((schemaProps.variants ?? []) as VariantResolvedOption[]),
+    () => (schemaProps.variants ?? []) as VariantResolvedOption[],
     [schemaProps.variants],
   );
   const selectorMode =
-    (schemaProps.selector as { mode?: string } | undefined)?.mode ?? schemaProps.selectorMode ?? 'tabs';
+    (schemaProps.selector as { mode?: string } | undefined)?.mode ??
+    schemaProps.selectorMode ??
+    'tabs';
   const rawValue = useCurrentFormState(
     (state) => (name ? getIn(state.values, name) : state.values),
     Object.is,
@@ -92,44 +108,72 @@ export function VariantFieldRenderer(props: RendererComponentProps<VariantFieldS
   );
 }
 
-export const variantFieldRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const variantFieldRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'variant-field',
   displayName: 'Variant Field',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
-  fields: [
-    ...formFieldRules,
-    {
+
+  slots: {
+    ...formFieldSlots,
+    variants: {
       key: 'variants',
       kind: 'prop',
-      contract: {
-        shape: {
-          kind: 'array',
-          item: {
-            kind: 'schema-definition',
-            fieldRules: {
-              content: { kind: 'region', regionKey: 'contentRegionKey' },
-              viewer: { kind: 'region', regionKey: 'viewerRegionKey' },
-              match: { kind: 'literal', sourceKey: 'when' },
-            },
+      shape: {
+        kind: 'array',
+        item: {
+          kind: 'schema-definition',
+          fieldRules: {
+            content: { kind: 'region', regionKey: 'contentRegionKey' },
+            viewer: { kind: 'region', regionKey: 'viewerRegionKey' },
+            match: { kind: 'literal', sourceKey: 'when' },
           },
         },
+      },
+      authoring: {
         displayName: 'Variants',
         description:
           'Variant option collection. Each option carries content/viewer regions; expression match.when is literal-preserved.',
         editorType: 'object-array',
       },
     },
-    { key: 'selector', kind: 'prop' },
-    { key: 'selectorMode', kind: 'prop' },
-    { key: 'defaultVariant', kind: 'prop' },
-    { key: 'detectVariantAction', kind: 'event' },
-    { key: 'transformInAction', kind: 'raw' },
-    { key: 'transformOutAction', kind: 'raw' },
-    { key: 'validateValueAction', kind: 'raw' },
-  ],
+    selector: {
+      key: 'selector',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    selectorMode: {
+      key: 'selectorMode',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    defaultVariant: {
+      key: 'defaultVariant',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    detectVariantAction: {
+      key: 'detectVariantAction',
+      kind: 'event',
+    },
+    transformInAction: {
+      key: 'transformInAction',
+      kind: 'raw',
+    },
+    transformOutAction: {
+      key: 'transformOutAction',
+      kind: 'raw',
+    },
+    validateValueAction: {
+      key: 'validateValueAction',
+      kind: 'raw',
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: {
     kind: 'field',
     valueKind: 'object',
@@ -145,4 +189,7 @@ export const variantFieldRendererDefinition: RendererDefinition = {unknownPropPo
   },
 };
 
-export const variantFieldRendererBinding: RendererBinding = bindComponent(variantFieldRendererDefinition, VariantFieldRenderer);
+export const variantFieldRendererBinding: RendererBinding = bindComponent(
+  variantFieldRendererDefinition,
+  VariantFieldRenderer,
+);

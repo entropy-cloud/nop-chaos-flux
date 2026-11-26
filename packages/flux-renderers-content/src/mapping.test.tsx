@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv, SchemaValue } from '@nop-chaos/flux-core';
 import React from 'react';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
 const env: RendererEnv = {
@@ -13,19 +17,27 @@ const env: RendererEnv = {
   notify: () => undefined,
 };
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
-const textRenderer: RendererBindingInput  = {
+const textRenderer: RendererBindingInput = {
   type: 'text',
   component: (props) => <span>{String(props.props.text ?? '')}</span>,
 };
 
 function createContentSchemaRenderer() {
-  return createSchemaRenderer(toRendererBindings([pageRenderer, textRenderer, ...contentRendererBindings]));
+  return createSchemaRenderer(
+    toRendererBindings([pageRenderer, textRenderer, ...contentRendererBindings]),
+  );
 }
 
 const formulaCompiler = createFormulaCompiler();
@@ -65,9 +77,9 @@ describe('MappingRenderer (W3c — value→display-result mapping)', () => {
       [{ type: 'mapping', testid: 'm1', value: 'active', map: { active: 'Active', idle: 'Idle' } }],
       'test://mapping/hit',
     );
-    expect(container.querySelector('[data-testid="m1"] [data-slot="mapping-item"]')?.textContent).toBe(
-      'Active',
-    );
+    expect(
+      container.querySelector('[data-testid="m1"] [data-slot="mapping-item"]')?.textContent,
+    ).toBe('Active');
   });
 
   it('coerces numeric/boolean value keys to string for map lookup', () => {
@@ -88,9 +100,9 @@ describe('MappingRenderer (W3c — value→display-result mapping)', () => {
       ],
       'test://mapping/coerce',
     );
-    expect(container.querySelector('[data-testid="num"] [data-slot="mapping-item"]')?.textContent).toBe(
-      'One',
-    );
+    expect(
+      container.querySelector('[data-testid="num"] [data-slot="mapping-item"]')?.textContent,
+    ).toBe('One');
     expect(
       container.querySelector('[data-testid="bool"] [data-slot="mapping-item"]')?.textContent,
     ).toBe('Yes');
@@ -312,7 +324,8 @@ describe('MappingRenderer (W3c — value→display-result mapping)', () => {
         'hit',
       );
       expect(
-        container.querySelector('[data-testid="starmatch"] [data-slot="mapping-item"]')?.textContent,
+        container.querySelector('[data-testid="starmatch"] [data-slot="mapping-item"]')
+          ?.textContent,
       ).toBe('Star');
     });
   });

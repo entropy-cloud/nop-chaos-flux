@@ -41,7 +41,7 @@ describe('industrialRendererDefinitions', () => {
   });
 
   it('scada-canvas fields should be fully registered per design-renderer.md §5 (I10.2)', () => {
-    const fields = industrialRendererDefinitions[0].fields ?? [];
+    const fields = Object.values(industrialRendererDefinitions[0].slots ?? {});
     const byKey = new Map(fields.map((field) => [field.key, field]));
 
     expect(byKey.get('config')).toMatchObject({ key: 'config', kind: 'prop' });

@@ -1,10 +1,11 @@
-import { 
+import {
   isPlainObject,
-  isSchemaInput, type FieldCompileContext,
+  isSchemaInput,
+  type FieldCompileContext,
   type RendererDefinition,
   type RendererRegistry,
- } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+} from '@nop-chaos/flux-core';
+import { createLazyRendererComponent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { installBindings } from '@nop-chaos/flux-react';
 import type { ActionIntent } from '@nop-chaos/flow-designer-core';
@@ -25,39 +26,40 @@ import type {
   DesignerPageSchema,
   DesignerPaletteSchema,
 } from './schemas.js';
+import type { Slot, SlotKey } from '@nop-chaos/flux-core';
 
 const useEagerRenderersInTests =
   (globalThis as { process?: { env?: { VITEST?: string } } }).process?.env?.VITEST === 'true';
 
 const LazyDesignerPageRenderer = useEagerRenderersInTests
   ? DesignerPageRenderer
-  : createLazyRendererComponent<DesignerPageSchema>(
-      () => import('./designer-page.js').then((m) => m.DesignerPageRenderer),
+  : createLazyRendererComponent<DesignerPageSchema>(() =>
+      import('./designer-page.js').then((m) => m.DesignerPageRenderer),
     );
 const LazyDesignerCanvasRenderer = useEagerRenderersInTests
   ? DesignerCanvasRenderer
-  : createLazyRendererComponent<DesignerCanvasSchema>(
-      () => import('./designer-page.js').then((m) => m.DesignerCanvasRenderer),
+  : createLazyRendererComponent<DesignerCanvasSchema>(() =>
+      import('./designer-page.js').then((m) => m.DesignerCanvasRenderer),
     );
 const LazyDesignerPaletteRenderer = useEagerRenderersInTests
   ? DesignerPaletteRenderer
-  : createLazyRendererComponent<DesignerPaletteSchema>(
-      () => import('./designer-page.js').then((m) => m.DesignerPaletteRenderer),
+  : createLazyRendererComponent<DesignerPaletteSchema>(() =>
+      import('./designer-page.js').then((m) => m.DesignerPaletteRenderer),
     );
 const LazyDesignerFieldRenderer = useEagerRenderersInTests
   ? DesignerFieldRenderer
-  : createLazyRendererComponent<DesignerFieldSchema>(
-      () => import('./designer-field.js').then((m) => m.DesignerFieldRenderer),
+  : createLazyRendererComponent<DesignerFieldSchema>(() =>
+      import('./designer-field.js').then((m) => m.DesignerFieldRenderer),
     );
 const LazyDesignerNodeCardRenderer = useEagerRenderersInTests
   ? DesignerNodeCardRenderer
-  : createLazyRendererComponent<DesignerNodeCardSchema>(
-      () => import('./designer-node-card.js').then((m) => m.DesignerNodeCardRenderer),
+  : createLazyRendererComponent<DesignerNodeCardSchema>(() =>
+      import('./designer-node-card.js').then((m) => m.DesignerNodeCardRenderer),
     );
 const LazyDesignerEdgeRowRenderer = useEagerRenderersInTests
   ? DesignerEdgeRowRenderer
-  : createLazyRendererComponent<DesignerEdgeRowSchema>(
-      () => import('./designer-edge-row.js').then((m) => m.DesignerEdgeRowRenderer),
+  : createLazyRendererComponent<DesignerEdgeRowSchema>(() =>
+      import('./designer-edge-row.js').then((m) => m.DesignerEdgeRowRenderer),
     );
 
 function compileDesignerConfig(value: unknown, context: FieldCompileContext): unknown {
@@ -93,7 +95,9 @@ function compileDesignerConfig(value: unknown, context: FieldCompileContext): un
 
     if (
       isSchemaInput(child) &&
-      (key === 'body' || key === 'quickActions' || (key === 'inspector' && context.sourcePath.endsWith('.inspector')))
+      (key === 'body' ||
+        key === 'quickActions' ||
+        (key === 'inspector' && context.sourcePath.endsWith('.inspector')))
     ) {
       result[key] = context.compileSchema(child, {
         basePath: childPath,
@@ -128,7 +132,9 @@ function validateDesignerToolbarIntent(value: unknown): value is ActionIntent {
   );
 }
 
-function validateDesignerConfigToolbar(context: import('@nop-chaos/flux-core').RendererSchemaValidationContext) {
+function validateDesignerConfigToolbar(
+  context: import('@nop-chaos/flux-core').RendererSchemaValidationContext,
+) {
   if (context.schema.type !== 'designer-page') {
     return;
   }
@@ -154,7 +160,11 @@ function validateDesignerConfigToolbar(context: import('@nop-chaos/flux-core').R
       if (value === undefined || typeof value === 'boolean') {
         continue;
       }
-      if (typeof value === 'string' && value.trim().startsWith('${') && value.trim().endsWith('}')) {
+      if (
+        typeof value === 'string' &&
+        value.trim().startsWith('${') &&
+        value.trim().endsWith('}')
+      ) {
         continue;
       }
 
@@ -218,148 +228,220 @@ function validateDesignerPageDocumentPrerequisite(
   });
 }
 
-function validateDesignerPageSchema(context: import('@nop-chaos/flux-core').RendererSchemaValidationContext) {
+function validateDesignerPageSchema(
+  context: import('@nop-chaos/flux-core').RendererSchemaValidationContext,
+) {
   validateDesignerConfigToolbar(context);
   validateDesignerPageDocumentPrerequisite(context);
 }
 
-export const flowDesignerRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'designer-page',
-        displayName: 'Designer Page',
-    sourcePackage: '@nop-chaos/flow-designer-renderers',
-    rendererClass: 'domain-host-renderer',
-    rendererTraits: ['workbench-shell', 'builder-facing'],
-    schemaValidator: validateDesignerPageSchema,
-    fields: [
-      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-      {
-        key: 'statusPath',
-        kind: 'prop',
-        contract: {
+export const flowDesignerRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'designer-page',
+      displayName: 'Designer Page',
+      sourcePackage: '@nop-chaos/flow-designer-renderers',
+      rendererClass: 'domain-host-renderer',
+      rendererTraits: ['workbench-shell', 'builder-facing'],
+      schemaValidator: validateDesignerPageSchema,
+      slots: {
+        statusPath: {
+          key: 'statusPath',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Status Path',
-          description: 'Publishes designer host summary outside the host boundary.',
-          editorType: 'path',
+          authoring: {
+            displayName: 'Status Path',
+            description: 'Publishes designer host summary outside the host boundary.',
+            editorType: 'path',
+          },
         },
-      },
-      {
-        key: 'document',
-        kind: 'prop',
-        contract: {
+        document: {
+          key: 'document',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Document',
-          description: 'Initial designer graph document. Required unless config.documentMode is tree.',
-          editorType: 'object',
+          authoring: {
+            displayName: 'Document',
+            description:
+              'Initial designer graph document. Required unless config.documentMode is tree.',
+            editorType: 'object',
+          },
         },
-      },
-      {
-        key: 'treeDocument',
-        kind: 'prop',
-        contract: {
+        treeDocument: {
+          key: 'treeDocument',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Tree Document',
-          description: 'Initial designer tree document for tree mode. Required when config.documentMode is tree.',
-          editorType: 'object',
+          authoring: {
+            displayName: 'Tree Document',
+            description:
+              'Initial designer tree document for tree mode. Required when config.documentMode is tree.',
+            editorType: 'object',
+          },
         },
-      },
-      {
-        key: 'treeDocumentEpoch',
-        kind: 'prop',
-        contract: {
+        treeDocumentEpoch: {
+          key: 'treeDocumentEpoch',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Tree Document Epoch',
-          description: 'Monotonically increasing host epoch that authorizes tree document replacement.',
-          editorType: 'number',
+          authoring: {
+            displayName: 'Tree Document Epoch',
+            description:
+              'Monotonically increasing host epoch that authorizes tree document replacement.',
+            editorType: 'number',
+          },
         },
-      },
-      {
-        key: 'treeDocumentAckSessionId',
-        kind: 'prop',
-        contract: {
+        treeDocumentAckSessionId: {
+          key: 'treeDocumentAckSessionId',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Tree Document Ack Session',
-          description: 'Host acknowledgement session id for the pending tree writeback head.',
-          editorType: 'string',
+          authoring: {
+            displayName: 'Tree Document Ack Session',
+            description: 'Host acknowledgement session id for the pending tree writeback head.',
+            editorType: 'string',
+          },
         },
-      },
-      {
-        key: 'treeDocumentAckDispatchId',
-        kind: 'prop',
-        contract: {
+        treeDocumentAckDispatchId: {
+          key: 'treeDocumentAckDispatchId',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Tree Document Ack Dispatch',
-          description: 'Host acknowledgement dispatch id for the pending tree writeback head.',
-          editorType: 'number',
+          authoring: {
+            displayName: 'Tree Document Ack Dispatch',
+            description: 'Host acknowledgement dispatch id for the pending tree writeback head.',
+            editorType: 'number',
+          },
         },
-      },
-      {
-        key: 'treeDocumentChangeAction',
-        kind: 'prop',
-        contract: {
+        treeDocumentChangeAction: {
+          key: 'treeDocumentChangeAction',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Tree Document Change Action',
-          description: 'Single-root action dispatched for every committed tree change with treeDocument bindings.',
-          editorType: 'action',
+          authoring: {
+            displayName: 'Tree Document Change Action',
+            description:
+              'Single-root action dispatched for every committed tree change with treeDocument bindings.',
+            editorType: 'action',
+          },
         },
-      },
-      {
-        key: 'config',
-        kind: 'prop',
-        compile: compileDesignerConfig,
-        contract: {
+        config: {
+          key: 'config',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Config',
-          description: 'Designer host configuration.',
-          editorType: 'designer-config',
+          compile: compileDesignerConfig,
           required: true,
+          authoring: {
+            displayName: 'Config',
+            description: 'Designer host configuration.',
+            editorType: 'designer-config',
+          },
         },
-      },
-      { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
-      { key: 'inspector', kind: 'region', regionKey: 'inspector' },
-      { key: 'dialogs', kind: 'region', regionKey: 'dialogs' },
-      {
-        key: 'title',
-        kind: 'prop',
-        contract: {
+        toolbar: {
+          key: 'toolbar',
+          kind: 'region',
+          regionKey: 'toolbar',
+        },
+        inspector: {
+          key: 'inspector',
+          kind: 'region',
+          regionKey: 'inspector',
+        },
+        dialogs: {
+          key: 'dialogs',
+          kind: 'region',
+          regionKey: 'dialogs',
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
           shape: { kind: 'unknown' },
-          displayName: 'Title',
-          description: 'Optional designer page title content rendered above the workbench toolbar.',
-          editorType: 'slot',
+          authoring: {
+            displayName: 'Title',
+            description:
+              'Optional designer page title content rendered above the workbench toolbar.',
+            editorType: 'slot',
+          },
+          regionKey: 'title',
+          valueFallback: true,
         },
       },
-    ],
-    actionScopePolicy: 'new',
-    hostContract: designerHostContract,
-  }, LazyDesignerPageRenderer),
-  bindComponent({
-    type: 'designer-field',
-        fields: [
-      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
-      { key: 'name', kind: 'prop' },
-      { key: 'fieldType', kind: 'prop' },
-      { key: 'options', kind: 'prop' },
-    ],
-  }, LazyDesignerFieldRenderer),
-  bindComponent({
-    type: 'designer-canvas',
-        fields: [],
-  }, LazyDesignerCanvasRenderer),
-  bindComponent({
-    type: 'designer-palette',
-        fields: [],
-  }, LazyDesignerPaletteRenderer),
-  bindComponent({
-    type: 'designer-node-card',
-        fields: [{ key: 'nodeId', kind: 'prop' }],
-  }, LazyDesignerNodeCardRenderer),
-  bindComponent({
-    type: 'designer-edge-row',
-        fields: [{ key: 'edgeId', kind: 'prop' }],
-  }, LazyDesignerEdgeRowRenderer),
+      actionScopePolicy: 'new',
+      hostContract: designerHostContract,
+    },
+    LazyDesignerPageRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'designer-field',
+      slots: {
+        fieldType: {
+          key: 'fieldType',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        options: {
+          key: 'options',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      } satisfies Record<SlotKey<DesignerFieldSchema>, Slot>,
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'region',
+          regionKey: 'label',
+          valueFallback: true,
+        },
+        name: {
+          key: 'name',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
+    },
+    LazyDesignerFieldRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'designer-canvas',
+    },
+    LazyDesignerCanvasRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'designer-palette',
+    },
+    LazyDesignerPaletteRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'designer-node-card',
+      slots: {
+        nodeId: {
+          key: 'nodeId',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      } satisfies Record<SlotKey<DesignerNodeCardSchema>, Slot>,
+    },
+    LazyDesignerNodeCardRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'designer-edge-row',
+      slots: {
+        edgeId: {
+          key: 'edgeId',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      } satisfies Record<SlotKey<DesignerEdgeRowSchema>, Slot>,
+    },
+    LazyDesignerEdgeRowRenderer,
+  ),
 ];
 
-export const flowDesignerRendererDefinitions: RendererDefinition[] = flowDesignerRendererBindings.map((binding) => binding.definition);
+export const flowDesignerRendererDefinitions: RendererDefinition[] =
+  flowDesignerRendererBindings.map((binding) => binding.definition);
 
 export function registerFlowDesignerRenderers(registry: RendererRegistry) {
   return installBindings(registry, flowDesignerRendererBindings);

@@ -1,3 +1,4 @@
+import { resolveDefinitionSlots } from '@nop-chaos/flux-core';
 import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -228,7 +229,7 @@ describe('tabs item disabled supports expressions (C1.1 P1-1)', () => {
 describe('definition fields completeness (C1.1 P2-1)', () => {
   const byType = (type: string) => basicRendererDefinitions.find((d) => d.type === type)!;
   it('page fields declare all schema props read by the renderer', () => {
-    const keys = new Set((byType('page').fields ?? []).map((f) => f.key));
+    const keys = new Set(resolveDefinitionSlots(byType('page')).map((f) => f.key));
     for (const key of [
       'data',
       'subTitle',
@@ -251,7 +252,7 @@ describe('definition fields completeness (C1.1 P2-1)', () => {
   });
 
   it('container fields declare all semantic layout props', () => {
-    const keys = new Set((byType('container').fields ?? []).map((f) => f.key));
+    const keys = new Set(resolveDefinitionSlots(byType('container')).map((f) => f.key));
     for (const key of [
       'direction',
       'wrap',
@@ -268,7 +269,7 @@ describe('definition fields completeness (C1.1 P2-1)', () => {
   });
 
   it('flex fields declare all semantic layout props', () => {
-    const keys = new Set((byType('flex').fields ?? []).map((f) => f.key));
+    const keys = new Set(resolveDefinitionSlots(byType('flex')).map((f) => f.key));
     for (const key of [
       'direction',
       'wrap',
@@ -284,7 +285,7 @@ describe('definition fields completeness (C1.1 P2-1)', () => {
   });
 
   it('dialog fields declare draggable and allowFullscreen (schema-exposed props)', () => {
-    const keys = new Set((byType('dialog').fields ?? []).map((f) => f.key));
+    const keys = new Set(resolveDefinitionSlots(byType('dialog')).map((f) => f.key));
     expect(keys.has('draggable')).toBe(true);
     expect(keys.has('allowFullscreen')).toBe(true);
   });

@@ -30,7 +30,7 @@ export const BASE_SCHEMA_FIELDS = new Set([
   'classAliases',
 ]);
 
-/** 通用事件词表：值控件（表单字段）统一可用的事件。renderer 特有事件在 renderer.fields 声明。 */
+/** 通用事件词表：值控件（表单字段）统一可用的事件。renderer 特有事件在 renderer.slots 声明。 */
 export const COMMON_EVENT_FIELDS = new Set([
   'onChange', // 值变化（字段联动主事件）
   'onBlur', // 失焦
@@ -139,10 +139,10 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
   ajax: {
     argsRequired: true,
     fieldRules: {
-      url: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
-      method: { kind: 'prop', valueType: 'string' },
-      data: { kind: 'prop', valueType: 'object' },
-      params: { kind: 'prop', valueType: 'object' },
+      url: { kind: 'prop', required: true, shape: { kind: 'string' }, nonEmpty: true },
+      method: { kind: 'prop', shape: { kind: 'string' } },
+      data: { kind: 'prop', shape: { kind: 'object', fields: {} } },
+      params: { kind: 'prop', shape: { kind: 'object', fields: {} } },
     },
   },
   openDialog: {
@@ -151,7 +151,7 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
       actions: 'schema-def',
       data: 'prop',
       isolate: 'prop',
-      closeOnSubmit: { kind: 'prop', valueType: 'boolean' },
+      closeOnSubmit: { kind: 'prop', shape: { kind: 'boolean' } },
       onClose: 'action',
       onSubmitSuccess: 'action',
       onSubmitError: 'action',
@@ -163,7 +163,7 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
       actions: 'schema-def',
       data: 'prop',
       isolate: 'prop',
-      closeOnSubmit: { kind: 'prop', valueType: 'boolean' },
+      closeOnSubmit: { kind: 'prop', shape: { kind: 'boolean' } },
       onClose: 'action',
       onSubmitSuccess: 'action',
       onSubmitError: 'action',
@@ -182,16 +182,16 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
   copy: {
     argsRequired: true,
     fieldRules: {
-      content: { kind: 'prop', required: true, valueType: 'string', nonEmpty: true },
-      successMessage: { kind: 'prop', valueType: 'string' },
+      content: { kind: 'prop', required: true, shape: { kind: 'string' }, nonEmpty: true },
+      successMessage: { kind: 'prop', shape: { kind: 'string' } },
     },
   },
   download: {
     argsRequired: true,
     fieldRules: {
       api: 'prop',
-      url: { kind: 'prop', valueType: 'string' },
-      filename: { kind: 'prop', valueType: 'string' },
+      url: { kind: 'prop', shape: { kind: 'string' } },
+      filename: { kind: 'prop', shape: { kind: 'string' } },
     },
   },
   navigate: {

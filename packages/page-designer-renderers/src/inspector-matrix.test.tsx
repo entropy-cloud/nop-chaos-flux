@@ -22,27 +22,74 @@ function def(partial: Partial<RendererDefinition> & { type: string }): RendererD
 }
 
 const MATRIX_DEF: RendererDefinition = def({
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'matrix-widget',
   defaultSchema: { type: 'matrix-widget' },
 
-  fields: [
-    { key: 'count', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Count' } },
-    { key: 'summary', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Summary', editorType: 'textarea' } },
-    { key: 'payload', kind: 'prop', contract: { shape: { kind: 'object' }, displayName: 'Payload' } },
-    { key: 'kind', kind: 'prop', contract: {
-      shape: { kind: 'union', anyOf: [{ kind: 'literal', value: 'a' }, { kind: 'literal', value: 'b' }] },
-      displayName: 'Kind',
-    } },
-    { key: 'fixed', kind: 'prop', contract: { shape: { kind: 'literal', value: 'locked' }, displayName: 'Fixed' } },
-    { key: 'named', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Named', editorType: 'input' } },
-    ],
+  slots: {
+    count: {
+      key: 'count',
+      kind: 'prop',
+      shape: { kind: 'number' },
+      authoring: { displayName: 'Count' },
+    },
+    summary: {
+      key: 'summary',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: {
+        displayName: 'Summary',
+        editorType: 'textarea',
+      },
+    },
+    payload: {
+      key: 'payload',
+      kind: 'prop',
+      shape: { kind: 'object' },
+      authoring: { displayName: 'Payload' },
+    },
+    kind: {
+      key: 'kind',
+      kind: 'prop',
+      shape: {
+        kind: 'union',
+        anyOf: [
+          { kind: 'literal', value: 'a' },
+          { kind: 'literal', value: 'b' },
+        ],
+      },
+      authoring: { displayName: 'Kind' },
+    },
+    fixed: {
+      key: 'fixed',
+      kind: 'prop',
+      shape: { kind: 'literal', value: 'locked' },
+      authoring: { displayName: 'Fixed' },
+    },
+    named: {
+      key: 'named',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: {
+        displayName: 'Named',
+        editorType: 'input',
+      },
+    },
+  },
 });
 
 function renderMatrix(nodeOverrides: Record<string, unknown>, onUpdateProps = vi.fn()) {
-  const node = injectSessionIds({ type: 'matrix-widget', ...nodeOverrides }, createSeededRandom(21)) as never;
+  const node = injectSessionIds(
+    { type: 'matrix-widget', ...nodeOverrides },
+    createSeededRandom(21),
+  ) as never;
   const view = render(
-    <InspectorPanel nodeId="psid-m" node={node} definition={MATRIX_DEF} onUpdateProps={onUpdateProps} />,
+    <InspectorPanel
+      nodeId="psid-m"
+      node={node}
+      definition={MATRIX_DEF}
+      onUpdateProps={onUpdateProps}
+    />,
   );
   return { view, onUpdateProps };
 }
@@ -50,7 +97,9 @@ function renderMatrix(nodeOverrides: Record<string, unknown>, onUpdateProps = vi
 describe('InspectorField control matrix', () => {
   it('input-number: transient on change, commit on blur', () => {
     const { onUpdateProps } = renderMatrix({ count: 2 });
-    const input = document.querySelector('[data-inspector-field="count"] input') as HTMLInputElement;
+    const input = document.querySelector(
+      '[data-inspector-field="count"] input',
+    ) as HTMLInputElement;
     expect(input.type).toBe('number');
     fireEvent.change(input, { target: { value: '5' } });
     expect(onUpdateProps).toHaveBeenCalledWith({ count: 5 }, 'transient');
@@ -60,7 +109,9 @@ describe('InspectorField control matrix', () => {
 
   it('textarea: transient on change, commit on blur', () => {
     const { onUpdateProps } = renderMatrix({});
-    const textarea = document.querySelector('[data-inspector-field="summary"] textarea') as HTMLTextAreaElement;
+    const textarea = document.querySelector(
+      '[data-inspector-field="summary"] textarea',
+    ) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: 'hello' } });
     expect(onUpdateProps).toHaveBeenCalledWith({ summary: 'hello' }, 'transient');
     fireEvent.blur(textarea);
@@ -69,10 +120,15 @@ describe('InspectorField control matrix', () => {
 
   it('json control: commits parsed value on blur; invalid JSON keeps working', () => {
     const { onUpdateProps } = renderMatrix({ payload: { a: 1 } });
-    const textarea = document.querySelector('[data-inspector-field="payload"] textarea') as HTMLTextAreaElement;
+    const textarea = document.querySelector(
+      '[data-inspector-field="payload"] textarea',
+    ) as HTMLTextAreaElement;
     expect(textarea.value).toBe('{"a":1}');
     fireEvent.change(textarea, { target: { value: '{"a":2}' } });
-    expect(onUpdateProps).not.toHaveBeenCalledWith(expect.objectContaining({ payload: expect.anything() }), 'transient');
+    expect(onUpdateProps).not.toHaveBeenCalledWith(
+      expect.objectContaining({ payload: expect.anything() }),
+      'transient',
+    );
     fireEvent.blur(textarea);
     expect(onUpdateProps).toHaveBeenCalledWith({ payload: { a: 2 } }, 'transient');
     expect(onUpdateProps).toHaveBeenCalledWith({}, 'commit');
@@ -92,21 +148,34 @@ describe('InspectorField control matrix', () => {
 
   it('renders field descriptions', () => {
     const MATRIX_DESC = def({
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'desc-widget',
       defaultSchema: { type: 'desc-widget' },
-      fields: [
-        { key: 'named', kind: 'prop', contract: {
+      slots: {
+        named: {
+          key: 'named',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Named',
-          description: 'A named thing.',
-        } },
-        ],
+          authoring: {
+            displayName: 'Named',
+            description: 'A named thing.',
+          },
+        },
+      },
     });
     const node = injectSessionIds({ type: 'desc-widget' }, createSeededRandom(22)) as never;
-    const schema = buildInspectorSchema(resolveRendererAuthoringContract(MATRIX_DESC), { fieldRules: undefined });
+    const schema = buildInspectorSchema(resolveRendererAuthoringContract(MATRIX_DESC), {
+      fieldRules: undefined,
+    });
     void schema;
-    render(<InspectorPanel nodeId="psid-d" node={node} definition={MATRIX_DESC} onUpdateProps={vi.fn()} />);
+    render(
+      <InspectorPanel
+        nodeId="psid-d"
+        node={node}
+        definition={MATRIX_DESC}
+        onUpdateProps={vi.fn()}
+      />,
+    );
     expect(screen.getByText('A named thing.')).toBeTruthy();
   });
 });
@@ -141,7 +210,13 @@ describe('registry/tree fallback branches', () => {
         type: 'labeled',
         displayName: 'Labeled Widget',
         defaultSchema: { type: 'labeled' },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
       }),
     );
     const doc = injectSessionIds({ type: 'labeled', body: [] }, createSeededRandom(23));

@@ -15,33 +15,52 @@ import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/f
 const mergedRenderer: RendererDefinition = {
   type: 'field-contract-probe',
   unknownPropPolicy: 'closed',
-  fields: [
-    {
-      key: 'title',
-      kind: 'prop',
-      contract: { shape: { kind: 'string' }, displayName: 'Title', required: true },
-    },
-    {
+  slots: {
+    body: {
       key: 'body',
       kind: 'prop',
-      contract: {
-        shape: {
-          kind: 'schema-definition',
-          fieldRules: {
-            name: { kind: 'region' },
-          },
+      shape: {
+        kind: 'schema-definition',
+        fieldRules: {
+          name: { kind: 'region' },
         },
-        displayName: 'Body',
+      },
+      authoring: { displayName: 'Body' },
+    },
+  },
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      required: true,
+      authoring: {
+        displayName: 'Title',
       },
     },
-  ],
+  },
 } as unknown as RendererDefinition;
 
 function makeProbeCompiler() {
-  const registry = installBindings(createRendererRegistry(), toRendererBindings([
-    bindComponent(mergedRenderer, () => null),
-    bindComponent({ type: 'text', fields: [{ key: 'text', kind: 'prop' }] }, () => null),
-  ]));
+  const registry = installBindings(
+    createRendererRegistry(),
+    toRendererBindings([
+      bindComponent(mergedRenderer, () => null),
+      bindComponent(
+        {
+          type: 'text',
+          slots: {
+            text: {
+              key: 'text',
+              kind: 'prop',
+              shape: { kind: 'unknown' },
+            },
+          },
+        },
+        () => null,
+      ),
+    ]),
+  );
   return createSchemaCompiler({ registry });
 }
 

@@ -9,7 +9,7 @@ import {
   createDefaultRegistry,
   createSchemaRenderer,
   useScopeSelector,
-  type RendererBindingInput
+  type RendererBindingInput,
 } from '@nop-chaos/flux-react';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createEmptyDocument } from '@nop-chaos/spreadsheet-core';
@@ -18,8 +18,7 @@ import {
   type ReportDesignerConfig,
   type ReportDesignerProfile,
 } from '@nop-chaos/report-designer-core';
-import { defineReportDesignerPageSchema,
- registerReportDesignerRenderers } from '../index.js';
+import { defineReportDesignerPageSchema, registerReportDesignerRenderers } from '../index.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
 
 export const env: RendererEnv = {
@@ -34,7 +33,12 @@ export const actionButtonRenderer: RendererBindingInput = {
       {String(props.props.label ?? 'Action')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 export const textRenderer: RendererBindingInput = {
@@ -45,14 +49,19 @@ export const textRenderer: RendererBindingInput = {
 export const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 function ReportRuntimeDirtyProbe() {
   const dirty = useScopeSelector((data: any) => data.runtime?.dirty);
   return <span data-testid="report-runtime-dirty">{String(Boolean(dirty))}</span>;
 }
-
 
 function ReportTargetKindProbe() {
   const targetKind = useScopeSelector((data: any) => data.selectionTarget?.kind ?? '');
@@ -75,7 +84,6 @@ function ReportStatusProbe() {
   );
 }
 
-
 beforeEach(async () => {
   resetFluxI18n();
   initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
@@ -87,7 +95,9 @@ afterEach(() => {
   resetFluxI18n();
 });
 
-export function createRuntimeConfig(overrides?: Partial<ReportDesignerConfig>): ReportDesignerConfig {
+export function createRuntimeConfig(
+  overrides?: Partial<ReportDesignerConfig>,
+): ReportDesignerConfig {
   return {
     kind: 'report-template',
     ...(overrides ?? {}),

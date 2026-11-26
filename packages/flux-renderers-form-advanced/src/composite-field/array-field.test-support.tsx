@@ -30,17 +30,22 @@ export function makeCapturingFetcher(submitValues: Record<string, unknown>[]) {
 
 export const formulaCompiler = createFormulaCompiler();
 
-export const buttonRenderer: RendererBindingInput  = {
+export const buttonRenderer: RendererBindingInput = {
   type: 'button',
   component: (props) => (
     <button type="button" onClick={() => void props.events.onClick?.()}>
       {String(props.props.label ?? 'Button')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
-export const arrayItemInstanceProbeRenderer: RendererBindingInput  = {
+export const arrayItemInstanceProbeRenderer: RendererBindingInput = {
   type: 'array-item-instance-probe',
   component: (props) => (
     <ArrayItemInstanceProbeWithInstancePath instancePath={props.node.instancePath} />

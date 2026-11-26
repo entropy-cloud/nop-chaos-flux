@@ -66,7 +66,13 @@ describe('canvas-bridge fallbacks', () => {
       def({
         type: 'page',
         defaultSchema: { type: 'page', body: [] },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
       }),
     );
     const doc = injectSessionIds({ type: 'page', body: [] }, createSeededRandom(42));
@@ -117,7 +123,13 @@ describe('canvas-layout array roots', () => {
       def({
         type: 'page',
         defaultSchema: { type: 'page', body: [] },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+        },
       }),
     );
     registry.register(def({ type: 'atom', defaultSchema: { type: 'atom' } }));
@@ -154,7 +166,9 @@ describe('page designer misc branches', () => {
     });
     fireEvent.click(tree.querySelector('[data-testid^="page-designer-tree-node-"]')!);
     await waitFor(() => {
-      expect(tree.querySelector('[data-testid^="page-designer-tree-node-"]')?.className).toContain('bg-');
+      expect(tree.querySelector('[data-testid^="page-designer-tree-node-"]')?.className).toContain(
+        'bg-',
+      );
     });
   });
 });
@@ -165,7 +179,13 @@ describe('palette/registry branch fillers', () => {
       <PalettePanel
         items={[
           { type: 'a', displayName: 'A', group: 'layout', isContainer: true, isOpaqueLeaf: false },
-          { type: 'b', displayName: 'B', group: 'mystery', isContainer: false, isOpaqueLeaf: false },
+          {
+            type: 'b',
+            displayName: 'B',
+            group: 'mystery',
+            isContainer: false,
+            isOpaqueLeaf: false,
+          },
         ]}
         onItemClick={vi.fn()}
       />,
@@ -191,18 +211,29 @@ describe('inspector-field-model event fallback', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
-    unknownPropPolicy: 'closed',
+        unknownPropPolicy: 'closed',
         type: 'plain-events',
         defaultSchema: { type: 'plain-events' },
-        fields: [
-          { key: 'size', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Size' } },
-          { key: 'fire', kind: 'event', contract: { displayName: 'Fire!' } },
-        ],
+        slots: {
+          size: {
+            key: 'size',
+            kind: 'prop',
+            shape: { kind: 'number' },
+            authoring: { displayName: 'Size' },
+          },
+          fire: {
+            key: 'fire',
+            kind: 'event',
+            authoring: { displayName: 'Fire!' },
+          },
+        },
       }),
     );
     const definition = registry.get('plain-events')!;
     const node = injectSessionIds({ type: 'plain-events' }, createSeededRandom(45)) as never;
-    const schema = buildInspectorSchema(resolveRendererAuthoringContract(definition)) as SchemaInput;
+    const schema = buildInspectorSchema(
+      resolveRendererAuthoringContract(definition),
+    ) as SchemaInput;
     const model = buildInspectorPanelModel({ nodeId: 'psid-f', node, schema });
     expect(model.events.map((event) => event.displayName)).toEqual(['Fire!']);
 

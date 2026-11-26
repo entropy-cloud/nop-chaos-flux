@@ -22,33 +22,70 @@ function makeCompiler(renderers: RendererDefinition[] = []) {
 }
 
 const textRenderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'text',
-  fields: [{ key: 'text', kind: 'prop', contract: { shape: { kind: 'string' }, required: true, displayName: 'Text' } }],
+  slots: {
+    text: {
+      key: 'text',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      required: true,
+      authoring: {
+        displayName: 'Text',
+      },
+    },
+  },
 };
 
 const containerRenderer: RendererDefinition = {
   type: 'container',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 const buttonRenderer: RendererDefinition = {
   type: 'button',
-  fields: [
-    { key: 'label', kind: 'prop' },
-    { key: 'onClick', kind: 'event' },
-  ],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 const openRenderer: RendererDefinition = {
   type: 'open',
-  fields: [{ key: 'label', kind: 'prop' }],
+  genericSlots: {
+    label: {
+      key: 'label',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 };
 
 const _formRenderer: RendererDefinition = {
   type: 'form',
   scopePolicy: 'form',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   validationDefaults: {
     defaultChildContractMode: 'ignore',
   },
@@ -56,7 +93,14 @@ const _formRenderer: RendererDefinition = {
 
 const valueOrRegionRenderer: RendererDefinition = {
   type: 'card',
-  fields: [{ key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' }],
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'region',
+      regionKey: 'title',
+      valueFallback: true,
+    },
+  },
 };
 
 const testManifest: HostCapabilityProjectionManifest = {
@@ -84,10 +128,18 @@ const testManifest: HostCapabilityProjectionManifest = {
 
 const hostContractRenderer: RendererDefinition = {
   type: 'host-owner',
-  fields: [
-    { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-  ],
+  slots: {
+    toolbar: {
+      key: 'toolbar',
+      kind: 'region',
+      regionKey: 'toolbar',
+    },
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   hostContract: {
     family: 'test',
     defaultVersion: '1.0',
@@ -105,7 +157,12 @@ const hostContractRenderer: RendererDefinition = {
 
 const actionRenderer: RendererDefinition = {
   type: 'action-child',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 describe('contract exploration: prop coverage completeness', () => {
@@ -181,9 +238,7 @@ describe('contract exploration: shape validation', () => {
     const compiler = makeCompiler();
     const diagnostics = compiler.validate?.({} as any);
     expect(diagnostics).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'invalid-root' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ code: 'invalid-root' })]),
     );
   });
 
@@ -222,9 +277,7 @@ describe('contract exploration: shape validation', () => {
       body: null,
     });
     expect(diagnostics).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'invalid-region-node' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ code: 'invalid-region-node' })]),
     );
   });
 
@@ -259,9 +312,7 @@ describe('contract exploration: shape validation', () => {
       body: 42,
     });
     expect(diagnostics).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'invalid-region-node' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ code: 'invalid-region-node' })]),
     );
   });
 
@@ -381,10 +432,7 @@ describe('contract exploration: diagnostics accuracy', () => {
     const compiler = makeCompiler([buttonRenderer]);
     const diagnostics = compiler.validate?.({
       type: 'button',
-      onClick: [
-        { action: 'step1' },
-        'not-an-object',
-      ],
+      onClick: [{ action: 'step1' }, 'not-an-object'],
     });
     expect(diagnostics).toEqual(
       expect.arrayContaining([

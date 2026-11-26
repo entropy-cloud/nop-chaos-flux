@@ -42,7 +42,7 @@ describe('E3 condition-builder formula — formulas.enabled value slot', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true },
       },
       makeGroupWithItem(),
@@ -56,7 +56,7 @@ describe('E3 condition-builder formula — formulas.enabled value slot', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true },
       },
       makeGroupWithItem(),
@@ -84,7 +84,7 @@ describe('E3 condition-builder formula — formulas.enabled value slot', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
       },
       makeGroupWithItem(),
     );
@@ -98,7 +98,7 @@ describe('E3 condition-builder formula — formulas.enabled value slot', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true, formula: '${defaultValue}' },
       },
       makeEmptyGroup(),
@@ -123,7 +123,7 @@ describe('E3 condition-builder formula — formulas.enabled value slot', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: false, formula: '${defaultValue}' },
       },
       makeEmptyGroup(),
@@ -183,9 +183,7 @@ describe('E3 condition-builder formula — formulaForIf group if marker', () => 
     expect(input).not.toBeNull();
     fireEvent.change(input, { target: { value: '${age > 18}' } });
 
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ if: '${age > 18}' }),
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ if: '${age > 18}' }));
   });
 });
 
@@ -199,7 +197,7 @@ describe('E3 condition-builder formula — evaluateFormula preview', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true },
       },
       makeGroupWithItem({ right: '${1 + 41}' }),
@@ -221,7 +219,7 @@ describe('E3 condition-builder formula — evaluateFormula preview', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true },
       },
       makeGroupWithItem({ right: '${21 * 2}' }),
@@ -244,7 +242,7 @@ describe('E3 condition-builder formula — evaluateFormula preview', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true },
       },
       makeGroupWithItem({ right: '${broken' }),
@@ -270,7 +268,7 @@ describe('E3 condition-builder formula — evaluateFormula preview', () => {
     renderGroup(
       {
         showAndOr: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true },
       },
       makeGroupWithItem({ right: '${anything}' }),
@@ -328,7 +326,7 @@ describe('E3 condition-builder formula — source-based evaluation (integration)
       {
         showAndOr: true,
         showIf: true,
-        fields: testFields,
+        slots: testFields,
         formulas: { enabled: true },
         formulaForIf: { enabled: true },
       },
@@ -389,9 +387,7 @@ describe('E3 condition-builder formula — integration via SchemaRenderer', () =
       expect(
         JSON.parse(screen.getByTestId('form-state:filters').textContent ?? 'null'),
       ).toMatchObject({
-        children: [
-          { right: 'myExpr' },
-        ],
+        children: [{ right: 'myExpr' }],
       });
     });
   });

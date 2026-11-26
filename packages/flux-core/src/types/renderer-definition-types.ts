@@ -1,6 +1,13 @@
 import type { Capability, RendererHostContract } from '../schema-diagnostics/index.js';
 import type { ValueShape } from '../value-shape.js';
-import type { BaseSchema, SchemaFieldRule, ScopePolicy } from './schema.js';
+import type { BaseSchema, NamedSchemaKeys, ScopePolicy, Slot } from './schema.js';
+
+/**
+ * Generic (BaseSchema-face) schema keys: named keys every renderer accepts,
+ * excluding the discriminator. Slot declarations on these keys live in
+ * `genericSlots` (the `SlotKey<S>` formula excludes them from `slots`).
+ */
+export type GenericSchemaKey = Exclude<keyof NamedSchemaKeys<BaseSchema>, 'type'>;
 import type { SymbolInfo } from './compilation.js';
 import type {
   RendererAuthoringTransformContextLike,
@@ -12,67 +19,17 @@ import type {
   ValidationRule,
 } from './validation.js';
 
-export type RendererClass =
-  | 'instance-renderer'
-  | 'flux-owner-renderer'
-  | 'domain-host-renderer';
-
-export interface RendererPropContract {
-  shape: ValueShape;
-  displayName: string;
-  description?: string;
-  editorType?: string;
-  defaultValue?: unknown;
-  required?: boolean;
-}
+export type RendererClass = 'instance-renderer' | 'flux-owner-renderer' | 'domain-host-renderer';
 
 /**
- * Field-entry contract carrier (RM-3, plan 605): a `fields` entry may carry
- * its value shape + tooling metadata inline via `contract`, so a prop no
- * longer needs a second declaration in `propContracts`. `shape` is required,
- * matching `RendererPropContract`. `required` carries the same dual
- * semantics as `propContracts.required`: a compile-time missing-property
- * diagnostic plus the tooling surface (distinct from `SchemaFieldRule.required`,
- * which is nested-validation semantics). `payload` is reserved for the RM-5
- * event-contract convergence (`resolveRendererEventContracts` consumes
- * `payload` since RM-5/plan 607). The contract never
- * materializes into `TemplateNode` — it is read through
- * `resolveRendererPropContracts` at authoring/validation time.
+ * Component-capability entry (M1b Phase 3 五件套收敛): the former
+ * the former five-type contract vocabulary reduced to a single alias — a `Capability`
+ * carrying its tooling `displayName`. One type serves the declaration
+ * channel (`componentCapabilityContracts`), the authoring view
+ * (`ResolvedAuthoringContract.componentCapabilityContracts`), and the
+ * action-selector validation face.
  */
-export interface RendererFieldContract {
-  shape: ValueShape;
-  displayName?: string;
-  description?: string;
-  editorType?: string;
-  defaultValue?: unknown;
-  required?: boolean;
-  payload?: ValueShape;
-}
-
-/**
- * Event-entry contract carrier (RM-5, plan 607): a `fields` entry with
- * `kind: 'event'` may carry its authoring metadata inline via `contract` —
- * the single-source replacement for the removed
- * `RendererDefinition.fields` entry record. Read through
- * `resolveRendererEventContracts`; never materialized into `TemplateNode`.
- * Unlike `RendererFieldContract` (prop entries) it carries no `shape` member:
- * the payload shape lives in `payload`.
- */
-export interface RendererEventFieldContract {
-  displayName?: string;
-  description?: string;
-  payload?: ValueShape;
-}
-
-export interface RendererEventContract {
-  displayName: string;
-  description?: string;
-  payload?: ValueShape;
-}
-
-export interface RendererCapabilityContract extends Capability {
-  displayName: string;
-}
+export type CapabilityContract = Capability & { displayName: string };
 
 export interface RendererValidationDefaults {
   defaultChildContractMode?: ChildValidationMode;
@@ -118,10 +75,9 @@ export interface RendererDefinition<S extends BaseSchema = BaseSchema> {
   defaultSchema?: Partial<S>;
   rendererClass?: RendererClass;
   rendererTraits?: readonly string[];
-  componentCapabilityContracts?: readonly RendererCapabilityContract[];
+  componentCapabilityContracts?: readonly CapabilityContract[];
   injectedLocals?: Readonly<Record<string, Omit<SymbolInfo, 'name'> & { shape?: ValueShape }>>;
   sourcePackage?: string;
-  fields?: readonly SchemaFieldRule[];
   /**
    * Whether the renderer's prop model is a closed set (M1a, roadmap §3 M1):
    * unknown bare properties emit `unknown-property` diagnostics (gated by
@@ -130,11 +86,22 @@ export interface RendererDefinition<S extends BaseSchema = BaseSchema> {
    */
   unknownPropPolicy?: 'open' | 'closed';
   /**
-   * Slot-declaration form (roadmap §2.2) — M1b's migration target. M1a keeps
-   * `fields` as the compiler-consumed carrier; this placeholder exists so the
-   * Phase 5 spike's Record-completeness probe types attach to definitions.
+   * Slot declarations (roadmap §2.2, M1b): the single explicit-declaration
+   * carrier — the former `fields` array is deleted (M1b Phase 3). Consumed
+   * through `resolveDefinitionSlots` / `findExplicitFieldRule`
+   * (slots → genericSlots → classification ladder).
    */
-  slots?: Readonly<Record<string, import('./schema.js').Slot>>;
+  slots?: Readonly<Record<string, Slot>>;
+  /**
+   * Generic-schema-key slot overrides (M1b Goals): slots declared on keys the
+   * `SlotKey<S>` formula excludes (BaseSchema named keys such as `title` /
+   * `label` / `disabled` — flow-designer `title` overrides to a region,
+   * button `disabled` overrides to a meta carrier with its prop contract
+   * uploaded). Consumed by the explicit-declaration lookup AFTER `slots` and
+   * BEFORE the classification ladder, reproducing the legacy explicit-fields
+   * find-first override semantics. Keys are type-disjoint from `slots`.
+   */
+  genericSlots?: Readonly<Partial<Record<GenericSchemaKey, Slot>>>;
   authoringTransform?: (context: RendererAuthoringTransformContextLike<S>) => S;
   schemaValidator?: (context: RendererSchemaValidationContextLike<S>) => void;
   scopePolicy?: ScopePolicy;

@@ -6,12 +6,22 @@ import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux
 
 const containerRenderer: RendererDefinition = {
   type: 'container',
-  fields: [{ key: 'body', kind: 'region' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+    },
+  },
 };
 
 const buttonRenderer: RendererDefinition = {
   type: 'button',
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 function createCompiler(...definitions: RendererDefinition[]) {

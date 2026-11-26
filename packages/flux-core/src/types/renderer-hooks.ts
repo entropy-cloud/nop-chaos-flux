@@ -62,7 +62,7 @@ export type {
 /**
  * The reserved $slot frame published into child scopes for parameterized regions.
  *
- * Reserved fields (must not be used as param names in SchemaFieldRule.params):
+ * Reserved fields (must not be used as param names in SlotRule.params):
  * - $parent: access to the outer slot frame (for nested slot ancestry)
  * - $name: reserved for future use
  * - $key: reserved for future use

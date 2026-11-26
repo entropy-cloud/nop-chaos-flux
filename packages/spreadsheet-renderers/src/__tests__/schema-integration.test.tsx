@@ -6,17 +6,19 @@ import {
   createSchemaRenderer,
   createDefaultRegistry,
   useScopeSelector,
-  type RendererBindingInput
+  type RendererBindingInput,
 } from '@nop-chaos/flux-react';
 import { createActionScope } from '@nop-chaos/flux-runtime';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createEmptyDocument } from '@nop-chaos/spreadsheet-core';
-import { createSpreadsheetActionProvider,
- defineSpreadsheetPageSchema,
- registerSpreadsheetRenderers,
- SPREADSHEET_MANIFEST_V1,
- spreadsheetRendererDefinitions } from '../index.js';
+import {
+  createSpreadsheetActionProvider,
+  defineSpreadsheetPageSchema,
+  registerSpreadsheetRenderers,
+  SPREADSHEET_MANIFEST_V1,
+  spreadsheetRendererDefinitions,
+} from '../index.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
 import { SPREADSHEET_HOST_METHODS } from '../spreadsheet-manifest.js';
 
@@ -32,7 +34,12 @@ const actionButtonRenderer: RendererBindingInput = {
       {String(props.props.label ?? 'Action')}
     </button>
   ),
-  fields: [{ key: 'onClick', kind: 'event' }],
+  slots: {
+    onClick: {
+      key: 'onClick',
+      kind: 'event',
+    },
+  },
 };
 
 function A1ValueProbe() {
@@ -90,7 +97,13 @@ function SpreadsheetStatusProbe() {
 const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 afterEach(() => {
@@ -146,11 +159,9 @@ describe('spreadsheet-page schema integration', () => {
       ],
     });
 
-    const registry = createDefaultRegistry(toRendererBindings([
-      actionButtonRenderer,
-      a1ProbeRenderer,
-      topLevelA1ProbeRenderer,
-    ]));
+    const registry = createDefaultRegistry(
+      toRendererBindings([actionButtonRenderer, a1ProbeRenderer, topLevelA1ProbeRenderer]),
+    );
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -195,12 +206,14 @@ describe('spreadsheet-page schema integration', () => {
       ],
     });
 
-    const registry = createDefaultRegistry(toRendererBindings([
-      actionButtonRenderer,
-      a1ProbeRenderer,
-      readOnlyProbeRenderer,
-      topLevelReadOnlyProbeRenderer,
-    ]));
+    const registry = createDefaultRegistry(
+      toRendererBindings([
+        actionButtonRenderer,
+        a1ProbeRenderer,
+        readOnlyProbeRenderer,
+        topLevelReadOnlyProbeRenderer,
+      ]),
+    );
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -233,11 +246,9 @@ describe('spreadsheet-page schema integration', () => {
       ],
     } as any;
 
-    const registry = createDefaultRegistry(toRendererBindings([
-      a1ProbeRenderer,
-      readOnlyProbeRenderer,
-      topLevelReadOnlyProbeRenderer,
-    ]));
+    const registry = createDefaultRegistry(
+      toRendererBindings([a1ProbeRenderer, readOnlyProbeRenderer, topLevelReadOnlyProbeRenderer]),
+    );
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -292,15 +303,17 @@ describe('spreadsheet-page schema integration', () => {
       component: SpreadsheetStatusProbe,
     };
 
-    const registry = createDefaultRegistry(toRendererBindings([
-      pageRenderer,
-      actionButtonRenderer,
-      a1ProbeRenderer,
-      readOnlyProbeRenderer,
-      topLevelReadOnlyProbeRenderer,
-      topLevelA1ProbeRenderer,
-      statusProbeRenderer,
-    ]));
+    const registry = createDefaultRegistry(
+      toRendererBindings([
+        pageRenderer,
+        actionButtonRenderer,
+        a1ProbeRenderer,
+        readOnlyProbeRenderer,
+        topLevelReadOnlyProbeRenderer,
+        topLevelA1ProbeRenderer,
+        statusProbeRenderer,
+      ]),
+    );
     registerSpreadsheetRenderers(registry);
     const SchemaRenderer = createSchemaRenderer();
 
@@ -490,7 +503,9 @@ describe('spreadsheet-page schema integration', () => {
     const provider = createSpreadsheetActionProvider(async () => ({ ok: true, changed: false }));
 
     expect(provider.listMethods?.()).toEqual(SPREADSHEET_HOST_METHODS);
-    expect(Object.keys(SPREADSHEET_MANIFEST_V1.capabilities.methods)).toEqual(SPREADSHEET_HOST_METHODS);
+    expect(Object.keys(SPREADSHEET_MANIFEST_V1.capabilities.methods)).toEqual(
+      SPREADSHEET_HOST_METHODS,
+    );
   });
 
   it('rejects payloads that do not match the published spreadsheet host args contract', async () => {

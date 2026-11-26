@@ -4,7 +4,7 @@ import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support
 
 // PLAN 590 (CX-12): controlled dialog/drawer `open` switches from the runtime
 // raw-schema regex read to the compile-time open-binding channel (the same
-// SchemaFieldRule the command palette consumes). These pins characterize the
+// slot declarations the command palette consumes). These pins characterize the
 // controlled-open semantic surface BEFORE the rewire; the undefined-value pin
 // is the DECLARED semantic change (R1 M1 adjudication): a simple `${path}`
 // expression that evaluates to undefined becomes controlled-closed

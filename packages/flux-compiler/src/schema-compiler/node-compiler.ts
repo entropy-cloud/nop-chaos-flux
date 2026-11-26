@@ -1,7 +1,4 @@
-import {
-  toCompiledRendererContract,
-  resolveRendererPropContracts,
-} from '@nop-chaos/flux-core';
+import { toCompiledRendererContract, resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import type {
   ActionSchema,
   BaseSchema,
@@ -21,16 +18,17 @@ import type {
   TemplateNode,
   TemplateRegion,
 } from '@nop-chaos/flux-core';
-import { createNodeId, createTemplateRegion, isSchemaInput } from '@nop-chaos/flux-core';
+import {
+  createNodeId,
+  createTemplateRegion,
+  isSchemaInput,
+  resolveExplicitFieldRules,
+  slotRuleRequiresBooleanLiteral,
+} from '@nop-chaos/flux-core';
 import { classifyField, buildMetaProgram } from './fields.js';
 import { collectValidationModel } from './validation-collection.js';
-import {
-  inspectSchemaNodeFields,
-  isNamespacedSchemaKey,
-} from './shape-validation.js';
-import {
-  extractLifecycleActions,
-} from './target-enrichment.js';
+import { inspectSchemaNodeFields, isNamespacedSchemaKey } from './shape-validation.js';
+import { extractLifecycleActions } from './target-enrichment.js';
 import type { SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 import {
   normalizeImportSpecKey,
@@ -40,10 +38,7 @@ import {
   pushRegionParamSymbols,
   pushNamedActionSymbols,
 } from './symbol-helpers.js';
-import {
-  buildWrapProvidersClosure,
-  computeStaticAnalysis,
-} from './static-analysis.js';
+import { buildWrapProvidersClosure, computeStaticAnalysis } from './static-analysis.js';
 import { compileRuntimeValueTree } from './runtime-value-compilation.js';
 import {
   isImportSpecCandidate,
@@ -158,26 +153,27 @@ export function createCompileSingleNode(
       symbolTable = pushNamedActionSymbols(symbolTable, xuiActionNames, `${path}:xui-actions`);
     }
 
-    const lazyEvalRules =
-      renderer.fields?.filter((f) => f.lazyEval && f.key) ?? [];
+    const lazyEvalRules = resolveExplicitFieldRules(renderer).filter((f) => f.lazyEval && f.key);
     const lazyEvalKeys = new Set(lazyEvalRules.map((f) => f.key as string));
 
-    const structuralFields: Record<string, import('@nop-chaos/flux-core').CompiledRuntimeValue<unknown>> = {};
+    const structuralFields: Record<
+      string,
+      import('@nop-chaos/flux-core').CompiledRuntimeValue<unknown>
+    > = {};
     for (const rule of lazyEvalRules) {
       const rawValue = (schema as Record<string, unknown>)[rule.key as string];
       if (rawValue === undefined) continue;
 
       const params = rule.params;
-      const lazySymbolTable =
-        params?.length
-          ? symbolTable.push({
-              id: `${path}.${rule.key}:lazy-eval`,
-              kind: 'region',
-              symbols: Object.fromEntries(
-                params.map((p) => [p, { name: p, kind: 'ambient' as const }]),
-              ),
-            })
-          : symbolTable;
+      const lazySymbolTable = params?.length
+        ? symbolTable.push({
+            id: `${path}.${rule.key}:lazy-eval`,
+            kind: 'region',
+            symbols: Object.fromEntries(
+              params.map((p) => [p, { name: p, kind: 'ambient' as const }]),
+            ),
+          })
+        : symbolTable;
 
       structuralFields[rule.key as string] = expressionCompiler.compileValue(rawValue, {
         symbolTable: lazySymbolTable,
@@ -218,7 +214,9 @@ export function createCompileSingleNode(
       // region rule with a non-schema value falls through to the prop path —
       // the former value-or-region prop fallback.
       const treatAsRegion =
-        rule.kind === 'region' && isSchemaInput(value) && !(rule.allowSource && isSourceCarrier(value));
+        rule.kind === 'region' &&
+        isSchemaInput(value) &&
+        !(rule.allowSource && isSourceCarrier(value));
 
       if (treatAsRegion) {
         const regionMeta = { params: rule.params, isolate: rule.isolate };
@@ -227,10 +225,7 @@ export function createCompileSingleNode(
         // so compile-time symbol analysis must accept the renamed members too
         // (plan 595: otherwise every renamed loop body fails fail-fast with a
         // false `unknown-slot-param`).
-        const regionSlotParams = [
-          ...(rule.params ?? []),
-          ...collectRenamedSlotParams(schema),
-        ];
+        const regionSlotParams = [...(rule.params ?? []), ...collectRenamedSlotParams(schema)];
         const compileAtNextDepth = (s: SchemaInput, o?: CompileSchemaOptions) =>
           compileSchemaToTemplateNodes(s, o ?? {}, depth + 1);
         regions[rule.regionKey ?? key] = createTemplateRegion(
@@ -353,7 +348,11 @@ export function createCompileSingleNode(
             regions,
             registry,
             emitDiagnostic: (issue) =>
-              diagnostics.emit({ ...issue, source: 'core', sourceLocation: options.schemaUrl ? { file: options.schemaUrl } : undefined }),
+              diagnostics.emit({
+                ...issue,
+                source: 'core',
+                sourceLocation: options.schemaUrl ? { file: options.schemaUrl } : undefined,
+              }),
             compileSchema: (
               s: SchemaInput,
               o?: CompileSchemaOptions,
@@ -389,7 +388,9 @@ export function createCompileSingleNode(
       compiledPropEntries[key] = expressionCompiler.compileValue(classifiedValue, {
         symbolTable,
         sourcePath: `${path}.${key}`,
-        transform: rule.valueType === 'boolean' ? normalizeBooleanLikeCandidate : undefined,
+        transform: slotRuleRequiresBooleanLiteral(rule)
+          ? normalizeBooleanLikeCandidate
+          : undefined,
         reportDiagnostic: (issue) => diagnostics.emit(issue),
       });
 
@@ -586,7 +587,8 @@ export function createCompileSingleNode(
       scopePlan,
       validationOwnerPlan,
       validationPlan:
-        renderer.scopePolicy === 'form' || renderer.validationDefaults?.collectDescendantValidation === true
+        renderer.scopePolicy === 'form' ||
+        renderer.validationDefaults?.collectDescendantValidation === true
           ? collectValidationModel(
               Object.values(regions)
                 .map((region) => region.node)

@@ -41,15 +41,17 @@ function ExpressionEditorComponent(args: {
   }
   return (
     <>
-      {adapter.render({
-        value: typeof args.props.props.value === 'string' ? args.props.props.value : '',
-        onChange: (next: string) => {
-          const onChange = args.props.props.onChange;
-          if (typeof onChange === 'function') {
-            (onChange as (value: string) => void)(next);
-          }
-        },
-      }) as never}
+      {
+        adapter.render({
+          value: typeof args.props.props.value === 'string' ? args.props.props.value : '',
+          onChange: (next: string) => {
+            const onChange = args.props.props.onChange;
+            if (typeof onChange === 'function') {
+              (onChange as (value: string) => void)(next);
+            }
+          },
+        }) as never
+      }
     </>
   );
 }
@@ -74,14 +76,19 @@ function ReferencePickerComponent(args: {
       />
     );
   }
-  const current = picked ?? (typeof args.props.props.value === 'string' ? args.props.props.value : '');
+  const current =
+    picked ?? (typeof args.props.props.value === 'string' ? args.props.props.value : '');
   return (
     <span data-slot={NOP_REPORT_REFERENCE_PICK_SLOT}>
       <input
         value={current}
         readOnly
         data-slot="nop-report-reference-value"
-        placeholder={typeof args.props.props.placeholder === 'string' ? args.props.props.placeholder : undefined}
+        placeholder={
+          typeof args.props.props.placeholder === 'string'
+            ? args.props.props.placeholder
+            : undefined
+        }
       />
       <button
         type="button"
@@ -112,35 +119,85 @@ export function createNopReportRendererDefinitions(args: {
   referencePicker?: ReferencePickerAdapter;
 }): RendererBinding[] {
   return [
-    bindComponent({
-      type: NOP_REPORT_EXPRESSION_RENDERER_TYPE,
-      sourcePackage: '@nop-chaos/report-designer-nop-report',
-      fields: [
-        { key: 'name', kind: 'prop' },
-        { key: 'label', kind: 'prop' },
-        { key: 'value', kind: 'prop' },
-        { key: 'placeholder', kind: 'prop' },
-        { key: 'disabled', kind: 'prop', valueType: 'boolean' },
-        { key: 'onChange', kind: 'event' },
-      ],
-      wrap: true,
-    }, (props: RendererComponentProps) => (
-      <ExpressionEditorComponent adapters={args} props={props} />
-    )),
-    bindComponent({
-      type: NOP_REPORT_REFERENCE_RENDERER_TYPE,
-      sourcePackage: '@nop-chaos/report-designer-nop-report',
-      fields: [
-        { key: 'name', kind: 'prop' },
-        { key: 'label', kind: 'prop' },
-        { key: 'value', kind: 'prop' },
-        { key: 'placeholder', kind: 'prop' },
-        { key: 'onChange', kind: 'event' },
-      ],
-      wrap: true,
-      frameRootTag: 'div',
-    }, (props: RendererComponentProps) => (
-      <ReferencePickerComponent adapters={args} props={props} />
-    )),
+    bindComponent(
+      {
+        type: NOP_REPORT_EXPRESSION_RENDERER_TYPE,
+        sourcePackage: '@nop-chaos/report-designer-nop-report',
+        slots: {
+          value: {
+            key: 'value',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+          placeholder: {
+            key: 'placeholder',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+          onChange: {
+            key: 'onChange',
+            kind: 'event',
+          },
+        },
+        genericSlots: {
+          name: {
+            key: 'name',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+          label: {
+            key: 'label',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+          disabled: {
+            key: 'disabled',
+            kind: 'prop',
+            shape: { kind: 'boolean' },
+          },
+        },
+        wrap: true,
+      },
+      (props: RendererComponentProps) => (
+        <ExpressionEditorComponent adapters={args} props={props} />
+      ),
+    ),
+    bindComponent(
+      {
+        type: NOP_REPORT_REFERENCE_RENDERER_TYPE,
+        sourcePackage: '@nop-chaos/report-designer-nop-report',
+        slots: {
+          value: {
+            key: 'value',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+          placeholder: {
+            key: 'placeholder',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+          onChange: {
+            key: 'onChange',
+            kind: 'event',
+          },
+        },
+        genericSlots: {
+          name: {
+            key: 'name',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+          label: {
+            key: 'label',
+            kind: 'prop',
+            shape: { kind: 'unknown' },
+          },
+        },
+        wrap: true,
+        frameRootTag: 'div',
+      },
+      (props: RendererComponentProps) => <ReferencePickerComponent adapters={args} props={props} />,
+    ),
   ];
 }

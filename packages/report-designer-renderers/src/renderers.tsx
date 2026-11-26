@@ -4,10 +4,12 @@ import type {
   RendererDefinition,
   RendererRegistry,
   RendererSchemaValidationContext,
+  Slot,
+  SlotKey,
 } from '@nop-chaos/flux-core';
 import type { RendererAuthoringTransformContext } from '@nop-chaos/flux-core';
 import {} from '@nop-chaos/flux-core';
-import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import { createLazyRendererComponent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { installBindings } from '@nop-chaos/flux-react';
 import { reportDesignerHostContract } from './report-designer-manifest.js';
@@ -32,7 +34,10 @@ export { defineReportDesignerPageSchema } from './types.js';
 function authoringTransformReportDesignerPage(
   context: RendererAuthoringTransformContext<BaseSchema>,
 ): BaseSchema {
-  const next = { ...context.schema } as BaseSchema & { config?: ReportDesignerConfig; designer?: ReportDesignerConfig };
+  const next = { ...context.schema } as BaseSchema & {
+    config?: ReportDesignerConfig;
+    designer?: ReportDesignerConfig;
+  };
   if (next.config === undefined && next.designer !== undefined) {
     next.config = next.designer;
     delete next.designer;
@@ -45,28 +50,28 @@ const useEagerRenderersInTests =
 
 const LazyReportFieldPanelRenderer = useEagerRenderersInTests
   ? ReportFieldPanelRenderer
-  : createLazyRendererComponent<ReportFieldPanelSchema>(
-      () => import('./field-panel-renderer.js').then((m) => m.ReportFieldPanelRenderer),
+  : createLazyRendererComponent<ReportFieldPanelSchema>(() =>
+      import('./field-panel-renderer.js').then((m) => m.ReportFieldPanelRenderer),
     );
 const LazyReportInspectorShellRenderer = useEagerRenderersInTests
   ? ReportInspectorShellRenderer
-  : createLazyRendererComponent<ReportInspectorShellSchema>(
-      () => import('./inspector-shell-renderer.js').then((m) => m.ReportInspectorShellRenderer),
+  : createLazyRendererComponent<ReportInspectorShellSchema>(() =>
+      import('./inspector-shell-renderer.js').then((m) => m.ReportInspectorShellRenderer),
     );
 const LazyReportDesignerPageRenderer = useEagerRenderersInTests
   ? ReportDesignerPageRenderer
-  : createLazyRendererComponent<ReportDesignerPageSchema>(
-      () => import('./page-renderer.js').then((m) => m.ReportDesignerPageRenderer),
+  : createLazyRendererComponent<ReportDesignerPageSchema>(() =>
+      import('./page-renderer.js').then((m) => m.ReportDesignerPageRenderer),
     );
 const LazyReportInspectorRenderer = useEagerRenderersInTests
   ? ReportInspectorRenderer
-  : createLazyRendererComponent<ReportInspectorSchema>(
-      () => import('./report-designer-inspector.js').then((m) => m.ReportInspectorRenderer),
+  : createLazyRendererComponent<ReportInspectorSchema>(() =>
+      import('./report-designer-inspector.js').then((m) => m.ReportInspectorRenderer),
     );
 const LazyReportToolbarRenderer = useEagerRenderersInTests
   ? ReportToolbarRenderer
-  : createLazyRendererComponent<ReportToolbarSchema>(
-      () => import('./report-designer-toolbar.js').then((m) => m.ReportToolbarRenderer),
+  : createLazyRendererComponent<ReportToolbarSchema>(() =>
+      import('./report-designer-toolbar.js').then((m) => m.ReportToolbarRenderer),
     );
 
 const actionIntentShape = {
@@ -135,10 +140,7 @@ const reportDesignerConfigShape = {
   optional: ['kind', 'fieldSources', 'maxUndoDepth', 'features', 'inspector', 'preview'],
 };
 
-function compileToolbarItemsOverride(
-  value: unknown,
-  context: FieldCompileContext,
-): unknown {
+function compileToolbarItemsOverride(value: unknown, context: FieldCompileContext): unknown {
   if (!Array.isArray(value)) {
     return context.compileValue(value);
   }
@@ -152,9 +154,7 @@ function compileToolbarItemsOverride(
   });
 }
 
-function validateReportToolbarItems(
-  context: RendererSchemaValidationContext<BaseSchema>,
-) {
+function validateReportToolbarItems(context: RendererSchemaValidationContext<BaseSchema>) {
   const items = (context.schema as ReportToolbarSchema).itemsOverride;
   if (!Array.isArray(items)) {
     return;
@@ -166,7 +166,11 @@ function validateReportToolbarItems(
       if (value === undefined || typeof value === 'boolean') {
         continue;
       }
-      if (typeof value === 'string' && value.trim().startsWith('${') && value.trim().endsWith('}')) {
+      if (
+        typeof value === 'string' &&
+        value.trim().startsWith('${') &&
+        value.trim().endsWith('}')
+      ) {
         continue;
       }
 
@@ -203,134 +207,240 @@ function compileToolbarItem(
 
 export type { ReportDesignerPageSchemaInput, ReportDesignerPageSchema };
 
-export const reportDesignerRendererBindings: RendererBinding[] = [  bindComponent({
-    type: 'report-inspector-shell',
-        fields: [
-      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-      { key: 'noSelectionLabel', kind: 'prop' },
-      { key: 'emptyLabel', kind: 'prop' },
-      { key: 'errorLabel', kind: 'prop' },
-    ],
-  }, LazyReportInspectorShellRenderer),
-  bindComponent({
-    type: 'report-inspector',
-        fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'emptyLabel', kind: 'prop' },
-      { key: 'noSelectionLabel', kind: 'prop' },
-    ],
-  }, LazyReportInspectorRenderer),
-  bindComponent({
-    type: 'report-field-panel',
-          fields: [
-        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-        { key: 'fieldSources', kind: 'prop' },
-        { key: 'emptyLabel', kind: 'prop' },
-        { key: 'showFieldSourceHeader', kind: 'prop' },
-        { key: 'dragEnabled', kind: 'prop' },
-        { key: 'keyboardInsertEnabled', kind: 'prop' },
-      ],
-    }, LazyReportFieldPanelRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'report-designer-page',
-        authoringTransform: authoringTransformReportDesignerPage,
-    displayName: 'Report Designer Page',
-    sourcePackage: '@nop-chaos/report-designer-renderers',
-    rendererClass: 'domain-host-renderer',
-    rendererTraits: ['workbench-shell', 'builder-facing'],
-    fields: [
-      { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-      {
-        key: 'statusPath',
-        kind: 'prop',
-        contract: {
-          shape: { kind: 'string' },
-          displayName: 'Status Path',
-          description: 'Publishes report designer host summary outside the host boundary.',
-          editorType: 'path',
+export const reportDesignerRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      type: 'report-inspector-shell',
+      slots: {
+        noSelectionLabel: {
+          key: 'noSelectionLabel',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
-      },
-      {
-        key: 'document',
-        kind: 'prop',
-        contract: {
-          shape: { kind: 'object', fields: {} },
-          displayName: 'Document',
-          description: 'Initial report template document.',
-          editorType: 'object',
-          required: true,
+        emptyLabel: {
+          key: 'emptyLabel',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
-      },
-      {
-        key: 'config',
-        kind: 'prop',
-        contract: {
-          shape: reportDesignerConfigShape,
-          displayName: 'Config',
-          description: 'Report designer runtime config.',
-          editorType: 'object',
-          required: true,
+        errorLabel: {
+          key: 'errorLabel',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
-      },
-      {
-        key: 'profile',
-        kind: 'prop',
-        contract: {
-          shape: { kind: 'object', fields: {} },
-          displayName: 'Profile',
-          description: 'Optional report profile adapter.',
-          editorType: 'object',
+      } satisfies Record<SlotKey<ReportInspectorShellSchema>, Slot>,
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          regionKey: 'title',
+          valueFallback: true,
         },
-      },
-      {
-        key: 'adapters',
-        kind: 'prop',
-        contract: {
-          shape: { kind: 'object', fields: {} },
-          displayName: 'Adapters',
-          description: 'Optional host adapter bag.',
-          editorType: 'object',
-        },
-      },
-      { key: 'toolbar', kind: 'region', regionKey: 'toolbar' },
-      { key: 'fieldPanel', kind: 'region', regionKey: 'fieldPanel' },
-      { key: 'inspector', kind: 'region', regionKey: 'inspector' },
-      { key: 'dialogs', kind: 'region', regionKey: 'dialogs' },
-      { key: 'body', kind: 'region', regionKey: 'body' },
-    ],
-    actionScopePolicy: 'new',
-    hostContract: reportDesignerHostContract,
-  }, LazyReportDesignerPageRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'report-toolbar',
-        schemaValidator: validateReportToolbarItems,
-    fields: [{
-  key: 'itemsOverride',
-  kind: 'prop',
-  compile: compileToolbarItemsOverride,
-  contract: {
-    shape: {
-      kind: 'array',
-      item: {
-        kind: 'object',
-        fields: {
-          type: { kind: 'string' },
-          intent: actionIntentShape,
-        },
-        optional: ['type', 'intent'],
       },
     },
-    displayName: 'Items Override',
-    description: 'Toolbar item overrides merged with report toolbar defaults.',
-    editorType: 'object-array',
-  },
-}],
-  }, LazyReportToolbarRenderer),
+    LazyReportInspectorShellRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'report-inspector',
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+        emptyLabel: {
+          key: 'emptyLabel',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        noSelectionLabel: {
+          key: 'noSelectionLabel',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      } satisfies Record<SlotKey<ReportInspectorSchema>, Slot>,
+    },
+    LazyReportInspectorRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'report-field-panel',
+      slots: {
+        fieldSources: {
+          key: 'fieldSources',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        emptyLabel: {
+          key: 'emptyLabel',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        showFieldSourceHeader: {
+          key: 'showFieldSourceHeader',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        dragEnabled: {
+          key: 'dragEnabled',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        keyboardInsertEnabled: {
+          key: 'keyboardInsertEnabled',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      } satisfies Record<SlotKey<ReportFieldPanelSchema>, Slot>,
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          regionKey: 'title',
+          valueFallback: true,
+        },
+      },
+    },
+    LazyReportFieldPanelRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'report-designer-page',
+      authoringTransform: authoringTransformReportDesignerPage,
+      displayName: 'Report Designer Page',
+      sourcePackage: '@nop-chaos/report-designer-renderers',
+      rendererClass: 'domain-host-renderer',
+      rendererTraits: ['workbench-shell', 'builder-facing'],
+      slots: {
+        statusPath: {
+          key: 'statusPath',
+          kind: 'prop',
+          shape: { kind: 'string' },
+          authoring: {
+            displayName: 'Status Path',
+            description: 'Publishes report designer host summary outside the host boundary.',
+            editorType: 'path',
+          },
+        },
+        document: {
+          key: 'document',
+          kind: 'prop',
+          shape: { kind: 'object', fields: {} },
+          required: true,
+          authoring: {
+            displayName: 'Document',
+            description: 'Initial report template document.',
+            editorType: 'object',
+          },
+        },
+        config: {
+          key: 'config',
+          kind: 'prop',
+          shape: reportDesignerConfigShape,
+          required: true,
+          authoring: {
+            displayName: 'Config',
+            description: 'Report designer runtime config.',
+            editorType: 'object',
+          },
+        },
+        profile: {
+          key: 'profile',
+          kind: 'prop',
+          shape: { kind: 'object', fields: {} },
+          authoring: {
+            displayName: 'Profile',
+            description: 'Optional report profile adapter.',
+            editorType: 'object',
+          },
+        },
+        adapters: {
+          key: 'adapters',
+          kind: 'prop',
+          shape: { kind: 'object', fields: {} },
+          authoring: {
+            displayName: 'Adapters',
+            description: 'Optional host adapter bag.',
+            editorType: 'object',
+          },
+        },
+        toolbar: {
+          key: 'toolbar',
+          kind: 'region',
+          regionKey: 'toolbar',
+        },
+        fieldPanel: {
+          key: 'fieldPanel',
+          kind: 'region',
+          regionKey: 'fieldPanel',
+        },
+        inspector: {
+          key: 'inspector',
+          kind: 'region',
+          regionKey: 'inspector',
+        },
+        dialogs: {
+          key: 'dialogs',
+          kind: 'region',
+          regionKey: 'dialogs',
+        },
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          regionKey: 'title',
+          valueFallback: true,
+        },
+      },
+      actionScopePolicy: 'new',
+      hostContract: reportDesignerHostContract,
+    },
+    LazyReportDesignerPageRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'report-toolbar',
+      schemaValidator: validateReportToolbarItems,
+      slots: {
+        itemsOverride: {
+          key: 'itemsOverride',
+          kind: 'prop',
+          shape: {
+            kind: 'array',
+            item: {
+              kind: 'object',
+              fields: {
+                type: { kind: 'string' },
+                intent: actionIntentShape,
+              },
+              optional: ['type', 'intent'],
+            },
+          },
+          compile: compileToolbarItemsOverride,
+          authoring: {
+            displayName: 'Items Override',
+            description: 'Toolbar item overrides merged with report toolbar defaults.',
+            editorType: 'object-array',
+          },
+        },
+      } satisfies Record<SlotKey<ReportToolbarSchema>, Slot>,
+    },
+    LazyReportToolbarRenderer,
+  ),
 ];
 
-export const reportDesignerRendererDefinitions: RendererDefinition[] = reportDesignerRendererBindings.map((binding) => binding.definition);
+export const reportDesignerRendererDefinitions: RendererDefinition[] =
+  reportDesignerRendererBindings.map((binding) => binding.definition);
 
 export function registerReportDesignerRenderers(registry: RendererRegistry) {
   return installBindings(registry, reportDesignerRendererBindings);

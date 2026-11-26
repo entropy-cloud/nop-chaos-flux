@@ -2,11 +2,17 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RendererEnv } from '@nop-chaos/flux-core';
-import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler, type RendererBindingInput } from '../test-support.js';
+import {
+  buttonRenderer,
+  createDataSchemaRenderer,
+  env,
+  formulaCompiler,
+  type RendererBindingInput,
+} from '../test-support.js';
 
 // 最小 card 定义（避免测试引入跨包依赖；与 flux-renderers-content card 的
 // title/header/body regions 契约一致）。
-const cardDefinition: RendererBindingInput  = {
+const cardDefinition: RendererBindingInput = {
   type: 'card',
   component: (props) => {
     const titleNode = props.regions.title?.render() as React.ReactNode | undefined;
@@ -20,11 +26,26 @@ const cardDefinition: RendererBindingInput  = {
       </div>
     );
   },
-  fields: [
-    { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-    { key: 'header', kind: 'region', regionKey: 'header' },
-    { key: 'body', kind: 'region', regionKey: 'body' },
-  ],
+  slots: {
+    header: {
+      key: 'header',
+      kind: 'region',
+      regionKey: 'header',
+    },
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
+  genericSlots: {
+    title: {
+      key: 'title',
+      kind: 'region',
+      regionKey: 'title',
+      valueFallback: true,
+    },
+  },
 };
 
 const EXTRA = [buttonRenderer, cardDefinition];
@@ -41,10 +62,12 @@ describe('card 刷新约定（panel-chrome 组合支撑）— refreshSource 组�
 
   it('card header 内刷新按钮经 refreshSource 触发 data-source 重载', async () => {
     let callCount = 0;
-    const fetcher = vi.fn(async <T,>(_api: { url: string }): Promise<{ status: number; data: T | null }> => {
-      callCount += 1;
-      return { status: 0, data: { fetched: String(callCount) } as T };
-    });
+    const fetcher = vi.fn(
+      async <T,>(_api: { url: string }): Promise<{ status: number; data: T | null }> => {
+        callCount += 1;
+        return { status: 0, data: { fetched: String(callCount) } as T };
+      },
+    );
     const SchemaRenderer = createDataSchemaRenderer(EXTRA);
     render(
       <SchemaRenderer
@@ -69,9 +92,7 @@ describe('card 刷新约定（panel-chrome 组合支撑）— refreshSource 组�
                   onClick: { action: 'refreshSource', targetId: 'sales' },
                 },
               ],
-              body: [
-                { type: 'chart', chartType: 'bar', source: '${sales}', height: 200 },
-              ],
+              body: [{ type: 'chart', chartType: 'bar', source: '${sales}', height: 200 }],
             },
           ],
         }}
@@ -89,9 +110,7 @@ describe('card 刷新约定（panel-chrome 组合支撑）— refreshSource 组�
   });
 
   it('刷新按钮与 dashboard-filter 联动示例可运行（筛选 → 卡片刷新 → 数据带筛选参数）', async () => {
-    const fetcher = vi.fn(async <T,>(_api: { url: string }) => ({ status: 0,
-      data: {} as T,
-    }));
+    const fetcher = vi.fn(async <T,>(_api: { url: string }) => ({ status: 0, data: {} as T }));
     const SchemaRenderer = createDataSchemaRenderer(EXTRA);
     render(
       <SchemaRenderer

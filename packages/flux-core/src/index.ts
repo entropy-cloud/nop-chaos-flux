@@ -30,7 +30,16 @@ export {
   shallowEqual,
   deepEqual,
 } from './utils/object.js';
-export { parsePath, normalizeRootPath, normalizeRootPaths, getIn, setIn, resolveRelativePath, toJsonPointer, appendToJsonPointer } from './utils/path.js';
+export {
+  parsePath,
+  normalizeRootPath,
+  normalizeRootPaths,
+  getIn,
+  setIn,
+  resolveRelativePath,
+  toJsonPointer,
+  appendToJsonPointer,
+} from './utils/path.js';
 export {
   mergeJson,
   diffToDelta,
@@ -56,7 +65,13 @@ export type {
 export { genId } from './utils/id.js';
 export { amountInWords } from './utils/amount-in-words.js';
 export { cloneDeep } from './utils/object.js';
-export { isSchema, isSchemaArray, isSchemaInput, isTemplateNode, createNodeId } from './utils/schema.js';
+export {
+  isSchema,
+  isSchemaArray,
+  isSchemaInput,
+  isTemplateNode,
+  createNodeId,
+} from './utils/schema.js';
 export { decorateRendererEnv } from './utils/renderer-env.js';
 export {
   isReportedImportError,
@@ -109,13 +124,25 @@ export { isBacktrackingSafePattern } from './utils/safe-regex.js';
 export type { SafeNavigationUrlOptions } from './utils/url.js';
 export { composeAbortSignals } from './utils/abort-signals.js';
 export type { AbortSignalLike } from './utils/abort-signals.js';
-export { matchesValueShape, validateHostMethodPayload } from './schema-diagnostics/value-shape-runtime.js';
+export {
+  matchesValueShape,
+  validateHostMethodPayload,
+} from './schema-diagnostics/value-shape-runtime.js';
 export { defineRendererFamily } from './renderer-definition-builder.js';
 export {
   resolveRendererPropContracts,
   resolveRendererEventContracts,
   resolveRendererScopeExports,
+  type PropContractView,
+  type EventContractView,
 } from './renderer-prop-contracts.js';
+export {
+  resolveDefinitionSlots,
+  findExplicitFieldRule,
+  resolveExplicitFieldRules,
+  shapeContainsBoolean,
+  slotRuleRequiresBooleanLiteral,
+} from './renderer-definition-slots.js';
 export {
   createHostActionProvider,
   createHostMethodValidator,
@@ -135,7 +162,10 @@ export type {
   ResourceBrowserInteractionPolicy,
 } from './workbench/index.js';
 
-export type { StructuralLoopBindings, StructuralLoopRenderContext } from './types/renderer-hooks.js';
+export type {
+  StructuralLoopBindings,
+  StructuralLoopRenderContext,
+} from './types/renderer-hooks.js';
 export type { ReactionHandleConfigureOptions } from './types/renderer-core.js';
 export type {
   RendererMonitor,

@@ -108,30 +108,30 @@ Key contracts:
 - `RendererBinding` + `bindComponent` + `installBindings` (flux-react — the only layer that knows React; plan 2026-11-22-mmr-m1a)
 - `defineRendererFamily({ sourcePackage?, defaultSchema? })` — registration builder; entries state only what varies, output is structurally identical to hand-written literals (flux-core.md "Shared Value Utilities")
 - `RendererRegistry`
-- `SchemaFieldRule`
+- `Slot` (7-kind top-level declaration union) / `SlotRule` (compiler working form) / `SchemaDefRule` (nested `fieldRules`, with `literal`/`action`) — M1b
 - `ScopePolicy`
-- `RendererPropContract`
-- `RendererEventContract`
-- `RendererCapabilityContract`
+- `PropContractView` (local tooling view over prop slots)
+- `EventContractView` (local tooling view over event slots)
+- `CapabilityContract` (single alias: `Capability & { displayName }`)
 - `ResolvedAuthoringContract`
 
 Role summary:
 
 - `RendererDefinition` is the unified static discovery entry for one renderer `type`; it binds runtime component registration, policy metadata, ordinary renderer authoring metadata, and optional host-boundary metadata without flattening them into one universal envelope
 - `RendererRegistry` is the lookup table for renderer definitions
-- field rules tell the compiler whether a field is `prop`, `meta`, `region`, `event`, `reaction`, `schema-def`, or `raw` (M1a 7-kind vocabulary — `value` merged into `prop`, `value-or-region` into `region` via `allowSource`, `schema`/`schema-array` into `schema-def`, `ignored` renamed `raw`; nested `fieldRules` additionally carry `literal`/`action`)
-- field rules may carry `lazyEval` (deferred evaluation into `structuralFields`) or `compile` (renderer-owned custom compilation) for advanced field semantics
-- the `compile` function on a field rule lets the renderer definition control how nested template schemas within a prop are compiled, avoiding default `compileValue` recursion into template expressions that belong to a different scope
+- slots tell the compiler whether a key is `prop`, `meta`, `region`, `event`, `reaction`, `schema-def`, or `raw` (M1a 7-kind vocabulary — `value` merged into `prop`, `value-or-region` into `region` via `allowSource`, `schema`/`schema-array` into `schema-def`, `ignored` renamed `raw`; nested `fieldRules` additionally carry `literal`/`action`). M1b: the slots Record (`slots` + type-disjoint `genericSlots`) is the single declaration carrier — the former `fields` array and the five inline-contract types are deleted; contract metadata rides on slot `shape` + `authoring` (and the carrier-kind alternate prop-form upload)
+- slots may carry `lazyEval` (deferred evaluation into `structuralFields`) or `compile` (renderer-owned custom compilation) for advanced field semantics; the top-level required axis lives on `Slot.prop.required` (nested validation `required` stays on `SchemaDefRule`)
+- the `compile` function on a slot lets the renderer definition control how nested template schemas within a prop are compiled, avoiding default `compileValue` recursion into template expressions that belong to a different scope
 
 ### Unified `RendererDefinition` Field Map
 
 Stable field groups:
 
-- Runtime registration: `type`, `fields`, `unknownPropPolicy`, `slots?` (M1b target form), `scopePolicy`, `actionScopePolicy`, `componentRegistryPolicy`, `wrap`, `schemaValidator`, `validation`, `compilation`, `validationDefaults`, `frameRootTag`, `staticCapable`
+- Runtime registration: `type`, `unknownPropPolicy`, `slots` / `genericSlots` (M1b: the single declaration carrier), `scopePolicy`, `actionScopePolicy`, `componentRegistryPolicy`, `wrap`, `schemaValidator`, `validation`, `compilation`, `validationDefaults`, `frameRootTag`, `staticCapable`
 - Discovery metadata: `displayName`, `icon`, `category`, `sourcePackage`, `defaultSchema`
 - Renderer classification: `rendererClass`, `rendererTraits`, `injectedLocals`
-- Ordinary renderer authoring contracts: inline `fields[].contract` (prop shapes and event payloads — single source since RM-4/RM-5), `componentCapabilityContracts`, `injectedLocals[].shape` (scope exports — single source since RM-6)
-- Authoring adaptation: inline `fields[].contract` (single source since RM-4; read through `resolveRendererPropContracts`), `authoringTransform`
+- Ordinary renderer authoring contracts: slot `shape` + `authoring` metadata (prop shapes and event payloads — single source since RM-4/RM-5; M1b carries them on the slot, not an envelope), `componentCapabilityContracts` (`CapabilityContract`), `injectedLocals[].shape` (scope exports — single source since RM-6)
+- Authoring adaptation: slot contract metadata (read through `resolveRendererPropContracts` / `resolveRendererEventContracts` into `PropContractView` / `EventContractView`), `authoringTransform`
 - Host-only contract: `hostContract`
 
 Classification baseline:
@@ -149,14 +149,14 @@ Representative mapping:
 
 ### Static Contract Responsibilities
 
-Inline `fields[].contract` (single source since RM-4/plan 606; read through `resolveRendererPropContracts`)
+Slot `shape` + `authoring` contract metadata (single source since RM-4/plan 606; M1b carries it on the slot; read through `resolveRendererPropContracts`)
 
 - Responsibility: author-editable schema field metadata for one renderer type
 - Consumers: inspector/editor tooling, autocomplete, authoring adapters, diagnostics closed-prop checks
 - Contract language: uses `ValueShape` (`flux-core/src/value-shape.ts` — M1a moved it out of `manifest.ts` and dropped the `Flux` prefix) as the shared structural IR
 - Important boundary: this is not the same thing as runtime `RendererComponentProps['props']`
 
-Inline event contracts on `fields` entries (single source since RM-5/plan 607; read through `resolveRendererEventContracts`)
+Event slot `payload` + `authoring` metadata (single source since RM-5/plan 607; M1b carries it on the slot; read through `resolveRendererEventContracts`)
 
 - Responsibility: author-declarable event entry points such as `onClick` or `submitAction`
 - Consumers: action authoring UI, event autocomplete, docs/examples
@@ -187,15 +187,15 @@ Inline event contracts on `fields` entries (single source since RM-5/plan 607; r
 
 Important distinction:
 
-- `editableProps` in `ResolvedAuthoringContract` is the tooling-facing adapter over the renderer's `fields` contracts (via `resolveRendererPropContracts`)
+- `editableProps` in `ResolvedAuthoringContract` is the tooling-facing adapter over the renderer's slot contract metadata (via `resolveRendererPropContracts`)
 - runtime `props` in `RendererComponentProps` is the resolved render-time value object after expression evaluation, defaults, and runtime resolution
 - the two surfaces are related but not identical, and tooling must not treat runtime `props` as the authored schema contract
 
 Current adapter baseline:
 
 - `ResolvedAuthoringContract.rendererClass` comes from `RendererDefinition.rendererClass`
-- `ResolvedAuthoringContract.editableProps` comes from the renderer's `fields` contracts (via `resolveRendererPropContracts`)
-- `ResolvedAuthoringContract.events` comes from the renderer's `fields` event contracts (via `resolveRendererEventContracts`)
+- `ResolvedAuthoringContract.editableProps` comes from the renderer's prop-slot contract metadata (via `resolveRendererPropContracts`)
+- `ResolvedAuthoringContract.events` comes from the renderer's event slots (via `resolveRendererEventContracts`)
 - `ResolvedAuthoringContract.componentCapabilityContracts` comes from `RendererDefinition.componentCapabilityContracts`
 - `ResolvedAuthoringContract.scopeExports` comes from the renderer's `injectedLocals` shapes (via `resolveRendererScopeExports`)
 - `ResolvedAuthoringContract.hostProjection` and `hostActions` are present only when `RendererDefinition.hostContract` resolves a manifest

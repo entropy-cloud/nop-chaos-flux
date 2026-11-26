@@ -12,7 +12,13 @@ export const textRenderer: RendererBindingInput = {
 export const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 export const basicTestRendererDefinitions: RendererBindingInput[] = [pageRenderer, textRenderer];

@@ -4,9 +4,9 @@ import type {
   CompiledRuntimeValue,
   ExpressionCompiler,
   RendererDefinition,
-  SchemaFieldRule,
+  SlotRule,
 } from '@nop-chaos/flux-core';
-import { COMMON_EVENT_FIELDS, META_FIELDS } from '@nop-chaos/flux-core';
+import { COMMON_EVENT_FIELDS, META_FIELDS, findExplicitFieldRule } from '@nop-chaos/flux-core';
 
 const BOOLEAN_META_FIELDS = new Set(['when', 'visible', 'hidden', 'disabled']);
 
@@ -14,7 +14,7 @@ function normalizeBooleanLikeCandidate(candidate: unknown): boolean | undefined 
   return typeof candidate === 'boolean' ? candidate : undefined;
 }
 
-export const DEFAULT_FIELD_RULES: Record<string, SchemaFieldRule> = {
+export const DEFAULT_FIELD_RULES: Record<string, SlotRule> = {
   body: { key: 'body', kind: 'region', regionKey: 'body' },
   actions: { key: 'actions', kind: 'region', regionKey: 'actions' },
   header: { key: 'header', kind: 'region', regionKey: 'header' },
@@ -26,8 +26,10 @@ export const DEFAULT_FIELD_RULES: Record<string, SchemaFieldRule> = {
 
 const LIFECYCLE_KEYS = new Set(['onMount', 'onUnmount']);
 
-export function classifyField(renderer: RendererDefinition, key: string): SchemaFieldRule {
-  const explicit = renderer.fields?.find((field) => field.key === key);
+export function classifyField(renderer: RendererDefinition, key: string): SlotRule {
+  // M1b: explicit declarations read slots → genericSlots (the classification
+  // ladder handles every unlisted key).
+  const explicit = findExplicitFieldRule(renderer, key);
 
   if (explicit) {
     return explicit;
@@ -84,9 +86,7 @@ export function buildMetaProgram(
       case 'frameWrap':
       case 'contextMenu':
         meta[key] = expressionCompiler.compileValue(value as any, {
-          transform: BOOLEAN_META_FIELDS.has(key)
-            ? normalizeBooleanLikeCandidate
-            : undefined,
+          transform: BOOLEAN_META_FIELDS.has(key) ? normalizeBooleanLikeCandidate : undefined,
         });
         break;
     }

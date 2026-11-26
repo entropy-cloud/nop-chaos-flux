@@ -1,4 +1,5 @@
 import type { RendererDefinition } from './types/index.js';
+import { resolveExplicitFieldRules } from './renderer-definition-slots.js';
 
 /**
  * Contract honesty guard utilities.
@@ -166,7 +167,13 @@ interface TypeComponentPair {
 function associateTypeToComponent(content: string): TypeComponentPair[] {
   const stripped = stripComments(content);
   const tokenPattern = /\b(?:type|component)\s*:\s*(['"][^'"]+['"]|[A-Za-z_$][\w$]*)/g;
-  const tokens: { kind: 'type' | 'component'; origin: 'member' | 'bind'; inline?: boolean; value: string; at: number }[] = [];
+  const tokens: {
+    kind: 'type' | 'component';
+    origin: 'member' | 'bind';
+    inline?: boolean;
+    value: string;
+    at: number;
+  }[] = [];
   let match: RegExpExecArray | null;
   while ((match = tokenPattern.exec(stripped)) !== null) {
     const kind = match[0].startsWith('type') ? 'type' : 'component';
@@ -184,9 +191,17 @@ function associateTypeToComponent(content: string): TypeComponentPair[] {
       // Inline (definition object / wrapper call opens the argument list) →
       // the `type:` token FOLLOWS the ref. Plain named definition → the type
       // token PRECEDES the ref.
-      const head = stripped.slice(match.index + match[0].length, match.index + match[0].length + 80).replace(/^\s*/, '');
+      const head = stripped
+        .slice(match.index + match[0].length, match.index + match[0].length + 80)
+        .replace(/^\s*/, '');
       const wrapperCall = /^[A-Za-z_$][\w$]*\s*\(/.test(head) || head[0] === '{';
-      tokens.push({ kind: 'component', origin: 'bind', inline: wrapperCall, value: ref, at: match.index });
+      tokens.push({
+        kind: 'component',
+        origin: 'bind',
+        inline: wrapperCall,
+        value: ref,
+        at: match.index,
+      });
     }
   }
   tokens.sort((a, b) => a.at - b.at);
@@ -247,7 +262,7 @@ function trailingCallIdentifier(source: string, openParenIndex: number): string 
   let depth = 0;
   let i = openParenIndex;
   const n = source.length;
-  let lastComma = -1;
+  const commas: number[] = [];
   while (i < n) {
     const c = source[i];
     if (c === '(') depth += 1;
@@ -262,13 +277,29 @@ function trailingCallIdentifier(source: string, openParenIndex: number): string 
         i += 1;
       }
     } else if (c === ',' && depth === 1) {
-      lastComma = i;
+      commas.push(i);
     }
     i += 1;
   }
-  if (depth !== 0 || lastComma === -1) return undefined;
-  const tail = source.slice(lastComma + 1, i).trim();
-  return /^[A-Za-z_$][\w$]*$/.test(tail) ? tail : undefined;
+  if (depth !== 0 || commas.length === 0) return undefined;
+  // Split the top-level arguments and take the last NON-EMPTY one: Prettier's
+  // multiline form leaves a trailing comma (`bindComponent(definition, X,)` —
+  // the M1b codemod reflow), which would make the naive last-comma read yield
+  // an empty segment.
+  let start = openParenIndex + 1;
+  const args: string[] = [];
+  for (const comma of commas) {
+    args.push(source.slice(start, comma));
+    start = comma + 1;
+  }
+  args.push(source.slice(start, i));
+  for (let k = args.length - 1; k >= 0; k -= 1) {
+    const tail = args[k].trim();
+    if (tail.length > 0) {
+      return /^[A-Za-z_$][\w$]*$/.test(tail) ? tail : undefined;
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -305,7 +336,9 @@ export function buildPerRendererSourceResolver(
    * file, if present in the package.
    */
   const resolveImport = (importer: ContractHonestySourceFile, spec: string) => {
-    const dir = importer.path.includes('/') ? importer.path.slice(0, importer.path.lastIndexOf('/')) : '';
+    const dir = importer.path.includes('/')
+      ? importer.path.slice(0, importer.path.lastIndexOf('/'))
+      : '';
     const resolved = normalizeRelativePath(`${dir ? `${dir}/` : ''}${stripSourceExt(spec)}`);
     return fileByStem.get(resolved);
   };
@@ -447,19 +480,16 @@ export function findUnreferencedContracts(
   const violations: ContractHonestyViolation[] = [];
 
   for (const definition of definitions) {
-    const resolved =
-      typeof source === 'function' ? source(definition) : source;
-    const componentSource =
-      typeof resolved === 'string' ? resolved : resolved.componentSource;
+    const resolved = typeof source === 'function' ? source(definition) : source;
+    const componentSource = typeof resolved === 'string' ? resolved : resolved.componentSource;
 
     const eventKeys = new Set<string>();
-    // RM-5 (plan 607): fields is the single event-declaration source — the
-    // former `eventContracts` record merge is gone.
-    if (definition.fields) {
-      for (const field of definition.fields) {
-        if (field.kind === 'event' && field.key) {
-          eventKeys.add(field.key);
-        }
+    // RM-5 (plan 607): explicit declarations are the single event-declaration
+    // source — read through the M1b dual-source view (slots → genericSlots →
+    // fields); the former `eventContracts` record merge is gone.
+    for (const field of resolveExplicitFieldRules(definition)) {
+      if (field.kind === 'event' && field.key) {
+        eventKeys.add(field.key);
       }
     }
 

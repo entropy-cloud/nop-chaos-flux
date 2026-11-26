@@ -1,4 +1,4 @@
-import type { RendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { extendedMobileRendererBindings } from './mobile-renderer-definitions-extended.js';
 import type {
   ActionSheetSchema,
@@ -26,49 +26,70 @@ import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 export const mobileRendererBindings: RendererBinding[] = [
   ...extendedMobileRendererBindings,
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'pull-refresh',
-    displayName: 'Pull Refresh',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-mobile',
-    defaultSchema: { type: 'pull-refresh', body: [] },
-        fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      // OA-14: `direction` is locked to 'down' (pull-up loading belongs to
-      // `infinite-scroll`). Kept as a field so existing schemas with
-      // `direction: 'down'` remain valid; `'up'` is now a TS compile error.
-      {
-        key: 'direction',
-        kind: 'prop',
-        contract: {
-          displayName: 'Direction',
-          description: 'OA-14: locked to "down" (pull-up loading belongs to infinite-scroll).',
-          shape: { kind: 'literal', value: 'down' },
-          editorType: 'select',
-          defaultValue: 'down',
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'pull-refresh',
+      displayName: 'Pull Refresh',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-mobile',
+      defaultSchema: { type: 'pull-refresh', body: [] },
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
         },
-      },
-      { key: 'threshold', kind: 'prop' },
-      { key: 'loadingText', kind: 'prop' },
-      { key: 'pullingText', kind: 'prop' },
-      { key: 'loosingText', kind: 'prop' },
-      { key: 'successText', kind: 'prop' },
-      { key: 'successDuration', kind: 'prop' },
-      { key: 'animationDuration', kind: 'prop' },
-      {
-        key: 'disabled',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Disabled', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'onRefresh',
-        kind: 'event',
-        contract: {
-          displayName: 'On Refresh',
-          description:
-            'Dispatched when a completed downward pull passes the threshold. Payload: { type, direction, threshold } — direction is always "down" (OA-14); threshold is the configured trigger distance in px.',
+        direction: {
+          key: 'direction',
+          kind: 'prop',
+          shape: { kind: 'literal', value: 'down' },
+          authoring: {
+            displayName: 'Direction',
+            description: 'OA-14: locked to "down" (pull-up loading belongs to infinite-scroll).',
+            editorType: 'select',
+            defaultValue: 'down',
+          },
+        },
+        threshold: {
+          key: 'threshold',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        loadingText: {
+          key: 'loadingText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        pullingText: {
+          key: 'pullingText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        loosingText: {
+          key: 'loosingText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        successText: {
+          key: 'successText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        successDuration: {
+          key: 'successDuration',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        animationDuration: {
+          key: 'animationDuration',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        onRefresh: {
+          key: 'onRefresh',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -77,55 +98,85 @@ export const mobileRendererBindings: RendererBinding[] = [
               threshold: { kind: 'number' },
             },
           },
+          authoring: {
+            displayName: 'On Refresh',
+            description:
+              'Dispatched when a completed downward pull passes the threshold. Payload: { type, direction, threshold } — direction is always "down" (OA-14); threshold is the configured trigger distance in px.',
+          },
+        },
+      } satisfies Record<SlotKey<PullRefreshSchema>, Slot>,
+      genericSlots: {
+        disabled: {
+          key: 'disabled',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Disabled' },
         },
       },
-    ],
-  }, PullRefreshRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'infinite-scroll',
-    displayName: 'Infinite Scroll',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-mobile',
-    defaultSchema: { type: 'infinite-scroll', body: [] },
-        fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'distance', kind: 'prop' },
-      {
-        key: 'disabled',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Disabled', shape: { kind: 'boolean' } }
-      },
-      { key: 'loadingText', kind: 'prop' },
-      { key: 'finishedText', kind: 'prop' },
-      { key: 'errorText', kind: 'prop' },
-      {
-        key: 'immediateCheck',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Immediate Check', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'hasMore',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Has More', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'loading',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Loading', shape: { kind: 'boolean' } }
-      },
-      { key: 'error', kind: 'prop' },
-      {
-        key: 'onLoadMore',
-        kind: 'event',
-        contract: {
-          displayName: 'On Load More',
-          description:
-            'Dispatched when the list requests another page. Payload: { type, source } — source discriminates the trigger path: "intersection" (sentinel reached), "immediate" (immediateCheck on mount) or "retry" (user clicked the error retry button).',
+    },
+    PullRefreshRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'infinite-scroll',
+      displayName: 'Infinite Scroll',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-mobile',
+      defaultSchema: { type: 'infinite-scroll', body: [] },
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+        distance: {
+          key: 'distance',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        loadingText: {
+          key: 'loadingText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        finishedText: {
+          key: 'finishedText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        errorText: {
+          key: 'errorText',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        immediateCheck: {
+          key: 'immediateCheck',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Immediate Check' },
+        },
+        hasMore: {
+          key: 'hasMore',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Has More' },
+        },
+        loading: {
+          key: 'loading',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Loading' },
+        },
+        error: {
+          key: 'error',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        onLoadMore: {
+          key: 'onLoadMore',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -133,54 +184,76 @@ export const mobileRendererBindings: RendererBinding[] = [
               source: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'On Load More',
+            description:
+              'Dispatched when the list requests another page. Payload: { type, source } — source discriminates the trigger path: "intersection" (sentinel reached), "immediate" (immediateCheck on mount) or "retry" (user clicked the error retry button).',
+          },
+        },
+      } satisfies Record<SlotKey<InfiniteScrollSchema>, Slot>,
+      genericSlots: {
+        disabled: {
+          key: 'disabled',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Disabled' },
         },
       },
-    ],
-  }, InfiniteScrollRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'swipe-cell',
-    displayName: 'Swipe Cell',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-mobile',
-    defaultSchema: { type: 'swipe-cell', body: [] },
-        fields: [
-      { key: 'body', kind: 'region', regionKey: 'body' },
-      { key: 'left', kind: 'region', regionKey: 'left' },
-      { key: 'right', kind: 'region', regionKey: 'right' },
-      { key: 'threshold', kind: 'prop' },
-      {
-        key: 'direction',
-        kind: 'prop',
-        contract: {
-          displayName: 'Direction',
+    },
+    InfiniteScrollRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'swipe-cell',
+      displayName: 'Swipe Cell',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-mobile',
+      defaultSchema: { type: 'swipe-cell', body: [] },
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+        left: {
+          key: 'left',
+          kind: 'region',
+          regionKey: 'left',
+        },
+        right: {
+          key: 'right',
+          kind: 'region',
+          regionKey: 'right',
+        },
+        threshold: {
+          key: 'threshold',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        direction: {
+          key: 'direction',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: ['left', 'right', 'both'].map((v) => ({ kind: 'literal', value: v })),
           },
-          editorType: 'select',
-          defaultValue: 'right',
+          authoring: {
+            displayName: 'Direction',
+            editorType: 'select',
+            defaultValue: 'right',
+          },
         },
-      },
-      {
-        key: 'disabled',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Disabled', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'closeOnOutside',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Close On Outside', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'onAction',
-        kind: 'event',
-        contract: {
-          displayName: 'On Action',
-          description:
-            'Dispatched when an interactive control inside a revealed action region is clicked. Payload: { type, side } — side is "open-left" (left region revealed) or "open-right" (right region revealed). The cell auto-rebounds after the dispatch.',
+        closeOnOutside: {
+          key: 'closeOnOutside',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Close On Outside' },
+        },
+        onAction: {
+          key: 'onAction',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -188,15 +261,15 @@ export const mobileRendererBindings: RendererBinding[] = [
               side: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'On Action',
+            description:
+              'Dispatched when an interactive control inside a revealed action region is clicked. Payload: { type, side } — side is "open-left" (left region revealed) or "open-right" (right region revealed). The cell auto-rebounds after the dispatch.',
+          },
         },
-      },
-      {
-        key: 'onOpen',
-        kind: 'event',
-        contract: {
-          displayName: 'On Open',
-          description:
-            'Dispatched when a swipe commits the cell open. Payload: { type, side } — side is "open-left" or "open-right".',
+        onOpen: {
+          key: 'onOpen',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -204,15 +277,15 @@ export const mobileRendererBindings: RendererBinding[] = [
               side: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'On Open',
+            description:
+              'Dispatched when a swipe commits the cell open. Payload: { type, side } — side is "open-left" or "open-right".',
+          },
         },
-      },
-      {
-        key: 'onClose',
-        kind: 'event',
-        contract: {
-          displayName: 'On Close',
-          description:
-            'Dispatched when the cell closes (outside pointer, action click, or sub-threshold drag). Payload: { type, side } — side reports the previously open side.',
+        onClose: {
+          key: 'onClose',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -220,83 +293,129 @@ export const mobileRendererBindings: RendererBinding[] = [
               side: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'On Close',
+            description:
+              'Dispatched when the cell closes (outside pointer, action click, or sub-threshold drag). Payload: { type, side } — side reports the previously open side.',
+          },
+        },
+      } satisfies Record<SlotKey<SwipeCellSchema>, Slot>,
+      genericSlots: {
+        disabled: {
+          key: 'disabled',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Disabled' },
         },
       },
-    ],
-  }, SwipeCellRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'countdown',
-    displayName: 'Countdown',
-    category: 'content',
-    sourcePackage: '@nop-chaos/flux-renderers-mobile',
-    defaultSchema: { type: 'countdown', time: 60_000 },
-        fields: [
-      { key: 'time', kind: 'prop' },
-      { key: 'targetTime', kind: 'prop' },
-      { key: 'format', kind: 'prop' },
-      {
-        key: 'millisecond',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Millisecond', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'paused',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Paused', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'autoStart',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Auto Start', shape: { kind: 'boolean' } }
-      },
-      { key: 'prefix', kind: 'prop' },
-      { key: 'suffix', kind: 'prop' },
-      {
-        key: 'onFinish',
-        kind: 'event',
-        contract: {
-          displayName: 'On Finish',
-          description:
-            'Dispatched exactly once when the countdown reaches zero (time or targetTime elapsed). Payload: { type: "finish" }.',
+    },
+    SwipeCellRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'countdown',
+      displayName: 'Countdown',
+      category: 'content',
+      sourcePackage: '@nop-chaos/flux-renderers-mobile',
+      defaultSchema: { type: 'countdown', time: 60_000 },
+      slots: {
+        time: {
+          key: 'time',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        targetTime: {
+          key: 'targetTime',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        format: {
+          key: 'format',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        millisecond: {
+          key: 'millisecond',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Millisecond' },
+        },
+        paused: {
+          key: 'paused',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Paused' },
+        },
+        autoStart: {
+          key: 'autoStart',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Auto Start' },
+        },
+        prefix: {
+          key: 'prefix',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        suffix: {
+          key: 'suffix',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        onFinish: {
+          key: 'onFinish',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
               type: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'On Finish',
+            description:
+              'Dispatched exactly once when the countdown reaches zero (time or targetTime elapsed). Payload: { type: "finish" }.',
+          },
         },
-      },
-    ],
-  }, CountdownRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'picker-view',
-    displayName: 'Picker View',
-    category: 'content',
-    sourcePackage: '@nop-chaos/flux-renderers-mobile',
-    defaultSchema: { type: 'picker-view', columns: [] },
-        fields: [
-      { key: 'columns', kind: 'prop' },
-      { key: 'value', kind: 'prop' },
-      { key: 'rowHeight', kind: 'prop' },
-      { key: 'visibleRows', kind: 'prop' },
-      {
-        key: 'disabled',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Disabled', shape: { kind: 'boolean' } },
-      },
-      {
-        key: 'onChange',
-        kind: 'event',
-        contract: {
-          displayName: 'On Change',
-          description:
-            'Dispatched once when a column settles on a row (snap or inertia landing). Payload: { type: "change", column, index, value, label }.',
+      } satisfies Record<SlotKey<CountdownSchema>, Slot>,
+    },
+    CountdownRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'picker-view',
+      displayName: 'Picker View',
+      category: 'content',
+      sourcePackage: '@nop-chaos/flux-renderers-mobile',
+      defaultSchema: { type: 'picker-view', columns: [] },
+      slots: {
+        columns: {
+          key: 'columns',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        value: {
+          key: 'value',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        rowHeight: {
+          key: 'rowHeight',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        visibleRows: {
+          key: 'visibleRows',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        onChange: {
+          key: 'onChange',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -307,57 +426,83 @@ export const mobileRendererBindings: RendererBinding[] = [
               label: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'On Change',
+            description:
+              'Dispatched once when a column settles on a row (snap or inertia landing). Payload: { type: "change", column, index, value, label }.',
+          },
+        },
+      } satisfies Record<SlotKey<PickerViewSchema>, Slot>,
+      genericSlots: {
+        disabled: {
+          key: 'disabled',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Disabled' },
         },
       },
-    ],
-  }, PickerViewRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'notice-bar',
-    displayName: 'Notice Bar',
-    category: 'content',
-    sourcePackage: '@nop-chaos/flux-renderers-mobile',
-    defaultSchema: { type: 'notice-bar', text: 'Notice' },
-        fields: [
-      { key: 'text', kind: 'prop' },
-      {
-        key: 'scrollable',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Scrollable', shape: { kind: 'boolean' } }
-      },
-      { key: 'speed', kind: 'prop' },
-      {
-        key: 'direction',
-        kind: 'prop',
-        contract: {
-          displayName: 'Direction',
+    },
+    PickerViewRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'notice-bar',
+      displayName: 'Notice Bar',
+      category: 'content',
+      sourcePackage: '@nop-chaos/flux-renderers-mobile',
+      defaultSchema: { type: 'notice-bar', text: 'Notice' },
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        scrollable: {
+          key: 'scrollable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Scrollable' },
+        },
+        speed: {
+          key: 'speed',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        direction: {
+          key: 'direction',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: ['left', 'right'].map((v) => ({ kind: 'literal', value: v })),
           },
-          editorType: 'select',
-          defaultValue: 'left',
+          authoring: {
+            displayName: 'Direction',
+            editorType: 'select',
+            defaultValue: 'left',
+          },
         },
-      },
-      {
-        key: 'loop',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Loop', shape: { kind: 'boolean' } }
-      },
-      {
-        key: 'closable',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: { displayName: 'Closable', shape: { kind: 'boolean' } }
-      },
-      { key: 'icon', kind: 'prop' },
-      {
-        key: 'variant',
-        kind: 'prop',
-        contract: {
-          displayName: 'Variant',
+        loop: {
+          key: 'loop',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Loop' },
+        },
+        closable: {
+          key: 'closable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Closable' },
+        },
+        icon: {
+          key: 'icon',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: ['info', 'warning', 'success', 'error'].map((v) => ({
@@ -365,17 +510,29 @@ export const mobileRendererBindings: RendererBinding[] = [
               value: v,
             })),
           },
-          editorType: 'select',
-          defaultValue: 'info',
+          authoring: {
+            displayName: 'Variant',
+            editorType: 'select',
+            defaultValue: 'info',
+          },
         },
-      },
-      { key: 'onClick', kind: 'event' },
-      { key: 'onClose', kind: 'event' },
-    ],
-  }, NoticeBarRenderer),
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
+        },
+        onClose: {
+          key: 'onClose',
+          kind: 'event',
+        },
+      } satisfies Record<SlotKey<NoticeBarSchema>, Slot>,
+    },
+    NoticeBarRenderer,
+  ),
 ];
 
-export const mobileRendererDefinitions: RendererDefinition[] = mobileRendererBindings.map((binding) => binding.definition);
+export const mobileRendererDefinitions: RendererDefinition[] = mobileRendererBindings.map(
+  (binding) => binding.definition,
+);
 
 export type MobileRendererSchema =
   | PullRefreshSchema

@@ -6,10 +6,7 @@ import type {
   SchemaObject,
   SchemaValue,
 } from '@nop-chaos/flux-core';
-import type {
-  TableCellEditableConfig,
-  TableGroupConfig,
-} from './table-group-schemas.js';
+import type { TableCellEditableConfig, TableGroupConfig } from './table-group-schemas.js';
 
 export type * from './table-group-schemas.js';
 
@@ -288,7 +285,6 @@ export interface TreeSchema extends BaseSchema {
 
 export type ListSelectionMode = 'single' | 'multiple' | 'none';
 
-
 export type ListPaginationMode = 'page' | 'infinite';
 
 /**
@@ -399,7 +395,6 @@ export interface BatchBarSchema extends BaseSchema {
   actions?: SchemaInput;
 }
 
-
 export type PaginationMode = 'simple' | 'with-page-size';
 
 export interface PaginationSchema extends BaseSchema {
@@ -480,6 +475,9 @@ export interface QueryFilterToggleConfig extends SchemaObject {
 }
 
 export interface QueryFilterSchema extends BaseSchema {
+  /** Embedded filter form region (interface completion M1b Phase 2). */
+  filterForm?: BaseSchema;
+
   type: 'query-filter';
   /**
    * Query fields rendered through the embedded form (region carrier). The

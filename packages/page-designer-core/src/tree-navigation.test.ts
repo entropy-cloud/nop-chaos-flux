@@ -28,14 +28,40 @@ function buildRegistry(): ReturnType<typeof createRendererRegistry> {
   registry.register(
     def({
       type: 'page',
-      fields: [
-        { key: 'body', kind: 'region', regionKey: 'body' },
-        { key: 'header', kind: 'region', regionKey: 'header' },
-        { key: 'title', kind: 'region', valueFallback: true, regionKey: 'title' },
-      ],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+        header: {
+          key: 'header',
+          kind: 'region',
+          regionKey: 'header',
+        },
+      },
+      genericSlots: {
+        title: {
+          key: 'title',
+          kind: 'region',
+          regionKey: 'title',
+          valueFallback: true,
+        },
+      },
     }),
   );
-  registry.register(def({ type: 'container', fields: [{ key: 'body', kind: 'region', regionKey: 'body' }] }));
+  registry.register(
+    def({
+      type: 'container',
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
+    }),
+  );
   return registry;
 }
 
@@ -77,7 +103,11 @@ describe('region 键投影', () => {
 describe('getChildContainerKeys', () => {
   it('unregistered type falls back to schema-valued own keys', () => {
     const registry = buildRegistry();
-    const node = { type: 'mystery', payload: [{ type: 'input-text', name: 'x' }], label: 'text' } as never;
+    const node = {
+      type: 'mystery',
+      payload: [{ type: 'input-text', name: 'x' }],
+      label: 'text',
+    } as never;
     const { keys, fromDefinition } = getChildContainerKeys(node, registry);
     expect(fromDefinition).toBe(false);
     expect(keys).toEqual(['payload']);
@@ -95,7 +125,9 @@ describe('getChildContainerKeys', () => {
 describe('locateNode 定位', () => {
   it('locates nodes in root-array documents with owner-free parent', () => {
     const registry = buildRegistry();
-    const doc = seeded([{ type: 'page', body: [{ type: 'container', body: [] }] }] as unknown as SchemaInput);
+    const doc = seeded([
+      { type: 'page', body: [{ type: 'container', body: [] }] },
+    ] as unknown as SchemaInput);
     const items = doc as unknown as Record<string, unknown>[];
     const pageSid = items[0]['xui:sid'] as string;
     const hit = locateNode(doc, pageSid, registry);
@@ -132,7 +164,12 @@ describe('locateNode 定位', () => {
     const registry = buildRegistry();
     const doc = seeded({
       type: 'page',
-      body: [{ type: 'container', body: [{ type: 'container', body: [{ type: 'input-text', name: 'deep' }] }] }],
+      body: [
+        {
+          type: 'container',
+          body: [{ type: 'container', body: [{ type: 'input-text', name: 'deep' }] }],
+        },
+      ],
     });
     const container1 = ((doc as Record<string, unknown>).body as Record<string, unknown>[])[0];
     const container2 = (container1.body as Record<string, unknown>[])[0];
@@ -144,9 +181,17 @@ describe('locateNode 定位', () => {
 describe('rebuild/remove at location', () => {
   it('removeAtLocation splices array region and reattaches to owner', () => {
     const registry = buildRegistry();
-    const doc = seeded({ type: 'page', body: [{ type: 'input-text', name: 'a' }, { type: 'input-text', name: 'b' }] });
+    const doc = seeded({
+      type: 'page',
+      body: [
+        { type: 'input-text', name: 'a' },
+        { type: 'input-text', name: 'b' },
+      ],
+    });
     const body = (doc as Record<string, unknown>).body as Record<string, unknown>[];
-    const hit = locateNode(doc, body[0]['xui:sid'] as string, registry) as NonNullable<ReturnType<typeof locateNode>>;
+    const hit = locateNode(doc, body[0]['xui:sid'] as string, registry) as NonNullable<
+      ReturnType<typeof locateNode>
+    >;
     const { doc: next, removed } = removeAtLocation(doc, hit);
     expect(removed).toBe(body[0]);
     expect(((next as Record<string, unknown>).body as unknown[]).length).toBe(1);
@@ -158,7 +203,9 @@ describe('rebuild/remove at location', () => {
     const registry = buildRegistry();
     const doc = seeded({ type: 'page', header: { type: 'container', body: [] } });
     const header = (doc as Record<string, unknown>).header as Record<string, unknown>;
-    const hit = locateNode(doc, header['xui:sid'] as string, registry) as NonNullable<ReturnType<typeof locateNode>>;
+    const hit = locateNode(doc, header['xui:sid'] as string, registry) as NonNullable<
+      ReturnType<typeof locateNode>
+    >;
     const { doc: next } = removeAtLocation(doc, hit);
     expect((next as Record<string, unknown>).header).toBeUndefined();
   });
@@ -169,11 +216,19 @@ describe('rebuild/remove at location', () => {
     // key 帧位于链中段而非末尾。
     const doc = seeded({
       type: 'page',
-      title: { type: 'container', body: [{ type: 'input-text', name: 'a' }, { type: 'input-text', name: 'b' }] },
+      title: {
+        type: 'container',
+        body: [
+          { type: 'input-text', name: 'a' },
+          { type: 'input-text', name: 'b' },
+        ],
+      },
     });
     const title = (doc as Record<string, unknown>).title as Record<string, unknown>;
     const item = (title.body as Record<string, unknown>[])[0];
-    const hit = locateNode(doc, item['xui:sid'] as string, registry) as NonNullable<ReturnType<typeof locateNode>>;
+    const hit = locateNode(doc, item['xui:sid'] as string, registry) as NonNullable<
+      ReturnType<typeof locateNode>
+    >;
     const { doc: next } = removeAtLocation(doc, hit);
     const nextTitle = (next as Record<string, unknown>).title as Record<string, unknown>;
     expect((nextTitle.body as unknown[]).length).toBe(1);
@@ -184,9 +239,14 @@ describe('rebuild/remove at location', () => {
     const registry = buildRegistry();
     const doc = seeded([{ type: 'page', body: [] }] as unknown as SchemaInput);
     const items = doc as unknown as Record<string, unknown>[];
-    const hit = locateNode(doc, items[0]['xui:sid'] as string, registry) as NonNullable<ReturnType<typeof locateNode>>;
-    const next = rebuildAtLocation(doc, hit, () => ({ type: 'page', body: [{ type: 'input-text', name: 'n' }] }));
+    const hit = locateNode(doc, items[0]['xui:sid'] as string, registry) as NonNullable<
+      ReturnType<typeof locateNode>
+    >;
+    const next = rebuildAtLocation(doc, hit, () => ({
+      type: 'page',
+      body: [{ type: 'input-text', name: 'n' }],
+    }));
     expect(Array.isArray(next)).toBe(true);
-    expect((((next as unknown as Record<string, unknown>[])[0]).body as unknown[]).length).toBe(1);
+    expect(((next as unknown as Record<string, unknown>[])[0].body as unknown[]).length).toBe(1);
   });
 });

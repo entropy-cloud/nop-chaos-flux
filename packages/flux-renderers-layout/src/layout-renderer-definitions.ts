@@ -1,4 +1,4 @@
-import type { RendererDefinition } from '@nop-chaos/flux-core';
+import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { GridRenderer } from './grid-renderer.js';
 import { CollapseRenderer } from './collapse-renderer.js';
 import { ButtonGroupRenderer } from './button-group-renderer.js';
@@ -10,18 +10,25 @@ import { resizableRendererBinding } from './resizable-renderer-definition.js';
 
 import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'grid',
-    displayName: 'Grid',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-layout',
-        fields: [
-      {
-        key: 'items',
-        kind: 'prop',
-        contract: {
+import type { ResponsiveSchema } from './schemas.js';
+import type { DropdownButtonSchema } from './schemas.js';
+import type { ButtonGroupSchema } from './schemas.js';
+import type { CollapseSchema } from './schemas.js';
+import type { GridSchema } from './schemas.js';
+export const layoutRendererBindings: RendererBinding[] = [
+  wizardRendererBinding,
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'grid',
+      displayName: 'Grid',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-layout',
+      slots: {
+        items: {
+          key: 'items',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -36,38 +43,42 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               },
             },
           },
-          displayName: 'Items',
-          description:
-            'Grid item collection. Each item carries a body region plus optional colSpan/rowSpan.',
-          editorType: 'object-array',
+          authoring: {
+            displayName: 'Items',
+            description:
+              'Grid item collection. Each item carries a body region plus optional colSpan/rowSpan.',
+            editorType: 'object-array',
+          },
         },
-      },
-      {
-        key: 'columns',
-        kind: 'prop',
-        contract: {
+        columns: {
+          key: 'columns',
+          kind: 'prop',
           shape: { kind: 'union', anyOf: [{ kind: 'number' }, { kind: 'string' }] },
-          displayName: 'Columns',
-          description:
-            'Number of columns (→ repeat(N, minmax(0,1fr))) or raw CSS grid-template-columns string.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Columns',
+            description:
+              'Number of columns (→ repeat(N, minmax(0,1fr))) or raw CSS grid-template-columns string.',
+            editorType: 'expression',
+          },
         },
-      },
-      { key: 'responsiveColumns', kind: 'prop' },
-      {
-        key: 'gap',
-        kind: 'prop',
-        contract: {
+        responsiveColumns: {
+          key: 'responsiveColumns',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        gap: {
+          key: 'gap',
+          kind: 'prop',
           shape: { kind: 'union', anyOf: [{ kind: 'number' }, { kind: 'string' }] },
-          displayName: 'Gap',
-          description: 'Gap between grid items (number → px, string → raw CSS).',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Gap',
+            description: 'Gap between grid items (number → px, string → raw CSS).',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'autoFlow',
-        kind: 'prop',
-        contract: {
+        autoFlow: {
+          key: 'autoFlow',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -78,14 +89,14 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'column dense' },
             ],
           },
-          displayName: 'Auto Flow',
-          editorType: 'select',
+          authoring: {
+            displayName: 'Auto Flow',
+            editorType: 'select',
+          },
         },
-      },
-      {
-        key: 'alignItems',
-        kind: 'prop',
-        contract: {
+        alignItems: {
+          key: 'alignItems',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -95,14 +106,14 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'stretch' },
             ],
           },
-          displayName: 'Align Items',
-          editorType: 'select',
+          authoring: {
+            displayName: 'Align Items',
+            editorType: 'select',
+          },
         },
-      },
-      {
-        key: 'justifyItems',
-        kind: 'prop',
-        contract: {
+        justifyItems: {
+          key: 'justifyItems',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -112,23 +123,27 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'stretch' },
             ],
           },
-          displayName: 'Justify Items',
-          editorType: 'select',
+          authoring: {
+            displayName: 'Justify Items',
+            editorType: 'select',
+          },
         },
-      },
-    ],
-  }, GridRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'collapse',
-    displayName: 'Collapse',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-layout',
-        fields: [
-      {
-        key: 'items',
-        kind: 'prop',
-        contract: {
+      } satisfies Record<SlotKey<GridSchema>, Slot>,
+    },
+    GridRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'collapse',
+      displayName: 'Collapse',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-layout',
+      slots: {
+        items: {
+          key: 'items',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -158,37 +173,37 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               },
             },
           },
-          displayName: 'Items',
-          description:
-            'Collapse panel collection. Each item carries title + body + leading regions plus key/tone/count/disabled flags.',
-          editorType: 'object-array',
+          authoring: {
+            displayName: 'Items',
+            description:
+              'Collapse panel collection. Each item carries title + body + leading regions plus key/tone/count/disabled flags.',
+            editorType: 'object-array',
+          },
         },
-      },
-      {
-        key: 'value',
-        kind: 'prop',
-        contract: {
+        value: {
+          key: 'value',
+          kind: 'prop',
           shape: { kind: 'unknown' },
-          displayName: 'Value',
-          description:
-            'Currently expanded key(s): single key when multiple=false, array of keys when multiple=true.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Value',
+            description:
+              'Currently expanded key(s): single key when multiple=false, array of keys when multiple=true.',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'defaultValue',
-        kind: 'prop',
-        contract: {
+        defaultValue: {
+          key: 'defaultValue',
+          kind: 'prop',
           shape: { kind: 'unknown' },
-          displayName: 'Default Value',
-          description: 'Initial expanded value when value is not provided.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Default Value',
+            description: 'Initial expanded value when value is not provided.',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'valueOwnership',
-        kind: 'prop',
-        contract: {
+        valueOwnership: {
+          key: 'valueOwnership',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -197,52 +212,47 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'scope' },
             ],
           },
-          displayName: 'Value Ownership',
-          editorType: 'select',
-          defaultValue: 'local',
+          authoring: {
+            displayName: 'Value Ownership',
+            editorType: 'select',
+            defaultValue: 'local',
+          },
         },
-      },
-      {
-        key: 'valueStatePath',
-        kind: 'prop',
-        contract: {
+        valueStatePath: {
+          key: 'valueStatePath',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Value State Path',
-          description: 'Scope path publishing the writable expand-state value (scope ownership).',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Value State Path',
+            description: 'Scope path publishing the writable expand-state value (scope ownership).',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'multiple',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        multiple: {
+          key: 'multiple',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Multiple',
-          description: 'Allow multiple panels open simultaneously (default true).',
-          editorType: 'switch',
-          defaultValue: true,
+          authoring: {
+            displayName: 'Multiple',
+            description: 'Allow multiple panels open simultaneously (default true).',
+            editorType: 'switch',
+            defaultValue: true,
+          },
         },
-      },
-      {
-        key: 'collapsible',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        collapsible: {
+          key: 'collapsible',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Collapsible',
-          description: 'Whether each panel can re-collapse itself (default true).',
-          editorType: 'switch',
-          defaultValue: true,
+          authoring: {
+            displayName: 'Collapsible',
+            description: 'Whether each panel can re-collapse itself (default true).',
+            editorType: 'switch',
+            defaultValue: true,
+          },
         },
-      },
-      {
-        key: 'onChange',
-        kind: 'event',
-        contract: {
-          displayName: 'On Change',
-          description:
-            'Dispatched when expand state changes. Payload: { value, expandedKeys, multiple }. value is a single key or null when multiple=false, an array when multiple=true.',
+        onChange: {
+          key: 'onChange',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -251,21 +261,28 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               multiple: { kind: 'boolean' },
             },
           },
+          authoring: {
+            displayName: 'On Change',
+            description:
+              'Dispatched when expand state changes. Payload: { value, expandedKeys, multiple }. value is a single key or null when multiple=false, an array when multiple=true.',
+          },
         },
-      },
-    ],
-  }, CollapseRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'button-group',
-    displayName: 'Button Group',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-layout',
-        fields: [
-      {
-        key: 'items',
-        kind: 'prop',
-        contract: {
+      } satisfies Record<SlotKey<CollapseSchema>, Slot>,
+    },
+    CollapseRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'button-group',
+      displayName: 'Button Group',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-layout',
+      slots: {
+        items: {
+          key: 'items',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -279,16 +296,16 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               },
             },
           },
-          displayName: 'Items',
-          description:
-            'Button item collection. Each item: { label, action, variant, disabled }. action is an event field (template-preserved at compile time).',
-          editorType: 'object-array',
+          authoring: {
+            displayName: 'Items',
+            description:
+              'Button item collection. Each item: { label, action, variant, disabled }. action is an event field (template-preserved at compile time).',
+            editorType: 'object-array',
+          },
         },
-      },
-      {
-        key: 'orientation',
-        kind: 'prop',
-        contract: {
+        orientation: {
+          key: 'orientation',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -296,15 +313,15 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'vertical' },
             ],
           },
-          displayName: 'Orientation',
-          editorType: 'select',
-          defaultValue: 'horizontal',
+          authoring: {
+            displayName: 'Orientation',
+            editorType: 'select',
+            defaultValue: 'horizontal',
+          },
         },
-      },
-      {
-        key: 'variant',
-        kind: 'prop',
-        contract: {
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -316,15 +333,15 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'link' },
             ],
           },
-          displayName: 'Variant',
-          editorType: 'select',
-          defaultValue: 'outline',
+          authoring: {
+            displayName: 'Variant',
+            editorType: 'select',
+            defaultValue: 'outline',
+          },
         },
-      },
-      {
-        key: 'size',
-        kind: 'prop',
-        contract: {
+        size: {
+          key: 'size',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -334,15 +351,15 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'lg' },
             ],
           },
-          displayName: 'Size',
-          editorType: 'select',
-          defaultValue: 'default',
+          authoring: {
+            displayName: 'Size',
+            editorType: 'select',
+            defaultValue: 'default',
+          },
         },
-      },
-      {
-        key: 'selectionMode',
-        kind: 'prop',
-        contract: {
+        selectionMode: {
+          key: 'selectionMode',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -351,41 +368,39 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'multiple' },
             ],
           },
-          displayName: 'Selection Mode',
-          description:
-            'none = pure action buttons; single/multiple = toggle-like local controlled selection with onChange.',
-          editorType: 'select',
-          defaultValue: 'none',
+          authoring: {
+            displayName: 'Selection Mode',
+            description:
+              'none = pure action buttons; single/multiple = toggle-like local controlled selection with onChange.',
+            editorType: 'select',
+            defaultValue: 'none',
+          },
         },
-      },
-      {
-        key: 'value',
-        kind: 'prop',
-        contract: {
+        value: {
+          key: 'value',
+          kind: 'prop',
           shape: { kind: 'unknown' },
-          displayName: 'Value',
-          description:
-            'Initial selected key(s) — seed only. Selection is local controlled state and is NOT reactive to runtime value changes.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Value',
+            description:
+              'Initial selected key(s) — seed only. Selection is local controlled state and is NOT reactive to runtime value changes.',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'defaultValue',
-        kind: 'prop',
-        contract: {
+        defaultValue: {
+          key: 'defaultValue',
+          kind: 'prop',
           shape: { kind: 'unknown' },
-          displayName: 'Default Value',
-          description: 'Initial selected value when value is not provided. Seed only (non-reactive).',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Default Value',
+            description:
+              'Initial selected value when value is not provided. Seed only (non-reactive).',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'onChange',
-        kind: 'event',
-        contract: {
-          displayName: 'On Change',
-          description:
-            'Dispatched when selection changes (selectionMode ≠ none). Payload: { value, selectedKeys, selectionMode }.',
+        onChange: {
+          key: 'onChange',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -394,32 +409,38 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               selectionMode: { kind: 'string' },
             },
           },
+          authoring: {
+            displayName: 'On Change',
+            description:
+              'Dispatched when selection changes (selectionMode ≠ none). Payload: { value, selectedKeys, selectionMode }.',
+          },
         },
-      },
-    ],
-  }, ButtonGroupRenderer),
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'dropdown-button',
-    displayName: 'Dropdown Button',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-layout',
-        fields: [
-      { key: 'label', kind: 'region', valueFallback: true, regionKey: 'label' },
-      {
-        key: 'icon',
-        kind: 'prop',
-        contract: {
+      } satisfies Record<SlotKey<ButtonGroupSchema>, Slot>,
+    },
+    ButtonGroupRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'dropdown-button',
+      displayName: 'Dropdown Button',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-layout',
+      slots: {
+        icon: {
+          key: 'icon',
+          kind: 'prop',
           shape: { kind: 'string' },
-          displayName: 'Icon',
-          description: 'Lucide icon name for the main button.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Icon',
+            description: 'Lucide icon name for the main button.',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'variant',
-        kind: 'prop',
-        contract: {
+        variant: {
+          key: 'variant',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -431,15 +452,15 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'link' },
             ],
           },
-          displayName: 'Variant',
-          editorType: 'select',
-          defaultValue: 'default',
+          authoring: {
+            displayName: 'Variant',
+            editorType: 'select',
+            defaultValue: 'default',
+          },
         },
-      },
-      {
-        key: 'size',
-        kind: 'prop',
-        contract: {
+        size: {
+          key: 'size',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -449,15 +470,15 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'lg' },
             ],
           },
-          displayName: 'Size',
-          editorType: 'select',
-          defaultValue: 'default',
+          authoring: {
+            displayName: 'Size',
+            editorType: 'select',
+            defaultValue: 'default',
+          },
         },
-      },
-      {
-        key: 'items',
-        kind: 'prop',
-        contract: {
+        items: {
+          key: 'items',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -472,16 +493,16 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               },
             },
           },
-          displayName: 'Items',
-          description:
-            'Menu item collection. Each item: { label, action/onClick, disabled, destructive }. action/onClick are event fields (template-preserved at compile time).',
-          editorType: 'object-array',
+          authoring: {
+            displayName: 'Items',
+            description:
+              'Menu item collection. Each item: { label, action/onClick, disabled, destructive }. action/onClick are event fields (template-preserved at compile time).',
+            editorType: 'object-array',
+          },
         },
-      },
-      {
-        key: 'trigger',
-        kind: 'prop',
-        contract: {
+        trigger: {
+          key: 'trigger',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -489,15 +510,15 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'hover' },
             ],
           },
-          displayName: 'Trigger',
-          editorType: 'select',
-          defaultValue: 'click',
+          authoring: {
+            displayName: 'Trigger',
+            editorType: 'select',
+            defaultValue: 'click',
+          },
         },
-      },
-      {
-        key: 'side',
-        kind: 'prop',
-        contract: {
+        side: {
+          key: 'side',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -507,16 +528,16 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'right' },
             ],
           },
-          displayName: 'Side',
-          description: 'Preferred menu placement side; auto-flips when cramped.',
-          editorType: 'select',
-          defaultValue: 'bottom',
+          authoring: {
+            displayName: 'Side',
+            description: 'Preferred menu placement side; auto-flips when cramped.',
+            editorType: 'select',
+            defaultValue: 'bottom',
+          },
         },
-      },
-      {
-        key: 'align',
-        kind: 'prop',
-        contract: {
+        align: {
+          key: 'align',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -525,80 +546,85 @@ export const layoutRendererBindings: RendererBinding[] = [wizardRendererBinding,
               { kind: 'literal', value: 'end' },
             ],
           },
-          displayName: 'Align',
-          editorType: 'select',
-          defaultValue: 'start',
+          authoring: {
+            displayName: 'Align',
+            editorType: 'select',
+            defaultValue: 'start',
+          },
         },
-      },
-      {
-        key: 'sideOffset',
-        kind: 'prop',
-        valueType: 'number',
-        contract: {
+        sideOffset: {
+          key: 'sideOffset',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Side Offset',
-          editorType: 'number',
-          defaultValue: 4,
+          authoring: {
+            displayName: 'Side Offset',
+            editorType: 'number',
+            defaultValue: 4,
+          },
         },
-      },
-      {
-        key: 'disabled',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        split: {
+          key: 'split',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Disabled',
-          editorType: 'switch',
-          defaultValue: false,
+          authoring: {
+            displayName: 'Split',
+            description:
+              'Split mode: main segment dispatches mainAction, caret segment opens the menu. Defaults to false (merged single-trigger).',
+            editorType: 'switch',
+            defaultValue: false,
+          },
         },
-      },
-      {
-        key: 'split',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
-          shape: { kind: 'boolean' },
-          displayName: 'Split',
-          description:
-            'Split mode: main segment dispatches mainAction, caret segment opens the menu. Defaults to false (merged single-trigger).',
-          editorType: 'switch',
-          defaultValue: false,
+        mainAction: {
+          key: 'mainAction',
+          kind: 'event',
+          authoring: {
+            displayName: 'Main Action',
+            description:
+              'Action dispatched by the main segment in split mode (split: true). Absent → main segment opens the menu.',
+          },
         },
-      },
-      {
-        key: 'mainAction',
-        kind: 'event',
-        contract: {
-          displayName: 'Main Action',
-          description:
-            'Action dispatched by the main segment in split mode (split: true). Absent → main segment opens the menu.',
-        },
-      },
-      {
-        key: 'label',
-        kind: 'prop',
-        contract: {
+      } satisfies Record<SlotKey<DropdownButtonSchema>, Slot>,
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'region',
           shape: { kind: 'unknown' },
-          displayName: 'Label',
-          description: 'Main button label (value-or-region).',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Label',
+            description: 'Main button label (value-or-region).',
+            editorType: 'expression',
+          },
+          regionKey: 'label',
+          valueFallback: true,
+        },
+        disabled: {
+          key: 'disabled',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: {
+            displayName: 'Disabled',
+            editorType: 'switch',
+            defaultValue: false,
+          },
         },
       },
-    ],
-  }, DropdownButtonRenderer),
-stepsRendererBinding,
-timelineRendererBinding,
-  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'responsive',
-    displayName: 'Responsive',
-    category: 'layout',
-    sourcePackage: '@nop-chaos/flux-renderers-layout',
-        fields: [
-      {
-        key: 'variants',
-        kind: 'prop',
-        contract: {
+    },
+    DropdownButtonRenderer,
+  ),
+  stepsRendererBinding,
+  timelineRendererBinding,
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'responsive',
+      displayName: 'Responsive',
+      category: 'layout',
+      sourcePackage: '@nop-chaos/flux-renderers-layout',
+      slots: {
+        variants: {
+          key: 'variants',
+          kind: 'prop',
           shape: {
             kind: 'array',
             item: {
@@ -616,15 +642,20 @@ timelineRendererBinding,
               },
             },
           },
-          displayName: 'Variants',
-          description:
-            'Structural responsive variants. First variant whose min/max bounds match wins; otherwise the first variant without bounds (default tree) renders.',
-          editorType: 'object-array',
+          authoring: {
+            displayName: 'Variants',
+            description:
+              'Structural responsive variants. First variant whose min/max bounds match wins; otherwise the first variant without bounds (default tree) renders.',
+            editorType: 'object-array',
+          },
         },
-      },
-    ],
-  }, ResponsiveRenderer),
-resizableRendererBinding,
+      } satisfies Record<SlotKey<ResponsiveSchema>, Slot>,
+    },
+    ResponsiveRenderer,
+  ),
+  resizableRendererBinding,
 ];
 
-export const layoutRendererDefinitions: RendererDefinition[] = layoutRendererBindings.map((binding) => binding.definition);
+export const layoutRendererDefinitions: RendererDefinition[] = layoutRendererBindings.map(
+  (binding) => binding.definition,
+);

@@ -40,14 +40,30 @@ for (const file of files) {
   if (regionLiteralPattern.test(source)) {
     failures.push(`${relative(repoRoot, file)}: legacy regions: [...] definition`);
   }
+
+  // M1b semantic flip (plan 2026-11-23-mmr-m1b Phase 4): the former guard
+  // mandated fields-only declarations; the `fields` member is deleted —
+  // declarations must now be slots-only. A `fields: [` declaration carrying
+  // slot-shaped entries (`key:` within the entry window) is a violation;
+  // unrelated `fields: [` arrays (inspector models, dataset payloads whose
+  // entries carry no `key:`) stay out of scope. Test files are exempt: the
+  // contract-honesty suites intentionally embed legacy-form source fixtures
+  // (the honesty scanner is definition-driven, so those strings are inert).
+  const isTestFile = /\.test\./.test(file) || file.includes('test-support') || file.includes('__tests__');
+  if (!isTestFile) {
+    const fieldsDeclarationPattern = /\bfields\s*:\s*\[\s*\{[\s\S]{0,200}?key\s*:/g;
+    if (fieldsDeclarationPattern.test(source)) {
+      failures.push(`${relative(repoRoot, file)}: legacy fields: [...] definition (M1b: declare slots)`);
+    }
+  }
 }
 
 if (failures.length > 0) {
-  console.error('Renderer definition fields-only guard failed:');
+  console.error('Renderer definition slots-only guard failed:');
   for (const failure of failures) {
     console.error(`- ${failure}`);
   }
   process.exit(1);
 }
 
-console.log('Renderer definition fields-only guard passed.');
+console.log('Renderer definition slots-only guard passed.');

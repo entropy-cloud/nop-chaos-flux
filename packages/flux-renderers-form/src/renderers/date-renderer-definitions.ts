@@ -1,35 +1,107 @@
-import type { RendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
+import type { RendererDefinition, Slot } from '@nop-chaos/flux-core';
 import { InputDateRenderer } from './input-date-renderer.js';
 import { InputDatetimeRenderer } from './input-datetime-renderer.js';
 import { InputTimeRenderer } from './input-time-renderer.js';
 import { DateRangeRenderer } from './date-range-renderer.js';
-import { MonthPeriodRenderer, QuarterPeriodRenderer, YearPeriodRenderer } from './period-renderers.js';
-import { formFieldRules } from '../field-utils.js';
-import { createFieldValidation, createRangeFieldValidation, validateInputFieldSchema } from './input.js';
+import {
+  MonthPeriodRenderer,
+  QuarterPeriodRenderer,
+  YearPeriodRenderer,
+} from './period-renderers.js';
+import { formFieldSlots, formFieldGenericSlots } from '../field-utils.js';
+import {
+  createFieldValidation,
+  createRangeFieldValidation,
+  validateInputFieldSchema,
+} from './input.js';
 
 import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-export const dateFieldRules: SchemaFieldRule[] = [
-  { key: 'valueFormat', kind: 'prop' },
-  { key: 'displayFormat', kind: 'prop' },
-  { key: 'utc', kind: 'prop', valueType: 'boolean' },
-  { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'minDate', kind: 'prop' },
-  { key: 'maxDate', kind: 'prop' },
-];
+export const dateFieldRules: Record<string, Slot> = {
+  valueFormat: {
+    key: 'valueFormat',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  displayFormat: {
+    key: 'displayFormat',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  utc: {
+    key: 'utc',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  clearable: {
+    key: 'clearable',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  minDate: {
+    key: 'minDate',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxDate: {
+    key: 'maxDate',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+};
 
-export const periodFieldRules: SchemaFieldRule[] = [
-  { key: 'selectionMode', kind: 'prop' },
-  { key: 'valueFormat', kind: 'prop' },
-  { key: 'displayFormat', kind: 'prop' },
-  { key: 'delimiter', kind: 'prop' },
-  { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-  { key: 'placeholder', kind: 'prop' },
-  { key: 'minDate', kind: 'prop' },
-  { key: 'maxDate', kind: 'prop' },
-  { key: 'shortcuts', kind: 'prop' },
-];
+export const periodFieldRules: Record<string, Slot> = {
+  selectionMode: {
+    key: 'selectionMode',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  valueFormat: {
+    key: 'valueFormat',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  displayFormat: {
+    key: 'displayFormat',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  delimiter: {
+    key: 'delimiter',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  clearable: {
+    key: 'clearable',
+    kind: 'prop',
+    shape: { kind: 'boolean' },
+  },
+  placeholder: {
+    key: 'placeholder',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  minDate: {
+    key: 'minDate',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  maxDate: {
+    key: 'maxDate',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+  shortcuts: {
+    key: 'shortcuts',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
+};
 
 const FOCUS_CAPABILITY_CONTRACTS = [
   {
@@ -44,120 +116,301 @@ const FOCUS_CAPABILITY_CONTRACTS = [
   },
 ] as const;
 
-export const dateRendererBindings: RendererBinding[] = [  bindComponent({
-    type: 'input-date',
-    displayName: 'Input Date',
-    category: 'Date',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [...formFieldRules, ...dateFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, InputDateRenderer),
-  bindComponent({
-    type: 'input-datetime',
-    displayName: 'Input Datetime',
-    category: 'Date',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldRules,
-      { key: 'valueFormat', kind: 'prop' },
-      { key: 'displayFormat', kind: 'prop' },
-      { key: 'timeFormat', kind: 'prop' },
-      { key: 'utc', kind: 'prop', valueType: 'boolean' },
-      { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-      { key: 'placeholder', kind: 'prop' },
-      { key: 'minDate', kind: 'prop' },
-      { key: 'maxDate', kind: 'prop' },
-      { key: 'steppers', kind: 'prop', valueType: 'boolean' },
-      { key: 'hourStep', kind: 'prop', valueType: 'number' },
-      { key: 'minuteStep', kind: 'prop', valueType: 'number' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, InputDatetimeRenderer),
-  bindComponent({
-    type: 'input-time',
-    displayName: 'Input Time',
-    category: 'Date',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldRules,
-      { key: 'valueFormat', kind: 'prop' },
-      { key: 'displayFormat', kind: 'prop' },
-      { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-      { key: 'placeholder', kind: 'prop' },
-      { key: 'minTime', kind: 'prop' },
-      { key: 'maxTime', kind: 'prop' },
-      { key: 'steppers', kind: 'prop', valueType: 'boolean' },
-      { key: 'hourStep', kind: 'prop', valueType: 'number' },
-      { key: 'minuteStep', kind: 'prop', valueType: 'number' },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, InputTimeRenderer),
-  bindComponent({
-    type: 'date-range',
-    displayName: 'Date Range',
-    category: 'Date',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldRules,
-      { key: 'rangeKind', kind: 'prop' },
-      { key: 'valueFormat', kind: 'prop' },
-      { key: 'displayFormat', kind: 'prop' },
-      { key: 'delimiter', kind: 'prop' },
-      { key: 'utc', kind: 'prop', valueType: 'boolean' },
-      { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-      { key: 'placeholder', kind: 'prop' },
-      { key: 'minDate', kind: 'prop' },
-      { key: 'maxDate', kind: 'prop' },
-      { key: 'shortcuts', kind: 'prop' },
-      { key: 'presets', kind: 'prop' },
-    ],
-    validation: createRangeFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, DateRangeRenderer),
-  bindComponent({
-    type: 'input-month',
-    displayName: 'Input Month',
-    category: 'Date',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [...formFieldRules, ...periodFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, MonthPeriodRenderer),
-  bindComponent({
-    type: 'input-quarter',
-    displayName: 'Input Quarter',
-    category: 'Date',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [...formFieldRules, ...periodFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, QuarterPeriodRenderer),
-  bindComponent({
-    type: 'input-year',
-    displayName: 'Input Year',
-    category: 'Date',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [...formFieldRules, ...periodFieldRules],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, YearPeriodRenderer),
+export const dateRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      type: 'input-date',
+      displayName: 'Input Date',
+      category: 'Date',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldSlots,
+        ...dateFieldRules,
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    InputDateRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'input-datetime',
+      displayName: 'Input Datetime',
+      category: 'Date',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldSlots,
+        valueFormat: {
+          key: 'valueFormat',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        displayFormat: {
+          key: 'displayFormat',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        timeFormat: {
+          key: 'timeFormat',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        utc: {
+          key: 'utc',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        clearable: {
+          key: 'clearable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        placeholder: {
+          key: 'placeholder',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        minDate: {
+          key: 'minDate',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        maxDate: {
+          key: 'maxDate',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        steppers: {
+          key: 'steppers',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        hourStep: {
+          key: 'hourStep',
+          kind: 'prop',
+          shape: { kind: 'number' },
+        },
+        minuteStep: {
+          key: 'minuteStep',
+          kind: 'prop',
+          shape: { kind: 'number' },
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    InputDatetimeRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'input-time',
+      displayName: 'Input Time',
+      category: 'Date',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldSlots,
+        valueFormat: {
+          key: 'valueFormat',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        displayFormat: {
+          key: 'displayFormat',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        clearable: {
+          key: 'clearable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        placeholder: {
+          key: 'placeholder',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        minTime: {
+          key: 'minTime',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        maxTime: {
+          key: 'maxTime',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        steppers: {
+          key: 'steppers',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        hourStep: {
+          key: 'hourStep',
+          kind: 'prop',
+          shape: { kind: 'number' },
+        },
+        minuteStep: {
+          key: 'minuteStep',
+          kind: 'prop',
+          shape: { kind: 'number' },
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    InputTimeRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'date-range',
+      displayName: 'Date Range',
+      category: 'Date',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldSlots,
+        rangeKind: {
+          key: 'rangeKind',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        valueFormat: {
+          key: 'valueFormat',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        displayFormat: {
+          key: 'displayFormat',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        delimiter: {
+          key: 'delimiter',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        utc: {
+          key: 'utc',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        clearable: {
+          key: 'clearable',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+        },
+        placeholder: {
+          key: 'placeholder',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        minDate: {
+          key: 'minDate',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        maxDate: {
+          key: 'maxDate',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        shortcuts: {
+          key: 'shortcuts',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        presets: {
+          key: 'presets',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createRangeFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    DateRangeRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'input-month',
+      displayName: 'Input Month',
+      category: 'Date',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldSlots,
+        ...periodFieldRules,
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    MonthPeriodRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'input-quarter',
+      displayName: 'Input Quarter',
+      category: 'Date',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldSlots,
+        ...periodFieldRules,
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    QuarterPeriodRenderer,
+  ),
+  bindComponent(
+    {
+      type: 'input-year',
+      displayName: 'Input Year',
+      category: 'Date',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldSlots,
+        ...periodFieldRules,
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldGenericSlots,
+      },
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    YearPeriodRenderer,
+  ),
 ];
 
-export const dateRendererDefinitions: RendererDefinition[] = dateRendererBindings.map((binding) => binding.definition);
+export const dateRendererDefinitions: RendererDefinition[] = dateRendererBindings.map(
+  (binding) => binding.definition,
+);

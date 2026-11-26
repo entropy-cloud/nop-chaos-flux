@@ -20,15 +20,31 @@ function buildRegistry(): RendererRegistry {
     def({
       type: 'page',
       defaultSchema: { type: 'page', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
     def({
       type: 'container',
       defaultSchema: { type: 'container', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
     def({ type: 'text', defaultSchema: { type: 'text' } }),
-    def({ type: 'domain-widget', rendererClass: 'domain-host-renderer', defaultSchema: { type: 'domain-widget' } }),
+    def({
+      type: 'domain-widget',
+      rendererClass: 'domain-host-renderer',
+      defaultSchema: { type: 'domain-widget' },
+    }),
   ]) {
     registry.register(definition);
   }
@@ -40,7 +56,13 @@ function seedDoc(): SchemaInput {
     {
       type: 'page',
       body: [
-        { type: 'container', body: [{ type: 'text', text: 'a' }, { type: 'text', text: 'b' }] },
+        {
+          type: 'container',
+          body: [
+            { type: 'text', text: 'a' },
+            { type: 'text', text: 'b' },
+          ],
+        },
         { type: 'text', text: 'c' },
       ],
     },

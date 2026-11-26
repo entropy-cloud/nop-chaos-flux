@@ -1,9 +1,9 @@
-import type {
-  BaseSchema,
-  RendererDefinition,
-  RendererPropContract,
+import type { BaseSchema, RendererDefinition, PropContractView } from '@nop-chaos/flux-core';
+import {
+  isPlainObject,
+  resolveRendererPropContracts,
+  slotRuleRequiresBooleanLiteral,
 } from '@nop-chaos/flux-core';
-import { isPlainObject, resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import {
   appendJsonPointer,
   schemaPathToJsonPointer,
@@ -42,7 +42,7 @@ function findNamespaceValidator(diagnostics: SchemaCompilerDiagnosticsContext, n
 function validateKnownPropValue(
   schema: BaseSchema,
   renderer: RendererDefinition,
-  contracts: Readonly<Record<string, RendererPropContract>>,
+  contracts: Readonly<Record<string, PropContractView>>,
   key: string,
   keyPath: string,
   diagnostics: SchemaCompilerDiagnosticsContext,
@@ -207,7 +207,7 @@ export function inspectSchemaNodeFields(
         enabled,
         source: 'core',
       });
-    } else if (rule.kind === 'prop' && rule.valueType === 'boolean') {
+    } else if (rule.kind === 'prop' && slotRuleRequiresBooleanLiteral(rule)) {
       validateBooleanAuthoredValue({
         key,
         value,
@@ -319,7 +319,13 @@ export function inspectSchemaNodeFields(
   for (const lifecycleKey of ['onMount', 'onUnmount'] as const) {
     const lifecycleValue = schema[lifecycleKey];
     if (lifecycleValue !== undefined) {
-      validateActionShape(lifecycleValue, appendJsonPointer(pointer, lifecycleKey), diagnostics, enabled, actionContext);
+      validateActionShape(
+        lifecycleValue,
+        appendJsonPointer(pointer, lifecycleKey),
+        diagnostics,
+        enabled,
+        actionContext,
+      );
     }
   }
 

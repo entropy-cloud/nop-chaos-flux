@@ -1,12 +1,16 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resolveRendererEventContracts, type RendererEnv } from '@nop-chaos/flux-core';
+import { resolveRendererEventContracts, type RendererEnv, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
+import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 import { queryFilterRendererDefinition } from '../query-filter-definition.js';
 import { transformQueryFilterAuthoringSchema } from '../query-filter-definition.js';
 import { transformCrudAuthoringSchema } from '../data-schema-validation.js';
 import { dataRendererDefinitions } from '../data-renderer-definitions.js';
+
+const rulesOf = (definition: RendererDefinition | undefined) =>
+  definition ? resolveExplicitFieldRules(definition) : [];
 
 afterEach(() => cleanup());
 
@@ -39,7 +43,7 @@ describe('query-filter definition contracts', () => {
     expect(definition?.category).toBe('data');
     expect(definition?.sourcePackage).toBe('@nop-chaos/flux-renderers-data');
     expect(typeof definition?.authoringTransform).toBe('function');
-    const fieldKeys = definition?.fields?.map((f) => f.key);
+    const fieldKeys = definition ? resolveExplicitFieldRules(definition).map((f) => f.key) : [];
     for (const key of [
       'body',
       'actions',
@@ -62,8 +66,8 @@ describe('query-filter definition contracts', () => {
     // renderer never reads props.events — lying-contract guard). RM-5: the
     // event-contract view derives from fields kind:'event' entries.
     expect(definition ? resolveRendererEventContracts(definition) : {}).toEqual({});
-    expect(definition?.fields?.find((f) => f.key === 'onSubmit')?.kind).toBe('prop');
-    expect(definition?.fields?.find((f) => f.key === 'onReset')?.kind).toBe('prop');
+    expect(rulesOf(definition).find((f) => f.key === 'onSubmit')?.kind).toBe('prop');
+    expect(rulesOf(definition).find((f) => f.key === 'onReset')?.kind).toBe('prop');
   });
 });
 

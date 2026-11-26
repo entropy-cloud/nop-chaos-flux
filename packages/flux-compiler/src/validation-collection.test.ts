@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { RendererDefinition, TemplateNode, CompiledValidationNode, SchemaValue } from '@nop-chaos/flux-core';
+import type {
+  RendererDefinition,
+  TemplateNode,
+  CompiledValidationNode,
+  SchemaValue,
+} from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
@@ -8,7 +13,13 @@ import { collectValidationModel } from './schema-compiler/validation-collection.
 
 const formRenderer: RendererDefinition = {
   type: 'form',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   scopePolicy: 'form',
   validation: {
     kind: 'container',
@@ -80,7 +91,13 @@ const blockingInputRenderer: RendererDefinition = {
 
 const childPrefixRenderer: RendererDefinition = {
   type: 'prefix-input',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   validation: {
     kind: 'field',
     getFieldPath(schema) {
@@ -97,7 +114,13 @@ const childPrefixRenderer: RendererDefinition = {
 
 const containerRenderer: RendererDefinition = {
   type: 'container',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   validation: {
     kind: 'container',
   },
@@ -121,7 +144,13 @@ function createContainerBranch(depth: number, breadth: number, prefix: string): 
 
 const pageRendererCollector: RendererDefinition = {
   type: 'page',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
   validationDefaults: {
     collectDescendantValidation: true,
   },
@@ -129,7 +158,13 @@ const pageRendererCollector: RendererDefinition = {
 
 const containerWithoutCollect: RendererDefinition = {
   type: 'container',
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 describe('collectValidationModel', () => {
@@ -143,7 +178,13 @@ describe('collectValidationModel', () => {
 
   it('R2.26: page with collectDescendantValidation produces validation plan for child inputs', () => {
     const compiler = createSchemaCompiler({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRendererCollector, () => null), bindComponent(inputRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([
+          bindComponent(pageRendererCollector, () => null),
+          bindComponent(inputRenderer, () => null),
+        ]),
+      ),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 
@@ -206,7 +247,13 @@ describe('collectValidationModel', () => {
   it('records explicit child owner metadata for non-form create-owner renderers', () => {
     const detailRenderer: RendererDefinition = {
       type: 'detail-view',
-      fields: [{ key: 'content', kind: 'region', regionKey: 'content' }],
+      slots: {
+        content: {
+          key: 'content',
+          kind: 'region',
+          regionKey: 'content',
+        },
+      },
       scopePolicy: 'form',
       validation: {
         kind: 'container',
@@ -500,7 +547,13 @@ describe('collectValidationModel', () => {
   it('stops validation collection at create-owner boundaries', () => {
     const nestedFormRenderer: RendererDefinition = {
       type: 'nested-form',
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
       scopePolicy: 'form',
       validation: {
         kind: 'container',
@@ -539,7 +592,13 @@ describe('collectValidationModel', () => {
   it('stops validation collection at detail-view create-owner boundary', () => {
     const detailRenderer: RendererDefinition = {
       type: 'detail-view',
-      fields: [{ key: 'content', kind: 'region', regionKey: 'content' }],
+      slots: {
+        content: {
+          key: 'content',
+          kind: 'region',
+          regionKey: 'content',
+        },
+      },
       scopePolicy: 'form',
       validation: {
         kind: 'container',
@@ -610,7 +669,9 @@ describe('collectValidationModel', () => {
     });
 
     const root = compiled.root as TemplateNode;
-    const rootInput = (Array.isArray(root.regions.body.node) ? root.regions.body.node : [root.regions.body.node])
+    const rootInput = (
+      Array.isArray(root.regions.body.node) ? root.regions.body.node : [root.regions.body.node]
+    )
       .filter((node): node is TemplateNode => Boolean(node))
       .map((node) => [node]);
 

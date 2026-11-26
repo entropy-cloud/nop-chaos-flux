@@ -39,7 +39,7 @@ describe('form renderer definition contracts', () => {
   it('fieldset is bound to a component and declares a body region', () => {
     const fieldset = formRendererBindings.find((d) => d.definition.type === 'fieldset');
     expect(fieldset?.component).toBeTypeOf('function');
-    expect(fieldset?.definition.fields?.some((f) => f.key === 'body' && f.kind === 'region')).toBe(true);
+    expect(fieldset?.definition.slots?.body?.kind === 'region').toBe(true);
   });
 
   it('cron-editor is a wrapped field renderer with cron diagnostics validation (cron 轨道 C5, plan 540)', () => {
@@ -53,12 +53,12 @@ describe('form renderer definition contracts', () => {
       expect(cronResolved[key], `propContracts.${key}`).toBeDefined();
     }
     for (const key of ['mode', 'showPreview', 'previewCount']) {
-      expect(def?.fields?.some((f) => f.key === key), `fields.${key}`).toBe(true);
+      expect(def?.slots?.[key], `fields.${key}`).toBeDefined();
     }
     // C6（plan 541）：v2 props 挂契约（翻转 v1 锚点）
     for (const key of ['showRepeat', 'showRange', 'presets']) {
       expect(cronResolved[key], `propContracts.${key}`).toBeDefined();
-      expect(def?.fields?.some((f) => f.key === key), `fields.${key}`).toBe(true);
+      expect(def?.slots?.[key], `fields.${key}`).toBeDefined();
     }
   });
 
@@ -124,17 +124,20 @@ describe('form renderer definition contracts', () => {
   it('select and radio-group have allowSource for options', () => {
     for (const type of ['select', 'radio-group', 'checkbox-group']) {
       const def = formRendererDefinitions.find((d) => d.type === type);
-      const optionsField = def?.fields?.find((f) => f.key === 'options');
-      expect(optionsField?.allowSource, `${type} options should allowSource`).toBe(true);
-      expect(optionsField?.sourceStateKey, `${type} should have sourceStateKey`).toBeTruthy();
+      const optionsField = def?.slots?.options;
+      if (optionsField?.kind !== 'prop') {
+        throw new Error(`${type} options slot must be a prop slot`);
+      }
+      expect(optionsField.allowSource, `${type} options should allowSource`).toBe(true);
+      expect(optionsField.sourceStateKey, `${type} should have sourceStateKey`).toBeTruthy();
     }
   });
 
   it('form declares loadAction (event) and autoLoad (prop) fields', () => {
     const form = formRendererDefinitions.find((d) => d.type === 'form');
-    const loadActionField = form?.fields?.find((f) => f.key === 'loadAction');
+    const loadActionField = form?.slots?.loadAction;
     expect(loadActionField?.kind).toBe('event');
-    const autoLoadField = form?.fields?.find((f) => f.key === 'autoLoad');
+    const autoLoadField = form?.slots?.autoLoad;
     expect(autoLoadField?.kind).toBe('prop');
 
     // Schema-level usage to satisfy the prop-coverage checker
@@ -150,7 +153,7 @@ describe('form renderer definition contracts', () => {
 
   it('form fields cover every schema property the renderer reads (incl. gap/labelWidth/className)', () => {
     const form = formRendererDefinitions.find((d) => d.type === 'form');
-    const fieldKeys = form?.fields?.map((f) => f.key) ?? [];
+    const fieldKeys = Object.keys(form?.slots ?? {});
     for (const key of ['gap', 'labelWidth', 'bodyClassName', 'actionsClassName', 'submitScope']) {
       expect(fieldKeys, `form.fields should declare ${key}`).toContain(key);
     }

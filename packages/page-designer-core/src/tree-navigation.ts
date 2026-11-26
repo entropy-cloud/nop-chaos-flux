@@ -1,7 +1,7 @@
 /**
  * 文档树寻址与 region 投影（design: docs/components/page-designer/design-architecture.md §5.3/§7.2）。
  *
- * 插入位置由 `definition.fields` 驱动：含 `kind: 'region'` 规则的 type 是容器。
+ * 插入位置由 `definition.slots` 驱动：含 `kind: 'region'` 规则的 type 是容器。
  * region 内容在授权态 schema 上存于 `regionKey`（`rule.regionKey ?? rule.key`）键下，
  * 形态为数组（`body: [...]`）或单节点（`header: {...}`）。
  *
@@ -9,18 +9,18 @@
  * selection/画布锚点用跨结构变换稳定的 sid（`xui:sid`，S1 §6）。
  */
 
-import { isSchema } from '@nop-chaos/flux-core';
+import { isSchema, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import type {
   BaseSchema,
   RendererDefinition,
   RendererRegistry,
-  SchemaFieldRule,
+  SlotRule,
   SchemaInput,
 } from '@nop-chaos/flux-core';
 import { getSessionId } from './round-trip.js';
 import type { SessionNodeId } from './types.js';
 
-function isStructuralKind(rule: SchemaFieldRule): boolean {
+function isStructuralKind(rule: SlotRule): boolean {
   // M1a vocabulary: former `value-or-region` fields are `region` + valueFallback.
   // All regions remain traversal containers; plain (always-region) rules are
   // the drop targets, value-fallback template slots (form label/hint) are not.
@@ -32,8 +32,9 @@ function isStructuralKind(rule: SchemaFieldRule): boolean {
  * insert 的合法落点；value-fallback 模板槽 region（form label/hint 等）不算）。
  */
 export function getDropRegionKeys(definition: RendererDefinition | undefined): string[] {
-  if (!definition?.fields) return [];
-  return definition.fields
+  if (!definition) return [];
+  // M1b Phase 1: explicit declarations read through the dual-source view.
+  return resolveExplicitFieldRules(definition)
     .filter((rule) => rule.kind === 'region' && !rule.valueFallback)
     .map((rule) => rule.regionKey ?? rule.key ?? '');
 }
@@ -43,8 +44,10 @@ export function getDropRegionKeys(definition: RendererDefinition | undefined): s
  * value-or-region 在 region 形态下同样承载子树）。
  */
 export function getContainerKeys(definition: RendererDefinition | undefined): string[] {
-  if (!definition?.fields) return [];
-  return definition.fields.filter(isStructuralKind).map((rule) => rule.regionKey ?? rule.key ?? '');
+  if (!definition) return [];
+  return resolveExplicitFieldRules(definition)
+    .filter(isStructuralKind)
+    .map((rule) => rule.regionKey ?? rule.key ?? '');
 }
 
 /** 含 `kind: 'region'` 规则的 type 是容器（S1 §5.3）。 */
@@ -79,7 +82,13 @@ export function getChildContainerKeys(
  * - 键形态：`node[key]` 为单节点 region。
  */
 export type NodeFrame =
-  | { kind: 'array'; items: BaseSchema[]; index: number; owner: BaseSchema | null; ownerKey: string | null }
+  | {
+      kind: 'array';
+      items: BaseSchema[];
+      index: number;
+      owner: BaseSchema | null;
+      ownerKey: string | null;
+    }
   | { kind: 'key'; node: BaseSchema; key: string };
 
 export interface NodeLocation {

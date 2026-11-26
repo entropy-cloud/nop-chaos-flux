@@ -1,11 +1,16 @@
-import type { RendererDefinition, RendererSchemaValidationContext } from '@nop-chaos/flux-core';
+import type {
+  RendererDefinition,
+  RendererSchemaValidationContext,
+  Slot,
+  SlotKey,
+} from '@nop-chaos/flux-core';
 import type { BaseSchema } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import { createLazyRendererComponent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { MapSchema } from './schemas.js';
 
-const LazyMapRenderer = createLazyRendererComponent<MapSchema>(
-  () => import('./map-renderer.js').then((m) => m.MapRenderer),
+const LazyMapRenderer = createLazyRendererComponent<MapSchema>(() =>
+  import('./map-renderer.js').then((m) => m.MapRenderer),
 );
 
 // Deliberately NOT flux-core's toJsonPointer: no escaping by design —
@@ -68,18 +73,20 @@ export function validateMapSchema(context: RendererSchemaValidationContext<BaseS
   }
 }
 
-export const mapRendererBindings: RendererBinding[] = [  bindComponent({unknownPropPolicy: 'closed',
-    
-    type: 'map',
-    displayName: 'Map',
-    category: 'data',
-    sourcePackage: '@nop-chaos/flux-renderers-map',
-        schemaValidator: validateMapSchema,
-    fields: [
-      {
-        key: 'mapType',
-        kind: 'prop',
-        contract: {
+export const mapRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+
+      type: 'map',
+      displayName: 'Map',
+      category: 'data',
+      sourcePackage: '@nop-chaos/flux-renderers-map',
+      schemaValidator: validateMapSchema,
+      slots: {
+        mapType: {
+          key: 'mapType',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -87,37 +94,39 @@ export const mapRendererBindings: RendererBinding[] = [  bindComponent({unknownP
               { kind: 'literal', value: 'region' },
             ],
           },
-          displayName: 'Map Type',
-          description: 'Dual mode: pin (point markers + OpenLayers built-in cluster) | region (GeoJSON choropleth).',
-          editorType: 'select',
-          defaultValue: 'pin',
+          authoring: {
+            displayName: 'Map Type',
+            description:
+              'Dual mode: pin (point markers + OpenLayers built-in cluster) | region (GeoJSON choropleth).',
+            editorType: 'select',
+            defaultValue: 'pin',
+          },
         },
-      },
-      {
-        key: 'basemap',
-        kind: 'prop',
-        contract: {
+        basemap: {
+          key: 'basemap',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Basemap',
-          description:
-            'Tile source: { url, attribution, type: xyz|wms }. Defaults to OSM xyz. Tile keys live in the url, injected via schema/RendererEnv (no hardcoded keys).',
-          editorType: 'object',
+          authoring: {
+            displayName: 'Basemap',
+            description:
+              'Tile source: { url, attribution, type: xyz|wms }. Defaults to OSM xyz. Tile keys live in the url, injected via schema/RendererEnv (no hardcoded keys).',
+            editorType: 'object',
+          },
         },
-      },
-      {
-        key: 'regionData',
-        kind: 'prop',
-        contract: {
+        regionData: {
+          key: 'regionData',
+          kind: 'prop',
           shape: { kind: 'array', item: { kind: 'object', fields: {} } },
-          displayName: 'Region Data',
-          description: 'Region-mode values: [{ name, value }]. Evaluated via scope/data-source expressions.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Region Data',
+            description:
+              'Region-mode values: [{ name, value }]. Evaluated via scope/data-source expressions.',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'geojsonName',
-        kind: 'prop',
-        contract: {
+        geojsonName: {
+          key: 'geojsonName',
+          kind: 'prop',
           shape: {
             kind: 'union',
             anyOf: [
@@ -125,119 +134,121 @@ export const mapRendererBindings: RendererBinding[] = [  bindComponent({unknownP
               { kind: 'literal', value: 'world-countries' },
             ],
           },
-          displayName: 'Builtin GeoJSON',
-          description:
-            'Builtin boundary data shipped inside the package (src/map-data/*.json, loaded with the lazy chunk). Used when geojsonSource is absent.',
-          editorType: 'select',
-          defaultValue: 'china-provinces',
+          authoring: {
+            displayName: 'Builtin GeoJSON',
+            description:
+              'Builtin boundary data shipped inside the package (src/map-data/*.json, loaded with the lazy chunk). Used when geojsonSource is absent.',
+            editorType: 'select',
+            defaultValue: 'china-provinces',
+          },
         },
-      },
-      {
-        key: 'geojsonSource',
-        kind: 'prop',
-        contract: {
+        geojsonSource: {
+          key: 'geojsonSource',
+          kind: 'prop',
           shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-          displayName: 'GeoJSON Source',
-          description:
-            'Action loading custom boundary data (helpers.dispatch → FeatureCollection sanitize → cached reuse). Overrides geojsonName when present. Executed through RendererEnv (no direct fetch).',
+          authoring: {
+            displayName: 'GeoJSON Source',
+            description:
+              'Action loading custom boundary data (helpers.dispatch → FeatureCollection sanitize → cached reuse). Overrides geojsonName when present. Executed through RendererEnv (no direct fetch).',
+          },
         },
-      },
-      {
-        key: 'pinData',
-        kind: 'prop',
-        contract: {
+        pinData: {
+          key: 'pinData',
+          kind: 'prop',
           shape: { kind: 'array', item: { kind: 'object', fields: {} } },
-          displayName: 'Pin Data',
-          description: 'Pin-mode points: [{ name, lat, lng, value? }]. Evaluated via scope/data-source expressions.',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Pin Data',
+            description:
+              'Pin-mode points: [{ name, lat, lng, value? }]. Evaluated via scope/data-source expressions.',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'cluster',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        cluster: {
+          key: 'cluster',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Cluster',
-          description: 'Aggregate nearby pins with the OpenLayers built-in Cluster source.',
-          editorType: 'switch',
-          defaultValue: true,
+          authoring: {
+            displayName: 'Cluster',
+            description: 'Aggregate nearby pins with the OpenLayers built-in Cluster source.',
+            editorType: 'switch',
+            defaultValue: true,
+          },
         },
-      },
-      {
-        key: 'visualMap',
-        kind: 'prop',
-        contract: {
+        visualMap: {
+          key: 'visualMap',
+          kind: 'prop',
           shape: { kind: 'object', fields: {} },
-          displayName: 'Visual Map',
-          description:
-            'Color scale: { min?, max?, colors?, defaultColor? }. Values interpolate across colors, clamped outside the range.',
-          editorType: 'object',
+          authoring: {
+            displayName: 'Visual Map',
+            description:
+              'Color scale: { min?, max?, colors?, defaultColor? }. Values interpolate across colors, clamped outside the range.',
+            editorType: 'object',
+          },
         },
-      },
-      {
-        key: 'fillOpacity',
-        kind: 'prop',
-        contract: {
+        fillOpacity: {
+          key: 'fillOpacity',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Fill Opacity',
-          description:
-            'Region fill opacity (0-1). 1 = opaque (choropleth default); low values with stroke read as fence/overlay areas.',
-          editorType: 'number',
-          defaultValue: 1,
+          authoring: {
+            displayName: 'Fill Opacity',
+            description:
+              'Region fill opacity (0-1). 1 = opaque (choropleth default); low values with stroke read as fence/overlay areas.',
+            editorType: 'number',
+            defaultValue: 1,
+          },
         },
-      },
-      {
-        key: 'center',
-        kind: 'prop',
-        contract: {
+        center: {
+          key: 'center',
+          kind: 'prop',
           shape: { kind: 'array', item: { kind: 'number' } },
-          displayName: 'Center',
-          description: 'Initial view center [lng, lat].',
-          editorType: 'expression',
+          authoring: {
+            displayName: 'Center',
+            description: 'Initial view center [lng, lat].',
+            editorType: 'expression',
+          },
         },
-      },
-      {
-        key: 'zoom',
-        kind: 'prop',
-        contract: {
+        zoom: {
+          key: 'zoom',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Zoom',
-          description: 'Initial zoom level. Defaults to 2 (world) / 4 (china-provinces).',
-          editorType: 'number',
+          authoring: {
+            displayName: 'Zoom',
+            description: 'Initial zoom level. Defaults to 2 (world) / 4 (china-provinces).',
+            editorType: 'number',
+          },
         },
-      },
-      {
-        key: 'height',
-        kind: 'prop',
-        contract: {
+        height: {
+          key: 'height',
+          kind: 'prop',
           shape: { kind: 'number' },
-          displayName: 'Height',
-          description: 'Container height in px. Defaults to 400.',
-          editorType: 'number',
-          defaultValue: 400,
+          authoring: {
+            displayName: 'Height',
+            description: 'Container height in px. Defaults to 400.',
+            editorType: 'number',
+            defaultValue: 400,
+          },
         },
-      },
-      {
-        key: 'loading',
-        kind: 'prop',
-        valueType: 'boolean',
-        contract: {
+        loading: {
+          key: 'loading',
+          kind: 'prop',
           shape: { kind: 'boolean' },
-          displayName: 'Loading',
-          description: 'External loading flag (data-source driven). Renders the loading slot when true.',
-          editorType: 'switch',
-          defaultValue: false,
+          authoring: {
+            displayName: 'Loading',
+            description:
+              'External loading flag (data-source driven). Renders the loading slot when true.',
+            editorType: 'switch',
+            defaultValue: false,
+          },
         },
-      },
-      { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-      {
-        key: 'onClick',
-        kind: 'event',
-        contract: {
-          displayName: 'On Click',
-          description:
-            'Dispatched when a map feature is clicked (region feature or pin cluster member). Payload: { type: "map:feature-click", mapType, name, value, feature }. Empty-map clicks do not dispatch.',
+        empty: {
+          key: 'empty',
+          kind: 'region',
+          regionKey: 'empty',
+          valueFallback: true,
+        },
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
           payload: {
             kind: 'object',
             fields: {
@@ -254,10 +265,18 @@ export const mapRendererBindings: RendererBinding[] = [  bindComponent({unknownP
               feature: { kind: 'object', fields: {} },
             },
           },
+          authoring: {
+            displayName: 'On Click',
+            description:
+              'Dispatched when a map feature is clicked (region feature or pin cluster member). Payload: { type: "map:feature-click", mapType, name, value, feature }. Empty-map clicks do not dispatch.',
+          },
         },
-      },
-    ],
-  }, LazyMapRenderer),
+      } satisfies Record<SlotKey<MapSchema>, Slot>,
+    },
+    LazyMapRenderer,
+  ),
 ];
 
-export const mapRendererDefinitions: RendererDefinition[] = mapRendererBindings.map((binding) => binding.definition);
+export const mapRendererDefinitions: RendererDefinition[] = mapRendererBindings.map(
+  (binding) => binding.definition,
+);

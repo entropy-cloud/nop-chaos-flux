@@ -5,13 +5,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { contentRendererBindings } from './content-renderer-definitions.js';
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
   component: (props) => <section>{props.regions.body?.render() as React.ReactNode}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 function createContentSchemaRenderer() {
@@ -112,9 +122,7 @@ describe('MarkdownRenderer — DD9 remote src fetch via env.fetcher (INV-1)', ()
         schema={
           {
             type: 'page',
-            body: [
-              { type: 'markdown', testid: 'md-src-404', src: 'https://example.com/404.md' },
-            ],
+            body: [{ type: 'markdown', testid: 'md-src-404', src: 'https://example.com/404.md' }],
           } as never
         }
         data={{}}
@@ -146,7 +154,9 @@ describe('MarkdownRenderer — DD9 remote src fetch via env.fetcher (INV-1)', ()
         schema={
           {
             type: 'page',
-            body: [{ type: 'markdown', testid: 'md-src-abort', src: 'https://example.com/slow.md' }],
+            body: [
+              { type: 'markdown', testid: 'md-src-abort', src: 'https://example.com/slow.md' },
+            ],
           } as never
         }
         data={{}}
@@ -215,7 +225,11 @@ describe('MarkdownRenderer error styling — destructive semantics (G1-视角5-0
           {
             type: 'page',
             body: [
-              { type: 'markdown', testid: 'md-src-err-style', src: 'https://example.com/missing.md' },
+              {
+                type: 'markdown',
+                testid: 'md-src-err-style',
+                src: 'https://example.com/missing.md',
+              },
             ],
           } as never
         }

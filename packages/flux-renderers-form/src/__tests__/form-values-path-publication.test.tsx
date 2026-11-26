@@ -2,7 +2,12 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
-import { createSchemaRenderer, useRenderScope, useScopeSelector, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  useRenderScope,
+  useScopeSelector,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { formRendererBindings } from '../index.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
@@ -16,10 +21,18 @@ function asReactNode(value: unknown): React.ReactNode {
   return value as React.ReactNode;
 }
 
-const pageRenderer: RendererBindingInput  = {
+const pageRenderer: RendererBindingInput = {
   type: 'page',
-  component: (props: RendererComponentProps) => <section>{asReactNode(props.regions.body?.render())}</section>,
-  fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+  component: (props: RendererComponentProps) => (
+    <section>{asReactNode(props.regions.body?.render())}</section>
+  ),
+  slots: {
+    body: {
+      key: 'body',
+      kind: 'region',
+      regionKey: 'body',
+    },
+  },
 };
 
 const echoRenderer = {
@@ -38,7 +51,13 @@ const echoRenderer = {
     }, Object.is);
     return <span data-testid="publication-echo">{rendered}</span>;
   },
-  fields: [{ key: 'path', kind: 'prop' }],
+  slots: {
+    path: {
+      key: 'path',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 } as never;
 
 const scopeWriterRenderer = {
@@ -55,23 +74,32 @@ const scopeWriterRenderer = {
       </button>
     );
   },
-  fields: [
-    { key: 'path', kind: 'prop' },
-    { key: 'value', kind: 'prop' },
-  ],
+  slots: {
+    path: {
+      key: 'path',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    value: {
+      key: 'value',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
 } as never;
 
 function renderPage(body: unknown[], data?: Record<string, unknown>) {
-  const SchemaRenderer = createSchemaRenderer(toRendererBindings([
-    pageRenderer,
-    ...formRendererBindings,
-    echoRenderer,
-    scopeWriterRenderer,
-  ]));
+  const SchemaRenderer = createSchemaRenderer(
+    toRendererBindings([pageRenderer, ...formRendererBindings, echoRenderer, scopeWriterRenderer]),
+  );
   return render(
     <SchemaRenderer
       schemaUrl="test://form/values-path-publication"
-      schema={{ type: 'page', ...(data ? { data } : {}), body } as React.ComponentProps<typeof SchemaRenderer>['schema']}
+      schema={
+        { type: 'page', ...(data ? { data } : {}), body } as React.ComponentProps<
+          typeof SchemaRenderer
+        >['schema']
+      }
       data={data}
       env={env}
       formulaCompiler={createFormulaCompiler()}
@@ -104,7 +132,13 @@ describe('real FormRenderer valuesPath publication (plan 860)', () => {
   it('A: recreating the owned runtime on the same valuesPath keeps the sibling reading the successor publication', async () => {
     renderPage(
       [
-        { type: 'form', name: '${formName}', valuesPath: 'ui.values', data: { cron: '*/5' }, body: [] },
+        {
+          type: 'form',
+          name: '${formName}',
+          valuesPath: 'ui.values',
+          data: { cron: '*/5' },
+          body: [],
+        },
         { type: 'publication-echo', path: 'ui.values' },
         { type: 'scope-writer', path: 'formName', value: 'renamed' },
       ],
@@ -129,7 +163,14 @@ describe('real FormRenderer valuesPath publication (plan 860)', () => {
   it('B: hiding the form (real teardown, no successor) withdraws its publication', async () => {
     renderPage(
       [
-        { type: 'form', name: 'pub-form', visible: '${showForm}', valuesPath: 'ui.values', data: { cron: '*/5' }, body: [] },
+        {
+          type: 'form',
+          name: 'pub-form',
+          visible: '${showForm}',
+          valuesPath: 'ui.values',
+          data: { cron: '*/5' },
+          body: [],
+        },
         { type: 'publication-echo', path: 'ui.values' },
         { type: 'scope-writer', path: 'showForm', value: false },
       ],
@@ -150,7 +191,14 @@ describe('real FormRenderer valuesPath publication (plan 860)', () => {
   it('C: a third-party write to the path survives the form being torn down', async () => {
     renderPage(
       [
-        { type: 'form', name: 'pub-form', visible: '${showForm}', valuesPath: 'ui.values', data: { cron: '*/5' }, body: [] },
+        {
+          type: 'form',
+          name: 'pub-form',
+          visible: '${showForm}',
+          valuesPath: 'ui.values',
+          data: { cron: '*/5' },
+          body: [],
+        },
         { type: 'publication-echo', path: 'ui.values' },
         { type: 'scope-writer', path: 'ui.values', value: 'written-by-page' },
         { type: 'scope-writer', path: 'showForm', value: false },

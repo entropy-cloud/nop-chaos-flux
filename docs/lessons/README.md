@@ -108,3 +108,5 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - **Prevention guard**: Architecture docs must be verified against live code as part of any code change that touches the documented API surface. Add a doc-review step to the PR checklist: "if you changed a public API or renderer behavior, update the corresponding `docs/architecture/` doc in the same PR." The `implementation-contract-review-prompt.md` skill can be used to catch drift during plan review.
 
 - [13 flex 容器包装链上的 height:100% 静默塌陷（mobile 画布布局教训）](13-flex-wrapper-chain-height-100-collapse.md)——height:100% 链须逐层落高度；sticky 悄悄换锚；IAB 长 clip 截图底部合成伪影
+
+- [14 多会话共享工作树的遗弃冲突解除纪律](14-multi-session-shared-worktree-conflict-unwind-policy.md)——所有权/可逆性/遗弃三判据齐才允许内容级回退；stash 留存即零损失；path-scoped commit + 树面异动暂停证据轮；绝不代笔语义合并

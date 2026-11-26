@@ -1,11 +1,7 @@
-import type { RendererDefinition } from '@nop-chaos/flux-core';
-import {
-  SCALAR_INPUT_CAPABILITY_CONTRACTS,
-} from './input-shared.js';
+import type { RendererDefinition, Slot } from '@nop-chaos/flux-core';
+import { SCALAR_INPUT_CAPABILITY_CONTRACTS } from './input-shared.js';
 import { validateInputFieldSchema, createFieldValidation } from './input.js';
-import {
-  formFieldContractRules,
-} from '../field-utils.js';
+import { formFieldContractSlots, formFieldContractGenericSlots } from '../field-utils.js';
 import {
   inputColorSpecificContracts,
   ratingSpecificContracts,
@@ -22,66 +18,119 @@ import type { RendererBinding } from '@nop-chaos/flux-react';
  * Registered as a sibling definitions module (date-renderer-definitions
  * precedent) so `renderers/input.tsx` stays under the 700-line check ceiling.
  */
-export const formAtomsRendererBindings: RendererBinding[] = [  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'slider',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'min', kind: 'prop', contract: sliderSpecificContracts.min },
-      { key: 'max', kind: 'prop', contract: sliderSpecificContracts.max },
-      { key: 'step', kind: 'prop', contract: sliderSpecificContracts.step },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: [
-      {
-        id: 'clear',
-        displayName: 'Clear',
-        description: 'Clear the slider value to undefined.',
+export const formAtomsRendererBindings: RendererBinding[] = [
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'slider',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        min: {
+          key: 'min',
+          kind: 'prop',
+          ...sliderSpecificContracts.min,
+        },
+        max: {
+          key: 'max',
+          kind: 'prop',
+          ...sliderSpecificContracts.max,
+        },
+        step: {
+          key: 'step',
+          kind: 'prop',
+          ...sliderSpecificContracts.step,
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldContractGenericSlots,
       },
-      {
-        id: 'reset',
-        displayName: 'Reset',
-        description: 'Restore the slider value to its current bound value.',
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: [
+        {
+          id: 'clear',
+          displayName: 'Clear',
+          description: 'Clear the slider value to undefined.',
+        },
+        {
+          id: 'reset',
+          displayName: 'Reset',
+          description: 'Restore the slider value to its current bound value.',
+        },
+        {
+          id: 'focus',
+          displayName: 'Focus',
+          description: 'Focus the slider thumb element.',
+        },
+      ],
+      wrap: true,
+    },
+    SliderRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'rating',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        count: {
+          key: 'count',
+          kind: 'prop',
+          ...ratingSpecificContracts.count,
+        },
+        allowHalf: {
+          key: 'allowHalf',
+          kind: 'prop',
+          ...ratingSpecificContracts.allowHalf,
+        },
+        allowClear: {
+          key: 'allowClear',
+          kind: 'prop',
+          ...ratingSpecificContracts.allowClear,
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldContractGenericSlots,
       },
-      {
-        id: 'focus',
-        displayName: 'Focus',
-        description: 'Focus the slider thumb element.',
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    RatingRenderer,
+  ),
+  bindComponent(
+    {
+      unknownPropPolicy: 'closed',
+      type: 'input-color',
+      sourcePackage: '@nop-chaos/flux-renderers-form',
+      slots: {
+        ...formFieldContractSlots,
+        valueFormat: {
+          key: 'valueFormat',
+          kind: 'prop',
+          ...inputColorSpecificContracts.valueFormat,
+        },
+        presetColors: {
+          key: 'presetColors',
+          kind: 'prop',
+          ...inputColorSpecificContracts.presetColors,
+        },
+      } satisfies Record<string, Slot>,
+      genericSlots: {
+        ...formFieldContractGenericSlots,
       },
-    ],
-    wrap: true,
-      }, SliderRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'rating',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'count', kind: 'prop', contract: ratingSpecificContracts.count },
-      { key: 'allowHalf', kind: 'prop', valueType: 'boolean', contract: ratingSpecificContracts.allowHalf },
-      { key: 'allowClear', kind: 'prop', valueType: 'boolean', contract: ratingSpecificContracts.allowClear },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, RatingRenderer),
-  bindComponent({
-    unknownPropPolicy: 'closed',
-    type: 'input-color',
-    sourcePackage: '@nop-chaos/flux-renderers-form',
-    fields: [
-      ...formFieldContractRules,
-      { key: 'valueFormat', kind: 'prop', contract: inputColorSpecificContracts.valueFormat },
-      { key: 'presetColors', kind: 'prop', contract: inputColorSpecificContracts.presetColors },
-    ],
-    validation: createFieldValidation(),
-    schemaValidator: validateInputFieldSchema,
-    componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
-    wrap: true,
-      }, InputColorRenderer),
+      validation: createFieldValidation(),
+      schemaValidator: validateInputFieldSchema,
+      componentCapabilityContracts: SCALAR_INPUT_CAPABILITY_CONTRACTS,
+      wrap: true,
+    },
+    InputColorRenderer,
+  ),
 ];
 
-export const formAtomsRendererDefinitions: RendererDefinition[] = formAtomsRendererBindings.map((binding) => binding.definition);
+export const formAtomsRendererDefinitions: RendererDefinition[] = formAtomsRendererBindings.map(
+  (binding) => binding.definition,
+);

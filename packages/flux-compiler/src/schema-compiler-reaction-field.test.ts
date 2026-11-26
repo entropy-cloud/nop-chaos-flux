@@ -7,12 +7,20 @@ import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/f
 
 const reactionHostRenderer: RendererDefinition = {
   type: 'reaction-host',
-  fields: [{ key: 'loadAction', kind: 'reaction' }],
+  slots: {
+    loadAction: {
+      key: 'loadAction',
+      kind: 'reaction',
+    },
+  },
 };
 
 function createCompiler() {
   return createSchemaCompiler({
-    registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(reactionHostRenderer, () => null)])),
+    registry: installBindings(
+      createRendererRegistry(),
+      toRendererBindings([bindComponent(reactionHostRenderer, () => null)]),
+    ),
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
 }
@@ -167,7 +175,9 @@ describe('kind: "reaction" field compilation (Phase 3)', () => {
     );
     // The copy-paste residue (all four fields reusing `invalid-reaction-immediate`)
     // is gone: the immediate code fires only for an authored `immediate`.
-    expect(diagnostics.some((diagnostic) => diagnostic.code === 'invalid-reaction-immediate')).toBe(false);
+    expect(diagnostics.some((diagnostic) => diagnostic.code === 'invalid-reaction-immediate')).toBe(
+      false,
+    );
   });
 
   // WA-compiler-001 (plan 561): copy-paste residue — debounce/once/control used
@@ -179,8 +189,8 @@ describe('kind: "reaction" field compilation (Phase 3)', () => {
       loadAction: { action: 'probe:load', dependsOn: ['user'], debounce: 200 } as never,
     });
 
-    const debounceDiagnostics = diagnostics.filter(
-      (diagnostic) => diagnostic.path.endsWith('/debounce'),
+    const debounceDiagnostics = diagnostics.filter((diagnostic) =>
+      diagnostic.path.endsWith('/debounce'),
     );
     expect(debounceDiagnostics).toEqual([
       expect.objectContaining({
@@ -227,7 +237,11 @@ describe('kind: "reaction" field compilation (Phase 3)', () => {
   it('characterizes ignoreWritesTo diagnostics (not-array / entry / deep-path)', () => {
     const notArray = validate({
       type: 'reaction-host',
-      loadAction: { action: 'probe:load', dependsOn: ['user'], ignoreWritesTo: 'pagination' } as never,
+      loadAction: {
+        action: 'probe:load',
+        dependsOn: ['user'],
+        ignoreWritesTo: 'pagination',
+      } as never,
     });
     expect(notArray).toEqual(
       expect.arrayContaining([

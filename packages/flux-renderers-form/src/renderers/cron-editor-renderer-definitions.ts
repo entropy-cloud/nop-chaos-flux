@@ -1,5 +1,5 @@
-import type { RendererDefinition, SchemaFieldRule } from '@nop-chaos/flux-core';
-import { formFieldContractRules } from '../field-utils.js';
+import type { RendererDefinition, Slot } from '@nop-chaos/flux-core';
+import { formFieldContractSlots, formFieldContractGenericSlots } from '../field-utils.js';
 import { createFieldValidation } from './input.js';
 import { validateCronEditorSchema } from './cron-editor-schema-validator.js';
 import { CronEditorRenderer } from './cron-editor-renderer.js';
@@ -12,109 +12,110 @@ import type { RendererBinding } from '@nop-chaos/flux-react';
  * 区块三 prop（showRepeat/showRange/presets，array shape 契约见 presets 项）。
  * （RM-4 plan 606：原 propContracts 记录逐键吸收进 fields contract。）
  */
-const cronFieldRules: SchemaFieldRule[] = [
-  {
+const cronFieldRules: Record<string, Slot> = {
+  mode: {
     key: 'mode',
     kind: 'prop',
-    valueType: 'string',
-    contract: {
+    shape: {
+      kind: 'union',
+      anyOf: [
+        { kind: 'literal', value: 'visual' },
+        { kind: 'literal', value: 'text' },
+      ],
+    },
+    authoring: {
       displayName: 'Mode',
       description: 'Editor mode: visual (segment editor) or text (raw expression).',
-      shape: {
-        kind: 'union',
-        anyOf: [
-          { kind: 'literal', value: 'visual' },
-          { kind: 'literal', value: 'text' },
-        ],
-      },
       editorType: 'select',
       defaultValue: 'visual',
     },
   },
-  {
+  showPreview: {
     key: 'showPreview',
     kind: 'prop',
-    valueType: 'boolean',
-    contract: {
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Show Preview',
       description: 'Show the next-fire preview list.',
-      shape: { kind: 'boolean' },
       editorType: 'switch',
       defaultValue: true,
     },
   },
-  {
+  previewCount: {
     key: 'previewCount',
     kind: 'prop',
-    valueType: 'number',
-    contract: {
+    shape: { kind: 'number' },
+    authoring: {
       displayName: 'Preview Count',
       description: 'Number of preview entries (clamped to 1-20, default 5).',
-      shape: { kind: 'number' },
       editorType: 'number',
       defaultValue: 5,
     },
   },
-  {
+  clearable: {
     key: 'clearable',
     kind: 'prop',
-    valueType: 'boolean',
-    contract: {
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Clearable',
       description: 'Show the clear affordance.',
-      shape: { kind: 'boolean' },
       editorType: 'switch',
     },
   },
-  {
+  showRepeat: {
     key: 'showRepeat',
     kind: 'prop',
-    valueType: 'boolean',
-    contract: {
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Show Repeat',
       description: 'Show the repeat (every N days/weeks + anchor) block.',
-      shape: { kind: 'boolean' },
       editorType: 'switch',
       defaultValue: true,
     },
   },
-  {
+  showRange: {
     key: 'showRange',
     kind: 'prop',
-    valueType: 'boolean',
-    contract: {
+    shape: { kind: 'boolean' },
+    authoring: {
       displayName: 'Show Range',
       description: 'Show the range (start/end/count) block.',
-      shape: { kind: 'boolean' },
       editorType: 'switch',
       defaultValue: true,
     },
   },
-  {
+  presets: {
     key: 'presets',
     kind: 'prop',
-    contract: {
-      displayName: 'Presets',
-      description: 'Preset schedule values; overrides the built-in list.',
-      shape: {
-        kind: 'array',
-        item: {
-          kind: 'object',
-          fields: {
-            label: { kind: 'string' },
-            value: { kind: 'record', value: { kind: 'unknown' } },
-          },
+    shape: {
+      kind: 'array',
+      item: {
+        kind: 'object',
+        fields: {
+          label: { kind: 'string' },
+          value: { kind: 'record', value: { kind: 'unknown' } },
         },
       },
     },
+    authoring: {
+      displayName: 'Presets',
+      description: 'Preset schedule values; overrides the built-in list.',
+    },
   },
-];
+};
 
-export const cronEditorRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const cronEditorRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'cron-editor',
   sourcePackage: '@nop-chaos/flux-renderers-form',
-  fields: [...formFieldContractRules, ...cronFieldRules],
+  slots: {
+    ...formFieldContractSlots,
+    ...cronFieldRules,
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldContractGenericSlots,
+  },
   validation: createFieldValidation(),
   schemaValidator: validateCronEditorSchema,
   componentCapabilityContracts: [
@@ -135,6 +136,9 @@ export const cronEditorRendererDefinition: RendererDefinition = {unknownPropPoli
     },
   ],
   wrap: true,
-  };
+};
 
-export const cronEditorRendererBinding: RendererBinding = bindComponent(cronEditorRendererDefinition, CronEditorRenderer);
+export const cronEditorRendererBinding: RendererBinding = bindComponent(
+  cronEditorRendererDefinition,
+  CronEditorRenderer,
+);

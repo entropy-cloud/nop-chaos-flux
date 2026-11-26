@@ -6,7 +6,7 @@ export const PRESERVE_LITERAL_MARKER = '__nopPreserveLiteral';
 
 /**
  * Phase 2 contract tests: the propContracts.shape pipeline fully takes over
- * region extraction (params/isolate via SchemaFieldRule carrier), literal
+ * region extraction (params/isolate via SlotRule carrier), literal
  * envelope, and compiledKey semantics — matching the legacy deepFields
  * normalize output exactly (对照语义). The unified pipeline is now the only
  * nested-handling entry point.
@@ -22,17 +22,35 @@ export function compileFixture(
     {
       type: 'text',
       displayName: 'Text',
-      fields: [{ key: 'text', kind: 'prop' }],
+      slots: {
+        text: {
+          key: 'text',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     },
     {
       type: 'button',
       displayName: 'Button',
-      fields: [{ key: 'label', kind: 'prop' }],
+      genericSlots: {
+        label: {
+          key: 'label',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     },
     {
       type: 'form',
       displayName: 'Form',
-      fields: [{ key: 'submitAction', kind: 'prop' }],
+      slots: {
+        submitAction: {
+          key: 'submitAction',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+      },
     },
     ...extraRenderers,
   ]);

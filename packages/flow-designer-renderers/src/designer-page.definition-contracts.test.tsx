@@ -30,8 +30,8 @@ describe('flowDesignerRendererDefinitions', () => {
 
     expect(canvasBinding?.component).toBeTruthy();
     expect(paletteBinding?.component).toBeTruthy();
-    expect(canvasBinding?.definition.fields).toEqual([]);
-    expect(paletteBinding?.definition.fields).toEqual([]);
+    expect(canvasBinding?.definition.slots ?? {}).toEqual({});
+    expect(paletteBinding?.definition.slots ?? {}).toEqual({});
     expect(canvasBinding?.component.name).toBe('DesignerCanvasRenderer');
     expect(paletteBinding?.component.name).toBe('DesignerPaletteRenderer');
   });

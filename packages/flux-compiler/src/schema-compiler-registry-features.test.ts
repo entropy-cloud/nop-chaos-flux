@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  RendererDefinition,
-  RendererFieldContract,
-} from '@nop-chaos/flux-core';
-import {
-  importHostRenderer,
-  createTestCompiler,
-} from './schema-compiler-registry-fixtures.js';
+import type { RendererDefinition, SlotContractPair } from '@nop-chaos/flux-core';
+import { importHostRenderer, createTestCompiler } from './schema-compiler-registry-fixtures.js';
 
-const tableColumnsContract: RendererFieldContract = {
+const tableColumnsContract: SlotContractPair = {
   shape: {
     kind: 'array',
     item: {
@@ -35,10 +29,12 @@ const tableColumnsContract: RendererFieldContract = {
       },
     },
   },
-  displayName: 'Columns',
+  authoring: {
+    displayName: 'Columns',
+  },
 };
 
-const variantFieldVariantsContract: RendererFieldContract = {
+const variantFieldVariantsContract: SlotContractPair = {
   shape: {
     kind: 'array',
     item: {
@@ -49,7 +45,9 @@ const variantFieldVariantsContract: RendererFieldContract = {
       },
     },
   },
-  displayName: 'Variants',
+  authoring: {
+    displayName: 'Variants',
+  },
 };
 
 describe('createSchemaCompiler', () => {
@@ -73,9 +71,13 @@ describe('createSchemaCompiler', () => {
   it('extracts table operation buttons into compiled regions', () => {
     const tableRenderer: RendererDefinition = {
       type: 'table',
-      fields: [
-        { key: 'columns', kind: 'prop', contract: tableColumnsContract },
-      ],
+      slots: {
+        columns: {
+          key: 'columns',
+          kind: 'prop',
+          ...tableColumnsContract,
+        },
+      },
     };
     const buttonRenderer: RendererDefinition = {
       type: 'button',
@@ -102,9 +104,13 @@ describe('createSchemaCompiler', () => {
   it('extracts table column label fragments into compiled regions', () => {
     const tableRenderer: RendererDefinition = {
       type: 'table',
-      fields: [
-        { key: 'columns', kind: 'prop', contract: tableColumnsContract },
-      ],
+      slots: {
+        columns: {
+          key: 'columns',
+          kind: 'prop',
+          ...tableColumnsContract,
+        },
+      },
     };
     const textRendererLocal: RendererDefinition = {
       type: 'text',
@@ -130,9 +136,13 @@ describe('createSchemaCompiler', () => {
   it('extracts table column cell fragments into compiled regions', () => {
     const tableRenderer: RendererDefinition = {
       type: 'table',
-      fields: [
-        { key: 'columns', kind: 'prop', contract: tableColumnsContract },
-      ],
+      slots: {
+        columns: {
+          key: 'columns',
+          kind: 'prop',
+          ...tableColumnsContract,
+        },
+      },
     };
     const textRendererLocal: RendererDefinition = {
       type: 'text',
@@ -159,9 +169,13 @@ describe('createSchemaCompiler', () => {
   it('extracts deep-field nested regions without requiring a custom normalizer', () => {
     const variantFieldRenderer: RendererDefinition = {
       type: 'variant-field',
-      fields: [
-        { key: 'variants', kind: 'prop', contract: variantFieldVariantsContract },
-      ],
+      slots: {
+        variants: {
+          key: 'variants',
+          kind: 'prop',
+          ...variantFieldVariantsContract,
+        },
+      },
     };
     const textRendererLocal: RendererDefinition = {
       type: 'text',
@@ -191,10 +205,19 @@ describe('createSchemaCompiler', () => {
   it('treats table empty as a plain prop or compiled region based on field metadata', () => {
     const tableRenderer: RendererDefinition = {
       type: 'table',
-      fields: [
-        { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-        { key: 'columns', kind: 'prop', contract: tableColumnsContract },
-      ],
+      slots: {
+        empty: {
+          key: 'empty',
+          kind: 'region',
+          regionKey: 'empty',
+          valueFallback: true,
+        },
+        columns: {
+          key: 'columns',
+          kind: 'prop',
+          ...tableColumnsContract,
+        },
+      },
     };
     const textRendererLocal: RendererDefinition = {
       type: 'text',

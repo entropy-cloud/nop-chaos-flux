@@ -242,12 +242,11 @@ export function buildDesignerHostProjection(input: { snapshot: DesignerSnapshot 
     source: e.source,
     target: e.target,
     sourcePort: e.sourcePort,
-    taskflowEdgeKind: (e.data?.taskflowEdgeKind as string | undefined),
+    taskflowEdgeKind: e.data?.taskflowEdgeKind as string | undefined,
   }));
 
   const activeNodeId = snapshot.selection.activeNodeId;
-  const activeNode =
-    activeNodeId && !virtualIds.has(activeNodeId) ? snapshot.activeNode : null;
+  const activeNode = activeNodeId && !virtualIds.has(activeNodeId) ? snapshot.activeNode : null;
   const activeEdgeId = snapshot.selection.activeEdgeId;
   const activeEdge =
     activeEdgeId && !virtualIds.has(activeEdgeId) && snapshot.activeEdge

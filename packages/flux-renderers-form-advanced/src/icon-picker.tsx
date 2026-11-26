@@ -3,15 +3,27 @@ import type {
   BaseSchema,
   RendererComponentProps,
   RendererDefinition,
+  Slot,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
 import { getIn } from '@nop-chaos/flux-core';
-import { useCurrentForm, useCurrentFormState, useRenderScope, useScopeSelector, bindComponent } from '@nop-chaos/flux-react';
+import {
+  useCurrentForm,
+  useCurrentFormState,
+  useRenderScope,
+  useScopeSelector,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn, Input, Popover, PopoverContent, PopoverTrigger } from '@nop-chaos/ui';
 import { icons, SearchIcon, XIcon } from 'lucide-react';
-import { formFieldRules, useFieldPresentation, useDefaultValuePush } from '@nop-chaos/flux-renderers-form';
+import {
+  formFieldSlots,
+  formFieldGenericSlots,
+  useFieldPresentation,
+  useDefaultValuePush,
+} from '@nop-chaos/flux-renderers-form';
 import { normalizeIconName, resolveLucideIcon } from '@nop-chaos/ui';
 
 export interface IconPickerSchema extends BaseSchema {
@@ -55,7 +67,9 @@ export function IconPickerRenderer(props: RendererComponentProps<IconPickerSchem
   const name = typeof schemaProps.name === 'string' ? schemaProps.name : '';
   const hasName = name.length > 0;
   const placeholder =
-    typeof schemaProps.placeholder === 'string' ? schemaProps.placeholder : t('flux.form.selectIcon');
+    typeof schemaProps.placeholder === 'string'
+      ? schemaProps.placeholder
+      : t('flux.form.selectIcon');
   const searchable = schemaProps.searchable !== false;
   const clearable = schemaProps.clearable !== false;
 
@@ -73,7 +87,11 @@ export function IconPickerRenderer(props: RendererComponentProps<IconPickerSchem
   const scopeValue = useScopeSelector(
     (scopeData) => (currentForm || !hasName ? undefined : getIn(scopeData, name)),
     Object.is,
-    { enabled: Boolean(!currentForm && hasName), fallback: undefined, paths: hasName ? [name] : undefined },
+    {
+      enabled: Boolean(!currentForm && hasName),
+      fallback: undefined,
+      paths: hasName ? [name] : undefined,
+    },
   );
   const rawFieldValue = currentForm ? formValue : scopeValue;
   const currentValue = typeof rawFieldValue === 'string' ? rawFieldValue : undefined;
@@ -290,12 +308,7 @@ export function IconPickerRenderer(props: RendererComponentProps<IconPickerSchem
         </Button>
       )}
 
-      <input
-        type="hidden"
-        data-testid="icon-picker-value"
-        value={currentValue ?? ''}
-        readOnly
-      />
+      <input type="hidden" data-testid="icon-picker-value" value={currentValue ?? ''} readOnly />
     </div>
   );
 }
@@ -305,18 +318,39 @@ export const iconPickerRendererDefinition: RendererDefinition = {
   displayName: 'Icon Picker',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
+
   wrap: true,
-  fields: [
-    { key: 'name', kind: 'prop' },
-    ...formFieldRules,
-    { key: 'placeholder', kind: 'prop' },
-    { key: 'searchable', kind: 'prop', valueType: 'boolean' },
-    { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-    { key: 'disabled', kind: 'prop' },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'defaultValue', kind: 'prop' },
-  ],
+  slots: {
+    ...formFieldSlots,
+    placeholder: {
+      key: 'placeholder',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    searchable: {
+      key: 'searchable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    clearable: {
+      key: 'clearable',
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    },
+    defaultValue: {
+      key: 'defaultValue',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+    disabled: {
+      key: 'disabled',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+  },
   validation: {
     kind: 'field',
     valueKind: 'scalar',
@@ -327,4 +361,7 @@ export const iconPickerRendererDefinition: RendererDefinition = {
   frameRootTag: 'div',
 };
 
-export const iconPickerRendererBinding: RendererBinding = bindComponent(iconPickerRendererDefinition, IconPickerRenderer);
+export const iconPickerRendererBinding: RendererBinding = bindComponent(
+  iconPickerRendererDefinition,
+  IconPickerRenderer,
+);

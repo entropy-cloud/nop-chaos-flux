@@ -1,3 +1,4 @@
+import { resolveDefinitionSlots } from '@nop-chaos/flux-core';
 import { resolveRendererEventContracts } from '@nop-chaos/flux-core';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -50,7 +51,7 @@ describe('command-palette definition contracts', () => {
     };
     expect(Object.keys(onCommandPayload.fields)).toEqual(['id', 'item', 'groupId']);
 
-    const fieldKeys = definition?.fields?.map((f) => f.key);
+    const fieldKeys = resolveDefinitionSlots(definition ?? { type: 'command-palette' }).map((f) => f.key);
     for (const key of [
       'items',
       'groups',
@@ -72,7 +73,7 @@ describe('command-palette definition contracts', () => {
     ]) {
       expect(fieldKeys).toContain(key);
     }
-    const sourceRule = definition?.fields?.find((f) => f.key === 'source');
+    const sourceRule = resolveDefinitionSlots(definition ?? { type: 'command-palette' }).find((f) => f.key === 'source');
     expect(sourceRule && 'allowSource' in sourceRule ? sourceRule.allowSource : undefined).toBe(
       true,
     );

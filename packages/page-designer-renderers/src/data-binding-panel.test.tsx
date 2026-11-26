@@ -17,13 +17,23 @@ function def(partial: Partial<RendererDefinition> & { type: string }): RendererD
 }
 
 const STRING_PROP_DEFINITION = def({
-    unknownPropPolicy: 'closed',
+  unknownPropPolicy: 'closed',
   type: 'widget',
 
-  fields: [
-    { key: 'value', kind: 'prop', contract: { shape: { kind: 'string' }, displayName: 'Value' } },
-    { key: 'count', kind: 'prop', contract: { shape: { kind: 'number' }, displayName: 'Count' } },
-    ],
+  slots: {
+    value: {
+      key: 'value',
+      kind: 'prop',
+      shape: { kind: 'string' },
+      authoring: { displayName: 'Value' },
+    },
+    count: {
+      key: 'count',
+      kind: 'prop',
+      shape: { kind: 'number' },
+      authoring: { displayName: 'Count' },
+    },
+  },
 });
 
 function boundNode(extra: Record<string, unknown> = {}) {
@@ -33,7 +43,12 @@ function boundNode(extra: Record<string, unknown> = {}) {
 describe('DataBindingPanel', () => {
   it('renders empty state without a node', () => {
     const view = render(
-      <DataBindingPanel node={null} definition={undefined} dataSourceNames={[]} onUpdateProps={vi.fn()} />,
+      <DataBindingPanel
+        node={null}
+        definition={undefined}
+        dataSourceNames={[]}
+        onUpdateProps={vi.fn()}
+      />,
     );
     expect(view.getByTestId('page-designer-data-empty')).toBeTruthy();
   });
@@ -56,7 +71,9 @@ describe('DataBindingPanel', () => {
     fireEvent.change(source, { target: { value: 'users' } });
     fireEvent.change(field, { target: { value: 'name' } });
     expect(onUpdateProps).toHaveBeenLastCalledWith({ value: '${users.name}' }, 'transient');
-    expect((view.getByTestId('page-designer-binding-preview') as HTMLElement).textContent).toBe('${users.name}');
+    expect((view.getByTestId('page-designer-binding-preview') as HTMLElement).textContent).toBe(
+      '${users.name}',
+    );
     fireEvent.blur(field);
     expect(onUpdateProps).toHaveBeenLastCalledWith({ value: '${users.name}' }, 'commit');
   });
@@ -122,12 +139,13 @@ describe('DataBindingPanel', () => {
 describe('DataSourceCatalog', () => {
   it('lists source names and shows the empty state', () => {
     const view = render(<DataSourceCatalog dataSourceNames={['users', 'profile']} />);
-    expect(view.getAllByTestId('page-designer-data-source-name').map((el) => el.textContent)).toEqual([
-      'users',
-      'profile',
-    ]);
+    expect(
+      view.getAllByTestId('page-designer-data-source-name').map((el) => el.textContent),
+    ).toEqual(['users', 'profile']);
     view.rerender(<DataSourceCatalog dataSourceNames={[]} />);
-    expect(view.getAllByTestId('page-designer-data-sources')[0].textContent).toContain('文档中暂无数据源节点');
+    expect(view.getAllByTestId('page-designer-data-sources')[0].textContent).toContain(
+      '文档中暂无数据源节点',
+    );
   });
 });
 
@@ -144,7 +162,9 @@ describe('string prop candidates', () => {
         onUpdateProps={onUpdateProps}
       />,
     );
-    const options = [...view.getByTestId('page-designer-binding-target-field').querySelectorAll('datalist option')];
+    const options = [
+      ...view.getByTestId('page-designer-binding-target-field').querySelectorAll('datalist option'),
+    ];
     expect(options.map((option) => option.getAttribute('value'))).toEqual(['value']);
     void registry;
   });
@@ -161,7 +181,12 @@ describe('string prop candidates', () => {
     ) as unknown as RendererDefinition;
     const onUpdateProps = vi.fn();
     const view = render(
-      <DataBindingPanel node={boundNode()} definition={hostile} dataSourceNames={[]} onUpdateProps={onUpdateProps} />,
+      <DataBindingPanel
+        node={boundNode()}
+        definition={hostile}
+        dataSourceNames={[]}
+        onUpdateProps={onUpdateProps}
+      />,
     );
     expect((view.getByLabelText('绑定目标属性') as HTMLInputElement).value).toBe('value');
   });

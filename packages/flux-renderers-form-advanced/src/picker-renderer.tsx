@@ -1,24 +1,40 @@
 import React from 'react';
 import type {
   ActionSchema,
-  BaseSchema,
   CompiledRuntimeValue,
   RendererComponentProps,
-  RendererDefinition,
-  ValidationRule,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
 import { getIn, isRecord } from '@nop-chaos/flux-core';
-import { useCurrentForm, useCurrentFormState, useCurrentValidationScope, useInputComponentHandle, useRenderScope, useRendererEnv, useSchemaProps, useScopeSelector, PickerRuntimeContext, bindComponent } from '@nop-chaos/flux-react';
+import {
+  useCurrentForm,
+  useCurrentFormState,
+  useCurrentValidationScope,
+  useInputComponentHandle,
+  useRenderScope,
+  useRendererEnv,
+  useSchemaProps,
+  useScopeSelector,
+  PickerRuntimeContext,
+  bindComponent,
+} from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn } from '@nop-chaos/ui';
 import { XIcon } from 'lucide-react';
 import type { PickerSchema } from './composite-field/composite-schemas.js';
 import { resolveSelectedLabel } from './option-normalize.js';
-import { formFieldRules, useFieldPresentation } from '@nop-chaos/flux-renderers-form';
+import {
+  useFieldPresentation,
+} from '@nop-chaos/flux-renderers-form';
 import { PICKER_ROWS_STATE_PATH, PICKER_SELECTION_STATE_PATH } from './picker-state.js';
-import { normalizeFieldValues, type PickerValue, extractRowsFromActionResult, mapSelectionRows, selectionToRowKeys } from './picker-helpers.js';
+import {
+  normalizeFieldValues,
+  type PickerValue,
+  extractRowsFromActionResult,
+  mapSelectionRows,
+  selectionToRowKeys,
+} from './picker-helpers.js';
 import { PickerDropdown } from './picker-dropdown.js';
 
 /**
@@ -45,8 +61,10 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   const name = String(schemaProps.name ?? '');
   const hasName = name.length > 0;
   const multiple = schemaProps.multiple === true;
-  const valueField = typeof schemaProps.valueField === 'string' ? schemaProps.valueField : undefined;
-  const labelField = typeof schemaProps.labelField === 'string' ? schemaProps.labelField : undefined;
+  const valueField =
+    typeof schemaProps.valueField === 'string' ? schemaProps.valueField : undefined;
+  const labelField =
+    typeof schemaProps.labelField === 'string' ? schemaProps.labelField : undefined;
   const itemClearable = schemaProps.itemClearable !== false;
   const joinValues = schemaProps.joinValues === true;
   const delimiter = schemaProps.delimiter ?? ',';
@@ -54,11 +72,16 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   const labelTplProgram = props.templateNode.structuralFields?.labelTpl as
     | CompiledRuntimeValue<string>
     | undefined;
-  const maxTagCount = typeof schemaProps.overflowConfig?.maxTagCount === 'number' ? schemaProps.overflowConfig.maxTagCount : undefined;
+  const maxTagCount =
+    typeof schemaProps.overflowConfig?.maxTagCount === 'number'
+      ? schemaProps.overflowConfig.maxTagCount
+      : undefined;
   const embed = schemaProps.embed === true;
   const pickerPopupConfig = schemaProps.pickerPopup;
   const hasPickerPopup = pickerPopupConfig !== undefined && pickerPopupConfig !== false;
-  const popupConfig = (hasPickerPopup && typeof pickerPopupConfig === 'object' ? pickerPopupConfig : {}) as {
+  const popupConfig = (
+    hasPickerPopup && typeof pickerPopupConfig === 'object' ? pickerPopupConfig : {}
+  ) as {
     type?: 'dialog' | 'drawer' | 'popover';
     title?: string;
     size?: 'xs' | 'sm' | 'default' | 'lg' | 'xl' | 'full';
@@ -96,7 +119,11 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   const scopeValue = useScopeSelector(
     (scopeData) => (currentForm || !hasName ? undefined : getIn(scopeData, name)),
     Object.is,
-    { enabled: Boolean(!currentForm && hasName), fallback: undefined, paths: hasName ? [name] : undefined },
+    {
+      enabled: Boolean(!currentForm && hasName),
+      fallback: undefined,
+      paths: hasName ? [name] : undefined,
+    },
   );
   const rawFieldValue = currentForm ? formValue : scopeValue;
 
@@ -158,7 +185,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       if (!row) continue;
       const rowScope = props.helpers.createScope({ row });
       try {
-        next[String(value)] = String(props.helpers.evaluateCompiled(labelTplProgram, rowScope) ?? '');
+        next[String(value)] = String(
+          props.helpers.evaluateCompiled(labelTplProgram, rowScope) ?? '',
+        );
       } finally {
         props.helpers.disposeScope(rowScope.id);
       }
@@ -197,7 +226,15 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       [],
       t('flux.picker.placeholder', { defaultValue: 'Not selected' }),
     );
-  }, [labelField, labelTplProgram, multiple, rawFieldValue, resolvedLabelCache, selectedValues, tplHtml]);
+  }, [
+    labelField,
+    labelTplProgram,
+    multiple,
+    rawFieldValue,
+    resolvedLabelCache,
+    selectedValues,
+    tplHtml,
+  ]);
 
   const writeValue = React.useCallback(
     (next: unknown) => {
@@ -222,10 +259,10 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       const rowScope = props.helpers.createScope({ row });
       let resolved: Record<string, unknown>;
       try {
-        resolved = props.helpers.evaluateCompiled(
-          autoFillProgram,
-          rowScope,
-        ) as Record<string, unknown>;
+        resolved = props.helpers.evaluateCompiled(autoFillProgram, rowScope) as Record<
+          string,
+          unknown
+        >;
       } finally {
         props.helpers.disposeScope(rowScope.id);
       }
@@ -277,7 +314,16 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       .catch(() => {
         labelResolveRequestedRef.current = null;
       });
-  }, [labelField, labelResolveAction, multiple, props.helpers, resolvedLabelCache, scope, selectedValues, valueField]);
+  }, [
+    labelField,
+    labelResolveAction,
+    multiple,
+    props.helpers,
+    resolvedLabelCache,
+    scope,
+    selectedValues,
+    valueField,
+  ]);
 
   // Seed the well-known publish variable with the current value on open so
   // publishing content initializes with the field's current selection.
@@ -290,7 +336,10 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
 
   const openDialog = React.useCallback(() => {
     if (!hasPickerPopup && !hasContentSchema) {
-      env?.notify?.('warning', t('flux.picker.configMissing', { defaultValue: 'Picker dialog is not configured' }));
+      env?.notify?.(
+        'warning',
+        t('flux.picker.configMissing', { defaultValue: 'Picker dialog is not configured' }),
+      );
       return;
     }
     setOpen(true);
@@ -300,7 +349,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     if (interactionDisabled) {
       return;
     }
-    writeValue(schemaProps.resetValue !== undefined ? schemaProps.resetValue : multiple ? [] : undefined);
+    writeValue(
+      schemaProps.resetValue !== undefined ? schemaProps.resetValue : multiple ? [] : undefined,
+    );
     void props.events.onPick?.();
   }, [interactionDisabled, multiple, props.events, schemaProps.resetValue, writeValue]);
 
@@ -330,7 +381,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       });
       pendingRowsRef.current = new Map();
     }
-    const rows = new Map<PickerValue, { label: string; row: Record<string, unknown> }>(selectionRows);
+    const rows = new Map<PickerValue, { label: string; row: Record<string, unknown> }>(
+      selectionRows,
+    );
     const nextValues: PickerValue[] = [];
 
     // Channel 1: pick-triggered accumulation (button-driven content).
@@ -347,7 +400,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
         nextValues.push(optionMatch.row[valueField ?? 'value'] as PickerValue);
         continue;
       }
-      const published = Array.from(publishedRowMap.entries()).find(([value]) => String(value) === key);
+      const published = Array.from(publishedRowMap.entries()).find(
+        ([value]) => String(value) === key,
+      );
       if (published) {
         nextValues.push(published[0]);
         rows.set(published[0], published[1]);
@@ -362,18 +417,31 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       setOpen(false);
       return;
     }
-    const firstSelected = finalValues.length > 0
-      ? rows.get(finalValues[0])?.row
-      : undefined;
+    const firstSelected = finalValues.length > 0 ? rows.get(finalValues[0])?.row : undefined;
     applyAutoFill(firstSelected);
     const baseValue = multiple ? finalValues : finalValues[0];
-    const writeVal = !extractValue && firstSelected
-      ? (multiple ? finalValues.map((v) => rows.get(v)?.row ?? v) : firstSelected)
-      : baseValue;
+    const writeVal =
+      !extractValue && firstSelected
+        ? multiple
+          ? finalValues.map((v) => rows.get(v)?.row ?? v)
+          : firstSelected
+        : baseValue;
     writeValue(joinValues && multiple ? (finalValues as PickerValue[]).join(delimiter) : writeVal);
     setOpen(false);
     void props.events.onPick?.();
-  }, [applyAutoFill, extractValue, joinValues, delimiter, labelField, multiple, props.events, scope, selectionRows, valueField, writeValue]);
+  }, [
+    applyAutoFill,
+    extractValue,
+    joinValues,
+    delimiter,
+    labelField,
+    multiple,
+    props.events,
+    scope,
+    selectionRows,
+    valueField,
+    writeValue,
+  ]);
 
   useInputComponentHandle({
     id: props.id,
@@ -410,7 +478,11 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
           ? [rawRows]
           : [];
       if (rowList.length > 0) {
-        const rowMap = mapSelectionRows({ rows: rowList, valueKey: valueField, labelKey: labelField });
+        const rowMap = mapSelectionRows({
+          rows: rowList,
+          valueKey: valueField,
+          labelKey: labelField,
+        });
         // Ref, not state: any PickerRenderer state update during the popup
         // content's fragment-scope pending window re-renders the subtree and
         // breaks region row bindings. Landed into state at Confirm time.
@@ -432,7 +504,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
           : [...pickedRef.current, value as PickerValue];
         return { ok: true, data: value };
       }
-      writeValue(extractValue ? value : rowList[0] ?? value);
+      writeValue(extractValue ? value : (rowList[0] ?? value));
       setOpen(false);
       void props.events.onPick?.();
       return { ok: true, data: value };
@@ -443,7 +515,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   const pickerRuntimeValue = React.useMemo(() => ({ pick: handlePick }), [handlePick]);
 
   const wrappedContent = contentNode ? (
-    <PickerRuntimeContext.Provider value={pickerRuntimeValue}>{contentNode}</PickerRuntimeContext.Provider>
+    <PickerRuntimeContext.Provider value={pickerRuntimeValue}>
+      {contentNode}
+    </PickerRuntimeContext.Provider>
   ) : null;
 
   // Labels for committed selected values (tags + labelTpl), resolved from the
@@ -452,7 +526,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     () =>
       selectedValues.map((value) => {
         const entry = selectionRows.get(value);
-        const label = resolvedLabelCache[String(value)] ?? (entry?.label ?? String(value));
+        const label = resolvedLabelCache[String(value)] ?? entry?.label ?? String(value);
         const row = entry?.row;
         const html = labelTplProgram ? (tplHtml[String(value)] ?? '') : '';
         return { value, label, row, html };
@@ -469,7 +543,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
 
   if (embed) {
     return (
-      <div className={cn('nop-picker nop-picker-embed', 'flex flex-col gap-2', props.meta.className)}>
+      <div
+        className={cn('nop-picker nop-picker-embed', 'flex flex-col gap-2', props.meta.className)}
+      >
         {wrappedContent}
       </div>
     );
@@ -488,7 +564,11 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <span className="truncate" data-testid="picker-selected-label" data-slot="picker-selected-label">
+        <span
+          className="truncate"
+          data-testid="picker-selected-label"
+          data-slot="picker-selected-label"
+        >
           {selectedLabel}
         </span>
       </Button>
@@ -506,14 +586,15 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       <input
         type="hidden"
         data-testid="picker-value"
-        value={JSON.stringify(multiple ? selectedValues : selectedValues[0] ?? '')}
+        value={JSON.stringify(multiple ? selectedValues : (selectedValues[0] ?? ''))}
         readOnly
       />
 
       {multiple && selectedValues.length > 0 && (
         <div className="flex flex-wrap items-center gap-1" data-slot="picker-tags">
-          {selectionLabels.slice(0, maxTagCount != null && maxTagCount >= 0 ? maxTagCount : undefined).map(
-            ({ value, label }) => (
+          {selectionLabels
+            .slice(0, maxTagCount != null && maxTagCount >= 0 ? maxTagCount : undefined)
+            .map(({ value, label }) => (
               <span
                 key={String(value)}
                 className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-xs"
@@ -543,8 +624,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
                   </button>
                 )}
               </span>
-            ),
-          )}
+            ))}
           {maxTagCount != null && maxTagCount >= 0 && selectionLabels.length > maxTagCount && (
             <span
               className="inline-flex items-center rounded bg-accent px-1.5 py-0.5 text-xs"
@@ -577,76 +657,8 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   );
 }
 
-export const pickerRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
-  
-  type: 'picker',
-  displayName: 'Picker',
-  category: 'Form Advanced',
-  sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
-  wrap: true,
-  componentCapabilityContracts: [
-    {
-      id: 'open',
-      displayName: 'Open',
-      description: 'Open the picker popup (registered via useInputComponentHandle).',
-    },
-    {
-      id: 'clear',
-      displayName: 'Clear',
-      description: 'Clear the committed picker value (registered via useInputComponentHandle).',
-    },
-  ],
-  fields: [
-    { key: 'name', kind: 'prop' },
-    ...formFieldRules,
-    { key: 'pickerSchema', kind: 'region', regionKey: 'pickerSchema' },
-    { key: 'pickerPopup', kind: 'prop' },
-    { key: 'valueField', kind: 'prop' },
-    { key: 'labelField', kind: 'prop' },
-    { key: 'labelTpl', kind: 'prop', lazyEval: true, params: ['row'] },
-    { key: 'delimiter', kind: 'prop' },
-    { key: 'overflowConfig', kind: 'prop' },
-    { key: 'itemClearable', kind: 'prop', valueType: 'boolean' },
-    { key: 'resetValue', kind: 'prop' },
-    { key: 'multiple', kind: 'prop', valueType: 'boolean' },
-    { key: 'clearable', kind: 'prop', valueType: 'boolean' },
-    { key: 'joinValues', kind: 'prop', valueType: 'boolean' },
-    { key: 'extractValue', kind: 'prop', valueType: 'boolean' },
-    { key: 'embed', kind: 'prop', valueType: 'boolean' },
-    {
-      key: 'labelResolveAction',
-      kind: 'prop',
-      contract: {
-        shape: { kind: 'schema-definition', fieldRules: {}, actionValue: true },
-        displayName: 'Label Resolve Action',
-        description:
-          'Action that resolves stored values into display labels (ActionSchema). Template-preserved.',
-      },
-    },
-    { key: 'autoFill', kind: 'prop', lazyEval: true, params: ['row'] },
-    { key: 'readOnly', kind: 'prop' },
-    { key: 'onPick', kind: 'event' },
-    { key: 'onItemClick', kind: 'event' },
-  ],
-  validation: {
-    kind: 'field',
-    valueKind: 'array',
-    getFieldPath(schema: BaseSchema) {
-      return typeof schema.name === 'string' ? schema.name : undefined;
-    },
-    collectRules(schema: BaseSchema) {
-      const rules: ValidationRule[] = [];
-      if (schema.required === true || schema.required === 'true') {
-        rules.push({
-          kind: 'required',
-          message: `${schema.label ?? schema.name ?? 'Field'} is required`,
-        });
-      }
-      return rules;
-    },
-  },
-  frameRootTag: 'div',
-};
-
-export const pickerRendererBinding: RendererBinding = bindComponent(pickerRendererDefinition, PickerRenderer);
+import { pickerRendererDefinition } from './picker-renderer-definition.js';
+export const pickerRendererBinding: RendererBinding = bindComponent(
+  pickerRendererDefinition,
+  PickerRenderer,
+);

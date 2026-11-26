@@ -5,7 +5,7 @@
  * 源码视图：导出投影展示（无 xui:sid，INV-E）、rt-unknown-type / 非法 JSON 错误标注。
  */
 
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { createRendererRegistry, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { resolveRendererAuthoringContract } from '@nop-chaos/flux-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -29,7 +29,13 @@ function buildRegistry() {
     def({
       type: 'page',
       defaultSchema: { type: 'page', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
   );
   registry.register(
@@ -37,7 +43,13 @@ function buildRegistry() {
       type: 'opaque-widget',
       rendererClass: 'domain-host-renderer',
       defaultSchema: { type: 'opaque-widget', body: [] },
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     }),
   );
   registry.register(def({ type: 'text', defaultSchema: { type: 'text' } }));
@@ -67,8 +79,8 @@ describe('StructureTree', () => {
       createSeededRandom(13),
     );
     render(<StructureTree document={doc} registry={registry} selection={[]} onSelect={vi.fn()} />);
-    const labels = [...document.querySelectorAll('[data-tree-node-type]')].map(
-      (row) => row.getAttribute('data-tree-node-type'),
+    const labels = [...document.querySelectorAll('[data-tree-node-type]')].map((row) =>
+      row.getAttribute('data-tree-node-type'),
     );
     expect(labels).toEqual(['page', 'opaque-widget']);
   });
@@ -80,7 +92,9 @@ describe('StructureTree', () => {
       createSeededRandom(14),
     );
     const pageSid = (doc as Record<string, unknown>)['xui:sid'] as string;
-    render(<StructureTree document={doc} registry={registry} selection={[pageSid]} onSelect={vi.fn()} />);
+    render(
+      <StructureTree document={doc} registry={registry} selection={[pageSid]} onSelect={vi.fn()} />,
+    );
     const selected = document.querySelector(`[data-testid="page-designer-tree-node-${pageSid}"]`);
     expect(selected?.className).toContain('bg-');
   });
@@ -109,7 +123,9 @@ describe('JsonSourceView', () => {
   });
 
   it('annotates unknown-type rejection (rt-unknown-type path)', () => {
-    const onImport = vi.fn().mockReturnValue({ ok: false, error: 'unknown-type' } as DesignerCommandResult);
+    const onImport = vi
+      .fn()
+      .mockReturnValue({ ok: false, error: 'unknown-type' } as DesignerCommandResult);
     render(<JsonSourceView exportedJson="{}" onImport={onImport} />);
     fireEvent.click(screen.getByTestId('page-designer-import-json'));
     const message = screen.getByTestId('page-designer-source-message');
@@ -126,7 +142,9 @@ describe('JsonSourceView', () => {
   });
 
   it('reports generic rejection for other error codes', () => {
-    const onImport = vi.fn().mockReturnValue({ ok: false, error: 'empty-change' } as DesignerCommandResult);
+    const onImport = vi
+      .fn()
+      .mockReturnValue({ ok: false, error: 'empty-change' } as DesignerCommandResult);
     render(<JsonSourceView exportedJson="{}" onImport={onImport} />);
     fireEvent.click(screen.getByTestId('page-designer-import-json'));
     const message = screen.getByTestId('page-designer-source-message');
@@ -138,16 +156,30 @@ describe('JsonSourceView', () => {
     const registry = createRendererRegistry();
     registry.register(
       def({
-    unknownPropPolicy: 'closed',
+        unknownPropPolicy: 'closed',
         type: 'page',
         defaultSchema: { type: 'page', body: [] },
-        fields: [{ key: 'body', kind: 'region', regionKey: 'body' },
-        { key: 'breadcrumb', kind: 'prop', contract: { shape: { kind: 'array', item: { kind: 'unknown' } }, displayName: 'Breadcrumb' } },
-        {
-          key: 'onClick',
-          kind: 'event',
-          contract: { displayName: 'Click', description: 'Root activated.' },
-        }],
+        slots: {
+          body: {
+            key: 'body',
+            kind: 'region',
+            regionKey: 'body',
+          },
+          breadcrumb: {
+            key: 'breadcrumb',
+            kind: 'prop',
+            shape: { kind: 'array', item: { kind: 'unknown' } },
+            authoring: { displayName: 'Breadcrumb' },
+          },
+          onClick: {
+            key: 'onClick',
+            kind: 'event',
+            authoring: {
+              displayName: 'Click',
+              description: 'Root activated.',
+            },
+          },
+        },
       }),
     );
     const definition = registry.get('page')!;
@@ -158,8 +190,10 @@ describe('JsonSourceView', () => {
   });
 });
 
-function buildInspectorPanelSchema(definition: ReturnType<ReturnType<typeof createRendererRegistry>['get']>) {
+function buildInspectorPanelSchema(
+  definition: ReturnType<ReturnType<typeof createRendererRegistry>['get']>,
+) {
   return buildInspectorSchema(resolveRendererAuthoringContract(definition!), {
-    fieldRules: definition!.fields,
+    fieldRules: resolveExplicitFieldRules(definition!),
   });
 }

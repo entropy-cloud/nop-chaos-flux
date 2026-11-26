@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { HostCapabilityProjectionManifest, RendererDefinition, RendererPlugin } from '@nop-chaos/flux-core';
+import type {
+  HostCapabilityProjectionManifest,
+  RendererDefinition,
+  RendererPlugin,
+} from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler, validateSchema } from './index.js';
@@ -22,7 +26,10 @@ describe('compile and validate integration', () => {
       },
     };
     const compilerWithPlugins = createSchemaCompiler({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(textRenderer, () => null)]),
+      ),
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
       plugins: [plugin],
     });
@@ -95,7 +102,13 @@ describe('compile and validate integration', () => {
     };
     const renderer: RendererDefinition = {
       type: 'designer-host',
-      fields: [{ key: 'toolbar', kind: 'region', regionKey: 'toolbar' }],
+      slots: {
+        toolbar: {
+          key: 'toolbar',
+          kind: 'region',
+          regionKey: 'toolbar',
+        },
+      },
       hostContract: {
         family: 'designer',
         defaultVersion: '1.0',
@@ -107,7 +120,13 @@ describe('compile and validate integration', () => {
     };
     const childRenderer: RendererDefinition = {
       type: 'child-host',
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
       hostContract: {
         family: 'designer',
         defaultVersion: '2.0',
@@ -147,7 +166,13 @@ describe('compile and validate integration', () => {
   it('throws on maximum nesting depth exceeded', () => {
     const renderer: RendererDefinition = {
       type: 'container',
-      fields: [{ key: 'body', kind: 'region', regionKey: 'body' }],
+      slots: {
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
 
@@ -246,7 +271,15 @@ describe('compile and validate integration', () => {
   });
 
   it('validates missing ajax args payloads', () => {
-    const renderer: RendererDefinition = { type: 'button', fields: [{ key: 'onClick', kind: 'event' }] };
+    const renderer: RendererDefinition = {
+      type: 'button',
+      slots: {
+        onClick: {
+          key: 'onClick',
+          kind: 'event',
+        },
+      },
+    };
     const compiler = makeCompiler([renderer]);
 
     expect(compiler.validate?.({ type: 'button', onClick: { action: 'ajax' } } as any)).toEqual(
@@ -325,15 +358,25 @@ describe('compile and validate integration', () => {
 
   it('validates data-source with action args containing api', () => {
     const renderer: RendererDefinition = {
-    unknownPropPolicy: 'closed',
+      unknownPropPolicy: 'closed',
       type: 'data-source',
       compilation: {
         artifacts: ['data-source'],
       },
-      fields: [
-        { key: 'action', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'action' } },
-        { key: 'args', kind: 'prop', contract: { shape: { kind: 'unknown' }, displayName: 'args' } },
-      ],
+      slots: {
+        action: {
+          key: 'action',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'action' },
+        },
+        args: {
+          key: 'args',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: { displayName: 'args' },
+        },
+      },
     };
     const compiler = makeCompiler([renderer]);
 

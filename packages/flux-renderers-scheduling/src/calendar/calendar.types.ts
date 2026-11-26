@@ -1,4 +1,10 @@
-import type { BaseSchema, SchemaInput, SchemaObject, ActionSchema, OwnershipMode } from '@nop-chaos/flux-core';
+import type {
+  BaseSchema,
+  SchemaInput,
+  SchemaObject,
+  ActionSchema,
+  OwnershipMode,
+} from '@nop-chaos/flux-core';
 
 export interface CalendarDateRange {
   start: Date;
@@ -94,6 +100,9 @@ export interface CalendarResource extends SchemaObject {
 }
 
 export interface CalendarSchema extends BaseSchema {
+  /** Declared slot (interface completion M1b Phase 2). */
+  locale?: string;
+
   type: 'calendar';
   view?: CalendarView;
   /**

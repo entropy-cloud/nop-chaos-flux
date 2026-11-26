@@ -1,11 +1,11 @@
-import type { ValueShape, RendererDefinition } from '@nop-chaos/flux-core';
-import { createLazyRendererComponent , bindComponent} from '@nop-chaos/flux-react';
+import type { ValueShape, RendererDefinition, Slot } from '@nop-chaos/flux-core';
+import { createLazyRendererComponent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { EChartsSchema } from './echarts-schemas.js';
 import { validateEChartsSchema } from './echarts-schema-validation.js';
 
-export const LazyEChartsRenderer = createLazyRendererComponent<EChartsSchema>(
-  () => import('./echarts-renderer.js').then((m) => m.EChartsRenderer),
+export const LazyEChartsRenderer = createLazyRendererComponent<EChartsSchema>(() =>
+  import('./echarts-renderer.js').then((m) => m.EChartsRenderer),
 );
 
 const ECHARTS_RENDERER_SHAPE: ValueShape = {
@@ -74,19 +74,29 @@ const ECHARTS_EVENT_CONTRACTS = {
  * `ECHARTS_EVENT_CONTRACTS`, referenced from the `fields` entries below so the
  * declarations stay single-source.
  */
-const ECHARTS_EVENT_FIELDS = Object.entries(ECHARTS_EVENT_CONTRACTS).map(([key, contract]) => ({
-  key,
-  kind: 'event' as const,
-  contract,
-}));
+const ECHARTS_EVENT_SLOTS: Record<string, Slot> = Object.fromEntries(
+  Object.entries(ECHARTS_EVENT_CONTRACTS).map(([key, contract]) => [
+    key,
+    {
+      key,
+      kind: 'event',
+      payload: contract.payload,
+      authoring: {
+        displayName: contract.displayName,
+        description: contract.description,
+      },
+    },
+  ]),
+);
 
-export const echartsRendererDefinition: RendererDefinition = {unknownPropPolicy: 'closed',
-  
+export const echartsRendererDefinition: RendererDefinition = {
+  unknownPropPolicy: 'closed',
+
   type: 'echarts',
   displayName: 'ECharts',
   category: 'data',
   sourcePackage: '@nop-chaos/flux-renderers-data',
-    schemaValidator: validateEChartsSchema,
+  schemaValidator: validateEChartsSchema,
   componentCapabilityContracts: [
     {
       id: 'resize',
@@ -94,73 +104,96 @@ export const echartsRendererDefinition: RendererDefinition = {unknownPropPolicy:
       description: 'Request the current echarts instance to recompute its layout.',
     },
   ],
-  fields: [
-    { key: 'option', kind: 'prop' },
-    { key: 'dataset', kind: 'prop' },
-    {
+  slots: {
+    ...ECHARTS_EVENT_SLOTS,
+    option: {
+      key: 'option',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    dataset: {
+      key: 'dataset',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    renderer: {
       key: 'renderer',
       kind: 'prop',
-      contract: {
+      shape: ECHARTS_RENDERER_SHAPE,
+      authoring: {
         displayName: 'Renderer',
-        shape: ECHARTS_RENDERER_SHAPE,
         editorType: 'select',
         defaultValue: 'canvas',
       },
     },
-    { key: 'initOptions', kind: 'prop' },
-    { key: 'theme', kind: 'prop' },
-    {
+    initOptions: {
+      key: 'initOptions',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    theme: {
+      key: 'theme',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    notMerge: {
       key: 'notMerge',
       kind: 'prop',
-      valueType: 'boolean',
-      contract: {
+      shape: { kind: 'boolean' },
+      authoring: {
         displayName: 'Not Merge',
-        shape: { kind: 'boolean' },
         editorType: 'switch',
       },
     },
-    {
+    lazyUpdate: {
       key: 'lazyUpdate',
       kind: 'prop',
-      valueType: 'boolean',
-      contract: {
+      shape: { kind: 'boolean' },
+      authoring: {
         displayName: 'Lazy Update',
-        shape: { kind: 'boolean' },
         editorType: 'switch',
       },
     },
-    {
+    height: {
       key: 'height',
       kind: 'prop',
-      contract: {
+      shape: ECHARTS_HEIGHT_SHAPE,
+      authoring: {
         displayName: 'Height',
-        shape: ECHARTS_HEIGHT_SHAPE,
         editorType: 'expression',
       },
     },
-    { key: 'componentId', kind: 'prop' },
-    // events 保持 raw schema（ignored = 跳过编译期深求值）：args 里的 `${event.*}`
-    // 模板必须在 dispatch 期结合 normalized event 求值（对齐 button onClick 语义），
-    // 渲染期求值会在 event 不存在时抛错。
-    { key: 'events', kind: 'raw' },
-    { key: 'map', kind: 'prop' },
-    { key: 'empty', kind: 'region', valueFallback: true, regionKey: 'empty' },
-    {
-      key: 'events',
+    componentId: {
+      key: 'componentId',
       kind: 'prop',
-      contract: {
+      shape: { kind: 'unknown' },
+    },
+    events: {
+      key: 'events',
+      kind: 'raw',
+      shape: { kind: 'object', fields: {} },
+      authoring: {
         displayName: 'Events',
-        shape: { kind: 'object', fields: {} },
         description:
           'ECharts event bindings keyed by flux on* names (onClick, onDataZoom, onLegendSelectChanged, ...); values are action schemas dispatched with the normalized echarts event params.',
         editorType: 'object',
       },
     },
-    // RM-5 (plan 607): event contracts moved from the former `eventContracts`
-    // record into `fields` entries (same shared contract objects, appended at
-    // the tail of the fields list).
-    ...ECHARTS_EVENT_FIELDS,
-  ],
+    map: {
+      key: 'map',
+      kind: 'prop',
+      shape: { kind: 'unknown' },
+    },
+    empty: {
+      key: 'empty',
+      kind: 'region',
+      regionKey: 'empty',
+      valueFallback: true,
+    },
+  } satisfies Record<string, Slot>,
 };
 
-export const echartsRendererBinding: RendererBinding = bindComponent(echartsRendererDefinition, LazyEChartsRenderer);
+export const echartsRendererBinding: RendererBinding = bindComponent(
+  echartsRendererDefinition,
+  LazyEChartsRenderer,
+);

@@ -1,4 +1,10 @@
-import type { BaseSchema, SchemaInput, SchemaObject, SchemaValue } from '@nop-chaos/flux-core';
+import type {
+  ActionSchema,
+  BaseSchema,
+  SchemaInput,
+  SchemaObject,
+  SchemaValue,
+} from '@nop-chaos/flux-core';
 
 export type PivotDimension = string | PivotDimensionSchema;
 
@@ -10,7 +16,11 @@ export interface PivotDimensionSchema extends SchemaObject {
   width?: number | string;
 }
 
-import type { PivotAggregationType, PivotCellType, PivotCornerTitleOnDimension } from './pivot-vocabulary.js';
+import type {
+  PivotAggregationType,
+  PivotCellType,
+  PivotCornerTitleOnDimension,
+} from './pivot-vocabulary.js';
 
 export type { PivotAggregationType } from './pivot-vocabulary.js';
 
@@ -38,16 +48,7 @@ export interface PivotSortRuleSchema extends SchemaObject {
   sortType?: PivotSortType;
 }
 
-export type PivotFilterOperator =
-  | '='
-  | '!='
-  | '>'
-  | '>='
-  | '<'
-  | '<='
-  | 'IN'
-  | 'NOT_IN'
-  | 'LIKE';
+export type PivotFilterOperator = '=' | '!=' | '>' | '>=' | '<' | '<=' | 'IN' | 'NOT_IN' | 'LIKE';
 
 export interface PivotFilterRuleSchema extends SchemaObject {
   field: string;
@@ -86,4 +87,10 @@ export interface PivotTableSchema extends BaseSchema {
   empty?: SchemaInput | string;
   /** VTable theme 覆盖（映射层产出后按 key 覆盖）。 */
   theme?: Record<string, SchemaValue>;
+  /** Declared event slots (interface completion M1b Phase 2). */
+  onCellClick?: ActionSchema | ActionSchema[];
+  onSelectionChange?: ActionSchema | ActionSchema[];
+  onSort?: ActionSchema | ActionSchema[];
+  onDrill?: ActionSchema | ActionSchema[];
+  onCellEdit?: ActionSchema | ActionSchema[];
 }

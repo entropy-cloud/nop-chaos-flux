@@ -1,7 +1,12 @@
-import type { BaseSchema, RendererComponentProps, RendererDefinition } from '@nop-chaos/flux-core';
+import type {
+  BaseSchema,
+  RendererComponentProps,
+  RendererDefinition,
+  Slot,
+} from '@nop-chaos/flux-core';
 import { cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
-import { formFieldRules } from '@nop-chaos/flux-renderers-form';
+import { formFieldSlots, formFieldGenericSlots } from '@nop-chaos/flux-renderers-form';
 import { UploadFieldRenderer } from './upload-field.js';
 import { imageFieldRules, type UploadResultItem } from './upload-schemas.js';
 import type { ReactNode } from 'react';
@@ -23,8 +28,7 @@ function ImagePreview(props: { item: UploadResultItem; mode: 'thumbnail' | 'fill
 }
 
 export function InputImageRenderer(props: RendererComponentProps) {
-  const previewMode =
-    props.props.previewMode === 'fill' ? 'fill' : 'thumbnail';
+  const previewMode = props.props.previewMode === 'fill' ? 'fill' : 'thumbnail';
   const renderPreview = (item: UploadResultItem): ReactNode => (
     <ImagePreview item={item} mode={previewMode} />
   );
@@ -41,8 +45,14 @@ export const inputImageRendererDefinition: RendererDefinition = {
   displayName: 'Input Image',
   category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-  
-  fields: [...formFieldRules, ...imageFieldRules],
+
+  slots: {
+    ...formFieldSlots,
+    ...imageFieldRules,
+  } satisfies Record<string, Slot>,
+  genericSlots: {
+    ...formFieldGenericSlots,
+  },
   validation: {
     kind: 'field',
     valueKind: 'scalar',
@@ -68,4 +78,7 @@ export const inputImageRendererDefinition: RendererDefinition = {
   wrap: true,
 };
 
-export const inputImageRendererBinding: RendererBinding = bindComponent(inputImageRendererDefinition, InputImageRenderer);
+export const inputImageRendererBinding: RendererBinding = bindComponent(
+  inputImageRendererDefinition,
+  InputImageRenderer,
+);

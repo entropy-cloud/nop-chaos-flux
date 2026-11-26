@@ -47,9 +47,7 @@ describe('E0d drift fix — showIf (裁定: 实现)', () => {
     const input = ifInput();
     expect(input).not.toBeNull();
     fireEvent.change(input as HTMLElement, { target: { value: '${age > 18}' } });
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ if: '${age > 18}' }),
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ if: '${age > 18}' }));
   });
 
   it('RED→GREEN: value.if 已存在时，if 输入回显该值', () => {
@@ -74,7 +72,7 @@ describe('E0d drift fix — showIf (裁定: 实现)', () => {
 });
 
 describe('E0d drift fix — selectMode (裁定: 整体删字段)', () => {
-  it("RED→GREEN: types.ts 的 ConditionBuilderSchema 不再声明 selectMode 字段", () => {
+  it('RED→GREEN: types.ts 的 ConditionBuilderSchema 不再声明 selectMode 字段', () => {
     // 源码 grep：ConditionBuilderSchema 接口体内不应再出现 `selectMode` 属性声明。
     // 当前 RED：types.ts:152 仍声明 `selectMode?: 'list' | 'tree' | 'chained';`
     const source = readTypesTsSource();
@@ -91,7 +89,7 @@ describe('E0d drift fix — selectMode (裁定: 整体删字段)', () => {
     // selectMode 删除后，schema 仍可通过索引签名传入但 renderer 永不消费。
     renderGroup({
       showAndOr: true,
-      fields: testFields,
+      slots: testFields,
     } as never);
     // 现行 list 模式渲染组容器；selectMode 传任何值都不改变组渲染。
     expect(document.querySelector('[data-slot="condition-group"]')).not.toBeNull();
@@ -128,7 +126,7 @@ describe('E0d drift fix — formulas / formulaForIf (裁定: 进 types.ts, DESIG
   it('BASELINE (现绿/持续绿): formulas:{...} as any 不崩溃、不改变组渲染（DESIGN-ACK-NOT-IMPL 静默忽略）', () => {
     renderGroup({
       showAndOr: true,
-      fields: testFields,
+      slots: testFields,
       formulas: { enabled: true, formula: '${age}' } as never,
       formulaForIf: { enabled: true } as never,
     });

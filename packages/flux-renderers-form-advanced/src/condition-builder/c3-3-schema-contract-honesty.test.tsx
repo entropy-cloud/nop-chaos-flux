@@ -89,8 +89,7 @@ function parseInterfaceKeys(interfaceName: string): string[] {
 }
 
 function registeredDefinitionKeys(): string[] {
-  return (conditionBuilderRendererBinding.definition.fields ?? [])
-    .flatMap((field) => (field.key ? [field.key] : []));
+  return Object.keys(conditionBuilderRendererBinding.definition.slots ?? {});
 }
 
 describe('C3.3 condition-builder schema contract honesty (P1-3)', () => {
