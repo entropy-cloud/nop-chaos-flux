@@ -1,5 +1,5 @@
 import type { ActionScope } from './actions.js';
-import type { CompiledTemplate } from './node-identity.js';
+import type { CompiledSchema } from './node-identity.js';
 import type { InstanceFrame, NodeInstance, TemplateNode } from './node-identity.js';
 import type { ComponentHandleRegistryCore } from './component-handle-core.js';
 import type { SchemaInput, SchemaPath } from './schema.js';
@@ -38,7 +38,7 @@ export type RenderNodeInput =
   | SchemaInput
   | TemplateNode
   | readonly TemplateNode[]
-  | CompiledTemplate
+  | CompiledSchema
   | null
   | undefined;
 

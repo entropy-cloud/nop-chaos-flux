@@ -8,7 +8,8 @@ import {
   type RendererEnv,
   type RendererPlugin,
   type SchemaInput,
-  type CompiledTemplate,
+  type CompiledSchema,
+  type TemplateNode,
 } from '@nop-chaos/flux-core';
 import {
   buildNetworkSummary,
@@ -48,11 +49,20 @@ export function createDebuggerPlugin(store: NopDebuggerStore, enabled = true): R
       });
       return schema;
     },
-    afterCompile(template: CompiledTemplate) {
+    afterCompile(schema: CompiledSchema) {
       if (!enabled) {
-        return template;
+        return schema;
       }
-      const normalized = normalizeCompiledRoot(template.root);
+      const node = schema.node;
+      const roots: readonly TemplateNode[] =
+        node === null
+          ? []
+          : node.kind === 'render'
+            ? [node]
+            : node.kind === 'nodes'
+              ? node.children.filter((child): child is TemplateNode => child.kind === 'render')
+              : [];
+      const normalized = normalizeCompiledRoot(roots);
       store.append({
         kind: 'compile:end',
         group: 'compile',
@@ -63,7 +73,7 @@ export function createDebuggerPlugin(store: NopDebuggerStore, enabled = true): R
         rendererType: normalized.firstType,
         path: normalized.firstPath,
       });
-      return template;
+      return schema;
     },
     beforeAction(action, ctx) {
       if (!enabled) {
@@ -109,7 +119,12 @@ export function decorateDebuggerEnv(input: {
   store: NopDebuggerStore;
   redaction: NormalizedRedactionOptions;
   getStabilityTracker?: () => import('@nop-chaos/flux-core').StabilityTracker | undefined;
-  onApiFrame?: (frame: { requestKey: string; api: unknown; response: unknown; status: number }) => void;
+  onApiFrame?: (frame: {
+    requestKey: string;
+    api: unknown;
+    response: unknown;
+    status: number;
+  }) => void;
   requestState: Map<
     string,
     {
@@ -214,22 +229,19 @@ export function decorateDebuggerEnv(input: {
     }
   };
 
-  return decorateRendererEnv(
-    input.env,
-    {
-      fetcher: decoratedFetcher,
-      notify(next, level, message) {
-        input.store.append({
-          kind: 'notify',
-          group: 'notify',
-          level,
-          source: 'env.notify',
-          summary: `${level}: ${message}`,
-        });
-        next(level, message);
-      },
+  return decorateRendererEnv(input.env, {
+    fetcher: decoratedFetcher,
+    notify(next, level, message) {
+      input.store.append({
+        kind: 'notify',
+        group: 'notify',
+        level,
+        source: 'env.notify',
+        summary: `${level}: ${message}`,
+      });
+      next(level, message);
     },
-  );
+  });
 }
 
 export function appendActionErrorEvent(

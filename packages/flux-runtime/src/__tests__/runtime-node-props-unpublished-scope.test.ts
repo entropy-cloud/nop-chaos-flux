@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  extractCompiledRoots,
   createRendererRegistry,
   type NodeRuntimeState,
   type RuntimeValueState,
@@ -31,14 +32,17 @@ function createRuntimeStateFromTemplateNode(
 describe('resolveNodeProps — unpublished scope tolerance', () => {
   it('returns a reference-stable pending result instead of throwing when props hit an unpublished variable', () => {
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(textRenderer, () => null)]),
+      ),
       env,
       expressionCompiler,
     });
 
     const schema = { type: 'text', text: '${"共 " + (rawData.total ?? 0) + " 条"}' };
     const compiled = runtime.compile(schema);
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
     const state = runtime.schemaCompiler.compileNode(schema, {
       path: '$',
       renderer: runtime.registry.get('text')!,
@@ -73,7 +77,7 @@ describe('resolveNodeProps — unpublished scope tolerance', () => {
 
     const schema = { type: 'text', text: '${"共 " + (rawData.total ?? 0) + " 条"}' };
     const compiled = runtime.compile(schema);
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
     const state = runtime.schemaCompiler.compileNode(schema, {
       path: '$',
       renderer: runtime.registry.get('text')!,
@@ -95,7 +99,6 @@ describe('resolveNodeProps — unpublished scope tolerance', () => {
     }
   });
 
-
   it('tolerates unpublished variables in meta expressions (when/visible/className) with renderer defaults', () => {
     const runtime = createRendererRuntime({
       registry: createRendererRegistry([textRenderer]),
@@ -103,9 +106,14 @@ describe('resolveNodeProps — unpublished scope tolerance', () => {
       expressionCompiler,
     });
 
-    const schema = { type: 'text', text: 'x', visible: '${card.data.showBadge}', className: '${card.data.theme}' };
+    const schema = {
+      type: 'text',
+      text: 'x',
+      visible: '${card.data.showBadge}',
+      className: '${card.data.theme}',
+    };
     const compiled = runtime.compile(schema);
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
     const state = runtime.schemaCompiler.compileNode(schema, {
       path: '$',
       renderer: runtime.registry.get('text')!,
@@ -135,7 +143,7 @@ describe('resolveNodeProps — unpublished scope tolerance', () => {
 
     const schema = { type: 'text', text: '${broken()}' };
     const compiled = runtime.compile(schema);
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
     const state = runtime.schemaCompiler.compileNode(schema, {
       path: '$',
       renderer: runtime.registry.get('text')!,

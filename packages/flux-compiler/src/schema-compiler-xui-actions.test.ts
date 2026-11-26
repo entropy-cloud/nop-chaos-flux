@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './index.js';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
@@ -41,7 +41,7 @@ describe('xui:actions compilation', () => {
       },
       onClick: { action: 'save' },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(root.namedActionPlans).toBeDefined();
     expect(Object.keys(root.namedActionPlans!)).toEqual(['save']);
@@ -52,7 +52,7 @@ describe('xui:actions compilation', () => {
   it('leaves namedActionPlans undefined when xui:actions is absent', () => {
     const compiler = createCompiler(buttonRenderer);
     const compiled = compiler.compile({ type: 'button' });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(root.namedActionPlans).toBeUndefined();
   });
@@ -63,7 +63,7 @@ describe('xui:actions compilation', () => {
       type: 'button',
       'xui:actions': {},
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(root.namedActionPlans).toBeUndefined();
   });
@@ -77,7 +77,7 @@ describe('xui:actions compilation', () => {
         reset: { action: 'setValue', args: { path: 'form', value: {} } },
       },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(Object.keys(root.namedActionPlans!)).toEqual(['save', 'reset']);
   });
@@ -94,7 +94,7 @@ describe('xui:actions compilation', () => {
         },
       },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     const plan = root.namedActionPlans!.saveAndClose;
     expect(plan.nodes[0].action).toBe('ajax');
@@ -111,9 +111,15 @@ describe('xui:actions compilation', () => {
         save: { action: 'ajax', args: { url: '/save' } },
       },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
-    expect(root.propsProgram.value).toEqual({ type: 'button', label: 'Click' });
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value,
+    ).toEqual({ type: 'button', label: 'Click' });
     expect(root.namedActionPlans).toBeDefined();
   });
 
@@ -129,7 +135,7 @@ describe('xui:actions compilation', () => {
         onClick: { action: 'save' },
       },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(root.namedActionPlans).toBeDefined();
     expect(root.namedActionPlans!.save.nodes[0].action).toBe('ajax');
@@ -153,7 +159,7 @@ describe('xui:actions compilation', () => {
         onClick: { action: 'save' },
       },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     const childNode = root.regions.body.node as TemplateNode;
 
     expect(root.namedActionPlans!.save.nodes[0].source.args!.url).toBe('/parent-save');
@@ -168,7 +174,7 @@ describe('xui:actions compilation', () => {
         dynamicSave: { action: 'ajax', args: { url: '${apiUrl}', data: '${formData}' } },
       },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(root.namedActionPlans!.dynamicSave.isFullyStatic).toBe(false);
   });
@@ -182,7 +188,7 @@ describe('xui:actions compilation', () => {
         good: { action: 'ajax', args: { url: '/good' } },
       },
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(root.namedActionPlans).toBeDefined();
     expect(root.namedActionPlans!.bad.nodes[0].action).toBe('noop');

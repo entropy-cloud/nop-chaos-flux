@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  extractCompiledRoots,
   createRendererRegistry,
   type NodeRuntimeState,
   type RuntimeValueState,
@@ -33,7 +34,10 @@ function createRuntimeStateFromTemplateNode(
 describe('node meta single-evaluation per resolution pass', () => {
   function setup() {
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(textRenderer, () => null)]),
+      ),
       env,
       expressionCompiler,
     });
@@ -45,7 +49,9 @@ describe('node meta single-evaluation per resolution pass', () => {
       disabled: '${label === "off"}',
     };
     const compiledSchema = runtime.compile(schema);
-    const node = compiledSchema.root as import('@nop-chaos/flux-core').TemplateNode;
+    const node = extractCompiledRoots(
+      compiledSchema,
+    ) as import('@nop-chaos/flux-core').TemplateNode;
     const compiledNode = runtime.schemaCompiler.compileNode(schema, {
       path: '$',
       renderer: runtime.registry.get('text')!,

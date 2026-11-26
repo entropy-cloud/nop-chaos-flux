@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
+import {
+  firstCompiledRoot,
+  createRendererRegistry,
+  type RendererDefinition,
+} from '@nop-chaos/flux-core';
 import { createSchemaCompiler, validateSchema } from './index.js';
 import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
@@ -117,7 +121,7 @@ describe('schema compiler renderer contract integration', () => {
       diagnostics: { enabled: true, continueOnError: true },
     });
 
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     expect(root).toBeTruthy();
     const propsProgram = root?.propsProgram as { kind: string; value?: Record<string, unknown> };
     expect(root?.schema.variant).toBe('primary');
@@ -157,7 +161,7 @@ describe('schema compiler renderer contract integration', () => {
       type: 'contract-boolean',
       disabled: '${flag}',
     });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     expect(root.propsProgram.kind).toBe('dynamic');
   });
 
@@ -209,7 +213,7 @@ describe('schema compiler renderer contract integration', () => {
     });
 
     const compiled = compiler.compile({ type: 'owner-precedence' });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(root.validationOwnerPlan).toEqual({
       boundary: 'inherit-owner',
@@ -237,9 +241,15 @@ describe('schema compiler renderer contract integration', () => {
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 
-    expect(() =>
-      compiler.compile({ type: 'custom-compile', config: { enabled: true } } as any),
-    ).toThrow('Custom field compilation failed: broken compiler');
+    const compiled = compiler.compile({ type: 'custom-compile', config: { enabled: true } } as any);
+    expect(compiled.node).not.toBeNull();
+    expect(compiled.node!.kind).toBe('error');
+    if (compiled.node!.kind === 'error') {
+      expect(compiled.node!.path).toBe('$.config');
+      expect(compiled.node!.diagnostics[0]!.message).toContain(
+        'Custom field compilation failed: broken compiler',
+      );
+    }
   });
 
   it('replaces the node with an explicit failure surface in continueOnError mode', () => {
@@ -267,7 +277,7 @@ describe('schema compiler renderer contract integration', () => {
       { diagnostics: { enabled: true, continueOnError: true } },
     );
 
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     expect(root.rendererType).toBe('__compile-failure__');
     expect(root.schema.type).toBe('custom-compile');
     expect(root.propsProgram).toMatchObject({

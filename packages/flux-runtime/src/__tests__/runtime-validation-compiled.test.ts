@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  firstCompiledRoot,
+  extractCompiledRoots,
   createRendererRegistry,
   type CompiledFormValidationModel,
   type RendererDefinition,
@@ -35,7 +37,14 @@ describe('createRendererRuntime', () => {
       },
     };
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(formRenderer, () => null), bindComponent(inputRenderer, () => null), bindComponent(arrayRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([
+          bindComponent(formRenderer, () => null),
+          bindComponent(inputRenderer, () => null),
+          bindComponent(arrayRenderer, () => null),
+        ]),
+      ),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -51,7 +60,9 @@ describe('createRendererRuntime', () => {
         },
       ],
     });
-    const node = (Array.isArray(_c5.root) ? _c5.root[0] : _c5.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(_c5)) ? firstCompiledRoot(_c5) : extractCompiledRoots(_c5)
+    ) as any;
 
     expect(node.validationPlan.nodes.reviewers.kind).toBe('array');
     expect(node.validationPlan.nodes[''].children).toContain('reviewers');

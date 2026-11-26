@@ -51,22 +51,30 @@ export type RendererMonitor = (event: RendererMonitorEvent) => void;
   │     → reportActionError 在 onActionError 钩子自失败时 emit
   │       { type: 'error', phase: 'action', error, details: { source: 'onActionError-hook' } }
   │
-  └─ 2. React Context 线程化（渲染边界面）
-        SchemaRenderer → <MonitorContext.Provider value={monitor}>
-        → NodeErrorBoundary / SchemaRootErrorBoundary componentDidCatch emit
-          { type: 'error', phase: 'render', error, nodeId? }
+  ├─ 2. React Context 线程化（渲染边界面）
+  │     SchemaRenderer → <MonitorContext.Provider value={monitor}>
+  │     → NodeErrorBoundary / SchemaRootErrorBoundary componentDidCatch emit
+  │       { type: 'error', phase: 'render', error, nodeId? }
+  │
+  └─ 3. React Context 线程化（编译失败占位面，M2 plan 2026-11-26-mmr-m2 Phase 3）
+        RenderNodes 遇 `error` CompiledNode（非 strict fail-fast 路径）→ CompileErrorPlaceholder
+        → useEffect 单点 emit（每挂载一次）
+          { type: 'error', phase: 'compile', error, path, details: { diagnostics: [...] } }
+        strict fail-fast 分支（`runtime.strictMode && shouldFailOnSchemaDiagnostics()`）
+        在渲染路径直接 throw，不 emit——由边界（上一条）接管
 ```
 
 实现落点：
 
-| 落点                                | 文件                                                                                                                                      |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 类型定义                            | `packages/flux-core/src/types/monitor.ts`                                                                                                 |
-| 根 prop                             | `packages/flux-core/src/types/renderer-hooks.ts`（`SchemaRendererProps.monitor`）                                                         |
-| Dispatcher ctx 字段 + 错误诊断 emit | `packages/flux-action-core/src/action-dispatcher/types.ts`、`action-diagnostics.ts`（emit 本体；`action-execution.ts` 为调用方）          |
-| Runtime 创建参数                    | `packages/flux-runtime/src/runtime-factory.ts`                                                                                            |
-| React context + 边界 emit           | `packages/flux-react/src/contexts.ts`（`MonitorContext`）、`node-error-boundary.tsx`、`monitor-emit.ts`（共享 fire-and-forget emit）      |
-| 判别测试                            | `packages/flux-react/src/__tests__/monitor-channel.test.tsx`、`packages/flux-action-core/src/__tests__/action-dispatcher-monitor.test.ts` |
+| 落点                                | 文件                                                                                                                                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 类型定义                            | `packages/flux-core/src/types/monitor.ts`                                                                                                                                                                                 |
+| 根 prop                             | `packages/flux-core/src/types/renderer-hooks.ts`（`SchemaRendererProps.monitor`）                                                                                                                                         |
+| Dispatcher ctx 字段 + 错误诊断 emit | `packages/flux-action-core/src/action-dispatcher/types.ts`、`action-diagnostics.ts`（emit 本体；`action-execution.ts` 为调用方）                                                                                          |
+| Runtime 创建参数                    | `packages/flux-runtime/src/runtime-factory.ts`                                                                                                                                                                            |
+| React context + 边界 emit           | `packages/flux-react/src/contexts.ts`（`MonitorContext`）、`node-error-boundary.tsx`、`monitor-emit.ts`（共享 fire-and-forget emit）                                                                                      |
+| 编译失败占位 emit（M2）             | `packages/flux-react/src/compile-error-placeholder.tsx`（`data-flux-compile-error` 锚点 + phase:'compile' emit；`render-nodes.tsx` 渲染尾 error-kind 分支接入）                                                           |
+| 判别测试                            | `packages/flux-react/src/__tests__/monitor-channel.test.tsx`、`packages/flux-action-core/src/__tests__/action-dispatcher-monitor.test.ts`、`packages/flux-react/src/__tests__/compile-error-domain.test.tsx`（M2 三分支） |
 
 ---
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import { flowDesignerRendererDefinitions, flowDesignerRendererBindings } from './index.js';
@@ -44,7 +44,7 @@ describe('designer-page resolved props contract', () => {
       config: '${config}',
       statusPath: '${statusPath}',
     });
-    const node = compiled.root as any;
+    const node = firstCompiledRoot(compiled) as any;
 
     const page = runtime.createPageRuntime({
       document: {
@@ -102,7 +102,7 @@ describe('designer-page resolved props contract', () => {
         ],
       },
     });
-    const node = compiled.root as any;
+    const node = firstCompiledRoot(compiled) as any;
 
     const page = runtime.createPageRuntime({
       document: {
@@ -155,7 +155,7 @@ describe('designer-page resolved props contract', () => {
         },
       },
     });
-    const node = compiled.root as any;
+    const node = firstCompiledRoot(compiled) as any;
 
     const page = runtime.createPageRuntime({
       document: {

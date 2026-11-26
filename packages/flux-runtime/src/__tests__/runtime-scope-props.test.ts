@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  extractCompiledRoots,
   createRendererRegistry,
   setIn,
   type NodeRuntimeState,
@@ -36,7 +37,10 @@ describe('createRendererRuntime', () => {
   });
 
   it('reuses resolved props references when values stay unchanged', () => {
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([bindComponent(textRenderer, () => null)]),
+    );
     const runtime = createRendererRuntime({
       registry,
       env,
@@ -47,7 +51,7 @@ describe('createRendererRuntime', () => {
       type: 'text',
       text: '${message}',
     });
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
 
     const page = runtime.createPageRuntime({ message: 'Hello' });
     const state = runtime.schemaCompiler.compileNode(
@@ -78,7 +82,7 @@ describe('createRendererRuntime', () => {
       text: '${user.name}',
       visible: '${showText}',
     });
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
 
     const page = runtime.createPageRuntime({ user: { name: 'Alice' }, showText: true });
     const state = runtime.schemaCompiler.compileNode(
@@ -121,8 +125,8 @@ describe('createRendererRuntime', () => {
       type: 'text',
       text: '${summary.status}',
     });
-    const nameNode = compiledName.root as any;
-    const statusNode = compiledStatus.root as any;
+    const nameNode = extractCompiledRoots(compiledName) as any;
+    const statusNode = extractCompiledRoots(compiledStatus) as any;
 
     const page = runtime.createPageRuntime({ summary: { name: 'Original', status: 'draft' } });
     const nameState = createRuntimeStateFromTemplateNode(nameNode);
@@ -134,8 +138,12 @@ describe('createRendererRuntime', () => {
     page.scope.update('summary.name', 'Changed Name');
     page.scope.update('summary.status', 'published');
 
-    expect(runtime.resolveNodeProps(nameNode, page.scope, nameState).value.text).toBe('Changed Name');
-    expect(runtime.resolveNodeProps(statusNode, page.scope, statusState).value.text).toBe('published');
+    expect(runtime.resolveNodeProps(nameNode, page.scope, nameState).value.text).toBe(
+      'Changed Name',
+    );
+    expect(runtime.resolveNodeProps(statusNode, page.scope, statusState).value.text).toBe(
+      'published',
+    );
   });
 
   it('projects meta disabled into renderer props and lets explicit props win', () => {
@@ -146,14 +154,20 @@ describe('createRendererRuntime', () => {
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
 
-    const projectedNode = runtime.compile({
-      type: 'text',
-      text: 'hello',
-      disabled: '${locked}',
-      className: '${klass}',
-      testid: '${tid}',
-    }).root as any;
-    const projectedPage = runtime.createPageRuntime({ locked: false, klass: 'alpha', tid: 'node-1' });
+    const projectedNode = extractCompiledRoots(
+      runtime.compile({
+        type: 'text',
+        text: 'hello',
+        disabled: '${locked}',
+        className: '${klass}',
+        testid: '${tid}',
+      }),
+    ) as any;
+    const projectedPage = runtime.createPageRuntime({
+      locked: false,
+      klass: 'alpha',
+      tid: 'node-1',
+    });
     const projected = runtime.resolveNodeProps(projectedNode, projectedPage.scope).value;
 
     expect(projected.disabled).toBe(false);
@@ -197,7 +211,7 @@ describe('createRendererRuntime', () => {
       disabled: '${rawDisabled}',
       visible: '${rawVisible}',
     });
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
     const page = runtime.createPageRuntime({ rawDisabled: 'false', rawVisible: 'true' });
     const meta = runtime.resolveNodeMeta(node, page.scope);
     const props = runtime.resolveNodeProps(node, page.scope).value;

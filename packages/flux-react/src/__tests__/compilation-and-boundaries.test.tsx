@@ -1,3 +1,4 @@
+import { firstCompiledRoot } from '@nop-chaos/flux-core';
 import React, { Suspense } from 'react';
 import { installBindings, toRendererBindings } from '@nop-chaos/flux-react';
 import { describe, expect, it, vi } from 'vitest';
@@ -40,7 +41,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       'xui:imports': [{ from: 'demo-lib', as: 'demo' }],
       body: [{ type: 'scoped-host', body: [{ type: 'text', text: 'child' }] }],
     } as any);
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     expect(root.scopePlan.kind).toBe('form');
     const scopedHost = Array.isArray(root.regions.body.node)
       ? root.regions.body.node[0]
@@ -70,7 +71,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     });
     const page = runtime.createPageRuntime({});
     const compiled = runtime.compile({ type: 'text', text: 'No imports' });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     const installPreparedSpy = vi.spyOn(runtime.importStack, 'installPrepared');
     const currentBindingsSpy = vi.spyOn(runtime.importStack, 'currentBindings');
     const createChildScopeSpy = vi.spyOn(runtime, 'createChildScope');
@@ -116,7 +117,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       'xui:imports': [{ from: 'demo-lib', as: 'demo' }],
       text: 'Imported ${$demo.formatName(user.firstName, user.lastName)}',
     } as any);
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     const installPreparedSpy = vi.spyOn(runtime.importStack, 'installPrepared');
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -167,7 +168,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       text: 'Imports',
       'xui:imports': [{ from: 'demo-lib', as: 'demo' }],
     } as any);
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     render(
       <RuntimeContext.Provider value={runtime}>
         <ScopeContext.Provider value={page.scope}>
@@ -226,7 +227,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       text: 'Imports',
       'xui:imports': [{ from: 'demo-lib', as: 'demo' }],
     } as any);
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     render(
       <RuntimeContext.Provider value={runtime}>
@@ -265,7 +266,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     });
     const page = runtime.createPageRuntime({});
     const compiled = runtime.compile({ type: 'text', text: 'No aliases' });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
     const mergeClassAliasesSpy = vi.spyOn(fluxCore, 'mergeClassAliases');
     const resolveClassAliasesSpy = vi.spyOn(fluxCore, 'resolveClassAliases');
 
@@ -357,7 +358,9 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       expect(screen.getByText('Compiled at boundary')).toBeTruthy();
       expect(capturedInputs).toHaveLength(1);
       expect(capturedInputs[0]).toMatchObject({
-        root: expect.objectContaining({
+        arity: 'single',
+        node: expect.objectContaining({
+          kind: 'render',
           type: 'text',
           rendererType: 'text',
           schema: { type: 'text', text: 'Compiled at boundary' },
@@ -408,6 +411,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       cid: 1,
       instancePath: [{ repeatedTemplateId: 'rows', instanceKey: 'row-1' }],
       templateNode: {
+        kind: 'render',
         templateNodeId: 1,
         id: 'inline-owner',
         type: 'host',
@@ -618,7 +622,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('renders a {root} template shell without repeatedTemplates map (CX-2 shell removal)', () => {
+  it('renders a CompiledSchema product input without template-shell forms (CX-2 shell removed, M2 product)', () => {
     const runtime = createRendererRuntime({
       registry: installBindings(createRendererRegistry(), toRendererBindings([textRenderer])),
       env,
@@ -630,7 +634,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     render(
       <RuntimeContext.Provider value={runtime}>
         <ScopeContext.Provider value={page.scope}>
-          <RenderNodes input={{ root: compiled.root } as never} />
+          <RenderNodes input={compiled as never} />
         </ScopeContext.Provider>
       </RuntimeContext.Provider>,
     );

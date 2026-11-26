@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
@@ -33,7 +33,9 @@ describe('basicRendererDefinitions page and tabs status ownership', () => {
   });
 
   it('reroutes dynamic page statusPath publications by clearing the old target and publishing the new target', async () => {
-    const SchemaRenderer = createSchemaRenderer(toRendererBindings([...basicRendererBindings, scopeStateProbeRenderer]));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([...basicRendererBindings, scopeStateProbeRenderer]),
+    );
     render(
       <SchemaRenderer
         schemaUrl="test://basic/page-layout-reroute"
@@ -118,8 +120,12 @@ describe('basicRendererDefinitions page and tabs status ownership', () => {
       pageStatusPath: 'ui.pageStatus',
       tabsStatusPath: 'ui.tabsStatus',
     }).scope;
-    const rootProps = runtime.resolveNodeProps(pageCompiled.root as any, pageScope).value as Record<string, unknown>;
-    const resolvedTabs = runtime.resolveNodeProps(tabsCompiled.root as any, pageScope);
+    const rootProps = runtime.resolveNodeProps(firstCompiledRoot(pageCompiled) as any, pageScope)
+      .value as Record<string, unknown>;
+    const resolvedTabs = runtime.resolveNodeProps(
+      firstCompiledRoot(tabsCompiled) as any,
+      pageScope,
+    );
 
     expect(rootProps.statusPath).toBe('ui.pageStatus');
     expect((resolvedTabs.value as Record<string, unknown>).statusPath).toBe('ui.tabsStatus');

@@ -27,7 +27,11 @@ import { RenderNodes, EMPTY_SCOPE_DATA } from './helpers.js';
 import { emitMonitorError } from './monitor-emit.js';
 import { DialogHost } from './dialog-host.js';
 import { collectSchemaImports } from './node-renderer-utils.js';
-import { SchemaRootError, SchemaRootErrorBoundary, SchemaRootStatus } from './node-error-boundary.js';
+import {
+  SchemaRootError,
+  SchemaRootErrorBoundary,
+  SchemaRootStatus,
+} from './node-error-boundary.js';
 import { useDeferredDispose } from './use-deferred-dispose.js';
 
 const EMPTY_PREPARED_IMPORTS = new Map<string, import('@nop-chaos/flux-core').PreparedImportSpec>();
@@ -37,13 +41,13 @@ type PageRuntimeWithExternalSync = import('@nop-chaos/flux-core').PageRuntime & 
 };
 
 function getSingleRootNode(
-  template: import('@nop-chaos/flux-core').CompiledTemplate | null,
+  schema: import('@nop-chaos/flux-core').CompiledSchema | null,
 ): import('@nop-chaos/flux-core').TemplateNode | undefined {
-  if (!template || Array.isArray(template.root)) {
+  if (!schema || schema.arity !== 'single' || schema.node === null) {
     return undefined;
   }
 
-  return template.root as import('@nop-chaos/flux-core').TemplateNode;
+  return schema.node.kind === 'render' ? schema.node : undefined;
 }
 
 function requireOwned<T>(value: T | undefined, label: string): T {
@@ -80,9 +84,10 @@ function CompiledSchemaTree(props: {
   // tolerant (continueOnError: true) so honest degradation semantics are
   // unchanged; with the strict switch off the legacy diagnostics envelope runs.
   const fallbackReporter = useMemo(createDefaultSchemaDiagnosticReporter, []);
-  const compileResult = useMemo<
-    { template: import('@nop-chaos/flux-core').CompiledTemplate | null; error: Error | null }
-  >(() => {
+  const compileResult = useMemo<{
+    schema: import('@nop-chaos/flux-core').CompiledSchema | null;
+    error: Error | null;
+  }>(() => {
     const failOnDiagnostics = props.strictMode && shouldFailOnSchemaDiagnostics();
     const collected: import('@nop-chaos/flux-core').SchemaDiagnostic[] = [];
     const diagnostics: import('@nop-chaos/flux-core').CompileSchemaOptions['diagnostics'] =
@@ -90,9 +95,7 @@ function CompiledSchemaTree(props: {
         ? {
             enabled: true,
             continueOnError: true,
-            collector: failOnDiagnostics
-              ? { add: (issue) => collected.push(issue) }
-              : undefined,
+            collector: failOnDiagnostics ? { add: (issue) => collected.push(issue) } : undefined,
             reporter: props.env.reportSchemaDiagnostics ?? fallbackReporter,
           }
         : {
@@ -100,7 +103,8 @@ function CompiledSchemaTree(props: {
             continueOnError: true,
           };
     try {
-      const template = props.runtime.schemaCompiler.compile(props.schema, { // raw-schema: retained(#1)
+      const rawSchemaInput = props.schema; // raw-schema: retained(#1)
+      const compiled = props.runtime.schemaCompiler.compile(rawSchemaInput, {
         schemaUrl: props.schemaUrl,
         importLoader: props.env.importLoader,
         resolveImportUrl: props.env.resolveImportUrl,
@@ -121,10 +125,10 @@ function CompiledSchemaTree(props: {
           );
         }
       }
-      return { template, error: null };
+      return { schema: compiled, error: null };
     } catch (compilationError) {
       return {
-        template: null,
+        schema: null,
         error:
           compilationError instanceof Error
             ? compilationError
@@ -142,7 +146,7 @@ function CompiledSchemaTree(props: {
     props.strictMode,
     fallbackReporter,
   ]);
-  const compiledRoot = compileResult.template;
+  const compiledRoot = compileResult.schema;
 
   useEffect(() => {
     if (!compileResult.error) {
@@ -169,7 +173,7 @@ function CompiledSchemaTree(props: {
   // clears any prior value).
   useEffect(() => {
     const rootNode = getSingleRootNode(compiledRoot);
-    const rootSchema = rootNode?.schema as BaseSchema & { modalContainer?: string } | undefined;
+    const rootSchema = rootNode?.schema as (BaseSchema & { modalContainer?: string }) | undefined;
     props.page.modalContainer = rootSchema?.modalContainer;
   }, [compiledRoot, props.page]);
 
@@ -260,8 +264,8 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
         const createdPage = createdRuntime.createPageRuntime(initialPageDataRef.current);
         const createdSurface = createdRuntime.createSurfaceRuntime();
         return { ok: true, runtime: createdRuntime, page: createdPage, surface: createdSurface };
-      // Errors routed through import error state — creation failure caught and
-      // surfaced through the typed failure variant (root error card).
+        // Errors routed through import error state — creation failure caught and
+        // surfaced through the typed failure variant (root error card).
       } catch (error) {
         return { ok: false, error };
       }
@@ -298,7 +302,8 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       if (!page) {
         return;
       }
-      const attachExternalPageStoreSync = (page as PageRuntimeWithExternalSync).__attachExternalPageStoreSync;
+      const attachExternalPageStoreSync = (page as PageRuntimeWithExternalSync)
+        .__attachExternalPageStoreSync;
       if (!attachExternalPageStoreSync) {
         return;
       }
@@ -460,7 +465,10 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
 
       const { signal } = controller;
 
-      void prepare(props.schema, { // raw-schema: retained(#12)
+      const prepareSchemaInput = props.schema; // raw-schema: retained(#12)
+      void prepare(prepareSchemaInput, {
+        // raw-schema: retained(#12)
+        // raw-schema: retained(#12)
         schemaUrl: props.schemaUrl,
         signal,
       })
@@ -517,24 +525,24 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
     return (
       <div data-runtime-id={creation.runtime.runtimeId} className="contents">
         <MonitorContext.Provider value={props.monitor}>
-        <SchemaRootErrorBoundary>
-          <CompiledSchemaTree
-            runtime={creation.runtime}
-            schema={props.schema} // raw-schema: retained(#1)
-            schemaUrl={props.schemaUrl}
-            env={props.env}
-            preparedImports={preparedImports}
-            strictMode={strictMode}
-            renderScope={props.parentScope ?? creation.page.scope}
-            page={creation.page}
-            rootValidationOwner={
-              props.parentScope ? NO_VALIDATION_OWNER : creation.page.validationOwner
-            }
-            surfaceRuntime={props.surfaceRuntime ?? creation.surface}
-            rootActionScope={requireOwned(rootActionScope, 'root action scope')}
-            rootComponentRegistry={requireOwned(rootComponentRegistry, 'root component registry')}
-          />
-        </SchemaRootErrorBoundary>
+          <SchemaRootErrorBoundary>
+            <CompiledSchemaTree
+              runtime={creation.runtime}
+              schema={props.schema} // raw-schema: retained(#1)
+              schemaUrl={props.schemaUrl}
+              env={props.env}
+              preparedImports={preparedImports}
+              strictMode={strictMode}
+              renderScope={props.parentScope ?? creation.page.scope}
+              page={creation.page}
+              rootValidationOwner={
+                props.parentScope ? NO_VALIDATION_OWNER : creation.page.validationOwner
+              }
+              surfaceRuntime={props.surfaceRuntime ?? creation.surface}
+              rootActionScope={requireOwned(rootActionScope, 'root action scope')}
+              rootComponentRegistry={requireOwned(rootComponentRegistry, 'root component registry')}
+            />
+          </SchemaRootErrorBoundary>
         </MonitorContext.Provider>
       </div>
     );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { extractCompiledRoots, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
@@ -30,7 +30,7 @@ function compileRoot(schema: unknown) {
   const compiled = compiler.compile(schema as never, {
     diagnostics: { enabled: true, continueOnError: true },
   });
-  const root = compiled.root;
+  const root = extractCompiledRoots(compiled);
   return Array.isArray(root) ? root[0] : root;
 }
 

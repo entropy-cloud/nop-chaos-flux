@@ -1,10 +1,4 @@
-import {
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  memo,
-} from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, memo } from 'react';
 import type React from 'react';
 import type {
   ActionScope,
@@ -20,10 +14,7 @@ import type {
   ScopeRef,
   TemplateNode,
 } from '@nop-chaos/flux-core';
-import {
-  mergeClassAliases,
-  resolveClassAliases,
-} from '@nop-chaos/flux-core';
+import { mergeClassAliases, resolveClassAliases } from '@nop-chaos/flux-core';
 import { scopeChangeHitsDependencies } from '@nop-chaos/flux-runtime';
 import type { RenderOutput } from './react-contracts.js';
 import { ClassAliasesContext } from './contexts.js';
@@ -42,7 +33,11 @@ import { useNodeDebugData } from './use-node-debug-data.js';
 import { useNodeSourceProps } from './use-node-source-props.js';
 import { useNodeLifecycleActions } from './node-renderer-effects.js';
 import { NodeRendererProviders } from './node-renderer-providers.js';
-import { createNormalizedActionEvent, applySchemaDrivenPrevention, createRendererHelpers } from './renderer-helpers.js';
+import {
+  createNormalizedActionEvent,
+  applySchemaDrivenPrevention,
+  createRendererHelpers,
+} from './renderer-helpers.js';
 import { createReactionHandleProxy, type ReactionHandleProxy } from './reaction-handle-proxy.js';
 import { buildSlotFrame, readSlotFrame, SLOT_KEY } from './slot-frame.js';
 import { useSyncExternalStoreWithSelector } from './use-sync-external-store-with-selector.js';
@@ -255,7 +250,10 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
 
         return [
           key,
-          (event?: unknown, eventContext?: Partial<import('@nop-chaos/flux-core').ActionContext>) => {
+          (
+            event?: unknown,
+            eventContext?: Partial<import('@nop-chaos/flux-core').ActionContext>,
+          ) => {
             const dispatchScope = eventContext?.scope ?? nodeInstance.scope;
             const normalizedEvent = createNormalizedActionEvent(event);
             applySchemaDrivenPrevention({
@@ -320,7 +318,14 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
         ];
       }),
     );
-  }, [activeActionScope, activeComponentRegistry, nodeRegions, nodeInstance, renderFragment, renderScope]);
+  }, [
+    activeActionScope,
+    activeComponentRegistry,
+    nodeRegions,
+    nodeInstance,
+    renderFragment,
+    renderScope,
+  ]);
 
   // Reaction channel: one lazy proxy per `kind: 'reaction'` field. Proxy
   // identity is stable across re-renders; `useLayoutEffect` activates (creating
@@ -329,10 +334,12 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
   // components' `useEffect` runs (and may call `handle.dispatch()`), the real
   // handle already exists. StrictMode mount→unmount→mount is handled by
   // `__activate` re-creating the real handle and draining buffered calls.
-  const reactionProxyEntries = useMemo<{
-    key: string;
-    proxy: ReactionHandleProxy;
-  }[]>(() => {
+  const reactionProxyEntries = useMemo<
+    {
+      key: string;
+      proxy: ReactionHandleProxy;
+    }[]
+  >(() => {
     if (!reactionPlans) {
       return EMPTY_REACTION_PROXY_ENTRIES;
     }
@@ -400,7 +407,10 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
     helpers,
   };
 
-  const ResolvedComp = resolveRendererComponent(templateNode.component.definition);
+  const ResolvedComp = resolveRendererComponent(
+    templateNode.component.definition,
+    templateNode.snapshotId,
+  );
   if (!ResolvedComp) {
     // M1a Phase 2: the definition reference replaced the embedded callable.
     // A definition without an installed binding is a registration-assembly
@@ -425,7 +435,8 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
     lifecycleActions: lifecycleActionsValue,
     helpers,
     nodeInstance,
-    enabled: finalResolvedMeta.when !== false && finalResolvedMeta.visible && !finalResolvedMeta.hidden,
+    enabled:
+      finalResolvedMeta.when !== false && finalResolvedMeta.visible && !finalResolvedMeta.hidden,
   });
 
   // RM-7 (plan 609): read the field name from the resolved props bag (same

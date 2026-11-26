@@ -101,7 +101,7 @@ function snapshotByteSize(): number {
 
 // Recorded on the current tree at RM-14 (plan 619). Ratchet: raise only with a
 // deliberate, justified change to the compiled snapshot payload.
-const COMPILED_SNAPSHOT_BYTE_BUDGET = 4_000; // measured 3,878 on the M1b tree (plan 2026-11-23-mmr-m1b Phase 3 slimming: zero-reader component Pick copies deleted); prior 4,928 on RM-14 (plan 619); ratchet — raise only deliberately
+const COMPILED_SNAPSHOT_BYTE_BUDGET = 4_000; // measured 3,958 on the M2 tree (plan 2026-11-26-mmr-m2 Phase 4: `kind:'render'` discriminant members, +80 bytes over M1b); prior 3,878 on the M1b tree (plan 2026-11-23-mmr-m1b Phase 3 slimming: zero-reader component Pick copies deleted); prior 4,928 on RM-14 (plan 619); ratchet — raise only deliberately
 
 describe('§5.3 compiled snapshot size budget (Cross-Cutting 2 ratchet)', () => {
   it('representative fixture compiles deterministically', () => {

@@ -9,7 +9,7 @@ import {
   toRendererBindings,
   type RendererBindingInput,
 } from '@nop-chaos/flux-react';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import { flowDesignerRendererBindings } from './index.js';
@@ -287,7 +287,7 @@ describe('Node body expression rendering', () => {
       nodeTypeLabel: 'Start Node',
     });
 
-    const resolved = runtime.resolveNodeProps(compiled.root as any, page.scope);
+    const resolved = runtime.resolveNodeProps(firstCompiledRoot(compiled) as any, page.scope);
     const config = (resolved.value as Record<string, any>).config;
 
     expect(config.palette.groups[0]?.label).toBe('${paletteLabel}');

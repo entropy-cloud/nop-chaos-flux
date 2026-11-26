@@ -5,7 +5,7 @@ import type {
   CompiledValidationNode,
   SchemaValue,
 } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { extractCompiledRoots, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react';
@@ -193,7 +193,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     expect(root.validationPlan).toBeDefined();
     expect(root.validationOwnerPlan).toBeUndefined();
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
@@ -212,7 +212,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     expect(root.validationPlan).toBeUndefined();
   });
 
@@ -227,7 +227,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     expect(root.validationPlan).toBeDefined();
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
@@ -275,7 +275,7 @@ describe('collectValidationModel', () => {
       },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const detailNode = root.regions.body.node as TemplateNode;
 
     expect(detailNode.validationOwnerPlan).toEqual({
@@ -296,7 +296,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email', required: true, minLength: 5 },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['email'].rules).toHaveLength(2);
@@ -314,7 +314,7 @@ describe('collectValidationModel', () => {
       body: { type: 'array-input', name: 'items' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['items'].kind).toBe('array');
@@ -331,7 +331,7 @@ describe('collectValidationModel', () => {
       body: { type: 'object-input', name: 'address' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['address'].kind).toBe('object');
@@ -348,7 +348,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email', label: 'Email Address' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['email'].label).toBe('Email Address');
@@ -365,7 +365,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     expect(root.validationPlan).toBeDefined();
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
     expect(nodes['']).toBeDefined();
@@ -388,7 +388,7 @@ describe('collectValidationModel', () => {
       ],
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['address.street']).toBeDefined();
@@ -413,7 +413,7 @@ describe('collectValidationModel', () => {
       ],
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['blocked']).toBeDefined();
@@ -435,7 +435,7 @@ describe('collectValidationModel', () => {
       },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['container']).toBeDefined();
@@ -456,7 +456,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     expect(root.validationPlan).toBeDefined();
     expect(root.validationPlan!.behavior.triggers).toEqual(['change']);
     expect(root.validationPlan!.behavior.showErrorOn).toEqual(['dirty']);
@@ -474,7 +474,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email' },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     expect(root.validationPlan?.defaultHiddenFieldPolicy).toEqual({ validateWhenHidden: true });
   });
 
@@ -492,7 +492,7 @@ describe('collectValidationModel', () => {
       ],
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['a']).toBeDefined();
@@ -513,7 +513,7 @@ describe('collectValidationModel', () => {
       body: { type: 'input-text', name: 'email', validateOn: ['blur'] },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['email']!.behavior!.triggers).toEqual(['blur']);
@@ -537,7 +537,7 @@ describe('collectValidationModel', () => {
       body: [{ type: 'display' }, { type: 'input-text', name: 'email' }],
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['email']).toBeDefined();
@@ -580,7 +580,7 @@ describe('collectValidationModel', () => {
       ],
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['parentField']).toBeDefined();
@@ -623,7 +623,7 @@ describe('collectValidationModel', () => {
       ],
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['name']).toBeDefined();
@@ -649,7 +649,7 @@ describe('collectValidationModel', () => {
       ],
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['a'].behavior).toBe(nodes['b'].behavior);
@@ -668,7 +668,7 @@ describe('collectValidationModel', () => {
       ),
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const rootInput = (
       Array.isArray(root.regions.body.node) ? root.regions.body.node : [root.regions.body.node]
     )

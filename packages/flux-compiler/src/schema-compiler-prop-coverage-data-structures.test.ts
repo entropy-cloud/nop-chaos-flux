@@ -24,7 +24,13 @@ describe('schema property coverage - recurse', () => {
       itemName: 'child',
       maxDepth: 3,
     });
-    expect(root.propsProgram.value.itemName).toBe('child');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.itemName,
+    ).toBe('child');
   });
 
   it('compiles recurse with indexName', () => {
@@ -34,7 +40,13 @@ describe('schema property coverage - recurse', () => {
       indexName: 'idx',
       maxDepth: 3,
     });
-    expect(root.propsProgram.value.indexName).toBe('idx');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.indexName,
+    ).toBe('idx');
   });
 
   it('compiles recurse with itemData', () => {
@@ -44,7 +56,13 @@ describe('schema property coverage - recurse', () => {
       itemData: { extra: true },
       maxDepth: 3,
     });
-    expect(root.propsProgram.value.itemData).toBeUndefined();
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.itemData,
+    ).toBeUndefined();
     expect(root.structuralFields?.itemData?.kind).toBe('static');
     expect(
       root.structuralFields?.itemData && 'value' in root.structuralFields.itemData
@@ -60,7 +78,13 @@ describe('schema property coverage - recurse', () => {
       keyBy: 'item.id',
       maxDepth: 3,
     });
-    expect(root.propsProgram.value.keyBy).toBe('item.id');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.keyBy,
+    ).toBe('item.id');
   });
 
   it('compiles recurse with keyName', () => {
@@ -70,7 +94,13 @@ describe('schema property coverage - recurse', () => {
       keyName: 'nodeId',
       maxDepth: 3,
     });
-    expect(root.propsProgram.value.keyName).toBe('nodeId');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.keyName,
+    ).toBe('nodeId');
   });
 });
 
@@ -82,7 +112,13 @@ describe('schema property coverage - table', () => {
       type: 'table',
       loadingContent: 'Loading...',
     });
-    expect(root.propsProgram.value.loadingContent).toBe('Loading...');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.loadingContent,
+    ).toBe('Loading...');
   });
 
   it('compiles table with onFilterChange event', () => {
@@ -121,7 +157,13 @@ describe('schema property coverage - crud', () => {
       type: 'crud',
       defaultParams: { pageSize: 20, status: 'active' },
     });
-    expect(root.propsProgram.value.defaultParams).toEqual({ pageSize: 20, status: 'active' });
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.defaultParams,
+    ).toEqual({ pageSize: 20, status: 'active' });
   });
 
   it('compiles crud with onQueryReset event', () => {
@@ -156,7 +198,15 @@ describe('schema property coverage - crud', () => {
       type: 'crud',
       selection: { mode: 'multiple', itemKey: 'id' },
     });
-    expect(root.propsProgram.value.selection.mode).toBe('multiple');
+    expect(
+      (
+        (
+          root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).selection.mode,
+    ).toBe('multiple');
   });
 
   it('compiles crud with shape (columns, source, itemKey, etc.)', () => {
@@ -166,8 +216,20 @@ describe('schema property coverage - crud', () => {
       columns: [{ label: 'Name', name: 'name' }],
       itemKey: 'id',
     });
-    expect(root.propsProgram.value.columns).toHaveLength(1);
-    expect(root.propsProgram.value.itemKey).toBe('id');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.columns,
+    ).toHaveLength(1);
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.itemKey,
+    ).toBe('id');
   });
 });
 
@@ -180,7 +242,13 @@ describe('schema property coverage - tree', () => {
       data: [],
       childrenKey: 'items',
     });
-    expect(root.propsProgram.value.childrenKey).toBe('items');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.childrenKey,
+    ).toBe('items');
   });
 
   it('compiles tree with keyField', () => {
@@ -189,7 +257,13 @@ describe('schema property coverage - tree', () => {
       data: [],
       keyField: 'uid',
     });
-    expect(root.propsProgram.value.keyField).toBe('uid');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.keyField,
+    ).toBe('uid');
   });
 
   it('compiles tree with labelField', () => {
@@ -198,7 +272,13 @@ describe('schema property coverage - tree', () => {
       data: [],
       labelField: 'text',
     });
-    expect(root.propsProgram.value.labelField).toBe('text');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.labelField,
+    ).toBe('text');
   });
 });
 
@@ -267,7 +347,13 @@ describe('schema property coverage - detail-field', () => {
     });
     expect(root.regions.viewer.key).toBe('viewer');
     expect(root.regions.viewer.node).toBeDefined();
-    expect(root.propsProgram.value.name).toBe('detail');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.name,
+    ).toBe('detail');
   });
 });
 
@@ -315,7 +401,13 @@ describe('schema property coverage - detail-view', () => {
 
     expect(root.regions.viewer.key).toBe('viewer');
     expect(root.regions.viewer.node).toBeDefined();
-    expect(root.propsProgram.value.name).toBe('settings.profile');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.name,
+    ).toBe('settings.profile');
   });
 });
 
@@ -329,7 +421,13 @@ describe('schema property coverage - loop', () => {
       itemData: { extra: true },
       body: [],
     });
-    expect(root.propsProgram.value.itemData).toBeUndefined();
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.itemData,
+    ).toBeUndefined();
     expect(root.structuralFields?.itemData?.kind).toBe('static');
     expect(
       root.structuralFields?.itemData && 'value' in root.structuralFields.itemData

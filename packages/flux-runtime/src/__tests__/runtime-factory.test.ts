@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
+import {
+  extractCompiledRoots,
+  createRendererRegistry,
+  type RendererDefinition,
+} from '@nop-chaos/flux-core';
 import { createModuleCache, createRendererRuntime } from '../index.js';
 import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
 
@@ -46,7 +50,10 @@ describe('createModuleCache', () => {
 
 describe('createRendererRuntime', () => {
   it('returns a runtime with expected structure and default values', () => {
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([bindComponent(textRenderer, () => null)]),
+    );
     const runtime = createRendererRuntime({ registry, env });
 
     expect(runtime).toBeDefined();
@@ -109,7 +116,7 @@ describe('createRendererRuntime', () => {
 
     const compiled = runtime.compile({ type: 'text', text: 'hello' });
     expect(compiled).toBeDefined();
-    expect(compiled.root).toBeDefined();
+    expect(extractCompiledRoots(compiled)).toBeDefined();
   });
 
   it('is idempotent on dispose', () => {

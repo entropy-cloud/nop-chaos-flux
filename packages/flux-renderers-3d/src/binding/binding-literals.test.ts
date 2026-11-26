@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type TemplateNode } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { threeCanvasRendererBinding } from '../renderer-definitions.js';
@@ -27,15 +27,13 @@ function compileThreeCanvasProps(schema: Record<string, unknown>): {
     expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
   });
   const compiled = compiler.compile(schema as never);
-  const node = compiled.root as TemplateNode;
+  const node = firstCompiledRoot(compiled)!;
   const program = node.propsProgram as unknown as {
     kind: string;
     value?: { bindings?: unknown[] };
   };
   if (program.kind !== 'static' || !program.value?.bindings) {
-    throw new Error(
-      `expected static propsProgram with bindings, got kind=${program.kind}`,
-    );
+    throw new Error(`expected static propsProgram with bindings, got kind=${program.kind}`);
   }
   return program.value as { bindings: unknown[] };
 }
@@ -47,9 +45,7 @@ describe('bindings literal preservation through schema compilation', () => {
       scene: {
         camera: { position: [0, 0, 5] },
         lights: [{ type: 'ambient', intensity: 1 }],
-        models: [
-          { id: 'a', primitive: { geometry: { type: 'box', args: { width: 1 } } } },
-        ],
+        models: [{ id: 'a', primitive: { geometry: { type: 'box', args: { width: 1 } } } }],
       },
       bindings: [
         {

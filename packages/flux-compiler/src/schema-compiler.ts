@@ -1,9 +1,12 @@
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { shouldFailOnSchemaDiagnostics } from '@nop-chaos/flux-core';
+import {
+  createSnapshotId,
+  recordSnapshotRegistry,
+  shouldFailOnSchemaDiagnostics,
+} from '@nop-chaos/flux-core';
 import type {
   BaseSchema,
   CompileSchemaOptions,
-  CompiledTemplate,
   ExpressionCompiler,
   RendererPlugin,
   RendererRegistry,
@@ -23,15 +26,12 @@ import {
   analyzeSchemaInput,
 } from './schema-compiler/shape-validation.js';
 import { enrichTemplateNodeIds } from './schema-compiler/target-enrichment.js';
-import {
-  createSchemaCompilerDiagnosticsContext,
-} from './schema-compiler/diagnostics.js';
+import { createSchemaCompilerDiagnosticsContext } from './schema-compiler/diagnostics.js';
 import { createDefaultValidationTraversalState } from './schema-compiler/shape-validation-traversal.js';
-import {
-  createFormulaAwareCompileSymbolTable,
-} from './compile-symbol-table.js';
+import { createFormulaAwareCompileSymbolTable } from './compile-symbol-table.js';
 import { createCompileSingleNode } from './schema-compiler/node-compiler.js';
 import { createValidateSchemaInput } from './schema-compiler/validation-compiler.js';
+import { SchemaCompileFailureError } from './schema-compiler/compile-failure.js';
 
 export function createSchemaCompiler(input: {
   registry: RendererRegistry;
@@ -45,7 +45,10 @@ export function createSchemaCompiler(input: {
     input.plugins,
   );
 
-  function throwIfSchemaDiagnosticsFailed(options: CompileSchemaOptions | undefined, diagnostics: ReturnType<typeof createSchemaCompilerDiagnosticsContext>) {
+  function throwIfSchemaDiagnosticsFailed(
+    options: CompileSchemaOptions | undefined,
+    diagnostics: ReturnType<typeof createSchemaCompilerDiagnosticsContext>,
+  ) {
     if (!diagnostics.enabled || diagnostics.continueOnError || !shouldFailOnSchemaDiagnostics()) {
       return;
     }
@@ -71,9 +74,15 @@ export function createSchemaCompiler(input: {
     depth = 0,
   ): TemplateNode | TemplateNode[] {
     if (depth > MAX_COMPILE_DEPTH) {
-      throw new Error(
-        `Schema compilation exceeded maximum nesting depth (${MAX_COMPILE_DEPTH}). Check for circular region references or overly deep nesting at path: ${options.basePath ?? '$'}`,
-      );
+      throw new SchemaCompileFailureError(options.basePath ?? '$', [
+        {
+          code: 'invalid-schema' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
+          path: options.basePath ?? '$',
+          message: `Schema compilation exceeded maximum nesting depth (${MAX_COMPILE_DEPTH}). Check for circular region references or overly deep nesting at path: ${options.basePath ?? '$'}`,
+          severity: 'error',
+          source: 'core',
+        },
+      ]);
     }
 
     const prepared = applyBeforeCompilePlugins(schema);
@@ -126,7 +135,15 @@ export function createSchemaCompiler(input: {
               return undefined;
             }
 
-            throw new Error(`Renderer not found for type: ${item.type}`);
+            throw new SchemaCompileFailureError(path, [
+              {
+                code: 'unknown-renderer-type',
+                path,
+                message: `Renderer not found for type: ${item.type}`,
+                severity: 'error',
+                source: 'core',
+              },
+            ]);
           }
 
           const wrappedRenderer = applyWrapComponentPlugins(renderer, input.plugins);
@@ -147,14 +164,9 @@ export function createSchemaCompiler(input: {
         })
         .filter((node): node is TemplateNode => node != null);
 
-      const nodes = enrichTemplateNodeIds(compiled, cidState, diagnostics);
-      const template: CompiledTemplate = applyAfterCompilePlugins({
-        root: nodes,
-      });
+      const nodes = enrichTemplateNodeIds(compiled, cidState, diagnostics, options.snapshotId);
       throwIfSchemaDiagnosticsFailed(options, diagnostics);
-      return Array.isArray(template.root)
-        ? (template.root as TemplateNode[])
-        : ([template.root] as TemplateNode[]);
+      return nodes;
     }
 
     const path = options.basePath ?? '$';
@@ -165,7 +177,15 @@ export function createSchemaCompiler(input: {
         return [];
       }
 
-      throw new Error(`Renderer not found for type: ${canonicalPrepared.type}`);
+      throw new SchemaCompileFailureError(path, [
+        {
+          code: 'unknown-renderer-type',
+          path,
+          message: `Renderer not found for type: ${canonicalPrepared.type}`,
+          severity: 'error',
+          source: 'core',
+        },
+      ]);
     }
 
     const wrappedRenderer = applyWrapComponentPlugins(renderer, input.plugins);
@@ -186,13 +206,11 @@ export function createSchemaCompiler(input: {
       ),
       cidState,
       diagnostics,
+      options.snapshotId,
     );
 
-    const template: CompiledTemplate = applyAfterCompilePlugins({
-      root: node,
-    });
     throwIfSchemaDiagnosticsFailed(options, diagnostics);
-    return template.root as TemplateNode | TemplateNode[];
+    return node;
   }
 
   const validateSchemaInput = createValidateSchemaInput(
@@ -213,10 +231,39 @@ export function createSchemaCompiler(input: {
 
   return {
     compile(schema, options) {
-      const nodes = compileSchemaToTemplateNodes(schema, options);
-      return {
-        root: nodes,
-      };
+      // M2 Phase 2 (roadmap §2.6): one SnapshotId per compile() call — the
+      // natural snapshot boundary. The producing registry is recorded so the
+      // render layer resolves components snapshot-scoped (fail-fast on miss).
+      const snapshotId = createSnapshotId();
+      recordSnapshotRegistry(snapshotId, input.registry);
+      let node: TemplateNode | TemplateNode[];
+      try {
+        node = compileSchemaToTemplateNodes(schema, { ...options, snapshotId });
+      } catch (error) {
+        // M2 Phase 3 error domain split: locatable compile failures become
+        // `error` CompiledNodes; contract errors keep throwing. Error nodes
+        // bypass afterCompile plugins — those transform compiled trees, not
+        // failure carriers.
+        if (error instanceof SchemaCompileFailureError) {
+          return {
+            node: { kind: 'error', path: error.path, diagnostics: error.diagnostics },
+            arity: 'single',
+          };
+        }
+        throw error;
+      }
+      if (Array.isArray(node)) {
+        if (node.length === 0) {
+          // Empty array root: no renderable input (Phase 3 adjudication of the
+          // Phase 1 deferred mapping) — the `empty` kind carries the reason.
+          return { node: { kind: 'empty', reason: 'no-input' }, arity: 'many' };
+        }
+        return applyAfterCompilePlugins({
+          node: { kind: 'nodes', children: Array.from(node) },
+          arity: 'many',
+        });
+      }
+      return applyAfterCompilePlugins({ node, arity: 'single' });
     },
     async prepare(schema, options) {
       return prepareSchemaInput(schema, options);

@@ -1,3 +1,4 @@
+import { extractCompiledRoots } from '@nop-chaos/flux-core';
 import { describe, expect, it } from 'vitest';
 import {
   createHostActionValidationContext,
@@ -7,7 +8,10 @@ import {
   isInsideCapableRegion,
 } from './index.js';
 import { openRenderer } from './schema-compiler-diagnostics.test-support.js';
-import { createCompiler, designerManifest } from './schema-compiler-host-action-validation.test-support.js';
+import {
+  createCompiler,
+  designerManifest,
+} from './schema-compiler-host-action-validation.test-support.js';
 
 describe('host action validation', () => {
   it('parses namespaced actions', () => {
@@ -183,10 +187,7 @@ describe('host action validation', () => {
     const diagnostics: Array<{ code: string; message: string; path: string }> = [];
 
     const compiled = compiler.compile(
-      [
-        { type: 'open-renderer', label: 'Known' },
-        { type: 'missing-renderer' },
-      ],
+      [{ type: 'open-renderer', label: 'Known' }, { type: 'missing-renderer' }],
       {
         diagnostics: {
           enabled: true,
@@ -196,7 +197,11 @@ describe('host action validation', () => {
       },
     );
 
-    expect(Array.isArray(compiled.root) ? compiled.root : [compiled.root]).toHaveLength(1);
+    expect(
+      Array.isArray(extractCompiledRoots(compiled))
+        ? extractCompiledRoots(compiled)
+        : [extractCompiledRoots(compiled)],
+    ).toHaveLength(1);
     expect(diagnostics).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  firstCompiledRoot,
   createRendererRegistry,
   type ApiSchema,
   type RendererEnv,
@@ -17,7 +18,10 @@ describe('createRendererRuntime', () => {
       data: { tick: api.headers?.['x-tick'], source: 'first' } as T,
     }));
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(textRenderer, () => null)]),
+      ),
       env: {
         ...env,
         fetcher: firstFetcher as RendererEnv['fetcher'],
@@ -464,16 +468,16 @@ describe('createRendererRuntime', () => {
           text: 'Prepared text',
         };
       },
-      afterCompile(template) {
-        const root = Array.isArray(template.root) ? template.root[0] : template.root;
+      afterCompile(schema) {
+        const root = firstCompiledRoot(schema)!;
 
         if (!root || root.type !== 'text') {
-          return template;
+          return schema;
         }
 
         return {
-          ...template,
-          root: {
+          ...schema,
+          node: {
             ...root,
             propsProgram: createExpressionCompiler(createFormulaCompiler()).compileValue({
               ...root.schema,
@@ -495,7 +499,7 @@ describe('createRendererRuntime', () => {
       text: 'Original text',
     });
     const page = runtime.createPageRuntime({});
-    const templateNode = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const templateNode = firstCompiledRoot(compiled)!;
     const resolved = runtime.resolveNodeProps(templateNode, page.scope);
 
     expect(resolved.value.text).toBe('Prepared text + compiled');

@@ -39,6 +39,7 @@ import {
   pushNamedActionSymbols,
 } from './symbol-helpers.js';
 import { buildWrapProvidersClosure, computeStaticAnalysis } from './static-analysis.js';
+import { SchemaCompileFailureError } from './compile-failure.js';
 import { compileRuntimeValueTree } from './runtime-value-compilation.js';
 import {
   isImportSpecCandidate,
@@ -184,6 +185,18 @@ export function createCompileSingleNode(
 
     for (const key of Object.keys(schema)) {
       if (fieldInspection.skippedPropKeys.has(key) || isNamespacedSchemaKey(key)) {
+        // M2 Phase 3: the skip channel must not be fully silent — undiagnosed
+        // skips surface as warning-level diagnostics (compile behavior is not
+        // flipped; shape-validation and unknown-property errors keep their own
+        // error-severity diagnostics, so live channels see no duplicates).
+        if (!isNamespacedSchemaKey(key) && !fieldInspection.diagnosedSkipKeys.has(key)) {
+          diagnostics.emit({
+            code: 'invalid-property-value' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
+            path: `${path}.${key}`,
+            message: `Property "${key}" was skipped during compilation (failed declared shape validation) for renderer type "${renderer.type}".`,
+            severity: 'warning',
+          });
+        }
         continue;
       }
 
@@ -312,15 +325,24 @@ export function createCompileSingleNode(
             error instanceof Error
               ? `Custom field compilation failed: ${error.message}`
               : 'Custom field compilation failed.';
+          const fieldPath = `${path}.${key}`;
           diagnostics.emit({
             code: 'invalid-schema' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
-            path: `${path}.${key}`,
+            path: fieldPath,
             message,
             severity: 'error',
           });
 
           if (!diagnostics.continueOnError) {
-            throw new Error(message, { cause: error });
+            throw new SchemaCompileFailureError(fieldPath, [
+              {
+                code: 'invalid-schema' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
+                path: fieldPath,
+                message,
+                severity: 'error',
+                source: 'core',
+              },
+            ]);
           }
 
           return createCompileFailureNode({
@@ -388,9 +410,7 @@ export function createCompileSingleNode(
       compiledPropEntries[key] = expressionCompiler.compileValue(classifiedValue, {
         symbolTable,
         sourcePath: `${path}.${key}`,
-        transform: slotRuleRequiresBooleanLiteral(rule)
-          ? normalizeBooleanLikeCandidate
-          : undefined,
+        transform: slotRuleRequiresBooleanLiteral(rule) ? normalizeBooleanLikeCandidate : undefined,
         reportDiagnostic: (issue) => diagnostics.emit(issue),
       });
 
@@ -564,6 +584,7 @@ export function createCompileSingleNode(
       : undefined;
 
     const baseNode = {
+      kind: 'render' as const,
       templateNodeId: 0,
       id: createNodeId(path, schema),
       type: schema.type,

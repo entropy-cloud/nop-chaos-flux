@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  firstCompiledRoot,
   createRendererRegistry,
   type ApiSchema,
   type ApiRequestContext,
@@ -41,7 +42,10 @@ describe('createRendererRuntime', () => {
       })),
     };
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(textRenderer, () => null)]),
+      ),
       env: {
         ...env,
         importLoader,
@@ -437,7 +441,7 @@ describe('createRendererRuntime', () => {
     const page = runtime.createPageRuntime({});
     const actionScope = runtime.createActionScope({ id: 'node-instance-import-scope' });
     const compiled = runtime.compile({ type: 'text', text: 'imports' });
-    const templateNode = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const templateNode = firstCompiledRoot(compiled)!;
     const imports = await prepareImports(
       runtime,
       [{ from: 'demo-lib', as: 'demo' }],
@@ -560,9 +564,12 @@ describe('createRendererRuntime', () => {
       './demo-lib',
       undefined,
     );
-    expect(importLoader.load).toHaveBeenCalledWith({
-      from: 'resolved:https://app.local/schema/page.json:./demo-lib',
-      as: 'demo',
-    }, undefined);
+    expect(importLoader.load).toHaveBeenCalledWith(
+      {
+        from: 'resolved:https://app.local/schema/page.json:./demo-lib',
+        as: 'demo',
+      },
+      undefined,
+    );
   });
 });

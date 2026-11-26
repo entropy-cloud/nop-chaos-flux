@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import {
+  firstCompiledRoot,
+  extractCompiledRoots,
+  createRendererRegistry,
+} from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
 import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
@@ -8,7 +12,13 @@ import { formRenderer, inputRenderer, env } from './test-fixtures.js';
 describe('createRendererRuntime', () => {
   it('compiles field validation triggers with field override and form fallback', () => {
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(formRenderer, () => null), bindComponent(inputRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([
+          bindComponent(formRenderer, () => null),
+          bindComponent(inputRenderer, () => null),
+        ]),
+      ),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -31,7 +41,9 @@ describe('createRendererRuntime', () => {
         },
       ],
     });
-    const node = (Array.isArray(_c1.root) ? _c1.root[0] : _c1.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(_c1)) ? firstCompiledRoot(_c1) : extractCompiledRoots(_c1)
+    ) as any;
 
     expect(node.validationPlan.behavior.triggers).toEqual(['submit']);
     expect(node.validationPlan.behavior.showErrorOn).toEqual(['touched', 'submit']);
@@ -67,7 +79,9 @@ describe('createRendererRuntime', () => {
         },
       ],
     });
-    const node = (Array.isArray(_c3.root) ? _c3.root[0] : _c3.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(_c3)) ? firstCompiledRoot(_c3) : extractCompiledRoots(_c3)
+    ) as any;
 
     expect(node.validationPlan.behavior.showErrorOn).toEqual(['submit']);
     expect(node.validationPlan.nodes.username.behavior.showErrorOn).toEqual(['visited', 'dirty']);
@@ -106,7 +120,9 @@ describe('createRendererRuntime', () => {
         },
       ],
     });
-    const node = (Array.isArray(_c2.root) ? _c2.root[0] : _c2.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(_c2)) ? firstCompiledRoot(_c2) : extractCompiledRoots(_c2)
+    ) as any;
 
     expect(node.validationPlan.nodes.username.behavior).toBe(
       node.validationPlan.nodes.nickname.behavior,
@@ -153,7 +169,9 @@ describe('createRendererRuntime', () => {
         },
       ],
     });
-    const node = (Array.isArray(_c4.root) ? _c4.root[0] : _c4.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(_c4)) ? firstCompiledRoot(_c4) : extractCompiledRoots(_c4)
+    ) as any;
 
     expect(node.validationPlan.nodes.confirmPassword.rules[0].rule).toMatchObject({
       kind: 'equalsField',

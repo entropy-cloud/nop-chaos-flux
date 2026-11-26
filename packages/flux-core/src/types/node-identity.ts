@@ -19,6 +19,18 @@ type WrapProvidersFn = (
   children: unknown,
 ) => unknown;
 
+declare const snapshotIdBrand: unique symbol;
+
+/**
+ * Identity of one `compile()` invocation (M2 plan 2026-11-26-mmr-m2, roadmap
+ * §2.6). Stamped onto every `TemplateNode` of the produced tree; the render
+ * layer resolves the node's component through the snapshot-scoped registry
+ * recorded under this id, so two runtimes compiling the same type never
+ * cross-resolve. Generated and recorded by the compiler (flux-compiler
+ * `compile()` single point); the index itself lives in `snapshot-index.ts`.
+ */
+export type SnapshotId = number & { readonly [snapshotIdBrand]: 'SnapshotId' };
+
 /**
  * Compiler-computed static analysis results.
  * Computed bottom-up during schema compilation (post-order traversal).
@@ -134,12 +146,26 @@ export interface TemplateClassAliasesPlan {
 }
 
 export interface TemplateNode<S extends BaseSchema = BaseSchema> {
+  /**
+   * CompiledNode discriminant (M2 plan 2026-11-26-mmr-m2, roadmap §2.6):
+   * every compiled node is a `render` node; fragment containers, compile
+   * failures and empty inputs are the sibling kinds of {@link CompiledNode}.
+   */
+  readonly kind: 'render';
   readonly templateNodeId: TemplateNodeId;
   readonly id: string;
   readonly type: S['type'];
   readonly schema: S;
   readonly templatePath: SchemaPath;
   readonly schemaUrl?: string;
+  /**
+   * Compile-invocation identity (M2 Phase 2, roadmap §2.6). Present on every
+   * node produced through `SchemaCompiler.compile()`; absent only on
+   * snapshot-less trees (hand-assembled nodes, `compileNode` output) which
+   * resolve components through the bootstrap WeakMap instead of the
+   * authoritative per-snapshot registry.
+   */
+  readonly snapshotId?: SnapshotId;
   readonly rendererType: string;
   readonly component: CompiledRendererContract;
   readonly propsProgram: CompiledRuntimeValue<Record<string, unknown>>;
@@ -197,8 +223,33 @@ export interface TemplateNode<S extends BaseSchema = BaseSchema> {
   readonly namedActionPlans?: Readonly<Record<string, TemplateCompiledActionProgram>>;
 }
 
-export interface CompiledTemplate {
-  root: TemplateNode | readonly TemplateNode[];
+/**
+ * Compiled product (M2 plan 2026-11-26-mmr-m2, roadmap §2.6): the four-kind
+ * discriminated union replacing the shape-ambiguous `CompiledTemplate`.
+ * `render` is the plain compiled node (TemplateNode members reused at the
+ * type level — no field duplication); `nodes` is the Fragment container with
+ * no own id; `error` / `empty` kinds are produced from M2 Phase 3's error
+ * domain split (declared here from Phase 1 so the union is closed).
+ */
+export type CompiledNode =
+  | TemplateNode
+  | { readonly kind: 'nodes'; readonly children: readonly CompiledNode[] }
+  | {
+      readonly kind: 'error';
+      readonly path: SchemaPath;
+      readonly diagnostics: readonly import('./schema-diagnostics-types.js').SchemaDiagnostic[];
+      readonly fallback?: CompiledNode;
+    }
+  | { readonly kind: 'empty'; readonly reason: 'no-input' | 'authored' | 'pruned' };
+
+/**
+ * Compile result: single compiled node, a fragment container, or `null`
+ * (nothing to render). `arity` is independent node metadata — an array root
+ * compiles to a `nodes` container AND `arity: 'many'` (roadmap §2.6).
+ */
+export interface CompiledSchema {
+  readonly node: CompiledNode | null;
+  readonly arity: 'single' | 'many';
 }
 
 export interface NodeState {

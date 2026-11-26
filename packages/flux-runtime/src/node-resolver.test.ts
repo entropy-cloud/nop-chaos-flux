@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  firstCompiledRoot,
   createRendererRegistry,
   type NodeInstance,
   type RendererDefinition,
@@ -30,7 +31,10 @@ const env: RendererEnv = {
 describe('node identity contracts', () => {
   it('resolveTarget returns undefined for _targetCid when handle is not registered', () => {
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(textRenderer, () => null)]),
+      ),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -68,10 +72,7 @@ describe('node identity contracts', () => {
     });
     const componentRegistry = createComponentHandleRegistry({ id: 'root-components' });
 
-    const result = runtime.resolveTarget(
-      {},
-      { runtimeId: runtime.runtimeId, componentRegistry },
-    );
+    const result = runtime.resolveTarget({}, { runtimeId: runtime.runtimeId, componentRegistry });
 
     expect(result).toBeUndefined();
   });
@@ -234,6 +235,7 @@ describe('node identity contracts', () => {
     const nodeInstance = {
       cid: 42,
       templateNode: {
+        kind: 'render',
         templateNodeId: 42,
         id: 'user-form-node',
         type: 'text',
@@ -311,6 +313,7 @@ describe('node identity contracts', () => {
     const nodeInstance = {
       cid: undefined,
       templateNode: {
+        kind: 'render',
         templateNodeId: 42,
         id: 'user-form-node',
         type: 'text',
@@ -391,6 +394,7 @@ describe('node identity contracts', () => {
       cid: undefined,
       instancePath: [{ repeatedTemplateId: 'rows', instanceKey: 'row-2' }],
       templateNode: {
+        kind: 'render',
         templateNodeId: 99,
         id: 'row-form-node',
         type: 'text',
@@ -448,7 +452,7 @@ describe('node identity contracts', () => {
     });
 
     const compiled = runtime.compile({ type: 'text', text: 'hello' });
-    const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const root = firstCompiledRoot(compiled)!;
 
     expect(typeof root.templateNodeId).toBe('number');
     expect(root.type).toBe('text');

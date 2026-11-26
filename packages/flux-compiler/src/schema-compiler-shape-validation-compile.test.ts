@@ -4,7 +4,7 @@ import type {
   RendererDefinition,
   RendererPlugin,
 } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { extractCompiledRoots, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler, validateSchema } from './index.js';
 import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
@@ -35,7 +35,7 @@ describe('compile and validate integration', () => {
     });
 
     const compiled = compilerWithPlugins.compile({ type: 'text', text: 'hello' });
-    const root = compiled.root;
+    const root = extractCompiledRoots(compiled);
     const node = Array.isArray(root) ? root[0] : root;
     expect(node.propsProgram.value.text).toBe('HELLO');
   });
@@ -156,11 +156,17 @@ describe('compile and validate integration', () => {
     );
   });
 
-  it('throws on invalid schema root during compile', () => {
+  it('returns an error node on invalid schema root during compile (M2 error domain)', () => {
     const renderer: RendererDefinition = { type: 'text' };
     const compiler = makeCompiler([renderer]);
 
-    expect(() => compiler.compile('not-a-schema' as any)).toThrow('Invalid schema root');
+    const compiled = compiler.compile('not-a-schema' as any);
+    expect(compiled.node).not.toBeNull();
+    expect(compiled.node!.kind).toBe('error');
+    if (compiled.node!.kind === 'error') {
+      expect(compiled.node!.diagnostics[0]!.code).toBe('invalid-root');
+      expect(compiled.node!.diagnostics[0]!.message).toContain('Schema root');
+    }
   });
 
   it('throws on maximum nesting depth exceeded', () => {
@@ -181,7 +187,12 @@ describe('compile and validate integration', () => {
       schema = { type: 'container', body: schema };
     }
 
-    expect(() => compiler.compile(schema)).toThrow('maximum nesting depth');
+    const compiled = compiler.compile(schema);
+    expect(compiled.node).not.toBeNull();
+    expect(compiled.node!.kind).toBe('error');
+    if (compiled.node!.kind === 'error') {
+      expect(compiled.node!.diagnostics[0]!.message).toContain('maximum nesting depth');
+    }
   });
 
   it('reports invalid data-source with both formula and action', () => {

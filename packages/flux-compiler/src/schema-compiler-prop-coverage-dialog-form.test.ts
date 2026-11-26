@@ -37,7 +37,13 @@ describe('schema property coverage - dialog', () => {
       title: 'Dialog',
       container: 'body',
     });
-    expect(root.propsProgram.value.container).toBe('body');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.container,
+    ).toBe('body');
   });
 
   it('compiles dialog with onClose event', () => {
@@ -64,7 +70,13 @@ describe('schema property coverage - dialog', () => {
       title: 'Dialog',
       showMask: false,
     });
-    expect(root.propsProgram.value.showMask).toBe(false);
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.showMask,
+    ).toBe(false);
   });
 });
 
@@ -97,7 +109,13 @@ describe('schema property coverage - drawer', () => {
       title: 'Drawer',
       container: 'body',
     });
-    expect(root.propsProgram.value.container).toBe('body');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.container,
+    ).toBe('body');
   });
 
   it('compiles drawer with onClose event', () => {
@@ -124,7 +142,13 @@ describe('schema property coverage - drawer', () => {
       title: 'Drawer',
       showMask: true,
     });
-    expect(root.propsProgram.value.showMask).toBe(true);
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.showMask,
+    ).toBe(true);
   });
 });
 
@@ -137,7 +161,13 @@ describe('schema property coverage - form', () => {
       body: [],
       labelWidth: 120,
     });
-    expect(root.propsProgram.value.labelWidth).toBe(120);
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.labelWidth,
+    ).toBe(120);
   });
 
   it('compiles form with shape (mode, labelAlign as layout props)', () => {
@@ -147,8 +177,20 @@ describe('schema property coverage - form', () => {
       mode: 'horizontal',
       labelAlign: 'left',
     });
-    expect(root.propsProgram.value.mode).toBe('horizontal');
-    expect(root.propsProgram.value.labelAlign).toBe('left');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.mode,
+    ).toBe('horizontal');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.labelAlign,
+    ).toBe('left');
   });
 
   it('compiles form with statusPath', () => {
@@ -157,6 +199,12 @@ describe('schema property coverage - form', () => {
       body: [],
       statusPath: 'formStatus',
     });
-    expect(root.propsProgram.value.statusPath).toBe('formStatus');
+    expect(
+      (
+        root.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.statusPath,
+    ).toBe('formStatus');
   });
 });

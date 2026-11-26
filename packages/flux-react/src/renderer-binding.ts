@@ -3,7 +3,9 @@ import type {
   BaseSchema,
   RendererDefinition,
   RendererRegistry,
+  SnapshotId,
 } from '@nop-chaos/flux-core';
+import { getSnapshotRegistry } from '@nop-chaos/flux-core';
 import type { RendererBinding, RendererComponent } from './react-contracts.js';
 
 /**
@@ -67,9 +69,9 @@ function invokeRendererComponent(
   componentProps: Record<string, unknown>,
 ): React.ReactElement | null {
   if (typeof component === 'function') {
-    return (
-      component as unknown as (p: Record<string, unknown>) => React.ReactElement | null
-    )(componentProps);
+    return (component as unknown as (p: Record<string, unknown>) => React.ReactElement | null)(
+      componentProps,
+    );
   }
   const exotic = component as { render?: (p: unknown, ref?: unknown) => React.ReactElement | null };
   if (typeof exotic?.render === 'function') {
@@ -85,16 +87,18 @@ type InstalledBinding = RendererBinding<BaseSchema, Record<string, unknown>>;
 
 /**
  * Installs bindings into a registry: the only place a `RendererDefinition`
- * meets its component. The WeakMap below is a **bootstrap cache** (plan
+ * meets its component. The WeakMap below is the **bootstrap cache** (plan
  * 2026-11-22-mmr-m1a Phase 2, roadmap §2.6): registration assembly, tests,
- * and snapshot-less fallback paths. The authoritative mapping is the
- * per-snapshot `Map<SnapshotId, Map<type, RendererBinding>>` that M2
- * introduces — M2 must state the conditions under which this WeakMap is
- * retired or demoted. This is the bindings-form successor of the former core
- * `registerRendererDefinitions` family (no equivalent old-signature entry is
- * kept). Renderers must resolve components through `resolveRendererComponent`
- * — the single-param form of M2's planned dual-param accessor — and never by
- * reading this WeakMap directly.
+ * and snapshot-less trees only. The authoritative mapping is the
+ * per-snapshot registry index (`getSnapshotRegistry`, flux-core snapshot
+ * index — recorded by the compiler on every `compile()` call): a node with a
+ * `snapshotId` resolves snapshot-scoped through {@link resolveRendererComponent}'s
+ * dual-param form and never falls back to this WeakMap. Demotion condition
+ * (roadmap §2.6, M2 Phase 2): all production compile paths produce
+ * `snapshotId`, so the WeakMap is assembly-time/test-only — no read path
+ * falls back to it once a snapshot id exists. Renderers must resolve
+ * components through `resolveRendererComponent` — the single accessor — and
+ * never by reading this WeakMap directly.
  */
 const installedBindings = new WeakMap<RendererDefinition, InstalledBinding>();
 
@@ -104,16 +108,21 @@ export function installBindings(
 ): RendererRegistry {
   for (const binding of bindings) {
     registry.register(binding.definition);
-    installedBindings.set(
-      binding.definition,
-      binding as unknown as InstalledBinding,
-    );
+    installedBindings.set(binding.definition, binding as unknown as InstalledBinding);
   }
   return registry;
 }
 
 /**
  * Resolve the renderable component for a registered definition.
+ *
+ * Dual-param accessor (M2 Phase 2, roadmap §2.6/§8.3 single entry): with a
+ * `snapshotId`, resolution goes through the authoritative per-snapshot
+ * registry index only — an unknown snapshot or a definition that is not the
+ * one this snapshot's registry held for the type fails fast (cross-snapshot
+ * resolution would mask compile/render registry drift; there is deliberately
+ * no WeakMap fallback on this path). Without a `snapshotId` (hand-assembled
+ * trees, tests, assembly-time probes) the bootstrap WeakMap resolves.
  *
  * Stamping semantics absorbed from the former `ensureRendererComponent`:
  * `wrap: true` field families render through the FieldFrame anchor and are
@@ -123,8 +132,9 @@ export function installBindings(
  */
 export function resolveRendererComponent(
   definition: RendererDefinition,
+  snapshotId?: SnapshotId,
 ): RendererComponent<BaseSchema, Record<string, unknown>> | undefined {
-  const binding = installedBindings.get(definition);
+  const binding = resolveInstalledBinding(definition, snapshotId);
   if (!binding) return undefined;
   if (definition.wrap) return binding.component;
 
@@ -140,6 +150,35 @@ export function resolveRendererComponent(
     stampedComponents.set(definition, stamped);
   }
   return stamped;
+}
+
+function resolveInstalledBinding(
+  definition: RendererDefinition,
+  snapshotId?: SnapshotId,
+): InstalledBinding | undefined {
+  if (snapshotId === undefined) {
+    return installedBindings.get(definition);
+  }
+
+  const registry = getSnapshotRegistry(snapshotId);
+  if (!registry) {
+    throw new Error(
+      `Unknown snapshot ${snapshotId}: no registry recorded for it (compile-time ` +
+        'index miss). Snapshot-scoped component resolution never falls back to ' +
+        'the bootstrap WeakMap.',
+    );
+  }
+
+  const snapshotDefinition = registry.get(definition.type);
+  if (snapshotDefinition !== definition) {
+    throw new Error(
+      `Snapshot ${snapshotId} does not hold the definition passed for type ` +
+        `"${definition.type}" (registry drift between compile and render). ` +
+        'Resolution is snapshot-scoped; cross-snapshot lookups fail fast.',
+    );
+  }
+
+  return installedBindings.get(definition);
 }
 
 const stampedComponents = new WeakMap<
@@ -180,9 +219,7 @@ export type RendererBindingInput =
  * bridge: keeps ad-hoc call sites (tests, demos) readable while the
  * registration surface itself stays bindings-only.
  */
-export function toRendererBindings(
-  entries: readonly RendererBindingInput[],
-): RendererBinding[] {
+export function toRendererBindings(entries: readonly RendererBindingInput[]): RendererBinding[] {
   return entries.map((entry): RendererBinding => {
     if ('definition' in entry) return entry;
     const { component, ...definition } = entry;

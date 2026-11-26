@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import {
+  firstCompiledRoot,
+  extractCompiledRoots,
+  createRendererRegistry,
+} from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
 import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
@@ -7,7 +11,13 @@ import { formRenderer, inputRenderer, env } from './test-fixtures.js';
 
 describe('validation compile→runtime interop', () => {
   const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
-  const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(formRenderer, () => null), bindComponent(inputRenderer, () => null)]));
+  const registry = installBindings(
+    createRendererRegistry(),
+    toRendererBindings([
+      bindComponent(formRenderer, () => null),
+      bindComponent(inputRenderer, () => null),
+    ]),
+  );
 
   it('compiles a schema with validation rules and runs them through the runtime pipeline', async () => {
     const runtime = createRendererRuntime({ registry, env, expressionCompiler });
@@ -18,7 +28,11 @@ describe('validation compile→runtime interop', () => {
         { type: 'input-text', name: 'confirm', label: 'Confirm', equalsField: 'email' },
       ],
     });
-    const node = (Array.isArray(compiled.root) ? compiled.root[0] : compiled.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(compiled))
+        ? firstCompiledRoot(compiled)
+        : extractCompiledRoots(compiled)
+    ) as any;
     expect(node.validationPlan).toBeDefined();
     expect(node.validationPlan.nodes.email.rules[0].rule.kind).toBe('required');
     expect(node.validationPlan.nodes.confirm.rules[0].rule).toMatchObject({
@@ -43,11 +57,13 @@ describe('validation compile→runtime interop', () => {
     const runtime = createRendererRuntime({ registry, env, expressionCompiler });
     const compiled = runtime.compile({
       type: 'form',
-      body: [
-        { type: 'input-text', name: 'email', label: 'Email', required: true },
-      ],
+      body: [{ type: 'input-text', name: 'email', label: 'Email', required: true }],
     });
-    const node = (Array.isArray(compiled.root) ? compiled.root[0] : compiled.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(compiled))
+        ? firstCompiledRoot(compiled)
+        : extractCompiledRoots(compiled)
+    ) as any;
 
     const page = runtime.createPageRuntime({});
     const form = runtime.createFormRuntime({
@@ -65,11 +81,13 @@ describe('validation compile→runtime interop', () => {
     const runtime = createRendererRuntime({ registry, env, expressionCompiler });
     const compiled = runtime.compile({
       type: 'form',
-      body: [
-        { type: 'input-text', name: 'code', label: 'Code', required: true },
-      ],
+      body: [{ type: 'input-text', name: 'code', label: 'Code', required: true }],
     });
-    const node = (Array.isArray(compiled.root) ? compiled.root[0] : compiled.root) as any;
+    const node = (
+      Array.isArray(extractCompiledRoots(compiled))
+        ? firstCompiledRoot(compiled)
+        : extractCompiledRoots(compiled)
+    ) as any;
     const page = runtime.createPageRuntime({});
     const form = runtime.createFormRuntime({
       id: 'sub-form',

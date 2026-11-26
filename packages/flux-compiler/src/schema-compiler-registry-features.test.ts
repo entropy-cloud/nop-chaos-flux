@@ -1,3 +1,4 @@
+import { firstCompiledRoot } from '@nop-chaos/flux-core';
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition, SlotContractPair } from '@nop-chaos/flux-core';
 import { importHostRenderer, createTestCompiler } from './schema-compiler-registry-fixtures.js';
@@ -63,7 +64,7 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const node = firstCompiledRoot(compiled)!;
 
     expect(node.schema['xui:imports']).toEqual([{ from: 'demo-lib', as: 'demo' }]);
   });
@@ -94,11 +95,27 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const node = firstCompiledRoot(compiled)!;
 
     expect(node.regions['columns.0.buttons']?.node).toBeTruthy();
-    expect(node.propsProgram.value.columns[0].buttons).toBeUndefined();
-    expect(node.propsProgram.value.columns[0].buttonsRegionKey).toBe('columns.0.buttons');
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).columns[0].buttons,
+    ).toBeUndefined();
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).columns[0].buttonsRegionKey,
+    ).toBe('columns.0.buttons');
   });
 
   it('extracts table column label fragments into compiled regions', () => {
@@ -126,11 +143,27 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const node = firstCompiledRoot(compiled)!;
 
     expect(node.regions['columns.0.label']?.node).toBeTruthy();
-    expect(node.propsProgram.value.columns[0].label).toBeUndefined();
-    expect(node.propsProgram.value.columns[0].labelRegionKey).toBe('columns.0.label');
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).columns[0].label,
+    ).toBeUndefined();
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).columns[0].labelRegionKey,
+    ).toBe('columns.0.label');
   });
 
   it('extracts table column cell fragments into compiled regions', () => {
@@ -159,11 +192,27 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const node = firstCompiledRoot(compiled)!;
 
     expect(node.regions['columns.0.cell']?.node).toBeTruthy();
-    expect(node.propsProgram.value.columns[0].cell).toBeUndefined();
-    expect(node.propsProgram.value.columns[0].cellRegionKey).toBe('columns.0.cell');
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).columns[0].cell,
+    ).toBeUndefined();
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).columns[0].cellRegionKey,
+    ).toBe('columns.0.cell');
   });
 
   it('extracts deep-field nested regions without requiring a custom normalizer', () => {
@@ -192,14 +241,46 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const node = firstCompiledRoot(compiled)!;
 
     expect(node.regions['variants.0.content']?.node).toBeTruthy();
     expect(node.regions['variants.0.viewer']?.node).toBeTruthy();
-    expect(node.propsProgram.value.variants[0].content).toBeUndefined();
-    expect(node.propsProgram.value.variants[0].viewer).toBeUndefined();
-    expect(node.propsProgram.value.variants[0].contentRegionKey).toBe('variants.0.content');
-    expect(node.propsProgram.value.variants[0].viewerRegionKey).toBe('variants.0.viewer');
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).variants[0].content,
+    ).toBeUndefined();
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).variants[0].viewer,
+    ).toBeUndefined();
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).variants[0].contentRegionKey,
+    ).toBe('variants.0.content');
+    expect(
+      (
+        (
+          node.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+            Record<string, unknown>
+          >
+        ).value as Record<string, any>
+      ).variants[0].viewerRegionKey,
+    ).toBe('variants.0.viewer');
   });
 
   it('treats table empty as a plain prop or compiled region based on field metadata', () => {
@@ -232,16 +313,24 @@ describe('createSchemaCompiler', () => {
       type: 'text',
       empty: { type: 'text', text: 'No rows' },
     });
-    const plainNode = Array.isArray(plainCompiled.root)
-      ? plainCompiled.root[0]
-      : plainCompiled.root;
-    const regionNode = Array.isArray(regionCompiled.root)
-      ? regionCompiled.root[0]
-      : regionCompiled.root;
+    const plainNode = firstCompiledRoot(plainCompiled)!;
+    const regionNode = firstCompiledRoot(regionCompiled)!;
 
-    expect(plainNode.propsProgram.value.empty).toBe('Nothing here');
+    expect(
+      (
+        plainNode.propsProgram as import('@nop-chaos/flux-core').StaticRuntimeValue<
+          Record<string, unknown>
+        >
+      ).value.empty,
+    ).toBe('Nothing here');
     expect(plainNode.regions.empty).toBeUndefined();
-    expect(regionNode.propsProgram?.value?.empty).toEqual({ type: 'text', text: 'No rows' });
+    expect(
+      (
+        regionNode.propsProgram as
+          | import('@nop-chaos/flux-core').StaticRuntimeValue<Record<string, unknown>>
+          | undefined
+      )?.value?.empty,
+    ).toEqual({ type: 'text', text: 'No rows' });
     expect(regionNode.regions?.empty).toBeUndefined();
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  extractCompiledRoots,
   createRendererRegistry,
   type NodeRuntimeState,
   type RuntimeValueState,
@@ -84,7 +85,7 @@ describe('structural field wildcard dependencies baseline (plan 2026-09-28-6 P13
     expect(state.structuralFields?.itemData).toBeTruthy();
     expect(state.structuralFields?.itemData?.kind).toBe('dynamic');
 
-    const node = runtime.compile(schema).root as any;
+    const node = extractCompiledRoots(runtime.compile(schema)) as any;
     const page = runtime.createPageRuntime({ rows: [{ id: 1 }] });
     const runtimeState = createRuntimeStateFromTemplateNode(state);
 
@@ -115,7 +116,7 @@ describe('structural field wildcard dependencies baseline (plan 2026-09-28-6 P13
     });
     expect(state.structuralFields?.itemData).toBeUndefined();
 
-    const node = runtime.compile(schema).root as any;
+    const node = extractCompiledRoots(runtime.compile(schema)) as any;
     const page = runtime.createPageRuntime({ user: { name: 'Alice' } });
     const runtimeState = createRuntimeStateFromTemplateNode(state);
 
@@ -147,7 +148,7 @@ describe('structural field wildcard dependencies baseline (plan 2026-09-28-6 P13
     });
     expect(state.structuralFields?.itemData?.kind).toBe('static');
 
-    const node = runtime.compile(schema).root as any;
+    const node = extractCompiledRoots(runtime.compile(schema)) as any;
     const page = runtime.createPageRuntime({ user: { name: 'Alice' } });
     const runtimeState = createRuntimeStateFromTemplateNode(state);
 

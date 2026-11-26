@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
 import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
@@ -8,7 +8,10 @@ import { textRenderer, env } from './test-fixtures.js';
 describe('createRendererRuntime - scope and meta helpers', () => {
   it('evaluates expressions against child row scopes', () => {
     const runtime = createRendererRuntime({
-      registry: installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null)])),
+      registry: installBindings(
+        createRendererRegistry(),
+        toRendererBindings([bindComponent(textRenderer, () => null)]),
+      ),
       env,
       expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
     });
@@ -49,7 +52,7 @@ describe('createRendererRuntime - scope and meta helpers', () => {
       disabled: '${isLocked}',
     });
     const page = runtime.createPageRuntime({ canView: true, isLocked: true });
-    const templateNode = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+    const templateNode = firstCompiledRoot(compiled)!;
 
     const meta = runtime.resolveNodeMeta(templateNode, page.scope);
 

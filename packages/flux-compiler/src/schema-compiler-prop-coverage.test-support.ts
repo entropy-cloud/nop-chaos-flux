@@ -1,5 +1,5 @@
 import type { RendererDefinition } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 
@@ -17,7 +17,7 @@ export function compileNode(
   schema: Record<string, unknown>,
 ) {
   const compiled = compiler.compile(schema as any);
-  return Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
+  return firstCompiledRoot(compiled)!;
 }
 
 export const dialogRenderer: RendererDefinition = {

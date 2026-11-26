@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  extractCompiledRoots,
   createRendererRegistry,
   getCompiledCidState,
   type RendererDefinition,
@@ -43,7 +44,7 @@ describe('createSchemaCompiler', () => {
     });
 
     expect(Array.isArray(compiled)).toBe(false);
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     expect(root.regions.body.node).toBeTruthy();
   });
 
@@ -55,7 +56,7 @@ describe('createSchemaCompiler', () => {
       title: 'Profile',
       body: [{ type: 'text', text: 'body' }],
     });
-    const node = compiled.root as CompiledNode;
+    const node = extractCompiledRoots(compiled) as CompiledNode;
 
     expect(node.regions.title).toBeUndefined();
     expect(node.propsProgram.kind).toBe('static');
@@ -70,7 +71,7 @@ describe('createSchemaCompiler', () => {
       title: { type: 'text', text: 'Profile' },
       body: [{ type: 'text', text: 'body' }],
     } as any);
-    const node = compiled.root as CompiledNode;
+    const node = extractCompiledRoots(compiled) as CompiledNode;
 
     expect(node.regions.title.node).toBeTruthy();
     expect(node.propsProgram.kind).toBe('static');
@@ -84,7 +85,7 @@ describe('createSchemaCompiler', () => {
       type: 'input-text',
       name: 'user.email',
     });
-    const node = compiled.root as CompiledNode;
+    const node = extractCompiledRoots(compiled) as CompiledNode;
 
     expect(node.propsProgram.value.name).toBe('user.email');
     expect((node.metaProgram as Record<string, unknown>).name).toBeUndefined();
@@ -103,7 +104,7 @@ describe('createSchemaCompiler', () => {
         },
       },
     });
-    const node = compiled.root as CompiledNode;
+    const node = extractCompiledRoots(compiled) as CompiledNode;
 
     expect(node.regions.onClick).toBeUndefined();
     expect(node.propsProgram.value.onClick).toBeUndefined();
@@ -135,7 +136,7 @@ describe('createSchemaCompiler', () => {
       onMount: { action: 'probe:mount' },
       onUnmount: { action: 'probe:unmount' },
     });
-    const node = compiled.root as TemplateNode;
+    const node = extractCompiledRoots(compiled) as TemplateNode;
 
     expect(node.lifecycleActions).toEqual({
       onMount: {
@@ -179,7 +180,7 @@ describe('createSchemaCompiler', () => {
       type: 'transform-probe',
       legacyLabel: 'hello',
     });
-    const node = compiled.root as CompiledNode;
+    const node = extractCompiledRoots(compiled) as CompiledNode;
 
     expect(node.schema.label).toBe('hello');
     expect(node.schema.legacyLabel).toBeUndefined();
@@ -221,7 +222,7 @@ describe('createSchemaCompiler', () => {
         title: '${configTitle}',
       },
     });
-    const node = compiled.root as TemplateNode;
+    const node = extractCompiledRoots(compiled) as TemplateNode;
 
     expect(node.propsProgram.kind).toBe('dynamic');
     const propsNode = node.propsProgram.node;
@@ -268,7 +269,7 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
 
     const bodyNodes = Array.isArray(root.regions.body.node)
       ? root.regions.body.node
@@ -300,7 +301,7 @@ describe('createSchemaCompiler', () => {
       type: 'source-title-probe',
       title: { type: 'source', action: 'loadTitle' },
     } as any);
-    const node = compiled.root as TemplateNode;
+    const node = extractCompiledRoots(compiled) as TemplateNode;
 
     expect(node.regions.title).toBeUndefined();
     expect(node.sourcePropKeys).toContain('title');
@@ -341,7 +342,7 @@ describe('createSchemaCompiler', () => {
       type: 'symbol-table-probe',
       config: '${localValue}',
     });
-    const node = compiled.root as TemplateNode;
+    const node = extractCompiledRoots(compiled) as TemplateNode;
 
     expect(node.propsProgram.kind).toBe('dynamic');
   });
@@ -363,7 +364,7 @@ describe('createSchemaCompiler', () => {
       },
     });
 
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const formNode = root.regions.body.node as TemplateNode;
     const buttonNode = (formNode.regions.actions.node as readonly TemplateNode[])[0];
 
@@ -388,7 +389,7 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
 
     const bodyNodes = Array.isArray(root.regions.body.node)
       ? root.regions.body.node
@@ -414,7 +415,7 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
 
     const bodyNodes = Array.isArray(root.regions.body.node)
       ? root.regions.body.node
@@ -436,7 +437,7 @@ describe('createSchemaCompiler', () => {
         { type: 'action-button', id: 'save-button' },
       ],
     });
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const cidState = getCompiledCidState(root);
 
     expect(cidState?.byId.get('page-root')).toBe(root.templateNodeId);
@@ -466,7 +467,7 @@ describe('createSchemaCompiler', () => {
       },
       { diagnostics: { enabled: true } },
     );
-    const root = compiled.root as TemplateNode;
+    const root = extractCompiledRoots(compiled) as TemplateNode;
     const cidState = getCompiledCidState(root);
 
     expect(cidState?.byId.get('dup-form')).toBe(
@@ -504,8 +505,8 @@ describe('createSchemaCompiler', () => {
     const first = compiler.compile(createSimplePageSchema());
     const second = compiler.compile(createSimplePageSchema());
 
-    const firstRoot = first.root as TemplateNode;
-    const secondRoot = second.root as TemplateNode;
+    const firstRoot = extractCompiledRoots(first) as TemplateNode;
+    const secondRoot = extractCompiledRoots(second) as TemplateNode;
     const firstBody = firstRoot.regions.body.node as readonly TemplateNode[];
     const secondBody = secondRoot.regions.body.node as readonly TemplateNode[];
 

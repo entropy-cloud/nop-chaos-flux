@@ -37,7 +37,12 @@ export function isImportSpecCandidate(value: unknown): value is XuiImportSpec {
 }
 
 export function isSourceCarrier(value: unknown): value is { type: 'source' } {
-  return !!value && typeof value === 'object' && !Array.isArray(value) && (value as { type?: unknown }).type === 'source';
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    (value as { type?: unknown }).type === 'source'
+  );
 }
 
 export function normalizeBooleanLikeCandidate(candidate: unknown): boolean | undefined {
@@ -51,6 +56,7 @@ export function createCompileFailureNode(input: {
   schemaUrl?: string;
 }): TemplateNode {
   return {
+    kind: 'render',
     templateNodeId: 0,
     id: createNodeId(input.path, input.schema),
     type: input.schema.type,
@@ -322,9 +328,7 @@ function classifySchemaDefinitionItem(input: {
   // `type: 'operation'`), the parent's inline fieldRules apply.
   const itemType = record.type;
   const childRenderer =
-    typeof itemType === 'string' && itemType.length > 0
-      ? input.registry?.get(itemType)
-      : undefined;
+    typeof itemType === 'string' && itemType.length > 0 ? input.registry?.get(itemType) : undefined;
 
   if (childRenderer) {
     if (Object.keys(shape.fieldRules).length > 0) {
@@ -476,17 +480,19 @@ function classifyTypedSchemaDefinitionItem(input: {
       // extraction for typed items).
       case 'region':
       case 'schema-def': {
-        if (extractSchemaDefinitionRegion({
-          ...input,
-          item: record,
-          fieldKey,
-          spec: {
-            regionKeySuffix: rule.regionKey ?? fieldKey,
-            params: rule.params,
-            isolate: rule.isolate,
-            sourceKey: rule.sourceKey,
-          },
-        })) {
+        if (
+          extractSchemaDefinitionRegion({
+            ...input,
+            item: record,
+            fieldKey,
+            spec: {
+              regionKeySuffix: rule.regionKey ?? fieldKey,
+              params: rule.params,
+              isolate: rule.isolate,
+              sourceKey: rule.sourceKey,
+            },
+          })
+        ) {
           changed = true;
         }
         break;

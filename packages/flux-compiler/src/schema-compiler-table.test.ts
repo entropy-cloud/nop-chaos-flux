@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  extractCompiledRoots,
   createRendererRegistry,
   type RendererDefinition,
   type SlotContractPair,
@@ -78,7 +79,7 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
 
     expect(node.regions['columns.0.label']?.node).toBeTruthy();
     expect(node.propsProgram.value.columns[0].label).toBeUndefined();
@@ -106,7 +107,7 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
 
     expect(node.regions['columns.0.cell']?.node).toBeTruthy();
     expect(node.propsProgram.value.columns[0].cell).toBeUndefined();
@@ -134,7 +135,7 @@ describe('createSchemaCompiler', () => {
         },
       ],
     });
-    const node = compiled.root as any;
+    const node = extractCompiledRoots(compiled) as any;
 
     expect(node.regions['columns.0.quickEditBody']?.node).toBeTruthy();
     expect(node.propsProgram.value.columns[0].body).toBeUndefined();
@@ -171,8 +172,8 @@ describe('createSchemaCompiler', () => {
       type: 'text',
       empty: { type: 'text', text: 'No rows' },
     } as any);
-    const plainNode = plainCompiled.root as any;
-    const regionNode = regionCompiled.root as any;
+    const plainNode = extractCompiledRoots(plainCompiled) as any;
+    const regionNode = extractCompiledRoots(regionCompiled) as any;
 
     expect(plainNode.propsProgram.value.empty).toBe('Nothing here');
     expect(plainNode.regions.empty).toBeUndefined();

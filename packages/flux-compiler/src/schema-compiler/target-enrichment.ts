@@ -3,6 +3,7 @@ import type {
   TemplateNode,
   TemplateRegion,
   CompiledCidState,
+  SnapshotId,
 } from '@nop-chaos/flux-core';
 import { attachCompiledCidState } from '@nop-chaos/flux-core';
 import type { SchemaCompilerDiagnosticsContext } from './diagnostics.js';
@@ -54,9 +55,28 @@ export function extractLifecycleActions(schema: BaseSchema) {
 }
 
 export function enrichTemplateNodeIds(
+  compiled: TemplateNode[],
+  cidState: CompiledCidState,
+  diagnostics?: SchemaCompilerDiagnosticsContext,
+  snapshotId?: SnapshotId,
+): TemplateNode[];
+export function enrichTemplateNodeIds(
+  compiled: TemplateNode,
+  cidState: CompiledCidState,
+  diagnostics?: SchemaCompilerDiagnosticsContext,
+  snapshotId?: SnapshotId,
+): TemplateNode;
+export function enrichTemplateNodeIds(
   compiled: TemplateNode | readonly TemplateNode[],
   cidState: CompiledCidState,
   diagnostics?: SchemaCompilerDiagnosticsContext,
+  snapshotId?: SnapshotId,
+): TemplateNode | readonly TemplateNode[];
+export function enrichTemplateNodeIds(
+  compiled: TemplateNode | readonly TemplateNode[],
+  cidState: CompiledCidState,
+  diagnostics?: SchemaCompilerDiagnosticsContext,
+  snapshotId?: SnapshotId,
 ): TemplateNode | readonly TemplateNode[] {
   let nextTemplateNodeId = cidState.nextTemplateNodeId;
   const nextById = new Map(cidState.byId);
@@ -70,6 +90,9 @@ export function enrichTemplateNodeIds(
   for (const node of nodes) {
     nextTemplateNodeId += 1;
     (node as { templateNodeId: number }).templateNodeId = nextTemplateNodeId;
+    if (snapshotId !== undefined) {
+      (node as { snapshotId?: SnapshotId }).snapshotId = snapshotId;
+    }
 
     if (!node.id) {
       continue;

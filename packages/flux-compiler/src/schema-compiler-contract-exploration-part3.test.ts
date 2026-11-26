@@ -6,7 +6,11 @@ import type {
   SchemaDiagnostic,
   TemplateNode,
 } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import {
+  firstCompiledRoot,
+  extractCompiledRoots,
+  createRendererRegistry,
+} from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
   createSchemaCompiler,
@@ -97,18 +101,25 @@ describe('contract exploration: compile mode diagnostics', () => {
         reporter: (d) => issues.push(d),
       },
     });
-    const nodes = Array.isArray(result.root) ? result.root : [result.root];
+    const nodes = Array.isArray(extractCompiledRoots(result))
+      ? extractCompiledRoots(result)
+      : [extractCompiledRoots(result)];
     expect(nodes).toHaveLength(1);
     expect(issues).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: 'unknown-renderer-type' })]),
     );
   });
 
-  it('H62: compile without diagnostics throws on unknown renderer', () => {
+  it('H62: compile without diagnostics returns an error node on unknown renderer (M2 error domain)', () => {
     const compiler = makeCompiler([textRenderer]);
-    expect(() => {
-      compiler.compile({ type: 'unknown-type' });
-    }).toThrow('Renderer not found for type: unknown-type');
+    const compiled = compiler.compile({ type: 'unknown-type' });
+    expect(compiled.node).not.toBeNull();
+    expect(compiled.node!.kind).toBe('error');
+    if (compiled.node!.kind === 'error') {
+      expect(compiled.node!.path).toBe('$');
+      expect(compiled.node!.diagnostics[0]!.code).toBe('unknown-renderer-type');
+      expect(compiled.node!.diagnostics[0]!.message).toContain('unknown-type');
+    }
   });
 
   it('H63: compile with maxIssues stops emitting after limit', () => {
@@ -520,8 +531,8 @@ describe('contract exploration: deep probes and additional candidates', () => {
     const compiler = makeCompiler([textRenderer]);
     const first = compiler.compile({ type: 'text', text: 'hello' });
     const second = compiler.compile({ type: 'text', text: 'hello' });
-    const node1 = (Array.isArray(first.root) ? first.root[0] : first.root) as TemplateNode;
-    const node2 = (Array.isArray(second.root) ? second.root[0] : second.root) as TemplateNode;
+    const node1 = firstCompiledRoot(first) as TemplateNode;
+    const node2 = firstCompiledRoot(second) as TemplateNode;
     expect(node1.id).toBe(node2.id);
   });
 });

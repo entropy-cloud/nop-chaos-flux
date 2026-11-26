@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  extractCompiledRoots,
   createRendererRegistry,
   type RendererDefinition,
   type TemplateNode,
@@ -78,7 +79,7 @@ describe('static analysis', () => {
     it('marks text with static props as static', () => {
       const compiler = createTestCompiler([textRenderer]);
       const compiled = compiler.compile({ type: 'text', text: 'Hello World' });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(true);
@@ -88,7 +89,7 @@ describe('static analysis', () => {
     it('marks text with expression as not static', () => {
       const compiler = createTestCompiler([textRenderer]);
       const compiled = compiler.compile({ type: 'text', text: '${message}' });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -97,7 +98,7 @@ describe('static analysis', () => {
     it('marks input as not static (interactive renderer)', () => {
       const compiler = createTestCompiler([inputRenderer]);
       const compiled = compiler.compile({ type: 'input-text', placeholder: 'Enter text' });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -106,7 +107,7 @@ describe('static analysis', () => {
     it('marks button as not static (interactive renderer)', () => {
       const compiler = createTestCompiler([buttonRenderer]);
       const compiled = compiler.compile({ type: 'button', label: 'Click me' });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -123,7 +124,7 @@ describe('static analysis', () => {
           { type: 'icon', icon: 'star' },
         ],
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(true);
@@ -138,7 +139,7 @@ describe('static analysis', () => {
           { type: 'input-text', placeholder: 'Interactive' },
         ],
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -150,7 +151,7 @@ describe('static analysis', () => {
         type: 'container',
         body: [{ type: 'text', text: '${dynamicText}' }],
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -162,7 +163,7 @@ describe('static analysis', () => {
         type: 'container',
         body: [],
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(true);
@@ -173,7 +174,7 @@ describe('static analysis', () => {
     it('marks node with name binding as not static', () => {
       const compiler = createTestCompiler([textRenderer]);
       const compiled = compiler.compile({ type: 'text', name: 'myText', text: 'Hello' });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -188,7 +189,7 @@ describe('static analysis', () => {
         label: 'Click me',
         onClick: { type: 'alert', message: 'clicked' },
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -202,7 +203,7 @@ describe('static analysis', () => {
         type: 'form',
         body: [{ type: 'text', text: 'Static text inside form' }],
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis).toBeDefined();
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
@@ -226,7 +227,7 @@ describe('static analysis', () => {
           },
         ],
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis?.isStaticContent).toBe(true);
     });
@@ -247,7 +248,7 @@ describe('static analysis', () => {
           },
         ],
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
     });
@@ -261,7 +262,7 @@ describe('static analysis', () => {
         text: 'Conditionally visible',
         visible: '${showText}',
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
     });
@@ -273,7 +274,7 @@ describe('static analysis', () => {
         text: 'Hello',
         disabled: '${isDisabled}',
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis?.isStaticContent).toBe(false);
     });
@@ -285,7 +286,7 @@ describe('static analysis', () => {
         text: 'Always visible',
         visible: true,
       });
-      const root = compiled.root as TemplateNode;
+      const root = extractCompiledRoots(compiled) as TemplateNode;
 
       expect(root.staticAnalysis?.isStaticContent).toBe(true);
     });
@@ -295,7 +296,7 @@ describe('static analysis', () => {
     it('computes static analysis for each node in array root', () => {
       const compiler = createTestCompiler([textRenderer, inputRenderer]);
       const compiled = compiler.compile([{ type: 'text', text: 'Static' }, { type: 'input-text' }]);
-      const roots = compiled.root as TemplateNode[];
+      const roots = extractCompiledRoots(compiled) as TemplateNode[];
 
       expect(Array.isArray(roots)).toBe(true);
       expect(roots[0].staticAnalysis?.isStaticContent).toBe(true);

@@ -26,7 +26,8 @@ describe('debugger adapters', () => {
 
     plugin.beforeCompile?.({ type: 'page' });
     plugin.afterCompile?.({
-      root: { type: 'page', templatePath: 'root' } as never,
+      node: { kind: 'render', type: 'page', templatePath: 'root' } as never,
+      arity: 'single',
     });
     plugin.beforeAction?.(
       { action: 'submitForm' } as never,
@@ -138,13 +139,18 @@ describe('debugger adapters', () => {
       requestState: new Map(),
       nextRequestInstanceId: createRequestInstanceIdFactory(),
     });
-    appendActionErrorEvent(store, new Error('root failed'), {
-      runtime: {} as never,
-      scope: {} as never,
-      nodeInstance: {
-        templateNode: { id: 'node-root', templatePath: 'body.9', rendererType: 'form' },
-      } as never,
-    }, true);
+    appendActionErrorEvent(
+      store,
+      new Error('root failed'),
+      {
+        runtime: {} as never,
+        scope: {} as never,
+        nodeInstance: {
+          templateNode: { id: 'node-root', templatePath: 'body.9', rendererType: 'form' },
+        } as never,
+      },
+      true,
+    );
 
     expect(sameEnv).toBe(env);
     expect(store.getSnapshot().events[0]).toMatchObject({
@@ -167,13 +173,17 @@ describe('debugger adapters', () => {
 
     plugin.beforeCompile?.({ type: 'page' });
     plugin.afterCompile?.({
-      root: { type: 'page', templatePath: 'root' } as never,
+      node: { kind: 'render', type: 'page', templatePath: 'root' } as never,
+      arity: 'single',
     });
-    plugin.beforeAction?.({ action: 'submitForm' } as never, {
-      nodeInstance: {
-        templateNode: { id: 'node-1', templatePath: 'body.0', rendererType: 'form' },
-      },
-    } as never);
+    plugin.beforeAction?.(
+      { action: 'submitForm' } as never,
+      {
+        nodeInstance: {
+          templateNode: { id: 'node-1', templatePath: 'body.0', rendererType: 'form' },
+        },
+      } as never,
+    );
     plugin.onError?.(new Error('plugin failed'), {
       phase: 'render',
       error: new Error('plugin failed'),
@@ -241,6 +251,4 @@ describe('debugger adapters', () => {
       summary: 'GET /api/abort aborted',
     });
   });
-
-
 });

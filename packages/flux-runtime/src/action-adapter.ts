@@ -14,16 +14,18 @@ import type {
 } from '@nop-chaos/flux-core';
 import {
   isSafeNavigationUrl,
-  isSchema,
-  isSchemaArray,
   matchesValueShape,
-  reportRuntimeHostIssue,
   validateHostMethodPayload,
 } from '@nop-chaos/flux-core';
 import type { ApiRequestExecutor } from './async-data/request-runtime.js';
 import type { SchemaFetchSharingContext } from './async-data/request-in-flight-registry.js';
 import { executeRuntimeAjaxAction } from './runtime-action-helpers.js';
-import { refreshNearest, type RefreshNearestArgs, type RefreshNearestTargetType } from './refresh-nearest.js';
+import {
+  refreshNearest,
+  type RefreshNearestArgs,
+  type RefreshNearestTargetType,
+} from './refresh-nearest.js';
+import { createSurfaceValidationPlanResolver } from './action-adapter-surface-validation.js';
 import { executeRuntimeDownloadAction } from './runtime-action-helpers.js';
 import { t } from '@nop-chaos/flux-i18n';
 
@@ -83,69 +85,8 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
     return definition?.componentCapabilityContracts?.find((contract) => contract.id === method);
   }
 
-  const surfaceValidationPlanCache = new WeakMap<object, { plan: unknown }>();
-
-  function resolveSurfaceValidationPlan(surface: Record<string, unknown>) {
-    const body = surface.body;
-
-    if (!isSchema(body) && !isSchemaArray(body)) {
-      return { plan: undefined };
-    }
-
-    const cachedPlan = surfaceValidationPlanCache.get(body as object);
-    if (cachedPlan) {
-      return { plan: cachedPlan.plan };
-    }
-
-    try {
-      const compiled = runtime.compile({
-        type: 'page',
-        body,
-      });
-      const root = Array.isArray(compiled.root) ? compiled.root[0] : compiled.root;
-      const plan = root?.validationPlan;
-      surfaceValidationPlanCache.set(body as object, { plan });
-      return { plan };
-    } catch (error) {
-      reportRuntimeHostIssue({
-        env: runtime.env,
-        level: 'error',
-        message: 'Failed to compile surface validation plan',
-        error,
-        phase: 'action',
-        details: {
-          reason: 'surface-validation-plan-compile-failed',
-        },
-      });
-      return {
-        plan: undefined,
-        error:
-          error instanceof Error
-            ? error
-            : new Error('Failed to compile surface validation plan'),
-      };
-    }
-  }
-
-  function createSurfaceValidationFailureResult(
-    kind: 'dialog' | 'drawer',
-    error: Error,
-    surface: Record<string, unknown>,
-  ): ActionResult {
-    reportRuntimeHostIssue({
-      env: runtime.env,
-      level: 'error',
-      message: `Failed to open ${kind}: validation plan compilation failed`,
-      error,
-      phase: 'action',
-      details: {
-        reason: 'surface-validation-plan-compile-failed',
-        surfaceKind: kind,
-        title: typeof surface.title === 'string' ? surface.title : undefined,
-      },
-    });
-    return { ok: false, error };
-  }
+  const { resolveSurfaceValidationPlan, createSurfaceValidationFailureResult } =
+    createSurfaceValidationPlanResolver(runtime);
 
   return {
     async invokeBuiltInAction(invocation: BuiltInActionInvocation, ctx) {
@@ -158,16 +99,21 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
           return { ok: true, data: value };
         }
 
-        case 'setValues': {          const values = (invocation.args?.values as Record<string, unknown> | undefined) ?? {};
+        case 'setValues': {
+          const values = (invocation.args?.values as Record<string, unknown> | undefined) ?? {};
           if (Object.keys(values).length === 0) {
             return { ok: true, data: values };
           }
 
-          const basePath = typeof invocation.args?.path === 'string' ? invocation.args.path : undefined;
+          const basePath =
+            typeof invocation.args?.path === 'string' ? invocation.args.path : undefined;
 
           const resolvedValues = basePath
             ? Object.fromEntries(
-                Object.entries(values).map(([targetPath, val]) => [`${basePath}.${targetPath}`, val]),
+                Object.entries(values).map(([targetPath, val]) => [
+                  `${basePath}.${targetPath}`,
+                  val,
+                ]),
               )
             : values;
 
@@ -289,8 +235,14 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
               ownerNodeInstance: ctx.nodeInstance,
               meta: resolveSurfaceMeta(invocation.args),
               onCloseNodes: invocation.args?.onClose as ActionSchema | ActionSchema[] | undefined,
-              onSubmitSuccessNodes: invocation.args?.onSubmitSuccess as ActionSchema | ActionSchema[] | undefined,
-              onSubmitErrorNodes: invocation.args?.onSubmitError as ActionSchema | ActionSchema[] | undefined,
+              onSubmitSuccessNodes: invocation.args?.onSubmitSuccess as
+                | ActionSchema
+                | ActionSchema[]
+                | undefined,
+              onSubmitErrorNodes: invocation.args?.onSubmitError as
+                | ActionSchema
+                | ActionSchema[]
+                | undefined,
               closeOnSubmit: invocation.args?.closeOnSubmit === true,
               ownerActionCtx: ctx,
             },
@@ -355,8 +307,14 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
               ownerNodeInstance: ctx.nodeInstance,
               meta: resolveSurfaceMeta(invocation.args),
               onCloseNodes: invocation.args?.onClose as ActionSchema | ActionSchema[] | undefined,
-              onSubmitSuccessNodes: invocation.args?.onSubmitSuccess as ActionSchema | ActionSchema[] | undefined,
-              onSubmitErrorNodes: invocation.args?.onSubmitError as ActionSchema | ActionSchema[] | undefined,
+              onSubmitSuccessNodes: invocation.args?.onSubmitSuccess as
+                | ActionSchema
+                | ActionSchema[]
+                | undefined,
+              onSubmitErrorNodes: invocation.args?.onSubmitError as
+                | ActionSchema
+                | ActionSchema[]
+                | undefined,
               closeOnSubmit: invocation.args?.closeOnSubmit === true,
               ownerActionCtx: ctx,
             },
@@ -388,9 +346,7 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
               ? invocation.args.message
               : 'Are you sure?';
           const title =
-            typeof invocation.args?.title === 'string'
-              ? invocation.args.title
-              : undefined;
+            typeof invocation.args?.title === 'string' ? invocation.args.title : undefined;
           if (!env.confirm) {
             return {
               ok: false,
@@ -404,13 +360,9 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
         case 'alert': {
           const env = getEnv();
           const message =
-            typeof invocation.args?.message === 'string'
-              ? invocation.args.message
-              : '';
+            typeof invocation.args?.message === 'string' ? invocation.args.message : '';
           const title =
-            typeof invocation.args?.title === 'string'
-              ? invocation.args.title
-              : undefined;
+            typeof invocation.args?.title === 'string' ? invocation.args.title : undefined;
           if (env.alert) {
             env.alert(message, title);
           } else {
@@ -421,7 +373,11 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
 
         case 'download': {
           const env = getEnv();
-          const args = (invocation.args ?? {}) as { api?: Record<string, unknown>; url?: string; filename?: string };
+          const args = (invocation.args ?? {}) as {
+            api?: Record<string, unknown>;
+            url?: string;
+            filename?: string;
+          };
           try {
             return await executeRuntimeDownloadAction(args, {
               executeApiRequest,
@@ -458,7 +414,12 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
             env.notify('error', t('flux.action.copyFailed'));
             return { ok: false, error };
           }
-          env.notify('success', typeof args.successMessage === 'string' && args.successMessage ? args.successMessage : t('flux.action.copySuccess'));
+          env.notify(
+            'success',
+            typeof args.successMessage === 'string' && args.successMessage
+              ? args.successMessage
+              : t('flux.action.copySuccess'),
+          );
           return { ok: true };
         }
 
@@ -519,7 +480,9 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
 
         case 'refreshSource': {
           const targetId =
-            typeof invocation.args?.targetId === 'string' ? invocation.args.targetId : invocation.targeting.targetId;
+            typeof invocation.args?.targetId === 'string'
+              ? invocation.args.targetId
+              : invocation.targeting.targetId;
           if (!targetId) {
             return { ok: false, error: new Error('refreshSource requires targetId') };
           }
@@ -554,12 +517,20 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
         case 'refreshNearest': {
           const rawArgs = invocation.args ?? {};
           const target = typeof rawArgs.targetType === 'string' ? rawArgs.targetType : 'auto';
-          const validTargets: RefreshNearestTargetType[] = ['auto', 'crud', 'tree', 'data-source', 'form'];
+          const validTargets: RefreshNearestTargetType[] = [
+            'auto',
+            'crud',
+            'tree',
+            'data-source',
+            'form',
+          ];
           const targetType = validTargets.includes(target as RefreshNearestTargetType)
             ? (target as RefreshNearestTargetType)
             : 'auto';
           const notFound =
-            rawArgs.notFound === 'error' || rawArgs.notFound === 'silent' ? rawArgs.notFound : 'silent';
+            rawArgs.notFound === 'error' || rawArgs.notFound === 'silent'
+              ? rawArgs.notFound
+              : 'silent';
           const args: RefreshNearestArgs = { targetType, notFound };
           return refreshNearest(ctx, runtime, args);
         }
@@ -583,7 +554,8 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
       try {
         handle = ctx.componentRegistry.resolve(invocation.target);
       } catch (e) {
-        resolveError = e instanceof Error ? e : new Error('Component handle resolution failed', { cause: e });
+        resolveError =
+          e instanceof Error ? e : new Error('Component handle resolution failed', { cause: e });
       }
 
       if (resolveError || !handle) {

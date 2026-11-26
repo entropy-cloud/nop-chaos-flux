@@ -1,7 +1,7 @@
 import {
   createCompiledCidState,
   isSchemaInput,
-  type CompiledTemplate,
+  type CompiledSchema,
   type CompileSchemaOptions,
   type PreparedImportSpec,
   type RendererPlugin,
@@ -14,7 +14,11 @@ import {
   schemaPathToJsonPointer,
 } from './schema-compiler/diagnostics.js';
 import { canonicalizeSchemaInput } from './schema-compiler/authoring-transform.js';
-import { collectSchemaImportSpecs, normalizeImportSpecKey } from './schema-compiler/symbol-helpers.js';
+import {
+  collectSchemaImportSpecs,
+  normalizeImportSpecKey,
+} from './schema-compiler/symbol-helpers.js';
+import { SchemaCompileFailureError } from './schema-compiler/compile-failure.js';
 
 export const MAX_COMPILE_DEPTH = 64;
 
@@ -26,10 +30,10 @@ export function createCompilerPluginAppliers(plugins?: RendererPlugin[]) {
     );
   }
 
-  function applyAfterCompilePlugins(template: CompiledTemplate): CompiledTemplate {
+  function applyAfterCompilePlugins(schema: CompiledSchema): CompiledSchema {
     return (plugins ?? []).reduce(
       (current, plugin) => plugin.afterCompile?.(current) ?? current,
-      template,
+      schema,
     );
   }
 
@@ -54,12 +58,21 @@ export function prepareSchemaRoot(args: {
   const cidState = args.options.cidState ?? createCompiledCidState();
 
   if (!isSchemaInput(prepared)) {
+    const rootPath = args.options.basePath ?? '$';
     diagnostics.emit({
       code: 'invalid-root',
-      path: schemaPathToJsonPointer(args.options.basePath ?? '$'),
+      path: schemaPathToJsonPointer(rootPath),
       message: 'Schema root must be an object or an array of schema objects.',
     });
-    throw new Error('Invalid schema root');
+    throw new SchemaCompileFailureError(rootPath, [
+      {
+        code: 'invalid-root',
+        path: schemaPathToJsonPointer(rootPath),
+        message: 'Schema root must be an object or an array of schema objects.',
+        severity: 'error',
+        source: 'core',
+      },
+    ]);
   }
 
   const canonicalPrepared = canonicalizeSchemaInput(

@@ -1,8 +1,17 @@
-import React, { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type {
   BaseSchema,
+  CompiledNode,
   CompileSchemaOptions,
-  CompiledTemplate,
+  CompiledSchema,
   NodeInstance,
   RenderFragmentOptions,
   RenderNodeInput,
@@ -12,20 +21,25 @@ import type {
   ScopeRef,
   TemplateNode,
 } from '@nop-chaos/flux-core';
-import { isSchema, isSchemaArray, isTemplateNode, shouldFailOnSchemaDiagnostics } from '@nop-chaos/flux-core';
+import {
+  extractCompiledRoots,
+  isCompiledNode,
+  isSchema,
+  isSchemaArray,
+  isTemplateNode,
+  shouldFailOnSchemaDiagnostics,
+} from '@nop-chaos/flux-core';
 import {
   useCurrentActionScope,
   useCurrentComponentRegistry,
   useRenderInstancePath,
 } from './context-hooks.js';
-import {
-  useRenderScopeContext,
-  useRendererRuntimeContext,
-} from './runtime-context-hooks.js';
+import { useRenderScopeContext, useRendererRuntimeContext } from './runtime-context-hooks.js';
 import { NodeMetaContext, RenderInstancePathContext } from './contexts.js';
 import { createFragmentScopeChange } from './fragment-scope.js';
 import { createDefaultSchemaDiagnosticReporter } from './schema-diagnostics-reporter.js';
 import { NodeRenderer } from './node-renderer.js';
+import { CompileErrorPlaceholder } from './compile-error-placeholder.js';
 
 /**
  * Bridge resolved props to schema type for complex nested properties.
@@ -55,18 +69,18 @@ function getOwnerTemplatePath(input: {
   return input.ownerNodeInstance?.templateNode.templatePath;
 }
 
-function isCompiledTemplate(input: unknown): input is CompiledTemplate {
+function isCompiledSchema(input: unknown): input is CompiledSchema {
   if (!input || typeof input !== 'object') {
     return false;
   }
 
-  const candidate = input as Partial<CompiledTemplate>;
-
-  return !!candidate.root;
+  return 'node' in input && 'arity' in input;
 }
 
-function extractTemplateNodes(template: CompiledTemplate): TemplateNode | readonly TemplateNode[] {
-  return template.root;
+function extractTemplateNodes(schema: CompiledSchema): TemplateNode | readonly TemplateNode[] {
+  // error/empty kinds carry no renderable roots; their fallback wiring lands
+  // with the Phase 3 error-domain split.
+  return extractCompiledRoots(schema);
 }
 
 function disposeFragmentScopeEntry(
@@ -117,11 +131,11 @@ function matchesFragmentScopeEntry(
 ): entry is FragmentScopeCacheEntry {
   return Boolean(
     entry &&
-      entry.parent === input.parent &&
-      entry.runtime === input.runtime &&
-      entry.isolate === input.isolate &&
-      entry.pathSuffix === input.pathSuffix &&
-      entry.scopeKey === input.scopeKey,
+    entry.parent === input.parent &&
+    entry.runtime === input.runtime &&
+    entry.isolate === input.isolate &&
+    entry.pathSuffix === input.pathSuffix &&
+    entry.scopeKey === input.scopeKey,
   );
 }
 
@@ -136,12 +150,18 @@ function matchesFragmentScopeEntry(
 // runtime's plans to the second.
 const normalizedInputCompileCache = new WeakMap<
   object,
-  WeakMap<RendererRuntime, { key: string; result: TemplateNode | readonly TemplateNode[] | null }>
+  WeakMap<
+    RendererRuntime,
+    { key: string; result: TemplateNode | readonly TemplateNode[] | CompiledNode | null }
+  >
 >();
 
 function getRuntimeCacheSlot(
   input: object,
-): WeakMap<RendererRuntime, { key: string; result: TemplateNode | readonly TemplateNode[] | null }> {
+): WeakMap<
+  RendererRuntime,
+  { key: string; result: TemplateNode | readonly TemplateNode[] | CompiledNode | null }
+> {
   let slot = normalizedInputCompileCache.get(input);
   if (!slot) {
     slot = new WeakMap();
@@ -163,7 +183,7 @@ export function normalizeNodeInput(
   runtime: RendererRuntime,
   input: RenderNodeInput,
   compileOptions?: CompileSchemaOptions,
-): TemplateNode | readonly TemplateNode[] | null {
+): TemplateNode | readonly TemplateNode[] | CompiledNode | null {
   if (!input) {
     return null;
   }
@@ -188,14 +208,15 @@ export function normalizeNodeInput(
           collector: failOnDiagnostics
             ? { add: (issue) => collectedErrors.push(issue) }
             : undefined,
-          reporter:
-            runtime.env.reportSchemaDiagnostics ?? fallbackSchemaDiagnosticReporter,
+          reporter: runtime.env.reportSchemaDiagnostics ?? fallbackSchemaDiagnosticReporter,
           ...compileOptions?.diagnostics,
         },
       }
     : compileOptions;
 
-  function finishCompile(compiled: { root: TemplateNode | readonly TemplateNode[] }): TemplateNode | readonly TemplateNode[] {
+  function finishCompile(
+    compiled: CompiledSchema,
+  ): TemplateNode | readonly TemplateNode[] | CompiledNode {
     const errors = collectedErrors.filter((issue) => issue.severity === 'error');
     if (failOnDiagnostics && errors.length > 0) {
       const first = errors[0];
@@ -204,6 +225,11 @@ export function normalizeNodeInput(
         `Schema compile diagnostics failed: ${location}${first.path} ${first.code} ${first.message}`.trim(),
         { cause: errors },
       );
+    }
+    // M2 Phase 3: a root-level `error` node passes through so the render tail
+    // can apply the consumer contract (strict fail-fast / monitor + placeholder).
+    if (compiled.node !== null && compiled.node.kind === 'error') {
+      return compiled.node;
     }
     return extractTemplateNodes(compiled);
   }
@@ -240,7 +266,12 @@ export function normalizeNodeInput(
     return input;
   }
 
-  if (isCompiledTemplate(input)) {
+  if (isCompiledSchema(input)) {
+    // M2 Phase 3: root-level error nodes flow to the render tail for the
+    // consumer contract instead of being silently extracted away.
+    if (input.node !== null && input.node.kind === 'error') {
+      return input.node;
+    }
     return extractTemplateNodes(input);
   }
 
@@ -370,7 +401,8 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
     ? cachedFragmentScope
     : undefined;
   const fragmentScope = shouldUseFragmentScope ? fragmentScopeEntry?.scope : undefined;
-  const activeFragmentScopeVersion = shouldUseFragmentScope && fragmentScope ? fragmentScopeVersion : 0;
+  const activeFragmentScopeVersion =
+    shouldUseFragmentScope && fragmentScope ? fragmentScopeVersion : 0;
   const effectiveCommittedVersion = shouldUseFragmentScope ? committedFragmentScopeVersion : 0;
   const hasCommittedFragmentScope =
     !shouldUseFragmentScope ||
@@ -488,10 +520,7 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
 
       queueMicrotask(() => {
         const activeOwner = activeFragmentScopeOwnerRef.current;
-        if (
-          activeOwner?.runtime === disposedRuntime &&
-          activeOwner.cacheKey === disposedCacheKey
-        ) {
+        if (activeOwner?.runtime === disposedRuntime && activeOwner.cacheKey === disposedCacheKey) {
           return;
         }
 
@@ -562,6 +591,23 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
   }
 
   if (!isTemplateNode(compiled)) {
+    // M2 Phase 3 consumer contract for a root-level `error` node
+    // (roadmap r6 three branches): ② dev/strict fail-fast — the same
+    // `runtime.strictMode && shouldFailOnSchemaDiagnostics()` gate as the
+    // collected-diagnostics branch; ① monitor emit + ③ `data-flux-compile-error`
+    // placeholder happen inside the placeholder component (effect-scoped emit,
+    // diagnostic data-* attributes).
+    if (isCompiledNode(compiled) && compiled.kind === 'error') {
+      if (runtime.strictMode && shouldFailOnSchemaDiagnostics()) {
+        const first = compiled.diagnostics[0];
+        const location = first?.sourceLocation?.file ? `${first.sourceLocation.file} ` : '';
+        throw new Error(
+          `Schema compile failed: ${location}${compiled.path} ${first?.code ?? ''} ${first?.message ?? ''}`.trim(),
+          { cause: compiled.diagnostics },
+        );
+      }
+      return <CompileErrorPlaceholder errorNode={compiled} />;
+    }
     return null;
   }
 

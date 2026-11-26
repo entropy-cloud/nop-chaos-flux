@@ -343,6 +343,7 @@ interface CompiledSchema {
 **诚实标注**：`register({override:true})` 无生产调用点（仅测试，如 registry.test.ts:83），该回归是**潜在的**非活跃的；修它成本低故保留。
 
 **component 解析归属：M1 WeakMap ↔ M2 快照 Map（r6 新增）**。M1 的模块级 `WeakMap<RendererDefinition, Component>`（§2.1）是 **bootstrap 缓存**——用于无 `snapshotId` 的回退路径（注册装配期、测试、未挂快照的手工树）；M2 的 `Map<SnapshotId, Map<type, RendererBinding>>` 是**权威**。两阶段并存时四处读者必须统一经**单一 accessor** `resolveRendererComponent(definition, snapshotId?)`：有 `snapshotId` 时**只查快照 map，未命中即 fail-fast**——不回退 WeakMap（回退会跨快照解析、掩盖快照不一致）；仅在**无 `snapshotId`** 的 bootstrap 路径才走全局 WeakMap。M1a 的全局 `resolveRendererComponent(definition)` 是这个 accessor 的单参数形态，M2 计划必须写明 WeakMap 的**退役或降级条件**（建议：所有生产节点都带 `snapshotId` 后，WeakMap 降级为仅装配期可用，读路径不再回退）。禁止两套解析各自被读者直接调用——那会产生两个真相源。
+**M2 落地对齐注（2026-11-27 执行轮）**：快照 map 落地为 flux-core `snapshot-index.ts` 的 `Map<SnapshotId, RendererRegistry>`（编译器 `compile()` 单点生成 id 并记录产物 registry，react 侧 accessor 经 registry→definition 恒等校验→install WeakMap 取 component——绑定值不按快照复制，registry 恒等校验承担防串语义）；fail-fast 两分支（未知快照 / registry 漂移）见 `resolveRendererComponent`，WeakMap 降级条件已落 renderer-binding.ts 注释与 renderer-runtime.md。
 
 ---
 
@@ -398,7 +399,7 @@ const closedModel = definition.unknownPropPolicy === 'closed';
 
 - `CompiledNode` 替换 `CompiledTemplate.root`；`isCompiledNode` 唯一判据。
 - **快照绑定：`SnapshotId` 进 `TemplateNode` 字面量；四处读取统一走快照**（§2.6，r5 更正了 r4 的 `NodeInstance.component` 误述）。
-- 错误分域：**带可定位路径 → `error` 节点；不带 → 契约错误保留抛**；纳入 12 处 compiler throw + 2 处 nested-regions + 1 处 render-nodes + `skippedPropKeys` 静默通道（shape-validation-node-fields.ts:257-270 → node-compiler.ts:190）。
+- 错误分域：**带可定位路径 → `error` 节点；不带 → 契约错误保留抛**；纳入 compiler throw + render-nodes + `skippedPropKeys` 静默通道（shape-validation-node-fields.ts → node-compiler 跳过编译）。（M2 执行勘误 2026-11-27：拟制计数 "12 处 compiler throw + 2 处 nested-regions" 以 live 为准勘误——compiler throw 实测 9 处、nested-regions 位点零 throw[诊断通道]，详见 M2 plan Phase 3 裁定）
 - 严格/降级：`runtime.strictMode && shouldFailOnSchemaDiagnostics()`；prod 渲染 `data-flux-compile-error` 占位。
 - **`error` 节点消费者契约（r6 新增）**：`kind:'error'` 不得成为无消费者的死产物（先例：`registryPlan` 零读、`staticCapable.isStaticContent` 零运行时消费者）。验收需同时满足三条——① 每个 error 节点经 `RendererMonitor` 现有 `error` 变体 emit，且携带可定位 `path` + diagnostics；② dev/strict 路径按 `shouldFailOnSchemaDiagnostics()` fail-fast；③ prod 渲染 `data-flux-compile-error` 占位并保留诊断附属数据。缺任一条不收口。
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition, TemplateNode } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
   createSchemaCompiler,
@@ -85,8 +85,8 @@ describe('contract exploration: compilation idempotency', () => {
     const first = compiler.compile({ type: 'text', text: 'hello' });
     const second = compiler.compile({ type: 'text', text: 'hello' });
 
-    const node1 = (Array.isArray(first.root) ? first.root[0] : first.root) as TemplateNode;
-    const node2 = (Array.isArray(second.root) ? second.root[0] : second.root) as TemplateNode;
+    const node1 = firstCompiledRoot(first) as TemplateNode;
+    const node2 = firstCompiledRoot(second) as TemplateNode;
 
     expect((node1.propsProgram as any).value).toEqual((node2.propsProgram as any).value);
     expect(node1.type).toBe(node2.type);
@@ -101,8 +101,8 @@ describe('contract exploration: compilation idempotency', () => {
     const first = compiler.compile(schema);
     const second = compiler.compile(schema);
 
-    const node1 = (Array.isArray(first.root) ? first.root[0] : first.root) as TemplateNode;
-    const node2 = (Array.isArray(second.root) ? second.root[0] : second.root) as TemplateNode;
+    const node1 = firstCompiledRoot(first) as TemplateNode;
+    const node2 = firstCompiledRoot(second) as TemplateNode;
 
     expect(node1.type).toBe(node2.type);
     expect(Object.keys(node1.regions)).toEqual(Object.keys(node2.regions));

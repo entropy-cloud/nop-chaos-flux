@@ -66,13 +66,17 @@ export { genId } from './utils/id.js';
 export { amountInWords } from './utils/amount-in-words.js';
 export { cloneDeep } from './utils/object.js';
 export {
+  extractCompiledRoots,
+  firstCompiledRoot,
   isSchema,
   isSchemaArray,
   isSchemaInput,
+  isCompiledNode,
   isTemplateNode,
   createNodeId,
 } from './utils/schema.js';
 export { decorateRendererEnv } from './utils/renderer-env.js';
+export { createSnapshotId, getSnapshotRegistry, recordSnapshotRegistry } from './snapshot-index.js';
 export {
   isReportedImportError,
   markImportErrorReported,

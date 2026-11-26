@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
+import {
+  firstCompiledRoot,
+  createRendererRegistry,
+  type RendererDefinition,
+} from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
 import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
@@ -7,7 +11,13 @@ import { textRenderer, pageRenderer, env } from './test-fixtures.js';
 
 describe('createRendererRuntime - dialog state', () => {
   it('stores schema-based dialog title and body as raw schema when opening dialogs', async () => {
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(pageRenderer, () => null), bindComponent(textRenderer, () => null)]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([
+        bindComponent(pageRenderer, () => null),
+        bindComponent(textRenderer, () => null),
+      ]),
+    );
     const runtime = createRendererRuntime({
       registry,
       env,
@@ -246,7 +256,7 @@ describe('createRendererRuntime - dialog state', () => {
     });
     const page = runtime.createPageRuntime({});
     const surfaceRuntime = runtime.createSurfaceRuntime();
-    const pageRoot = Array.isArray(pageCompiled.root) ? pageCompiled.root[0] : pageCompiled.root;
+    const pageRoot = firstCompiledRoot(pageCompiled)!;
     const bodyRegion = pageRoot.regions['body'];
     const triggerTemplateNode = bodyRegion
       ? Array.isArray(bodyRegion.node)
@@ -296,6 +306,7 @@ describe('createRendererRuntime - dialog state', () => {
     const ownerNodeInstance = {
       cid: 12,
       templateNode: {
+        kind: 'render',
         templateNodeId: 12,
         id: 'dialog-owner',
         type: 'button',
@@ -344,6 +355,7 @@ describe('createRendererRuntime - dialog state', () => {
     const page = runtime.createPageRuntime({});
     const surfaceRuntime = runtime.createSurfaceRuntime();
     const sharedTemplateNode = {
+      kind: 'render',
       templateNodeId: 42,
       id: 'table-inspect-button',
       type: 'button',
@@ -439,5 +451,4 @@ describe('createRendererRuntime - dialog state', () => {
     const seeded = dialogState.scope.materializeVisible();
     expect(seeded.userName).toBe('alice');
   });
-
 });

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { extractCompiledRoots, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createBaseCompileSymbolTable, validateSchema } from './index.js';
 import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
-import { createCompiler, strictTextRenderer, actionHostRenderer } from './schema-compiler-diagnostics.test-support.js';
+import {
+  createCompiler,
+  strictTextRenderer,
+  actionHostRenderer,
+} from './schema-compiler-diagnostics.test-support.js';
 
 describe('schema compiler diagnostics', () => {
   it('reports unknown bare properties for closed prop models during validate', () => {
@@ -51,7 +55,7 @@ describe('schema compiler diagnostics', () => {
         },
       },
     );
-    const root = compiled.root;
+    const root = extractCompiledRoots(compiled);
     const node = Array.isArray(root) ? root[0] : root;
 
     expect(node.propsProgram.value).toEqual({ type: 'strict-text', text: 'Hello' });
@@ -78,7 +82,7 @@ describe('schema compiler diagnostics', () => {
         },
       },
     );
-    const root = compiled.root;
+    const root = extractCompiledRoots(compiled);
     const node = Array.isArray(root) ? root[0] : root;
 
     expect(node.propsProgram.value).toEqual({ type: 'strict-text', text: 'Hello' });
@@ -244,7 +248,10 @@ describe('schema compiler diagnostics', () => {
   });
 
   it('exposes a validateSchema adapter over compiler-owned analysis', () => {
-    const registry = installBindings(createRendererRegistry(), toRendererBindings([bindComponent(strictTextRenderer, () => null)]));
+    const registry = installBindings(
+      createRendererRegistry(),
+      toRendererBindings([bindComponent(strictTextRenderer, () => null)]),
+    );
 
     expect(
       validateSchema({

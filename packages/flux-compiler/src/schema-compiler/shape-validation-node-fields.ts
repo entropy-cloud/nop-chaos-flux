@@ -47,6 +47,7 @@ function validateKnownPropValue(
   keyPath: string,
   diagnostics: SchemaCompilerDiagnosticsContext,
   skippedPropKeys: Set<string>,
+  diagnosedSkipKeys: Set<string>,
 ) {
   const contract = contracts[key];
   if (!contract) {
@@ -66,6 +67,7 @@ function validateKnownPropValue(
 
   if (!valid) {
     skippedPropKeys.add(key);
+    diagnosedSkipKeys.add(key);
   }
 }
 
@@ -132,11 +134,14 @@ export function inspectSchemaNodeFields(
 ): {
   extensions?: Readonly<Record<string, unknown>>;
   skippedPropKeys: ReadonlySet<string>;
+  /** Skips that already carry their own diagnostic (no extra warning at the consume site). */
+  diagnosedSkipKeys: ReadonlySet<string>;
 } {
   const pointer = schemaPathToJsonPointer(path);
   const acceptedKeys = getAcceptedSchemaKeys(renderer);
   const contracts = resolveRendererPropContracts(renderer);
   const skippedPropKeys = new Set<string>();
+  const diagnosedSkipKeys = new Set<string>();
   const extensions: Record<string, unknown> = {};
 
   validateRequiredPropContracts(schema, renderer, pointer, diagnostics, enabled);
@@ -228,7 +233,16 @@ export function inspectSchemaNodeFields(
       continue;
     }
 
-    validateKnownPropValue(schema, renderer, contracts, key, keyPath, diagnostics, skippedPropKeys);
+    validateKnownPropValue(
+      schema,
+      renderer,
+      contracts,
+      key,
+      keyPath,
+      diagnostics,
+      skippedPropKeys,
+      diagnosedSkipKeys,
+    );
 
     const sourceCandidate = value as Record<string, unknown> | undefined;
 
@@ -271,6 +285,7 @@ export function inspectSchemaNodeFields(
 
       if (severity === 'error') {
         skippedPropKeys.add(key);
+        diagnosedSkipKeys.add(key);
       }
     }
   }
@@ -348,5 +363,6 @@ export function inspectSchemaNodeFields(
   return {
     extensions: Object.keys(extensions).length > 0 ? extensions : undefined,
     skippedPropKeys,
+    diagnosedSkipKeys,
   };
 }

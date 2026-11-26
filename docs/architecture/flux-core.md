@@ -190,7 +190,7 @@ runtime node instances + action dispatch + page/form runtimes
 concrete component render
 ```
 
-`SchemaCompiler` directly produces `TemplateNode` (and `CompiledTemplate` for template graphs). The intermediate `CompiledSchemaNode` type has been fully eliminated. The compile pipeline is now: `SchemaInput → TemplateNode → CompiledTemplate`. The active React render path is `CompiledTemplate -> TemplateNode -> NodeInstance`.
+`SchemaCompiler.compile()` produces a `CompiledSchema { node: CompiledNode | null; arity: 'single' | 'many' }` (M2, plan 2026-11-26-mmr-m2 / roadmap §2.6). `CompiledNode` is the closed four-kind union — `render`（= TemplateNode，`kind: 'render'` 判别）、`nodes`（Fragment 容器）、`error`、`empty`——以 `isCompiledNode` 为唯一产物判据；数组根编译为 `nodes` 容器且 `arity: 'many'`（二者同时成立）。`compile()` 结果的 render 根通过 `extractCompiledRoots` / `firstCompiledRoot`（flux-core 导出）消费。The compile pipeline is now: `SchemaInput → CompiledSchema(CompiledNode)`. The active React render path is `CompiledSchema -> TemplateNode -> NodeInstance`.
 
 ## Layer Responsibilities
 
@@ -369,7 +369,7 @@ Lookup preserves lexical shadowing:
 
 `CompiledSchemaNode` has been **fully eliminated** from the codebase. The compiler now directly produces `TemplateNode` instead of going through an intermediate `CompiledSchemaNode → TemplateNode` conversion step.
 
-The compile pipeline is now: `SchemaInput → TemplateNode → CompiledTemplate`.
+The compile pipeline is now: `SchemaInput → CompiledSchema(CompiledNode)`（M2 归一；`isCompiledNode` 唯一判据）.
 
 Previous `CompiledSchemaNode` responsibilities are now carried by:
 

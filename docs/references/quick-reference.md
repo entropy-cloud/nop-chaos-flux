@@ -75,7 +75,7 @@ interface RendererComponentProps<S = BaseSchema, P = RendererResolvedProps<S>> {
   id: string;
   path: SchemaPath; // dot-separated: "form.fields[0]"
   schema: S; // raw schema node
-  templateNode: TemplateNode<S>; // compiled template node
+  templateNode: TemplateNode<S>; // compiled template node (`kind: 'render'` discriminant, M2)
   node: NodeInstance<S>; // runtime instance
   props: Readonly<P>; // RESOLVED schema-driven values
   meta: ResolvedNodeMeta; // RESOLVED meta state
@@ -324,7 +324,9 @@ interface RendererRuntime {
   strictMode: boolean;
   moduleCache: ModuleCache;
 
-  compile(schema: SchemaInput): CompiledTemplate;
+  compile(schema: SchemaInput): CompiledSchema; // M2: { node: CompiledNode | null; arity: 'single' | 'many' }
+  // CompiledNode = render（TemplateNode, kind:'render'）| nodes（Fragment 容器）| error | empty
+  // render 根消费：extractCompiledRoots(schema) / firstCompiledRoot(schema)（flux-core 导出）；isCompiledNode 唯一判据
   prepareSchema?(
     schema: SchemaInput,
     options?: { schemaUrl?: string; signal?: AbortSignal },

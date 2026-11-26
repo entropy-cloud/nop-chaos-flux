@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { NodeRuntimeState, RuntimeValueState } from '@nop-chaos/flux-core';
-import { createRendererRegistry } from '@nop-chaos/flux-core';
+import { firstCompiledRoot, createRendererRegistry } from '@nop-chaos/flux-core';
 import {
   useCurrentForm,
   useScopeSelector,
@@ -560,8 +560,8 @@ describe('detail-view renderer transform behavior', () => {
 
     const compiledName = runtime.compile({ type: 'text', text: '${summary.name}' });
     const compiledStatus = runtime.compile({ type: 'text', text: '${summary.status}' });
-    const nameNode = compiledName.root as import('@nop-chaos/flux-core').TemplateNode;
-    const statusNode = compiledStatus.root as import('@nop-chaos/flux-core').TemplateNode;
+    const nameNode = firstCompiledRoot(compiledName)!;
+    const statusNode = firstCompiledRoot(compiledStatus)!;
     const nameState = createRuntimeStateFromTemplateNode(nameNode);
     const statusState = createRuntimeStateFromTemplateNode(statusNode);
 

@@ -17,11 +17,7 @@ import type {
   PreparedImportSpec,
   ReactionRegistration,
 } from './compilation.js';
-import type {
-  NodeRuntimeState,
-  ResolutionContext,
-  TemplateNode,
-} from './node-identity.js';
+import type { NodeRuntimeState, ResolutionContext, TemplateNode } from './node-identity.js';
 import type { NodeInstance } from './node-identity.js';
 import type { ComponentHandleRegistryCore, ComponentTarget } from './component-handle-core.js';
 import type { ComponentHandleRegistry } from './renderer-component.js';
@@ -47,16 +43,10 @@ import type {
   PageRuntime,
   ValidationScopeRuntime,
 } from './runtime.js';
-import type {
-  BaseSchema,
-  SchemaInput,
-  SchemaPath,
-  SourceSchema,
-  XuiImportSpec,
-} from './schema.js';
+import type { BaseSchema, SchemaInput, SchemaPath, SourceSchema, XuiImportSpec } from './schema.js';
 import type { CreateScopeOptions, ScopeRef } from './scope.js';
 import type { CompiledFormValidationModel } from './validation.js';
-import type { CompiledTemplate } from './node-identity.js';
+import type { CompiledSchema } from './node-identity.js';
 
 type RemoveIndexSignature<T> = {
   [K in keyof T as string extends K
@@ -90,18 +80,26 @@ export type RendererResolvedProps<S extends BaseSchema = BaseSchema> = {
   [key: string]: unknown;
 } & Omit<
   Partial<RemoveIndexSignature<S>>,
-  'when' | 'visible' | 'hidden' | 'disabled' | 'className' | 'frameClassName' | 'testid' | 'readOnly' | 'required'
+  | 'when'
+  | 'visible'
+  | 'hidden'
+  | 'disabled'
+  | 'className'
+  | 'frameClassName'
+  | 'testid'
+  | 'readOnly'
+  | 'required'
 > & {
-  type?: S['type'];
-  id?: string;
-  className?: string;
-  frameClassName?: string;
-  disabled?: boolean;
-  testid?: string;
-  cid?: number;
-  readOnly?: boolean;
-  required?: boolean;
-};
+    type?: S['type'];
+    id?: string;
+    className?: string;
+    frameClassName?: string;
+    disabled?: boolean;
+    testid?: string;
+    cid?: number;
+    readOnly?: boolean;
+    required?: boolean;
+  };
 
 export interface ReactionDebugEntry {
   id: string;
@@ -225,7 +223,7 @@ export interface RendererRuntime {
   plugins: readonly RendererPlugin[];
   importStack: ImportStack;
   strictMode: boolean;
-  compile(schema: SchemaInput): CompiledTemplate;
+  compile(schema: SchemaInput): CompiledSchema;
   prepareSchema?(
     schema: SchemaInput,
     options?: {
