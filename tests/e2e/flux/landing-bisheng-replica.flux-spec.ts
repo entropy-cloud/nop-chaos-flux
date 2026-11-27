@@ -19,7 +19,26 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Locator has no innerText/count-of-children shortcuts for these probes).
  * Per-case isolation: each case bounces through '/#/' with a stability gate
  * so the route remounts (ft.reload() is unusable mid-spec).
+ *
+ * E5 T4 Wave 10 semantic rewrite: the bisheng-build-page arrival gate travels
+ * the kernel semantic face (`ft.expect.cid('bisheng-build-page').visible()` retry — live probe
+ * 2026-11-28, selfCid=1 non-null). Adjudicated residuals with no kernel
+ * semantic equivalent (Phase 3 terminal adjudication): the bs-/lp- testid
+ * click handles (real-input channel), the toHaveText content assertions
+ * (bare-cid conversion would be a strength downgrade), the hero-title /
+ * panel-height / palette-text evaluate probe reads, and the react-flow
+ * internal-part handles stay locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function gotoPage(ft: FtGlobal, route: string): Promise<void> {
   await ft.setViewportSize(1280, 720);
@@ -98,7 +117,7 @@ export default async function landingBishengReplica(ft: FtGlobal): Promise<{ cas
   // palette, designer canvas and inspector; debug panel toggles, drag-resize
   // and canvas pan work; publish dispatches a toast
   await gotoPage(ft, '/#/complex-pages/bisheng-build');
-  await ft.expectWeb(ft.getByTestId('bisheng-build-page')).toBeVisible({ timeoutMs: 20_000 });
+  await waitSemanticallyVisible(ft, 'bisheng-build-page', 20_000);
 
   // top bar chrome (toolbar region override)
   await ft.expectWeb(ft.getByTestId('bs-logo-name')).toHaveText('bisheng', { timeoutMs: 10_000 });

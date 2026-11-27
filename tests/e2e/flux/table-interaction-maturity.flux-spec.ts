@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * width-fixed-resize has selfCid=8 but every site is a compound descendant
+ * selector (tbody tr nth-child / thead data-slot checkbox / attr reads /
+ * toHaveCount) — bare-cid conversion would drop the table-scoping constraint
+ * and is a strength downgrade (Wave 6 rule); the bounce unmount-poll sites
+ * are evaluate probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * FM-0 table interaction maturity probes (plan 642, host fixture:
  * apps/playground/src/pages/table-column-width-demo.tsx, table 3
  * `width-fixed-resize` = fixed-left column + rowSelection + stripe + resize).

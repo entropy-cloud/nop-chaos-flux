@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. The data-slot
+ * gantt-grid-row / gantt-bar / gantt-cell-grid family has no cid anchor and
+ * no kernel semantic equivalent (Wave 6 gantt-family adjudication); the
+ * h1/h2/h3 arrival gates are heading-role a11y semantic faces; the weekend /
+ * expand-state / geometry reads are evaluate probe faces. Phase 3 terminal
+ * adjudication.
+ */
+
+/**
  * Gantt — time scale, zoom labels, today marker & aria-live.
  *
  * Migrated from tests/e2e/gantt-scale-today.spec.ts (E3 Wave 8, engine swap).

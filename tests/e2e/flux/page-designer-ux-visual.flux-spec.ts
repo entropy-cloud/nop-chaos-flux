@@ -2,6 +2,16 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * page-designer-root / page-designer-canvas / page-designer-canvas-empty have
+ * no cid anchor (closestCid null, page anyDataCid=1) — designer chrome is
+ * outside the flux kernel surface; the context-menu / drag-ghost / source-
+ * textarea sites are designer interaction faces and real-input channels; the
+ * ux-visual screenshot face is the visual whitelist channel. Phase 3 terminal
+ * adjudication.
+ */
+
+/**
  * plan 527 — page-designer 拖拽反馈与视觉一致性 e2e（程序化断言，零截图）：
  * drag ghost（dragstart dataTransfer 有 setDragImage 时注入 ghost 元素）、
  * overlay 外观属性过渡、元素级剪贴板（Ctrl+C/V/D）、右键上下文菜单、空态卡片。

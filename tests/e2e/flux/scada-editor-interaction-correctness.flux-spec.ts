@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * editor-btn-devtools has selfCid=11 but its only site is a click handle
+ * (real-input channel — handles stay locator-based per the Wave 8
+ * gate-vs-handle rule, and there is no arrival toBeVisible gate on it); the
+ * scada canvas editor-* family has no other cid anchors; the evaluate sites
+ * are state probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * plan 2026-08-08-0900-1 Phase 4 / P2 #1 + #40 + plan 521 / W7 — scada-editor
  * interaction correctness browser review (programmatic assertions, no
  * screenshots): canvas/palette/inspector non-overlap, connection pointer-drag

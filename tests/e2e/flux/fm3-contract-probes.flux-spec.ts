@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * the component-lab shell page has zero data-cid coverage (anyDataCid=0) —
+ * registered gap 3 (lab shell). The demo-pagination fixtures are driver-owned
+ * test beds and the contract checks are evaluate probe faces with no kernel
+ * semantic equivalent. Phase 3 terminal adjudication.
+ */
+
+/**
  * FM-3 exploratory interaction-contract probes (plan 644, bounded e2e batch).
  *
  * Migrated from tests/e2e/fm3-contract-probes.spec.ts (E3 Wave 9, engine swap

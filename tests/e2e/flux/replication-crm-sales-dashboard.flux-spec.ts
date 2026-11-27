@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * crm-sales-dashboard-root has selfCid=7 but the spec has no arrival
+ * toBeVisible gate on it — the visible faces are toContainText content
+ * assertions (bare-cid conversion would be a strength downgrade) and the
+ * focus/state checks are evaluate probe faces; the echarts canvas descendant
+ * chains are compound selectors. Phase 3 terminal adjudication.
+ */
+
+/**
  * C3 CRM 销售驾驶舱页 (plan 803 — D2 §5 C3 断言清单 ①-④ + focus ①-③).
  *
  * Migrated from tests/e2e/replication-crm-sales-dashboard.spec.ts (E3 Wave 12

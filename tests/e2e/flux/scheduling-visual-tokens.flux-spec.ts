@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. The data-slot
+ * calendar-cell family has no cid anchor and the token/style assertions are
+ * computed-style probe faces with no kernel semantic equivalent; the visual
+ * screenshot face is the visual whitelist channel (registered pre-existing
+ * F9 solo-green). Phase 3 terminal adjudication.
+ */
+
+/**
  * Scheduling family visual-token assertions (plan 481, visual-quality V11a).
  * gantt / calendar / kanban computed-style assertions, light+dark. Pass/fail
  * is fully programmatic; no screenshot baselines.

@@ -2,6 +2,16 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. All three-mode sites are
+ * registered probe faces with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the .nop-field hasText-filter replacements (whole-page field
+ * probes), the computed-style token reads (colorize / theme / chrome), the
+ * activeElement focus probes, the clipboard readText poll, and the
+ * closeBrackets execCommand insertion debt. The arrival gates are getByRole
+ * heading/button a11y semantic faces (expectWeb), not bare testid handles.
+ */
+
+/**
  * Code Editor playground e2e (Monaco→CodeMirror family page).
  *
  * Migrated from tests/e2e/code-editor.spec.ts (E3 Wave 12, engine swap).

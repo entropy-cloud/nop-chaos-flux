@@ -2,6 +2,16 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * report-toolbar-preview is ancestor-only (closestCid=2, selfCid null) — per
+ * the Wave 8 rule ancestor-only conversion to mounted semantics is a strength
+ * downgrade and stays unconverted; the data-slot report-designer-host/header
+ * wrappers have no cid anchor; the toolbar click is the real-input channel;
+ * the remaining sites are content/evaluate probe faces. Phase 3 terminal
+ * adjudication.
+ */
+
+/**
  * Host-page spec for the real report-designer-page renderer: toolbar action
  * dispatch (undo/redo/save/preview), canvas sync, inspector shell, dirty
  * lifecycle, and empty-template fallback. Shares one cold-started host, serial.

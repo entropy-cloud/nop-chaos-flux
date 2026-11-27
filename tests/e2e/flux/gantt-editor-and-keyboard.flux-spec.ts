@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. The data-slot gantt family
+ * and data-bar-type milestone handles have no cid anchor (Wave 6 gantt-family
+ * adjudication); the aria-label button gates are a11y semantic faces; the
+ * keyboard interactions are the real-input channel; the evaluate sites are
+ * geometry probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * Gantt — editor dialog open/save/cancel, keyboard nav, scale/weekend/NaN
  * render checks, tree collapse.
  *

@@ -25,7 +25,27 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Upgrade points: kernel white-box expectNoPageErrors per clean case; 交互④
  * now ALSO arms the real CDP download bridge (browser download event proof);
  * stability waits replace blind waits.
+ *
+ * E5 T4 Wave 10 semantic rewrite: the itam-depreciation-dashboard-root
+ * arrival gate travels the kernel semantic face (`ft.expect.cid('itam-depreciation-dashboard-root').visible()`
+ * retry — live probe 2026-11-28, selfCid=7 non-null). Adjudicated residuals
+ * with no kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * complex-page-title h1 has no cid anchor (probe closestCid null) and its
+ * toContainText content face would be a strength downgrade bare-cid'd; the
+ * pie/line recharts internal counts, the pivot instance probes, the focus
+ * activeElement walks, the KPI numeric reads, and the real clicks stay
+ * locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 const COUNTERS_KEY = '__replItamCalls';
 const HOOKS_KEY = '__replItamTestHooks';
@@ -205,7 +225,7 @@ async function openI2(ft: FtGlobal): Promise<void> {
   );
   await ft.goto('/#/complex-pages/itam-depreciation-dashboard');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('ITAM 折旧仪表盘页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('itam-depreciation-dashboard-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'itam-depreciation-dashboard-root', 30_000);
   // Pivot instance mounted (canvas attached + observation anchor ready) — the
   // cell probes (交互②/②b) depend on the handle.
   await retryEvaluate<boolean>(

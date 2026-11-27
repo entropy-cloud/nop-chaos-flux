@@ -2,6 +2,13 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. The locator targets
+ * document root (html) for viewport state and the evaluate sites are theme/
+ * geometry probe faces — no flux-node arrival gates exist in this spec.
+ * Phase 3 terminal adjudication.
+ */
+
+/**
  * Graph Viewer Demo (react-flow hierarchy/flow trace graph).
  *
  * Migrated from tests/e2e/graph-demo.spec.ts (E3 Wave 7, engine swap).

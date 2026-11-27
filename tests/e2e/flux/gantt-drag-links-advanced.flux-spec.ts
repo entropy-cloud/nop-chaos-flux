@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. The gantt-bar /
+ * gantt-column-region data-slot family and the .nop-gantt-bar-ghost drag
+ * ghost have no cid anchor (Wave 6 gantt-family adjudication); the drag
+ * coordinate/timing reads are evaluate probe faces; the mouse drags are the
+ * real-input channel. Phase 3 terminal adjudication.
+ */
+
+/**
  * Gantt — advanced drag, ghost, milestones & link interactions (9 cases).
  *
  * Migrated from tests/e2e/gantt-drag-links-advanced.spec.ts (E3 Wave 8).

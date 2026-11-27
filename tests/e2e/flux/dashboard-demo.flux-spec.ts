@@ -2,6 +2,17 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * left/right-panel-expanded are ancestor-only (closestCid=3, selfCid null)
+ * and the -collapsed variants mount conditionally — per the Wave 8 rule
+ * ancestor-only conversion to mounted semantics is a strength downgrade AND
+ * mounted state cannot distinguish the expanded/collapsed variants (same
+ * adjudication as Wave 8 scada-editor-panel-collapse); the collapse/expand/
+ * undo sites are click handles (real-input channel). Phase 3 terminal
+ * adjudication.
+ */
+
+/**
  * dashboard-demo 专属断言（plan 482 A1/A2/A5 + plan 538 side panel collapse）：
  * - 双视口几何：运行态面板 px 随实测容器宽缩放、网格比例不变（A1 程序化判据）
  * - 编辑态 Arrow 键移动 1 格 + 单 undo 步还原（A2）

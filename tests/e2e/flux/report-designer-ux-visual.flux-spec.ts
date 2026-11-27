@@ -2,6 +2,16 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. Live probe 2026-11-28:
+ * the report-designer shell page has zero data-cid coverage (anyDataCid=0,
+ * report-field-empty unresolvable) — kernel cid not parseable on this shell.
+ * The cursor-col-resize / react-grid-item / report-field-panel-shell handles
+ * are class/slot compound selectors (bare-cid conversion would drop the
+ * scoping constraint); the ux-visual screenshot face is the visual whitelist
+ * channel. Phase 3 terminal adjudication.
+ */
+
+/**
  * plan 528 — report-designer shell UX e2e (programmatic, zero screenshots):
  * three-panel resizable widths (demo route, ≥1024px viewport), field panel
  * search + empty state, field drag ghost, inspector shell.

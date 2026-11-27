@@ -1,6 +1,13 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. All locator handles are
+ * .react-flow__node internal parts with no cid anchor (Wave 4/5/6
+ * flow-designer family adjudication); the evaluate sites are canvas
+ * geometry/interaction probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * TaskFlow designer UI surface coverage (entry page cards, graph/tree tabs,
  * toolbar, palette, edges, tree card redesign + concentric chain guard).
  *

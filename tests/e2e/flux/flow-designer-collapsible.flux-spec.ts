@@ -2,6 +2,13 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. All 28 locator handles
+ * are .react-flow__node internal parts with no cid anchor (Wave 4/5/6
+ * flow-designer family adjudication); the two evaluate sites are edge/
+ * viewport probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * Flow-designer panel collapse/expand contract (palette + inspector) and the
  * canvas-width redistribution invariant.
  *

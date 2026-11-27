@@ -2,6 +2,13 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 10 adjudication: zero converted sites. The data-slot ai-* bubble
+ * family has no cid anchor; every three-mode site is an evaluate probe face
+ * (content/scroll/geometry reads) with no kernel semantic equivalent. Phase 3
+ * terminal adjudication.
+ */
+
+/**
  * E3 Wave 7 — migrated from tests/e2e/ai-bubble-content.spec.ts (14 cases).
  *
  * Engine swap with equivalent strength. Notable adaptations:

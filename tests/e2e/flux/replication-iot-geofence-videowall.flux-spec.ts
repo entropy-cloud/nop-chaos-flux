@@ -50,7 +50,27 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   the tree item to be reached within the same 10-tab budget as the old
  *   spec while the dialog-close poll now also proves zero VISIBLE dialog
  *   surfaces (mounted-hidden leftovers cannot satisfy it).
+ *
+ * E5 T4 Wave 10 semantic rewrite: the iot-geofence-videowall-root arrival
+ * gate travels the kernel semantic face (`ft.expect.cid('iot-geofence-videowall-root').visible()` retry
+ * — live probe 2026-11-28, selfCid=6 non-null). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * complex-page-title h1 has no cid anchor (probe closestCid null) and its
+ * toContainText content face would be a strength downgrade bare-cid'd; the
+ * pin/fence-map OpenLayers internals, the events/timeline table content
+ * faces, the real mouse clicks (real-input channel), and the whole-page
+ * evaluate probe reads stay locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 const COUNTERS_KEY = '__replIotCalls';
 const HOOKS_KEY = '__replIotTestHooks';
@@ -105,7 +125,7 @@ async function openV3(ft: FtGlobal): Promise<void> {
   await ft.evaluate(`window['${COUNTERS_KEY}'] = {}; window['${HOOKS_KEY}'] = {}; true`);
   await ft.goto('/#/complex-pages/iot-geofence-videowall');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('IoT 围栏地图与视频墙页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('iot-geofence-videowall-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'iot-geofence-videowall-root', 30_000);
   // Readiness gate: 6 pin features AND a resolvable DEV-1001 pixel (the
   // OpenLayers view reports features before pixel projection is ready).
   await pollUntil(ft, 'pin map exposes 6 features', 30_000, async () => (await vectorFeatureCount(ft, PIN_MAP)) === 6);
