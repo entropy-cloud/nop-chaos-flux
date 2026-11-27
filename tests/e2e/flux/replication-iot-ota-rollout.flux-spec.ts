@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Plan 817 — V2 IoT OTA 灰度管理页 focused e2e (D4 §5 V2 断言清单 ①-⑤ +
  * focus ①②).
@@ -46,7 +57,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * persisted wizard 上一步 to the select step and uncheck focus①'s DEV-1001 so
  * the blocked-next precondition holds) → focus② (no mutation; openV2 derives
  * the exact post-① row count 3 from the replaced 3-device session).
- */
+  *
+ * E5 T4 Wave 13 semantic rewrite: the iot-ota-rollout-root arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=3). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the batch-size / select-devices .first() gates (repeated testids — downgrade), the rollout table content faces, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replIotCalls';
 const HOOKS_KEY = '__replIotTestHooks';
@@ -133,7 +149,7 @@ async function openV2(ft: FtGlobal, expectedMatrixRows: number): Promise<void> {
   await seedCounters(ft);
   await ft.goto('/#/complex-pages/iot-ota-rollout');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('IoT OTA 灰度管理页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('iot-ota-rollout-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'iot-ota-rollout-root', 30_000);
   // Exact per-session row count: 4 on the seed rollout, 3 once 交互① replaced
   // it (derived from the replaced 3-device session, not a weakened bound).
   await ft.expectWeb(matrix(ft).locator('tbody tr')).toHaveCount(expectedMatrixRows, { timeoutMs: 30_000 });

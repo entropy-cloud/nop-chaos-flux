@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Linear 风格 issue tracker 复刻页初屏结构测试（plan 2026-08-29-1819-2 P4a）。
  *
@@ -21,7 +32,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Upgrade points: kernel white-box expectNoPageErrors per case; the board
  * column-count ladder (7/7/8/9/3 mock 分布) stays an exact multi-assert via
  * one evaluate collect (same strength as the four hasText filters).
- */
+  *
+ * E5 T4 Wave 13 semantic rewrite: the linear-board-sidebar / settings-subnav / icon-row / workspace-name / workspace-slug / workspace-desc / switch-digest / switch-kbd / switch-quiet arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 3-44 (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the label-pill / prio / display-grouping .first() gates (repeated testids — downgrade) and the cmdk-input conditional-mount gate (probe at-rest not found — honest leave), plus the ux-visual screenshot face stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -173,7 +189,7 @@ export default async function linearReplicaVisual(ft: FtGlobal): Promise<{ cases
   // mock + tokens ══
   await openPage(ft, 'linear-board', '问题追踪 · 看板视图');
   {
-    await ft.expectWeb(ft.getByTestId('linear-board-sidebar')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'linear-board-sidebar', 10_000);
     await ft.expectWeb(ft.getByTestId('linear-board-tab-board')).toContainText('看板');
     await ft.expectWeb(ft.getByTestId('linear-board-tab-list')).toContainText('列表');
 
@@ -395,7 +411,7 @@ export default async function linearReplicaVisual(ft: FtGlobal): Promise<{ cases
   // switches (static, no submit) ══
   await openPage(ft, 'linear-settings', '问题追踪 · 设置');
   {
-    await ft.expectWeb(ft.getByTestId('linear-settings-subnav')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'linear-settings-subnav', 10_000);
     await ft.expectWeb(ft.getByTestId('linear-settings-nav-workspace')).toContainText('工作区');
     await ft.expectWeb(ft.getByTestId('linear-settings-nav-preferences')).toContainText('偏好');
     await ft.expectWeb(ft.getByTestId('linear-settings-nav-notifications')).toContainText('通知');
@@ -415,15 +431,15 @@ export default async function linearReplicaVisual(ft: FtGlobal): Promise<{ cases
     }
 
     await ft.expectWeb(ft.getByTestId('linear-settings-fieldset-workspace')).toContainText('工作区信息');
-    await ft.expectWeb(ft.getByTestId('linear-settings-icon-row')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('linear-settings-workspace-name')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('linear-settings-workspace-slug')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('linear-settings-workspace-desc')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'linear-settings-icon-row', 10_000);
+    await waitSemanticallyVisible(ft, 'linear-settings-workspace-name', 10_000);
+    await waitSemanticallyVisible(ft, 'linear-settings-workspace-slug', 10_000);
+    await waitSemanticallyVisible(ft, 'linear-settings-workspace-desc', 10_000);
 
     await ft.expectWeb(ft.getByTestId('linear-settings-fieldset-preferences')).toContainText('偏好开关');
-    await ft.expectWeb(ft.getByTestId('linear-settings-switch-digest')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('linear-settings-switch-kbd')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('linear-settings-switch-quiet')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'linear-settings-switch-digest', 10_000);
+    await waitSemanticallyVisible(ft, 'linear-settings-switch-kbd', 10_000);
+    await waitSemanticallyVisible(ft, 'linear-settings-switch-quiet', 10_000);
     await ft.expectWeb(ft.getByTestId('linear-settings-static-note')).toContainText('零写提交');
 
     {

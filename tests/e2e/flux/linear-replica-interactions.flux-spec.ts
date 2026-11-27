@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Linear 风格 issue tracker 复刻页交互接线测试（plan 2026-08-30-0040-1 P4b）。
  *
@@ -41,7 +52,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * exact deltas against before/after snapshots; board drags additionally
  * verify the moved card id straight from the rendered DOM (data-card-id) in
  * addition to the lastMove hook payload.
- */
+  *
+ * E5 T4 Wave 13 semantic rewrite: the linear-board-kanban arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=45). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the issues-cmdk conditional-mount gate (probe at-rest not found — honest leave), the board card internals, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__linearEndpointCalls';
 const HOOKS_KEY = '__linearTestHooks';
@@ -322,7 +338,7 @@ export default async function linearReplicaInteractions(ft: FtGlobal): Promise<{
 
   await ft.getByTestId('linear-issues-tab-board').click();
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('问题追踪 · 看板视图', { timeoutMs: 10_000 });
-  await ft.expectWeb(ft.getByTestId('linear-board-kanban')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'linear-board-kanban', 10_000);
 
   await ft.getByTestId('linear-board-tab-list').click();
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('问题追踪 · 列表视图', { timeoutMs: 10_000 });

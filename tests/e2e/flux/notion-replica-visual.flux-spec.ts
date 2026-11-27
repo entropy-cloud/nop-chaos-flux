@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Notion 风格多视图数据库复刻页初屏结构测试（plan 2026-08-30-0040-2 P5a）。
  *
@@ -23,7 +34,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Upgrade points: kernel white-box expectNoPageErrors per case; hover-reveal
  * probes keep the before('0')/after('1') transition proof with explicit
  * deadline loops.
- */
+  *
+ * E5 T4 Wave 13 semantic rewrite: the notion-new-view-trigger / viewbar-more / search-entry / settings-trigger / new-record-trigger / table-new-row / gallery-new / list-new-row arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 16-98 (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the prop-head dynamic loop and the cell-/gallery-/cal-event/list-title .first() gates (repeated or dynamic testids — downgrade), the search-dialog / record-input-title / settings-display / settings-filter-builder / peek-* conditional-mount gates (probe at-rest not found — honest leave), and the ux-visual screenshot face stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -110,11 +126,11 @@ export default async function notionReplicaVisual(ft: FtGlobal): Promise<{ cases
       })()`);
       if (!hit) throw new Error(`view tab ${tab} should be visible`);
     }
-    await ft.expectWeb(ft.getByTestId('notion-new-view-trigger')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('notion-viewbar-more')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('notion-search-entry')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('notion-settings-trigger')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('notion-new-record-trigger')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'notion-new-view-trigger', 10_000);
+    await waitSemanticallyVisible(ft, 'notion-viewbar-more', 10_000);
+    await waitSemanticallyVisible(ft, 'notion-search-entry', 10_000);
+    await waitSemanticallyVisible(ft, 'notion-settings-trigger', 10_000);
+    await waitSemanticallyVisible(ft, 'notion-new-record-trigger', 10_000);
     await ft.expectWeb(ft.getByTestId('notion-tab-display-note')).toContainText('图标+名称');
 
     const viewTable = ft.getByTestId('notion-views-table');
@@ -167,7 +183,7 @@ export default async function notionReplicaVisual(ft: FtGlobal): Promise<{ cases
       if (parseInt(rowHeight, 10) > 34) throw new Error(`high-density row height should be <= 34px, got ${rowHeight}`);
     }
 
-    await ft.expectWeb(ft.getByTestId('notion-table-new-row')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'notion-table-new-row', 10_000);
 
     {
       const blue = await ft.evaluate<string>(`getComputedStyle(document.querySelector('[data-testid="notion-database-page"]')).getPropertyValue('--nt-blue').trim()`);
@@ -285,7 +301,7 @@ export default async function notionReplicaVisual(ft: FtGlobal): Promise<{ cases
     }
     await ft.expectWeb(ft.getByTestId('notion-gallery-cover').first()).toBeVisible();
     await ft.expectWeb(ft.getByTestId('notion-gallery-title').first()).toContainText('双列布局');
-    await ft.expectWeb(ft.getByTestId('notion-gallery-new')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'notion-gallery-new', 10_000);
     // hover 出控制条（纯 CSS :hover → 计算透明度轮询断言）
     {
       const before = await revealOpacity(ft, 'notion-gallery-open');
@@ -327,7 +343,7 @@ export default async function notionReplicaVisual(ft: FtGlobal): Promise<{ cases
     }
     await ft.expectWeb(ft.getByTestId('notion-list-title').first()).toBeVisible();
     await ft.expectWeb(ft.getByTestId('notion-list-category').first()).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('notion-list-new-row')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'notion-list-new-row', 10_000);
     await shoot(ft, '04-calendar-list');
     await expectNoPageErrors(ft, 'notion-visual:04-calendar-list');
   }

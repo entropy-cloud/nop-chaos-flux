@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Ant Design Pro 复刻页交互接线测试（plan 2026-08-29-1413-1 P2b）。
  * Migrated from tests/e2e/antdpro-replica-interactions.spec.ts (E3 Wave 12,
@@ -56,7 +67,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): hasText filters / row.getByTestId / thead role=checkbox
  * replaced by CSS + predicate locators and evaluate probes; pagination link
  * index probing is a whole-page ft.evaluate substitution.
- */
+  *
+ * E5 T4 Wave 13 semantic rewrite: the antdpro-detail-advanced-title / antdpro-detail-basic-title / antdpro-result-title arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 9-12 (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the query-status .first() gate (repeated testid — downgrade), the page-title / status-pending / status-cancelled / selection-count-clear conditional-mount gates (probe at-rest not found — honest leave), and the evaluate probe reads stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -371,7 +387,7 @@ export default async function antdproReplicaInteractions(ft: FtGlobal): Promise<
     await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-order-no')).toContainText('SO2026080101', { timeoutMs: 10_000 });
 
     await hashNavigate(ft, 'antdpro-detail-advanced');
-    await ft.expectWeb(ft.getByTestId('antdpro-detail-advanced-title')).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'antdpro-detail-advanced-title', 10_000);
     const steps = ft.getByTestId('antdpro-detail-steps');
     await ft.expectWeb(steps).toHaveAttribute('data-current-index', '1');
 
@@ -403,7 +419,7 @@ export default async function antdproReplicaInteractions(ft: FtGlobal): Promise<
     await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-status-pending')).toBeVisible();
 
     await hashNavigate(ft, 'antdpro-detail-advanced');
-    await ft.expectWeb(ft.getByTestId('antdpro-detail-advanced-title')).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'antdpro-detail-advanced-title', 10_000);
     await ft.getByTestId('antdpro-approve-reject').click();
     await bodyContainsText(ft, '已驳回，订单关闭', 5_000);
     {
@@ -748,7 +764,7 @@ export default async function antdproReplicaInteractions(ft: FtGlobal): Promise<
     await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('AntD Pro 订单列表', { timeoutMs: 10_000 });
 
     await hashNavigate(ft, 'antdpro-result');
-    await ft.expectWeb(ft.getByTestId('antdpro-result-title')).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'antdpro-result-title', 10_000);
     await ft.getByTestId('antdpro-result-secondary').click();
     await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('AntD Pro 基础表单', { timeoutMs: 10_000 });
   }
@@ -763,7 +779,7 @@ export default async function antdproReplicaInteractions(ft: FtGlobal): Promise<
   await openList(ft);
   {
     await clickRowAction(ft, 0, 'antdpro-op-view');
-    await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-title')).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'antdpro-detail-basic-title', 10_000);
 
     await ft.getByTestId('antdpro-detail-basic-print').click();
     await retryEvaluate<boolean>(
@@ -779,7 +795,7 @@ export default async function antdproReplicaInteractions(ft: FtGlobal): Promise<
   await openList(ft);
   {
     await clickRowAction(ft, 0, 'antdpro-op-view');
-    await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-title')).toBeVisible({ timeoutMs: 10_000 });
+    await waitSemanticallyVisible(ft, 'antdpro-detail-basic-title', 10_000);
 
     await ft.getByTestId('antdpro-detail-basic-back').click();
     await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('AntD Pro 订单列表', { timeoutMs: 10_000 });

@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 13 adjudication: zero converted sites. No bare-testid handles
+ * exist in this spec; its locator targets are data-slot ai-* internals with
+ * no cid anchor (Wave 9 ai-family adjudication) and its visible faces are
+ * expectWeb a11y/role gates; the evaluate sites are coverage probe faces.
+ * Phase 3 terminal adjudication.
+ */
+
+/**
  * AI coverage page — sender modes/limits/cancel, conversations lifecycle,
  * welcome/prompts/feedback, tool-call states + HITL, attachments (states,
  * drag/paste, upload limits), citations, voice input, token usage and

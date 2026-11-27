@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 13 adjudication: zero converted sites. Live probe 2026-11-28:
+ * the notion-database page has high data-cid coverage (anyDataCid=1065) but
+ * every toBeVisible gate in this spec targets a conditional-mount dialog or
+ * drawer (search-dialog / settings-drawer / record-dialog — probe at-rest not
+ * found) — honest leave, Phase 3 evidence. The grid interactions are
+ * real-input channels and the evaluate probe reads stay probe-based.
+ */
+
+/**
  * Notion 风格多视图数据库复刻页交互接线测试（plan 2026-08-30-0614-1 P5b）。
  *
  * Migrated from tests/e2e/notion-replica-interactions.spec.ts (E3 Wave 12
