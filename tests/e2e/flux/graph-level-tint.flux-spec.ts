@@ -19,6 +19,11 @@ interface NodeSurface {
   border: string;
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. the tint face is querySelector probes over nop-graph-node (registered probe channel, no testid roots). Phase 3 terminal adjudication.
+ */
+
 export default async function graphLevelTint(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await ft.goto('/#/graph-demo');

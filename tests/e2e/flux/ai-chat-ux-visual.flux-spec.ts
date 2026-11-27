@@ -58,6 +58,11 @@ async function waitForValue(ft: FtGlobal, selector: string, expected: string, ti
   throw new Error(`${selector}: expected value "${expected}", got "${value}"`);
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are compound data-slot ai-* selectors with chat-root ancestors (bare-cid conversion would drop the scoping constraint — downgrade, Wave 6 same family) plus real-input fills. Phase 3 terminal adjudication.
+ */
+
 export default async function aiChatUxVisualSpec(ft: FtGlobal): Promise<{ cases: number }> {
   // case 1: code blocks render a language label header
   await gotoRoute(ft, '/#/ai-coverage');

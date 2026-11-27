@@ -79,6 +79,11 @@ async function readHeightPx(ft: FtGlobal, selector: string): Promise<number> {
   return Number(raw);
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are input element-type selectors consumed as keyboard inputmode attribute reads (form field internals; no testid/cid anchor). Phase 3 terminal adjudication.
+ */
+
 export default async function m2Touch(ft: FtGlobal): Promise<{ cases: number }> {
   // ---- mobile viewport (390x844): 7 cases ----
   await ft.setViewportSize(390, 844);

@@ -62,6 +62,11 @@ async function pollHiddenWithinWindow(
   }
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot tabs-trigger handles and the 400ms cap is a registered in-page poll-debt channel (in-registry). Phase 3 terminal adjudication.
+ */
+
 export default async function crudViewsExportTabVisibility(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await ft.goto('/#/complex-pages/crud-views-export');

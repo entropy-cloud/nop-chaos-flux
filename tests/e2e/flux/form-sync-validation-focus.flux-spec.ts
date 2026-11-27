@@ -24,6 +24,11 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * amplifies the race.
  */
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gates target the scenario-stage-* lab shell — registered kernel gap 3 (page-level wrapper DOM with no data-cid ancestor chain); focus state is an in-page probe. Phase 3 terminal adjudication.
+ */
+
 export default async function formSyncValidationFocus(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await ft.goto('/#/lab/form');

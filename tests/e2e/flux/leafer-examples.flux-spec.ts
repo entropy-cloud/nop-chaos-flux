@@ -31,6 +31,11 @@ async function openLeaferExamples(ft: FtGlobal): Promise<void> {
   });
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are the leafer-example-canvas canvas-container testids (canvas wrappers, probe family: canvas pages carry no data-cid ancestry — Wave 7 three-gallery same signature) plus an in-page pixel-buffer probe. Phase 3 terminal adjudication.
+ */
+
 export default async function leaferExamples(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: route is reachable and renders LeaferJS canvases
   await openLeaferExamples(ft);

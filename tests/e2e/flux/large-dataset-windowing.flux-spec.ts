@@ -18,6 +18,11 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * forward verbatim as documentation).
  */
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. this spec has zero bare DOM handles — the windowing face is measured through kernel stability gates and in-spec counters only. Phase 3 terminal adjudication.
+ */
+
 export default async function largeDatasetWindowing(ft: FtGlobal): Promise<{ cases: number; skipped: number }> {
   await ft.setViewportSize(1280, 800);
 

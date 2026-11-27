@@ -25,6 +25,11 @@ async function openW4b(ft: FtGlobal): Promise<void> {
     .toBeVisible({ timeoutMs: 20_000 });
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot process/timeline handles and real-input steps (no cid anchor, data-slot family precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function w4bProcessDisplayFamily(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

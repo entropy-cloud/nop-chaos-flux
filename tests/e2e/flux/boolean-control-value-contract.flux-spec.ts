@@ -80,6 +80,11 @@ async function assertValue(
   }
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. pilot spec of the kernel-semantic-data-plane plan — already travels the semantic face (verdict/meta assertions); remaining role-based handles are real-input locators by contract. Phase 3 terminal adjudication.
+ */
+
 export default async function booleanContractSpec(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await openPilotPage(ft);

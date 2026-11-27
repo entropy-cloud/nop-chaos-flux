@@ -26,6 +26,11 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * exact placeholder attribute selectors instead.
  */
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. the composite-handles-* roots are consumed as count/text content reads (no semantic equivalent); remaining handles are placeholder input locators (real input). Phase 3 terminal adjudication.
+ */
+
 export default async function compositeEditorHandles(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await ft.goto('/#/component-handles');

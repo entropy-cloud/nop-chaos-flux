@@ -173,6 +173,11 @@ async function openPerformanceTableDiagnostics(ft: FtGlobal): Promise<void> {
   await pollTextVisible(ft, 'Diagnostics mode is enabled.', 10_000);
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are table tbody row data-slot handles and toHaveCount geometry (virtual windowing face; data-slot family precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function performanceTable(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

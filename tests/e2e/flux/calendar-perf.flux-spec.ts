@@ -44,6 +44,11 @@ async function measureCalendarScreen(ft: FtGlobal, hashRoute: string): Promise<n
   return Number(elapsed);
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. the perf measurement is an in-page rAF hash probe (registered probe channel) and the arrival gate is a nop-hero class gate (no cid anchor). Phase 3 terminal adjudication.
+ */
+
 export default async function calendarPerf(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

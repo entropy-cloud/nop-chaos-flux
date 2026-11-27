@@ -88,6 +88,11 @@ async function readOverlayRects(ft: FtGlobal, cid: string): Promise<OverlayRect[
   ) as OverlayRect[];
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are scada editor palette/toolbox class handles (scada editor chrome, no cid anchor; Wave 8 scada-editor-panel-collapse same family) plus dark-token contract reads. Phase 3 terminal adjudication.
+ */
+
 export default async function scadaUxVisual(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

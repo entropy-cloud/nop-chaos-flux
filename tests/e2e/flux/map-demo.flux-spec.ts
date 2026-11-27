@@ -87,6 +87,11 @@ async function waitForMapExposure(ft: FtGlobal, id: string): Promise<void> {
   throw new Error(`map-demo: window.__flux_map_${id} exposure never appeared`);
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. the map faces are window-global/region/cluster in-page probes (registered probe channel) — no bare-testid gates. Phase 3 terminal adjudication.
+ */
+
 export default async function mapDemo(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: region map assembles basemap + data layers with projected features and non-black theme
   await openMapDemo(ft);

@@ -49,6 +49,11 @@ const SUBMIT = '[data-slot="ai-sender-submit"]';
 const USER_BUBBLE = '[data-slot="ai-bubble"][data-role="user"]';
 const ASSISTANT_BUBBLE = '[data-slot="ai-bubble"][data-role="assistant"]';
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot ai-* family handles (ai-chat-root/ai-sender-input/ai-bubble, no cid anchor, Wave 6 same family) plus toContainText content reads, toBeDisabled control-state reads, and real-input sends. Phase 3 terminal adjudication.
+ */
+
 export default async function aiChatSpec(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

@@ -134,6 +134,11 @@ interface Rect {
   height: number;
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are react-flow internals (no cid anchor; Wave 4/6 react-flow family gap) plus toHaveCount geometry. Phase 3 terminal adjudication.
+ */
+
 export default async function flowDesignerSelection(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

@@ -62,6 +62,11 @@ async function pollEpochs(ft: FtGlobal, timeoutMs: number): Promise<number[]> {
   throw new Error(`no forest snapshot epochs after ${timeoutMs}ms (last=${JSON.stringify(last)})`);
 }
 
+/**
+ * E5 T4 Wave 9 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-nop-preview-banner kernel preview-banner attribute handles and ndbg-* app-chrome selectors (debugger chrome face, no cid anchor; the snapshot/stability bodies already travel the kernel API face). Phase 3 terminal adjudication.
+ */
+
 export default async function debuggerM1StabilitySnapshots(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

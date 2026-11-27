@@ -35,7 +35,25 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * - linear-inbox: the pre-click unread count is asserted non-null AND non-zero
  *   — the old spec only asserted the post-click value, so a page that rendered
  *   zero unread rows from the start would have passed vacuously.
+ *
+ * E5 T4 Wave 9 semantic rewrite: the antdpro-list-crud arrival gate travels
+ * the kernel semantic face (`ft.expect.cid(...).visible()` retry — live probe
+ * 2026-11-27, selfCid 14). Adjudicated residuals with no kernel semantic
+ * equivalent (Phase 3 terminal adjudication): the dead-control count probes
+ * (in-page evaluate), the form validation / toast / persistence faces
+ * (content reads and real input), and the coordinate-based center clicks stay
+ * locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -72,7 +90,7 @@ export default async function complexPagesReplicaInteractionState(ft: FtGlobal):
 
   // ── Case 1 (IS-antdpro-list-001/002): dead toolbar controls gone, refresh survives ──
   await openComplexPage(ft, '/#/complex-pages/antdpro-list');
-  await ft.expectWeb(ft.locator('[data-testid="antdpro-list-crud"]').first()).toBeVisible({ timeoutMs: 20_000 });
+  await waitSemanticallyVisible(ft, 'antdpro-list-crud', 20_000);
   const dead = await ft.evaluate<{ density: number; export: number }>(
     `({ density: document.querySelectorAll('[data-testid="antdpro-toolbar-density"]').length, export: document.querySelectorAll('[data-testid="antdpro-list-export"]').length })`,
   );
