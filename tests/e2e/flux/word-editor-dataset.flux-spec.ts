@@ -47,6 +47,11 @@ async function openDatasetDialog(ft: FtGlobal): Promise<void> {
   await ft.expectWeb(ft.locator('body')).toContainText('创建数据集', { timeoutMs: 10_000 });
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are heading/tab/button roles (a11y semantic face already; no bare-testid root).
+ */
 export default async function wordEditorDataset(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

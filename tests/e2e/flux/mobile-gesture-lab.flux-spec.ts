@@ -91,6 +91,11 @@ async function pollScrollLock(ft: FtGlobal, expected: boolean, label: string): P
   throw new Error(`m6-gesture-lab: body scroll-lock never became ${expected} (${label})`);
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the bare-testid roots (`m6-phone-frame`/`m6-pull-refresh-body`/`m6-lock-open`) are NOT cid-resolvable — live probe 2026-11-27 shows zero data-cid coverage on the mobile-gesture-lab page; the gesture itself is real-input by contract. Phase 3 terminal adjudication.
+ */
 export default async function mobileGestureLab(ft: FtGlobal): Promise<{ cases: number }> {
   // Framed-showcase precedent (m5-mobile-showcase): the phone frame IS the
   // mobile surface, so the page runs at desktop viewport.

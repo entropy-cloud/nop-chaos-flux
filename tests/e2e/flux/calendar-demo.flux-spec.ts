@@ -99,6 +99,11 @@ async function caseResourceRows(ft: FtGlobal): Promise<void> {
   await expectNoPageErrors(ft, 'calendar-demo: resource rows');
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are `[data-view]`/`[data-slot="calendar-*"]` handles (no bare-testid root).
+ */
 export default async function calendarDemoSpec(ft: FtGlobal): Promise<{ cases: number }> {
   await caseLoadsMonthView(ft);
   await caseViewSwitchLabels(ft);

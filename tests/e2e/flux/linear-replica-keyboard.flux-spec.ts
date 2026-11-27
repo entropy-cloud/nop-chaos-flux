@@ -108,6 +108,11 @@ async function pollHighlight(
   }
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the `complex-page-title` roots carry toContainText content assertions (no semantic equivalent); the `linear-issues-bulk-bar` hidden gate is NOT cid-resolvable (live probe 2026-11-27: zero data-cid coverage on the linear-issues page); keyboard nav is real input. Phase 3 terminal adjudication.
+ */
 export default async function linearReplicaKeyboard(ft: FtGlobal): Promise<{ cases: number }> {
   // ── Case 1 (L5-19): "g i" chord navigates; chords gated inside the cmdk input ──
   await openPage(ft, 'linear-issues', '问题追踪 · 列表视图');

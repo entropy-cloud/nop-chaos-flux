@@ -34,6 +34,11 @@ async function expectCopilotState(ft: FtGlobal, state: string): Promise<void> {
   throw new Error(`debugger-ai-state expected "${state}", got "${final}"`);
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gate is heading-role; the panel handles are `.nop-debugger`/`.ndbg-tab` app-chrome selectors and the demo form label is a content read (no bare-testid root gate).
+ */
 export default async function debuggerAi(ft: FtGlobal): Promise<void> {
   await ft.setViewportSize(1280, 800);
 

@@ -261,6 +261,11 @@ async function heapUsedMB(ft: FtGlobal): Promise<number> {
   return Math.round((best / 1024 / 1024) * 10) / 10;
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the canvas gate is `[data-slot="scada-canvas"]` handles (already kernel-handle based); perf timing is a registered probe.
+ */
 export default async function scadaPerf(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

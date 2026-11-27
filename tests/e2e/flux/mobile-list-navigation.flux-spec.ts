@@ -69,6 +69,11 @@ async function touchTap(ft: FtGlobal, at: Pt): Promise<void> {
   if (result !== 'tapped') throw new Error(`m10: touch tap did not complete: ${String(result)}`);
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the bare-testid roots (`m10-phone-frame`/`m10-contact-list`/`m10-mask-scroller`) are NOT cid-resolvable — live probe 2026-11-27 shows zero data-cid coverage on the page; swipe/nav gestures are real input. Phase 3 terminal adjudication.
+ */
 export default async function mobileListNavigation(ft: FtGlobal): Promise<{ cases: number }> {
   // Framed-showcase precedent: the phone frame IS the mobile surface, desktop
   // viewport (old spec: 1280x900 + hasTouch).

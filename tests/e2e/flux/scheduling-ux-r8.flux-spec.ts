@@ -67,6 +67,11 @@ async function waitForKanbanCards(ft: FtGlobal): Promise<void> {
   throw new Error('scheduling-ux-r8: kanban cards never appeared');
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are `[data-slot="gantt-today"]` and `[data-bar-type]` handles (no bare-testid root; no kernel semantic equivalent for bar-type state reads).
+ */
 export default async function schedulingUxR8(ft: FtGlobal): Promise<{ cases: number }> {
   // old Playwright project viewport: Desktop Chrome default 1280x720
   await ft.setViewportSize(1280, 720);

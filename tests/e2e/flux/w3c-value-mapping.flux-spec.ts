@@ -40,6 +40,11 @@ async function expectSvgCountAtLeast(ft: FtGlobal, selector: string, min: number
   }
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the mapping root is consumed by data-slot descendant toHaveText content assertions (no semantic equivalent); class reads stay probe-based.
+ */
 export default async function w3cValueMapping(ft: FtGlobal): Promise<{ cases: number }> {
   // All 10 cases are read-only assertions on the initial page state (the old
   // Playwright suite re-opened the route per test purely for isolation), so a

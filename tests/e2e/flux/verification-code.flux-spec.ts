@@ -74,6 +74,11 @@ async function expectReadout(ft: FtGlobal, stageSelector: string, expected: stri
   throw new Error(`verification-code: readout never became "${expected}", last "${await readoutText(ft, stageSelector)}"`);
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gates target `multi-scenario-lab`/`scenario-stage-*` wrappers — registered kernel gap 3 (no data-cid ancestor chain). Phase 3 terminal adjudication.
+ */
 export default async function verificationCode(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

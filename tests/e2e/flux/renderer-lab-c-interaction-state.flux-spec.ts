@@ -120,6 +120,11 @@ async function drag(ft: FtGlobal, fromX: number, fromY: number, dx: number, step
   await ft.mouse.up();
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the `c9-gantt-in-dialog` arrival root is NOT cid-resolvable — live probe 2026-11-27 shows zero data-cid coverage on renderer-lab-c. Phase 3 terminal adjudication.
+ */
 export default async function rendererLabCInteractionState(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 720);
 

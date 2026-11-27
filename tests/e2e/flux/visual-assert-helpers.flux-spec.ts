@@ -229,6 +229,11 @@ async function testCaptureEvidence(ft: FtGlobal): Promise<void> {
   await expectNoPageErrors(ft, 'vqa:capture-evidence');
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gates are `.nop-page` app-chrome handles; the spec body is the visual-assert helper whitelist channel itself (screenshot/hash class).
+ */
 export default async function visualAssertHelpers(ft: FtGlobal): Promise<{ cases: number }> {
   await testComputedStyleHelpers(ft);
   await testCanvasProbe2d(ft);

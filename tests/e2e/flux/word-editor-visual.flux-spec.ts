@@ -214,6 +214,11 @@ async function testToolbarDarkFlip(ft: FtGlobal): Promise<void> {
   await expectNoPageErrors(ft, 'word-editor-visual:dark-flip');
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gates are `.nop-word-editor-page` app-chrome + role button + the `word-ribbon-toolbar` root consumed by visual screenshot channel (whitelist class).
+ */
 export default async function wordEditorVisual(ft: FtGlobal): Promise<{ cases: number }> {
   await testOutOfPresetEcho(ft);
   await testZoneSwitcher(ft);

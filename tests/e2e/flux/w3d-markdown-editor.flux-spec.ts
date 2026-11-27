@@ -63,6 +63,11 @@ async function heightOf(ft: FtGlobal): Promise<number> {
   return Math.round(Number(h));
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gate is heading-role; the editor is a TEXTAREA real-input face and the report is a content read.
+ */
 export default async function w3dMarkdownEditor(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: typing markdown updates the live preview and writes back to scope
   await openW3d(ft);

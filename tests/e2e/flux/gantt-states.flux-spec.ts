@@ -129,6 +129,11 @@ async function caseCustomColumnRegion(ft: FtGlobal): Promise<void> {
   await expectNoPageErrors(ft, 'gantt-states: column region');
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gate is heading-role; state roots are data-testid handles consumed by SVG bounding-box probes (registered SVG-visibility debt, no kernel semantic equivalent).
+ */
 export default async function ganttStatesSpec(ft: FtGlobal): Promise<{ cases: number }> {
   await caseBareEmptyGantt(ft);
   await caseCustomEmptyRegion(ft);

@@ -39,6 +39,11 @@ async function openPanel(ft: FtGlobal, stageTestId: string): Promise<void> {
   await ft.expectWeb(ft.locator('[data-slot="org-select-panel"]')).toBeVisible();
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the arrival gate targets the `multi-scenario-lab` lab shell — registered kernel gap 3 (page-level wrapper DOM with no data-cid ancestor chain). Phase 3 terminal adjudication.
+ */
 export default async function orgSelectUser(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: lazy-loads org departments and selects a user through navigation
   await openUserSelectLab(ft);

@@ -67,6 +67,11 @@ async function expectTabReady(ft: FtGlobal, testid: string): Promise<void> {
   }
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the `three-gallery-canvas-primitives`/tab roots are NOT cid-resolvable — live probe 2026-11-27 shows zero data-cid coverage on three-gallery (three-family kernel gap, Wave 3/6 same signature). Phase 3 terminal adjudication.
+ */
 export default async function threeGallery(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

@@ -32,6 +32,11 @@ async function openW3aW3b(ft: FtGlobal): Promise<void> {
     .toBeVisible({ timeoutMs: 20_000 });
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are layout data-slot/grid handles and a `:has()` compound selector (bare-cid conversion would weaken it); collapse interactions are data-slot handles.
+ */
 export default async function w3aW3bLayoutActionFamily(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

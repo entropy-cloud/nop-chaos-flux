@@ -45,6 +45,11 @@ async function typeReal(ft: FtGlobal, text: string): Promise<void> {
   }
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. the saved-preview/status roots carry toContainText content assertions (no semantic equivalent); editor interactions are real input.
+ */
 export default async function wordEditorPersistence(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await ft.goto('/#/word-editor');

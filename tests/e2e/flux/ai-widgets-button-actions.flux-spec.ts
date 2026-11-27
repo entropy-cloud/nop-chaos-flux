@@ -34,6 +34,11 @@ async function senderInput(ft: FtGlobal) {
   return input;
 }
 
+
+/**
+ * E5 T4 Wave 7 semantic rewrite adjudication: zero converted sites in this
+ * spec. all gates/handles are `[data-slot="ai-*"]` family handles (no cid anchor) plus real-input sends and prompt clicks.
+ */
 export default async function aiWidgetsButtonActions(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 
