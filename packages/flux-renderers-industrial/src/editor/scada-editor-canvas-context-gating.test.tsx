@@ -1,7 +1,7 @@
 import React from 'react';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRendererRegistry, type SchemaObject } from '@nop-chaos/flux-core';
+import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
 import {
@@ -13,7 +13,7 @@ import {
   SurfaceContext,
   createDefaultEnv,
   installBindings,
-  toRendererBindings
+  toRendererBindings,
 } from '@nop-chaos/flux-react';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
@@ -52,19 +52,29 @@ function makeEnvironment() {
   });
   const page = runtime.createPageRuntime({});
   const actionScope = runtime.createActionScope({ id: 'editor-ctx-gating-action-scope' });
-  const componentRegistry = runtime.createComponentHandleRegistry({ id: 'editor-ctx-gating-registry' });
+  const componentRegistry = runtime.createComponentHandleRegistry({
+    id: 'editor-ctx-gating-registry',
+  });
   const surfaceRuntime = runtime.createSurfaceRuntime();
   return { runtime, page, actionScope, componentRegistry, surfaceRuntime };
 }
 
-function Providers({ env, children }: { env: ReturnType<typeof makeEnvironment>; children: React.ReactNode }) {
+function Providers({
+  env,
+  children,
+}: {
+  env: ReturnType<typeof makeEnvironment>;
+  children: React.ReactNode;
+}) {
   return (
     <RuntimeContext.Provider value={env.runtime}>
       <ActionScopeContext.Provider value={env.actionScope}>
         <ComponentRegistryContext.Provider value={env.componentRegistry}>
           <ScopeContext.Provider value={env.page.scope}>
             <PageContext.Provider value={env.page}>
-              <SurfaceContext.Provider value={env.surfaceRuntime}>{children}</SurfaceContext.Provider>
+              <SurfaceContext.Provider value={env.surfaceRuntime}>
+                {children}
+              </SurfaceContext.Provider>
             </PageContext.Provider>
           </ScopeContext.Provider>
         </ComponentRegistryContext.Provider>
@@ -77,8 +87,9 @@ function makeEditorProps(disabled: boolean): RendererComponentProps<ScadaEditorC
   return {
     id: 'editor-ctx-gating-1',
     path: 'test.editor-ctx-gating-1',
-    schema: { type: 'scada-editor-canvas' } as ScadaEditorCanvasSchema & SchemaObject,
-    templateNode: {} as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
+    templateNode: {
+      schema: { type: 'scada-editor-canvas' },
+    } as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
     node: {} as RendererComponentProps<ScadaEditorCanvasSchema>['node'],
     props: {
       config: validEditorConfig() as unknown as ScadaEditorCanvasSchema['config'],
@@ -93,9 +104,9 @@ function makeEditorProps(disabled: boolean): RendererComponentProps<ScadaEditorC
     regions: {} as RendererComponentProps<ScadaEditorCanvasSchema>['regions'],
     events: {},
     reactions: {},
-    helpers: { dispatch: vi.fn().mockResolvedValue({ ok: true }) } as unknown as RendererComponentProps<
-      ScadaEditorCanvasSchema
-    >['helpers'],
+    helpers: {
+      dispatch: vi.fn().mockResolvedValue({ ok: true }),
+    } as unknown as RendererComponentProps<ScadaEditorCanvasSchema>['helpers'],
   };
 }
 

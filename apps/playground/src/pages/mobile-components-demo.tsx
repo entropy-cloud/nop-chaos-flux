@@ -213,8 +213,9 @@ function InfiniteScrollDemoHost() {
   const rendererProps: RendererComponentProps<InfiniteScrollSchema> = {
     id: 'demo-infinite-scroll',
     path: 'demo.infinite-scroll',
-    schema: { type: 'infinite-scroll' },
-    templateNode: {} as RendererComponentProps<InfiniteScrollSchema>['templateNode'],
+    templateNode: {
+      schema: { type: 'infinite-scroll' },
+    } as RendererComponentProps<InfiniteScrollSchema>['templateNode'],
     node: {} as RendererComponentProps<InfiniteScrollSchema>['node'],
     props: {
       distance: 80,

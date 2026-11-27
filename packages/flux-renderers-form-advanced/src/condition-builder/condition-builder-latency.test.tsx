@@ -2,7 +2,12 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, useCurrentForm, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
+import {
+  createSchemaRenderer,
+  useCurrentForm,
+  toRendererBindings,
+  type RendererBindingInput,
+} from '@nop-chaos/flux-react';
 import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
@@ -24,16 +29,18 @@ afterEach(() => {
 
 function FormCommitProbeRenderer(props: RendererComponentProps) {
   const form = useCurrentForm();
-  const path = String(props.props.name ?? props.schema.name ?? '');
+  const path = String(props.props.name ?? '');
 
   React.useEffect(() => {
     if (!form || !path) {
       return;
     }
 
-    const commitLog = (window as typeof window & {
-      __NOP_CONDITION_BUILDER_COMMIT_LOG__?: Array<{ timestamp: number; conjunction: unknown }>;
-    }).__NOP_CONDITION_BUILDER_COMMIT_LOG__;
+    const commitLog = (
+      window as typeof window & {
+        __NOP_CONDITION_BUILDER_COMMIT_LOG__?: Array<{ timestamp: number; conjunction: unknown }>;
+      }
+    ).__NOP_CONDITION_BUILDER_COMMIT_LOG__;
 
     return form.store.subscribe(() => {
       const values = form.store.getState().values as Record<string, unknown>;
@@ -48,13 +55,15 @@ function FormCommitProbeRenderer(props: RendererComponentProps) {
   return null;
 }
 
-const formCommitProbeRenderer: RendererBindingInput  = {
+const formCommitProbeRenderer: RendererBindingInput = {
   type: 'form-commit-probe',
   component: FormCommitProbeRenderer,
 };
 
 function renderConditionBuilder() {
-  const SchemaRenderer = createSchemaRenderer(toRendererBindings([...allDefs, formCommitProbeRenderer]));
+  const SchemaRenderer = createSchemaRenderer(
+    toRendererBindings([...allDefs, formCommitProbeRenderer]),
+  );
   const hostWindow = window as typeof window & {
     __NOP_CONDITION_BUILDER_COMMIT_LOG__?: Array<{ timestamp: number; conjunction: unknown }>;
   };

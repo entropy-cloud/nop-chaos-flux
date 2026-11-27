@@ -410,6 +410,7 @@ const closedModel = definition.unknownPropPolicy === 'closed';
 - 扩展 `check:audit-runtime-raw-schema-reads` 覆盖三形态（可选链 / 断言包裹 / 多级链）。
 - `props.schema` 公开契约直接删除。
 - **CRUD carrier key 策略重设**（crud-renderer.tsx:606）。
+- **M3 落地对齐注（2026-11-27 执行轮）**：① `#7` live 裁定 = 三文件（echarts-renderer.tsx `events`、scada-editor-canvas.tsx `events`/`templateStorage`/`stationStorage`/`previewMock`、node-renderer-resolved.tsx 装配行）——本节「4 行/3 文件」为拟制口径；② `:142`（`extractRegionSchema` 的 `(n as TemplateNode).schema`）为 scanner 窄豁免、RM-8 register 缺席的未标记位点——M3 收敛为模板构建期单次调用并升格 register 正式行；`flux-bundle/src/index.tsx:82` 为显式排除项（bundle 自身 React props 透传，非 RendererComponentProps 通道）；③ raw 通道显式化工艺 = definition 级 `slot.compile` + `captureVerbatimValue`（verbatim 静态求值、authored JSON 形态零变化）；④ scanner 扩形落为别名传播规则 `runtime-raw-schema-alias-read`（绑定/解构/templateNode 中段别名三形态，绑定级豁免制，`schema.name` 回退已删、`metaRules` 保留）；⑤ `RendererComponentProps.schema` 公开契约成员已删，`TemplateNode.schema` 编译产物字段保留（canonical copy 合法读取面不变）。
 
 ### **M4 — React 19 机械收敛**
 

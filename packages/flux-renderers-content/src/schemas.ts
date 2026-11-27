@@ -1,6 +1,7 @@
 import type {
   ActionSchema,
   BaseSchema,
+  OwnershipMode,
   SchemaInput,
   SchemaObject,
   SchemaValue,
@@ -250,9 +251,32 @@ export interface CardsResponsiveColumns extends SchemaObject {
   lg?: number;
 }
 
+/**
+ * Page-mode pagination configuration (M3 plan 2026-11-27-mmr-m3 Phase 2). Cards
+ * renders no pagination UI of its own — the driver is whoever writes the scope
+ * state (a host footer, an action). `mode` is intentionally absent: cards
+ * slices by page only; cumulative/infinite collection semantics are not part
+ * of the cards contract (authored `mode` is an unknown-property diagnostic).
+ */
+export interface CardsPaginationConfig extends SchemaObject {
+  /** Opt-in gate. When falsy, cards renders all items (no slicing) — the pre-M3 standalone behavior. */
+  enabled?: boolean;
+  /** Items per page. Defaults to 10 (list pagination parity). */
+  pageSize?: number;
+  /** 1-based current page seed for local/controlled ownership. Defaults to 1. */
+  currentPage?: number;
+  /** Total item count used for page clamping. Defaults to items.length. */
+  total?: number;
+}
+
 export interface CardsSchema extends BaseSchema {
   type: 'cards';
-  /** 唯一集合字段：卡片集合数据数组（表达式值绑定，从 scope 读取） */
+  /**
+   * 唯一集合字段：卡片集合数据数组（表达式值绑定，从 scope 读取）。
+   * M3 dual-source channel: when the template declares NO items (the CRUD
+   * carrier case), rows arrive reactively through the `$crud.rows` scope
+   * binding. Authored items always win when present.
+   */
   items?: SchemaValue;
   /**
    * 卡片网格列数。`number` → 全断点统一列数；`{ sm?, md?, lg? }` → per-breakpoint（经 `useIsMobile()`
@@ -268,6 +292,17 @@ export interface CardsSchema extends BaseSchema {
   keyField?: string;
   /** 选择模式：none 禁用、single 互斥、multiple 累积（选择为 local controlled state，renderer 自维护） */
   selectionMode?: CardsSelectionMode;
+  /**
+   * Page-mode pagination configuration. Opt-in via `pagination.enabled`;
+   * interaction state lives per `paginationOwnership` (defaults 'local').
+   * Cards renders no pagination UI — the page advances by scope/action writes
+   * (CRUD carrier: the crud footer writes the shared scope path).
+   */
+  pagination?: CardsPaginationConfig;
+  /** Where pagination interaction state lives: local = seeded state, controlled = pure view of `pagination.currentPage`, scope = read `paginationStatePath`. */
+  paginationOwnership?: OwnershipMode;
+  /** Scope path holding `{ currentPage, pageSize }` (scope ownership). */
+  paginationStatePath?: string;
   onItemClick?: ActionSchema | ActionSchema[];
   onSelectionChange?: ActionSchema | ActionSchema[];
 }

@@ -12,16 +12,24 @@ import { changeLanguage, initFluxI18n } from '@nop-chaos/flux-i18n';
 // translated at render time.
 initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
 
-it('three-column pane headers follow the active language at render time', async () => {
-  const { DiffThreeColumnView } = await import('../components/diff-three-column-view.js');
+// Explicit budget: the dynamic import pulls the diff engine (diff-match-patch)
+// and renders the full three-column view — ~4s solo, and the vitest default
+// (5s) crossed under pnpm test's parallel turbo load twice on 2026-11-27
+// (mmr-m3 close-out round). Assertion strength unchanged.
+it(
+  'three-column pane headers follow the active language at render time',
+  { timeout: 20_000 },
+  async () => {
+    const { DiffThreeColumnView } = await import('../components/diff-three-column-view.js');
 
-  const props = { oldContent: 'a\n', middleContent: 'a\n', newContent: 'b\n' };
-  const first = render(<DiffThreeColumnView {...props} />);
-  expect(first.container.textContent).toContain('Old');
+    const props = { oldContent: 'a\n', middleContent: 'a\n', newContent: 'b\n' };
+    const first = render(<DiffThreeColumnView {...props} />);
+    expect(first.container.textContent).toContain('Old');
 
-  await changeLanguage('zh-CN');
-  const second = render(<DiffThreeColumnView {...props} />);
-  expect(second.container.textContent).toContain('旧版');
+    await changeLanguage('zh-CN');
+    const second = render(<DiffThreeColumnView {...props} />);
+    expect(second.container.textContent).toContain('旧版');
 
-  await changeLanguage('en-US');
-});
+    await changeLanguage('en-US');
+  },
+);

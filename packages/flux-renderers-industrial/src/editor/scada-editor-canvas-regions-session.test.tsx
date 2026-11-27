@@ -11,11 +11,11 @@ import {
   ActionScopeContext,
   createDefaultEnv,
   installBindings,
-  toRendererBindings
+  toRendererBindings,
 } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { createRendererRegistry, type SchemaObject } from '@nop-chaos/flux-core';
+import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { validEditorConfig } from '../test-support/editor-config-fixtures.js';
@@ -53,19 +53,29 @@ function makeEnvironment() {
   });
   const page = runtime.createPageRuntime({});
   const actionScope = runtime.createActionScope({ id: 'editor-test-action-scope' });
-  const componentRegistry = runtime.createComponentHandleRegistry({ id: 'editor-test-component-registry' });
+  const componentRegistry = runtime.createComponentHandleRegistry({
+    id: 'editor-test-component-registry',
+  });
   const surfaceRuntime = runtime.createSurfaceRuntime();
   return { runtime, page, actionScope, componentRegistry, surfaceRuntime };
 }
 
-function Providers({ env, children }: { env: ReturnType<typeof makeEnvironment>; children: React.ReactNode }) {
+function Providers({
+  env,
+  children,
+}: {
+  env: ReturnType<typeof makeEnvironment>;
+  children: React.ReactNode;
+}) {
   return (
     <RuntimeContext.Provider value={env.runtime}>
       <ActionScopeContext.Provider value={env.actionScope}>
         <ComponentRegistryContext.Provider value={env.componentRegistry}>
           <ScopeContext.Provider value={env.page.scope}>
             <PageContext.Provider value={env.page}>
-              <SurfaceContext.Provider value={env.surfaceRuntime}>{children}</SurfaceContext.Provider>
+              <SurfaceContext.Provider value={env.surfaceRuntime}>
+                {children}
+              </SurfaceContext.Provider>
             </PageContext.Provider>
           </ScopeContext.Provider>
         </ComponentRegistryContext.Provider>
@@ -81,13 +91,21 @@ interface MakePropsOpts {
   events?: Record<string, unknown>;
 }
 
-function makeEditorProps(opts: MakePropsOpts = {}): RendererComponentProps<ScadaEditorCanvasSchema> {
-  const { cid = 701, dispatch = vi.fn().mockResolvedValue({ ok: true }), regions = {}, events } = opts;
+function makeEditorProps(
+  opts: MakePropsOpts = {},
+): RendererComponentProps<ScadaEditorCanvasSchema> {
+  const {
+    cid = 701,
+    dispatch = vi.fn().mockResolvedValue({ ok: true }),
+    regions = {},
+    events,
+  } = opts;
   return {
     id: 'editor-1',
     path: 'test.editor-1',
-    schema: { type: 'scada-editor-canvas' } as ScadaEditorCanvasSchema & SchemaObject,
-    templateNode: {} as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
+    templateNode: {
+      schema: { type: 'scada-editor-canvas' },
+    } as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
     node: {} as RendererComponentProps<ScadaEditorCanvasSchema>['node'],
     props: {
       config: validEditorConfig() as unknown as ScadaEditorCanvasSchema['config'],
@@ -109,7 +127,9 @@ function makeEditorProps(opts: MakePropsOpts = {}): RendererComponentProps<Scada
 
 async function waitForReady(container: HTMLElement): Promise<number> {
   await waitFor(() => {
-    expect(container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status')).toBe('ready');
+    expect(
+      container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status'),
+    ).toBe('ready');
   });
   const root = container.querySelector('[data-slot="scada-editor-canvas"]') as HTMLElement;
   return Number(root.getAttribute('data-cid'));
@@ -135,12 +155,16 @@ describe('scada-editor-canvas region override (E6 m-2 fix: palette/inspector con
     } as unknown as RendererComponentProps<ScadaEditorCanvasSchema>['regions'][string];
     const { container } = render(
       <Providers env={env}>
-        <ScadaEditorCanvasRenderer {...makeEditorProps({ cid: 702, regions: { palette: paletteRegion } })} />
+        <ScadaEditorCanvasRenderer
+          {...makeEditorProps({ cid: 702, regions: { palette: paletteRegion } })}
+        />
       </Providers>,
     );
     await waitForReady(container);
     expect(container.querySelector('[data-testid="host-palette"]')).toBeTruthy();
-    expect(container.querySelector('[data-testid="host-palette"]')?.textContent).toContain('host-palette-content');
+    expect(container.querySelector('[data-testid="host-palette"]')?.textContent).toContain(
+      'host-palette-content',
+    );
     // Built-in palette panel not rendered when override present.
     expect(container.querySelector('[data-slot="scada-editor-palette"]')).toBeFalsy();
     expect(paletteRegion.render).toHaveBeenCalled();
@@ -153,7 +177,9 @@ describe('scada-editor-canvas region override (E6 m-2 fix: palette/inspector con
     } as unknown as RendererComponentProps<ScadaEditorCanvasSchema>['regions'][string];
     const { container } = render(
       <Providers env={env}>
-        <ScadaEditorCanvasRenderer {...makeEditorProps({ cid: 703, regions: { inspector: inspectorRegion } })} />
+        <ScadaEditorCanvasRenderer
+          {...makeEditorProps({ cid: 703, regions: { inspector: inspectorRegion } })}
+        />
       </Providers>,
     );
     await waitForReady(container);
@@ -183,7 +209,8 @@ describe('scada-editor-canvas onSessionChange payload (E6 m-3 fix: four-field pa
     dispatch.mockClear();
     handle.setSelection(['editor-rect']);
     const sessionCall = dispatch.mock.calls.find(
-      ([, ctx]) => (ctx as { event?: { type?: string } }).event?.type === 'scada-editor:sessionChange',
+      ([, ctx]) =>
+        (ctx as { event?: { type?: string } }).event?.type === 'scada-editor:sessionChange',
     ) as [unknown, { event: Record<string, unknown> }] | undefined;
     expect(sessionCall).toBeDefined();
     const event = sessionCall![1].event;
@@ -212,7 +239,8 @@ describe('scada-editor-canvas onSessionChange payload (E6 m-3 fix: four-field pa
     dispatch.mockClear();
     handle.switchMode('preview');
     const sessionCall = dispatch.mock.calls.find(
-      ([, ctx]) => (ctx as { event?: { type?: string } }).event?.type === 'scada-editor:sessionChange',
+      ([, ctx]) =>
+        (ctx as { event?: { type?: string } }).event?.type === 'scada-editor:sessionChange',
     ) as [unknown, { event: Record<string, unknown> }] | undefined;
     expect(sessionCall).toBeDefined();
     expect(sessionCall![1].event.mode).toBe('preview');

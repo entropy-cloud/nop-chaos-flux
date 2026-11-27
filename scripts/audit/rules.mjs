@@ -10,6 +10,7 @@ import {
   isTestFile,
   scanTopLevelLets,
 } from './shared.mjs';
+import { runtimeRawSchemaAliasRules } from './runtime-raw-schema-alias-rules.mjs';
 import { react19OptimizationRules } from './react19-rules.mjs';
 import { canvasWrapperA11yRules } from './canvas-a11y-rules.mjs';
 import { rendererMarkerRules } from './marker-rules.mjs';
@@ -156,7 +157,10 @@ function scanCatchWithoutStructuredFailurePath({ rule, relativePath, content }) 
     }
 
     const body = content.slice(blockStart + 1, blockEnd).trim();
-    const normalized = body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').trim();
+    const normalized = body
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '')
+      .trim();
     const hasStructuredFailurePath =
       /\bthrow\b/.test(normalized) ||
       /\b(?:monitor|telemetry|diagnostic|diagnostics|reportError|reportRuntimeHostIssue|onError|errorHandler)\b/.test(
@@ -218,9 +222,7 @@ function scanThenWithoutCatch({ rule, relativePath, content }) {
       continue;
     }
 
-    results.push(
-      createResult(rule, relativePath, line, lineText, 'then chain without catch'),
-    );
+    results.push(createResult(rule, relativePath, line, lineText, 'then chain without catch'));
   }
 
   return results;
@@ -283,7 +285,9 @@ function scanJsonStringifyChangeDetection({ rule, relativePath, content }) {
       ) ||
       /\b(?:body|payload|clipboardData)\b\s*:/.test(windowText) ||
       /JSON\.stringify\([^\n]+,\s*null\s*,\s*2\s*\)/.test(windowText) ||
-      /\b(?:append|serialize|parse|format|stringifyDebugValue|stringifyAuditValue)\b/.test(windowText);
+      /\b(?:append|serialize|parse|format|stringifyDebugValue|stringifyAuditValue)\b/.test(
+        windowText,
+      );
     const looksLikeChangeDetection =
       /\b(?:useMemo|useEffect|useCallback)\b/.test(windowText) ||
       /(?:===|!==|==|!=)/.test(windowText) ||
@@ -459,6 +463,7 @@ export const testLeakRules = [
 ];
 
 export const runtimeRawSchemaReadRules = [
+  ...runtimeRawSchemaAliasRules,
   {
     id: 'runtime-raw-schema-read',
     severity: 'high',

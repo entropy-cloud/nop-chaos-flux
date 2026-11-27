@@ -1,30 +1,73 @@
 import React, { useEffect, useState } from 'react';
-import type {
-  InstanceFrame,
-  RendererComponentProps,
-  ScopeRef,
-} from '@nop-chaos/flux-core';
-import { getIn } from '@nop-chaos/flux-core';
+import type { InstanceFrame, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
+import { getIn, toPositiveNumber, toRecord } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import {
-    asReactNode,
+  asReactNode,
   hasRendererSlotContent,
+  resolveOwnershipMode,
   resolveRendererSlotContent,
+  useOwnershipScopeValue,
   useRenderInstancePath,
+  useScopeSelector,
 } from '@nop-chaos/flux-react';
 import { Card, CardContent, cn, useIsMobile } from '@nop-chaos/ui';
-import type { CardsResponsiveColumns, CardsSchema, CardsSelectionMode } from './schemas.js';
+import type {
+  CardsPaginationConfig,
+  CardsResponsiveColumns,
+  CardsSchema,
+  CardsSelectionMode,
+} from './schemas.js';
 
 const DEFAULT_CARDS_KEY_FIELD = 'id';
+const DEFAULT_CARDS_PAGE_SIZE = 10;
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
 function toCardsItems(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+interface ScopePaginationRead {
+  currentPage: number | undefined;
+  pageSize: number;
+}
+
+function isCardsPaginationConfig(value: unknown): CardsPaginationConfig | undefined {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as CardsPaginationConfig)
+    : undefined;
+}
+
+function resolveCardsPageSize(configured: unknown): number {
+  const resolved = toPositiveNumber(configured, DEFAULT_CARDS_PAGE_SIZE);
+  return resolved >= 1 ? resolved : DEFAULT_CARDS_PAGE_SIZE;
+}
+
+function computeTotalPages(total: number, pageSize: number): number {
+  if (total <= 0 || pageSize <= 0) {
+    return 1;
+  }
+  return Math.ceil(total / pageSize);
+}
+
+function clampPage(page: number, totalPages: number): number {
+  if (totalPages <= 0) {
+    return 1;
+  }
+  if (!Number.isFinite(page) || page < 1) {
+    return 1;
+  }
+  if (page > totalPages) {
+    return totalPages;
+  }
+  return Math.trunc(page);
+}
+
 function toCardKey(item: unknown, keyField: string, index: number): string {
   const explicit =
-    item !== null && typeof item === 'object' ? getIn(item as Record<string, unknown>, keyField) : undefined;
+    item !== null && typeof item === 'object'
+      ? getIn(item as Record<string, unknown>, keyField)
+      : undefined;
   if (explicit !== undefined && explicit !== null && explicit !== '') {
     return String(explicit);
   }
@@ -186,7 +229,15 @@ function CardItemView(props: CardItemViewProps) {
 
 export function CardsRenderer(props: RendererComponentProps<CardsSchema>) {
   const schemaProps = props.props;
-  const items = toCardsItems(schemaProps.items);
+  // M3 (plan 2026-11-27-mmr-m3 Phase 2): dual-source items, same precedence as
+  // the list renderer. `props.items` is the standalone authored channel
+  // (unchanged); CRUD cards carriers build a template WITHOUT items and their
+  // rows arrive reactively through the `$crud.rows` scope binding.
+  const crudRows = useScopeSelector(
+    (scopeData: Record<string, unknown>) =>
+      (scopeData['$crud'] as { rows?: unknown[] } | undefined)?.rows,
+  );
+  const items = toCardsItems(schemaProps.items !== undefined ? schemaProps.items : crudRows);
   const selectionMode = resolveSelectionMode(schemaProps.selectionMode);
   const keyField =
     typeof schemaProps.keyField === 'string' && schemaProps.keyField
@@ -200,6 +251,62 @@ export function CardsRenderer(props: RendererComponentProps<CardsSchema>) {
   const [selectedKeys, setSelectedKeys] = useState<ReadonlySet<string>>(() => EMPTY_SET);
   const isMobile = useIsMobile();
   const cardsLayout = resolveCardsLayout(schemaProps.columns, isMobile);
+
+  // M3 (plan 2026-11-27-mmr-m3 Phase 2): page-mode slicing, scope-owned. The
+  // CRUD carrier template declares pagination + scope ownership + the shared
+  // crud paginationStatePath; the crud footer advances the page by writing
+  // that path and the carrier re-slices in place (no remount). Standalone
+  // cards without `pagination.enabled` render all items (pre-M3 behavior,
+  // byte-for-byte). Cards renders no pagination UI of its own — ownership
+  // local/controlled resolve to the seeded page (drivers write the scope).
+  const paginationConfig = isCardsPaginationConfig(schemaProps.pagination);
+  const paginationOwnership = resolveOwnershipMode({
+    ownership: schemaProps.paginationOwnership,
+    statePath: schemaProps.paginationStatePath,
+  });
+  const fallbackPageSize = resolveCardsPageSize(paginationConfig?.pageSize);
+  const seedPage = toPositiveNumber(paginationConfig?.currentPage, 1);
+  const scopePagination = useOwnershipScopeValue<ScopePaginationRead>(
+    paginationOwnership.ownership,
+    paginationOwnership.statePath,
+    paginationOwnership.ownership === 'scope'
+      ? {
+          select: (scopeData) => {
+            if (!paginationOwnership.statePath) {
+              return { currentPage: undefined, pageSize: fallbackPageSize };
+            }
+            const pagRecord = toRecord(getIn(scopeData, paginationOwnership.statePath));
+            const rawPage = toPositiveNumber(pagRecord.currentPage, Number.NaN);
+            const ps = toPositiveNumber(pagRecord.pageSize, fallbackPageSize);
+            return {
+              currentPage: Number.isFinite(rawPage) ? rawPage : undefined,
+              pageSize: ps >= 1 ? ps : fallbackPageSize,
+            };
+          },
+          equality: (a, b) =>
+            a === b || (!!a && !!b && a.currentPage === b.currentPage && a.pageSize === b.pageSize),
+        }
+      : undefined,
+  );
+  const resolvedPage =
+    paginationOwnership.ownership === 'scope'
+      ? (scopePagination?.currentPage ?? seedPage)
+      : seedPage;
+  const resolvedPageSize =
+    paginationOwnership.ownership === 'scope'
+      ? (scopePagination?.pageSize ?? fallbackPageSize)
+      : fallbackPageSize;
+  const pageSize = Math.max(1, Math.trunc(resolvedPageSize));
+  const paginationTotal =
+    typeof paginationConfig?.total === 'number' && Number.isFinite(paginationConfig.total)
+      ? paginationConfig.total
+      : items.length;
+  const totalPages = computeTotalPages(paginationTotal, pageSize);
+  const currentPage = paginationConfig?.enabled === true ? clampPage(resolvedPage, totalPages) : 1;
+  const visibleItems =
+    paginationConfig?.enabled === true
+      ? items.slice((currentPage - 1) * pageSize, (currentPage - 1) * pageSize + pageSize)
+      : items;
 
   const handleSelect = (key: string) => {
     if (selectionMode === 'none') return;
@@ -254,7 +361,7 @@ export function CardsRenderer(props: RendererComponentProps<CardsSchema>) {
       style={cardsLayout.style}
       role="list"
     >
-      {items.map((item, index) => {
+      {visibleItems.map((item, index) => {
         const itemKey = toCardKey(item, keyField, index);
         const instancePath: InstanceFrame[] = [
           ...(parentInstancePath ?? []),

@@ -60,8 +60,8 @@ export const strictRendererHelpers = {
  */
 export const stubRendererHelpers = {
   render: () => null,
-  evaluate: <T,>(v: unknown): T => v as T,
-  evaluateCompiled: <T,>(v: unknown): T => v as T,
+  evaluate: <T>(v: unknown): T => v as T,
+  evaluateCompiled: <T>(v: unknown): T => v as T,
   createScope: () => ({ id: MOCK_SCOPE_ID, path: MOCK_NODE_PATH }),
   disposeScope: () => undefined,
   dispatch: async () => ({ success: true }) as never,
@@ -81,12 +81,16 @@ export function createMockRendererProps<S extends BaseSchema = BaseSchema>(
       };
     }
   }
+  // M3 (plan 2026-11-27-mmr-m3 Phase 3): the former top-level `schema` props
+  // member is deleted from the public contract; the option now seeds the mock
+  // templateNode's compile-artifact `schema` field instead.
+  const mockSchema = { type: 'mock' as unknown as S['type'], ...(options.schema ?? {}) } as S;
   return {
     id: options.id ?? MOCK_NODE_ID,
     path: options.path ?? MOCK_NODE_PATH,
-    schema: { type: 'mock' as unknown as S['type'], ...(options.schema ?? {}) } as S,
     templateNode:
-      options.templateNode ?? ({} as RendererComponentProps<S>['templateNode']),
+      options.templateNode ??
+      ({ schema: mockSchema } as unknown as RendererComponentProps<S>['templateNode']),
     node: {
       scope: {
         id: MOCK_SCOPE_ID,

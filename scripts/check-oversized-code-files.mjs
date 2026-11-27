@@ -101,6 +101,11 @@ const OVERSIZED_EXEMPTIONS = [
     reason:
       'M1b slots-Record declaration table (plan 2026-11-23-mmr-m1b Phase 2 codemod, registered at M1b closure 2026-11-24): the fields[]→slots Record migration mechanically inflates per-entry text (key/kind repeated per entry), pushing this pure declaration table past 700 lines — the file carries slot declarations plus its component wiring and no logic; fragmenting the slots record into spread aggregates adds indirection without cohesion gain. Split opportunity (extract slot-record fragments into sibling modules) reopens with the next renderer slice that touches this file or the M6 documentation-alignment pass.',
   },
+  {
+    path: 'packages/flux-renderers-form-advanced/src/variant-field/variant-field-owner-contract.test.tsx',
+    reason:
+      'M3 props.schema contract-removal migration test (plan 2026-11-27-mmr-m3-runtime-dejson Phase 3, registered at M3 closure 2026-11-28): the RendererComponentProps.schema deletion requires every mock render call in this owner-contract suite to carry the authored schema merged into templateNode (`templateNode={{ schema: ... }}` per the registered migration pattern), mechanically inflating each render fixture by 1-3 lines across the single describe surface; delivery-round prettier reflow pushed it from ~700 to 707. The file is one cohesive owner-contract fixture surface (shared vi.mock flux-react stub factory + hoisted state are per-file); a physical split duplicates the mock boilerplate for no cohesion gain. Split opportunity reopens with the next variant-field slice that touches this file or the M6 documentation-alignment pass.',
+  },
 ];
 const exemptPaths = new Set(OVERSIZED_EXEMPTIONS.map((entry) => entry.path));
 

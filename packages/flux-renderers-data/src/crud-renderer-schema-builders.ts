@@ -82,7 +82,10 @@ export function buildCrudTableSchema(input: {
       currentPage: paginationState.currentPage,
       pageSize:
         paginationMode === 'infinite'
-          ? Math.max(paginationState.pageSize, paginationState.currentPage * paginationState.pageSize)
+          ? Math.max(
+              paginationState.pageSize,
+              paginationState.currentPage * paginationState.pageSize,
+            )
           : paginationState.pageSize,
       pageSizeOptions: DEFAULT_PAGE_SIZE_OPTIONS,
       showSizeChanger: paginationMode === 'pages',
@@ -146,44 +149,36 @@ function extractRegionSchema(
 }
 
 /**
- * Build the nested carrier schema (list/cards). The React Compiler auto-memoizes this,
- * and the carrier wrapper is keyed on pagination/selection state AND data version so the
- * nested `helpers.render` subtree remounts (and re-evaluates template bindings) when data
- * loads or pagination/selection changes. Without the data-version segment, the initial
- * load (0→N rows) re-renders with memoized stale empty items — only pagination changes
- * would force remount, causing the "cards empty until next page" bug.
- * item/card are consumed from compiled region handles instead of raw props.schema (compile-once).
+ * Build the nested carrier schema (list/cards) — a pure TEMPLATE (M3 plan
+ * 2026-11-27-mmr-m3 Phase 2): no row data is baked in. Rows flow through the
+ * `$crud.rows` scope binding and the carrier renderer (list/cards dual-source
+ * items) reads them reactively, sliced by the carrier's own scope-owned
+ * pagination (the template carries `pagination` + `paginationOwnership:'scope'`
+ * + `paginationStatePath` for both modes). The caller memoizes this build per
+ * template key (listMode/pageSize/itemKey/empty/region-handle identity), so
+ * the carrier compiles once; the former per-render items bake + remount-key
+ * channel is gone. item/card are consumed from compiled region handles
+ * (`extractRegionSchema` — template-build-time region-template assembly, the
+ * adjudicated retained channel) instead of raw props.schema (compile-once).
  */
 export function buildCrudCarrierSchema(input: {
   listMode: 'cards' | 'list';
-  filteredRows: unknown[];
-  paginationState: { currentPage: number; pageSize: number };
+  pageSize: number;
   itemKey: string | undefined;
   empty: unknown;
   itemRegion?: { templateNode: unknown };
   cardRegion?: { templateNode: unknown };
   paginationStatePath: string;
 }): BaseSchema | null {
-  const {
-    listMode,
-    filteredRows,
-    paginationState,
-    itemKey,
-    empty,
-    itemRegion,
-    cardRegion,
-    paginationStatePath,
-  } = input;
+  const { listMode, pageSize, itemKey, empty, itemRegion, cardRegion, paginationStatePath } = input;
 
-  const carrierRows =
-    listMode === 'cards'
-      ? filteredRows.slice(
-          (paginationState.currentPage - 1) * paginationState.pageSize,
-          paginationState.currentPage * paginationState.pageSize,
-        )
-      : filteredRows;
+  // M3 (plan 2026-11-27-mmr-m3 Phase 2): the carrier is a TEMPLATE — no data
+  // is baked into the schema. Rows flow through the `$crud.rows` scope
+  // binding and the list renderer reads them reactively (falling back from
+  // `props.items`, which stays the standalone-list authored channel). The
+  // caller memoizes this build per template key so the carrier compiles once;
+  // the former per-render items bake + remount-key channel is gone.
   const base: Record<string, unknown> = {
-    items: carrierRows as BaseSchema['data'],
     selectionMode: 'none' as const,
     keyField: itemKey,
     empty,
@@ -193,7 +188,7 @@ export function buildCrudCarrierSchema(input: {
       ...base,
       type: 'list',
       item: extractRegionSchema(itemRegion),
-      pagination: { enabled: true, mode: 'page', pageSize: paginationState.pageSize },
+      pagination: { enabled: true, mode: 'page', pageSize },
       paginationOwnership: 'scope',
       paginationStatePath,
     } as BaseSchema;
@@ -202,5 +197,8 @@ export function buildCrudCarrierSchema(input: {
     ...base,
     type: 'cards',
     card: extractRegionSchema(cardRegion),
+    pagination: { enabled: true, mode: 'page', pageSize },
+    paginationOwnership: 'scope',
+    paginationStatePath,
   } as BaseSchema;
 }

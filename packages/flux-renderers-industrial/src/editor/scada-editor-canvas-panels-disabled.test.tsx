@@ -11,11 +11,11 @@ import {
   ActionScopeContext,
   createDefaultEnv,
   installBindings,
-  toRendererBindings
+  toRendererBindings,
 } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { createRendererRegistry, type SchemaObject } from '@nop-chaos/flux-core';
+import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { validEditorConfig } from '../test-support/editor-config-fixtures.js';
@@ -52,19 +52,29 @@ function makeEnvironment() {
   });
   const page = runtime.createPageRuntime({});
   const actionScope = runtime.createActionScope({ id: 'editor-panels-disabled-action-scope' });
-  const componentRegistry = runtime.createComponentHandleRegistry({ id: 'editor-panels-disabled-registry' });
+  const componentRegistry = runtime.createComponentHandleRegistry({
+    id: 'editor-panels-disabled-registry',
+  });
   const surfaceRuntime = runtime.createSurfaceRuntime();
   return { runtime, page, actionScope, componentRegistry, surfaceRuntime };
 }
 
-function Providers({ env, children }: { env: ReturnType<typeof makeEnvironment>; children: React.ReactNode }) {
+function Providers({
+  env,
+  children,
+}: {
+  env: ReturnType<typeof makeEnvironment>;
+  children: React.ReactNode;
+}) {
   return (
     <RuntimeContext.Provider value={env.runtime}>
       <ActionScopeContext.Provider value={env.actionScope}>
         <ComponentRegistryContext.Provider value={env.componentRegistry}>
           <ScopeContext.Provider value={env.page.scope}>
             <PageContext.Provider value={env.page}>
-              <SurfaceContext.Provider value={env.surfaceRuntime}>{children}</SurfaceContext.Provider>
+              <SurfaceContext.Provider value={env.surfaceRuntime}>
+                {children}
+              </SurfaceContext.Provider>
             </PageContext.Provider>
           </ScopeContext.Provider>
         </ComponentRegistryContext.Provider>
@@ -77,8 +87,9 @@ function makeEditorProps(disabled: boolean): RendererComponentProps<ScadaEditorC
   return {
     id: 'editor-panels-disabled-1',
     path: 'test.editor-panels-disabled-1',
-    schema: { type: 'scada-editor-canvas' } as ScadaEditorCanvasSchema & SchemaObject,
-    templateNode: {} as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
+    templateNode: {
+      schema: { type: 'scada-editor-canvas' },
+    } as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
     node: {} as RendererComponentProps<ScadaEditorCanvasSchema>['node'],
     props: {
       config: validEditorConfig() as unknown as ScadaEditorCanvasSchema['config'],
@@ -93,9 +104,9 @@ function makeEditorProps(disabled: boolean): RendererComponentProps<ScadaEditorC
     regions: {} as RendererComponentProps<ScadaEditorCanvasSchema>['regions'],
     events: {},
     reactions: {},
-    helpers: { dispatch: vi.fn().mockResolvedValue({ ok: true }) } as unknown as RendererComponentProps<
-      ScadaEditorCanvasSchema
-    >['helpers'],
+    helpers: {
+      dispatch: vi.fn().mockResolvedValue({ ok: true }),
+    } as unknown as RendererComponentProps<ScadaEditorCanvasSchema>['helpers'],
   };
 }
 
@@ -112,14 +123,12 @@ describe('[G5-R3-视角3-01] scada editor panels honor meta.disabled', () => {
       </Providers>,
     );
     await waitFor(() => {
-      expect(container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status')).toBe('ready');
+      expect(
+        container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status'),
+      ).toBe('ready');
     });
 
-    for (const slot of [
-      'scada-editor-toolbox',
-      'scada-editor-palette',
-      'scada-editor-inspector',
-    ]) {
+    for (const slot of ['scada-editor-toolbox', 'scada-editor-palette', 'scada-editor-inspector']) {
       const panel = container.querySelector(`[data-slot="${slot}"]`) as HTMLElement | null;
       expect(panel, `panel ${slot} must render`).toBeTruthy();
       expect(panel!.hasAttribute('inert'), `panel ${slot} must be inert`).toBe(true);
@@ -135,7 +144,9 @@ describe('[G5-R3-视角3-01] scada editor panels honor meta.disabled', () => {
       </Providers>,
     );
     await waitFor(() => {
-      expect(container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status')).toBe('ready');
+      expect(
+        container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status'),
+      ).toBe('ready');
     });
 
     for (const slot of ['scada-editor-toolbox', 'scada-editor-palette']) {

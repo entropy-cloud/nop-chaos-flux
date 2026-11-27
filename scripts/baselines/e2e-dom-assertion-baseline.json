@@ -8,6 +8,9 @@
     "axe": 5,
     "realInput": 684,
     "crossTab": 0,
-    "evaluate": 1736
-  }
+    "evaluate": 1734
+  },
+  "reRegistrationNotes": [
+    "2026-11-27（mmr M3 收口轮 en-route 修复）：evaluate 1736 -> 1734 对齐 live 实数。Wave 5 注释改述已将 live 降至 1734 但基线未同步（gate 只增判红不触发、equality 单测自 Wave 5 起常红），本轮按只减不增契约同步注册值，equality 单测转绿。"
+  ]
 }

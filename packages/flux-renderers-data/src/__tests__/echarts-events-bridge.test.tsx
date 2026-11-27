@@ -42,8 +42,11 @@ function createProps(overrides: Record<string, unknown>): RendererComponentProps
   return {
     id: 'echarts-events',
     path: '$',
-    schema: { type: 'echarts', ...rest } as unknown as EChartsSchema,
-    templateNode: {},
+    templateNode: {
+      // M3 contract deletion: the authored schema lives on the compile-artifact
+      // templateNode, not on the props contract.
+      schema: { type: 'echarts', ...rest },
+    },
     node: {},
     props: { ...rest },
     meta: { cid: 11 },
@@ -51,7 +54,9 @@ function createProps(overrides: Record<string, unknown>): RendererComponentProps
     events: {},
     reactions: {},
     helpers: {
-      dispatch: (dispatch as unknown as RendererComponentProps<EChartsSchema>['helpers']['dispatch']) ?? vi.fn(() => Promise.resolve({ ok: true })),
+      dispatch:
+        (dispatch as unknown as RendererComponentProps<EChartsSchema>['helpers']['dispatch']) ??
+        vi.fn(() => Promise.resolve({ ok: true })),
     },
   } as unknown as RendererComponentProps<EChartsSchema>;
 }
@@ -92,16 +97,19 @@ describe('echarts events bridge (A3)', () => {
       value: 42,
     });
     await vi.waitFor(() => {
-      expect(props.helpers.dispatch).toHaveBeenCalledWith(clickAction, expect.objectContaining({
-        event: expect.objectContaining({
-          type: 'click',
-          componentType: 'series',
-          seriesType: 'bar',
-          name: 'Jan',
-          value: 42,
+      expect(props.helpers.dispatch).toHaveBeenCalledWith(
+        clickAction,
+        expect.objectContaining({
+          event: expect.objectContaining({
+            type: 'click',
+            componentType: 'series',
+            seriesType: 'bar',
+            name: 'Jan',
+            value: 42,
+          }),
+          scope: fakeScope,
         }),
-        scope: fakeScope,
-      }));
+      );
     });
   });
 
@@ -115,13 +123,16 @@ describe('echarts events bridge (A3)', () => {
     const [, handler] = mockChart.on.mock.calls[0];
     handler({ componentType: 'series', name: 'Jan', value: 42 });
     await vi.waitFor(() => {
-      expect(props.helpers.dispatch).toHaveBeenCalledWith(clickAction, expect.objectContaining({
-        evaluationBindings: expect.objectContaining({
-          name: 'Jan',
-          value: 42,
-          event: expect.objectContaining({ type: 'click', name: 'Jan' }),
+      expect(props.helpers.dispatch).toHaveBeenCalledWith(
+        clickAction,
+        expect.objectContaining({
+          evaluationBindings: expect.objectContaining({
+            name: 'Jan',
+            value: 42,
+            event: expect.objectContaining({ type: 'click', name: 'Jan' }),
+          }),
         }),
-      }));
+      );
     });
   });
 
@@ -172,7 +183,9 @@ describe('echarts events bridge (A3)', () => {
 
   it('unbinds native handlers on unmount', async () => {
     const { unmount } = render(
-      <EChartsRenderer {...createProps({ option: { series: [] }, events: { onClick: clickAction } })} />,
+      <EChartsRenderer
+        {...createProps({ option: { series: [] }, events: { onClick: clickAction } })}
+      />,
     );
     await vi.waitFor(() => expect(mockChart.on).toHaveBeenCalled());
     unmount();
@@ -206,25 +219,28 @@ describe('echarts events bridge (A3)', () => {
     expect(console.warn).toHaveBeenCalled();
   });
 
-  it('reads events from the raw schema so arg templates survive to dispatch (no render-time evaluation)', async () => {
+  it('reads events through the compiled props channel so arg templates survive to dispatch (no render-time evaluation)', async () => {
     const templatedAction = {
       action: 'showToast',
       args: { message: 'clicked: ${event.name}' },
     };
-    const props = createProps({ option: { series: [] } });
-    // 模拟 definition 的 ignored 字段：events 只在 raw schema 上，编译器不深求值
-    (props.schema as EChartsSchema).events = { onClick: templatedAction };
-    delete (props.props as Record<string, unknown>).events;
+    // M3 (plan 2026-11-27-mmr-m3 Phase 3): the definition's `compile` hook
+    // captures the event map verbatim into the compiled props — the runtime
+    // reads props.props.events (verbatim, arg templates intact).
+    const props = createProps({ option: { series: [] }, events: { onClick: templatedAction } });
 
     render(<EChartsRenderer {...props} />);
     await vi.waitFor(() => expect(mockChart.on).toHaveBeenCalledTimes(1));
     const [, handler] = mockChart.on.mock.calls[0];
     handler({ name: 'Jan' });
     await vi.waitFor(() => {
-      expect(props.helpers.dispatch).toHaveBeenCalledWith(templatedAction, expect.objectContaining({
-        event: expect.objectContaining({ type: 'click', name: 'Jan' }),
-        scope: fakeScope,
-      }));
+      expect(props.helpers.dispatch).toHaveBeenCalledWith(
+        templatedAction,
+        expect.objectContaining({
+          event: expect.objectContaining({ type: 'click', name: 'Jan' }),
+          scope: fakeScope,
+        }),
+      );
     });
   });
 
@@ -235,15 +251,16 @@ describe('echarts events bridge (A3)', () => {
     });
     render(<EChartsRenderer {...props} />);
     await vi.waitFor(() => expect(mockChart.on).toHaveBeenCalled());
-    const [nativeEvent, handler] = mockChart.on.mock.calls.find(
-      (call) => call[0] === 'dataZoom',
-    )!;
+    const [nativeEvent, handler] = mockChart.on.mock.calls.find((call) => call[0] === 'dataZoom')!;
     expect(nativeEvent).toBe('dataZoom');
     handler({ start: 10, end: 90 });
     await vi.waitFor(() => {
       expect(props.helpers.dispatch).toHaveBeenCalledWith(
         clickAction,
-        expect.objectContaining({ event: expect.objectContaining({ type: 'dataZoom', start: 10, end: 90 }) }),
-      );    });
+        expect.objectContaining({
+          event: expect.objectContaining({ type: 'dataZoom', start: 10, end: 90 }),
+        }),
+      );
+    });
   });
 });

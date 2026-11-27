@@ -21,7 +21,16 @@ process.env.TZ = 'Asia/Shanghai';
 vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useRendererRuntime: () => ({ dispatch: vi.fn() }),
-  useRenderScope: () => ({ id: 'mock-scope', path: '/mock', readVisible: () => ({}), readOwn: () => ({}), update: vi.fn(), merge: vi.fn(), replace: vi.fn(), dispose: vi.fn() }),
+  useRenderScope: () => ({
+    id: 'mock-scope',
+    path: '/mock',
+    readVisible: () => ({}),
+    readOwn: () => ({}),
+    update: vi.fn(),
+    merge: vi.fn(),
+    replace: vi.fn(),
+    dispose: vi.fn(),
+  }),
   useScopeSelector: () => undefined,
   useOwnershipScopeValue: () => undefined,
   useCurrentComponentRegistry: () => undefined,
@@ -44,7 +53,15 @@ vi.mock('./hooks/use-calendar-export.js', () => ({
 
 vi.mock('./hooks/use-calendar-drag-create.js', () => ({
   useCalendarDragCreate: () => ({
-    dragCreateState: { active: false, startDate: null, startResource: null, currentDate: null, currentResource: null, currentX: 0, currentY: 0 },
+    dragCreateState: {
+      active: false,
+      startDate: null,
+      startResource: null,
+      currentDate: null,
+      currentResource: null,
+      currentX: 0,
+      currentY: 0,
+    },
     startCellDrag: vi.fn(),
     cancelCreate: vi.fn(),
     confirmCreate: vi.fn(),
@@ -76,8 +93,7 @@ describe('calendar "today" resolves to the local calendar day (plan 836 E1)', ()
         React.createElement(Calendar, {
           id: 'cal-today-local',
           path: 'test',
-          schema: { type: 'calendar' as const },
-          templateNode: {} as never,
+          templateNode: { schema: { type: 'calendar' } } as never,
           node: {} as never,
           props: { events: [], resources: [{ id: 'r1', title: 'Team A' }] } as never,
           meta: { visible: true, disabled: false } as never,

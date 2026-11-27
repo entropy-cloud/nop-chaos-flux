@@ -1,4 +1,9 @@
-import type { NodeInstance, RendererHelpers, ResolvedNodeMeta, TemplateNode } from '@nop-chaos/flux-core';
+import type {
+  NodeInstance,
+  RendererHelpers,
+  ResolvedNodeMeta,
+  TemplateNode,
+} from '@nop-chaos/flux-core';
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -16,12 +21,16 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@nop-chaos/flux-react', () => ({
-    asReactNode: (value: unknown) => value as object,
+  asReactNode: (value: unknown) => value as object,
   // M1a Phase 2 install-channel stubs (definition modules imported through
   // the mock construct bindings; these tests never render via install).
   bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
   toRendererBindings: (entries: { definition?: unknown }[]) =>
-    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
+    entries.map((entry) =>
+      'definition' in entry
+        ? entry
+        : { definition: entry, component: (entry as { component: unknown }).component },
+    ),
   resolveFrameWrapMode: (_wrap: unknown, _definitionDefault: unknown, authored: unknown) => {
     if (authored === false || authored === 'none') return 'none';
     if (authored === 'group') return 'group';
@@ -34,7 +43,9 @@ vi.mock('@nop-chaos/flux-react', () => ({
     </>
   ),
   FormContext: { Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</> },
-  FormLayoutContext: { Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</> },
+  FormLayoutContext: {
+    Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+  },
   ScopeContext: { Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</> },
   ValidationContext: {
     Provider: ({ value, children }: { value: unknown; children?: React.ReactNode }) => {
@@ -51,7 +62,10 @@ vi.mock('@nop-chaos/flux-react', () => ({
   useScopeSelector: () => ({ kind: 'text', value: 'alpha' }),
   useCurrentFormState: () => undefined,
   resolveRendererSlotContent: (
-    props: { props?: Record<string, unknown>; regions?: Record<string, { render?: () => unknown }> },
+    props: {
+      props?: Record<string, unknown>;
+      regions?: Record<string, { render?: () => unknown }>;
+    },
     slotKey: string,
   ) => {
     const regionContent = props.regions?.[slotKey]?.render?.();
@@ -70,10 +84,18 @@ vi.mock('@nop-chaos/flux-react', () => ({
 vi.mock('@nop-chaos/ui', () => ({
   Select: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   SelectContent: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-  SelectItem: ({ children }: { children?: React.ReactNode }) => <button type="button">{children}</button>,
+  SelectItem: ({ children }: { children?: React.ReactNode }) => (
+    <button type="button">{children}</button>
+  ),
   SelectTrigger: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   SelectValue: () => null,
-  Tabs: ({ children, onValueChange }: { children?: React.ReactNode; onValueChange?: (value: string) => void }) => (
+  Tabs: ({
+    children,
+    onValueChange,
+  }: {
+    children?: React.ReactNode;
+    onValueChange?: (value: string) => void;
+  }) => (
     <TabsMockContext.Provider value={onValueChange}>
       <div>{children}</div>
     </TabsMockContext.Provider>
@@ -83,7 +105,12 @@ vi.mock('@nop-chaos/ui', () => ({
   TabsTrigger: ({ children, value }: { children?: React.ReactNode; value?: string }) => {
     const onValueChange = React.useContext(TabsMockContext);
     return (
-      <button type="button" role="tab" data-value={value} onClick={() => value && onValueChange?.(value)}>
+      <button
+        type="button"
+        role="tab"
+        data-value={value}
+        onClick={() => value && onValueChange?.(value)}
+      >
         {children}
       </button>
     );
@@ -112,7 +139,17 @@ vi.mock('@nop-chaos/flux-renderers-form', () => ({
 
 vi.mock('./variant-field-runtime.js', () => ({
   createVariantFormProxy: vi.fn(() => undefined),
-  createVariantScope: vi.fn(() => ({ id: 'variant-scope', path: '$page.kind', get: vi.fn(), has: vi.fn(), readOwn: vi.fn(), readVisible: vi.fn(), materializeVisible: vi.fn(), update: vi.fn(), merge: vi.fn() })),
+  createVariantScope: vi.fn(() => ({
+    id: 'variant-scope',
+    path: '$page.kind',
+    get: vi.fn(),
+    has: vi.fn(),
+    readOwn: vi.fn(),
+    readVisible: vi.fn(),
+    materializeVisible: vi.fn(),
+    update: vi.fn(),
+    merge: vi.fn(),
+  })),
 }));
 
 vi.mock('../detail-view/projected-validation-runtime.js', () => ({
@@ -120,7 +157,12 @@ vi.mock('../detail-view/projected-validation-runtime.js', () => ({
     state.projectedOwner = {
       ...(owner as object),
       scopeId: 'projected-owner',
-      getScopeState: vi.fn(() => ({ ready: true, validating: false, valid: true, hasErrors: false })),
+      getScopeState: vi.fn(() => ({
+        ready: true,
+        validating: false,
+        valid: true,
+        hasErrors: false,
+      })),
       validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
     };
     return state.projectedOwner;
@@ -158,7 +200,12 @@ describe('variant-field generic owner contracts', () => {
       notifyFieldHidden: vi.fn(),
       registerChildContract: vi.fn(),
       unregisterChildContract: vi.fn(),
-      getScopeState: vi.fn(() => ({ ready: true, validating: false, valid: true, hasErrors: false })),
+      getScopeState: vi.fn(() => ({
+        ready: true,
+        validating: false,
+        valid: true,
+        hasErrors: false,
+      })),
       validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
     };
 
@@ -166,28 +213,44 @@ describe('variant-field generic owner contracts', () => {
       <VariantFieldRenderer
         id="variant"
         path="$.body[0]"
-        schema={{ type: 'variant-field', name: 'kind', variants: [] } as unknown as VariantFieldSchema}
-        templateNode={{ validationOwnerPlan: { boundary: 'inherit-owner' } } as unknown as TemplateNode<VariantFieldSchema>}
+        templateNode={
+          {
+            schema: { type: 'variant-field', name: 'kind', variants: [] },
+            validationOwnerPlan: { boundary: 'inherit-owner' },
+          } as unknown as TemplateNode<VariantFieldSchema>
+        }
         node={{} as unknown as NodeInstance<VariantFieldSchema>}
         meta={{} as unknown as ResolvedNodeMeta}
         props={{
           name: 'kind',
           selectorMode: 'tabs',
           variants: [
-            { key: 'text', label: 'Text', content: [{ type: 'input-text', name: 'value' }], initialValue: { value: 'alpha' } },
-            { key: 'number', label: 'Number', content: [{ type: 'input-text', name: 'amount' }], initialValue: { amount: 1 } },
+            {
+              key: 'text',
+              label: 'Text',
+              content: [{ type: 'input-text', name: 'value' }],
+              initialValue: { value: 'alpha' },
+            },
+            {
+              key: 'number',
+              label: 'Number',
+              content: [{ type: 'input-text', name: 'amount' }],
+              initialValue: { amount: 1 },
+            },
           ],
         }}
         regions={{}}
         events={{}}
-        helpers={{
-          evaluate: vi.fn(),
-          createScope: vi.fn(),
-          dispatch: vi.fn(),
-          render: vi.fn(),
-          evaluateCompiled: vi.fn(),
-          executeSource: vi.fn(),
-        } as unknown as RendererHelpers}
+        helpers={
+          {
+            evaluate: vi.fn(),
+            createScope: vi.fn(),
+            dispatch: vi.fn(),
+            render: vi.fn(),
+            evaluateCompiled: vi.fn(),
+            executeSource: vi.fn(),
+          } as unknown as RendererHelpers
+        }
         reactions={{}}
       />,
     );
@@ -216,7 +279,12 @@ describe('variant-field generic owner contracts', () => {
       id: 'form-1',
       name: 'demo',
       store: { getState: vi.fn(() => ({ values: { kind: { value: 'alpha' } } })) },
-      getScopeState: vi.fn(() => ({ ready: true, validating: false, valid: true, hasErrors: false })),
+      getScopeState: vi.fn(() => ({
+        ready: true,
+        validating: false,
+        valid: true,
+        hasErrors: false,
+      })),
       validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
       notifyFieldHidden: vi.fn(),
       registerChildContract: vi.fn(),
@@ -257,25 +325,33 @@ describe('variant-field generic owner contracts', () => {
       <VariantFieldRenderer
         id="variant"
         path="$.body[0]"
-        schema={{ type: 'variant-field', name: 'kind', variants: [] } as unknown as VariantFieldSchema}
-        templateNode={{ validationOwnerPlan: { boundary: 'inherit-owner' } } as unknown as TemplateNode<VariantFieldSchema>}
+        templateNode={
+          {
+            schema: { type: 'variant-field', name: 'kind', variants: [] },
+            validationOwnerPlan: { boundary: 'inherit-owner' },
+          } as unknown as TemplateNode<VariantFieldSchema>
+        }
         node={{} as unknown as NodeInstance<VariantFieldSchema>}
         meta={{} as unknown as ResolvedNodeMeta}
         props={{
           name: 'kind',
           selectorMode: 'tabs',
-          variants: [{ key: 'text', label: 'Text', content: [{ type: 'input-text', name: 'value' }] }],
+          variants: [
+            { key: 'text', label: 'Text', content: [{ type: 'input-text', name: 'value' }] },
+          ],
         }}
         regions={{}}
         events={{}}
-        helpers={{
-          evaluate: vi.fn(),
-          createScope: vi.fn(() => state.parentScope),
-          dispatch: vi.fn(),
-          render: vi.fn(),
-          evaluateCompiled: vi.fn(),
-          executeSource: vi.fn(),
-        } as unknown as RendererHelpers}
+        helpers={
+          {
+            evaluate: vi.fn(),
+            createScope: vi.fn(() => state.parentScope),
+            dispatch: vi.fn(),
+            render: vi.fn(),
+            evaluateCompiled: vi.fn(),
+            executeSource: vi.fn(),
+          } as unknown as RendererHelpers
+        }
         reactions={{}}
       />,
     );
@@ -300,7 +376,12 @@ describe('variant-field generic owner contracts', () => {
       notifyFieldHidden: vi.fn(),
       registerChildContract: vi.fn(),
       unregisterChildContract: vi.fn(),
-      getScopeState: vi.fn(() => ({ ready: true, validating: false, valid: true, hasErrors: false })),
+      getScopeState: vi.fn(() => ({
+        ready: true,
+        validating: false,
+        valid: true,
+        hasErrors: false,
+      })),
       validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
     };
 
@@ -308,8 +389,12 @@ describe('variant-field generic owner contracts', () => {
       <VariantFieldRenderer
         id="variant"
         path="$.body[0]"
-        schema={{ type: 'variant-field', name: 'kind', variants: [] } as unknown as VariantFieldSchema}
-        templateNode={{ validationOwnerPlan: { boundary: 'inherit-owner' } } as unknown as TemplateNode<VariantFieldSchema>}
+        templateNode={
+          {
+            schema: { type: 'variant-field', name: 'kind', variants: [] },
+            validationOwnerPlan: { boundary: 'inherit-owner' },
+          } as unknown as TemplateNode<VariantFieldSchema>
+        }
         node={{} as unknown as NodeInstance<VariantFieldSchema>}
         meta={{} as unknown as ResolvedNodeMeta}
         props={{
@@ -322,14 +407,16 @@ describe('variant-field generic owner contracts', () => {
         }}
         regions={{}}
         events={{}}
-        helpers={{
-          evaluate: vi.fn(),
-          createScope: vi.fn(),
-          dispatch: vi.fn(),
-          render: vi.fn(),
-          evaluateCompiled: vi.fn(),
-          executeSource: vi.fn(),
-        } as unknown as RendererHelpers}
+        helpers={
+          {
+            evaluate: vi.fn(),
+            createScope: vi.fn(),
+            dispatch: vi.fn(),
+            render: vi.fn(),
+            evaluateCompiled: vi.fn(),
+            executeSource: vi.fn(),
+          } as unknown as RendererHelpers
+        }
         reactions={{}}
       />,
     );
@@ -342,18 +429,18 @@ describe('variant-field generic owner contracts', () => {
   it('models detectVariantAction on the event channel and leaves top-level adaptation actions out of props', async () => {
     const { variantFieldRendererBinding } = await import('./variant-field.js');
 
-    expect(
-      variantFieldRendererBinding.definition.slots?.detectVariantAction,
-    ).toMatchObject({ kind: 'event' });
-    expect(
-      variantFieldRendererBinding.definition.slots?.transformInAction,
-    ).toMatchObject({ kind: 'raw' });
-    expect(
-      variantFieldRendererBinding.definition.slots?.transformOutAction,
-    ).toMatchObject({ kind: 'raw' });
-    expect(
-      variantFieldRendererBinding.definition.slots?.validateValueAction,
-    ).toMatchObject({ kind: 'raw' });
+    expect(variantFieldRendererBinding.definition.slots?.detectVariantAction).toMatchObject({
+      kind: 'event',
+    });
+    expect(variantFieldRendererBinding.definition.slots?.transformInAction).toMatchObject({
+      kind: 'raw',
+    });
+    expect(variantFieldRendererBinding.definition.slots?.transformOutAction).toMatchObject({
+      kind: 'raw',
+    });
+    expect(variantFieldRendererBinding.definition.slots?.validateValueAction).toMatchObject({
+      kind: 'raw',
+    });
   });
 
   it('uses the resolved nested transformInAction from normalized variants', async () => {
@@ -373,7 +460,12 @@ describe('variant-field generic owner contracts', () => {
       id: 'form-1',
       name: 'demo',
       store: { getState: vi.fn(() => ({ values: { payload: 'alpha' } })) },
-      getScopeState: vi.fn(() => ({ ready: true, validating: false, valid: true, hasErrors: false })),
+      getScopeState: vi.fn(() => ({
+        ready: true,
+        validating: false,
+        valid: true,
+        hasErrors: false,
+      })),
       validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
       notifyFieldHidden: vi.fn(),
       registerChildContract: vi.fn(),
@@ -404,24 +496,28 @@ describe('variant-field generic owner contracts', () => {
       <VariantFieldRenderer
         id="variant"
         path="$.body[0]"
-        schema={{ type: 'variant-field', name: 'payload', variants: [] } as unknown as VariantFieldSchema}
-        templateNode={{
-          schema: {
-            type: 'variant-field',
-            name: 'payload',
-            variants: [
-              { key: 'text', label: 'Text', content: [] },
-              {
-                key: 'number',
-                label: 'Number',
-                content: [],
-                transformInAction: { action: 'variantLib:authored', args: { reason: 'authored' } },
-              },
-            ],
-          },
-          validationOwnerPlan: { boundary: 'inherit-owner' },
-          eventPlans: {},
-        } as unknown as TemplateNode<VariantFieldSchema>}
+        templateNode={
+          {
+            schema: {
+              type: 'variant-field',
+              name: 'payload',
+              variants: [
+                { key: 'text', label: 'Text', content: [] },
+                {
+                  key: 'number',
+                  label: 'Number',
+                  content: [],
+                  transformInAction: {
+                    action: 'variantLib:authored',
+                    args: { reason: 'authored' },
+                  },
+                },
+              ],
+            },
+            validationOwnerPlan: { boundary: 'inherit-owner' },
+            eventPlans: {},
+          } as unknown as TemplateNode<VariantFieldSchema>
+        }
         node={{} as unknown as NodeInstance<VariantFieldSchema>}
         meta={{} as unknown as ResolvedNodeMeta}
         props={{
@@ -441,14 +537,16 @@ describe('variant-field generic owner contracts', () => {
         }}
         regions={{}}
         events={{}}
-        helpers={{
-          evaluate: vi.fn(),
-          createScope: vi.fn(),
-          dispatch,
-          render: vi.fn(),
-          evaluateCompiled: vi.fn(),
-          executeSource: vi.fn(),
-        } as unknown as RendererHelpers}
+        helpers={
+          {
+            evaluate: vi.fn(),
+            createScope: vi.fn(),
+            dispatch,
+            render: vi.fn(),
+            evaluateCompiled: vi.fn(),
+            executeSource: vi.fn(),
+          } as unknown as RendererHelpers
+        }
         reactions={{}}
       />,
     );
@@ -487,7 +585,12 @@ describe('variant-field generic owner contracts', () => {
       notifyFieldHidden: vi.fn(),
       registerChildContract: vi.fn(),
       unregisterChildContract: vi.fn(),
-      getScopeState: vi.fn(() => ({ ready: true, validating: false, valid: true, hasErrors: false })),
+      getScopeState: vi.fn(() => ({
+        ready: true,
+        validating: false,
+        valid: true,
+        hasErrors: false,
+      })),
       validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
     };
 
@@ -495,15 +598,21 @@ describe('variant-field generic owner contracts', () => {
       <VariantFieldRenderer
         id="variant"
         path="$.body[0]"
-        schema={{ type: 'variant-field', name: 'kind', variants: [] } as unknown as VariantFieldSchema}
-        templateNode={{ validationOwnerPlan: { boundary: 'inherit-owner' } } as unknown as TemplateNode<VariantFieldSchema>}
+        templateNode={
+          {
+            schema: { type: 'variant-field', name: 'kind', variants: [] },
+            validationOwnerPlan: { boundary: 'inherit-owner' },
+          } as unknown as TemplateNode<VariantFieldSchema>
+        }
         node={{} as unknown as NodeInstance<VariantFieldSchema>}
         meta={{} as unknown as ResolvedNodeMeta}
         props={{
           name: 'kind',
           label: 'label',
           selectorMode: 'tabs',
-          variants: [{ key: 'text', label: 'Text', content: [{ type: 'input-text', name: 'value' }] }],
+          variants: [
+            { key: 'text', label: 'Text', content: [{ type: 'input-text', name: 'value' }] },
+          ],
         }}
         regions={{
           label: {
@@ -513,14 +622,16 @@ describe('variant-field generic owner contracts', () => {
           },
         }}
         events={{}}
-        helpers={{
-          evaluate: vi.fn(),
-          createScope: vi.fn(),
-          dispatch: vi.fn(),
-          render: vi.fn(),
-          evaluateCompiled: vi.fn(),
-          executeSource: vi.fn(),
-        } as unknown as RendererHelpers}
+        helpers={
+          {
+            evaluate: vi.fn(),
+            createScope: vi.fn(),
+            dispatch: vi.fn(),
+            render: vi.fn(),
+            evaluateCompiled: vi.fn(),
+            executeSource: vi.fn(),
+          } as unknown as RendererHelpers
+        }
         reactions={{}}
       />,
     );
@@ -545,7 +656,12 @@ describe('variant-field generic owner contracts', () => {
       notifyFieldHidden: vi.fn(),
       registerChildContract: vi.fn(),
       unregisterChildContract: vi.fn(),
-      getScopeState: vi.fn(() => ({ ready: true, validating: false, valid: true, hasErrors: false })),
+      getScopeState: vi.fn(() => ({
+        ready: true,
+        validating: false,
+        valid: true,
+        hasErrors: false,
+      })),
       validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
     };
 
@@ -553,26 +669,34 @@ describe('variant-field generic owner contracts', () => {
       <VariantFieldRenderer
         id="variant"
         path="$.body[0]"
-        schema={{ type: 'variant-field', name: 'kind', variants: [] } as unknown as VariantFieldSchema}
-        templateNode={{ validationOwnerPlan: { boundary: 'inherit-owner' } } as unknown as TemplateNode<VariantFieldSchema>}
+        templateNode={
+          {
+            schema: { type: 'variant-field', name: 'kind', variants: [] },
+            validationOwnerPlan: { boundary: 'inherit-owner' },
+          } as unknown as TemplateNode<VariantFieldSchema>
+        }
         node={{} as unknown as NodeInstance<VariantFieldSchema>}
         meta={{} as unknown as ResolvedNodeMeta}
         props={{
           name: 'kind',
           label: '字段名',
           selectorMode: 'tabs',
-          variants: [{ key: 'text', label: 'Text', content: [{ type: 'input-text', name: 'value' }] }],
+          variants: [
+            { key: 'text', label: 'Text', content: [{ type: 'input-text', name: 'value' }] },
+          ],
         }}
         regions={{}}
         events={{}}
-        helpers={{
-          evaluate: vi.fn(),
-          createScope: vi.fn(),
-          dispatch: vi.fn(),
-          render: vi.fn(),
-          evaluateCompiled: vi.fn(),
-          executeSource: vi.fn(),
-        } as unknown as RendererHelpers}
+        helpers={
+          {
+            evaluate: vi.fn(),
+            createScope: vi.fn(),
+            dispatch: vi.fn(),
+            render: vi.fn(),
+            evaluateCompiled: vi.fn(),
+            executeSource: vi.fn(),
+          } as unknown as RendererHelpers
+        }
         reactions={{}}
       />,
     );

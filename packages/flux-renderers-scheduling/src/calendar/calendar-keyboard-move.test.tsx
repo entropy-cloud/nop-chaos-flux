@@ -5,10 +5,19 @@ import { Calendar } from './calendar.js';
 import type { CalendarEvent, CalendarResource } from '../schemas.js';
 
 vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
-    ...(await importOriginal<Record<string, unknown>>()),
+  ...(await importOriginal<Record<string, unknown>>()),
 
   useRendererRuntime: () => ({ dispatch: vi.fn() }),
-  useRenderScope: () => ({ id: 'mock-scope', path: '/mock', readVisible: () => ({}), readOwn: () => ({}), update: vi.fn(), merge: vi.fn(), replace: vi.fn(), dispose: vi.fn() }),
+  useRenderScope: () => ({
+    id: 'mock-scope',
+    path: '/mock',
+    readVisible: () => ({}),
+    readOwn: () => ({}),
+    update: vi.fn(),
+    merge: vi.fn(),
+    replace: vi.fn(),
+    dispose: vi.fn(),
+  }),
   useScopeSelector: () => undefined,
   // RM-11 plan 613: ownership hooks delegate to the shared primitive — emulate its
   // inactive read as undefined (matches this file's scope emulation).
@@ -61,7 +70,15 @@ vi.mock('./hooks/use-calendar-export.js', () => ({
 
 vi.mock('./hooks/use-calendar-drag-create.js', () => ({
   useCalendarDragCreate: () => ({
-    dragCreateState: { active: false, startDate: null, startResource: null, currentDate: null, currentResource: null, currentX: 0, currentY: 0 },
+    dragCreateState: {
+      active: false,
+      startDate: null,
+      startResource: null,
+      currentDate: null,
+      currentResource: null,
+      currentX: 0,
+      currentY: 0,
+    },
     startCellDrag: vi.fn(),
     cancelCreate: vi.fn(),
     confirmCreate: vi.fn(),
@@ -105,13 +122,16 @@ function makeEvent(resourceId: string): CalendarEvent {
   };
 }
 
-function renderCalendar(event: CalendarEvent, resources: CalendarResource[], onEventChange: ReturnType<typeof vi.fn>) {
+function renderCalendar(
+  event: CalendarEvent,
+  resources: CalendarResource[],
+  onEventChange: ReturnType<typeof vi.fn>,
+) {
   return render(
     React.createElement(Calendar, {
       id: 'cal-keyboard-move',
       path: 'test',
-      schema: { type: 'calendar' as const },
-      templateNode: {} as any,
+      templateNode: { schema: { type: 'calendar' } } as any,
       node: {} as any,
       props: { events: [event], resources } as any,
       meta: { visible: true, disabled: false } as any,

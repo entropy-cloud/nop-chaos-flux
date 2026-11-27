@@ -396,7 +396,9 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
   const componentProps: RendererComponentProps = {
     id: templateNode.id,
     path: templateNode.templatePath,
-    schema: templateNode.schema, // raw-schema: retained(#7)
+    // M3 (plan 2026-11-27-mmr-m3 Phase 3): the props-assembly row carrying the
+    // former #7 `schema` projection is deleted with the public contract
+    // member — TemplateNode.schema remains a compile-artifact-internal field.
     templateNode,
     node: nodeInstance,
     props: resolvedComponentProps,

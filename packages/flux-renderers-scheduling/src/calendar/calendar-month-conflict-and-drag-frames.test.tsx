@@ -10,18 +10,73 @@ afterEach(cleanup);
 describe('detectMonthConflicts equivalence with per-cell detectConflicts (plan 2026-09-29-1 Phase 2)', () => {
   const events: CalendarEvent[] = [
     // same-day overlap pair on r1
-    { id: 'a', title: 'A', start: '2026-07-20T08:00:00', end: '2026-07-20T10:00:00', type: 'shift', resourceId: 'r1' },
-    { id: 'b', title: 'B', start: '2026-07-20T09:00:00', end: '2026-07-20T11:00:00', type: 'shift', resourceId: 'r1' },
+    {
+      id: 'a',
+      title: 'A',
+      start: '2026-07-20T08:00:00',
+      end: '2026-07-20T10:00:00',
+      type: 'shift',
+      resourceId: 'r1',
+    },
+    {
+      id: 'b',
+      title: 'B',
+      start: '2026-07-20T09:00:00',
+      end: '2026-07-20T11:00:00',
+      type: 'shift',
+      resourceId: 'r1',
+    },
     // non-overlap pair on r2
-    { id: 'c', title: 'C', start: '2026-07-20T08:00:00', end: '2026-07-20T09:00:00', type: 'shift', resourceId: 'r2' },
-    { id: 'd', title: 'D', start: '2026-07-20T10:00:00', end: '2026-07-20T11:00:00', type: 'shift', resourceId: 'r2' },
+    {
+      id: 'c',
+      title: 'C',
+      start: '2026-07-20T08:00:00',
+      end: '2026-07-20T09:00:00',
+      type: 'shift',
+      resourceId: 'r2',
+    },
+    {
+      id: 'd',
+      title: 'D',
+      start: '2026-07-20T10:00:00',
+      end: '2026-07-20T11:00:00',
+      type: 'shift',
+      resourceId: 'r2',
+    },
     // multi-day event overlapping 07-20..07-21 on r3, conflicting on 07-21
-    { id: 'e', title: 'E', start: '2026-07-20T08:00:00', end: '2026-07-21T12:00:00', type: 'shift', resourceId: 'r3' },
-    { id: 'f', title: 'F', start: '2026-07-21T11:00:00', end: '2026-07-21T13:00:00', type: 'shift', resourceId: 'r3' },
+    {
+      id: 'e',
+      title: 'E',
+      start: '2026-07-20T08:00:00',
+      end: '2026-07-21T12:00:00',
+      type: 'shift',
+      resourceId: 'r3',
+    },
+    {
+      id: 'f',
+      title: 'F',
+      start: '2026-07-21T11:00:00',
+      end: '2026-07-21T13:00:00',
+      type: 'shift',
+      resourceId: 'r3',
+    },
     // different resource, overlapping times — must not leak into r1 bucket
-    { id: 'g', title: 'G', start: '2026-07-20T08:30:00', end: '2026-07-20T09:30:00', type: 'shift', resourceId: 'r9' },
+    {
+      id: 'g',
+      title: 'G',
+      start: '2026-07-20T08:30:00',
+      end: '2026-07-20T09:30:00',
+      type: 'shift',
+      resourceId: 'r9',
+    },
     // default-resource event (no resourceId) overlapping 'a' window in _default space only
-    { id: 'h', title: 'H', start: '2026-07-20T08:30:00', end: '2026-07-20T09:30:00', type: 'shift' },
+    {
+      id: 'h',
+      title: 'H',
+      start: '2026-07-20T08:30:00',
+      end: '2026-07-20T09:30:00',
+      type: 'shift',
+    },
   ];
 
   const days = Array.from({ length: 3 }, (_, i) => new Date(Date.UTC(2026, 6, 20 + i)));
@@ -37,7 +92,9 @@ describe('detectMonthConflicts equivalence with per-cell detectConflicts (plan 2
         if (!perCell) {
           expect(batchIds).toBeUndefined();
         } else {
-          expect([...(batchIds ?? [])].sort()).toEqual([...perCell.overlappingEvents.map((e) => e.id)].sort());
+          expect([...(batchIds ?? [])].sort()).toEqual(
+            [...perCell.overlappingEvents.map((e) => e.id)].sort(),
+          );
         }
       }
     }
@@ -45,8 +102,8 @@ describe('detectMonthConflicts equivalence with per-cell detectConflicts (plan 2
 
   it('flags the known overlapping pairs and nothing else', () => {
     const batch = detectMonthConflicts({ events, days });
-    expect([...batch.get('r1:2026-07-20') ?? []].sort()).toEqual(['a', 'b']);
-    expect([...batch.get('r3:2026-07-21') ?? []].sort()).toEqual(['e', 'f']);
+    expect([...(batch.get('r1:2026-07-20') ?? [])].sort()).toEqual(['a', 'b']);
+    expect([...(batch.get('r3:2026-07-21') ?? [])].sort()).toEqual(['e', 'f']);
     expect(batch.has('r2:2026-07-20')).toBe(false);
     expect(batch.has('_default:2026-07-20')).toBe(false);
   });
@@ -87,10 +144,19 @@ vi.mock('./utils/calendar-layout-utils.js', async (importOriginal) => {
 });
 
 vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
-    ...(await importOriginal<Record<string, unknown>>()),
+  ...(await importOriginal<Record<string, unknown>>()),
 
   useRendererRuntime: () => ({ dispatch: vi.fn() }),
-  useRenderScope: () => ({ id: 'mock-scope', path: '/mock', readVisible: () => ({}), readOwn: () => ({}), update: vi.fn(), merge: vi.fn(), replace: vi.fn(), dispose: vi.fn() }),
+  useRenderScope: () => ({
+    id: 'mock-scope',
+    path: '/mock',
+    readVisible: () => ({}),
+    readOwn: () => ({}),
+    update: vi.fn(),
+    merge: vi.fn(),
+    replace: vi.fn(),
+    dispose: vi.fn(),
+  }),
   useScopeSelector: () => undefined,
   // RM-11 plan 613: ownership hooks delegate to the shared primitive — emulate its
   // inactive read as undefined (matches this file's scope emulation).
@@ -103,25 +169,36 @@ vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
 
 describe('calendar drag pointermove frame cost (plan 2026-09-29-1 Phase 2)', () => {
   function renderCalendar() {
-    return render(React.createElement(Calendar, {
-      id: 'cal-drag-frames',
-      path: 'test',
-      schema: { type: 'calendar' as const },
-      templateNode: {} as any,
-      node: {} as any,
-      props: {
-        events: [
-          { id: 'e1', title: 'Shift', start: '2026-07-21T08:00:00', end: '2026-07-21T16:00:00', type: 'shift', resourceId: 'r1' },
-        ],
-        resources: [{ id: 'r1', title: 'Team A' }, { id: 'r2', title: 'Team B' }],
-        date: '2026-07-20',
-      } as any,
-      meta: { visible: true, disabled: false } as any,
-      regions: {} as any,
-      events: {} as any,
-      reactions: {} as any,
-      helpers: {} as any,
-    }));
+    return render(
+      React.createElement(Calendar, {
+        id: 'cal-drag-frames',
+        path: 'test',
+        templateNode: { schema: { type: 'calendar' } } as any,
+        node: {} as any,
+        props: {
+          events: [
+            {
+              id: 'e1',
+              title: 'Shift',
+              start: '2026-07-21T08:00:00',
+              end: '2026-07-21T16:00:00',
+              type: 'shift',
+              resourceId: 'r1',
+            },
+          ],
+          resources: [
+            { id: 'r1', title: 'Team A' },
+            { id: 'r2', title: 'Team B' },
+          ],
+          date: '2026-07-20',
+        } as any,
+        meta: { visible: true, disabled: false } as any,
+        regions: {} as any,
+        events: {} as any,
+        reactions: {} as any,
+        helpers: {} as any,
+      }),
+    );
   }
 
   function dispatchPointer(type: string, x = 0, y = 0) {
@@ -132,8 +209,12 @@ describe('calendar drag pointermove frame cost (plan 2026-09-29-1 Phase 2)', () 
 
   it('same-cell pointermove does not re-render the month grid nor recompute layouts', async () => {
     const { container } = renderCalendar();
-    const sourceEvent = container.querySelector('[data-slot="calendar-event"][data-event-id="e1"]') as HTMLElement;
-    const sourceCell = container.querySelector('[data-slot="calendar-cell"][data-date="2026-07-21"][data-resource="r1"]') as HTMLElement;
+    const sourceEvent = container.querySelector(
+      '[data-slot="calendar-event"][data-event-id="e1"]',
+    ) as HTMLElement;
+    const sourceCell = container.querySelector(
+      '[data-slot="calendar-cell"][data-date="2026-07-21"][data-resource="r1"]',
+    ) as HTMLElement;
     expect(sourceEvent).toBeTruthy();
     expect(sourceCell).toBeTruthy();
 

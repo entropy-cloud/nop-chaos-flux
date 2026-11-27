@@ -2,7 +2,6 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type {
-  BaseSchema,
   ExecutableApiRequest,
   RendererComponentProps,
   RendererRegistry,
@@ -10,10 +9,7 @@ import type {
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createDefaultEnv, createDefaultRegistry } from '../defaults.js';
 import { createAutoRendererComponent } from '../auto-renderer.js';
-import {
-  installBindings,
-  resolveRendererComponent,
-} from '../renderer-binding.js';
+import { installBindings, resolveRendererComponent } from '../renderer-binding.js';
 
 describe('defaults and auto renderer', () => {
   it('creates default env and allows input overrides', async () => {
@@ -23,7 +19,7 @@ describe('defaults and auto renderer', () => {
     expect(
       await env.fetcher<{ ok: true }>({ url: '/api/demo' } as ExecutableApiRequest, {} as any),
     ).toEqual({
-            status: 0,
+      status: 0,
       data: null,
     });
     expect(
@@ -66,13 +62,12 @@ describe('defaults and auto renderer', () => {
           testid: 'auto-btn',
           cid: 'cid-1',
         }}
-        schema={{ type: 'button' } as BaseSchema}
         meta={{ disabled: false, className: 'x', testid: 'auto-btn', cid: 'cid-1' } as any}
         events={{ onClick: click as RendererComponentProps['events'][string] }}
         helpers={{} as any}
         regions={{}}
         reactions={{}}
-        templateNode={{} as any}
+        templateNode={{ schema: { type: 'button' } } as any}
         node={{} as any}
       />,
     );
@@ -99,9 +94,7 @@ describe('defaults and auto renderer', () => {
     expect(typeof wrappedOnce).toBe('function');
     expect(resolveRendererComponent(plainDef)).toBe(wrappedOnce);
 
-    const registry = createDefaultRegistry([
-      { definition: { type: 'y' }, component },
-    ]);
+    const registry = createDefaultRegistry([{ definition: { type: 'y' }, component }]);
     expect(registry.get('y')).toBeTruthy();
   });
 
@@ -133,13 +126,12 @@ describe('defaults and auto renderer', () => {
         id="node-2"
         path="$.body[1]"
         props={{ label: 'Idle', disabled: false }}
-        schema={{ type: 'button' } as BaseSchema}
         meta={{ disabled: false, className: undefined, testid: '', cid: '' } as any}
         events={{ onClick: undefined }}
         helpers={{} as any}
         regions={{}}
         reactions={{}}
-        templateNode={{} as any}
+        templateNode={{ schema: { type: 'button' } } as any}
         node={{} as any}
       />,
     );

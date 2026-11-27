@@ -38,7 +38,11 @@ import {
 import { useCrudPolling } from './use-crud-polling.js';
 import { resolvePaginationMode, isAtLastPage } from './crud-query-region.js';
 import { useInfiniteScroll } from './use-infinite-scroll.js';
-import { asReactNode, delegateTableRendererProps, resolveCrudSlotContent } from './crud-renderer-delegate.js';
+import {
+  asReactNode,
+  delegateTableRendererProps,
+  resolveCrudSlotContent,
+} from './crud-renderer-delegate.js';
 import { useCrudFilterToggle } from './use-crud-filter-toggle.js';
 import { CrudQueryCard } from './crud-query-card.js';
 import { useCrudQueryFormScope } from './use-crud-query-form-scope.js';
@@ -46,9 +50,9 @@ import { useCrudUrlSync } from './use-crud-url-sync.js';
 import { CrudListPagination } from './crud-list-pagination.js';
 import { CrudInfiniteScrollArea } from './crud-infinite-scroll-area.js';
 
-type CrudRefreshContext = Parameters<NonNullable<RendererComponentProps<CrudSchema>['events']['onRefresh']>>[1];
-
-
+type CrudRefreshContext = Parameters<
+  NonNullable<RendererComponentProps<CrudSchema>['events']['onRefresh']>
+>[1];
 
 export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
   const defaultEmptyLabel = t('flux.common.noData');
@@ -73,7 +77,11 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
   // `loadResult.loading && hasRows` (mirrors data-source isRefreshing precedent).
   const [sourceRefreshInFlight, setSourceRefreshInFlight] = useState(false);
 
-  const ownerPaths = createCrudOwnerPaths({ id: props.id, cid: props.meta.cid, schema: normalizedSchema });
+  const ownerPaths = createCrudOwnerPaths({
+    id: props.id,
+    cid: props.meta.cid,
+    schema: normalizedSchema,
+  });
   // H18: stabilize defaultQuery identity on the (now-memoized) normalizedSchema so
   // downstream memoization (useCrudRuntimeState init effect, useCrudQueryBridge,
   // CrudQueryRegion) does not bust every render.
@@ -100,7 +108,8 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
 
   const filterToggle = useCrudFilterToggle(normalizedSchema, queryState);
   const filterToggleConfig =
-    typeof normalizedSchema.filterTogglable === 'object' && normalizedSchema.filterTogglable !== null
+    typeof normalizedSchema.filterTogglable === 'object' &&
+    normalizedSchema.filterTogglable !== null
       ? normalizedSchema.filterTogglable
       : undefined;
 
@@ -219,12 +228,21 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     sort: sortState,
     filters: filterState,
     visibleColumnNames,
+    // M3 (plan 2026-11-27-mmr-m3 Phase 2): the reactive rows channel for the
+    // list/cards carrier — the carrier template no longer bakes items, the
+    // list renderer reads `$crud.rows` through the scope selector.
+    rows: filteredRows,
   };
   const selectionField = normalizedSchema.selectionField ?? 'ids';
-  const crudScope = createReadonlyScopeBinding(scope, '$crud', () => summary, () => ({
-    // AMIS 兼容：批量操作 URL 模板 ${ids}（或 selectionField 自定义名）解析到选中行键
-    [selectionField]: selectedRowKeys,
-  }));
+  const crudScope = createReadonlyScopeBinding(
+    scope,
+    '$crud',
+    () => summary,
+    () => ({
+      // AMIS 兼容：批量操作 URL 模板 ${ids}（或 selectionField 自定义名）解析到选中行键
+      [selectionField]: selectedRowKeys,
+    }),
+  );
   // 22-04: identity-stable $crud binding for the embedded query form (keeps the draft alive across crud re-renders).
   const queryFormScope = useCrudQueryFormScope(scope, selectionField, summary, selectedRowKeys);
 
@@ -307,7 +325,11 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     scope,
   });
 
-  const atLastPage = isAtLastPage(resolvedSource.total, paginationState.currentPage, paginationState.pageSize);
+  const atLastPage = isAtLastPage(
+    resolvedSource.total,
+    paginationState.currentPage,
+    paginationState.pageSize,
+  );
   const infiniteActive = paginationMode === 'infinite' && !loadDataOnce;
   const infiniteSentinelEnabled = infiniteActive && filteredRows.length > 0;
   const infiniteSentinelRef = useRef<HTMLDivElement | null>(null);
@@ -384,7 +406,10 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
   const toolbarContent = resolveCrudSlotContent('toolbar', props, crudScope);
   const listActionsContent = resolveCrudSlotContent('listActions', props, crudScope);
   const footerToolbarContent = resolveCrudSlotContent('footerToolbar', props, crudScope);
-  const tableEmptyContent = normalizedSchema.empty ?? defaultEmptyLabel;
+  const tableEmptyContent = useMemo(
+    () => normalizedSchema.empty ?? defaultEmptyLabel,
+    [normalizedSchema, defaultEmptyLabel],
+  );
 
   const hasToolbar = hasRendererSlotContent(asReactNode(toolbarContent));
   const hasListActions = hasRendererSlotContent(asReactNode(listActionsContent));
@@ -426,12 +451,7 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     testid: props.props.testid,
     cid: props.props.cid,
   };
-  const tableRendererProps = delegateTableRendererProps(
-    props,
-    tableSchema,
-    tableResolvedProps,
-    crudScope,
-  );
+  const tableRendererProps = delegateTableRendererProps(props, tableResolvedProps, crudScope);
   const hasQueryForm = Boolean(props.regions.queryFormRegion?.templateNode);
   // The queryForm region carries its own submit/reset buttons (explicit
   // `queryForm.actions` or the auto-generated 搜索/重置 from
@@ -507,25 +527,40 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
   const listTotalPages = Math.max(1, Math.ceil(filteredRows.length / paginationState.pageSize));
   const listAtLastPage = paginationState.currentPage >= listTotalPages;
 
-  // Build the nested carrier schema (list/cards) inline. The React Compiler auto-memoizes this,
-  // and the carrier wrapper below is keyed on pagination/selection state AND data version so the
-  // nested `helpers.render` subtree remounts (and re-evaluates template bindings) when data loads
-  // or pagination/selection changes. Without the data-version segment, the initial load (0→N rows)
-  // re-renders with memoized stale empty items — only pagination changes would force remount,
-  // causing the "cards empty until next page" bug.
-  // item/card are consumed from compiled region handles instead of raw props.schema (compile-once).
-  const carrierSchema: BaseSchema | null = nonTableMode
-    ? buildCrudCarrierSchema({
-        listMode: listMode as 'cards' | 'list',
-        filteredRows,
-        paginationState,
-        itemKey: normalizedSchema.itemKey,
-        empty: tableEmptyContent,
-        itemRegion: props.regions.item as { templateNode: unknown } | undefined,
-        cardRegion: props.regions.card as { templateNode: unknown } | undefined,
-        paginationStatePath,
-      })
-    : null;
+  // M3 (plan 2026-11-27-mmr-m3 Phase 2): the carrier is a memoized TEMPLATE
+  // (keyed on listMode/pageSize/itemKey/empty/region-handle identity + the
+  // pagination state path) — rows flow through `$crud.rows` and the carrier
+  // list updates reactively via the scope selector. The former data-version
+  // remount key (the "cards empty until next page" workaround) is gone: data
+  // changes re-render the persistent carrier instead of remounting it, and
+  // page slicing happens in the carrier renderer's own pagination (the cards
+  // template now carries the same scope-owned pagination config as list).
+  const itemRegion = props.regions.item as { templateNode: unknown } | undefined;
+  const cardRegion = props.regions.card as { templateNode: unknown } | undefined;
+  const carrierSchema: BaseSchema | null = useMemo(
+    () =>
+      nonTableMode
+        ? buildCrudCarrierSchema({
+            listMode: listMode as 'cards' | 'list',
+            pageSize: paginationState.pageSize,
+            itemKey: normalizedSchema.itemKey,
+            empty: tableEmptyContent,
+            itemRegion,
+            cardRegion,
+            paginationStatePath,
+          })
+        : null,
+    [
+      nonTableMode,
+      listMode,
+      paginationState.pageSize,
+      normalizedSchema.itemKey,
+      tableEmptyContent,
+      itemRegion,
+      cardRegion,
+      paginationStatePath,
+    ],
+  );
 
   const carrierNode =
     carrierSchema && nonTableMode
@@ -558,7 +593,10 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
           filterToggle={filterToggle}
           filterToggleConfig={filterToggleConfig}
           queryFormNode={asReactNode(
-            props.regions.queryFormRegion?.render({ pathSuffix: 'queryForm', scope: queryFormScope }),
+            props.regions.queryFormRegion?.render({
+              pathSuffix: 'queryForm',
+              scope: queryFormScope,
+            }),
           )}
           queryFormOwnsActions={queryFormOwnsActions}
           onSearch={() => {
@@ -573,14 +611,20 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
       ) : null}
 
       {hasToolbar || hasListActions || headerBlocks.length > 0 || pollingToggleProps ? (
-        <div className="nop-crud-toolbar flex flex-col gap-[var(--crud-toolbar-gap)]" data-slot="crud-toolbar">
-          <div data-slot="crud-toolbar-row" className="flex flex-wrap items-center gap-[var(--crud-toolbar-gap)]">
-          {hasToolbar ? (
-            <div data-slot="crud-toolbar-main">{asReactNode(toolbarContent)}</div>
-          ) : null}
-          {hasListActions ? (
-            <div data-slot="crud-list-actions">{asReactNode(listActionsContent)}</div>
-          ) : null}
+        <div
+          className="nop-crud-toolbar flex flex-col gap-[var(--crud-toolbar-gap)]"
+          data-slot="crud-toolbar"
+        >
+          <div
+            data-slot="crud-toolbar-row"
+            className="flex flex-wrap items-center gap-[var(--crud-toolbar-gap)]"
+          >
+            {hasToolbar ? (
+              <div data-slot="crud-toolbar-main">{asReactNode(toolbarContent)}</div>
+            ) : null}
+            {hasListActions ? (
+              <div data-slot="crud-list-actions">{asReactNode(listActionsContent)}</div>
+            ) : null}
           </div>
           <CrudToolbarBlocks
             slot="header"
@@ -597,17 +641,8 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
       ) : null}
 
       {nonTableMode ? (
-        <div
-          className="nop-crud-list-body"
-          data-slot="crud-list-body"
-          data-list-mode={listMode}
-        >
-          <div
-            key={`carrier-${paginationState.currentPage}-${paginationState.pageSize}-${filteredRows.length}`}
-            data-slot="crud-list-carrier"
-          >
-            {asReactNode(carrierNode)}
-          </div>
+        <div className="nop-crud-list-body" data-slot="crud-list-body" data-list-mode={listMode}>
+          <div data-slot="crud-list-carrier">{asReactNode(carrierNode)}</div>
           {paginationMode === 'pages' ? (
             <CrudListPagination
               paginationState={paginationState}

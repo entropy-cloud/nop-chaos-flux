@@ -15,7 +15,7 @@ import {
   useRenderScope,
 } from '@nop-chaos/flux-react';
 import { Button, Spinner, cn, useIsMobile } from '@nop-chaos/ui';
-import { optionRowValueMatches } from '@nop-chaos/flux-react';
+import { optionRowValueMatches, useScopeSelector } from '@nop-chaos/flux-react';
 import type { ListSchema, ListSelectionMode, OptionRowConfig } from './schemas.js';
 import {
   resolveListPaginationOwnership,
@@ -43,7 +43,9 @@ function toListItems(value: unknown): unknown[] {
 
 export function toListItemKey(item: unknown, keyField: string, index: number): string {
   const explicit =
-    item !== null && typeof item === 'object' ? getIn(item as Record<string, unknown>, keyField) : undefined;
+    item !== null && typeof item === 'object'
+      ? getIn(item as Record<string, unknown>, keyField)
+      : undefined;
 
   if (explicit !== undefined && explicit !== null && explicit !== '') {
     return String(explicit);
@@ -150,7 +152,18 @@ function useListHandle(args: UseListHandleArgs): void {
 
 export function ListRenderer(props: ListOwner) {
   const schemaProps = props.props as ListSchema;
-  const items = toListItems(schemaProps.items);
+  // M3 (plan 2026-11-27-mmr-m3 Phase 2): dual-source items. `props.items` is
+  // the standalone authored channel (unchanged — expression-backed authored
+  // lists keep evaluating through compiled props). CRUD list/cards carriers
+  // build a template WITHOUT items; their rows arrive reactively through the
+  // `$crud.rows` scope binding (scope-selector re-read on crud re-renders —
+  // no remount involved). Precedence is fixed: authored items win when the
+  // template declares them.
+  const crudRows = useScopeSelector(
+    (scopeData: Record<string, unknown>) =>
+      (scopeData['$crud'] as { rows?: unknown[] } | undefined)?.rows,
+  );
+  const items = toListItems(schemaProps.items !== undefined ? schemaProps.items : crudRows);
   const selectionMode = resolveSelectionMode(schemaProps.selectionMode);
   const keyField =
     typeof schemaProps.keyField === 'string' && schemaProps.keyField
@@ -158,7 +171,9 @@ export function ListRenderer(props: ListOwner) {
       : DEFAULT_LIST_KEY_FIELD;
   const optionRowConfig = resolveOptionRowConfig(schemaProps.optionRow);
   const optionRowActive = optionRowConfig !== undefined;
-  const optionRowBinding = optionRowActive ? optionRowBindingValue(optionRowConfig.value) : undefined;
+  const optionRowBinding = optionRowActive
+    ? optionRowBindingValue(optionRowConfig.value)
+    : undefined;
   const optionRowHasBinding = optionRowBinding !== undefined;
   const optionRowValueField =
     optionRowActive && typeof optionRowConfig.valueField === 'string' && optionRowConfig.valueField
@@ -201,14 +216,14 @@ export function ListRenderer(props: ListOwner) {
   const pagePaginated = pagination.enabled && pagination.mode === 'page';
   const hasExplicitKeys = Boolean(
     keyField &&
-      items.length > 0 &&
-      items.every((item) => {
-        const value =
-          item !== null && typeof item === 'object'
-            ? getIn(item as Record<string, unknown>, keyField)
-            : undefined;
-        return value !== undefined && value !== null && value !== '';
-      }),
+    items.length > 0 &&
+    items.every((item) => {
+      const value =
+        item !== null && typeof item === 'object'
+          ? getIn(item as Record<string, unknown>, keyField)
+          : undefined;
+      return value !== undefined && value !== null && value !== '';
+    }),
   );
   const reorderGateViolation =
     reorderRequested && (!hasExplicitKeys || pagePaginated || windowingActive);
@@ -472,7 +487,11 @@ export function ListRenderer(props: ListOwner) {
       {virtualRows ? (
         <>
           {virtualRows[0]!.start > 0 ? (
-            <div data-slot="list-window-spacer-top" style={{ height: virtualRows[0]!.start }} aria-hidden="true" />
+            <div
+              data-slot="list-window-spacer-top"
+              style={{ height: virtualRows[0]!.start }}
+              aria-hidden="true"
+            />
           ) : null}
           {virtualRows.map((virtualRow) => {
             const item = visibleItems[virtualRow.index]!;
@@ -484,7 +503,10 @@ export function ListRenderer(props: ListOwner) {
             ];
             const markedSelected = optionRowActive
               ? optionRowHasBinding
-                ? optionRowValueMatches(getIn(item as Record<string, unknown>, optionRowValueField), optionRowBinding)
+                ? optionRowValueMatches(
+                    getIn(item as Record<string, unknown>, optionRowValueField),
+                    optionRowBinding,
+                  )
                 : effectiveSelectedKeys.has(itemKey)
               : effectiveSelectedKeys.has(itemKey);
             return (
@@ -509,77 +531,87 @@ export function ListRenderer(props: ListOwner) {
                         disabled: listDisabled,
                         selectedClass: optionRowSelectedClass,
                       }
-                  : undefined
+                    : undefined
                 }
               />
             );
           })}
           {windowBottomSpacerHeight > 0 ? (
-            <div data-slot="list-window-spacer-bottom" style={{ height: windowBottomSpacerHeight }} aria-hidden="true" />
+            <div
+              data-slot="list-window-spacer-bottom"
+              style={{ height: windowBottomSpacerHeight }}
+              aria-hidden="true"
+            />
           ) : null}
         </>
       ) : (
         visibleItems.map((item, index) => {
-        // Use the GLOBAL index (offset by the page window) for the fallback key
-        // so keys stay unique across pages. Without this, every page reuses
-        // `item:0..pageSize-1`, which lets React reconcile ListItemView across
-        // unrelated records and leaks per-item scope/selection state between
-        // pages (P0-4). Infinite/disabled modes already slice from index 0, so
-        // their window index equals the global index (offset 0). The `index`
-        // binding passed to the item region stays the within-window position.
-        const keyGlobalIndex =
-          pagination.enabled && pagination.mode === 'page'
-            ? (pagination.currentPage - 1) * pagination.pageSize + index
-            : index;
-        const itemKey = toListItemKey(item, keyField, keyGlobalIndex);
-        const instancePath: InstanceFrame[] = [
-          ...(parentInstancePath ?? []),
-          { repeatedTemplateId, instanceKey: itemKey },
-        ];
-        // D1 option-row marker driver: explicit binding > internal selection.
-        // Without the contract this reduces to the legacy internal-selection value.
-        const markedSelected = optionRowActive
-          ? optionRowHasBinding
-            ? optionRowValueMatches(getIn(item as Record<string, unknown>, optionRowValueField), optionRowBinding)
-            : effectiveSelectedKeys.has(itemKey)
-          : effectiveSelectedKeys.has(itemKey);
-        return (
-          <ListItemView
-            key={itemKey}
-            owner={props}
-            item={item}
-            index={index}
-            itemKey={itemKey}
-            instancePath={instancePath}
-            selectionMode={selectionMode}
-            selected={markedSelected}
-            onSelect={handleSelect}
-            isLast={index === visibleItems.length - 1}
-            isMobile={isMobile}
-            reorder={
-              reorderActive
-                ? {
-                    handleProps: reorder.handleProps(itemKey, index),
-                    dragging: reorder.isDragging(itemKey),
-                    over: reorder.isOver(itemKey),
-                  }
-                : undefined
-            }
-            optionRow={
-              optionRowActive
-                ? {
-                    selected: markedSelected,
-                    disabled: listDisabled,
-                    selectedClass: optionRowSelectedClass,
-                  }
-                : undefined
-            }
-          />
-        );
-      })
+          // Use the GLOBAL index (offset by the page window) for the fallback key
+          // so keys stay unique across pages. Without this, every page reuses
+          // `item:0..pageSize-1`, which lets React reconcile ListItemView across
+          // unrelated records and leaks per-item scope/selection state between
+          // pages (P0-4). Infinite/disabled modes already slice from index 0, so
+          // their window index equals the global index (offset 0). The `index`
+          // binding passed to the item region stays the within-window position.
+          const keyGlobalIndex =
+            pagination.enabled && pagination.mode === 'page'
+              ? (pagination.currentPage - 1) * pagination.pageSize + index
+              : index;
+          const itemKey = toListItemKey(item, keyField, keyGlobalIndex);
+          const instancePath: InstanceFrame[] = [
+            ...(parentInstancePath ?? []),
+            { repeatedTemplateId, instanceKey: itemKey },
+          ];
+          // D1 option-row marker driver: explicit binding > internal selection.
+          // Without the contract this reduces to the legacy internal-selection value.
+          const markedSelected = optionRowActive
+            ? optionRowHasBinding
+              ? optionRowValueMatches(
+                  getIn(item as Record<string, unknown>, optionRowValueField),
+                  optionRowBinding,
+                )
+              : effectiveSelectedKeys.has(itemKey)
+            : effectiveSelectedKeys.has(itemKey);
+          return (
+            <ListItemView
+              key={itemKey}
+              owner={props}
+              item={item}
+              index={index}
+              itemKey={itemKey}
+              instancePath={instancePath}
+              selectionMode={selectionMode}
+              selected={markedSelected}
+              onSelect={handleSelect}
+              isLast={index === visibleItems.length - 1}
+              isMobile={isMobile}
+              reorder={
+                reorderActive
+                  ? {
+                      handleProps: reorder.handleProps(itemKey, index),
+                      dragging: reorder.isDragging(itemKey),
+                      over: reorder.isOver(itemKey),
+                    }
+                  : undefined
+              }
+              optionRow={
+                optionRowActive
+                  ? {
+                      selected: markedSelected,
+                      disabled: listDisabled,
+                      selectedClass: optionRowSelectedClass,
+                    }
+                  : undefined
+              }
+            />
+          );
+        })
       )}
       {infiniteActive ? (
-        <div className="nop-list-infinite flex flex-col items-start gap-2 px-3 py-2 text-sm text-muted-foreground" data-slot="list-infinite">
+        <div
+          className="nop-list-infinite flex flex-col items-start gap-2 px-3 py-2 text-sm text-muted-foreground"
+          data-slot="list-infinite"
+        >
           <div data-slot="list-infinite-status" className="inline-flex items-center gap-2">
             {infiniteListLoading ? (
               <>
@@ -604,7 +636,12 @@ export function ListRenderer(props: ListOwner) {
             </Button>
           ) : null}
           {infiniteSentinelEnabled ? (
-            <div ref={sentinelRef} data-slot="list-infinite-sentinel" style={{ height: 1 }} aria-hidden />
+            <div
+              ref={sentinelRef}
+              data-slot="list-infinite-sentinel"
+              style={{ height: 1 }}
+              aria-hidden
+            />
           ) : null}
         </div>
       ) : null}

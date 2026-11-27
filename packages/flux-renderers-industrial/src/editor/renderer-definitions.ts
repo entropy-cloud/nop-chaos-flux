@@ -1,4 +1,5 @@
 import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
+import { captureVerbatimValue } from '@nop-chaos/flux-core';
 import { ScadaEditorCanvasRenderer } from './scada-editor-canvas.js';
 import { scadaEditorHostContract } from './scada-editor-manifest.js';
 import { SHARED_SCADA_CONTRACTS } from '../scada-shared-contracts.js';
@@ -218,9 +219,15 @@ export const industrialEditorRendererBindings: RendererBinding[] = [
           },
         },
         events: {
+          // M3 (plan 2026-11-27-mmr-m3 Phase 3): the former kind:'raw' slots
+          // read back through props.schema (retained #7). Verbatim compile-time
+          // capture (captureVerbatimValue) keeps `${event.*}` arg templates and
+          // host-injected function objects intact; the renderer reads
+          // props.props.<key> through the compiled props channel.
           key: 'events',
-          kind: 'raw',
+          kind: 'prop',
           shape: { kind: 'unknown' },
+          compile: (value: unknown) => captureVerbatimValue(value),
           authoring: {
             displayName: 'Events',
             description:
@@ -229,8 +236,9 @@ export const industrialEditorRendererBindings: RendererBinding[] = [
         },
         templateStorage: {
           key: 'templateStorage',
-          kind: 'raw',
+          kind: 'prop',
           shape: { kind: 'unknown' },
+          compile: (value: unknown) => captureVerbatimValue(value),
           authoring: {
             displayName: 'Template Storage',
             description:
@@ -239,8 +247,9 @@ export const industrialEditorRendererBindings: RendererBinding[] = [
         },
         stationStorage: {
           key: 'stationStorage',
-          kind: 'raw',
+          kind: 'prop',
           shape: { kind: 'unknown' },
+          compile: (value: unknown) => captureVerbatimValue(value),
           authoring: {
             displayName: 'Station Storage',
             description:
@@ -251,6 +260,7 @@ export const industrialEditorRendererBindings: RendererBinding[] = [
           key: 'previewMock',
           kind: 'prop',
           shape: { kind: 'unknown' },
+          compile: (value: unknown) => captureVerbatimValue(value),
           authoring: {
             displayName: 'Preview Mock Source',
             description:

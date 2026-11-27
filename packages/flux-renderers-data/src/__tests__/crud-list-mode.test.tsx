@@ -1,14 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { useEffect, useState } from 'react';
-import type {
-  BaseSchema,
-  InstanceFrame,
-  RendererComponentProps,
-  ScopeRef,
-} from '@nop-chaos/flux-core';
-import { useRenderInstancePath, type RendererBindingInput } from '@nop-chaos/flux-react';
+import type { BaseSchema } from '@nop-chaos/flux-core';
+import type { RendererBindingInput } from '@nop-chaos/flux-react';
 import { buttonRenderer, createDataSchemaRenderer, env, formulaCompiler } from '../test-support.js';
+import { stubCardsRenderer } from './stub-cards-renderer.js';
 
 afterEach(cleanup);
 
@@ -17,100 +12,6 @@ const records = Array.from({ length: 15 }, (_, index) => ({
   name: `Name-${index + 1}`,
   status: index % 2 === 0 ? 'active' : 'draft',
 }));
-
-function StubCardItemView(props: {
-  owner: RendererComponentProps;
-  item: unknown;
-  index: number;
-  itemKey: string;
-  parentInstancePath: readonly InstanceFrame[] | undefined;
-}) {
-  const { owner, item, index, itemKey, parentInstancePath } = props;
-  const helpers = owner.helpers;
-  const [itemScope] = useState<ScopeRef>(() => helpers.createScope({ item, index }));
-
-  useEffect(() => {
-    itemScope.merge({ item, index });
-  }, [itemScope, item, index]);
-
-  useEffect(() => {
-    return () => {
-      helpers.disposeScope(itemScope.id);
-    };
-  }, [helpers, itemScope.id]);
-
-  const instancePath: InstanceFrame[] = [
-    ...(parentInstancePath ?? []),
-    { repeatedTemplateId: `stub-cards:${owner.id}`, instanceKey: itemKey },
-  ];
-
-  const content = owner.regions.card
-    ? (owner.regions.card.render({
-        scope: itemScope,
-        bindings: { item, index },
-        instancePath,
-      }) as React.ReactNode)
-    : null;
-
-  return (
-    <div data-slot="cards-item" data-item-key={itemKey}>
-      {content}
-    </div>
-  );
-}
-
-/**
- * Stand-in for the real `cards` renderer (which lives in `@nop-chaos/flux-renderers-content`,
- * a sibling package this package cannot depend on). It mirrors the real renderer's per-item
- * region instantiation so the CRUD integration (schema derivation, scope-path items,
- * `selectionStatePath` wiring) can be exercised end-to-end within this package's test runtime.
- */
-function StubCardsRenderer(props: RendererComponentProps) {
-  const items = Array.isArray(props.props.items) ? props.props.items : [];
-  const keyField = typeof props.props.keyField === 'string' ? props.props.keyField : 'id';
-  const parentInstancePath = useRenderInstancePath();
-
-  return (
-    <div
-      data-testid="stub-cards"
-      data-slot="cards-root"
-      data-selection-mode={String(props.props.selectionMode ?? 'none')}
-      data-items-count={items.length}
-    >
-      {items.map((item, index) => {
-        const record = item as Record<string, unknown> | null;
-        const rawKey = record ? record[keyField] : undefined;
-        const key =
-          rawKey !== undefined && rawKey !== null && rawKey !== ''
-            ? String(rawKey)
-            : `card:${index}`;
-        return (
-          <StubCardItemView
-            key={key}
-            owner={props}
-            item={item}
-            index={index}
-            itemKey={key}
-            parentInstancePath={parentInstancePath}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-const stubCardsRenderer: RendererBindingInput = {
-  type: 'cards',
-  component: StubCardsRenderer,
-  slots: {
-    card: {
-      key: 'card',
-      kind: 'region',
-      params: ['item', 'index'],
-      isolate: false,
-    },
-  },
-};
 
 function renderCrud(
   schema: BaseSchema,
@@ -189,7 +90,7 @@ describe('CRUD listMode carrier selection', () => {
     });
   });
 
-  it('cards mode renders the cards carrier with CRUD pre-sliced items and selectionMode none', async () => {
+  it('cards mode renders the cards carrier from scope rows sliced by scope pagination (selectionMode none)', async () => {
     renderCrud(
       {
         type: 'crud',
@@ -205,17 +106,23 @@ describe('CRUD listMode carrier selection', () => {
 
     const cardsRoot = await waitFor(() => screen.getByTestId('stub-cards'));
     expect(cardsRoot.getAttribute('data-selection-mode')).toBe('none');
+    // M3 channel: the carrier template declares NO items — rows arrive through
+    // `$crud.rows` and the carrier slices them via the scope-owned pagination
+    // config (the pre-M3 carrier baked pre-sliced items into the schema).
+    expect(cardsRoot.getAttribute('data-items-source')).toBe('scope');
     expect(cardsRoot.getAttribute('data-items-count')).toBe('10');
+    expect(cardsRoot.getAttribute('data-current-page')).toBe('1');
 
     const body = document.querySelector('[data-slot="crud-list-body"]');
     expect(body?.getAttribute('data-list-mode')).toBe('cards');
     expect(listPaginationFooter()).not.toBeNull();
 
-    // Pre-sliced to page 1 (10 items); page 2 content is not present yet.
+    // Page 1 (10 items); page 2 content is not present yet.
     expect(screen.getByText('Name-10')).toBeTruthy();
     expect(screen.queryByText('Name-11')).toBeNull();
 
-    // Advancing pagination causes CRUD to re-slice carrierRows to the second page (5 items).
+    // Advancing pagination writes the shared crud paginationStatePath; the
+    // carrier re-slices in place (no keyed remount).
     fireEvent.click(
       (listPaginationFooter() as HTMLElement).querySelector(
         '[data-slot="pagination-link"]:last-of-type',
@@ -226,6 +133,7 @@ describe('CRUD listMode carrier selection', () => {
       expect(screen.getByTestId('stub-cards').getAttribute('data-items-count')).toBe('5');
       expect(screen.getByText('Name-11')).toBeTruthy();
     });
+    expect(screen.getByTestId('stub-cards')).toBe(cardsRoot);
   });
 
   it('selection reads/writes the same selectionStatePath in list mode (CRUD self-held via toggleSelection)', async () => {

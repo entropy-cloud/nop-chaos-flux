@@ -30,7 +30,9 @@ export interface ScadaTestEnvironment {
   runtime: ReturnType<typeof createRendererRuntime>;
   page: ReturnType<ReturnType<typeof createRendererRuntime>['createPageRuntime']>;
   actionScope: ReturnType<ReturnType<typeof createRendererRuntime>['createActionScope']>;
-  componentRegistry: ReturnType<ReturnType<typeof createRendererRuntime>['createComponentHandleRegistry']>;
+  componentRegistry: ReturnType<
+    ReturnType<typeof createRendererRuntime>['createComponentHandleRegistry']
+  >;
   surfaceRuntime: ReturnType<ReturnType<typeof createRendererRuntime>['createSurfaceRuntime']>;
   scope: ReturnType<ReturnType<typeof createRendererRuntime>['createPageRuntime']>['scope'];
 }
@@ -50,7 +52,9 @@ export function createScadaTestEnvironment(
   });
   const page = runtime.createPageRuntime(data);
   const actionScope = runtime.createActionScope({ id: 'scada-test-action-scope' });
-  const componentRegistry = runtime.createComponentHandleRegistry({ id: 'scada-test-component-registry' });
+  const componentRegistry = runtime.createComponentHandleRegistry({
+    id: 'scada-test-component-registry',
+  });
   const surfaceRuntime = runtime.createSurfaceRuntime();
   return { runtime, page, actionScope, componentRegistry, surfaceRuntime, scope: page.scope };
 }
@@ -90,18 +94,20 @@ export function renderScadaCanvas(
 
 export type ScadaCanvasConfigProp = string | (ScadaConfig & SchemaObject);
 
-export function configProp(config: ScadaConfig | { version: number } | string): ScadaCanvasConfigProp {
+export function configProp(
+  config: ScadaConfig | { version: number } | string,
+): ScadaCanvasConfigProp {
   return config as ScadaCanvasConfigProp;
 }
 
 export function validCanvasConfig(overrides: Record<string, unknown> = {}): ScadaConfig {
-  return ({
+  return {
     version: 1,
     symbols: [
       { id: 'rect-1', type: 'scada-rect', x: 10, y: 20, width: 100, height: 50, fill: '#ff0000' },
     ],
     ...overrides,
-  }) as ScadaConfig;
+  } as ScadaConfig;
 }
 
 export function scadaTestHandle(cid: number): ScadaTestHandle | undefined {
@@ -120,8 +126,9 @@ export function makeScadaCanvasProps(
   return {
     id: 'scada-1',
     path: 'test.scada-1',
-    schema: { type: 'scada-canvas' } as ScadaCanvasSchema,
-    templateNode: {} as RendererComponentProps<ScadaCanvasSchema>['templateNode'],
+    templateNode: {
+      schema: { type: 'scada-canvas' },
+    } as unknown as RendererComponentProps<ScadaCanvasSchema>['templateNode'],
     node: {} as RendererComponentProps<ScadaCanvasSchema>['node'],
     props: {},
     meta: {

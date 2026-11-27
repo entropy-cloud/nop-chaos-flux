@@ -11,11 +11,11 @@ import {
   ActionScopeContext,
   createDefaultEnv,
   installBindings,
-  toRendererBindings
+  toRendererBindings,
 } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '@nop-chaos/flux-runtime';
-import { createRendererRegistry, type SchemaObject } from '@nop-chaos/flux-core';
+import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { resetLeaferMock } from '../test-support/leafer-ui-mock.js';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { validEditorConfig } from '../test-support/editor-config-fixtures.js';
@@ -53,19 +53,29 @@ function makeEnvironment() {
   });
   const page = runtime.createPageRuntime({});
   const actionScope = runtime.createActionScope({ id: 'editor-region-action-scope' });
-  const componentRegistry = runtime.createComponentHandleRegistry({ id: 'editor-region-component-registry' });
+  const componentRegistry = runtime.createComponentHandleRegistry({
+    id: 'editor-region-component-registry',
+  });
   const surfaceRuntime = runtime.createSurfaceRuntime();
   return { runtime, page, actionScope, componentRegistry, surfaceRuntime };
 }
 
-function Providers({ env, children }: { env: ReturnType<typeof makeEnvironment>; children: React.ReactNode }) {
+function Providers({
+  env,
+  children,
+}: {
+  env: ReturnType<typeof makeEnvironment>;
+  children: React.ReactNode;
+}) {
   return (
     <RuntimeContext.Provider value={env.runtime}>
       <ActionScopeContext.Provider value={env.actionScope}>
         <ComponentRegistryContext.Provider value={env.componentRegistry}>
           <ScopeContext.Provider value={env.page.scope}>
             <PageContext.Provider value={env.page}>
-              <SurfaceContext.Provider value={env.surfaceRuntime}>{children}</SurfaceContext.Provider>
+              <SurfaceContext.Provider value={env.surfaceRuntime}>
+                {children}
+              </SurfaceContext.Provider>
             </PageContext.Provider>
           </ScopeContext.Provider>
         </ComponentRegistryContext.Provider>
@@ -83,13 +93,23 @@ interface MakePropsOpts {
   mode?: 'edit' | 'preview';
 }
 
-function makeEditorProps(opts: MakePropsOpts = {}): RendererComponentProps<ScadaEditorCanvasSchema> {
-  const { cid = 800, dispatch = vi.fn().mockResolvedValue({ ok: true }), regions = {}, config, viewport, mode } = opts;
+function makeEditorProps(
+  opts: MakePropsOpts = {},
+): RendererComponentProps<ScadaEditorCanvasSchema> {
+  const {
+    cid = 800,
+    dispatch = vi.fn().mockResolvedValue({ ok: true }),
+    regions = {},
+    config,
+    viewport,
+    mode,
+  } = opts;
   return {
     id: 'editor-region-1',
     path: 'test.editor-region-1',
-    schema: { type: 'scada-editor-canvas' } as ScadaEditorCanvasSchema & SchemaObject,
-    templateNode: {} as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
+    templateNode: {
+      schema: { type: 'scada-editor-canvas' },
+    } as RendererComponentProps<ScadaEditorCanvasSchema>['templateNode'],
     node: {} as RendererComponentProps<ScadaEditorCanvasSchema>['node'],
     props: {
       config: (config ?? validEditorConfig()) as unknown as ScadaEditorCanvasSchema['config'],
@@ -114,7 +134,9 @@ function makeEditorProps(opts: MakePropsOpts = {}): RendererComponentProps<Scada
 
 async function waitForReady(container: HTMLElement): Promise<number> {
   await waitFor(() => {
-    expect(container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status')).toBe('ready');
+    expect(
+      container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status'),
+    ).toBe('ready');
   });
   const root = container.querySelector('[data-slot="scada-editor-canvas"]') as HTMLElement;
   return Number(root.getAttribute('data-cid'));
@@ -150,7 +172,9 @@ describe('scada-editor-canvas statusBar fallback (plan 2026-08-08-0900-1 Phase 3
     } as unknown as RendererComponentProps<ScadaEditorCanvasSchema>['regions'][string];
     const { container } = render(
       <Providers env={env}>
-        <ScadaEditorCanvasRenderer {...makeEditorProps({ cid: 802, regions: { statusBar: statusBarRegion } })} />
+        <ScadaEditorCanvasRenderer
+          {...makeEditorProps({ cid: 802, regions: { statusBar: statusBarRegion } })}
+        />
       </Providers>,
     );
     await waitForReady(container);
@@ -167,7 +191,9 @@ describe('scada-editor-canvas loading/error region overrides (plan 2026-08-08-09
     } as unknown as RendererComponentProps<ScadaEditorCanvasSchema>['regions'][string];
     const { container } = render(
       <Providers env={env}>
-        <ScadaEditorCanvasRenderer {...makeEditorProps({ cid: 803, regions: { loading: loadingRegion } })} />
+        <ScadaEditorCanvasRenderer
+          {...makeEditorProps({ cid: 803, regions: { loading: loadingRegion } })}
+        />
       </Providers>,
     );
     // loading 态是瞬态（mock 引擎同步 mount → ready），故断言 loading region 的 render 被咨询过（reachable）。
@@ -195,7 +221,9 @@ describe('scada-editor-canvas loading/error region overrides (plan 2026-08-08-09
       </Providers>,
     );
     await waitFor(() => {
-      expect(container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status')).toBe('error');
+      expect(
+        container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status'),
+      ).toBe('error');
     });
     // error region consumed.
     expect(container.querySelector('[data-testid="host-error"]')).toBeTruthy();
@@ -209,11 +237,15 @@ describe('scada-editor-canvas loading/error region overrides (plan 2026-08-08-09
     const env = makeEnvironment();
     const { container } = render(
       <Providers env={env}>
-        <ScadaEditorCanvasRenderer {...makeEditorProps({ cid: 805, config: { version: 2, symbols: [] } })} />
+        <ScadaEditorCanvasRenderer
+          {...makeEditorProps({ cid: 805, config: { version: 2, symbols: [] } })}
+        />
       </Providers>,
     );
     await waitFor(() => {
-      expect(container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status')).toBe('error');
+      expect(
+        container.querySelector('[data-slot="scada-editor-canvas"]')?.getAttribute('data-status'),
+      ).toBe('error');
     });
     expect(container.querySelector('[data-slot="scada-editor-error"]')).toBeTruthy();
   });
@@ -266,7 +298,11 @@ describe('scada-editor-canvas viewport prop consumption (plan 2026-08-08-0900-1 
     const { container } = render(
       <Providers env={env}>
         <ScadaEditorCanvasRenderer
-          {...makeEditorProps({ cid: 809, config: { version: 1, variables: [], symbols: [] }, viewport: { fit: 'contain', center: true } })}
+          {...makeEditorProps({
+            cid: 809,
+            config: { version: 1, variables: [], symbols: [] },
+            viewport: { fit: 'contain', center: true },
+          })}
         />
       </Providers>,
     );
@@ -362,7 +398,9 @@ describe('scada-editor-canvas empty-scene hint (plan 2026-08-08-0900-1 Phase 3 /
     const env = makeEnvironment();
     const { container } = render(
       <Providers env={env}>
-        <ScadaEditorCanvasRenderer {...makeEditorProps({ cid: 810, config: { version: 1, variables: [], symbols: [] } })} />
+        <ScadaEditorCanvasRenderer
+          {...makeEditorProps({ cid: 810, config: { version: 1, variables: [], symbols: [] } })}
+        />
       </Providers>,
     );
     await waitForReady(container);
@@ -377,7 +415,11 @@ describe('scada-editor-canvas empty-scene hint (plan 2026-08-08-0900-1 Phase 3 /
     const { container } = render(
       <Providers env={env}>
         <ScadaEditorCanvasRenderer
-          {...makeEditorProps({ cid: 811, config: { version: 1, variables: [], symbols: [] }, regions: { empty: emptyRegion } })}
+          {...makeEditorProps({
+            cid: 811,
+            config: { version: 1, variables: [], symbols: [] },
+            regions: { empty: emptyRegion },
+          })}
         />
       </Providers>,
     );

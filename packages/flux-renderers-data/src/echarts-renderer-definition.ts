@@ -1,4 +1,5 @@
 import type { ValueShape, RendererDefinition, Slot } from '@nop-chaos/flux-core';
+import { captureVerbatimValue } from '@nop-chaos/flux-core';
 import { createLazyRendererComponent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { EChartsSchema } from './echarts-schemas.js';
@@ -170,8 +171,15 @@ export const echartsRendererDefinition: RendererDefinition = {
     },
     events: {
       key: 'events',
-      kind: 'raw',
+      // M3 (plan 2026-11-27-mmr-m3 Phase 3): the former kind:'raw' slot read
+      // back through props.schema (retained #7). The definition now captures
+      // the authored event map VERBATIM at compile time (captureVerbatimValue
+      // — arg templates like '${event.data.value}' must survive to dispatch,
+      // never be evaluated against page scope) and the value flows through the
+      // compiled props channel: the renderer reads props.props.events.
+      kind: 'prop',
       shape: { kind: 'object', fields: {} },
+      compile: (value: unknown) => captureVerbatimValue(value),
       authoring: {
         displayName: 'Events',
         description:

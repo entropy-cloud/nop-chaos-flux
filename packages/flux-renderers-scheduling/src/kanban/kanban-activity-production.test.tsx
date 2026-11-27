@@ -12,7 +12,7 @@ import type { BoardData } from './kanban.types.js';
  * 无删列能力），不在本批凭空造通道——见 plan 488 对账的 adjudication。
  */
 vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
-    ...(await importOriginal<Record<string, unknown>>()),
+  ...(await importOriginal<Record<string, unknown>>()),
   useRendererRuntime: () => ({ dispatch: vi.fn() }),
   useRenderScope: () => ({
     id: 'mock-scope',
@@ -62,7 +62,10 @@ vi.mock('@nop-chaos/flux-i18n', () => ({
       'flux.common.confirm': '确认',
     };
     if (params && map[key]) {
-      return Object.entries(params).reduce((s, [k, v]) => s.replace(`{{${k}}}`, String(v)), map[key]!);
+      return Object.entries(params).reduce(
+        (s, [k, v]) => s.replace(`{{${k}}}`, String(v)),
+        map[key]!,
+      );
     }
     return map[key] ?? key;
   },
@@ -84,13 +87,20 @@ vi.mock('./hooks/use-kanban-virtualizer.js', () => ({
 const sampleBoard: BoardData = {
   root: { id: 'root', type: 'root', children: ['col1'], data: {}, meta: {} },
   col1: {
-    id: 'col1', type: 'column', parentId: 'root',
+    id: 'col1',
+    type: 'column',
+    parentId: 'root',
     children: ['card1'],
-    data: { title: 'To Do' }, meta: {},
+    data: { title: 'To Do' },
+    meta: {},
   },
   card1: {
-    id: 'card1', type: 'card', parentId: 'col1',
-    children: [], data: { title: 'Task 1', description: 'First task' }, meta: {},
+    id: 'card1',
+    type: 'card',
+    parentId: 'col1',
+    children: [],
+    data: { title: 'Task 1', description: 'First task' },
+    meta: {},
   },
 };
 
@@ -99,8 +109,7 @@ function renderBoard() {
     <KanbanBoard
       id="test-kanban"
       path={'test' as any}
-      schema={{ type: 'kanban' as const }}
-      templateNode={{} as any}
+      templateNode={{ schema: { type: 'kanban' } } as any}
       node={{} as any}
       props={{ data: sampleBoard } as any}
       meta={{ visible: true, disabled: false } as any}
@@ -138,7 +147,9 @@ describe('KanbanBoard — activity log production from existing emitters (G4-R4-
     const { container } = renderBoard();
     openActivityLog(container);
 
-    const removeButton = container.querySelector('button[aria-label="移除卡片"]') as HTMLButtonElement | null;
+    const removeButton = container.querySelector(
+      'button[aria-label="移除卡片"]',
+    ) as HTMLButtonElement | null;
     expect(removeButton).toBeTruthy();
     fireEvent.click(removeButton!);
 

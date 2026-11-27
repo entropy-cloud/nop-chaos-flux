@@ -71,19 +71,16 @@ export function ScadaEditorCanvasRenderer(props: RendererComponentProps<ScadaEdi
   const idCounter = useRef(0);
   const { t } = useFluxTranslation();
 
-  // plan 521 / W2：events 字段在 renderer definition 中为 kind:'raw'（echarts 同型）——
-  // 保持 raw schema，args 里的 `${event.*}` 模板在 dispatch 期结合 normalized event 求值。
-  // raw schema 优先；props 通道兜底（单测直构 props.props.events 的既有用法不受影响）。
-  // plan 522 / L5.4/L5.5：templateStorage/stationStorage（函数成员对象，D-1 同型 'ignored'）与
-  // previewMock 沿用同一 raw-schema 优先 + props 通道兜底读取纪律。
-  const schemaRaw = props.schema as ScadaEditorCanvasSchema; // raw-schema: retained(#7)
-  const events = schemaRaw.events ?? (props.props.events as ScadaEditorCanvasEvents | undefined);
+  // plan 521 / W2：events/templateStorage/stationStorage/previewMock 经编译 props
+  // 通道（M3 plan 2026-11-27-mmr-m3 Phase 3）：definition 的 `compile` 钩子在编译期
+  // verbatim 捕获整值（captureVerbatimValue），args 里的 `${event.*}` 模板在 dispatch 期
+  // 结合 normalized event 求值、函数成员对象引用保真——运行时不再读 raw schema。
+  const events = props.props.events as ScadaEditorCanvasEvents | undefined;
   const templateStorage =
-    schemaRaw.templateStorage ?? (props.props.templateStorage as import('./template/template-model.js').ScadaTemplateStorage | undefined);
+    props.props.templateStorage as import('./template/template-model.js').ScadaTemplateStorage | undefined;
   const stationStorage =
-    schemaRaw.stationStorage ?? (props.props.stationStorage as import('./station/station-model.js').ScadaStationStorage | undefined);
-  const previewMock =
-    schemaRaw.previewMock ?? (props.props.previewMock as ScadaEditorCanvasSchema['previewMock'] | undefined);
+    props.props.stationStorage as import('./station/station-model.js').ScadaStationStorage | undefined;
+  const previewMock = props.props.previewMock as ScadaEditorCanvasSchema['previewMock'] | undefined;
   const helpersRef = useRef<RendererHelpers>(props.helpers);
   const scopeRef = useRef<ScopeRef | undefined>(props.node?.scope);
   const eventsRef = useRef<ScadaEditorCanvasEvents | undefined>(events);

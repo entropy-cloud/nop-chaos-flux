@@ -74,7 +74,11 @@ Renderer packages use `flux-renderers-{feature}` naming (e.g. `flux-renderers-ba
 interface RendererComponentProps<S = BaseSchema, P = RendererResolvedProps<S>> {
   id: string;
   path: SchemaPath; // dot-separated: "form.fields[0]"
-  schema: S; // raw schema node
+  // M3 (plan 2026-11-27-mmr-m3): the former `schema: S` raw-schema member is
+  // DELETED from the public contract. Read the compiled artifact via
+  // `props.templateNode` (`templateNode.schema` is the compile-artifact-
+  // internal canonical copy); verbatim-captured values (e.g. echarts `events`)
+  // arrive through `props.props`.
   templateNode: TemplateNode<S>; // compiled template node (`kind: 'render'` discriminant, M2)
   node: NodeInstance<S>; // runtime instance
   props: Readonly<P>; // RESOLVED schema-driven values

@@ -10,10 +10,19 @@ import type { CalendarEvent, CalendarResource } from '../schemas.js';
  * 已移动的事件按会话起点（原日期/原资源）再派发一次，宿主据此把事件弹回原位。
  */
 vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
-    ...(await importOriginal<Record<string, unknown>>()),
+  ...(await importOriginal<Record<string, unknown>>()),
 
   useRendererRuntime: () => ({ dispatch: vi.fn() }),
-  useRenderScope: () => ({ id: 'mock-scope', path: '/mock', readVisible: () => ({}), readOwn: () => ({}), update: vi.fn(), merge: vi.fn(), replace: vi.fn(), dispose: vi.fn() }),
+  useRenderScope: () => ({
+    id: 'mock-scope',
+    path: '/mock',
+    readVisible: () => ({}),
+    readOwn: () => ({}),
+    update: vi.fn(),
+    merge: vi.fn(),
+    replace: vi.fn(),
+    dispose: vi.fn(),
+  }),
   useScopeSelector: () => undefined,
   // RM-11 plan 613: ownership hooks delegate to the shared primitive — emulate its
   // inactive read as undefined (matches this file's scope emulation).
@@ -85,8 +94,7 @@ describe('Calendar keyboard drag session — Enter finalizes without stale re-di
       React.createElement(Calendar, {
         id: 'cal-kb-confirm',
         path: 'test',
-        schema: { type: 'calendar' as const },
-        templateNode: {} as any,
+        templateNode: { schema: { type: 'calendar' } } as any,
         node: {} as any,
         props: { events: [makeEvent()], resources } as any,
         meta: { visible: true, disabled: false } as any,
@@ -118,8 +126,7 @@ describe('Calendar keyboard drag session — Enter finalizes without stale re-di
       React.createElement(Calendar, {
         id: 'cal-kb-cancel',
         path: 'test',
-        schema: { type: 'calendar' as const },
-        templateNode: {} as any,
+        templateNode: { schema: { type: 'calendar' } } as any,
         node: {} as any,
         props: { events: [makeEvent()], resources } as any,
         meta: { visible: true, disabled: false } as any,

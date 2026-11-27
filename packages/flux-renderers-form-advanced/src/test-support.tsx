@@ -281,7 +281,7 @@ export const env: RendererEnv = createDefaultEnv({
 
 function ContactGroupRenderer(props: RendererComponentProps) {
   const form = useCurrentForm();
-  const name = String(props.props.name ?? props.schema.name ?? '');
+  const name = String(props.props.name ?? '');
   const value = useCurrentFormState(
     (state) =>
       ((name ? getIn(state.values, name) : undefined) as Record<string, string> | undefined) ?? {},
@@ -340,7 +340,7 @@ export const contactGroupRenderer: RendererBindingInput = {
 };
 
 function FormStateProbeRenderer(props: RendererComponentProps) {
-  const path = String(props.props.name ?? props.schema.name ?? '');
+  const path = String(props.props.name ?? '');
   const value = useCurrentFormState(
     (state) => (path ? getIn(state.values, path) : state.values),
     Object.is,
@@ -361,7 +361,7 @@ export const formStateProbeRenderer: RendererBindingInput = {
 };
 
 function ScopeStateProbeRenderer(props: RendererComponentProps) {
-  const path = String(props.props.name ?? props.schema.name ?? '');
+  const path = String(props.props.name ?? '');
   const value = useScopeSelector((scopeData) => (path ? getIn(scopeData, path) : scopeData));
 
   return <pre data-testid={`scope-state:${path}`}>{JSON.stringify(value ?? null)}</pre>;
@@ -375,7 +375,7 @@ export const scopeStateProbeRenderer: RendererBindingInput = {
 function HandlerIdentityProbeRenderer(props: RendererComponentProps) {
   const scope = useRenderScope();
   const form = useCurrentForm();
-  const name = String(props.props.name ?? props.schema.name ?? '');
+  const name = String(props.props.name ?? '');
   const handlers = useFieldHandlers({ name, currentForm: form, scope });
 
   React.useEffect(() => {

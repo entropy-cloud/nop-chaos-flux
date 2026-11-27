@@ -33,7 +33,9 @@ describe('makeScadaCanvasProps factory', () => {
     expect(props.id).toBe('scada-1');
     expect(props.path).toBe('test.scada-1');
     expect(props.props).toEqual({});
-    expect(props.schema).toEqual({ type: 'scada-canvas' });
+    // M3 contract deletion: the authored schema lives on the compile-artifact
+    // templateNode, not on the props contract.
+    expect((props.templateNode as { schema?: unknown }).schema).toEqual({ type: 'scada-canvas' });
   });
 
   it('honors an explicit overrides.cid by placing it into meta.cid', () => {
@@ -49,12 +51,16 @@ describe('makeScadaCanvasProps factory', () => {
 
   it('installs a default dispatch helper that resolves to { ok: true }', async () => {
     const props = makeScadaCanvasProps();
-    const dispatch = (props.helpers as unknown as { dispatch: (a: unknown) => Promise<{ ok: boolean }> }).dispatch;
+    const dispatch = (
+      props.helpers as unknown as { dispatch: (a: unknown) => Promise<{ ok: boolean }> }
+    ).dispatch;
     await expect(dispatch({ action: 'noop' })).resolves.toEqual({ ok: true });
   });
 
   it('lets overrides.meta replace the default meta entirely (cid drops out)', () => {
-    const props = makeScadaCanvasProps({ meta: { visible: true, hidden: false, disabled: false, changed: false } });
+    const props = makeScadaCanvasProps({
+      meta: { visible: true, hidden: false, disabled: false, changed: false },
+    });
     expect((props.meta as { cid?: number }).cid).toBeUndefined();
   });
 });

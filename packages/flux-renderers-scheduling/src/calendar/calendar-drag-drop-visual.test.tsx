@@ -18,10 +18,19 @@ import type { PositionedEvent } from './calendar.types.js';
 // 先红记录：②（规则缺失）与 ③（inline backgroundColor 存在）修复前为红。
 
 vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
-    ...(await importOriginal<Record<string, unknown>>()),
+  ...(await importOriginal<Record<string, unknown>>()),
 
   useRendererRuntime: () => ({ dispatch: vi.fn() }),
-  useRenderScope: () => ({ id: 'mock-scope', path: '/mock', readVisible: () => ({}), readOwn: () => ({}), update: vi.fn(), merge: vi.fn(), replace: vi.fn(), dispose: vi.fn() }),
+  useRenderScope: () => ({
+    id: 'mock-scope',
+    path: '/mock',
+    readVisible: () => ({}),
+    readOwn: () => ({}),
+    update: vi.fn(),
+    merge: vi.fn(),
+    replace: vi.fn(),
+    dispose: vi.fn(),
+  }),
   useScopeSelector: () => undefined,
   // RM-11 plan 613: ownership hooks delegate to the shared primitive — emulate its
   // inactive read as undefined (matches this file's scope emulation).
@@ -48,7 +57,14 @@ vi.mock('./hooks/use-calendar-virtualizer.js', () => ({
 const cssSource = readFileSync(join(import.meta.dirname, 'calendar.css'), 'utf8');
 
 const mockEvents: CalendarEvent[] = [
-  { id: 'e1', title: 'Morning Shift', start: '2026-07-21T08:00:00', end: '2026-07-21T16:00:00', type: 'shift', resourceId: 'r1' },
+  {
+    id: 'e1',
+    title: 'Morning Shift',
+    start: '2026-07-21T08:00:00',
+    end: '2026-07-21T16:00:00',
+    type: 'shift',
+    resourceId: 'r1',
+  },
 ];
 const mockResources: CalendarResource[] = [
   { id: 'r1', title: 'Team A' },
@@ -56,23 +72,24 @@ const mockResources: CalendarResource[] = [
 ];
 
 function renderCalendar() {
-  return render(React.createElement(Calendar, {
-    id: 'cal-drag',
-    path: 'test',
-    schema: { type: 'calendar' as const },
-    templateNode: {} as any,
-    node: {} as any,
-    props: {
-      events: mockEvents,
-      resources: mockResources,
-      date: '2026-07-20',
-    } as any,
-    meta: { visible: true, disabled: false } as any,
-    regions: {} as any,
-    events: {} as any,
-    reactions: {} as any,
-    helpers: {} as any,
-  }));
+  return render(
+    React.createElement(Calendar, {
+      id: 'cal-drag',
+      path: 'test',
+      templateNode: { schema: { type: 'calendar' } } as any,
+      node: {} as any,
+      props: {
+        events: mockEvents,
+        resources: mockResources,
+        date: '2026-07-20',
+      } as any,
+      meta: { visible: true, disabled: false } as any,
+      regions: {} as any,
+      events: {} as any,
+      reactions: {} as any,
+      helpers: {} as any,
+    }),
+  );
 }
 
 const cellSelector = (date: string, resource: string) =>
@@ -100,7 +117,9 @@ afterEach(() => {
 describe('calendar drag drop-target visuals (plan 482 N1 / 481 R1)', () => {
   it('pointer drag stamps data-drop-target/data-drop-valid/drag-ok on the valid target cell', () => {
     const { container } = renderCalendar();
-    const sourceEvent = container.querySelector('[data-slot="calendar-event"][data-event-id="e1"]') as HTMLElement;
+    const sourceEvent = container.querySelector(
+      '[data-slot="calendar-event"][data-event-id="e1"]',
+    ) as HTMLElement;
     expect(sourceEvent).toBeTruthy();
     const targetCell = cellInner(container, '2026-07-22', 'r2');
     vi.spyOn(document, 'elementFromPoint').mockReturnValue(targetCell as HTMLElement);
@@ -116,7 +135,9 @@ describe('calendar drag drop-target visuals (plan 482 N1 / 481 R1)', () => {
 
   it('same-cell hover marks drag-conflict (invalid drop)', () => {
     const { container } = renderCalendar();
-    const sourceEvent = container.querySelector('[data-slot="calendar-event"][data-event-id="e1"]') as HTMLElement;
+    const sourceEvent = container.querySelector(
+      '[data-slot="calendar-event"][data-event-id="e1"]',
+    ) as HTMLElement;
     const sourceCell = cellInner(container, '2026-07-21', 'r1');
     vi.spyOn(document, 'elementFromPoint').mockReturnValue(sourceCell as HTMLElement);
 
@@ -131,7 +152,9 @@ describe('calendar drag drop-target visuals (plan 482 N1 / 481 R1)', () => {
 
   it('marks swap between cells and removes all traces after pointerup', () => {
     const { container } = renderCalendar();
-    const sourceEvent = container.querySelector('[data-slot="calendar-event"][data-event-id="e1"]') as HTMLElement;
+    const sourceEvent = container.querySelector(
+      '[data-slot="calendar-event"][data-event-id="e1"]',
+    ) as HTMLElement;
     const sourceCell = cellInner(container, '2026-07-21', 'r1');
     const targetCell = cellInner(container, '2026-07-22', 'r2');
     const hit = vi.spyOn(document, 'elementFromPoint');
@@ -154,8 +177,12 @@ describe('calendar drag drop-target visuals (plan 482 N1 / 481 R1)', () => {
 
 describe('calendar.css drag rules (plan 481 N1/R1 — text level)', () => {
   it('declares the drop-target ring, drag-ok and drag-conflict token rules', () => {
-    expect(cssSource).toMatch(/\.nop-calendar \[data-slot='calendar-cell'\]\[data-drop-target='true'\]/);
-    const dropRule = cssSource.slice(cssSource.indexOf("[data-slot='calendar-cell'][data-drop-target='true']"));
+    expect(cssSource).toMatch(
+      /\.nop-calendar \[data-slot='calendar-cell'\]\[data-drop-target='true'\]/,
+    );
+    const dropRule = cssSource.slice(
+      cssSource.indexOf("[data-slot='calendar-cell'][data-drop-target='true']"),
+    );
     expect(dropRule.slice(0, 300)).toContain('var(--color-primary)');
 
     expect(cssSource).toMatch(/\.drag-ok/);
@@ -170,7 +197,14 @@ describe('calendar.css drag rules (plan 481 N1/R1 — text level)', () => {
 
 describe('calendar event color dual-track resolution (plan 481 N2/R2)', () => {
   const positioned: PositionedEvent = {
-    event: { id: 'e1', title: 'Morning Shift', start: '2026-07-21T08:00:00', end: '2026-07-21T16:00:00', type: 'shift', resourceId: 'r1' },
+    event: {
+      id: 'e1',
+      title: 'Morning Shift',
+      start: '2026-07-21T08:00:00',
+      end: '2026-07-21T16:00:00',
+      type: 'shift',
+      resourceId: 'r1',
+    },
     eventId: 'e1',
     left: 10,
     width: 80,
@@ -183,10 +217,12 @@ describe('calendar event color dual-track resolution (plan 481 N2/R2)', () => {
   };
 
   function renderBlock(event: CalendarEvent) {
-    return render(React.createElement(CalendarEventBlock, {
-      positionedEvent: { ...positioned, event },
-      dateStr: '2026-07-21',
-    }));
+    return render(
+      React.createElement(CalendarEventBlock, {
+        positionedEvent: { ...positioned, event },
+        dateStr: '2026-07-21',
+      }),
+    );
   }
 
   it('typed events carry no inline background-color (CSS token rules own the default path)', () => {
@@ -198,7 +234,13 @@ describe('calendar event color dual-track resolution (plan 481 N2/R2)', () => {
   });
 
   it('typeless events also carry no inline background-color — fallback landing is a CSS rule', () => {
-    const typeless: CalendarEvent = { id: 'e9', title: 'Ad hoc', start: '2026-07-21T08:00:00', end: '2026-07-21T09:00:00', resourceId: 'r1' };
+    const typeless: CalendarEvent = {
+      id: 'e9',
+      title: 'Ad hoc',
+      start: '2026-07-21T08:00:00',
+      end: '2026-07-21T09:00:00',
+      resourceId: 'r1',
+    };
     const { container } = renderBlock(typeless);
     const el = container.querySelector('[data-slot="calendar-event"]') as HTMLElement;
     expect(el.style.backgroundColor).toBe('');
@@ -218,7 +260,10 @@ describe('calendar event color dual-track resolution (plan 481 N2/R2)', () => {
   });
 
   it('no undefined --color-calendar-* consumption remains in package source', () => {
-    const blockSource = readFileSync(join(import.meta.dirname, 'components', 'calendar-event-block.tsx'), 'utf8');
+    const blockSource = readFileSync(
+      join(import.meta.dirname, 'components', 'calendar-event-block.tsx'),
+      'utf8',
+    );
     const calendarSource = readFileSync(join(import.meta.dirname, 'calendar.tsx'), 'utf8');
     expect(blockSource).not.toContain('--color-calendar-');
     expect(calendarSource).not.toContain('--color-calendar-');

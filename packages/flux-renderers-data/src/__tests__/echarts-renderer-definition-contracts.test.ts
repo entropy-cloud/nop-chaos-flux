@@ -2,7 +2,11 @@ import { resolveRendererEventContracts, resolveExplicitFieldRules } from '@nop-c
 import { describe, expect, it } from 'vitest';
 import { resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { dataRendererDefinitions, echartsRendererDefinition, registerDataRenderers } from '../index.js';
+import {
+  dataRendererDefinitions,
+  echartsRendererDefinition,
+  registerDataRenderers,
+} from '../index.js';
 import { validateEChartsSchema } from '../echarts-schema-validation.js';
 
 describe('echarts renderer definition contracts', () => {
@@ -34,23 +38,36 @@ describe('echarts renderer definition contracts', () => {
     ]) {
       expect(fieldKinds[key]).toBe('prop');
     }
-    // RM-4 (plan 606): the fields array now also carries the events prop
-    // CONTRACT entry (second declaration); classification reads the FIRST
-    // entry (find), which stays 'ignored' — asserted by the dedicated test
-    // below. fieldKinds reflects first-declaration semantics accordingly.
+    // M3 (plan 2026-11-27-mmr-m3 Phase 3): the events slot migrated from
+    // kind:'raw' (runtime props.schema read) to a prop with a verbatim
+    // compile-time capture hook — the compiled props channel carries the
+    // event map to the renderer (see the dedicated test below).
     expect(
-      resolveExplicitFieldRules(echartsRendererDefinition).find((field) => field.key === 'events')?.kind,
-    ).toBe('raw');
+      resolveExplicitFieldRules(echartsRendererDefinition).find((field) => field.key === 'events')
+        ?.kind,
+    ).toBe('prop');
     expect(fieldKinds.empty).toBe('region');
   });
 
-  it('keeps events as a raw field (former ignored) so arg templates survive to dispatch-time evaluation', () => {
-    // events 若声明为 prop，编译器会在渲染期深求值 args 模板，而 event 上下文
-    // 此时不存在（E5.1 e2e 实证的 console.error 风暴）。raw（原 ignored）+ 渲染器直读
-    // raw schema 使 `${event.*}` 在 dispatch 期求值（对齐 button onClick 语义）。
-    expect(resolveExplicitFieldRules(echartsRendererDefinition).find((f) => f.key === 'events')?.kind).toBe(
-      'raw',
+  it('captures events verbatim at compile time so arg templates survive to dispatch-time evaluation', () => {
+    // events 若走普通 prop 深求值，args 模板会在渲染期被求值，而 event 上下文
+    // 此时不存在（E5.1 e2e 实证的 console.error 风暴）。M3 裁定通道：definition 的
+    // `compile` 钩子在编译期 captureVerbatimValue 整图捕获（静态运行时值、按引用
+    // 返回），`${event.*}` 模板原样保留到 dispatch 期求值（对齐 button onClick 语义），
+    // 运行时经 props.props.events 读取、不再触碰 raw schema。
+    const rule = resolveExplicitFieldRules(echartsRendererDefinition).find(
+      (f) => f.key === 'events',
     );
+    expect(rule?.kind).toBe('prop');
+    expect(typeof rule?.compile).toBe('function');
+    const captured = rule?.compile?.(
+      { onClick: { action: 'showToast', args: { message: 'clicked: ${event.name}' } } },
+      {} as never,
+    ) as { kind?: string; value?: unknown };
+    expect(captured?.kind).toBe('static');
+    expect(captured?.value).toEqual({
+      onClick: { action: 'showToast', args: { message: 'clicked: ${event.name}' } },
+    });
   });
 
   it('publishes event contracts for the nine native echarts event keys', () => {
@@ -104,9 +121,7 @@ describe('echarts renderer definition contracts', () => {
       emit: (diagnostic: { code: string }) => {
         diagnostics.push(diagnostic);
       },
-    } as unknown as Parameters<
-      NonNullable<typeof echartsRendererDefinition.schemaValidator>
-    >[0];
+    } as unknown as Parameters<NonNullable<typeof echartsRendererDefinition.schemaValidator>>[0];
     validateEChartsSchema(context);
     expect(diagnostics.map((d) => d.code)).toContain('invalid-property-shape');
   });

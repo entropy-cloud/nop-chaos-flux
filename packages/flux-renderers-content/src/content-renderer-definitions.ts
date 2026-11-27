@@ -1,7 +1,6 @@
 import { defineRendererFamily } from '@nop-chaos/flux-core';
 import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { CardRenderer } from './card.js';
-import { CardsRenderer } from './cards-renderer.js';
 import { EmptyRenderer } from './empty.js';
 import { HtmlRenderer } from './html.js';
 import { ImageCompareRenderer } from './image-compare.js';
@@ -16,7 +15,6 @@ import { SpinnerRenderer } from './spinner.js';
 
 import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-import type { CardsSchema } from './schemas.js';
 import type { HtmlSchema } from './schemas.js';
 import type { MarkdownSchema } from './schemas.js';
 import type { JsonViewSchema } from './schemas.js';
@@ -29,6 +27,7 @@ import type { EmptySchema } from './schemas.js';
 import type { ProgressSchema } from './schemas.js';
 import type { SpinnerSchema } from './schemas.js';
 import type { SeparatorSchema } from './schemas.js';
+import { cardsRendererBinding } from './cards-renderer-definition.js';
 import { contentAuxRendererBindings } from './content-renderer-definitions-aux.js';
 
 const defineContentRenderer = defineRendererFamily({
@@ -552,110 +551,7 @@ export const contentRendererBindings: RendererBinding[] = [
     }),
     HtmlRenderer,
   ),
-  bindComponent(
-    defineContentRenderer({
-      unknownPropPolicy: 'closed',
-
-      type: 'cards',
-      displayName: 'Cards',
-      category: 'data',
-      slots: {
-        items: {
-          key: 'items',
-          kind: 'prop',
-          shape: { kind: 'array', item: { kind: 'unknown' } },
-          authoring: {
-            displayName: 'Items',
-            description:
-              'The single collection field: the array of records rendered through the card region.',
-            editorType: 'expression',
-          },
-        },
-        columns: {
-          key: 'columns',
-          kind: 'prop',
-          shape: { kind: 'unknown' },
-        },
-        selectionMode: {
-          key: 'selectionMode',
-          kind: 'prop',
-          shape: {
-            kind: 'union',
-            anyOf: [
-              { kind: 'literal', value: 'none' },
-              { kind: 'literal', value: 'single' },
-              { kind: 'literal', value: 'multiple' },
-            ],
-          },
-          authoring: {
-            displayName: 'Selection Mode',
-            description:
-              'Selection ownership is local controlled state. "none" disables selection, "single" is mutually exclusive, "multiple" accumulates.',
-            editorType: 'select',
-            defaultValue: 'none',
-          },
-        },
-        keyField: {
-          key: 'keyField',
-          kind: 'prop',
-          shape: { kind: 'string' },
-          authoring: {
-            displayName: 'Key Field',
-            description:
-              'Field used to derive a stable per-card key. Falls back to the card index when absent.',
-            editorType: 'expression',
-            defaultValue: 'id',
-          },
-        },
-        onItemClick: {
-          key: 'onItemClick',
-          kind: 'event',
-          payload: {
-            kind: 'object',
-            fields: {
-              item: { kind: 'unknown' },
-              index: { kind: 'number' },
-              key: { kind: 'string' },
-            },
-          },
-          authoring: {
-            displayName: 'On Item Click',
-            description:
-              'Dispatched when a card is clicked. Payload: { item, index, key }. The action scope is the per-card scope, so item/index are also reachable as scope values.',
-          },
-        },
-        onSelectionChange: {
-          key: 'onSelectionChange',
-          kind: 'event',
-          payload: {
-            kind: 'object',
-            fields: {
-              selectedKeys: { kind: 'array', item: { kind: 'string' } },
-              selectionMode: { kind: 'string' },
-            },
-          },
-          authoring: {
-            displayName: 'On Selection Change',
-            description:
-              'Dispatched when the local selection changes. Payload: { selectedKeys, selectionMode }.',
-          },
-        },
-        card: {
-          key: 'card',
-          kind: 'region',
-          params: ['item', 'index'],
-          isolate: false,
-        },
-        empty: {
-          key: 'empty',
-          kind: 'region',
-          regionKey: 'empty',
-          valueFallback: true,
-        },
-      } satisfies Record<SlotKey<CardsSchema>, Slot>,
-    }),
-    CardsRenderer,
-  ),
+  cardsRendererBinding,
   ...contentAuxRendererBindings,
 ];
 

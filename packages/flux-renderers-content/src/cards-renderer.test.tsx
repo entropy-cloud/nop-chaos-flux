@@ -266,16 +266,15 @@ describe('CardsRenderer (W2a — content package card collection)', () => {
     // there is no pagination logic). They must be removed from the contract surface.
     const renderer = readFileSync('src/cards-renderer.tsx', 'utf8');
     const schemas = readFileSync('src/schemas.ts', 'utf8');
-    const definitions = readFileSync('src/content-renderer-definitions.ts', 'utf8');
+    // M3 (plan 2026-11-27-mmr-m3 Phase 2): the cards definition lives in its
+    // own module (oversized-code-files split by responsibility).
+    const definitions = readFileSync('src/cards-renderer-definition.ts', 'utf8');
 
     const cardsSchemaBlock = schemas.slice(
       schemas.indexOf('export interface CardsSchema'),
       schemas.indexOf('export type AlertLevel'),
     );
-    const cardsDefinitionBlock = definitions.slice(
-      definitions.indexOf("type: 'cards'"),
-      definitions.indexOf("type: 'alert'"),
-    );
+    const cardsDefinitionBlock = definitions.slice(definitions.indexOf("type: 'cards'"));
 
     // Dead fields removed from the schema interface.
     expect(cardsSchemaBlock).not.toMatch(/selectionOwnership/);

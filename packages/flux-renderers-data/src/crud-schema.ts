@@ -339,6 +339,13 @@ export interface CrudStatusSummary {
   };
   filters?: Record<string, unknown>;
   visibleColumnNames?: string[];
+  /**
+   * M3 (plan 2026-11-27-mmr-m3 Phase 2): the reactive rows channel for the
+   * list/cards carrier — read by the list renderer's scope selector when the
+   * carrier template has no authored `items`. Undefined for table mode and
+   * consumers that do not opt into the channel.
+   */
+  rows?: unknown[];
 }
 
 export function normalizeCrudSchema(schema: CrudSchema): CrudSchema {

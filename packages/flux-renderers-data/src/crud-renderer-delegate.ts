@@ -14,18 +14,19 @@ import type { TableSchema } from './schemas.js';
  * (`CrudSchema` vs `TableSchema`), so a cast is unavoidable. Centralizing it here
  * keeps the unsafe surface to one audited location instead of scattered
  * `as unknown as` at each field. Only the genuinely cross-generic fields are cast;
- * `props`/`meta`/`helpers`/`schema` are assigned without any cast.
+ * `props`/`meta`/`helpers` are assigned without any cast. (M3 plan
+ * 2026-11-27-mmr-m3 Phase 3: the former `schema` passthrough member — and with
+ * it this function's `tableSchema` parameter — is gone with the deleted
+ * `RendererComponentProps.schema` contract member.)
  */
 export function delegateTableRendererProps(
   source: RendererComponentProps<CrudSchema>,
-  tableSchema: TableSchema,
   tableResolvedProps: RendererComponentProps<TableSchema>['props'],
   crudScope: ReturnType<typeof createReadonlyScopeBinding>,
 ): RendererComponentProps<TableSchema> {
   return {
     id: `${source.id}-table`,
     path: `${source.path}.table`,
-    schema: tableSchema,
     templateNode:
       source.templateNode as unknown as RendererComponentProps<TableSchema>['templateNode'],
     node: {

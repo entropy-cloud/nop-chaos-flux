@@ -137,18 +137,22 @@ export const buttonRenderer: RendererBinding = bindComponent(
 function PollingSource(props: RendererComponentProps<DataSourceSchema>) {
   const runtime = useRendererRuntime();
   const scope = useRenderScope();
+  // M3 (plan 2026-11-27-mmr-m3 Phase 3): the former `props.schema` read moved
+  // to the compiled artifact's canonical schema copy — this is a compile-input
+  // use (compileDataSource), the retained #1 family.
+  const authoredSchema = props.templateNode.schema;
 
   React.useEffect(() => {
     const registration = runtime.registerDataSource({
       id: props.id,
       scope,
-      compiledSource: compileDataSource(props.id, props.schema, expressionCompiler),
+      compiledSource: compileDataSource(props.id, authoredSchema, expressionCompiler),
     });
 
     return () => {
       registration.dispose();
     };
-  }, [props.id, props.schema, runtime, scope]);
+  }, [props.id, authoredSchema, runtime, scope]);
 
   return null;
 }

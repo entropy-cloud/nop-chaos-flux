@@ -131,7 +131,8 @@ export function createManagedSurfaceRuntime(
     store,
     open({ kind, surface, scope, surfaceId, options }) {
       const resolvedSurfaceId = surfaceId ?? createSurfaceId(scope, kind);
-      const ownerValidationPlan = options?.validationPlan ?? options?.ownerTemplateNode?.validationPlan;
+      const ownerValidationPlan =
+        options?.validationPlan ?? options?.ownerTemplateNode?.validationPlan;
       const validationOwner = input.createValidationOwner?.({
         id: `${resolvedSurfaceId}-validation`,
         parentScope: scope,
@@ -152,7 +153,16 @@ export function createManagedSurfaceRuntime(
         componentRegistry: options?.componentRegistry,
         ownerTemplateNode: options?.ownerTemplateNode,
         ownerNodeInstance: options?.ownerNodeInstance,
-        title: options?.title ?? (typeof surface.title === 'string' ? surface.title : (surface.title as RenderNodeInput | string | undefined) || undefined),
+        title:
+          options?.title ??
+          (typeof surface.title === 'string'
+            ? surface.title
+            : (surface.title as RenderNodeInput | string | undefined) || undefined),
+        // Body reaches RenderNodes as a raw schema input; the P14 identity
+        // cache (normalizedInputCompileCache) makes this channel compile-once
+        // per body object — the body leaf is reference-stable through
+        // evaluateActionArgs (M3 plan 2026-11-27-mmr-m3 Phase 1 discriminator,
+        // reopen compile delta = 0), so repeated dialog opens do not recompile.
         body: options?.body ?? (surface.body as RenderNodeInput | undefined),
         actions: options?.actions ?? (surface.actions as RenderNodeInput | undefined),
         meta: options?.meta,
@@ -211,20 +221,18 @@ export function createManagedSurfaceRuntime(
       // Declarative surfaces use function-based `entry.onClose` via use-surface-renderer.ts.
       // Fire-and-forget: close() stays sync; hook errors are warned, not thrown.
       if (closeNodes && ownerActionCtx) {
-        dispatchInOwner(
-          { ...removed, ownerActionCtx },
-          closeNodes,
-          { hookName: 'close' },
-        ).catch((err) => {
-          reportRuntimeHostIssue({
-            env: ownerActionCtx.runtime.env as RendererEnv,
-            level: 'warning',
-            message: 'Surface onClose hook failed',
-            error: err,
-            phase: 'action',
-            details: { surfaceId, hookName: 'close' },
-          });
-        });
+        dispatchInOwner({ ...removed, ownerActionCtx }, closeNodes, { hookName: 'close' }).catch(
+          (err) => {
+            reportRuntimeHostIssue({
+              env: ownerActionCtx.runtime.env as RendererEnv,
+              level: 'warning',
+              message: 'Surface onClose hook failed',
+              error: err,
+              phase: 'action',
+              details: { surfaceId, hookName: 'close' },
+            });
+          },
+        );
       }
     },
     closeTop() {
@@ -238,20 +246,18 @@ export function createManagedSurfaceRuntime(
       republishActiveStatuses();
 
       if (closeNodes && ownerActionCtx) {
-        dispatchInOwner(
-          { ...removed, ownerActionCtx },
-          closeNodes,
-          { hookName: 'close' },
-        ).catch((err) => {
-          reportRuntimeHostIssue({
-            env: ownerActionCtx.runtime.env as RendererEnv,
-            level: 'warning',
-            message: 'Surface onClose hook failed',
-            error: err,
-            phase: 'action',
-            details: { surfaceId: removed.id, hookName: 'close' },
-          });
-        });
+        dispatchInOwner({ ...removed, ownerActionCtx }, closeNodes, { hookName: 'close' }).catch(
+          (err) => {
+            reportRuntimeHostIssue({
+              env: ownerActionCtx.runtime.env as RendererEnv,
+              level: 'warning',
+              message: 'Surface onClose hook failed',
+              error: err,
+              phase: 'action',
+              details: { surfaceId: removed.id, hookName: 'close' },
+            });
+          },
+        );
       }
     },
     /**
@@ -263,7 +269,11 @@ export function createManagedSurfaceRuntime(
      * `{ ok: false, error }` — triggerHook never throws; callers should
      * inspect `result.ok` to diagnose hook failures.
      */
-    async triggerHook(entry: SurfaceEntry, hookName: 'submit:success' | 'submit:error' | 'close', payload: HookPayload) {
+    async triggerHook(
+      entry: SurfaceEntry,
+      hookName: 'submit:success' | 'submit:error' | 'close',
+      payload: HookPayload,
+    ) {
       let nodes: ActionSchema | ActionSchema[] | undefined;
       if (hookName === 'submit:success') nodes = entry.onSubmitSuccessNodes;
       else if (hookName === 'submit:error') nodes = entry.onSubmitErrorNodes;

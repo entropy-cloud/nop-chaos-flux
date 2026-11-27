@@ -189,7 +189,13 @@ export interface RendererComponentProps<
 > {
   id: string;
   path: SchemaPath;
-  schema: S;
+  // M3 (plan 2026-11-27-mmr-m3 Phase 3): the former `schema: S` member is
+  // deleted from the public contract — renderers consume the compiled channels
+  // (`props.props` for captured verbatim values, `templateNode` for compiled
+  // artifact handles). TemplateNode.schema stays as a compile-artifact-internal
+  // field; the former raw-schema convenience projection carried no legitimate
+  // consumer after the #7 migrations (echarts events / scada-editor-canvas
+  // verbatim capture).
   templateNode: TemplateNode<S>;
   node: NodeInstance<S>;
   props: Readonly<P>;

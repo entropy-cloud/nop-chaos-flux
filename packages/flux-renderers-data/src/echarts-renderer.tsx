@@ -88,10 +88,12 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
   const [chartInstance, setChartInstance] = useState<EChartsType | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
-  // events 读 raw schema（definition 中为 ignored 字段）：args 模板在 dispatch 期
-  // 结合 normalized event 求值，不经编译期深求值。
-  const eventsMap = isPlainObject(props.schema?.events) // raw-schema: retained(#7)
-    ? (props.schema.events as Record<string, unknown>) // raw-schema: retained(#7)
+  // events 经编译 props 通道（M3 plan 2026-11-27-mmr-m3 Phase 3）：definition 的
+  // `compile` 钩子在编译期 verbatim 捕获整张 event map（captureVerbatimValue），
+  // args 模板原样保留、dispatch 期结合 normalized event 求值——不经编译期深求值，
+  // 运行时不再读 raw schema。
+  const eventsMap = isPlainObject(props.props.events)
+    ? (props.props.events as Record<string, unknown>)
     : undefined;
 
   const option = props.props.option;
@@ -272,7 +274,16 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
     // `loading` joins the deps: the canvas container only mounts after loading
     // resolves, so an init attempt made while loading=true (container null)
     // must be retried once the spinner branch swaps to the canvas branch.
-  }, [optionIsObject, mapUnavailable, mapInfo, rendererMode, theme, initOptions, componentId, loading]);
+  }, [
+    optionIsObject,
+    mapUnavailable,
+    mapInfo,
+    rendererMode,
+    theme,
+    initOptions,
+    componentId,
+    loading,
+  ]);
 
   useEffect(() => {
     const instance = chartRef.current;

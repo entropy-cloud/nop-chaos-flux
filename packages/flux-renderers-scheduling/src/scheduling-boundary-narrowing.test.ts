@@ -5,17 +5,14 @@ import type {
   RendererRuntime,
   ScopeRef,
 } from '@nop-chaos/flux-core';
-import type {
-  GanttSchema,
-  KanbanSchema,
-  CalendarSchema,
-  BarcodeInputSchema,
-} from './schemas.js';
+import type { GanttSchema, KanbanSchema, CalendarSchema, BarcodeInputSchema } from './schemas.js';
 import type { SchedulingRendererSchema } from './scheduling-renderer-definitions.js';
 
 describe('Phase 1: RendererComponentProps cross-package generic narrowing', () => {
-  it('RendererComponentProps<GanttSchema> schema is GanttSchema', () => {
-    expectTypeOf<RendererComponentProps<GanttSchema>['schema']>().toEqualTypeOf<GanttSchema>();
+  it('RendererComponentProps<GanttSchema> templateNode.schema is GanttSchema (M3: schema props member deleted)', () => {
+    expectTypeOf<
+      RendererComponentProps<GanttSchema>['templateNode']['schema']
+    >().toEqualTypeOf<GanttSchema>();
   });
 
   it('RendererComponentProps<GanttSchema> templateNode carries GanttSchema generic', () => {
@@ -45,12 +42,15 @@ describe('Phase 1: RendererComponentProps cross-package generic narrowing', () =
   });
 
   it('RendererComponentProps<GanttSchema> regions is Readonly<Record<string, RenderRegionHandle>>', () => {
-    const check: Readonly<Record<string, unknown>> = {} as RendererComponentProps<GanttSchema>['regions'];
+    const check: Readonly<Record<string, unknown>> =
+      {} as RendererComponentProps<GanttSchema>['regions'];
     expectTypeOf(check).toMatchTypeOf<object>();
   });
 
-  it('RendererComponentProps<KanbanSchema> schema is KanbanSchema', () => {
-    expectTypeOf<RendererComponentProps<KanbanSchema>['schema']>().toEqualTypeOf<KanbanSchema>();
+  it('RendererComponentProps<KanbanSchema> templateNode.schema is KanbanSchema (M3: schema props member deleted)', () => {
+    expectTypeOf<
+      RendererComponentProps<KanbanSchema>['templateNode']['schema']
+    >().toEqualTypeOf<KanbanSchema>();
   });
 
   it('RendererComponentProps<KanbanSchema> props includes KanbanSchema fields', () => {
@@ -66,8 +66,10 @@ describe('Phase 1: RendererComponentProps cross-package generic narrowing', () =
     expectTypeOf<Props>().toHaveProperty('boardStatePath');
   });
 
-  it('RendererComponentProps<CalendarSchema> schema is CalendarSchema', () => {
-    expectTypeOf<RendererComponentProps<CalendarSchema>['schema']>().toEqualTypeOf<CalendarSchema>();
+  it('RendererComponentProps<CalendarSchema> templateNode.schema is CalendarSchema (M3: schema props member deleted)', () => {
+    expectTypeOf<
+      RendererComponentProps<CalendarSchema>['templateNode']['schema']
+    >().toEqualTypeOf<CalendarSchema>();
   });
 
   it('RendererComponentProps<CalendarSchema> props includes CalendarSchema fields', () => {
@@ -83,8 +85,10 @@ describe('Phase 1: RendererComponentProps cross-package generic narrowing', () =
     expectTypeOf<Props>().toHaveProperty('viewOwnership');
   });
 
-  it('RendererComponentProps<BarcodeInputSchema> schema is BarcodeInputSchema', () => {
-    expectTypeOf<RendererComponentProps<BarcodeInputSchema>['schema']>().toEqualTypeOf<BarcodeInputSchema>();
+  it('RendererComponentProps<BarcodeInputSchema> templateNode.schema is BarcodeInputSchema (M3: schema props member deleted)', () => {
+    expectTypeOf<
+      RendererComponentProps<BarcodeInputSchema>['templateNode']['schema']
+    >().toEqualTypeOf<BarcodeInputSchema>();
   });
 
   it('RendererComponentProps<BarcodeInputSchema> props includes BarcodeInputSchema fields', () => {

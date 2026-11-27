@@ -32,12 +32,12 @@ export function useNodeDebugData(
     const debugEntryId = nextDebugEntryId++;
 
     const schema = nodeInstance.templateNode.schema as Record<string, unknown>; // raw-schema: retained(#6)
+    // M3 (plan 2026-11-27-mmr-m3 Phase 3): the former `schema.name` fallback in
+    // the fieldName chain is deleted — the resolved-props channel is the only
+    // source (`resolvedPropsValue.name`); when absent the chain terminates at
+    // `undefined` (sourceHints stay honest instead of reading the raw tree).
     const fieldName =
-      typeof resolvedPropsValue.name === 'string'
-        ? resolvedPropsValue.name
-        : typeof schema.name === 'string'
-          ? schema.name
-          : undefined;
+      typeof resolvedPropsValue.name === 'string' ? resolvedPropsValue.name : undefined;
 
     const publish = () => {
       if (!activeComponentRegistry.debugEnabled) {

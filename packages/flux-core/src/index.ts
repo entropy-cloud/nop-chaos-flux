@@ -83,6 +83,7 @@ export {
   reportImportFailure,
 } from './utils/import-failure.js';
 export { createLazyLibLoader } from './utils/lazy-lib.js';
+export { captureVerbatimValue } from './utils/verbatim-capture.js';
 export type { LazyLibLoader } from './utils/lazy-lib.js';
 export { reportRuntimeHostIssue } from './utils/runtime-host-reporting.js';
 export {

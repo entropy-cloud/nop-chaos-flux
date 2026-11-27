@@ -4,8 +4,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { FieldError, FieldHelpText, FieldLabel } from '../renderers/shared/index.js';
 import { FieldsetRenderer } from '../renderers/fieldset.js';
-import type { FieldsetSchema } from '../renderers/fieldset.js';
-import { formRendererDefinition, formRendererDefinitions, registerFormRenderers } from '../index.js';
+import {
+  formRendererDefinition,
+  formRendererDefinitions,
+  registerFormRenderers,
+} from '../index.js';
 
 describe('form package exports', () => {
   it('re-exports form definitions and registers them', () => {
@@ -17,7 +20,6 @@ describe('form package exports', () => {
     expect(registry.get('form')?.type).toBe('form');
     expect(registry.get('fieldset')?.type).toBe('fieldset');
   });
-
 });
 
 describe('shared renderer primitives direct branches', () => {
@@ -40,12 +42,11 @@ describe('FieldsetRenderer', () => {
         id="fieldset-1"
         path="$.body[0]"
         props={{ title: 'Advanced', collapsible: true, collapsed: true, bodyClassName: 'body-x' }}
-        schema={{ type: 'fieldset' } as FieldsetSchema}
         meta={{ className: 'outer-x', cid: '1' } as any}
         events={{}}
         helpers={{} as any}
         regions={{}}
-        templateNode={{} as any}
+        templateNode={{ schema: { type: 'fieldset' } } as any}
         node={{} as any}
         reactions={{}}
       />,
@@ -72,12 +73,11 @@ describe('FieldsetRenderer', () => {
         id="fieldset-2"
         path="$.body[1]"
         props={{ title: 'Static', collapsible: false }}
-        schema={{ type: 'fieldset' } as FieldsetSchema}
         meta={{} as any}
         events={{}}
         helpers={{} as any}
         regions={{ body: null as any }}
-        templateNode={{} as any}
+        templateNode={{ schema: { type: 'fieldset' } } as any}
         node={{} as any}
         reactions={{}}
       />,

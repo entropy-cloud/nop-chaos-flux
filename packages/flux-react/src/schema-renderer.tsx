@@ -468,7 +468,6 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       const prepareSchemaInput = props.schema; // raw-schema: retained(#12)
       void prepare(prepareSchemaInput, {
         // raw-schema: retained(#12)
-        // raw-schema: retained(#12)
         schemaUrl: props.schemaUrl,
         signal,
       })
