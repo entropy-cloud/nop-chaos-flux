@@ -2,10 +2,13 @@ import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-// E4 DOM 断言门禁（plan docs/plans/2026-11-24-e4-playwright-exit-console-v2-plan.md Phase 2）：
+// E4 DOM 断言门禁（plan docs/plans/2026-11-24-e4-playwright-exit-console-v2-plan.md Phase 2；
+// E5 T4 Phase 3 终态裁定 2026-11-28，用户裁决 B）：
 // tests/e2e/flux/*.flux-spec.ts 中白名单类目 DOM 断言/通道 site 只减不增。
-// 白名单类目（迁移 handbook §4 / E5 T4 衔接）：visual 截图、axe、真输入、跨 tab、
-// ft.evaluate（债务面，独立计数——清零归 E5）。超基线即红；减少允许（E5 只减走向）。
+// 白名单类目（迁移 handbook §4 终态）：visual 截图、axe、真输入、跨 tab、
+// ft.evaluate（永久白名单通道——Waves 1–13 逐 site 实测裁定：探针面/计时/计算样式/
+// 焦点走查/第三方内部无内核语义等价物，保留为永久通道而非待清零债务）。
+// 超基线即红；减少允许（只减走向）。
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const rootDir = path.join(__dirname, '..');

@@ -37,10 +37,12 @@
 6. **语义降级登记**：确需降级/适应处写 `TODO(migrate-debt)`，收口时全量计数（统一口径入 §5.5 记账）。
 7. **断言强度不降级**：每 spec ≥1 升级点（kernel 门 / stability 门 / skip 转硬断言 / delta 强于 atLeast）。
 
-## 4. 白名单与债务
+## 4. 白名单终态（E5 T4 Phase 3 终态裁定，2026-11-28）
 
-- DOM 白名单例外类目：视觉截图 / axe / 真实输入 / 跨 tab 编排（E4 起由 `check:e2e-dom-assertion-gate` 按基线 `scripts/baselines/e2e-dom-assertion-baseline.json` 只减不增，已入 `pnpm check` 链；E5 T4 语义清零收敛）。
-- evaluate 债务：`grep -rn "TODO(migrate-debt)" tests/e2e/flux`（361 @2026-11-25，批次 14 收口口径）。
+- **终态无 DOM 判断（限定口径）**：`ft.expect`（含 `ft.expect.cid(...)` 语义面）是内核语义断言的唯一入口；到达/可见门已全量走 `ft.expect.cid('<testid>').visible()` 语义重试（repo 实测 185 处语义门调用 @2026-11-28）。
+- **永久白名单通道**（Waves 1–13 逐 site 实测裁定，非待清零债务）：① 视觉截图（`ft.screenshot` hash 断言）；② axe（`ft.axe`）；③ 真实输入句柄（locator/`ft.getByTestId` 的 click/fill/hover/keyboard 通道——句柄面按 Wave 8 门/句柄二分规则保留）；④ 跨 tab 编排；⑤ `ft.evaluate` 探针面（计时/计算样式/焦点走查/第三方内部/剪贴板等无内核语义等价物）；⑥ 条件挂载 dialog/drawer 与 scenario/lab/designer shell（data-cid 覆盖实测 0 或条件态不可达——内核语义锚扩展已登记为 deferred kernel plan，落地前诚实留白）；⑦ `.first()` 重复 testid 门与复合 selector 后代链（裸 cid 化属断言强度降级，不转）。
+- **门禁终态**：`check:e2e-dom-assertion-gate` 五类目基线（visual 19/axe 5/realInput 684/crossTab 0/evaluate 1734）只减不增，永久生效。
+- **历史债务口径**：`TODO(migrate-debt)` 计数 361（2026-11-25 批次 14 收口值）随终态裁定转为在册白名单证据，不再作为清零目标；新增长预算/降级仍须逐 site 登记。
 - Node 侧不可浏览器内等价面 → vitest harness 承接（flux-bundle 构建/服务、xlang mock server 控制面——批次 9 Failure Path 与 Wave 11 裁决的 E4 落地）。
 - `tests/e2e/__fixtures__/`（axe/adjacency 基线 JSON）**保留**——flux spec 直接模块导入，非 Playwright 生态残留；其余旧资产（fixtures.ts/helpers/select-helpers/component-lab/exploratory/\_debug-lab.mjs/xlang-debug-mock-server.mjs）已随 E4 Phase 2 删除，mock server 迁至 `scripts/__tests__/fixtures/`。
 

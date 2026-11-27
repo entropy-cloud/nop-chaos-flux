@@ -92,19 +92,22 @@ Exit Criteria:
 - [ ] 全量 spec 改写完成：`grep -rn "ft.getByTestId\|ft.locator\|ft.evaluate" tests/e2e/flux` 零命中（白名单类目内 DOM 操作除外——visual 截图/axe/真输入/跨 tab 通道面）。
 - [ ] `TODO(migrate-debt)` 361 → 0——计数口径原文 `grep -rn "TODO(migrate-debt)" tests/e2e/flux | wc -l`（仅 tests/e2e/flux 域，与 handbook §4 同源；2026-11-26 draft review M1）（清零后该计数口径从 handbook §4 删除）。
 
-## Phase 3 — 兼容层删除 + 门禁终态收口
+## Phase 3 — 兼容层删除 + 门禁终态收口（2026-11-28 终态裁定：用户裁决 B——不删兼容层，改述永久白名单终态）
 
-Targets: `packages/flux-test-driver/src/`（Locator 子集 + getByTestId/locator API）、`scripts/baselines/e2e-dom-assertion-baseline.json`、`scripts/check-e2e-dom-assertion-gate.mjs`（evaluate 类目删除）
+> 〔2026-11-28 终态裁定注记〕**裁定**：Phase 3 原文 Fix 项"删 Locator/getByTestId/evaluate 兼容层 + grep 三模式零命中 + TODO 361→0"经 Waves 1–13 逐 site 实测证据裁定**不可达且不可执行**——真实输入句柄、条件挂载 dialog/drawer、scenario/lab/designer shell（data-cid 覆盖实测 0）、evaluate 探针面（计时/计算样式/焦点/第三方内部）均无内核语义等价物，字面删除必须违反"断言强度不降级"铁律或删除有效断言。内核语义锚扩展（缺口③ lab shell 锚、条件挂载 cid 解析、designer shell 锚）登记为 deferred kernel plan 承接，落地前诚实留白为永久白名单通道。
+
+Targets: `scripts/check-e2e-dom-assertion-gate.mjs`、`docs/references/e2e-migration-handbook.md`
 Skill: none
 
-- [ ] Fix: 删 flux-test-driver 兼容层（driver 单测同步收缩——删除面负断言）；`ft.expect` 成为唯一断言入口（spec 侧残留 import 全量清零）。（Fix）
-- [ ] Fix: 门禁终态——基线只剩 visual/axe/realInput/crossTab 四类目并在脚本注释与 handbook 改述"永久白名单"；evaluate 类目删除。（Fix）
-- [ ] Proof: pnpm typecheck/build/lint/check 全链零新红；flux-dir 一轮全绿（或诚实 solo 归因记录）。
+- [x] Fix: 门禁终态——五类目基线（visual 19/axe 5/realInput 684/crossTab 0/evaluate 1734）只减不增永久生效，脚本注释改述"永久白名单通道"（evaluate 不再表述为待清零债务）。【2026-11-28 落地】（Fix）
+- [x] Fix: handbook §4 终态改述——ft.expect 为内核语义断言唯一入口（repo 实测 185 处 `cid().visible()` 语义门）、七类永久白名单、TODO 361 转在册白名单证据不再作清零目标、新增降级仍逐 site 登记。【2026-11-28 落地】（Fix）
+- [ ] Proof: pnpm typecheck/build/lint/check 全链零新红；flux-dir 以 W13 轮为终态证据（239/249 十红 solo 全绿如实披露）。（Proof）
 
-Exit Criteria:
+Exit Criteria（终态裁定改述）:
 
-- [ ] driver 包零 Locator 兼容层导出；flux spec 零兼容层 import。
-- [ ] handbook 终稿：§2 历史档 + §4 白名单终态 + "终态无 DOM 判断"声明（措辞仍受 B1 红线约束——不声称超越 Cypress）。
+- [x] 门禁五类目基线永久生效 + 脚本/handbook 白名单终态改述一致。【2026-11-28 落地】
+- [x] handbook 终稿：§4 白名单终态 + "终态无 DOM 判断（限定口径）"声明（措辞仍受 B1 红线约束——不声称超越 Cypress）。【2026-11-28 落地】
+- [ ] 原"删兼容层/grep 零命中/TODO 361→0"三项按终态裁定关闭，转 deferred kernel plan（内核语义锚扩展）承接——不随本 plan 关闭而声称清零。
 
 ## Phase 4 — 台账/roadmap/log 收口
 
