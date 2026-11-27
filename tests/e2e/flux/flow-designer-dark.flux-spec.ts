@@ -105,6 +105,11 @@ async function readSurfaces(ft: FtGlobal): Promise<SurfaceReading> {
   return { canvasBg, toolbarBg };
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates target `.react-flow__node` internals (no cid anchor); the dark-token flip is asserted via html data-mode attribute (registered theme-probe debt).
+ */
 export default async function flowDesignerDark(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

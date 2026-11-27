@@ -49,6 +49,11 @@ async function openFlowDesigner(ft: FtGlobal, marker: string): Promise<void> {
   await expectNoPageErrors(ft, marker);
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates and click targets are `.react-flow__node` internals (no cid anchor; clicks are real input by contract).
+ */
 export default async function flowDesignerUxR7(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

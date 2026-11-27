@@ -80,6 +80,11 @@ async function slowUserCount(ft: FtGlobal): Promise<number> {
   return evalNumber(ft, `document.querySelectorAll('[data-testid="cov-chat-slow"] [data-slot="ai-bubble"][data-role="user"]').length`);
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are `[data-testid]`-joined data-slot descendant handles and toHaveCount flips (converting the bare root alone would weaken the compound gate) — no kernel semantic equivalent.
+ */
 export default async function aiChatStatesSpec(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await gotoRoute(ft, '/#/ai-coverage');

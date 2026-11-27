@@ -82,6 +82,11 @@ async function findParagraphHtml(ft: FtGlobal, needle: string): Promise<string |
   return (result as string | null) ?? null;
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. all gates/handles are `[data-slot="ai-*"]` family handles plus markdown descendant reads (no cid anchor).
+ */
 export default async function aiWidgetsFixture(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

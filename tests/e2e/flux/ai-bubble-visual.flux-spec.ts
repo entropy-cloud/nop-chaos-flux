@@ -120,6 +120,11 @@ async function countOf(ft: FtGlobal, selector: string): Promise<number> {
   return typeof value === 'number' ? value : Number(value);
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are `[data-slot="ai-*"]` family handles and visual hash/screenshot channels (whitelist class) — no bare-testid root.
+ */
 export default async function aiBubbleVisualSpec(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await gotoRoute(ft, '/#/ai-widgets');

@@ -58,6 +58,11 @@ async function pollSplitterValue(
   );
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gates are heading-role and `[data-slot="gantt-bar"]` handles consumed by splitter/scroll probes (no bare-testid root; no kernel semantic equivalent).
+ */
 export default async function ganttSplitterScroll(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: mouse drag on the splitter widens the grid panel
   await openGantt(ft);

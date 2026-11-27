@@ -103,6 +103,11 @@ function assertIconWidth(probe: IconProbe, pixels: number, label: string): void 
   }
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. the three bare-testid arrival roots (`text-visual-copyable-target`/`text-visual-maxline-*`) are NOT cid-resolvable — live probe 2026-11-27 shows the elements carry no data-cid (page cid coverage zero on this demo); converting would fail kernel resolution (Wave 3 rollback precedent), so they stay locator-based with clipboard/line-clamp registered probe debt. Phase 3 terminal adjudication.
+ */
 export default async function textIconVisualFields(ft: FtGlobal): Promise<{ cases: number }> {
   // ── Case 1: text copyable renders a copy button and clicking it copies text content ──
   {

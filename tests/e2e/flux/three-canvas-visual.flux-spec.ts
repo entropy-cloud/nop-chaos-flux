@@ -175,6 +175,11 @@ async function testAiGenerate(ft: FtGlobal): Promise<void> {
   await expectNoPageErrors(ft, 'three-canvas-visual:ai');
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. the `three-demo-canvas` arrival root is NOT cid-resolvable — live probe 2026-11-27 shows zero data-cid coverage on the three-canvas-demo page (Wave 3 three-industrial-demo rollback same kernel gap); the scene-state poll and geometry reads are registered probe debt. Phase 3 terminal adjudication.
+ */
 export default async function threeCanvasVisual(ft: FtGlobal): Promise<{ cases: number }> {
   await testHeightProp(ft);
   await testHover(ft);

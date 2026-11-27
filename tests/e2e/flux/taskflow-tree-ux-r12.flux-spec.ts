@@ -54,6 +54,11 @@ async function readNodeLabels(ft: FtGlobal): Promise<string[]> {
   )) as string[];
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are designer tab/menu data-slot handles and `.react-flow__node` internals (no cid anchor).
+ */
 export default async function taskflowTreeUxR12(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: tft1-insert-label — newly inserted tree nodes render a
   // type-derived label (not a generic CC fallback)

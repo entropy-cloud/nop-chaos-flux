@@ -68,6 +68,11 @@ async function openTreeDesigner(ft: FtGlobal, example: string, clickExampleTab =
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates target react-flow internals and designer add-menu data-slot handles (`[aria-label]` menu items, node `[data-id]` drag targets — no cid anchor); the drag is real-input by contract.
+ */
 export default async function flowDesignerSlotDrag(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

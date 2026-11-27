@@ -84,6 +84,11 @@ async function expectCardsBetweenWelcomeAndPrompts(ft: FtGlobal): Promise<void> 
   }
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. all gates/handles are `[data-slot="ai-*"]` family handles (no cid anchor on the widget family) plus real-input sends.
+ */
 export default async function aiWidgetsShowcase(ft: FtGlobal): Promise<{ cases: number }> {
   // Case (a): first screen shows >= 8 visible widgets (whitelist count)
   await openWidgetsPage(ft);

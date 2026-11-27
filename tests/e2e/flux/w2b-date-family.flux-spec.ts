@@ -38,6 +38,11 @@ async function openInputDatePopover(ft: FtGlobal, fieldTestId: string): Promise<
   await ft.expectWeb(ft.locator('[data-testid="date-popover"]')).toBeVisible({ timeoutMs: 10_000 });
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. all report roots are consumed by toHaveText/toContainText content assertions (no semantic equivalent) and field handles drive real-input clicks; the arrival gate is a heading-role lookup.
+ */
 export default async function w2bDateFamily(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

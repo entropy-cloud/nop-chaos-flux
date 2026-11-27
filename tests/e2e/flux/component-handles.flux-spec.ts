@@ -63,6 +63,11 @@ async function pollUntil(
   throw new Error(`${message} (timeout after ${timeoutMs}ms)`);
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gate is heading-role; the spec body is aria-label/activeElement probes and real-input interactions.
+ */
 export default async function componentHandles(ft: FtGlobal): Promise<{ cases: number }> {
   await openComponentHandlesDemo(ft);
 

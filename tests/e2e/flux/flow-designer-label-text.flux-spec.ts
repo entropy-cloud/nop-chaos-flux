@@ -70,6 +70,11 @@ const titleSubtitleProbe = (testId: string, dataId: string): string => `(functio
   };
 })()`;
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates and text reads target `.react-flow`/`.react-flow__node` internals (no cid anchor).
+ */
 export default async function flowDesignerLabelText(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

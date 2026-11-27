@@ -82,6 +82,11 @@ async function openDialog(ft: FtGlobal): Promise<void> {
   await ft.expectWeb(ft.locator('body')).toContainText(DIALOG_TITLE, { timeoutMs: 5_000 });
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. arrival gate is heading-role; `insert-expression` and tab handles drive real-input clicks; the placeholder locator targets a live form input.
+ */
 export default async function wordEditorTemplateExpr(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await openWordEditor(ft);

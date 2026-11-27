@@ -80,6 +80,11 @@ function edgeIntegrityProbe(): string {
   })()`;
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates target `.react-flow` internals and `[data-slot="designer-node-body"]` handles (no bare-testid root); node counts are count reads.
+ */
 export default async function flowDesignerTreeMode(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

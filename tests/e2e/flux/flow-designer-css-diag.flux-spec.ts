@@ -172,6 +172,11 @@ interface Box {
   rectW?: number;
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. every gate/consumed handle is a `.react-flow__node`/canvas internal (registered kernel gap — no cid anchor on react-flow internals).
+ */
 export default async function flowDesignerCssDiag(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

@@ -42,6 +42,11 @@ const MEASURE_GRID_JS = `
   })()
 `;
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are `[data-slot="gantt-grid"]` count flips and `[data-bar-type]` count reads — data-slot handles with no kernel semantic equivalent.
+ */
 export default async function ganttGt3Scroll(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: grid has no horizontal overflow at full and narrow pane width
   await ft.setViewportSize(1440, 900);

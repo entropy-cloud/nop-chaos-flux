@@ -97,6 +97,11 @@ async function minimapBox(ft: FtGlobal): Promise<{ x: number; y: number; width: 
   return box;
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates and geometry reads target `.react-flow`/`.react-flow__node`/`.react-flow__minimap` internals (no cid anchor) and the pan checks are coordinate probes.
+ */
 export default async function flowDesignerMinimapPan(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

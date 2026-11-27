@@ -168,6 +168,11 @@ async function measureDragFps(
   return { best: Math.max(...samples), samples, allSamplesHadFrames };
 }
 
+
+/**
+ * E5 T4 Wave 6 semantic rewrite adjudication: zero converted sites in this
+ * spec. the canvas gate is `[data-slot="scada-editor-canvas"]` + data-status/data-cid attribute contract reads (already kernel-handle based); perf timing is a registered probe.
+ */
 export default async function scadaEditorPerf(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 
