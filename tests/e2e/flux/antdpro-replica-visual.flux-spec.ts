@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Ant Design Pro 复刻页初屏结构测试（plan 2026-08-29-1240-1 P2a）。
  *
@@ -23,7 +34,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Upgrade points: kernel white-box expectNoPageErrors per case; token /
  * computed-style reads keep exact-value assertions (#1677ff / 8px /
  * tabular-nums semantics via rgb channel match).
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the antdpro-list-new / query-keyword / basic-title-input / basic-reset / basic-submit / grouped-submit / detail-approve-group / approve-approve / approve-reject / result-icon-wrap / result-primary / result-secondary / detail-basic-back / detail-basic-print arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 12-30 per page (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the op-view/op-delete and query-status/query-channel .first() gates (repeated testids — downgrade), the antdpro-list-crud compound chain, the form-dialog / dialog-* conditional-mount gates (probe at-rest not found — honest leave), and the ux-visual screenshot face stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,7 +76,7 @@ export default async function antdproReplicaVisual(ft: FtGlobal): Promise<{ case
   {
     await ft.expectWeb(ft.getByTestId('antdpro-breadcrumb')).toContainText('订单管理');
     await ft.expectWeb(ft.getByTestId('antdpro-page-title')).toContainText('订单列表');
-    await ft.expectWeb(ft.getByTestId('antdpro-list-new')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-list-new', 10000);
     // plan 551 (3b5445ea2) removed the dead batch-export button (no onClick —
     // dead-control precedent 550); only 新建 + 刷新 remain in the extra group.
     {
@@ -68,7 +84,7 @@ export default async function antdproReplicaVisual(ft: FtGlobal): Promise<{ case
       if (exportBtns !== 0) throw new Error(`dead batch-export button must stay removed, got ${exportBtns}`);
     }
 
-    await ft.expectWeb(ft.getByTestId('antdpro-query-keyword')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-query-keyword', 10000);
     await ft.expectWeb(ft.getByTestId('antdpro-query-status').first()).toBeVisible();
     await ft.expectWeb(ft.getByTestId('antdpro-query-channel').first()).toBeVisible();
     await ft.expectWeb(ft.getByTestId('antdpro-list-crud').locator('[data-slot="crud-query-collapse"]')).toBeVisible();
@@ -106,15 +122,15 @@ export default async function antdproReplicaVisual(ft: FtGlobal): Promise<{ case
   await openPage(ft, 'antdpro-form-basic', 'AntD Pro 基础表单');
   {
     await ft.expectWeb(ft.getByTestId('antdpro-form-basic-title')).toContainText('新建任务');
-    await ft.expectWeb(ft.getByTestId('antdpro-basic-title-input')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-basic-title-input', 10000);
     const form = ft.getByTestId('antdpro-basic-form');
     await ft.expectWeb(form).toBeVisible();
     await ft.expectWeb(form).toContainText('任务名称');
     await ft.expectWeb(form).toContainText('执行时间段');
     await ft.expectWeb(form).toContainText('目标描述');
 
-    await ft.expectWeb(ft.getByTestId('antdpro-basic-reset')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('antdpro-basic-submit')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-basic-reset', 10000);
+    await waitSemanticallyVisible(ft, 'antdpro-basic-submit', 10000);
     {
       const bg = await styleOfSelector(ft, '[data-testid="antdpro-basic-submit"]', 'backgroundColor');
       if (!/22, 119, 255/.test(bg)) throw new Error(`submit button should render the adp primary rgb channel, got ${bg}`);
@@ -139,7 +155,7 @@ export default async function antdproReplicaVisual(ft: FtGlobal): Promise<{ case
 
     await ft.expectWeb(ft.getByTestId('antdpro-grouped-card-desc-title')).toContainText('任务描述');
     await ft.expectWeb(ft.getByTestId('antdpro-grouped-card-owner-title')).toContainText('责任信息');
-    await ft.expectWeb(ft.getByTestId('antdpro-grouped-submit')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-grouped-submit', 10000);
 
     await shoot(ft, '03-form-grouped');
     await expectNoPageErrors(ft, 'antdpro-visual:03-form-grouped');
@@ -185,8 +201,8 @@ export default async function antdproReplicaVisual(ft: FtGlobal): Promise<{ case
   await openPage(ft, 'antdpro-detail-basic', 'AntD Pro 基础详情');
   {
     await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-title')).toContainText('订单详情');
-    await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-back')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-print')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-detail-basic-back', 10000);
+    await waitSemanticallyVisible(ft, 'antdpro-detail-basic-print', 10000);
 
     await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-group-basic')).toContainText('基本信息');
     await ft.expectWeb(ft.getByTestId('antdpro-detail-basic-group-customer')).toContainText('客户信息');
@@ -221,9 +237,9 @@ export default async function antdproReplicaVisual(ft: FtGlobal): Promise<{ case
     await ft.expectWeb(ft.getByTestId('antdpro-detail-advanced-order-no')).toContainText('SO2026080100');
     await ft.expectWeb(ft.getByTestId('antdpro-detail-advanced-approver')).toContainText('周砚秋');
 
-    await ft.expectWeb(ft.getByTestId('antdpro-detail-approve-group')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('antdpro-approve-approve')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('antdpro-approve-reject')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-detail-approve-group', 10000);
+    await waitSemanticallyVisible(ft, 'antdpro-approve-approve', 10000);
+    await waitSemanticallyVisible(ft, 'antdpro-approve-reject', 10000);
 
     await shoot(ft, '07-detail-advanced');
     await expectNoPageErrors(ft, 'antdpro-visual:07-detail-advanced');
@@ -259,12 +275,12 @@ export default async function antdproReplicaVisual(ft: FtGlobal): Promise<{ case
   // ══ Case 09: result — success graphic + description + action group ══
   await openPage(ft, 'antdpro-result', 'AntD Pro 提交结果页');
   {
-    await ft.expectWeb(ft.getByTestId('antdpro-result-icon-wrap')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-result-icon-wrap', 10000);
     await ft.expectWeb(ft.getByTestId('antdpro-result-success-title')).toContainText('订单提交成功');
     await ft.expectWeb(ft.getByTestId('antdpro-result-description')).toContainText('SO2026080136');
 
-    await ft.expectWeb(ft.getByTestId('antdpro-result-primary')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('antdpro-result-secondary')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'antdpro-result-primary', 10000);
+    await waitSemanticallyVisible(ft, 'antdpro-result-secondary', 10000);
     {
       const bg = await styleOfSelector(ft, '[data-testid="antdpro-result-primary"]', 'backgroundColor');
       if (!/22, 119, 255/.test(bg)) throw new Error(`result primary should render the adp primary rgb channel, got ${bg}`);

@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * 金融数据面板复刻页初屏结构测试（plan 2026-08-30-0953-2 P7a）。
  *
@@ -20,7 +31,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Upgrade points: kernel white-box expectNoPageErrors per case; pill ladder
  * proof keeps the two-pairs-different-color semantics (set size >= 4) plus
  * the non-transparent first pill.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the stripe-daterange-lastmonth / export-trigger / chip-status-remove / chip-amount-remove / sort-amount / sort-date / density-compact / density-default / density-relaxed / kpi-row / chip-status arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 56-120 (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the search/export/widget dialogs and payment-drawer conditional-mount gates (probe at-rest not found — honest leave), the cell .first() chains, and the ux-visual screenshot face stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -70,23 +86,23 @@ export default async function stripeReplicaVisual(ft: FtGlobal): Promise<{ cases
     await ft.expectWeb(ft.getByTestId('stripe-nav-note')).toContainText('零动作');
 
     await ft.expectWeb(ft.getByTestId('stripe-page-title')).toContainText('交易');
-    await ft.expectWeb(ft.getByTestId('stripe-daterange-lastmonth')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'stripe-daterange-lastmonth', 10000);
     await ft.expectWeb(ft.getByTestId('stripe-daterange-lastmonth')).toContainText('上月');
     await ft.expectWeb(ft.getByTestId('stripe-daterange-custom')).toContainText('自定义');
     await ft.expectWeb(ft.getByTestId('stripe-search')).toContainText('搜索');
-    await ft.expectWeb(ft.getByTestId('stripe-export-trigger')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'stripe-export-trigger', 10000);
 
     await ft.expectWeb(ft.getByTestId('stripe-chip-status')).toContainText('已成功');
     await ft.expectWeb(ft.getByTestId('stripe-chip-amount')).toContainText('金额');
-    await ft.expectWeb(ft.getByTestId('stripe-chip-status-remove')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('stripe-chip-amount-remove')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'stripe-chip-status-remove', 10000);
+    await waitSemanticallyVisible(ft, 'stripe-chip-amount-remove', 10000);
     await ft.expectWeb(ft.getByTestId('stripe-filter-button')).toContainText('筛选');
 
     for (const head of ['金额', '日期', '状态', '客户', '支付方式', '风险']) {
       await ft.expectWeb(ft.getByTestId('stripe-table')).toContainText(head);
     }
-    await ft.expectWeb(ft.getByTestId('stripe-sort-amount')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('stripe-sort-date')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'stripe-sort-amount', 10000);
+    await waitSemanticallyVisible(ft, 'stripe-sort-date', 10000);
     await ft.expectWeb(ft.getByTestId('stripe-sort-note')).toContainText('I4');
 
     const amounts = ft.getByTestId('stripe-cell-amount');
@@ -129,9 +145,9 @@ export default async function stripeReplicaVisual(ft: FtGlobal): Promise<{ cases
     }
 
     await ft.expectWeb(ft.getByTestId('stripe-no-batch-note')).toContainText('无批量');
-    await ft.expectWeb(ft.getByTestId('stripe-density-compact')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('stripe-density-default')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('stripe-density-relaxed')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'stripe-density-compact', 10000);
+    await waitSemanticallyVisible(ft, 'stripe-density-default', 10000);
+    await waitSemanticallyVisible(ft, 'stripe-density-relaxed', 10000);
 
     {
       const replicaText = await ft.getByTestId('stripe-payments-page').text();
@@ -209,7 +225,7 @@ export default async function stripeReplicaVisual(ft: FtGlobal): Promise<{ cases
   // + density ladder measured ══
   await openPage(ft, 'stripe-payments', '金融数据面板 · 支付流水');
   {
-    await ft.expectWeb(ft.getByTestId('stripe-kpi-row')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'stripe-kpi-row', 10000);
     await ft.expectWeb(ft.getByTestId('stripe-kpi-netvolume-value')).toHaveText('CN¥486,210.75');
     await ft.expectWeb(ft.getByTestId('stripe-kpi-netvolume-delta')).toContainText('+12.4%');
     await ft.expectWeb(ft.getByTestId('stripe-kpi-charges-value')).toHaveText('1,286');
@@ -261,7 +277,7 @@ export default async function stripeReplicaVisual(ft: FtGlobal): Promise<{ cases
   // widget → drawer, list zero regression ══
   await openPage(ft, 'stripe-payments', '金融数据面板 · 支付流水');
   {
-    await ft.expectWeb(ft.getByTestId('stripe-chip-status')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'stripe-chip-status', 10000);
     await ft.getByTestId('stripe-chip-status-remove').click();
     await ft.getByTestId('stripe-daterange-lastmonth').click();
     await ft.getByTestId('stripe-search').click();

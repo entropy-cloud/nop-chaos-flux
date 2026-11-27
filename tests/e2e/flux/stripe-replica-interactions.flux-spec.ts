@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * 金融数据面板复刻页交互接线测试（plan 2026-08-30-1333-1 P7b Phase 2/3）。
  *
@@ -37,7 +48,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * shared-session accumulation); c04 additionally asserts the FIRST-DATA-ROW
  * amount cell after each sort transition (old spec asserted only the final
  * clears on amount).
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the stripe-chip-status / chip-amount / kpi-refunds arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 65 / 69 / 91). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the search/filter/widget/export dialogs conditional-mount gates (probe at-rest not found — honest leave), the stripe-cell-date .first() gate, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const PAGE_URL = '/#/complex-pages/stripe-payments';
 const TITLE = '金融数据面板 · 支付流水';
@@ -197,8 +213,8 @@ export default async function stripeReplicaInteractions(ft: FtGlobal): Promise<{
   // ── Case 02 I1 filter dialog narrows; chip removal restores combinations ──
   await openStripe(ft);
 
-  await ft.expectWeb(ft.getByTestId('stripe-chip-status')).toBeVisible();
-  await ft.expectWeb(ft.getByTestId('stripe-chip-amount')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'stripe-chip-status', 10000);
+  await waitSemanticallyVisible(ft, 'stripe-chip-amount', 10000);
 
   await ft.getByTestId('stripe-filter-button').click();
   await ft.expectWeb(ft.getByTestId('stripe-filter-dialog')).toBeVisible();
@@ -324,7 +340,7 @@ export default async function stripeReplicaInteractions(ft: FtGlobal): Promise<{
   // ── Case 07 widget apply drives preset-block visibility (add/remove approx) ──
   await openStripe(ft);
 
-  await ft.expectWeb(ft.getByTestId('stripe-kpi-refunds')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'stripe-kpi-refunds', 10000);
 
   // 取消勾选退款总额 → Apply → KPI 卡隐藏（Apply 后生效）
   await ft.getByTestId('stripe-widget-trigger').click();
@@ -338,7 +354,7 @@ export default async function stripeReplicaInteractions(ft: FtGlobal): Promise<{
   await ft.getByTestId('stripe-widget-trigger').click();
   await clickCheckbox(ft, 'stripe-widget-item-refunds');
   await ft.getByTestId('stripe-widget-apply').click();
-  await ft.expectWeb(ft.getByTestId('stripe-kpi-refunds')).toBeVisible({ timeoutMs: 5_000 });
+  await waitSemanticallyVisible(ft, 'stripe-kpi-refunds', 5000);
   await expectNoPageErrors(ft, 'stripe-replica-interactions:07-widget');
 
   // ── Case 08 I5 drawer refund writes the session; row pill follows refresh ──

@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 12 adjudication: zero converted sites. Live probe 2026-11-28:
+ * mes-andon-material-form-dialog is a conditional-mount dialog (probe
+ * at-rest not found on the page with anyDataCid=84) — honest leave, Phase 3
+ * evidence. The andon/material table content faces and the evaluate probe
+ * reads stay locator- or probe-based.
+ */
+
+/**
  * M3 MES 异常叫料移动页 focused e2e (plan 811 — D3 §5.6 M3 断言清单 + focus
  * ①-③). Migrated from tests/e2e/replication-mes-andon-material.spec.ts (E3
  * Wave 14, touch + upload capability batch). All 14 old cases ported 1:1

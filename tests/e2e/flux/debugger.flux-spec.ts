@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 12 adjudication: zero converted sites. Live probe 2026-11-28:
+ * the debugger-lab page has near-zero data-cid coverage (anyDataCid=2) and
+ * the ndbg-* dock chrome is conditional-mount (probe at-rest not found) —
+ * debugger chrome family per the Wave 9 adjudication. The evaluate sites are
+ * kernel white-box API probe faces (this spec tests the debugger itself).
+ * Phase 3 terminal adjudication.
+ */
+
+/**
  * Nop Debugger white-box suite (17 cases) — migrated from
  * tests/e2e/debugger.spec.ts (E3 Wave 8, engine swap).
  *

@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * S1 商城商品 SKU 选择页 focused e2e (plan 812 — D4 §5 S1 断言清单 + focus ①-③).
  * Migrated from tests/e2e/replication-mall-sku-picker.spec.ts (E3 Wave 14,
@@ -42,7 +53,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * (b) getByText → body innerText probes (toast/text assertions ×3 families);
  * (c) click({force:true}) → raw coordinate mouse click (focus① panel entry —
  * driver has no force option; the bounded Tab fallback carries the assertion).
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the mall-sku-picker-countdown / seckill-progress / session-switch arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 15 / 16 / 17). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the feed-title .first() gate (repeated testid — bare-cid conversion is a strength downgrade), the sku-card internals, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replMallCalls';
 const HOOKS_KEY = '__replMallTestHooks';
@@ -300,9 +316,9 @@ export default async function replicationMallSkuPicker(ft: FtGlobal): Promise<{ 
     await ft.expectWeb(ft.getByTestId('mall-sku-picker-session-badge')).toContainText('正在进行');
 
     // countdown + progress + 场次三态控件。
-    await ft.expectWeb(ft.getByTestId('mall-sku-picker-countdown')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('mall-sku-picker-seckill-progress')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('mall-sku-picker-session-switch')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'mall-sku-picker-countdown', 10000);
+    await waitSemanticallyVisible(ft, 'mall-sku-picker-seckill-progress', 10000);
+    await waitSemanticallyVisible(ft, 'mall-sku-picker-session-switch', 10000);
 
     // 商品卡首屏（9/页窗口）。
     await ft.expectWeb(ft.getByTestId('mall-sku-picker-feed-title').first()).toBeVisible();

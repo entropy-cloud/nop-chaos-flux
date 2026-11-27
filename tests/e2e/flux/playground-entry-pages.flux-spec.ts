@@ -4,6 +4,13 @@ import type { Locator } from '@nop-chaos/flux-test-driver';
 import { DOMAIN_RENDERER_ROUTES } from '../../../apps/playground/src/route-model';
 
 /**
+ * E5 T4 Wave 12 adjudication: zero converted sites. No bare-testid arrival
+ * toBeVisible gates exist in this spec; its handles are app-chrome/menu
+ * surfaces outside the flux kernel page surface and evaluate probe reads.
+ * Phase 3 terminal adjudication.
+ */
+
+/**
  * Playground entry page smoke coverage: route-inventory parity + one smoke
  * case per DOMAIN_RENDERER_ROUTES entry (heading/skeleton assertions).
  *

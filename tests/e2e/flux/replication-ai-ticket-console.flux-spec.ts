@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * K2 AI 工单处理台页 focused e2e (plan 807 M3-K2; D3 §5.2 K2 断言清单 + focus
  * 三项).
@@ -27,14 +38,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * `__replAiTestHooks` globals so counters stay per-case. The mock session
  * persists, but every mutation below targets a distinct ticket and no later
  * case re-reads a mutated seed face, so case order 1..11 mirrors the old suite.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the ai-ticket-console-root arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=1). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the board kanban-card .first() gate and data-slot ai-* internals (no cid anchor), and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replAiCalls';
 const HOOKS_KEY = '__replAiTestHooks';
 
 const TITLE = 'AI 工单处理台页';
 const PAGE_ID = 'ai-ticket-console';
-const ROOT = `[data-testid="${PAGE_ID}-root"]`;
 const BOARD = '[data-testid="ai-ticket-console-kanban"]';
 const COLUMN = (status: string) => `${BOARD} [data-slot="kanban-column"][data-column-id="${status}"]`;
 const CARD = (ticketId: string) => `${BOARD} [data-card-id="${ticketId}"]`;
@@ -169,7 +184,7 @@ async function openK2(ft: FtGlobal): Promise<void> {
   await ft.evaluate(`window[${JSON.stringify(COUNTERS_KEY)}] = {}; window[${JSON.stringify(HOOKS_KEY)}] = {};`);
   await ft.goto(`/#/complex-pages/${PAGE_ID}`);
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText(TITLE, { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.locator(ROOT)).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'ai-ticket-console-root', 30000);
   await ft.expectWeb(ft.locator(`${BOARD} [data-slot="kanban-card"]`).first()).toBeVisible({ timeoutMs: 30_000 });
 }
 

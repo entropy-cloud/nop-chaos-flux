@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * W1 WMS PDA 收货/上架作业页 (#/complex-pages/wms-pda-receiving) focused e2e
  * (plan 798 Phase 2 — D2 §5 W1 断言清单: 交互①-⑤ + putaway 成败双分支 + focus
@@ -38,7 +49,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * (old spec only had assertTrackedPageErrors, no pre-assert drain); gesture
  * cases use real TouchEvents instead of CDP point synthesis; the swipe-cell
  * state read is retried instead of a single post-sleep snapshot.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the wms-pda-receiving-root arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=3). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the record-cell .first() gate (repeated testid — downgrade), the offline-bar conditional gate (probe unverified), and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replWmsCalls';
 const HOOKS_KEY = '__replWmsTestHooks';
@@ -137,7 +153,7 @@ async function openW1(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/complex-pages/wms-pda-receiving');
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('WMS PDA 收货/上架作业页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('wms-pda-receiving-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'wms-pda-receiving-root', 30_000);
   // data-source first fetch settled — the record list renders its window.
   await ft.expectWeb(ft.getByTestId('wms-pda-receiving-record-cell').first()).toBeVisible({ timeoutMs: 15_000 });
   await waitToastsDrained(ft);

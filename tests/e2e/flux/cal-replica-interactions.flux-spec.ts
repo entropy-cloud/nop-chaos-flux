@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Cal.com 复刻页交互接线测试（plan 2026-08-29-1819-1 P3b）。
  * Migrated from tests/e2e/cal-replica-interactions.spec.ts (E3 Wave 14,
@@ -33,7 +44,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * loops. Screenshots (visual evidence only in the old spec) dropped.
  * TODO(migrate-debt): hasText-filter click via evaluate probe + rect-center
  * mouse click (2 sites); locator.evaluate replaced by whole-page probes.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the cal-booking-right arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=35). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the cal-booking-slot .first() gate (repeated testid — downgrade), the booking-form internals, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const E1_CLOCK = new Date('2026-11-01T02:00:00+08:00');
 const E1_TODAY_LOCAL_DATE = '2026-11-01';
@@ -363,7 +379,7 @@ export default async function calReplicaInteractions(ft: FtGlobal): Promise<void
   // ── 06 I14 narrow viewport opens the bottom day sheet with single-column slots; desktop keeps the panel ──
   {
     await openPage(ft, 'cal-booking', 'Cal 预约 · 选时段');
-    await ft.expectWeb(ft.getByTestId('cal-booking-right')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-booking-right', 10000);
     await waitForCount(ft, '[data-testid="cal-booking-day-sheet-trigger"]', 0);
     await ft.setViewportSize(375, 720);
     await sleep(400);
@@ -396,7 +412,7 @@ export default async function calReplicaInteractions(ft: FtGlobal): Promise<void
     await ft.setViewportSize(1440, 900);
     await sleep(400);
     await waitForCount(ft, '[data-testid="cal-booking-day-sheet-trigger"]', 0);
-    await ft.expectWeb(ft.getByTestId('cal-booking-right')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-booking-right', 10000);
     await waitForCount(ft, '[data-testid="cal-booking-slot-selected"]', 1);
     await expectNoPageErrors(ft);
   }

@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 12 adjudication: zero converted sites. Live probe 2026-11-28:
+ * the spreadsheet page has zero data-cid coverage (anyDataCid=0) and the
+ * spreadsheet-context-delete-row menu is a conditional-mount surface — kernel
+ * cid not parseable on this page. The ss-* cell/sheet internals have no cid
+ * anchors; the evaluate sites are layout probe faces. Phase 3 terminal
+ * adjudication.
+ */
+
+/**
  * Standalone spreadsheet host spec (D3.2). Route-backed shared host, serial.
  *
  * Migrated from tests/e2e/spreadsheet-demo.spec.ts (E3 wave 10, engine swap).

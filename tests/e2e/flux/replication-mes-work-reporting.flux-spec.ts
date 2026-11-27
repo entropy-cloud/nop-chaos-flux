@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * M2 MES 工序报工页 (plan 810 — D3 §5.5 M2 断言清单 + focus ①-③).
  *
@@ -19,7 +30,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): hasText row filters → ft.evaluate index probes +
  * nth-child row selectors; locator.evaluate → whole-page ft.evaluate;
  * expect.poll/waitForTimeout → explicit retry loops / fixed settle sleeps.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the mes-work-reporting-root arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=1). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the kpi/table content faces, the reporting form real input, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replMesCalls';
 const HOOKS_KEY = '__replMesTestHooks';
@@ -120,7 +136,7 @@ async function openM2(ft: FtGlobal): Promise<void> {
   );
   await ft.goto('/#/complex-pages/mes-work-reporting');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('MES 工序报工页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('mes-work-reporting-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'mes-work-reporting-root', 30_000);
   await ft.expectWeb(ft.locator(`${CARDS} tbody tr`).first()).toBeVisible({ timeoutMs: 30_000 });
   // 26 张作业卡跨 8 态；crud 每页条数走 scope 态（默认 10）——经真实工具栏
   // rows-per-page 控件切到 50 一页放下全部行。

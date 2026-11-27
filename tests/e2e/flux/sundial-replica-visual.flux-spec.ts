@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Sundial 复刻页视觉回归测试（plan 457 base + plan 459/460/487/488 接线族）。
  *
@@ -21,7 +32,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *
  * Upgrade points: kernel white-box expectNoPageErrors per case; Escape/focus
  * 复位守则 on overlay close paths (shared-page overlay 存活守则).
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the sundial-sidebar / pressure-card / section-overdue / section-today / kpi-today / trend-chart / energy-chart / pressure-chart / detail-panel / detail-row-date / detail-row-recurrence / detail-row-list / detail-subtask-1 / mode-local / mode-supabase / status-card arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 3-102 (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the detail-status-row / detail-row-flag gates (probe unverified — honest leave), the task-detail/subtask dialogs and connection-info / board-* / panel-* / chart-focus-card conditional or page-mismatched gates (probe at-rest not found), the chart internals, and the ux-visual screenshot face stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -89,10 +105,10 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
   // Case 01: workbench — sidebar + pressure rail + 5 collapse groups
   await openPage(ft, 'sundial-workbench', 'Sundial 工作台');
   {
-    await ft.expectWeb(ft.getByTestId('sundial-sidebar')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-pressure-card')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-section-overdue')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-section-today')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'sundial-sidebar', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-pressure-card', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-section-overdue', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-section-today', 10000);
     await shoot(ft, '01-workbench');
     await expectNoPageErrors(ft, 'sundial-visual:01-workbench');
   }
@@ -120,10 +136,10 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
   // Case 04: analytics — KPI cards + 3 charts + output structure
   await openPage(ft, 'sundial-analytics', 'Sundial 分析');
   {
-    await ft.expectWeb(ft.getByTestId('sundial-kpi-today')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-trend-chart')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-energy-chart')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-pressure-chart')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'sundial-kpi-today', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-trend-chart', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-energy-chart', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-pressure-chart', 10000);
     await shoot(ft, '04-analytics');
     await expectNoPageErrors(ft, 'sundial-visual:04-analytics');
   }
@@ -131,13 +147,13 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
   // Case 05: detail — status row + 4 field rows + subtasks
   await openPage(ft, 'sundial-detail', 'Sundial 待办详情');
   {
-    await ft.expectWeb(ft.getByTestId('sundial-detail-panel')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'sundial-detail-panel', 10000);
     await ft.expectWeb(ft.getByTestId('sundial-detail-status-row')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-detail-row-date')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-detail-row-recurrence')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'sundial-detail-row-date', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-detail-row-recurrence', 10000);
     await ft.expectWeb(ft.getByTestId('sundial-detail-row-flag')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-detail-row-list')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-detail-subtask-1')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'sundial-detail-row-list', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-detail-subtask-1', 10000);
     await shoot(ft, '05-detail');
     await expectNoPageErrors(ft, 'sundial-visual:05-detail');
   }
@@ -154,9 +170,9 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
   // Case 07: settings — sync section (mode cards + connection info)
   await openPage(ft, 'sundial-settings', 'Sundial 设置');
   {
-    await ft.expectWeb(ft.getByTestId('sundial-mode-local')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-mode-supabase')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('sundial-status-card')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'sundial-mode-local', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-mode-supabase', 10000);
+    await waitSemanticallyVisible(ft, 'sundial-status-card', 10000);
     await shoot(ft, '07-settings-sync');
     await expectNoPageErrors(ft, 'sundial-visual:07-settings-sync');
   }

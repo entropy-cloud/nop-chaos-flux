@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 12 adjudication: zero converted sites. Live probe 2026-11-28:
+ * itam-asset-inventory-take-status and complete-take are conditional-mount
+ * surfaces (probe at-rest not found on the page with anyDataCid=17) — honest
+ * leave, Phase 3 evidence. The detail table/pivot content faces and the
+ * evaluate probe reads stay locator- or probe-based.
+ */
+
+/**
  * I1 ITAM 资产台账与盘点页 (plan 804 — D2 §5 I1 断言清单 ①-⑤ 逐条 + 本计划补充
  * 断言〔台账筛选 / diff-view 渲染 / 报修 drawer 提交 + 焦点往返 / 扫描落行表〕
  * + focus 三项). Pillar one (programmatic interactions, __replItamCalls 计数

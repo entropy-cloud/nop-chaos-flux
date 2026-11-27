@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * 网格任务跟踪复刻页初屏结构测试（plan 2026-08-30-0614-2 P6a）。
  *
@@ -21,7 +32,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Upgrade points: kernel white-box expectNoPageErrors per case; hover-reveal
  * probe keeps the before('0') / after('1') transition proof with an explicit
  * deadline loop.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the airtable-hide-fields-trigger / rowheight-control / search-entry / filter-entry / grid-new-row / summary-rating arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 15-156 (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the colhead loop / cell-* / group-row .first() gates (repeated or dynamic testids — downgrade), the record-avatar / hide-fields popover contents / record-modal / drawer conditional-mount gates (probe at-rest not found — honest leave), and the ux-visual screenshot face stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -95,12 +111,12 @@ export default async function airtableReplicaVisual(ft: FtGlobal): Promise<{ cas
     const viewbar = ft.getByTestId('airtable-viewbar');
     await ft.expectWeb(viewbar).toBeVisible();
     await ft.expectWeb(ft.getByTestId('airtable-view-pill-grid')).toContainText('网格视图');
-    await ft.expectWeb(ft.getByTestId('airtable-hide-fields-trigger')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('airtable-rowheight-control')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'airtable-hide-fields-trigger', 10000);
+    await waitSemanticallyVisible(ft, 'airtable-rowheight-control', 10000);
     await ft.expectWeb(ft.getByTestId('airtable-rowheight-short')).toContainText('短');
     await ft.expectWeb(ft.getByTestId('airtable-rowheight-extra')).toContainText('超高');
-    await ft.expectWeb(ft.getByTestId('airtable-search-entry')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('airtable-filter-entry')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'airtable-search-entry', 10000);
+    await waitSemanticallyVisible(ft, 'airtable-filter-entry', 10000);
 
     const grid = ft.getByTestId('airtable-grid');
     await ft.expectWeb(grid).toBeVisible();
@@ -158,7 +174,7 @@ export default async function airtableReplicaVisual(ft: FtGlobal): Promise<{ cas
       await retryRevealOpacity(ft, 'airtable-row-expand', '1', 2000, 'row expand reveal on hover');
     }
 
-    await ft.expectWeb(ft.getByTestId('airtable-grid-new-row')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'airtable-grid-new-row', 10000);
     const summary = ft.getByTestId('airtable-summary');
     await ft.expectWeb(summary).toBeVisible();
     await ft.expectWeb(ft.getByTestId('airtable-summary-count')).toHaveText('共 33 条记录');
@@ -169,7 +185,7 @@ export default async function airtableReplicaVisual(ft: FtGlobal): Promise<{ cas
       const doneText = await ft.getByTestId('airtable-summary-done').text();
       if (!/\d/.test(doneText)) throw new Error(`summary-done should contain a digit, got ${doneText}`);
     }
-    await ft.expectWeb(ft.getByTestId('airtable-summary-rating')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'airtable-summary-rating', 10000);
 
     // 令牌解析证明：--at-* 在 .at-root 子树可解析 + Short 档行高 ≈32px
     {

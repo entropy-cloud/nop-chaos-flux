@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Cal.com 复刻页初屏结构测试（plan 2026-08-29-1413-2 P3a）。
  * Migrated from tests/e2e/cal-replica-visual.spec.ts (E3 Wave 14, timezone
@@ -26,7 +37,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * screenshots (visual evidence only in the old spec) dropped — no assertion
  * depended on them. TODO(migrate-debt): locator.evaluate → whole-page probes
  * (engine rule; 3 probe sites below).
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the cal-booking-clock-format / cal-confirm-reschedule / cal-confirm-form / cal-confirm-name / cal-confirm-email / cal-confirm-notes / cal-confirm-guest-remove / cal-success-check arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid 5-57 (probes 2026-11-28)). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the line-271 dynamic section loop (ids unprobed), the picker/dropdown internals, and the ux-visual screenshot face stay locator- or probe-based.
+*/
 
 const BOOKING_ANCHOR_CLOCK = new Date('2026-09-03T02:00:00+08:00');
 
@@ -142,7 +158,7 @@ export default async function calReplicaVisual(ft: FtGlobal): Promise<void> {
     const timezone = ft.getByTestId('cal-booking-timezone').first();
     await ft.expectWeb(timezone).toBeVisible();
     await ft.expectWeb(timezone.locator('input').first()).toHaveValue('上海 (GMT+8)');
-    await ft.expectWeb(ft.getByTestId('cal-booking-clock-format')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-booking-clock-format', 10000);
 
     // 右栏：选中日 + 分组标签（上午/下午/晚上，来自 Cal__slots）
     await ft.expectWeb(ft.getByTestId('cal-booking-selected-date')).toContainText('2026年9月3日 周四');
@@ -189,7 +205,7 @@ export default async function calReplicaVisual(ft: FtGlobal): Promise<void> {
     await openPage(ft, 'cal-confirm', 'Cal 预约 · 确认信息');
 
     // reschedule 提示条（回排场景样本）
-    await ft.expectWeb(ft.getByTestId('cal-confirm-reschedule')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-confirm-reschedule', 10000);
     await ft.expectWeb(ft.getByTestId('cal-confirm-reschedule')).toContainText('重新安排');
 
     // 左摘要卡：字段值全部来自 Cal__event mock
@@ -202,18 +218,18 @@ export default async function calReplicaVisual(ft: FtGlobal): Promise<void> {
     await ft.expectWeb(ft.getByTestId('cal-confirm-summary-time')).toContainText('10:00 – 10:30');
 
     // 右表单区：基础字段 + 电话（input-text 承载，注册型别无 input-phone）
-    await ft.expectWeb(ft.getByTestId('cal-confirm-form')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('cal-confirm-name')).toBeVisible();
-    await ft.expectWeb(ft.getByTestId('cal-confirm-email')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-confirm-form', 10000);
+    await waitSemanticallyVisible(ft, 'cal-confirm-name', 10000);
+    await waitSemanticallyVisible(ft, 'cal-confirm-email', 10000);
     await waitForCount(ft, '[data-testid="cal-confirm-phone"] [data-field="phone"]', 0);
     const phoneType = await ft.evaluate(`(document.querySelector('[data-testid="cal-confirm-phone"] input')?.getAttribute('type')) ?? 'MISSING'`);
     if (phoneType !== 'text') throw new Error(`phone input type: ${phoneType}`);
-    await ft.expectWeb(ft.getByTestId('cal-confirm-notes')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-confirm-notes', 10000);
 
     // 嘉宾增删静态形态：一行嘉宾 chip + 删除钮
     await ft.expectWeb(ft.getByTestId('cal-confirm-guest-add')).toContainText('添加嘉宾');
     await ft.expectWeb(ft.getByTestId('cal-confirm-guest-chip')).toContainText('lin.zhiqing@flux.demo');
-    await ft.expectWeb(ft.getByTestId('cal-confirm-guest-remove')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-confirm-guest-remove', 10000);
 
     // 自定义问题字段族：select / radio-group / checkbox-group 各 ≥1
     const qSelect = ft.getByTestId('cal-confirm-q-select').first();
@@ -247,7 +263,7 @@ export default async function calReplicaVisual(ft: FtGlobal): Promise<void> {
     await openPage(ft, 'cal-success', 'Cal 预约 · 预约成功');
 
     // 成功图形：绿圆 ✓（success 令牌）
-    await ft.expectWeb(ft.getByTestId('cal-success-check')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'cal-success-check', 10000);
     const checkColor = await computedOf(ft, '[data-testid="cal-success-check"]', 'color');
     if (!/5, 150, 105/.test(checkColor)) throw new Error(`check color: ${checkColor}`);
     await ft.expectWeb(ft.getByTestId('cal-success-title')).toContainText('预约已确认');

@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * K1 AI 知识库对话页 focused e2e (plan 806 M3-K1; D3 §5.1 K1 断言清单逐条 +
  * focus 三项).
@@ -21,7 +32,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * assertions (2 host-seeded conversations) are scoped to the pristine first
  * case via openK1({ freshSeed: true }); later cases legitimately observe the
  * conversation-create case's +1 row.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the ai-knowledge-chat-root arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=1). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the data-slot ai-welcome/sender internals (no cid anchor), the feedback/token-usage compound chains, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replAiCalls';
 const HOOKS_KEY = '__replAiTestHooks';
@@ -96,7 +112,7 @@ async function openK1(ft: FtGlobal, options?: { freshSeed?: boolean }): Promise<
   await ft.evaluate(`window[${JSON.stringify(COUNTERS_KEY)}] = {}; window[${JSON.stringify(HOOKS_KEY)}] = {};`);
   await ft.goto(`/#/complex-pages/${PAGE_ID}`);
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText(TITLE, { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.locator(ROOT)).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'ai-knowledge-chat-root', 30000);
   await ft.expectWeb(ft.locator(CONVERSATION_ITEM).first()).toBeVisible({ timeoutMs: 15_000 });
   await ft.expectWeb(ft.locator(SENDER_TEXTAREA)).toBeVisible({ timeoutMs: 15_000 });
   if (options?.freshSeed) {

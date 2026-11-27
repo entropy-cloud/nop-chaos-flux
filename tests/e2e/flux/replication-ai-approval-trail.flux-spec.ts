@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * K3 AI 审批轨迹页 focused e2e (plan 808 M3-K3; D3 §5.3 K3 断言清单 + focus 三项).
  *
@@ -17,14 +28,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * through '/#/' (same-document hash navigation remounts the route) and resets
  * both globals via ft.evaluate so counters stay per-case (ft.reload() is
  * unusable mid-spec — it destroys the CDP evaluation context).
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the ai-approval-trail-root arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=1). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the data-slot ai-* internals (no cid anchor), the timeline content faces, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replAiCalls';
 const HOOKS_KEY = '__replAiTestHooks';
 
 const TITLE = 'AI 审批轨迹页';
 const PAGE_ID = 'ai-approval-trail';
-const ROOT = `[data-testid="${PAGE_ID}-root"]`;
 const TODO_ROW = `[data-testid="ai-approval-trail-todos"] [data-slot="table-row"][data-interactive]`;
 const DRAWER = '[data-slot="drawer-surface"]';
 const DIALOG = '[data-slot="dialog-surface"]';
@@ -91,7 +106,7 @@ async function openK3(ft: FtGlobal): Promise<void> {
   await ft.evaluate(`window[${JSON.stringify(COUNTERS_KEY)}] = {}; window[${JSON.stringify(HOOKS_KEY)}] = {};`);
   await ft.goto(`/#/complex-pages/${PAGE_ID}`);
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText(TITLE, { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.locator(ROOT)).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'ai-approval-trail-root', 30000);
   await ft.expectWeb(ft.locator(TODO_ROW).first()).toBeVisible({ timeoutMs: 30_000 });
 }
 

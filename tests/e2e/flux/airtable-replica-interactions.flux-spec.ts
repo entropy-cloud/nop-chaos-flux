@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 12 adjudication: zero converted sites. Live probe 2026-11-28:
+ * airtable-record-modal is a conditional-mount dialog (probe at-rest not
+ * found on the page with anyDataCid=662) — honest leave, Phase 3 evidence.
+ * The grid interactions are real-input channels and the evaluate probe reads
+ * stay probe-based. Phase 3 terminal adjudication.
+ */
+
+/**
  * 网格任务跟踪复刻页交互接线测试（plan 2026-08-30-0953-1 P6b Phase 2/3）。
  * Migrated from tests/e2e/airtable-replica-interactions.spec.ts (E3 Wave 12,
  * initScript bridge). All 13 old cases ported 1:1 (assertion strength kept).

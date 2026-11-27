@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * C2 CRM 客户 360 详情页 (plan 802 — D2 §5 C2 断言清单 ①-④ + filterForm 联动
  * + focus 三项).
@@ -40,7 +51,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * case is meaningless without the fixed clock. All other cases ported.
  * TODO(migrate-debt): hasText filters / getByText / toBeFocused / expect.poll
  * replaced by whole-page ft.evaluate probes + explicit retry loops.
- */
+  *
+ * E5 T4 Wave 12 semantic rewrite: the crm-customer-360-partner-detail arrival gate(s) travel the
+ * kernel semantic face (`ft.expect.cid('<testid>').visible()` retry — live probe 2026-11-28,
+ * selfCid=5). Adjudicated residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the partner-detail dialog internal content faces, the tab/panel compound chains, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replCrmCalls';
 const HOOKS_KEY = '__replCrmTestHooks';
@@ -247,7 +263,7 @@ export default async function crmCustomer360(ft: FtGlobal): Promise<{ cases: num
   // timeline 初始 8 条 + level 着色 ──
   await openC2(ft);
 
-  await ft.expectWeb(ft.getByTestId('crm-customer-360-partner-detail')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'crm-customer-360-partner-detail', 10000);
   await ft.expectWeb(ft.getByTestId('crm-customer-360-partner-name')).toHaveText('华东智造·P0001');
   await ft.expectWeb(ft.getByTestId('crm-customer-360-partner-meta')).toContainText('编码：P0001');
   await ft.expectWeb(ft.getByTestId('crm-customer-360-partner-meta')).toContainText('负责人：韩梅');
