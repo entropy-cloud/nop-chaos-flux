@@ -5,6 +5,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 // fixture DOM built in-page — expectWeb retry assertions, nested/last locator,
 // inputValue/selectOption, keyboard chord + mouse drag/wheel via the gateway
 // real-input channel, setViewportSize, and the kernel errors() white-box.
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. this is the driver's own capability fixture page — gates are #ft-* element ids (plain demo DOM, not flux-rendered nodes, no data-cid ancestry by construction). Phase 3 terminal adjudication.
+ */
+
 export default async function demoCapabilities(ft: FtGlobal): Promise<{ summary: string }> {
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 15_000 });
 

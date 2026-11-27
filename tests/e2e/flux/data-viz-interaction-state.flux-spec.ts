@@ -129,6 +129,12 @@ async function toastText(ft: FtGlobal, timeoutMs: number): Promise<string | null
   return toast.text();
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. the editor-save/left-resize-handle roots resolve only to an ancestor cid (probe 2026-11-27: ancestorCid 3, no self data-cid) — converting the visible gate to ancestor-mounted semantics cannot distinguish element presence and would be a strength downgrade; remaining faces are data-sonner-toast and data-slot table handles. Phase 3 terminal adjudication.
+ */
+
 export default async function dataVizInteractionState(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 720);
 

@@ -11,7 +11,28 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * family boundary — stricter than the old console-only tracking).
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * openW4a() bounces through '/#/' with a stability gate so the route remounts.
+ *
+ * E5 T4 Wave 8 semantic rewrite: the demo-audio (cid 3) / demo-video (cid 6) /
+ * demo-carousel (cid 8) / demo-qrcode (cid 9) host arrival gates travel the
+ * kernel semantic face (`ft.expect.cid(...).visible()` retry — live probe
+ * 2026-11-27, selfCid non-null). Adjudicated residuals with no kernel
+ * semantic equivalent (Phase 3 terminal adjudication): the
+ * [data-testid][data-state] compound empty/error-state selectors, the inner
+ * <audio>/<video>/<canvas> element gates, the state/src attribute reads, the
+ * carousel handle real clicks, and the probe-based media-state reads stay
+ * locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
 
 async function openW4a(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');
@@ -26,7 +47,7 @@ export default async function w4aMultimediaFamily(ft: FtGlobal): Promise<{ cases
   // Case 1: audio renders the native <audio> element with src, controls, and title
   await openW4a(ft);
   const audioHost = ft.locator('[data-testid="demo-audio"]');
-  await ft.expectWeb(audioHost).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-audio', 10_000);
   const audio = audioHost.locator('audio[data-slot="audio-media"]');
   await ft.expectWeb(audio).toBeVisible();
   const audioSrc = (await audio.attr('src')) || '';
@@ -55,7 +76,7 @@ export default async function w4aMultimediaFamily(ft: FtGlobal): Promise<{ cases
   // Case 4: video renders the native <video> element with muted (video-only) attribute
   await openW4a(ft);
   const videoHost = ft.locator('[data-testid="demo-video"]');
-  await ft.expectWeb(videoHost).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-video', 10_000);
   const video = videoHost.locator('video[data-slot="video-media"]');
   await ft.expectWeb(video).toBeVisible();
   const videoSrc = (await video.attr('src')) || '';
@@ -83,7 +104,7 @@ export default async function w4aMultimediaFamily(ft: FtGlobal): Promise<{ cases
   // Case 6: carousel renders slides, indicators, and switches the active item
   await openW4a(ft);
   const carousel = ft.locator('[data-testid="demo-carousel"]');
-  await ft.expectWeb(carousel).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-carousel', 10_000);
   const itemCount = await carousel.locator('[data-slot="carousel-item"]').count();
   if (itemCount !== 3) throw new Error(`carousel: expected 3 items, got ${itemCount}`);
   const indicators = carousel.locator('[data-slot="carousel-indicator"]');
@@ -131,7 +152,7 @@ export default async function w4aMultimediaFamily(ft: FtGlobal): Promise<{ cases
   // Case 8: qrcode renders a canvas for a value and shows the empty state when absent
   await openW4a(ft);
   const qr = ft.locator('[data-testid="demo-qrcode"]');
-  await ft.expectWeb(qr).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-qrcode', 10_000);
   const canvas = qr.locator('canvas[data-slot="qrcode-canvas"]');
   await ft.expectWeb(canvas).toBeVisible({ timeoutMs: 10_000 });
   // the canvas must have non-zero rendered dimensions

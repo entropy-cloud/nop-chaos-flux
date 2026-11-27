@@ -20,6 +20,12 @@ async function gotoEditorDemo(ft: FtGlobal): Promise<void> {
   await ft.expectWeb(canvas).toHaveAttribute('data-status', 'ready', { timeoutMs: 60_000 });
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. the left/right-panel-expanded/collapsed state testids share a single ancestor cid (probe: ancestorCid 2, no self data-cid) — mounted semantics cannot distinguish panel state variants, conversion would be a strength downgrade; the canvas is a data-slot kernel-handle face. Phase 3 terminal adjudication.
+ */
+
 export default async function scadaPanelCollapse(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: palette header collapse button collapses the left panel, rail click restores it
   await gotoEditorDemo(ft);

@@ -19,7 +19,28 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Strength upgrades: the three expect.poll(() => body.classList.contains(
  * 'nop-scroll-lock')) probes are explicit bounded retry loops with a final
  * hard assert; each case ends with a kernel expectNoPageErrors check.
+ *
+ * E5 T4 Wave 8 semantic rewrite: the m7-picker-view (cid 6) arrival/visible
+ * gates travel the kernel semantic face (`ft.expect.cid(...).visible()` retry
+ * — live probe 2026-11-27, selfCid non-null). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * m7-phone-frame wrapper (probe: no data-cid ancestor), the trigger buttons
+ * (probe: ancestor data-cid only — ancestor-mounted semantics cannot
+ * distinguish element presence, conversion would be a strength downgrade),
+ * the data-active/data-index child attribute reads, boundingBox geometry,
+ * the data-slot popup handles, and the real click/touch input stay locator-
+ * or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 interface Pt {
   x: number;
@@ -96,7 +117,7 @@ export default async function mobileWheelPickers(ft: FtGlobal): Promise<{ cases:
   await ft.expectWeb(ft.getByTestId('m7-wheel-date-trigger')).toBeVisible();
   await ft.expectWeb(ft.getByTestId('m7-wheel-time-trigger')).toBeVisible();
   await ft.expectWeb(ft.getByTestId('m7-wheel-cascader-trigger')).toBeVisible();
-  await ft.expectWeb(ft.getByTestId('m7-picker-view')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'm7-picker-view', 10_000);
   // controlled value [2] (周二) sits at row position 1 (0-based)
   await ft.expectWeb(ft.getByTestId('m7-picker-view').locator('[data-active="true"]')).toHaveAttribute(
     'data-index',
@@ -108,7 +129,7 @@ export default async function mobileWheelPickers(ft: FtGlobal): Promise<{ cases:
   // Case 2: picker-view drag snaps a row and moves the data-index marker
   await openWheelPickers(ft);
   const wheel = ft.getByTestId('m7-picker-view');
-  await ft.expectWeb(wheel).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'm7-picker-view', 10_000);
   const box = await wheel.boundingBox();
   if (!box) throw new Error('m7: picker-view bounding box missing');
 

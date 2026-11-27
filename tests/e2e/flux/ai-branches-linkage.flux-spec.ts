@@ -30,6 +30,12 @@ async function sendAndComplete(ft: FtGlobal, text: string): Promise<void> {
   await ft.expectWeb(ft.locator('[data-slot="ai-bubble"][data-role="assistant"]')).toBeVisible({ timeoutMs: 10_000 });
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are the p4-branches SECTION and p4-regenerate/p4-send BUTTON handles (live probe 2026-11-27: no self data-cid on any of them — the p4-voice/token/suggestions roots converted in Wave 2 are different nodes); p4-last-branch-id is a conditional toContainText content read. Phase 3 terminal adjudication.
+ */
+
 export default async function aiBranchesLinkage(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: Regenerate stamps a new branchId (engine.regenerate)
   await openLinkage(ft);

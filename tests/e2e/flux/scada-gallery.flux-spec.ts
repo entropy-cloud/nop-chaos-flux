@@ -188,6 +188,12 @@ async function readSymbolTypes(ft: FtGlobal, cid: string): Promise<string[]> {
   return JSON.parse(raw) as string[];
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are [data-slot="scada-canvas"] handles (already kernel-handle face) and scada-gallery-* BUTTONs consumed as real-input clicks; the alarm-banner root is conditional (probe 2026-11-27: not present pre-interaction, timedOut). Phase 3 terminal adjudication.
+ */
+
 export default async function scadaGallery(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

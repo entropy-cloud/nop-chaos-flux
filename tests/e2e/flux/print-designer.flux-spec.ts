@@ -89,6 +89,12 @@ async function expectVisibleInFrame(ft: FtGlobal, selector: string, label: strin
   }
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. the print-designer-demo root is a page-level wrapper (probe: no data-cid ancestor); print-preview is conditional (probe: timedOut pre-interaction); canvas/palette faces are data-element-id/data-palette-type designer-contract reads. Phase 3 terminal adjudication.
+ */
+
 export default async function printDesigner(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

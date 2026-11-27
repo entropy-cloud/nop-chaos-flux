@@ -11,7 +11,29 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * openW2a() bounces through '/#/' with a stability gate so the route remounts
  * (ft.reload() is unusable — it destroys the CDP evaluation context mid-spec).
+ *
+ * E5 T4 Wave 8 semantic rewrite: the demo-pagination (cid 3) / demo-cards
+ * (cid 5) / demo-alert (cid 7) / demo-wizard (cid 9) / wizard-step-1 (cid 10)
+ * arrival gates travel the kernel semantic face (`ft.expect.cid(...).visible()`
+ * retry — live probe 2026-11-27, selfCid non-null; wizard-step-2 mounts on
+ * step advance and resolves by the same face when present). Adjudicated
+ * residuals with no kernel semantic equivalent (Phase 3 terminal
+ * adjudication): the report toHaveText/toContainText content assertions, the
+ * data-current-step-index / data-last-commit-status / data-reachable attribute
+ * reads, the data-slot step-nav child handles, and the real clicks stay
+ * locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
 
 async function openW2a(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');
@@ -27,7 +49,7 @@ export default async function w2aDataComposition(ft: FtGlobal): Promise<{ cases:
   await openW2a(ft);
 
   const pagination = ft.locator('[data-testid="demo-pagination"]');
-  await ft.expectWeb(pagination).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-pagination', 10_000);
   await ft.expectWeb(pagination).toHaveAttribute('data-current-page', '1');
   await ft.expectWeb(pagination).toHaveAttribute('data-total-pages', '10');
 
@@ -46,7 +68,7 @@ export default async function w2aDataComposition(ft: FtGlobal): Promise<{ cases:
   await openW2a(ft);
 
   const cards = ft.locator('[data-testid="demo-cards"]');
-  await ft.expectWeb(cards).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-cards', 10_000);
   const cardItems = cards.locator('[data-slot="cards-item"]');
   await ft.expectWeb(cardItems).toHaveCount(3);
 
@@ -67,7 +89,7 @@ export default async function w2aDataComposition(ft: FtGlobal): Promise<{ cases:
   await openW2a(ft);
 
   const alert = ft.locator('[data-testid="demo-alert"]');
-  await ft.expectWeb(alert).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-alert', 10_000);
   await ft.expectWeb(ft.locator('[data-testid="alert-report"]')).toHaveText('alert:open');
 
   await alert.locator('[data-testid="alert-close"]').click();
@@ -81,7 +103,7 @@ export default async function w2aDataComposition(ft: FtGlobal): Promise<{ cases:
   await openW2a(ft);
 
   const wizard = ft.locator('[data-testid="demo-wizard"]');
-  await ft.expectWeb(wizard).toBeVisible();
+  await waitSemanticallyVisible(ft, 'demo-wizard', 10_000);
   // On step 0; step nav button for step 2 (index 2) must be unreachable
   const step2Nav = wizard.locator('[data-slot="wizard-step-nav-button"][data-step-index="2"]');
   await ft.expectWeb(step2Nav).toBeDisabled();
@@ -99,13 +121,13 @@ export default async function w2aDataComposition(ft: FtGlobal): Promise<{ cases:
   await ft.expectWeb(wizard).toHaveAttribute('data-last-commit-status', 'idle');
 
   // Step 1 body visible
-  await ft.expectWeb(ft.locator('[data-testid="wizard-step-1"]')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'wizard-step-1', 10_000);
 
   // Click Next → onStepCommit fires (lifecycle → success) and advances (interaction)
   await ft.locator('[data-testid="wizard-next"]').click();
   await ft.expectWeb(wizard).toHaveAttribute('data-current-step-index', '1');
   await ft.expectWeb(wizard).toHaveAttribute('data-last-commit-status', 'success');
-  await ft.expectWeb(ft.locator('[data-testid="wizard-step-2"]')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'wizard-step-2', 10_000);
 
   // Status path publication reflects both layers
   const report = ft.locator('[data-testid="wizard-report"]');

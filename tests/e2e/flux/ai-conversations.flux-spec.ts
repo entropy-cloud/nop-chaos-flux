@@ -49,6 +49,12 @@ async function createConversation(ft: FtGlobal): Promise<number> {
   return before;
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are the data-slot ai-* family handles (no cid anchor, Wave 6 same family); external-ai-send resolves (probe: selfCid 7) but is consumed only as a real-input click handle, not a gate. Phase 3 terminal adjudication.
+ */
+
 export default async function aiConversations(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: the conversations sidebar is rendered with the nop-ai-conversations marker
   await openAiConversationsDemo(ft);

@@ -20,6 +20,12 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   running — a setTimeout probe still fires); restore returns Date to the
  *   live clock.
  */
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. this spec drives kernel/driver capability probes directly (stability, snapshot, screenshot, evalNode) and has zero bare-testid/locator DOM gates. Phase 3 terminal adjudication.
+ */
+
 export default async function capabilitySmoke(ft: FtGlobal): Promise<void> {
   // ── 1. setInputFiles (upload group) ──────────────────────────────────────
   await ft.evaluate(`(() => {

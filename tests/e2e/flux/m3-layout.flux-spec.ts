@@ -12,7 +12,26 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * expectNoPageErrors added per viewport branch — stricter than the old suite).
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * openM3() bounces through '/#/' with a stability gate so the route remounts.
+ *
+ * E5 T4 Wave 8 semantic rewrite: the m3-actionbar-cart (cid 11) arrival gate
+ * travels the kernel semantic face (`ft.expect.cid(...).visible()` retry —
+ * live probe 2026-11-27, selfCid non-null; m3-tabbar-home also resolves but
+ * is consumed as a real-input click handle). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the *-root
+ * wrappers and page-footer data-slot handles (probe: no data-cid ancestor),
+ * the remaining button gates (probe: no self data-cid), the containText
+ * content reads, and the real clicks stay locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function openM3(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');
@@ -75,7 +94,7 @@ export default async function m3Layout(ft: FtGlobal): Promise<{ cases: number }>
   const actionBarFooter = actionBarRoot.locator('[data-slot="page-footer"]');
   await ft.expectWeb(actionBarFooter).toBeVisible({ timeoutMs: 5_000 });
 
-  await ft.expectWeb(ft.getByTestId('m3-actionbar-cart')).toBeVisible({ timeoutMs: 5_000 });
+  await waitSemanticallyVisible(ft, 'm3-actionbar-cart', 5_000);
   await ft.expectWeb(ft.getByTestId('m3-actionbar-buy')).toBeVisible({ timeoutMs: 5_000 });
   // locator.getByText is not in the driver API; root-level containText is equivalent
   await ft.expectWeb(actionBarRoot).toContainText('客服');

@@ -145,6 +145,12 @@ async function openScadaPressureDemo(ft: FtGlobal): Promise<void> {
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 15_000 });
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are [data-slot="scada-canvas"] kernel-handle faces and scada-screen-* BUTTONs consumed as real-input clicks (probe: no self data-cid). Phase 3 terminal adjudication.
+ */
+
 export default async function scadaPressureDemo(ft: FtGlobal): Promise<{ cases: number }> {
   // runner default viewport is below the desktop layout the demo was built for
   await ft.setViewportSize(1280, 800);

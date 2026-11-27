@@ -1,6 +1,16 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
 /**
  * M5 mobile showcase — single-JSON app loads, tab switching, tabbar dispatch.
  *
@@ -18,6 +28,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * single-JSON app keeps module-level scope state across hash-only bounces
  * (a fresh document per old test is unobtainable — full document navigation
  * kills the driver's evaluate channel), so the dismissed notice bar persists
+ *
+ * E5 T4 Wave 8 semantic rewrite: the showcase-app (cid 1) /
+ * showcase-home-refresh (cid 63) / showcase-home-inner-tabs (cid 15) /
+ * showcase-app-tabs (cid 8) / tabbar-home (cid 10) arrival gates travel the
+ * kernel semantic face (`ft.expect.cid(...).visible()` retry — live probe
+ * 2026-11-27, selfCid non-null). Adjudicated residuals with no kernel
+ * semantic equivalent (Phase 3 terminal adjudication): the phone-frame
+ * wrapper (probe: no data-cid ancestor), the tabbar-category/profile/
+ * settings roots (probe: not cid-resolvable on this route state), the
+ * .bg-black geometry / [role=tab] textContent predicates, the textContent+
+ * checkVisibility probes, and the real clicks/touch input stay locator- or
+ * probe-based.
  * across cases and the notice-dependent home-return case runs BEFORE the
  * notice-close case; every other case clicks its own tabbar target first, so
  * its assertions stay order-independent in strength.
@@ -84,7 +106,7 @@ export default async function m5MobileShowcase(ft: FtGlobal): Promise<{ cases: n
   // Case 1: page renders phone frame with single schema renderer
   await openShowcase(ft);
   await ft.expectWeb(ft.getByTestId('phone-frame')).toBeVisible({ timeoutMs: 10_000 });
-  await ft.expectWeb(ft.getByTestId('showcase-app')).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'showcase-app', 10_000);
   await expectNoPageErrors(ft, 'm5-mobile-showcase:phone-frame');
 
   // Case 2: phone frame has notch (bg-black rounded-full pill) and home indicator
@@ -109,7 +131,7 @@ export default async function m5MobileShowcase(ft: FtGlobal): Promise<{ cases: n
   // Case 6: pull-refresh renders with normal status
   await openShowcase(ft);
   const pullRefresh = ft.getByTestId('showcase-home-refresh');
-  await ft.expectWeb(pullRefresh).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'showcase-home-refresh', 10_000);
   const deadline = Date.now() + 5_000;
   let status: string | null = null;
   while (status !== 'normal' && Date.now() < deadline) {
@@ -123,7 +145,7 @@ export default async function m5MobileShowcase(ft: FtGlobal): Promise<{ cases: n
 
   // Case 7: inner tabs render with 3 tab triggers
   await openShowcase(ft);
-  await ft.expectWeb(ft.getByTestId('showcase-home-inner-tabs')).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'showcase-home-inner-tabs', 10_000);
   await expectTabVisible(ft, '推荐', 10_000);
   await expectTabVisible(ft, '热门');
   await expectTabVisible(ft, '新品');
@@ -131,7 +153,7 @@ export default async function m5MobileShowcase(ft: FtGlobal): Promise<{ cases: n
 
   // Case 8: outer tabs render with 4 tab triggers
   await openShowcase(ft);
-  await ft.expectWeb(ft.getByTestId('showcase-app-tabs')).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'showcase-app-tabs', 10_000);
   await expectTabVisible(ft, '首页', 10_000);
   await expectTabVisible(ft, '分类');
   await expectTabVisible(ft, '购物车');
@@ -151,7 +173,7 @@ export default async function m5MobileShowcase(ft: FtGlobal): Promise<{ cases: n
 
   // Case 10: all 4 tabbar buttons render in phone frame
   await openShowcase(ft);
-  await ft.expectWeb(ft.getByTestId('tabbar-home')).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'tabbar-home', 10_000);
   await ft.expectWeb(ft.getByTestId('tabbar-category')).toBeVisible({ timeoutMs: 5_000 });
   await ft.expectWeb(ft.getByTestId('tabbar-cart')).toBeVisible({ timeoutMs: 5_000 });
   await ft.expectWeb(ft.getByTestId('tabbar-profile')).toBeVisible({ timeoutMs: 5_000 });

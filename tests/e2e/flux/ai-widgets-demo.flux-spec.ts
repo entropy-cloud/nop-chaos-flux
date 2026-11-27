@@ -109,6 +109,12 @@ async function waitForUserBubble(ft: FtGlobal, text: string, timeoutMs = 10_000)
   throw new Error(`user bubble "${text}" never rendered (last="${last.slice(0, 40)}")`);
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates/handles are the data-slot ai-* family handles (ai-chat-root/ai-sender-input/ai-welcome/ai-prompts-item, no cid anchor) plus toHaveCount/toContainText content reads and real-input sends. Phase 3 terminal adjudication.
+ */
+
 export default async function aiWidgetsDemoSpec(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await gotoRoute(ft, '/#/ai-widgets');

@@ -138,6 +138,12 @@ function plusButtonGeometryProbe(band: { min: number; max: number }): string {
   })()`;
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are .react-flow/.react-flow__node internals, [role=menuitem], and designer context-panel testids (no cid anchor; Wave 4/6 react-flow family gap + designer app-chrome). Phase 3 terminal adjudication.
+ */
+
 export default async function interactionStateFlowDesigner(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

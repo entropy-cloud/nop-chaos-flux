@@ -21,7 +21,27 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Strength upgrades: the old case-3 expect.poll on el.style.transform is an
  * explicit bounded retry loop with a final hard assert; each case ends with a
  * kernel expectNoPageErrors check (old spec had no page-error assertion here).
+ *
+ * E5 T4 Wave 8 semantic rewrite: the m8-floating-bubble (cid 3) and
+ * m8-floating-panel (cid 4) root arrival/visible gates travel the kernel
+ * semantic face (`ft.expect.cid(...).visible()` retry — live probe 2026-11-27,
+ * selfCid non-null). Adjudicated residuals with no kernel semantic equivalent
+ * (Phase 3 terminal adjudication): the m8-phone-frame wrapper (probe: no
+ * data-cid ancestor), the m8-action-sheet-trigger / m8-sheet-open buttons
+ * (probe: no self data-cid), the data-anchor attribute reads, boundingBox
+ * geometry, the data-slot popup/sheet handles, and the real click/touch input
+ * stay locator- or probe-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 interface Pt {
   x: number;
@@ -86,9 +106,9 @@ export default async function mobileBottomPanels(ft: FtGlobal): Promise<{ cases:
   await openBottomPanels(ft);
   await ft.expectWeb(ft.getByTestId('m8-phone-frame')).toBeVisible({ timeoutMs: 10_000 });
   await ft.expectWeb(ft.getByTestId('m8-action-sheet-trigger')).toBeVisible();
-  await ft.expectWeb(ft.getByTestId('m8-floating-bubble')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'm8-floating-bubble', 10_000);
   const panel = ft.getByTestId('m8-floating-panel');
-  await ft.expectWeb(panel).toBeVisible();
+  await waitSemanticallyVisible(ft, 'm8-floating-panel', 10_000);
   await ft.expectWeb(panel).toHaveAttribute('data-anchor', '0');
 
   await expectNoPageErrors(ft, 'mobile-bottom-panels:smoke');
@@ -96,7 +116,7 @@ export default async function mobileBottomPanels(ft: FtGlobal): Promise<{ cases:
   // Case 2: floating-panel drag snaps to the upper anchor (data-anchor channel)
   await openBottomPanels(ft);
   const panel2 = ft.getByTestId('m8-floating-panel');
-  await ft.expectWeb(panel2).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'm8-floating-panel', 10_000);
   const box = await panel2.boundingBox();
   if (!box) throw new Error('m8: floating-panel bounding box missing');
 
@@ -109,7 +129,7 @@ export default async function mobileBottomPanels(ft: FtGlobal): Promise<{ cases:
   // Case 3: floating-bubble drag magnetizes to an edge (position assertion)
   await openBottomPanels(ft);
   const bubble = ft.getByTestId('m8-floating-bubble');
-  await ft.expectWeb(bubble).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'm8-floating-bubble', 10_000);
   const bubbleBox = await bubble.boundingBox();
   if (!bubbleBox) throw new Error('m8: floating-bubble bounding box missing');
 
@@ -170,7 +190,7 @@ export default async function mobileBottomPanels(ft: FtGlobal): Promise<{ cases:
   await openBottomPanels(ft);
   await ft.setViewportSize(390, 844);
   await ft.expectWeb(ft.getByTestId('m8-phone-frame')).toBeVisible({ timeoutMs: 10_000 });
-  await ft.expectWeb(ft.getByTestId('m8-floating-panel')).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'm8-floating-panel', 10_000);
 
   await expectNoPageErrors(ft, 'mobile-bottom-panels:responsive');
 

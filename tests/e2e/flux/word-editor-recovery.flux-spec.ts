@@ -249,6 +249,12 @@ async function testDatasetDelete(ft: FtGlobal): Promise<void> {
   await expectNoPageErrors(ft, 'word-editor-recovery:dataset-delete');
 }
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are .nop-word-editor-page app-chrome handles; word-editor-saved-preview/toolbar-bold roots resolve only to an ancestor cid (probe: ancestorCid 1, no self data-cid — downgrade) and are consumed as content reads / real-input clicks. Phase 3 terminal adjudication.
+ */
+
 export default async function wordEditorRecovery(ft: FtGlobal): Promise<{ cases: number }> {
   // WorkbenchShell 1024px wide-viewport breakpoint: the flux runner launches the
   // page at Chrome's default (narrow) window — panels collapse to zero-width.

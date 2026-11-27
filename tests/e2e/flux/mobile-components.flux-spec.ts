@@ -1,6 +1,16 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
 /**
  * M5 mobile-native components (mobile-components-demo) — touch-viewport
  * verification (8 old cases, 1:1). Migrated from
@@ -27,7 +37,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * refreshedAt), which live in the document-persistent scope store keyed by
  * schemaUrl and survive the bounce. The notice-bar close case therefore runs
  * LAST so the hidden bar cannot leak into the content/all-mounted cases.
- */
+  *
+ * E5 T4 Wave 8 semantic rewrite: the demo-pull-refresh (cid 2) /
+ * demo-swipe-cell (cid 4) / demo-countdown (cid 8) arrival gates travel the
+ * kernel semantic face (`ft.expect.cid(...).visible()` retry — live probe
+ * 2026-11-27, selfCid non-null). Adjudicated residuals with no kernel
+ * semantic equivalent (Phase 3 terminal adjudication): the data-slot child
+ * handles (sentinel/status/content/left/right), the pull-refresh-body-text /
+ * infinite-scroll / notice-bar roots (probe: not cid-resolvable or content
+ * reads), the countdown value-change retry reads, and the real touch input
+ * stay locator- or probe-based.
+*/
 
 const HEADING = '移动端原生组件 — pull-refresh / infinite-scroll / swipe-cell / countdown / notice-bar';
 
@@ -109,7 +129,7 @@ export default async function mobileComponents(ft: FtGlobal): Promise<{ cases: n
   await openMobileComponents(ft);
   {
     const pullRefresh = ft.getByTestId('demo-pull-refresh');
-    await ft.expectWeb(pullRefresh).toBeVisible();
+    await waitSemanticallyVisible(ft, 'demo-pull-refresh', 10_000);
     const status = await pullRefresh.attr('data-status');
     if (status !== 'normal') throw new Error(`pull-refresh initial data-status should be 'normal', got ${status}`);
     await ft.expectWeb(ft.getByTestId('pull-refresh-body-text')).toBeVisible();
@@ -168,7 +188,7 @@ export default async function mobileComponents(ft: FtGlobal): Promise<{ cases: n
   await openMobileComponents(ft);
   {
     const swipeCell = ft.getByTestId('demo-swipe-cell');
-    await ft.expectWeb(swipeCell).toBeVisible();
+    await waitSemanticallyVisible(ft, 'demo-swipe-cell', 10_000);
     await ft.expectWeb(swipeCell.locator('[data-slot="swipe-cell-content"]')).toBeVisible();
     await ft.expectWeb(swipeCell.locator('[data-slot="swipe-cell-left"]')).toBeVisible();
     await ft.expectWeb(swipeCell.locator('[data-slot="swipe-cell-right"]')).toBeVisible();
@@ -183,7 +203,7 @@ export default async function mobileComponents(ft: FtGlobal): Promise<{ cases: n
   await openMobileComponents(ft);
   {
     const valueSelector = '[data-testid="demo-countdown"] [data-slot="countdown-value"]';
-    await ft.expectWeb(ft.getByTestId('demo-countdown')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'demo-countdown', 10_000);
     const initialValue = await ft.locator(valueSelector).text();
     if (!/^\d{2}:\d{2}$/.test(initialValue)) {
       throw new Error(`countdown initial value not mm:ss: ${initialValue}`);

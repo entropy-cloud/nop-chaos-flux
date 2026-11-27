@@ -194,6 +194,12 @@ const MINIMAP_PROBE = `(function () {
   };
 })()`;
 
+
+/**
+ * E5 T4 Wave 8 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are .react-flow/.react-flow__node internals and [data-slot="dt-node"] handles (no cid anchor; Wave 4/6 react-flow family gap). Phase 3 terminal adjudication.
+ */
+
 export default async function flowDesignerDingtalkVisual(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 
