@@ -17,9 +17,20 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * non-sticky selection column pixel width (WIP renders ~65px vs 40px declared).
  *
  * Migrated from tests/e2e/table-column-width-layout.spec.ts (E3 batch 2, engine swap +
- * locator.evaluateAll/evaluate probes mapped onto ft.evaluate document.querySelectorAll
- * probes, plus a resetRoute remount gate replacing Playwright per-test fresh pages —
- * strengthening: each case now explicitly gates on the fixture heading before asserting).
+ * locator.evaluateAll/evaluate probes mapped onto document.querySelectorAll
+ * in-page probes, plus a resetRoute remount gate replacing Playwright per-test
+ * fresh pages — strengthening: each case now explicitly gates on the fixture
+ * heading before asserting).
+ *
+ * E5 T4 Wave 5 semantic rewrite adjudication: zero converted sites in this
+ * spec. Both table arrival gates use a compound descendant selector (testid
+ * root joined to the table data-slot child), which is a bare-testid root
+ * regression by conversion-rule decomposition — converting only the root
+ * would weaken the gate, so they stay locator-based. The remaining assertions
+ * are toHaveCount checks and geometry/inline-style/computed-style in-page
+ * reads over thead cells (registered irreplaceable layout debt: jsdom cannot
+ * run CSS table layout, and the driver has no per-element evaluate
+ * equivalent). Phase 3 terminal adjudication.
  */
 
 function tableSelector(testid: string): string {

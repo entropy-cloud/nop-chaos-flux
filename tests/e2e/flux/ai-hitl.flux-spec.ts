@@ -8,7 +8,25 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Migrated from tests/e2e/ai-hitl.spec.ts (E3 batch 1, engine swap +
  * assertTrackedPageErrors → kernel expectNoPageErrors; the two Playwright
  * test cases become sequential cases in one flux-spec run).
+ *
+ * E5 T4 Wave 5 semantic rewrite: the kanban remount arrival gate travels the
+ * kernel semantic face (cid-based visible retry). Adjudicated residuals with
+ * no kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * data-slot roots (ai-tool-call family, approve/reject controls), the
+ * data-approval-decision attribute-filter gates, the toContainText log
+ * checks, the attr() data-requires-approval reads, the heading role gate,
+ * and the real-input click chain stays locator-based.
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function openHitlDemo(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/ai-hitl');
@@ -46,7 +64,7 @@ export default async function aiHitlSpec(ft: FtGlobal): Promise<{ cases: number 
   // ft.goto to the identical URL is a no-op (and ft.reload tears down the CDP
   // inspection), so route away and back to remount the demo fresh.
   await ft.goto('/#/lab/kanban');
-  await ft.expectWeb(ft.locator('[data-testid="kanban-card-template"]')).toBeVisible({ timeoutMs: 15_000 });
+  await waitSemanticallyVisible(ft, 'kanban-card-template', 15_000);
   await openHitlDemo(ft);
   const card2 = ft.locator('[data-slot="ai-tool-call"]');
 

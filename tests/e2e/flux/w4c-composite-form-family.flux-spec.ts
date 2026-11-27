@@ -10,6 +10,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * ft.reload() destroys the CDP evaluation context, so the old
  * fresh-page-per-test pattern is replaced with a bounce through '/#/'
  * gated on the lab marker unmounting).
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversion (Phase 3
+ * terminal adjudication). No bare-testid arrival gate exists in this spec:
+ * the demo-* testid roots are interaction anchors whose assertions are
+ * toHaveCount / toHaveValue / toHaveText / toBeDisabled (never converted),
+ * the dialog/heading/button faces are role-targeted, and all sub-faces are
+ * data-slot / aria-label composites with no cid anchor. The remount gate is
+ * a negated not.toBeVisible check.
  */
 
 async function openW4c(ft: FtGlobal): Promise<void> {

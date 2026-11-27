@@ -18,6 +18,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * keyDown — so the Backspace below now only clears the digit.) Case 4
  * keeps the keyboard contract for focus + clear (programmatic focus + real
  * Backspace) and commits the digits via locator.fill.
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversions. Every visible
+ * arrival gate targets the kernel-gap wrapper DOM (`scenario-stage-*` stage
+ * shells, `multi-scenario-lab` lab shell — no cid anchor, Wave 5 gap list);
+ * the submit echo gate is a content containment assertion; the widget-level
+ * gates are value/attribute/count/containment checks that must stay on the
+ * driver face; the keyboard walk keeps its retried in-page focus probes and
+ * real CDP keystrokes (the behavior under test).
  */
 
 async function openCronLab(ft: FtGlobal): Promise<void> {

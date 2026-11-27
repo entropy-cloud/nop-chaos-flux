@@ -13,6 +13,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * poll with the last actual text in the error, and kernel expectNoPageErrors
  * per case). Per-case isolation: resetRoute() bounce through '/#/' with a
  * stability gate so the lab remounts (ft.reload() is unusable mid-spec).
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversion (Phase 3
+ * terminal adjudication). Every arrival gate here targets kernel-gap wrapper
+ * DOM (multi-scenario-lab / component-lab* lab shell / scenario-stage-*
+ * page-level stages) with no cid anchor; the demo-list gates are descendant
+ * locators scoped inside those stages (not bare testid roots); the remount
+ * gate is a negated not.toBeVisible check; count/attribute/text assertions
+ * and the IO test seam + capability-button click stay in-page evaluate
+ * probes (registered irreplaceable debt).
  */
 
 const SLUG_PAGINATION = 'pagination-via-gotopage';

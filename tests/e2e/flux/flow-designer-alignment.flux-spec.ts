@@ -25,6 +25,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   the old spec only asserted 1px width, so a guide at any x passed.
  * - the far-drag case additionally asserts the guides stay absent across the
  *   whole held-button window (two spaced re-reads), not just at one instant.
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversions. The canvas is
+ * react-flow internals (Wave 5 kernel gap — no cid anchor on
+ * `.react-flow__node` / alignment-guide elements), the node presence gates are
+ * count assertions plus a first()-of-repeated visibility check, and every
+ * assertion target is either a count read, a boundingBox/computed-style read,
+ * or a whole-page in-page probe (migrate-debt-registered) — none are bare
+ * single-testid arrival gates.
  */
 
 interface FlowBox {

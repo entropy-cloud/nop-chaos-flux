@@ -24,6 +24,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   whatever the shared page had mounted).
  * - kernel white-box expectNoPageErrors per case (the old spec merely
  *   raised the console-error budget via allowConsoleErrors).
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero-conversion spec (Phase 3
+ * terminal adjudication). Every arrival/visibility gate targets a repeated
+ * `data-slot` root picked with `.first()` (kanban, kanban-card) — not a bare
+ * unique `[data-testid]` root, so there is no kernel semantic equivalent to
+ * travel; the not.toBeVisible remount gate in openRoute() is a negated check
+ * that stays on the DOM face; the body toContainText route-settle gates are
+ * content assertions; and the in-page evaluate FPS probes are
+ * migrate-debt-registered irreplaceable perf-timing measurements (page-level
+ * requestAnimationFrame is the only honest sampling path for the flux
+ * driver).
  */
 
 interface FpsResult {

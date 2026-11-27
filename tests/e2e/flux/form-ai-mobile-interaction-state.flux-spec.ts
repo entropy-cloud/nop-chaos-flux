@@ -17,6 +17,19 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * becomes explicit retry loops (cases 6). Per-case isolation: each case
  * bounces through '/#/' with a stability gate so the route remounts
  * (ft.reload() is unusable mid-spec).
+ *
+ * E5 T4 Wave 5 semantic rewrite: the one bare `[data-testid]` root arrival
+ * gate (demo-infinite-scroll): HONEST ROLLBACK — solo live-kernel failure (kernel-not-attached, cid unresolvable on this page); DOM gate restored per Wave 1/3 precedent. Adjudicated residuals: the
+ * (`ft.expect.cid(...).visible()` retry). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * role/predicate-based locators (date day button, View Type select, Clear /
+ * Reset / add-to-cart buttons), the data-slot child locators
+ * (ai-conversations-create / -list internals) and their child-count retry,
+ * the in-page evaluate probe for the host select mount, the data-status /
+ * bounding-box reads, the toHaveText / toHaveValue / toContainText content
+ * assertions, the real click / fill / selectOption / mouse interactions, and
+ * the compound `[data-testid] > div` descendant count read stay locator- or
+ * probe-based.
  */
 
 async function gotoPage(ft: FtGlobal, route: string): Promise<void> {

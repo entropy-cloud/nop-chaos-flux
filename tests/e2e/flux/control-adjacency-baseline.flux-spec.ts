@@ -38,6 +38,15 @@ import adjacencyBaselineJson from '../__fixtures__/adjacency-baseline.json';
  * - vacuous-pass 防空洞：每路由扫描必须命中交互元素集合（els >= 3），路由
  *   渲染失败/选择器失配导致 0 元素时显式失败（旧 spec 空扫描会静默通过）。
  * - 全部 28 路由结束后统一 kernel 侧错误核对（expectNoPageErrors）。
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversions. There is no
+ * bare single-testid arrival gate in this spec — the page-root arrival gate is
+ * a compound multi-selector with first()-of-multiple semantics (strength would
+ * degrade if narrowed to one testid), and every other DOM touch is either the
+ * whole-page in-page scan probe (migrate-debt-registered, irreplaceable), a
+ * geometry read, or a storage/scroll reset probe — none are element-arrival
+ * visible gates on a bare testid root, so nothing travels the kernel semantic
+ * face.
  */
 
 const BASELINE = adjacencyBaselineJson as Baseline;

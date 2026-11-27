@@ -17,6 +17,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *
  * Upgrade points: kernel white-box expectNoPageErrors per case; stage可见性
  * 前置断言升级为 stability-gated。
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversions — this spec's
+ * visual faces are a permanent whitelist (visual geometry oracle, not
+ * element-arrival gating), the stage arrival gates target kernel-gap wrapper
+ * DOM (`scenario-stage-*`, `multi-scenario-lab` — no cid anchor), the preview
+ * list gate feeds a subsequent boundingBox geometry read on the same locator,
+ * and the alignment/overflow reads are whole-page in-page probes
+ * (migrate-debt-registered).
  */
 
 async function openLab(ft: FtGlobal): Promise<void> {

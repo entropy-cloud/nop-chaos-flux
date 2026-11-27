@@ -13,6 +13,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * on a fresh page; here we bounce through '/#/' with a stability gate so the
  * host demo remounts (ft.reload() is unusable — it destroys the CDP evaluation
  * context mid-spec).
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero-conversion spec (Phase 3
+ * terminal adjudication). No gate targets a bare unique `[data-testid]`
+ * root: arrival gates hit role/name heading filters, `data-slot` hosts
+ * (report-designer-host, including the negated remount gate in resetRoute)
+ * and compound attribute selectors (td.ss-cell[data-row][data-col],
+ * .nop-field[data-field], .nop-form); the host-dirty-probe testid is
+ * consumed only by toHaveAttribute state reads, never as a bare visible
+ * gate; the workbook cell toContainText reads, panel toHaveCount(4) and
+ * reference-value toHaveCount(2), and the real cell click / fill /
+ * selectOption interactions stay locator-based.
  */
 
 async function resetRoute(ft: FtGlobal): Promise<void> {

@@ -16,6 +16,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * TODO(migrate-debt): window.__flux_pivot_* instance probes go through
  * ft.evaluate with the same scan bodies as the old spec (the schema-exposed
  * VTable instances are only reachable via the page window).
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero-conversion spec (Phase 3
+ * terminal adjudication). No gate targets a bare unique `[data-testid]`
+ * root: arrival gates hit role/name heading filters and `data-slot` hosts
+ * (pivot-table with `.first()`, including the negated remount gate in
+ * openPivotDemo), canvas mounts are asserted through toHaveCount on the
+ * descendant `[data-slot="pivot-canvas"] canvas` chain, the pivot-empty slot
+ * gate is followed by toContainText / toHaveCount(1) content assertions on
+ * the same handle, and the theme case drives a compound
+ * `[data-testid] select[aria-label]` locator plus html[data-mode] count
+ * reads. The in-page window-instance probes are migrate-debt-registered
+ * (schema-exposed VTable instances are only reachable via the page window).
  */
 
 async function openPivotDemo(ft: FtGlobal): Promise<void> {

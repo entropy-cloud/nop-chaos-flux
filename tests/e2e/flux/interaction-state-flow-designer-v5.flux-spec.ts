@@ -20,6 +20,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * replaced by kernel stability gates before re-reading, the before/after
  * transform/selection readings are compared as EXACT string/number equality,
  * and each case ends with a kernel expectNoPageErrors check.
+ *
+ * E5 T4 Wave 5 semantic rewrite adjudication: zero converted sites in this
+ * spec. Every arrival gate targets flow-designer canvas internals (the
+ * .react-flow viewport/node family — react-flow pages are assumed to have no
+ * kernel cid anchor, registered gap ③ / never-convert class), the
+ * add-node menu gate is a role selector, and the context-menu arrival gate
+ * targets the designer chrome menu which lives outside the renderer cid
+ * registry (designer app-chrome family). The transform/selection/node reads
+ * are in-page evaluate probes over the canvas DOM (registered irreplaceable
+ * debt, no kernel semantic equivalent). Phase 3 terminal adjudication.
  */
 
 interface ViewportReadings {

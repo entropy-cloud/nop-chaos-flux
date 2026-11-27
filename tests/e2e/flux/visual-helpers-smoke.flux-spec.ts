@@ -22,6 +22,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Case surface preserved 1:1: ① theme switch + form-actions alignment +
  * contrast on lab-tabs; ② dropdown menu actions probeable before Escape.
  * Strength upgrade: kernel expectNoPageErrors per session.
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversion (Phase 3
+ * terminal adjudication). The lab arrival gate targets the multi-scenario-lab
+ * page-level wrapper DOM (known kernel gap, no cid anchor); all alignment and
+ * contrast measurement is in-page evaluate probes ported verbatim from the
+ * promoted helpers (registered irreplaceable debt); the dropdown trigger/menu
+ * faces are data-slot internal targets with no cid anchor; visual faces stay
+ * on their permanent whitelist channel.
  */
 
 function sleep(ms: number): Promise<void> {

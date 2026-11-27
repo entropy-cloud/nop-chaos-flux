@@ -16,7 +16,27 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * remounts (ft.reload() is unusable mid-spec).
  * TODO(migrate-debt): input.focus() has no driver equivalent — focusing is
  * done via a real mouse click on the input.
+ *
+ * E5 T4 Wave 5 semantic rewrite: the case-3 input arrival gate
+ * (`native-keydown-input`, bare testid root, 10s) travels the kernel semantic
+ * face (`ft.expect.cid(...).visible()` retry). Adjudicated residuals
+ * (migrate-debt-registered): the heading arrival gate is a role+name+level
+ * locator (no bare testid); cases 1/2 clicks and the case-3/4 real-input
+ * chains (click-to-focus, per-char CDP keystrokes, exact toHaveValue reads)
+ * stay locator-based — they are the prevention behavior under test, not
+ * arrival gates; the checkbox state probe stays an in-page evaluate probe
+ * (third span[role=checkbox], no cid anchor).
  */
+
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
 
 async function openDemoPage(ft: FtGlobal): Promise<void> {
   await ft.goto('/#/');
@@ -67,7 +87,7 @@ export default async function eventPrevention(ft: FtGlobal): Promise<{ cases: nu
   await openDemoPage(ft);
 
   const input = ft.locator('[data-testid="native-keydown-input"]');
-  await ft.expectWeb(input).toBeVisible({ timeoutMs: 10_000 });
+  await waitSemanticallyVisible(ft, 'native-keydown-input', 10_000);
   await input.click();
   await typeChars(ft, 'a1b2');
   await ft.expectWeb(input).toHaveValue('', { timeoutMs: 5_000 });

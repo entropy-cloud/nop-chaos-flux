@@ -18,9 +18,18 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * the painted-pixel predicate, the data-mode flip is pinned by an exact
  * html data-mode attribute read, and kernel expectNoPageErrors guards the case).
  * Mapping notes: old getByLabel('模式') targets the NativeSelect aria-label in
- * apps/playground/src/theme-switcher.tsx → ft.locator('[aria-label="模式"]') +
- * driver selectOption; old locator.evaluate computed-style reads → whole-page
- * ft.evaluate probes.
+ * apps/playground/src/theme-switcher.tsx → aria-label locator + driver
+ * selectOption; old per-element computed-style reads → whole-page in-page
+ * probes.
+ *
+ * E5 T4 Wave 5 semantic rewrite adjudication: zero converted sites in this
+ * spec. Every page target is a data-slot subtree handle (the repeated
+ * map-slot family with .first()/.nth(1) disambiguation, canvas descendants)
+ * consumed by subsequent computed-style reads, or an aria-label host control
+ * driven by selectOption — no bare-testid root arrival gate exists. The
+ * data-mode flip and painted-pixel checks are in-page probes (registered
+ * irreplaceable theme-probe debt, plan 482 Non-Blocking Follow-ups). Phase 3
+ * terminal adjudication.
  */
 
 // TODO(migrate-debt): evaluate fallback (locator.evaluate computed-style helper

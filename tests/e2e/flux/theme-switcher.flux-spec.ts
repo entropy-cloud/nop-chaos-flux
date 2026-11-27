@@ -21,6 +21,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * kernel gateway's CDP evaluate ("Inspected target navigated or closed", ~50%
  * abort rate) and the harness clears localStorage on every new document, so
  * case 4 was remapped to exact persisted-payload + live-attribute agreement.
+ *
+ * E5 T4 Wave 5 semantic rewrite: adjudicated zero conversion (Phase 3 terminal
+ * adjudication). The switcher is playground app chrome (no kernel cid anchor),
+ * so both switcher arrival gates stay locator-based; the `.nop-page` arrival
+ * gate is a class-rooted target with no cid anchor; the aria-label select
+ * chain is real-input interaction; every attribute/computed-style read is an
+ * in-page evaluate probe (registered irreplaceable debt) or an exact
+ * attribute equality check — none has a kernel semantic equivalent.
  */
 
 const SWITCHER = '[data-testid="theme-switcher"]';

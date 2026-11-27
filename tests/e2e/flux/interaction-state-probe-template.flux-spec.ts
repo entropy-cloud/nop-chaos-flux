@@ -19,6 +19,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * replaced by kernel stability gates, the V6 style assertions use exact
  * startsWith/endsWith checks, and each page-backed case ends with a kernel
  * expectNoPageErrors check.
+ *
+ * E5 T4 Wave 5 semantic rewrite adjudication: zero converted sites in this
+ * spec. This is a canvas-page template — the gantt arrival gates are role /
+ * data-slot targets (.first() on the repeated gantt-bar family) and the flow
+ * targets are .react-flow internals (no kernel cid anchor, registered gap ③ /
+ * never-convert class). The substance of the spec is the in-page capture
+ * probes (scroll containers, viewport transform, node rects, computed styles)
+ * with exact-equality diffs — registered irreplaceable debt with no kernel
+ * semantic equivalent. Phase 3 terminal adjudication.
  */
 
 interface RectJson {

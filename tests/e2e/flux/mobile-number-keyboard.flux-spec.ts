@@ -12,6 +12,17 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Per-case isolation: each old Playwright test ran on a fresh page; here
  * resetRoute() bounces through '/#/' with a stability gate so the route
  * remounts (ft.reload() destroys the CDP evaluation context mid-spec).
+ *
+ * E5 T4 Wave 5 semantic rewrite adjudication: zero converted sites in this
+ * spec. The visible arrival gates target playground app-chrome fixture
+ * elements (phone frame, input readout, trigger button are raw demo-page
+ * JSX with plain data-testid attributes — no renderer cid anchor, registered
+ * kernel gap); the m11-keyboard-panel renderer itself is only reached through
+ * its data-slot subtree handles (number-keyboard / mask / confirm / data-key)
+ * that stay consumed by real tap/mask-click interactions, and the input
+ * readout is polled via text reads. The not-visible heading check in
+ * resetRoute is a negated remount gate (never-convert class). Phase 3
+ * terminal adjudication.
  */
 
 const HEADING = 'M11 安全输入 — number-keyboard';
