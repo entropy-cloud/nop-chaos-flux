@@ -322,6 +322,8 @@ interface Locator {          // Playwright Locator 语义子集
 
 > 与主 Roadmap 的关系：E1–E2 依赖 DevTools 主线 M1–M2 交付物；E3 可与 M4/M5 并行；E5 在 M7 后。
 
+> E5 落地状态（2026-11-28 终态勘误，plan `docs/plans/2026-11-26-e5-t4-semantic-zero-plan.md` Phase 1–4）：**收敛（终态裁定 B）**——Phase 1 `ft.expect.why`/`ft.evalNode` 通道 + kernel plan 数据面解锁；Phase 2 批量语义改写 Wave 1–13 收官（249/249 spec 全量 Wave 注释档覆盖，`cid().visible()` 语义门 repo 实测 185 处，Waves 10–13 明细见上表勘误注记与其 plan 注记）；Phase 3 经用户裁决 B 终态裁定——原"删兼容层/grep 零命中/TODO 361→0"经逐 site 实测证据裁定不可达（真实输入句柄/条件挂载 dialog/scenario-lab-designer shell/evaluate 探针面无内核语义等价物），落地面 = 门禁五类目基线永久生效 + handbook §4 七类永久白名单终态 + ft.expect 为内核语义断言唯一入口；内核语义锚扩展登记 deferred kernel plan。本表 E5 行原文"删兼容层与 DOM 白名单"按此勘误。措辞受 B1 收官红线约束：不声称"全面超越 Cypress"（B1 实测前）。
+
 ## 5.5 E3 批次 1 双引擎对照台账（2026-11-19，plan `docs/plans/2026-11-18-e3-batch-migration-wave1-plan.md`）
 
 判定结论对照（非像素比对）：每 spec 新旧引擎均跑通、结论一致（全绿）后方同 commit 删除旧 spec；迁移时 20 个旧 spec 共 55 用例在 Playwright 上复跑绿（oracle），flux 引擎同批全绿。

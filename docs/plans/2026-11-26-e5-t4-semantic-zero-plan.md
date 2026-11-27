@@ -114,12 +114,12 @@ Exit Criteria（终态裁定改述）:
 Targets: 设计文档 §5.5 E5 行、roadmap E5 勘误、ledger、daily log、handbook
 Skill: none
 
-- [ ] §5.5 续表 E5（Wave 台账）+ roadmap E5 行落地状态附注 + ledger 增补 + daily log。（Add）
-- [ ] Proof: 四处一致 + plan `## Verification` 如实（flux-dir 如实记录纪律延续）。
+- [x] §5.5 续表 E5（Wave 台账 + Phase 3 终态勘误）+ roadmap E5 行落地状态附注（E1–E5 全链收敛声明）+ ledger 2026-11-28 增补节（Waves 10–13 dir 红项 solo 归因）+ daily log。【2026-11-28 落地】（Add）
+- [x] Proof: 四处一致（design doc §5.5 E5 勘误 / roadmap E5 附注 / handbook §4 终态 / plan 本节与 Phase 3 注记同口径；flux-dir 如实记录纪律延续）。【2026-11-28 落地】
 
 Exit Criteria:
 
-- [ ] roadmap E 轨道 E1–E5 全链收敛声明（B1 红线措辞约束在册）。
+- [x] roadmap E 轨道 E1–E5 全链收敛声明（B1 红线措辞约束在册——E 轨道收敛 ≠ "全面超越 Cypress"，B1 实测对比仍是收官门禁）。【2026-11-28 落地】
 
 ## Test Strategy
 

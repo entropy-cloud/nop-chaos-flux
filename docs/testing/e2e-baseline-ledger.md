@@ -305,3 +305,11 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - **Playwright 依赖/config/残留资产全量删除**；lockfile 实测 playwright 运行时包消失；DOM 断言门禁 `check:e2e-dom-assertion-gate` 入 check 链（基线 visual 19/axe 5/realInput 684/crossTab 0/evaluate 1736 只减不增——E5 T4 清零走向的棘轮）。
 - **flushed watch-only/长预算登记**：批次 1–14 的 runner cli specTimeouts 注册与 @watch-only 台账随旧引擎退出**语义失效面为零**——flux spec 的长预算注册在 `packages/flux-test-server/src/cli.ts` specTimeouts（引擎无关，保留有效）；`check:e2e-flake-ledger` 实测 0 tests scanned / 12 ledger 历史行一致绿（旧 .spec.ts 全部出池后 watch-only 机器面自然归零，历史行留档）。
 - 在册未结：capture-visual-matrix.mjs playwright 深导入失效（Deferred plan 479）；runner 自持 dev server 生命周期 infra finding（Wave 14 登记，E4 未承接）。
+
+## 2026-11-28 增补（E5 T4 Phase 2 Waves 10–13：flux-dir 红项 solo 归因记录）
+
+- **Wave 10 轮（248/249）**：calendar-interaction-state 红同签名在册瞬态族（11-23×2/11-25×2/11-26/M2-R1 续计），solo 绿 7.2s。
+- **Wave 11 轮（247/249）**：calendar-interaction-state（同上，solo 绿）+ renderer-lab-c-interaction-state 1.8s CDP 瞬态（Wave 7 已交付 spec，solo 绿）。
+- **Wave 12 轮（246/249）**：calendar-interaction-state（在册瞬态，solo 绿 6.3s）+ gantt-scale-today dir 慢行超时（76.9s，solo 绿 169.2s——外部高负载慢行形态）+ graph-demo（solo 绿 5.9s）；后两者为 Wave 10 注释档 spec、非改写面。
+- **Wave 13 轮（239/249，外部高负载段）**：complex-pages-ux-r12 82.2s / composite-editor-handles 2.5s / control-adjacency-baseline 34.4s / linear-replica-interactions 33.1s / linear-replica-visual 12.5s / m1-responsive 23.5s / notion-replica-interactions 41.8s / replication-mes-andon-material 67.2s / replication-mes-shopfloor-board 18.9s / replication-mes-work-reporting 49.6s——十红 solo 复跑全绿 ×10；单轮 clean 249/249 四轮均未达成（外部负载窗口），如实记录。
+- 门禁五类目四轮零变化（visual 19/axe 5/realInput 684/crossTab 0/evaluate 1734，gate exit 0）；TODO 361 保持。Phase 3 终态裁定 B 后五类目转为永久白名单基线（handbook §4）。
