@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. The data-slot
+ * scada-editor-canvas/toolbox/binding-editor family has no cid anchor (the
+ * canvas data-cid/data-status contract reads are the kernel handle face per
+ * the Wave 6 scada-editor-perf adjudication); the binding-row interactions
+ * are real-input channels; the evaluate sites are previewInject/state probe
+ * faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * plan 522 / L5.3 + L5.4 + L5.5 demo 页定向 e2e（程序化断言，无截图）：
  * - L5.3 绑定面板：inspector binding 结构化编辑面（点引用选择器）→ working copy → save 序列化可见；
  * - L5.4 模板库/站点画面：toolbox 弹层（保存选区为模板 → 插入；建站建画面 → 切换往返 = 多 serialization 文档切换）；

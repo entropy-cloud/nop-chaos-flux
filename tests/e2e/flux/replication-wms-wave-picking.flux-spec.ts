@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * W2 WMS 拣货路径看板与波次管理页 (plan 799 — D2 §5 W2 断言清单 ①-⑤ + focus
  * ①-③).
@@ -37,7 +48,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * to `board` after cases ③/④ visited lines/path — a hidden panel renders a
  * 0-height virtualized card list whose cards never become visible (probed:
  * tabsState lines:true, boardH 0, colBody list height 528 with 0 items).
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the wms-wave-picking-root arrival gate travels the kernel
+ * semantic face (live probe 2026-11-28, selfCid=6 non-null). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the release-dialog real
+ * input, the gantt/echarts-canvas data-slot internals, the amount/lines numeric reads, and
+ * the evaluate probe reads stay locator- or probe-based; the complex-page-title h1 has no
+ * cid anchor.
+*/
 
 const COUNTERS_KEY = '__replWmsCalls';
 const HOOKS_KEY = '__replWmsTestHooks';
@@ -96,7 +114,7 @@ async function openW2(ft: FtGlobal): Promise<void> {
   );
   await ft.goto('/#/complex-pages/wms-wave-picking');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('WMS 拣货路径看板与波次管理页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('wms-wave-picking-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'wms-wave-picking-root', 30_000);
   // Runtime scope (selected tab) survives the remount — a previous case may
   // have left path/lines selected; normalize to the board tab before waiting
   // for board cards (the hidden panel renders a 0-height virtualized list).

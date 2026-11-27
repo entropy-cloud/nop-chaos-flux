@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Plan 814 — O1 OCR 校正工作台页 focused e2e (D4 §5 O1 断言清单 ①-⑤ +
  * focus ①-③). Pillar one (programmatic interactions, __replDocCalls evidence
@@ -45,7 +56,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   asserts the blocked navigation kept step 2's field grid visible).
  * - focus③ additionally asserts the cancel discards the draft BEFORE Esc
  *   closure is polled (value-invariant order made explicit).
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the doc-ocr-workbench-step-source arrival gate travels
+ * the kernel semantic face (live probe 2026-11-28, selfCid=12 non-null). Adjudicated
+ * residuals with no kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * rows-form / field / commit gates mount conditionally after step advance and the probe
+ * could not resolve them at rest (honest leave, Phase 3 evidence); the image-preview and
+ * field-error content faces and the evaluate probe reads stay locator- or probe-based; the
+ * complex-page-title h1 has no cid anchor.
+*/
 
 const COUNTERS_KEY = '__replDocCalls';
 const HOOKS_KEY = '__replDocTestHooks';
@@ -108,7 +127,7 @@ async function openO1(ft: FtGlobal): Promise<void> {
   await seedGlobals(ft);
   await ft.goto('/#/complex-pages/doc-ocr-workbench');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('OCR 校正工作台页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('doc-ocr-workbench-step-source')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'doc-ocr-workbench-step-source', 30_000);
 }
 
 /**

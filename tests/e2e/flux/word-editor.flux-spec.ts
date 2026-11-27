@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. The toolbar-bold /
+ * insert-* testids are real-input click handles (handles stay locator-based
+ * per the Wave 8 gate-vs-handle rule and no arrival toBeVisible gates exist
+ * on them); the placeholder locators are real typing channels; the
+ * .nop-word-editor-page wrapper has no cid anchor; the evaluate sites are
+ * document-model probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * Word Editor Page surface coverage: toolbar/panels/dialogs/typing/save.
  *
  * Migrated from tests/e2e/word-editor.spec.ts (E3 Wave 7, engine swap).

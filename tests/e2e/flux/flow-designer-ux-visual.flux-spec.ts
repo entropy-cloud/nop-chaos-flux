@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. The .react-flow__* family
+ * has no cid anchor (Wave 4/5/6 flow-designer adjudication); the
+ * designer-context-* testids are flow-designer chrome handles and real-input
+ * channels; the ux-visual screenshot face is the visual whitelist channel.
+ * Phase 3 terminal adjudication.
+ */
+
+/**
  * plan 526：flow designer 拖拽与状态视觉修正——选中态 ring/shadow、连接合法性反馈、
  * palette 搜索、方向键 nudge、多选簇吸附、右键上下文菜单的 e2e 验收面。
  * 断言面 = computed style / DOM 几何与 class（无截图断言）。

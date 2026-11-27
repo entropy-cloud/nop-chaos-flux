@@ -2,6 +2,13 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. The data-slot gantt
+ * family has no cid anchor (Wave 6 gantt-family adjudication); the
+ * aria-expanded/aria-label gates are a11y semantic faces; the evaluate sites
+ * are geometry probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * Gantt Demo — Foundation, Toolbar, Grid & Tree (17 cases).
  *
  * Migrated from tests/e2e/gantt-demo.spec.ts (E3 Wave 8).

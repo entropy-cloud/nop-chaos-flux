@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. The page-designer
+ * actions-editor / inspector-adapter testids are designer chrome outside the
+ * flux kernel surface (Wave 11 probe: designer shell anyDataCid=1); the
+ * interactions are real-input channels; the evaluate sites are template-state
+ * probe faces. Phase 3 terminal adjudication.
+ */
+
+/**
  * plan 524 L6 S3+S4 — page-designer 数据/动作/键盘/模板 e2e（程序化断言，零截图）：
  * 1. S3-2 动作编排：button 节点编排 xui:actions（showToast + 参数键值对）→ 导出含
  *    xui:actions 且无 sid（INV-E）→ 导入还原（动作编辑器重投影）。

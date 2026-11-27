@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Plan 815 — O2 HITL 审批收件箱页 focused e2e (D4 §5 O2 断言清单 ①-⑤ +
  * focus). Pillar one (programmatic interactions, __replDocCalls evidence +
@@ -42,7 +53,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   spec checked per-row containment only); focus ① additionally asserts
  *   focus returns into the page root after Esc (old spec only asserted
  *   non-body).
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the doc-hitl-inbox-root arrival gate travels the kernel
+ * semantic face (live probe 2026-11-28, selfCid=2 non-null). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the batch approve real input,
+ * the dialog/table content faces, and the evaluate probe reads stay locator- or probe-based;
+ * the complex-page-title h1 has no cid anchor.
+*/
 
 const COUNTERS_KEY = '__replDocCalls';
 const HOOKS_KEY = '__replDocTestHooks';
@@ -115,7 +132,7 @@ async function openO2(ft: FtGlobal): Promise<void> {
   await seedGlobals(ft);
   await ft.goto('/#/complex-pages/doc-hitl-inbox');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('HITL 审批收件箱页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('doc-hitl-inbox-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'doc-hitl-inbox-root', 30_000);
   // Runtime scope (pagination page) survives the remount — normalize to page 1.
   const firstRow = ft.locator(`${CRUD_SEL} tbody tr`).first();
   const text = await firstRow.text({ timeoutMs: 15_000 });

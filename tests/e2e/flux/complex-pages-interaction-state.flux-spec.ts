@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. Live probe 2026-11-28:
+ * theme-switcher has no cid anchor (closestCid null on a page with 30
+ * data-cids) and its visible gate stays unconverted; the crud roots are
+ * compound descendant chains (combobox / tbody tr) where bare-cid conversion
+ * would be a strength downgrade; the picker-dialog data-slot faces have no
+ * cid anchors. Phase 3 terminal adjudication.
+ */
+
+/**
  * IS-7a (plan 550) P1 red→green specs for the complex-pages batch.
  * Each case reproduces a finding from the plan-550 two-group live audit;
  * convictions cite programmatic readings, never screenshots.

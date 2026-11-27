@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. The report-designer
+ * shell has zero data-cid coverage (Wave 10 probe: anyDataCid=0); the ss-*
+ * spreadsheet internals and report-field-panel-item slot handles have no cid
+ * anchors; the evaluate sites are layout probe faces. Phase 3 terminal
+ * adjudication.
+ */
+
+/**
  * Report Designer Playground demo route (route-heavy, one cold-started host,
  * serial). 9 cases.
  *

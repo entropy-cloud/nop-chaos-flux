@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * S2 商城分销后台页 (plan 813 — D4 §5 S2 断言清单 前置 + ①-⑥ + focus ①②).
  *
@@ -34,7 +45,15 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Upgrade points: kernel white-box expectNoPageErrors per clean case; 交互②
  * download-event proof moves from Playwright waitForEvent to the CDP download
  * bridge; stability waits replace blind waits.
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the mall-distribution-root / mall-distribution-qrcode /
+ * mall-distribution-merchant-zone arrival gates travel the kernel semantic face (live probe
+ * 2026-11-28, selfCid 5 / 34 / 27 non-null — qrcode and merchant-zone mount conditionally
+ * and resolve by the same face when present). Adjudicated residuals with no kernel semantic
+ * equivalent (Phase 3 terminal adjudication): the audit-dialog form interaction faces, the
+ * batch-bar content faces, and the evaluate probe reads stay locator- or probe-based; the
+ * complex-page-title h1 has no cid anchor.
+*/
 
 const COUNTERS_KEY = '__replMallCalls';
 const HOOKS_KEY = '__replMallTestHooks';
@@ -235,7 +254,7 @@ async function openS2(ft: FtGlobal): Promise<void> {
   );
   await ft.goto('/#/complex-pages/mall-distribution');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('商城分销后台页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('mall-distribution-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'mall-distribution-root', 30_000);
   await retryEvaluate<boolean>(
     ft,
     `(() => { const host = document.querySelector('[data-testid="mall-distribution-pivot"] [data-slot="pivot-canvas"]'); return !!(host && host.querySelector('canvas')); })()`,
@@ -279,9 +298,9 @@ export default async function mallDistribution(ft: FtGlobal): Promise<{ cases: n
   for (const root of ['星辉传媒', '蓝海优选']) {
     await ft.expectWeb(tree).toContainText(root);
   }
-  await ft.expectWeb(ft.getByTestId('mall-distribution-qrcode')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'mall-distribution-qrcode', 10_000);
   // Merchant permission zone (G17) renders its invite content.
-  await ft.expectWeb(ft.getByTestId('mall-distribution-merchant-zone')).toBeVisible();
+  await waitSemanticallyVisible(ft, 'mall-distribution-merchant-zone', 10_000);
 
   // Crud first page renders ROW1 (n=1, 云集市, 待结算).
   const crud = ft.getByTestId('mall-distribution-crud');
@@ -377,7 +396,7 @@ export default async function mallDistribution(ft: FtGlobal): Promise<{ cases: n
   await openS2(ft);
 
   {
-    await ft.expectWeb(ft.getByTestId('mall-distribution-merchant-zone')).toBeVisible();
+    await waitSemanticallyVisible(ft, 'mall-distribution-merchant-zone', 10_000);
     await ft.expectWeb(ft.getByTestId('mall-distribution-platform-zone')).toHaveCount(0);
     await expectNoPageErrors(ft, 'replication-mall-distribution:interaction-6');
   }

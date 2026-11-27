@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * Plan 801 — C1 CRM 商机漏斗看板页 focused e2e (D2 §5 C1 断言清单 ①-⑥ + D2
  * §3.3 义务①②③ C1 侧). Pillar one (programmatic interactions, __replCrmCalls
@@ -55,7 +66,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  *   unchanged while stage-0001 picks up the +80); toasts are awaited with a
  *   stale-toast pre-clear so a leftover sonner toast can never satisfy the
  *   wait.
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the crm-opportunity-kanban-root arrival gate travels the
+ * kernel semantic face (live probe 2026-11-28, selfCid=5 non-null). Adjudicated residuals
+ * with no kernel semantic equivalent (Phase 3 terminal adjudication): the funnel-chart
+ * echarts internals and stage-caption toContainText content faces, the kanban drag real
+ * input, and the evaluate probe reads stay locator- or probe-based; the complex-page-title
+ * h1 has no cid anchor.
+*/
 
 const COUNTERS_KEY = '__replCrmCalls';
 const HOOKS_KEY = '__replCrmTestHooks';
@@ -146,7 +164,7 @@ async function openC1(ft: FtGlobal): Promise<void> {
   await seedGlobals(ft);
   await ft.goto('/#/complex-pages/crm-opportunity-kanban');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('CRM 商机漏斗看板页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('crm-opportunity-kanban-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'crm-opportunity-kanban-root', 30_000);
   await ft.expectWeb(ft.locator(`${BOARD} [data-slot="kanban-card"]`).first()).toBeVisible({ timeoutMs: 30_000 });
 }
 

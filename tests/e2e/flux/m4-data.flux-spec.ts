@@ -2,6 +2,15 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. All locator handles are
+ * compound descendant selectors rooted at m4-crud-root / m4-chart-root
+ * (page-size toolbars, legend internals, name input) — bare-cid conversion
+ * would drop the scoping constraint and is a strength downgrade (Wave 6
+ * rule); the evaluate sites are chart/probe faces. Phase 3 terminal
+ * adjudication.
+ */
+
+/**
  * M4 data display responsive contract — mobile (390x844) + desktop (1280x800).
  *
  * Migrated from tests/e2e/m4-data.spec.ts (E3 Wave 7, engine swap).

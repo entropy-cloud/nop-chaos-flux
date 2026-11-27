@@ -1,6 +1,14 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. The scenario-stage-*
+ * lab shell has zero data-cid coverage (registered gap 3; Wave 7
+ * renderer-lab probe anyDataCid=0); the data-day calendar internals and
+ * dialog-surface data-slot faces have no cid anchors; the real mouse/keyboard
+ * interactions are the real-input channel. Phase 3 terminal adjudication.
+ */
+
+/**
  * IS-8a (plan 552) Phase 2 red→green specs for the renderer-lab interaction
  * state batch. Each case reproduces a review-group finding (or its withdrawn
  * contract) and pins the fixed behavior with programmatic readings only.

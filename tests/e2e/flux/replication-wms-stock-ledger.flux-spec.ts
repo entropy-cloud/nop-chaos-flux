@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * W3 WMS 库存台账页 (plan 800 — D2 §5 W3 断言清单 ①-④ + G7 对账不一致态切换
  * + focus ①-③).
@@ -34,7 +45,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * now ALSO arms the real CDP download bridge (browser download event proof);
  * the old blind waits (waitForTimeout 300/600) become stability/no-request
  * windows.
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the wms-stock-ledger-root arrival gate travels the kernel
+ * semantic face (live probe 2026-11-28, selfCid=6 non-null). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the export real input, the
+ * detail-table content faces, and the evaluate probe reads stay locator- or probe-based;
+ * the complex-page-title h1 has no cid anchor.
+*/
 
 const COUNTERS_KEY = '__replWmsCalls';
 const HOOKS_KEY = '__replWmsTestHooks';
@@ -273,7 +290,7 @@ async function openW3(ft: FtGlobal): Promise<void> {
   );
   await ft.goto('/#/complex-pages/wms-stock-ledger');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('WMS 库存台账页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('wms-stock-ledger-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'wms-stock-ledger-root', 30_000);
   await retryEvaluate<boolean>(
     ft,
     `(() => { const host = document.querySelector('[data-testid="wms-stock-ledger-pivot"] [data-slot="pivot-canvas"]'); return !!(host && host.querySelector('canvas')); })()`,

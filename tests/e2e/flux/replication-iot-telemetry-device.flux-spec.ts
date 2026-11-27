@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * V1 IoT 设备遥测详情页 focused spec (plan 816 — D4 §5 V1 断言清单 ①-④ +
  * focus ①②). Pillar one (programmatic interactions, __replIotCalls evidence
@@ -28,7 +39,13 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * Assert-strength upgrade (vs old spec): 交互④ now asserts ALL THREE metric
  * tiles against the DEV-1003 phase-exact fixture values (old spec asserted
  * temperature only), plus the exact four-row alarm ladder.
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the iot-telemetry-device-root arrival gate travels the
+ * kernel semantic face (live probe 2026-11-28, selfCid=3 non-null). Adjudicated residuals
+ * with no kernel semantic equivalent (Phase 3 terminal adjudication): the filter combobox
+ * and alarm ack/close handles are real-input channels; the quality/status/chart reads are
+ * evaluate probe faces; the complex-page-title h1 has no cid anchor.
+*/
 
 const COUNTERS_KEY = '__replIotCalls';
 const HOOKS_KEY = '__replIotTestHooks';
@@ -139,7 +156,7 @@ async function openV1(ft: FtGlobal, phase: number): Promise<void> {
   await seedCounters(ft);
   await ft.goto('/#/complex-pages/iot-telemetry-device');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('IoT 设备遥测详情页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('iot-telemetry-device-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'iot-telemetry-device-root', 30_000);
   await ft.expectWeb(tile(ft, 'temperature')).toHaveText(latest('DEV-1001', 'temperature', phase), { timeoutMs: 30_000 });
 }
 

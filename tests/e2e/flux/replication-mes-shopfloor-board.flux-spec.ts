@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * M1 MES 车间大屏页 (plan 809 — D3 §5.4 M1 断言清单 + focus ①-③).
  *
@@ -22,7 +33,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * allowance precedent) and it must not precede any expectNoPageErrors case.
  * TODO(migrate-debt): row/hasText filters replaced by whole-page ft.evaluate
  * index probes + nth(); expect.poll replaced by explicit retry loops.
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the mes-shopfloor-board-root arrival gate travels the
+ * kernel semantic face (`ft.expect.cid('mes-shopfloor-board-root').visible()` retry — live
+ * probe 2026-11-28, selfCid=1 non-null). Adjudicated residuals with no kernel semantic
+ * equivalent (Phase 3 terminal adjudication): the complex-page-title h1 has no cid anchor
+ * and its content face would be a strength downgrade; the scada-canvas / echarts-canvas
+ * data-slot internals, the KPI numeric reads, the drill-dialog table content faces, and
+ * the mes-shopfloor-board-notice conditional visible gate (probe unverified conditional
+ * mount) stay locator- or probe-based.
+*/
 
 const COUNTERS_KEY = '__replMesCalls';
 const HOOKS_KEY = '__replMesTestHooks';
@@ -78,7 +98,7 @@ async function openM1(ft: FtGlobal): Promise<void> {
   await seedCounters(ft);
   await ft.goto('/#/complex-pages/mes-shopfloor-board');
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('MES 车间大屏页', { timeoutMs: 30_000 });
-  await ft.expectWeb(ft.getByTestId('mes-shopfloor-board-root')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'mes-shopfloor-board-root', 30_000);
   await ft.expectWeb(ft.locator(GRID)).toHaveAttribute('data-panel-count', '9', { timeoutMs: 30_000 });
   // echarts 趋势实例挂载（canvas 渲染 = 非 empty 态）+ 观察锚点就绪。
   await ft.expectWeb(

@@ -2,6 +2,14 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * E5 T4 Wave 11 adjudication: zero converted sites. Live probe 2026-11-28:
+ * page-designer-root has no cid anchor (closestCid null, page anyDataCid=1)
+ * — designer chrome is outside the flux kernel surface; the inspector-field
+ * / pd-empty / placeholder handles are designer interaction faces and real
+ * input channels. Phase 3 terminal adjudication.
+ */
+
+/**
  * plan 523 L6 S2 — page-designer MVP e2e（五件套叙事，程序化断言）：
  * 打开 #/page-designer 入口 → palette 拖 text 到画布（HTML5 DnD）→ 点击选中文本节点
  * → inspector 改属性（tag: h1）→ 导出 JSON 断言含变更且无 xui:sid（INV-E）；

@@ -1,6 +1,17 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+
 /**
  * ux-r10 编辑器演示页治理程序化断言（wd1/wd2/ce1 + Phase 2 SCADA/Dashboard + Phase 3 PD-5）。
  * 全部程序化判据（文本/DOM/boundingBox），截图仅旁证不作为测试证明。
@@ -26,7 +37,16 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * - sc2-palette-thumb: per-item pairing — EVERY palette item must contain its
  *   own shape thumb (old spec only checked aggregate count equality).
  * - every case group ends with kernel-tracked expectNoPageErrors.
- */
+  *
+ * E5 T4 Wave 11 semantic rewrite: the five code-editor-* sample gates and the
+ * dash-stat-revenue arrival gate travel the kernel semantic face (live probe 2026-11-28,
+ * code-editor-readonly selfCid=10 / dash-stat-revenue selfCid=48 non-null — the sample
+ * loop resolves by testid for all five editors). Adjudicated residuals with no kernel
+ * semantic equivalent (Phase 3 terminal adjudication): the page-designer-root/canvas
+ * gates (designer shell, probe anyDataCid=1), the .nop-word-editor-page /
+ * scada-editor-canvas / bi-dashboard class-slot wrappers, the cm-content / toContainText
+ * content faces, and the evaluate probe reads stay locator- or probe-based.
+*/
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -184,7 +204,7 @@ export default async function editorDemosUxR10(ft: FtGlobal): Promise<{ cases: n
     ['code-editor-readonly', 'Hello, World!'],
   ];
   for (const [testid, fragment] of samples) {
-    await ft.expectWeb(ft.getByTestId(testid)).toBeVisible({ timeoutMs: 15_000 });
+    await waitSemanticallyVisible(ft, testid, 15_000);
     await ft.expectWeb(ft.getByTestId(testid).locator('.cm-content')).toContainText(fragment, { timeoutMs: 15_000 });
   }
   await expectNoPageErrors(ft, 'editor-demos-ux-r10:ce1-samples');
@@ -302,7 +322,7 @@ export default async function editorDemosUxR10(ft: FtGlobal): Promise<{ cases: n
   // ── Case 9 (op2-kpi-format): ops big-screen KPI readable, seeded, header productized ──
   await ft.setViewportSize(1600, 1100);
   await openRoute(ft, '/#/complex-pages/dashboard');
-  await ft.expectWeb(ft.getByTestId('dash-stat-revenue')).toBeVisible({ timeoutMs: 30_000 });
+  await waitSemanticallyVisible(ft, 'dash-stat-revenue', 30_000);
 
   // KPI 千分位：断言既钉确定性种子值也锚千分位+一位小数格式契约。
   await ft.expectWeb(ft.getByTestId('dash-stat-revenue')).toContainText('106,995.3', { timeoutMs: 15_000 });
