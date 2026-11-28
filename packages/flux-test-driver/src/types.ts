@@ -55,6 +55,23 @@ export interface AssertCheck {
   expected: unknown;
   because?: string;
   attempts?: number;
+  /** Verdict latency (ms) measured around the check body (TR1 assertion-level model). */
+  durationMs?: number;
+  /** Reporting channel stamped by the call site: `ft.expect.*` vs `ft.expectWeb`. */
+  channel?: 'expect' | 'expectWeb';
+}
+
+/** Wire payload of the `assert.result` gateway event (TR1 contract). */
+export interface AssertResultPayload {
+  channel: 'expect' | 'expectWeb';
+  /** Assertion name (AssertCheck.kind). */
+  assertion: string;
+  passed: boolean;
+  expected?: string;
+  actual?: string;
+  durationMs?: number;
+  /** Failure reason (AssertCheck.because). */
+  message?: string;
 }
 
 export interface WaitForPredicate {
@@ -116,7 +133,7 @@ export interface Locator {
 }
 
 export interface WebExpectNotify {
-  (result: { passed: boolean; kind: string; actual: unknown; expected: unknown }): void;
+  (result: { passed: boolean; kind: string; actual: unknown; expected: unknown; durationMs?: number; channel?: 'expect' | 'expectWeb' }): void;
 }
 
 export interface WebLocatorExpectation {
@@ -195,8 +212,25 @@ export interface SnapshotPathExpectation {
   writtenAtStep(step: number): Promise<AssertCheck>;
 }
 
+/** Test-case grouping frame payload for the `test.result` gateway event. */
+export interface TestCasePayload {
+  phase: 'start' | 'end';
+  title: string;
+  status?: 'passed' | 'failed';
+  durationMs?: number;
+  error?: { message: string; stack?: string };
+}
+
 export interface FtGlobal {
   goto(url: string): Promise<void>;
+  /**
+   * Case-grouping primitive (TR1): registers a test title so the server can
+   * attribute assertions to a case; frames flow over the gateway via the
+   * installed `__fluxTestNotifyTestEvent` hook. A thrown error marks the case
+   * failed and is rethrown (existing spec pass/fail semantics unchanged);
+   * `ft.expect.*` verdicts never throw and only land in `assertions[]`.
+   */
+  test(name: string, fn: () => Promise<void> | void): Promise<void>;
   reload(): Promise<void>;
   byCid(id: string | number): InspectResultView | undefined;
   /**

@@ -23,17 +23,18 @@ export function createWebExpect(notify: WebExpectNotify): WebExpectApi {
 function buildExpectation(locator: Locator, inverted: boolean, notify: WebExpectNotify): WebLocatorExpectation {
   const assert = async (kind: string, expected: unknown, probe: Probe, options?: { timeoutMs?: number }): Promise<void> => {
     const timeoutMs = options?.timeoutMs ?? WEB_ASSERT_DEFAULT_TIMEOUT_MS;
+    const started = monotonicNow();
     const deadline = monotonicNow() + timeoutMs;
     let last: ProbeOutcome = { pass: false, actual: undefined };
     while (monotonicNow() < deadline) {
       last = await probe();
       if (last.pass !== inverted) {
-        notify({ passed: true, kind, actual: last.actual, expected });
+        notify({ passed: true, kind, actual: last.actual, expected, durationMs: monotonicNow() - started, channel: 'expectWeb' });
         return;
       }
       await sleep(50);
     }
-    notify({ passed: false, kind, actual: last.actual, expected });
+    notify({ passed: false, kind, actual: last.actual, expected, durationMs: monotonicNow() - started, channel: 'expectWeb' });
     throw new Error(`web assertion failed (${inverted ? 'not ' : ''}${kind}) within ${timeoutMs}ms: expected ${describe(expected)}, last actual ${describe(last.actual)}`);
   };
 

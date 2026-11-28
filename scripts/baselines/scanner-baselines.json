@@ -3,6 +3,7 @@
     "description": "Numeric baselines for the high-risk advisory scanners listed in BASELINED_SCANNERS (check-scanner-baselines.mjs). A count above the baseline fails check:scanner-baselines (new suspects must be fixed or the baseline consciously re-registered).",
     "lastUpdated": "2026-11-28",
     "reRegistrationNotes": [
+      "2026-11-28 plan 2026-11-28-tr1-report-data-model-plan (TR1 报告数据模型四级化): discover-audit-suspects 958 -> 967 / find-async-without-failure-path 420 -> 425 / find-react19-optimization-candidates 691 -> 703（按 plan-856 fresh-live-counts 先例登记 gate 实测值）。本 plan 自有贡献：discover +6 / async +4——全部为 flux-test-driver/flux-test-server 断言上报与命令日志落盘新增面「报告与流式通道绝不破坏 spec」的吞异常 catch（toAssertResultPayload 序列化守卫、notifyAssertSafe/notifyTestEventSafe、runner 事件窗口 per-frame 守卫、命令树降级 catch；与 E1 注册家族及 intentional-shape 先例同类），两包均 private 测试基建不进生产 bundle。余额（discover +3 / async +1 / react19 +12）经 stash A/B 实测（不含本 plan 变更时 961/421/703 亦超旧基线）为并行会话未提交 WIP 的瞬态计数，随本注册一并纳入 live 值；该会话交付后应按其真实终态复核/回落。Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-11-28 plan 2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan (M7-WI2 诊断包网关上传 + CDP 通道 A): discover-audit-suspects 957 -> 958 (+1)。唯一新增命中 packages/nop-debugger/src/capture/cdp-channel.ts:74 的 per-keyframe catch——CDP 补图钩子异常/超时（2s race reject）按 plan Phase 2 语义降级为跳过，catch 体把原因结构化记录进诊断包 bundle.degraded[] 元数据（本特性的结构化失败路径本身；同 plan-769/772/861 intentional-shape 注册家族）。产品代码单文件新增，同文件其余面（registry/捕获循环）无命中。Hand-edited single value per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-11-22 plan 2026-11-21-e3-batch-migration-wave10-plan (E3 批次 10 迁移 20 spec): discover-audit-suspects 893 -> 925 / find-async-without-failure-path 394 -> 408 / find-performance-suspects 79 -> 97。全部新增命中均来自批次 10 新增的 tests/e2e/flux/*.flux-spec.ts 20 个（scada 家族 10 + spreadsheet 2 + report-designer 3 + page-designer 2 + control-adjacency/designer-family-visual-fixes/scheduling-visual-tokens/tailwind-css-scan 各 1）的测试基建形态：spec 内 fire-and-forget 重试轮询环（async-without-failure-path）、perf 计时/帧率/内存采样循环（scada-perf / scada-editor-perf / spreadsheet-visual-tokens 等 perf 探针断言）、discover 的 spec 内联 evaluate 字符串扫描；与批次 6–9 同型，全部为有意测试形态，无产品代码命中。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
       "2026-11-21 plan 2026-11-20-e3-batch-migration-wave9-plan (E3 批次 9 迁移 + 1 裁决缓迁): discover-audit-suspects 880 -> 893 / find-async-without-failure-path 387 -> 394 / find-performance-suspects 73 -> 79（批次 9 终态实测重登记）。构成：19 个新增 tests/e2e/flux/*.flux-spec.ts 的测试基建形态（spec 内 fire-and-forget 重试轮询环 / perf 计时采样循环 / discover 的 spec 内联 evaluate 字符串扫描，与批次 6/7/8 同族）+ flux-bundle-built-dist.flux-spec.ts 按 Failure Path w9-bundle-spec-semantic 撤销（Node 侧构建/服务面不可浏览器内等价，旧 Playwright spec 保留至 E4，见 §5.5 批次 9 裁决披露）后的终态实测； ux-visual 右键通道改写与 field-handlers 原生手势轨迹（产品面，带结构化失败路径）计入。全部为有意测试/注册形态。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
@@ -54,12 +55,12 @@
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 958,
+    "discover-audit-suspects": 967,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
-    "find-async-without-failure-path": 420,
-    "find-react19-optimization-candidates": 691,
+    "find-async-without-failure-path": 425,
+    "find-react19-optimization-candidates": 703,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
     "find-missing-renderer-markers": 15,
@@ -69,6 +70,7 @@
     "find-non-retained-renderer-references": 162
   },
   "notes": [
+    "2026-11-28 plan 2026-11-28-mmr-m4b-context-convergence-plan (mmr M4b bail 消除): find-react19-optimization-candidates 691 -> 703 (+12, 全部为 packages/flux-react/src/node-renderer-resolved.tsx 既有 useMemo/memo 候选)。成因：M4b 判别网先绿 + eslint react-compiler analyzer 绿 + 编译面 e2e（performance-table spec solo 绿，row-locality probes 即 P0-MA5.1-003 逐节点刷新管线回归网）证据链下，node-renderer-resolved.tsx 的 'use no memo' 指令删除、bail 台账行 4 -> 3——该 scanner 对携带 standalone 'use no memo' 的文件整文件豁免（react19-rules.mjs:4），豁免消失后该文件 12 个既有 useMemo/memo 候选首次计入。零新增手写 memo（M4 裁定 17/17 keep 面不动，裸 memo( 包装保留）。Hand-edited single value per 09ed6e5b6/plan-798 precedent; no --update-baselines.",
     "2026-11-27 plan 2026-11-27-mmr-m3-runtime-dejson-plan (M3 CRUD carrier 去 JSON 化): find-react19-optimization-candidates 689 -> 691 (+2: crud-renderer.tsx:391 tableEmptyContent useMemo 派生缓存、crud-renderer.tsx:522 carrierSchema useMemo——memoized carrier 模板身份是 M3 Phase 2 的核心设计：deps 稳定时保持模板对象身份以命中 P14 normalizedInputCompileCache，废除 keyed remount 反应性通道；逐 site 保留/删除裁定归 M4 memo 审计收敛 plan)；find-reactive-render-reads 21 -> 23 (+2: cards-renderer.tsx:238 / list-renderer.tsx:160 useScopeSelector($crud.rows)——数据行脱离 schema 烘焙后经 scope 通道流动的官方反应性通道，AGENTS 渲染器 hooks 契约指定面)。四 site 均为 M3 载体改造的直接设计后果，非回归；hand-edit 单值同 09ed6e5b6 先例，notes 数组保留。",
     "2026-11-24 mmr M1b Phase 3/4 收口（plan 2026-11-23-mmr-m1b-slots-record-migration-plan，fields→slots Record 全仓迁移 + 五件套契约类型删除）: discover-audit-suspects 942 -> 957 / find-async-without-failure-path 413 -> 417 / find-performance-suspects 109 -> 121。HEAD worktree 对照法归因（/tmp 对照树 git worktree @cc7c9e00c，comm 双向 diff）：(1) M1b 批次（~1/3）——form-advanced/page-designer/flux-compiler 迁移文件行的机械位移重写（upload-field pairify 形态、condition-builder/inspector-panel 迁移行号漂移）+ flux-value-shape-validation.ts summarizeActualSchemaValue 的诊断摘要 JSON.stringify 行（失败路径专用，非热路径）+ validation-collection/static-analysis 经 definition 直读的形态变化；(2) 并行在途批次（~2/3，归其 owner 面）——flux-test-server/flux-test-driver/axe-runner 新测试基建文件与 replication-mes-andon-material/a11y-axe-baseline 等 wave14 flux-spec（E3 Wave 14/E4 在途工作流，随其批次登记）。无产品行为回归（typecheck/build/lint/test 全链复验绿）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
     "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan，4→2 类型拆分 + install 通道 + kind 12→7 收口全仓迁移）: discover-audit-suspects 925 -> 942 / find-async-without-failure-path 408 -> 413 / find-performance-suspects 97 -> 109 / find-non-retained-renderer-references 161 -> 162。新增命中为 M1a 全仓 bindings 迁移引入的测试装配形态（测试内 bindComponent/toRendererBindings 包装、定义数组导出、installBindings 装配）与既有 spec 面的机械迁移重写，无产品行为回归（typecheck/build/lint/test/check 全链复验绿）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",

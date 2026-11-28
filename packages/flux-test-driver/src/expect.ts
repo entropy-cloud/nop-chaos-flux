@@ -7,7 +7,9 @@ type Notify = (check: AssertCheck) => void;
 type InspectView = NonNullable<DebuggerApiView['inspectByCid']> extends (...args: never[]) => infer R ? NonNullable<R> : never;
 
 export function createExpect(getApi: () => DebuggerApiView | undefined, notify: Notify): ExpectApi {
-  const check = (result: AssertCheck) => {
+  const check = (result: AssertCheck, started?: number) => {
+    result.channel = 'expect';
+    if (started !== undefined) result.durationMs = monotonicNow() - started;
     notify(result);
     return result;
   };
@@ -26,11 +28,12 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
     const readMeta = () => requireInspect(id).metaSummary ?? {};
     const readProps = () => requireInspect(id).propsSummary ?? {};
     const renderedCheck = (expected: boolean, because?: string): AssertCheck => {
+      const t0 = monotonicNow();
       let inspect: InspectView;
       try {
         inspect = requireInspect(id);
       } catch (err) {
-        return check({ passed: false, kind: 'rendered', actual: null, expected, because: String(err) });
+        return check({ passed: false, kind: 'rendered', actual: null, expected, because: String(err) }, t0);
       }
       return check({
         passed: inspect.mounted === expected,
@@ -38,10 +41,11 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
         actual: inspect.mounted,
         expected,
         because: inspect.mounted === expected ? undefined : `${because ? `${because} — ` : ''}cid ${id} mounted=${inspect.mounted}`,
-      });
+      }, t0);
     };
     return {
       async meta(expected: Record<string, unknown>) {
+        const t0 = monotonicNow();
         const actual = readMeta();
         const mismatches = Object.entries(expected).filter(([key, value]) => actual[key] !== value);
         return check({
@@ -50,9 +54,10 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
           actual,
           expected,
           because: mismatches.length === 0 ? undefined : `meta mismatch: ${mismatches.map(([k]) => k).join(',')}`,
-        });
+        }, t0);
       },
       async prop(name: string, expected: unknown) {
+        const t0 = monotonicNow();
         const actual = (readProps() as Record<string, unknown>)[name];
         return check({
           passed: actual === expected,
@@ -60,16 +65,17 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
           actual,
           expected,
           because: actual === expected ? undefined : `prop ${name} actual=${JSON.stringify(actual)}`,
-        });
+        }, t0);
       },
       rendered: async () => renderedCheck(true),
       async visible() {
+        const t0 = monotonicNow();
         let actual: unknown;
         try {
           const meta = requireInspect(id).metaSummary ?? {};
           actual = (meta as Record<string, unknown>).visible ?? requireInspect(id).mounted;
         } catch (err) {
-          return check({ passed: false, kind: 'visible', actual: null, expected: true, because: String(err) });
+          return check({ passed: false, kind: 'visible', actual: null, expected: true, because: String(err) }, t0);
         }
         return check({
           passed: actual === true,
@@ -77,9 +83,10 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
           actual,
           expected: true,
           because: actual === true ? undefined : `cid ${id} visible=${String(actual)}`,
-        });
+        }, t0);
       },
       async hidden() {
+        const t0 = monotonicNow();
         let actual: unknown;
         try {
           const inspect = requireInspect(id);
@@ -94,7 +101,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
           actual,
           expected: false,
           because: actual === false ? undefined : `cid ${id} visible=${String(actual)}`,
-        });
+        }, t0);
       },
       not: {
         rendered: async (options?: { because?: string }) => renderedCheck(false, options?.because),
@@ -112,49 +119,54 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
       if (!report) throw new Error(`kernel-not-attached: why channel unavailable for cid ${id}`);
       return report;
     };
+    const whyCheck = async (
+      kind: AssertCheck['kind'],
+      expected: string,
+      because: string | undefined,
+      evaluate: (report: WhyReportView) => { actual: unknown; passed: boolean; detail: string },
+    ): Promise<AssertCheck> => {
+      const t0 = monotonicNow();
+      let actual: unknown = null;
+      let passed = false;
+      let note = because;
+      try {
+        const outcome = evaluate(await readWhy());
+        actual = outcome.actual;
+        passed = outcome.passed;
+        if (!passed) note = `${note ? `${note} — ` : ''}${outcome.detail}`;
+      } catch (err) {
+        note = `${note ? `${note} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
+      }
+      return check({ passed, kind, actual, expected, because: note }, t0);
+    };
     return {
       async verdict(expected: string, options?: { because?: string }) {
-        let actual: unknown = null;
-        let because: string | undefined = options?.because;
-        try {
-          const report = await readWhy();
-          actual = report.verdict;
-          if (report.verdict !== expected) because = `${because ? `${because} — ` : ''}why verdict actual=${report.verdict}`;
-        } catch (err) {
-          actual = null;
-          because = `${because ? `${because} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
-        }
-        return check({ passed: actual === expected, kind: 'why', actual, expected, because });
+        return whyCheck('why', expected, options?.because, (report) => ({
+          actual: report.verdict,
+          passed: report.verdict === expected,
+          detail: `why verdict actual=${report.verdict}`,
+        }));
       },
       async part(category: string, expectedVerdict: string, options?: { because?: string }) {
-        let actual: unknown = null;
-        let passed = false;
-        let because: string | undefined = options?.because;
-        try {
-          const report = await readWhy();
+        return whyCheck('why-part', expectedVerdict, options?.because, (report) => {
           const part = report.parts.find((entry) => entry.category === category);
-          actual = part?.verdict ?? null;
-          passed = part?.verdict === expectedVerdict;
-          if (!passed) because = `${because ? `${because} — ` : ''}why part ${category} actual=${String(part?.verdict ?? 'absent')}`;
-        } catch (err) {
-          because = `${because ? `${because} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
-        }
-        return check({ passed, kind: 'why-part', actual, expected: expectedVerdict, because });
+          const verdict = part?.verdict ?? null;
+          return {
+            actual: verdict,
+            passed: verdict === expectedVerdict,
+            detail: `why part ${category} actual=${String(verdict ?? 'absent')}`,
+          };
+        });
       },
       async evidenceType(type: string, options?: { because?: string }) {
-        let actual: unknown = null;
-        let passed = false;
-        let because: string | undefined = options?.because;
-        try {
-          const report = await readWhy();
+        return whyCheck('why-evidence', type, options?.because, (report) => {
           const types = report.evidence.map((entry) => entry.type);
-          actual = types;
-          passed = types.includes(type);
-          if (!passed) because = `${because ? `${because} — ` : ''}why evidence types=${JSON.stringify(types)}`;
-        } catch (err) {
-          because = `${because ? `${because} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
-        }
-        return check({ passed, kind: 'why-evidence', actual, expected: type, because });
+          return {
+            actual: types,
+            passed: types.includes(type),
+            detail: `why evidence types=${JSON.stringify(types)}`,
+          };
+        });
       },
     };
   };
@@ -171,6 +183,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
     scope(path) {
       return {
         async toEqual(expected: unknown, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }) {
+          const t0 = monotonicNow();
           const api = getApi();
           if (api?.waitForScopePath) {
             // Live V2 face: the ForestSnapshot collector owns scope data; the
@@ -188,7 +201,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
               actual,
               expected,
               because: result.ok ? undefined : result.lastError ? `scope path ${path}: ${result.lastError}` : `scope path not found or mismatch: ${path}`,
-            });
+            }, t0);
           }
           const settled = await poll(async () => {
             try {
@@ -204,13 +217,14 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
             actual,
             expected,
             because: settled === sentinelMissing ? `scope path not found: ${path}` : undefined,
-          });
+          }, t0);
         },
       };
     },
     event(name): EventExpectation {
       return {
         async ended(options) {
+          const t0 = monotonicNow();
           const api = getApi();
           const events = api?.queryEvents?.({ kind: name, limit: 50 }) ?? [];
           const wanted = options?.status;
@@ -221,13 +235,14 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
             actual: match ?? null,
             expected: wanted ?? name,
             because: match ? undefined : `no ${name} event${wanted ? ` with status ${wanted}` : ''}`,
-          });
+          }, t0);
         },
       };
     },
     snapshotPath(path): SnapshotPathExpectation {
       return {
         async writtenAtStep(step) {
+          const t0 = monotonicNow();
           const api = getApi();
           const snapshot = api?.getSnapshotAt?.(step) as { scopes?: Record<string, Record<string, unknown>> } | undefined;
           const found = findInSnapshot(snapshot, path);
@@ -237,7 +252,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
             actual: found.value,
             expected: `present at epoch ${step}`,
             because: found.present ? undefined : `path ${path} not present at epoch ${step}`,
-          });
+          }, t0);
         },
       };
     },

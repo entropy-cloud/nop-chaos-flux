@@ -2,9 +2,12 @@ import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { once } from 'node:events';
+import WebSocket from 'ws';
 import type { BrowserHandle, PageHandle } from './launcher.js';
 import { runSpecs } from './runner.js';
 import { TestGateway } from './gateway.js';
+import { persistRunHistory, readRunHistory } from './run-history.js';
 
 const tempDirs: string[] = [];
 function writeTempSpec(name: string, code: string): string {
@@ -185,3 +188,200 @@ describe('runSpecs', () => {
   });
 });
 
+
+// TR1 four-level report model: run → spec → test → assertion/command entries.
+// A fake page peer (targetId t-1) injects assert.result / test.result /
+// log.emit frames through the real gateway while the spec is in flight.
+describe('runSpecs four-level report aggregation (TR1)', () => {
+  async function injectFrames(port: number, targetId: string, send: (ws: WebSocket) => void): Promise<void> {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/gateway?targetId=${targetId}`);
+    await once(ws, 'open');
+    // give the runner's per-spec window time to open before injecting frames
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    send(ws);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    ws.close();
+  }
+
+  it('attributes injected assertions and command-log entries to the default single test', async () => {
+    const gateway = new TestGateway();
+    const port = await gateway.listen();
+    const spec = writeTempSpec('four-level.flux-spec.ts', 'export default async () => {}');
+    const runPromise = runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      overrides: {
+        browser: fakeBrowser({ resolveWith: 'ok', delayMs: 250 }),
+        gateway,
+        gatewayPort: port,
+        skipHttpReady: true,
+      },
+    });
+    await injectFrames(port, 't-1', (ws) => {
+      ws.send(JSON.stringify({ event: 'log.emit', payload: { entries: [
+        { seq: 1, kind: 'action', summary: 'click submit' },
+        { seq: 2, kind: 'render', summary: 'render form', parentId: 1 },
+      ] } }));
+      ws.send(JSON.stringify({ event: 'assert.result', payload: { channel: 'expect', assertion: 'visible', passed: true, expected: 'true', actual: 'true', durationMs: 3 } }));
+      ws.send(JSON.stringify({ event: 'assert.result', payload: { channel: 'expect', assertion: 'prop', passed: false, expected: '1', actual: '2', durationMs: 4, message: 'prop mismatch' } }));
+    });
+    const run = await runPromise;
+    await gateway.close();
+
+    const result = run.results[0]!;
+    expect(result.status).toBe('passed');
+    expect(result.assertions).toEqual({ passed: 1, failed: 1 });
+    expect(result.tests).toHaveLength(1);
+    const test = result.tests![0]!;
+    expect(test.title).toBe('four-level');
+    expect(test.status).toBe('passed');
+    expect(test.assertions).toHaveLength(2);
+    expect(test.assertions[0]).toMatchObject({ channel: 'expect', assertion: 'visible', passed: true, expected: 'true', durationMs: 3 });
+    expect(test.assertions[1]).toMatchObject({ assertion: 'prop', passed: false, message: 'prop mismatch' });
+    // command-log tree preserved: child nests under parent
+    expect(test.commands).toHaveLength(1);
+    expect(test.commands![0]).toMatchObject({ id: 1, kind: 'action', summary: 'click submit' });
+    expect(test.commands![0]!.children).toHaveLength(1);
+    expect(test.commands![0]!.children[0]).toMatchObject({ id: 2, parentId: 1, kind: 'render' });
+  });
+
+  it('synthesizes a default failed test carrying the spec error and assertions', async () => {
+    const gateway = new TestGateway();
+    const port = await gateway.listen();
+    const spec = writeTempSpec('four-level-fail.flux-spec.ts', 'export default async () => {}');
+    const run = await (async () => {
+      const runPromise = runSpecs({
+        specPaths: [spec],
+        baseUrl: 'http://127.0.0.1:59998',
+        overrides: {
+          browser: fakeBrowser({ resolveWith: new Error('boom'), delayMs: 250 }),
+          gateway,
+          gatewayPort: port,
+          skipHttpReady: true,
+        },
+      });
+      await injectFrames(port, 't-1', (ws) => {
+        ws.send(JSON.stringify({ event: 'assert.result', payload: { channel: 'expectWeb', assertion: 'toBeVisible', passed: false, expected: 'visible', actual: 'false', durationMs: 120 } }));
+      });
+      return await runPromise;
+    })();
+    await gateway.close();
+
+    const result = run.results[0]!;
+    expect(result.status).toBe('failed');
+    expect(result.assertions).toEqual({ passed: 0, failed: 1 });
+    const test = result.tests![0]!;
+    expect(test.title).toBe('four-level-fail');
+    expect(test.status).toBe('failed');
+    expect(test.error?.message).toContain('boom');
+    expect(test.assertions[0]).toMatchObject({ channel: 'expectWeb', assertion: 'toBeVisible', passed: false });
+  });
+
+  it('ft.test frames register case titles and slice command entries per test window', async () => {
+    const gateway = new TestGateway();
+    const port = await gateway.listen();
+    const spec = writeTempSpec('four-level-cases.flux-spec.ts', 'export default async () => {}');
+    const run = await (async () => {
+      const runPromise = runSpecs({
+        specPaths: [spec],
+        baseUrl: 'http://127.0.0.1:59998',
+        overrides: {
+          browser: fakeBrowser({ resolveWith: 'ok', delayMs: 250 }),
+          gateway,
+          gatewayPort: port,
+          skipHttpReady: true,
+        },
+      });
+      await injectFrames(port, 't-1', (ws) => {
+        ws.send(JSON.stringify({ event: 'test.result', payload: { phase: 'start', title: 'case one' } }));
+        ws.send(JSON.stringify({ event: 'assert.result', payload: { channel: 'expect', assertion: 'visible', passed: true, expected: 'true', actual: 'true', durationMs: 1 } }));
+        ws.send(JSON.stringify({ event: 'test.result', payload: { phase: 'end', title: 'case one', status: 'passed', durationMs: 25 } }));
+        ws.send(JSON.stringify({ event: 'test.result', payload: { phase: 'start', title: 'case two' } }));
+        ws.send(JSON.stringify({ event: 'assert.result', payload: { channel: 'expect', assertion: 'prop', passed: false, expected: '1', actual: '2', durationMs: 2 } }));
+        ws.send(JSON.stringify({ event: 'log.emit', payload: { entries: [
+          { seq: 5, kind: 'action', summary: 'fill total' },
+        ] } }));
+        ws.send(JSON.stringify({ event: 'test.result', payload: { phase: 'end', title: 'case two', status: 'failed', durationMs: 40, error: { message: 'case two blew up', stack: 'Error: case two blew up' } } }));
+      });
+      return await runPromise;
+    })();
+    await gateway.close();
+
+    const result = run.results[0]!;
+    expect(result.assertions).toEqual({ passed: 1, failed: 1 });
+    expect(result.tests).toHaveLength(2);
+    expect(result.tests![0]).toMatchObject({ title: 'case one', status: 'passed', durationMs: 25 });
+    expect(result.tests![0]!.assertions).toHaveLength(1);
+    expect(result.tests![1]).toMatchObject({ title: 'case two', status: 'failed', durationMs: 40 });
+    expect(result.tests![1]!.error?.message).toBe('case two blew up');
+    expect(result.tests![1]!.assertions).toHaveLength(1);
+    expect(result.tests![1]!.assertions[0]).toMatchObject({ assertion: 'prop', passed: false });
+  });
+
+  it('drops late assert.result frames after the spec window closed (no cross-spec bleed)', async () => {
+    const gateway = new TestGateway();
+    const port = await gateway.listen();
+    const spec = writeTempSpec('four-level-late.flux-spec.ts', 'export default async () => {}');
+    const run = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      overrides: {
+        browser: fakeBrowser({ resolveWith: 'ok', delayMs: 0 }),
+        gateway,
+        gatewayPort: port,
+        skipHttpReady: true,
+      },
+    });
+    // window closed: a stale page peer's frames must not affect the record
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/gateway?targetId=t-late`);
+    await once(ws, 'open');
+    ws.send(JSON.stringify({ event: 'assert.result', payload: { channel: 'expect', assertion: 'visible', passed: false } }));
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    ws.close();
+    // the window already closed: the late failed assertion must not be counted
+    expect(run.results[0]!.assertions).toEqual({ passed: 0, failed: 0 });
+    expect(run.results[0]!.tests![0]!.assertions).toHaveLength(0);
+    await gateway.close();
+  });
+
+  it('persists the four-level model through run history (schema round-trip)', () => {
+    const runsDir = mkdtempSync(path.join(tmpdir(), 'flux-history-4l-'));
+    try {
+      const { runId } = persistRunHistory({
+        summary: {
+          results: [{
+            spec: 'four-level.flux-spec.ts',
+            status: 'failed',
+            durationMs: 12,
+            error: { message: 'boom', stack: 'Error: boom' },
+            assertions: { passed: 1, failed: 1 },
+            tests: [{
+              title: 'four-level',
+              status: 'failed',
+              durationMs: 12,
+              error: { message: 'boom', stack: 'Error: boom' },
+              assertions: [{ channel: 'expect', assertion: 'prop', passed: false, expected: '1', actual: '2', durationMs: 4, message: 'mismatch' }],
+              commands: [{ id: 1, kind: 'action', summary: 'click', children: [{ id: 2, parentId: 1, kind: 'render', summary: 'form', children: [] }] }],
+            }],
+          }],
+          passed: 0,
+          failed: 1,
+          exitCode: 1,
+        },
+        baseUrl: 'http://127.0.0.1:59998',
+        runsDir,
+      });
+      const record = readRunHistory(runId, runsDir);
+      expect(record).not.toBeNull();
+      const result = record!.results[0]!;
+      // legacy fields intact
+      expect(result).toMatchObject({ spec: 'four-level.flux-spec.ts', status: 'failed', durationMs: 12 });
+      // four-level fields round-trip
+      expect(result.assertions).toEqual({ passed: 1, failed: 1 });
+      expect(result.tests![0]!.assertions[0]).toMatchObject({ assertion: 'prop', channel: 'expect' });
+      expect(result.tests![0]!.commands![0]!.children[0]!.parentId).toBe(1);
+    } finally {
+      rmSync(runsDir, { recursive: true, force: true });
+    }
+  });
+});

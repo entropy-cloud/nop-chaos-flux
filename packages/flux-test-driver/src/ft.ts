@@ -1,5 +1,6 @@
 import { escapeAttr } from './escape-attr.js';
-import type { AssertCheck, DebuggerApiView, FtGlobal, WaitForPredicate, WaitForResult } from './types.js';
+import { monotonicNow } from './helpers.js';
+import type { AssertCheck, DebuggerApiView, FtGlobal, TestCasePayload, WaitForPredicate, WaitForResult } from './types.js';
 import { createExpect } from './expect.js';
 import { createLocator } from './locator.js';
 import { createWebExpect } from './expect-web.js';
@@ -117,6 +118,24 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
     },
     expect: createExpect(getApi, notifyAssertSafe),
     expectWeb: createWebExpect(notifyAssertSafe),
+    async test(name, fn) {
+      notifyTestEventSafe({ phase: 'start', title: name });
+      const started = monotonicNow();
+      let thrown: unknown;
+      try {
+        await fn();
+      } catch (err) {
+        thrown = err;
+      }
+      notifyTestEventSafe({
+        phase: 'end',
+        title: name,
+        status: thrown ? 'failed' : 'passed',
+        durationMs: monotonicNow() - started,
+        ...(thrown ? { error: toErrorShape(thrown) } : {}),
+      });
+      if (thrown) throw thrown;
+    },
     locator(selector: string, options?) {
       return createLocator(() => document, selector, options, getApi);
     },
@@ -240,4 +259,18 @@ function notifyAssertSafe(result: AssertCheck): void {
   } catch {
     // assertion reporting must never break the spec itself
   }
+}
+
+function notifyTestEventSafe(payload: TestCasePayload): void {
+  try {
+    const notify = (globalThis as { __fluxTestNotifyTestEvent?: (p: TestCasePayload) => void }).__fluxTestNotifyTestEvent;
+    notify?.(payload);
+  } catch {
+    // case-frame reporting must never break the spec itself
+  }
+}
+
+function toErrorShape(err: unknown): { message: string; stack?: string } {
+  if (err instanceof Error) return { message: err.message, stack: err.stack };
+  return { message: String(err) };
 }

@@ -6,7 +6,7 @@ import { FluxTestError } from './errors.js';
 export const CONSOLE_PEER_ID = '__console__';
 
 /** M0 protocol local subset event names (page → Node). */
-export type GatewayPageEvent = 'session.attach' | 'session.detach' | 'log.emit' | 'assert.result' | 'capture.upload';
+export type GatewayPageEvent = 'session.attach' | 'session.detach' | 'log.emit' | 'assert.result' | 'test.result' | 'capture.upload';
 
 export interface GatewayPeer {
   targetId: string;

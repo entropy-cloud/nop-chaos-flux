@@ -1,4 +1,4 @@
-import type { DebuggerApiView, FtGlobal } from './types.js';
+import type { AssertCheck, AssertResultPayload, DebuggerApiView, FtGlobal } from './types.js';
 import { getRealInput as getBridge } from './real-input.js';
 import { buildFtGlobal } from './ft.js';
 import { monotonicNow } from './helpers.js';
@@ -26,7 +26,7 @@ let logTimer: ReturnType<typeof setInterval> | null = null;
 
 const LOG_EMIT_MAX_PER_TICK = 20;
 
-export interface KernelEventView { seq: number; kind: string; summary: string }
+export interface KernelEventView { seq: number; kind: string; summary: string; parentId?: number; durationMs?: number }
 
 /** Pure rate limiter: at most 20 newest events per tick; excess counted as dropped. */
 export function collectLogBatch(events: KernelEventView[], lastSeq: number, max = LOG_EMIT_MAX_PER_TICK): { entries: KernelEventView[]; dropped: number; nextSeq: number } {
@@ -48,9 +48,17 @@ function startLogEmit(api: () => DebuggerApiView | undefined): void {
   logTimer = setInterval(() => {
     if (!gatewaySocket || gatewaySocket.readyState !== WebSocket.OPEN) return;
     try {
-      const raw = api()?.queryEvents?.() as Array<{ id: number; kind: string; summary: string }> | undefined;
+      const raw = api()?.queryEvents?.() as Array<{ id: number; kind: string; summary: string; parentEventId?: number; durationMs?: number }> | undefined;
       if (!raw || raw.length === 0) return;
-      const events: KernelEventView[] = raw.map((event) => ({ seq: event.id, kind: String(event.kind), summary: String(event.summary) }));
+      // parentEventId passthrough keeps the command-log tree reconstructable
+      // after persistence (TR1); orphans surface at root level like log-tree.ts.
+      const events: KernelEventView[] = raw.map((event) => ({
+        seq: event.id,
+        kind: String(event.kind),
+        summary: String(event.summary),
+        ...(event.parentEventId !== undefined ? { parentId: event.parentEventId } : {}),
+        ...(event.durationMs !== undefined ? { durationMs: event.durationMs } : {}),
+      }));
       const batch = collectLogBatch(events, lastSeq);
       if (batch.entries.length === 0) return;
       lastSeq = batch.nextSeq;
@@ -76,8 +84,36 @@ function connectGateway(port: number, targetId: string, controllerId: string): b
 
 /** Notify the test gateway (if connected) about a finished assertion. */
 export function notifyAssert(result: unknown): void {
+  notifyEvent('assert.result', result);
+}
+
+/** Send a gateway page event (no-op when the socket is closed or absent). */
+export function notifyEvent(event: string, payload: unknown): void {
   if (gatewaySocket && gatewaySocket.readyState === WebSocket.OPEN) {
-    gatewaySocket.send(JSON.stringify({ event: 'assert.result', payload: result }));
+    gatewaySocket.send(JSON.stringify({ event, payload }));
+  }
+}
+
+/** TR1 wire contract: kind→assertion, because→message, values String()-summarized. */
+export function toAssertResultPayload(check: AssertCheck): AssertResultPayload {
+  const payload: AssertResultPayload = {
+    channel: check.channel ?? 'expect',
+    assertion: check.kind,
+    passed: check.passed,
+  };
+  if (check.expected !== undefined) payload.expected = summarize(check.expected);
+  if (check.actual !== undefined) payload.actual = summarize(check.actual);
+  if (check.durationMs !== undefined) payload.durationMs = check.durationMs;
+  if (check.because !== undefined) payload.message = check.because;
+  return payload;
+}
+
+function summarize(value: unknown): string {
+  if (typeof value === 'string') return value;
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
   }
 }
 
@@ -95,6 +131,13 @@ export function installFt(options: { gateway?: boolean; waitForKernelMs?: number
 
   const install = (): KernelAttachResult => {
     const api = getApi();
+    // TR1 two-hop wiring: unconditional install — notifyAssert no-ops on a
+    // closed socket, so no condition branch is needed. notifyAssertSafe in
+    // ft.ts closes the second hop through this hook.
+    (globalThis as { __fluxTestNotifyAssert?: (r: AssertCheck) => void }).__fluxTestNotifyAssert = (check) =>
+      notifyAssert(toAssertResultPayload(check));
+    (globalThis as { __fluxTestNotifyTestEvent?: (p: unknown) => void }).__fluxTestNotifyTestEvent = (payload) =>
+      notifyEvent('test.result', payload);
     window.__FLUX_FT__ = buildFtGlobal(getApi);
     return {
       attached: Boolean(api),

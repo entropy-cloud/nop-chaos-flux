@@ -770,3 +770,61 @@ interface Locator {          // Playwright Locator 语义子集
 5. **ci.yml e2e job 改 flux runner**（draft review B1 裁决）：Chrome 可用性前置（ubuntu-latest 预装 stable）+ flux-test-server build + 4175 dev server 程序化拉起（strict 验证 env 镜像旧 webServer）+ `pnpm test:flux -- --dir tests/e2e/flux`。apps/playground/vite.config.ts mock server 注释失准随批修正。
 6. **Console v2**（历史 run 持久化 + 诊断页 + 视觉 diff 画廊）：见 2026-11-25 落地（plan Phase 3 全 tick，flux-test-server 70/70 绿；`_tmp/flux-runs/` watch-only 存储）。
 7. 门禁随批消红：find-todo-exitless 3 处新增 TODO 注释改写为带 reopen 事件的 Deferred 措辞（run-history.ts / runner.ts / console/history.tsx）；knip 新增未登记面消解（run-history 本地接口去 export、legacy-e2e-browser ElementBox 去 export、root flux-test-server devDependency 删除、console/history.tsx 入 knip files 登记）。
+
+## 9. TR1 增补章：报告数据模型四级契约（2026-11-28）
+
+> 落点：plan `docs/plans/2026-11-28-tr1-report-data-model-plan.md`。本章是 TR1 交付后的报告数据模型权威契约；roadmap `flux-test-reporting-roadmap.md` 只登记状态，不重复契约。
+
+### 9.1 四级模型（run → spec → 用例 → 断言/命令）
+
+`results.json`（`RunHistoryRecord`，`packages/flux-test-server/src/run-history.ts`）新增层级，全部旧字段保留（向后兼容：`reporter.ts` / Console 均按可选字段消费，不因新字段崩溃）：
+
+```
+RunHistoryRecord
+├─ runId / startedAt / durationMs / baseUrl / passed / failed / total / exitCode   （旧字段不变）
+└─ results: SpecResult[]
+   ├─ spec / status / durationMs / error?{message,stack} / diagnostics?            （旧字段不变）
+   ├─ assertions?: { passed: number; failed: number }                              （聚合计数，含全部用例）
+   └─ tests?: TestRecord[]
+      ├─ title: string          — `ft.test(name, fn)` 注册的标题；无用例分组时为 spec basename（去 `.flux-spec.ts` 后缀）
+      ├─ status: 'passed' | 'failed' | 'timeout' — 用例体 throw 即 failed；`ft.expect.*` 失败不 throw，不改用例状态
+      ├─ durationMs: number     — ft.test 计时（page 侧 monotonicNow 差值）；默认用例取 spec durationMs
+      ├─ error?: {message,stack}
+      ├─ assertions: AssertionRecord[]
+      │   ├─ channel: 'expect' | 'expectWeb'
+      │   ├─ assertion: string            （AssertCheck.kind，如 visible / prop / scope / toHaveCount）
+      │   ├─ passed: boolean
+      │   ├─ expected? / actual?: string  （首版 String()/JSON 摘要；深度截断策略归 TR4，见 plan Deferred 节）
+      │   ├─ durationMs?: number          （判定前后 performance.now 差值；expectWeb 为整个轮询窗口）
+      │   └─ message?: string             （AssertCheck.because）
+      └─ commands?: CommandLogNode[]      （该用例窗口内的内核命令日志树）
+```
+
+### 9.2 assert.result 两跳接线
+
+- 发送侧（`flux-test-driver`）：`installFt` **无条件**安装 `globalThis.__fluxTestNotifyAssert`（`notifyAssert` 对关闭 socket 已是 no-op，无需条件分支）→ `ft.ts` `notifyAssertSafe` 消费。payload 契约（`AssertResultPayload`，`toAssertResultPayload` 归一）：`{ channel, assertion, passed, expected?, actual?, durationMs?, message? }`；`kind→assertion`、`because→message`、复杂值 JSON/String 摘要。上报链路任何环节 throw 均被吞掉（不改变 spec 既有通过语义）。
+- `specPath` / `testTitle` **不进 driver payload**——页内不可知，由 server 端窗口归属填充。
+- `ft.test(name, fn)`：用例分组原语，经独立钩子 `globalThis.__fluxTestNotifyTestEvent` 发 `test.result` 帧 `{ phase:'start'|'end', title, status?, durationMs?, error? }`；fn throw 时用例记 failed 并**重新抛出**（保留既有 spec 失败语义）。
+- 接收侧（`flux-test-server/src/runner.ts`）：`gateway.on('assert.result' | 'test.result' | 'log.emit')` 三路订阅按**当前 spec 窗口**聚合（并校验 targetId 与活跃页一致）。窗口在 spec 落定（成功或错误）时关闭，**关闭后的迟到帧丢弃**，防跨 spec 错归。
+- 用例归属：窗口内当前打开的用例（test.result start/end 对）持有断言与命令切片；无用例分组 → 合成默认单用例（标题 = spec basename 去后缀，状态/时长/错误取 spec 级）。用例打开中 spec 落定 → 该用例以 spec 状态收口。未归属到任何用例的断言 → `(unattributed)` 合成条目；未落在任何用例窗口的命令条目并入最后一个用例的命令树（不丢条目）。
+- 聚合位置在 runner（非 console-server）：runner 持有 gateway 与活跃页，CLI 直跑与 Console 两条路径都得到四级记录（plan Targets 本就含 runner.ts）。
+
+### 9.3 Command Log 树形落盘
+
+- driver `startLogEmit`（1s tick、每 tick ≤20 条、超额计 dropped——限流语义不变）的 `queryEvents` 映射扩展：`parentEventId→parentId`、`durationMs` 透传（`KernelEventView`）。命令流本身仍是有损流（tick 间隙/dropped 不补采）。
+- 落盘形态：**内嵌** `results[].tests[].commands`（Decision：内嵌优于 `<runDir>/artifacts/command-log/<spec>.json` 文件——避免扩展 `resolveRunArtifact` 单层文件名校验与 artifacts 端点子路径改动，且 Console/报告器消费同源数据无需二次请求）。树形不拍平：`CommandLogNode = { id, parentId?, kind, summary, durationMs?, children[] }`，服务端按 `parentId` 重建嵌套树（`nop-debugger/log-tree.ts` 的 orphan-at-root 语义：缺父条目留根层）。
+- 用例窗口命令切片：`test.result` start/end 帧记录当时窗口 `maxSeq`，命令按 `(seqStart, seqEnd]` 切给用例。
+
+### 9.4 Console 失败抽屉崩溃修复
+
+- `console/app.tsx` 曾把持久化 `error`（`{message,stack}` 对象）直接作为 React child → "Objects are not valid as a React child" 崩溃。修复：抽出的 `normalizeRunError` / `RunErrorDetail`（`console/run-result.tsx`）对 `string | {message,stack}` 双形态归一，message + stack（等宽块）展示；`RunResult.error` 类型对齐 WS payload / 持久化记录实际形状。回归：`console/run-result.test.tsx`（renderToString，fixture 用 WS payload 路径形状）。
+- Drawer 附加展示 `results[].assertions` 聚合与用例数。
+
+### 9.5 兼容性矩阵
+
+| 消费方                                 | 影响                                                |
+| -------------------------------------- | --------------------------------------------------- |
+| `reporter.ts` reportToJson/terminal    | 无消费新字段；旧字段不变 — 不受影响                 |
+| Console Runner/诊断页                  | 新字段可选；Drawer 崩溃已修；bundle 已重建          |
+| 历史 run 目录（TR1 前的 results.json） | 无 `tests`/`assertions` 字段 — 全部可选读取，不崩溃 |
+| `resolveRunArtifact` 端点              | 未改动（内嵌形态避开）                              |

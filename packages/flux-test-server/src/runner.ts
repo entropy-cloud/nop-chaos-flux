@@ -13,12 +13,44 @@ export interface SpecDiagnostics {
   replayUrl?: string;
 }
 
+/** Assertion-level record (TR1 four-level model: run → spec → test → assertion). */
+interface AssertionRecord {
+  channel: 'expect' | 'expectWeb';
+  assertion: string;
+  passed: boolean;
+  expected?: string;
+  actual?: string;
+  durationMs?: number;
+  message?: string;
+}
+
+/** Nested command-log node; `children` keep the kernel parentEventId tree unflattened. */
+interface CommandLogNode {
+  id: number;
+  parentId?: number;
+  kind: string;
+  summary: string;
+  durationMs?: number;
+  children: CommandLogNode[];
+}
+
+/** Case-level record (TR1). `commands` are the kernel entries recorded during the case window. */
+interface TestRecord {
+  title: string;
+  status: 'passed' | 'failed' | 'timeout';
+  durationMs: number;
+  error?: { message: string; stack?: string };
+  assertions: AssertionRecord[];
+  commands?: CommandLogNode[];
+}
+
 export interface SpecResult {
   spec: string;
   status: 'passed' | 'failed' | 'timeout' | 'expected-failure';
   durationMs: number;
   error?: { message: string; stack?: string };
   assertions?: { passed: number; failed: number };
+  tests?: TestRecord[];
   diagnostics?: SpecDiagnostics;
 }
 
@@ -51,6 +83,153 @@ export interface RunSummary {
   exitCode: number;
 }
 
+// --- TR1 four-level aggregation: per-spec event window ----------------------
+// The gateway page events (assert.result / test.result / log.emit) are
+// attributed to the currently running spec's window; the window closes when
+// the spec settles (success or error) and late frames are dropped so they
+// can never bleed into the next spec's record.
+
+interface CommandLogEntry {
+  seq: number;
+  parentId?: number;
+  kind: string;
+  summary: string;
+  durationMs?: number;
+}
+
+interface TestFramePayload {
+  phase: 'start' | 'end';
+  title?: unknown;
+  status?: unknown;
+  durationMs?: unknown;
+  error?: { message?: unknown; stack?: unknown };
+}
+
+interface SpecEventWindow {
+  specTitle: string;
+  usedFtTest: boolean;
+  open: { title: string; startedAt: number; seqStart: number; assertions: AssertionRecord[] } | null;
+  tests: TestRecord[];
+  pendingAssertions: AssertionRecord[];
+  commandEntries: CommandLogEntry[];
+  maxSeq: number;
+  closed: boolean;
+}
+
+function toAssertionRecord(payload: unknown): AssertionRecord | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const raw = payload as Record<string, unknown>;
+  if (typeof raw.assertion !== 'string' || typeof raw.passed !== 'boolean') return null;
+  const record: AssertionRecord = {
+    channel: raw.channel === 'expectWeb' ? 'expectWeb' : 'expect',
+    assertion: raw.assertion,
+    passed: raw.passed,
+  };
+  if (raw.expected !== undefined && raw.expected !== null) record.expected = summarizeAssert(raw.expected);
+  if (raw.actual !== undefined && raw.actual !== null) record.actual = summarizeAssert(raw.actual);
+  if (typeof raw.durationMs === 'number') record.durationMs = raw.durationMs;
+  if (typeof raw.message === 'string') record.message = raw.message;
+  return record;
+}
+
+function summarizeAssert(value: unknown): string {
+  if (typeof value === 'string') return value;
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
+function buildCommandTree(entries: CommandLogEntry[]): CommandLogNode[] {  const byId = new Map<number, CommandLogNode>();
+  for (const entry of entries) {
+    byId.set(entry.seq, {
+      id: entry.seq,
+      kind: entry.kind,
+      summary: entry.summary,
+      ...(entry.parentId !== undefined ? { parentId: entry.parentId } : {}),
+      ...(entry.durationMs !== undefined ? { durationMs: entry.durationMs } : {}),
+      children: [],
+    });
+  }
+  const roots: CommandLogNode[] = [];
+  for (const entry of entries) {
+    const node = byId.get(entry.seq)!;
+    const parent = entry.parentId !== undefined ? byId.get(entry.parentId) : undefined;
+    if (parent) parent.children.push(node);
+    else roots.push(node);
+  }
+  return roots;
+}
+
+function collectCovered(nodes: CommandLogNode[], covered: Set<number>): void {
+  for (const node of nodes) {
+    covered.add(node.id);
+    collectCovered(node.children, covered);
+  }
+}
+
+/** Attach the collected window to a finished SpecResult. */
+function closeSpecWindow(result: SpecResult, window: SpecEventWindow): void {
+  window.closed = true;
+  // a case left open at spec settle (crash/timeout) closes with the spec verdict
+  if (window.open) {
+    window.tests.push({
+      title: window.open.title,
+      status: result.status === 'timeout' ? 'timeout' : result.status === 'passed' ? 'passed' : 'failed',
+      durationMs: Math.max(0, Date.now() - window.open.startedAt),
+      ...(result.error ? { error: result.error } : {}),
+      assertions: window.open.assertions,
+      commands: buildCommandTree(window.commandEntries.filter((entry) => entry.seq > window.open!.seqStart)),
+    });
+    window.open = null;
+  }
+  if (window.tests.length === 0 || window.pendingAssertions.length > 0) {
+    if (window.tests.length === 0) {
+      // no ft.test grouping → single default case titled by the spec basename
+      window.tests.push({
+        title: window.specTitle,
+        status: result.status === 'timeout' ? 'timeout' : result.status === 'passed' ? 'passed' : 'failed',
+        durationMs: result.durationMs,
+        ...(result.error ? { error: result.error } : {}),
+        assertions: [...window.pendingAssertions],
+        commands: buildCommandTree(window.commandEntries),
+      });
+    } else {
+      window.tests.push({
+        title: '(unattributed)',
+        status: 'passed',
+        durationMs: 0,
+        assertions: [...window.pendingAssertions],
+      });
+    }
+    window.pendingAssertions = [];
+  } else if (window.commandEntries.length > 0) {
+    // commands recorded outside any ft.test window (before the first case or
+    // after the last) must not be lost: merge the uncovered remainder into the
+    // last case's tree so the persisted log stays complete.
+    const covered = new Set<number>();
+    for (const test of window.tests) {
+      collectCovered(test.commands ?? [], covered);
+    }
+    const leftover = window.commandEntries.filter((entry) => !covered.has(entry.seq));
+    if (leftover.length > 0) {
+      const last = window.tests[window.tests.length - 1]!;
+      last.commands = [...(last.commands ?? []), ...buildCommandTree(leftover)];
+    }
+  }
+  let passed = 0;
+  let failed = 0;
+  for (const test of window.tests) {
+    for (const assertion of test.assertions) {
+      if (assertion.passed) passed += 1;
+      else failed += 1;
+    }
+  }
+  result.assertions = { passed, failed };
+  result.tests = window.tests;
+}
+
 export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const timeoutMs = options.timeoutMs ?? 30_000;
   const results: SpecResult[] = [];
@@ -65,6 +244,55 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const browser: BrowserHandle = options.overrides?.browser ?? await launchBrowser(options.launcher);
   const bridgeState = await createBridgeState(browser.client);
   let lastMouse: { x: number; y: number } | null = null;
+  let window: SpecEventWindow | null = null;
+  const offAssert = gateway.on('assert.result', (arg) => {
+    if (!window || window.closed) return;
+    if (activePage && arg.targetId !== activePage.targetId) return;
+    const record = toAssertionRecord(arg.payload);
+    if (!record) return;
+    if (window.open) window.open.assertions.push(record);
+    else window.pendingAssertions.push(record);
+  });
+  const offTestFrame = gateway.on('test.result', (arg) => {
+    if (!window || window.closed) return;
+    if (activePage && arg.targetId !== activePage.targetId) return;
+    const frame = arg.payload as TestFramePayload;
+    if (frame?.phase === 'start' && typeof frame.title === 'string') {
+      window.usedFtTest = true;
+      window.open = { title: frame.title, startedAt: Date.now(), seqStart: window.maxSeq, assertions: [] };
+      return;
+    }
+    if (frame?.phase === 'end' && window.open && typeof frame.title === 'string') {
+      const open = window.open;
+      window.tests.push({
+        title: open.title,
+        status: frame.status === 'failed' ? 'failed' : 'passed',
+        durationMs: typeof frame.durationMs === 'number' ? frame.durationMs : Math.max(0, Date.now() - open.startedAt),
+        ...(frame.error && typeof frame.error.message === 'string'
+          ? { error: { message: frame.error.message, ...(typeof frame.error.stack === 'string' ? { stack: frame.error.stack } : {}) } }
+          : {}),
+        assertions: open.assertions,
+        commands: buildCommandTree(window.commandEntries.filter((entry) => entry.seq > open.seqStart)),
+      });
+      window.open = null;
+    }
+  });
+  const offLog = gateway.on('log.emit', (arg) => {
+    if (!window || window.closed) return;
+    if (activePage && arg.targetId !== activePage.targetId) return;
+    const payload = arg.payload as { entries?: Array<{ seq?: unknown; kind?: unknown; summary?: unknown; parentId?: unknown; durationMs?: unknown }> } | undefined;
+    for (const entry of payload?.entries ?? []) {
+      if (typeof entry.seq !== 'number' || typeof entry.kind !== 'string') continue;
+      window.commandEntries.push({
+        seq: entry.seq,
+        kind: entry.kind,
+        summary: String(entry.summary ?? ''),
+        ...(typeof entry.parentId === 'number' ? { parentId: entry.parentId } : {}),
+        ...(typeof entry.durationMs === 'number' ? { durationMs: entry.durationMs } : {}),
+      });
+      window.maxSeq = Math.max(window.maxSeq, entry.seq);
+    }
+  });
   gateway.onRequest(async (method, params) => {
     if (!activePage) throw new Error('input channel: no active page');
     if (method.startsWith('bridge.')) {
@@ -140,6 +368,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       const expectFail = expected.has(name.replace(/\.flux-spec\.ts$/, '')) || expected.has(name);
       let result: SpecResult;
       const diagnosticsRef: { current?: SpecDiagnostics } = {};
+      window = { specTitle: name.replace(/\.flux-spec\.ts$/, ''), usedFtTest: false, open: null, tests: [], pendingAssertions: [], commandEntries: [], maxSeq: 0, closed: false };
       try {
         const specTimeout = options.specTimeouts?.[name] ?? timeoutMs;
         await runSingleSpec({ specPath, baseUrl: options.baseUrl, browser, gatewayPort, timeoutMs: specTimeout, viewport: options.viewport, driverCode, diagnosticsRef });
@@ -158,10 +387,16 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           diagnostics: diagnosticsRef.current,
         };
       }
+      // window closes on spec settle; later frames for this page are dropped
+      closeSpecWindow(result, window);
+      activePage = null;
       results.push(result);
       options.onResult?.(result);
     }
   } finally {
+    offAssert();
+    offTestFrame();
+    offLog();
     disposeBridgeState(bridgeState);
     await browser.close();
     if (!options.overrides?.gateway) {

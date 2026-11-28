@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
 import { DiagnosticsPage } from './history.js';
+import { RunErrorDetail } from './run-result.js';
 
 interface SpecEntry {
   spec: string;
@@ -12,7 +13,10 @@ interface RunResult {
   spec: string;
   status: string;
   durationMs: number;
-  error?: string;
+  /** WS payload / persisted-record shape: `{ message, stack }` object; legacy string tolerated. */
+  error?: string | { message: string; stack?: string };
+  assertions?: { passed: number; failed: number };
+  tests?: Array<{ title: string; status: string; assertions: Array<{ passed: boolean }> }>;
   /** Command Log tail captured at run finish (assertion detail drawer). */
   logTail?: KernelLogEntry[];
 }
@@ -156,9 +160,13 @@ export function ConsoleApp(): React.ReactElement {
                 </Button>
                 {expandedId === result.id ? (
                   <div style={{ margin: '4px 0 4px 12px', padding: 8, border: '1px solid #2a2d31', borderRadius: 4 }}>
-                    <div style={{ opacity: 0.9, whiteSpace: 'pre-wrap' }}>
-                      {result.error ?? '（无错误详情）'}
-                    </div>
+                    <RunErrorDetail error={result.error} />
+                    {result.assertions ? (
+                      <div style={{ marginTop: 4, opacity: 0.8 }}>
+                        断言：{result.assertions.passed} pass / {result.assertions.failed} fail
+                        {result.tests?.length ? ` · ${result.tests.length} 用例` : ''}
+                      </div>
+                    ) : null}
                     <div style={{ marginTop: 6, opacity: 0.7 }}>
                       Command Log 尾部（≤20 条）:
                       {result.logTail && result.logTail.length > 0 ? result.logTail.map((entry) => (

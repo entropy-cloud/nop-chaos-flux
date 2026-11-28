@@ -1,4 +1,4 @@
-export { installFt, getFt, notifyAssert, collectLogBatch, type KernelAttachResult, type KernelEventView } from './kernel.js';
+export { installFt, getFt, notifyAssert, notifyEvent, toAssertResultPayload, collectLogBatch, type KernelAttachResult, type KernelEventView } from './kernel.js';
 export { buildFtGlobal, requireKernel } from './ft.js';
 export { createExpect } from './expect.js';
 export { createWebExpect, WEB_ASSERT_DEFAULT_TIMEOUT_MS } from './expect-web.js';
@@ -9,6 +9,8 @@ export { getRealInput, type RealInputFn } from './real-input.js';
 export { expectNoPageErrors } from './helpers.js';
 export type {
   AssertCheck,
+  AssertResultPayload,
+  TestCasePayload,
   DebuggerApiView,
   DebugEventView,
   EventExpectation,
