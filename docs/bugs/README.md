@@ -7,12 +7,12 @@ Use `docs/bugs/` for numbered bug histories that should still be understandable 
 - use numbered filenames such as `01-...`, `02-...`, `03-...`
 - when number prefixes repeat across domains, disambiguate with a letter suffix (`15a-...`, `15b-...`, …) and treat the full filename as the canonical bug id in links and discussions
 - keep notes short and focused on memory, not full implementation history
-- use `docs/bugs/00-bug-fix-note-writing-guide.md` as the writing template
+- use `docs/guides/bug-fix-note.md` as the writing template
 - keep current design truth in `docs/architecture/`; use bug notes only for historical problem and fix context
 
 ## Current Entries
 
-- `docs/bugs/00-bug-fix-note-writing-guide.md`
+- `docs/guides/bug-fix-note.md`
 - `docs/bugs/01-playground-email-input-state-reset-fix.md`
 - `docs/bugs/02-playground-env-identity-runtime-reset-fix.md`
 - `docs/bugs/03-fragment-scope-identity-form-reset-fix.md`

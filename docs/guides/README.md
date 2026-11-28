@@ -9,7 +9,7 @@ Guides and prompts stay at their canonical locations; this page only routes. Add
 - Audit execution: `docs/audits/00-audit-execution-guide.md`
 - Log writing: `docs/logs/00-log-writing-guide.md`
 - Testing issue writing: `docs/testing/00-testing-issue-writing-guide.md`
-- Bug-fix note writing: `docs/bugs/00-bug-fix-note-writing-guide.md`
+- Bug-fix note writing: `docs/guides/bug-fix-note.md`
 - Development workflow: `docs/index.md` §Recommended Default Path (no separate docs/process file in this repo)
 
 ## AI-facing component guides
