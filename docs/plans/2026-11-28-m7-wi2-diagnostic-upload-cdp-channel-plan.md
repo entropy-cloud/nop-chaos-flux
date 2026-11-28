@@ -83,7 +83,7 @@ Exit Criteria:
 
 ## Verification
 
-- payload 087d35dd8e55d29354c4b2a32d579148cadb3a4374a598f57fe7a2c44ec6d45f base=1b5ea8bf66c314fad800ecd25218a0e5a16f423b paths=["docs/logs/2026/11-28.md","docs/plans/2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan.md","docs/research/2026-11-17-flux-debugger-roadmap.md","packages/nop-debugger/src/capture-uploader.ts","packages/nop-debugger/src/capture/cdp-channel.ts","packages/nop-debugger/src/cdp-channel.test.ts","packages/nop-debugger/src/controller.ts","packages/nop-debugger/src/diagnostic-bundle.ts","packages/nop-debugger/src/gateway-controller.ts","packages/nop-debugger/src/gateway-integration.test.ts","packages/nop-debugger/src/index.tsx","packages/nop-debugger/src/m7-diagnostic-bundle.test.ts","packages/nop-debugger/src/panel.test-support.ts","packages/nop-debugger/src/panel.tsx","packages/nop-debugger/src/panel/gateway-panel.test.tsx","packages/nop-debugger/src/panel/overview-tab.tsx","packages/nop-debugger/src/protocol/types.ts","packages/nop-debugger/src/session-bridge.ts","packages/nop-debugger/src/types.ts","scripts/baselines/scanner-baselines.json"]
+- payload 4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38 base=1b5ea8bf66c314fad800ecd25218a0e5a16f423b paths=["docs/logs/2026/11-28.md","docs/plans/2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan.md","docs/research/2026-11-17-flux-debugger-roadmap.md","packages/nop-debugger/src/capture-uploader.ts","packages/nop-debugger/src/capture/cdp-channel.ts","packages/nop-debugger/src/cdp-channel.test.ts","packages/nop-debugger/src/controller.ts","packages/nop-debugger/src/diagnostic-bundle.ts","packages/nop-debugger/src/gateway-controller.ts","packages/nop-debugger/src/gateway-integration.test.ts","packages/nop-debugger/src/index.tsx","packages/nop-debugger/src/m7-diagnostic-bundle.test.ts","packages/nop-debugger/src/panel.test-support.ts","packages/nop-debugger/src/panel.tsx","packages/nop-debugger/src/panel/gateway-panel.test.tsx","packages/nop-debugger/src/panel/overview-tab.tsx","packages/nop-debugger/src/protocol/types.ts","packages/nop-debugger/src/session-bridge.ts","packages/nop-debugger/src/types.ts","scripts/baselines/scanner-baselines.json"]
   验证证据（executor-m7wi2-20261128，2026-11-28；pass 收据行由协调会话落账）：
 
 - `pnpm --filter @nop-chaos/nop-debugger test`：46 test files / **330 passed (330)**，零失败（执行前基线 319 passed；+11 新增 = gateway-integration 诊断上传 3 例 + cdp-channel.test 8 例）。
@@ -94,16 +94,17 @@ Exit Criteria:
 
 - 2026-11-28（coordinator 收口会话，closure audit Minor 1–4 修复后最终 payload 复验）：`pnpm --filter @nop-chaos/nop-debugger test` 46 files / 330 tests 全绿；全量 `pnpm typecheck` / `pnpm build` / `pnpm lint` / `pnpm check` exit 0（`_tmp/m7wi2-verification.log`，零新增红）。修复：M1 roadmap 措辞改"配置开关回填·与 redactData enabled 等价"；M2 测试/plan"逐字节"改键形同形+预期掩码披露；M3 diag id 加 seq 后缀防同毫秒碰撞（`diag-${createdAt}-${++diagSeq}`）；M4 gateway snapshot 缩进归位。
 
-- pass typecheck m7wi2-final-20261128 exit=0 payload=087d35dd8e55d29354c4b2a32d579148cadb3a4374a598f57fe7a2c44ec6d45f
-- pass build m7wi2-final-20261128 exit=0 payload=087d35dd8e55d29354c4b2a32d579148cadb3a4374a598f57fe7a2c44ec6d45f
-- pass lint m7wi2-final-20261128 exit=0 payload=087d35dd8e55d29354c4b2a32d579148cadb3a4374a598f57fe7a2c44ec6d45f
-- pass check m7wi2-final-20261128 exit=0 payload=087d35dd8e55d29354c4b2a32d579148cadb3a4374a598f57fe7a2c44ec6d45f
-- pass test m7wi2-test-330-20261128 exit=0 payload=087d35dd8e55d29354c4b2a32d579148cadb3a4374a598f57fe7a2c44ec6d45f
+- pass typecheck m7wi2-final-20261128 exit=0 payload=4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38
+- pass build m7wi2-final-20261128 exit=0 payload=4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38
+- pass lint m7wi2-final-20261128 exit=0 payload=4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38
+- pass check m7wi2-final-20261128 exit=0 payload=4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38
+- pass test m7wi2-test-330-20261128 exit=0 payload=4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38
 
 ## Closure
 
 - dispatch audit #audit-2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan-1-51bf554f to agent_51bf554f-7706-4597-a05e-4cea9ed384e2
-- accepted #audit-2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan-1-51bf554f: 独立子代理 fresh session PASS——0 Blocker / 0 Major / 4 Minor 全部提交前修复（细节见 Verification coordinator 行）；audit 复跑 330/330 + typecheck 绿 payload=087d35dd8e55d29354c4b2a32d579148cadb3a4374a598f57fe7a2c44ec6d45f ownership=whole-files
+- 交付后收据重绑定（2026-11-28，按 238f30d24/M3 先例）：husky prettier 钩子提交时格式化 plan 致交付内容与 snapshot 087d35dd 漂移，commit d7bfd8a14 已存在（工具语义 commit-exists-stop-and-reconcile，不二次交付）；收据行（payload/5×pass/accepted）重绑定至交付后内容 fresh snapshot 4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38〔digest-exempt 重绑定不改 digest，固定点复验在案〕；交付内收据行完整性与 plan-status receipt integrity 均复核 PASS。
+- accepted #audit-2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan-1-51bf554f: 独立子代理 fresh session PASS——0 Blocker / 0 Major / 4 Minor 全部提交前修复（细节见 Verification coordinator 行）；audit 复跑 330/330 + typecheck 绿 payload=4b45b4693e029f08399116ac8a9d71c7afafeacce445c7f42e68e8dd1cb56c38 ownership=whole-files
 
 ## Execution
 
