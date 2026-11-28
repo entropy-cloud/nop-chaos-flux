@@ -110,3 +110,7 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [13 flex 容器包装链上的 height:100% 静默塌陷（mobile 画布布局教训）](13-flex-wrapper-chain-height-100-collapse.md)——height:100% 链须逐层落高度；sticky 悄悄换锚；IAB 长 clip 截图底部合成伪影
 
 - [14 多会话共享工作树的遗弃冲突解除纪律](14-multi-session-shared-worktree-conflict-unwind-policy.md)——所有权/可逆性/遗弃三判据齐才允许内容级回退；stash 留存即零损失；path-scoped commit + 树面异动暂停证据轮；绝不代笔语义合并
+
+- [15 内核 cid ≠ DOM data-cid 属性](15-kernel-cid-is-not-dom-data-cid.md)——`ft.expect.cid` 传 testid 字符串走 inspectByElement；纯数字字符串被强制送 inspectByCid 查表（data-cid 属性值不是键）实测 kernel-not-attached
+
+- [16 注释文本内 `*/` 序列终止块注释](16-comment-text-can-terminate-block-comments.md)——注释档里 `cell-*/gallery-*` 通配符描述让 esbuild 恰红；族群描述用顿号改述，落笔自查首个 `*/` 即注释闭合
