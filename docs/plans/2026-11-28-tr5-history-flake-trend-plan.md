@@ -141,12 +141,12 @@ Exit Criteria:
 
 ## Verification
 
-- pass typecheck tr5-delivery-1 exit=0 payload=53a5c30f1757bdc9666139dfea23f201c70aee9b323ee2164f028767aca8c2af
-- pass build tr5-delivery-1 exit=0 payload=53a5c30f1757bdc9666139dfea23f201c70aee9b323ee2164f028767aca8c2af
-- pass lint tr5-delivery-1 exit=0 payload=53a5c30f1757bdc9666139dfea23f201c70aee9b323ee2164f028767aca8c2af
-- pass check tr5-delivery-1 exit=0 payload=53a5c30f1757bdc9666139dfea23f201c70aee9b323ee2164f028767aca8c2af
-- pass test tr5-delivery-1 exit=0 payload=53a5c30f1757bdc9666139dfea23f201c70aee9b323ee2164f028767aca8c2af
-- payload 53a5c30f1757bdc9666139dfea23f201c70aee9b323ee2164f028767aca8c2af base=3d710af5183dd8943e286a918bb643bd200af731 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-28-tr5-history-flake-trend-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/cli.ts","packages/flux-test-server/src/console-server.test.ts","packages/flux-test-server/src/console-server.ts","packages/flux-test-server/src/console/flake-panel.test.tsx","packages/flux-test-server/src/console/flake-panel.tsx","packages/flux-test-server/src/console/history.tsx","packages/flux-test-server/src/flake-stats.test.ts","packages/flux-test-server/src/flake-stats.ts","packages/flux-test-server/src/index.ts","packages/flux-test-server/src/reporters/html.test.ts","packages/flux-test-server/src/reporters/html.ts","packages/flux-test-server/src/reporters/index.ts","packages/flux-test-server/src/reporters/viewer/app.tsx","packages/flux-test-server/src/reporters/viewer/hydrate.test.tsx","packages/flux-test-server/src/reporters/viewer/types.ts","packages/flux-test-server/src/run-history.test.ts","packages/flux-test-server/src/run-history.ts"]
+- pass typecheck tr5-delivery-1 exit=0 payload=18abd62ffa7ccf99d2823f610d576cd086820f068e8496fb0be772d1fa1dce87
+- pass build tr5-delivery-1 exit=0 payload=18abd62ffa7ccf99d2823f610d576cd086820f068e8496fb0be772d1fa1dce87
+- pass lint tr5-delivery-1 exit=0 payload=18abd62ffa7ccf99d2823f610d576cd086820f068e8496fb0be772d1fa1dce87
+- pass check tr5-delivery-1 exit=0 payload=18abd62ffa7ccf99d2823f610d576cd086820f068e8496fb0be772d1fa1dce87
+- pass test tr5-delivery-1 exit=0 payload=18abd62ffa7ccf99d2823f610d576cd086820f068e8496fb0be772d1fa1dce87
+- payload 18abd62ffa7ccf99d2823f610d576cd086820f068e8496fb0be772d1fa1dce87 base=9e21282ffdf3e5fea37d2bbe69aeda1dfd51bd3a paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-28-tr5-history-flake-trend-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/cli.ts","packages/flux-test-server/src/console-server.test.ts","packages/flux-test-server/src/console-server.ts","packages/flux-test-server/src/console/flake-panel.test.tsx","packages/flux-test-server/src/console/flake-panel.tsx","packages/flux-test-server/src/console/history.tsx","packages/flux-test-server/src/flake-stats.test.ts","packages/flux-test-server/src/flake-stats.ts","packages/flux-test-server/src/index.ts","packages/flux-test-server/src/reporters/html.test.ts","packages/flux-test-server/src/reporters/html.ts","packages/flux-test-server/src/reporters/index.ts","packages/flux-test-server/src/reporters/viewer/app.tsx","packages/flux-test-server/src/reporters/viewer/hydrate.test.tsx","packages/flux-test-server/src/reporters/viewer/types.ts","packages/flux-test-server/src/run-history.test.ts","packages/flux-test-server/src/run-history.ts"]
 - 2026-11-29 协调者终态注：执行者终态实跑五门禁全 exit 0（driver 113/113、server 140/140〔+17〕、全量 pnpm test 90/90 tasks、完整单轮 pnpm check exit 0 零新增红——三处新增面全部真重构消解零登记：duplicates→FLAKE/TREND_BADGE_VARIANT 共享导出、knip→flake-panel.tsx 抽取、scanner→readJsonFileOrNull 收敛）。真实冒烟 `_tmp/flux-tr5-smoke/`（真实 Chrome + 6 合成 run 种子）：12/12 程序化断言（flaky tag/按钮启用/History tab/trend 7 runs/failure top/生成 33ms≤5s/index.html 546KB/branch smoke\|tr5 落账）。分类阈值终值 D2 在案（transitions≥3 或 ===2 且尾红 = flake；尾红且占比≥80% = persistent-red 等）。
 
 ## Closure Findings
@@ -157,7 +157,7 @@ Exit Criteria:
 ## Closure
 
 - dispatch audit #audit-tr5-2026-11-28-tr5-history-flake-trend-1-e4a90b23 to agent_fb8deacb-d14c-44c3-8d16-1b88531dbc22
-- accepted #audit-tr5-2026-11-28-tr5-history-flake-trend-1-e4a90b23: 0 Blocking / 0 Major / 10 项 Pass 核验 + 2 Minor record-only（#9 日志条目已随交付补齐；#10 直调边界不返工）——审计者独立复跑 server 140/140、driver 113/113、完整 pnpm check exit 0、保留策略独立合成探针（6 种子 max=3：删旧 3、keepRunId 存活、非管理目录 skipped 计数、索引原子重建）、分类阈值独立探针（P-F-P-P-P→transient-red 非 flake、5/6 红→persistent-red、trend 方向/Top 排序）、/api/flakes 校验/钳制/切片、UI 零裸控件、增补章 §9.22–9.26 逐节比对一致、roadmap TR5 行确证未提前翻面、基线零登记核验；record-note 评估：bug note 无、lesson note 无需独立文件 payload=53a5c30f1757bdc9666139dfea23f201c70aee9b323ee2164f028767aca8c2af ownership=whole-files
+- accepted #audit-tr5-2026-11-28-tr5-history-flake-trend-1-e4a90b23: 0 Blocking / 0 Major / 10 项 Pass 核验 + 2 Minor record-only（#9 日志条目已随交付补齐；#10 直调边界不返工）——审计者独立复跑 server 140/140、driver 113/113、完整 pnpm check exit 0、保留策略独立合成探针（6 种子 max=3：删旧 3、keepRunId 存活、非管理目录 skipped 计数、索引原子重建）、分类阈值独立探针（P-F-P-P-P→transient-red 非 flake、5/6 红→persistent-red、trend 方向/Top 排序）、/api/flakes 校验/钳制/切片、UI 零裸控件、增补章 §9.22–9.26 逐节比对一致、roadmap TR5 行确证未提前翻面、基线零登记核验；record-note 评估：bug note 无、lesson note 无需独立文件 payload=18abd62ffa7ccf99d2823f610d576cd086820f068e8496fb0be772d1fa1dce87 ownership=whole-files
 
 ## Deferred But Adjudicated
 
@@ -165,3 +165,4 @@ Exit Criteria:
 - 跨机器/远端历史汇聚与分支对比视图：Classification: out-of-scope improvement；Why Not Blocking Closure: roadmap 口径为本地版 Cypress Cloud analytics，远端聚合属后继轨道；branch 字段已预留数据面；Successor Required: yes（远端聚合轨触发）
 - console DiagnosticsPage 分页化（/api/runs 无分页现状）：Classification: optimization candidate；Why Not Blocking Closure: 索引文件落地后列表读取已 O(1)；660 目录经保留策略收敛到缺省 200；分页 UI 留待真实卡顿；Successor Required: no
 - 重绑定裁定（2026-11-29，TR1–TR4 先例）：审计实审载荷为翻面前 snapshot 9973a829（严格时序——audit accepted → dev log 补齐 + roadmap 翻面 + Closure Findings → 快照），收据行 digest-exempt 重绑定至 fresh snapshot ed054d68（差异 = roadmap 翻面 + dev log TR5 条目 + 本裁定行，零代码差异），固定点复验一致。
+- TR5 交付后重绑定（2026-11-29，同前先例）：交付 commit 9e21282ff 已落（AGE-Plan 回执在案、21 文件全量入 payload），husky prettier 钩子提交时格式化 roadmap 致 checkCommit 报 delivered-content-differs；收据行 digest-exempt 重绑定至交付后 fresh snapshot（固定点复验一致），不改判收据实质。
