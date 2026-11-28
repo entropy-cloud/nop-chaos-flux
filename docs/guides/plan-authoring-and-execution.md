@@ -58,15 +58,15 @@ The standalone `tools/plan-status.mjs --check <plan>` is the single mechanical f
 
 Format subset (hard boundary): flat scalar keys plus single-level flow arrays; single-line quoted strings or bare words; no block scalars, nested objects, anchors, or duplicate keys.
 
-| Field | Type | Writer | Rules |
-| --- | --- | --- | --- |
-| `status` | `draft \| active \| held \| cancelled \| superseded \| deferred` | per transitions | required; `completed` is derived and must never be written |
-| `mission` | non-empty string | drafter | required; roadmap slug, or `standalone` for a local consumer task |
-| `work-item` | non-empty string | drafter | required; roadmap label `M<n>-WI<a>`, or `local:<task-id>` for standalone use |
-| `group` | string | drafter | optional review-batch id; omit for independent plans |
-| `failures` | non-negative int | supervisor | optional; attribution only |
-| `verify` | flow array of command keys | drafter | explicit nonempty keys for consumer delivery; bind each to real commands in prerequisites/context (engine defaults are not consumer proof) |
-| `hold` | string | reviewer | required while `status: held`, forbidden otherwise |
+| Field       | Type                                                             | Writer          | Rules                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `status`    | `draft \| active \| held \| cancelled \| superseded \| deferred` | per transitions | required; `completed` is derived and must never be written                                                                                 |
+| `mission`   | non-empty string                                                 | drafter         | required; roadmap slug, or `standalone` for a local consumer task                                                                          |
+| `work-item` | non-empty string                                                 | drafter         | required; roadmap label `M<n>-WI<a>`, or `local:<task-id>` for standalone use                                                              |
+| `group`     | string                                                           | drafter         | optional review-batch id; omit for independent plans                                                                                       |
+| `failures`  | non-negative int                                                 | supervisor      | optional; attribution only                                                                                                                 |
+| `verify`    | flow array of command keys                                       | drafter         | explicit nonempty keys for consumer delivery; bind each to real commands in prerequisites/context (engine defaults are not consumer proof) |
+| `hold`      | string                                                           | reviewer        | required while `status: held`, forbidden otherwise                                                                                         |
 
 Example:
 
@@ -88,16 +88,27 @@ verify: [test]
 > Related: <related plans, optional>
 
 ## Current Baseline
+
 ## Goals
+
 ## Non-Goals
+
 ## Task Route
+
 ## Infrastructure And Config Prereqs
+
 ## Phase 1 — <name>
+
 ## Phase 2 — <name>
+
 ## Draft Review Record
+
 ## Closure Findings
+
 ## Verification
+
 ## Closure
+
 ## Deferred But Adjudicated
 ```
 
@@ -110,11 +121,11 @@ verify: [test]
 
 ### Receipt Lines (must not be mixed)
 
-| Context | Line form |
-| --- | --- |
-| plan `## Closure` | `- accepted #<id>: conclusion and evidence` (no `findings=`) |
-| roadmap `## Deep Audit Record` | `- accepted #<id> findings=none\|items: conclusion` (`findings=` required) |
-| plan `## Draft Review Record` | `- <date>：iteration <n>，共识 <verdict> #<id>` (`共识` is a pinned grammar token — do not translate) |
+| Context                        | Line form                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| plan `## Closure`              | `- accepted #<id>: conclusion and evidence` (no `findings=`)                                          |
+| roadmap `## Deep Audit Record` | `- accepted #<id> findings=none\|items: conclusion` (`findings=` required)                            |
+| plan `## Draft Review Record`  | `- <date>：iteration <n>，共识 <verdict> #<id>` (`共识` is a pinned grammar token — do not translate) |
 
 - Dispatch lines: `- dispatch (review|audit) #<id> to <sessionId>`, written before dispatch.
 - ids: `#review-<runId>-<plan>-<iter>-<nonce8>` / `#audit-<runId>-<plan>-<round>-<nonce8>`; `<plan>` is the filename stem; `<nonce8>` is 8 hex chars.
@@ -186,7 +197,8 @@ Terminal states (`cancelled | superseded | deferred`) never revive; restarting =
 5. The closure audit is independent (subagent/human ≠ executor); its receipt is the machine-checked evidence.
 6. If independent acceptance is unavailable, leave closure open; cold replay does not substitute for it.
 7. Full closure (multi-session/multi-module/high-risk): re-read the entire plan from the top.
-8. On pass, tick the roadmap work-item checkbox (the only roadmap write).
+8. **Lesson capture evaluation** (mandatory step, same standing as the closure audit): evaluate whether the task surfaced a durable, cross-session rule worth a numbered note in `docs/lessons/` (registered in `docs/lessons/README.md`; structure per existing lessons: Problem Context / Initial Judgment / Why It Was Wrong / Decisive Evidence / Correct Decision Rule / Preventive Checklist). Qualifying signals: a non-obvious root cause, a tooling/gate blind spot, an API-semantics correction, or a practice change a future session must know. NON-qualifying — do not write a lesson: defects caught by tests/lint in the same commit, transient infra timing, design decisions already recorded in the plan/design doc (one honest daily-log line suffices). "No lesson" is a valid outcome but must be a considered one — record the assessment (even when negative) in the closure entry of `docs/logs/`.
+9. On pass, tick the roadmap work-item checkbox (the only roadmap write).
 
 ## Template
 
