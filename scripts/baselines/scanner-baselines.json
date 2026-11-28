@@ -50,23 +50,24 @@
       "2026-11-19 plan 2026-11-19-e3-batch-migration-wave5-plan (E3 Wave 5): discover-audit-suspects 838 -> 842 / find-performance-suspects 43 -> 47。新增命中来自批次 5 迁移的 20 个 .flux-spec.ts 迁移守则形态：显式条件轮询环（setTimeout sleep + 谓词重试，expect.poll→显式重试环映射守则的必然产物）与性能探针式断言（轮询内重复 DOM 查询/几何读取）——同 Wave 1–4 测试基建注册理由：spec 内轮询由 runner per-spec 超时聚合，无产品代码新增 suspect。",
       "2026-11-20 plan 2026-11-20-e3-batch-migration-wave7-plan (E3 批次 7 迁移 20 spec): discover-audit-suspects 860 -> 868 / find-async-without-failure-path 381 -> 385 / find-performance-suspects 59 -> 63。全部新增命中均来自批次 7 新增的 tests/e2e/flux/*.flux-spec.ts（ai-bubble-content / ai-chat-states / ai-widgets-demo / ai-widgets-fixture / ai-chat / component-handles / crud-demo / dashboard-demo / diff-demo / graph-demo / input-suggest / kanban-perf / linear-replica-keyboard / m1-responsive / m4-data / performance-table / form-sync-validation-focus / table-interaction-maturity / word-editor / ai-bubble-visual）的测试基建形态：spec 内 fire-and-forget 重试轮询环（async-without-failure-path）、perf 计时/采样循环（performance-suspects）、discover 的 spec 内联 evaluate 字符串扫描；与批次 6 同型（见前一条注记），全部为有意测试形态，无产品代码命中。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
       "2026-11-20 plan 2026-11-20-e3-batch-migration-wave8-plan (E3 批次 8 迁移 20 spec): discover-audit-suspects 868 -> 880 / find-async-without-failure-path 385 -> 387 / find-performance-suspects 63 -> 73。全部新增命中均来自批次 8 新增的 tests/e2e/flux/*.flux-spec.ts 20 个（gantt 家族 9 + debugger 家族 5 + 设计器/lab 家族 6）的测试基建形态：spec 内 fire-and-forget 重试轮询环（async-without-failure-path）、perf 计时/帧率采样循环（performance-suspects）、discover 的 spec 内联 evaluate 字符串扫描；与批次 6/7 同型（见前两条注记），全部为有意测试形态，无产品代码命中。Hand-edited per 09ed6e5b6 precedent.",
-      "2026-11-22 plan 2026-11-22-mmr-m0-react-hotfix-plan (M0 Phase 3): find-react19-optimization-candidates 667 -> 689. +22 hits are the direct, verified consequence of deleting 6 'use no memo' bail directives (mapping.tsx, diff-view-renderer.tsx, diff-file-list.tsx, form.tsx) — files moved from compiler-exempt to compiler-covered; their memo/useCallback now surface as [info] candidates. Disposition of the candidates themselves belongs to M4 audit-driven memo convergence (roadmap docs/research/2026-11-22-flux-metamodel-refactor-roadmap.md §3 M4). Compiler-exemption tracking now owned by check:react-compiler-bail-ledger (4 registered sites)."
+      "2026-11-22 plan 2026-11-22-mmr-m0-react-hotfix-plan (M0 Phase 3): find-react19-optimization-candidates 667 -> 689. +22 hits are the direct, verified consequence of deleting 6 'use no memo' bail directives (mapping.tsx, diff-view-renderer.tsx, diff-file-list.tsx, form.tsx) — files moved from compiler-exempt to compiler-covered; their memo/useCallback now surface as [info] candidates. Disposition of the candidates themselves belongs to M4 audit-driven memo convergence (roadmap docs/research/2026-11-22-flux-metamodel-refactor-roadmap.md §3 M4). Compiler-exemption tracking now owned by check:react-compiler-bail-ledger (4 registered sites).",
+      "2026-11-28 plan 2026-11-28-tr2-failure-artifacts-plan (TR2 失败产物采集): discover-audit-suspects 967 -> 968 / find-async-without-failure-path 425 -> 427 / find-performance-suspects 121 -> 122（按 plan-856/TR1 fresh-live-counts 先例登记 gate 实测值）。本 plan 自有贡献：flux-test-server/src/artifacts.ts 新增面（summarizeConsoleArgs 序列化守卫 catch、finalizeSpecCapture 截图/console/network/video 四路 best-effort 降级 catch——失败产物采集绝不改变 spec 判定的吞异常家族，与 TR1 注册的 intentional-shape 先例同类）+ performance 1 处（console args JSON 摘要）。诚实备注：gate 实测时工作树同时承载并行 session WIP（flux-react / tests/e2e/flux / playground 未提交改动），实测值为 live 树合成值；除上列 artifacts.ts 新增面外未逐项排除并行贡献。"
     ]
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 967,
+    "discover-audit-suspects": 968,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
-    "find-async-without-failure-path": 425,
+    "find-async-without-failure-path": 427,
     "find-react19-optimization-candidates": 703,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
     "find-missing-renderer-markers": 15,
     "find-fieldframe-bypasses": 12,
     "find-reactive-render-reads": 23,
-    "find-performance-suspects": 121,
+    "find-performance-suspects": 122,
     "find-non-retained-renderer-references": 162
   },
   "notes": [

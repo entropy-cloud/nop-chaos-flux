@@ -828,3 +828,34 @@ RunHistoryRecord
 | Console Runner/诊断页                  | 新字段可选；Drawer 崩溃已修；bundle 已重建          |
 | 历史 run 目录（TR1 前的 results.json） | 无 `tests`/`assertions` 字段 — 全部可选读取，不崩溃 |
 | `resolveRunArtifact` 端点              | 未改动（内嵌形态避开）                              |
+
+## 9.x TR2 增补节：失败产物格式（2026-11-28）
+
+> 落点：plan `docs/plans/2026-11-28-tr2-failure-artifacts-plan.md`。实现载体：`flux-test-server/src/artifacts.ts`（采集/落盘）+ `runner.ts`（挂接）+ `run-history.ts`（run 目录早建）。
+
+### 9.6 run 目录早建与 runId 贯通
+
+- `runSpecs` 开头经 `createRunDir({ runsDir?, specName? })` 生成 runId（时间戳 + 首个 spec slug，与 `persistRunHistory` 既有命名逐字节同构）并 `mkdirSync` 建目录；`RunSummary` 增 `runId` / `runsDir`（run 目录全路径）字段，runner 恒填。
+- 两个 `persistRunHistory` 调用点（cli.ts / console-server.ts `startRun`）消费 `RunSummary.runId` + **runs 父目录**（`path.dirname(summary.runsDir)`；`PersistRunHistoryOptions.runsDir` 语义是 runs 父目录，`runId` 为新增可选入参）。不传 `runId` 时行为与 TR1 逐字节一致（向后兼容判别用例在案）。
+- 禁止分裂态：失败截图/console/network/video 产物在 run 中途写入 `<runDir>/`，`results.json` 落盘同目录，`artifacts.*` 引用经既有 artifacts 端点可取。
+- `RunSummary.unattributedExceptions?` 直通 `RunHistoryRecord.unattributedExceptions?`（新可选字段，向后兼容）。
+
+### 9.7 失败截图产物
+
+- 命名：**平铺 run 根目录、单级文件名** `<sanitized-spec>.failed.png`（`sanitized-spec` = spec basename 去 `.flux-spec.ts` 后缀、`[^A-Za-z0-9._-]+`→`-`）——零 `resolveRunArtifact`/端点改动（Decision：平铺优于 `<runDir>/artifacts/` 子目录，理由同 TR1 §9.3 内嵌取舍）。成功 spec 不截图、`artifacts` 字段缺省缺席。
+- 档位：`RunnerOptions.screenshot: 'off'|'viewport'|'fullPage'`，默认 `'viewport'`（Cypress `screenshotOnRunFailure` 默认开对齐）；fullPage 走 `Page.captureScreenshot { captureBeyondViewport: true }`。`RunnerOptions.artifactsDir?` 覆盖产物目录（`screenshotsFolder` 语义；缺省 = run 目录——覆盖到 run 目录之外时产物不经 artifacts 端点服务，引用仍如实记录）。
+- 挂接点：`runSingleSpec` finally、`page.close` 之前（诊断求值之前）；`Page.captureScreenshot` 显式 2.5s 短超时防 hung compositor 拖住失败路径；截图失败（页崩/CDP 断）降级跳过，不改 spec 判定。
+
+### 9.8 console / network / 未归属异常产物
+
+- per-page `Runtime.enable` + `Network.enable`（spec 页创建后）；订阅按 `event.sessionId` 过滤归当前页。失败/超时 spec 落盘 `<spec>.console.json` / `<spec>.network.json`（条目非空才落盘）；成功 spec 缓冲即弃。console 条目 `{type, text, at}`（args 文本摘要 500 字截断）；network 条目 `{method, url, status, mime}`。
+- 窗口归属：spec 窗口在 spec 执行前开、落定即关（`capture.open`）；窗口关闭后、page.close 前 handler 仍挂——期间到达的 `Runtime.exceptionThrown` 归 run 级 `unattributedExceptions`（对齐 Playwright 全局错误收集；窗口内的异常由 spec error 本体承载，不重复入列）；迟到的 console/network 帧丢弃（与 TR1 迟到帧语义一致）。
+- 上限截断：console / network 各 500 条，超出置 `truncated: true`；`unattributedExceptions` 上限 50 条。文件形状 `{ entries, truncated }`。
+- handler 卫生：per-spec `client.on(...)` 在 page.close 前显式 `off()`；video 关闭时 `Page.stopScreencast` 同步补发。
+- 测试注入浏览器（`overrides.browser` fake）无真实 `CdpClient` 时整段 CDP 采集面自动跳过（TR1 fake 用例零改动）。
+
+### 9.9 运行视频关键帧产物
+
+- 默认关；`--video`（`RunnerOptions.video`）开启时 per-spec `Page.startScreencast { everyNthFrame: 4 }` + `Page.screencastFrameAck` 回发；帧按到达顺序聚合并落盘 `<spec>.video.json`：`{ mode: 'keyframes', mime: 'image/jpeg', frameCount, frames: [{ bytesBase64, at }], truncated }`——形状对齐 `VideoRecording` 关键帧模式的**语义**，Node 侧不复用其浏览器内组件本体（MediaRecorder webm 分支 browser-only；ffmpeg 转码 out-of-scope，TR7 declared）。
+- 上限：600 帧 / 32MB 累计 base64 字节，超限 `truncated: true`。视频对所有 spec 落盘（开启即录，对齐 Cypress；不限失败 spec）。
+- content-type：关键帧 json 走既有 application/json、帧本体 `image/webp` mime 已在端点表内——零端点改动。

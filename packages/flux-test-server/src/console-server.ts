@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TestGateway } from './gateway.js';
 import { collectSpecFiles } from './spec-discovery.js';
-import { runSpecs, type SpecResult } from './runner.js';
+import { runSpecs, type RunSummary, type SpecResult } from './runner.js';
 import { listRunHistory, persistRunHistory, readRunHistory, resolveRunArtifact } from './run-history.js';
+import type { ScreenshotMode } from './artifacts.js';
 
 export interface ConsoleServerOptions {
   specsDir: string;
@@ -15,6 +16,12 @@ export interface ConsoleServerOptions {
   reportPath?: string;
   /** History persistence dir (defaults to <cwd>/_tmp/flux-runs). */
   runsDir?: string;
+  /** Failure screenshot mode passed through to the runner (default viewport). */
+  screenshot?: ScreenshotMode;
+  /** Per-spec screencast keyframes recording (default off). */
+  video?: boolean;
+  /** Artifact output dir override passed through to the runner. */
+  artifactsDir?: string;
   /** Test hook: replace the real runner (which needs a browser). */
   runOverride?: (specFullPath: string) => Promise<unknown>;
   /** Test hook: replace gateway wiring (unit tests). */
@@ -211,6 +218,10 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     timeoutMs: options.timeoutMs,
     driverEntryPath: options.driverEntryPath,
     reportPath: options.reportPath,
+    screenshot: options.screenshot,
+    video: options.video,
+    artifactsDir: options.artifactsDir,
+    runsDir: options.runsDir,
     overrides: { gateway, gatewayPort },
   }));
   let running = false;
@@ -220,16 +231,30 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     gateway.notifyConsole('console.run.started', { spec: path.basename(specFullPath) });
     return runOne(specFullPath)
       .then((summary: unknown) => {
-        const typed = summary as { results?: unknown; exitCode?: number; passed?: number; failed?: number };
+        const typed = summary as { results?: unknown; exitCode?: number; passed?: number; failed?: number; runId?: string; runsDir?: string; unattributedExceptions?: unknown };
         const results = (typed.results ?? []) as SpecResult[];
         const failed = results.filter((r) => r.status === 'failed' || r.status === 'timeout').length;
         let runId: string | undefined;
         try {
+          // consume the runner's pre-created run dir (same directory as the
+          // mid-run artifacts); fall back to the legacy fresh-runid path when
+          // the summary carries none (runOverride test hooks).
+          const runnerRunId = typed.runId;
           runId = persistRunHistory({
-            summary: { results, passed: typed.passed ?? results.length - failed, failed: typed.failed ?? failed, exitCode: typed.exitCode ?? 0 },
+            summary: {
+              results,
+              passed: typed.passed ?? results.length - failed,
+              failed: typed.failed ?? failed,
+              exitCode: typed.exitCode ?? 0,
+              ...(runnerRunId ? { runId: runnerRunId } : {}),
+              ...(typed.runsDir ? { runsDir: typed.runsDir } : {}),
+              ...(Array.isArray(typed.unattributedExceptions) && typed.unattributedExceptions.length > 0 ? { unattributedExceptions: typed.unattributedExceptions as RunSummary['unattributedExceptions'] } : {}),
+            },
             baseUrl: options.baseUrl,
             startedAt,
-            runsDir: options.runsDir,
+            // persist expects the runs parent dir; the runner's runsDir is the run dir itself
+            runsDir: options.runsDir ?? (typed.runsDir ? path.dirname(typed.runsDir) : undefined),
+            ...(runnerRunId ? { runId: runnerRunId } : {}),
           }).runId;
         } catch {
           // history persistence must never break the live run stream

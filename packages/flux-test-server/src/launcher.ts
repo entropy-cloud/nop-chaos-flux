@@ -20,7 +20,7 @@ export interface PageHandle {
   sessionId: string;
   evaluate<T = unknown>(expression: string, timeoutMs?: number): Promise<T>;
   navigate(url: string): Promise<void>;
-  screenshot(): Promise<Buffer>;
+  screenshot(options?: { fullPage?: boolean; timeoutMs?: number }): Promise<Buffer>;
   setViewport(width: number, height: number): Promise<void>;
   /** Real OS-level input (trust events): CDP Input domain. */
   mouseMove(x: number, y: number): Promise<void>;
@@ -225,8 +225,12 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
         sessionId: sessionId as string,
         evaluate,
         navigate,
-        screenshot: async () => {
-          const { data } = await sessionSend('Page.captureScreenshot', { format: 'png' });
+        screenshot: async (options) => {
+          const { data } = await sessionSend(
+            'Page.captureScreenshot',
+            { format: 'png', ...(options?.fullPage ? { captureBeyondViewport: true } : {}) },
+            options?.timeoutMs,
+          );
           return Buffer.from(String(data), 'base64');
         },
         setViewport: async (width, height) => {

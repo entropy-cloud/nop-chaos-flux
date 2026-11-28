@@ -18,7 +18,7 @@
 > 状态流转：plan 通过独立 draft review → `todo` 改 `planned`；plan 通过 closure audit → `planned` 改 `done`（不得提前）。一个 plan 对应本文一个工作项。
 
 - TR1. 报告数据模型四级化（run→spec→用例→断言，含 Command Log 落盘与 Console 崩溃修复）: `done`
-- TR2. 失败产物采集（自动截图 + 控制台/网络监听 + 运行视频）: `todo`
+- TR2. 失败产物采集（自动截图 + 控制台/网络监听 + 运行视频）: `done`
 - TR3. 报告器套件（terminal 用例级 + JSON v2 + JUnit XML + github annotations + 多报告器并行 + 报告器接口 v1 + `--reporter` CLI）: `todo`
 - TR4. HTML 报告查看器（静态自包含产物；trace 内嵌/控制台内嵌/DOM 快照回放为可裁剪 stretch）: `todo`
 - TR5. 历史、flake 统计与趋势（本地版 Cypress Cloud analytics）: `todo`
@@ -52,7 +52,7 @@
 | CDP 通道         | `flux-test-server/src/launcher.ts` + `cdp-client.ts`                                                                     | `Page.captureScreenshot` 封装已存在（`PageHandle.screenshot`，launcher.ts:228），runner 未调用；console/network 监听与 `Fetch.enable` 同通道即可挂                                    |
 | 断言上报链路     | `flux-test-driver` `ft.ts:118→notifyAssertSafe→globalThis.__fluxTestNotifyAssert` 钩子 + `kernel.ts:78` `notifyAssert()` | 两跳管道均已实现但两端悬空：无任何代码安装该 globalThis 钩子、`notifyAssert` 零调用方、server 端仅订阅 `log.emit`（console-server.ts:194）无 `assert.result` 处理器——TR1 补齐两跳接线 |
 | 内核 Command Log | `flux-test-driver/src/kernel.ts:45` `startLogEmit`（driver 侧每秒最多 20 条推 console 流）                               | 仅进 console 内存（console 端 500 条封顶，console/app.tsx:75）不落盘；TR1 随 run 持久化                                                                                               |
-| 视频管线         | `nop-debugger/src/capture/video.ts` MediaRecorder/关键帧降级                                                             | TR2 复用编码面，帧源改走 CDP `Page.startScreencast`（不依赖内核截图保真度修复）                                                                                                       |
+| 视频管线         | `nop-debugger/src/capture/video.ts` MediaRecorder/关键帧降级                                                             | TR2 复用关键帧形态（MediaRecorder webm 分支 browser-only，Node 侧不复用），帧源走 CDP `Page.startScreencast`（不依赖内核截图保真度修复）                                              |
 | 会话录制/回放    | `nop-debugger` `startRecording/replaySession` + IndexedDB LRU                                                            | TR6 的回放链接数据源已就绪                                                                                                                                                            |
 | run 历史落盘     | `flux-test-server/src/run-history.ts`                                                                                    | `results.json` 结构 + artifacts 服务端点（含路径安全校验，run-history.ts:157）已存在                                                                                                  |
 | 控制台壳         | `console/app.tsx` + `history.tsx` + esbuild bundle                                                                       | TR4 控制台内嵌只读页复用；主形态为静态 HTML 产物                                                                                                                                      |

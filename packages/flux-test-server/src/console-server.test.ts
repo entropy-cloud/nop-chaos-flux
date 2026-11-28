@@ -179,6 +179,34 @@ describe('Console v2 run-history routes', () => {
     const artifactMissing = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/${encodeURIComponent(runId)}/artifacts/nope.png`);
     expect(artifactMissing.status).toBe(404);
   });
+
+  it('serves TR2 failure-artifact files (.console.json/.failed.png) with typed content-types', async () => {
+    const { mkdtempSync, writeFileSync, mkdirSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const runsDir = mkdtempSync(join(tmpdir(), 'flux-console-tr2-'));
+    cleanups.push(async () => rmSync(runsDir, { recursive: true, force: true }));
+    mkdirSync(join(runsDir, 'run-tr2'), { recursive: true });
+    writeFileSync(join(runsDir, 'run-tr2', 'results.json'), JSON.stringify({ runId: 'run-tr2', results: [] }));
+    writeFileSync(join(runsDir, 'run-tr2', 'spec-a.console.json'), JSON.stringify({ entries: [{ type: 'error', text: 'boom', at: 1 }], truncated: false }));
+    writeFileSync(join(runsDir, 'run-tr2', 'spec-a.failed.png'), Buffer.from('89504e47', 'hex'));
+
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runsDir,
+      runOverride: async () => ({ results: [], exitCode: 0 }),
+    }));
+    const consoleArtifact = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/run-tr2/artifacts/spec-a.console.json`);
+    expect(consoleArtifact.status).toBe(200);
+    expect(consoleArtifact.headers.get('content-type')).toBe('application/json');
+    const consoleBody = (await consoleArtifact.json()) as { entries: Array<{ text: string }> };
+    expect(consoleBody.entries[0]!.text).toBe('boom');
+    const pngArtifact = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs/run-tr2/artifacts/spec-a.failed.png`);
+    expect(pngArtifact.status).toBe(200);
+    expect(pngArtifact.headers.get('content-type')).toBe('image/png');
+  });
 });
 
 describe('gateway external-server attach', () => {

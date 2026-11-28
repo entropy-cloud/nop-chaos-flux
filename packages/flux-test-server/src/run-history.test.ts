@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { extractVisualArtifacts, listRunHistory, persistRunHistory, readRunHistory, resolveRunArtifact } from './run-history.js';
+import { extractVisualArtifacts, listRunHistory, persistRunHistory, readRunHistory, resolveRunArtifact, createRunDir } from './run-history.js';
 import type { RunSummary } from './runner.js';
 
 const cleanups: Array<() => void> = [];
@@ -80,5 +80,28 @@ describe('run history persistence', () => {
   it('extracts nothing from clean messages', () => {
     expect(extractVisualArtifacts(undefined)).toEqual([]);
     expect(extractVisualArtifacts({ message: 'page heading text was empty' })).toEqual([]);
+  });
+
+  it('createRunDir pre-creates the dir and persistRunHistory reuses the external runId (TR2)', () => {
+    const runsDir = tempRunsDir();
+    const created = createRunDir({ runsDir, specName: 'demo-smoke.flux-spec.ts' });
+    expect(existsSync(created.dir)).toBe(true);
+    expect(created.runId).toContain('demo-smoke');
+    const persisted = persistRunHistory({ summary: summary(), baseUrl: 'http://a', runsDir, runId: created.runId });
+    expect(persisted.runId).toBe(created.runId);
+    expect(persisted.dir).toBe(created.dir);
+    expect(readRunHistory(created.runId, runsDir)).not.toBeNull();
+  });
+
+  it('persists unattributedExceptions on the run record and omits the field when absent (TR2)', () => {
+    const runsDir = tempRunsDir();
+    const withExceptions = summary({
+      unattributedExceptions: [{ message: 'Error: bootstrap crash', stackDigest: 'a1b2c3d4', at: 1_700_000_000_000 }],
+    });
+    const { runId } = persistRunHistory({ summary: withExceptions, baseUrl: 'http://a', runsDir });
+    const record = readRunHistory(runId, runsDir);
+    expect(record!.unattributedExceptions).toEqual([{ message: 'Error: bootstrap crash', stackDigest: 'a1b2c3d4', at: 1_700_000_000_000 }]);
+    const bare = persistRunHistory({ summary: summary(), baseUrl: 'http://a', runsDir, startedAt: '2026-11-28T05:00:00.000Z' });
+    expect(readRunHistory(bare.runId, runsDir)!.unattributedExceptions).toBeUndefined();
   });
 });

@@ -4,6 +4,17 @@ import { TestGateway } from './gateway.js';
 import { createBridgeState, disposeBridgeState, handleBridgeRequest } from './bridges.js';
 import { launchBrowser, waitForHttpReady, type BrowserHandle, type LauncherOptions, type PageHandle } from './launcher.js';
 import { bundleSpec, bundleStandalone, specEvaluateExpression } from './spec-loader.js';
+import { createRunDir } from './run-dir.js';
+import {
+  createSpecCapture,
+  finalizeSpecCapture,
+  wireSpecCapture,
+  type ScreenshotMode,
+  type SpecArtifacts,
+  type SpecCapture,
+  type UnattributedException,
+} from './artifacts.js';
+import type { CdpClient } from './cdp-client.js';
 
 export interface SpecDiagnostics {
   /** M5 DevSession: in-page kernel sessionId (window.__NOP_DEBUGGER_API__). */
@@ -52,6 +63,8 @@ export interface SpecResult {
   assertions?: { passed: number; failed: number };
   tests?: TestRecord[];
   diagnostics?: SpecDiagnostics;
+  /** Run-relative artifact file names produced for this spec (TR2). */
+  artifacts?: SpecArtifacts;
 }
 
 export interface RunnerOptions {
@@ -69,6 +82,14 @@ export interface RunnerOptions {
   onResult?: (result: SpecResult) => void;
   /** In-page driver entry (flux-test-driver index.ts); bundled and injected before each spec. */
   driverEntryPath?: string;
+  /** Failure screenshot mode (Cypress screenshotOnRunFailure parity); default 'viewport'. */
+  screenshot?: ScreenshotMode;
+  /** Record per-spec screencast keyframes (Cypress video parity); default off. */
+  video?: boolean;
+  /** Artifact output dir override (Cypress screenshotsFolder parity); default = run dir. */
+  artifactsDir?: string;
+  /** History runs dir (default _tmp/flux-runs); the run dir is created here up front. */
+  runsDir?: string;
   /** Test hooks: inject browser/gateway instead of launching real ones; skips base-URL canary. */
   overrides?: { browser?: BrowserHandle; gateway?: TestGateway; gatewayPort?: number; skipHttpReady?: boolean };
 }
@@ -81,6 +102,11 @@ export interface RunSummary {
   passed: number;
   failed: number;
   exitCode: number;
+  /** Run dir created up front by runSpecs; persistRunHistory must reuse it. */
+  runId?: string;
+  runsDir?: string;
+  /** Exceptions that landed outside any spec window (TR2 run-level collection). */
+  unattributedExceptions?: UnattributedException[];
 }
 
 // --- TR1 four-level aggregation: per-spec event window ----------------------
@@ -234,6 +260,14 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const timeoutMs = options.timeoutMs ?? 30_000;
   const results: SpecResult[] = [];
   const expected = new Set(options.expectedFailures ?? []);
+  const screenshotMode: ScreenshotMode = options.screenshot ?? 'viewport';
+  const video = options.video ?? false;
+  // run dir exists from the first moment so mid-run artifacts (failure
+  // screenshots, console/network records) land next to results.json; the
+  // persistRunHistory call sites must consume this same runId/runsDir.
+  const run = createRunDir({ runsDir: options.runsDir, specName: options.specPaths[0] ? path.basename(options.specPaths[0]) : undefined });
+  const artifactsDir = options.artifactsDir ?? run.dir;
+  const unattributed: UnattributedException[] = [];
 
   if (!options.overrides?.skipHttpReady) {
     await waitForHttpReady(new URL('__healthcanary__', options.baseUrl).toString().replace('__healthcanary__/', ''));
@@ -243,6 +277,10 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const gatewayPort = options.overrides?.gatewayPort ?? (options.overrides?.gateway ? 0 : await gateway.listen());
   const browser: BrowserHandle = options.overrides?.browser ?? await launchBrowser(options.launcher);
   const bridgeState = await createBridgeState(browser.client);
+  // CDP capture needs a real client; injected fake browsers (tests) carry a
+  // bare stub and skip the CDP wiring entirely.
+  const cdp = browser.client as CdpClient | undefined;
+  const cdpReady = typeof cdp?.send === 'function' && typeof cdp?.on === 'function';
   let lastMouse: { x: number; y: number } | null = null;
   let window: SpecEventWindow | null = null;
   const offAssert = gateway.on('assert.result', (arg) => {
@@ -368,10 +406,25 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       const expectFail = expected.has(name.replace(/\.flux-spec\.ts$/, '')) || expected.has(name);
       let result: SpecResult;
       const diagnosticsRef: { current?: SpecDiagnostics } = {};
+      const capture = createSpecCapture(name, artifactsDir);
       window = { specTitle: name.replace(/\.flux-spec\.ts$/, ''), usedFtTest: false, open: null, tests: [], pendingAssertions: [], commandEntries: [], maxSeq: 0, closed: false };
       try {
         const specTimeout = options.specTimeouts?.[name] ?? timeoutMs;
-        await runSingleSpec({ specPath, baseUrl: options.baseUrl, browser, gatewayPort, timeoutMs: specTimeout, viewport: options.viewport, driverCode, diagnosticsRef });
+        await runSingleSpec({
+          specPath,
+          baseUrl: options.baseUrl,
+          browser,
+          gatewayPort,
+          timeoutMs: specTimeout,
+          viewport: options.viewport,
+          driverCode,
+          diagnosticsRef,
+          capture,
+          screenshotMode,
+          video,
+          unattributed,
+          cdp: cdpReady ? cdp : undefined,
+        });
         result = { spec: name, status: expectFail ? 'failed' : 'passed', durationMs: Date.now() - started, diagnostics: diagnosticsRef.current };
         if (expectFail) {
           result.error = { message: 'spec passed but was marked expected-failure' };
@@ -389,6 +442,9 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       }
       // window closes on spec settle; later frames for this page are dropped
       closeSpecWindow(result, window);
+      if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video) {
+        result.artifacts = capture.artifacts;
+      }
       activePage = null;
       results.push(result);
       options.onResult?.(result);
@@ -409,7 +465,15 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     mkdirSync(path.dirname(options.reportPath), { recursive: true });
     writeFileSync(options.reportPath, JSON.stringify({ results, failed, total: results.length }, null, 2));
   }
-  return { results, passed: results.length - failed, failed, exitCode: failed > 0 ? 1 : 0 };
+  return {
+    results,
+    passed: results.length - failed,
+    failed,
+    exitCode: failed > 0 ? 1 : 0,
+    runId: run.runId,
+    runsDir: run.dir,
+    ...(unattributed.length > 0 ? { unattributedExceptions: unattributed } : {}),
+  };
 }
 
 interface SingleSpecOptions {
@@ -421,12 +485,21 @@ interface SingleSpecOptions {
   viewport?: { width: number; height: number };
   driverCode?: string;
   diagnosticsRef?: { current?: SpecDiagnostics };
+  capture: SpecCapture;
+  screenshotMode: ScreenshotMode;
+  video: boolean;
+  unattributed: UnattributedException[];
+  cdp?: CdpClient;
 }
 
 async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
   const { browser, gatewayPort, timeoutMs, baseUrl } = options;
   const page = await browser.newPage(baseUrl, options.viewport);
   activePage = page;
+  const disposeCapture = options.cdp
+    ? wireSpecCapture(options.cdp, page.sessionId, options.capture, { screenshot: options.screenshotMode, video: options.video, unattributed: options.unattributed })
+    : null;
+  let succeeded = false;
 
   try {
     await page.evaluate(`window.__FLUX_TEST_GATEWAY_PORT__ = ${gatewayPort}; window.__FLUX_TEST_TARGET_ID__ = ${JSON.stringify(page.targetId)}; true`);
@@ -434,12 +507,18 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
       await page.evaluate(`(async function () {\n${options.driverCode}\n;await flux_test_driver.installFt({ gateway: true, waitForKernelMs: 15_000 });\n})()`, 30_000);
     }
     const bundled = await bundleSpec(options.specPath);
+    // spec window opens right before the spec body runs
+    options.capture.open = true;
     const specPromise: Promise<unknown> = page.evaluate(specEvaluateExpression(bundled), timeoutMs + 5_000);
     const timeout = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error(`spec-timeout: exceeded ${timeoutMs}ms`)), timeoutMs),
     );
     await Promise.race([specPromise, timeout]);
+    succeeded = true;
   } finally {
+    options.capture.open = false;
+    // failure screenshot must happen while the page is still alive (before close)
+    await finalizeSpecCapture(options.capture, page, { screenshot: options.screenshotMode, video: options.video, failed: !succeeded });
     // M5 DevSession hook: grab the in-page kernel sessionId before the page
     // goes away so failed specs can link to a diagnostic session.
     if (options.diagnosticsRef) {
@@ -450,6 +529,9 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
         // page already gone (crash/timeout) — diagnostics stay undefined
       }
     }
+    // handlers stay attached (window closed) until the page actually closes:
+    // exceptions landing in this tail are run-level unattributed exceptions
+    disposeCapture?.();
     await page.close();
   }
 }

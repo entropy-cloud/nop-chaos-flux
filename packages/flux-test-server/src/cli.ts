@@ -6,6 +6,7 @@ import { runSpecs, type RunSummary } from './runner.js';
 import { startConsoleServer } from './console-server.js';
 import { collectSpecFiles } from './spec-discovery.js';
 import { persistRunHistory } from './run-history.js';
+import type { ScreenshotMode } from './artifacts.js';
 
 export interface CliArgs {
   spec?: string;
@@ -18,12 +19,17 @@ export interface CliArgs {
   open?: boolean;
   watch?: boolean;
   malformed?: boolean;
+  screenshot: ScreenshotMode;
+  artifactsDir?: string;
+  video?: boolean;
 }
 
 export { collectSpecFiles } from './spec-discovery.js';
 
+const SCREENSHOT_MODES: ScreenshotMode[] = ['off', 'viewport', 'fullPage'];
+
 function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = { baseUrl: 'http://127.0.0.1:4175', timeoutMs: 30_000, expectedFailures: [] };
+  const args: CliArgs = { baseUrl: 'http://127.0.0.1:4175', timeoutMs: 30_000, expectedFailures: [], screenshot: 'viewport' };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === '--spec') args.spec = argv[++i];
@@ -33,6 +39,18 @@ function parseArgs(argv: string[]): CliArgs {
     else if (arg === '--report') args.report = argv[++i];
     else if (arg === '--open') args.open = true;
     else if (arg === '--watch') args.watch = true;
+    else if (arg === '--screenshot') {
+      const value = argv[++i] as ScreenshotMode | undefined;
+      if (!value || !SCREENSHOT_MODES.includes(value)) {
+        console.error('flux-test: --screenshot requires one of off|viewport|fullPage');
+        args.malformed = true;
+      } else {
+        args.screenshot = value;
+      }
+    }
+    else if (arg === '--no-screenshot') args.screenshot = 'off';
+    else if (arg === '--artifacts-dir') args.artifactsDir = argv[++i];
+    else if (arg === '--video') args.video = true;
     else if (arg === '--expected-fail') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) {
@@ -47,6 +65,17 @@ function parseArgs(argv: string[]): CliArgs {
   return args;
 }
 
+/** Report/driver/artifact options shared by the direct-run and --open console paths. */
+function sharedRunOptions(args: CliArgs) {
+  return {
+    reportPath: args.report ?? 'tests/e2e/artifacts/flux-test-report.json',
+    driverEntryPath: args.noDriver ? undefined : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts'),
+    screenshot: args.screenshot,
+    video: args.video,
+    artifactsDir: args.artifactsDir,
+  };
+}
+
 export async function runCli(argv: string[]): Promise<number> {
   const args = parseArgs(argv);
   if (args.malformed) {
@@ -57,8 +86,7 @@ export async function runCli(argv: string[]): Promise<number> {
       specsDir: path.resolve(args.dir ?? 'tests/e2e/flux'),
       baseUrl: args.baseUrl,
       timeoutMs: args.timeoutMs,
-      reportPath: args.report ?? 'tests/e2e/artifacts/flux-test-report.json',
-      driverEntryPath: args.noDriver ? undefined : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts'),
+      ...sharedRunOptions(args),
     });
     if (args.watch) {
       await fetch(`http://127.0.0.1:${console_.port}/__flux_test__/api/watch`, {
@@ -183,11 +211,12 @@ export async function runCli(argv: string[]): Promise<number> {
     timeoutMs: args.timeoutMs,
     specTimeouts,
     expectedFailures: [...new Set([...args.expectedFailures, ...conventionFailures])],
-    reportPath: args.report ?? 'tests/e2e/artifacts/flux-test-report.json',
-    driverEntryPath: args.noDriver ? undefined : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts'),
+    ...sharedRunOptions(args),
   });
   try {
-    const history = persistRunHistory({ summary, baseUrl: args.baseUrl });
+    // consume the runner's pre-created run id/dir so artifacts and results.json
+    // share one directory (no split-run state); persist expects the runs parent
+    const history = persistRunHistory({ summary, baseUrl: args.baseUrl, runId: summary.runId, runsDir: summary.runsDir ? path.dirname(summary.runsDir) : undefined });
     // eslint-disable-next-line no-console -- CLI 本职：历史 run 落盘位置
     console.log(`run history: ${history.dir}`);
   } catch {

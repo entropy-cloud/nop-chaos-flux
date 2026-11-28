@@ -1,6 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { RunSummary, SpecResult, SpecDiagnostics } from './runner.js';
+import type { UnattributedException } from './artifacts.js';
+import { defaultRunsDir, createRunDir } from './run-dir.js';
+
+export { defaultRunsDir, createRunDir };
 
 
 export interface VisualArtifact {
@@ -30,6 +34,8 @@ export interface RunHistoryRecord {
   total: number;
   exitCode: number;
   results: RunHistorySpecResult[];
+  /** Exceptions thrown outside any spec window (bootstrap / inter-spec gaps). */
+  unattributedExceptions?: UnattributedException[];
 }
 
 export interface RunHistoryEntry {
@@ -47,11 +53,9 @@ interface PersistRunHistoryOptions {
   baseUrl: string;
   startedAt?: string;
   runsDir?: string;
+  /** Pre-generated run id (RunSummary.runId from the runner's early run dir). */
+  runId?: string;
   now?: () => Date;
-}
-
-export function defaultRunsDir(): string {
-  return path.resolve('_tmp/flux-runs');
 }
 
 /** Visual assertion evidence lives in failure messages today (hash=/diffRatio=
@@ -80,15 +84,14 @@ export function extractVisualArtifacts(error?: { message?: string }): VisualArti
 }
 
 function slugFromSpecs(specs: Array<{ spec?: string }>): string {
-  const first = specs[0]?.spec?.replace(/\.flux-spec\.ts$/, '') ?? 'run';
-  return first.replace(/[^a-z0-9_-]+/gi, '-').slice(0, 60) || 'run';
+  return (specs[0]?.spec?.replace(/\.flux-spec\.ts$/, '') ?? 'run').replace(/[^a-z0-9_-]+/gi, '-').slice(0, 60) || 'run';
 }
 
 export function persistRunHistory(options: PersistRunHistoryOptions): { runId: string; dir: string } {
   const now = options.now ?? (() => new Date());
   const startedAt = options.startedAt ?? now().toISOString();
   const stamp = startedAt.replace(/[:.]/g, '-');
-  const runId = `${stamp}-${slugFromSpecs(options.summary.results)}`;
+  const runId = options.runId ?? `${stamp}-${slugFromSpecs(options.summary.results)}`;
   const runsDir = options.runsDir ?? defaultRunsDir();
   const dir = path.join(runsDir, runId);
   mkdirSync(dir, { recursive: true });
@@ -101,6 +104,7 @@ export function persistRunHistory(options: PersistRunHistoryOptions): { runId: s
     failed: options.summary.failed,
     total: options.summary.results.length,
     exitCode: options.summary.exitCode,
+    ...(options.summary.unattributedExceptions?.length ? { unattributedExceptions: options.summary.unattributedExceptions } : {}),
     results: options.summary.results.map((result) => ({
       ...result,
       visual: extractVisualArtifacts(result.error),

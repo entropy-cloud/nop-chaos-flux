@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -44,7 +44,7 @@ function fakeBrowser(script: FakePageScript): BrowserHandle {
           return script.resolveWith as T;
         },
         navigate: async () => {},
-        screenshot: async () => Buffer.from(''),
+        screenshot: async () => Buffer.from('failed-png-bytes'),
         setViewport: async () => {},
         mouseDown: async () => {},
         mouseUp: async () => {},
@@ -185,6 +185,76 @@ describe('runSpecs', () => {
     });
     expect(summary.exitCode).toBe(0);
     await gateway.close();
+  });
+});
+
+// TR2 failure artifacts: run dir is created up front, failure screenshots are
+// written into it, and persistRunHistory must consume the same runId/runsDir.
+describe('runSpecs failure artifacts (TR2)', () => {
+  it('writes a non-empty failure screenshot into the run dir and references it', async () => {
+    const runsDir = mkdtempSync(path.join(tmpdir(), 'flux-tr2-runs-'));
+    tempDirs.push(runsDir);
+    const spec = writeTempSpec('shot-fail.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      runsDir,
+      overrides: { browser: fakeBrowser({ resolveWith: new Error('boom'), delayMs: 0 }), skipHttpReady: true },
+    });
+    expect(summary.runId).toBeTruthy();
+    expect(summary.runsDir).toBe(path.join(runsDir, summary.runId!));
+    const shot = summary.results[0]!.artifacts?.screenshot;
+    expect(shot).toBe('shot-fail.failed.png');
+    const bytes = readFileSync(path.join(summary.runsDir!, shot!));
+    // discriminator: the fake screenshot must return identifiable non-empty bytes
+    expect(bytes.length).toBeGreaterThan(0);
+    expect(bytes.toString('utf8')).toContain('failed-png');
+  });
+
+  it('does not screenshot or set artifacts on passing specs', async () => {
+    const runsDir = mkdtempSync(path.join(tmpdir(), 'flux-tr2-runs-'));
+    tempDirs.push(runsDir);
+    const spec = writeTempSpec('shot-pass.flux-spec.ts', 'export default async () => {}');
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      runsDir,
+      overrides: { browser: fakeBrowser({ resolveWith: 'ok', delayMs: 0 }), skipHttpReady: true },
+    });
+    expect(summary.results[0]!.artifacts).toBeUndefined();
+    expect(readdirSync(summary.runsDir!).filter((f) => f.endsWith('.png'))).toEqual([]);
+  });
+
+  it('threads RunSummary.runId/runsDir into persistRunHistory (one directory, no split state)', async () => {
+    const runsDir = mkdtempSync(path.join(tmpdir(), 'flux-tr2-runs-'));
+    tempDirs.push(runsDir);
+    const spec = writeTempSpec('threaded.flux-spec.ts', 'export default async () => {}');
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      runsDir,
+      overrides: { browser: fakeBrowser({ resolveWith: 'ok', delayMs: 0 }), skipHttpReady: true },
+    });
+    // persist expects the runs parent dir; cli passes dirname(summary.runsDir)
+    const history = persistRunHistory({ summary, baseUrl: 'http://127.0.0.1:59998', runId: summary.runId, runsDir: path.dirname(summary.runsDir!) });
+    expect(history.dir).toBe(summary.runsDir);
+    expect(history.runId).toBe(summary.runId);
+    expect(existsSync(path.join(summary.runsDir!, 'results.json'))).toBe(true);
+    expect(readRunHistory(summary.runId!, runsDir)).not.toBeNull();
+  });
+
+  it('persistRunHistory without an external runId keeps the legacy fresh-runid behavior', () => {
+    const runsDir = mkdtempSync(path.join(tmpdir(), 'flux-tr2-runs-'));
+    tempDirs.push(runsDir);
+    const history = persistRunHistory({
+      summary: { results: [{ spec: 'legacy.flux-spec.ts', status: 'passed', durationMs: 5 }], passed: 1, failed: 0, exitCode: 0 },
+      baseUrl: 'http://127.0.0.1:59998',
+      runsDir,
+      startedAt: '2026-11-28T01:02:03.000Z',
+    });
+    expect(history.runId).toContain('2026-11-28T01-02-03');
+    expect(history.runId).toContain('legacy');
+    expect(readRunHistory(history.runId, runsDir)).not.toBeNull();
   });
 });
 
