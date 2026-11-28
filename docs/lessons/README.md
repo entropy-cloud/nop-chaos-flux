@@ -107,3 +107,7 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [15 内核 cid ≠ DOM data-cid 属性](15-kernel-cid-is-not-dom-data-cid.md)——`ft.expect.cid` 传 testid 字符串走 inspectByElement；纯数字字符串被强制送 inspectByCid 查表（data-cid 属性值不是键）实测 kernel-not-attached
 
 - [16 注释文本内 `*/` 序列终止块注释](16-comment-text-can-terminate-block-comments.md)——注释档里 `cell-*/gallery-*` 通配符描述让 esbuild 恰红；族群描述用顿号改述，落笔自查首个 `*/` 即注释闭合
+
+- [17 扫描器增量归因必须全列表对比](17-scan-delta-attribution-needs-full-clone-list.md)——scoped 扫描只能辅助、不得作为归因结论唯一依据；矛盾归因以能展示逐条目差集方为准；登记后勘误须写明修正动作（2026-11-29）
+
+- [18 交付快照前先对 payload 跑 prettier](18-format-payload-files-before-delivery-snapshot.md)——husky 钩子 commit 时格式化 payload 必然致 digest 漂移；快照前预格式化使钩子 no-op；已落 commit 按 commit-exists-stop-and-reconcile 重绑定，不 amend（2026-11-29）
