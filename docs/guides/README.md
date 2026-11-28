@@ -10,6 +10,7 @@ Guides and prompts stay at their canonical locations; this page only routes. Add
 - Log writing: `docs/logs/00-log-writing-guide.md`
 - Testing issue writing: `docs/testing/00-testing-issue-writing-guide.md`
 - Bug-fix note writing: `docs/guides/bug-fix-note.md`
+- Lesson note writing: `docs/guides/lesson-note.md`
 - Development workflow: `docs/index.md` §Recommended Default Path (no separate docs/process file in this repo)
 
 ## AI-facing component guides

@@ -2,6 +2,8 @@
 
 ## Purpose
 
+Writing convention and structure: follow `docs/guides/lesson-note.md`.
+
 This directory records detailed development lessons that are worth preserving beyond a daily log.
 
 Use it for cases where the durable value is the full engineering path, including:
