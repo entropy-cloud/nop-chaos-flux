@@ -54,6 +54,7 @@ import { createForestSnapshotCollector } from './snapshot-repository.js';
 import { createAssertionBridge } from './assertion-bridge.js';
 import { createWhyBridge } from './why-bridge.js';
 import { createSessionBridge } from './session-bridge.js';
+import { wireGatewayController } from './gateway-controller.js';
 import type { DevSession } from './protocol/types.js';
 import type { DiagnosticBundle } from './types.js';
 import { createDependencyGraph } from './dependency-graph.js';
@@ -425,12 +426,17 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
 
   const plugin: RendererPlugin = createDebuggerPlugin(store, enabled);
 
+  const gatewayApi = options.gateway
+    ? wireGatewayController({ store, sessionId, gateway: options.gateway })
+    : undefined;
+
   const controller = {
     id: debuggerId,
     enabled,
     plugin,
     sessionId,
     automation,
+    gateway: gatewayApi,
     decorateEnv(env: RendererEnv) {
         return decorateDebuggerEnv({
           enabled,

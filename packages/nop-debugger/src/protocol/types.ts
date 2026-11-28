@@ -140,6 +140,40 @@ export interface CaptureUploadResult {
   url: string;
 }
 
+export type InterceptAuditQueryParams = Record<never, never>;
+
+export interface GatewayAuditEntry {
+  eventId: string;
+  service?: string;
+  phase?: InterceptPhase;
+  requestId?: string;
+  action?: 'continue' | 'modify' | 'shortCircuit' | 'expired' | 'dropped';
+  at?: number;
+  [key: string]: unknown;
+}
+
+export interface InterceptAuditQueryResult {
+  entries: GatewayAuditEntry[];
+  droppedAuditCount: number;
+}
+
+export interface GatewaySpan {
+  spanId: string;
+  interactionId: string;
+  service: string;
+  durationMs: number;
+  [key: string]: unknown;
+}
+
+export interface CorrelateSpansQueryParams {
+  interactionId: string;
+}
+
+export interface CorrelateSpansQueryResult {
+  spans: GatewaySpan[];
+  droppedSpanCount: number;
+}
+
 export interface BaselineGetParams {
   key: string;
 }

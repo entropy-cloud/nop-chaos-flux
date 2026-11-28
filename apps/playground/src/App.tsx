@@ -82,10 +82,17 @@ if (__FLUX_DEVTOOLS__ && typeof window !== 'undefined' && typeof window.__NOP_DE
 // the stub. The promise payload is the only trustworthy handoff channel.
 const devtoolsReady: Promise<{ panel: (props: { controller: NopDebuggerController }) => ReactNode; controller: NopDebuggerController } | null> = __FLUX_DEVTOOLS__
   ? import('@nop-chaos/nop-debugger').then((module) => {
+      // WI4 gateway opt-in: window.__NOP_DEBUGGER__.gateway.url enables the gateway
+      // channel; unset/undefined keeps every debugger behavior local (default OFF).
+      const gatewayUrl =
+        typeof window !== 'undefined' && window.__NOP_DEBUGGER__ && typeof window.__NOP_DEBUGGER__ === 'object'
+          ? window.__NOP_DEBUGGER__.gateway?.url
+          : undefined;
       const controller = module.createNopDebugger({
         id: 'playground-main',
         capturePerformance: false,
         exposeAutomationApi: true,
+        ...(gatewayUrl ? { gateway: { url: gatewayUrl } } : {}),
       });
       return { panel: module.NopDebuggerPanel, controller };
     })

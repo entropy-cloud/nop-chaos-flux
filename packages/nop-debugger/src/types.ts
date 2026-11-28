@@ -1,4 +1,5 @@
 import type { DevSession } from './protocol/types.js';
+import type { NopDebuggerGatewayApi } from './gateway-controller.js';
 import type {
   ActionContext,
   ActionScope,
@@ -136,6 +137,7 @@ export type NopDebugEventKind =
   | 'api:abort'
   | 'state:snapshot'
   | 'notify'
+  | 'intercept'
   | 'error';
 
 export type NopDebugEventLevel = 'info' | 'success' | 'warning' | 'error';
@@ -158,7 +160,16 @@ export interface NopDebuggerWindowConfig {
   defaultTab?: NopDebuggerTab;
   position?: { x: number; y: number };
   dock?: DebuggerWindowDock;
+  /** WI4: optional gateway endpoint; absent/undefined keeps every behavior local. */
+  gateway?: { url: string; rpcTimeoutMs?: number };
 }
+
+export type {
+  NopDebuggerGatewayState,
+  NopDebuggerGatewayDegradedEntry,
+  NopDebuggerGatewaySnapshot,
+  NopDebuggerGatewayApi,
+} from './gateway-controller.js';
 
 export interface NopDebugEventQuery {
   kind?: NopDebugEventKind | NopDebugEventKind[];
@@ -564,6 +575,8 @@ export interface NopDebuggerOptions {
   exposeAutomationApi?: boolean;
   redaction?: NopDebuggerRedactionOptions;
   errorBuffer?: NopErrorBufferOptions;
+  /** WI4: gateway endpoint; when set, log mirror + intercept/upload channels are wired (default off). */
+  gateway?: { url: string; rpcTimeoutMs?: number };
 }
 
 export interface NopDebuggerController {
@@ -572,6 +585,8 @@ export interface NopDebuggerController {
   readonly plugin: RendererPlugin;
   readonly sessionId: string;
   readonly automation: NopDebuggerAutomationApi;
+  /** WI4: present only when `options.gateway` was provided. */
+  readonly gateway?: NopDebuggerGatewayApi | undefined;
   decorateEnv(env: RendererEnv): RendererEnv;
   onActionError(error: unknown, ctx: ActionContext): void;
   show(): void;

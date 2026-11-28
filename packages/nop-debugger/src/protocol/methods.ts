@@ -4,6 +4,10 @@ import type {
   BaselinePutParams,
   CaptureUploadParams,
   CaptureUploadResult,
+  CorrelateSpansQueryParams,
+  CorrelateSpansQueryResult,
+  InterceptAuditQueryParams,
+  InterceptAuditQueryResult,
   InterceptRegisterParams,
   InterceptResolveParams,
   LogEmitParams,
@@ -22,6 +26,8 @@ export const PROTOCOL_METHODS = [
   'log.emit',
   'intercept.register',
   'intercept.resolve',
+  'intercept.auditQuery',
+  'correlate.spansQuery',
   'capture.upload',
   'baseline.get',
   'baseline.put',
@@ -36,6 +42,8 @@ export interface ProtocolMethodMap {
   'log.emit': { params: LogEmitParams; result: OkResult };
   'intercept.register': { params: InterceptRegisterParams; result: OkResult };
   'intercept.resolve': { params: InterceptResolveParams; result: OkResult };
+  'intercept.auditQuery': { params: InterceptAuditQueryParams; result: InterceptAuditQueryResult };
+  'correlate.spansQuery': { params: CorrelateSpansQueryParams; result: CorrelateSpansQueryResult };
   'capture.upload': { params: CaptureUploadParams; result: CaptureUploadResult };
   'baseline.get': { params: BaselineGetParams; result: BaselineGetResult };
   'baseline.put': { params: BaselinePutParams; result: OkResult };

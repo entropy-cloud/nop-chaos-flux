@@ -9,6 +9,9 @@ import { formatClock } from './format.js';
 import type { ErrorGroup } from './event-groups.js';
 import { JsonViewer } from './json-viewer.js';
 import { diffForestSnapshots, type ForestSnapshot, type ForestSnapshotPathChange } from '../snapshot-repository.js';
+import type { NopDebuggerGatewayApi } from '../types.js';
+import { GatewayInterceptSection } from './gateway-intercept.js';
+import { GatewaySpanLanes } from './gateway-lanes.js';
 
 export interface TimelinePreviewApi {
   getSnapshotEpochs(): number[];
@@ -75,6 +78,7 @@ export function TimelineTab(props: {
   expandedId: number | null;
   setExpandedId(value: number | null): void;
   previewApi?: TimelinePreviewApi;
+  gateway?: NopDebuggerGatewayApi;
 }) {
   const {
     filters,
@@ -94,6 +98,7 @@ export function TimelineTab(props: {
     expandedId,
     setExpandedId,
     previewApi,
+    gateway,
   } = props;
   const [previewEpoch, setPreviewEpoch] = useState<number | null>(null);
   const [previewPinned, setPreviewPinned] = useState(false);
@@ -217,6 +222,7 @@ export function TimelineTab(props: {
                 <JsonViewer data={event.exportedData} defaultExpanded={2} />
               </div>
             ) : null}
+            {gateway && event.interactionId ? <GatewaySpanLanes gateway={gateway} interactionId={event.interactionId} /> : null}
             {!event.detail && !event.network && event.exportedData == null ? (
               <span className="ndbg-empty">{t('flux.debugger.noDetailedData')}</span>
             ) : null}
@@ -228,6 +234,7 @@ export function TimelineTab(props: {
 
   return (
     <>
+      {gateway ? <GatewayInterceptSection gateway={gateway} /> : null}
       {previewApi && (
         <section className="ndbg-preview-scrub" data-testid="ndbg-timeline-scrub">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-white/40 font-bold">

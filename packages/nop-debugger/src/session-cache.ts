@@ -13,6 +13,11 @@ export interface SessionCache {
   put(sessionId: string, session: DevSession): Promise<void>;
   get(sessionId: string): Promise<DevSession | null>;
   size(): Promise<number>;
+  /** WI4 record domain (capture-upload retry queue); shares the LRU quota. */
+  putRecord(key: string, value: unknown): Promise<void>;
+  getRecord(key: string): Promise<unknown | null>;
+  deleteRecord(key: string): Promise<void>;
+  recordKeys(): Promise<string[]>;
 }
 
 /** Storage abstraction so unit tests can inject an in-memory map instead of IndexedDB. */
@@ -88,25 +93,29 @@ function openDb(dbName: string): Promise<IDBDatabase> {
 export function createSessionCache(adapter?: SessionStorageAdapter, quotaBytes: number = DEFAULT_QUOTA_BYTES): SessionCache {
   const storage = adapter ?? (typeof indexedDB !== 'undefined' ? idbAdapter() : memoryAdapter());
   const QUOTA_BYTES = quotaBytes;
+  const RECORD_PREFIX = 'record:';
+
+  async function evictOverQuota() {
+    const keys = await storage.keys();
+    const entries: Array<{ key: string; entry: CacheEntry }> = [];
+    for (const key of keys) {
+      const entry = await storage.get(key);
+      if (entry) entries.push({ key, entry });
+    }
+    let total = entries.reduce((sum, item) => sum + item.entry.bytes, 0);
+    entries.sort((a, b) => a.entry.lastAccess - b.entry.lastAccess);
+    while (total > QUOTA_BYTES && entries.length > 1) {
+      const oldest = entries.shift()!;
+      await storage.delete(oldest.key);
+      total -= oldest.entry.bytes;
+    }
+  }
 
   return {
     async put(sessionId, session) {
       const bytes = JSON.stringify(session).length;
       await storage.set(sessionId, { sessionId, session, bytes, lastAccess: Date.now() });
-      // LRU evict while over quota
-      const keys = await storage.keys();
-      const entries: Array<{ key: string; entry: CacheEntry }> = [];
-      for (const key of keys) {
-        const entry = await storage.get(key);
-        if (entry) entries.push({ key, entry });
-      }
-      let total = entries.reduce((sum, item) => sum + item.entry.bytes, 0);
-      entries.sort((a, b) => a.entry.lastAccess - b.entry.lastAccess);
-      while (total > QUOTA_BYTES && entries.length > 1) {
-        const oldest = entries.shift()!;
-        await storage.delete(oldest.key);
-        total -= oldest.entry.bytes;
-      }
+      await evictOverQuota();
     },
     async get(sessionId) {
       const entry = await storage.get(sessionId);
@@ -117,6 +126,24 @@ export function createSessionCache(adapter?: SessionStorageAdapter, quotaBytes: 
     async size() {
       const keys = await storage.keys();
       return keys.length;
+    },
+    async putRecord(key, value) {
+      const prefixed = `${RECORD_PREFIX}${key}`;
+      const bytes = JSON.stringify(value ?? null).length;
+      await storage.set(prefixed, { sessionId: prefixed, session: value as DevSession, bytes, lastAccess: Date.now() });
+      await evictOverQuota();
+    },
+    async getRecord(key) {
+      const entry = await storage.get(`${RECORD_PREFIX}${key}`);
+      if (!entry) return null;
+      return entry.session;
+    },
+    async deleteRecord(key) {
+      await storage.delete(`${RECORD_PREFIX}${key}`);
+    },
+    async recordKeys() {
+      const keys = await storage.keys();
+      return keys.filter((key) => key.startsWith(RECORD_PREFIX)).map((key) => key.slice(RECORD_PREFIX.length));
     },
   };
 }

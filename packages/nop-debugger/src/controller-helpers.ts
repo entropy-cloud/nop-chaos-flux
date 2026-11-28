@@ -12,7 +12,7 @@ import type {
 /** floating 渲染的兜底绝对坐标（dock=bottom-left 时不消费）。 */
 export const DEFAULT_POSITION = { x: 24, y: 24 };
 
-export function readWindowConfig(): Omit<Required<NopDebuggerWindowConfig>, 'position'> & {
+export function readWindowConfig(): Omit<Required<NopDebuggerWindowConfig>, 'position' | 'gateway'> & {
   enabled: boolean;
   /** 未配置时为 undefined：由 controller 决定 dock 语义（bottom-left 不消费坐标）。 */
   position?: { x: number; y: number };

@@ -104,10 +104,57 @@ describe('codec', () => {
       'log.emit',
       'intercept.register',
       'intercept.resolve',
+      'intercept.auditQuery',
+      'correlate.spansQuery',
       'capture.upload',
       'baseline.get',
       'baseline.put',
     ]);
+  });
+
+  it('round-trips intercept.auditQuery against methods.schema.json shapes', () => {
+    const request = encodeRequest('intercept.auditQuery', undefined, 'req-aq-1');
+    expect(() => decodeMessage(JSON.parse(JSON.stringify(request)))).not.toThrow();
+
+    const result = encodeResponse('req-aq-1', {
+      result: {
+        entries: [
+          { eventId: 'e-1', service: 'user/query', phase: 'before:handler', requestId: 'r-1', action: 'continue', at: 1 },
+          { eventId: 'e-2', service: 'order/submit', phase: 'after:handler', requestId: 'r-2', action: 'expired', at: 2 },
+        ],
+        droppedAuditCount: 3,
+      },
+    });
+    expect(() => decodeMessage(JSON.parse(JSON.stringify(result)))).not.toThrow();
+    expect(() => validateAgainst('methods.schema.json', (result as { result: unknown }).result, '#/definitions/interceptAuditQueryResult')).not.toThrow();
+  });
+
+  it('round-trips correlate.spansQuery against methods.schema.json shapes', () => {
+    const request = encodeRequest('correlate.spansQuery', { interactionId: 'it-1' }, 'req-sq-1');
+    expect(() => decodeMessage(JSON.parse(JSON.stringify(request)))).not.toThrow();
+    expect(() => validateAgainst('methods.schema.json', (request as { params: unknown }).params, '#/definitions/correlateSpansQueryParams')).not.toThrow();
+
+    const result = encodeResponse('req-sq-1', {
+      result: {
+        spans: [
+          { spanId: 'sp-1', interactionId: 'it-1', service: 'gateway', durationMs: 12 },
+          { spanId: 'sp-2', interactionId: 'it-1', service: 'user-service', durationMs: 31, extra: 'passthrough' },
+        ],
+        droppedSpanCount: 1,
+      },
+    });
+    const decoded = decodeMessage(JSON.parse(JSON.stringify(result)));
+    expect(decoded).toMatchObject({ id: 'req-sq-1' });
+    expect(() => validateAgainst('methods.schema.json', (result as { result: unknown }).result, '#/definitions/correlateSpansQueryResult')).not.toThrow();
+  });
+
+  it('rejects correlate.spansQuery params with empty interactionId', () => {
+    try {
+      validateAgainst('methods.schema.json', { interactionId: '' }, '#/definitions/correlateSpansQueryParams');
+      throw new Error('expected rejection');
+    } catch (e) {
+      expect(isProtocolError(e)).toBe(true);
+    }
   });
 });
 

@@ -197,6 +197,8 @@
 
 > 状态（2026-11-26 勘误附注，取代 2026-11-18 BLOCKED 附注）：nop-entropy 仓库实位于本机 `~/app/nop-entropy`（旧勘误的 ~/sources 检索面失效），M6 解锁。**M6-WI1 已落地**（nop-entropy 侧 plan `ai-dev/plans/2594-nop-devtools-gateway-wi1.md` completed：新模块 nop-devtools-gateway——M0 协议 Java 符合性闭环〔fixtures 15 valid+21 invalid 正反双向〕+ WSS 容器无关 handler 会话三方法/租约清扫+forceDetach 推送/权限位三值 fail-closed/log 环形缓冲/拦截帧引擎 continue-modify-shortCircuit-超时 degraded + before 帧只读，23/23 测试绿，两轮对抗审查 + 两轮独立 closure audit）；随批修复本仓库 methods.schema.json 两处等值重复 "type" 键（语义不变）。Deferred：服务边界织入 + correlate（WI2）、store/archive/ffmpeg/视觉基线库（WI3）、前端 GatewayClient 接入（WI4，flux 侧后继 plan）。
 
+> 落地状态（2026-11-28 勘误附注，flux 侧 plan `docs/plans/2026-11-28-m6-wi4-gateway-client-plan.md`）：**M6-WI4 前端接入已落地（mock 网关验证边界）**——`@nop-chaos/nop-debugger` 新增 `GatewayClient`（M0 RPC 客户端：connect/attach/heartbeat/detach、pending id 关联 + 超时 reject、事件订阅 `intercept.frame`/`intercept.degraded`/`session.forceDetach`、断连降级）+ TS 协议面同步 WI2 增补两方法（`PROTOCOL_METHODS` 9→11，符合性用例补 `intercept.auditQuery`/`correlate.spansQuery`）+ 控制器集成（`createNopDebugger` 可选 `gateway:{url}` 默认关、store→`log.emit` 差量镜像〔失败静默计数不重排本地〕、`capture.upload` 指数退避重试队列〔失败落 SessionCache record 域、FIFO 重放〕、intercept register/resolve API、`baseline.get/put` 透传）+ 面板集成（timeline 拦截帧列表 continue/modify/shortCircuit + degraded 标记 + auditQuery 视图、correlate 双泳道按 interactionId `spansQuery` 并列渲染、未连接态零 UI）。**诚实边界**：全链验证以 in-process mock WebSocket 网关（协议逐字节过 M0 schema）完成；真实 Java 网关（nop-devtools-gateway WI1–WI3）联调环境验收（M6 验收四条）依赖跨仓库 WSS 环境与鉴权账号，归后继双侧联调 plan。
+
 **目标**：Cypress net-stubbing 的全栈版 + 媒体/会话服务端归档。（总体 §10 · 采集 §9）
 
 任务（nop-entropy 平台工程，Java，模块划分见总体 §10.1）：

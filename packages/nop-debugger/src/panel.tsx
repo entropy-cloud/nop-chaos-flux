@@ -440,6 +440,7 @@ export function NopDebuggerPanel(props: { controller: NopDebuggerController }) {
             expandedId={expandedId}
             setExpandedId={setExpandedId}
             previewApi={previewApi}
+            gateway={props.controller.gateway}
           />
         </TabsContent>
 
