@@ -14,7 +14,7 @@ The daily log is the **decision and adjustment record** — the durable memory o
 
 The log is not a mirror of plan progress. **Execution detail already recorded in a plan must not be repeated here** — no per-phase completion bullets, no restating plan items or verification results beyond a verification-status line. If the only content of an entry would duplicate the plan, skip the entry (the plan is the record). Small routine doc updates that need no decision also do not need a log line.
 
-Rule of thumb: a log entry answers *"what was decided, adjusted, or repeatedly failed, and why"* — plans answer *"what was done and how it was proven"*.
+Rule of thumb: a log entry answers _"what was decided, adjusted, or repeatedly failed, and why"_ — plans answer _"what was done and how it was proven"_.
 
 ## Rules
 
@@ -42,7 +42,7 @@ docs/logs/{year}/{month}-{day}-{roadmap-slug}.md         # roadmap-scoped (paral
 
 - User decision: <what was ruled, and the anchor it changes> (overrides/updates: `docs/design/xxx.md`)
 - AI decision: <approach chosen> over <alternative> — <one-line why>
-- Repeat: <error/oscillation observed> — <action taken: lesson/skill/check-script promotion per AGENTS.md Hard Rule 9>
+- Repeat: <error/oscillation observed> — <action taken: lesson per `docs/guides/lesson-note.md`, then skill/check-script promotion when it recurs>
 - Verification: <suite> full-green (recorded in plan `docs/plans/<slug>/...` — details there)
 ```
 
