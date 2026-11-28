@@ -121,20 +121,21 @@ Exit Criteria:
 
 ## Verification
 
-- pass typecheck tr3-delivery-1 exit=0 payload=01dc675ffb076ecdcbbffa8e0a14dc0594436857d467bbd62f835df201e149a8
-- pass build tr3-delivery-1 exit=0 payload=01dc675ffb076ecdcbbffa8e0a14dc0594436857d467bbd62f835df201e149a8
-- pass lint tr3-delivery-1 exit=0 payload=01dc675ffb076ecdcbbffa8e0a14dc0594436857d467bbd62f835df201e149a8
-- pass check tr3-delivery-1 exit=0 payload=01dc675ffb076ecdcbbffa8e0a14dc0594436857d467bbd62f835df201e149a8
-- pass test tr3-delivery-1 exit=0 payload=01dc675ffb076ecdcbbffa8e0a14dc0594436857d467bbd62f835df201e149a8
-- payload 01dc675ffb076ecdcbbffa8e0a14dc0594436857d467bbd62f835df201e149a8 base=6bfc9f82ea1f82824c8d54737b8c1761d4f99854 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-28-tr3-reporter-suite-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/cli.ts","packages/flux-test-server/src/index.ts","packages/flux-test-server/src/reporter.test.ts","packages/flux-test-server/src/reporter.ts","packages/flux-test-server/src/reporters/github.ts","packages/flux-test-server/src/reporters/index.ts","packages/flux-test-server/src/reporters/json.ts","packages/flux-test-server/src/reporters/junit.ts","packages/flux-test-server/src/reporters/terminal.ts","packages/flux-test-server/src/reporters/types.ts","packages/flux-test-server/src/runner.ts","scripts/baselines/console-log-baseline.json"]
+- pass typecheck tr3-delivery-1 exit=0 payload=6d21f15cf2ce44479edc59b9fbb68ff05100ecc091d1fbf3c6412c86d187d146
+- pass build tr3-delivery-1 exit=0 payload=6d21f15cf2ce44479edc59b9fbb68ff05100ecc091d1fbf3c6412c86d187d146
+- pass lint tr3-delivery-1 exit=0 payload=6d21f15cf2ce44479edc59b9fbb68ff05100ecc091d1fbf3c6412c86d187d146
+- pass check tr3-delivery-1 exit=0 payload=6d21f15cf2ce44479edc59b9fbb68ff05100ecc091d1fbf3c6412c86d187d146
+- pass test tr3-delivery-1 exit=0 payload=6d21f15cf2ce44479edc59b9fbb68ff05100ecc091d1fbf3c6412c86d187d146
+- payload 6d21f15cf2ce44479edc59b9fbb68ff05100ecc091d1fbf3c6412c86d187d146 base=97fa3183a37e8c4196641bb69cf15f598f0dd38e paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-28-tr3-reporter-suite-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/cli.ts","packages/flux-test-server/src/index.ts","packages/flux-test-server/src/reporter.test.ts","packages/flux-test-server/src/reporter.ts","packages/flux-test-server/src/reporters/github.ts","packages/flux-test-server/src/reporters/index.ts","packages/flux-test-server/src/reporters/json.ts","packages/flux-test-server/src/reporters/junit.ts","packages/flux-test-server/src/reporters/terminal.ts","packages/flux-test-server/src/reporters/types.ts","packages/flux-test-server/src/runner.ts","scripts/baselines/console-log-baseline.json"]
 - 2026-11-29 协调者终态注：执行者终态实跑五门禁全 exit 0（driver 113/113、server 108/108、全量 pnpm test 90/90 tasks、完整单轮 pnpm check exit 0 零新增红）；check 新增面全部真重构消解（github.ts existsSync 改写、cli direct-run .catch 失败路径、knip de-export；console-log-baseline 2 新条目替换 2 ghost 条目、计数不变）。真实冒烟 `_tmp/flux-tr3-smoke/`：`--reporter "list,junit=./junit.xml,json=./v2.json,github"` 对含 pass/10.5s slow/CDATA 特殊字符 throw 的 3 用例 spec，11 项程序化断言全过（stdout 用例行+堆栈+[slow]+::error 指令、junit tests=1 failures=1 单 failure 载体+CDATA 合法、v2.json version=2 四级字段齐）。e2e 未全量重跑（scope 限定披露）。
 
 ## Closure
 
 - dispatch audit #audit-tr3-2026-11-28-tr3-reporter-suite-1-7b3e91ac to agent_0ce494b4-6eaf-4946-af30-ffecdad20dd6
-- accepted #audit-tr3-2026-11-28-tr3-reporter-suite-1-7b3e91ac: 0 Blocking / 0 Major / 3 Minor（均 record-only：①冒烟 CDATA fixture 未含字面 `]]>` 序列——单测 :197 已覆盖 split 路径；②parseArgs 对 --report/--reporter 无条件吞下一 token 属既有 --report 模式继承、CLI 加固 follow-up；③github findByName 每失败 spec 全仓遍历——现量级可忽略）——审计者独立复跑 server 108/108、driver 113/113、完整 pnpm check exit 0、冒烟从零重放（stdout [slow]/堆栈/分隔/::error 相对路径、junit tests=1 failures=1 单载体+CDATA 完好+rerun 注、v2.json version=2 四级齐）、flake-ledger argv 非误判双跑、增补章 §9.10–9.16 逐节比对一致、TR3 roadmap 行确证未提前翻面（时序合规）；record-note 评估：bug note 无、lesson note 无需独立文件 payload=01dc675ffb076ecdcbbffa8e0a14dc0594436857d467bbd62f835df201e149a8 ownership=whole-files
+- accepted #audit-tr3-2026-11-28-tr3-reporter-suite-1-7b3e91ac: 0 Blocking / 0 Major / 3 Minor（均 record-only：①冒烟 CDATA fixture 未含字面 `]]>` 序列——单测 :197 已覆盖 split 路径；②parseArgs 对 --report/--reporter 无条件吞下一 token 属既有 --report 模式继承、CLI 加固 follow-up；③github findByName 每失败 spec 全仓遍历——现量级可忽略）——审计者独立复跑 server 108/108、driver 113/113、完整 pnpm check exit 0、冒烟从零重放（stdout [slow]/堆栈/分隔/::error 相对路径、junit tests=1 failures=1 单载体+CDATA 完好+rerun 注、v2.json version=2 四级齐）、flake-ledger argv 非误判双跑、增补章 §9.10–9.16 逐节比对一致、TR3 roadmap 行确证未提前翻面（时序合规）；record-note 评估：bug note 无、lesson note 无需独立文件 payload=6d21f15cf2ce44479edc59b9fbb68ff05100ecc091d1fbf3c6412c86d187d146 ownership=whole-files
 
 - 重绑定裁定（2026-11-28，M7-WI2/TR1/TR2 先例）：审计实审载荷为翻面前 snapshot f08bf9b0（严格时序——audit accepted → roadmap 翻面 → 快照），accepted/pass/payload 行 digest-exempt 重绑定至含翻面与裁定行自身的内容 fresh snapshot 0e6dad81（两 payload 差异 = roadmap 翻面 + 本裁定行，零代码差异），固定点复验一致。
+- TR3 交付后重绑定（2026-11-29，同前先例）：交付 commit 97fa3183a 已落（AGE-Plan 回执在案、16 文件全量入 payload），husky prettier 钩子提交时格式化 roadmap 致 checkCommit 报 delivered-content-differs；收据行 digest-exempt 重绑定至交付后 fresh snapshot（固定点复验一致），不改判收据实质。
 
 ## Deferred But Adjudicated
 
