@@ -132,19 +132,20 @@ Exit Criteria:
 
 ## Verification
 
-- pass typecheck tr1-delivery-1 exit=0 payload=2591470475a3565c7fcdbf138281d292a4b308f36b83b2071c7bf86375bde80f
-- pass build tr1-delivery-1 exit=0 payload=2591470475a3565c7fcdbf138281d292a4b308f36b83b2071c7bf86375bde80f
-- pass lint tr1-delivery-1 exit=0 payload=2591470475a3565c7fcdbf138281d292a4b308f36b83b2071c7bf86375bde80f
-- pass check tr1-delivery-1 exit=0 payload=2591470475a3565c7fcdbf138281d292a4b308f36b83b2071c7bf86375bde80f
-- pass test tr1-delivery-1 exit=0 payload=2591470475a3565c7fcdbf138281d292a4b308f36b83b2071c7bf86375bde80f
-- payload 2591470475a3565c7fcdbf138281d292a4b308f36b83b2071c7bf86375bde80f base=e685b52ef89f5fc4554633e69f5cb6039a9514d3 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-28.md","docs/plans/2026-11-28-tr1-report-data-model-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-driver/src/assert-report.test.ts","packages/flux-test-driver/src/expect-web.ts","packages/flux-test-driver/src/expect.ts","packages/flux-test-driver/src/ft.ts","packages/flux-test-driver/src/index.ts","packages/flux-test-driver/src/kernel.ts","packages/flux-test-driver/src/types.ts","packages/flux-test-server/src/console/app.tsx","packages/flux-test-server/src/console/run-result.test.tsx","packages/flux-test-server/src/console/run-result.tsx","packages/flux-test-server/src/gateway.ts","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","packages/flux-test-server/tsconfig.build.json","scripts/baselines/duplicates-baseline.json","scripts/baselines/scanner-baselines.json"]
+- pass typecheck tr1-delivery-1 exit=0 payload=09026df8fdf7ce11995723ff3712b100bdcc3500ebac1142155eb416cc956fcd
+- pass build tr1-delivery-1 exit=0 payload=09026df8fdf7ce11995723ff3712b100bdcc3500ebac1142155eb416cc956fcd
+- pass lint tr1-delivery-1 exit=0 payload=09026df8fdf7ce11995723ff3712b100bdcc3500ebac1142155eb416cc956fcd
+- pass check tr1-delivery-1 exit=0 payload=09026df8fdf7ce11995723ff3712b100bdcc3500ebac1142155eb416cc956fcd
+- pass test tr1-delivery-1 exit=0 payload=09026df8fdf7ce11995723ff3712b100bdcc3500ebac1142155eb416cc956fcd
+- payload 09026df8fdf7ce11995723ff3712b100bdcc3500ebac1142155eb416cc956fcd base=ea5fa6185324abfac13ac026bdb2148fe0f99e17 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-28.md","docs/plans/2026-11-28-tr1-report-data-model-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-driver/src/assert-report.test.ts","packages/flux-test-driver/src/expect-web.ts","packages/flux-test-driver/src/expect.ts","packages/flux-test-driver/src/ft.ts","packages/flux-test-driver/src/index.ts","packages/flux-test-driver/src/kernel.ts","packages/flux-test-driver/src/types.ts","packages/flux-test-server/src/console/app.tsx","packages/flux-test-server/src/console/run-result.test.tsx","packages/flux-test-server/src/console/run-result.tsx","packages/flux-test-server/src/gateway.ts","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","packages/flux-test-server/tsconfig.build.json","scripts/baselines/duplicates-baseline.json","scripts/baselines/scanner-baselines.json"]
 - 2026-11-28 协调者终态注：`pnpm test` 全量 exit 0（turbo 90/90 tasks；前一轮全量实测 17,390+ passed / 4 skipped；de-export 后复跑 exit 0）；`pnpm check` exit 0 于 scanner-baselines/duplicates/knip 三处如实收敛后（构成披露见 baseline notes 与 Phase 3 注）；scoped 套件 driver 113/113、server 79/79；冒烟 run `_tmp/flux-runs/2026-11-28T12-18-11-607Z-tr1-smoke/results.json` 四级模型 + 嵌套命令树程序化核验通过。e2e 本轮未全量重跑（本 plan 不触碰渲染器/playground 面，scope 限定如实披露）。
 
 ## Closure
 
 - dispatch audit #audit-tr1-2026-11-28-tr1-report-data-model-1-c41d8a92 to agent_7ae77b68-e09f-4844-b070-2482b2438450
-- accepted #audit-tr1-2026-11-28-tr1-report-data-model-1-c41d8a92: 0 Blocking / 0 Major / 2 Minor（均 record-only：①抽屉回归为组件级 renderToString 面在 plan 措辞许可内；②`(unattributed)` 合成用例 status 恒 passed 需 TR4 消费方不作语义读取）——审计者独立复跑双 scoped 套件（113/113、79/79）与五门禁全 exit 0、冒烟 results.json 四级模型程序化复核、增补章/roadmap/日志/基线登记逐项比对一致、receipt independence 三方互异成立；record-note 评估：bug note 无（崩溃修复面已在案、无新增活缺陷）、lesson note 判无需独立文件（克隆归因须全列表核对的实践已落 duplicates-baseline 勘误注与本计划 Phase 3 注，写入 dev log 条目） payload=2591470475a3565c7fcdbf138281d292a4b308f36b83b2071c7bf86375bde80f ownership=whole-files
+- accepted #audit-tr1-2026-11-28-tr1-report-data-model-1-c41d8a92: 0 Blocking / 0 Major / 2 Minor（均 record-only：①抽屉回归为组件级 renderToString 面在 plan 措辞许可内；②`(unattributed)` 合成用例 status 恒 passed 需 TR4 消费方不作语义读取）——审计者独立复跑双 scoped 套件（113/113、79/79）与五门禁全 exit 0、冒烟 results.json 四级模型程序化复核、增补章/roadmap/日志/基线登记逐项比对一致、receipt independence 三方互异成立；record-note 评估：bug note 无（崩溃修复面已在案、无新增活缺陷）、lesson note 判无需独立文件（克隆归因须全列表核对的实践已落 duplicates-baseline 勘误注与本计划 Phase 3 注，写入 dev log 条目） payload=09026df8fdf7ce11995723ff3712b100bdcc3500ebac1142155eb416cc956fcd ownership=whole-files
 
 ## Deferred But Adjudicated
 
 - 断言级「期望值/实际值」对复杂对象的深度摘要截断策略：Classification: optimization candidate；Why Not Blocking Closure: 首版以 String() 摘要落盘，TR4 HTML 查看器定展示需求后再细化；Successor Required: no（TR4 覆盖）
+- 重绑定裁定（2026-11-28，M7-WI2/d7bfd8a14 commit-exists-stop-and-reconcile 先例）：交付 commit ea5fa6185 已落（AGE-Plan 回执在案、20 文件全量入 payload），husky prettier 钩子提交时格式化 payload 内容致 checkCommit 报 delivered-content-differs；收据行（payload/5×pass/accepted）按 digest-exempt 重绑定至交付后内容 fresh snapshot（固定点复验两次一致），不改判收据实质。
