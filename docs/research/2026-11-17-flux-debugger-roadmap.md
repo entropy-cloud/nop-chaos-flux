@@ -202,6 +202,8 @@
 任务（nop-entropy 平台工程，Java，模块划分见总体 §10.1）：
 
 > 协议勘误（2026-11-28，nop-entropy plan 2597 WI2）：M0 `methods.schema.json` methods 枚举 +`intercept.auditQuery`/`correlate.spansQuery`（minItems 9→11 + 四 definitions）、`fixtures.json` method-registry 样本 +2——Java 模块快照与符合性用例已同步，flux 侧 nop-debugger vitest 285/285 全绿；前端消费方（GatewayClient）接线归 M6-WI4，sync 状态：schema 已同步、无前端用例缺口（既有用例不枚举 methods 面）。
+>
+> 落地状态（2026-11-28 勘误附注，nop-entropy plan `ai-dev/plans/2598-nop-devtools-gateway-wi3.md` completed）：**WI3 收敛**——`capture.upload` / `baseline.get/put` 快速失败留置换为真实归档实现：容器无关 `DevToolsArchiveStore` SPI + 文件系统默认实现（对象存储/DB 适配归宿主 successor）、脱敏终检 `RedactionGuard`（M6 验收"漏配规则被拦截"负向用例经真实 handler 落地）、ffmpeg 转码钩子（TRANSCODED/SKIPPED/FAILED 诚实标记入存档元数据）、`VisualBaselineLibrary` 按 key 版本链 append-only；**全部在 frozen M0 definitions 内实现零协议变更**（draft review B1–B4 裁定，超出协议的表达下沉模块内存档元数据）；nop-entropy 侧 54/54 测试绿 + java-lint 0 + 独立 closure audit PASS（A1–A3 修缮）。归档查询/生命周期策略与 GatewayClient（本仓库 WI4）为后继。
 
 1. DevTools Gateway（`api/` + `session/`）：按 M0 冻结协议实现 WSS endpoint、会话 attach/detach/心跳、鉴权 + 权限位（`devtools:debug` / `devtools:intercept-write` / `devtools:replay-others`）、超时自动放行。
 2. 服务端拦截（`intercept/`）：服务调用边界织入 phase 帧（`before:handler`/`after:handler`）；前端 resolve（continue/modify/shortCircuit，eventId 关联）；超时 continue 标记 degraded；改参默认禁用 + 会话级确认 + 审计。
