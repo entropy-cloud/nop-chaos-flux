@@ -201,6 +201,8 @@
 
 任务（nop-entropy 平台工程，Java，模块划分见总体 §10.1）：
 
+> 协议勘误（2026-11-28，nop-entropy plan 2597 WI2）：M0 `methods.schema.json` methods 枚举 +`intercept.auditQuery`/`correlate.spansQuery`（minItems 9→11 + 四 definitions）、`fixtures.json` method-registry 样本 +2——Java 模块快照与符合性用例已同步，flux 侧 nop-debugger vitest 285/285 全绿；前端消费方（GatewayClient）接线归 M6-WI4，sync 状态：schema 已同步、无前端用例缺口（既有用例不枚举 methods 面）。
+
 1. DevTools Gateway（`api/` + `session/`）：按 M0 冻结协议实现 WSS endpoint、会话 attach/detach/心跳、鉴权 + 权限位（`devtools:debug` / `devtools:intercept-write` / `devtools:replay-others`）、超时自动放行。
 2. 服务端拦截（`intercept/`）：服务调用边界织入 phase 帧（`before:handler`/`after:handler`）；前端 resolve（continue/modify/shortCircuit，eventId 关联）；超时 continue 标记 degraded；改参默认禁用 + 会话级确认 + 审计。
 3. 全栈关联（`correlate/`）：interactionId ↔ traceId/span，时间轴双泳道（前端 action/api 段 + Java span 段），点击互跳。
