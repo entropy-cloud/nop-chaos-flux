@@ -1,0 +1,840 @@
+{
+  "_header": {
+    "provenance": "fresh-context independent enumerator (coordinator-dispatched receipt; agent session id recorded by coordinator, not embedded in artifact)",
+    "inputs": "source clones (~/sources/playwright @ a804c19, ~/sources/cypress @ 9962c4f) + row-granularity decision (one user-visible capability per row; trace-viewer per-tab panel split) + matrix schema ONLY — no plan Goals / roadmap TR7 enumeration hints",
+    "role": "authoritative reconciliation receipt; docs/testing/reporting-alignment-matrix.json header.enumerationMapping must be a total function over rows[].id of this file",
+    "frozenAt": "2026-11-29"
+  },
+  "playwrightRef": {
+    "commit": "a804c19",
+    "version": "1.66.0-next"
+  },
+  "cypressRef": {
+    "commit": "9962c4f",
+    "version": "0.0.0-development"
+  },
+  "rows": [
+    {
+      "id": "pw-base-terminal-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/base.ts:171",
+      "notes": "Shared terminal reporter base: per-test lines, total duration, exit summary."
+    },
+    {
+      "id": "pw-base-failure-formatting",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/base.ts formatResultFailure/formatRetry",
+      "notes": "Expected/received diffs, error messages, retry labels for terminal output."
+    },
+    {
+      "id": "pw-base-slow-tests",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/base.ts:350 _printSlowTests",
+      "notes": "Prints slowest tests list after run."
+    },
+    {
+      "id": "pw-base-ansi-strip",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/base.ts:82 StripAnsiStream",
+      "notes": "Strips ANSI escapes for machine output."
+    },
+    {
+      "id": "pw-failures-shared",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/failures.ts",
+      "notes": "Shared failure-rendering helpers."
+    },
+    {
+      "id": "pw-dot-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/dot.ts",
+      "notes": "Compact per-test dot output with retries/flaky markers."
+    },
+    {
+      "id": "pw-line-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/line.ts",
+      "notes": "Live single-line CI status."
+    },
+    {
+      "id": "pw-list-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/list.ts",
+      "notes": "Per-test live listing (default)."
+    },
+    {
+      "id": "pw-list-mode-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/listModeReporter.ts",
+      "notes": "List-mode variant for UI mode/watch."
+    },
+    {
+      "id": "pw-empty-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/empty.ts",
+      "notes": "No-op reporter."
+    },
+    {
+      "id": "pw-github-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/github.ts",
+      "notes": "GitHub Actions ::error/::warning/::notice annotations."
+    },
+    {
+      "id": "pw-json-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/json.ts",
+      "notes": "Machine-readable JSON dump of full run."
+    },
+    {
+      "id": "pw-junit-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/junit.ts",
+      "notes": "JUnit XML suites/cases with attachment properties."
+    },
+    {
+      "id": "pw-html-reporter-cli",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/html.ts _resolveOptions",
+      "notes": "HTML report folder/zip generation, env options, serve+open."
+    },
+    {
+      "id": "pw-html-self-contained-serve",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/html.ts:292-340",
+      "notes": "Serves generated report incl attachments and trace viewer."
+    },
+    {
+      "id": "pw-blob-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/blob.ts",
+      "notes": "Zip-packaged event stream blobs."
+    },
+    {
+      "id": "pw-merge-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/merge.ts",
+      "notes": "Merges blob reports into one HTML report; git metadata."
+    },
+    {
+      "id": "pw-blob-schema-versions",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/versions/",
+      "notes": "Backward-compatible blob version upgrades."
+    },
+    {
+      "id": "pw-multiplexer",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/multiplexer.ts",
+      "notes": "Fans events to multiple reporters."
+    },
+    {
+      "id": "pw-perfetto-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/perfetto.ts",
+      "notes": "Perfetto/Chrome trace export of timings."
+    },
+    {
+      "id": "pw-coverage-reporter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/coverage.ts:34",
+      "notes": "Code coverage reporting."
+    },
+    {
+      "id": "pw-tele-emitter",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/teleEmitter.ts",
+      "notes": "Streams events to UI-mode client."
+    },
+    {
+      "id": "pw-reporter-v2-contract",
+      "domain": "playwright-reporters",
+      "refEvidence": "packages/playwright/src/reporters/reporterV2.ts",
+      "notes": "Public custom-reporter interface (onBegin/onTestEnd/onEnd)."
+    },
+    {
+      "id": "pw-html-filter-expression",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/filter.ts:24",
+      "notes": "Rich filter expression language (project/status/text/labels/annotations tokens)."
+    },
+    {
+      "id": "pw-html-status-filter",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/filter.ts:26 headerView.tsx chips",
+      "notes": "Status filter via clickable stat chips."
+    },
+    {
+      "id": "pw-html-project-filter",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/filter.ts:25",
+      "notes": "Filter by project name tokens."
+    },
+    {
+      "id": "pw-html-labels-filter",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/filter.ts:28 labels.tsx",
+      "notes": "Filter/render label chips (tags)."
+    },
+    {
+      "id": "pw-html-annotations-filter",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/filter.ts:29",
+      "notes": "Filter by annotation type/value."
+    },
+    {
+      "id": "pw-html-text-search",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/headerView.tsx:77-79",
+      "notes": "Free-text search across titles/files."
+    },
+    {
+      "id": "pw-html-filter-url-persistence",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/headerView.tsx:112-119",
+      "notes": "Filter state + testId encoded in URL query params."
+    },
+    {
+      "id": "pw-html-stats-header",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/headerView.tsx",
+      "notes": "Run stats header + repo/project links."
+    },
+    {
+      "id": "pw-html-theme-toggle",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/theme.css headerView.tsx",
+      "notes": "Dark/light theme toggle."
+    },
+    {
+      "id": "pw-html-metadata-view",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/metadataView.tsx",
+      "notes": "Run metadata: git/CI/platform/browser versions."
+    },
+    {
+      "id": "pw-html-speedboard",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/speedboard.tsx",
+      "notes": "Shard summary + top-N slowest tests board."
+    },
+    {
+      "id": "pw-html-gantt-waterfall",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/gantt.tsx",
+      "notes": "Timing waterfall bars."
+    },
+    {
+      "id": "pw-html-files-view",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/testFilesView.tsx testFileView.tsx",
+      "notes": "Tests grouped per file with per-file stats."
+    },
+    {
+      "id": "pw-html-test-case-view",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/testCaseView.tsx",
+      "notes": "Test detail with retry selector tabs."
+    },
+    {
+      "id": "pw-html-test-result-view",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/testResultView.tsx",
+      "notes": "Per-result steps tree/errors/attachments/video/trace links/stdout."
+    },
+    {
+      "id": "pw-html-error-view",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/testErrorView.tsx",
+      "notes": "Formatted errors with diffs and code frames."
+    },
+    {
+      "id": "pw-html-attachments-render",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/testResultView.tsx reporters/html.ts:563",
+      "notes": "Image/text attachments inline or links, deduplicated."
+    },
+    {
+      "id": "pw-html-trace-embed",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/playwright/src/reporters/html.ts:320",
+      "notes": "Embedded trace viewer links in HTML report."
+    },
+    {
+      "id": "pw-html-chips",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/chip.tsx AutoChip",
+      "notes": "Collapsible section chips."
+    },
+    {
+      "id": "pw-html-tree-item",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/treeItem.tsx expandable.tsx",
+      "notes": "Expand/collapse tree items."
+    },
+    {
+      "id": "pw-html-copy-clipboard",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/copyToClipboard.tsx",
+      "notes": "Copy-to-clipboard buttons."
+    },
+    {
+      "id": "pw-html-status-icons",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/statusIcon.tsx",
+      "notes": "Status iconography."
+    },
+    {
+      "id": "pw-html-links",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/links.tsx",
+      "notes": "External link rendering."
+    },
+    {
+      "id": "pw-html-tabbed-pane",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/tabbedPane.tsx",
+      "notes": "Tabbed pane layout."
+    },
+    {
+      "id": "pw-html-loaded-report",
+      "domain": "playwright-html-reporter",
+      "refEvidence": "packages/html-reporter/src/loadedReport.ts reportView.tsx sampleReport.ts",
+      "notes": "Report load/lifecycle incl sample/fallback."
+    },
+    {
+      "id": "pw-tv-workbench-tabs",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/workbench.tsx:216-364",
+      "notes": "Tabbed workbench: inspector/call/log/errors/source/console/network/attachments/annotations/actions/metadata."
+    },
+    {
+      "id": "pw-tv-snapshot-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/snapshotTab.tsx:61",
+      "notes": "DOM snapshot preview before/after/action modes."
+    },
+    {
+      "id": "pw-tv-aria-snapshot-view",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/snapshotTab.tsx:38 ariaModeView.tsx",
+      "notes": "ARIA snapshot YAML view."
+    },
+    {
+      "id": "pw-tv-browser-frame",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/browserFrame.tsx",
+      "notes": "Snapshot in emulated browser chrome."
+    },
+    {
+      "id": "pw-tv-film-strip",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/filmStrip.tsx",
+      "notes": "Per-action screenshot thumbnails, clickable."
+    },
+    {
+      "id": "pw-tv-timeline",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/timeline.tsx",
+      "notes": "Action/error timeline with seek."
+    },
+    {
+      "id": "pw-tv-playback-control",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/playbackControl.tsx:23",
+      "notes": "Play/pause, step, speed control."
+    },
+    {
+      "id": "pw-tv-video-frame",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/videoFrame.tsx videoThumbnails.ts",
+      "notes": "Video playback synced to timeline."
+    },
+    {
+      "id": "pw-tv-inspector-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/inspectorTab.tsx",
+      "notes": "Locator picker/editor with suggestions."
+    },
+    {
+      "id": "pw-tv-codegen",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/codegen.ts",
+      "notes": "Test-code snippet generation from actions."
+    },
+    {
+      "id": "pw-tv-call-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/callTab.tsx",
+      "notes": "API call params/return/log for action."
+    },
+    {
+      "id": "pw-tv-log-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/logTab.tsx",
+      "notes": "Detailed action log."
+    },
+    {
+      "id": "pw-tv-errors-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/errorsTab.tsx stackTrace.tsx",
+      "notes": "Errors with stacks and source links."
+    },
+    {
+      "id": "pw-tv-source-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/sourceTab.tsx",
+      "notes": "Test source with line highlighting."
+    },
+    {
+      "id": "pw-tv-console-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/consoleTab.tsx",
+      "notes": "Console messages/page errors with filters."
+    },
+    {
+      "id": "pw-tv-network-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/networkTab.tsx",
+      "notes": "Network request table with columns/timing."
+    },
+    {
+      "id": "pw-tv-network-filters",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/networkFilters.tsx:19",
+      "notes": "Network search + resource-type chips."
+    },
+    {
+      "id": "pw-tv-network-resource-details",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/networkResourceDetails.tsx",
+      "notes": "Per-request headers/bodies/sizes."
+    },
+    {
+      "id": "pw-tv-attachments-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/attachmentsTab.tsx",
+      "notes": "Attachment list with previews."
+    },
+    {
+      "id": "pw-tv-annotations-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/annotationsTab.tsx",
+      "notes": "Test annotations list."
+    },
+    {
+      "id": "pw-tv-metadata-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/metadataView.tsx",
+      "notes": "Trace metadata view."
+    },
+    {
+      "id": "pw-tv-actions-tab",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/actionList.tsx",
+      "notes": "Hierarchical action list with sync."
+    },
+    {
+      "id": "pw-tv-settings-view",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/settingsView.tsx workbench.tsx:444-458",
+      "notes": "Settings toggles (theme/getters/routes/config)."
+    },
+    {
+      "id": "pw-tv-sw-snapshot-serving",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/sw/",
+      "notes": "Service worker streams snapshot resources."
+    },
+    {
+      "id": "pw-tv-live-workbench",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/liveWorkbenchLoader.tsx workbenchLoader.tsx",
+      "notes": "Loading shell attaching to live traces."
+    },
+    {
+      "id": "pw-tv-ui-mode-view",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/uiMode.tsx ui/uiModeView.tsx",
+      "notes": "UI mode shell: test list + embedded viewer."
+    },
+    {
+      "id": "pw-tv-ui-mode-filters",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/uiModeFiltersView.tsx:36",
+      "notes": "Status/project filters, text, only-changed."
+    },
+    {
+      "id": "pw-tv-ui-mode-test-list",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/uiModeTestListView.tsx",
+      "notes": "File/suite/test tree."
+    },
+    {
+      "id": "pw-tv-ui-mode-run-watch",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/ui/uiModeFiltersView.tsx uiModeTraceProtocol.ts",
+      "notes": "Run/watch from UI mode with live streaming."
+    },
+    {
+      "id": "pw-tv-trace-embedding",
+      "domain": "playwright-trace-viewer",
+      "refEvidence": "packages/trace-viewer/src/uiModeTrace.tsx traceModelContext.tsx",
+      "notes": "Trace viewer embeddable in report/standalone."
+    },
+    {
+      "id": "cy-reporter-default-spec",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/server/lib/reporter.ts:350",
+      "notes": "Default mocha spec stdout reporter, retry-aware."
+    },
+    {
+      "id": "cy-reporter-custom-contract",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/server/lib/reporter.ts:350,543",
+      "notes": "Custom --reporter loading + mocha event forwarding."
+    },
+    {
+      "id": "cy-reporter-junit",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/server/lib/reporter.ts:792",
+      "notes": "Built-in junit alias (mocha-junit-reporter)."
+    },
+    {
+      "id": "cy-reporter-teamcity",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/server/lib/reporter.ts:785",
+      "notes": "Built-in teamcity alias."
+    },
+    {
+      "id": "cy-reporter-spec-filter",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/server/lib/reporter.ts:377,344",
+      "notes": "Per-spec filtering, omit fully-skipped specs."
+    },
+    {
+      "id": "cy-reporter-retry-events",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/server/lib/reporter.ts:543-550",
+      "notes": "Retry event handling for reporters."
+    },
+    {
+      "id": "cy-stderr-filtering",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/stderr-filtering/",
+      "notes": "Filters noisy stderr lines from process output."
+    },
+    {
+      "id": "cy-runner-event-bridge",
+      "domain": "cypress-reporters",
+      "refEvidence": "packages/app/src/runner/reporter.ts event-manager.ts",
+      "notes": "Bridges driver mocha events into reporter UI."
+    },
+    {
+      "id": "cy-cl-runnables-tree",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/runnables/runnables.tsx suite-model.ts",
+      "notes": "Nested suites/tests tree."
+    },
+    {
+      "id": "cy-cl-runnable-header",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/runnables/runnable-header.tsx",
+      "notes": "Suite headers with collapse/status icons."
+    },
+    {
+      "id": "cy-cl-runnable-popover",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/runnables/runnable-popover-options.tsx:139-165",
+      "notes": "Per-runnable options popover (open in IDE, new test)."
+    },
+    {
+      "id": "cy-cl-runnable-error",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/runnables/runnable-error.tsx",
+      "notes": "Suite/hook-level error rendering."
+    },
+    {
+      "id": "cy-cl-commands",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/commands/command.tsx command-model.ts:110",
+      "notes": "Command rows with nesting and expandable details."
+    },
+    {
+      "id": "cy-cl-attempts",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/attempts/attempts.tsx attempt-model.ts",
+      "notes": "Grouping by retry attempt."
+    },
+    {
+      "id": "cy-cl-hooks",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/hooks/hooks.tsx hook-model.ts",
+      "notes": "Hooks display with failures."
+    },
+    {
+      "id": "cy-cl-test-summary",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/test/test.tsx test-model.ts",
+      "notes": "Test summary row with state/duration."
+    },
+    {
+      "id": "cy-cl-test-error",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/errors/test-error.tsx",
+      "notes": "Error display on failed tests/commands."
+    },
+    {
+      "id": "cy-cl-code-frame",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/errors/error-code-frame.tsx",
+      "notes": "Syntax-highlighted code frame."
+    },
+    {
+      "id": "cy-cl-error-stack",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/errors/error-stack.tsx err-model.ts",
+      "notes": "Stack rendering with source links."
+    },
+    {
+      "id": "cy-cl-sessions-panel",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/sessions/sessions.tsx",
+      "notes": "Session setup/caching panel."
+    },
+    {
+      "id": "cy-cl-instruments-panel",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/instruments/",
+      "notes": "Spies/stubs/clock instrument summary."
+    },
+    {
+      "id": "cy-cl-routes-panel",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/routes/routes.tsx route-model.ts",
+      "notes": "XHR/routes panel with hit counts."
+    },
+    {
+      "id": "cy-cl-agents-panel",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/agents/",
+      "notes": "Agent (spy/stub) call summary."
+    },
+    {
+      "id": "cy-cl-header-stats",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/header/stats.tsx stats-store.ts",
+      "notes": "Header stats bar."
+    },
+    {
+      "id": "cy-cl-header-controls",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/header/controls.tsx",
+      "notes": "Collapse/expand controls."
+    },
+    {
+      "id": "cy-cl-open-in-ide",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/header/OpenFileInIDEButton.tsx lib/open-file-in-ide.tsx",
+      "notes": "Open failing file in IDE."
+    },
+    {
+      "id": "cy-cl-create-new-test",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/header/CreateNewTestButton.tsx",
+      "notes": "Launch Studio / create new test."
+    },
+    {
+      "id": "cy-cl-debug-dismiss",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/header/DebugDismiss.tsx",
+      "notes": "Dismiss cloud/debug banner."
+    },
+    {
+      "id": "cy-cl-spec-file-name",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/shared/SpecFileName.tsx",
+      "notes": "Spec file path display."
+    },
+    {
+      "id": "cy-cl-studio-recording",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/studio/StudioTest.tsx",
+      "notes": "Studio recording UI in log."
+    },
+    {
+      "id": "cy-cl-self-healed-badge",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/lib/selfHealedBadge.tsx",
+      "notes": "Self-healing badge."
+    },
+    {
+      "id": "cy-cl-shortcuts",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/lib/shortcuts.ts",
+      "notes": "Keyboard shortcuts."
+    },
+    {
+      "id": "cy-cl-duration",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/duration/duration.tsx",
+      "notes": "Duration rendering with slow styling."
+    },
+    {
+      "id": "cy-cl-state-icons",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/lib/state-icon.tsx",
+      "notes": "State icons."
+    },
+    {
+      "id": "cy-cl-ui-primitives",
+      "domain": "cypress-command-log",
+      "refEvidence": "packages/reporter/src/lib/",
+      "notes": "Shared log UI primitives (tag/tooltip/switch/collapsible/flash/scroll)."
+    },
+    {
+      "id": "cy-replay-debug-container",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugContainer.vue",
+      "notes": "Test Replay / debug page container."
+    },
+    {
+      "id": "cy-replay-run-navigation",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugRunNavigation.vue DebugRunNavigationRow.vue DebugRunNavigationLimitMessage.vue",
+      "notes": "Navigate prev/next cloud runs."
+    },
+    {
+      "id": "cy-replay-run-header",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugPageHeader.vue DebugCommitIcon.vue StatsMetadata.vue",
+      "notes": "Run header with commit/branch/stats."
+    },
+    {
+      "id": "cy-replay-spec-list",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugSpecList.vue DebugSpec.vue",
+      "notes": "Per-run spec list."
+    },
+    {
+      "id": "cy-replay-failed-tests",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugFailedTest.vue GroupedDebugFailedTest.vue",
+      "notes": "Failed test display with grouping."
+    },
+    {
+      "id": "cy-replay-testing-progress",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugTestingProgress.vue DebugPendingRunSplash.vue DebugPendingRunCounts.vue",
+      "notes": "Live progress UI for in-flight runs."
+    },
+    {
+      "id": "cy-replay-run-states",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugErrored.vue DebugTimedout.vue DebugCancelledAlert.vue DebugPassed.vue DebugNoTests.vue",
+      "notes": "Dedicated run-outcome views."
+    },
+    {
+      "id": "cy-replay-limits",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugOverLimit.vue DebugSpecLimitBanner.vue",
+      "notes": "Usage/over-limit banners."
+    },
+    {
+      "id": "cy-replay-artifact-links",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/DebugArtifactLink.vue utils/debugArtifacts.ts:20-29",
+      "notes": "Artifact links: stdout/screenshots/video."
+    },
+    {
+      "id": "cy-replay-run-summary",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/useDebugRunSummary.ts useRunDateTimeInterval.ts",
+      "notes": "Run summary composables."
+    },
+    {
+      "id": "cy-replay-browser-icons",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/debug/LayeredBrowserIcons.vue",
+      "notes": "Layered browser/OS icons."
+    },
+    {
+      "id": "cy-runs-page",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/runs/RunsContainer.vue RunCard.vue RunResults.vue",
+      "notes": "Cloud runs listing page."
+    },
+    {
+      "id": "cy-runs-tags",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/runs/RunTag.vue RunTagCount.vue RunNumber.vue",
+      "notes": "Run tags with counts."
+    },
+    {
+      "id": "cy-runs-connect",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/runs/CloudConnectButton.vue RunsConnect.vue",
+      "notes": "Cloud connect flow."
+    },
+    {
+      "id": "cy-runner-snapshot-controls",
+      "domain": "cypress-artifacts",
+      "refEvidence": "packages/app/src/runner/SnapshotControls.vue SnapshotToggle.vue SnapshotHighlightControls.vue snapshot-store.ts",
+      "notes": "Test Replay snapshot viewing/highlight."
+    },
+    {
+      "id": "cy-runner-resizable-panels",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/runner/ResizablePanels.vue",
+      "notes": "Resizable layout between views."
+    },
+    {
+      "id": "cy-runner-spec-header",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/runner/SpecRunnerHeaderRunMode.vue SpecRunnerDropdown.vue useAutHeader.ts",
+      "notes": "Spec runner header."
+    },
+    {
+      "id": "cy-selector-playground",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/runner/selector-playground/",
+      "notes": "Element picker overlay."
+    },
+    {
+      "id": "cy-studio-app",
+      "domain": "cypress-app-replay",
+      "refEvidence": "packages/app/src/studio/ studio-unsaved-changes-guard.ts",
+      "notes": "Studio test-creation mode."
+    },
+    {
+      "id": "cy-dom-snapshots-capture",
+      "domain": "cypress-artifacts",
+      "refEvidence": "packages/driver/src/cy/snapshots.ts:11-13",
+      "notes": "DOM snapshot capture (frozen CSS, highlighting, final state)."
+    },
+    {
+      "id": "cy-video-capture",
+      "domain": "cypress-artifacts",
+      "refEvidence": "packages/server/lib/video_capture.ts",
+      "notes": "Video recording artifact."
+    },
+    {
+      "id": "cy-screenshots",
+      "domain": "cypress-artifacts",
+      "refEvidence": "packages/server/lib/screenshots.ts automation/screenshot.ts",
+      "notes": "Screenshot capture with collation."
+    },
+    {
+      "id": "cy-cloud-artifacts-upload",
+      "domain": "cypress-artifacts",
+      "refEvidence": "packages/server/lib/cloud/artifacts/video_artifact.ts screenshot_artifact.ts",
+      "notes": "Cloud upload wrappers."
+    },
+    {
+      "id": "cy-replay-stdout-artifact",
+      "domain": "cypress-artifacts",
+      "refEvidence": "packages/app/src/debug/utils/debugArtifacts.ts:20-21",
+      "notes": "Stdout log as viewable artifact."
+    }
+  ]
+}

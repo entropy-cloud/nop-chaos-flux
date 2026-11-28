@@ -1364,6 +1364,9 @@ importers:
         specifier: ^8.18.0
         version: 8.23.0
     devDependencies:
+      '@nop-chaos/flux-test-driver':
+        specifier: workspace:*
+        version: link:../flux-test-driver
       '@nop-chaos/ui':
         specifier: workspace:*
         version: link:../ui
