@@ -69,6 +69,21 @@ function parseArgs(argv: string[]): CliArgs {
 }
 
 /** Report/driver/artifact options shared by the direct-run and --open console paths. (Exported for tests.) */
+
+/**
+ * Extract the html-reporter output dir from a `--reporter` combo
+ * (`html=<dir>` segment); undefined when the combo has no html reporter.
+ */
+function htmlReporterDir(reporterSpec?: string): string | undefined {
+  if (!reporterSpec) return undefined;
+  for (const entry of reporterSpec.split(',')) {
+    const trimmed = entry.trim();
+    const eq = trimmed.indexOf('=');
+    if (eq > 0 && trimmed.slice(0, eq) === 'html') return trimmed.slice(eq + 1) || undefined;
+  }
+  return undefined;
+}
+
 export function sharedRunOptions(args: CliArgs) {
   return {
     // unified reporting: no unconditional default file — a report file exists
@@ -88,10 +103,12 @@ export async function runCli(argv: string[]): Promise<number> {
     return 2;
   }
   if (args.open) {
+    const reportDir = htmlReporterDir(args.reporter);
     const console_ = await startConsoleServer({
       specsDir: path.resolve(args.dir ?? 'tests/e2e/flux'),
       baseUrl: args.baseUrl,
       timeoutMs: args.timeoutMs,
+      ...(reportDir ? { reportDir: path.resolve(reportDir) } : {}),
       ...sharedRunOptions(args),
     });
     if (args.watch) {
@@ -105,6 +122,10 @@ export async function runCli(argv: string[]): Promise<number> {
     }
     // eslint-disable-next-line no-console -- CLI 本职：Console 入口地址
     console.log(`flux-test console: http://127.0.0.1:${console_.port}/__flux_test__`);
+    if (reportDir) {
+      // eslint-disable-next-line no-console -- CLI 本职：只读报告路由提示
+      console.log(`flux-test report (read-only): http://127.0.0.1:${console_.port}/__flux_test__/report (from ${path.resolve(reportDir)})`);
+    }
     return await new Promise<number>((resolve) => {
       const shutdown = () => {
         void console_.close().then(() => resolve(0));
@@ -231,7 +252,7 @@ export async function runCli(argv: string[]): Promise<number> {
   // --reporter wins when both flags are present (Decision in the TR3 plan);
   // bare --report is an alias of `--reporter json=<path>`.
   const reporterSpec = args.reporter ?? (args.report ? `json=${args.report}` : 'list');
-  const reporters = resolveReporters(reporterSpec);
+  const reporters = resolveReporters(reporterSpec, args.dir ? { specsDir: args.dir } : undefined);
   const outputs = reporters.map((reporter) => reporter.report(summary));
   const stdouts = outputs.map((o, i) => ({ name: reporters[i]!.name, stdout: o.stdout })).filter((o) => o.stdout !== undefined);
   for (let i = 0; i < stdouts.length; i++) {

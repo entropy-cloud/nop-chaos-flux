@@ -1,8 +1,8 @@
 {
   "_header": {
     "description": "Whitelisted @vitest-environment jsdom pragmas under packages/. Registered entries are deliberate (DOMPurify spec-compliance etc.); new entries fail check:jsdom-pragma-whitelist. Shrink via --update-baselines. Format migration 2026-10-19: keys are file-level (`path`, no line) — live-tree constraints must not key on line numbers.",
-    "lastUpdated": "2026-10-19",
-    "count": 6,
+    "lastUpdated": "2026-11-29",
+    "count": 7,
     "adjudication": "flux-renderers-content 5 entries: DOMPurify security tests need spec-compliant DOM (deliberate, kept). flux-renderers-data 1 entry: table-quick-edit-savebar-order.test.tsx — jsdom devDep kept in package for it (adjudicated deliberate 2026-09-30, see daily log)."
   },
   "entries": [
@@ -14,10 +14,12 @@
     "packages/flux-renderers-data/src/__tests__/table-quick-edit-savebar-order.test.tsx",
     "packages/flux-test-driver/src/expect-web.test.ts",
     "packages/flux-test-driver/src/input-roles.test.ts",
-    "packages/flux-test-driver/src/locator.test.ts"
+    "packages/flux-test-driver/src/locator.test.ts",
+    "packages/flux-test-server/src/reporters/viewer/hydrate.test.tsx"
   ],
   "files": [
     "packages/flux-test-driver/src/expect-web.test.ts",
-    "packages/flux-test-driver/src/input-roles.test.ts"
+    "packages/flux-test-driver/src/input-roles.test.ts",
+    "packages/flux-test-server/src/reporters/viewer/hydrate.test.tsx"
   ]
 }

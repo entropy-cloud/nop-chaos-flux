@@ -1,8 +1,8 @@
 {
   "_header": {
     "description": "console.log/debug baseline for non-test src under packages/ and apps/. New hits fail check:console-baseline; shrink via --update-baselines after removing hits. Every entry carries an adjudicated reason; regeneration preserves reasons (merge by file+text) and refuses to write entries without one.",
-    "lastUpdated": "2026-11-26",
-    "count": 32
+    "lastUpdated": "2026-11-29",
+    "count": 33
   },
   "entries": [
     {
@@ -196,6 +196,12 @@
       "line": 192,
       "text": "console.log(`run history: ${history.dir}`);",
       "reason": "E4 Console v2 run-history 落盘后的 CLI 非 open 模式结果回显（runner CLI 为开发者工具、非产品 UI 面；plan 2026-11-24-e4-playwright-exit-console-v2 Phase 3）"
+    },
+    {
+      "file": "packages/flux-test-server/src/cli.ts",
+      "line": 127,
+      "text": "console.log(`flux-test report (read-only): http://127.0.0.1:${console_.port}/__flux_test__/report (from ${path.resolve(reportDir)})`);",
+      "reason": "TR4 html 报告查看器：--open 模式输出只读报告路由 URL 提示（/__flux_test__/report），与既有 console URL 提示行同一 CLI 本职输出面；无生产用户。"
     }
   ]
 }

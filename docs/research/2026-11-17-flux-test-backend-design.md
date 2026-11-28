@@ -926,3 +926,39 @@ type ReporterOutput = { stdout?: string; files?: Array<{ path: string; content: 
 ### 9.16 out-of-scope 声明（TR3）
 
 - 进程外报告器插件加载（TR7）；blob/merge-reports、dot/line 样式、failures 清单文件 reporter；TR4 HTML 查看器、TR5 历史/flake、TR6 语义报告面；runner 重试/并行；CI junit artifact upload workflow 步骤。
+
+## 9.x TR4 增补节：HTML 报告查看器（2026-11-29）
+
+### 9.17 产物形态与目录布局
+
+- `--reporter html=<dir>` 产出静态自包含报告目录 + 单 zip：
+  - `<dir>/index.html`：prerendered viewer app（react-dom/server `renderToString`）+ 内联 viewer bundle（esbuild iife，`dist/report-viewer-bundle.js`）+ 内联编译 CSS（`dist/report-viewer.css`）+ 内嵌 `window.__FLUX_REPORT__` JSON（JSON 中每个 `<` 转义为 `\u003c`，杜绝 `</script>` 逃逸；bundle 内 `</script` 同步转义）。
+  - `<dir>/artifacts/<file>`：TR2 失败产物平铺复制（沿用 run 相对文件名）；**缺失文件诚实缺席**——被引用但磁盘缺失的产物进 `specs[].missingArtifacts`，不虚增文件。
+  - `<dir>.zip`：fflate `zipSync` 全目录打包（条目数 = 目录文件数，测试内 unzip 逐字节比对）。
+- 查看器数据模型 `ViewerReport`（run → spec → test → assertion/command 四级投影 + tags + 截图相对引用 + console/network 内联条目，内联上限各 300 条、超出保留 TR2 `truncated` 语义标记）。
+- code frame：从 spec 源文件按 stack 行号尽力映射（上下文 ±4 行）+「映射自 bundled 代码，行号可能有偏移」如实标注；sourcemap 无损映射为已登记 Deferred。
+
+### 9.18 查看器架构
+
+- `reporters/viewer/`：`app.tsx`（`@nop-chaos/ui` 组件：Badge/Button/Input/Select/Table/Tabs/Collapsible/ScrollArea；ui-consistency 门禁零裸控件）、`filters.ts`（过滤/搜索/tag/排序/hash 持久化全部纯函数化、直接单测）、`prerender.tsx`（renderToString——**非** renderToStaticMarkup：hydrateRoot 要求相邻文本节点的 `<!-- -->` 分隔符，否则 React 19 报 hydration text mismatch，实测在 ui Badge 文本处触发）、`hydrate.tsx`（esbuild iife 入口）。
+- 交互态经 URL hash 持久化（`#status=failed&q=...&tag=...&sort=duration-desc`，playwright report 同款）；hash 在 mount 后经 rAF 延帧应用——prerender 恒为默认态，hydration 零 mismatch（jsdom hydrateRoot 真实 DOM 断言覆盖：过滤点击生效 + 无 hydration console error + 复制降级路径）。
+- flaky 过滤位：disabled 按钮 + TR5 回填 title（runner 无重试语义，按 roadmap「预留渲染」口径）。
+
+### 9.19 构建管线（Tailwind 选型 Decision）
+
+- **Decision**：程序化 Tailwind v4 `compile()` API（workspace 根 `tailwindcss` 4.3.3 devDependency 的 `dist/lib.js` 导出 `compile`），不新增任何依赖。候选项提取 = 对 viewer 源码 + `packages/ui/src` 全量 token 正则扫描（Tailwind 编译器自动忽略非法候选，安全）；`loadStylesheet` 钩子解析 `tailwindcss/index.css`。
+- 备选否决：`@tailwindcss/cli` 新 devDependency（仓库未安装，deps 门禁面新增无必要）；复用 playground `@tailwindcss/vite`（Vite 管线绑死 playground 构建，无法在 report 生成期产出独立 CSS）；手写 CSS 子集（ui 组件 utility 面积大，维护即腐化）。docs/bugs/14 的 `@source` 模式不适用（无 Vite 管线可挂）。
+- 构建脚本 `build-report-viewer.mjs` 挂入 package `build` 链（`build:report-viewer`）；产物（bundle ~440KB minified + css ~52KB）落 `dist/`，html reporter 运行时读取内联——产物天然不入 `dist-packages/*.tgz` 度量（check:bundle-size 只扫 tgz）。
+
+### 9.20 只读报告路由与 zip（Phase 2/3）
+
+- console server `GET /__flux_test__/report`（serve 最近报告目录 index.html，404 `report-not-configured`/`report-not-generated` 二态）与 `/__flux_test__/report/artifacts/<file>`（复用 run-artifacts 同款路径安全纪律：平铺文件名白名单 `[A-Za-z0-9._-]+` 且拒绝 `..`，嵌套路径 404）。`--open` 模式从 `--reporter html=<dir>` 提取目录传入并输出报告 URL 提示行。
+- **Decision（zip 通道）**：html reporter 为接口 v1 的**唯一自 IO 例外**——报告是多文件二进制树（PNG 截图 + zip 二进制），`ReporterFileOutput.content: string` 通道不可无损承载；base64 走 files[] 需 4/3 内存膨胀 + CLI 解码通道，复杂度更高。其余报告器保持纯函数；偏离局部化在 html.ts 并由测试覆盖。
+- 性能预算程序化（250-spec 合成 fixture）：生成 ≤5s（实测毫秒级）；index.html ≤5MB（实测 ~0.3MB 量级，不含 artifacts 图片）；打开 ≤2s 为 bundle ~440KB + hydrate 纯前端的论证性预算（无头浏览器环境不在本 plan 验证面，验证方式如实标注为「体积 + 架构论证」）。
+
+### 9.21 declared tradeoff 落章（TR4 三项 + 裁剪理由）
+
+- **DOM 快照逐帧回放**：裁剪。runner 侧无采样管线（测试后端轨道依赖，现无采集面）；TR2 关键帧视频 JSON（600 帧/32MB 上限）不可整体内联，查看器以截图 + 关键帧引用呈现；回补随测试后端采集轨触发。
+- **trace 全时间轴联动**（截图/console/network/命令树时间轴缩放联动）：裁剪。核心面已含各面板与命令树递归展开；锚点待 TR5 历史维度定址后追加。
+- **project/浏览器维度过滤**：裁剪。单浏览器现状（roadmap 原文理由）；随多浏览器轨道追加。
+- **双帧失败截图 before/after**：裁剪。TR2 采集为单帧失败截图；查看器以单帧 + 占位说明交付对比位；双帧需 runner 采集侧回补（TR2 Deferred successor 触发）。

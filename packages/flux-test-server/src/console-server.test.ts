@@ -209,6 +209,68 @@ describe('Console v2 run-history routes', () => {
   });
 });
 
+describe('TR4 read-only html-report route', () => {
+  it('serves the generated report index and artifacts read-only with path safety', async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const reportDir = mkdtempSync(join(tmpdir(), 'flux-console-tr4-'));
+    cleanups.push(async () => rmSync(reportDir, { recursive: true, force: true }));
+    mkdirSync(join(reportDir, 'artifacts'), { recursive: true });
+    writeFileSync(join(reportDir, 'index.html'), '<!doctype html><html><body data-tr4="yes">report</body></html>');
+    writeFileSync(join(reportDir, 'artifacts', 'shot.failed.png'), Buffer.from('89504e47', 'hex'));
+
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      reportDir,
+      runOverride: async () => ({}),
+    }));
+    const page = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/report`);
+    expect(page.status).toBe(200);
+    expect(page.headers.get('content-type')).toContain('text/html');
+    expect(await page.text()).toContain('data-tr4');
+    const artifact = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/report/artifacts/shot.failed.png`);
+    expect(artifact.status).toBe(200);
+    expect(artifact.headers.get('content-type')).toBe('image/png');
+
+    // path safety: traversal and nested paths are rejected before any read
+    for (const bad of ['..%2F..%2F..%2Fetc%2Fpasswd', '%2e%2e%2findex.html', 'a/b', '..']) {
+      const traversal = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/report/artifacts/${bad}`);
+      expect(traversal.status).toBe(404);
+    }
+  });
+
+  it('reports 404 when no report dir is configured or not yet generated', async () => {
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runOverride: async () => ({}),
+    }));
+    const unconfigured = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/report`);
+    expect(unconfigured.status).toBe(404);
+    expect(((await unconfigured.json()) as { error: string }).error).toBe('report-not-configured');
+
+    const { mkdtempSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const emptyDir = mkdtempSync(join(tmpdir(), 'flux-console-tr4-empty-'));
+    cleanups.push(async () => rmSync(emptyDir, { recursive: true, force: true }));
+    const handle2 = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      reportDir: emptyDir,
+      runOverride: async () => ({}),
+    }));
+    const notGenerated = await fetch(`http://127.0.0.1:${handle2.port}/__flux_test__/report`);
+    expect(notGenerated.status).toBe(404);
+    expect(((await notGenerated.json()) as { error: string }).error).toBe('report-not-generated');
+  });
+});
+
 describe('gateway external-server attach', () => {
   it('routes /gateway upgrades and leaves other paths alone', async () => {
     const server = createServer();

@@ -228,6 +228,9 @@ export default [
       // flux-test Console（E2）：开发者测试管控页，与 playground 同类（规则本注释即声明
       // "排除 playground、test、apps"）——纯开发者工具、不上生产、不做用户侧翻译。
       'packages/flux-test-server/src/console/**',
+      // flux-test html 报告查看器（TR4）：静态自包含报告产物内的开发者查看器 app，
+      // 与 console 同类（纯开发者工具、不上生产、不做用户侧翻译）。
+      'packages/flux-test-server/src/reporters/viewer/**',
     ],
     plugins: {
       i18next,

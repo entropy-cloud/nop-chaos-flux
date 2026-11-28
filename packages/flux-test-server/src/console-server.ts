@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TestGateway } from './gateway.js';
@@ -22,6 +22,8 @@ export interface ConsoleServerOptions {
   video?: boolean;
   /** Artifact output dir override passed through to the runner. */
   artifactsDir?: string;
+  /** Generated html-report directory served read-only at /__flux_test__/report (TR4). */
+  reportDir?: string;
   /** Test hook: replace the real runner (which needs a browser). */
   runOverride?: (specFullPath: string) => Promise<unknown>;
   /** Test hook: replace gateway wiring (unit tests). */
@@ -128,6 +130,41 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
       const type = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.json' ? 'application/json' : 'application/octet-stream';
       res.writeHead(200, { 'content-type': type });
       res.end(readFileSync(file));
+      return;
+    }
+    if (url.pathname === '/__flux_test__/report' && req.method === 'GET') {
+      // read-only static serve of the most recently generated html report
+      if (!options.reportDir) {
+        res.writeHead(404, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'report-not-configured' }));
+        return;
+      }
+      const indexFile = path.join(options.reportDir, 'index.html');
+      if (!existsSync(indexFile)) {
+        res.writeHead(404, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'report-not-generated' }));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(readFileSync(indexFile));
+      return;
+    }
+    const reportArtifactMatch = url.pathname.match(/^\/__flux_test__\/report\/artifacts\/([^/]+)$/);
+    if (reportArtifactMatch && req.method === 'GET') {
+      // same path-safety discipline as run artifacts: flat file names only,
+      // `..` and nested paths rejected before any filesystem touch.
+      const file = decodeURIComponent(reportArtifactMatch[1]!);
+      const safe = /^[A-Za-z0-9._-]+$/.test(file) && !file.includes('..');
+      const artifactFile = safe && options.reportDir ? path.join(options.reportDir, 'artifacts', file) : null;
+      if (!artifactFile || !artifactFile.startsWith(path.join(options.reportDir ?? '', 'artifacts')) || !existsSync(artifactFile)) {
+        res.writeHead(404, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'artifact-not-found' }));
+        return;
+      }
+      const ext = path.extname(artifactFile).toLowerCase();
+      const type = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.json' ? 'application/json' : 'application/octet-stream';
+      res.writeHead(200, { 'content-type': type });
+      res.end(readFileSync(artifactFile));
       return;
     }
     if (url.pathname === '/__flux_test__/api/watch' && req.method === 'POST') {

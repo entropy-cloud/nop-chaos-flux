@@ -24,6 +24,15 @@
     "packages/*": {
       "entry": ["package.json", "src/index.{ts,tsx}", "src/**/*.{test,spec}.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx}"]
+    },
+    "packages/flux-test-server": {
+      "entry": [
+        "package.json",
+        "src/index.{ts,tsx}",
+        "src/**/*.{test,spec}.{ts,tsx}",
+        "src/reporters/viewer/hydrate.tsx"
+      ],
+      "project": ["src/**/*.{ts,tsx}"]
     }
   }
 }

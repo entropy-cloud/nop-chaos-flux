@@ -1,0 +1,98 @@
+/**
+ * Viewer report data model (TR4): the JSON embedded as
+ * `window.__FLUX_REPORT__` in the generated index.html. It is a projection of
+ * the TR1 four-level RunSummary plus TR2 artifacts, with console/network
+ * entries inlined (capped, `truncated` marker per TR2 semantics) and
+ * screenshots referenced by relative `artifacts/` paths.
+ */
+
+export type ViewerStatus = 'passed' | 'failed' | 'timeout' | 'expected-failure';
+
+export interface ViewerAssertion {
+  channel: 'expect' | 'expectWeb';
+  assertion: string;
+  passed: boolean;
+  expected?: string;
+  actual?: string;
+  durationMs?: number;
+  message?: string;
+}
+
+export interface ViewerCommand {
+  id: number;
+  parentId?: number;
+  kind: string;
+  summary: string;
+  durationMs?: number;
+  children: ViewerCommand[];
+}
+
+export interface ViewerTest {
+  title: string;
+  status: 'passed' | 'failed' | 'timeout';
+  durationMs: number;
+  error?: { message: string; stack?: string };
+  assertions: ViewerAssertion[];
+  commands: ViewerCommand[];
+}
+
+export interface ViewerConsoleEntry {
+  type: string;
+  text: string;
+  at: number;
+}
+
+export interface ViewerNetworkEntry {
+  method: string;
+  url: string;
+  status: number;
+  mime: string;
+}
+
+export interface ViewerSpec {
+  spec: string;
+  status: ViewerStatus;
+  durationMs: number;
+  error?: { message: string; stack?: string };
+  codeFrame?: { source: string; startLine: number; errorLine: number; disclaimer: string };
+  assertions?: { passed: number; failed: number };
+  tests: ViewerTest[];
+  tags: string[];
+  screenshot?: string;
+  screenshotMissing?: boolean;
+  video?: string;
+  videoMissing?: boolean;
+  console: ViewerConsoleEntry[];
+  consoleTruncated?: boolean;
+  network: ViewerNetworkEntry[];
+  networkTruncated?: boolean;
+  /** Artifact file names referenced by the summary but absent on disk at report time. */
+  missingArtifacts: string[];
+}
+
+export interface ViewerReport {
+  runId?: string;
+  generatedAt: string;
+  total: number;
+  passed: number;
+  failed: number;
+  exitCode: number;
+  durationMs: number;
+  unattributedExceptions?: Array<{ message?: string; stackDigest?: string; at: number }>;
+  specs: ViewerSpec[];
+}
+
+/** Spec tags derived from naming conventions; the flaky tag is a TR5 backfill placeholder. */
+export function deriveTags(spec: string, status: ViewerStatus): string[] {
+  const tags: string[] = [];
+  if (status === 'expected-failure' || spec.includes('must-fail')) tags.push('expected-fail');
+  return tags;
+}
+
+export const STATUS_ORDER: ViewerStatus[] = ['passed', 'failed', 'timeout', 'expected-failure'];
+
+export function countByStatus(specs: ViewerSpec[]): Record<ViewerStatus, number> {
+  const counts = { passed: 0, failed: 0, timeout: 0, 'expected-failure': 0 };
+  for (const spec of specs) counts[spec.status] += 1;
+  return counts;
+}

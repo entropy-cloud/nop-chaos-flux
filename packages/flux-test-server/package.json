@@ -21,7 +21,8 @@
   },
   "dependencies": {
     "esbuild": "^0.27.0",
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "fflate": "^0.8.3"
   },
   "devDependencies": {
     "@nop-chaos/ui": "workspace:*",
@@ -30,14 +31,16 @@
     "@types/ws": "^8.18.0",
     "axe-core": "^4.11.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "jsdom": "^29.1.1"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && pnpm build:console",
+    "build": "tsc -p tsconfig.build.json && pnpm build:console && pnpm build:report-viewer",
     "build:console": "node build-console.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "lint": "eslint src --ext .ts --cache --cache-location node_modules/.cache/eslint"
+    "lint": "eslint src --ext .ts --cache --cache-location node_modules/.cache/eslint",
+    "build:report-viewer": "node build-report-viewer.mjs"
   },
   "description": "Self-hosted e2e test backend for Flux: bare-CDP launcher, local gateway, runner, reporter"
 }
