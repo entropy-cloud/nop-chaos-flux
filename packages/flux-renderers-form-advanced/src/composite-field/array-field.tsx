@@ -143,15 +143,15 @@ function ArrayItemView(props: ArrayItemProps) {
   return (
     <div data-slot="array-field-item">
       <div data-slot="array-field-item-body">
-        <FormLayoutContext.Provider value={itemLayout}>
-          <FormContext.Provider value={itemForm ?? undefined}>
-            <ScopeContext.Provider value={itemScope}>
-              <ValidationContext.Provider value={itemValidationOwner}>
+        <FormLayoutContext value={itemLayout}>
+          <FormContext value={itemForm ?? undefined}>
+            <ScopeContext value={itemScope}>
+              <ValidationContext value={itemValidationOwner}>
                 {itemContent}
-              </ValidationContext.Provider>
-            </ScopeContext.Provider>
-          </FormContext.Provider>
-        </FormLayoutContext.Provider>
+              </ValidationContext>
+            </ScopeContext>
+          </FormContext>
+        </FormLayoutContext>
       </div>
       {removable && (
         <WrappedFieldAction

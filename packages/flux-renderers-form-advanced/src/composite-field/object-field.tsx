@@ -493,15 +493,15 @@ export function ObjectFieldRenderer(props: RendererComponentProps<ObjectFieldSch
 
   return (
     <div className={cn('nop-object-field', props.meta.className)}>
-      <FormContext.Provider value={childForm ?? undefined}>
-        <ScopeContext.Provider value={childScope}>
-          <ValidationContext.Provider value={childValidationOwner}>
-            <FormLayoutContext.Provider value={bodyLayout}>
+      <FormContext value={childForm ?? undefined}>
+        <ScopeContext value={childScope}>
+          <ValidationContext value={childValidationOwner}>
+            <FormLayoutContext value={bodyLayout}>
               <div data-slot="object-field-body">{bodyContent}</div>
-            </FormLayoutContext.Provider>
-          </ValidationContext.Provider>
-        </ScopeContext.Provider>
-      </FormContext.Provider>
+            </FormLayoutContext>
+          </ValidationContext>
+        </ScopeContext>
+      </FormContext>
     </div>
   );
 }

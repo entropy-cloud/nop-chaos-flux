@@ -424,6 +424,8 @@ const closedModel = definition.unknownPropPolicy === 'closed';
 
 **明确不在 M4**：`<Activity>`、`useOptimistic`、`useActionState`（理由见 §7）。
 
+**M4 落地对齐注（2026-11-28 执行轮）**：① forwardRef 5 处生产点清零（两 dingflow overlay 改直函数、list-item-view 内层 ref 入 props、gantt 经 `ref?: Ref<GanttHandle>` 保持 useImperativeHandle 通路、shadcn dialog.tsx vendored 迁移并带本地迁移注）——调用面 JSX `ref={...}` 零改动；② `.Provider` 生产面清零：自有 24 文件 171 occurrence（"168 sites" 起草数为 grep 行数口径）+ shadcn 10 文件 26 occurrence（tooltip.tsx 的 `TooltipPrimitive.Provider` 为 base-ui provider part 组件而非 context，以解构别名保持组件身份）；③ guard = `check:react19` 双判别（forwardRef 调用 + JSX `X.Provider` 三形态，字面 `*.test.*`/`__tests__` 豁免集、不含 test-support）+ 判别自证 10/10；④ memo 审计裁定表 17/17 keep（比较器 7 处全留，remove 集空——per-site 理由与 render-parity 判别缺口如实落 plan；M4b/性能面不受影响）；⑤ bail 台账 4 锚零漂移（tag 改写不改行数）；⑥ 本节比较器计数"5 处已验证"与 `render-nodes.tsx:518` 锚已由执行轮 live 勘误为 7 处/`'use no memo'` 台账行（roadmap 侧计数以 plan Phase 4 裁定表为准）；⑦ 8 context 收敛归 M4b（profiler 判据）不变。
+
 ### **M5 — 静态分析 + 性能（条件触发）**
 
 `collectDependencies` 填实 → 表达式缓存键修复 → 求值闭包复用 → 信号投影（仅前两项 + memo 后仍不达标才启动）。

@@ -194,17 +194,17 @@ function InputTableRowView(props: InputTableRowProps) {
 
   return (
     <TableRow data-slot="input-table-row" data-row-index={index}>
-      <FormLayoutContext.Provider value={itemLayout}>
-        <FormContext.Provider value={itemForm ?? undefined}>
-          <ScopeContext.Provider value={itemScope}>
-            <ValidationContext.Provider value={itemValidationOwner}>
-              <ComponentRegistryContext.Provider value={itemComponentRegistry}>
+      <FormLayoutContext value={itemLayout}>
+        <FormContext value={itemForm ?? undefined}>
+          <ScopeContext value={itemScope}>
+            <ValidationContext value={itemValidationOwner}>
+              <ComponentRegistryContext value={itemComponentRegistry}>
                 {columnCells}
-              </ComponentRegistryContext.Provider>
-            </ValidationContext.Provider>
-          </ScopeContext.Provider>
-        </FormContext.Provider>
-      </FormLayoutContext.Provider>
+              </ComponentRegistryContext>
+            </ValidationContext>
+          </ScopeContext>
+        </FormContext>
+      </FormLayoutContext>
       {(reorderable || removable) && !readOnly && (
         <TableCell className="w-px whitespace-nowrap">
           <div className="flex items-center gap-1" data-slot="input-table-row-actions">

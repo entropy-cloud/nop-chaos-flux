@@ -9,8 +9,8 @@ export interface StructuralLoopProviderProps {
 
 export function StructuralLoopProvider(props: StructuralLoopProviderProps) {
   return (
-    <StructuralLoopContext.Provider value={props.value}>
+    <StructuralLoopContext value={props.value}>
       {props.children}
-    </StructuralLoopContext.Provider>
+    </StructuralLoopContext>
   );
 }

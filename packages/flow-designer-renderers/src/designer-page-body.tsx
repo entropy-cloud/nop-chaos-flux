@@ -485,7 +485,7 @@ export function DesignerPageBody({
   }, [dispatch, isTreeMode]);
 
   return (
-    <DesignerContext.Provider value={ctxValue}>
+    <DesignerContext value={ctxValue}>
       <div ref={rootRef} className="contents">
         <WorkbenchShell
           className={cn('nop-designer fd-theme-root text-foreground', props.meta.className)}
@@ -603,6 +603,6 @@ export function DesignerPageBody({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </DesignerContext.Provider>
+    </DesignerContext>
   );
 }

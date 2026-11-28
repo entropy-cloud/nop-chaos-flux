@@ -270,9 +270,9 @@ export function RowQuickEditDraftProvider(props: RowQuickEditDraftProviderProps)
     onSaveError: props.onSaveError,
   });
   return (
-    <RowQuickEditDraftContext.Provider value={rowDraft}>
+    <RowQuickEditDraftContext value={rowDraft}>
       {props.children}
-    </RowQuickEditDraftContext.Provider>
+    </RowQuickEditDraftContext>
   );
 }
 

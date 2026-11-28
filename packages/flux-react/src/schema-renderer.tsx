@@ -182,13 +182,13 @@ function CompiledSchemaTree(props: {
   }
 
   return (
-    <RuntimeContext.Provider value={props.runtime}>
-      <ActionScopeContext.Provider value={props.rootActionScope}>
-        <ComponentRegistryContext.Provider value={props.rootComponentRegistry}>
-          <ScopeContext.Provider value={props.renderScope}>
-            <PageContext.Provider value={props.page}>
-              <ValidationContext.Provider value={props.rootValidationOwner}>
-                <SurfaceContext.Provider value={props.surfaceRuntime}>
+    <RuntimeContext value={props.runtime}>
+      <ActionScopeContext value={props.rootActionScope}>
+        <ComponentRegistryContext value={props.rootComponentRegistry}>
+          <ScopeContext value={props.renderScope}>
+            <PageContext value={props.page}>
+              <ValidationContext value={props.rootValidationOwner}>
+                <SurfaceContext value={props.surfaceRuntime}>
                   <RenderNodes
                     input={compiledRoot}
                     options={{
@@ -198,13 +198,13 @@ function CompiledSchemaTree(props: {
                     }}
                   />
                   <DialogHost />
-                </SurfaceContext.Provider>
-              </ValidationContext.Provider>
-            </PageContext.Provider>
-          </ScopeContext.Provider>
-        </ComponentRegistryContext.Provider>
-      </ActionScopeContext.Provider>
-    </RuntimeContext.Provider>
+                </SurfaceContext>
+              </ValidationContext>
+            </PageContext>
+          </ScopeContext>
+        </ComponentRegistryContext>
+      </ActionScopeContext>
+    </RuntimeContext>
   );
 }
 
@@ -282,7 +282,7 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
 
     // plan 841: creation failures emit one monitor event per distinct failure
     // (phase 'render'), via an effect so render stays pure — the failure render
-    // happens outside MonitorContext.Provider, hence the direct ref read.
+    // happens outside the MonitorContext provider, hence the direct ref read.
     const reportedCreationErrorRef = useRef<unknown>(null);
 
     useEffect(() => {
@@ -523,7 +523,7 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
     // declared type still carries the failure-render `undefined`.
     return (
       <div data-runtime-id={creation.runtime.runtimeId} className="contents">
-        <MonitorContext.Provider value={props.monitor}>
+        <MonitorContext value={props.monitor}>
           <SchemaRootErrorBoundary>
             <CompiledSchemaTree
               runtime={creation.runtime}
@@ -542,7 +542,7 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
               rootComponentRegistry={requireOwned(rootComponentRegistry, 'root component registry')}
             />
           </SchemaRootErrorBoundary>
-        </MonitorContext.Provider>
+        </MonitorContext>
       </div>
     );
   };

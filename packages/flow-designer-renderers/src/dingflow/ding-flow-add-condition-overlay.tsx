@@ -7,22 +7,23 @@ interface DingFlowAddConditionOverlayProps {
   onClick: (e: React.MouseEvent) => void;
 }
 
-export const DingFlowAddBranchOverlay = React.forwardRef<HTMLButtonElement, DingFlowAddConditionOverlayProps>(
-  function DingFlowAddBranchOverlay({ onClick }, ref) {
-    return (
-      <Button
-        ref={ref}
-        type="button"
-        variant="ghost"
-        className={DINGFLOW_CONDITION_BADGE_CLASSNAME}
-        aria-label={t('flux.flowDesigner.addBranch')}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick(e);
-        }}
-      >
-        {t('flux.flowDesigner.addBranch')}
-      </Button>
-    );
-  },
-);
+export function DingFlowAddBranchOverlay({
+  onClick,
+  ref,
+}: DingFlowAddConditionOverlayProps & { ref?: React.Ref<HTMLButtonElement> }) {
+  return (
+    <Button
+      ref={ref}
+      type="button"
+      variant="ghost"
+      className={DINGFLOW_CONDITION_BADGE_CLASSNAME}
+      aria-label={t('flux.flowDesigner.addBranch')}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick(e);
+      }}
+    >
+      {t('flux.flowDesigner.addBranch')}
+    </Button>
+  );
+}

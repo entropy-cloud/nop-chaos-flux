@@ -116,7 +116,7 @@ export interface AiChatContextValue {
 const AiChatContext = createContext<AiChatContextValue | null>(null);
 
 export function AiChatProvider(props: { value: AiChatContextValue; children: React.ReactNode }) {
-  return <AiChatContext.Provider value={props.value}>{props.children}</AiChatContext.Provider>;
+  return <AiChatContext value={props.value}>{props.children}</AiChatContext>;
 }
 
 /**

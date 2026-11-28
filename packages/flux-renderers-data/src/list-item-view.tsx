@@ -12,9 +12,9 @@ import type { ListReorderHandleProps } from './list-reorder.js';
 // deliberately excluded — it is derived from (parentInstancePath, itemKey), and
 // itemKey is compared directly.
 export const ListItemView = React.memo(
-  React.forwardRef<HTMLDivElement, ListItemViewProps>(function ListItemView(props, rowRef) {
+  function ListItemView({ ref: rowRef, ...props }: ListItemViewProps) {
     return <ListItemViewBase {...props} rowRef={rowRef} />;
-  }),
+  },
   (prev, next) => {
   // G6: reorder handle identity changes when drag state or the underlying
   // collection changes — the comparator must not memo it away.
@@ -80,6 +80,7 @@ interface ListItemViewProps {
     dragging: boolean;
     over: boolean;
   };
+  ref?: React.Ref<HTMLDivElement>;
 }
 
 function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDivElement> }) {

@@ -414,21 +414,21 @@ export function renderWithRuntimeProviders(input: {
   const surfaceRuntime = input.surfaceRuntime ?? input.runtime.createSurfaceRuntime();
 
   return render(
-    <RuntimeContext.Provider value={input.runtime}>
-      <ActionScopeContext.Provider value={actionScope}>
-        <ComponentRegistryContext.Provider value={componentRegistry}>
-          <ScopeContext.Provider value={input.page.scope}>
-            <PageContext.Provider value={input.page}>
-              <SurfaceContext.Provider value={surfaceRuntime}>
+    <RuntimeContext value={input.runtime}>
+      <ActionScopeContext value={actionScope}>
+        <ComponentRegistryContext value={componentRegistry}>
+          <ScopeContext value={input.page.scope}>
+            <PageContext value={input.page}>
+              <SurfaceContext value={surfaceRuntime}>
                 <RenderNodes
                   input={input.schema as any}
                   options={{ actionScope, componentRegistry }}
                 />
-              </SurfaceContext.Provider>
-            </PageContext.Provider>
-          </ScopeContext.Provider>
-        </ComponentRegistryContext.Provider>
-      </ActionScopeContext.Provider>
-    </RuntimeContext.Provider>,
+              </SurfaceContext>
+            </PageContext>
+          </ScopeContext>
+        </ComponentRegistryContext>
+      </ActionScopeContext>
+    </RuntimeContext>,
   );
 }

@@ -1,12 +1,18 @@
 'use client';
 
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
+import type { ComponentProps } from 'react';
 
 import { cn } from '../../lib/utils.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
 
-function TooltipProvider({ delay = 0, ...props }: TooltipPrimitive.Provider.Props) {
-  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
+// The tooltip provider part of base-ui is a plain component (not a React
+// context); the local alias keeps the same component identity while replacing
+// the member-access form (mmr-m4 Phase 3 provider-tag sweep).
+const { Provider: TooltipProviderPrimitive } = TooltipPrimitive;
+
+function TooltipProvider({ delay = 0, ...props }: ComponentProps<typeof TooltipProviderPrimitive>) {
+  return <TooltipProviderPrimitive data-slot="tooltip-provider" delay={delay} {...props} />;
 }
 
 function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {

@@ -128,7 +128,7 @@ function Carousel({
   );
 
   return (
-    <CarouselContext.Provider value={contextValue}>
+    <CarouselContext value={contextValue}>
       <div
         onKeyDownCapture={handleKeyDown}
         className={cn('nop-carousel ', 'relative', className)}
@@ -140,7 +140,7 @@ function Carousel({
       >
         {children}
       </div>
-    </CarouselContext.Provider>
+    </CarouselContext>
   );
 }
 

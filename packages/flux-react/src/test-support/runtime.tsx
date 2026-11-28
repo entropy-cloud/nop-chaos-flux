@@ -47,8 +47,8 @@ export function TestRuntimeProvider({
   children: React.ReactNode;
 }) {
   return (
-    <RuntimeContext.Provider value={runtime}>
-      <ScopeContext.Provider value={createTestScope()}>{children}</ScopeContext.Provider>
-    </RuntimeContext.Provider>
+    <RuntimeContext value={runtime}>
+      <ScopeContext value={createTestScope()}>{children}</ScopeContext>
+    </RuntimeContext>
   );
 }

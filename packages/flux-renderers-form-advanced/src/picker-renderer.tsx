@@ -515,9 +515,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   const pickerRuntimeValue = React.useMemo(() => ({ pick: handlePick }), [handlePick]);
 
   const wrappedContent = contentNode ? (
-    <PickerRuntimeContext.Provider value={pickerRuntimeValue}>
+    <PickerRuntimeContext value={pickerRuntimeValue}>
       {contentNode}
-    </PickerRuntimeContext.Provider>
+    </PickerRuntimeContext>
   ) : null;
 
   // Labels for committed selected values (tags + labelTpl), resolved from the

@@ -139,11 +139,11 @@ function FormStub(props: RendererComponentProps) {
   );
 
   return (
-    <FormContext.Provider value={ownedForm}>
-      <ScopeContext.Provider value={ownedForm.scope}>
+    <FormContext value={ownedForm}>
+      <ScopeContext value={ownedForm.scope}>
         <section>{asReactNode(props.regions.body?.render())}</section>
-      </ScopeContext.Provider>
-    </FormContext.Provider>
+      </ScopeContext>
+    </FormContext>
   );
 }
 

@@ -71,7 +71,7 @@ function Drawer({
   );
 
   return (
-    <DrawerContext.Provider value={contextValue}>
+    <DrawerContext value={contextValue}>
       <DrawerPrimitive.Root
         data-slot="drawer"
         swipeDirection={toSwipeDirection(direction)}
@@ -82,7 +82,7 @@ function Drawer({
         }
         {...props}
       />
-    </DrawerContext.Provider>
+    </DrawerContext>
   );
 }
 
@@ -186,7 +186,7 @@ function DrawerContent({
     : undefined;
 
   const layers = (
-    <DrawerZIndexContext.Provider value={zIndex}>
+    <DrawerZIndexContext value={zIndex}>
       {showMask && <DrawerOverlay />}
       <DrawerPrimitive.Viewport
         className={cn('inset-0 pointer-events-none', isContained ? 'absolute' : 'fixed')}
@@ -248,7 +248,7 @@ function DrawerContent({
           </DrawerPrimitive.Content>
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
-    </DrawerZIndexContext.Provider>
+    </DrawerZIndexContext>
   );
 
   return (

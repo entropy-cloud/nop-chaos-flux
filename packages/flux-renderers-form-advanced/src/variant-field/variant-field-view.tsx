@@ -24,11 +24,11 @@ function VariantFieldProviders({
   validationOwner: ValidationScopeRuntime | undefined;
 }) {
   return (
-    <FormContext.Provider value={form}>
-      <ScopeContext.Provider value={scope}>
-        <ValidationContext.Provider value={validationOwner}>{children}</ValidationContext.Provider>
-      </ScopeContext.Provider>
-    </FormContext.Provider>
+    <FormContext value={form}>
+      <ScopeContext value={scope}>
+        <ValidationContext value={validationOwner}>{children}</ValidationContext>
+      </ScopeContext>
+    </FormContext>
   );
 }
 
@@ -145,9 +145,9 @@ export function VariantFieldView({
     return parentLayout ? { ...parentLayout, staticReadOnly: true } : { staticReadOnly: true };
   }, [parentLayout]);
   const renderActiveRegionReadOnly = (region: RenderRegionHandle | undefined) => (
-    <FormLayoutContext.Provider value={readOnlyLayout}>
+    <FormLayoutContext value={readOnlyLayout}>
       {asReactNode(region?.render())}
-    </FormLayoutContext.Provider>
+    </FormLayoutContext>
   );
 
   const renderReadOnlyContent = () => {

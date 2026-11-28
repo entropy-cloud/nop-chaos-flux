@@ -129,6 +129,7 @@ This is a normative design requirements document.
 - The playground build chain ingests the React Compiler via `@rolldown/plugin-babel` + `babel-plugin-react-compiler` configured in `apps/playground/vite.config.ts`.
 - The `eslint-plugin-react-compiler` rule `react-compiler/react-compiler` is set to `error` in `eslint.config.js`. Any new code that introduces compiler-hostile patterns (mutating props, conditional hook calls, etc.) will fail lint.
 - **Do not remove existing `useMemo` / `useCallback` without profiling evidence that the compiler has taken over that boundary.** Only retire manual memoization after verifying the compiler successfully compiles the component and a before/after profile confirms no regression.
+- **Retirement evidence must come from a compiler-active pipeline.** The default package vitest transform does NOT apply `reactCompilerPreset` (only `packages/flux-react/vitest.config.ts` scopes it to the selector-fork module, and `apps/playground/vite.config.ts` applies it at build time). A `React.memo`/`memo` retirement therefore cannot be validated by the default unit layer — removing the wrapper there re-renders unconditionally and fakes a regression. Evidence paths: an e2e round against the compiled playground runtime, or a preset-scoped unit transform mirroring the selector-fork precedent. Same rule extends to bare `React.memo` wraps (`[info]` audit candidates in `check:audit-react19-optimization-candidates`; mmr-m4 Phase 4 adjudicated all 17 live sites keep for exactly this reason).
 
 ### `startTransition` / `useTransition`
 

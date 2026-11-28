@@ -614,9 +614,9 @@ export function FormRenderer(props: RendererComponentProps<FormSchema>) {
   }, [formGap.style, showGrid, resolvedColumnCount]);
 
   return (
-    <FormContext.Provider value={ownedForm}>
-      <ScopeContext.Provider value={ownedForm.scope}>
-        <FormLayoutContext.Provider value={formLayoutValue}>
+    <FormContext value={ownedForm}>
+      <ScopeContext value={ownedForm.scope}>
+        <FormLayoutContext value={formLayoutValue}>
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Enter-to-submit form convention; section is a structural form shell, not a generic interactive widget */}
           <section
             ref={sectionRef}
@@ -661,8 +661,8 @@ export function FormRenderer(props: RendererComponentProps<FormSchema>) {
               </div>
             ) : null}
           </section>
-        </FormLayoutContext.Provider>
-      </ScopeContext.Provider>
-    </FormContext.Provider>
+        </FormLayoutContext>
+      </ScopeContext>
+    </FormContext>
   );
 }

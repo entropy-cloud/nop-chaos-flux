@@ -420,7 +420,7 @@ export function DesignerXyflowCanvas(props: DesignerXyflowCanvasProps) {
   );
 
   return (
-    <PortConnectionA11yContext.Provider value={portConnectionA11yValue}>
+    <PortConnectionA11yContext value={portConnectionA11yValue}>
       <ReactFlowProvider>
         <div
           className="absolute inset-0 fd-xyflow-surface rounded-xl overflow-hidden"
@@ -627,6 +627,6 @@ export function DesignerXyflowCanvas(props: DesignerXyflowCanvasProps) {
           )}
         </div>
       </ReactFlowProvider>
-    </PortConnectionA11yContext.Provider>
+    </PortConnectionA11yContext>
   );
 }

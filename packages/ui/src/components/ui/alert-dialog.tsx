@@ -67,7 +67,7 @@ function AlertDialogContent({
   const dataSlot = (props as Record<string, unknown>)['data-slot'] as string | undefined;
   return (
     <AlertDialogPortal>
-      <AlertDialogZIndexContext.Provider value={zIndex}>
+      <AlertDialogZIndexContext value={zIndex}>
         <AlertDialogOverlay />
         <AlertDialogPrimitive.Popup
           ref={popupRef}
@@ -84,7 +84,7 @@ function AlertDialogContent({
             consumerOnKeyDown?.(event);
           }}
         />
-      </AlertDialogZIndexContext.Provider>
+      </AlertDialogZIndexContext>
     </AlertDialogPortal>
   );
 }

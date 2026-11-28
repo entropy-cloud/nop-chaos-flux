@@ -31,7 +31,7 @@ function focusFirstInputGroupControl(registry: InputGroupControlsRegistry | null
 function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
   const controlsRef = React.useRef<Set<HTMLElement>>(new Set());
   return (
-    <InputGroupControlsContext.Provider value={controlsRef}>
+    <InputGroupControlsContext value={controlsRef}>
       <div
         data-slot="input-group"
         role="group"
@@ -42,7 +42,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
         )}
         {...props}
       />
-    </InputGroupControlsContext.Provider>
+    </InputGroupControlsContext>
   );
 }
 

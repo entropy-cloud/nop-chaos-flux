@@ -114,15 +114,15 @@ function ComboItemView(props: ComboItemProps) {
     <div className="rounded-lg border border-border bg-card p-3" data-slot="combo-item">
       <div className="flex items-start gap-2">
         <div className={cn(bodyClassName)} style={bodyStyle} data-slot="combo-item-body">
-          <FormLayoutContext.Provider value={itemLayout}>
-            <FormContext.Provider value={itemForm ?? undefined}>
-              <ScopeContext.Provider value={itemScope}>
-                <ValidationContext.Provider value={itemValidationOwner}>
+          <FormLayoutContext value={itemLayout}>
+            <FormContext value={itemForm ?? undefined}>
+              <ScopeContext value={itemScope}>
+                <ValidationContext value={itemValidationOwner}>
                   {itemContent}
-                </ValidationContext.Provider>
-              </ScopeContext.Provider>
-            </FormContext.Provider>
-          </FormLayoutContext.Provider>
+                </ValidationContext>
+              </ScopeContext>
+            </FormContext>
+          </FormLayoutContext>
         </div>
         {(reorderable || removable) && !readOnly && (
           <div className="flex shrink-0 flex-col gap-1" data-slot="combo-item-actions">

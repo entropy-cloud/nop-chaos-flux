@@ -56,7 +56,7 @@ function ToggleGroup({
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider value={contextValue}>{children}</ToggleGroupContext.Provider>
+      <ToggleGroupContext value={contextValue}>{children}</ToggleGroupContext>
     </ToggleGroupPrimitive>
   );
 }

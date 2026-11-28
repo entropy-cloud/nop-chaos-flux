@@ -335,12 +335,12 @@ export function DesignerXyflowNode(props: NodeProps) {
                 : undefined
             }
           >
-            <ClassAliasesContext.Provider value={effectiveClassAliases}>
+            <ClassAliasesContext value={effectiveClassAliases}>
               <RenderNodes
                 input={nodeType.body}
                 options={{ bindings: nodeRenderData, scopeKey: `node:${props.id}`, pathSuffix: 'node' }}
               />
-            </ClassAliasesContext.Provider>
+            </ClassAliasesContext>
           </div>
         )}
         {showPlusButton && (
@@ -375,7 +375,7 @@ export function DesignerXyflowNode(props: NodeProps) {
             }}
           >
              {hasQuickActions ? (
-               <ClassAliasesContext.Provider value={effectiveClassAliases}>
+               <ClassAliasesContext value={effectiveClassAliases}>
                 <RenderNodes
                   input={nodeType.quickActions!}
                   options={{
@@ -387,7 +387,7 @@ export function DesignerXyflowNode(props: NodeProps) {
                     pathSuffix: 'node.quickActions',
                   }}
                 />
-               </ClassAliasesContext.Provider>
+               </ClassAliasesContext>
              ) : (
               <div className="flex gap-1">
                 <Button

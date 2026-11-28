@@ -66,9 +66,8 @@ export function createInitialStore(resolved: Readonly<RendererResolvedProps<Gant
   return s;
 }
 
-export const Gantt = React.forwardRef<GanttHandle, RendererComponentProps<GanttSchema>>(
-  function Gantt(props, ref) {
-    const { props: resolved, meta, regions, events, helpers: _helpers } = props;
+export const Gantt = function Gantt(props: RendererComponentProps<GanttSchema> & { ref?: React.Ref<GanttHandle> }) {
+    const { props: resolved, meta, regions, events, helpers: _helpers, ref } = props;
     const scope = useRenderScope();
     const containerRef = useRef<HTMLDivElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
@@ -672,5 +671,4 @@ export const Gantt = React.forwardRef<GanttHandle, RendererComponentProps<GanttS
         />
       </div>
     );
-  },
-);
+};

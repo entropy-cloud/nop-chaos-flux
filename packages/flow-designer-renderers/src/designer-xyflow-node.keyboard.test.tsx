@@ -25,9 +25,9 @@ vi.mock('@nop-chaos/flux-react', () => ({
   toRendererBindings: (entries: { definition?: unknown }[]) =>
     entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
     asReactNode: (value: unknown) => value as object,
-  ClassAliasesContext: {
-    Provider: ({ children }: { children?: React.ReactNode }) => children,
-  },
+  // mmr-m4 Phase 2: production renders <ClassAliasesContext value> directly
+  // (React 19 context-as-element), so the stub must be a real context object.
+  ClassAliasesContext: React.createContext<Record<string, string> | undefined>(undefined),
   RenderNodes: () => null,
 }));
 

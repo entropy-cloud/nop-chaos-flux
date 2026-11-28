@@ -65,19 +65,19 @@ export function ScadaTestProviders(props: {
 }): React.JSX.Element {
   const { environment, children } = props;
   return (
-    <RuntimeContext.Provider value={environment.runtime}>
-      <ActionScopeContext.Provider value={environment.actionScope}>
-        <ComponentRegistryContext.Provider value={environment.componentRegistry}>
-          <ScopeContext.Provider value={environment.page.scope}>
-            <PageContext.Provider value={environment.page}>
-              <SurfaceContext.Provider value={environment.surfaceRuntime}>
+    <RuntimeContext value={environment.runtime}>
+      <ActionScopeContext value={environment.actionScope}>
+        <ComponentRegistryContext value={environment.componentRegistry}>
+          <ScopeContext value={environment.page.scope}>
+            <PageContext value={environment.page}>
+              <SurfaceContext value={environment.surfaceRuntime}>
                 {children}
-              </SurfaceContext.Provider>
-            </PageContext.Provider>
-          </ScopeContext.Provider>
-        </ComponentRegistryContext.Provider>
-      </ActionScopeContext.Provider>
-    </RuntimeContext.Provider>
+              </SurfaceContext>
+            </PageContext>
+          </ScopeContext>
+        </ComponentRegistryContext>
+      </ActionScopeContext>
+    </RuntimeContext>
   );
 }
 

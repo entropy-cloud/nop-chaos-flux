@@ -81,7 +81,7 @@ function ChartContainer({
   const contextValue = React.useMemo(() => ({ config }), [config]);
 
   return (
-    <ChartContext.Provider value={contextValue}>
+    <ChartContext value={contextValue}>
       <div
         data-slot="chart"
         data-chart={chartId}
@@ -101,7 +101,7 @@ function ChartContainer({
           {children}
         </RechartsPrimitive.ResponsiveContainer>
       </div>
-    </ChartContext.Provider>
+    </ChartContext>
   );
 }
 

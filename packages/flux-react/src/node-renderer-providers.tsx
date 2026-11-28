@@ -47,27 +47,27 @@ export function NodeRendererProviders(
         (kind, value, nestedChildren) => {
           if (kind === 'actionScope') {
             return (
-              <ActionScopeContext.Provider value={value as ActionScope | undefined}>
+              <ActionScopeContext value={value as ActionScope | undefined}>
                 {nestedChildren as React.ReactNode}
-              </ActionScopeContext.Provider>
+              </ActionScopeContext>
             );
           }
 
           if (kind === 'componentRegistry') {
             return (
-              <ComponentRegistryContext.Provider
+              <ComponentRegistryContext
                 value={value as ComponentHandleRegistry | undefined}
               >
                 {nestedChildren as React.ReactNode}
-              </ComponentRegistryContext.Provider>
+              </ComponentRegistryContext>
             );
           }
 
           if (kind === 'classAliases') {
             return (
-              <ClassAliasesContext.Provider value={value as Record<string, string> | undefined}>
+              <ClassAliasesContext value={value as Record<string, string> | undefined}>
                 {nestedChildren as React.ReactNode}
-              </ClassAliasesContext.Provider>
+              </ClassAliasesContext>
             );
           }
 
@@ -83,15 +83,15 @@ export function NodeRendererProviders(
     : props.children;
 
   const children = props.provideActionScope ? (
-    <ActionScopeContext.Provider value={props.actionScope}>
+    <ActionScopeContext value={props.actionScope}>
       {wrappedChildren as React.ReactNode}
-    </ActionScopeContext.Provider>
+    </ActionScopeContext>
   ) : (
     wrappedChildren
   );
 
   return (
-    <NodeMetaContext.Provider
+    <NodeMetaContext
       value={useMemo(
         () => ({
           id: props.templateNode.id,
@@ -104,13 +104,13 @@ export function NodeRendererProviders(
         [props.templateNode, props.nodeInstance],
       )}
     >
-      <ImportFrameContext.Provider value={props.importFrame}>
-        <ComponentRegistryContext.Provider value={props.componentRegistry}>
-          <ScopeContext.Provider value={props.scope}>
+      <ImportFrameContext value={props.importFrame}>
+        <ComponentRegistryContext value={props.componentRegistry}>
+          <ScopeContext value={props.scope}>
             {children as React.ReactNode}
-          </ScopeContext.Provider>
-        </ComponentRegistryContext.Provider>
-      </ImportFrameContext.Provider>
-    </NodeMetaContext.Provider>
+          </ScopeContext>
+        </ComponentRegistryContext>
+      </ImportFrameContext>
+    </NodeMetaContext>
   );
 }

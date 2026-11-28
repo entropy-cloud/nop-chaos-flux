@@ -1,5 +1,7 @@
 'use client';
 
+// vendored upstream: ref-as-prop migration applied locally (React 19).
+
 import * as React from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { t } from '../../lib/i18n.js';
@@ -70,9 +72,9 @@ function Dialog({
   );
 
   return (
-    <DialogContext.Provider value={contextValue}>
+    <DialogContext value={contextValue}>
       <DialogPrimitive.Root data-slot="dialog" {...props} />
-    </DialogContext.Provider>
+    </DialogContext>
   );
 }
 
@@ -111,28 +113,24 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   );
 }
 
-const DialogContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Popup>,
-  DialogPrimitive.Popup.Props & {
-    showCloseButton?: boolean;
-    offsetRef?: React.MutableRefObject<{ x: number; y: number }>;
-    baseTransform?: string;
-    size?: 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | 'full' | 'default';
-    topAnchored?: boolean;
-  }
->(function DialogContent(
-  {
-    className,
-    children,
-    showCloseButton = true,
-    offsetRef,
-    baseTransform,
-    size = 'default',
-    topAnchored = false,
-    ...props
-  },
+function DialogContent({
+  className,
+  children,
+  showCloseButton = true,
+  offsetRef,
+  baseTransform,
+  size = 'default',
+  topAnchored = false,
   ref,
-) {
+  ...props
+}: DialogPrimitive.Popup.Props & {
+  showCloseButton?: boolean;
+  offsetRef?: React.MutableRefObject<{ x: number; y: number }>;
+  baseTransform?: string;
+  size?: 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | 'full' | 'default';
+  topAnchored?: boolean;
+  ref?: React.Ref<HTMLDivElement>;
+}) {
   const { draggable, noOverlay, noCenter, containerElement } = React.useContext(DialogContext);
   const descriptionId = React.useId();
   const isContained = containerElement != null;
@@ -183,7 +181,7 @@ const DialogContent = React.forwardRef<
 
   return (
     <DialogPortal data-slot="dialog-portal" container={containerElement ?? undefined}>
-      <DialogZIndexContext.Provider value={zIndex}>
+      <DialogZIndexContext value={zIndex}>
         {!noOverlay && <DialogOverlay />}
         <DialogPrimitive.Popup
           ref={setPopupElement}
@@ -229,14 +227,14 @@ const DialogContent = React.forwardRef<
             props.onKeyDown?.(event);
           }}
         >
-          <DialogDragContext.Provider value={dragContextValue}>
+          <DialogDragContext value={dragContextValue}>
             {children}
             {draggable ? (
               <p id={descriptionId} className="sr-only">
                 {t('flux.dialog.moveDialogInstructions')}
               </p>
             ) : null}
-          </DialogDragContext.Provider>
+          </DialogDragContext>
           {showCloseButton && (
             <DialogPrimitive.Close
               data-slot="dialog-close"
@@ -247,12 +245,10 @@ const DialogContent = React.forwardRef<
             </DialogPrimitive.Close>
           )}
         </DialogPrimitive.Popup>
-      </DialogZIndexContext.Provider>
+      </DialogZIndexContext>
     </DialogPortal>
   );
-});
-
-DialogContent.displayName = 'DialogContent';
+}
 
 function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   const { draggable } = React.useContext(DialogContext);

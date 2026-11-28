@@ -573,7 +573,7 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
 
   if (Array.isArray(compiled)) {
     return (
-      <RenderInstancePathContext.Provider value={instancePath}>
+      <RenderInstancePathContext value={instancePath}>
         <>
           {compiled.map((node) => (
             <NodeRenderer
@@ -586,7 +586,7 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
             />
           ))}
         </>
-      </RenderInstancePathContext.Provider>
+      </RenderInstancePathContext>
     );
   }
 
@@ -612,7 +612,7 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
   }
 
   return (
-    <RenderInstancePathContext.Provider value={instancePath}>
+    <RenderInstancePathContext value={instancePath}>
       <NodeRenderer
         key={compiled.templateNodeId}
         node={compiled}
@@ -621,7 +621,7 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
         actionScope={actionScope}
         componentRegistry={componentRegistry}
       />
-    </RenderInstancePathContext.Provider>
+    </RenderInstancePathContext>
   );
 }
 

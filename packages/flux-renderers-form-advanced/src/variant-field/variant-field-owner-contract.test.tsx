@@ -42,17 +42,30 @@ vi.mock('@nop-chaos/flux-react', () => ({
       {children}
     </>
   ),
-  FormContext: { Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</> },
-  FormLayoutContext: {
-    Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-  },
-  ScopeContext: { Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</> },
-  ValidationContext: {
-    Provider: ({ value, children }: { value: unknown; children?: React.ReactNode }) => {
-      state.validationContextValue = value;
-      return <>{children}</>;
-    },
-  },
+  FormContext: React.createContext<unknown>(undefined),
+  FormLayoutContext: React.createContext<unknown>(undefined),
+  ScopeContext: React.createContext<unknown>(undefined),
+  // mmr-m4 Phase 2: production renders <ValidationContext value> directly
+  // (React 19 context-as-element), so the stub must be a real context object.
+  // The provider-value capture channel is preserved by intercepting the dev
+  // build's `context._currentValue` write in pushProvider; popProvider's
+  // restore write carries the pre-push default (undefined) and is skipped so
+  // the last provided value survives past render.
+  ValidationContext: (() => {
+    const context = React.createContext<unknown>(undefined);
+    Object.defineProperty(context, '_currentValue', {
+      configurable: true,
+      set(value: unknown) {
+        if (value !== undefined) {
+          state.validationContextValue = value;
+        }
+      },
+      get() {
+        return state.validationContextValue;
+      },
+    });
+    return context;
+  })(),
   useCurrentForm: () => state.parentForm,
   useCurrentValidationScope: () => state.parentValidationOwner,
   useFormLayout: () => undefined,

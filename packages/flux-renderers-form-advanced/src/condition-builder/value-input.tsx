@@ -187,20 +187,20 @@ function CustomValueEditorHost({
     [disabled],
   );
   return (
-    <FormContext.Provider value={form}>
-      <ScopeContext.Provider value={scope}>
-        <ValidationContext.Provider value={validationOwner}>
+    <FormContext value={form}>
+      <ScopeContext value={scope}>
+        <ValidationContext value={validationOwner}>
           {/* The builder umbrella (disabled/readOnly) must freeze the nested
               value-editor schema. The composite-family mechanism
               (FormLayoutContext.staticReadOnly) is reused here so child
               fields render readonly/disabled instead of staying interactive
               and leaking writes into the store (C3.3 P1-2, CX-8 mechanism). */}
-          <FormLayoutContext.Provider value={staticReadOnlyValue}>
+          <FormLayoutContext value={staticReadOnlyValue}>
             {renderSchema(schema, { field, op, value, disabled, scope })}
-          </FormLayoutContext.Provider>
-        </ValidationContext.Provider>
-      </ScopeContext.Provider>
-    </FormContext.Provider>
+          </FormLayoutContext>
+        </ValidationContext>
+      </ScopeContext>
+    </FormContext>
   );
 }
 

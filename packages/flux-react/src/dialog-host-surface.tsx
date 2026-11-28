@@ -60,17 +60,17 @@ export function useSurfaceScopeSnapshot(scope: ScopeRef, paths?: string[]) {
 
 export function SurfaceScopeProviders(props: React.PropsWithChildren<SurfaceRenderContext>) {
   return (
-    <ActionScopeContext.Provider value={props.actionScope}>
-      <ComponentRegistryContext.Provider value={props.componentRegistry}>
-        <ScopeContext.Provider value={props.scope}>
-          <SurfaceContext.Provider value={props.surfaceRuntime}>
-            <ValidationContext.Provider value={props.validationOwner}>
+    <ActionScopeContext value={props.actionScope}>
+      <ComponentRegistryContext value={props.componentRegistry}>
+        <ScopeContext value={props.scope}>
+          <SurfaceContext value={props.surfaceRuntime}>
+            <ValidationContext value={props.validationOwner}>
               {props.children}
-            </ValidationContext.Provider>
-          </SurfaceContext.Provider>
-        </ScopeContext.Provider>
-      </ComponentRegistryContext.Provider>
-    </ActionScopeContext.Provider>
+            </ValidationContext>
+          </SurfaceContext>
+        </ScopeContext>
+      </ComponentRegistryContext>
+    </ActionScopeContext>
   );
 }
 

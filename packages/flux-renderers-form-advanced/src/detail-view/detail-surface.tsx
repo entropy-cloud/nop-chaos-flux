@@ -51,15 +51,15 @@ export function DetailDraftBody(props: DetailDraftBodyProps) {
   }
 
   return (
-    <FormContext.Provider value={props.form}>
-      <ValidationContext.Provider value={props.form}>
-        <ScopeContext.Provider value={draftScope}>
-          <FormLayoutContext.Provider value={draftLayout}>
+    <FormContext value={props.form}>
+      <ValidationContext value={props.form}>
+        <ScopeContext value={draftScope}>
+          <FormLayoutContext value={draftLayout}>
             <div data-slot={props.bodySlot}>{props.children}</div>
-          </FormLayoutContext.Provider>
-        </ScopeContext.Provider>
-      </ValidationContext.Provider>
-    </FormContext.Provider>
+          </FormLayoutContext>
+        </ScopeContext>
+      </ValidationContext>
+    </FormContext>
   );
 }
 

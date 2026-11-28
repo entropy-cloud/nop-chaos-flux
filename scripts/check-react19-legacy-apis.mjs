@@ -2,7 +2,7 @@ import { readdir, readFile } from 'fs/promises';
 import path from 'path';
 import process from 'process';
 import ts from 'typescript';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const rootDir = path.join(__dirname, '..');
@@ -107,7 +107,53 @@ function getRefAttributeName(node) {
   return node.name.text;
 }
 
-function scanSourceFile(sourceFile) {
+// Literal test-face path exemption (plan 2026-11-27-mmr-m4: `*.test.*` basenames
+// and `__tests__` path segments ONLY — deliberately narrower than the shared
+// audit test-path regex, so src-level test-support assembly files stay scanned).
+export function isTestPathExempt(filePath) {
+  const posixPath = toPosixPath(filePath);
+  const segments = posixPath.split('/');
+  if (segments.includes('__tests__')) {
+    return true;
+  }
+  const basename = segments[segments.length - 1];
+  return basename.includes('.test.');
+}
+
+function isForwardRefCallExpression(node) {
+  if (!ts.isCallExpression(node)) {
+    return false;
+  }
+  const expression = node.expression;
+  if (ts.isIdentifier(expression) && expression.text === 'forwardRef') {
+    return true;
+  }
+  if (
+    ts.isPropertyAccessExpression(expression) &&
+    expression.name.text === 'forwardRef' &&
+    ts.isIdentifier(expression.expression) &&
+    expression.expression.text === 'React'
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isContextProviderJsxTag(node) {
+  if (
+    node === undefined ||
+    node === null ||
+    (!ts.isJsxOpeningElement(node) &&
+      !ts.isJsxSelfClosingElement(node) &&
+      !ts.isJsxClosingElement(node))
+  ) {
+    return false;
+  }
+  const tagName = node.tagName;
+  return ts.isPropertyAccessExpression(tagName) && tagName.name.text === 'Provider';
+}
+
+export function scanSourceFile(sourceFile) {
   const issues = [];
 
   function visit(node) {
@@ -299,6 +345,26 @@ function scanSourceFile(sourceFile) {
       }
     }
 
+    if (isForwardRefCallExpression(node)) {
+      const issue = createIssue(
+        sourceFile,
+        node.expression,
+        'React.forwardRef call is legacy in the React 19 baseline — accept ref as a regular prop instead.',
+      );
+      issue.rule = 'forwardRef';
+      issues.push(issue);
+    }
+
+    if (isContextProviderJsxTag(node)) {
+      const issue = createIssue(
+        sourceFile,
+        node.tagName,
+        'JSX <X.Provider> tags are legacy in the React 19 baseline — render the context directly (<Ctx value>).',
+      );
+      issue.rule = 'contextProvider';
+      issues.push(issue);
+    }
+
     ts.forEachChild(node, visit);
   }
 
@@ -334,7 +400,16 @@ async function main() {
       true,
       ts.ScriptKind.TSX,
     );
-    issues.push(...scanSourceFile(sourceFile));
+    const fileIssues = scanSourceFile(sourceFile);
+    if (isTestPathExempt(filePath)) {
+      issues.push(
+        ...fileIssues.filter(
+          (issue) => issue.rule !== 'forwardRef' && issue.rule !== 'contextProvider',
+        ),
+      );
+      continue;
+    }
+    issues.push(...fileIssues);
   }
 
   if (issues.length > 0) {
@@ -348,7 +423,13 @@ async function main() {
   console.log('[check-react19] No React 19 legacy API violations found');
 }
 
-main().catch((error) => {
-  console.error('[check-react19] failed', error);
-  process.exit(1);
-});
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error('[check-react19] failed', error);
+    process.exit(1);
+  });
+}
+
+export { scanSourceFile as scanReact19LegacyApis, isForwardRefCallExpression, isContextProviderJsxTag };

@@ -64,9 +64,9 @@ function Sheet({
     [gestureClose, onGestureClose],
   );
   return (
-    <SheetGestureCloseContext.Provider value={gestureContext}>
+    <SheetGestureCloseContext value={gestureContext}>
       <SheetPrimitive.Root data-slot="sheet" {...props} />
-    </SheetGestureCloseContext.Provider>
+    </SheetGestureCloseContext>
   );
 }
 
@@ -125,7 +125,7 @@ function SheetContent({
   const [sizeCapLeft, sizeCapRight] = SHEET_SIDE_SIZE_CAPS[size];
   return (
     <SheetPortal>
-      <SheetZIndexContext.Provider value={zIndex}>
+      <SheetZIndexContext value={zIndex}>
         <SheetOverlay />
         <SheetPrimitive.Popup
           ref={popupRef}
@@ -156,7 +156,7 @@ function SheetContent({
             </SheetPrimitive.Close>
           )}
         </SheetPrimitive.Popup>
-      </SheetZIndexContext.Provider>
+      </SheetZIndexContext>
     </SheetPortal>
   );
 }
