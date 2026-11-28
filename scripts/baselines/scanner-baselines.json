@@ -1,8 +1,9 @@
 {
   "_header": {
     "description": "Numeric baselines for the high-risk advisory scanners listed in BASELINED_SCANNERS (check-scanner-baselines.mjs). A count above the baseline fails check:scanner-baselines (new suspects must be fixed or the baseline consciously re-registered).",
-    "lastUpdated": "2026-11-27",
+    "lastUpdated": "2026-11-28",
     "reRegistrationNotes": [
+      "2026-11-28 plan 2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan (M7-WI2 诊断包网关上传 + CDP 通道 A): discover-audit-suspects 957 -> 958 (+1)。唯一新增命中 packages/nop-debugger/src/capture/cdp-channel.ts:74 的 per-keyframe catch——CDP 补图钩子异常/超时（2s race reject）按 plan Phase 2 语义降级为跳过，catch 体把原因结构化记录进诊断包 bundle.degraded[] 元数据（本特性的结构化失败路径本身；同 plan-769/772/861 intentional-shape 注册家族）。产品代码单文件新增，同文件其余面（registry/捕获循环）无命中。Hand-edited single value per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-11-22 plan 2026-11-21-e3-batch-migration-wave10-plan (E3 批次 10 迁移 20 spec): discover-audit-suspects 893 -> 925 / find-async-without-failure-path 394 -> 408 / find-performance-suspects 79 -> 97。全部新增命中均来自批次 10 新增的 tests/e2e/flux/*.flux-spec.ts 20 个（scada 家族 10 + spreadsheet 2 + report-designer 3 + page-designer 2 + control-adjacency/designer-family-visual-fixes/scheduling-visual-tokens/tailwind-css-scan 各 1）的测试基建形态：spec 内 fire-and-forget 重试轮询环（async-without-failure-path）、perf 计时/帧率/内存采样循环（scada-perf / scada-editor-perf / spreadsheet-visual-tokens 等 perf 探针断言）、discover 的 spec 内联 evaluate 字符串扫描；与批次 6–9 同型，全部为有意测试形态，无产品代码命中。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
       "2026-11-21 plan 2026-11-20-e3-batch-migration-wave9-plan (E3 批次 9 迁移 + 1 裁决缓迁): discover-audit-suspects 880 -> 893 / find-async-without-failure-path 387 -> 394 / find-performance-suspects 73 -> 79（批次 9 终态实测重登记）。构成：19 个新增 tests/e2e/flux/*.flux-spec.ts 的测试基建形态（spec 内 fire-and-forget 重试轮询环 / perf 计时采样循环 / discover 的 spec 内联 evaluate 字符串扫描，与批次 6/7/8 同族）+ flux-bundle-built-dist.flux-spec.ts 按 Failure Path w9-bundle-spec-semantic 撤销（Node 侧构建/服务面不可浏览器内等价，旧 Playwright spec 保留至 E4，见 §5.5 批次 9 裁决披露）后的终态实测； ux-visual 右键通道改写与 field-handlers 原生手势轨迹（产品面，带结构化失败路径）计入。全部为有意测试/注册形态。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
       "2026-11-20 plan 2026-11-19-e3-batch-migration-wave6-plan (E3 批次 6 迁移 20 spec): discover-audit-suspects 842 -> 860 / find-async-without-failure-path 375 -> 381 / find-performance-suspects 47 -> 59。全部新增命中均来自批次 6 新增的 tests/e2e/flux/*.flux-spec.ts（replication-ai-ticket-console / crm-opportunity-kanban / doc-hitl-inbox / mes-work-reporting / iot-ota-rollout / iot-telemetry-device / wms-wave-picking 等）：(1) async-without-failure-path：spec 内 fire-and-forget sleep 重试环与 void dispatch（测试规格的确定性等待原语，失败经 runner 超时聚合）；(2) performance-suspects：spec 内 setTimeout 轮询等待（同 E1 注册的测试基建确定性等待家族）；(3) discover 聚合前两桶。测试文件不进生产 bundle，按 AGENTS '新增命中需拆分或登记' 规则做有意再登记。",
@@ -53,7 +54,7 @@
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 957,
+    "discover-audit-suspects": 958,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,

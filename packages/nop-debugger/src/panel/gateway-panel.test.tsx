@@ -28,6 +28,7 @@ function makeGateway(overrides: Partial<NopDebuggerGatewaySnapshot> = {}): NopDe
   const snapshotState: NopDebuggerGatewaySnapshot = {
     state: 'connected',
     sessionId: 'gw-1',
+    diagUpload: null,
     frames: [
       {
         eventId: 'e-1',

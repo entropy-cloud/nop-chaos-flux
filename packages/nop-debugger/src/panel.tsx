@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useState } from 'react';
+import { useDeferredValue, useEffect, useState, useSyncExternalStore } from 'react';
 import type { MouseEvent } from 'react';
 import { Pause, Play, Trash2, Crosshair, Minimize2, Bug } from 'lucide-react';
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
@@ -21,6 +21,8 @@ import { TimelineTab } from './panel/timeline-tab.js';
 import { useInspectMode } from './panel/use-inspect-mode.js';
 import { usePanelTabs } from './panel/ai-tab-seam.js';
 import { matchesSearchQuery } from './panel-search.js';
+
+const noopSubscribe = () => () => {};
 
 function equalFilters(
   a: NopDebuggerFilterKind[],
@@ -132,6 +134,10 @@ export function NopDebuggerPanel(props: { controller: NopDebuggerController }) {
     equalChromeState,
   );
   const events = useDebuggerSnapshot(props.controller, (snapshot) => snapshot.events);
+  const diagUpload = useSyncExternalStore(
+    props.controller.gateway?.subscribe ?? noopSubscribe,
+    props.controller.gateway ? () => props.controller.gateway!.snapshot().diagUpload : () => null,
+  );
   const filters = useDebuggerSnapshot(
     props.controller,
     (snapshot) => snapshot.filters,
@@ -418,6 +424,7 @@ export function NopDebuggerPanel(props: { controller: NopDebuggerController }) {
             strictMode={chrome.strictMode}
             latestTrace={latestTrace}
             latestTraceSummary={latestTraceSummary}
+            diagUpload={diagUpload}
           />
         </TabsContent>
 

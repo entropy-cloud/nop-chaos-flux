@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Ajv from 'ajv';
 import { createNopDebugger } from './controller.js';
 import type { NopDebuggerController } from './types.js';
 import type { InterceptFramePayload } from './protocol/types.js';
+import methodsSchema from '../protocol/methods.schema.json';
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
@@ -223,5 +225,139 @@ describe('gateway integration (mock gateway full chain)', () => {
   it('no gateway option leaves controller.gateway undefined', () => {
     controller = createNopDebugger({ id: 'gw-int-none' });
     expect(controller.gateway).toBeUndefined();
+  });
+
+  it('diagnostic upload enabled: collectDiagnosticBundle enqueues a schema-valid kind=session capture with truthful redactionProof', async () => {
+    controller = createNopDebugger({
+      id: 'gw-diag-on',
+      enabled: true,
+      gateway: { url: 'wss://mock', rpcTimeoutMs: 1000, diagnosticUpload: true },
+    });
+    const gateway = controller.gateway!;
+    await waitFor(() => gateway.snapshot().state === 'connected', 'gateway connected');
+    const socket = MockWebSocket.instances[0]!;
+
+    const bundle = (await controller.automation.collectDiagnosticBundle!({
+      version: 1,
+      meta: { startedAt: 1 },
+      clock: { origin: 1, events: [] },
+      inputs: [],
+      envFrames: [],
+      checkpoints: [],
+      logs: [],
+    } as never)) as { uploadPath: string; sessionId: string };
+    expect(bundle.uploadPath).toBe('gateway');
+
+    await waitFor(
+      () => socket.sent.some((m) => (m as { method: string }).method === 'capture.upload'),
+      'diag capture.upload sent',
+    );
+    const uploadMessage = socket.sent.find((m) => (m as { method: string }).method === 'capture.upload')!;
+    const params = (uploadMessage as { params: Record<string, unknown> }).params;
+    expect(params.kind).toBe('session');
+    expect(params.mime).toBe('application/json');
+    expect(params.encoding).toBe('base64');
+    expect((params.refs as { sessionId?: string }).sessionId).toBe(controller.sessionId);
+    const proof = params.redactionProof as { maskApplied: boolean };
+    expect(proof.maskApplied).toBe(true);
+    const decoded = JSON.parse(atob(params.bytes as string)) as { sessionId: string };
+    expect(decoded.sessionId).toBe(bundle.sessionId);
+
+    const ajv = new Ajv({ strict: false, allErrors: true });
+    const validate = ajv.compile(
+      (methodsSchema as { definitions: Record<string, unknown> }).definitions.captureUploadParams as object,
+    );
+    expect(validate(params)).toBe(true);
+
+    await waitFor(() => gateway.snapshot().diagUpload?.status === 'uploaded', 'diagUpload uploaded');
+    expect(gateway.snapshot().diagUpload?.mediaId).toMatch(/^media-diag-/);
+    expect(gateway.snapshot().diagUpload).toMatchObject({ status: 'uploaded' });
+    const diagEvents = controller.queryEvents({ source: 'gateway:diagUpload' });
+    expect(diagEvents.length).toBe(1);
+    expect(diagEvents[0]!.summary).toContain('uploaded');
+    expect(diagEvents[0]!.level).toBe('success');
+  });
+
+  it('diagnostic upload disabled or absent: collectDiagnosticBundle never enqueues and stays local', async () => {
+    controller = createNopDebugger({
+      id: 'gw-diag-off',
+      enabled: true,
+      gateway: { url: 'wss://mock', rpcTimeoutMs: 1000 },
+    });
+    const gateway = controller.gateway!;
+    await waitFor(() => gateway.snapshot().state === 'connected', 'gateway connected');
+    const socket = MockWebSocket.instances[0]!;
+    const session = {
+      version: 1,
+      meta: { startedAt: 1 },
+      clock: { origin: 1, events: [] },
+      inputs: [],
+      envFrames: [],
+      checkpoints: [],
+      logs: [],
+    };
+    const bundle = (await controller.automation.collectDiagnosticBundle!(session as never)) as {
+      uploadPath: string;
+    };
+    expect(bundle.uploadPath).toBe('local');
+    expect(socket.sent.some((m) => (m as { method: string }).method === 'capture.upload')).toBe(false);
+    expect(gateway.snapshot().diagUpload).toBeNull();
+    expect(controller.queryEvents({ source: 'gateway:diagUpload' })).toHaveLength(0);
+
+    const noGatewayController = createNopDebugger({ id: 'gw-diag-plain', enabled: true });
+    const plainBundle = (await noGatewayController.automation.collectDiagnosticBundle!(
+      session as never,
+    )) as { uploadPath: string };
+    expect(plainBundle.uploadPath).toBe('local');
+  });
+
+  it('diagnostic upload failure: local retention with retry, then delivered after gateway recovery', async () => {
+    const received: Array<{ id: string; method: string; params?: unknown }> = [];
+    let uploadFailures = 2;
+    MockWebSocket.server = (message) => {
+      const msg = message as { id: string; method: string; params?: unknown };
+      received.push(msg);
+      if (msg.method === 'capture.upload' && uploadFailures > 0) {
+        uploadFailures -= 1;
+        return { id: msg.id, error: { code: 'archive-unavailable', message: 'gateway down' } };
+      }
+      if (msg.method === 'session.attach') {
+        return { id: msg.id, result: { sessionId: 'gw-session-1', heartbeatIntervalMs: 60000 } };
+      }
+      if (msg.method === 'capture.upload') {
+        return { id: msg.id, result: { mediaId: `media-${(msg.params as { id: string }).id}`, url: 'oss://bucket/media' } };
+      }
+      return ok(msg.id);
+    };
+    controller = createNopDebugger({
+      id: 'gw-diag-retry',
+      enabled: true,
+      gateway: { url: 'wss://mock', rpcTimeoutMs: 1000, diagnosticUpload: true },
+    });
+    const gateway = controller.gateway!;
+    await waitFor(() => gateway.snapshot().state === 'connected', 'gateway connected');
+
+    await controller.automation.collectDiagnosticBundle!({
+      version: 1,
+      meta: { startedAt: 1 },
+      clock: { origin: 1, events: [] },
+      inputs: [],
+      envFrames: [],
+      checkpoints: [],
+      logs: [],
+    } as never);
+    await waitFor(() => gateway.snapshot().diagUpload?.status === 'pending', 'diagUpload pending');
+    expect(gateway.snapshot().pendingUploads).toBe(1);
+
+    await waitFor(() => gateway.snapshot().diagUpload?.status === 'uploaded', 'diag uploaded after retries');
+    expect(gateway.snapshot().uploadedCount).toBe(1);
+    const uploadCalls = received.filter((m) => m.method === 'capture.upload');
+    expect(uploadCalls.length).toBe(3);
+    await waitFor(() => {
+      const localRetained = controller.queryEvents({ source: 'gateway:diagUpload' })[0]!;
+      return localRetained.summary.includes('uploaded');
+    }, 'store event reflects uploaded status');
+    expect(controller.queryEvents({ source: 'gateway:diagUpload' })[0]!.level).toBe('success');
+    expect(gateway.snapshot().diagUpload).toMatchObject({ status: 'uploaded', url: 'oss://bucket/media' });
   });
 });

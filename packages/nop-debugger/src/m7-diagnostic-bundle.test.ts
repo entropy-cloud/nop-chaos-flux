@@ -35,8 +35,8 @@ function makeDeps(overrides: Partial<DiagnosticBundleDeps> = {}) {
 }
 
 describe('diagnostic bundle (M7)', () => {
-  it('collects keyframes from assertion failures and why verdict tags', () => {
-    const bundle = collectDiagnosticBundle(makeDeps());
+  it('collects keyframes from assertion failures and why verdict tags', async () => {
+    const bundle = await collectDiagnosticBundle(makeDeps());
     expect(bundle.version).toBe(1);
     expect(bundle.keyframes.some((frame) => frame.tag.includes('why:'))).toBe(true);
     expect(bundle.keyframes.some((frame) => frame.screenshotId === 'shot-why-1')).toBe(true);
@@ -44,8 +44,8 @@ describe('diagnostic bundle (M7)', () => {
     expect(bundle.uploadPath).toBe('local');
   });
 
-  it('session passes the frozen M0 schema validation and round-trips JSON', () => {
-    const bundle = collectDiagnosticBundle(makeDeps());
+  it('session passes the frozen M0 schema validation and round-trips JSON', async () => {
+    const bundle = await collectDiagnosticBundle(makeDeps());
     const ajv = new Ajv({ strict: false, allErrors: true });
     ajv.addSchema([methodsSchema, devSessionSchema]);
     const validate = ajv.compile({ $ref: 'https://nop-chaos.dev/schemas/devtools/dev-session.schema.json' });
@@ -54,14 +54,14 @@ describe('diagnostic bundle (M7)', () => {
     expect(roundTripped.session).toEqual(bundle.session);
   });
 
-  it('redaction terminal check runs over the session', () => {
+  it('redaction terminal check runs over the session', async () => {
     const deps = makeDeps({
       redact: (value) => {
         const record = value as Record<string, unknown>;
         return { ...record, redacted: true };
       },
     });
-    const bundle = collectDiagnosticBundle(deps);
+    const bundle = await collectDiagnosticBundle(deps);
     expect((bundle.session as unknown as Record<string, unknown>).redacted).toBe(true);
   });
 

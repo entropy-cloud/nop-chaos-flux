@@ -4,6 +4,7 @@ import type { NopDebuggerStore } from './store.js';
 import type { ForestSnapshotCollector } from './snapshot-repository.js';
 import { replaySession } from './replayer.js';
 import { CaptureError } from './capture/screenshot.js';
+import { captureCdpKeyframeSupplements, type CdpChannelHook } from './capture/cdp-channel.js';
 
 
 export interface DiagnosticBundleDeps {
@@ -13,9 +14,12 @@ export interface DiagnosticBundleDeps {
   buildSession(): DevSession;
   screenshotTagRefs(tag: string): Array<{ screenshotId?: string }>;
   redact(value: unknown): unknown;
+  /** M7-WI2 channel A: present only when a host CDP hook is registered. */
+  cdpCapture?: CdpChannelHook;
+  cdpTimeoutMs?: number;
 }
 
-export function collectDiagnosticBundle(deps: DiagnosticBundleDeps): DiagnosticBundle {
+export async function collectDiagnosticBundle(deps: DiagnosticBundleDeps): Promise<DiagnosticBundle> {
   const session = deps.buildSession();
   const events: NopDebugEvent[] = deps.store.getSnapshot().events;
   const keyframes: Array<{ tag: string; screenshotId?: string }> = [];
@@ -42,7 +46,7 @@ export function collectDiagnosticBundle(deps: DiagnosticBundleDeps): DiagnosticB
     .slice(0, 20)
     .map((event) => ({ at: event.timestamp, summary: deps.redact(event.summary) as string }));
 
-  return {
+  const bundle: DiagnosticBundle = {
     version: 1,
     sessionId: deps.sessionId,
     createdAt: Date.now(),
@@ -51,6 +55,20 @@ export function collectDiagnosticBundle(deps: DiagnosticBundleDeps): DiagnosticB
     patchAudit,
     uploadPath: 'local',
   };
+
+  if (deps.cdpCapture) {
+    const supplement = await captureCdpKeyframeSupplements({
+      keyframeTags: keyframes.map((frame) => frame.tag),
+      hook: deps.cdpCapture,
+      ...(deps.cdpTimeoutMs !== undefined ? { timeoutMs: deps.cdpTimeoutMs } : {}),
+    });
+    bundle.cdpFrames = supplement.frames;
+    if (supplement.degraded.length > 0) {
+      bundle.degraded = supplement.degraded;
+    }
+  }
+
+  return bundle;
 }
 
 export interface ReplayRuntimeLike {

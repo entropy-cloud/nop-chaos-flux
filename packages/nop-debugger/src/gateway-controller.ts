@@ -27,11 +27,21 @@ export interface NopDebuggerGatewayDegradedEntry {
   at: number;
 }
 
+export type NopDebuggerGatewayDiagUploadStatus = 'pending' | 'uploaded' | 'failed-local';
+
+export interface NopDebuggerGatewayDiagUpload {
+  status: NopDebuggerGatewayDiagUploadStatus;
+  mediaId?: string;
+  url?: string;
+  attempts?: number;
+}
+
 export interface NopDebuggerGatewaySnapshot {
   state: NopDebuggerGatewayState;
   sessionId: string | null;
   frames: InterceptFramePayload[];
   degraded: NopDebuggerGatewayDegradedEntry[];
+  diagUpload: NopDebuggerGatewayDiagUpload | null;
   pendingUploads: number;
   uploadedCount: number;
   droppedCount: number;
@@ -60,6 +70,8 @@ export interface NopDebuggerGatewayApi {
   auditQuery(): Promise<InterceptAuditQueryResult>;
   spansQuery(interactionId: string): Promise<CorrelateSpansQueryResult>;
   upload(capture: CaptureUploadParams): void;
+  /** M7-WI2 diagnostic-bundle channel: tracks pending/uploaded/failed-local status for the panel. */
+  uploadDiagnosticBundle(capture: CaptureUploadParams): void;
   onUploaded(handler: (result: CaptureUploadResult, capture: CaptureUploadParams) => void): () => void;
 }
 
@@ -84,7 +96,7 @@ interface GatewayStoreLike {
 interface WireGatewayArgs {
   store: GatewayStoreLike;
   sessionId: string;
-  gateway: { url: string; rpcTimeoutMs?: number };
+  gateway: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
   createTransport?: () => GatewayTransport;
   createUploader?: () => CaptureUploader;
 }
@@ -133,6 +145,12 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
   const degraded: NopDebuggerGatewayDegradedEntry[] = [];
   const frames: InterceptFramePayload[] = [];
   const frameStoreEventIds = new Map<string, number>();
+  let diagUpload: NopDebuggerGatewayDiagUpload | null = null;
+  let diagUploadStoreEventId: number | undefined;
+
+  function isDiagUpload(params: CaptureUploadParams): boolean {
+    return params.id.startsWith('diag-');
+  }
 
   function publish(): void {
     for (const listener of listeners) listener();
@@ -169,6 +187,31 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
   });
 
   uploader.onChanged(publish);
+
+  uploader.onUploaded((result, params) => {
+    if (!isDiagUpload(params)) return;
+    diagUpload = { status: 'uploaded', mediaId: result.mediaId, url: result.url };
+    if (diagUploadStoreEventId !== undefined) {
+      args.store.updateEvent(diagUploadStoreEventId, {
+        summary: `diagUpload uploaded mediaId=${result.mediaId}`,
+        level: 'success',
+        exportedData: { mediaId: result.mediaId, url: result.url },
+      });
+    }
+    publish();
+  });
+  uploader.onDropped((params, attempts) => {
+    if (!isDiagUpload(params)) return;
+    diagUpload = { status: 'failed-local', attempts };
+    if (diagUploadStoreEventId !== undefined) {
+      args.store.updateEvent(diagUploadStoreEventId, {
+        summary: `diagUpload failed-local attempts=${attempts}`,
+        level: 'warning',
+        exportedData: { attempts },
+      });
+    }
+    publish();
+  });
 
   client.on('intercept.frame', (payload) => {
     const frame = payload as InterceptFramePayload;
@@ -267,6 +310,7 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
         sessionId: client.getSessionId(),
         frames: [...frames],
         degraded: [...degraded],
+        diagUpload,
         pendingUploads: uploader.pendingCount(),
         uploadedCount: uploader.uploadedCount(),
         droppedCount: uploader.droppedCount(),
@@ -318,6 +362,20 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
     },
     upload(capture) {
       uploader.enqueue(capture);
+    },
+    uploadDiagnosticBundle(capture) {
+      diagUpload = { status: 'pending' };
+      args.store.append({
+        kind: 'notify',
+        group: 'notify',
+        level: 'info',
+        source: 'gateway:diagUpload',
+        summary: `diagUpload pending captureId=${capture.id}`,
+        detail: `kind=${capture.kind} mime=${capture.mime} bytes=${capture.bytes.length}`,
+      });
+      diagUploadStoreEventId = args.store.getSnapshot().events[0]?.id;
+      uploader.enqueue(capture);
+      publish();
     },
     onUploaded(handler) {
       return uploader.onUploaded(handler);

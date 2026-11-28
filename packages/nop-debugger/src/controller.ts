@@ -55,12 +55,13 @@ import { createAssertionBridge } from './assertion-bridge.js';
 import { createWhyBridge } from './why-bridge.js';
 import { createSessionBridge } from './session-bridge.js';
 import { wireGatewayController } from './gateway-controller.js';
-import type { DevSession } from './protocol/types.js';
+import type { CaptureUploadParams, DevSession } from './protocol/types.js';
 import type { DiagnosticBundle } from './types.js';
 import { createDependencyGraph } from './dependency-graph.js';
 import { suggestSelector } from './selector-suggest.js';
 import { createPreviewController, type PreviewController } from './preview-controller.js';
 import { createIncrementalCapturer } from './capture/screenshot.js';
+import { createCdpChannelRegistry } from './capture/cdp-channel.js';
 import { createDebuggerStore } from './store.js';
 import type {
   NopComponentInspectResult,
@@ -197,6 +198,7 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
   let previewController: PreviewController | undefined;
   let latestDomShadow: ReturnType<typeof import('./dom-shadow.js').captureDomShadow> | undefined;
   const incrementalCapturer = createIncrementalCapturer();
+  const cdpChannel = createCdpChannelRegistry();
   let autoScreenshotMode: 'on-step' | 'on-change' | 'off' = 'off';
   const getRuntime = () => runtime;
   let currentInspectByCid = buildInspectByCid(componentRegistry, getRuntime);
@@ -210,6 +212,10 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     getRuntime: () => runtime,
     dispatchViaBridge: (action, ctx) => assertionBridge.dispatch(action, ctx),
     getStabilityTracker: () => runtime?.getStabilityTracker?.() ?? undefined,
+    getCdpChannel: () => cdpChannel.active(),
+    ...(options.gateway?.diagnosticUpload
+      ? { diagnosticUpload: { upload: (params: CaptureUploadParams) => gatewayApi?.uploadDiagnosticBundle(params) } }
+      : {}),
   });
   const whyBridge = createWhyBridge({
     getRuntime,
@@ -605,6 +611,7 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     createDiagnosticReport: createReport,
     exportSession,
     waitForEvent,
+    registerCdpChannel: (hook) => cdpChannel.register(hook),
     explainNodeValue: explainValue,
     explainNodeMeta: explainMeta,
     explainNodeFailure: explainFailure,

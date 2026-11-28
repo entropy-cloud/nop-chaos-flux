@@ -42,6 +42,7 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
   const baseDelayMs = options.baseDelayMs ?? DEFAULT_BASE_DELAY_MS;
   const store = options.store ?? null;
   const uploadedListeners = new Set<(result: CaptureUploadResult, params: CaptureUploadParams) => void>();
+  const droppedListeners = new Set<(params: CaptureUploadParams, attempts: number) => void>();
   const changedListeners = new Set<() => void>();
   const queue: UploadQueueItem[] = [];
   let pumping = false;
@@ -105,6 +106,7 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
             }
             droppedCount += 1;
             options.onDropped?.(item.params, item.attempts);
+            for (const listener of droppedListeners) listener(item.params, item.attempts);
             notifyChanged();
             continue;
           }
@@ -158,6 +160,12 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
       uploadedListeners.add(handler);
       return () => {
         uploadedListeners.delete(handler);
+      };
+    },
+    onDropped(handler: (params: CaptureUploadParams, attempts: number) => void): () => void {
+      droppedListeners.add(handler);
+      return () => {
+        droppedListeners.delete(handler);
       };
     },
     onChanged(listener: () => void): () => void {

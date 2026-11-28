@@ -1,4 +1,4 @@
-import type { DevSession } from './protocol/types.js';
+import type { CaptureUploadParams, DevSession } from './protocol/types.js';
 import { createRecorder, type Recorder } from './recorder.js';
 import type { ForestSnapshotCollector } from './snapshot-repository.js';
 import { createSessionCache, type SessionCache } from './session-cache.js';
@@ -9,7 +9,8 @@ import { collectDiagnosticBundle as collectBundleBase, replayDiagnosticBundle as
 import type { DiagnosticBundle } from './types.js';
 import { buildAiRepairInput as buildAiRepairInputBase } from './ai-repair-input.js';
 import { CaptureError } from './capture/screenshot.js';
-import type { NormalizedRedactionOptions } from './redaction.js';
+import type { CdpChannelHook } from './capture/cdp-channel.js';
+import { redactData, type NormalizedRedactionOptions } from './redaction.js';
 
 interface ReplayRuntimeLike {
   dispatch(action: unknown, ctx?: unknown): Promise<unknown>;
@@ -24,12 +25,17 @@ interface SessionBridgeDeps {
   getRuntime(): ReplayRuntimeLike | undefined;
   dispatchViaBridge(action: unknown, ctx?: unknown): Promise<unknown>;
   getStabilityTracker(): { whenStable(timeoutMs?: number): Promise<{ stable: boolean }> } | undefined;
+  /** M7-WI2: present only when gateway diagnostic upload is enabled; late-bound to the gateway api. */
+  diagnosticUpload?: { upload(params: CaptureUploadParams): void };
+  /** M7-WI2 channel A: current host CDP hook, or null when unregistered. */
+  getCdpChannel?: () => CdpChannelHook | null;
 }
 
 export function createSessionBridge(deps: SessionBridgeDeps) {
   const recorder: Recorder = createRecorder({ redaction: deps.redaction, store: deps.store, getCollector: deps.getCollector });
   const sessionCache: SessionCache = createSessionCache();
   let videoRecorder: ReturnType<typeof createVideoRecorder> | null = null;
+  let diagSeq = 0;
 
   return {
     recordAction(outcome: never): void {
@@ -101,14 +107,30 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
       videoRecorder = createVideoRecorder(options?.fps ?? 5);
     },
     async collectDiagnosticBundle(session: DevSession): Promise<unknown> {
-      return collectBundleBase({
+      const cdpHook = deps.getCdpChannel?.() ?? null;
+      const bundle = await collectBundleBase({
         sessionId: deps.sessionId,
         store: deps.store,
         collector: deps.getCollector(),
         buildSession: () => session,
         screenshotTagRefs: () => [],
-        redact: (value) => value,
+        redact: (value) => redactData(value, deps.redaction),
+        ...(cdpHook ? { cdpCapture: cdpHook } : {}),
       });
+      if (!deps.diagnosticUpload) {
+        return bundle;
+      }
+      const bytes = btoa(JSON.stringify(bundle));
+      deps.diagnosticUpload.upload({
+        id: `diag-${bundle.createdAt}-${++diagSeq}`,
+        kind: 'session',
+        encoding: 'base64',
+        bytes,
+        mime: 'application/json',
+        refs: { sessionId: deps.sessionId },
+        redactionProof: { maskApplied: deps.redaction.enabled },
+      });
+      return { ...bundle, uploadPath: 'gateway' };
     },
     async replayDiagnosticBundle(bundle: DiagnosticBundle): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }> {
       if (!deps.getRuntime()) {

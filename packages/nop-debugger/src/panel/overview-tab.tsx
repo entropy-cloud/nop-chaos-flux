@@ -1,5 +1,5 @@
 import { t } from '@nop-chaos/flux-i18n';
-import type { NopDebuggerOverview, NopInteractionTrace } from '../types.js';
+import type { NopDebuggerGatewayDiagUpload, NopDebuggerOverview, NopInteractionTrace } from '../types.js';
 import { formatClock } from './format.js';
 
 export function OverviewTab(props: {
@@ -8,8 +8,9 @@ export function OverviewTab(props: {
   strictMode: boolean;
   latestTrace?: NopInteractionTrace;
   latestTraceSummary: { headline: string; detail: string };
+  diagUpload?: NopDebuggerGatewayDiagUpload | null;
 }) {
-  const { overview, paused, strictMode, latestTrace, latestTraceSummary } = props;
+  const { overview, paused, strictMode, latestTrace, latestTraceSummary, diagUpload } = props;
   return (
     <div className="ndbg-overview">
       <article className="ndbg-metric-card">
@@ -93,6 +94,13 @@ export function OverviewTab(props: {
             : t('flux.debugger.strictModeOffDescription')}
         </span>
       </article>
+      {diagUpload ? (
+        <article className="ndbg-metric-card" data-testid="ndbg-diag-upload" data-status={diagUpload.status}>
+          <span className="ndbg-metric-label">{'diagnostic upload'}</span>
+          <strong>{diagUpload.status}</strong>
+          <span>{diagUpload.url ?? diagUpload.mediaId ?? ''}</span>
+        </article>
+      ) : null}
     </div>
   );
 }

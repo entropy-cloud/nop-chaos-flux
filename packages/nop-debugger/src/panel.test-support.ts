@@ -320,6 +320,7 @@ export function createController(snapshot: NopDebuggerSnapshot): NopDebuggerCont
       pinnedErrors: { earliest: [], latest: [] },
     }),
     waitForEvent: async () => snapshot.events[0]!,
+    registerCdpChannel: vi.fn(() => () => {}),
     setRuntime: vi.fn(),
     setComponentRegistry: vi.fn(),
     setActionScope: vi.fn(),

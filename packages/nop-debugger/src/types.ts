@@ -1,5 +1,6 @@
 import type { DevSession } from './protocol/types.js';
 import type { NopDebuggerGatewayApi } from './gateway-controller.js';
+import type { CdpChannelHook } from './capture/cdp-channel.js';
 import type {
   ActionContext,
   ActionScope,
@@ -161,12 +162,14 @@ export interface NopDebuggerWindowConfig {
   position?: { x: number; y: number };
   dock?: DebuggerWindowDock;
   /** WI4: optional gateway endpoint; absent/undefined keeps every behavior local. */
-  gateway?: { url: string; rpcTimeoutMs?: number };
+  gateway?: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
 }
 
 export type {
   NopDebuggerGatewayState,
   NopDebuggerGatewayDegradedEntry,
+  NopDebuggerGatewayDiagUpload,
+  NopDebuggerGatewayDiagUploadStatus,
   NopDebuggerGatewaySnapshot,
   NopDebuggerGatewayApi,
 } from './gateway-controller.js';
@@ -448,6 +451,10 @@ export interface DiagnosticBundle {
   keyframes: Array<{ tag: string; screenshotId?: string }>;
   patchAudit: Array<{ at: number; summary: string }>;
   uploadPath: 'gateway' | 'local';
+  /** M7-WI2 channel A: high-fidelity CDP supplement frames; present only when a host hook is registered. */
+  cdpFrames?: Array<{ tag: 'diag:cdp'; keyframe: string; base64: string; mime: string }>;
+  /** M7-WI2 channel A: per-keyframe skip reasons (hook error/timeout); present only on degradation. */
+  degraded?: string[];
 }
 
 export interface NopDebuggerAutomationApi {
@@ -576,7 +583,7 @@ export interface NopDebuggerOptions {
   redaction?: NopDebuggerRedactionOptions;
   errorBuffer?: NopErrorBufferOptions;
   /** WI4: gateway endpoint; when set, log mirror + intercept/upload channels are wired (default off). */
-  gateway?: { url: string; rpcTimeoutMs?: number };
+  gateway?: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
 }
 
 export interface NopDebuggerController {
@@ -647,6 +654,12 @@ export interface NopDebuggerController {
   createDiagnosticReport(options?: NopDiagnosticReportOptions): NopDiagnosticReport;
   exportSession(options?: NopDebuggerSessionExportOptions): NopDebuggerSessionExport;
   waitForEvent(options?: NopWaitForEventOptions): Promise<NopDebugEvent>;
+  /**
+   * Register the host CDP screenshot hook (capture design §2.1 channel A; one
+   * at a time; throws on duplicate). Used by diagnostic-bundle collection for
+   * high-fidelity keyframe supplements tagged `diag:cdp`.
+   */
+  registerCdpChannel(hook: CdpChannelHook): () => void;
   setRuntime(runtime: RendererRuntime | null): void;
   setComponentRegistry(registry: ComponentHandleRegistry | null): void;
   setActionScope(actionScope: ActionScope | null): void;
