@@ -859,3 +859,70 @@ RunHistoryRecord
 - 默认关；`--video`（`RunnerOptions.video`）开启时 per-spec `Page.startScreencast { everyNthFrame: 4 }` + `Page.screencastFrameAck` 回发；帧按到达顺序聚合并落盘 `<spec>.video.json`：`{ mode: 'keyframes', mime: 'image/jpeg', frameCount, frames: [{ bytesBase64, at }], truncated }`——形状对齐 `VideoRecording` 关键帧模式的**语义**，Node 侧不复用其浏览器内组件本体（MediaRecorder webm 分支 browser-only；ffmpeg 转码 out-of-scope，TR7 declared）。
 - 上限：600 帧 / 32MB 累计 base64 字节，超限 `truncated: true`。视频对所有 spec 落盘（开启即录，对齐 Cypress；不限失败 spec）。
 - content-type：关键帧 json 走既有 application/json、帧本体 `image/webp` mime 已在端点表内——零端点改动。
+
+## 9.x TR3 增补节：报告器套件（2026-11-28）
+
+> 落点：plan `docs/plans/2026-11-28-tr3-reporter-suite-plan.md`。实现载体：`flux-test-server/src/reporters/`（types/terminal/json/junit/github/index）+ `reporter.ts`（facade）+ `cli.ts`（`--reporter` 接线与 `--report` 统一）。
+
+### 9.10 报告器接口 v1
+
+```ts
+interface FluxTestReporter {
+  readonly name: string;
+  report(summary: RunSummary): ReporterOutput;
+}
+type ReporterOutput = { stdout?: string; files?: Array<{ path: string; content: string }> };
+```
+
+- 稳定承诺：run 结束单次生成的**纯同步**变换 `RunSummary → ReporterOutput`，无 runner 耦合、分发器与报告器本体均不做 IO——`stdout` 由 cli 打印、`files[]` 由 cli 落盘（mkdir 递归）。
+- 扩展策略：新增报告器 = 内置注册表新增 `name` + 可选 `=path` 参数解析；**进程外第三方插件加载机制 declared out-of-scope**（roadmap TR7 登记，现阶段无社区生态诉求）。
+- `runner.ts` 仅 `TestRecord` 随报告器消费面改为显式 export（`AssertionRecord` / `CommandLogNode` 经 `TestRecord` 结构可达，保持包内私有——knip 基线零新增），形状零变化。
+
+### 9.11 内置报告器名表（`--reporter` 组合解析）
+
+| name     | 输出面                                 | `=path` 参数                                            |
+| -------- | -------------------------------------- | ------------------------------------------------------- |
+| `list`   | stdout（terminal 用例级报告）          | 无（忽略；`slowMs=` 阈值参数化为 registered follow-up） |
+| `json`   | 缺省 stdout；`=path` 时落盘            | JSON v2 落盘路径（`--report path` 的别名语义）          |
+| `junit`  | 恒落盘                                 | JUnit XML 路径（缺省 `junit-report.xml`）               |
+| `github` | stdout（`::error` annotations 指令行） | 无                                                      |
+
+- `resolveReporters(spec)`：逗号分隔组合（如 `list,junit=./report.xml,github`），未知名报错并列可用名；空组合报错。分发器（`reporters/index.ts`）无 IO。
+- CLI 优先级 Decision：`--reporter` 与 `--report` 并用时 `--reporter` 优先；`--report path` ⇔ `--reporter json=path`。
+- `--report` 双行为统一：`sharedRunOptions` 的无条件 `tests/e2e/artifacts/flux-test-report.json` 默认**移除**——不传即零文件写入；runner `reportPath` 选项与其遗留形状写入原样保留（直连 runner 消费方/runner.test 断言不破）；cli 场景下 runner 遗留写入（若有 `--report`）随后被 v2 报告器文件覆写，终态恒为 v2。CI `.github/workflows/ci.yml` 不消费旧默认文件——零改动（执行时核实）。退出码协议零变化。
+
+### 9.12 JSON v2
+
+- `{ engine:'flux-test', version:2, runId?, runsDir?, total, passed, failed, exitCode, unattributedExceptions?, results[] }`；results[] = v1 字段（`spec/status/durationMs`）+ **`error` 保持纯 message 字符串（逐字节兼容）**，堆栈以新增 `errorStack` 携带；`assertions`/`artifacts`/`tests`/`diagnostics` 按 TR1/TR2 模型原样内嵌（可选字段，缺省缺席）。
+- 向后兼容口径：v1 消费方读 `results[].error` 不受影响；用例/断言级 error 仍为 TR1 `{message,stack}` 对象。
+
+### 9.13 terminal（`list`）用例级升级
+
+- spec 行保持 `✓/✗/⊘ <spec> (<status>, <N>ms)`；>10s 追加 ` [slow]`（**Decision：阈值首版固定 10_000ms**；`list=slowMs=` 参数化在 plan Deferred 节登记）。
+- 每用例一行 `✓/✗ <title> (<N>ms)`（>10s 同标记）；失败用例打印 message + stack（缩进块）。expected-failure（⊘）不打印错误体；run 级 `unattributedExceptions` 逐条 `⚠` 行；摘要行格式不变。
+
+### 9.14 JUnit XML 映射表
+
+| RunSummary 形态                                                                  | JUnit 映射                                                                  |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| run                                                                              | `<testsuites tests failures skipped time>`（time 秒，3 位小数）             |
+| spec                                                                             | `<testsuite name=spec tests failures skipped time>`                         |
+| `ft.test` 用例                                                                   | `<testcase name=title classname=spec time>`                                 |
+| 无用例分组 spec（TR1 合成默认用例缺席时）                                        | spec 本身为单 testcase（name=spec 去后缀）                                  |
+| `passed`                                                                         | 自闭合 `<testcase/>`                                                        |
+| `failed` / `timeout`（用例级）                                                   | `<failure><![CDATA[message\nstack]]></failure>`                             |
+| spec 级失败且无用例级失败（"passed but marked expected-failure"、spec 体 throw） | failure 附着到该 spec 首个 testcase（恰好一个 carrier，不误标 passed 用例） |
+| `expected-failure`                                                               | `<skipped/>`（suite skipped=用例数）                                        |
+
+- XML 转义：属性/文本 `escapeXml`（`< > & " '`）；CDATA 体 `]]>` 拆为 `]]]]><![CDATA[>`。
+- 重试预留：每 suite 内注释 `<!-- rerun/flaky: runner has no retry capability; attribute slots backfilled by the backend track -->`（runner 无重试能力——roadmap 口径；`<properties>`/`<system-out>` 扩展与 CI artifact upload 步骤 out-of-scope，见 plan Deferred）。
+
+### 9.15 github annotations 指令面
+
+- 失败/超时 spec 逐条 `::error file=<repo 根相对 spec 路径>,title=<status>::<message 首行>`（对标 Playwright github reporter 指令面）；expected-failure 与 passed 不产出。
+- **Decision（显式取舍）**：不隐式依赖 `GITHUB_ACTIONS` env 自动启用——仅显式 `--reporter github` 启用，CI 之外亦可用；CI e2e job 的 stdout 天然进 GitHub 日志即触发 annotations。
+- spec 路径解析：从 cwd 向上找 `.git` 得仓库根，再按 basename 搜文件（跳过 `node_modules/.git/dist`）取相对路径；找不到则回退 basename。
+
+### 9.16 out-of-scope 声明（TR3）
+
+- 进程外报告器插件加载（TR7）；blob/merge-reports、dot/line 样式、failures 清单文件 reporter；TR4 HTML 查看器、TR5 历史/flake、TR6 语义报告面；runner 重试/并行；CI junit artifact upload workflow 步骤。

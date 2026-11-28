@@ -46,7 +46,7 @@ interface CommandLogNode {
 }
 
 /** Case-level record (TR1). `commands` are the kernel entries recorded during the case window. */
-interface TestRecord {
+export interface TestRecord {
   title: string;
   status: 'passed' | 'failed' | 'timeout';
   durationMs: number;

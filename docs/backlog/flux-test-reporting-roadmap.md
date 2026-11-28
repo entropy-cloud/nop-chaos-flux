@@ -19,7 +19,7 @@
 
 - TR1. 报告数据模型四级化（run→spec→用例→断言，含 Command Log 落盘与 Console 崩溃修复）: `done`
 - TR2. 失败产物采集（自动截图 + 控制台/网络监听 + 运行视频）: `done`
-- TR3. 报告器套件（terminal 用例级 + JSON v2 + JUnit XML + github annotations + 多报告器并行 + 报告器接口 v1 + `--reporter` CLI）: `todo`
+- TR3. 报告器套件（terminal 用例级 + JSON v2 + JUnit XML + github annotations + 多报告器并行 + 报告器接口 v1 + `--reporter` CLI）: `done`
 - TR4. HTML 报告查看器（静态自包含产物；trace 内嵌/控制台内嵌/DOM 快照回放为可裁剪 stretch）: `todo`
 - TR5. 历史、flake 统计与趋势（本地版 Cypress Cloud analytics）: `todo`
 - TR6. 语义报告面（超越项：内核语义断言/Why 归因/会话回放链接入报告）: `todo`
@@ -73,8 +73,8 @@
 | Phase                      | Status | Owner Doc                                  | Dependencies      | Reuse                                                       | Plan                                                  |
 | -------------------------- | ------ | ------------------------------------------ | ----------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
 | TR1 报告数据模型四级化     | `done` | test-backend 设计增补章 + `run-history.ts` | —                 | `notifyAssert` 两跳链路、`RunHistoryRecord`、`startLogEmit` | `docs/plans/2026-11-28-tr1-report-data-model-plan.md` |
-| TR2 失败产物采集           | `todo` | 同上（产物格式节）                         | TR1               | `PageHandle.screenshot`、视频编码管线、CDP domain 监听      | —                                                     |
-| TR3 报告器套件             | `todo` | 同上（报告器节）                           | TR1               | `reporter.ts`、runner 退出码协议                            | —                                                     |
+| TR2 失败产物采集           | `done` | 同上（产物格式节，增补章 §9.6–9.9）        | TR1               | `PageHandle.screenshot`、视频编码管线、CDP domain 监听      | `docs/plans/2026-11-28-tr2-failure-artifacts-plan.md` |
+| TR3 报告器套件             | `done` | 同上（报告器节，增补章 §9.10–9.16）        | TR1               | `reporter.ts`、runner 退出码协议                            | `docs/plans/2026-11-28-tr3-reporter-suite-plan.md`    |
 | TR4 HTML 报告查看器        | `todo` | 同上 + 评估报告 §6                         | TR1, TR2          | esbuild bundle、`@nop-chaos/ui`、artifacts 端点             | —                                                     |
 | TR5 历史、flake 统计与趋势 | `todo` | 同上                                       | TR1               | `run-history.ts`、控制台诊断页                              | —                                                     |
 | TR6 语义报告面             | `todo` | `nop-debugger-ai.md` 边界节 + 评估报告 §9  | TR2, TR4          | 语义断言、why(cid)、`replaySession`、`DiagnosticBundle`     | —                                                     |

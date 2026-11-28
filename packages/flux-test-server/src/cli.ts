@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reportToJson, reportToTerminal } from './reporter.js';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolveReporters } from './reporters/index.js';
 import { runSpecs, type RunSummary } from './runner.js';
 import { startConsoleServer } from './console-server.js';
 import { collectSpecFiles } from './spec-discovery.js';
@@ -14,6 +15,7 @@ export interface CliArgs {
   baseUrl: string;
   timeoutMs: number;
   report?: string;
+  reporter?: string;
   expectedFailures: string[];
   noDriver?: boolean;
   open?: boolean;
@@ -37,6 +39,7 @@ function parseArgs(argv: string[]): CliArgs {
     else if (arg === '--base-url') args.baseUrl = argv[++i]!;
     else if (arg === '--timeout') args.timeoutMs = Number(argv[++i]);
     else if (arg === '--report') args.report = argv[++i];
+    else if (arg === '--reporter') args.reporter = argv[++i];
     else if (arg === '--open') args.open = true;
     else if (arg === '--watch') args.watch = true;
     else if (arg === '--screenshot') {
@@ -65,10 +68,13 @@ function parseArgs(argv: string[]): CliArgs {
   return args;
 }
 
-/** Report/driver/artifact options shared by the direct-run and --open console paths. */
-function sharedRunOptions(args: CliArgs) {
+/** Report/driver/artifact options shared by the direct-run and --open console paths. (Exported for tests.) */
+export function sharedRunOptions(args: CliArgs) {
   return {
-    reportPath: args.report ?? 'tests/e2e/artifacts/flux-test-report.json',
+    // unified reporting: no unconditional default file — a report file exists
+    // only when `--report`/`--reporter json=path` names one (the runner's
+    // legacy reportPath write stays available for direct runner consumers).
+    reportPath: args.report,
     driverEntryPath: args.noDriver ? undefined : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts'),
     screenshot: args.screenshot,
     video: args.video,
@@ -222,16 +228,30 @@ export async function runCli(argv: string[]): Promise<number> {
   } catch {
     // history persistence must never flip the exit code
   }
-  // eslint-disable-next-line no-console -- CLI 的本职就是向终端输出报告
-  console.log(reportToTerminal(summary));
-  if (args.report) {
-    // eslint-disable-next-line no-console -- 同上，--report 时输出 JSON 报告
-    console.log(reportToJson(summary));
+  // --reporter wins when both flags are present (Decision in the TR3 plan);
+  // bare --report is an alias of `--reporter json=<path>`.
+  const reporterSpec = args.reporter ?? (args.report ? `json=${args.report}` : 'list');
+  const reporters = resolveReporters(reporterSpec);
+  const outputs = reporters.map((reporter) => reporter.report(summary));
+  const stdouts = outputs.map((o, i) => ({ name: reporters[i]!.name, stdout: o.stdout })).filter((o) => o.stdout !== undefined);
+  for (let i = 0; i < stdouts.length; i++) {
+    if (stdouts.length > 1) {
+      // eslint-disable-next-line no-console -- 报告器分隔注释行
+      console.log(`# reporter: ${stdouts[i]!.name}`);
+    }
+    // eslint-disable-next-line no-console -- CLI 的本职就是向终端输出报告
+    console.log(stdouts[i]!.stdout);
+  }
+  for (const output of outputs) {
+    for (const file of output.files ?? []) {
+      mkdirSync(path.dirname(file.path), { recursive: true });
+      writeFileSync(file.path, file.content);
+    }
   }
   return summary.exitCode;
 }
 
 const isDirectRun = process.argv[1]?.endsWith('cli.js') && !process.env.VITEST;
 if (isDirectRun) {
-  void runCli(process.argv.slice(2)).then((code) => process.exit(code));
+  void runCli(process.argv.slice(2)).then((code) => process.exit(code)).catch(() => process.exit(2));
 }

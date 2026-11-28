@@ -169,15 +169,15 @@
     },
     {
       "file": "packages/flux-test-server/src/cli.ts",
-      "line": 64,
-      "text": "console.log(reportToTerminal(summary));",
-      "reason": "flux-test CLI（E1 自研测试后端，pnpm test:flux 入口）的终端报告输出：CLI 的本职就是向开发者终端打印 per-spec 结果与 JSON 报告（对齐 Playwright list reporter 形态）；private 包不进生产 bundle，非浏览器运行时。"
+      "line": 240,
+      "text": "console.log(`# reporter: ${stdouts[i]!.name}`);",
+      "reason": "flux-test CLI（E1 自研测试后端，pnpm test:flux 入口）的多报告器分隔注释行（TR3 --reporter 组合，plan 2026-11-28-tr3-reporter-suite-plan）：>1 个 stdout 产出报告器时标注来源；CLI 的本职就是向开发者终端打印报告（对齐 Playwright 多 reporter 形态）；private 包不进生产 bundle，非浏览器运行时。"
     },
     {
       "file": "packages/flux-test-server/src/cli.ts",
-      "line": 67,
-      "text": "console.log(reportToJson(summary));",
-      "reason": "flux-test CLI（E1 自研测试后端，pnpm test:flux 入口）的终端报告输出：CLI 的本职就是向开发者终端打印 per-spec 结果与 JSON 报告（对齐 Playwright list reporter 形态）；private 包不进生产 bundle，非浏览器运行时。"
+      "line": 243,
+      "text": "console.log(stdouts[i]!.stdout);",
+      "reason": "flux-test CLI（E1 自研测试后端，pnpm test:flux 入口）的终端报告输出（TR3：reporter.stdout 经分发器产出——terminal/json/github 三面共用此打印点，plan 2026-11-28-tr3-reporter-suite-plan）；CLI 本职；private 包不进生产 bundle，非浏览器运行时。"
     },
     {
       "file": "packages/flux-test-server/src/cli.ts",
