@@ -71,6 +71,27 @@ describe('ft.expect.cid', () => {
     const result = await ftExpect.cid('999').rendered();
     expect(result.passed).toBe(false);
   });
+
+  it('cid assertions carry semantic.cid (TR6)', async () => {
+    const { ftExpect } = collect();
+    for (const check of [
+      await ftExpect.cid('7').rendered(),
+      await ftExpect.cid('7').meta({ disabled: false }),
+      await ftExpect.cid('7').prop('label', '提交订单'),
+      await ftExpect.cid('7').visible(),
+      await ftExpect.cid('7').hidden(),
+    ]) {
+      expect(check.semantic?.cid).toBe('7');
+      expect(check.semantic?.why).toBeUndefined();
+    }
+  });
+
+  it('non-semantic expectations carry no semantic field (byte-compat discriminator)', async () => {
+    const { ftExpect } = collect();
+    const event = await ftExpect.event('ajax:order/submit').ended({ status: 'passed' });
+    expect(event.passed).toBe(true);
+    expect(event.semantic).toBeUndefined();
+  });
 });
 
 describe('ft.expect.why', () => {
@@ -134,6 +155,53 @@ describe('ft.expect.why', () => {
     const result = await ftExpect.why('999').verdict('anything');
     expect(result.passed).toBe(false);
     expect(result.because).toContain('999');
+  });
+
+  describe('semantic attachment (TR6)', () => {
+    it('why verdict carries the full why summary as semantic.why', async () => {
+      const { ftExpect } = collectWhy();
+      const result = await ftExpect.why('7').verdict('not-rendered:region-inactive');
+      expect(result.semantic?.why).toEqual({
+        verdict: 'not-rendered:region-inactive',
+        confidence: 'high',
+        parts: [
+          { category: 'meta', verdict: 'meta-ok' },
+          { category: 'unrendered', verdict: 'region-inactive' },
+        ],
+        evidence: [{ type: 'timeline', target: 'epoch:12', label: 'region toggle' }],
+        screenshotTag: 'why:not-rendered',
+      });
+      expect(result.semantic?.cid).toBeUndefined();
+    });
+
+    it('why failure keeps the semantic evidence and the failure detail', async () => {
+      const { ftExpect } = collectWhy();
+      const result = await ftExpect.why('7').verdict('meta:disabled');
+      expect(result.passed).toBe(false);
+      expect(result.because).toContain('not-rendered:region-inactive');
+      expect(result.semantic?.why?.verdict).toBe('not-rendered:region-inactive');
+    });
+
+    it('why with unresolvable cid has no semantic field (evidence honestly absent)', async () => {
+      const { ftExpect } = collectWhy();
+      const result = await ftExpect.why('999').verdict('anything');
+      expect(result.semantic).toBeUndefined();
+    });
+
+    it('truncates parts/evidence at 20 with the truncated marker', async () => {
+      const { ftExpect } = collectWhy({
+        why: async () => ({
+          verdict: 'v',
+          confidence: 'high',
+          parts: Array.from({ length: 25 }, (_, i) => ({ category: `p${i}`, verdict: 'ok' })),
+          evidence: Array.from({ length: 22 }, (_, i) => ({ type: 'timeline', target: `t${i}`, label: `l${i}` })),
+        }),
+      } as Partial<DebuggerApiView>);
+      const result = await ftExpect.why('7').verdict('v');
+      expect(result.semantic?.why?.parts).toHaveLength(20);
+      expect(result.semantic?.why?.evidence).toHaveLength(20);
+      expect(result.semantic?.why?.truncated).toBe(true);
+    });
   });
 });
 
@@ -207,6 +275,14 @@ describe('ft.expect.scope', () => {
     const bad = await ftExpect.scope('booleanContractForm.enabled').toEqual(1);
     expect(bad.passed).toBe(false);
     expect(bad.actual).toBe(0);
+  });
+
+  it('scope assertions carry semantic.scopePath (TR6)', async () => {
+    const { ftExpect } = collect();
+    const passed = await ftExpect.scope('orderForm.total').toEqual(9900);
+    const failed = await ftExpect.scope('orderForm.total').toEqual(1);
+    expect(passed.semantic?.scopePath).toBe('orderForm.total');
+    expect(failed.semantic?.scopePath).toBe('orderForm.total');
   });
 
   it('waitForScopePath failure surfaces the kernel lastError in because', async () => {

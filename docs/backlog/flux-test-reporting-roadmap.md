@@ -22,7 +22,7 @@
 - TR3. 报告器套件（terminal 用例级 + JSON v2 + JUnit XML + github annotations + 多报告器并行 + 报告器接口 v1 + `--reporter` CLI）: `done`
 - TR4. HTML 报告查看器（静态自包含产物；trace 内嵌/控制台内嵌/DOM 快照回放为可裁剪 stretch）: `done`
 - TR5. 历史、flake 统计与趋势（本地版 Cypress Cloud analytics）: `done`
-- TR6. 语义报告面（超越项：内核语义断言/Why 归因/会话回放链接入报告）: `todo`
+- TR6. 语义报告面（超越项：内核语义断言/Why 归因/会话回放链接入报告）: `done`
 - TR7. 对齐矩阵程序化审计（Cypress 与 Playwright 双侧对称，冻结功能清单，入 `check` 链）: `todo`
 - TR8. Cypress 实测对比门禁（12–15 报告场景双实现；结论作为 B1 报告分域输入）: `todo`
 
@@ -77,7 +77,7 @@
 | TR3 报告器套件             | `done` | 同上（报告器节，增补章 §9.10–9.16）        | TR1               | `reporter.ts`、runner 退出码协议                            | `docs/plans/2026-11-28-tr3-reporter-suite-plan.md`      |
 | TR4 HTML 报告查看器        | `done` | 同上（查看器节，增补章 §9.17–9.21）        | TR1, TR2          | esbuild bundle、`@nop-chaos/ui`、artifacts 端点             | `docs/plans/2026-11-28-tr4-html-report-viewer-plan.md`  |
 | TR5 历史、flake 统计与趋势 | `done` | 同上（历史/flake 节，增补章 §9.22–9.26）   | TR1               | `run-history.ts`、控制台诊断页                              | `docs/plans/2026-11-28-tr5-history-flake-trend-plan.md` |
-| TR6 语义报告面             | `todo` | `nop-debugger-ai.md` 边界节 + 评估报告 §9  | TR2, TR4          | 语义断言、why(cid)、`replaySession`、`DiagnosticBundle`     | —                                                       |
+| TR6 语义报告面             | `done` | `nop-debugger-ai.md` 边界节 + 评估报告 §9  | TR2, TR4          | 语义断言、why(cid)、`replaySession`、`DiagnosticBundle`     | `docs/plans/2026-11-28-tr6-semantic-reporting-plan.md`  |
 | TR7 对齐矩阵程序化审计     | `todo` | 本 roadmap + 评估报告 §10/§11              | TR1–TR6（含传递） | Cypress/Playwright 源码克隆（对照基线表 + 冻结功能清单）    | —                                                       |
 | TR8 Cypress 实测对比门禁   | `todo` | 本 roadmap + 评估报告 §11.4                | TR7               | Cypress 官方发行版                                          | —                                                       |
 

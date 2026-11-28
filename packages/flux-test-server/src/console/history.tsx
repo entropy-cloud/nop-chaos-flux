@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Badge, Button, ScrollArea, Separator } from '@nop-chaos/ui';
 import { FlakeTrendPanel, type FlakeApiResponse } from './flake-panel.js';
 
-export interface RunHistoryEntryView {
+interface RunHistoryEntryView {
   runId: string;
   startedAt: string;
   durationMs: number;
@@ -46,12 +46,13 @@ interface RunDetail {
   results: RunDetailSpec[];
 }
 
-export function DiagnosticsPage(): React.ReactElement {
+export function DiagnosticsPage({ initialRunId }: { initialRunId?: string }): React.ReactElement {
   const [runs, setRuns] = useState<RunHistoryEntryView[]>([]);
   const [detail, setDetail] = useState<RunDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [flakeData, setFlakeData] = useState<FlakeApiResponse | null>(null);
   const [flakeError, setFlakeError] = useState<string | null>(null);
+  const openedInitialRef = useRef(false);
 
   const loadFlakes = async (): Promise<void> => {
     try {
@@ -92,13 +93,27 @@ export function DiagnosticsPage(): React.ReactElement {
 
   const openRun = async (runId: string): Promise<void> => {
     setError(null);
-    const res = await fetch(`/__flux_test__/api/runs/${encodeURIComponent(runId)}`);
-    if (!res.ok) {
-      setError(`run 详情读取失败：HTTP ${res.status}`);
-      return;
+    try {
+      const res = await fetch(`/__flux_test__/api/runs/${encodeURIComponent(runId)}`);
+      if (!res.ok) {
+        setError(`run 详情读取失败：HTTP ${res.status}`);
+        return;
+      }
+      setDetail((await res.json()) as RunDetail);
+    } catch {
+      setError('run 详情读取失败');
     }
-    setDetail((await res.json()) as RunDetail);
   };
+
+  // TR6 hash-anchor bootstrap: `#/runs/<runId>` cold-start opens the run detail.
+  useEffect(() => {
+    if (openedInitialRef.current || !initialRunId) return;
+    openedInitialRef.current = true;
+    // deferred off the effect tick — openRun sets state, and a sync call here
+    // would cascade renders during the mount pass
+    const timer = setTimeout(() => void openRun(initialRunId), 0);
+    return () => clearTimeout(timer);
+  }, [initialRunId]);
 
   const failedSpecs = detail ? detail.results.filter((r) => r.status === 'failed' || r.status === 'timeout') : [];
   const visualArtifacts = failedSpecs.flatMap((spec) => (spec.visual ?? []).map((artifact) => ({ spec: spec.spec, artifact })));

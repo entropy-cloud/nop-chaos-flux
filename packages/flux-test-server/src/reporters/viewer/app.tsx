@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Badge, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Input, ScrollArea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
 import { collectTags, DEFAULT_FILTER_STATE, filterSpecs, parseFilterState, serializeFilterState, type FilterState, type SortOrder } from './filters.js';
-import { STATUS_ORDER, countByStatus, type ViewerCommand, type ViewerHistoryData, type ViewerReport, type ViewerSpec, type ViewerStatus } from './types.js';
+import { STATUS_ORDER, countByStatus, type ViewerAssertion, type ViewerCommand, type ViewerHistoryData, type ViewerNetworkEntry, type ViewerReport, type ViewerSemantic, type ViewerSpec, type ViewerStatus } from './types.js';
 import { FLAKE_BADGE_VARIANT, TREND_BADGE_VARIANT } from '../../flake-stats.js';
 
 const STATUS_BADGE_VARIANT: Record<ViewerStatus, 'default' | 'destructive' | 'secondary' | 'outline'> = {
@@ -11,6 +11,12 @@ const STATUS_BADGE_VARIANT: Record<ViewerStatus, 'default' | 'destructive' | 'se
   timeout: 'destructive',
   'expected-failure': 'secondary',
 };
+
+function statusBadgeVariant(status: number): 'default' | 'destructive' | 'secondary' | 'outline' {
+  if (status >= 200 && status < 400) return 'default';
+  if (status >= 400) return 'destructive';
+  return 'secondary';
+}
 
 function statusLabel(status: ViewerStatus): string {
   return status === 'expected-failure' ? 'expected-failure' : status;
@@ -147,16 +153,182 @@ function ConsolePanel({ spec }: { spec: ViewerSpec }) {
   );
 }
 
+function SemanticCard({ semantic, failed }: { semantic: ViewerSemantic; failed: boolean }) {
+  const why = semantic.why;
+  return (
+    <div
+      className={cn('mt-1 rounded border p-2 space-y-2 text-xs', failed ? 'border-destructive bg-destructive/5' : 'bg-muted/30')}
+      data-testid="semantic-card"
+    >
+      {semantic.cid !== undefined ? <div className="text-muted-foreground">cid: <span className="font-mono">{String(semantic.cid)}</span></div> : null}
+      {semantic.scopePath !== undefined ? <div className="text-muted-foreground">scopePath: <span className="font-mono">{semantic.scopePath}</span></div> : null}
+      {why ? (
+        <>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Badge variant={failed ? 'destructive' : 'secondary'} data-testid="semantic-verdict">{why.verdict}</Badge>
+            <Badge variant="outline">confidence: {why.confidence}</Badge>
+            {why.screenshotTag ? <Badge variant="outline">{why.screenshotTag}</Badge> : null}
+            {why.truncated ? <Badge variant="outline">列表已截断（≤20）</Badge> : null}
+            {failed ? <span className="font-medium text-destructive">为什么失败</span> : null}
+          </div>
+          {why.parts.length > 0 ? (
+            <Table data-testid="semantic-parts">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>part</TableHead>
+                  <TableHead>verdict</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {why.parts.map((part) => (
+                  <TableRow key={part.category}>
+                    <TableCell className="font-mono">{part.category}</TableCell>
+                    <TableCell>{part.verdict}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : null}
+          {why.evidence.length > 0 ? (
+            <ul className="space-y-0.5" data-testid="semantic-evidence">
+              {why.evidence.map((entry) => (
+                <li key={`${entry.type}-${entry.target}-${entry.label}`} className="font-mono text-muted-foreground">
+                  [{entry.type}] {entry.target} — {entry.label}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function AssertionRow({ assertion }: { assertion: ViewerAssertion }) {
+  return (
+    <div className={cn('rounded border p-2', assertion.passed ? '' : 'border-destructive')} data-testid="assertion-row" data-passed={String(assertion.passed)}>
+      <div className="flex items-center gap-2 flex-wrap text-xs">
+        <Badge variant={assertion.passed ? 'secondary' : 'destructive'}>{assertion.passed ? 'pass' : 'fail'}</Badge>
+        <Badge variant="outline">{assertion.channel}</Badge>
+        <span className="font-mono">{assertion.assertion}</span>
+        {assertion.durationMs !== undefined ? <span className="text-muted-foreground">{assertion.durationMs}ms</span> : null}
+        {assertion.expected !== undefined ? <span className="text-muted-foreground">expected: <span className="font-mono">{assertion.expected}</span></span> : null}
+        {assertion.actual !== undefined ? <span className="text-muted-foreground">actual: <span className="font-mono">{assertion.actual}</span></span> : null}
+        {assertion.message ? <span className="text-muted-foreground">{assertion.message}</span> : null}
+      </div>
+      {assertion.semantic ? <SemanticCard semantic={assertion.semantic} failed={!assertion.passed} /> : null}
+    </div>
+  );
+}
+
+function AssertionsPanel({ spec }: { spec: ViewerSpec }) {
+  const total = spec.tests.reduce((acc, test) => acc + (test.assertions?.length ?? 0), 0);
+  return (
+    <div className="space-y-3" data-testid="assertions-panel">
+      {total === 0 ? (
+        <p className="text-xs text-muted-foreground">本 spec 无断言记录</p>
+      ) : (
+        spec.tests.map((test) => (
+          <div key={test.title} className="space-y-1">
+            <p className={cn('text-sm', test.status === 'passed' ? 'text-muted-foreground' : 'font-medium')}>{test.title} ({test.durationMs}ms)</p>
+            {(test.assertions ?? []).map((assertion) => (
+              <AssertionRow key={`${test.title}-${assertion.channel}-${assertion.assertion}-${assertion.passed}-${assertion.actual ?? ''}`} assertion={assertion} />
+            ))}
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+function ReplayPanel({ spec }: { spec: ViewerSpec }) {
+  return (
+    <div className="space-y-3" data-testid="replay-panel">
+      {spec.replayUrl ? (
+        <div className="flex items-center gap-2 text-xs">
+          <Badge variant="outline">回放入口</Badge>
+          <a href={spec.replayUrl} className="font-mono text-primary underline" data-testid="replay-link">{spec.replayUrl}</a>
+        </div>
+      ) : spec.replayNote ? (
+        <p className="text-xs text-muted-foreground" data-testid="replay-note">{spec.replayNote}</p>
+      ) : null}
+      {spec.replay ? (
+        <>
+          <div className="flex items-center gap-2 text-xs flex-wrap">
+            <Badge variant={spec.replay.steps > 0 ? 'secondary' : 'outline'}>steps: {spec.replay.steps}</Badge>
+            {spec.replay.bundle ? (
+              <span className="text-muted-foreground">bundle：keyframes {spec.replay.bundle.keyframes} · cdpFrames {spec.replay.bundle.cdpFrames} · degraded {spec.replay.bundle.degraded}</span>
+            ) : null}
+            {spec.replay.truncated ? <Badge variant="outline">已截断（steps ≤50 / divergences ≤20）</Badge> : null}
+            {spec.replay.error ? <span className="text-destructive">{spec.replay.error}</span> : null}
+          </div>
+          {spec.replay.divergences.length > 0 ? (
+            <Table data-testid="replay-divergences">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>步</TableHead>
+                  <TableHead>路径</TableHead>
+                  <TableHead>期望</TableHead>
+                  <TableHead>实际</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {spec.replay.divergences.map((divergence) => (
+                  <TableRow key={`${divergence.step}-${divergence.path}-${divergence.expected ?? ''}-${divergence.actual ?? ''}`} className="bg-destructive/5">
+                    <TableCell className="font-mono text-xs">{divergence.step}</TableCell>
+                    <TableCell className="font-mono text-xs">{divergence.path}</TableCell>
+                    <TableCell className="font-mono text-xs">{divergence.expected ?? '-'}</TableCell>
+                    <TableCell className="font-mono text-xs">{divergence.actual ?? '-'}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+            <p className="text-xs text-muted-foreground">回放未产生分歧点（薄/空会话如实呈报）</p>
+          )}
+        </>
+      ) : (
+        <p className="text-xs text-muted-foreground">本 spec 无回放证据（仅失败/超时 spec 采集）</p>
+      )}
+    </div>
+  );
+}
+
 function NetworkPanel({ spec }: { spec: ViewerSpec }) {
+  // TR6 lane upgrade: group by method + status, lanes ordered by first-seen
+  // (stable) index; consumes the TR2 responseReceived data unchanged.
+  const lanes: Array<{ key: string; method: string; status: number; entries: Array<{ entry: ViewerNetworkEntry; index: number }> }> = [];
+  const laneByKey = new Map<string, { key: string; method: string; status: number; entries: Array<{ entry: ViewerNetworkEntry; index: number }> }>();
+  spec.network.forEach((entry, index) => {
+    const key = `${entry.method} ${entry.status}`;
+    let lane = laneByKey.get(key);
+    if (!lane) {
+      lane = { key, method: entry.method, status: entry.status, entries: [] };
+      laneByKey.set(key, lane);
+      lanes.push(lane);
+    }
+    lane.entries.push({ entry, index });
+  });
   return (
     <div data-testid="network-panel">
       {spec.networkTruncated ? <Badge variant="outline" className="mb-2">条目已截断（超出内联上限）</Badge> : null}
       {spec.network.length === 0 ? (
         <p className="text-xs text-muted-foreground">无 network 记录</p>
       ) : (
-        <ScrollArea className="max-h-72 rounded border">
-          <pre className="p-2 text-xs font-mono whitespace-pre-wrap">{spec.network.map((entry) => `${entry.method} ${entry.status} ${entry.url}`).join('\n')}</pre>
-        </ScrollArea>
+        <div className="space-y-2">
+          {lanes.map((lane) => (
+            <div key={lane.key} className="rounded border p-2" data-testid="network-lane" data-lane={lane.key}>
+              <div className="mb-1 flex items-center gap-2">
+                <Badge variant="outline">{lane.method}</Badge>
+                <Badge variant={statusBadgeVariant(lane.status)}>{lane.status}</Badge>
+                <span className="text-xs text-muted-foreground">{lane.entries.length} 条</span>
+              </div>
+              <ScrollArea className="max-h-40 rounded">
+                <pre className="p-2 text-xs font-mono whitespace-pre-wrap">{lane.entries.map(({ entry }) => `${entry.method} ${entry.status} ${entry.url}`).join('\n')}</pre>
+              </ScrollArea>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -179,12 +351,16 @@ function SpecDetail({ spec }: { spec: ViewerSpec }) {
       <Tabs defaultValue="error">
         <TabsList>
           <TabsTrigger value="error">错误</TabsTrigger>
+          <TabsTrigger value="assertions">断言</TabsTrigger>
+          <TabsTrigger value="replay">回放</TabsTrigger>
           <TabsTrigger value="console">Console</TabsTrigger>
           <TabsTrigger value="network">Network</TabsTrigger>
           <TabsTrigger value="screenshot">截图</TabsTrigger>
           <TabsTrigger value="commands">命令树</TabsTrigger>
         </TabsList>
         <TabsContent value="error"><ErrorDetail spec={spec} /></TabsContent>
+        <TabsContent value="assertions"><AssertionsPanel spec={spec} /></TabsContent>
+        <TabsContent value="replay"><ReplayPanel spec={spec} /></TabsContent>
         <TabsContent value="console"><ConsolePanel spec={spec} /></TabsContent>
         <TabsContent value="network"><NetworkPanel spec={spec} /></TabsContent>
         <TabsContent value="screenshot"><ArtifactPanel spec={spec} /></TabsContent>

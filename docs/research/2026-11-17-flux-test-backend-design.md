@@ -1012,3 +1012,35 @@ type ReporterOutput = { stdout?: string; files?: Array<{ path: string; content: 
   - `computeTrend(runs, window = 20, topLimit = 10)`：产出 chronological `series`（各 run `durationMs`/pass/fail）、`avg/min/maxDurationMs`、前后半窗均值变化率 `deltaRatio` 与方向 `direction`（±10% 阈值：`>= +0.1` → `'up'`、`<= -0.1` → `'down'`、其余 `'flat'`）、以及按失败次数降序的 `failureTop`。
   - Viewer History tab：仅在 `report.history?.trend` 存在时以 `@nop-chaos/ui` `Tabs` 渲染「用例 / 历史」双页签，历史页以纯 CSS 条形宽度 + 等宽文本呈现时长序列与失败 Top / Flake 表（不引入图表库，零裸控件，通过 ui-consistency 门禁与 jsdom `hydrateRoot` 零 mismatch 断言）。
   - Console DiagnosticsPage 新增 `FlakeTrendPanel`（复用 `/api/flakes` 同源数据，全量 `@nop-chaos/ui` 组件）。
+
+## 9.x TR6 增补节：语义报告面（2026-11-29）
+
+> 落点：plan `docs/plans/2026-11-28-tr6-semantic-reporting-plan.md`。实现载体：`flux-test-driver/src/{expect,types,kernel}.ts`（semantic attachment 产出）、`flux-test-server/src/{runner,spec-replay,console-server,console/{app,history}}.ts(x)`、`reporters/{html,viewer/{types,app}}.ts(x)`（报告面）。
+
+### 9.27 语义 attachment（assert.result 通道扩展）
+
+- driver 侧 `AssertSemantic`（`types.ts`）：`{ cid?, why?, scopePath? }`，挂在 `AssertCheck.semantic?`；`whyCheck` 在拿到完整 `WhyReportView` 处就地捕获摘要（verdict/confidence/parts/evidence/screenshotTag），`cidExpectation`/`scopeExpectation` 分别挂 `cid`/`scopePath`。判定失败不抛错与既有上报语义零变化；非语义断言（普通 expect/expectWeb）不携带该字段（旧事件字节兼容）。
+- **截断上限（Decision 终值）**：`why.parts` / `why.evidence` 各 ≤ `WHY_SEMANTIC_LIST_CAP = 20`，超限落 `truncated: true`（沿 TR2 标记语义）。`kernel.ts` `toAssertResultPayload` 将 `semantic` 作为结构化对象透传（不走 String 摘要，channel/assertion 等既有字段摘要语义不变）。
+- runner 侧 `AssertionRecord` 透传 `semantic?` → `TestRecord.assertions` → results.json → viewer `ViewerAssertion.semantic`；归因机制（spec 窗口切片）零改动。
+
+### 9.28 查看器语义证据卡（「为什么失败」面）
+
+- viewer 断言面由计数升级为断言行列表（channel Badge + pass/fail + expected/actual/时长）；语义断言行展开 `SemanticCard`（`data-testid="semantic-card"`）：verdict Badge（失败高亮 destructive）、confidence/screenshotTag/truncated Badge、parts 表（`semantic-parts`）、evidence 列表（`semantic-evidence`）、cid/scopePath 等摘要源。Cypress/Playwright 黑盒架构无法提供此面（超越项登记口径）。
+- `buildSpecView` 内联通道携带 semantic 与 replay 面（沿 TR4 内联上限，超限 `consoleTruncated`/`networkTruncated` 标记既有语义）。
+
+### 9.29 失败 spec 回放证据（DevSession 臂/停流）
+
+- **因果链**：spec setup 期（page 就绪、driver 注入后、spec body 前）`page.evaluate(armSpecRecording)` 调 `__NOP_DEBUGGER_API__.startRecording()` 臂录制（无内核/录制面的页返回 false 如实不臂）；成功 spec 结束前 `stopRecording` 停流零采集；失败/超时 spec 在 runSingleSpec finally（page 存活窗口，sessionId 捕获同点）`stopRecording()` → session 交接 → `collectDiagnosticBundle`（仅计数 keyframes/cdpFrames/degraded，不携 base64）+ `replaySession`（steps + divergences[{step,path,expected,actual}]）。
+- **截断上限（Decision 终值）**：steps ≤ `REPLAY_STEPS_CAP = 50`、divergences ≤ `REPLAY_DIVERGENCES_CAP = 20`，超限 `truncated: true`；薄/空会话如实呈报（steps=0/divergences 空，不虚构、不标 error）。
+- 采集逻辑抽 `spec-replay.ts` helper 模块（表达式合同 + `summarizeReplay` 纯函数 + `parseRunHash`），runner.ts 不新增 oversized 命中。内核未附着的页 try/catch 降级为 sessionId-only（与 TR2 现行为一致）。
+
+### 9.30 replayUrl：console 诊断锚方案
+
+- `replayUrl = <consoleBaseUrl>/__flux_test__#/runs/<runId>`，`consoleBaseUrl` 由 console-server 注入 RunnerOptions（CLI 直跑无 console 时缺席，报告 viewer 渲染诚实注记「replayUrl 缺席：本次运行无 console 服务承载」）。M5 原生 replayer URL scheme 全仓未定稿——本轨以 console 锚填充预留字段，scheme 定稿后切换归 Deferred（留切换接口）。
+- console 新增 `#/runs/<runId>` hash 路由（`parseRunHash` 协议：`#/runs/` 前缀 + 非空 runId，decodeURIComponent；其余 hash 返回 null）：冷启动与 hashchange 均引导（切 diagnostics tab + 打开 run detail）；`history.tsx` DiagnosticsPage 接 `initialRunId` 冷启动锚（既有占位链接即真通）。
+- viewer 详情区渲染分歧表（步/路径/期望/实际，`replay-divergences`）+ 回放入口链接（`replay-link`）/ 诚实注记（`replay-note`）。
+
+### 9.31 请求泳道（viewer Network 面升级）
+
+- 纯消费 TR2 既有 `Network.responseReceived` 捕获数据（不新增采集）：按 `method + status` 分组泳道（`network-lane`，首现序稳定排序），方法 Badge + 状态码 Badge（2xx secondary / 3xx/4xx outline / 5xx destructive）+ 条目数 + URL 列表。
+- 拦截帧泳道 declared out-of-scope（TR7 矩阵预登记）：测试后端 intercept 未交付（M6 属 nop-debugger 全栈网关且未与真实 Java 网关联调），roadmap 为条件子句口径。

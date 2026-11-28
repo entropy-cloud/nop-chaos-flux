@@ -105,6 +105,8 @@ export function toAssertResultPayload(check: AssertCheck): AssertResultPayload {
   if (check.actual !== undefined) payload.actual = summarize(check.actual);
   if (check.durationMs !== undefined) payload.durationMs = check.durationMs;
   if (check.because !== undefined) payload.message = check.because;
+  // TR6: structured semantic evidence crosses the channel verbatim (no String summary)
+  if (check.semantic !== undefined) payload.semantic = check.semantic;
   return payload;
 }
 

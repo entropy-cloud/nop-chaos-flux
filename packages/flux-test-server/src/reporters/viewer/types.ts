@@ -1,4 +1,5 @@
 import type { FlakeStat, TrendSummary } from '../../flake-stats.js';
+import type { WhySemanticView } from '../../semantic.js';
 
 /**
  * Viewer report data model (TR4 + TR5 history/flake backfill): the JSON embedded as
@@ -10,6 +11,14 @@ import type { FlakeStat, TrendSummary } from '../../flake-stats.js';
 
 export type ViewerStatus = 'passed' | 'failed' | 'timeout' | 'expected-failure';
 
+
+/** TR6 structured kernel evidence (mirror of the driver AssertSemantic attachment). */
+export interface ViewerSemantic {
+  cid?: string | number;
+  why?: WhySemanticView;
+  scopePath?: string;
+}
+
 export interface ViewerAssertion {
   channel: 'expect' | 'expectWeb';
   assertion: string;
@@ -18,6 +27,7 @@ export interface ViewerAssertion {
   actual?: string;
   durationMs?: number;
   message?: string;
+  semantic?: ViewerSemantic;
 }
 
 export interface ViewerCommand {
@@ -51,6 +61,15 @@ export interface ViewerNetworkEntry {
   mime: string;
 }
 
+/** TR6 failed-spec replay evidence (steps/divergences with caps applied runner-side). */
+interface ViewerReplay {
+  steps: number;
+  divergences: Array<{ step: number; path: string; expected?: string; actual?: string }>;
+  bundle?: { keyframes: number; cdpFrames: number; degraded: number };
+  truncated?: boolean;
+  error?: string;
+}
+
 export interface ViewerSpec {
   spec: string;
   status: ViewerStatus;
@@ -68,6 +87,12 @@ export interface ViewerSpec {
   consoleTruncated?: boolean;
   network: ViewerNetworkEntry[];
   networkTruncated?: boolean;
+  /** TR6 console diagnostic anchor (`<consoleBase>/__flux_test__#/runs/<runId>`). */
+  replayUrl?: string;
+  /** TR6 failed-spec replay evidence (steps/divergences/bundle counts). */
+  replay?: ViewerReplay;
+  /** TR6 honest annotation when a failed spec has no replayUrl (no console serving the run). */
+  replayNote?: string;
   /** Artifact file names referenced by the summary but absent on disk at report time. */
   missingArtifacts: string[];
 }

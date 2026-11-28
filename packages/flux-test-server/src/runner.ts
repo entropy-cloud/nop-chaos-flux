@@ -15,14 +15,20 @@ import {
   type UnattributedException,
 } from './artifacts.js';
 import type { CdpClient } from './cdp-client.js';
+import { armSpecRecording, captureSpecReplay, stopSpecRecording, type SpecReplayView } from './spec-replay.js';
+import type { AssertionSemantic } from './semantic.js';
 
 export interface SpecDiagnostics {
   /** M5 DevSession: in-page kernel sessionId (window.__NOP_DEBUGGER_API__). */
   sessionId?: string;
-  /** Deferred (M5 replay link; reopen = Console exposing a stable replayer URL): the M5
-   * replay entry is the debugger panel; reserved until it exposes one. */
+  /** TR6: flux-test console diagnostic anchor (`<consoleBase>/__flux_test__#/runs/<runId>`).
+   * Absent when no console service is serving the run (CLI direct run). */
   replayUrl?: string;
+  /** TR6: failed-spec replay evidence (steps/divergences/bundle counts) collected
+   * in the page-alive window via stopRecording → collectDiagnosticBundle + replaySession. */
+  replay?: SpecReplayView;
 }
+
 
 /** Assertion-level record (TR1 four-level model: run → spec → test → assertion). */
 interface AssertionRecord {
@@ -33,6 +39,7 @@ interface AssertionRecord {
   actual?: string;
   durationMs?: number;
   message?: string;
+  semantic?: AssertionSemantic;
 }
 
 /** Nested command-log node; `children` keep the kernel parentEventId tree unflattened. */
@@ -90,6 +97,10 @@ export interface RunnerOptions {
   artifactsDir?: string;
   /** History runs dir (default _tmp/flux-runs); the run dir is created here up front. */
   runsDir?: string;
+  /** TR6: base URL of a serving flux-test console; failure specs get
+   * `replayUrl = <consoleBaseUrl>/__flux_test__#/runs/<runId>`. Absent (CLI direct
+   * run without a console) → replayUrl stays undefined and the viewer annotates it. */
+  consoleBaseUrl?: string;
   /** Test hooks: inject browser/gateway instead of launching real ones; skips base-URL canary. */
   overrides?: { browser?: BrowserHandle; gateway?: TestGateway; gatewayPort?: number; skipHttpReady?: boolean };
 }
@@ -155,6 +166,8 @@ function toAssertionRecord(payload: unknown): AssertionRecord | null {
   if (raw.actual !== undefined && raw.actual !== null) record.actual = summarizeAssert(raw.actual);
   if (typeof raw.durationMs === 'number') record.durationMs = raw.durationMs;
   if (typeof raw.message === 'string') record.message = raw.message;
+  // TR6: structured semantic passthrough — absent on legacy frames (byte-compatible)
+  if (raw.semantic && typeof raw.semantic === 'object') record.semantic = raw.semantic as AssertionSemantic;
   return record;
 }
 
@@ -424,6 +437,8 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           video,
           unattributed,
           cdp: cdpReady ? cdp : undefined,
+          ...(options.consoleBaseUrl ? { consoleBaseUrl: options.consoleBaseUrl } : {}),
+          runId: run.runId,
         });
         result = { spec: name, status: expectFail ? 'failed' : 'passed', durationMs: Date.now() - started, diagnostics: diagnosticsRef.current };
         if (expectFail) {
@@ -490,6 +505,8 @@ interface SingleSpecOptions {
   video: boolean;
   unattributed: UnattributedException[];
   cdp?: CdpClient;
+  consoleBaseUrl?: string;
+  runId?: string;
 }
 
 async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
@@ -500,11 +517,19 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     ? wireSpecCapture(options.cdp, page.sessionId, options.capture, { screenshot: options.screenshotMode, video: options.video, unattributed: options.unattributed })
     : null;
   let succeeded = false;
+  let armed = false;
 
   try {
     await page.evaluate(`window.__FLUX_TEST_GATEWAY_PORT__ = ${gatewayPort}; window.__FLUX_TEST_TARGET_ID__ = ${JSON.stringify(page.targetId)}; true`);
     if (options.driverCode) {
       await page.evaluate(`(async function () {\n${options.driverCode}\n;await flux_test_driver.installFt({ gateway: true, waitForKernelMs: 15_000 });\n})()`, 30_000);
+    }
+    // TR6 recording arm: page-ready window, before the spec body. Best-effort —
+    // pages without an attached kernel (or without the recorder face) stay unarmed.
+    try {
+      armed = await page.evaluate(armSpecRecording(), 2_000) === true;
+    } catch {
+      armed = false;
     }
     const bundled = await bundleSpec(options.specPath);
     // spec window opens right before the spec body runs
@@ -524,7 +549,24 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     if (options.diagnosticsRef) {
       try {
         const sessionId = await page.evaluate('window.__NOP_DEBUGGER_API__ && window.__NOP_DEBUGGER_API__.sessionId || ""', 2_000);
-        if (sessionId) options.diagnosticsRef.current = { sessionId: String(sessionId) };
+        // TR6: armed recording is always stopped in the page-alive window —
+        // success path stops with zero collection; failure/timeout additionally
+        // collects the diagnostic bundle and replays the session for divergences.
+        let replay: SpecReplayView | undefined;
+        if (armed) {
+          if (succeeded) {
+            await stopSpecRecording(page);
+          } else {
+            replay = (await captureSpecReplay(page)) ?? undefined;
+          }
+        }
+        const diagnostics: SpecDiagnostics = {};
+        if (sessionId) diagnostics.sessionId = String(sessionId);
+        if (replay) diagnostics.replay = replay;
+        if (!succeeded && options.consoleBaseUrl && options.runId) {
+          diagnostics.replayUrl = `${options.consoleBaseUrl}/__flux_test__#/runs/${options.runId}`;
+        }
+        if (Object.keys(diagnostics).length > 0) options.diagnosticsRef.current = diagnostics;
       } catch {
         // page already gone (crash/timeout) — diagnostics stay undefined
       }

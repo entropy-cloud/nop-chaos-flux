@@ -28,6 +28,29 @@ export interface WhyReportView {
   screenshotTag?: string;
 }
 
+/** List cap per why-report section in the semantic attachment (plan TR6 Decision). */
+export const WHY_SEMANTIC_LIST_CAP = 20;
+
+/** Truncated WhyReportView summary carried inside a semantic attachment. */
+export interface WhySemanticView {
+  verdict: string;
+  confidence: string;
+  parts: Array<{ category: string; verdict: string }>;
+  evidence: Array<{ type: string; target: string; label: string }>;
+  screenshotTag?: string;
+  /** Set when parts/evidence were capped at WHY_SEMANTIC_LIST_CAP. */
+  truncated?: boolean;
+}
+
+/** TR6 structured evidence attached to a semantic assertion (expect.cid/why/scope). */
+export interface AssertSemantic {
+  /** Inspected component id (cid as passed to ft.expect.cid). */
+  cid?: string | number;
+  why?: WhySemanticView;
+  /** Dotted scope path asserted by ft.expect.scope. */
+  scopePath?: string;
+}
+
 export interface InspectResultView {
   cid: number;
   mounted: boolean;
@@ -59,6 +82,8 @@ export interface AssertCheck {
   durationMs?: number;
   /** Reporting channel stamped by the call site: `ft.expect.*` vs `ft.expectWeb`. */
   channel?: 'expect' | 'expectWeb';
+  /** TR6 structured kernel evidence (absent on non-semantic checks — byte-compatible). */
+  semantic?: AssertSemantic;
 }
 
 /** Wire payload of the `assert.result` gateway event (TR1 contract). */
@@ -72,6 +97,8 @@ export interface AssertResultPayload {
   durationMs?: number;
   /** Failure reason (AssertCheck.because). */
   message?: string;
+  /** TR6 structured kernel evidence — passed through verbatim, not String()-summarized. */
+  semantic?: AssertSemantic;
 }
 
 export interface WaitForPredicate {

@@ -51,9 +51,11 @@ async function startMockBrowser(handlerOptions: HandlerOptions = {}): Promise<Mo
       socket.send(JSON.stringify({ id: msg.id, result: { exceptionDetails: { text: 'Uncaught Error: boom', exception: { description: 'Error: boom-marker thrown' } } } }));
       return;
     }
-    if (msg.method === 'Runtime.evaluate' && expression.includes('__NOP_DEBUGGER_API__')) {
-      // the diagnostics probe runs after the window closed but before page.close:
-      // events landing here exercise the closed-window tail attribution
+    if (msg.method === 'Runtime.evaluate' && expression.includes('sessionId')) {
+      // the diagnostics sessionId probe runs after the window closed but before
+      // page.close: events landing here exercise the closed-window tail
+      // attribution (matched on `sessionId` so TR6 arm/stop/replay evaluates
+      // — which also reference __NOP_DEBUGGER_API__ — do not trigger the tail)
       handlerOptions.injectTail?.();
       socket.send(JSON.stringify({ id: msg.id, result: { result: { value: '' } } }));
       return;

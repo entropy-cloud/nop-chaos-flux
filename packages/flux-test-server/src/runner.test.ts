@@ -68,6 +68,71 @@ function fakeBrowser(script: FakePageScript): BrowserHandle {
   return handle;
 }
 
+interface KernelFakeOptions {
+  /** Page carries the recorder face (startRecording/stopRecording/...). */
+  recorder: boolean;
+  sessionId?: string;
+  steps?: number;
+  divergences?: unknown[];
+  bundle?: { keyframes?: number; cdpFrames?: number; degraded?: number };
+  specError?: string;
+  delayMs?: number;
+}
+
+/** TR6 fake: an in-page kernel face whose evaluate surface dispatches on the expression the runner injects. */
+function kernelFakeBrowser(options: KernelFakeOptions): { handle: BrowserHandle; evaluateCalls: string[] } {
+  const evaluateCalls: string[] = [];
+  const handle: BrowserHandle = {
+    wsEndpoint: 'ws://mock',
+    client: {} as BrowserHandle['client'],
+    newPage: async () => {
+      const page: PageHandle = {
+        targetId: `t-${evaluateCalls.length + 1}`,
+        sessionId: 's-1',
+        evaluate: async <T,>(expression: string): Promise<T> => {
+          evaluateCalls.push(expression);
+          if (expression.includes('installFt')) return { attached: true } as T;
+          if (expression.includes('__FLUX_TEST_GATEWAY_PORT__')) return true as T;
+          if (expression.includes('startRecording')) return (options.recorder ? true : false) as T;
+          if (expression.includes('collectDiagnosticBundle')) {
+            if (!options.recorder) return { replay: null } as T;
+            return {
+              replay: {
+                steps: options.steps ?? 3,
+                divergences: options.divergences ?? [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }],
+                bundle: options.bundle ?? { keyframes: 2, cdpFrames: 0, degraded: 0 },
+              },
+            } as T;
+          }
+          if (expression.includes('stopRecording') && expression.includes('stopped')) return { stopped: true } as T;
+          if (expression.includes('.sessionId')) return (options.sessionId ?? (options.recorder ? 'sess-1' : '')) as T;
+          // spec body evaluate
+          if (options.delayMs) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
+          if (options.specError) throw new Error(options.specError);
+          return 'done' as T;
+        },
+        navigate: async () => {},
+        screenshot: async () => Buffer.from('png'),
+        setViewport: async () => {},
+        mouseDown: async () => {},
+        mouseUp: async () => {},
+        mouseWheel: async () => {},
+        keyPress: async () => {},
+        mouseMove: async () => {},
+        mouseClick: async () => {},
+        enableTouch: async () => {},
+        touchStart: async () => {},
+        touchMove: async () => {},
+        touchEnd: async () => {},
+        close: async () => {},
+      };
+      return page;
+    },
+    close: async () => {},
+  };
+  return { handle, evaluateCalls };
+}
+
 describe('runSpecs', () => {
   it('marks passing specs and aggregates exit code 0', async () => {
     const spec = writeTempSpec('ok.flux-spec.ts', 'export default async () => {}');
@@ -453,5 +518,97 @@ describe('runSpecs four-level report aggregation (TR1)', () => {
     } finally {
       rmSync(runsDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('runSpecs failed-spec replay capture (TR6)', () => {
+  it('attaches replay evidence to a failing spec when the recorder face exists', async () => {
+    const spec = writeTempSpec('replay-fail.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
+    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom', steps: 3, divergences: [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }] });
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      consoleBaseUrl: 'http://127.0.0.1:45100',
+      overrides: { browser: fake.handle, skipHttpReady: true },
+    });
+    const result = summary.results[0]!;
+    expect(result.status).toBe('failed');
+    // evidence chain: session handed off → replaySession divergences land in diagnostics
+    expect(result.diagnostics?.sessionId).toBe('sess-1');
+    expect(result.diagnostics?.replay).toMatchObject({
+      steps: 3,
+      divergences: [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }],
+      bundle: { keyframes: 2, cdpFrames: 0, degraded: 0 },
+    });
+    expect(result.diagnostics?.replayUrl).toBe(`http://127.0.0.1:45100/__flux_test__#/runs/${summary.runId}`);
+    // arm happened before the spec body, stop+collect ran while the page was alive
+    const calls = fake.evaluateCalls.join('\n');
+    expect(calls.indexOf('startRecording')).toBeLessThan(calls.indexOf('installFt') === -1 ? calls.length : calls.indexOf('flux_test_driver'));
+    expect(calls).toContain('collectDiagnosticBundle');
+    expect(calls).toContain('replaySession');
+  });
+
+  it('success-path spec stops the armed recording with zero collection overhead', async () => {
+    const spec = writeTempSpec('replay-pass.flux-spec.ts', 'export default async () => {}');
+    const fake = kernelFakeBrowser({ recorder: true });
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      consoleBaseUrl: 'http://127.0.0.1:45100',
+      overrides: { browser: fake.handle, skipHttpReady: true },
+    });
+    const result = summary.results[0]!;
+    expect(result.status).toBe('passed');
+    expect(result.diagnostics?.replay).toBeUndefined();
+    expect(result.diagnostics?.replayUrl).toBeUndefined();
+    const calls = fake.evaluateCalls.join('\n');
+    expect(calls).toContain('stopRecording');
+    expect(calls).not.toContain('collectDiagnosticBundle');
+    expect(calls).not.toContain('replaySession');
+  });
+
+  it('degrades to sessionId-only when the page has no kernel/recorder face', async () => {
+    const spec = writeTempSpec('replay-noface.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
+    const fake = kernelFakeBrowser({ recorder: false, specError: 'boom', sessionId: '' });
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      consoleBaseUrl: 'http://127.0.0.1:45100',
+      overrides: { browser: fake.handle, skipHttpReady: true },
+    });
+    const result = summary.results[0]!;
+    expect(result.status).toBe('failed');
+    expect(result.diagnostics?.replay).toBeUndefined();
+    expect(result.diagnostics?.sessionId).toBeUndefined();
+    // no console service → replayUrl honestly absent (CLI direct-run degradation)
+  });
+
+  it('omits replayUrl when no consoleBaseUrl is configured (CLI direct run)', async () => {
+    const spec = writeTempSpec('replay-noconsole.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
+    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom' });
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      overrides: { browser: fake.handle, skipHttpReady: true },
+    });
+    const result = summary.results[0]!;
+    expect(result.status).toBe('failed');
+    expect(result.diagnostics?.replay).toBeDefined();
+    expect(result.diagnostics?.replayUrl).toBeUndefined();
+  });
+
+  it('reports a thin session honestly (steps=0, empty divergences, no fabricated error)', async () => {
+    const spec = writeTempSpec('replay-thin.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
+    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom', steps: 0, divergences: [], bundle: { keyframes: 0, cdpFrames: 0, degraded: 0 } });
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      consoleBaseUrl: 'http://127.0.0.1:45100',
+      overrides: { browser: fake.handle, skipHttpReady: true },
+    });
+    const result = summary.results[0]!;
+    expect(result.diagnostics?.replay).toEqual({ steps: 0, divergences: [] });
+    expect(result.diagnostics?.replay?.error).toBeUndefined();
+    expect(result.diagnostics?.replay?.bundle).toBeUndefined();
   });
 });

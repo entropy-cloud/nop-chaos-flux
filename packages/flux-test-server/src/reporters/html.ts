@@ -69,6 +69,7 @@ function toViewerTest(test: TestRecord): ViewerTest {
         ...(assertion.actual !== undefined ? { actual: assertion.actual } : {}),
         ...(assertion.durationMs !== undefined ? { durationMs: assertion.durationMs } : {}),
         ...(assertion.message !== undefined ? { message: assertion.message } : {}),
+        ...(assertion.semantic !== undefined ? { semantic: assertion.semantic } : {}),
       }),
     ),
     commands: (test.commands ?? []).map(function toNode(node): ViewerCommand {
@@ -152,6 +153,11 @@ function toViewerSpec(
     ...(panelConsole && (panelConsole.truncated || (panelConsole.entries?.length ?? 0) > INLINE_CONSOLE_CAP) ? { consoleTruncated: true } : {}),
     network: networkEntries,
     ...(panelNetwork && (panelNetwork.truncated || (panelNetwork.entries?.length ?? 0) > INLINE_NETWORK_CAP) ? { networkTruncated: true } : {}),
+    ...(result.diagnostics?.replayUrl ? { replayUrl: result.diagnostics.replayUrl } : {}),
+    ...(result.diagnostics?.replay ? { replay: result.diagnostics.replay } : {}),
+    ...(!result.diagnostics?.replayUrl && (result.status === 'failed' || result.status === 'timeout')
+      ? { replayNote: 'replayUrl 缺席：本次运行无 console 服务承载（CLI 直跑），回放入口未生成' }
+      : {}),
     missingArtifacts,
   };
 }

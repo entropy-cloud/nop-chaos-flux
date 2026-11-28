@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
 import { DiagnosticsPage } from './history.js';
 import { RunErrorDetail } from './run-result.js';
+import { parseRunHash } from '../spec-replay.js';
 
 interface SpecEntry {
   spec: string;
@@ -38,6 +39,7 @@ export function ConsoleApp(): React.ReactElement {
   const [watching, setWatching] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [tab, setTab] = useState<'runner' | 'diagnostics'>('runner');
+  const [diagnosticRunId, setDiagnosticRunId] = useState<string | undefined>(undefined);
   const nextIdRef = useRef(1);
   const logsRef = useRef<KernelLogEntry[]>([]);
   useEffect(() => {
@@ -48,6 +50,21 @@ export function ConsoleApp(): React.ReactElement {
     void fetch('/__flux_test__/api/specs')
       .then((res) => res.json() as Promise<{ specs: string[] }>)
       .then((data) => setSpecs(data.specs.map((spec) => ({ spec }))));
+  }, []);
+
+  // TR6 hash routing: `#/runs/<runId>` opens the run detail on cold start and
+  // on later hashchange (the anchor carried in failure reports' replayUrl).
+  useEffect(() => {
+    const applyHash = (): void => {
+      const runId = parseRunHash(window.location.hash);
+      if (runId) {
+        setTab('diagnostics');
+        setDiagnosticRunId(runId);
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
   }, []);
 
   useEffect(() => {
@@ -141,7 +158,7 @@ export function ConsoleApp(): React.ReactElement {
           <Button size="sm" variant={tab === 'runner' ? 'default' : 'outline'} onClick={() => setTab('runner')}>Runner</Button>
           <Button size="sm" variant={tab === 'diagnostics' ? 'default' : 'outline'} onClick={() => setTab('diagnostics')}>诊断</Button>
         </div>
-        {tab === 'diagnostics' ? <DiagnosticsPage /> : null}
+        {tab === 'diagnostics' ? <DiagnosticsPage initialRunId={diagnosticRunId} /> : null}
         <section style={{ minHeight: 120, display: tab === 'runner' ? undefined : 'none' }}>
           <h2 style={{ fontSize: 13, margin: '0 0 6px' }}>Results</h2>
           {results.length === 0 ? (

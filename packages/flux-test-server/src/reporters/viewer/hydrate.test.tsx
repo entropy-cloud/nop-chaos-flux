@@ -157,4 +157,127 @@ describe('viewer hydration (TR4 Phase 2, real-DOM assertions)', () => {
     expect(historyTrigger!.textContent).toContain('历史');
     errorSpy.mockRestore();
   });
+  it('renders TR6 semantic evidence card, replay divergences, replay link, and network lanes on a failed spec', async () => {
+    const tr6Report = reportWith([
+      specWith({
+        spec: 'semantic-fail.flux-spec.ts',
+        status: 'failed',
+        durationMs: 55,
+        error: { message: 'why-verdict mismatch' },
+        tests: [
+          {
+            title: 'semantic case',
+            status: 'failed',
+            durationMs: 40,
+            assertions: [
+              {
+                channel: 'expect',
+                assertion: 'why',
+                passed: false,
+                expected: 'pass',
+                actual: 'fail',
+                semantic: {
+                  cid: 'form-submit-btn',
+                  why: {
+                    verdict: 'fail',
+                    confidence: 'high',
+                    parts: [
+                      { category: 'props', verdict: 'fail' },
+                      { category: 'data', verdict: 'pass' },
+                    ],
+                    evidence: [{ type: 'prop', target: 'disabled', label: 'disabled=true' }],
+                    screenshotTag: 'after-click',
+                  },
+                },
+              },
+              { channel: 'expectWeb', assertion: 'toBeVisible', passed: true, expected: 'visible' },
+            ],
+            commands: [],
+          },
+        ],
+        network: [
+          { method: 'GET', url: 'http://x/api/a', status: 200, mime: 'application/json' },
+          { method: 'GET', url: 'http://x/api/b', status: 200, mime: 'application/json' },
+          { method: 'POST', url: 'http://x/api/save', status: 500, mime: 'application/json' },
+        ],
+        replayUrl: 'http://127.0.0.1:45100/__flux_test__#/runs/run-1',
+        replay: {
+          steps: 6,
+          divergences: [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }],
+          bundle: { keyframes: 3, cdpFrames: 0, degraded: 1 },
+        },
+      }),
+    ]);
+
+    const container = document.createElement('div');
+    container.innerHTML = renderViewerMarkup(tr6Report);
+    act(() => {
+      hydrateRoot(container, <ReportViewerApp report={tr6Report} />);
+    });
+    // open the failed spec detail
+    await click(container.querySelector('[data-spec="semantic-fail.flux-spec.ts"]')!);
+
+    // semantic evidence card: verdict badge flips destructive on failure (the
+    // "why did it fail" surface a black-box Cypress/Playwright report lacks)
+    const card = container.querySelector('[data-testid="semantic-card"]');
+    expect(card).not.toBeNull();
+    expect(card!.textContent).toContain('cid: form-submit-btn');
+    const verdict = container.querySelector('[data-testid="semantic-verdict"]');
+    expect(verdict!.getAttribute('data-slot')).toBe('badge');
+    expect(verdict!.className).toContain('destructive');
+    expect(verdict!.textContent).toBe('fail');
+    const parts = container.querySelector('[data-testid="semantic-parts"]');
+    expect(parts!.textContent).toContain('props');
+    expect(parts!.textContent).toContain('fail');
+    const evidence = container.querySelector('[data-testid="semantic-evidence"]');
+    expect(evidence!.textContent).toContain('disabled=true');
+    // non-semantic assertion rows carry no card
+    const rows = container.querySelectorAll('[data-testid="assertion-row"]');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.getAttribute('data-passed')).toBe('false');
+    expect(rows[1]!.getAttribute('data-passed')).toBe('true');
+    expect(rows[1]!.querySelector('[data-testid="semantic-card"]')).toBeNull();
+
+    // replay panel: divergences table + console anchor link
+    const replay = container.querySelector('[data-testid="replay-panel"]');
+    expect(replay!.textContent).toContain('steps: 6');
+    const divergences = container.querySelector('[data-testid="replay-divergences"]');
+    expect(divergences!.textContent).toContain('form.total');
+    expect(divergences!.textContent).toContain('9900');
+    expect(divergences!.textContent).toContain('0');
+    const link = container.querySelector('[data-testid="replay-link"]') as HTMLAnchorElement | null;
+    expect(link!.href).toBe('http://127.0.0.1:45100/__flux_test__#/runs/run-1');
+
+    // network lanes: GET 200 lane holds two entries, POST 500 lane one
+    const lanes = container.querySelectorAll('[data-testid="network-lane"]');
+    expect(lanes).toHaveLength(2);
+    expect(lanes[0]!.getAttribute('data-lane')).toBe('GET 200');
+    expect(lanes[0]!.textContent).toContain('2 条');
+    expect(lanes[1]!.getAttribute('data-lane')).toBe('POST 500');
+    expect(lanes[1]!.textContent).toContain('http://x/api/save');
+  });
+
+  it('renders the honest replay note (no console service) and empty-divergence replay copy', async () => {
+    const tr6Report = reportWith([
+      specWith({
+        spec: 'noconsole-fail.flux-spec.ts',
+        status: 'failed',
+        durationMs: 20,
+        error: { message: 'boom' },
+        replayNote: 'replayUrl 缺席：本次运行无 console 服务承载（CLI 直跑），回放入口未生成',
+        replay: { steps: 0, divergences: [] },
+      }),
+    ]);
+    const container = document.createElement('div');
+    container.innerHTML = renderViewerMarkup(tr6Report);
+    act(() => {
+      hydrateRoot(container, <ReportViewerApp report={tr6Report} />);
+    });
+    await click(container.querySelector('[data-spec="noconsole-fail.flux-spec.ts"]')!);
+    const note = container.querySelector('[data-testid="replay-note"]');
+    expect(note!.textContent).toContain('无 console 服务承载');
+    expect(container.querySelector('[data-testid="replay-link"]')).toBeNull();
+    const replay = container.querySelector('[data-testid="replay-panel"]');
+    expect(replay!.textContent).toContain('回放未产生分歧点');
+  });
 });

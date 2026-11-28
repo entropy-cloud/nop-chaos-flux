@@ -9,6 +9,8 @@ export { getRealInput, type RealInputFn } from './real-input.js';
 export { expectNoPageErrors } from './helpers.js';
 export type {
   AssertCheck,
+  AssertSemantic,
+  WhySemanticView,
   AssertResultPayload,
   TestCasePayload,
   DebuggerApiView,

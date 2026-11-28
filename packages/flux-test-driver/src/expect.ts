@@ -1,8 +1,29 @@
 import { escapeAttr } from './escape-attr.js';
 import { monotonicNow } from './helpers.js';
-import type { AssertCheck, DebuggerApiView, EventExpectation, ExpectApi, SnapshotPathExpectation, WhyExpectation, WhyReportView } from './types.js';
+import type { AssertCheck, AssertSemantic, DebuggerApiView, EventExpectation, ExpectApi, SnapshotPathExpectation, WhyExpectation, WhyReportView, WhySemanticView } from './types.js';
+import { WHY_SEMANTIC_LIST_CAP } from './types.js';
 
 type Notify = (check: AssertCheck) => void;
+
+/** TR6: truncate a WhyReportView into the report-facing semantic summary (parts/evidence capped). */
+function summarizeWhyReport(report: WhyReportView): WhySemanticView {
+  const parts = report.parts.slice(0, WHY_SEMANTIC_LIST_CAP).map((part) => ({ category: part.category, verdict: part.verdict }));
+  const evidence = report.evidence.slice(0, WHY_SEMANTIC_LIST_CAP).map((entry) => ({ type: entry.type, target: entry.target, label: entry.label }));
+  const truncated = report.parts.length > WHY_SEMANTIC_LIST_CAP || report.evidence.length > WHY_SEMANTIC_LIST_CAP;
+  return {
+    verdict: report.verdict,
+    confidence: report.confidence,
+    parts,
+    evidence,
+    ...(report.screenshotTag !== undefined ? { screenshotTag: report.screenshotTag } : {}),
+    ...(truncated ? { truncated: true } : {}),
+  };
+}
+
+/** Build a semantic attachment, omitting the field entirely when empty (byte-compat). */
+function semanticOf(semantic: AssertSemantic): AssertSemantic | undefined {
+  return Object.keys(semantic).length > 0 ? semantic : undefined;
+}
 
 type InspectView = NonNullable<DebuggerApiView['inspectByCid']> extends (...args: never[]) => infer R ? NonNullable<R> : never;
 
@@ -25,6 +46,9 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
   };
 
   const cidExpectation = (id: string | number) => {
+    const semantic = semanticOf({ cid: id });
+    const checkCid = (result: AssertCheck, started?: number): AssertCheck =>
+      check(semantic ? { ...result, semantic } : result, started);
     const readMeta = () => requireInspect(id).metaSummary ?? {};
     const readProps = () => requireInspect(id).propsSummary ?? {};
     const renderedCheck = (expected: boolean, because?: string): AssertCheck => {
@@ -33,9 +57,9 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
       try {
         inspect = requireInspect(id);
       } catch (err) {
-        return check({ passed: false, kind: 'rendered', actual: null, expected, because: String(err) }, t0);
+        return checkCid({ passed: false, kind: 'rendered', actual: null, expected, because: String(err) }, t0);
       }
-      return check({
+      return checkCid({
         passed: inspect.mounted === expected,
         kind: 'rendered',
         actual: inspect.mounted,
@@ -48,7 +72,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
         const t0 = monotonicNow();
         const actual = readMeta();
         const mismatches = Object.entries(expected).filter(([key, value]) => actual[key] !== value);
-        return check({
+        return checkCid({
           passed: mismatches.length === 0,
           kind: 'meta',
           actual,
@@ -59,7 +83,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
       async prop(name: string, expected: unknown) {
         const t0 = monotonicNow();
         const actual = (readProps() as Record<string, unknown>)[name];
-        return check({
+        return checkCid({
           passed: actual === expected,
           kind: 'prop',
           actual,
@@ -75,9 +99,9 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
           const meta = requireInspect(id).metaSummary ?? {};
           actual = (meta as Record<string, unknown>).visible ?? requireInspect(id).mounted;
         } catch (err) {
-          return check({ passed: false, kind: 'visible', actual: null, expected: true, because: String(err) }, t0);
+          return checkCid({ passed: false, kind: 'visible', actual: null, expected: true, because: String(err) }, t0);
         }
-        return check({
+        return checkCid({
           passed: actual === true,
           kind: 'visible',
           actual,
@@ -95,7 +119,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
         } catch {
           actual = false;
         }
-        return check({
+        return checkCid({
           passed: actual === false,
           kind: 'visible',
           actual,
@@ -129,15 +153,18 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
       let actual: unknown = null;
       let passed = false;
       let note = because;
+      let semantic: AssertSemantic | undefined;
       try {
-        const outcome = evaluate(await readWhy());
+        const report = await readWhy();
+        semantic = semanticOf({ why: summarizeWhyReport(report) });
+        const outcome = evaluate(report);
         actual = outcome.actual;
         passed = outcome.passed;
         if (!passed) note = `${note ? `${note} — ` : ''}${outcome.detail}`;
       } catch (err) {
         note = `${note ? `${note} — ` : ''}${String(err instanceof Error ? err.message : err)}`;
       }
-      return check({ passed, kind, actual, expected, because: note }, t0);
+      return check({ passed, kind, actual, expected, because: note, ...(semantic ? { semantic } : {}) }, t0);
     };
     return {
       async verdict(expected: string, options?: { because?: string }) {
@@ -181,6 +208,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
       return cidExpectation(id).prop(name, expected);
     },
     scope(path) {
+      const semantic = semanticOf({ scopePath: path });
       return {
         async toEqual(expected: unknown, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }) {
           const t0 = monotonicNow();
@@ -201,6 +229,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
               actual,
               expected,
               because: result.ok ? undefined : result.lastError ? `scope path ${path}: ${result.lastError}` : `scope path not found or mismatch: ${path}`,
+              ...(semantic ? { semantic } : {}),
             }, t0);
           }
           const settled = await poll(async () => {
@@ -217,6 +246,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
             actual,
             expected,
             because: settled === sentinelMissing ? `scope path not found: ${path}` : undefined,
+            ...(semantic ? { semantic } : {}),
           }, t0);
         },
       };

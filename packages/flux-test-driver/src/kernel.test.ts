@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectLogBatch, type KernelEventView } from './kernel.js';
+import { collectLogBatch, toAssertResultPayload, type KernelEventView } from './kernel.js';
 
 function events(range: Array<[number, string]>): KernelEventView[] {
   return range.map(([seq, kind]) => ({ seq, kind, summary: `${kind}#${seq}` }));
@@ -34,5 +34,36 @@ describe('collectLogBatch (log.emit rate limiter)', () => {
     expect(batch.entries.map((e) => e.seq)).toEqual([10, 11]);
     expect(batch.dropped).toBe(0);
     expect(batch.nextSeq).toBe(11);
+  });
+});
+
+describe('toAssertResultPayload semantic passthrough (TR6)', () => {
+  const semantic = {
+    why: {
+      verdict: 'not-rendered:region-inactive',
+      confidence: 'high',
+      parts: [{ category: 'unrendered', verdict: 'region-inactive' }],
+      evidence: [{ type: 'timeline', target: 'epoch:12', label: 'region toggle' }],
+      screenshotTag: 'why:not-rendered',
+    },
+  };
+
+  it('passes the structured semantic object through verbatim (no String summary)', () => {
+    const payload = toAssertResultPayload({
+      passed: false,
+      kind: 'why',
+      actual: 'not-rendered:region-inactive',
+      expected: 'meta:disabled',
+      because: 'why verdict actual=not-rendered:region-inactive',
+      semantic,
+    });
+    expect(payload.semantic).toEqual(semantic);
+    expect(typeof payload.expected).toBe('string');
+  });
+
+  it('omits the semantic field entirely on legacy checks (byte-compatible)', () => {
+    const payload = toAssertResultPayload({ passed: true, kind: 'visible', actual: true, expected: true });
+    expect('semantic' in payload).toBe(false);
+    expect(Object.keys(payload).sort()).toEqual(['actual', 'assertion', 'channel', 'expected', 'passed']);
   });
 });

@@ -25,14 +25,15 @@
     "fflate": "^0.8.3"
   },
   "devDependencies": {
+    "@nop-chaos/flux-test-driver": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/ws": "^8.18.0",
     "axe-core": "^4.11.4",
+    "jsdom": "^29.1.1",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "jsdom": "^29.1.1"
+    "react-dom": "^19.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && pnpm build:console && pnpm build:report-viewer",

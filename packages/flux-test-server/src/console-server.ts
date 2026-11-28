@@ -292,6 +292,9 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     video: options.video,
     artifactsDir: options.artifactsDir,
     runsDir: options.runsDir,
+    // TR6: the console serves its own run detail at the hash anchor, so replay
+    // links are filled here; a CLI direct run (no console) stays absent.
+    consoleBaseUrl: `http://127.0.0.1:${port}`,
     overrides: { gateway, gatewayPort },
   }));
   let running = false;
