@@ -38,16 +38,7 @@ Examples:
 
 ## Recommended Sections
 
-Each note should include the sections that best fit the case. Common sections are:
-
-1. `Problem Context`
-2. `Initial Judgment` or `Practice`
-3. `Why It Looked Plausible`
-4. `Why It Was Wrong` or `Why It Worked`
-5. `Decisive Evidence`
-6. `Correct Decision Rule`
-7. `Preventive Checklist`
-8. `Related Files / Docs`
+See `docs/guides/lesson-note.md` for the full writing guide (value criteria, the detailed and compact registers, promotion ladder, anti-patterns). The common section spine of the detailed register: Problem Context / Initial Judgment / Why It Looked Plausible / Why It Was Wrong / Decisive Evidence / Correct Decision Rule / Preventive Checklist / Related Files / Docs — pick the sections that fit the case.
 
 ## Index
 
