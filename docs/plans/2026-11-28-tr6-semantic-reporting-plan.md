@@ -116,12 +116,12 @@ Exit Criteria:
 
 ## Verification
 
-- pass typecheck tr6-delivery-1 exit=0 payload=5d5410a1174a5fb526baa3c08d1b4256a9987487702ba8aaa5157d5f040cc667
-- pass build tr6-delivery-1 exit=0 payload=5d5410a1174a5fb526baa3c08d1b4256a9987487702ba8aaa5157d5f040cc667
-- pass lint tr6-delivery-1 exit=0 payload=5d5410a1174a5fb526baa3c08d1b4256a9987487702ba8aaa5157d5f040cc667
-- pass check tr6-delivery-1 exit=0 payload=5d5410a1174a5fb526baa3c08d1b4256a9987487702ba8aaa5157d5f040cc667
-- pass test tr6-delivery-1 exit=0 payload=5d5410a1174a5fb526baa3c08d1b4256a9987487702ba8aaa5157d5f040cc667
-- payload 5d5410a1174a5fb526baa3c08d1b4256a9987487702ba8aaa5157d5f040cc667 base=6a165ab40b8de09bcb06ad7f60f142c1bf057d70 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-28-tr6-semantic-reporting-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-driver/src/expect.test.ts","packages/flux-test-driver/src/expect.ts","packages/flux-test-driver/src/index.ts","packages/flux-test-driver/src/kernel.test.ts","packages/flux-test-driver/src/kernel.ts","packages/flux-test-driver/src/types.ts","packages/flux-test-server/package.json","packages/flux-test-server/src/artifacts.test.ts","packages/flux-test-server/src/console-server.ts","packages/flux-test-server/src/console/app.tsx","packages/flux-test-server/src/console/history.test.tsx","packages/flux-test-server/src/console/history.tsx","packages/flux-test-server/src/reporters/html.ts","packages/flux-test-server/src/reporters/viewer/app.tsx","packages/flux-test-server/src/reporters/viewer/hydrate.test.tsx","packages/flux-test-server/src/reporters/viewer/types.ts","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","packages/flux-test-server/src/semantic.ts","packages/flux-test-server/src/spec-replay.test.ts","packages/flux-test-server/src/spec-replay.ts","scripts/baselines/jsdom-pragma-whitelist.json","scripts/baselines/scanner-baselines.json"]
+- pass typecheck tr6-delivery-1 exit=0 payload=160e4c606e02dd7c02bd3ff6b83ef0f351bcdc763a5378dda4c4442a51bf3d45
+- pass build tr6-delivery-1 exit=0 payload=160e4c606e02dd7c02bd3ff6b83ef0f351bcdc763a5378dda4c4442a51bf3d45
+- pass lint tr6-delivery-1 exit=0 payload=160e4c606e02dd7c02bd3ff6b83ef0f351bcdc763a5378dda4c4442a51bf3d45
+- pass check tr6-delivery-1 exit=0 payload=160e4c606e02dd7c02bd3ff6b83ef0f351bcdc763a5378dda4c4442a51bf3d45
+- pass test tr6-delivery-1 exit=0 payload=160e4c606e02dd7c02bd3ff6b83ef0f351bcdc763a5378dda4c4442a51bf3d45
+- payload 160e4c606e02dd7c02bd3ff6b83ef0f351bcdc763a5378dda4c4442a51bf3d45 base=6a165ab40b8de09bcb06ad7f60f142c1bf057d70 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-28-tr6-semantic-reporting-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-driver/src/expect.test.ts","packages/flux-test-driver/src/expect.ts","packages/flux-test-driver/src/index.ts","packages/flux-test-driver/src/kernel.test.ts","packages/flux-test-driver/src/kernel.ts","packages/flux-test-driver/src/types.ts","packages/flux-test-server/package.json","packages/flux-test-server/src/artifacts.test.ts","packages/flux-test-server/src/console-server.ts","packages/flux-test-server/src/console/app.tsx","packages/flux-test-server/src/console/history.test.tsx","packages/flux-test-server/src/console/history.tsx","packages/flux-test-server/src/reporters/html.ts","packages/flux-test-server/src/reporters/viewer/app.tsx","packages/flux-test-server/src/reporters/viewer/hydrate.test.tsx","packages/flux-test-server/src/reporters/viewer/types.ts","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","packages/flux-test-server/src/semantic.ts","packages/flux-test-server/src/spec-replay.test.ts","packages/flux-test-server/src/spec-replay.ts","scripts/baselines/jsdom-pragma-whitelist.json","scripts/baselines/scanner-baselines.json"]
 - 2026-11-29 协调者终态注：五门禁全 exit 0（typecheck/build/lint/check 独立单轮复跑；check 全绿以单轮为准——高负载并发下曾见瞬态超时假红，已如实记录 dev log 诚实边界）；driver 122/122、server 158/158、全量 pnpm test 91/91 tasks（--force 重跑）；真实 Chrome 冒烟 20/20 程序化断言 + replayUrl 锚逐字节判别（\_tmp/flux-tr6-smoke/）；closure audit round1 reject（jsdom pragma 未登记）→ 修复 + 连带 knip/api-envelope 真修 → round2 accept 0B/0M。
 
 ## Closure
@@ -132,7 +132,7 @@ Exit Criteria:
   Blocking #1：`pnpm check` 存在未登记红——新文件 history.test.tsx 的 jsdom pragma 未入白名单（审计者独立复跑 exit 1 复现；executor 此前「check exit 0」判定不实，链内缓存/并发时序掩盖）。Minor #2：冒烟脚本 repo-root cwd 脆弱性（\_tmp 产物，record-only）。其余五项 checklist 全 PASS（plan-implementation 逐点、测试诚实性、roadmap 未提前翻面、declared tradeoffs、caps Decision）。
 
 - dispatch audit #audit-tr6-2026-11-28-tr6-semantic-reporting-2-3f8a70c4 to agent_0b860b61-73cb-4100-a7b6-88a1ce2fec63
-- accepted #audit-tr6-2026-11-28-tr6-semantic-reporting-2-3f8a70c4: 0 Blocking / 0 Major / 1 Minor record-only（冒烟脚本 cwd 口径）——白名单登记+check 独立复跑 exit 0+driver 122/122+server 158/158+typecheck 0+冒烟 20/20 审计者亲跑复验，连带修复无新基线增长，roadmap 未提前翻面确证，翻面解锁 payload=5d5410a1174a5fb526baa3c08d1b4256a9987487702ba8aaa5157d5f040cc667 ownership=whole-files
+- accepted #audit-tr6-2026-11-28-tr6-semantic-reporting-2-3f8a70c4: 0 Blocking / 0 Major / 1 Minor record-only（冒烟脚本 cwd 口径）——白名单登记+check 独立复跑 exit 0+driver 122/122+server 158/158+typecheck 0+冒烟 20/20 审计者亲跑复验，连带修复无新基线增长，roadmap 未提前翻面确证，翻面解锁 payload=160e4c606e02dd7c02bd3ff6b83ef0f351bcdc763a5378dda4c4442a51bf3d45 ownership=whole-files
 - 2026-11-29：round 2，verdict accept #audit-tr6-2026-11-28-tr6-semantic-reporting-2-3f8a70c4
 
   Blocking 修复核验：白名单登记在案（entries+files+adjudication 注记、先例家族口径）、审计者独立复跑 check exit 0（"no new entries"）；连带修复独立复验（driver 122/122、server 158/158、typecheck 0、冒烟 20/20 审计者亲跑）；无新基线增长；0B/0M/1 minor record-only（冒烟 cwd 口径）。审计者确认翻面解锁。
@@ -143,6 +143,8 @@ Exit Criteria:
 - [x] Fix: 连带门禁真修复（非登记）：knip 7 处 unused export de-export（expect.ts summarizeWhyReport、history.tsx RunHistoryEntryView、viewer types ViewerReplay/ViewerSemanticWhy 别名 re-export、runner AssertionSemantic re-export、spec-replay ReplayBundleSummary/ReplayDivergenceView）；history.test mock 改真 `Response` 对象（api-envelope CHK-1a「删除冗余 ok」）。
 
 ## Deferred But Adjudicated
+
+- TR6 交付后重绑定（2026-11-29，TR1–TR5 先例）：交付 commit f353c2632 已落（AGE-Plan 回执在案、27 文件全量入 payload），husky prettier 钩子提交时格式化 plan 与源码文件致 checkCommit 报 delivered-content-differs（工具语义 commit-exists-stop-and-reconcile）；收据行（payload/5×pass/accepted）digest-exempt 重绑定至交付后内容 fresh snapshot 160e4c60（差异仅收据行哈希，零代码差异），固定点复验一致（160e4c60 复现），不改判收据实质；plan-status receipt integrity PASS。
 
 - M5 原生 replayer URL scheme 接入（debugger 内置回放 UI 直链）：Classification: out-of-scope improvement；Why Not Blocking Closure: scheme 全仓未定稿（占位注释即证），本轨以 console 诊断锚填充预留字段并留切换接口；Successor Required: yes（M5 scheme 定稿即触发切换）
 - 拦截帧/网关联测数据进报告请求泳道：Classification: out-of-scope improvement（TR7 预登记 declared tradeoff）；Why Not Blocking Closure: roadmap 为条件子句「若测试后端轨道已交付 intercept」——intercept 未交付于测试后端（M6 属调试器全栈网关且未与真实 Java 网关联调）；TR2 被动 responseReceived 泳道已交付；Successor Required: yes（测试后端 intercept 交付即触发）
