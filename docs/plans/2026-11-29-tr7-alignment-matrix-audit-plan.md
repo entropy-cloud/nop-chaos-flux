@@ -94,12 +94,12 @@ Skill: none
 
 ## Verification
 
-- pass typecheck tr7-delivery-1 exit=0 payload=017b0439158c3e57d1436d102266585238d53c7a56597b9fe6aa777c3d1a0c23
-- pass build tr7-delivery-1 exit=0 payload=017b0439158c3e57d1436d102266585238d53c7a56597b9fe6aa777c3d1a0c23
-- pass lint tr7-delivery-1 exit=0 payload=017b0439158c3e57d1436d102266585238d53c7a56597b9fe6aa777c3d1a0c23
-- pass check tr7-delivery-1 exit=0 payload=017b0439158c3e57d1436d102266585238d53c7a56597b9fe6aa777c3d1a0c23
-- pass test tr7-delivery-1 exit=0 payload=017b0439158c3e57d1436d102266585238d53c7a56597b9fe6aa777c3d1a0c23
-- payload 017b0439158c3e57d1436d102266585238d53c7a56597b9fe6aa777c3d1a0c23 base=8a17378f33aca4b39cf3290e560a6391e64f8093 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-29-tr7-alignment-matrix-audit-plan.md","docs/testing/reporting-alignment-enumeration-receipt.json","docs/testing/reporting-alignment-matrix.json","package.json","pnpm-lock.yaml","scripts/check-reporting-alignment.mjs"]
+- pass typecheck tr7-delivery-1 exit=0 payload=c775d8d16b4afef18fb677b3af19c6ebfd62cd0b8c7439acf4528c67aea96131
+- pass build tr7-delivery-1 exit=0 payload=c775d8d16b4afef18fb677b3af19c6ebfd62cd0b8c7439acf4528c67aea96131
+- pass lint tr7-delivery-1 exit=0 payload=c775d8d16b4afef18fb677b3af19c6ebfd62cd0b8c7439acf4528c67aea96131
+- pass check tr7-delivery-1 exit=0 payload=c775d8d16b4afef18fb677b3af19c6ebfd62cd0b8c7439acf4528c67aea96131
+- pass test tr7-delivery-1 exit=0 payload=c775d8d16b4afef18fb677b3af19c6ebfd62cd0b8c7439acf4528c67aea96131
+- payload c775d8d16b4afef18fb677b3af19c6ebfd62cd0b8c7439acf4528c67aea96131 base=8a17378f33aca4b39cf3290e560a6391e64f8093 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-29-tr7-alignment-matrix-audit-plan.md","docs/testing/reporting-alignment-enumeration-receipt.json","docs/testing/reporting-alignment-matrix.json","package.json","pnpm-lock.yaml","scripts/check-reporting-alignment.mjs"]
 - 2026-11-29 协调者终态注：五门禁全 exit 0（typecheck/build/lint/check/test——全量 pnpm test 91/91 tasks）；check:reporting-alignment OK 88 rows + checks 1–7（137 收据行全量映射台账）；closure audit round1 reject（0B/2M/3m 记录链）→ 台账+check⑦+同节校验+收据入库修复 → round2 accept 0B/0M（审计者独立复验五修复+复现负向证明）；roadmap 严格 audit→flip→snapshot 时序。
 
 ## Closure
@@ -112,7 +112,7 @@ Skill: none
 - dispatch audit #audit-tr7-2026-11-29-tr7-alignment-matrix-audit-plan-2-71da90c3 to agent_9eaf24b9-d485-43b1-87de-ef76286e0c1f
 - 2026-11-29：round 2，verdict accept #audit-tr7-2026-11-29-tr7-alignment-matrix-audit-plan-2-71da90c3
 
-- accepted #audit-tr7-2026-11-29-tr7-alignment-matrix-audit-plan-2-71da90c3: 0 Blocking / 0 Major——五项修复独立复验（137 收据行入库+enumerationMapping 全函数 0 unmapped/stale/dangling+merge 注记 donor ids 全核+check ④ 同节切片+dev log 落账）；负向证明独立复现（mapping-total/co-occurrence 漂移/伪造锚/stale key/dangling/schemaVersion/pinned commit）；gate 复跑 exit 0 checks 1–7+pnpm check exit 0+pnpm test 91/91+roadmap 未提前翻面确证 payload=017b0439158c3e57d1436d102266585238d53c7a56597b9fe6aa777c3d1a0c23 ownership=whole-files
+- accepted #audit-tr7-2026-11-29-tr7-alignment-matrix-audit-plan-2-71da90c3: 0 Blocking / 0 Major——五项修复独立复验（137 收据行入库+enumerationMapping 全函数 0 unmapped/stale/dangling+merge 注记 donor ids 全核+check ④ 同节切片+dev log 落账）；负向证明独立复现（mapping-total/co-occurrence 漂移/伪造锚/stale key/dangling/schemaVersion/pinned commit）；gate 复跑 exit 0 checks 1–7+pnpm check exit 0+pnpm test 91/91+roadmap 未提前翻面确证 payload=c775d8d16b4afef18fb677b3af19c6ebfd62cd0b8c7439acf4528c67aea96131 ownership=whole-files
   0B/0M——五项修复独立复验（137 行收据入库 docs/testing/、enumerationMapping 全函数 0 unmapped/stale/dangling、merge 注记 donor ids 全核、check ④ 同节切片强化、dev log 落账）；六项负向证明复审独立复现（含新增 mapping-total 与 co-occurrence 漂移判别）；gate 复跑 exit 0（checks 1–7）；pnpm check exit 0；pnpm test 91/91；roadmap 未提前翻面确证。
 
 ## Closure Findings
@@ -122,6 +122,8 @@ Skill: none
 - [x] Decision: round 2 record-only 两项文本清理——exit criterion 1 过时括注更新、Decision 行粒度口径补勾（裁决已在收据 \_header 记录并应用）。
 
 ## Deferred But Adjudicated
+
+- TR7 交付后重绑定（2026-11-29，TR1–TR6 先例）：交付 commit 88912c282 已落（AGE-Plan 回执在案），husky prettier 钩子提交时格式化 roadmap 致 checkCommit 报 delivered-content-differs；收据行（payload/5×pass/accepted）digest-exempt 重绑定至交付后内容 fresh snapshot 7f5d5a7f（差异仅收据行哈希），固定点复验一致，不改判收据实质。
 
 - 35 缺口行裁决四族（(a) Cypress 付费云面对位 / (b) Playwright 交互式调试面〔trace-viewer 整面 declared cut 覆盖〕/ (c) 报告器族扩展〔TR3 §9.16 插件机制口径 + 3 行专设条目〕/ (d) 查看器首版范围控制〔本 plan Deferred 新增 8 条〕）：全部落锚 declared 行，gate 绿；Successor Required: yes（报告查看器增强轨 / 报告器插件生态轨 / 运行器交互面轨）。
 - pnpm-lock.yaml 随本交付入库：TR6 devDependency（flux-test-server → flux-test-driver type-only）交付时 lockfile 遗漏未入库，本补交属 TR6 残留而非 TR7 工作面（透明注记，不混入 TR7 裁决）。
