@@ -23,3 +23,4 @@ Guides and prompts stay at their canonical locations; this page only routes. Add
 - E2E diagnostic guide: `docs/references/e2e-test-diagnostic-guide.md`
 - Prompt matrix: `docs/skills/README.md`
 - Roadmap-led goal execution / one commit per accepted plan: `docs/guides/roadmap-goal-execution.md`
+  | run roadmap execution in explicit fast/parallel mode | `parallel-roadmap-execution.md` (+ `roadmap-goal-execution.md`) |

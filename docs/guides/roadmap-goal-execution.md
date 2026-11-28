@@ -2,6 +2,8 @@
 
 ## Purpose
 
+When the user explicitly asks for fast/parallel execution, `parallel-roadmap-execution.md` amends this guide's serialization rules; independence and delivery rules are unchanged.
+
 This guide defines the delivery loop for accepted plans in this repository. The repo is the source of truth; chat is temporary.
 
 ## One Accepted Plan, One Commit
