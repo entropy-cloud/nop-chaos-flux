@@ -154,12 +154,12 @@ Exit Criteria:
 
 ## Verification
 
-- pass typecheck tr2-delivery-1 exit=0 payload=c8f63791b88e45496d16bd62cabb8d648e9ef5ca656cccb04fc9cee493df65b5
-- pass build tr2-delivery-1 exit=0 payload=c8f63791b88e45496d16bd62cabb8d648e9ef5ca656cccb04fc9cee493df65b5
-- pass lint tr2-delivery-1 exit=0 payload=c8f63791b88e45496d16bd62cabb8d648e9ef5ca656cccb04fc9cee493df65b5
-- pass check tr2-delivery-1 exit=0 payload=c8f63791b88e45496d16bd62cabb8d648e9ef5ca656cccb04fc9cee493df65b5
-- pass test tr2-delivery-1 exit=0 payload=c8f63791b88e45496d16bd62cabb8d648e9ef5ca656cccb04fc9cee493df65b5
-- payload c8f63791b88e45496d16bd62cabb8d648e9ef5ca656cccb04fc9cee493df65b5 base=54b54592920a52ae6e8d07422f3fca1ca6807854 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-28.md","docs/plans/2026-11-28-tr2-failure-artifacts-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/artifacts.test.ts","packages/flux-test-server/src/artifacts.ts","packages/flux-test-server/src/cli.ts","packages/flux-test-server/src/console-server.test.ts","packages/flux-test-server/src/console-server.ts","packages/flux-test-server/src/launcher.ts","packages/flux-test-server/src/run-dir.ts","packages/flux-test-server/src/run-history.test.ts","packages/flux-test-server/src/run-history.ts","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","scripts/baselines/scanner-baselines.json"]
+- pass typecheck tr2-delivery-1 exit=0 payload=a475e9d4c6a9c851082e74f0ff6e240e616274494a44635ab379f7f75fe67355
+- pass build tr2-delivery-1 exit=0 payload=a475e9d4c6a9c851082e74f0ff6e240e616274494a44635ab379f7f75fe67355
+- pass lint tr2-delivery-1 exit=0 payload=a475e9d4c6a9c851082e74f0ff6e240e616274494a44635ab379f7f75fe67355
+- pass check tr2-delivery-1 exit=0 payload=a475e9d4c6a9c851082e74f0ff6e240e616274494a44635ab379f7f75fe67355
+- pass test tr2-delivery-1 exit=0 payload=a475e9d4c6a9c851082e74f0ff6e240e616274494a44635ab379f7f75fe67355
+- payload a475e9d4c6a9c851082e74f0ff6e240e616274494a44635ab379f7f75fe67355 base=5ff8371cfc31777bd3f1cdf11413fafaf1bf7e62 paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-28.md","docs/plans/2026-11-28-tr2-failure-artifacts-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/artifacts.test.ts","packages/flux-test-server/src/artifacts.ts","packages/flux-test-server/src/cli.ts","packages/flux-test-server/src/console-server.test.ts","packages/flux-test-server/src/console-server.ts","packages/flux-test-server/src/launcher.ts","packages/flux-test-server/src/run-dir.ts","packages/flux-test-server/src/run-history.test.ts","packages/flux-test-server/src/run-history.ts","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","scripts/baselines/scanner-baselines.json"]
 - 2026-11-28 协调者终态注：全量 `pnpm test` exit 0（90/90 turbo tasks，执行者终态实跑）；协调者收口轮完整单轮 `pnpm check` exit 0 复验（执行期 test:scripts 负载瞬态已消）；scoped server 92/92 复跑绿；真实冒烟 `_tmp/flux-tr2-smoke/_tmp/flux-runs/2026-11-28T14-00-49-076Z-tr2-smoke/` 三断言程序化通过（冒烟以 cwd=\_tmp/flux-tr2-smoke 运行，相对 runsDir 嵌套于此，审计者已独立程序化复核）（PNG 6339B 合法头 756×469、console 3≥K=3、video keyframes frameCount=3 单调）。e2e 本轮未全量重跑（scope 限定如实披露，不触碰渲染器面）。
 
 ## Closure Findings
@@ -171,9 +171,10 @@ Exit Criteria:
 ## Closure
 
 - dispatch audit #audit-tr2-2026-11-28-tr2-failure-artifacts-1-9c27e4b1 to agent_d06ece86-b142-47c8-944c-da2d2617db18
-- accepted #audit-tr2-2026-11-28-tr2-failure-artifacts-1-9c27e4b1: 0 Blocking / 0 Major / 3 Minor（#1 console-server 丢 unattributedExceptions 透传与 #3 冒烟路径注记均已修复〔见 Closure Findings，server 92/92 复跑绿 + 五门禁复验 exit 0〕；#2 roadmap 翻面时序已裁定记录）——审计者独立复跑 server 92/92、driver 113/113、pnpm check exit 0、冒烟产物逐文件程序化复核、增补章/roadmap/日志/基线构成注一致、receipt 三方互异成立；record-note 评估：bug note 无（#1 属交付前实现疏漏且当场修复，非活缺陷）、lesson note 无需独立文件（时序纪律已落 Closure 裁定行） payload=c8f63791b88e45496d16bd62cabb8d648e9ef5ca656cccb04fc9cee493df65b5 ownership=whole-files
+- accepted #audit-tr2-2026-11-28-tr2-failure-artifacts-1-9c27e4b1: 0 Blocking / 0 Major / 3 Minor（#1 console-server 丢 unattributedExceptions 透传与 #3 冒烟路径注记均已修复〔见 Closure Findings，server 92/92 复跑绿 + 五门禁复验 exit 0〕；#2 roadmap 翻面时序已裁定记录）——审计者独立复跑 server 92/92、driver 113/113、pnpm check exit 0、冒烟产物逐文件程序化复核、增补章/roadmap/日志/基线构成注一致、receipt 三方互异成立；record-note 评估：bug note 无（#1 属交付前实现疏漏且当场修复，非活缺陷）、lesson note 无需独立文件（时序纪律已落 Closure 裁定行） payload=a475e9d4c6a9c851082e74f0ff6e240e616274494a44635ab379f7f75fe67355 ownership=whole-files
 
 ## Deferred But Adjudicated
 
 - 视频时间轴与 command log 联动回放（trace 形态）：Classification: out-of-scope improvement；Why Not Blocking Closure: TR4 stretch 项（trace 内嵌）管辖回放联动面，本 plan 只产关键帧数据源；Successor Required: yes（TR4 stretch 裁决时逐项 declared）
 - 截图 before/after 双帧（失败时对比基线图）：Classification: out-of-scope improvement；Why Not Blocking Closure: TR4「失败截图 before/after 对比」消费面在查看器，采集侧单帧失败截图已满足 TR2 验收（对齐 Cypress 失败截图语义）；Successor Required: yes（TR4 若落地滑杆对比则回补采集侧双帧）
+- 重绑定裁定（2026-11-28，M7-WI2/TR1 commit-exists-stop-and-reconcile 先例）：交付 commit 5ff8371cf 已落（AGE-Plan 回执在案、16 文件全量入 payload），husky prettier 钩子提交时格式化 plan 致 checkCommit 报 delivered-content-differs；收据行（payload/5×pass/accepted）digest-exempt 重绑定至交付后内容 fresh snapshot（固定点复验一致），不改判收据实质。
