@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { strToU8, zipSync } from 'fflate';
 import type { RunSummary, SpecResult, TestRecord } from '../runner.js';
+import { DEFAULT_FLAKE_WINDOW, type FlakeStat, type TrendSummary } from '../flake-stats.js';
 import type { FluxTestReporter } from './types.js';
 import { renderViewerMarkup } from './viewer/prerender.js';
 import {
@@ -45,6 +46,12 @@ interface HtmlReporterOptions {
   /** Test hook: override the dist viewer bundle/css locations. */
   distDir?: string;
   now?: () => Date;
+  /** Optional historical flake stats (TR5 `--flake-stats`); omitted keeps TR4 byte-identical output. */
+  flakeStats?: FlakeStat[];
+  /** Optional historical duration trend & failure top list (TR5); omitted omits the History tab. */
+  trend?: TrendSummary;
+  /** Window size used to compute flakeStats/trend. */
+  historyWindow?: number;
 }
 
 function toViewerTest(test: TestRecord): ViewerTest {
@@ -117,7 +124,12 @@ function readJsonArtifact(file: string | undefined, sourceDir: string | undefine
   }
 }
 
-function toViewerSpec(result: SpecResult, runsDir: string | undefined, specsDir?: string): ViewerSpec {
+function toViewerSpec(
+  result: SpecResult,
+  runsDir: string | undefined,
+  specsDir?: string,
+  flakeStat?: FlakeStat,
+): ViewerSpec {
   const artifacts = result.artifacts ?? {};
   const missingArtifacts: string[] = [];
   const hasArtifactFile = (file: string | undefined): boolean => file !== undefined && existsSync(path.join(runsDir ?? '', file));
@@ -133,7 +145,7 @@ function toViewerSpec(result: SpecResult, runsDir: string | undefined, specsDir?
     ...(buildCodeFrame(result.spec, result.error, specsDir) ? { codeFrame: buildCodeFrame(result.spec, result.error, specsDir)! } : {}),
     ...(result.assertions ? { assertions: result.assertions } : {}),
     tests: (result.tests ?? []).map(toViewerTest),
-    tags: deriveTags(result.spec, result.status),
+    tags: deriveTags(result.spec, result.status, flakeStat),
     ...(artifacts.screenshot ? { screenshot: artifacts.screenshot, ...(hasArtifactFile(artifacts.screenshot) ? {} : { screenshotMissing: true }) } : {}),
     ...(artifacts.video ? { video: artifacts.video, ...(hasArtifactFile(artifacts.video) ? {} : { videoMissing: true }) } : {}),
     console: consoleEntries,
@@ -144,9 +156,13 @@ function toViewerSpec(result: SpecResult, runsDir: string | undefined, specsDir?
   };
 }
 
-export function buildViewerReport(summary: RunSummary, options: { specsDir?: string; now?: () => Date } = {}): ViewerReport {
+export function buildViewerReport(
+  summary: RunSummary,
+  options: { specsDir?: string; now?: () => Date; flakeStats?: FlakeStat[]; trend?: TrendSummary; historyWindow?: number } = {},
+): ViewerReport {
   const now = options.now ?? (() => new Date());
-  const specs = summary.results.map((result) => toViewerSpec(result, summary.runsDir, options.specsDir));
+  const flakeBySpec = options.flakeStats ? new Map(options.flakeStats.map((s) => [s.spec, s])) : null;
+  const specs = summary.results.map((result) => toViewerSpec(result, summary.runsDir, options.specsDir, flakeBySpec?.get(result.spec)));
   for (let i = 0; i < summary.results.length; i++) {
     const artifacts = summary.results[i]!.artifacts;
     if (!artifacts) continue;
@@ -155,6 +171,7 @@ export function buildViewerReport(summary: RunSummary, options: { specsDir?: str
       if (file && !existsSync(path.join(summary.runsDir ?? '', file))) spec.missingArtifacts.push(file);
     }
   }
+  const hasHistory = options.flakeStats !== undefined || options.trend !== undefined;
   return {
     ...(summary.runId !== undefined ? { runId: summary.runId } : {}),
     generatedAt: now().toISOString(),
@@ -165,6 +182,15 @@ export function buildViewerReport(summary: RunSummary, options: { specsDir?: str
     durationMs: summary.results.reduce((acc, r) => acc + r.durationMs, 0),
     ...(summary.unattributedExceptions !== undefined ? { unattributedExceptions: summary.unattributedExceptions } : {}),
     specs,
+    ...(hasHistory
+      ? {
+          history: {
+            window: options.historyWindow ?? options.trend?.window ?? DEFAULT_FLAKE_WINDOW,
+            ...(options.flakeStats !== undefined ? { flakes: options.flakeStats } : {}),
+            ...(options.trend !== undefined ? { trend: options.trend } : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -212,7 +238,13 @@ export function createHtmlReporter(options: HtmlReporterOptions): FluxTestReport
     name: 'html',
     report: (summary) => {
       const started = Date.now();
-      const report = buildViewerReport(summary, { specsDir: options.specsDir, now: options.now });
+      const report = buildViewerReport(summary, {
+        specsDir: options.specsDir,
+        now: options.now,
+        ...(options.flakeStats !== undefined ? { flakeStats: options.flakeStats } : {}),
+        ...(options.trend !== undefined ? { trend: options.trend } : {}),
+        ...(options.historyWindow !== undefined ? { historyWindow: options.historyWindow } : {}),
+      });
       const assets = readViewerBundle(options.distDir);
       const indexHtml = renderIndexHtml(report, assets);
       const outDir = options.dir;

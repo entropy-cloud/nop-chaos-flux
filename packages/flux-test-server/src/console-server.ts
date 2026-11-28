@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { TestGateway } from './gateway.js';
 import { collectSpecFiles } from './spec-discovery.js';
 import { runSpecs, type RunSummary, type SpecResult } from './runner.js';
-import { listRunHistory, persistRunHistory, readRunHistory, resolveRunArtifact } from './run-history.js';
+import { applyRetention, listRunHistory, loadRecentRunRecords, persistRunHistory, readRunHistory, resolveBranch, resolveRunArtifact } from './run-history.js';
+import { computeFlakeStats, computeTrend, DEFAULT_FLAKE_WINDOW } from './flake-stats.js';
 import type { ScreenshotMode } from './artifacts.js';
 
 export interface ConsoleServerOptions {
@@ -16,6 +17,12 @@ export interface ConsoleServerOptions {
   reportPath?: string;
   /** History persistence dir (defaults to <cwd>/_tmp/flux-runs). */
   runsDir?: string;
+  /** Optional branch label recorded on persisted runs (falls back to CI env). */
+  branch?: string;
+  /** Max managed runs to keep after each run (default 200; 0 disables). */
+  historyRetentionMax?: number;
+  /** Max age in days for managed runs (default disabled; 0 disables). */
+  historyRetentionDays?: number;
   /** Failure screenshot mode passed through to the runner (default viewport). */
   screenshot?: ScreenshotMode;
   /** Per-spec screencast keyframes recording (default off). */
@@ -104,6 +111,32 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     if (url.pathname === '/__flux_test__/api/runs' && req.method === 'GET') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ runs: listRunHistory(options.runsDir) }));
+      return;
+    }
+    if (url.pathname === '/__flux_test__/api/flakes' && req.method === 'GET') {
+      const rawWindow = url.searchParams.get('window');
+      let requestedWindow = DEFAULT_FLAKE_WINDOW;
+      if (rawWindow !== null) {
+        if (!/^\d+$/.test(rawWindow) || Number(rawWindow) < 1) {
+          res.writeHead(400, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: 'invalid-window', message: 'window must be a positive integer' }));
+          return;
+        }
+        requestedWindow = Number(rawWindow);
+      }
+      const { records, totalRuns } = loadRecentRunRecords(options.runsDir, requestedWindow);
+      const effectiveWindow = totalRuns > 0 ? Math.min(requestedWindow, totalRuns) : requestedWindow;
+      const flakes = computeFlakeStats(records, effectiveWindow);
+      const trend = computeTrend(records, effectiveWindow);
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({
+        window: effectiveWindow,
+        requestedWindow,
+        runsAnalyzed: records.length,
+        totalRuns,
+        flakes,
+        trend,
+      }));
       return;
     }
     const runDetailMatch = url.pathname.match(/^\/__flux_test__\/api\/runs\/([^/]+)$/);
@@ -277,6 +310,8 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
           // mid-run artifacts); fall back to the legacy fresh-runid path when
           // the summary carries none (runOverride test hooks).
           const runnerRunId = typed.runId;
+          const runsParentDir = options.runsDir ?? (typed.runsDir ? path.dirname(typed.runsDir) : undefined);
+          const branch = resolveBranch(options.branch);
           runId = persistRunHistory({
             summary: {
               results,
@@ -290,9 +325,16 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
             baseUrl: options.baseUrl,
             startedAt,
             // persist expects the runs parent dir; the runner's runsDir is the run dir itself
-            runsDir: options.runsDir ?? (typed.runsDir ? path.dirname(typed.runsDir) : undefined),
+            runsDir: runsParentDir,
             ...(runnerRunId ? { runId: runnerRunId } : {}),
+            mode: 'spec',
+            ...(branch ? { branch } : {}),
           }).runId;
+          applyRetention(runsParentDir, {
+            maxEntries: options.historyRetentionMax,
+            maxAgeDays: options.historyRetentionDays,
+            keepRunId: runId,
+          });
         } catch {
           // history persistence must never break the live run stream
         }

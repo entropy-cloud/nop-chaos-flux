@@ -207,6 +207,130 @@ describe('Console v2 run-history routes', () => {
     expect(pngArtifact.status).toBe(200);
     expect(pngArtifact.headers.get('content-type')).toBe('image/png');
   });
+
+  it('records mode=spec, branch and enforces post-persist retention on console runOne (TR5 Phase 1)', async () => {
+    const { mkdtempSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const runsDir = mkdtempSync(join(tmpdir(), 'flux-console-tr5-p1-'));
+    cleanups.push(async () => rmSync(runsDir, { recursive: true, force: true }));
+
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runsDir,
+      branch: 'feat/console-tr5',
+      historyRetentionMax: 2,
+      runOverride: async () => ({
+        results: [{ spec: 'demo.flux-spec.ts', status: 'passed', durationMs: 12 }],
+        exitCode: 0,
+      }),
+    }));
+
+    for (let i = 0; i < 3; i += 1) {
+      const res = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/run`, {
+        method: 'POST',
+        body: JSON.stringify({ spec: 'demo.flux-spec.ts' }),
+      });
+      expect(res.status).toBe(202);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+
+    const listRes = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs`);
+    const body = (await listRes.json()) as { runs: Array<{ runId: string; mode?: string; branch?: string }> };
+    expect(body.runs).toHaveLength(2);
+    expect(body.runs.every((r) => r.mode === 'spec' && r.branch === 'feat/console-tr5')).toBe(true);
+  });
+
+  it('serves /api/flakes with empty/populated history, window clamping, and 400 on invalid window (TR5 Phase 2/3)', async () => {
+    const { mkdtempSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const { persistRunHistory } = await import('./run-history.js');
+    const runsDir = mkdtempSync(join(tmpdir(), 'flux-console-tr5-flakes-'));
+    cleanups.push(async () => rmSync(runsDir, { recursive: true, force: true }));
+
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runsDir,
+      runOverride: async () => ({ results: [], exitCode: 0 }),
+    }));
+
+    // Empty history
+    const emptyRes = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/flakes`);
+    expect(emptyRes.status).toBe(200);
+    const emptyBody = (await emptyRes.json()) as { runsAnalyzed: number; totalRuns: number; flakes: unknown[]; trend: { series: unknown[]; direction: string } };
+    expect(emptyBody.runsAnalyzed).toBe(0);
+    expect(emptyBody.totalRuns).toBe(0);
+    expect(emptyBody.flakes).toEqual([]);
+    expect(emptyBody.trend.series).toEqual([]);
+    expect(emptyBody.trend.direction).toBe('flat');
+
+    // Invalid window parameters rejected with 400
+    for (const bad of ['abc', '-5', '0', '1.5', 'NaN']) {
+      const badRes = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/flakes?window=${encodeURIComponent(bad)}`);
+      expect(badRes.status).toBe(400);
+      const errBody = (await badRes.json()) as { error: string };
+      expect(errBody.error).toBe('invalid-window');
+    }
+
+    // Seed 5 runs: flaky spec alternates P/F/P/F/P, persistent-red stays F, duration increases
+    const pattern: Array<['passed' | 'failed', number]> = [
+      ['passed', 100],
+      ['failed', 120],
+      ['passed', 180],
+      ['failed', 220],
+      ['passed', 260],
+    ];
+    for (let i = 0; i < pattern.length; i += 1) {
+      const [flakyStatus, dur] = pattern[i]!;
+      persistRunHistory({
+        runsDir,
+        baseUrl: 'http://127.0.0.1:59998',
+        startedAt: `2026-11-28T0${i + 1}:00:00.000Z`,
+        mode: 'dir',
+        summary: {
+          results: [
+            { spec: 'flaky.flux-spec.ts', status: flakyStatus, durationMs: dur },
+            { spec: 'red.flux-spec.ts', status: 'failed', durationMs: 50 },
+          ],
+          passed: flakyStatus === 'passed' ? 1 : 0,
+          failed: flakyStatus === 'passed' ? 1 : 2,
+          exitCode: 1,
+        },
+      });
+    }
+
+    // Window larger than total runs clamps to totalRuns (5)
+    const fullRes = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/flakes?window=99`);
+    expect(fullRes.status).toBe(200);
+    const fullBody = (await fullRes.json()) as {
+      window: number;
+      runsAnalyzed: number;
+      totalRuns: number;
+      flakes: Array<{ spec: string; classification: string }>;
+      trend: { direction: string; series: unknown[]; failureTop: Array<{ spec: string; failures: number }> };
+    };
+    expect(fullBody.window).toBe(5);
+    expect(fullBody.runsAnalyzed).toBe(5);
+    expect(fullBody.totalRuns).toBe(5);
+    expect(fullBody.flakes.find((f) => f.spec === 'flaky.flux-spec.ts')?.classification).toBe('flake');
+    expect(fullBody.flakes.find((f) => f.spec === 'red.flux-spec.ts')?.classification).toBe('persistent-red');
+    expect(fullBody.trend.direction).toBe('up');
+    expect(fullBody.trend.series).toHaveLength(5);
+    expect(fullBody.trend.failureTop[0]).toMatchObject({ spec: 'red.flux-spec.ts', failures: 5 });
+
+    // Smaller window slices to newest N
+    const sliceRes = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/flakes?window=2`);
+    expect(sliceRes.status).toBe(200);
+    const sliceBody = (await sliceRes.json()) as { window: number; runsAnalyzed: number; trend: { series: unknown[] } };
+    expect(sliceBody.window).toBe(2);
+    expect(sliceBody.runsAnalyzed).toBe(2);
+    expect(sliceBody.trend.series).toHaveLength(2);
+  });
 });
 
 describe('TR4 read-only html-report route', () => {

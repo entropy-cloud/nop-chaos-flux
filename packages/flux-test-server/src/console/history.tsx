@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Badge, Button, ScrollArea, Separator } from '@nop-chaos/ui';
+import { FlakeTrendPanel, type FlakeApiResponse } from './flake-panel.js';
 
 export interface RunHistoryEntryView {
   runId: string;
@@ -9,6 +10,8 @@ export interface RunHistoryEntryView {
   passed: number;
   failed: number;
   total: number;
+  mode?: 'spec' | 'dir' | 'full';
+  branch?: string;
 }
 
 interface VisualArtifactView {
@@ -38,6 +41,8 @@ interface RunDetail {
   failed: number;
   total: number;
   exitCode: number;
+  mode?: 'spec' | 'dir' | 'full';
+  branch?: string;
   results: RunDetailSpec[];
 }
 
@@ -45,6 +50,22 @@ export function DiagnosticsPage(): React.ReactElement {
   const [runs, setRuns] = useState<RunHistoryEntryView[]>([]);
   const [detail, setDetail] = useState<RunDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [flakeData, setFlakeData] = useState<FlakeApiResponse | null>(null);
+  const [flakeError, setFlakeError] = useState<string | null>(null);
+
+  const loadFlakes = async (): Promise<void> => {
+    try {
+      const res = await fetch('/__flux_test__/api/flakes');
+      if (!res.ok) {
+        setFlakeError(`flake 统计读取失败：HTTP ${res.status}`);
+        return;
+      }
+      setFlakeData((await res.json()) as FlakeApiResponse);
+      setFlakeError(null);
+    } catch {
+      setFlakeError('flake 统计读取失败');
+    }
+  };
 
   const refresh = async (): Promise<void> => {
     try {
@@ -55,6 +76,7 @@ export function DiagnosticsPage(): React.ReactElement {
     } catch {
       setError('历史 run 列表读取失败');
     }
+    await loadFlakes();
   };
 
   useEffect(() => {
@@ -62,6 +84,10 @@ export function DiagnosticsPage(): React.ReactElement {
       .then((res) => res.json() as Promise<{ runs: RunHistoryEntryView[] }>)
       .then((data) => setRuns(data.runs))
       .catch(() => setError('历史 run 列表读取失败'));
+    void fetch('/__flux_test__/api/flakes')
+      .then((res) => (res.ok ? (res.json() as Promise<FlakeApiResponse>) : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((data) => setFlakeData(data))
+      .catch(() => setFlakeError('flake 统计读取失败'));
   }, []);
 
   const openRun = async (runId: string): Promise<void> => {
@@ -91,7 +117,11 @@ export function DiagnosticsPage(): React.ReactElement {
           ) : (
             runs.map((run) => (
               <div key={run.runId} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 4px', borderBottom: '1px solid #1d2023' }}>
-                <span style={{ fontSize: 11, fontFamily: 'ui-monospace, monospace' }}>{run.runId}</span>
+                <span style={{ fontSize: 11, fontFamily: 'ui-monospace, monospace', display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                  <span>{run.runId}</span>
+                  {run.mode ? <Badge variant="outline">{run.mode}</Badge> : null}
+                  {run.branch ? <Badge variant="secondary">{run.branch}</Badge> : null}
+                </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Badge variant={run.failed > 0 ? 'destructive' : 'secondary'}>{run.failed > 0 ? `${run.failed} failed` : 'passed'}</Badge>
                   <Button size="sm" variant="ghost" onClick={() => void openRun(run.runId)}>详情</Button>
@@ -102,11 +132,15 @@ export function DiagnosticsPage(): React.ReactElement {
         </ScrollArea>
       </section>
       <Separator orientation="vertical" style={{ height: '60vh' }} />
-      <section style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minHeight: 0 }}>
+      <section style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
+        <FlakeTrendPanel data={flakeData} error={flakeError} />
+        <Separator />
         {detail ? (
           <>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <Badge variant={detail.failed > 0 ? 'destructive' : 'secondary'}>{detail.failed > 0 ? 'failed' : 'passed'}</Badge>
+              {detail.mode ? <Badge variant="outline">{detail.mode}</Badge> : null}
+              {detail.branch ? <Badge variant="secondary">{detail.branch}</Badge> : null}
               <span style={{ fontSize: 12 }}>{detail.runId} · {detail.baseUrl} · {detail.passed}/{detail.total} passed · {detail.exitCode}</span>
             </div>
             <h3 style={{ fontSize: 13, margin: 0 }}>失败 spec 明细</h3>

@@ -1,5 +1,7 @@
+import type { FlakeStat, TrendSummary } from '../../flake-stats.js';
+
 /**
- * Viewer report data model (TR4): the JSON embedded as
+ * Viewer report data model (TR4 + TR5 history/flake backfill): the JSON embedded as
  * `window.__FLUX_REPORT__` in the generated index.html. It is a projection of
  * the TR1 four-level RunSummary plus TR2 artifacts, with console/network
  * entries inlined (capped, `truncated` marker per TR2 semantics) and
@@ -70,6 +72,12 @@ export interface ViewerSpec {
   missingArtifacts: string[];
 }
 
+export interface ViewerHistoryData {
+  window: number;
+  flakes?: FlakeStat[];
+  trend?: TrendSummary;
+}
+
 export interface ViewerReport {
   runId?: string;
   generatedAt: string;
@@ -80,12 +88,15 @@ export interface ViewerReport {
   durationMs: number;
   unattributedExceptions?: Array<{ message?: string; stackDigest?: string; at: number }>;
   specs: ViewerSpec[];
+  /** Optional historical flake & trend analytics injected by TR5 (`--flake-stats`). */
+  history?: ViewerHistoryData;
 }
 
-/** Spec tags derived from naming conventions; the flaky tag is a TR5 backfill placeholder. */
-export function deriveTags(spec: string, status: ViewerStatus): string[] {
+/** Spec tags derived from naming conventions plus optional TR5 flake stats backfill. */
+export function deriveTags(spec: string, status: ViewerStatus, flakeStat?: FlakeStat): string[] {
   const tags: string[] = [];
   if (status === 'expected-failure' || spec.includes('must-fail')) tags.push('expected-fail');
+  if (flakeStat?.classification === 'flake') tags.push('flaky');
   return tags;
 }
 

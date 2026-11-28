@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Badge, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Input, ScrollArea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
 import { collectTags, DEFAULT_FILTER_STATE, filterSpecs, parseFilterState, serializeFilterState, type FilterState, type SortOrder } from './filters.js';
-import { STATUS_ORDER, countByStatus, type ViewerCommand, type ViewerReport, type ViewerSpec, type ViewerStatus } from './types.js';
+import { STATUS_ORDER, countByStatus, type ViewerCommand, type ViewerHistoryData, type ViewerReport, type ViewerSpec, type ViewerStatus } from './types.js';
+import { FLAKE_BADGE_VARIANT, TREND_BADGE_VARIANT } from '../../flake-stats.js';
 
 const STATUS_BADGE_VARIANT: Record<ViewerStatus, 'default' | 'destructive' | 'secondary' | 'outline'> = {
   passed: 'default',
@@ -200,6 +201,115 @@ function SpecDetail({ spec }: { spec: ViewerSpec }) {
   );
 }
 
+function HistoryPanel({ history }: { history: ViewerHistoryData }) {
+  const trend = history.trend;
+  const flakes = history.flakes ?? [];
+  const maxDuration = trend && trend.maxDurationMs > 0 ? trend.maxDurationMs : 1;
+  return (
+    <div className="space-y-6" data-testid="history-panel">
+      {trend ? (
+        <section className="space-y-3" data-testid="trend-summary">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-semibold">时长趋势（近 {trend.runsAnalyzed} 次 / 窗口 {trend.window}）</h2>
+            <Badge variant={TREND_BADGE_VARIANT[trend.direction]} data-testid="trend-direction">
+              {trend.direction} ({trend.deltaRatio >= 0 ? '+' : ''}{Math.round(trend.deltaRatio * 100)}%)
+            </Badge>
+            <span className="text-xs text-muted-foreground">
+              avg {trend.avgDurationMs}ms · min {trend.minDurationMs}ms · max {trend.maxDurationMs}ms
+            </span>
+          </div>
+          {trend.series.length === 0 ? (
+            <p className="text-xs text-muted-foreground">暂无历史运行记录</p>
+          ) : (
+            <div className="space-y-1.5 rounded border p-3" data-testid="trend-series">
+              {trend.series.map((point) => {
+                const widthPct = Math.max(4, Math.round((point.durationMs / maxDuration) * 100));
+                return (
+                  <div key={point.runId} className="flex items-center gap-2 text-xs">
+                    <span className="w-44 truncate font-mono text-muted-foreground" title={point.runId}>{point.runId}</span>
+                    <div className="h-2.5 flex-1 rounded bg-muted overflow-hidden">
+                      <div
+                        className={cn('h-full rounded', point.failed > 0 ? 'bg-destructive' : 'bg-primary')}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                    <span className="w-16 text-right font-mono">{point.durationMs}ms</span>
+                    <Badge variant={point.failed > 0 ? 'destructive' : 'secondary'}>
+                      {point.passed}/{point.total}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {trend ? (
+        <section className="space-y-2" data-testid="failure-top-section">
+          <h2 className="text-sm font-semibold">失败 Top 列表</h2>
+          {trend.failureTop.length === 0 ? (
+            <p className="text-xs text-muted-foreground">窗口内无失败 spec</p>
+          ) : (
+            <Table data-testid="failure-top-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>spec</TableHead>
+                  <TableHead>失败次数</TableHead>
+                  <TableHead>运行次数</TableHead>
+                  <TableHead>失败率</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {trend.failureTop.map((item) => (
+                  <TableRow key={item.spec}>
+                    <TableCell className="font-mono text-xs">{item.spec}</TableCell>
+                    <TableCell className="text-xs">{item.failures}</TableCell>
+                    <TableCell className="text-xs">{item.runs}</TableCell>
+                    <TableCell className="text-xs">{Math.round(item.failRate * 100)}%</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </section>
+      ) : null}
+
+      {flakes.length > 0 ? (
+        <section className="space-y-2" data-testid="flake-stats-section">
+          <h2 className="text-sm font-semibold">Flake 分类统计（窗口 {history.window}）</h2>
+          <Table data-testid="flake-stats-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>spec</TableHead>
+                <TableHead>分类</TableHead>
+                <TableHead>flake 率</TableHead>
+                <TableHead>失败/总计</TableHead>
+                <TableHead>切换次数</TableHead>
+                <TableHead>序列</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {flakes.map((stat) => (
+                <TableRow key={stat.spec}>
+                  <TableCell className="font-mono text-xs">{stat.spec}</TableCell>
+                  <TableCell>
+                    <Badge variant={FLAKE_BADGE_VARIANT[stat.classification]}>{stat.classification}</Badge>
+                  </TableCell>
+                  <TableCell className="text-xs">{Math.round(stat.flakeRate * 100)}%</TableCell>
+                  <TableCell className="text-xs">{stat.failed}/{stat.runs}</TableCell>
+                  <TableCell className="text-xs">{stat.transitions}</TableCell>
+                  <TableCell className="font-mono text-xs">{stat.history.map((h) => (h === 'pass' ? 'P' : 'F')).join('')}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
 export function ReportViewerApp({ report }: { report: ViewerReport }) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);
   const [selected, setSelected] = useState<string | null>(null);
@@ -223,16 +333,12 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
   const visible = filterSpecs(report.specs, filters);
   const tags = collectTags(report.specs);
   const patch = (partial: Partial<FilterState>) => setFilters({ ...filters, ...partial });
+  const hasFlakeStats = Boolean(report.history?.flakes) || report.specs.some((spec) => spec.tags.includes('flaky'));
+  const flakyCount = report.specs.filter((spec) => spec.tags.includes('flaky')).length;
+  const hasHistoryTab = Boolean(report.history?.trend);
 
-  return (
-    <div className="mx-auto max-w-6xl p-4 space-y-4" data-testid="report-viewer">
-      <header className="flex flex-wrap items-center gap-2" data-testid="summary-header">
-        <h1 className="text-lg font-semibold">Flux Test Report</h1>
-        {report.runId ? <span className="font-mono text-xs text-muted-foreground">{report.runId}</span> : null}
-        <Badge variant={report.exitCode === 0 ? 'default' : 'destructive'} data-testid="exit-code">exit {report.exitCode}</Badge>
-        <span className="text-sm" data-testid="summary-counts">{report.passed} passed / {report.failed} failed / {report.total} total</span>
-        <span className="text-xs text-muted-foreground">{report.durationMs}ms</span>
-      </header>
+  const specsView = (
+    <>
       <div className="flex flex-wrap items-center gap-2" data-testid="filter-bar">
         <div className="flex items-center gap-1">
           <Button size="sm" variant={filters.status === 'all' ? 'default' : 'outline'} onClick={() => patch({ status: 'all' })}>all ({report.specs.length})</Button>
@@ -241,7 +347,18 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
               {statusLabel(status)} ({counts[status]})
             </Button>
           ))}
-          <Button size="sm" variant="outline" disabled title="flaky 标记由 TR5 历史/flake 统计回填">flaky</Button>
+          {hasFlakeStats ? (
+            <Button
+              size="sm"
+              variant={filters.tag === 'flaky' ? 'default' : 'outline'}
+              onClick={() => patch({ tag: filters.tag === 'flaky' ? null : 'flaky' })}
+              data-testid="filter-flaky"
+            >
+              flaky ({flakyCount})
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" disabled title="flaky 标记由 TR5 历史/flake 统计回填">flaky</Button>
+          )}
         </div>
         <Input
           value={filters.query}
@@ -306,6 +423,30 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
       </Table>
       {visible.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="empty-list">无匹配 spec</p> : null}
       {selected ? <SpecDetail spec={report.specs.find((s) => s.spec === selected)!} /> : null}
+    </>
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl p-4 space-y-4" data-testid="report-viewer">
+      <header className="flex flex-wrap items-center gap-2" data-testid="summary-header">
+        <h1 className="text-lg font-semibold">Flux Test Report</h1>
+        {report.runId ? <span className="font-mono text-xs text-muted-foreground">{report.runId}</span> : null}
+        <Badge variant={report.exitCode === 0 ? 'default' : 'destructive'} data-testid="exit-code">exit {report.exitCode}</Badge>
+        <span className="text-sm" data-testid="summary-counts">{report.passed} passed / {report.failed} failed / {report.total} total</span>
+        <span className="text-xs text-muted-foreground">{report.durationMs}ms</span>
+      </header>
+      {hasHistoryTab ? (
+        <Tabs defaultValue="specs" data-testid="report-tabs">
+          <TabsList>
+            <TabsTrigger value="specs" data-testid="tab-specs">用例 ({report.specs.length})</TabsTrigger>
+            <TabsTrigger value="history" data-testid="tab-history">历史 ({report.history!.trend!.runsAnalyzed})</TabsTrigger>
+          </TabsList>
+          <TabsContent value="specs" className="space-y-4">{specsView}</TabsContent>
+          <TabsContent value="history"><HistoryPanel history={report.history!} /></TabsContent>
+        </Tabs>
+      ) : (
+        specsView
+      )}
     </div>
   );
 }

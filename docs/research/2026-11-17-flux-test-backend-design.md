@@ -962,3 +962,53 @@ type ReporterOutput = { stdout?: string; files?: Array<{ path: string; content: 
 - **trace 全时间轴联动**（截图/console/network/命令树时间轴缩放联动）：裁剪。核心面已含各面板与命令树递归展开；锚点待 TR5 历史维度定址后追加。
 - **project/浏览器维度过滤**：裁剪。单浏览器现状（roadmap 原文理由）；随多浏览器轨道追加。
 - **双帧失败截图 before/after**：裁剪。TR2 采集为单帧失败截图；查看器以单帧 + 占位说明交付对比位；双帧需 runner 采集侧回补（TR2 Deferred successor 触发）。
+
+## 9.x TR5 增补节：历史、flake 统计与趋势（2026-11-29）
+
+> 落点：plan `docs/plans/2026-11-28-tr5-history-flake-trend-plan.md`。实现载体：`flux-test-server/src/run-history.ts`（分组/保留/索引）、`flux-test-server/src/flake-stats.ts`（纯函数 flake 分类与趋势计算，零 Node fs 依赖，Node 与浏览器查看器/控制台同源消费）、`cli.ts`、`console-server.ts`、`reporters/{html,index,viewer/{types,app}}.ts(x)`、`console/history.tsx`。
+
+### 9.22 历史分组语义
+
+- `RunHistoryRecord` / `RunHistoryEntry` / `PersistRunHistoryOptions` 及 Console `RunHistoryEntryView` 统一扩展两个可选字段（旧 `results.json` 缺席时向后兼容）：
+  - `mode?: 'spec' | 'dir' | 'full'`：两个 persist 生产调用点统一写入——CLI（`cli.ts` `deriveRunMode`：`--spec` → `'spec'`、`--dir` → `'dir'`、均缺省 → `'full'`）；Console（`console-server.ts` `startRun` 单 spec 路径固定 `'spec'`）。
+  - `branch?: string`：`resolveBranch(explicit, env)` 按优先级 `--branch`（trim 非空） > `GITHUB_HEAD_REF`（GitHub Actions PR 源分支名，优先于 `<pr>/merge`） > `GITHUB_REF_NAME`（push/tag ref 名） > `undefined` 派生；CLI 与 `--open` Console 同享。
+
+### 9.23 保留策略与缺省取舍
+
+- `applyRetention(runsDir, { maxEntries?, maxAgeDays?, keepRunId?, now? })` 返回 `{ deleted, kept, skipped }`，**两个 persist 调用点（CLI 与 Console `startRun`）在 `persistRunHistory` 后统一调用**。
+- 缺省与开关：默认 `maxEntries = 200`（`DEFAULT_HISTORY_RETENTION_MAX`，将 `_tmp/flux-runs` 历史积压收敛在可控量级）；`maxAgeDays` 默认关闭；CLI 暴露 `--history-retention-max <M|off>` 与 `--history-retention-days <N|off>`，显式传 `0` 或 `off` 可关闭对应维度。
+- 安全防护与存活保证：
+  - 仅删除同时满足 `isSafeRunId`、时间戳-slug 正则 `^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}(?:-\d{3})?Z-[0-9A-Za-z._-]+$`、且路径严格位于 `runsDir` 内的托管目录；正则外目录（如人工留存基线目录）永不误删并计入 `skipped`。
+  - 按 `startedAt` 降序（最新优先）保留，并为 `keepRunId`（刚落盘 run）预留槽位确保必然存活。
+  - 删除完成后原子更新 `runs-index.json`。正在被 Console 查看的 run 若被清理，viewer 呈现 404/错误态，服务端不加读锁（本地工具语义）。
+
+### 9.24 索引文件协议（`runs-index.json`）
+
+- 位置：`<runsDir>/runs-index.json`，结构 `{ version: 1, updatedAt: ISO, entries: RunHistoryEntry[] }`（按 `startedAt` 降序）。
+- 增量维护与原子写：`persistRunHistory` 在既有索引有效时增量 upsert 单条（无索引或损坏时回退全扫以免丢失旧目录），经同目录临时文件 `.runs-index.<pid>.<counter>.tmp` + `renameSync` 原子替换（单进程本地工具语义，不引入跨进程文件锁）。
+- 读路径与一致性校验：`listRunHistory` 先统计**可扫描 entry 集合**（`isSafeRunId(name)` 且 `<dir>/<name>/results.json` 存在，排除 `runs-index.json`、非目录文件与空目录）——当且仅当索引 `version === 1`、每条 entry 字段合法、条数与集合基数相等且全部 `runId` 命中集合时直返索引（O(1) 零 `results.json` 解析）；任一条件不满足（缺失/损坏/外部增删/旧格式目录）即回退全扫并原子重建索引。
+- `loadRecentRunRecords(runsDir, window)` 借索引先切片最新 `window` 条再按需读取对应 `results.json`，将 `/api/flakes` 与 `--flake-stats` 的 IO 边界锁死在 `O(window)`。
+
+### 9.25 flake 分类阈值与 `/api/flakes` 协议
+
+- `computeFlakeStats(runs, window = 20)`：按 `startedAt` 升序（无时间戳时保输入时序）取近 `window` 次 run；映射 `failed|timeout → 'fail'`、`passed|expected-failure → 'pass'`；窗口内未出现的 spec 不产出条目。`flakeRate = n <= 1 ? 0 : transitions / (n - 1)`（4 位小数，取值 `[0, 1]`）。
+- **最终分类阈值（经多组边界 fixture 调校定型）**：
+  1. `failed === 0` → **`stable-pass`**
+  2. `last === 'fail' && failed / n >= 0.8` → **`persistent-red`**（慢性长红，即使偶有单次侥幸绿如 5/6 红仍判持续红）
+  3. `transitions >= 3 || (transitions === 2 && last === 'fail')` → **`flake`**（真实红绿振荡：`P-F-P-F` / `F-P-F` 均命中；单次孤立红后转绿的 `P-F-P-P-P` 仅 2 次切换且末态绿，不误判为 flake）
+  4. `last === 'pass'`（窗口内存在失败但未振荡且已转绿）→ **`transient-red`**
+  5. 其余（末态红、`transitions <= 1`、尚未恢复的新断回归）→ **`persistent-red`**
+- 排序优先级：`flake > persistent-red > transient-red > stable-pass`，同级按 `flakeRate` 降序、`failed` 降序、`spec` 升序。
+- Console `GET /__flux_test__/api/flakes?window=N`：省略 `window` 默认 20；非正整数（NaN/负数/0/小数）返回 `400 { error: 'invalid-window' }`；超历史总数的正整数钳制到 `totalRuns`；单响应同时返回 `{ window, requestedWindow, runsAnalyzed, totalRuns, flakes, trend }` 供 DiagnosticsPage `FlakeTrendPanel` 一次拉取。
+- CLI `--flake-summary`（配合可选 `--flake-window N`）向 stdout 输出 `formatFlakeSummary` 摘要（高亮 top `flake` / `persistent-red`）。
+
+### 9.26 TR4 flaky 回填链路与趋势面
+
+- **TR4 回填（零侵入与字节级不变）**：`HtmlReporterOptions` / `buildViewerReport` / `resolveReporters` 扩展可选 `flakeStats?`、`trend?`、`historyWindow?`；CLI 仅在显式传 `--flake-stats` 时计算并注入。
+  - 注入时：`toViewerSpec` → `deriveTags(spec, status, flakeStat)` 对 `classification === 'flake'` 产出 `'flaky'` tag；`ViewerReport.history` 携带 `{ window, flakes?, trend? }`；viewer 原 disabled flaky 按钮切换为启用态 `data-testid="filter-flaky"` 并复用 `filters.ts` 既有 tag 过滤与 URL hash 持久化链路。
+  - **不注入时**：`ViewerReport` 不附 `history` 键、`deriveTags` 不产 `flaky` tag、flaky 按钮保持 TR4 disabled 原样、不渲染外层 `<Tabs>` —— **JSON 与 `index.html` 与 TR4 逐字节一致**（判别单测覆盖）。
+  - `junit.ts` flaky 注释位维持不变（runner 无重试能力）。
+- **趋势面（`computeTrend` + Viewer History tab + Console 面板）**：
+  - `computeTrend(runs, window = 20, topLimit = 10)`：产出 chronological `series`（各 run `durationMs`/pass/fail）、`avg/min/maxDurationMs`、前后半窗均值变化率 `deltaRatio` 与方向 `direction`（±10% 阈值：`>= +0.1` → `'up'`、`<= -0.1` → `'down'`、其余 `'flat'`）、以及按失败次数降序的 `failureTop`。
+  - Viewer History tab：仅在 `report.history?.trend` 存在时以 `@nop-chaos/ui` `Tabs` 渲染「用例 / 历史」双页签，历史页以纯 CSS 条形宽度 + 等宽文本呈现时长序列与失败 Top / Flake 表（不引入图表库，零裸控件，通过 ui-consistency 门禁与 jsdom `hydrateRoot` 零 mismatch 断言）。
+  - Console DiagnosticsPage 新增 `FlakeTrendPanel`（复用 `/api/flakes` 同源数据，全量 `@nop-chaos/ui` 组件）。

@@ -6,7 +6,8 @@ import { resolveReporters } from './reporters/index.js';
 import { runSpecs, type RunSummary } from './runner.js';
 import { startConsoleServer } from './console-server.js';
 import { collectSpecFiles } from './spec-discovery.js';
-import { persistRunHistory } from './run-history.js';
+import { applyRetention, loadRecentRunRecords, persistRunHistory, resolveBranch, type RunHistoryMode } from './run-history.js';
+import { computeFlakeStats, computeTrend, DEFAULT_FLAKE_WINDOW, formatFlakeSummary } from './flake-stats.js';
 import type { ScreenshotMode } from './artifacts.js';
 
 export interface CliArgs {
@@ -24,13 +25,35 @@ export interface CliArgs {
   screenshot: ScreenshotMode;
   artifactsDir?: string;
   video?: boolean;
+  runsDir?: string;
+  branch?: string;
+  historyRetentionMax?: number;
+  historyRetentionDays?: number;
+  flakeSummary?: boolean;
+  flakeStats?: boolean;
+  flakeWindow?: number;
 }
 
 export { collectSpecFiles } from './spec-discovery.js';
 
 const SCREENSHOT_MODES: ScreenshotMode[] = ['off', 'viewport', 'fullPage'];
 
-function parseArgs(argv: string[]): CliArgs {
+export function deriveRunMode(args: Pick<CliArgs, 'spec' | 'dir'>): RunHistoryMode {
+  if (args.spec) return 'spec';
+  if (args.dir) return 'dir';
+  return 'full';
+}
+
+function parseNonNegativeOption(raw: string | undefined, integerOnly: boolean): number | null {
+  if (!raw || raw.startsWith('--')) return null;
+  if (raw.toLowerCase() === 'off') return 0;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return null;
+  if (integerOnly && !Number.isInteger(parsed)) return null;
+  return parsed;
+}
+
+export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = { baseUrl: 'http://127.0.0.1:4175', timeoutMs: 30_000, expectedFailures: [], screenshot: 'viewport' };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
@@ -42,6 +65,45 @@ function parseArgs(argv: string[]): CliArgs {
     else if (arg === '--reporter') args.reporter = argv[++i];
     else if (arg === '--open') args.open = true;
     else if (arg === '--watch') args.watch = true;
+    else if (arg === '--runs-dir') args.runsDir = argv[++i];
+    else if (arg === '--branch') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) {
+        console.error('flux-test: --branch requires a branch name argument');
+        args.malformed = true;
+      } else {
+        args.branch = value;
+      }
+    }
+    else if (arg === '--history-retention-max') {
+      const parsed = parseNonNegativeOption(argv[++i], true);
+      if (parsed === null) {
+        console.error('flux-test: --history-retention-max requires a non-negative integer or off');
+        args.malformed = true;
+      } else {
+        args.historyRetentionMax = parsed;
+      }
+    }
+    else if (arg === '--history-retention-days') {
+      const parsed = parseNonNegativeOption(argv[++i], false);
+      if (parsed === null) {
+        console.error('flux-test: --history-retention-days requires a non-negative number or off');
+        args.malformed = true;
+      } else {
+        args.historyRetentionDays = parsed;
+      }
+    }
+    else if (arg === '--flake-summary') args.flakeSummary = true;
+    else if (arg === '--flake-stats') args.flakeStats = true;
+    else if (arg === '--flake-window') {
+      const parsed = parseNonNegativeOption(argv[++i], true);
+      if (parsed === null || parsed < 1) {
+        console.error('flux-test: --flake-window requires a positive integer');
+        args.malformed = true;
+      } else {
+        args.flakeWindow = parsed;
+      }
+    }
     else if (arg === '--screenshot') {
       const value = argv[++i] as ScreenshotMode | undefined;
       if (!value || !SCREENSHOT_MODES.includes(value)) {
@@ -104,10 +166,15 @@ export async function runCli(argv: string[]): Promise<number> {
   }
   if (args.open) {
     const reportDir = htmlReporterDir(args.reporter);
+    const branch = resolveBranch(args.branch);
     const console_ = await startConsoleServer({
       specsDir: path.resolve(args.dir ?? 'tests/e2e/flux'),
       baseUrl: args.baseUrl,
       timeoutMs: args.timeoutMs,
+      ...(args.runsDir ? { runsDir: path.resolve(args.runsDir) } : {}),
+      ...(branch ? { branch } : {}),
+      ...(args.historyRetentionMax !== undefined ? { historyRetentionMax: args.historyRetentionMax } : {}),
+      ...(args.historyRetentionDays !== undefined ? { historyRetentionDays: args.historyRetentionDays } : {}),
       ...(reportDir ? { reportDir: path.resolve(reportDir) } : {}),
       ...sharedRunOptions(args),
     });
@@ -232,27 +299,63 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'replication-wms-pda-receiving.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'text-icon-visual-fields.flux-spec.ts') specTimeouts[name] = 120_000;
   }
+  const resolvedRunsDir = args.runsDir ? path.resolve(args.runsDir) : undefined;
   const summary: RunSummary = await runSpecs({
     specPaths: specs,
     baseUrl: args.baseUrl,
     timeoutMs: args.timeoutMs,
     specTimeouts,
     expectedFailures: [...new Set([...args.expectedFailures, ...conventionFailures])],
+    ...(resolvedRunsDir ? { runsDir: resolvedRunsDir } : {}),
     ...sharedRunOptions(args),
   });
+  const runsParentDir = resolvedRunsDir ?? (summary.runsDir ? path.dirname(summary.runsDir) : undefined);
   try {
     // consume the runner's pre-created run id/dir so artifacts and results.json
     // share one directory (no split-run state); persist expects the runs parent
-    const history = persistRunHistory({ summary, baseUrl: args.baseUrl, runId: summary.runId, runsDir: summary.runsDir ? path.dirname(summary.runsDir) : undefined });
+    const branch = resolveBranch(args.branch);
+    const history = persistRunHistory({
+      summary,
+      baseUrl: args.baseUrl,
+      runId: summary.runId,
+      runsDir: runsParentDir,
+      mode: deriveRunMode(args),
+      ...(branch ? { branch } : {}),
+    });
+    applyRetention(runsParentDir, {
+      maxEntries: args.historyRetentionMax,
+      maxAgeDays: args.historyRetentionDays,
+      keepRunId: history.runId,
+    });
     // eslint-disable-next-line no-console -- CLI 本职：历史 run 落盘位置
     console.log(`run history: ${history.dir}`);
   } catch {
     // history persistence must never flip the exit code
   }
+  const flakeWindow = args.flakeWindow ?? DEFAULT_FLAKE_WINDOW;
+  const needHistoryAnalytics = Boolean(args.flakeStats || args.flakeSummary);
+  const analytics = needHistoryAnalytics
+    ? (() => {
+        const { records } = loadRecentRunRecords(runsParentDir, flakeWindow);
+        return {
+          runsAnalyzed: records.length,
+          flakeStats: computeFlakeStats(records, flakeWindow),
+          trend: computeTrend(records, flakeWindow),
+        };
+      })()
+    : null;
+  if (args.flakeSummary && analytics) {
+    process.stdout.write(`${formatFlakeSummary(analytics.flakeStats, analytics.runsAnalyzed, flakeWindow)}\n`);
+  }
   // --reporter wins when both flags are present (Decision in the TR3 plan);
   // bare --report is an alias of `--reporter json=<path>`.
   const reporterSpec = args.reporter ?? (args.report ? `json=${args.report}` : 'list');
-  const reporters = resolveReporters(reporterSpec, args.dir ? { specsDir: args.dir } : undefined);
+  const reporters = resolveReporters(reporterSpec, {
+    ...(args.dir ? { specsDir: args.dir } : {}),
+    ...(args.flakeStats && analytics
+      ? { flakeStats: analytics.flakeStats, trend: analytics.trend, historyWindow: flakeWindow }
+      : {}),
+  });
   const outputs = reporters.map((reporter) => reporter.report(summary));
   const stdouts = outputs.map((o, i) => ({ name: reporters[i]!.name, stdout: o.stdout })).filter((o) => o.stdout !== undefined);
   for (let i = 0; i < stdouts.length; i++) {

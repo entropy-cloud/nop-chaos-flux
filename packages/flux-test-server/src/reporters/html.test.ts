@@ -5,6 +5,7 @@ import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { resolveReporters } from './index.js';
 import { buildCodeFrame, buildViewerReport, createHtmlReporter, sanitizeEmbeddedJson } from './html.js';
+import { computeFlakeStats, computeTrend } from '../flake-stats.js';
 import type { RunSummary, SpecResult, TestRecord } from '../runner.js';
 
 function testWith(overrides: Partial<TestRecord>): TestRecord {
@@ -199,5 +200,76 @@ describe('buildViewerReport projection', () => {
     expect(report.specs[0]!.tags).toEqual(['expected-fail']);
     expect(report.specs[0]!.tests[0]!.assertions[0]!.channel).toBe('expectWeb');
     expect(report.specs[0]!.tests[0]!.commands).toEqual([]);
+    expect(report.history).toBeUndefined();
+  });
+
+  it('keeps uninjected html output byte-identical (no flaky tag, disabled flaky button, no History tab) (TR5)', () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'flux-tr5-byte-id-'));
+    try {
+      const summary = fixtureSummary([
+        resultWith({ spec: 'alpha.flux-spec.ts', status: 'passed', durationMs: 10 }),
+        resultWith({ spec: 'beta.flux-spec.ts', status: 'failed', durationMs: 25, error: { message: 'boom' } }),
+      ]);
+      const fixedNow = () => new Date('2026-11-29T00:00:00.000Z');
+      const dirA = path.join(tmp, 'rep-a');
+      const dirB = path.join(tmp, 'rep-b');
+      createHtmlReporter({ dir: dirA, now: fixedNow }).report(summary);
+      createHtmlReporter({ dir: dirB, now: fixedNow }).report(summary);
+
+      const htmlA = readFileSync(path.join(dirA, 'index.html'), 'utf8');
+      const htmlB = readFileSync(path.join(dirB, 'index.html'), 'utf8');
+      expect(htmlA).toBe(htmlB);
+      expect(htmlA).toContain('disabled=""');
+      expect(htmlA).toContain('flaky 标记由 TR5 历史/flake 统计回填');
+      expect(htmlA).not.toContain('data-testid="filter-flaky"');
+      expect(htmlA).not.toContain('data-testid="tab-history"');
+      expect(htmlA).not.toContain('"history":');
+      const parsed = JSON.parse(htmlA.match(/window\.__FLUX_REPORT__ = ([\s\S]*?);<\/script>/)![1]!) as {
+        history?: unknown;
+        specs: Array<{ tags: string[] }>;
+      };
+      expect(parsed.history).toBeUndefined();
+      expect(parsed.specs.every((s) => !s.tags.includes('flaky'))).toBe(true);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('backfills flaky tags, enables flaky button, and embeds History tab data when flakeStats/trend are injected (TR5)', () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'flux-tr5-inject-'));
+    try {
+      const historyRuns = [
+        { runId: 'r1', startedAt: '2026-11-28T01:00:00Z', durationMs: 100, results: [{ spec: 'alpha.flux-spec.ts', status: 'passed' }, { spec: 'beta.flux-spec.ts', status: 'failed' }] },
+        { runId: 'r2', startedAt: '2026-11-28T02:00:00Z', durationMs: 140, results: [{ spec: 'alpha.flux-spec.ts', status: 'failed' }, { spec: 'beta.flux-spec.ts', status: 'failed' }] },
+        { runId: 'r3', startedAt: '2026-11-28T03:00:00Z', durationMs: 180, results: [{ spec: 'alpha.flux-spec.ts', status: 'passed' }, { spec: 'beta.flux-spec.ts', status: 'failed' }] },
+        { runId: 'r4', startedAt: '2026-11-28T04:00:00Z', durationMs: 220, results: [{ spec: 'alpha.flux-spec.ts', status: 'failed' }, { spec: 'beta.flux-spec.ts', status: 'failed' }] },
+      ];
+      const flakeStats = computeFlakeStats(historyRuns, 10);
+      const trend = computeTrend(historyRuns, 10);
+
+      const summary = fixtureSummary([
+        resultWith({ spec: 'alpha.flux-spec.ts', status: 'passed', durationMs: 20 }),
+        resultWith({ spec: 'beta.flux-spec.ts', status: 'failed', durationMs: 30 }),
+      ]);
+      const reportDir = path.join(tmp, 'flux-report');
+      const [reporter] = resolveReporters(`html=${reportDir}`, { flakeStats, trend, historyWindow: 10 });
+      reporter!.report(summary);
+
+      const html = readFileSync(path.join(reportDir, 'index.html'), 'utf8');
+      expect(html).toContain('data-testid="filter-flaky"');
+      expect(html).not.toContain('flaky 标记由 TR5 历史/flake 统计回填');
+      expect(html).toContain('data-testid="tab-history"');
+      const parsed = JSON.parse(html.match(/window\.__FLUX_REPORT__ = ([\s\S]*?);<\/script>/)![1]!) as {
+        specs: Array<{ spec: string; tags: string[] }>;
+        history?: { window: number; flakes?: unknown[]; trend?: { direction: string; failureTop: Array<{ spec: string }> } };
+      };
+      expect(parsed.specs.find((s) => s.spec === 'alpha.flux-spec.ts')!.tags).toContain('flaky');
+      expect(parsed.specs.find((s) => s.spec === 'beta.flux-spec.ts')!.tags).not.toContain('flaky');
+      expect(parsed.history?.window).toBe(10);
+      expect(parsed.history?.trend?.direction).toBe('up');
+      expect(parsed.history?.trend?.failureTop[0]!.spec).toBe('beta.flux-spec.ts');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
