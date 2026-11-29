@@ -146,6 +146,7 @@ TD
 - **不自评美学**：WT7/WT8 的美学裁决为人工门禁；程序化面只验收结构；评分 rubric 统一冻结于 WT8 裁决文件。
 - **红线归属**：TR8 门禁 scoped 的报告对比结论解禁于 TR8 人工双盲门禁；「flux 原生全面超越」整体表述解禁于 WT8（合取 TR8 门禁，严于彼轨、不放松彼轨）。
 - **明确不在本轨**：Playwright DOM-clone 形态复刻（以白盒三联替代，像素级任意检视能力如实放弃并披露）；Cypress Cloud 服务面；跨浏览器矩阵（随测试后端轨道）；motivation/formula 级语义断言扩展（driver 内核轨）。
+- **Horizon-goal 合规（lesson 19，`docs/lessons/19-horizon-goals-cannot-be-self-narrowed-by-ai-drafting.md`）**：①草案期人工验收输入已落——2026-11-29 三侧实测截屏对比报告（`docs/research/2026-11-29-reporting-ui-ux-visual-comparison.md`，commit c4563a3f9）即本轨工作项清单的裁决依据，非清单推断；②「明确不在本轨」四项中，「DOM-clone 形态复刻」承接需求方「不照抄」裁决原文（签字在案）；**其余三项（Cypress Cloud 服务面 / 跨浏览器矩阵 / motivation-formula 语义断言扩展）为 AI 裁定裁剪，须需求方签字方最终生效**——签字前按 lesson 19 规则视为未达标 scope 候补，任一被需求方纳入即增补工作项；③各 WT plan 起草期凡涉及对本轨交付面（trace/控制台/探针/美学）的裁剪，同样须需求方草案期签字（roadmap-authoring guide 新增 Horizon Goals 节）；④每轮交付自查问句：「本轮是否把『彻底超越』降维成了可门禁的代理指标？」。
 
 ## Rule
 
