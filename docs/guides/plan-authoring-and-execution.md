@@ -274,6 +274,10 @@ Exit Criteria:
 
 `## Verification` and `## Closure` start empty and are append-only. No `## Closure Gates` section, no per-Phase status lines, no legacy `> Plan Status:` headers.
 
+### Horizon-Goal Cut Sign-Off (lesson 19)
+
+For plans under horizon goals (「彻底超越」「全面领先」类目标词): a `Deferred But Adjudicated` entry that defers a surface **material to the horizon goal** is not valid on AI adjudication alone — it requires the human cut sign-off recorded in the plan (who/when), per `docs/backlog/00-roadmap-authoring-guide.md` §Horizon Goals. Deferrals of non-material surfaces keep the existing classification discipline.
+
 ## Local Additions (nop-chaos-flux)
 
 ### Receipt-line pitfalls (delivery hardening)

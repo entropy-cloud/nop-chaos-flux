@@ -111,3 +111,5 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [17 扫描器增量归因必须全列表对比](17-scan-delta-attribution-needs-full-clone-list.md)——scoped 扫描只能辅助、不得作为归因结论唯一依据；矛盾归因以能展示逐条目差集方为准；登记后勘误须写明修正动作（2026-11-29）
 
 - [18 交付快照前先对 payload 跑 prettier](18-format-payload-files-before-delivery-snapshot.md)——husky 钩子 commit 时格式化 payload 必然致 digest 漂移；快照前预格式化使钩子 no-op；已落 commit 按 commit-exists-stop-and-reconcile 重绑定，不 amend（2026-11-29）
+
+- [19 「彻底超越」级需求不得由 AI 起草单方降维裁剪](19-horizon-goals-cannot-be-self-narrowed-by-ai-drafting.md)——horizon goal 下 stretch 裁剪须需求方草案期签字；人工验收点前移；程序化门禁不能替代体验维度验收；自查加「目标词降维」问句（2026-11-29）
