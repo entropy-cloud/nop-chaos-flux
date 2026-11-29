@@ -132,23 +132,25 @@ Exit Criteria:
 - `pnpm test` 全量 exit 0（turbo 91/91 tasks，全部包绿）。
 - 冒烟终验：`bash _tmp/flux-wt2-smoke/rerun-smoke.sh` exit 0，SMOKE_OVERALL PASS（10 项程序化断言：attach、失败捕获路径、覆盖率独立源 kernelEvents=20/anchors=20/ratio=1/aligned、无虚构 error、deliberate 失败驱动判别、degraded 如实无 replay）。
 - `node tools/plan-status.mjs --check docs/plans/2026-11-29-wt2-kernel-event-recording-plan.md`：receipt integrity PASS（deliveryReady 面 pending 属 closure 阶段项，预期）。
-- pass typecheck wt2-executor-20261129-a3f7 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass build wt2-executor-20261129-a3f7 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass lint wt2-executor-20261129-a3f7 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass check wt2-executor-20261129-a3f7 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass test wt2-executor-20261129-a3f7 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass typecheck wt2-closure-audit-1 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass build wt2-closure-audit-1 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass lint wt2-closure-audit-1 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass check wt2-closure-audit-1 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- pass test wt2-closure-audit-1 exit=0 payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c
-- payload 15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c base=8f3f46cfe1e2731c6101cac5bdc59a67d12d9f8e paths=["docs/backlog/flux-native-trace-console-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-29-wt2-kernel-event-recording-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","packages/flux-test-server/src/spec-replay.test.ts","packages/flux-test-server/src/spec-replay.ts","packages/nop-debugger/protocol/dev-session.schema.json","packages/nop-debugger/src/fake-clock.ts","packages/nop-debugger/src/protocol/types.ts","packages/nop-debugger/src/recorder.ts","packages/nop-debugger/src/session-bridge.ts","packages/nop-debugger/src/wt2-kernel-event-recording.test.ts"]
+- pass typecheck wt2-executor-20261129-a3f7 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass build wt2-executor-20261129-a3f7 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass lint wt2-executor-20261129-a3f7 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass check wt2-executor-20261129-a3f7 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass test wt2-executor-20261129-a3f7 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass typecheck wt2-closure-audit-1 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass build wt2-closure-audit-1 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass lint wt2-closure-audit-1 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass check wt2-closure-audit-1 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- pass test wt2-closure-audit-1 exit=0 payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d
+- payload 49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d base=cba77f34d05a050658ca663e154e9372977c8492 paths=["docs/backlog/flux-native-trace-console-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-29-wt2-kernel-event-recording-plan.md","docs/research/2026-11-17-flux-test-backend-design.md","packages/flux-test-server/src/runner.test.ts","packages/flux-test-server/src/runner.ts","packages/flux-test-server/src/spec-replay.test.ts","packages/flux-test-server/src/spec-replay.ts","packages/nop-debugger/protocol/dev-session.schema.json","packages/nop-debugger/src/fake-clock.ts","packages/nop-debugger/src/protocol/types.ts","packages/nop-debugger/src/recorder.ts","packages/nop-debugger/src/session-bridge.ts","packages/nop-debugger/src/wt2-kernel-event-recording.test.ts"]
 - 交付 payload 行由 closure audit/交付链补记（本节为执行者如实记录）。
 
 ## Closure
 
 - dispatch audit #audit-wt2-2026-11-29-wt2-kernel-event-recording-1-3f9c1a2b to agent_cb72286e-abd5-4a20-b92d-bbc2b6780c73
-- accepted #audit-wt2-2026-11-29-wt2-kernel-event-recording-1-3f9c1a2b: independent fresh-context closure audit accept——锚通道（store.subscribe 单点 + id 增量扫描 + recording 首行守卫 + start() max-id pre-arm 边界）、覆盖率反自证（gateway log.emit 对端 emitted+dropped 独立源、summarizeCoverage 两参分立、kernelEvents=0∧anchors>0 恒不 aligned 单测+runner 集成双判别、容差 0.5 锁定）、redaction/schema additive 兼容/clock 写入如实（无 shim 即空）均逐项核实；controller.ts 脏集纯 mmr-m5 hunk 无 WT2 触碰、roadmap WT2 仍 `todo`；独立复跑 scoped 双包 341+170 绿、typecheck/build/lint/check exit 0 零新增红、全量 `pnpm test` exit 0、冒烟 SMOKE_OVERALL PASS（10/10 断言；scoped 与 smoke 复跑证据见本轮 note） payload=15d29b3ac7e815144d7121ad59b4afd3f0f94a12132d8c90681805ce70af7b3c ownership=whole-files
+- accepted #audit-wt2-2026-11-29-wt2-kernel-event-recording-1-3f9c1a2b: independent fresh-context closure audit accept——锚通道（store.subscribe 单点 + id 增量扫描 + recording 首行守卫 + start() max-id pre-arm 边界）、覆盖率反自证（gateway log.emit 对端 emitted+dropped 独立源、summarizeCoverage 两参分立、kernelEvents=0∧anchors>0 恒不 aligned 单测+runner 集成双判别、容差 0.5 锁定）、redaction/schema additive 兼容/clock 写入如实（无 shim 即空）均逐项核实；controller.ts 脏集纯 mmr-m5 hunk 无 WT2 触碰、roadmap WT2 仍 `todo`；独立复跑 scoped 双包 341+170 绿、typecheck/build/lint/check exit 0 零新增红、全量 `pnpm test` exit 0、冒烟 SMOKE_OVERALL PASS（10/10 断言；scoped 与 smoke 复跑证据见本轮 note） payload=49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d ownership=whole-files
 - Round note（closure audit，2026-11-29）：独立审计者 fresh-context 复核 plan 全文 + live diff（in-scope 文件）+ 独立复执行全部通过；残两 Phase 3 未勾项恰为协调者阶段项（roadmap 翻面 + 本审计自身，审计后勾）——roadmap 翻面留待协调者执行。Blocking/Major 无；Minor：fake-clock.ts 一行 `export interface FakeClock`（session-bridge 类型所需，越目标清单一行、实质合规）；`summarizeCoverage` kernelEvents=0 时 ratio 恒 1 的语义由单测锁定为如实降级口径，可接受。
 
 ## Deferred But Adjudicated
+
+- WT2 交付后重绑定（2026-11-29，TR1–WT1 先例）：交付 commit cba77f34d 已落（AGE-Plan 回执在案、14 文件全量入 payload），husky prettier 钩子提交时格式化致 checkCommit 报 delivered-content-differs（commit-exists-stop-and-reconcile）；工作树与 HEAD 零差异；收据行 digest-exempt 重绑定至交付后 fresh snapshot 49742ebed472c4004783d58e41b078076331faaef12b1322543865528ddd9d8d（base=cba77f34d05a050658ca663e154e9372977c8492，零代码差异），不改判收据实质。
