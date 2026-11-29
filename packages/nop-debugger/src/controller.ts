@@ -8,6 +8,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { setStrictValidationGlobal } from '@nop-chaos/flux-core';
 import { appendActionErrorEvent, createDebuggerPlugin, decorateDebuggerEnv } from './adapters.js';
+import { appendActionScopeSnapshotEvent } from './action-scope-snapshot-event.js';
 import {
   createSchemaPatchAuditRecorder,
   validateSchemaPatchShape,
@@ -58,6 +59,7 @@ import { wireGatewayController } from './gateway-controller.js';
 import type { CaptureUploadParams, DevSession } from './protocol/types.js';
 import type { DiagnosticBundle } from './types.js';
 import { createDependencyGraph } from './dependency-graph.js';
+import { createStaticDependencySeeder } from './static-seeding.js';
 import { suggestSelector } from './selector-suggest.js';
 import { createPreviewController, type PreviewController } from './preview-controller.js';
 import { createIncrementalCapturer } from './capture/screenshot.js';
@@ -81,26 +83,6 @@ import type {
   NopNodeDiagnosticsOptions,
   NopWaitForEventOptions,
 } from './types.js';
-
-function appendActionScopeSnapshotEvent(args: {
-  store: ReturnType<typeof createDebuggerStore>;
-  actionScope: ActionScope;
-}) {
-  const debugSnapshot = args.actionScope.getDebugSnapshot?.();
-  if (!debugSnapshot) {
-    return;
-  }
-
-  args.store.append({
-    kind: 'state:snapshot',
-    group: 'node',
-    level: 'info',
-    source: 'controller.setActionScope',
-    summary: `action scope snapshot (${debugSnapshot.namespaces.length} namespace${debugSnapshot.namespaces.length === 1 ? '' : 's'})`,
-    detail: `scopeId=${debugSnapshot.id} | parentId=${debugSnapshot.parentId ?? 'none'}`,
-    exportedData: debugSnapshot,
-  });
-}
 
 export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebuggerController {
   const windowConfig = readWindowConfig();
@@ -204,6 +186,11 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
   let currentInspectByCid = buildInspectByCid(componentRegistry, getRuntime);
 
   const dependencyGraph = createDependencyGraph();
+  const staticDependencySeeder = createStaticDependencySeeder({
+    graph: dependencyGraph,
+    getTreeEntries: () => currentGetComponentTree(),
+    getDebugData: (cid) => componentRegistry?.getHandleDebugData?.(cid),
+  });
   const sessionBridge = createSessionBridge({
     sessionId,
     redaction,
@@ -390,7 +377,11 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     collectDiagnosticBundle: (session: DevSession) => sessionBridge.collectDiagnosticBundle(session),
     replayDiagnosticBundle: (bundle: DiagnosticBundle) => sessionBridge.replayDiagnosticBundle(bundle),
     buildAiRepairInput: (input: never) => sessionBridge.buildAiRepairInput(input),
-    queryDependencyImpact: async (path: string) => dependencyGraph.queryImpact(path),
+    // mmr M5 T4-1: first call seeds the cold graph's static edges once-per-controller.
+    queryDependencyImpact: async (path: string) => staticDependencySeeder.queryImpact(path),
+    // WT6: reaction registry snapshot straight off the attached runtime (no
+    // why-bridge/dependency-graph reconstruction); empty registry when absent.
+    reactionSnapshot: async () => runtime?.getReactionDebugSnapshot?.() ?? { reactions: [] },
     suggestSelector: async (cid: string) => suggestSelector(cid),
     // [WA-debugger-002] mutation 面单源：引用 controller 同名成员，避免
     // 「store 调用 + persist 调用」方法体在 automation/controller 双面逐字双写；

@@ -4,7 +4,7 @@ import { cn } from '@nop-chaos/ui';
 import { collectTags, DEFAULT_FILTER_STATE, filterSpecs, parseFilterState, serializeFilterState, type FilterState, type SortOrder } from './filters.js';
 import { STATUS_ORDER, countByStatus, type ViewerAssertion, type ViewerCommand, type ViewerHistoryData, type ViewerNetworkEntry, type ViewerReport, type ViewerSemantic, type ViewerSpec, type ViewerStatus } from './types.js';
 import { FLAKE_BADGE_VARIANT, TREND_BADGE_VARIANT } from '../../flake-stats.js';
-import { TracePanel } from './trace-viewer.js';
+import { TracePanel, WhyEvidenceList } from './trace-viewer.js';
 
 const STATUS_BADGE_VARIANT: Record<ViewerStatus, 'default' | 'destructive' | 'secondary' | 'outline'> = {
   passed: 'default',
@@ -248,15 +248,7 @@ function SemanticCard({ semantic, failed }: { semantic: ViewerSemantic; failed: 
               </TableBody>
             </Table>
           ) : null}
-          {why.evidence.length > 0 ? (
-            <ul className="space-y-0.5" data-testid="semantic-evidence">
-              {why.evidence.map((entry) => (
-                <li key={`${entry.type}-${entry.target}-${entry.label}`} className="font-mono text-muted-foreground">
-                  [{entry.type}] {entry.target} — {entry.label}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          {why.evidence.length > 0 ? <WhyEvidenceList evidence={why.evidence} testid="semantic-evidence" /> : null}
         </>
       ) : null}
     </div>

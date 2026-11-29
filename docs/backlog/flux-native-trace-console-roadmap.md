@@ -25,7 +25,7 @@
 - WT3. flux trace viewer v1（内核事件时间轴 + 事件边界补帧/双通道取舍 + 步进回放 + scope diff/why 侧栏 + 分歧高亮 + 自包含产物）: `done`
 - WT4. cid→schema 代码帧（cid→id 反向索引前置 + schema JSON 片段 + 绑定表达式 + 渲染器类型锚定 + 错误重复渲染修复）: `done`
 - WT5. 交互式诊断控制台核心（live 内核事件流 + 单 spec 重跑控制通道 + console Tailwind 接线）: `done`
-- WT6. 语义探针与反应面（expect.cid/why 探针 + explainValue/explainMeta + dependencyGraph 反应快照 + 步进间 scope diff 面板）: `todo`
+- WT6. 语义探针与反应面（expect.cid/why 探针 + explainValue/explainMeta + dependencyGraph 反应快照 + 步进间 scope diff 面板）: `done`
 - WT7. 报告/控制台 UI/UX 设计系统 pass（tokens、信息层级、暗/亮、键盘导航、视觉打磨；美学=人工评审门禁）: `todo`
 - WT8. 收官复测与裁决（冻结新增场景清单 + 三维 rubric 预注册 + 同协议复测 + 美学评审汇总，产出全面超越裁决输入）: `todo`
 
@@ -63,7 +63,7 @@
 | WT3 flux trace viewer v1 | `done` | 同上（trace viewer 节）                                                               | WT1, WT2     | snapshot-repository、CDP 双通道帧、scope/why 面板            | `docs/plans/2026-11-29-wt3-trace-viewer-v1-plan.md`         |
 | WT4 cid→schema 代码帧    | `done` | 同上（代码帧节）                                                                      | —            | `compiled-cid.ts`（+反向索引前置）、`RendererComponentProps` | `docs/plans/2026-11-29-wt4-cid-schema-codeframe-plan.md`    |
 | WT5 交互式诊断控制台核心 | `done` | 同上（控制台节）                                                                      | WT1          | console-server live 流、`@nop-chaos/ui`、TR4 Tailwind 管线   | `docs/plans/2026-11-29-wt5-diagnostic-console-core-plan.md` |
-| WT6 语义探针与反应面     | `todo` | 同上（探针节）                                                                        | WT5          | `why-bridge.ts`、`dependency-graph.ts`、recorder hashes      | —                                                           |
+| WT6 语义探针与反应面     | `done` | 同上（探针节）                                                                        | WT5          | `why-bridge.ts`、`dependency-graph.ts`、recorder hashes      | `docs/plans/2026-11-29-wt6-semantic-probe-reaction-plan.md` |
 | WT7 UI/UX 设计系统 pass  | `todo` | `docs/architecture/styling-system.md` 对齐注                                          | —            | TR4 Tailwind `compile()` 管线、`@nop-chaos/ui`               | —                                                           |
 | WT8 收官复测与裁决       | `todo` | 本 roadmap + WT8 冻结裁决文件                                                         | WT1–WT7      | TR8 harness、人工门禁材料协议                                | —                                                           |
 

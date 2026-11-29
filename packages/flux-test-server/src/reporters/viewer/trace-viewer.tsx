@@ -5,6 +5,19 @@ import { alignFramesToAnchors, diffAdjacentCheckpoints, nearestAnchorSeq, type C
 import type { WhySemanticView } from '../../semantic.js';
 import type { ViewerSpec, ViewerTest, ViewerTrace, ViewerTraceAnchor, ViewerTraceInput } from './types.js';
 
+/** Shared why-evidence list (WT3 dedup with SemanticCard — single clone owner). */
+export function WhyEvidenceList({ evidence, testid, className }: { evidence: WhySemanticView['evidence']; testid: string; className?: string }) {
+  return (
+    <ul className={cn('space-y-0.5', className)} data-testid={testid}>
+      {evidence.map((entry) => (
+        <li key={`${entry.type}-${entry.target}-${entry.label}`} className="font-mono text-muted-foreground">
+          [{entry.type}] {entry.target} — {entry.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * WT3 trace viewer panel (new module — app.tsx gains wiring only): kernel
  * event anchor timeline + step scrubbing, frame lane (screencast + failure
@@ -258,15 +271,7 @@ export function TracePanel({ spec }: { spec: ViewerSpec }) {
                   <Badge variant="outline">confidence: {why.why!.confidence}</Badge>
                   <span className="text-muted-foreground font-mono">cid: {String(why.cid)}</span>
                 </div>
-                {why.why!.evidence.length > 0 ? (
-                  <ul className="mt-1 space-y-0.5" data-testid="trace-why-evidence">
-                    {why.why!.evidence.map((entry) => (
-                      <li key={`${entry.type}-${entry.target}-${entry.label}`} className="font-mono text-muted-foreground">
-                        [{entry.type}] {entry.target} — {entry.label}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                {why.why!.evidence.length > 0 ? <WhyEvidenceList evidence={why.why!.evidence} testid="trace-why-evidence" className="mt-1" /> : null}
               </div>
             ) : (
               <p className="text-muted-foreground" data-testid="trace-why-absent">{active.nodeId === undefined ? '该锚无 nodeId，无法关联 cid，why 不可用' : '该锚无 cid 关联，why 不可用'}</p>

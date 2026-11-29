@@ -12,6 +12,7 @@ import type {
   FormStoreDiagnosticsOwnerSummary,
   FormStoreDiagnosticsSnapshot,
   InstanceFrame,
+  ReactionRegistryDebugSnapshot,
   ResolvedAuthoringContract,
   RendererEnv,
   RendererPlugin,
@@ -485,6 +486,8 @@ export interface NopDebuggerAutomationApi {
   /** M4 V2: unified Why attribution + dependency graph + selector suggestion. */
   why?(cid: number): Promise<{ verdict: string; confidence: string; parts: Array<{ category: string; verdict: string }>; evidence: Array<{ type: string; target: string; label: string }>; screenshotTag?: string }>;
   queryDependencyImpact?(path: string): Promise<{ cids: string[]; paths: string[]; degradedToPathQuery: boolean }>;
+  /** WT6: reaction registry snapshot (id/scopeId/when/watch/dependencies/disposed/fireCount); empty when no runtime is attached. */
+  reactionSnapshot?(): Promise<ReactionRegistryDebugSnapshot>;
   suggestSelector?(cid: string): Promise<{ selector: string; tier: string; unique: boolean } | null>;
   /** M5 V2: session recording / deterministic replay / video. */
   startRecording?(): void;

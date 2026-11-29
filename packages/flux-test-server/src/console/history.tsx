@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Badge, Button, ScrollArea, Separator } from '@nop-chaos/ui';
 import { FlakeTrendPanel, type FlakeApiResponse } from './flake-panel.js';
+import { ScopeDiffPanel } from './scope-diff.js';
 
 interface RunHistoryEntryView {
   runId: string;
@@ -169,6 +170,7 @@ export function DiagnosticsPage({ initialRunId }: { initialRunId?: string }): Re
                     <span>{spec.spec} ({spec.durationMs}ms)</span>
                   </div>
                   <div className="mt-1 whitespace-pre-wrap opacity-85">{spec.error?.message ?? '（无错误详情）'}</div>
+                  {detail ? <ScopeDiffPanel runId={detail.runId} spec={spec.spec} /> : null}
                   <div className="mt-1 opacity-70">
                     DevSession 诊断包：{spec.diagnostics?.sessionId
                       ? <span>sessionId <code className="font-mono">{spec.diagnostics.sessionId}</code>{spec.diagnostics.replayUrl ? <> · <a href={spec.diagnostics.replayUrl} className="text-ring underline">回放入口</a></> : ' · 回放入口预留（Deferred：M5 replayer URL scheme 定稿后接入）'}</span>

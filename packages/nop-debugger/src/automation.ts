@@ -1,6 +1,6 @@
 import type { DevSession } from './protocol/types.js';
 import type { DiagnosticBundle } from './types.js';
-import type { AsyncOwnerDebugSnapshot, FormStoreDiagnosticsOptions, FormStoreDiagnosticsOwnerQuery, FormStoreDiagnosticsOwnerSummary, FormStoreDiagnosticsSnapshot } from '@nop-chaos/flux-core';
+import type { AsyncOwnerDebugSnapshot, FormStoreDiagnosticsOptions, FormStoreDiagnosticsOwnerQuery, FormStoreDiagnosticsOwnerSummary, FormStoreDiagnosticsSnapshot, ReactionRegistryDebugSnapshot } from '@nop-chaos/flux-core';
 import type {
   NopComponentInspectResult,
   NopDebugEvent,
@@ -102,6 +102,7 @@ export function createAutomationApi(input: {
   putBaseline?(options?: { ignoreRegions?: Array<{ x: number; y: number; width: number; height: number; reason?: string }> }): Promise<{ key: string } | null>;
   why?(cid: number): Promise<{ verdict: string; confidence: string; parts: Array<{ category: string; verdict: string }>; evidence: Array<{ type: string; target: string; label: string }>; screenshotTag?: string }>;
   queryDependencyImpact?(path: string): Promise<{ cids: string[]; paths: string[]; degradedToPathQuery: boolean }>;
+  reactionSnapshot?(): Promise<ReactionRegistryDebugSnapshot>;
   suggestSelector?(cid: string): Promise<{ selector: string; tier: string; unique: boolean } | null>;
   startRecording?(): void;
   stopRecording?(): Promise<DevSession>;
@@ -165,6 +166,7 @@ export function createAutomationApi(input: {
     putBaseline: input.putBaseline,
     why: input.why,
     queryDependencyImpact: input.queryDependencyImpact,
+    reactionSnapshot: input.reactionSnapshot,
     suggestSelector: input.suggestSelector,
     startRecording: input.startRecording,
     stopRecording: input.stopRecording,

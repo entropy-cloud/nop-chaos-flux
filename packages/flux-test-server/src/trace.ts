@@ -79,7 +79,7 @@ function capCount(value: unknown, cap: number): { items: unknown[]; truncated: b
   return { items: items.slice(0, cap), truncated: items.length > cap };
 }
 
-function toAnchors(value: unknown): TraceAnchor[] {
+export function toTraceAnchors(value: unknown): TraceAnchor[] {
   if (!Array.isArray(value)) return [];
   return value.filter((entry): entry is Record<string, unknown> => entry !== null && typeof entry === 'object').map((entry) => {
     const anchor: TraceAnchor = {
@@ -98,7 +98,7 @@ function toAnchors(value: unknown): TraceAnchor[] {
   });
 }
 
-function toCheckpoints(value: unknown): TraceCheckpoint[] {
+export function toTraceCheckpoints(value: unknown): TraceCheckpoint[] {
   if (!Array.isArray(value)) return [];
   return value.map((entry) => {
     const record = asRecord(entry);
@@ -110,7 +110,7 @@ function toCheckpoints(value: unknown): TraceCheckpoint[] {
   });
 }
 
-function toInputs(value: unknown): TraceInput[] {
+export function toTraceInputs(value: unknown): TraceInput[] {
   if (!Array.isArray(value)) return [];
   return value
     .filter((entry) => entry !== null && typeof entry === 'object')
@@ -142,9 +142,9 @@ export function summarizeSessionForTrace(raw: unknown): { session: TraceSession;
       ...(typeof meta.endedAt === 'number' ? { endedAt: meta.endedAt } : {}),
     },
     clock: { ...(typeof clock.origin === 'number' ? { origin: clock.origin } : {}) },
-    anchors: toAnchors(anchors.items),
-    checkpoints: toCheckpoints(checkpoints.items),
-    inputs: toInputs(inputs.items),
+    anchors: toTraceAnchors(anchors.items),
+    checkpoints: toTraceCheckpoints(checkpoints.items),
+    inputs: toTraceInputs(inputs.items),
     envFrames: envFrames.items,
     logs: logs.items,
     ...(truncated ? { truncated: true } : {}),

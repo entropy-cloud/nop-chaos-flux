@@ -5,6 +5,7 @@ import { DiagnosticsPage } from './history.js';
 import { RunErrorDetail } from './run-result.js';
 import { parseRunHash } from '../spec-replay.js';
 import { attachAssertion, createStepTree, insertEntries, StepTreeView, type StepTree } from './step-tree.js';
+import { ProbePanel } from './probe-panel.js';
 import type { CommandLogEntry } from '../command-tree.js';
 
 interface SpecEntry {
@@ -250,12 +251,15 @@ export function ConsoleApp(): React.ReactElement {
             Command Log {dropped > 0 ? <span className="opacity-60">({dropped} dropped)</span> : null}
           </h2>
           <div className="pb-1 text-[11px] opacity-55">
-            live 步骤树呈现内核语义步（nodeId / actionType / durationMs / path，可得即显）；schema 动作维度与现场追问由语义探针（WT6）补齐。
+            live 步骤树呈现内核语义步（nodeId / actionType / durationMs / path，可得即显）；现场追问由下方语义探针即时应答。
           </div>
-          <ScrollArea className="max-h-[45vh]">
+          <ScrollArea className="max-h-[35vh]">
             <StepTreeView tree={tree} />
             {tree.roots.length === 0 ? <div className="text-xs opacity-60">运行 spec 后此处显示内核 Command Log 步骤树流</div> : null}
           </ScrollArea>
+          <div className="mt-2 border-t border-border pt-2">
+            <ProbePanel send={sendCommand} />
+          </div>
         </section>
       </main>
     </div>

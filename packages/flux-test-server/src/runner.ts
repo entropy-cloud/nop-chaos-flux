@@ -19,6 +19,7 @@ import { armSpecRecording, captureSpecTrace, stopSpecRecording, type KernelEvent
 import { summarizeSessionForTrace, TRACE_REDACTION_NOTE, type TraceSessionFile } from './trace.js';
 import type { AssertionSemantic } from './semantic.js';
 import { buildCommandTree, type CommandLogEntry, type CommandLogNode } from './command-tree.js';
+import { handleProbeRequest } from './probe.js';
 
 export interface SpecDiagnostics {
   /** M5 DevSession: in-page kernel sessionId (window.__NOP_DEBUGGER_API__). */
@@ -356,6 +357,11 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   });
   gateway.onRequest(async (method, params) => {
     if (!activePage) throw new Error('input channel: no active page');
+    // WT6 probe channel: same fallback slot as the input mux (needs activePage);
+    // the WT5 console.command.* prefix mux dispatches before this and is unaffected.
+    if (method.startsWith('probe.')) {
+      return handleProbeRequest({ getPage: () => activePage }, method, params);
+    }
     if (method.startsWith('bridge.')) {
       return handleBridgeRequest(bridgeState, activePage, method, params);
     }
