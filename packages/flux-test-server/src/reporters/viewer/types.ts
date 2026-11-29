@@ -1,5 +1,5 @@
 import type { FlakeStat, TrendSummary } from '../../flake-stats.js';
-import type { WhySemanticView } from '../../semantic.js';
+import type { SchemaFrameView, WhySemanticView } from '../../semantic.js';
 
 /**
  * Viewer report data model (TR4 + TR5 history/flake backfill): the JSON embedded as
@@ -17,6 +17,8 @@ export interface ViewerSemantic {
   cid?: string | number;
   why?: WhySemanticView;
   scopePath?: string;
+  /** WT4 cid→schema code frame (absent = unmounted/kernel degraded — honest absence). */
+  schemaFrame?: SchemaFrameView;
 }
 
 export interface ViewerAssertion {

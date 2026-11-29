@@ -6,12 +6,14 @@
  * Node imports (the static HTML viewer bundle includes it).
  */
 
-export type { WhySemanticView } from '@nop-chaos/flux-test-driver';
-import type { WhySemanticView } from '@nop-chaos/flux-test-driver';
+export type { WhySemanticView, SchemaFrameView } from '@nop-chaos/flux-test-driver';
+import type { WhySemanticView, SchemaFrameView } from '@nop-chaos/flux-test-driver';
 
 /** Structured kernel evidence attached to a semantic assertion (expect.cid/why/scope). */
 export interface AssertionSemantic {
   cid?: string | number;
   why?: WhySemanticView;
   scopePath?: string;
+  /** WT4 cid→schema code frame (absent = unmounted/kernel degraded — honest absence). */
+  schemaFrame?: SchemaFrameView;
 }

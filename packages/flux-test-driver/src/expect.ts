@@ -47,15 +47,23 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
 
   const cidExpectation = (id: string | number) => {
     const semantic = semanticOf({ cid: id });
+    // WT4: capture the schema code frame from the same inspect pass that
+    // answers the assertion; absent stays absent (unmounted / kernel degraded).
+    const attachSchemaFrame = (inspect: InspectView): InspectView => {
+      if (semantic && inspect.schemaFrame && semantic.schemaFrame === undefined) {
+        semantic.schemaFrame = inspect.schemaFrame;
+      }
+      return inspect;
+    };
     const checkCid = (result: AssertCheck, started?: number): AssertCheck =>
       check(semantic ? { ...result, semantic } : result, started);
-    const readMeta = () => requireInspect(id).metaSummary ?? {};
-    const readProps = () => requireInspect(id).propsSummary ?? {};
+    const readMeta = () => attachSchemaFrame(requireInspect(id)).metaSummary ?? {};
+    const readProps = () => attachSchemaFrame(requireInspect(id)).propsSummary ?? {};
     const renderedCheck = (expected: boolean, because?: string): AssertCheck => {
       const t0 = monotonicNow();
       let inspect: InspectView;
       try {
-        inspect = requireInspect(id);
+        inspect = attachSchemaFrame(requireInspect(id));
       } catch (err) {
         return checkCid({ passed: false, kind: 'rendered', actual: null, expected, because: String(err) }, t0);
       }
@@ -96,7 +104,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
         const t0 = monotonicNow();
         let actual: unknown;
         try {
-          const meta = requireInspect(id).metaSummary ?? {};
+          const meta = attachSchemaFrame(requireInspect(id)).metaSummary ?? {};
           actual = (meta as Record<string, unknown>).visible ?? requireInspect(id).mounted;
         } catch (err) {
           return checkCid({ passed: false, kind: 'visible', actual: null, expected: true, because: String(err) }, t0);
@@ -113,7 +121,7 @@ export function createExpect(getApi: () => DebuggerApiView | undefined, notify: 
         const t0 = monotonicNow();
         let actual: unknown;
         try {
-          const inspect = requireInspect(id);
+          const inspect = attachSchemaFrame(requireInspect(id));
           const meta = (inspect.metaSummary ?? {}) as Record<string, unknown>;
           actual = meta.visible ?? inspect.mounted;
         } catch {

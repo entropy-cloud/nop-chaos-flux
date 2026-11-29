@@ -20,6 +20,7 @@ export type {
   FtGlobal,
   FluxTestFilePayload,
   InspectResultView,
+  SchemaFrameView,
   Locator,
   LocatorOptions,
   SnapshotPathExpectation,

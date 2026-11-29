@@ -49,6 +49,21 @@ export interface AssertSemantic {
   why?: WhySemanticView;
   /** Dotted scope path asserted by ft.expect.scope. */
   scopePath?: string;
+  /** WT4 schema code frame captured in-page when a cid assertion resolves through inspectByCid. */
+  schemaFrame?: SchemaFrameView;
+}
+
+/** WT4 cid→schema code frame (structural mirror of the kernel `NopSchemaFrameView`). */
+export interface SchemaFrameView {
+  cid: number;
+  nodeId?: string;
+  rendererType?: string;
+  regionPath?: string;
+  /** JSON of the hit node's schema, `$schemaFrameHit` marker injected (kernel-side cap 4000 chars). */
+  schemaFragment?: string;
+  /** Expression bindings on the hit node (`key: expr`), kernel-side cap 8. */
+  bindings?: string[];
+  truncated?: boolean;
 }
 
 export interface InspectResultView {
@@ -60,6 +75,8 @@ export interface InspectResultView {
   metaSummary?: Record<string, unknown>;
   propsSummary?: Record<string, unknown>;
   scopeData?: Record<string, unknown>;
+  /** Present when the kernel bridge (`getHandleDebugData(cid)`) covers this cid; honest absence otherwise. */
+  schemaFrame?: SchemaFrameView;
 }
 
 export interface DebugEventView {

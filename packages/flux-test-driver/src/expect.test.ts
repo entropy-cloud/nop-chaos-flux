@@ -86,6 +86,33 @@ describe('ft.expect.cid', () => {
     }
   });
 
+  it('cid assertions attach semantic.schemaFrame from inspectByCid when the kernel bridge covers the cid (WT4)', async () => {
+    const schemaFrame = { cid: 7, nodeId: 'form-1', rendererType: 'form', regionPath: 'page/form', schemaFragment: '{"$schemaFrameHit": "form-1"}' };
+    const { ftExpect, checks } = collect({
+      inspectByCid: (cid: number) =>
+        cid === 7
+          ? { cid: 7, mounted: true, metaSummary: { visible: true }, propsSummary: {}, schemaFrame }
+          : undefined,
+    });
+    for (const check of [
+      await ftExpect.cid('7').rendered(),
+      await ftExpect.cid('7').meta({ visible: true }),
+      await ftExpect.cid('7').prop('label', undefined as unknown as string),
+      await ftExpect.cid('7').visible(),
+    ]) {
+      expect(check.semantic?.schemaFrame).toEqual(schemaFrame);
+    }
+    expect(checks.every((c) => c.semantic?.schemaFrame === schemaFrame)).toBe(true);
+  });
+
+  it('cid assertions keep semantic.schemaFrame absent when the bridge does not cover the cid (honest absence)', async () => {
+    const { ftExpect } = collect();
+    const check = await ftExpect.cid('7').rendered();
+    expect(check.passed).toBe(true);
+    expect(check.semantic?.cid).toBe('7');
+    expect(check.semantic?.schemaFrame).toBeUndefined();
+  });
+
   it('non-semantic expectations carry no semantic field (byte-compat discriminator)', async () => {
     const { ftExpect } = collect();
     const event = await ftExpect.event('ajax:order/submit').ended({ status: 'passed' });

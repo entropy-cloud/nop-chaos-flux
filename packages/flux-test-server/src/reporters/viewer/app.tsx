@@ -125,7 +125,16 @@ function CommandTree({ nodes, assertions = [] }: { nodes: ViewerCommand[]; asser
 
 function ErrorDetail({ spec }: { spec: ViewerSpec }) {
   const message = spec.error?.message ?? spec.tests.find((t) => t.error)?.error?.message ?? '(无错误信息)';
-  const stack = spec.error?.stack ?? spec.tests.find((t) => t.error?.stack)?.error?.stack;
+  const rawStack = spec.error?.stack ?? spec.tests.find((t) => t.error?.stack)?.error?.stack;
+  // WT4 duplicate-render fix: the error-message pre is the single owner; stack
+  // heads repeat the message head as `<messageHead>` / `Error: …` / `FluxTestError: …`
+  // (the runner error message may itself embed the first at-frame, so compare head lines).
+  const messageHead = message.split('\n')[0];
+  const head = rawStack?.split('\n')[0] ?? '';
+  const stack =
+    rawStack && messageHead !== '(无错误信息)' && (head === messageHead || head.endsWith(`: ${messageHead}`))
+      ? rawStack.slice(rawStack.indexOf('\n') + 1)
+      : rawStack;
   const frame = spec.codeFrame;
   return (
     <div className="space-y-3" data-testid="error-detail">
@@ -190,6 +199,27 @@ function SemanticCard({ semantic, failed }: { semantic: ViewerSemantic; failed: 
     >
       {semantic.cid !== undefined ? <div className="text-muted-foreground">cid: <span className="font-mono">{String(semantic.cid)}</span></div> : null}
       {semantic.scopePath !== undefined ? <div className="text-muted-foreground">scopePath: <span className="font-mono">{semantic.scopePath}</span></div> : null}
+      {semantic.schemaFrame ? (
+        <div className="space-y-1" data-testid="schema-frame">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Badge variant="outline">schema 帧</Badge>
+            {semantic.schemaFrame.rendererType !== undefined ? <Badge variant="outline">renderer: {semantic.schemaFrame.rendererType}</Badge> : null}
+            {semantic.schemaFrame.regionPath !== undefined ? <span className="font-mono text-muted-foreground">{semantic.schemaFrame.regionPath}</span> : null}
+            {semantic.schemaFrame.truncated ? <Badge variant="outline" data-testid="schema-frame-truncated">已截断</Badge> : null}
+          </div>
+          {semantic.schemaFrame.bindings && semantic.schemaFrame.bindings.length > 0 ? (
+            <ul className="space-y-0.5" data-testid="schema-frame-bindings">
+              {semantic.schemaFrame.bindings.map((binding) => (
+                <li key={binding} className="font-mono text-muted-foreground">{binding}</li>
+              ))}
+            </ul>
+          ) : null}
+          <pre className="whitespace-pre-wrap rounded bg-muted p-2 text-xs font-mono overflow-x-auto max-h-64" data-testid="schema-frame-source">{semantic.schemaFrame.schemaFragment}</pre>
+        </div>
+      ) : null}
+      {semantic.cid !== undefined && !semantic.schemaFrame ? (
+        <div className="text-muted-foreground" data-testid="schema-frame-absent">schema 帧缺席（未挂载/内核降级）</div>
+      ) : null}
       {why ? (
         <>
           <div className="flex items-center gap-2 flex-wrap">
@@ -239,6 +269,7 @@ function AssertionRow({ assertion }: { assertion: ViewerAssertion }) {
         <Badge variant={assertion.passed ? 'secondary' : 'destructive'}>{assertion.passed ? 'pass' : 'fail'}</Badge>
         <Badge variant="outline">{assertion.channel}</Badge>
         {assertion.commandSeq === undefined ? <Badge variant="outline" data-testid="spec-level-assertion">spec 级</Badge> : null}
+        {!assertion.semantic ? <Badge variant="outline" data-testid="non-render-tree-assertion">非渲染树断言</Badge> : null}
         <span className="font-mono">{assertion.assertion}</span>
         {assertion.durationMs !== undefined ? <span className="text-muted-foreground">{assertion.durationMs}ms</span> : null}
         {assertion.expected !== undefined ? <span className="text-muted-foreground">expected: <span className="font-mono">{assertion.expected}</span></span> : null}

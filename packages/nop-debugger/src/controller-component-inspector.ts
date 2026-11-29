@@ -6,6 +6,7 @@ import type {
 import { parsePath, resolveRendererAuthoringContract } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { buildScopeChain } from '@nop-chaos/flux-core';
+import { buildSchemaFrame } from './schema-frame.js';
 import type {
   NopComponentInspectResult,
   NopComponentTreeItem,
@@ -110,6 +111,9 @@ export function buildInspectResult(
       }
     : undefined;
   result.debugData = handle?.capabilities?.getDebugData?.();
+  if (debugData) {
+    result.schemaFrame = buildSchemaFrame(cid, debugData);
+  }
 
   if (debugData?.scope) {
     result.scopeChain = buildScopeChain(debugData.scope);

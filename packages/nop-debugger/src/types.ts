@@ -381,6 +381,9 @@ export interface NopWaitForEventOptions extends NopDebugEventQuery {
   timeoutMs?: number;
 }
 
+import type { NopSchemaFrameView } from './schema-frame.js';
+export type { NopSchemaFrameView };
+
 export interface NopComponentInspectResult {
   cid: number;
   instancePath?: readonly InstanceFrame[];
@@ -407,6 +410,7 @@ export interface NopComponentInspectResult {
   availableMethods?: readonly string[];
   registryEntry?: Record<string, unknown>;
   debugData?: Record<string, unknown>;
+  schemaFrame?: NopSchemaFrameView;
   tagName?: string;
   className?: string;
 }
