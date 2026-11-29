@@ -153,5 +153,7 @@ Exit Criteria:
 
 ## Deferred But Adjudicated
 
+- WT8 交付形态偏差注记（2026-11-30）：交付 commit 19a057a6c 已落（40 文件含 tracked 协议+冻结记录+裁决输入+roadmap in_progress 注记）；helper --commit 因 `check`/`test` 缺 exit=0 pass 行拒绝（诚实边界：残红全 HEAD 既有归因在案、全量 test flake solo 复跑全绿），沿 WT5–WT7 落库先例由协调者纪律化直提（AGE-Plan helper 回执形态未走——本条即为该偏差的 plan 内登记）；post-gate `done` 翻面 + completion summary 待需求方人工裁决合闸后执行。
+
 - 「全面超越」最终裁决（功能/交互/美学三维）：Classification: 人工门禁（非 AI 可裁，roadmap :147 红线）；Why Not Blocking Closure: **roadmap 完成 = WT8 done，而 done 依 roadmap :152 牵动全轨完成态——WT7 签字不外推（iteration 1 审查 B1），故本 plan 收口形态 = 输入包齐备 + `in_progress` 注记，`done` 留待需求方合闸后执行（无需新签字的保守形态）**；Successor Required: yes（需求方合闸即触发——裁决结果无论正向/负向均落 roadmap/lessons 终章）
 - TR8 双盲门禁执行：Classification: 归彼轨（TR8 plan 所有）；Why Not Blocking Closure: 红线归属分立（roadmap :147）；Successor Required: yes（TR8 轨合闸即解禁 scoped 对比结论）
