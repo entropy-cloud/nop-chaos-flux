@@ -41,6 +41,16 @@ The roadmap and plans form a closed development loop:
 
 A finished plan that updates nothing in the roadmap signals a granularity bug — the phase was larger than the plan. "Current work in progress" is found by scanning unfinished plans (`docs/plans/`), not by a field in `project-context.md`, so the loop resumes interrupted work before starting a new work item.
 
+## Horizon Goals: Cut Sign-Off And Early Human Acceptance (lesson 19)
+
+When the requirement is a horizon goal (「彻底超越」「全面领先」类目标词), the following are mandatory and cannot be waived by AI-side process compliance:
+
+1. **Cut sign-off**: stretch/tradeoff cuts on surfaces material to the horizon goal require **human sign-off at draft time**. Unsigned cuts are treated as unmet scope and must stay in the roadmap as work items — they cannot exit via declared-tradeoff status.
+2. **Early human acceptance**: at least one human-perspective acceptance (real-rendering comparison, screenshots, or dual-blind task) must run **during drafting**, as input to the frozen feature list — not only at the end of the delivery chain.
+3. **Experience dimensions in gates**: if the goal includes UI/UX/interaction dimensions, gates must include real-rendering comparison evidence; inferring the feature list from code inspection alone does not qualify.
+4. **Standing self-check per delivery round**: "did this round downgrade the requirement's goal words (彻底/全面/超越) into a proxy metric that the gates can pass?" Any such downgrade must be explicitly confirmed by the human.
+   (See `docs/lessons/19-horizon-goals-cannot-be-self-narrowed-by-ai-drafting.md`.)
+
 ## What a Roadmap Is NOT
 
 - Not an execution plan. No implementation steps, checkboxes, or closure criteria.
