@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  COVERAGE_RATIO_TOLERANCE,
   REPLAY_DIVERGENCES_CAP,
   REPLAY_STEPS_CAP,
   armSpecRecording,
   parseRunHash,
   replayCaptureExpression,
   stopSpecRecordingExpression,
+  summarizeCoverage,
   summarizeReplay,
 } from './spec-replay.js';
 
@@ -48,6 +50,35 @@ describe('summarizeReplay (TR6 caps Decision)', () => {
   });
 });
 
+describe('summarizeCoverage (WT2 independent-boundary acceptance)', () => {
+  it('ratio=1 and aligned when the gateway saw exactly the anchored events', () => {
+    expect(summarizeCoverage({ kernelEvents: 40, anchors: 40 })).toEqual({ kernelEvents: 40, anchors: 40, ratio: 1, aligned: true });
+  });
+
+  it('accepts within-tolerance drift and rejects below-tolerance drift', () => {
+    expect(summarizeCoverage({ kernelEvents: 100, anchors: 50 }).aligned).toBe(true);
+    expect(summarizeCoverage({ kernelEvents: 100, anchors: 49 }).aligned).toBe(false);
+    expect(summarizeCoverage({ kernelEvents: 100, anchors: 30 }).ratio).toBe(0.3);
+  });
+
+  it('never self-confirms: anchors without gateway traffic are not aligned', () => {
+    expect(summarizeCoverage({ kernelEvents: 0, anchors: 7 })).toEqual({ kernelEvents: 0, anchors: 7, ratio: 1, aligned: false });
+    expect(summarizeCoverage({ kernelEvents: 0, anchors: 0 }).aligned).toBe(true);
+  });
+
+  it('counts dropped gateway frames as kernel events (emitted + dropped)', () => {
+    expect(summarizeCoverage({ kernelEvents: 12 + 3, anchors: 15 }).aligned).toBe(true);
+  });
+
+  it('tolerance constant stays at the Decision value', () => {
+    expect(COVERAGE_RATIO_TOLERANCE).toBe(0.5);
+  });
+
+  it('non-numeric boundary counts degrade to zero honestly', () => {
+    expect(summarizeCoverage({ kernelEvents: 'x', anchors: undefined })).toEqual({ kernelEvents: 0, anchors: 0, ratio: 1, aligned: true });
+  });
+});
+
 describe('parseRunHash (console hash-anchor protocol)', () => {
   it('extracts the runId from #/runs/<runId>', () => {
     expect(parseRunHash('#/runs/2026-11-29T10-00-00Z-abc')).toBe('2026-11-29T10-00-00Z-abc');
@@ -77,6 +108,7 @@ describe('page expression contracts', () => {
     expect(expression.indexOf('stopRecording')).toBeLessThan(expression.indexOf('collectDiagnosticBundle'));
     expect(expression.indexOf('collectDiagnosticBundle')).toBeLessThan(expression.indexOf('replaySession(session)'));
     expect(expression).toContain('keyframes.length');
+    expect(expression).toContain('eventAnchors');
     expect(expression).not.toContain('base64');
   });
 });

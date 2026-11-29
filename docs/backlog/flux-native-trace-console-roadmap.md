@@ -21,7 +21,7 @@
 > 状态流转：plan 通过独立 draft review → `todo` 改 `planned`；plan 通过 closure audit → `planned` 改 `done`（不得提前）。
 
 - WT1. 白盒步骤树（内核事件树贯通报告命令树 + spec 内核附着保障 + realInput 事件覆盖验证）: `done`
-- WT2. 内核事件级录制增强（recorder 能力扩展：事件边界锚 + 合成输入覆盖，缓解评估缺陷 #7）: `todo`
+- WT2. 内核事件级录制增强（recorder 能力扩展：事件边界锚 + 合成输入覆盖，缓解评估缺陷 #7）: `done`
 - WT3. flux trace viewer v1（内核事件时间轴 + 事件边界补帧/双通道取舍 + 步进回放 + scope diff/why 侧栏 + 分歧高亮 + 自包含产物）: `todo`
 - WT4. cid→schema 代码帧（cid→id 反向索引前置 + schema JSON 片段 + 绑定表达式 + 渲染器类型锚定 + 错误重复渲染修复）: `todo`
 - WT5. 交互式诊断控制台核心（live 内核事件流 + 单 spec 重跑控制通道 + console Tailwind 接线）: `todo`

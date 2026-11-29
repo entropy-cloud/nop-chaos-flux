@@ -1,6 +1,6 @@
 import type { ClockEvent } from './protocol/types.js';
 
-interface FakeClock {
+export interface FakeClock {
   install(): void;
   uninstall(): void;
   isInstalled(): boolean;

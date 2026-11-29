@@ -26,10 +26,39 @@ export interface SpecReplayView {
   divergences: ReplayDivergenceView[];
   /** Counts-only bundle summary — never carries base64 payloads. */
   bundle?: ReplayBundleSummary;
+  /** WT2 anchor coverage against the independent gateway log.emit boundary. */
+  coverage?: CoverageView;
   /** Set when steps/divergences were capped (TR2 truncation-marker semantics). */
   truncated?: boolean;
   /** Honest degradation note when the session handoff itself failed. */
   error?: string;
+}
+
+interface CoverageView {
+  /** Gateway log.emit peer-side accumulated count (emitted + dropped) for the spec window. */
+  kernelEvents: number;
+  /** Session event anchors (in-page buildSession boundary, recording window only). */
+  anchors: number;
+  ratio: number;
+  aligned: boolean;
+}
+
+/**
+ * WT2 tolerance Decision: the gateway boundary streams the whole kernel store
+ * buffer from driver attach, which includes pre-arm bootstrap events the
+ * recording window cannot anchor; exact ratio=1 holds in controlled
+ * boundaries (unit + smoke arm-before-activity), real pages align at >= 0.5.
+ * kernelEvents=0 with anchors>0 is never aligned — the independent source
+ * saw nothing, so the anchors cannot be cross-confirmed.
+ */
+export const COVERAGE_RATIO_TOLERANCE = 0.5;
+
+export function summarizeCoverage(counts: { kernelEvents?: unknown; anchors?: unknown }): CoverageView {
+  const kernelEvents = typeof counts.kernelEvents === 'number' && counts.kernelEvents >= 0 ? counts.kernelEvents : 0;
+  const anchors = typeof counts.anchors === 'number' && counts.anchors >= 0 ? counts.anchors : 0;
+  const ratio = kernelEvents > 0 ? anchors / kernelEvents : 1;
+  const aligned = kernelEvents === 0 ? anchors === 0 : ratio >= COVERAGE_RATIO_TOLERANCE;
+  return { kernelEvents, anchors, ratio, aligned };
 }
 
 /** Plan TR6 Decision caps: replay steps ≤ 50, divergences ≤ 20. */
@@ -103,12 +132,13 @@ export function replayCaptureExpression(): string {
     }
     let steps = 0;
     let divergences = [];
+    const anchors = Array.isArray(session.eventAnchors) ? session.eventAnchors.length : 0;
     if (typeof api.replaySession === 'function') {
       const result = await api.replaySession(session);
       steps = Number(result && result.steps) || 0;
       divergences = Array.isArray(result && result.divergences) ? result.divergences : [];
     }
-    return { replay: { steps, divergences, bundle } };
+    return { replay: { steps, divergences, bundle, anchors } };
   } catch (err) {
     return { replay: null, error: 'replay capture failed: ' + String(err && err.message || err) };
   }
@@ -116,8 +146,15 @@ export function replayCaptureExpression(): string {
 }
 
 interface RawReplayPayload {
-  replay?: { steps?: number; divergences?: unknown[]; bundle?: { keyframes?: number; cdpFrames?: number; degraded?: number } } | null;
+  replay?: { steps?: number; divergences?: unknown[]; bundle?: { keyframes?: number; cdpFrames?: number; degraded?: number }; anchors?: unknown } | null;
   error?: string;
+}
+
+export interface KernelEventCounts {
+  /** Gateway log.emit entries pushed for this spec window (emitted). */
+  emitted: number;
+  /** Rate-limiter drops counted for this spec window. */
+  dropped: number;
 }
 
 /** Success-path stop (zero collection); never throws into the spec tail. */
@@ -133,7 +170,7 @@ export async function stopSpecRecording(page: PageHandle): Promise<void> {
  * Failure/timeout capture in the page-alive window. Returns null when the page
  * carries no kernel recorder (degrade to sessionId-only, current behavior).
  */
-export async function captureSpecReplay(page: PageHandle): Promise<SpecReplayView | null> {
+export async function captureSpecReplay(page: PageHandle, kernelCounts?: KernelEventCounts): Promise<SpecReplayView | null> {
   let raw: RawReplayPayload;
   try {
     raw = await page.evaluate<RawReplayPayload>(replayCaptureExpression(), 30_000);
@@ -149,6 +186,9 @@ export async function captureSpecReplay(page: PageHandle): Promise<SpecReplayVie
     return raw.error ? { steps: 0, divergences: [], error: raw.error } : null;
   }
   const view = summarizeReplay(raw.replay);
+  if (kernelCounts) {
+    view.coverage = summarizeCoverage({ kernelEvents: kernelCounts.emitted + kernelCounts.dropped, anchors: raw.replay.anchors });
+  }
   if (raw.error) view.error = raw.error;
   return view;
 }

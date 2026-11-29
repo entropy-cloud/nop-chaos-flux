@@ -3,7 +3,7 @@ import { createRecorder, type Recorder } from './recorder.js';
 import type { ForestSnapshotCollector } from './snapshot-repository.js';
 import { createSessionCache, type SessionCache } from './session-cache.js';
 import { replaySession } from './replayer.js';
-import { createFakeClock } from './fake-clock.js';
+import { createFakeClock, type FakeClock } from './fake-clock.js';
 import { createVideoRecorder } from './capture/video.js';
 import { collectDiagnosticBundle as collectBundleBase, replayDiagnosticBundle as replayBundleBase } from './diagnostic-bundle.js';
 import type { DiagnosticBundle } from './types.js';
@@ -32,7 +32,13 @@ interface SessionBridgeDeps {
 }
 
 export function createSessionBridge(deps: SessionBridgeDeps) {
-  const recorder: Recorder = createRecorder({ redaction: deps.redaction, store: deps.store, getCollector: deps.getCollector });
+  let activeReplayClock: FakeClock | null = null;
+  const recorder: Recorder = createRecorder({
+    redaction: deps.redaction,
+    store: deps.store,
+    getCollector: deps.getCollector,
+    getClockEvents: () => activeReplayClock?.getEvents() ?? [],
+  });
   const sessionCache: SessionCache = createSessionCache();
   let videoRecorder: ReturnType<typeof createVideoRecorder> | null = null;
   let diagSeq = 0;
@@ -76,6 +82,7 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
       if (session.clock.events.length > 0) {
         const clock = createFakeClock(session.clock.origin);
         clock.install();
+        activeReplayClock = clock;
         uninstallClock = () => clock.uninstall();
         const finalTick = session.clock.events.reduce((max, event) => Math.max(max, event.at), 0);
         clock.tick(finalTick);
@@ -101,6 +108,7 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
         return { steps: result.steps, divergences: result.divergences };
       } finally {
         uninstallClock?.();
+        activeReplayClock = null;
       }
     },
     recordVideo(options?: { fps?: number }): void {

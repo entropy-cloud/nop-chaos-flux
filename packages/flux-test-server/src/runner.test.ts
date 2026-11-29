@@ -75,6 +75,8 @@ interface KernelFakeOptions {
   steps?: number;
   divergences?: unknown[];
   bundle?: { keyframes?: number; cdpFrames?: number; degraded?: number };
+  /** WT2: in-page session eventAnchors length reported by the capture expression. */
+  anchors?: number;
   specError?: string;
   delayMs?: number;
 }
@@ -101,6 +103,7 @@ function kernelFakeBrowser(options: KernelFakeOptions): { handle: BrowserHandle;
                 steps: options.steps ?? 3,
                 divergences: options.divergences ?? [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }],
                 bundle: options.bundle ?? { keyframes: 2, cdpFrames: 0, degraded: 0 },
+                ...(options.anchors !== undefined ? { anchors: options.anchors } : {}),
               },
             } as T;
           }
@@ -607,8 +610,21 @@ describe('runSpecs failed-spec replay capture (TR6)', () => {
       overrides: { browser: fake.handle, skipHttpReady: true },
     });
     const result = summary.results[0]!;
-    expect(result.diagnostics?.replay).toEqual({ steps: 0, divergences: [] });
+    expect(result.diagnostics?.replay).toEqual({ steps: 0, divergences: [], coverage: { kernelEvents: 0, anchors: 0, ratio: 1, aligned: true } });
     expect(result.diagnostics?.replay?.error).toBeUndefined();
     expect(result.diagnostics?.replay?.bundle).toBeUndefined();
+  });
+
+  it('merges WT2 coverage from the independent gateway boundary into the replay view', async () => {
+    const spec = writeTempSpec('replay-coverage.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
+    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom', anchors: 6 });
+    const summary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      overrides: { browser: fake.handle, skipHttpReady: true },
+    });
+    const result = summary.results[0]!;
+    // no gateway frames in the fake → kernelEvents=0 → anchors can never self-confirm
+    expect(result.diagnostics?.replay?.coverage).toEqual({ kernelEvents: 0, anchors: 6, ratio: 1, aligned: false });
   });
 });

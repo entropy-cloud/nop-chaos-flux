@@ -15,7 +15,7 @@ import {
   type UnattributedException,
 } from './artifacts.js';
 import type { CdpClient } from './cdp-client.js';
-import { armSpecRecording, captureSpecReplay, stopSpecRecording, type SpecReplayView } from './spec-replay.js';
+import { armSpecRecording, captureSpecReplay, stopSpecRecording, type KernelEventCounts, type SpecReplayView } from './spec-replay.js';
 import type { AssertionSemantic } from './semantic.js';
 
 export interface SpecDiagnostics {
@@ -497,6 +497,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           cdp: cdpReady ? cdp : undefined,
           ...(options.consoleBaseUrl ? { consoleBaseUrl: options.consoleBaseUrl } : {}),
           runId: run.runId,
+          getKernelEventCounts: () => ({ emitted: window?.commandEntries.length ?? 0, dropped: window?.dropped ?? 0 }),
         });
         result = { spec: name, status: expectFail ? 'failed' : 'passed', durationMs: Date.now() - started, diagnostics: diagnosticsRef.current };
         if (expectFail) {
@@ -568,6 +569,8 @@ interface SingleSpecOptions {
   cdp?: CdpClient;
   consoleBaseUrl?: string;
   runId?: string;
+  /** WT2 coverage: peer-side gateway log.emit accumulated counts for this spec window. */
+  getKernelEventCounts?: () => KernelEventCounts;
 }
 
 async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
@@ -618,7 +621,7 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
           if (succeeded) {
             await stopSpecRecording(page);
           } else {
-            replay = (await captureSpecReplay(page)) ?? undefined;
+            replay = (await captureSpecReplay(page, options.getKernelEventCounts?.())) ?? undefined;
           }
         }
         const diagnostics: SpecDiagnostics = {};

@@ -289,6 +289,20 @@ export interface SessionCheckpoint {
   pathHashes: Record<string, string>;
 }
 
+/** WT2 kernel event boundary anchor: one per kernel event arriving while armed. */
+export interface SessionEventAnchor {
+  seq: number;
+  at: number;
+  kind: string;
+  summary: string;
+  kernelEventId: number;
+  parentEventId?: number;
+  nodeId?: string;
+  actionType?: string;
+  rendererType?: string;
+  path?: string;
+}
+
 export interface DevSession {
   version: 1;
   meta: {
@@ -304,4 +318,5 @@ export interface DevSession {
   envFrames: SessionEnvFrame[];
   checkpoints: SessionCheckpoint[];
   logs: DevLogEntry[];
+  eventAnchors?: SessionEventAnchor[];
 }

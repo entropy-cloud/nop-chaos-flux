@@ -1,4 +1,4 @@
-import type { DevSession, SessionInputEvent, SessionEnvFrame, SessionCheckpoint } from './protocol/types.js';
+import type { ClockEvent, DevSession, SessionInputEvent, SessionEnvFrame, SessionCheckpoint, SessionEventAnchor } from './protocol/types.js';
 import type { ActionOutcome } from '@nop-chaos/flux-core';
 import { redactData, type NormalizedRedactionOptions } from './redaction.js';
 import type { ForestSnapshotCollector, ForestSnapshot } from './snapshot-repository.js';
@@ -80,6 +80,8 @@ interface RecorderDeps {
   redaction: NormalizedRedactionOptions;
   store: NopDebuggerStore;
   getCollector(): ForestSnapshotCollector | null;
+  /** WT2: fake-clock shim events while installed (replay-scoped); absent → empty. */
+  getClockEvents?(): ClockEvent[];
 }
 
 interface RecorderState {
@@ -90,6 +92,8 @@ interface RecorderState {
   lastResultByRequestId: Map<string, { request: unknown; response: unknown; status: number }>;
   checkpoints: SessionCheckpoint[];
   writtenPaths: Set<string>;
+  eventAnchors: SessionEventAnchor[];
+  lastAnchoredKernelEventId: number;
 }
 
 export function createRecorder(deps: RecorderDeps) {
@@ -101,8 +105,36 @@ export function createRecorder(deps: RecorderDeps) {
     lastResultByRequestId: new Map(),
     checkpoints: [],
     writtenPaths: new Set(),
+    eventAnchors: [],
+    lastAnchoredKernelEventId: 0,
   };
   let seq = 0;
+  let anchorSeq = 0;
+
+  deps.store.subscribe(() => {
+    if (!state.recording) return;
+    const events = deps.store.getSnapshot().events;
+    for (let i = events.length - 1; i >= 0; i -= 1) {
+      const event = events[i]!;
+      if (event.id <= state.lastAnchoredKernelEventId) continue;
+      state.lastAnchoredKernelEventId = event.id;
+      anchorSeq += 1;
+      const redactedSummary = redactData({ summary: event.summary }, deps.redaction) as { summary: unknown };
+      const eventAnchor: SessionEventAnchor = {
+        seq: anchorSeq,
+        at: Date.now() - state.startedAt,
+        kind: event.kind,
+        summary: String(redactedSummary.summary),
+        kernelEventId: event.id,
+        ...(event.parentEventId !== undefined ? { parentEventId: event.parentEventId } : {}),
+        ...(event.nodeId !== undefined ? { nodeId: event.nodeId } : {}),
+        ...(event.actionType !== undefined ? { actionType: event.actionType } : {}),
+        ...(event.rendererType !== undefined ? { rendererType: event.rendererType } : {}),
+        ...(event.path !== undefined ? { path: event.path } : {}),
+      };
+      state.eventAnchors.push(eventAnchor);
+    }
+  });
 
   return {
     isRecording: () => state.recording,
@@ -113,7 +145,10 @@ export function createRecorder(deps: RecorderDeps) {
       state.envFrames = [];
       state.checkpoints = [];
       state.writtenPaths = new Set();
+      state.eventAnchors = [];
+      state.lastAnchoredKernelEventId = deps.store.getSnapshot().events[0]?.id ?? 0;
       seq = 0;
+      anchorSeq = 0;
     },
     recordAction(outcome: ActionOutcome): void {
       if (!state.recording) return;
@@ -174,11 +209,12 @@ export function createRecorder(deps: RecorderDeps) {
       return {
         version: 1,
         meta: { startedAt: state.startedAt, endedAt: Date.now() },
-        clock: { origin: state.startedAt, events: [] },
+        clock: { origin: state.startedAt, events: deps.getClockEvents?.() ?? [] },
         inputs: state.inputs,
         envFrames: [...state.envFrames],
         checkpoints,
         logs,
+        eventAnchors: [...state.eventAnchors],
       };
     },
     currentSeq(): number {
