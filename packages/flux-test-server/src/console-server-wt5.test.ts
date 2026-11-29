@@ -63,7 +63,10 @@ describe('WT5 console bidirectional control channel + assert forwarding', () => 
     const page = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__`);
     const html = await page.text();
     expect(html).toContain('/__flux_test__/console.css');
-    expect(html).toContain('--background');
+    // WT7: tokens live in the shared src/theme/tokens.css compiled into
+    // console.css — the shell no longer inlines a (dark-only) token block.
+    expect(html).not.toContain('--background');
+    expect(html).toContain('data-mode="dark"');
     const css = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/console.css`);
     expect(css.status).toBe(200);
     expect(css.headers.get('content-type')).toBe('text/css; charset=utf-8');

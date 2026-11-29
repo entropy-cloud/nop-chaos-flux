@@ -45,30 +45,19 @@ export interface ConsoleHandle {
 const WATCH_DEBOUNCE_MS = 500;
 const WATCH_POLL_INTERVAL_MS = 300;
 
-// WT5: shadcn/ui token palette (HSL components, dark) consumed by Tailwind
-// utilities inside the console bundle (bg-background, text-foreground, ...).
-// No hardcoded hex remains in component markup; this block is the single
-// token definition point for the console shell.
-const CONSOLE_TOKEN_CSS = `:root { color-scheme: dark;
-  --background: 220 12% 5%; --foreground: 210 6% 91%;
-  --card: 220 10% 8%; --card-foreground: 210 6% 91%;
-  --popover: 220 10% 8%; --popover-foreground: 210 6% 91%;
-  --muted: 220 8% 14%; --muted-foreground: 210 5% 62%;
-  --accent: 220 8% 16%; --accent-foreground: 210 6% 91%;
-  --border: 220 8% 17%; --input: 220 8% 17%; --ring: 213 94% 68%;
-  --primary: 213 94% 68%; --primary-foreground: 220 12% 5%;
-  --secondary: 220 8% 14%; --secondary-foreground: 210 6% 85%;
-  --destructive: 0 72% 56%; --destructive-foreground: 0 0% 100%;
-  --radius: 0.5rem;
-}
-body { font-family: ui-sans-serif, system-ui; margin: 0; }
+// WT7: token definitions moved to the single shared source src/theme/tokens.css
+// (compiled into the served console.css by build-console.mjs — light+dark
+// blocks, `[data-mode='dark']` primary). The shell keeps only layout chrome
+// and pins the initial mode to dark (console continuity; the in-app toggle
+// overrides via the same attribute).
+const CONSOLE_SHELL_CSS = `body { font-family: ui-sans-serif, system-ui; margin: 0; }
 #root { display: flex; height: 100vh; }`;
 
 const CONSOLE_HTML_SHELL = `<!doctype html>
-<html>
+<html data-mode="dark">
 <head><meta charset="utf-8"><title>Flux Test Console</title>
 <link rel="stylesheet" href="/__flux_test__/console.css">
-<style>${CONSOLE_TOKEN_CSS}</style></head>
+<style>${CONSOLE_SHELL_CSS}</style></head>
 <body><div id="root"></div><script src="/__flux_test__/console-bundle.js"></script></body>
 </html>`;
 

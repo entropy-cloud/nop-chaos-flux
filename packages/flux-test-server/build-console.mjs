@@ -44,33 +44,12 @@ const candidates = extractCandidates([
   ...collectFiles(uiSrc, ['.tsx', '.ts', '.css']),
 ]);
 
-const compiler = await tw.compile(
-  [
-    "@import 'tailwindcss';",
-    '/* shadcn semantic tokens → Tailwind color utilities; runtime values come from the shell :root block in console-server.ts (playground styles.css precedent) */',
-    '@theme {',
-    '  --color-background: hsl(var(--background));',
-    '  --color-foreground: hsl(var(--foreground));',
-    '  --color-card: hsl(var(--card));',
-    '  --color-card-foreground: hsl(var(--card-foreground));',
-    '  --color-popover: hsl(var(--popover));',
-    '  --color-popover-foreground: hsl(var(--popover-foreground));',
-    '  --color-muted: hsl(var(--muted));',
-    '  --color-muted-foreground: hsl(var(--muted-foreground));',
-    '  --color-accent: hsl(var(--accent));',
-    '  --color-accent-foreground: hsl(var(--accent-foreground));',
-    '  --color-border: hsl(var(--border));',
-    '  --color-input: hsl(var(--input));',
-    '  --color-ring: hsl(var(--ring));',
-    '  --color-primary: hsl(var(--primary));',
-    '  --color-primary-foreground: hsl(var(--primary-foreground));',
-    '  --color-secondary: hsl(var(--secondary));',
-    '  --color-secondary-foreground: hsl(var(--secondary-foreground));',
-    '  --color-destructive: hsl(var(--destructive));',
-    '  --color-destructive-foreground: hsl(var(--destructive-foreground));',
-    '}',
-  ].join('\n'),
-  {
+// WT7: the @theme mapping + light/dark :root token blocks come from the single
+// shared source src/theme/tokens.css (same file consumed by
+// build-report-viewer.mjs) — CONSOLE_TOKEN_CSS no longer defines tokens.
+const tokensCss = readFileSync(path.join(pkgDir, 'src/theme/tokens.css'), 'utf8');
+
+const compiler = await tw.compile(["@import 'tailwindcss';", tokensCss].join('\n'), {
   base: pkgDir,
   loadStylesheet: async (id, base) => ({
     content: readFileSync(tailwindIndexCss, 'utf8'),

@@ -884,3 +884,7 @@ If a package does need Tailwind-processed CSS, add a PostCSS build step with `ta
 | `[data-slot="collapse-leading"]`                               | item 声明 `leading` region      | title 前自定义节点（图标等）                                         |
 
 未声明语义字段时 trigger 结构与既有行为完全一致（向后兼容）。宿主 CSS 可按 marker 定制（Sundial 复刻页 `sundial-replica.css` 的 `.sd-section` 覆盖可用原生 marker 替代）。
+
+## flux-test-server viewer/console token 对齐注（WT7，2026-11-30）
+
+flux-test-server 的 report viewer 与 diagnostic console（`packages/flux-test-server`）不走 playground styles.css，其 shadcn token 真值是**单源** `src/theme/tokens.css`（light+dark 全 HSL 套；`[data-mode='dark']` 主机制 + `.dark` 别名），由 `build-console.mjs` 与 `build-report-viewer.mjs` 双管线拼接进 Tailwind `compile()` 输入。约定与全局一致：组件只用语义 utility（`bg-muted`/`text-destructive`…），硬编码 hex 禁止（flake-panel WT7 迁移后全清）；过渡动画只用 `flux-fade-in`/`flux-panel-transition` opt-in 类，`prefers-reduced-motion` 下硬降级。真实浏览器 getComputedStyle 是 token 值的唯一有效判据（happy-dom 自定义属性解析不完整，不作判据）。详见 flux-test-backend-design §10.7。

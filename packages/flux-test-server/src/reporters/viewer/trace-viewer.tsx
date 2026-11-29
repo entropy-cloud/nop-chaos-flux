@@ -178,7 +178,19 @@ export function TracePanel({ spec }: { spec: ViewerSpec }) {
   const step = (delta: number) => setCursor(Math.max(0, Math.min(anchors.length - 1, activeIndex + delta)));
   const why = active.nodeId !== undefined ? whyIndex.get(active.nodeId) : undefined;
   return (
-    <div className="space-y-3" data-testid="trace-panel">
+    <div
+      className="space-y-3 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+      data-testid="trace-panel"
+      role="group"
+      aria-label="内核事件时间轴（←/→ 步进）"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          step(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }}
+    >
       <div className="flex items-center gap-2 flex-wrap text-xs">
         <Badge variant="outline">锚 {anchors.length}</Badge>
         <Badge variant="outline">帧 {trace.frames.length}</Badge>

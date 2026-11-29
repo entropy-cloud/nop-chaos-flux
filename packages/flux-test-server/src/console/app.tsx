@@ -12,6 +12,11 @@ interface SpecEntry {
   spec: string;
 }
 
+// WT7: `[data-mode='dark']` primary (tokens.css dual-form accepts .dark);
+// the shell boots dark, the toggle persists the override.
+const CONSOLE_MODE_KEY = 'flux-console-mode';
+type ConsoleMode = 'light' | 'dark';
+
 interface RunResult {
   id: number;
   spec: string;
@@ -36,6 +41,13 @@ export function ConsoleApp(): React.ReactElement {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [tab, setTab] = useState<'runner' | 'diagnostics'>('runner');
   const [diagnosticRunId, setDiagnosticRunId] = useState<string | undefined>(undefined);
+  const [mode, setMode] = useState<ConsoleMode>(() => (localStorage.getItem(CONSOLE_MODE_KEY) === 'light' ? 'light' : 'dark'));
+
+  useEffect(() => {
+    document.documentElement.dataset.mode = mode;
+    if (mode === 'dark') localStorage.removeItem(CONSOLE_MODE_KEY);
+    else localStorage.setItem(CONSOLE_MODE_KEY, 'light');
+  }, [mode]);
   const nextIdRef = useRef(1);
   const logTailRef = useRef<Array<{ seq: number; kind: string; summary: string }>>([]);
   const wsRef = useRef<WebSocket | null>(null);
@@ -182,7 +194,7 @@ export function ConsoleApp(): React.ReactElement {
         <div className="text-xs opacity-70">Launchpad · {specs.length} specs</div>
         <ScrollArea className="max-h-[70vh]">
           {specs.length === 0 ? (
-            <div className="text-xs opacity-60">空态：当前目录无 spec</div>
+            <div className="text-xs opacity-60" data-testid="console-specs-empty">空态：当前目录无 spec</div>
           ) : (
             specs.map(({ spec }) => (
               <div key={spec} className="flex items-center justify-between border-b border-border px-1 py-1.5">
@@ -202,6 +214,15 @@ export function ConsoleApp(): React.ReactElement {
           <Button size="sm" variant={watching ? 'default' : 'outline'} onClick={() => void toggleWatch()}>
             {watching ? 'Watch: on' : 'Watch: off'}
           </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            data-testid="console-theme-toggle"
+            aria-pressed={mode === 'dark'}
+            onClick={() => setMode((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          >
+            主题：{mode === 'dark' ? '暗' : '亮'}
+          </Button>
           <span className="flex-1" />
           <Button size="sm" variant={tab === 'runner' ? 'default' : 'outline'} onClick={() => setTab('runner')}>Runner</Button>
           <Button size="sm" variant={tab === 'diagnostics' ? 'default' : 'outline'} onClick={() => setTab('diagnostics')}>诊断</Button>
@@ -210,7 +231,7 @@ export function ConsoleApp(): React.ReactElement {
         <section className={tab === 'runner' ? 'min-h-[120px]' : 'hidden'}>
           <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">Results</h2>
           {results.length === 0 ? (
-            <div className="text-xs opacity-60">尚无结果</div>
+            <div className="text-xs opacity-60" data-testid="console-results-empty">尚无结果</div>
           ) : (
             results.map((result) => (
               <div key={result.id} className="py-1 text-xs">
@@ -218,13 +239,23 @@ export function ConsoleApp(): React.ReactElement {
                   variant="ghost"
                   size="sm"
                   className="justify-start p-0"
+                  aria-expanded={expandedId === result.id}
                   onClick={() => setExpandedId((prev) => (prev === result.id ? null : result.id))}
                 >
                   <Badge variant={result.status === 'passed' ? 'secondary' : 'destructive'}>{result.status}</Badge>{' '}
                   {result.spec} ({result.durationMs}ms){result.error ? ' — ⚠' : ''}
                 </Button>
                 {expandedId === result.id ? (
-                  <div className="my-1 ml-3 rounded border border-border p-2">
+                  <div
+                    className="my-1 ml-3 rounded border border-border p-2 flux-fade-in"
+                    data-testid="console-result-detail"
+                    role="group"
+                    aria-label="run 结果详情（Escape 返回列表）"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') setExpandedId(null);
+                    }}
+                  >
                     <RunErrorDetail error={result.error} />
                     {result.assertions ? (
                       <div className="mt-1 opacity-80">
@@ -255,7 +286,7 @@ export function ConsoleApp(): React.ReactElement {
           </div>
           <ScrollArea className="max-h-[35vh]">
             <StepTreeView tree={tree} />
-            {tree.roots.length === 0 ? <div className="text-xs opacity-60">运行 spec 后此处显示内核 Command Log 步骤树流</div> : null}
+            {tree.roots.length === 0 ? <div className="text-xs opacity-60" data-testid="console-commandlog-empty">运行 spec 后此处显示内核 Command Log 步骤树流</div> : null}
           </ScrollArea>
           <div className="mt-2 border-t border-border pt-2">
             <ProbePanel send={sendCommand} />

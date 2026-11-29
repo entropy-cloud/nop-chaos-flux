@@ -1,0 +1,141 @@
+/* WT7 single shadcn token source (single definition point, dual pipeline):
+ * inlined verbatim by BOTH build-report-viewer.mjs and build-console.mjs as
+ * the Tailwind compile input after `@import 'tailwindcss'`, so the viewer
+ * dist css and the console dist css share the same light+dark HSL blocks.
+ * Values: dark block inherits the WT5 CONSOLE_TOKEN_CSS palette (console
+ * continuity); light block mirrors the @nop-chaos/theme-tokens :root
+ * fallbacks. Theme mechanism: `[data-mode='dark']` on :root is primary
+ * (playground precedent), `.dark` accepted as the dual-form alias. */
+
+@theme {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: 0 0% 100%;
+  --foreground: 222 84% 5%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 84% 5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 84% 5%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 19% 35%;
+  --accent: 210 40% 96%;
+  --accent-foreground: 222 47% 11%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 217 89% 53%;
+  --primary: 217 89% 53%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --destructive: 0 84% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: 217 91% 60%;
+  --chart-2: 0 72% 51%;
+  --chart-3: 142 71% 45%;
+  --chart-4: 262 83% 58%;
+  --chart-5: 24 95% 53%;
+}
+
+:root[data-mode='dark'],
+:root.dark {
+  color-scheme: dark;
+  --background: 220 12% 5%;
+  --foreground: 210 6% 91%;
+  --card: 220 10% 8%;
+  --card-foreground: 210 6% 91%;
+  --popover: 220 10% 8%;
+  --popover-foreground: 210 6% 91%;
+  --muted: 220 8% 14%;
+  --muted-foreground: 210 5% 62%;
+  --accent: 220 8% 16%;
+  --accent-foreground: 210 6% 91%;
+  --border: 220 8% 17%;
+  --input: 220 8% 17%;
+  --ring: 213 94% 68%;
+  --primary: 213 94% 68%;
+  --primary-foreground: 220 12% 5%;
+  --secondary: 220 8% 14%;
+  --secondary-foreground: 210 6% 85%;
+  --destructive: 0 72% 56%;
+  --destructive-foreground: 0 0% 100%;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: 220 70% 55%;
+  --chart-2: 0 70% 60%;
+  --chart-3: 142 60% 45%;
+  --chart-4: 262 70% 62%;
+  --chart-5: 30 80% 55%;
+}
+
+/* WT7 transition vocabulary (Phase 2): opt-in classes consumed by viewer /
+ * console panels; hard-disabled under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .flux-fade-in {
+    animation: flux-fade-in 160ms ease-out;
+  }
+  .flux-panel-transition {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+}
+
+@keyframes flux-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

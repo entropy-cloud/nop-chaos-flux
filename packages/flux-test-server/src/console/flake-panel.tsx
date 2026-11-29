@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@nop-chaos/ui';
+import { cn } from '@nop-chaos/ui';
 import {
   FLAKE_BADGE_VARIANT,
   TREND_BADGE_VARIANT,
@@ -24,39 +25,43 @@ export interface FlakeApiResponse {
   trend: TrendSummary;
 }
 
+// WT7: whole-file inline→Tailwind migration (was 26 style={{}} + 4 hardcoded
+// hex — #2a2d31/#1d2023 → border/bg-muted tokens, #ef4444/#22c55e →
+// destructive/primary). Empty/loading states carry testids for the console
+// smoke channel.
 export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null; error?: string | null }): React.ReactElement {
   if (error) {
     return (
-      <div style={{ padding: 8, border: '1px solid #2a2d31', borderRadius: 4 }} data-testid="console-flake-panel">
+      <div className="rounded border border-border p-2" data-testid="console-flake-panel">
         <Badge variant="destructive">{error}</Badge>
       </div>
     );
   }
   if (!data) {
     return (
-      <div style={{ fontSize: 12, opacity: 0.6 }} data-testid="console-flake-panel">
+      <div className="text-xs opacity-60 animate-pulse" data-testid="console-flake-loading">
         正在加载 flake 与趋势统计…
       </div>
     );
   }
   const maxDuration = data.trend.maxDurationMs > 0 ? data.trend.maxDurationMs : 1;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} data-testid="console-flake-panel">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <h3 style={{ fontSize: 13, margin: 0 }}>Flake 与趋势统计</h3>
+    <div className="flex flex-col gap-3" data-testid="console-flake-panel">
+      <div className="flex items-center gap-2 flex-wrap">
+        <h3 className="text-[13px] font-semibold m-0">Flake 与趋势统计</h3>
         <Badge variant="outline">{`窗口 ${data.window} · 已分析 ${data.runsAnalyzed}/${data.totalRuns} 次 run`}</Badge>
         <Badge variant={TREND_BADGE_VARIANT[data.trend.direction]} data-testid="console-trend-direction">
           {`时长趋势 ${data.trend.direction} (${data.trend.deltaRatio >= 0 ? '+' : ''}${Math.round(data.trend.deltaRatio * 100)}%)`}
         </Badge>
-        <span style={{ fontSize: 11, opacity: 0.7 }}>
+        <span className="text-[11px] opacity-70">
           {`avg ${data.trend.avgDurationMs}ms · min ${data.trend.minDurationMs}ms · max ${data.trend.maxDurationMs}ms`}
         </span>
       </div>
 
       <div>
-        <h4 style={{ fontSize: 12, margin: '0 0 6px 0' }}>{`Flake 分类（${data.flakes.length}）`}</h4>
+        <h4 className="text-xs font-semibold mb-1.5 mt-0">{`Flake 分类（${data.flakes.length}）`}</h4>
         {data.flakes.length === 0 ? (
-          <div style={{ fontSize: 12, opacity: 0.6 }}>空态：暂无历史 spec 记录</div>
+          <div className="text-xs opacity-60" data-testid="console-flake-empty">空态：暂无历史 spec 记录</div>
         ) : (
           <Table data-testid="console-flake-table">
             <TableHeader>
@@ -71,13 +76,13 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
             <TableBody>
               {data.flakes.map((stat) => (
                 <TableRow key={stat.spec}>
-                  <TableCell style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>{stat.spec}</TableCell>
+                  <TableCell className="font-mono text-[11px]">{stat.spec}</TableCell>
                   <TableCell>
                     <Badge variant={FLAKE_BADGE_VARIANT[stat.classification]}>{stat.classification}</Badge>
                   </TableCell>
-                  <TableCell style={{ fontSize: 11 }}>{`${Math.round(stat.flakeRate * 100)}%`}</TableCell>
-                  <TableCell style={{ fontSize: 11 }}>{`${stat.failed}/${stat.runs}`}</TableCell>
-                  <TableCell style={{ fontSize: 11 }}>{stat.transitions}</TableCell>
+                  <TableCell className="text-[11px]">{`${Math.round(stat.flakeRate * 100)}%`}</TableCell>
+                  <TableCell className="text-[11px]">{`${stat.failed}/${stat.runs}`}</TableCell>
+                  <TableCell className="text-[11px]">{stat.transitions}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -86,20 +91,23 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
       </div>
 
       <div>
-        <h4 style={{ fontSize: 12, margin: '0 0 6px 0' }}>{`时长序列（${data.trend.series.length}）`}</h4>
+        <h4 className="text-xs font-semibold mb-1.5 mt-0">{`时长序列（${data.trend.series.length}）`}</h4>
         {data.trend.series.length === 0 ? (
-          <div style={{ fontSize: 12, opacity: 0.6 }}>空态：暂无时长序列</div>
+          <div className="text-xs opacity-60" data-testid="console-trend-series-empty">空态：暂无时长序列</div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} data-testid="console-trend-series">
+          <div className="flex flex-col gap-1" data-testid="console-trend-series">
             {data.trend.series.map((point) => {
               const pct = Math.max(4, Math.round((point.durationMs / maxDuration) * 100));
               return (
-                <div key={point.runId} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11 }}>
-                  <span style={{ width: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'ui-monospace, monospace', opacity: 0.75 }}>{point.runId}</span>
-                  <div style={{ flex: 1, height: 8, background: '#1d2023', borderRadius: 4, overflow: 'hidden' }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: point.failed > 0 ? '#ef4444' : '#22c55e' }} />
+                <div key={point.runId} className="flex items-center gap-2 text-[11px]">
+                  <span className="w-40 truncate font-mono opacity-75">{point.runId}</span>
+                  <div className="flex-1 h-2 rounded bg-muted overflow-hidden">
+                    <div
+                      className={cn('h-full flux-panel-transition', point.failed > 0 ? 'bg-destructive' : 'bg-primary')}
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
-                  <span style={{ width: 64, textAlign: 'right', fontFamily: 'ui-monospace, monospace' }}>{`${point.durationMs}ms`}</span>
+                  <span className="w-16 text-right font-mono">{`${point.durationMs}ms`}</span>
                 </div>
               );
             })}
@@ -108,9 +116,9 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
       </div>
 
       <div>
-        <h4 style={{ fontSize: 12, margin: '0 0 6px 0' }}>{`失败 Top 列表（${data.trend.failureTop.length}）`}</h4>
+        <h4 className="text-xs font-semibold mb-1.5 mt-0">{`失败 Top 列表（${data.trend.failureTop.length}）`}</h4>
         {data.trend.failureTop.length === 0 ? (
-          <div style={{ fontSize: 12, opacity: 0.6 }}>窗口内无失败 spec</div>
+          <div className="text-xs opacity-60" data-testid="console-failure-top-empty">窗口内无失败 spec</div>
         ) : (
           <Table data-testid="console-failure-top-table">
             <TableHeader>
@@ -124,10 +132,10 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
             <TableBody>
               {data.trend.failureTop.map((item) => (
                 <TableRow key={item.spec}>
-                  <TableCell style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>{item.spec}</TableCell>
-                  <TableCell style={{ fontSize: 11 }}>{item.failures}</TableCell>
-                  <TableCell style={{ fontSize: 11 }}>{item.runs}</TableCell>
-                  <TableCell style={{ fontSize: 11 }}>{`${Math.round(item.failRate * 100)}%`}</TableCell>
+                  <TableCell className="font-mono text-[11px]">{item.spec}</TableCell>
+                  <TableCell className="text-[11px]">{item.failures}</TableCell>
+                  <TableCell className="text-[11px]">{item.runs}</TableCell>
+                  <TableCell className="text-[11px]">{`${Math.round(item.failRate * 100)}%`}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

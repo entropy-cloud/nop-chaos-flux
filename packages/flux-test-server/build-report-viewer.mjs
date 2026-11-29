@@ -49,7 +49,12 @@ const candidates = extractCandidates([
   ...collectFiles(uiSrc, ['.tsx', '.ts', '.css']),
 ]);
 
-const compiler = await tw.compile(`@import 'tailwindcss';`, {
+// WT7: shared token source (same file as build-console.mjs) — without this
+// the viewer dist css carries no shadcn HSL vars and bg-muted /
+// text-muted-foreground resolve to undefined (the central Phase-1 gap).
+const tokensCss = readFileSync(path.join(pkgDir, 'src/theme/tokens.css'), 'utf8');
+
+const compiler = await tw.compile(["@import 'tailwindcss';", tokensCss].join('\n'), {
   base: pkgDir,
   loadStylesheet: async (id, base) => ({
     content: readFileSync(tailwindIndexCss, 'utf8'),

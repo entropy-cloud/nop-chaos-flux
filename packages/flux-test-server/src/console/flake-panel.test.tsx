@@ -62,7 +62,12 @@ describe('FlakeTrendPanel (TR5 console diagnostics panel)', () => {
   });
 
   it('renders empty, loading, and error states without crashing', () => {
-    expect(renderToString(<FlakeTrendPanel data={null} />)).toContain('正在加载');
+    const loadingHtml = renderToString(<FlakeTrendPanel data={null} />);
+    expect(loadingHtml).toContain('正在加载');
+    // WT7: loading state carries a stable testid for the console smoke channel
+    expect(loadingHtml).toContain('console-flake-loading');
+    // WT7: whole-file inline→Tailwind migration — zero style attributes remain
+    expect(loadingHtml).not.toContain('style=');
     expect(renderToString(<FlakeTrendPanel data={null} error="flake 统计读取失败" />)).toContain('flake 统计读取失败');
     const empty: FlakeApiResponse = {
       window: 20,
@@ -84,5 +89,9 @@ describe('FlakeTrendPanel (TR5 console diagnostics panel)', () => {
     const emptyHtml = renderToString(<FlakeTrendPanel data={empty} />);
     expect(emptyHtml).toContain('空态：暂无历史 spec 记录');
     expect(emptyHtml).toContain('窗口内无失败 spec');
+    // WT7: empty states carry stable testids
+    expect(emptyHtml).toContain('console-flake-empty');
+    expect(emptyHtml).toContain('console-trend-series-empty');
+    expect(emptyHtml).toContain('console-failure-top-empty');
   });
 });
