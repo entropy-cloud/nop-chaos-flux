@@ -40,6 +40,8 @@ interface AssertionRecord {
   durationMs?: number;
   message?: string;
   semantic?: AssertionSemantic;
+  /** WT1 Phase 3: seq of the most recent command entry in the case window at arrival; absent = spec-level. */
+  commandSeq?: number;
 }
 
 /** Nested command-log node; `children` keep the kernel parentEventId tree unflattened. */
@@ -49,6 +51,12 @@ interface CommandLogNode {
   kind: string;
   summary: string;
   durationMs?: number;
+  nodeId?: string;
+  actionType?: string;
+  rendererType?: string;
+  path?: string;
+  /** WT1 Phase 3: derived from bound assertions — any failing → fail, all passing → pass, unbound → absent. */
+  status?: 'pass' | 'fail';
   children: CommandLogNode[];
 }
 
@@ -62,6 +70,13 @@ export interface TestRecord {
   commands?: CommandLogNode[];
 }
 
+/** WT1 kernel-attachment summary for a spec window; degraded (false fields) is honest, not an error. */
+interface KernelAttachSummary {
+  attached: boolean;
+  gatewayConnected: boolean;
+  dropped: number;
+}
+
 export interface SpecResult {
   spec: string;
   status: 'passed' | 'failed' | 'timeout' | 'expected-failure';
@@ -70,6 +85,8 @@ export interface SpecResult {
   assertions?: { passed: number; failed: number };
   tests?: TestRecord[];
   diagnostics?: SpecDiagnostics;
+  /** WT1: kernel attach/gateway status + rate-limit dropped count for this spec window. */
+  kernelAttach?: KernelAttachSummary;
   /** Run-relative artifact file names produced for this spec (TR2). */
   artifacts?: SpecArtifacts;
 }
@@ -132,24 +149,32 @@ interface CommandLogEntry {
   kind: string;
   summary: string;
   durationMs?: number;
+  nodeId?: string;
+  actionType?: string;
+  rendererType?: string;
+  path?: string;
 }
 
 interface TestFramePayload {
-  phase: 'start' | 'end';
+  phase: 'start' | 'end' | 'attach';
   title?: unknown;
   status?: unknown;
   durationMs?: unknown;
   error?: { message?: unknown; stack?: unknown };
+  attached?: unknown;
+  gatewayConnected?: unknown;
 }
 
 interface SpecEventWindow {
   specTitle: string;
   usedFtTest: boolean;
-  open: { title: string; startedAt: number; seqStart: number; assertions: AssertionRecord[] } | null;
+  open: { title: string; startedAt: number; seqStart: number; assertions: AssertionRecord[]; lastCommandSeq?: number } | null;
   tests: TestRecord[];
   pendingAssertions: AssertionRecord[];
   commandEntries: CommandLogEntry[];
   maxSeq: number;
+  kernelAttach: { attached: boolean; gatewayConnected: boolean } | null;
+  dropped: number;
   closed: boolean;
 }
 
@@ -188,6 +213,10 @@ function buildCommandTree(entries: CommandLogEntry[]): CommandLogNode[] {  const
       summary: entry.summary,
       ...(entry.parentId !== undefined ? { parentId: entry.parentId } : {}),
       ...(entry.durationMs !== undefined ? { durationMs: entry.durationMs } : {}),
+      ...(entry.nodeId !== undefined ? { nodeId: entry.nodeId } : {}),
+      ...(entry.actionType !== undefined ? { actionType: entry.actionType } : {}),
+      ...(entry.rendererType !== undefined ? { rendererType: entry.rendererType } : {}),
+      ...(entry.path !== undefined ? { path: entry.path } : {}),
       children: [],
     });
   }
@@ -206,6 +235,20 @@ function collectCovered(nodes: CommandLogNode[], covered: Set<number>): void {
     covered.add(node.id);
     collectCovered(node.children, covered);
   }
+}
+
+/** WT1 Phase 3: bind case assertions to their arrival-time step node (commandSeq). */
+function deriveCommandStatuses(nodes: CommandLogNode[], assertions: AssertionRecord[]): void {
+  for (const node of nodes) {
+    const bound = assertions.filter((assertion) => assertion.commandSeq === node.id);
+    if (bound.length > 0) node.status = bound.some((assertion) => !assertion.passed) ? 'fail' : 'pass';
+    deriveCommandStatuses(node.children, assertions);
+  }
+}
+
+function withCommandStatuses(test: TestRecord): TestRecord {
+  if (test.commands) deriveCommandStatuses(test.commands, test.assertions);
+  return test;
 }
 
 /** Attach the collected window to a finished SpecResult. */
@@ -266,7 +309,7 @@ function closeSpecWindow(result: SpecResult, window: SpecEventWindow): void {
     }
   }
   result.assertions = { passed, failed };
-  result.tests = window.tests;
+  result.tests = window.tests.map(withCommandStatuses);
 }
 
 export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
@@ -301,13 +344,19 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     if (activePage && arg.targetId !== activePage.targetId) return;
     const record = toAssertionRecord(arg.payload);
     if (!record) return;
-    if (window.open) window.open.assertions.push(record);
-    else window.pendingAssertions.push(record);
+    if (window.open) {
+      if (window.open.lastCommandSeq !== undefined) record.commandSeq = window.open.lastCommandSeq;
+      window.open.assertions.push(record);
+    } else window.pendingAssertions.push(record);
   });
   const offTestFrame = gateway.on('test.result', (arg) => {
     if (!window || window.closed) return;
     if (activePage && arg.targetId !== activePage.targetId) return;
     const frame = arg.payload as TestFramePayload;
+    if (frame?.phase === 'attach') {
+      window.kernelAttach = { attached: frame.attached === true, gatewayConnected: frame.gatewayConnected === true };
+      return;
+    }
     if (frame?.phase === 'start' && typeof frame.title === 'string') {
       window.usedFtTest = true;
       window.open = { title: frame.title, startedAt: Date.now(), seqStart: window.maxSeq, assertions: [] };
@@ -315,7 +364,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     }
     if (frame?.phase === 'end' && window.open && typeof frame.title === 'string') {
       const open = window.open;
-      window.tests.push({
+      window.tests.push(withCommandStatuses({
         title: open.title,
         status: frame.status === 'failed' ? 'failed' : 'passed',
         durationMs: typeof frame.durationMs === 'number' ? frame.durationMs : Math.max(0, Date.now() - open.startedAt),
@@ -324,14 +373,18 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           : {}),
         assertions: open.assertions,
         commands: buildCommandTree(window.commandEntries.filter((entry) => entry.seq > open.seqStart)),
-      });
+      }));
       window.open = null;
     }
   });
   const offLog = gateway.on('log.emit', (arg) => {
     if (!window || window.closed) return;
     if (activePage && arg.targetId !== activePage.targetId) return;
-    const payload = arg.payload as { entries?: Array<{ seq?: unknown; kind?: unknown; summary?: unknown; parentId?: unknown; durationMs?: unknown }> } | undefined;
+    const payload = arg.payload as {
+      dropped?: unknown;
+      entries?: Array<{ seq?: unknown; kind?: unknown; summary?: unknown; parentId?: unknown; durationMs?: unknown; nodeId?: unknown; actionType?: unknown; rendererType?: unknown; path?: unknown }>;
+    } | undefined;
+    if (typeof payload?.dropped === 'number' && payload.dropped > 0) window.dropped += payload.dropped;
     for (const entry of payload?.entries ?? []) {
       if (typeof entry.seq !== 'number' || typeof entry.kind !== 'string') continue;
       window.commandEntries.push({
@@ -340,8 +393,13 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
         summary: String(entry.summary ?? ''),
         ...(typeof entry.parentId === 'number' ? { parentId: entry.parentId } : {}),
         ...(typeof entry.durationMs === 'number' ? { durationMs: entry.durationMs } : {}),
+        ...(typeof entry.nodeId === 'string' ? { nodeId: entry.nodeId } : {}),
+        ...(typeof entry.actionType === 'string' ? { actionType: entry.actionType } : {}),
+        ...(typeof entry.rendererType === 'string' ? { rendererType: entry.rendererType } : {}),
+        ...(typeof entry.path === 'string' ? { path: entry.path } : {}),
       });
       window.maxSeq = Math.max(window.maxSeq, entry.seq);
+      if (window.open && entry.seq > window.open.seqStart) window.open.lastCommandSeq = entry.seq;
     }
   });
   gateway.onRequest(async (method, params) => {
@@ -420,7 +478,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       let result: SpecResult;
       const diagnosticsRef: { current?: SpecDiagnostics } = {};
       const capture = createSpecCapture(name, artifactsDir);
-      window = { specTitle: name.replace(/\.flux-spec\.ts$/, ''), usedFtTest: false, open: null, tests: [], pendingAssertions: [], commandEntries: [], maxSeq: 0, closed: false };
+      window = { specTitle: name.replace(/\.flux-spec\.ts$/, ''), usedFtTest: false, open: null, tests: [], pendingAssertions: [], commandEntries: [], maxSeq: 0, kernelAttach: null, dropped: 0, closed: false };
       try {
         const specTimeout = options.specTimeouts?.[name] ?? timeoutMs;
         await runSingleSpec({
@@ -457,6 +515,9 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       }
       // window closes on spec settle; later frames for this page are dropped
       closeSpecWindow(result, window);
+      // WT1: honest attach summary — no attach frame (driver never ran/never
+      // connected) records as fully degraded rather than a silently empty tree.
+      result.kernelAttach = { attached: window.kernelAttach?.attached ?? false, gatewayConnected: window.kernelAttach?.gatewayConnected ?? false, dropped: window.dropped };
       if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video) {
         result.artifacts = capture.artifacts;
       }

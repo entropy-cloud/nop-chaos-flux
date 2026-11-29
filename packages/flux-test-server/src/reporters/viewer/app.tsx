@@ -67,29 +67,57 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-function CommandTreeNode({ node, depth }: { node: ViewerCommand; depth: number }) {
+function CommandTreeNode({ node, depth, assertions }: { node: ViewerCommand; depth: number; assertions: ViewerAssertion[] }) {
   const [open, setOpen] = useState(depth < 2);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const bound = assertions.filter((assertion) => assertion.commandSeq === node.id);
+  const failedBound = bound.filter((assertion) => !assertion.passed);
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="pl-3">
-      <CollapsibleTrigger className="text-left text-xs font-mono hover:underline">
-        {node.children.length > 0 ? (open ? '▾' : '▸') : '·'} {node.kind}: {node.summary}
-        {node.durationMs !== undefined ? ` (${node.durationMs}ms)` : ''}
-      </CollapsibleTrigger>
+      <div className="flex items-center gap-1.5 flex-wrap" data-testid="command-node" data-node-id={node.id} data-status={node.status ?? 'neutral'}>
+        <CollapsibleTrigger className="text-left text-xs font-mono hover:underline">
+          {node.children.length > 0 ? (open ? '▾' : '▸') : '·'} {node.kind}: {node.summary}
+          {node.durationMs !== undefined ? ` (${node.durationMs}ms)` : ''}
+        </CollapsibleTrigger>
+        {node.status === 'fail' ? <Badge variant="destructive" data-testid="command-status">fail</Badge> : null}
+        {node.status === 'pass' ? <Badge variant="secondary" data-testid="command-status">pass</Badge> : null}
+        {node.actionType !== undefined ? <Badge variant="outline">{node.actionType}</Badge> : null}
+        {node.nodeId !== undefined ? <Badge variant="outline">node {node.nodeId}</Badge> : null}
+        {node.path !== undefined ? <span className="text-xs text-muted-foreground font-mono">{node.path}</span> : null}
+        {bound.length > 0 ? (
+          <>
+            <Badge variant={failedBound.length > 0 ? 'destructive' : 'secondary'} data-testid="command-assertion-count">断言 {bound.length}</Badge>
+            <Button size="sm" variant="ghost" className="h-5 px-1 text-xs" onClick={() => setDetailOpen(!detailOpen)} data-testid="command-detail-toggle">
+              {detailOpen ? '收起' : '详情'}
+            </Button>
+          </>
+        ) : null}
+      </div>
       <CollapsibleContent>
+        {detailOpen && bound.length > 0 ? (
+          <div className="mt-1 space-y-1" data-testid="command-detail">
+            {bound.map((assertion) => (
+              <AssertionRow
+                key={`${assertion.channel}-${assertion.assertion}-${assertion.passed}-${assertion.expected ?? ''}-${assertion.actual ?? ''}`}
+                assertion={assertion}
+              />
+            ))}
+          </div>
+        ) : null}
         {node.children.map((child) => (
-          <CommandTreeNode key={child.id} node={child} depth={depth + 1} />
+          <CommandTreeNode key={child.id} node={child} depth={depth + 1} assertions={assertions} />
         ))}
       </CollapsibleContent>
     </Collapsible>
   );
 }
 
-function CommandTree({ nodes }: { nodes: ViewerCommand[] }) {
+function CommandTree({ nodes, assertions = [] }: { nodes: ViewerCommand[]; assertions?: ViewerAssertion[] }) {
   if (nodes.length === 0) return <p className="text-xs text-muted-foreground">无命令记录</p>;
   return (
     <div data-testid="command-tree">
       {nodes.map((node) => (
-        <CommandTreeNode key={node.id} node={node} depth={0} />
+        <CommandTreeNode key={node.id} node={node} depth={0} assertions={assertions} />
       ))}
     </div>
   );
@@ -210,6 +238,7 @@ function AssertionRow({ assertion }: { assertion: ViewerAssertion }) {
       <div className="flex items-center gap-2 flex-wrap text-xs">
         <Badge variant={assertion.passed ? 'secondary' : 'destructive'}>{assertion.passed ? 'pass' : 'fail'}</Badge>
         <Badge variant="outline">{assertion.channel}</Badge>
+        {assertion.commandSeq === undefined ? <Badge variant="outline" data-testid="spec-level-assertion">spec 级</Badge> : null}
         <span className="font-mono">{assertion.assertion}</span>
         {assertion.durationMs !== undefined ? <span className="text-muted-foreground">{assertion.durationMs}ms</span> : null}
         {assertion.expected !== undefined ? <span className="text-muted-foreground">expected: <span className="font-mono">{assertion.expected}</span></span> : null}
@@ -347,6 +376,14 @@ function SpecDetail({ spec }: { spec: ViewerSpec }) {
         {spec.assertions ? (
           <span className="text-xs text-muted-foreground">断言 {spec.assertions.passed} 通过 / {spec.assertions.failed} 失败</span>
         ) : null}
+        {spec.kernelAttach && (!spec.kernelAttach.attached || !spec.kernelAttach.gatewayConnected) ? (
+          <Badge variant="outline" className="border-destructive text-destructive" data-testid="kernel-degraded">
+            内核未附着（degraded：attached {String(spec.kernelAttach.attached)} / gateway {String(spec.kernelAttach.gatewayConnected)}）— 命令树缺失或为空系未附着，非无操作
+          </Badge>
+        ) : null}
+        {spec.kernelAttach && spec.kernelAttach.dropped > 0 ? (
+          <Badge variant="outline" data-testid="dropped-badge">dropped {spec.kernelAttach.dropped}（内核事件限流丢弃，如实呈报）</Badge>
+        ) : null}
       </div>
       <Tabs defaultValue="error">
         <TabsList>
@@ -368,7 +405,7 @@ function SpecDetail({ spec }: { spec: ViewerSpec }) {
           {spec.tests.map((test) => (
             <div key={test.title} className="mb-3">
               <p className={cn('text-sm', test.status === 'passed' ? 'text-muted-foreground' : 'font-medium')}>{test.title} ({test.durationMs}ms)</p>
-              <CommandTree nodes={test.commands ?? []} />
+              <CommandTree nodes={test.commands ?? []} assertions={test.assertions ?? []} />
             </div>
           ))}
         </TabsContent>

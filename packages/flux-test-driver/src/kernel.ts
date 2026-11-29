@@ -26,7 +26,22 @@ let logTimer: ReturnType<typeof setInterval> | null = null;
 
 const LOG_EMIT_MAX_PER_TICK = 20;
 
-export interface KernelEventView { seq: number; kind: string; summary: string; parentId?: number; durationMs?: number }
+/**
+ * WT1 semantic-step passthrough: the kernel NopDebugEvent carries no cid, so the
+ * transmissible semantic-step field set is nodeId/actionType/rendererType/path
+ * (all optional; legacy kernel events without them stay byte-compatible).
+ */
+export interface KernelEventView {
+  seq: number;
+  kind: string;
+  summary: string;
+  parentId?: number;
+  durationMs?: number;
+  nodeId?: string;
+  actionType?: string;
+  rendererType?: string;
+  path?: string;
+}
 
 /** Pure rate limiter: at most 20 newest events per tick; excess counted as dropped. */
 export function collectLogBatch(events: KernelEventView[], lastSeq: number, max = LOG_EMIT_MAX_PER_TICK): { entries: KernelEventView[]; dropped: number; nextSeq: number } {
@@ -48,7 +63,17 @@ function startLogEmit(api: () => DebuggerApiView | undefined): void {
   logTimer = setInterval(() => {
     if (!gatewaySocket || gatewaySocket.readyState !== WebSocket.OPEN) return;
     try {
-      const raw = api()?.queryEvents?.() as Array<{ id: number; kind: string; summary: string; parentEventId?: number; durationMs?: number }> | undefined;
+      const raw = api()?.queryEvents?.() as Array<{
+        id: number;
+        kind: string;
+        summary: string;
+        parentEventId?: number;
+        durationMs?: number;
+        nodeId?: string;
+        actionType?: string;
+        rendererType?: string;
+        path?: string;
+      }> | undefined;
       if (!raw || raw.length === 0) return;
       // parentEventId passthrough keeps the command-log tree reconstructable
       // after persistence (TR1); orphans surface at root level like log-tree.ts.
@@ -58,6 +83,10 @@ function startLogEmit(api: () => DebuggerApiView | undefined): void {
         summary: String(event.summary),
         ...(event.parentEventId !== undefined ? { parentId: event.parentEventId } : {}),
         ...(event.durationMs !== undefined ? { durationMs: event.durationMs } : {}),
+        ...(event.nodeId !== undefined ? { nodeId: event.nodeId } : {}),
+        ...(event.actionType !== undefined ? { actionType: event.actionType } : {}),
+        ...(event.rendererType !== undefined ? { rendererType: event.rendererType } : {}),
+        ...(event.path !== undefined ? { path: event.path } : {}),
       }));
       const batch = collectLogBatch(events, lastSeq);
       if (batch.entries.length === 0) return;
@@ -69,11 +98,15 @@ function startLogEmit(api: () => DebuggerApiView | undefined): void {
   }, 1_000);
 }
 
-function connectGateway(port: number, targetId: string, controllerId: string): boolean {
+function connectGateway(port: number, targetId: string, controllerId: string, attached: boolean): boolean {
   try {
     gatewaySocket = new WebSocket(`ws://127.0.0.1:${port}/gateway?targetId=${encodeURIComponent(targetId)}`);
     gatewaySocket.addEventListener('open', () => {
       gatewaySocket?.send(JSON.stringify({ event: 'session.attach', payload: { targetId, controllerId } }));
+      // WT1 attach-status report: the runner records attached/gatewayConnected
+      // verbatim so the report can annotate degraded specs instead of showing a
+      // silently empty command tree.
+      gatewaySocket?.send(JSON.stringify({ event: 'test.result', payload: { phase: 'attach', attached, gatewayConnected: true } }));
     });
     return true;
   } catch {
@@ -156,7 +189,7 @@ export function installFt(options: { gateway?: boolean; waitForKernelMs?: number
     const result = install();
     if (options.gateway && window.__FLUX_TEST_GATEWAY_PORT__) {
       const targetId = window.__FLUX_TEST_TARGET_ID__ ?? 'unknown';
-      result.gatewayConnected = connectGateway(window.__FLUX_TEST_GATEWAY_PORT__, targetId, result.controllerId ?? 'no-kernel');
+      result.gatewayConnected = connectGateway(window.__FLUX_TEST_GATEWAY_PORT__, targetId, result.controllerId ?? 'no-kernel', result.attached);
       if (result.gatewayConnected) {
         startLogEmit(getApi);
         // real-input bridge: Locator/keyboard/mouse prefer CDP trust events when

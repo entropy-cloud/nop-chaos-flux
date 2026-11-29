@@ -1044,3 +1044,15 @@ type ReporterOutput = { stdout?: string; files?: Array<{ path: string; content: 
 
 - 纯消费 TR2 既有 `Network.responseReceived` 捕获数据（不新增采集）：按 `method + status` 分组泳道（`network-lane`，首现序稳定排序），方法 Badge + 状态码 Badge（2xx secondary / 3xx/4xx outline / 5xx destructive）+ 条目数 + URL 列表。
 - 拦截帧泳道 declared out-of-scope（TR7 矩阵预登记）：测试后端 intercept 未交付（M6 属 nop-debugger 全栈网关且未与真实 Java 网关联调），roadmap 为条件子句口径。
+
+## 10 白盒 trace 与诊断控制台（flux-native-trace-console，2026-11-29）
+
+> 落点：plan `docs/plans/2026-11-29-wt1-whitebox-step-tree-plan.md`（WT1）。实现载体：`flux-test-driver/src/{kernel,locator}.ts`、`flux-test-server/src/{runner,gateway,reporters/html,reporters/viewer/{types,app}}.ts(x)`。
+
+### 10.1 白盒步骤树
+
+- **数据链**：内核事件树天然存在（nop-debugger `buildLogTree` 按 `parentEventId` 建树）；driver `startLogEmit` 1s tick 经 `queryEvents()` 读页内内核事件，`collectLogBatch` 每 tick ≤20 条限流（超出计 `dropped`），经 gateway WS `log.emit` 推流；runner `log.emit` handler 落 `commandEntries` → `buildCommandTree` 产出 `TestRecord.commands`（孤儿落根层、越窗残留归最后用例，TR1 语义不变）。
+- **语义步字段集（Phase 1 勘察 Decision）**：内核 `NopDebugEvent` 无 `cid` 字段，可透传集为 `nodeId` / `actionType` / `rendererType` / `path`（加既有 `parentEventId`/`durationMs`）。driver `KernelEventView` 与 runner `CommandLogEntry`/`CommandLogNode`、viewer `ViewerCommand` 全链可选透传；**内核不产 cid 时节点如实无 cid（不虚构）**，旧内核事件逐字节兼容。
+- **附着保障与降级口径**：driver `installFt` gateway 连接成功后在 open 帧补发 `test.result { phase:'attach', attached, gatewayConnected }`；runner 记录 spec 窗口附着状态，`SpecResult.kernelAttach = { attached, gatewayConnected, dropped }`（无 attach 帧如实记 false/false = degraded）。viewer spec 头渲染 `kernel-degraded` 注记（内核未附着时命令树缺失系未附着，非无操作）与 `dropped-badge`（dropped>0 时如实呈报，限流不静默丢）。
+- **realInput 覆盖裁决（Phase 2，验证证据为先）**：真实 Chrome + playground dev server（`#/flux-basic` 路由，内核 exposeAutomationApi 附着 + gateway 接入）实测——CDP 可信坐标点击触发 flux action 管线的按钮（Submit Form）后页内 `queryEvents()` 新增 `action:start`/`error`/`notify:error` 事件（基线 36 → 40）；同一按钮合成 `element.click()` 对照产生**完全相同**的事件集（40 → 44）。**结论：已产生（无需注入）**——内核 instrumentation 在 action 管线层、与输入来源无关，CDP 可信输入不被歧视；未触发 action 的交互（导航按钮、输入框 fill）不产生内核事件，属命令树语义（动作步）之外，非覆盖缺陷。据裁决**不落 driver 注入**（注入会对每个 action click 双记）——`log.inject` 通道与 driver 端 `notifyLogInject` 按裁决移除，不进基线。
+- **断言/语义卡挂接步骤节点（Phase 3）**：断言到达时刻归属「最近活跃命令 seq」（case 窗口内最后一条 `commandEntries.seq > seqStart` 的条目，记 `AssertionRecord.commandSeq`；无活跃步骤/无 ft.test 窗口 → 字段缺席 = spec 级，viewer 断言行标注 `spec 级` Badge）。节点状态推导：任一挂接断言失败 → `status:'fail'`，全部通过 → `'pass'`，无挂接 → 字段缺席（中性）；viewer 命令树节点行内呈现 verdict 徽标（fail destructive / pass secondary，`data-testid="command-status"`）+ 挂接断言计数 Badge + 详情展开复用 TR6 `AssertionRow`/`SemanticCard`（语义证据卡在节点详情可开）。

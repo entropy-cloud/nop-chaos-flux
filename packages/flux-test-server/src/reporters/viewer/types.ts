@@ -28,15 +28,30 @@ export interface ViewerAssertion {
   durationMs?: number;
   message?: string;
   semantic?: ViewerSemantic;
+  /** WT1: seq of the step node this assertion is bound to; absent = spec-level. */
+  commandSeq?: number;
 }
 
+/** WT1 semantic-step node: kernel-derived fields render when present (no cid — the kernel does not emit one). */
 export interface ViewerCommand {
   id: number;
   parentId?: number;
   kind: string;
   summary: string;
   durationMs?: number;
+  nodeId?: string;
+  actionType?: string;
+  rendererType?: string;
+  path?: string;
+  /** WT1: derived from bound assertions — any failing → fail, all passing → pass, unbound → absent (neutral). */
+  status?: 'pass' | 'fail';
   children: ViewerCommand[];
+}
+
+interface ViewerKernelAttach {
+  attached: boolean;
+  gatewayConnected: boolean;
+  dropped: number;
 }
 
 export interface ViewerTest {
@@ -77,6 +92,8 @@ export interface ViewerSpec {
   error?: { message: string; stack?: string };
   codeFrame?: { source: string; startLine: number; errorLine: number; disclaimer: string };
   assertions?: { passed: number; failed: number };
+  /** WT1 kernel-attachment summary; degraded (false fields) annotates honestly instead of a silently empty tree. */
+  kernelAttach?: ViewerKernelAttach;
   tests: ViewerTest[];
   tags: string[];
   screenshot?: string;

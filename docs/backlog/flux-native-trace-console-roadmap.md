@@ -20,7 +20,7 @@
 > **这是全文件唯一的动态状态区。更新状态只改这里。**
 > 状态流转：plan 通过独立 draft review → `todo` 改 `planned`；plan 通过 closure audit → `planned` 改 `done`（不得提前）。
 
-- WT1. 白盒步骤树（内核事件树贯通报告命令树 + spec 内核附着保障 + realInput 事件覆盖验证）: `todo`
+- WT1. 白盒步骤树（内核事件树贯通报告命令树 + spec 内核附着保障 + realInput 事件覆盖验证）: `done`
 - WT2. 内核事件级录制增强（recorder 能力扩展：事件边界锚 + 合成输入覆盖，缓解评估缺陷 #7）: `todo`
 - WT3. flux trace viewer v1（内核事件时间轴 + 事件边界补帧/双通道取舍 + 步进回放 + scope diff/why 侧栏 + 分歧高亮 + 自包含产物）: `todo`
 - WT4. cid→schema 代码帧（cid→id 反向索引前置 + schema JSON 片段 + 绑定表达式 + 渲染器类型锚定 + 错误重复渲染修复）: `todo`
@@ -56,16 +56,16 @@
 
 ## Phases
 
-| Phase                    | Status | Owner Doc                                                                             | Dependencies | Reuse                                                        | Plan |
-| ------------------------ | ------ | ------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------ | ---- |
-| WT1 白盒步骤树           | `todo` | `docs/research/2026-11-17-flux-test-backend-design.md` 增补章（新 §10 白盒 trace 节） | —            | `log-tree.ts`、`startLogEmit`、TR1 四级模型                  | —    |
-| WT2 内核事件级录制增强   | `todo` | 同上（录制节）                                                                        | WT1          | `recorder.ts`/`session-bridge.ts`、realInput 桥              | —    |
-| WT3 flux trace viewer v1 | `todo` | 同上（trace viewer 节）                                                               | WT1, WT2     | snapshot-repository、CDP 双通道帧、scope/why 面板            | —    |
-| WT4 cid→schema 代码帧    | `todo` | 同上（代码帧节）                                                                      | —            | `compiled-cid.ts`（+反向索引前置）、`RendererComponentProps` | —    |
-| WT5 交互式诊断控制台核心 | `todo` | 同上（控制台节）                                                                      | WT1          | console-server live 流、`@nop-chaos/ui`、TR4 Tailwind 管线   | —    |
-| WT6 语义探针与反应面     | `todo` | 同上（探针节）                                                                        | WT5          | `why-bridge.ts`、`dependency-graph.ts`、recorder hashes      | —    |
-| WT7 UI/UX 设计系统 pass  | `todo` | `docs/architecture/styling-system.md` 对齐注                                          | —            | TR4 Tailwind `compile()` 管线、`@nop-chaos/ui`               | —    |
-| WT8 收官复测与裁决       | `todo` | 本 roadmap + WT8 冻结裁决文件                                                         | WT1–WT7      | TR8 harness、人工门禁材料协议                                | —    |
+| Phase                    | Status | Owner Doc                                                                             | Dependencies | Reuse                                                        | Plan                                                   |
+| ------------------------ | ------ | ------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------ | ------------------------------------------------------ |
+| WT1 白盒步骤树           | `done` | `docs/research/2026-11-17-flux-test-backend-design.md` 增补章（新 §10 白盒 trace 节） | —            | `log-tree.ts`、`startLogEmit`、TR1 四级模型                  | `docs/plans/2026-11-29-wt1-whitebox-step-tree-plan.md` |
+| WT2 内核事件级录制增强   | `todo` | 同上（录制节）                                                                        | WT1          | `recorder.ts`/`session-bridge.ts`、realInput 桥              | —                                                      |
+| WT3 flux trace viewer v1 | `todo` | 同上（trace viewer 节）                                                               | WT1, WT2     | snapshot-repository、CDP 双通道帧、scope/why 面板            | —                                                      |
+| WT4 cid→schema 代码帧    | `todo` | 同上（代码帧节）                                                                      | —            | `compiled-cid.ts`（+反向索引前置）、`RendererComponentProps` | —                                                      |
+| WT5 交互式诊断控制台核心 | `todo` | 同上（控制台节）                                                                      | WT1          | console-server live 流、`@nop-chaos/ui`、TR4 Tailwind 管线   | —                                                      |
+| WT6 语义探针与反应面     | `todo` | 同上（探针节）                                                                        | WT5          | `why-bridge.ts`、`dependency-graph.ts`、recorder hashes      | —                                                      |
+| WT7 UI/UX 设计系统 pass  | `todo` | `docs/architecture/styling-system.md` 对齐注                                          | —            | TR4 Tailwind `compile()` 管线、`@nop-chaos/ui`               | —                                                      |
+| WT8 收官复测与裁决       | `todo` | 本 roadmap + WT8 冻结裁决文件                                                         | WT1–WT7      | TR8 harness、人工门禁材料协议                                | —                                                      |
 
 ## Phase Details
 

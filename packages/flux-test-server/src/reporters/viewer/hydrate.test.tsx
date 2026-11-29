@@ -280,4 +280,84 @@ describe('viewer hydration (TR4 Phase 2, real-DOM assertions)', () => {
     const replay = container.querySelector('[data-testid="replay-panel"]');
     expect(replay!.textContent).toContain('回放未产生分歧点');
   });
+
+  it('renders WT1 step-tree verdict badges, semantic-step fields, assertion binding, dropped, and degraded annotations', async () => {
+    const wt1Report = reportWith([
+      specWith({
+        spec: 'wt1-steps.flux-spec.ts',
+        status: 'failed',
+        durationMs: 60,
+        kernelAttach: { attached: true, gatewayConnected: true, dropped: 7 },
+        tests: [
+          {
+            title: 'wt1 case',
+            status: 'failed',
+            durationMs: 45,
+            assertions: [
+              { channel: 'expect', assertion: 'visible', passed: false, expected: 'true', actual: 'false', commandSeq: 2 },
+              { channel: 'expect', assertion: 'page-ok', passed: true },
+            ],
+            commands: [
+              {
+                id: 1,
+                kind: 'action',
+                summary: 'submit form',
+                actionType: 'submit',
+                nodeId: 'node-7',
+                path: 'page/form',
+                children: [{ id: 2, parentId: 1, kind: 'render', summary: 'render panel', status: 'fail', children: [] }],
+              },
+            ],
+          },
+        ],
+      }),
+      specWith({
+        spec: 'wt1-degraded.flux-spec.ts',
+        status: 'passed',
+        durationMs: 10,
+        kernelAttach: { attached: false, gatewayConnected: false, dropped: 0 },
+      }),
+    ]);
+    const container = document.createElement('div');
+    container.innerHTML = renderViewerMarkup(wt1Report);
+    act(() => {
+      hydrateRoot(container, <ReportViewerApp report={wt1Report} />);
+    });
+    await click(container.querySelector('[data-spec="wt1-steps.flux-spec.ts"]')!);
+    // degraded annotation is attached-state honest (this spec is attached; dropped shown)
+    const dropped = container.querySelector('[data-testid="dropped-badge"]');
+    expect(dropped!.textContent).toContain('dropped 7');
+
+    // switch to the commands tab
+    await click(Array.from(container.querySelectorAll('[role="tab"]')).find((tab) => tab.textContent === '命令树')!);
+    const nodes = container.querySelectorAll('[data-testid="command-node"]');
+    expect(nodes).toHaveLength(2);
+    // semantic-step fields render when present
+    expect(nodes[0]!.textContent).toContain('submit');
+    expect(nodes[0]!.textContent).toContain('node node-7');
+    // node 1 unbound → neutral; node 2 fail badge in-tree (not only detail panel)
+    expect(nodes[0]!.getAttribute('data-status')).toBe('neutral');
+    expect(nodes[1]!.getAttribute('data-status')).toBe('fail');
+    const statusBadges = nodes[1]!.querySelectorAll('[data-testid="command-status"]');
+    expect(statusBadges).toHaveLength(1);
+    expect(statusBadges[0]!.textContent).toBe('fail');
+    // bound-assertion count badge + spec-level marker on unbound assertion rows
+    expect(nodes[1]!.querySelector('[data-testid="command-assertion-count"]')).not.toBeNull();
+    const assertionRows = container.querySelectorAll('[data-testid="assertion-row"]');
+    expect(assertionRows).toHaveLength(2);
+    expect(assertionRows[1]!.querySelector('[data-testid="spec-level-assertion"]')).not.toBeNull();
+    expect(assertionRows[0]!.querySelector('[data-testid="spec-level-assertion"]')).toBeNull();
+
+    // node detail opens the bound assertion with its semantic surface slot
+    await click(nodes[1]!.querySelector('[data-testid="command-detail-toggle"]')!);
+    const detail = container.querySelector('[data-testid="command-detail"]');
+    expect(detail).not.toBeNull();
+    expect(detail!.textContent).toContain('visible');
+
+    // degraded spec honestly annotated when kernel never attached
+    await click(container.querySelector('[data-spec="wt1-degraded.flux-spec.ts"]')!);
+    const degraded = container.querySelector('[data-testid="kernel-degraded"]');
+    expect(degraded).not.toBeNull();
+    expect(degraded!.textContent).toContain('内核未附着');
+  });
 });

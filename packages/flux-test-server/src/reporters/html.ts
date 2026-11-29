@@ -70,6 +70,7 @@ function toViewerTest(test: TestRecord): ViewerTest {
         ...(assertion.durationMs !== undefined ? { durationMs: assertion.durationMs } : {}),
         ...(assertion.message !== undefined ? { message: assertion.message } : {}),
         ...(assertion.semantic !== undefined ? { semantic: assertion.semantic } : {}),
+        ...(assertion.commandSeq !== undefined ? { commandSeq: assertion.commandSeq } : {}),
       }),
     ),
     commands: (test.commands ?? []).map(function toNode(node): ViewerCommand {
@@ -79,6 +80,11 @@ function toViewerTest(test: TestRecord): ViewerTest {
         kind: node.kind,
         summary: node.summary,
         ...(node.durationMs !== undefined ? { durationMs: node.durationMs } : {}),
+        ...(node.nodeId !== undefined ? { nodeId: node.nodeId } : {}),
+        ...(node.actionType !== undefined ? { actionType: node.actionType } : {}),
+        ...(node.rendererType !== undefined ? { rendererType: node.rendererType } : {}),
+        ...(node.path !== undefined ? { path: node.path } : {}),
+        ...(node.status !== undefined ? { status: node.status } : {}),
         children: node.children.map(toNode),
       };
     }),
@@ -145,6 +151,7 @@ function toViewerSpec(
     ...(result.error ? { error: { message: result.error.message, ...(result.error.stack ? { stack: result.error.stack } : {}) } } : {}),
     ...(buildCodeFrame(result.spec, result.error, specsDir) ? { codeFrame: buildCodeFrame(result.spec, result.error, specsDir)! } : {}),
     ...(result.assertions ? { assertions: result.assertions } : {}),
+    ...(result.kernelAttach ? { kernelAttach: result.kernelAttach } : {}),
     tests: (result.tests ?? []).map(toViewerTest),
     tags: deriveTags(result.spec, result.status, flakeStat),
     ...(artifacts.screenshot ? { screenshot: artifacts.screenshot, ...(hasArtifactFile(artifacts.screenshot) ? {} : { screenshotMissing: true }) } : {}),
