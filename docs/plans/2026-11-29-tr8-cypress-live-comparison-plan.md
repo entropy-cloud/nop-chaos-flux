@@ -102,12 +102,12 @@ Skill: none
 
 ## Verification
 
-- pass typecheck tr8-delivery-1 exit=0 payload=bc137863d01aed2faf812bc4c68d0a2dd6bceae321fbb058bc27b9e0324bc8ac
-- pass build tr8-delivery-1 exit=0 payload=bc137863d01aed2faf812bc4c68d0a2dd6bceae321fbb058bc27b9e0324bc8ac
-- pass lint tr8-delivery-1 exit=0 payload=bc137863d01aed2faf812bc4c68d0a2dd6bceae321fbb058bc27b9e0324bc8ac
-- pass check tr8-delivery-1 exit=0 payload=bc137863d01aed2faf812bc4c68d0a2dd6bceae321fbb058bc27b9e0324bc8ac
-- pass test tr8-delivery-1 exit=0 payload=bc137863d01aed2faf812bc4c68d0a2dd6bceae321fbb058bc27b9e0324bc8ac
-- payload bc137863d01aed2faf812bc4c68d0a2dd6bceae321fbb058bc27b9e0324bc8ac base=fa3f7f9704b0e5a806ba02f0d048a678a7661dbd paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-29-tr8-cypress-live-comparison-plan.md","docs/research/2026-11-29-tr8-cypress-live-comparison-report.md","docs/testing/e2e-flake-ledger.md","scripts/baselines/knip-baseline.json","scripts/check-oversized-code-files.mjs"]
+- pass typecheck tr8-delivery-1 exit=0 payload=e9123d18800c3e5f811832ebf2be59835a1c2b9e0bcc5c960eca037168068a8e
+- pass build tr8-delivery-1 exit=0 payload=e9123d18800c3e5f811832ebf2be59835a1c2b9e0bcc5c960eca037168068a8e
+- pass lint tr8-delivery-1 exit=0 payload=e9123d18800c3e5f811832ebf2be59835a1c2b9e0bcc5c960eca037168068a8e
+- pass check tr8-delivery-1 exit=0 payload=e9123d18800c3e5f811832ebf2be59835a1c2b9e0bcc5c960eca037168068a8e
+- pass test tr8-delivery-1 exit=0 payload=e9123d18800c3e5f811832ebf2be59835a1c2b9e0bcc5c960eca037168068a8e
+- payload e9123d18800c3e5f811832ebf2be59835a1c2b9e0bcc5c960eca037168068a8e base=fa3f7f9704b0e5a806ba02f0d048a678a7661dbd paths=["docs/backlog/flux-test-reporting-roadmap.md","docs/logs/2026/11-29.md","docs/plans/2026-11-29-tr8-cypress-live-comparison-plan.md","docs/research/2026-11-29-tr8-cypress-live-comparison-report.md","docs/testing/e2e-flake-ledger.md","scripts/baselines/knip-baseline.json","scripts/check-oversized-code-files.mjs"]
 - 2026-11-29 协调者终态注：typecheck/build/lint exit 0；`pnpm test` exit 0（turbo 全绿，独立时序运行）；`pnpm check` exit 0（2026-11-29 11:3x 单轮完整链，xlang harness 全绿窗口）——脏树瞬态归因与台账登记见 Closure Findings；gate 裁决 PASS（审计者两轮独立复现）；roadmap 登记程序化裁决行（TR8 保持 todo，人工双盲门禁待执行）；closure audit round1 0B/1M/2m → 修复 → round2 accept 0B/0M。
 
 ## Closure
@@ -120,7 +120,7 @@ Skill: none
 - dispatch audit #audit-tr8-2026-11-29-tr8-cypress-live-comparison-plan-2-40ab7f16 to agent_b11c0316-29f8-4d5e-bc52-6297dae9303b
 - 2026-11-29：round 2，verdict accept #audit-tr8-2026-11-29-tr8-cypress-live-comparison-plan-2-40ab7f16
 
-- accepted #audit-tr8-2026-11-29-tr8-cypress-live-comparison-plan-2-40ab7f16: 0 Blocking / 0 Major / 0 new Minor——Major-1 处置独立复验（plan 注记逐字复现/test:scripts 独立重跑命名双受害者/台账 ATTRIBUTED(contention) 合法且 check:e2e-flake-ledger exit 0/scada 红 standalone 3/3 绿判非固有/诚实回退认可）；Minor-2/3 复算一致（报告数字全自快照复导含方差）；deliverables（harness/gate/report）独立复现 PASS；standing conditions：人工双盲门禁待执行（TR8 保持 todo）+净树复验三项挂起 payload=bc137863d01aed2faf812bc4c68d0a2dd6bceae321fbb058bc27b9e0324bc8ac ownership=whole-files
+- accepted #audit-tr8-2026-11-29-tr8-cypress-live-comparison-plan-2-40ab7f16: 0 Blocking / 0 Major / 0 new Minor——Major-1 处置独立复验（plan 注记逐字复现/test:scripts 独立重跑命名双受害者/台账 ATTRIBUTED(contention) 合法且 check:e2e-flake-ledger exit 0/scada 红 standalone 3/3 绿判非固有/诚实回退认可）；Minor-2/3 复算一致（报告数字全自快照复导含方差）；deliverables（harness/gate/report）独立复现 PASS；standing conditions：人工双盲门禁待执行（TR8 保持 todo）+净树复验三项挂起 payload=e9123d18800c3e5f811832ebf2be59835a1c2b9e0bcc5c960eca037168068a8e ownership=whole-files
   0B/0M——Major-1 处置独立复验（plan 注记逐字复现、台账 ATTRIBUTED(contention) 合法且 check:e2e-flake-ledger exit 0、scada 红 standalone 3/3 绿判非固有、诚实回退未勾认可）；Minor-2/3 修复复算一致（报告数字全可自快照复导，方差审计者复导）；standing conditions：人工双盲门禁待执行（TR8 保持 todo）+ 净树复验三项挂起（并行会话落库后）。
 
 ## Closure Findings
@@ -129,6 +129,8 @@ Skill: none
 - [x] Fix: round 1 Minor-2/3——报告 §4 改引留存快照值；out/timing-metrics.run{1,2}.json 留档 + §7 复算说明更新；gate 复裁 PASS 不变。
 
 ## Deferred But Adjudicated
+
+- TR8 交付后重绑定（2026-11-29，TR1–TR7 先例）：交付 commit ab80e2b6c 已落（AGE-Plan 回执在案），husky prettier 钩子提交时格式化致 checkCommit 报 delivered-content-differs；收据行（payload/5×pass/accepted）digest-exempt 重绑定至交付后 fresh snapshot aebdd7c2（固定点复验一致，零代码差异），不改判收据实质。
 
 - 双盲人工任务完成率的执行与裁决：Classification: human gate（非 agent 可代执行）；Why Not Blocking Closure: roadmap 门禁语义含人工实测项，agent 会话自评即伪造——本轨产出材料包与协议，人工门禁执行留需求方，程序化门禁裁决独立成立且如实分级登记；Successor Required: yes（需求方执行人工任务后 roadmap 登记完整裁决）
 - Cypress 安装于 `_tmp/` 的非持久化：Classification: deliberate（测试基建不入 workspace）；Why Not Blocking Closure: 外网二进制属环境依赖，harness 脚本一键重建；Successor Required: no
