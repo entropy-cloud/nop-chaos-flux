@@ -115,10 +115,34 @@ export class TestGateway {
   }
 
   private requestHandler: GatewayRequestHandler | null = null;
+  private prefixHandlers: Array<{ prefix: string; handler: GatewayRequestHandler }> = [];
 
-  /** Register the handler for page→Node requests ({method,params,id} frames). */
+  /**
+   * Register the fallback handler for page→Node requests ({method,params,id}
+   * frames). Single-slot: a later call replaces the previous fallback (the
+   * runner re-registers per run). Prefix handlers registered via
+   * `onRequestPrefix` are never affected by this call.
+   */
   onRequest(handler: GatewayRequestHandler): void {
     this.requestHandler = handler;
+  }
+
+  /**
+   * WT5 mux: register a method-prefix handler (longest prefix wins) routed
+   * before the fallback `onRequest` handler. Lets the console control channel
+   * (`console.command.*`) coexist with the runner's per-run input handler on
+   * the single request frame pipeline without clobbering it.
+   */
+  onRequestPrefix(prefix: string, handler: GatewayRequestHandler): void {
+    this.prefixHandlers = [...this.prefixHandlers.filter((entry) => entry.prefix !== prefix), { prefix, handler }];
+  }
+
+  private dispatchRequest(method: string, params: Record<string, unknown>, targetId: string): Promise<Record<string, unknown>> {
+    const matches = this.prefixHandlers.filter((entry) => method.startsWith(entry.prefix));
+    matches.sort((a, b) => b.prefix.length - a.prefix.length);
+    if (matches[0]) return matches[0].handler(method, params, targetId);
+    if (this.requestHandler) return this.requestHandler(method, params, targetId);
+    throw new Error('no request handler registered');
   }
 
   private handlePeerMessage(peer: PeerRecord, raw: string): void {
@@ -129,13 +153,14 @@ export class TestGateway {
       return;
     }
     if (typeof msg.method === 'string' && typeof msg.id === 'number' && msg.event === undefined) {
-      // page→Node request
+      // page→Node request (mux: longest matching prefix handler, else fallback);
+      // sync throws from dispatchRequest become rejections on the same chain
       const id = msg.id;
-      if (!this.requestHandler) {
-        peer.ws.send(JSON.stringify({ id, error: { message: 'no request handler registered' } }));
-        return;
-      }
-      this.requestHandler(msg.method, msg.params ?? {}, peer.targetId)
+      const method = msg.method;
+      const params = msg.params ?? {};
+      const targetId = peer.targetId;
+      Promise.resolve()
+        .then(() => this.dispatchRequest(method, params, targetId))
         .then((result) => peer.ws.send(JSON.stringify({ id, result })))
         .catch((err: Error) => peer.ws.send(JSON.stringify({ id, error: { message: String(err.message ?? err) } })));
       return;

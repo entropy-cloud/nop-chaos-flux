@@ -77,6 +77,8 @@ interface KernelFakeOptions {
   bundle?: { keyframes?: number; cdpFrames?: number; degraded?: number };
   /** WT2: in-page session eventAnchors length reported by the capture expression. */
   anchors?: number;
+  /** WT3: full DevSession handed back by the capture expression. */
+  session?: unknown;
   specError?: string;
   delayMs?: number;
 }
@@ -105,6 +107,7 @@ function kernelFakeBrowser(options: KernelFakeOptions): { handle: BrowserHandle;
                 bundle: options.bundle ?? { keyframes: 2, cdpFrames: 0, degraded: 0 },
                 ...(options.anchors !== undefined ? { anchors: options.anchors } : {}),
               },
+              ...(options.session !== undefined ? { session: options.session } : {}),
             } as T;
           }
           if (expression.includes('stopRecording') && expression.includes('stopped')) return { stopped: true } as T;

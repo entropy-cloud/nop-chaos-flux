@@ -92,3 +92,59 @@ describe('TestGateway', () => {
     expect(detachEvents).toEqual(['t-5']);
   });
 });
+
+describe('TestGateway request mux (WT5)', () => {
+  it('routes console.command.* to the prefix handler while input.* goes to the fallback', async () => {
+    const { gateway, port } = await startGateway();
+    const seen: string[] = [];
+    gateway.onRequestPrefix('console.command.', async (method) => {
+      seen.push(method);
+      return { via: 'prefix' };
+    });
+    gateway.onRequest(async (method) => ({ via: 'fallback', method }));
+    const consoleWs = await connectPeer(port, '__console__');
+    consoleWs.send(JSON.stringify({ id: 1, method: 'console.command.status', params: {} }));
+    const consoleReply = await nextMessage(consoleWs);
+    expect(consoleReply.result).toEqual({ via: 'prefix' });
+
+    const pageWs = await connectPeer(port, 'page-1');
+    pageWs.send(JSON.stringify({ id: 2, method: 'input.click', params: { x: 1 } }));
+    const pageReply = await nextMessage(pageWs);
+    expect(pageReply.result).toEqual({ via: 'fallback', method: 'input.click' });
+    expect(seen).toEqual(['console.command.status']);
+  });
+
+  it('longest matching prefix wins and uncovered methods still reach the fallback', async () => {
+    const { gateway, port } = await startGateway();
+    gateway.onRequestPrefix('console.', async () => ({ via: 'console' }));
+    gateway.onRequestPrefix('console.command.', async () => ({ via: 'command' }));
+    gateway.onRequest(async () => ({ via: 'fallback' }));
+    const ws = await connectPeer(port, 'p');
+    ws.send(JSON.stringify({ id: 1, method: 'console.command.rerun', params: {} }));
+    expect((await nextMessage(ws)).result).toEqual({ via: 'command' });
+    ws.send(JSON.stringify({ id: 2, method: 'console.log.list', params: {} }));
+    expect((await nextMessage(ws)).result).toEqual({ via: 'console' });
+    ws.send(JSON.stringify({ id: 3, method: 'bridge.ping', params: {} }));
+    expect((await nextMessage(ws)).result).toEqual({ via: 'fallback' });
+  });
+
+  it('fallback re-registration (runner per-run) never clobbers prefix handlers', async () => {
+    const { gateway, port } = await startGateway();
+    gateway.onRequestPrefix('console.command.', async () => ({ via: 'prefix' }));
+    gateway.onRequest(async () => ({ via: 'first' }));
+    const ws = await connectPeer(port, 'p');
+    gateway.onRequest(async () => ({ via: 'second' }));
+    ws.send(JSON.stringify({ id: 1, method: 'console.command.status', params: {} }));
+    expect((await nextMessage(ws)).result).toEqual({ via: 'prefix' });
+    ws.send(JSON.stringify({ id: 2, method: 'input.click', params: {} }));
+    expect((await nextMessage(ws)).result).toEqual({ via: 'second' });
+  });
+
+  it('answers uncovered requests with an error frame when no handler matches', async () => {
+    const { port } = await startGateway();
+    const ws = await connectPeer(port, 'p');
+    ws.send(JSON.stringify({ id: 1, method: 'orphan.method', params: {} }));
+    const reply = await nextMessage(ws);
+    expect((reply.error as { message?: string } | undefined)?.message).toContain('no request handler registered');
+  });
+});

@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TestGateway } from './gateway.js';
+import { CONSOLE_PEER_ID, TestGateway } from './gateway.js';
 import { collectSpecFiles } from './spec-discovery.js';
 import { runSpecs, type RunSummary, type SpecResult } from './runner.js';
 import { applyRetention, listRunHistory, loadRecentRunRecords, persistRunHistory, readRunHistory, resolveBranch, resolveRunArtifact } from './run-history.js';
@@ -45,12 +45,30 @@ export interface ConsoleHandle {
 const WATCH_DEBOUNCE_MS = 500;
 const WATCH_POLL_INTERVAL_MS = 300;
 
+// WT5: shadcn/ui token palette (HSL components, dark) consumed by Tailwind
+// utilities inside the console bundle (bg-background, text-foreground, ...).
+// No hardcoded hex remains in component markup; this block is the single
+// token definition point for the console shell.
+const CONSOLE_TOKEN_CSS = `:root { color-scheme: dark;
+  --background: 220 12% 5%; --foreground: 210 6% 91%;
+  --card: 220 10% 8%; --card-foreground: 210 6% 91%;
+  --popover: 220 10% 8%; --popover-foreground: 210 6% 91%;
+  --muted: 220 8% 14%; --muted-foreground: 210 5% 62%;
+  --accent: 220 8% 16%; --accent-foreground: 210 6% 91%;
+  --border: 220 8% 17%; --input: 220 8% 17%; --ring: 213 94% 68%;
+  --primary: 213 94% 68%; --primary-foreground: 220 12% 5%;
+  --secondary: 220 8% 14%; --secondary-foreground: 210 6% 85%;
+  --destructive: 0 72% 56%; --destructive-foreground: 0 0% 100%;
+  --radius: 0.5rem;
+}
+body { font-family: ui-sans-serif, system-ui; margin: 0; }
+#root { display: flex; height: 100vh; }`;
+
 const CONSOLE_HTML_SHELL = `<!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Flux Test Console</title><style>
-  body { font-family: ui-sans-serif, system-ui; margin: 0; background: #0b0c0e; color: #e7e9ea; }
-  #root { display: flex; height: 100vh; }
-</style></head>
+<head><meta charset="utf-8"><title>Flux Test Console</title>
+<link rel="stylesheet" href="/__flux_test__/console.css">
+<style>${CONSOLE_TOKEN_CSS}</style></head>
 <body><div id="root"></div><script src="/__flux_test__/console-bundle.js"></script></body>
 </html>`;
 
@@ -79,6 +97,20 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
       }
       return;
     }
+    if (url.pathname === '/__flux_test__/console.css') {
+      // dist layout: css sits next to the compiled server; src layout (vitest):
+      // fall back to the package dist/ output of build:console.
+      const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+      const cssPath = [path.resolve(moduleDir, 'console.css'), path.resolve(moduleDir, '../dist/console.css')].find((candidate) => existsSync(candidate));
+      if (!cssPath) {
+        res.writeHead(500);
+        res.end('console css missing — run `pnpm --filter @nop-chaos/flux-test-server build:console` first');
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'text/css; charset=utf-8' });
+      res.end(readFileSync(cssPath, 'utf8'));
+      return;
+    }
     if (url.pathname === '/__flux_test__/api/specs' && req.method === 'GET') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ specs: collectSpecFiles({ dir: options.specsDir }).map((full) => path.basename(full)) }));
@@ -104,7 +136,7 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
         }
         res.writeHead(202, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ started: true }));
-        void startRun(full);
+        void startRun(full).catch((err: unknown) => reportRunFailure(path.basename(full), err));
       });
       return;
     }
@@ -272,6 +304,43 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     // fan the kernel event stream out to the console peer verbatim
     gateway.notifyConsole('console.log', { targetId: arg.targetId, payload: arg.payload });
   });
+  gateway.on('assert.result', (arg) => {
+    // WT5: assertion stream for the live step tree's per-node assert counts
+    gateway.notifyConsole('console.assert', { targetId: arg.targetId, payload: arg.payload });
+  });
+
+  let running = false;
+  let runningSpec: string | null = null;
+
+  // structured failure path for the fire-and-forget run launches below: a
+  // rejected runOne (browser/launch failure) is pushed to the console peer on
+  // the existing notify channel instead of surfacing as an unhandled rejection.
+  const reportRunFailure = (spec: string, err: unknown): void => {
+    gateway.notifyConsole('console.run.failed', {
+      spec,
+      message: String((err as Error | undefined)?.message ?? err),
+    });
+  };
+
+  // WT5 mux: the console control channel rides the same request-frame pipeline
+  // as the runner's per-run input handler. `console.command.*` dispatches here
+  // via prefix routing; a later runner `onRequest` re-registration only swaps
+  // the fallback slot and never clobbers this handler.
+  gateway.onRequestPrefix('console.command.', async (method, params, targetId) => {
+    if (targetId !== CONSOLE_PEER_ID) throw new Error('console.command is reserved for the console peer');
+    if (method === 'console.command.rerun') {
+      const spec = String(params.spec ?? '');
+      const full = path.resolve(options.specsDir, spec);
+      if (!spec || !full.startsWith(path.resolve(options.specsDir))) throw new Error('bad-spec');
+      if (running) throw new Error('run-in-progress');
+      void startRun(full).catch((err: unknown) => reportRunFailure(spec, err));
+      return { started: true };
+    }
+    if (method === 'console.command.status') {
+      return running ? { running: true, spec: runningSpec } : { running: false };
+    }
+    throw new Error(`unknown console.command method ${method}`);
+  });
 
   const port = await new Promise<number>((resolve, reject) => {
     server.listen(0, '127.0.0.1', () => {
@@ -297,9 +366,9 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     consoleBaseUrl: `http://127.0.0.1:${port}`,
     overrides: { gateway, gatewayPort },
   }));
-  let running = false;
   const startRun = (specFullPath: string): Promise<void> => {
     running = true;
+    runningSpec = path.basename(specFullPath);
     const startedAt = new Date().toISOString();
     gateway.notifyConsole('console.run.started', { spec: path.basename(specFullPath) });
     return runOne(specFullPath)
@@ -345,6 +414,7 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
       })
       .finally(() => {
         running = false;
+        runningSpec = null;
       });
   };
 

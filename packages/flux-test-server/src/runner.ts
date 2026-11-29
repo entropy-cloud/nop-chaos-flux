@@ -15,8 +15,10 @@ import {
   type UnattributedException,
 } from './artifacts.js';
 import type { CdpClient } from './cdp-client.js';
-import { armSpecRecording, captureSpecReplay, stopSpecRecording, type KernelEventCounts, type SpecReplayView } from './spec-replay.js';
+import { armSpecRecording, captureSpecTrace, stopSpecRecording, type KernelEventCounts, type SpecReplayView } from './spec-replay.js';
+import { summarizeSessionForTrace, TRACE_REDACTION_NOTE, type TraceSessionFile } from './trace.js';
 import type { AssertionSemantic } from './semantic.js';
+import { buildCommandTree, type CommandLogEntry, type CommandLogNode } from './command-tree.js';
 
 export interface SpecDiagnostics {
   /** M5 DevSession: in-page kernel sessionId (window.__NOP_DEBUGGER_API__). */
@@ -27,6 +29,9 @@ export interface SpecDiagnostics {
   /** TR6: failed-spec replay evidence (steps/divergences/bundle counts) collected
    * in the page-alive window via stopRecording → collectDiagnosticBundle + replaySession. */
   replay?: SpecReplayView;
+  /** WT3 delivery-round fix: structured surfacing for failures in the
+   * diagnostics/trace capture tail (page gone / payload write failure). */
+  captureError?: string;
 }
 
 
@@ -42,22 +47,6 @@ interface AssertionRecord {
   semantic?: AssertionSemantic;
   /** WT1 Phase 3: seq of the most recent command entry in the case window at arrival; absent = spec-level. */
   commandSeq?: number;
-}
-
-/** Nested command-log node; `children` keep the kernel parentEventId tree unflattened. */
-interface CommandLogNode {
-  id: number;
-  parentId?: number;
-  kind: string;
-  summary: string;
-  durationMs?: number;
-  nodeId?: string;
-  actionType?: string;
-  rendererType?: string;
-  path?: string;
-  /** WT1 Phase 3: derived from bound assertions — any failing → fail, all passing → pass, unbound → absent. */
-  status?: 'pass' | 'fail';
-  children: CommandLogNode[];
 }
 
 /** Case-level record (TR1). `commands` are the kernel entries recorded during the case window. */
@@ -143,18 +132,6 @@ export interface RunSummary {
 // the spec settles (success or error) and late frames are dropped so they
 // can never bleed into the next spec's record.
 
-interface CommandLogEntry {
-  seq: number;
-  parentId?: number;
-  kind: string;
-  summary: string;
-  durationMs?: number;
-  nodeId?: string;
-  actionType?: string;
-  rendererType?: string;
-  path?: string;
-}
-
 interface TestFramePayload {
   phase: 'start' | 'end' | 'attach';
   title?: unknown;
@@ -203,31 +180,6 @@ function summarizeAssert(value: unknown): string {
   } catch {
     return String(value);
   }
-}
-
-function buildCommandTree(entries: CommandLogEntry[]): CommandLogNode[] {  const byId = new Map<number, CommandLogNode>();
-  for (const entry of entries) {
-    byId.set(entry.seq, {
-      id: entry.seq,
-      kind: entry.kind,
-      summary: entry.summary,
-      ...(entry.parentId !== undefined ? { parentId: entry.parentId } : {}),
-      ...(entry.durationMs !== undefined ? { durationMs: entry.durationMs } : {}),
-      ...(entry.nodeId !== undefined ? { nodeId: entry.nodeId } : {}),
-      ...(entry.actionType !== undefined ? { actionType: entry.actionType } : {}),
-      ...(entry.rendererType !== undefined ? { rendererType: entry.rendererType } : {}),
-      ...(entry.path !== undefined ? { path: entry.path } : {}),
-      children: [],
-    });
-  }
-  const roots: CommandLogNode[] = [];
-  for (const entry of entries) {
-    const node = byId.get(entry.seq)!;
-    const parent = entry.parentId !== undefined ? byId.get(entry.parentId) : undefined;
-    if (parent) parent.children.push(node);
-    else roots.push(node);
-  }
-  return roots;
 }
 
 function collectCovered(nodes: CommandLogNode[], covered: Set<number>): void {
@@ -519,7 +471,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       // WT1: honest attach summary — no attach frame (driver never ran/never
       // connected) records as fully degraded rather than a silently empty tree.
       result.kernelAttach = { attached: window.kernelAttach?.attached ?? false, gatewayConnected: window.kernelAttach?.gatewayConnected ?? false, dropped: window.dropped };
-      if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video) {
+      if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video || capture.artifacts.session || capture.artifacts.frames) {
         result.artifacts = capture.artifacts;
       }
       activePage = null;
@@ -582,6 +534,13 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     : null;
   let succeeded = false;
   let armed = false;
+  // WT3 delivery-round fix: failures in the diagnostics/trace capture tail are
+  // registered here and surfaced on SpecDiagnostics.captureError instead of
+  // being swallowed silently.
+  const diagnosticsCaptureFailure: { current?: string } = {};
+  const setDiagnosticsCaptureFailure = (message: string): void => {
+    diagnosticsCaptureFailure.current = message;
+  };
 
   try {
     await page.evaluate(`window.__FLUX_TEST_GATEWAY_PORT__ = ${gatewayPort}; window.__FLUX_TEST_TARGET_ID__ = ${JSON.stringify(page.targetId)}; true`);
@@ -607,7 +566,7 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
   } finally {
     options.capture.open = false;
     // failure screenshot must happen while the page is still alive (before close)
-    await finalizeSpecCapture(options.capture, page, { screenshot: options.screenshotMode, video: options.video, failed: !succeeded });
+    const traceFrames = await finalizeSpecCapture(options.capture, page, { screenshot: options.screenshotMode, video: options.video, failed: !succeeded });
     // M5 DevSession hook: grab the in-page kernel sessionId before the page
     // goes away so failed specs can link to a diagnostic session.
     if (options.diagnosticsRef) {
@@ -617,11 +576,14 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
         // success path stops with zero collection; failure/timeout additionally
         // collects the diagnostic bundle and replays the session for divergences.
         let replay: SpecReplayView | undefined;
+        let traceSession: unknown;
         if (armed) {
           if (succeeded) {
             await stopSpecRecording(page);
           } else {
-            replay = (await captureSpecReplay(page, options.getKernelEventCounts?.())) ?? undefined;
+            const captured = await captureSpecTrace(page, options.getKernelEventCounts?.());
+            replay = captured.view ?? undefined;
+            traceSession = captured.session;
           }
         }
         const diagnostics: SpecDiagnostics = {};
@@ -631,9 +593,35 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
           diagnostics.replayUrl = `${options.consoleBaseUrl}/__flux_test__#/runs/${options.runId}`;
         }
         if (Object.keys(diagnostics).length > 0) options.diagnosticsRef.current = diagnostics;
-      } catch {
-        // page already gone (crash/timeout) — diagnostics stay undefined
+        // WT3 trace payload: failed/timeout specs persist the full session
+        // (capped, in-page-redacted) plus the frame index next to the artifacts.
+        if (!succeeded && traceSession) {
+          try {
+            const { session } = summarizeSessionForTrace(traceSession);
+            const name = `${options.capture.base}.session.json`;
+            const payload: TraceSessionFile = {
+              version: 1,
+              redaction: TRACE_REDACTION_NOTE,
+              session,
+              frames: traceFrames.frameIndex,
+              ...(traceFrames.framesTruncated ? { framesTruncated: true } : {}),
+              ...(options.capture.videoTruncated ? { videoTruncated: true } : {}),
+            };
+            writeFileSync(path.join(options.capture.dir, name), JSON.stringify(payload, null, 2));
+            options.capture.artifacts.session = name;
+          } catch (err) {
+            // trace payload stays best-effort (never changes the spec verdict) but
+            // the failure is surfaced structurally instead of being swallowed
+            setDiagnosticsCaptureFailure(`trace payload write failed: ${err instanceof Error ? err.message : String(err)}`);
+          }
+        }
+      } catch (err) {
+        // page already gone (crash/timeout) — diagnostics carry the capture failure
+        setDiagnosticsCaptureFailure(`diagnostics capture failed (page gone): ${err instanceof Error ? err.message : String(err)}`);
       }
+    }
+    if (diagnosticsCaptureFailure.current && options.diagnosticsRef) {
+      options.diagnosticsRef.current = { ...(options.diagnosticsRef.current ?? {}), captureError: diagnosticsCaptureFailure.current };
     }
     // handlers stay attached (window closed) until the page actually closes:
     // exceptions landing in this tail are run-level unattributed exceptions

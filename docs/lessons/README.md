@@ -113,3 +113,7 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [18 交付快照前先对 payload 跑 prettier](18-format-payload-files-before-delivery-snapshot.md)——husky 钩子 commit 时格式化 payload 必然致 digest 漂移；快照前预格式化使钩子 no-op；已落 commit 按 commit-exists-stop-and-reconcile 重绑定，不 amend（2026-11-29）
 
 - [19 「彻底超越」级需求不得由 AI 起草单方降维裁剪](19-horizon-goals-cannot-be-self-narrowed-by-ai-drafting.md)——horizon goal 下 stretch 裁剪须需求方草案期签字；人工验收点前移；程序化门禁不能替代体验维度验收；自查加「目标词降维」问句（2026-11-29）
+
+- [20 跨 checkout 扫描必须用目标 checkout 自带脚本](20-cross-checkout-scans-must-run-the-target-checkouts-own-scripts.md)——self-locating rootDir（\_\_dirname/import.meta.url 锚定）会把扫描锚回脚本所在仓；HEAD/基线对比逐 checkout 绝对路径跑各自脚本，采信前做 provenance 抽查（2026-11-30）
+
+- [21 Tailwind compile() 输入是真 CSS——`//` 注释静默吞掉后续 at-rule](21-tailwind-compile-input-is-real-css-line-comments-silently-void-theme.md)——`//` 致 `@theme` 整块静默忽略零报错；输入 CSS 只用 `/* */`，以生成类存在性断言判成功、不以构建退出码为准（2026-11-30）
