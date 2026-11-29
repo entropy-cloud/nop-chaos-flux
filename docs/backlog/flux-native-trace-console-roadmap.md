@@ -59,7 +59,7 @@
 | Phase                    | Status | Owner Doc                                                                             | Dependencies | Reuse                                                        | Plan |
 | ------------------------ | ------ | ------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------ | ---- |
 | WT1 白盒步骤树           | `todo` | `docs/research/2026-11-17-flux-test-backend-design.md` 增补章（新 §10 白盒 trace 节） | —            | `log-tree.ts`、`startLogEmit`、TR1 四级模型                  | —    |
-| WT2 内核事件级录制增强   | `todo` | 同上（录制节）                                                                        | —            | `recorder.ts`/`session-bridge.ts`、realInput 桥              | —    |
+| WT2 内核事件级录制增强   | `todo` | 同上（录制节）                                                                        | WT1          | `recorder.ts`/`session-bridge.ts`、realInput 桥              | —    |
 | WT3 flux trace viewer v1 | `todo` | 同上（trace viewer 节）                                                               | WT1, WT2     | snapshot-repository、CDP 双通道帧、scope/why 面板            | —    |
 | WT4 cid→schema 代码帧    | `todo` | 同上（代码帧节）                                                                      | —            | `compiled-cid.ts`（+反向索引前置）、`RendererComponentProps` | —    |
 | WT5 交互式诊断控制台核心 | `todo` | 同上（控制台节）                                                                      | WT1          | console-server live 流、`@nop-chaos/ui`、TR4 Tailwind 管线   | —    |
