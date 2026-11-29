@@ -1266,6 +1266,38 @@ Why:
 - split context boundaries reduce unrelated rerenders
 - node identity uses one unified carrier instead of parallel ambient node contexts
 
+### Page-Stable Ambient Aggregate (M4b)
+
+The three exclusively page-boundary channels — `runtime`, `page`, and
+`surfaceRuntime` — are additionally published as one layered aggregate
+(`PageAmbientContext` / `PageAmbientProvider` in
+`packages/flux-react/src/page-ambient-provider.tsx`). Each member resolves to
+the local override when provided, otherwise the nearest parent member, so the
+dialog surface boundary (`SurfaceScopeProviders`) re-provides only
+`surfaceRuntime` and nearest-boundary semantics stay intact. Consumers that
+need all three (currently `NodeRendererResolved`) read the aggregate once
+(`usePageAmbientContexts()`) instead of registering three granular
+subscriptions; the granular providers remain the canonical publication points
+and stay authoritative for every other consumer.
+
+Membership is boundary-shaped, not frequency-shaped alone:
+
+- `form`, `pickerRuntime`, and the validation scope are **not** aggregate
+  members: their providers sit at renderer-node boundaries (`form` renderer,
+  picker content subtree, composite-field validation owners), so a page-level
+  aggregate could not carry their nearest-boundary values. Consumers read them
+  granularly.
+- `render-instance-path` and `class-aliases` stay deep per-node channels
+  (per-depth provider values and merge/shadow chains) and must never be
+  flattened into any page-level aggregate.
+
+The aggregate value is rebuilt only when a member identity changes
+(discrimination net:
+`packages/flux-react/src/__tests__/ambient-context-convergence.test.tsx` —
+identity sync, granular-only zero re-render on unrelated member change,
+aggregate identity stability under provider re-render, and nested-tree
+per-level equivalence).
+
 ## Local Render Options
 
 Fragment rendering accepts explicit local overrides.

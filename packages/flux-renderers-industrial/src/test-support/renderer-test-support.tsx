@@ -10,6 +10,7 @@ import {
   RuntimeContext,
   ScopeContext,
   SurfaceContext,
+  PageAmbientProvider,
   createDefaultEnv,
 } from '@nop-chaos/flux-react';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
@@ -71,7 +72,13 @@ export function ScadaTestProviders(props: {
           <ScopeContext value={environment.page.scope}>
             <PageContext value={environment.page}>
               <SurfaceContext value={environment.surfaceRuntime}>
-                {children}
+                <PageAmbientProvider
+                  runtime={environment.runtime}
+                  page={environment.page}
+                  surfaceRuntime={environment.surfaceRuntime}
+                >
+                  {children}
+                </PageAmbientProvider>
               </SurfaceContext>
             </PageContext>
           </ScopeContext>

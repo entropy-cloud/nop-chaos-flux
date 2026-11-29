@@ -17,15 +17,12 @@ import type {
 import { mergeClassAliases, resolveClassAliases } from '@nop-chaos/flux-core';
 import { scopeChangeHitsDependencies } from '@nop-chaos/flux-runtime';
 import type { RenderOutput } from './react-contracts.js';
-import { ClassAliasesContext } from './contexts.js';
+import { ClassAliasesContext, ValidationContext } from './contexts.js';
+import { useCurrentPickerRuntime, usePageAmbientContexts, useRenderInstancePath } from './context-hooks.js';
 import {
-  useCurrentPage,
-  useCurrentSurfaceRuntime,
-  useCurrentPickerRuntime,
-  useRenderInstancePath,
-} from './context-hooks.js';
-import { useCurrentForm, useCurrentValidationScope } from './hooks/use-form-hooks.js';
-import { useRendererRuntimeContext } from './runtime-context-hooks.js';
+  deriveValidationScope,
+  useCurrentForm,
+} from './hooks/use-form-hooks.js';
 import { NodeFrameWrapper } from './node-frame-wrapper.js';
 import { resolveRendererComponent } from './renderer-binding.js';
 import { createNodeInstance, createTemplateNodeRuntimeState } from './node-instance.js';
@@ -60,14 +57,26 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
   importFrame?: import('@nop-chaos/flux-core').ImportFrame;
   mountedCid: number;
 }) {
-  'use no memo';
-  const runtime = useRendererRuntimeContext();
+  // mmr M4b: the page-stable ambient channels (runtime/page/surfaceRuntime)
+  // arrive through one aggregate read; form / validation-scope / picker stay
+  // granular because their providers sit at renderer-node boundaries
+  // (nearest-boundary semantics), and instancePath / classAliases stay granular
+  // per-node (deep channels).
+  const ambient = usePageAmbientContexts();
+  if (!ambient?.runtime) {
+    throw new Error('RendererRuntime is unavailable outside SchemaRenderer.');
+  }
+  const runtime = ambient.runtime;
+  const currentPage = ambient.page;
+  const currentSurfaceRuntime = ambient.surfaceRuntime;
   const instancePath = useRenderInstancePath();
   const parentClassAliases = useContext(ClassAliasesContext);
   const currentForm = useCurrentForm();
-  const currentValidationScope = useCurrentValidationScope();
-  const currentPage = useCurrentPage();
-  const currentSurfaceRuntime = useCurrentSurfaceRuntime();
+  const currentValidationScope = deriveValidationScope({
+    currentForm,
+    validationScope: useContext(ValidationContext),
+    page: currentPage,
+  });
   const currentPickerRuntime = useCurrentPickerRuntime();
   const mountedCid = props.mountedCid;
   const instanceStateKey = useMemo(

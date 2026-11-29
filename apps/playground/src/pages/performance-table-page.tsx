@@ -35,6 +35,7 @@ import {
   readDiagnosticsProbe,
 } from './performance-table/index.js';
 import { createPerformanceSchema } from './performance-table/schema.js';
+import { useConvergenceProfiler } from './performance-table/convergence-profile-install.js';
 
 const TABLE_TARGET_ROW_INDEX = 24;
 const TABLE_PREV_SIBLING_ROW_INDEX = 23;
@@ -88,6 +89,7 @@ export function PerformanceTablePage({
   const perfRowsRef = useRef(perfRows);
   const lineItemsRef = useRef(lineItems);
   const diagnosticsStoreRef = useRef(createPerformanceDiagnosticsStore());
+  useConvergenceProfiler(metricsRef);
 
   const initialRows = useMemo(() => createRows(1000), []);
   const initialLineItems = useMemo(() => createLineItems(12), []);

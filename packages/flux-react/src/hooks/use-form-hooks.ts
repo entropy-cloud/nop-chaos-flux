@@ -16,6 +16,7 @@ import {
   PageContext,
   ValidationContext,
 } from '../contexts.js';
+import type { ValidationContextValue } from '../contexts.js';
 import {
   EMPTY_FORM_FIELD_STATE,
   EMPTY_FORM_STORE_STATE,
@@ -37,20 +38,30 @@ export function useCurrentForm(): FormRuntime | undefined {
   return useContext(FormContext);
 }
 
-export function useCurrentValidationScope(): ValidationScopeRuntime | undefined {
-  const validationScope = useContext(ValidationContext);
-  const currentForm = useCurrentForm();
-  const currentPage = useContext(PageContext) as PageRuntime | undefined;
-
-  if (currentForm) {
-    return currentForm;
+/**
+ * mmr M4b: shared derivation so the granular hook and the aggregate-reading
+ * consumer (node-renderer-resolved) cannot drift apart.
+ */
+export function deriveValidationScope(input: {
+  currentForm: FormRuntime | undefined;
+  validationScope: ValidationContextValue;
+  page: PageRuntime | undefined;
+}): ValidationScopeRuntime | undefined {
+  if (input.currentForm) {
+    return input.currentForm;
   }
-
-  if (validationScope === NO_VALIDATION_OWNER) {
+  if (input.validationScope === NO_VALIDATION_OWNER) {
     return undefined;
   }
+  return input.validationScope ?? input.page?.validationOwner;
+}
 
-  return validationScope ?? currentPage?.validationOwner;
+export function useCurrentValidationScope(): ValidationScopeRuntime | undefined {
+  return deriveValidationScope({
+    currentForm: useCurrentForm(),
+    validationScope: useContext(ValidationContext),
+    page: useContext(PageContext) as PageRuntime | undefined,
+  });
 }
 
 function useCurrentValidationStore(): ValidationStoreApi | undefined {

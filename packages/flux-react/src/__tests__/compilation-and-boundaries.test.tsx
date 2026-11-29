@@ -6,6 +6,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { createActionScope } from '@nop-chaos/flux-runtime';
 import * as fluxCore from '@nop-chaos/flux-core';
 import { NodeMetaContext, RuntimeContext, ScopeContext } from '../contexts.js';
+import { PageAmbientProvider } from '../page-ambient-provider.js';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { RenderNodes } from '../helpers.js';
 import { NodeRenderer } from '../node-renderer.js';
@@ -77,11 +78,11 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     const createChildScopeSpy = vi.spyOn(runtime, 'createChildScope');
 
     render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <NodeRenderer node={root} renderFragment={renderFragmentStub} scope={page.scope} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     expect(screen.getByText('No imports')).toBeTruthy();
@@ -128,14 +129,14 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     try {
       expect(() =>
         render(
-          <RuntimeContext.Provider value={runtime}>
+          <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
             <ScopeContext.Provider value={page.scope}>
               <>
                 <NodeRenderer node={root} renderFragment={renderFragmentStub} scope={page.scope} />
                 <CrashOnRender />
               </>
             </ScopeContext.Provider>
-          </RuntimeContext.Provider>,
+          </PageAmbientProvider></RuntimeContext.Provider>,
         ),
       ).toThrow('abort render');
 
@@ -170,7 +171,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     } as any);
     const root = firstCompiledRoot(compiled)!;
     render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <NodeRenderer
             node={root}
@@ -179,7 +180,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
             actionScope={actionScope}
           />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     expect(screen.getByText('Imports')).toBeTruthy();
@@ -230,7 +231,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     const root = firstCompiledRoot(compiled)!;
 
     render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <NodeRenderer
             node={root}
@@ -239,7 +240,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
             actionScope={rootActionScope}
           />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     await waitFor(() => {
@@ -271,11 +272,11 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     const resolveClassAliasesSpy = vi.spyOn(fluxCore, 'resolveClassAliases');
 
     render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <NodeRenderer node={root} renderFragment={renderFragmentStub} scope={page.scope} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     expect(screen.getByText('No aliases')).toBeTruthy();
@@ -430,7 +431,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
       state: { metaState: {}, mounted: true },
     } as any;
     render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <NodeMetaContext.Provider
             value={{
@@ -445,7 +446,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
             <RenderNodes input={{ type: 'path-probe' }} options={{ pathSuffix: 'inline' }} />
           </NodeMetaContext.Provider>
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
     expect(screen.getByTestId('path-probe').textContent).toBe('host.root.inline');
   });
@@ -491,14 +492,14 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     }
 
     const abortedRender = render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <Suspense fallback={<span>loading</span>}>
             <AbortBeforeCommit />
             <CommittedFragmentHost />
           </Suspense>
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     expect(screen.getByText('loading')).toBeTruthy();
@@ -508,11 +509,11 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     releaseRender?.();
 
     render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <CommittedFragmentHost />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     await waitFor(() => {
@@ -531,20 +532,20 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     const disposeScopeSpy = vi.spyOn(runtime, 'disposeScope');
 
     const rendered = render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <RenderNodes
             input={{ type: 'text', text: '${child}' } as any}
             options={{ bindings: { child: 'first' }, pathSuffix: 'fragment-a', scopeKey: 'first' }}
           />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     await waitFor(() => expect(screen.getByText('first')).toBeTruthy());
 
     rendered.rerender(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <RenderNodes
             input={{ type: 'text', text: '${child}' } as any}
@@ -555,7 +556,7 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
             }}
           />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     await waitFor(() => expect(screen.getByText('second')).toBeTruthy());
@@ -581,21 +582,21 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     }
 
     const rendered = render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <FragmentBindingHost child="first" />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     await waitFor(() => expect(screen.getByText('first')).toBeTruthy());
 
     rendered.rerender(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <FragmentBindingHost child="second" />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     await waitFor(() => expect(screen.getByText('second')).toBeTruthy());
@@ -612,11 +613,11 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     const page = runtime.createPageRuntime({});
 
     const { container } = render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <RenderNodes input={[{ invalid: true }] as never} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     expect(container.textContent).toBe('');
@@ -632,11 +633,11 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     const compiled = runtime.compile({ type: 'text', text: 'shell-free root' } as any);
 
     render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <RenderNodes input={compiled as never} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     expect(screen.getByText('shell-free root')).toBeTruthy();
@@ -651,11 +652,11 @@ describe('createSchemaRenderer compilation and boundary flags', () => {
     const page = runtime.createPageRuntime({});
 
     const { container } = render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <RenderNodes input={{ shellOnly: true } as never} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
 
     expect(container.textContent).toBe('');

@@ -12,6 +12,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { RuntimeContext, ScopeContext } from '../contexts.js';
+import { PageAmbientProvider } from '../page-ambient-provider.js';
 import { createSchemaRenderer } from '../schema-renderer.js';
 import { RenderNodes } from '../helpers.js';
 import {
@@ -74,20 +75,20 @@ describe('snapshot binding (M2 Phase 2)', () => {
     const pageB = runtimeB.createPageRuntime({});
 
     render(
-      <RuntimeContext.Provider value={runtimeA}>
+      <RuntimeContext.Provider value={runtimeA}><PageAmbientProvider runtime={runtimeA}>
         <ScopeContext.Provider value={pageA.scope}>
           <RenderNodes input={compiledA as never} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
     expect(screen.getByText('component-A:from-A')).toBeTruthy();
 
     render(
-      <RuntimeContext.Provider value={runtimeB}>
+      <RuntimeContext.Provider value={runtimeB}><PageAmbientProvider runtime={runtimeB}>
         <ScopeContext.Provider value={pageB.scope}>
           <RenderNodes input={compiledB as never} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
     expect(screen.getByText('component-B:from-B')).toBeTruthy();
   });
@@ -183,7 +184,7 @@ describe('snapshot binding (M2 Phase 2)', () => {
     const page = runtime.createPageRuntime({});
 
     const { container: arrayContainer } = render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <RenderNodes
             input={
@@ -194,17 +195,17 @@ describe('snapshot binding (M2 Phase 2)', () => {
             }
           />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
     expect(arrayContainer.textContent).toContain('frag-1');
     expect(arrayContainer.textContent).toContain('frag-2');
 
     const { container: singleContainer } = render(
-      <RuntimeContext.Provider value={runtime}>
+      <RuntimeContext.Provider value={runtime}><PageAmbientProvider runtime={runtime}>
         <ScopeContext.Provider value={page.scope}>
           <RenderNodes input={{ type: 'text', text: 'solo' } as never} />
         </ScopeContext.Provider>
-      </RuntimeContext.Provider>,
+      </PageAmbientProvider></RuntimeContext.Provider>,
     );
     expect(singleContainer.textContent).toContain('solo');
   });

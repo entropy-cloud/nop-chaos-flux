@@ -54,6 +54,22 @@ export const StructuralLoopContext = createContext<StructuralLoopRenderContext |
 );
 export const FormLayoutContext = createContext<FormLayoutContextValue | undefined>(undefined);
 
+/**
+ * mmr M4b (plan 2026-11-28-mmr-m4b-context-convergence-plan): single aggregate
+ * read for the page-stable ambient channels (runtime / page / surfaceRuntime).
+ * Members carry the nearest-boundary value via layered merge in
+ * `PageAmbientProvider`; channels re-provided at renderer-node boundaries
+ * (form, picker, validation scope) and the deep per-node channels
+ * (instancePath, classAliases) deliberately stay granular.
+ */
+export interface PageAmbientContextsValue {
+  runtime: RendererRuntime | undefined;
+  page: PageRuntime | undefined;
+  surfaceRuntime: SurfaceRuntime | undefined;
+}
+
+export const PageAmbientContext = createContext<PageAmbientContextsValue | null>(null);
+
 export function useRequiredContext<T>(context: Context<T | null>, label: string): T {
   const value = useContext(context);
 

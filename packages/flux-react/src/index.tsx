@@ -22,6 +22,7 @@ export {
   FormContext,
   FormLayoutContext,
   NodeMetaContext,
+  PageAmbientContext,
   PageContext,
   RuntimeContext,
   ScopeContext,
@@ -29,7 +30,8 @@ export {
   PickerRuntimeContext,
   ValidationContext,
 } from './contexts.js';
-export type { FormLayoutContextValue } from './contexts.js';
+export type { FormLayoutContextValue, PageAmbientContextsValue } from './contexts.js';
+export { PageAmbientProvider } from './page-ambient-provider.js';
 export type {
   RenderRegionHandle,
   RendererBinding,
@@ -73,6 +75,7 @@ export {
   useCurrentNodeMeta,
   useCurrentNodeInstance,
   useStructuralLoopContext,
+  usePageAmbientContexts,
   useActionDispatcher,
   useCurrentFormModelGeneration,
   useFormLayout,

@@ -122,6 +122,21 @@ This is a normative design requirements document.
 - Prefer explicit cache invalidation over ad-hoc global cache retention.
 - Add targeted regression tests for performance-sensitive logic paths.
 
+### 落地注记：context 订阅收敛的成员归属判据（mmr M4b，2026-11-28）
+
+"Split contexts by change frequency" 的落地判据是 **provider 边界形状**，不只是变更频率：
+mmr M4b（plan `docs/plans/2026-11-28-mmr-m4b-context-convergence-plan.md`）把
+`NodeRendererResolved` 的 8 context 订阅收敛为聚合单读 + 保留通道时，聚合成员的
+准入条件是"纯页面级 provider + 最近边界语义可被 layered merge 承载"
+（runtime/page/surfaceRuntime 三成员，`PageAmbientProvider` 在页面 + dialog surface
+边界 layered）。变更频率相同但 provider 位于 renderer-node 边界的通道
+（form/pickerRuntime/validationScope——分别由 form 渲染器、picker content 子树、
+复合域 validation owner 提供）**不得并入页面级聚合**：页面级摊平会静默把
+"最近边界"语义错配成"页面值"，与深度作用域通道（instancePath/classAliases）
+同级禁止。profiler 基线（同页 before/after 曲线、六通道 identity 变更时机表）
+是该判据的证据面；消费侧聚合读必须由不粗化判别网守护
+（`packages/flux-react/src/__tests__/ambient-context-convergence.test.tsx`）。
+
 ## React 19 / Compiler Conventions
 
 ### React Compiler

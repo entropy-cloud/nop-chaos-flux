@@ -19,6 +19,7 @@ import {
   ScopeContext,
   SurfaceContext,
 } from './contexts.js';
+import { PageAmbientProvider } from './page-ambient-provider.js';
 import {
   useAggregateError,
   useChildFieldState,
@@ -420,10 +421,16 @@ export function renderWithRuntimeProviders(input: {
           <ScopeContext value={input.page.scope}>
             <PageContext value={input.page}>
               <SurfaceContext value={surfaceRuntime}>
-                <RenderNodes
-                  input={input.schema as any}
-                  options={{ actionScope, componentRegistry }}
-                />
+                <PageAmbientProvider
+                  runtime={input.runtime}
+                  page={input.page}
+                  surfaceRuntime={surfaceRuntime}
+                >
+                  <RenderNodes
+                    input={input.schema as any}
+                    options={{ actionScope, componentRegistry }}
+                  />
+                </PageAmbientProvider>
               </SurfaceContext>
             </PageContext>
           </ScopeContext>

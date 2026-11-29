@@ -15,6 +15,7 @@ import {
   ComponentRegistryContext,
   ImportFrameContext,
   NodeMetaContext,
+  PageAmbientContext,
   PageContext,
   PickerRuntimeContext,
   RenderInstancePathContext,
@@ -22,6 +23,7 @@ import {
   SurfaceContext,
   useRequiredContext,
 } from './contexts.js';
+import type { PageAmbientContextsValue } from './contexts.js';
 
 export function useCurrentActionScope(): ActionScope | undefined {
   return useContext(ActionScopeContext);
@@ -61,4 +63,13 @@ export function useCurrentNodeInstance() {
 
 export function useStructuralLoopContext(): StructuralLoopRenderContext | undefined {
   return useContext(StructuralLoopContext);
+}
+
+/**
+ * mmr M4b: single aggregate read for the page-stable ambient channels
+ * (runtime / page / surfaceRuntime). Null when no `PageAmbientProvider` is
+ * mounted — consumers that require the runtime must guard explicitly.
+ */
+export function usePageAmbientContexts(): PageAmbientContextsValue | null {
+  return useContext(PageAmbientContext);
 }

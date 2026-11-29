@@ -26,6 +26,7 @@ import {
 import { RenderNodes, EMPTY_SCOPE_DATA } from './helpers.js';
 import { emitMonitorError } from './monitor-emit.js';
 import { DialogHost } from './dialog-host.js';
+import { PageAmbientProvider } from './page-ambient-provider.js';
 import { collectSchemaImports } from './node-renderer-utils.js';
 import {
   SchemaRootError,
@@ -189,15 +190,21 @@ function CompiledSchemaTree(props: {
             <PageContext value={props.page}>
               <ValidationContext value={props.rootValidationOwner}>
                 <SurfaceContext value={props.surfaceRuntime}>
-                  <RenderNodes
-                    input={compiledRoot}
-                    options={{
-                      scope: props.renderScope,
-                      actionScope: props.rootActionScope,
-                      componentRegistry: props.rootComponentRegistry,
-                    }}
-                  />
-                  <DialogHost />
+                  <PageAmbientProvider
+                    runtime={props.runtime}
+                    page={props.page}
+                    surfaceRuntime={props.surfaceRuntime}
+                  >
+                    <RenderNodes
+                      input={compiledRoot}
+                      options={{
+                        scope: props.renderScope,
+                        actionScope: props.rootActionScope,
+                        componentRegistry: props.rootComponentRegistry,
+                      }}
+                    />
+                    <DialogHost />
+                  </PageAmbientProvider>
                 </SurfaceContext>
               </ValidationContext>
             </PageContext>

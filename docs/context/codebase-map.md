@@ -28,14 +28,14 @@ A compact map of the live repo so agents do not rediscover structure each sessio
 
 ## Large Or Fragile Files
 
-| Path                                                     | Risk                                    | Preferred approach                                        |
-| -------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
-| `packages/flux-react/src/node-renderer-resolved.tsx`     | Uses `'use no memo'` — hand-memoized    | Do not strip its memoization; React Compiler is opted out |
-| `packages/flux-react/src/render-nodes.tsx`               | Uses `'use no memo'`                    | Same as above                                             |
-| `packages/flux-renderers-basic/src/dynamic-renderer.tsx` | Uses `'use no memo'`                    | Same as above                                             |
-| `apps/playground/src/styles.css` (`@source` directive)   | Tailwind v4 monorepo content scan       | See `docs/bugs/14-*`; adding packages requires `@source`  |
-| Any `packages/*/src/index.ts`                            | Public export surface — Protected Area  | `ask-first`; keep exports deliberate                      |
-| `packages/flux-core/src/` (compiler)                     | Core compilation/scope — Protected Area | `plan-first`; owner doc `docs/architecture/flux-core.md`  |
+| Path                                                     | Risk                                    | Preferred approach                                                                                                           |
+| -------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `packages/flux-react/src/node-renderer-resolved.tsx`     | memo-wrapped hot per-node pipeline      | Keep the `memo` wrap; `'use no memo'` removed in mmr M4b (compiler-active e2e evidence) — bail ledger row deleted 2026-11-28 |
+| `packages/flux-react/src/render-nodes.tsx`               | Uses `'use no memo'`                    | Do not strip its memoization; React Compiler is opted out                                                                    |
+| `packages/flux-renderers-basic/src/dynamic-renderer.tsx` | Uses `'use no memo'`                    | Same as above                                                                                                                |
+| `apps/playground/src/styles.css` (`@source` directive)   | Tailwind v4 monorepo content scan       | See `docs/bugs/14-*`; adding packages requires `@source`                                                                     |
+| Any `packages/*/src/index.ts`                            | Public export surface — Protected Area  | `ask-first`; keep exports deliberate                                                                                         |
+| `packages/flux-core/src/` (compiler)                     | Core compilation/scope — Protected Area | `plan-first`; owner doc `docs/architecture/flux-core.md`                                                                     |
 
 ## Update Rule
 

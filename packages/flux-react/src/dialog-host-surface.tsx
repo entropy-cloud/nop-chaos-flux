@@ -18,6 +18,7 @@ import {
   ValidationContext,
 } from './contexts.js';
 import { RenderNodes } from './render-nodes.js';
+import { PageAmbientProvider } from './page-ambient-provider.js';
 import { useSyncExternalStoreWithSelector } from './use-sync-external-store-with-selector.js';
 
 export interface SurfaceRenderContext {
@@ -65,7 +66,9 @@ export function SurfaceScopeProviders(props: React.PropsWithChildren<SurfaceRend
         <ScopeContext value={props.scope}>
           <SurfaceContext value={props.surfaceRuntime}>
             <ValidationContext value={props.validationOwner}>
-              {props.children}
+              <PageAmbientProvider surfaceRuntime={props.surfaceRuntime}>
+                {props.children}
+              </PageAmbientProvider>
             </ValidationContext>
           </SurfaceContext>
         </ScopeContext>

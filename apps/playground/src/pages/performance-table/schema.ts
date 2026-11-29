@@ -208,6 +208,31 @@ const HEADER_SCHEMA: SchemaInput = {
   ],
 };
 
+// mmr M4b Phase 1: fixed-script filter interaction surface. The filter input
+// writes `perfState.filterText` into page scope; the table source passes the
+// original `perfRows` reference through while the filter is empty (identity
+// passthrough, so the non-filter brackets keep the pre-existing render
+// baseline) and evaluates a filtered projection only while text is present.
+const FILTER_INPUT_SCHEMA: SchemaInput = {
+  type: 'container',
+  className: 'hstack-sm items-center',
+  body: [
+    {
+      type: 'input-text',
+      name: 'perfState.filterText',
+      label: 'Filter',
+      testid: 'perf-filter-input',
+      placeholder: 'username contains ...',
+      clearable: true,
+    },
+    {
+      type: 'text',
+      testid: 'perf-filter-state-text',
+      text: 'Visible filter: "${perfState.filterText || "(empty)"}"',
+    },
+  ],
+};
+
 const ACTIONS_SCHEMA: SchemaInput = {
   type: 'container',
   className: 'hstack-sm flex-wrap',
@@ -456,10 +481,12 @@ export function createPerformanceSchema(
   const body: SchemaInput[] = [
     HEADER_SCHEMA,
     ACTIONS_SCHEMA,
+    FILTER_INPUT_SCHEMA,
     {
       type: 'table',
       id: 'perf-mixed-table',
-      source: '${perfRows}',
+      source:
+        '${perfState.filterText ? perfRows.filter(row => CONTAINS(row.username, perfState.filterText)) : perfRows}',
       itemKey: 'id',
       bordered: true,
       stripe: true,
