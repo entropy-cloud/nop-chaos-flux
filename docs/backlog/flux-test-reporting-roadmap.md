@@ -15,6 +15,8 @@
 ## Phase Status
 
 > **这是全文件唯一的动态状态区。更新状态只改这里。**
+
+> **TR8 程序化门禁裁决（2026-11-29）**：13 场景双侧实测（Cypress 16.4.0 官方发行版 vs flux dist cli）程序化门禁 **PASS**（产物完整性 13/13 双侧、可比对尺寸 junit 0.88×/截图 0.091× ≤ 冻结阈值 2×、CI 产物双侧可解析；视频/报告尺寸按 form-factor declared 不可比对）。证据：`docs/research/2026-11-29-tr8-cypress-live-comparison-report.md`（全部数字可由 `_tmp/flux-tr8-harness/` 复算）。**「对齐并超越」整体红线不解禁**：双盲人工门禁材料就绪待执行（报告附录 A，T1–T5 任务卡覆盖 S1–S13）；人工门禁完成前 TR8 状态保持 `todo`，完整裁决待登记。
 > 状态流转：plan 通过独立 draft review → `todo` 改 `planned`；plan 通过 closure audit → `planned` 改 `done`（不得提前）。一个 plan 对应本文一个工作项。
 
 - TR1. 报告数据模型四级化（run→spec→用例→断言，含 Command Log 落盘与 Console 崩溃修复）: `done`

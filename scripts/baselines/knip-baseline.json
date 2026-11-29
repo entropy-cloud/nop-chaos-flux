@@ -2,7 +2,7 @@
   "_header": {
     "description": "knip baseline: registered dead-code inventory. New hits fail check:knip-baseline; shrink via --update-baselines.",
     "knipVersion": "6.9.0",
-    "lastUpdated": "2026-11-23",
+    "lastUpdated": "2026-11-29",
     "counts": {
       "files": 259,
       "exports": 358,
@@ -16,7 +16,15 @@
       "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan）: exports/types 基线重同步——全仓 bindings 迁移引入 xxxRendererBindings 导出（spreadsheet/word-editor 等）与 CapabilityBinding 类型判别导出（Assert*CapabilityBinding、RendererBindingInput test-support 重导出）；BridgeState（flux-test-server bridges 模块内部状态类型）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
       "2026-11-23 mmr M1a 收口验证轮: files 基线补登记 packages/flux-renderers-basic/src/slots-spike.ts（M1a Phase 5 spike 产物，类型级 Record 完备性探针，无运行时 importer 属设计使然——M1b slots 迁移的消费输入，迁移后随定义收口退役）。Hand-edited per 09ed6e5b6 precedent；258→259。",
       "2026-11-24 mmr M1b Phase 2/4：files 基线下向清除 packages/flux-renderers-basic/src/slots-spike.ts——spike 随 basic 包真实 slots 迁移退役删除（M1a 验证轮登记的退役条件兑现；shrink-only，259→258）。Hand-edited per 09ed6e5b6 precedent。",
-      "2026-11-25 E3 Wave 14 收口基线同步（plan 2026-11-24-e3-batch-migration-wave14-plan）：files 基线补登记批次 14 新增 9 flux spec（a11y-axe/ai-coverage/cal×2/driver-capabilities-smoke/mobile/mall/mes/wms）+ 批次 12–14 累积未登记 flux spec 与旧 Playwright 删除后失去消费者的 tests/e2e/helpers 两文件（replication/visual-assert——E4 残留资产清理时随批裁决删除或保留）+ axe-runner 两个导出类型 + axe-core devDependency 两处（flux-test-server 注入通道依赖，createRequire 形态 knip 不可见属工具盲区；根 @axe-core/playwright 已无消费者，删除归 E4 Phase 2）。Hand-edited per 09ed6e5b6 precedent。"
+      "2026-11-25 E3 Wave 14 收口基线同步（plan 2026-11-24-e3-batch-migration-wave14-plan）：files 基线补登记批次 14 新增 9 flux spec（a11y-axe/ai-coverage/cal×2/driver-capabilities-smoke/mobile/mall/mes/wms）+ 批次 12–14 累积未登记 flux spec 与旧 Playwright 删除后失去消费者的 tests/e2e/helpers 两文件（replication/visual-assert——E4 残留资产清理时随批裁决删除或保留）+ axe-runner 两个导出类型 + axe-core devDependency 两处（flux-test-server 注入通道依赖，createRequire 形态 knip 不可见属工具盲区；根 @axe-core/playwright 已无消费者，删除归 E4 Phase 2）。Hand-edited per 09ed6e5b6 precedent。",
+      "2026-11-29 TR8 delivery (plan 2026-11-29-tr8-cypress-live-comparison-plan): +2 unused exported types (nop-debugger static-seeding.ts StaticSeedDebugData/StaticSeedTreeEntry) — parallel in-flight session (nop-debugger M5/M6 workstream) live-tree churn observed at delivery time, registered as transient live values per TR1 scanner-baselines precedent; owning session re-adjudicates on delivery."
+    ],
+    "reRegistrationNotes": [
+      "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan）: exports/types 基线重同步——全仓 bindings 迁移引入 xxxRendererBindings 导出（spreadsheet/word-editor 等）与 CapabilityBinding 类型判别导出（Assert*CapabilityBinding、RendererBindingInput test-support 重导出）；BridgeState（flux-test-server bridges 模块内部状态类型）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
+      "2026-11-23 mmr M1a 收口验证轮: files 基线补登记 packages/flux-renderers-basic/src/slots-spike.ts（M1a Phase 5 spike 产物，类型级 Record 完备性探针，无运行时 importer 属设计使然——M1b slots 迁移的消费输入，迁移后随定义收口退役）。Hand-edited per 09ed6e5b6 precedent；258→259。",
+      "2026-11-24 mmr M1b Phase 2/4：files 基线下向清除 packages/flux-renderers-basic/src/slots-spike.ts——spike 随 basic 包真实 slots 迁移退役删除（M1a 验证轮登记的退役条件兑现；shrink-only，259→258）。Hand-edited per 09ed6e5b6 precedent。",
+      "2026-11-25 E3 Wave 14 收口基线同步（plan 2026-11-24-e3-batch-migration-wave14-plan）：files 基线补登记批次 14 新增 9 flux spec（a11y-axe/ai-coverage/cal×2/driver-capabilities-smoke/mobile/mall/mes/wms）+ 批次 12–14 累积未登记 flux spec 与旧 Playwright 删除后失去消费者的 tests/e2e/helpers 两文件（replication/visual-assert——E4 残留资产清理时随批裁决删除或保留）+ axe-runner 两个导出类型 + axe-core devDependency 两处（flux-test-server 注入通道依赖，createRequire 形态 knip 不可见属工具盲区；根 @axe-core/playwright 已无消费者，删除归 E4 Phase 2）。Hand-edited per 09ed6e5b6 precedent。",
+      "2026-11-29 TR8 delivery (plan 2026-11-29-tr8-cypress-live-comparison-plan): +2 unused exported types (nop-debugger static-seeding.ts StaticSeedDebugData/StaticSeedTreeEntry) — parallel in-flight session (nop-debugger M5/M6 workstream) live-tree churn observed at delivery time, registered as transient live values per TR1 scanner-baselines precedent; owning session re-adjudicates on delivery."
     ]
   },
   "files": [
@@ -1172,6 +1180,8 @@
     "packages/nop-debugger/src/ai-repair-input.ts#AiRepairInputEvidence",
     "packages/nop-debugger/src/diagnostic-bundle.ts#ReplayBundleDeps",
     "packages/nop-debugger/src/diagnostic-bundle.ts#ReplayRuntimeLike",
+    "packages/nop-debugger/src/static-seeding.ts#StaticSeedDebugData",
+    "packages/nop-debugger/src/static-seeding.ts#StaticSeedTreeEntry",
     "packages/nop-debugger/src/types-explanations.ts#NopDebuggerExplanationBase",
     "packages/nop-debugger/src/types-explanations.ts#NopDebuggerExplanationConfidence",
     "packages/nop-debugger/src/types-explanations.ts#NopDebuggerExplanationKind",
