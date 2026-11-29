@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -8,6 +8,8 @@ import { CdpClient } from './cdp-client.js';
 import { createBrowserHandle, type BrowserHandle } from './launcher.js';
 import { runSpecs } from './runner.js';
 import { persistRunHistory, readRunHistory } from './run-history.js';
+import { createSpecCapture, finalizeSpecCapture } from './artifacts.js';
+import { TRACE_FRAME_DECODE_CAP } from './trace.js';
 
 const tempDirs: string[] = [];
 function writeTempSpec(name: string, code: string): string {
@@ -259,5 +261,55 @@ describe('TR2 video keyframes', () => {
     } finally {
       await run.close();
     }
+  });
+});
+
+describe('WT3 frame disk chain (failure boundary + decode cap)', () => {
+  const frameBase64 = (text: string) => Buffer.from(text).toString('base64');
+
+  async function finalizeWith(frames: Array<{ bytesBase64: string; at: number }>, options: { failed: boolean; video: boolean }) {
+    const dir = mkdtempSync(path.join(tmpdir(), 'flux-wt3-frames-'));
+    tempDirs.push(dir);
+    const capture = createSpecCapture('wt3-demo.flux-spec.ts', dir);
+    capture.frames.push(...frames);
+    capture.frameBytes = frames.reduce((acc, frame) => acc + frame.bytesBase64.length, 0);
+    const page = { screenshot: async () => Buffer.from('failure-png') };
+    const result = await finalizeSpecCapture(capture, page, { screenshot: 'viewport', ...options });
+    return { capture, result, dir };
+  }
+
+  it('failed + video: decodes frames to jpeg files, indexes them, and registers the failure-boundary frame', async () => {
+    const { capture, result, dir } = await finalizeWith(
+      [
+        { bytesBase64: frameBase64('jpeg-a'), at: 2000 },
+        { bytesBase64: frameBase64('jpeg-b'), at: 1000 },
+      ],
+      { failed: true, video: true },
+    );
+    expect(result.framesTruncated).toBe(false);
+    expect(result.frameIndex.map((entry) => entry.kind)).toEqual(['screencast', 'screencast', 'failure-boundary']);
+    expect(result.frameIndex.map((entry) => entry.file)).toEqual(['wt3-demo.frame-1.jpeg', 'wt3-demo.frame-0.jpeg', 'wt3-demo.failed.png']);
+    expect(result.frameIndex.map((entry) => entry.at)).toEqual([1000, 2000, result.frameIndex[2]!.at]);
+    expect(capture.artifacts.frames).toEqual(['wt3-demo.frame-0.jpeg', 'wt3-demo.frame-1.jpeg']);
+    expect(existsSync(path.join(dir, 'wt3-demo.frame-0.jpeg'))).toBe(true);
+    expect(readFileSync(path.join(dir, 'wt3-demo.frame-0.jpeg'), 'utf8')).toBe('jpeg-a');
+    expect(readFileSync(path.join(dir, 'wt3-demo.frame-1.jpeg'), 'utf8')).toBe('jpeg-b');
+    expect(existsSync(path.join(dir, 'wt3-demo.failed.png'))).toBe(true);
+  });
+
+  it('degrades beyond the decode cap: files capped, framesTruncated honest', async () => {
+    const frames = Array.from({ length: TRACE_FRAME_DECODE_CAP + 1 }, (_, i) => ({ bytesBase64: frameBase64(`jpeg-${i}`), at: 1000 + i }));
+    const { capture, result } = await finalizeWith(frames, { failed: true, video: true });
+    expect(result.framesTruncated).toBe(true);
+    expect(capture.artifacts.frames).toHaveLength(TRACE_FRAME_DECODE_CAP);
+    expect(result.frameIndex.filter((entry) => entry.kind === 'screencast')).toHaveLength(TRACE_FRAME_DECODE_CAP);
+  });
+
+  it('passing spec: zero frame files and no failure-boundary frame (成功 spec 零采集口径)', async () => {
+    const { capture, result } = await finalizeWith([{ bytesBase64: frameBase64('jpeg-a'), at: 1000 }], { failed: false, video: true });
+    expect(result.frameIndex).toEqual([]);
+    expect(result.framesTruncated).toBe(false);
+    expect(capture.artifacts.frames).toBeUndefined();
+    expect(capture.artifacts.screenshot).toBeUndefined();
   });
 });

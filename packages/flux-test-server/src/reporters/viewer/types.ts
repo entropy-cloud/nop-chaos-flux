@@ -112,8 +112,65 @@ export interface ViewerSpec {
   replay?: ViewerReplay;
   /** TR6 honest annotation when a failed spec has no replayUrl (no console serving the run). */
   replayNote?: string;
+  /** WT3 light trace data (anchors/checkpoints/inputs/frames) for the trace panel. */
+  trace?: ViewerTrace;
   /** Artifact file names referenced by the summary but absent on disk at report time. */
   missingArtifacts: string[];
+}
+
+/** WT3 trace timeline anchor (mirror of the SessionEventAnchor protocol shape). */
+export interface ViewerTraceAnchor {
+  seq: number;
+  at: number;
+  kind: string;
+  summary: string;
+  kernelEventId: number;
+  parentEventId?: number;
+  nodeId?: string;
+  actionType?: string;
+  rendererType?: string;
+  path?: string;
+}
+
+export interface ViewerTraceCheckpoint {
+  step: number;
+  epoch?: number;
+  pathHashes?: Record<string, string>;
+}
+
+export interface ViewerTraceInput {
+  seq: number;
+  at: number;
+  type: string;
+}
+
+export interface ViewerTraceFrame {
+  file: string;
+  at: number;
+  kind?: 'screencast' | 'failure-boundary';
+}
+
+/**
+ * WT3 light trace data inlined into the report (capped); frame images stay
+ * referenced as relative `artifacts/` files (TR4 single-file philosophy).
+ */
+export interface ViewerTrace {
+  /** Session clock.origin (recording-start epoch ms) — frame↔anchor baseline. */
+  origin: number;
+  anchors: ViewerTraceAnchor[];
+  checkpoints: ViewerTraceCheckpoint[];
+  inputs: ViewerTraceInput[];
+  frames: ViewerTraceFrame[];
+  /** Session payload capped runner-side (anchors/checkpoints/envFrames/inputs/logs). */
+  truncated?: boolean;
+  /** Inline light-data caps exceeded at report build (honest degradation). */
+  inlineTruncated?: boolean;
+  /** Frame file decode cap (200) exceeded — remaining frames stay in video.json. */
+  framesTruncated?: boolean;
+  /** Screencast capture itself truncated (600 frames / 32MB). */
+  videoTruncated?: boolean;
+  /** Honest note when trace data is absent (success spec / no recorder arm). */
+  absentNote?: string;
 }
 
 export interface ViewerHistoryData {

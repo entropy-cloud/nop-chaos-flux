@@ -110,7 +110,7 @@ export function stopSpecRecordingExpression(): string {
   return `(async function () { const api = window.__NOP_DEBUGGER_API__; if (api && typeof api.stopRecording === 'function') { try { await api.stopRecording(); } catch (err) { return { stopped: false, error: String(err && err.message || err) }; } } return { stopped: true }; })()`;
 }
 
-/** In-page stop → collectDiagnosticBundle → replaySession; counts only, no bytes. */
+/** In-page stop → collectDiagnosticBundle → replaySession; counts + the full DevSession (WT3 trace channel). */
 export function replayCaptureExpression(): string {
   return `(async function () {
   const api = window.__NOP_DEBUGGER_API__;
@@ -138,7 +138,7 @@ export function replayCaptureExpression(): string {
       steps = Number(result && result.steps) || 0;
       divergences = Array.isArray(result && result.divergences) ? result.divergences : [];
     }
-    return { replay: { steps, divergences, bundle, anchors } };
+    return { replay: { steps, divergences, bundle, anchors }, session };
   } catch (err) {
     return { replay: null, error: 'replay capture failed: ' + String(err && err.message || err) };
   }
@@ -147,6 +147,8 @@ export function replayCaptureExpression(): string {
 
 interface RawReplayPayload {
   replay?: { steps?: number; divergences?: unknown[]; bundle?: { keyframes?: number; cdpFrames?: number; degraded?: number }; anchors?: unknown } | null;
+  /** WT3: full in-page DevSession handed back for the trace payload (redacted in-page). */
+  session?: unknown;
   error?: string;
 }
 
@@ -167,30 +169,35 @@ export async function stopSpecRecording(page: PageHandle): Promise<void> {
 }
 
 /**
- * Failure/timeout capture in the page-alive window. Returns null when the page
- * carries no kernel recorder (degrade to sessionId-only, current behavior).
+ * Failure/timeout capture in the page-alive window. `view` is null when the
+ * page carries no kernel recorder (degrade to sessionId-only, current
+ * behavior); `session` is the full DevSession for the WT3 trace payload when
+ * the handoff produced one.
  */
-export async function captureSpecReplay(page: PageHandle, kernelCounts?: KernelEventCounts): Promise<SpecReplayView | null> {
+export async function captureSpecTrace(page: PageHandle, kernelCounts?: KernelEventCounts): Promise<{ view: SpecReplayView | null; session: unknown }> {
   let raw: RawReplayPayload;
   try {
     raw = await page.evaluate<RawReplayPayload>(replayCaptureExpression(), 30_000);
   } catch (err) {
     return {
-      steps: 0,
-      divergences: [],
-      error: `page evaluate failed: ${err instanceof Error ? err.message : String(err)}`,
+      view: {
+        steps: 0,
+        divergences: [],
+        error: `page evaluate failed: ${err instanceof Error ? err.message : String(err)}`,
+      },
+      session: undefined,
     };
   }
   if (!raw.replay) {
     // no recorder face or handoff failure — honest error, no fabricated steps
-    return raw.error ? { steps: 0, divergences: [], error: raw.error } : null;
+    return { view: raw.error ? { steps: 0, divergences: [], error: raw.error } : null, session: undefined };
   }
   const view = summarizeReplay(raw.replay);
   if (kernelCounts) {
     view.coverage = summarizeCoverage({ kernelEvents: kernelCounts.emitted + kernelCounts.dropped, anchors: raw.replay.anchors });
   }
   if (raw.error) view.error = raw.error;
-  return view;
+  return { view, session: raw.session };
 }
 
 /** Console hash-anchor protocol: `#/runs/<runId>` opens the run detail on cold start. */

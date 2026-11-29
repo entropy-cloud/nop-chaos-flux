@@ -1,0 +1,290 @@
+import React, { useState } from 'react';
+import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
+import { cn } from '@nop-chaos/ui';
+import { alignFramesToAnchors, diffAdjacentCheckpoints, nearestAnchorSeq, type CheckpointTransition } from '../../trace.js';
+import type { WhySemanticView } from '../../semantic.js';
+import type { ViewerSpec, ViewerTest, ViewerTrace, ViewerTraceAnchor, ViewerTraceInput } from './types.js';
+
+/**
+ * WT3 trace viewer panel (new module — app.tsx gains wiring only): kernel
+ * event anchor timeline + step scrubbing, frame lane (screencast + failure
+ * boundary), adjacent-checkpoint scope diff, why sidebar, divergence
+ * highlighting, and the capability-boundary disclosure block.
+ */
+
+interface WhyLink {
+  cid: string | number;
+  why: WhySemanticView;
+}
+
+function collectNodes(nodes: ViewerTest['commands'], into: Map<number, string>): void {
+  for (const node of nodes ?? []) {
+    if (node.nodeId !== undefined) into.set(node.id, node.nodeId);
+    collectNodes(node.children, into);
+  }
+}
+
+/** WT3 锚→why 关联 Decision: assertion `semantic.why` + `commandSeq` → WT1
+ * command node `nodeId` → anchor `nodeId` match. Anchors carry no cid; when no
+ * assertion bridges the nodeId the panel degrades honestly. */
+export function buildNodeIdWhyIndex(tests: ViewerTest[]): Map<string, WhyLink> {
+  const nodeIdsBySeq = new Map<number, string>();
+  for (const test of tests) collectNodes(test.commands, nodeIdsBySeq);
+  const index = new Map<string, WhyLink>();
+  for (const test of tests) {
+    for (const assertion of test.assertions ?? []) {
+      const semantic = assertion.semantic;
+      if (assertion.commandSeq === undefined || !semantic?.why || semantic.cid === undefined) continue;
+      const nodeId = nodeIdsBySeq.get(assertion.commandSeq);
+      if (nodeId !== undefined) index.set(nodeId, { cid: semantic.cid, why: semantic.why });
+    }
+  }
+  return index;
+}
+
+/** Divergence step → input seq time → nearest anchor (honest empty set when
+ * no inputs recorded — no fabricated highlight). */
+export function computeDivergentAnchorSeqs(
+  divergences: ReadonlyArray<{ step: number }>,
+  inputs: ReadonlyArray<ViewerTraceInput>,
+  anchors: ReadonlyArray<ViewerTraceAnchor>,
+): Set<number> {
+  const seqs = new Set<number>();
+  const bySeq = new Map(inputs.map((input) => [input.seq, input.at]));
+  for (const divergence of divergences) {
+    const at = bySeq.get(divergence.step);
+    if (at === undefined) continue;
+    const seq = nearestAnchorSeq(anchors, at);
+    if (seq !== null) seqs.add(seq);
+  }
+  return seqs;
+}
+
+interface TraceTreeNode {
+  anchor: ViewerTraceAnchor;
+  children: TraceTreeNode[];
+}
+
+function buildAnchorTree(anchors: ReadonlyArray<ViewerTraceAnchor>): TraceTreeNode[] {
+  const nodes = new Map<number, TraceTreeNode>(anchors.map((anchor) => [anchor.seq, { anchor, children: [] }]));
+  const roots: TraceTreeNode[] = [];
+  for (const anchor of anchors) {
+    const parent = anchor.parentEventId !== undefined ? [...nodes.values()].find((node) => node.anchor.kernelEventId === anchor.parentEventId) : undefined;
+    if (parent) parent.children.push(nodes.get(anchor.seq)!);
+    else roots.push(nodes.get(anchor.seq)!);
+  }
+  return roots;
+}
+
+function AnchorRow({
+  node,
+  activeSeq,
+  divergent,
+  onSelect,
+}: {
+  node: TraceTreeNode;
+  activeSeq: number;
+  divergent: Set<number>;
+  onSelect: (seq: number) => void;
+}) {
+  const anchor = node.anchor;
+  const isActive = anchor.seq === activeSeq;
+  const isDivergent = divergent.has(anchor.seq);
+  return (
+    <div>
+      <div
+        data-testid="trace-anchor"
+        data-seq={anchor.seq}
+        data-divergent={isDivergent ? 'true' : undefined}
+        role="button"
+        tabIndex={0}
+        className={cn(
+          'flex items-center gap-1.5 flex-wrap rounded px-1 py-0.5 cursor-pointer text-xs',
+          isActive ? 'bg-primary/10 font-medium' : 'hover:bg-muted/50',
+          isDivergent ? 'border border-destructive bg-destructive/5 text-destructive' : '',
+        )}
+        onClick={() => onSelect(anchor.seq)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') onSelect(anchor.seq);
+        }}
+      >
+        <span className="font-mono">#{anchor.seq}</span>
+        <span className="font-mono">{anchor.kind}</span>
+        <span className="truncate max-w-80">{anchor.summary}</span>
+        {anchor.nodeId !== undefined ? <Badge variant="outline">node {anchor.nodeId}</Badge> : null}
+        {isDivergent ? <Badge variant="destructive" data-testid="trace-anchor-divergent">分歧</Badge> : null}
+      </div>
+      {node.children.length > 0 ? (
+        <div className="pl-4 border-l ml-3">
+          {node.children.map((child) => (
+            <AnchorRow key={child.anchor.seq} node={child} activeSeq={activeSeq} divergent={divergent} onSelect={onSelect} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const DISCLOSURE_PIXEL = '像素级任意检视已放弃：trace 帧为 screencast 抽稀关键帧（每 4 帧取 1），失败边界仅单帧补帧';
+const DISCLOSURE_COFRAME = '稀疏帧共帧：一帧可能覆盖多个内核事件，共帧时呈现覆盖事件数与区间，不虚构逐事件帧';
+const DISCLOSURE_SEMANTIC = '语义补偿：帧缺失或锚无 cid 关联时以如实空态与降级文案呈现，不虚构数据';
+const DISCLOSURE_SCOPE_DIFF = 'scope diff 密度：checkpoint 为每 5 个自动化步捕获（仅自动化分发驱动），无 checkpoint 步如实空态';
+
+export function TracePanel({ spec }: { spec: ViewerSpec }) {
+  const trace: ViewerTrace | undefined = spec.trace;
+  const [cursor, setCursor] = useState(0);
+  const whyIndex = buildNodeIdWhyIndex(spec.tests);
+  const divergent = trace ? computeDivergentAnchorSeqs(spec.replay?.divergences ?? [], trace.inputs, trace.anchors) : new Set<number>();
+  if (!trace) {
+    return (
+      <div data-testid="trace-panel">
+        <p className="text-xs text-muted-foreground">本 spec 无 trace 数据（仅失败/超时 spec 采集）</p>
+      </div>
+    );
+  }
+  const anchors = trace.anchors;
+  const alignment = alignFramesToAnchors(trace.frames, anchors, trace.origin);
+  const transitions: CheckpointTransition[] = diffAdjacentCheckpoints(trace.checkpoints);
+  if (anchors.length === 0) {
+    return (
+      <div className="space-y-2" data-testid="trace-panel">
+        <p className="text-xs text-muted-foreground" data-testid="trace-empty">
+          {trace.absentNote ?? '本 spec 无内核事件锚（录制窗口内无内核活动）'}
+        </p>
+        <DisclosureBlock />
+      </div>
+    );
+  }
+  const activeIndex = Math.min(cursor, anchors.length - 1);
+  const active = anchors[activeIndex]!;
+  const tree = buildAnchorTree(anchors);
+  const activeAlignment = alignment.anchors.find((entry) => entry.seq === active.seq);
+  const activeFrame = activeAlignment?.frameIndex !== null && activeAlignment?.frameIndex !== undefined ? trace.frames[activeAlignment.frameIndex] : undefined;
+  const activeFrameMeta = activeAlignment?.frameIndex !== null && activeAlignment?.frameIndex !== undefined ? alignment.frames[activeAlignment.frameIndex] : undefined;
+  const activeFrameAligned = activeFrameMeta && activeAlignment ? alignment.anchors.filter((entry) => entry.frameIndex === activeFrameMeta.index) : [];
+  const step = (delta: number) => setCursor(Math.max(0, Math.min(anchors.length - 1, activeIndex + delta)));
+  const why = active.nodeId !== undefined ? whyIndex.get(active.nodeId) : undefined;
+  return (
+    <div className="space-y-3" data-testid="trace-panel">
+      <div className="flex items-center gap-2 flex-wrap text-xs">
+        <Badge variant="outline">锚 {anchors.length}</Badge>
+        <Badge variant="outline">帧 {trace.frames.length}</Badge>
+        <Badge variant="outline">checkpoint {trace.checkpoints.length}</Badge>
+        {trace.truncated ? <Badge variant="outline" data-testid="trace-truncated">会话已截断（落盘上限）</Badge> : null}
+        {trace.inlineTruncated ? <Badge variant="outline" data-testid="trace-inline-truncated">内联已截断（轻数据上限）</Badge> : null}
+        {trace.framesTruncated ? <Badge variant="outline" data-testid="trace-frames-truncated">帧文件已截断（解码上限 200，其余留在 video.json）</Badge> : null}
+        {trace.videoTruncated ? <Badge variant="outline">screencast 已截断（600 帧 / 32MB）</Badge> : null}
+        {trace.absentNote ? <span className="text-muted-foreground" data-testid="trace-absent-note">{trace.absentNote}</span> : null}
+      </div>
+      <DisclosureBlock />
+      <div className="flex items-center gap-2">
+        <Button size="sm" variant="outline" onClick={() => step(-1)} data-testid="trace-step-back">← 前一步</Button>
+        <Button size="sm" variant="outline" onClick={() => step(1)} data-testid="trace-step-forward">后一步 →</Button>
+        <span className="text-xs text-muted-foreground">
+          {activeIndex + 1} / {anchors.length}
+        </span>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div>
+          <p className="mb-1 text-sm font-medium">内核事件时间轴</p>
+          <ScrollArea className="max-h-72 rounded border p-1" data-testid="trace-timeline">
+            {tree.map((node) => (
+              <AnchorRow key={node.anchor.seq} node={node} activeSeq={active.seq} divergent={divergent} onSelect={(seq) => setCursor(anchors.findIndex((anchor) => anchor.seq === seq))} />
+            ))}
+          </ScrollArea>
+        </div>
+        <div className="space-y-3">
+          <div className="rounded border p-2 space-y-1 text-xs" data-testid="trace-detail">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge variant="secondary">#{active.seq}</Badge>
+              <Badge variant="outline">{active.kind}</Badge>
+              {active.actionType !== undefined ? <Badge variant="outline">{active.actionType}</Badge> : null}
+              {active.rendererType !== undefined ? <Badge variant="outline">{active.rendererType}</Badge> : null}
+            </div>
+            <p className="font-mono break-all">{active.summary}</p>
+            <p className="text-muted-foreground">
+              t=+{active.at}ms · kernelEventId {active.kernelEventId}
+              {active.path !== undefined ? ` · path ${active.path}` : ''}
+            </p>
+          </div>
+          <div className="rounded border p-2 space-y-1 text-xs" data-testid="trace-frame-lane">
+            <p className="text-sm font-medium">帧泳道</p>
+            {activeFrame ? (
+              <div className="space-y-1">
+                {activeFrame.kind === 'failure-boundary' ? <Badge variant="destructive" data-testid="trace-frame-boundary">失败边界补帧</Badge> : null}
+                <img src={`artifacts/${activeFrame.file}`} alt={`trace frame ${activeFrame.file}`} className="max-w-full rounded border" data-testid="trace-frame-img" />
+                <p className="text-muted-foreground">
+                  artifacts/{activeFrame.file}
+                  {activeFrameAligned.length > 1 ? (
+                    <span data-testid="trace-frame-coverage"> · 此帧覆盖 {activeFrameAligned.length} 个事件（共帧区间 [+{activeFrameMeta!.fromRel}ms, {Number.isFinite(activeFrameMeta!.toRel) ? `+${activeFrameMeta!.toRel}ms` : '末尾'})）</span>
+                  ) : null}
+                </p>
+              </div>
+            ) : (
+              <p className="text-muted-foreground" data-testid="trace-frame-absent">该事件区间无帧（screencast 抽稀/通道未开启）</p>
+            )}
+          </div>
+          <div className="rounded border p-2 space-y-1 text-xs" data-testid="trace-scope-diff">
+            <p className="text-sm font-medium">步进间 scope diff（相邻 checkpoint）</p>
+            {transitions.length === 0 ? (
+              <p className="text-muted-foreground" data-testid="trace-scope-diff-empty">无 checkpoint 记录（每 5 个自动化步捕获，仅自动化分发驱动）——scope diff 空态如实</p>
+            ) : (
+              transitions.map((transition) => (
+                <div key={`${transition.fromStep}-${transition.toStep}`} className="rounded bg-muted/30 p-1.5" data-testid="trace-scope-diff-transition">
+                  <p className="font-mono text-muted-foreground">
+                    checkpoint step {transition.fromStep} → {transition.toStep}
+                  </p>
+                  {transition.changes.length === 0 ? (
+                    <p className="text-muted-foreground">无路径变化</p>
+                  ) : (
+                    <ul>
+                      {transition.changes.map((change) => (
+                        <li key={`${change.path}-${change.kind}`} className="font-mono">
+                          {change.path} <Badge variant={change.kind === 'removed' ? 'destructive' : change.kind === 'added' ? 'default' : 'secondary'}>{change.kind}</Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+          <div className="rounded border p-2 space-y-1 text-xs" data-testid="trace-why">
+            <p className="text-sm font-medium">why 侧栏</p>
+            {why ? (
+              <div data-testid="trace-why-card">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge variant="secondary">{why.why!.verdict}</Badge>
+                  <Badge variant="outline">confidence: {why.why!.confidence}</Badge>
+                  <span className="text-muted-foreground font-mono">cid: {String(why.cid)}</span>
+                </div>
+                {why.why!.evidence.length > 0 ? (
+                  <ul className="mt-1 space-y-0.5" data-testid="trace-why-evidence">
+                    {why.why!.evidence.map((entry) => (
+                      <li key={`${entry.type}-${entry.target}-${entry.label}`} className="font-mono text-muted-foreground">
+                        [{entry.type}] {entry.target} — {entry.label}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-muted-foreground" data-testid="trace-why-absent">{active.nodeId === undefined ? '该锚无 nodeId，无法关联 cid，why 不可用' : '该锚无 cid 关联，why 不可用'}</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DisclosureBlock() {
+  return (
+    <div className="rounded border bg-muted/20 p-2 text-xs text-muted-foreground space-y-0.5" data-testid="trace-disclosure">
+      <p data-testid="trace-disclosure-pixel">{DISCLOSURE_PIXEL}</p>
+      <p data-testid="trace-disclosure-coframe">{DISCLOSURE_COFRAME}</p>
+      <p data-testid="trace-disclosure-semantic">{DISCLOSURE_SEMANTIC}</p>
+      <p data-testid="trace-disclosure-scope-diff">{DISCLOSURE_SCOPE_DIFF}</p>
+    </div>
+  );
+}

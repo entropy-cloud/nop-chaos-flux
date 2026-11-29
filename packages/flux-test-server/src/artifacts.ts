@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { CdpClient, CdpEvent } from './cdp-client.js';
+import { TRACE_FRAME_DECODE_CAP, type TraceFrameRef } from './trace.js';
 
 export type ScreenshotMode = 'off' | 'viewport' | 'fullPage';
 
@@ -34,6 +35,10 @@ export interface SpecArtifacts {
   console?: string;
   network?: string;
   video?: string;
+  /** WT3: failed-spec trace session payload (session + frame index). */
+  session?: string;
+  /** WT3: decoded screencast frame files (image/jpeg, artifacts-relative). */
+  frames?: string[];
 }
 
 export interface SpecCapture {
@@ -236,14 +241,18 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
 /**
  * Close out a spec's capture: on failure write the screenshot (page is still
  * open here — call before page.close), console/network records, and (video on)
- * the keyframe record. Every write degrades to a skip on error so artifact
- * collection never changes the spec verdict.
+ * the keyframe record. Failed specs additionally decode screencast frames into
+ * `artifacts/<base>.frame-<n>.jpeg` files (WT3 frame-disk chain) and register
+ * the failure screenshot as a failure-boundary frame. Returns the frame index
+ * consumed by the trace session payload. Every write degrades to a skip on
+ * error so artifact collection never changes the spec verdict.
  */
 export async function finalizeSpecCapture(
   capture: SpecCapture,
   page: PageLike,
   options: { screenshot: ScreenshotMode; video: boolean; failed: boolean },
-): Promise<void> {
+): Promise<{ frameIndex: TraceFrameRef[]; framesTruncated: boolean }> {
+  const frameIndex: TraceFrameRef[] = [];
   if (options.failed && options.screenshot !== 'off') {
     try {
       const png = await page.screenshot({ fullPage: options.screenshot === 'fullPage', timeoutMs: SCREENSHOT_TIMEOUT_MS });
@@ -251,6 +260,10 @@ export async function finalizeSpecCapture(
         const name = `${capture.base}.failed.png`;
         writeFileSync(path.join(capture.dir, name), png);
         capture.artifacts.screenshot = name;
+        // WT3 boundary-frame channel Decision: the runner-side failure
+        // captureScreenshot doubles as the failure-boundary frame (zero extra
+        // page round-trip); discriminated in the frame index via kind.
+        frameIndex.push({ file: name, at: Date.now(), kind: 'failure-boundary' });
       }
     } catch {
       // page already crashed / CDP gone — screenshot absent, verdict untouched
@@ -274,6 +287,7 @@ export async function finalizeSpecCapture(
       // best-effort
     }
   }
+  let framesTruncated = false;
   if (options.video && capture.frames.length > 0) {
     try {
       const name = `${capture.base}.video.json`;
@@ -285,5 +299,24 @@ export async function finalizeSpecCapture(
     } catch {
       // best-effort
     }
+    if (options.failed) {
+      const decode = capture.frames.slice(0, TRACE_FRAME_DECODE_CAP);
+      framesTruncated = capture.frames.length > TRACE_FRAME_DECODE_CAP;
+      const files: string[] = [];
+      for (let i = 0; i < decode.length; i++) {
+        const frame = decode[i]!;
+        try {
+          const file = `${capture.base}.frame-${i}.jpeg`;
+          writeFileSync(path.join(capture.dir, file), Buffer.from(frame.bytesBase64, 'base64'));
+          files.push(file);
+          frameIndex.push({ file, at: frame.at, kind: 'screencast' });
+        } catch {
+          // single-frame decode failure stays best-effort
+        }
+      }
+      if (files.length > 0) capture.artifacts.frames = files;
+    }
   }
+  frameIndex.sort((a, b) => a.at - b.at);
+  return { frameIndex, framesTruncated };
 }

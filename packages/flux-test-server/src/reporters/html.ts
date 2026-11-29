@@ -6,6 +6,7 @@ import type { RunSummary, SpecResult, TestRecord } from '../runner.js';
 import { DEFAULT_FLAKE_WINDOW, type FlakeStat, type TrendSummary } from '../flake-stats.js';
 import type { FluxTestReporter } from './types.js';
 import { renderViewerMarkup } from './viewer/prerender.js';
+import { buildTraceView } from './viewer/trace-view.js';
 import {
   deriveTags,
   type ViewerAssertion,
@@ -15,6 +16,7 @@ import {
   type ViewerReport,
   type ViewerSpec,
   type ViewerTest,
+  type ViewerTrace,
 } from './viewer/types.js';
 
 /**
@@ -131,6 +133,34 @@ function readJsonArtifact(file: string | undefined, sourceDir: string | undefine
   }
 }
 
+function artifactPayload(file: string | undefined, sourceDir: string | undefined): unknown {
+  if (!file || !sourceDir) return undefined;
+  const full = path.join(sourceDir, file);
+  if (!existsSync(full)) return undefined;
+  // parse failures rethrow through to the caller's structured failure path
+  return JSON.parse(readFileSync(full, 'utf8'));
+}
+
+/** WT3 delivery-round fix: structured failure path for unreadable trace session
+ * payloads — registers the artifact as missing and degrades to the honest
+ * absent note (rethrow-through from artifactPayload lands here). */
+function setTraceArtifactFailure(missing: string[], file: string, error: unknown): ViewerTrace {
+  missing.push(`artifacts/${file}`);
+  return { origin: 0, anchors: [], checkpoints: [], inputs: [], frames: [], absentNote: `trace 数据解析失败：artifacts/${file}（${error instanceof Error ? error.message : String(error)}）` };
+}
+
+/** WT3: light trace view from the trace session payload; absent session data
+ * (success spec / no recorder arm / missing file) gets the honest absent note. */
+function readTraceView(file: string | undefined, sourceDir: string | undefined, status: SpecResult['status']): ViewerSpec['trace'] {
+  if (!file || !sourceDir) {
+    if (status !== 'failed' && status !== 'timeout') return { origin: 0, anchors: [], checkpoints: [], inputs: [], frames: [], absentNote: '本 spec 无 trace 数据（仅失败/超时 spec 采集）' };
+    return { origin: 0, anchors: [], checkpoints: [], inputs: [], frames: [], absentNote: '本 spec 无 trace 数据（内核录制臂未生效或 trace 落盘缺席）' };
+  }
+  const view = buildTraceView(artifactPayload(file, sourceDir));
+  if (view) return view;
+  return { origin: 0, anchors: [], checkpoints: [], inputs: [], frames: [], absentNote: `trace 数据缺失：artifacts/${file}` };
+}
+
 function toViewerSpec(
   result: SpecResult,
   runsDir: string | undefined,
@@ -144,6 +174,12 @@ function toViewerSpec(
   const panelNetwork = readJsonArtifact(artifacts.network, runsDir);
   const consoleEntries = (panelConsole?.entries ?? []).slice(0, INLINE_CONSOLE_CAP) as ViewerConsoleEntry[];
   const networkEntries = (panelNetwork?.entries ?? []).slice(0, INLINE_NETWORK_CAP) as ViewerNetworkEntry[];
+  let trace: ViewerSpec['trace'];
+  try {
+    trace = readTraceView(artifacts.session, runsDir, result.status);
+  } catch (err) {
+    trace = artifacts.session ? setTraceArtifactFailure(missingArtifacts, artifacts.session, err) : readTraceView(undefined, undefined, result.status);
+  }
   return {
     spec: result.spec,
     status: result.status,
@@ -165,6 +201,7 @@ function toViewerSpec(
     ...(!result.diagnostics?.replayUrl && (result.status === 'failed' || result.status === 'timeout')
       ? { replayNote: 'replayUrl 缺席：本次运行无 console 服务承载（CLI 直跑），回放入口未生成' }
       : {}),
+    ...(trace ? { trace } : {}),
     missingArtifacts,
   };
 }
@@ -180,7 +217,7 @@ export function buildViewerReport(
     const artifacts = summary.results[i]!.artifacts;
     if (!artifacts) continue;
     const spec = specs[i]!;
-    for (const file of [artifacts.screenshot, artifacts.console, artifacts.network, artifacts.video]) {
+    for (const file of [artifacts.screenshot, artifacts.console, artifacts.network, artifacts.video, artifacts.session, ...(artifacts.frames ?? [])]) {
       if (file && !existsSync(path.join(summary.runsDir ?? '', file))) spec.missingArtifacts.push(file);
     }
   }
@@ -268,7 +305,7 @@ export function createHtmlReporter(options: HtmlReporterOptions): FluxTestReport
       // stay listed in missingArtifacts and are not fabricated on disk.
       const copied: Array<{ name: string; bytes: Uint8Array }> = [];
       for (const result of summary.results) {
-        for (const file of [result.artifacts?.screenshot, result.artifacts?.console, result.artifacts?.network, result.artifacts?.video]) {
+        for (const file of [result.artifacts?.screenshot, result.artifacts?.console, result.artifacts?.network, result.artifacts?.video, result.artifacts?.session, ...(result.artifacts?.frames ?? [])]) {
           if (!file || !summary.runsDir) continue;
           const source = path.join(summary.runsDir, file);
           if (!existsSync(source)) continue;

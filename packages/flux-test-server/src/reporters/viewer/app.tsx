@@ -4,6 +4,7 @@ import { cn } from '@nop-chaos/ui';
 import { collectTags, DEFAULT_FILTER_STATE, filterSpecs, parseFilterState, serializeFilterState, type FilterState, type SortOrder } from './filters.js';
 import { STATUS_ORDER, countByStatus, type ViewerAssertion, type ViewerCommand, type ViewerHistoryData, type ViewerNetworkEntry, type ViewerReport, type ViewerSemantic, type ViewerSpec, type ViewerStatus } from './types.js';
 import { FLAKE_BADGE_VARIANT, TREND_BADGE_VARIANT } from '../../flake-stats.js';
+import { TracePanel } from './trace-viewer.js';
 
 const STATUS_BADGE_VARIANT: Record<ViewerStatus, 'default' | 'destructive' | 'secondary' | 'outline'> = {
   passed: 'default',
@@ -425,6 +426,7 @@ function SpecDetail({ spec }: { spec: ViewerSpec }) {
           <TabsTrigger value="network">Network</TabsTrigger>
           <TabsTrigger value="screenshot">截图</TabsTrigger>
           <TabsTrigger value="commands">命令树</TabsTrigger>
+          <TabsTrigger value="trace">Trace</TabsTrigger>
         </TabsList>
         <TabsContent value="error"><ErrorDetail spec={spec} /></TabsContent>
         <TabsContent value="assertions"><AssertionsPanel spec={spec} /></TabsContent>
@@ -440,6 +442,7 @@ function SpecDetail({ spec }: { spec: ViewerSpec }) {
             </div>
           ))}
         </TabsContent>
+        <TabsContent value="trace"><TracePanel spec={spec} /></TabsContent>
       </Tabs>
     </div>
   );
