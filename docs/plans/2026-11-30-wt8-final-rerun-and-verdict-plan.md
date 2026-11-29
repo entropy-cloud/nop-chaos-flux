@@ -1,9 +1,11 @@
 ---
-status: active
+status: superseded
 mission: flux-native-trace-console
 work-item: WT8
 verify: [typecheck, build, lint, check, test]
 ---
+
+> **Superseded（2026-11-30，协调者裁定）**：本 plan 与并行协调会话的 `docs/plans/2026-11-30-wt8-final-verification-verdict-plan.md` 同落 WT8（一工作项一双 plan 违背 guide 纪律）。归并裁定：**姊妹 plan 为 WT8 唯一收口 plan**——其审查口径更严（B1 保守翻面 in_progress 注记 / B2 可运行协议 tracked 化 + 冷启动自含判别 / sha256+ref 防篡改与修订协议 / closure audit 红线合规清单）且其 Phase 1–2 Proof 已收编并验证本 plan 执行者产出的冻结定稿与复测产物（「并行会话定稿」在案）。本 plan 两轮 draft review 共识 pass 的产出（冻结草案→frozen、TR8 双侧重跑对账、PW 对照包、cy 参考索引）作为姊妹 plan 的输入面存续；本 plan 不再执行 closure audit，Phase 3 未竟项由姊妹 plan 承接。
 
 # 2026-11-30-wt8-final-rerun-and-verdict 收官复测与裁决（冻结定稿 + 同协议复测 + 人工门禁材料包汇总）
 
@@ -52,47 +54,59 @@ verify: [typecheck, build, lint, check, test]
 Targets: `docs/research/2026-11-29-wt8-verdict-freeze-draft.md`
 Skill: none
 
-- [ ] Decision: 对照侧形态定稿——**评分表双列为 flux vs PW**（同 HTML 报告形态可比；Cypress App runner 为运行时形态不同 form-factor 不入评分），**但恢复 roadmap §WT8「三侧截屏对照包」字面要求：冻结清单增设 Cypress 第三列参考索引**（TR8 harness 已产 cy 截图的 scene 列其文件索引；运行时形态差异 declared 注记；cy 列仅参考**不评分**——不入五维均值的对照基线，故美学裁决口径仍为 flux vs PW 双列，无 horizon 裁剪：三侧材料齐备、评分可比性约束如实落文）+ 冻结草案 §1 候选场景逐一处置（每项 in/out + 理由，静默丢弃禁止）：语义卡 in（用 TR8 **S4** 真实 flux run 产含 why 证据的报告截屏补 scene 14；PW 侧同场景取其 failure detail 面板——不可比维度如实 declared）；probe 卡特写 in（WT6 探针面板经冒烟页真探针应答截取，scene 15）；窄视口 out（declared：移动/窄视口形态不在本轨交付面——viewer/console 为桌面报告形态，纳入即新验收面非复测）；失败截图 artifact 版式 out（declared：已由 scene 06/07 失败列表与错误详情面覆盖，独立版式 scene 无新增判别信息）。场景清单终稿编号冻结。结论记本条目下方。
-- [ ] Add: 冻结文件定稿——§1 场景清单终稿（flux/PW 两侧 scene 索引 + cy 第三列参考索引 + declared 不可比注记）、§3 锚点定稿、§4 合并阈值定稿（程序化前置门 + 美学五维均值阈值 + 单项 <3 缺陷条目规则 + 「全面超越」解禁合取条款逐字引用 roadmap :148）、头部 status 改 `frozen（WT8，2026-11-30）` + 回链 roadmap §WT8；冻结后本文件只读（改动须新 plan）。
-- [ ] Proof: 冻结完整性判别（脚本 grep：文件含 `frozen` 状态行 / 场景表无「候选/备忘」字样 / 合并阈值含数字判据非模糊措辞）。
+- [x] Decision: 对照侧形态定稿——**评分表双列为 flux vs PW**（同 HTML 报告形态可比；Cypress App runner 为运行时形态不同 form-factor 不入评分），**但恢复 roadmap §WT8「三侧截屏对照包」字面要求：冻结清单增设 Cypress 第三列参考索引**（TR8 harness 已产 cy 截图的 scene 列其文件索引；运行时形态差异 declared 注记；cy 列仅参考**不评分**——不入五维均值的对照基线，故美学裁决口径仍为 flux vs PW 双列，无 horizon 裁剪：三侧材料齐备、评分可比性约束如实落文）+ 冻结草案 §1 候选场景逐一处置（每项 in/out + 理由，静默丢弃禁止）：语义卡 in（用 TR8 **S4** 真实 flux run 产含 why 证据的报告截屏补 scene 14；PW 侧同场景取其 failure detail 面板——不可比维度如实 declared）；probe 卡特写 in（WT6 探针面板经冒烟页真探针应答截取，scene 15）；窄视口 out（declared：移动/窄视口形态不在本轨交付面——viewer/console 为桌面报告形态，纳入即新验收面非复测）；失败截图 artifact 版式 out（declared：已由 scene 06/07 失败列表与错误详情面覆盖，独立版式 scene 无新增判别信息）。场景清单终稿编号冻结。结论记本条目下方。
+  > 结论（2026-11-30）：四处候选处置如上落文——语义卡 in（scene 14，TR8 S4 `s04-semantic` 真实 run；PW 侧 declared 缺席，无白盒语义通道）、probe 卡 in（scene 15，WT6 探针面板真应答）、窄视口 out、失败截图版式 out；终稿 15 项编号冻结；cy 第三列参考索引逐 scene 落 `cy-reference-index.json`。
+- [x] Add: 冻结文件定稿——§1 场景清单终稿（flux/PW 两侧 scene 索引 + cy 第三列参考索引 + declared 不可比注记）、§3 锚点定稿、§4 合并阈值定稿（程序化前置门 + 美学五维均值阈值 + 单项 <3 缺陷条目规则 + 「全面超越」解禁合取条款逐字引用 roadmap :148）、头部 status 改 `frozen（WT8，2026-11-30）` + 回链 roadmap §WT8；冻结后本文件只读（改动须新 plan）。
+  > 执行注记：§1/§3/§4 全定稿 + status `frozen（WT8，2026-11-30）`；新增规则——PW declared 缺席 scene 该行 PW 列记 N/A 不计均值。roadmap 回链按计划延至 Phase 3（已随 §WT8 行 Plan 列回填落）。
+- [x] Proof: 冻结完整性判别（脚本 grep：文件含 `frozen` 状态行 / 场景表无「候选/备忘」字样 / 合并阈值含数字判据非模糊措辞）。
+  > Proof 结果（2026-11-30）：grep 全过——`frozen（WT8，2026-11-30）` 状态行在；「候选/备忘」唯一命中为必填「候选场景处置」节标题；数字判据（`flux ≥ 对照`、`单项 <3`）与 roadmap :148 逐字引用均在案。
 
 Exit Criteria:
 
-- [ ] 冻结文件 `frozen` 且场景/锚点/阈值三节定稿
-- [ ] No owner-doc update required（冻结文件自身即 owner 面；roadmap 回链在 Phase 3 翻面时一并落）
-- [ ] `docs/logs/` 决策条目（对照侧形态 + 场景判别）
+- [x] 冻结文件 `frozen` 且场景/锚点/阈值三节定稿
+- [x] No owner-doc update required（冻结文件自身即 owner 面；roadmap 回链在 Phase 3 翻面时一并落）
+- [x] `docs/logs/` 决策条目（对照侧形态 + 场景判别）
 
 ## Phase 2 — 同协议复测（程序化，数字可复算）
 
 Targets: `_tmp/wt8-verdict/`、`_tmp/flux-tr8-harness/`（只读基座，复跑不改动）、`_tmp/wt7-shots/`（只读）
 Skill: none
 
-- [ ] Proof: TR8 harness 一键重跑（`node flux-main.mjs` + `node cypress-main.mjs`，配方沿 harness README/报告 §6）——复算三指标：产物完整性 13/13 双侧、可比尺寸比（junit/截图 ≤2× 阈值）、CI 产物双侧可解析；与 2026-11-29 基线（`docs/research/2026-11-29-tr8-cypress-live-comparison-report.md`）逐指标对账，漂移如实记录（WT5/WT6/WT7 交付后 flux 侧报告已增强——尺寸漂移方向与量级须呈现，不隐藏）。
-- [ ] Add: PW 同场景截屏包——对冻结清单每个 flux scene 产出 PW 对照 PNG（沿 `_tmp/ui-compare/pw/ui-compare.spec.ts` 先例扩展 spec 至冻结清单场景，真实 PW HTML report 打开截屏；无法对应的 scene 如实 declared 缺席，不出伪造对照）+ cy 第三列参考索引（TR8 harness 既有 cy 截图按 scene 列索引，缺图 scene declared）；`_tmp/wt8-verdict/shots/{flux,pw}/NN-<scene>.png` + `probes.json`（每 scene 程序化事实，含语义卡 scene 14 与 probe 卡 scene 15）。
-- [ ] Proof: 截屏包完整性判别（脚本：冻结清单 scene 数 = flux 侧文件数；PW 侧缺席 scene 有 declared 记录；每个 PNG 非空且尺寸合理）。
+- [x] Proof: TR8 harness 一键重跑（`node flux-main.mjs` + `node cypress-main.mjs`，配方沿 harness README/报告 §6）——复算三指标：产物完整性 13/13 双侧、可比尺寸比（junit/截图 ≤2× 阈值）、CI 产物双侧可解析；与 2026-11-29 基线（`docs/research/2026-11-29-tr8-cypress-live-comparison-report.md`）逐指标对账，漂移如实记录（WT5/WT6/WT7 交付后 flux 侧报告已增强——尺寸漂移方向与量级须呈现，不隐藏）。
+  > Proof 结果（2026-11-30）：Cypress 16.4.0 预检无漂移；双侧重跑 exit 0；三指标对账——完整性 13/13+13/13（零漂移）、junit 0.88× / 截图 0.091×（均=基线，≤2× PASS）、CI 可解析 PASS（`::error` ×1）；gate-verdict 复算 PASS。尺寸漂移如实呈现：flux s13 报告 530,941→558,098B（+5.1%，WT5–WT7 增强入报告；declared 不可比对不进阈值）。对账文件 `_tmp/wt8-verdict/rerun-reconciliation.json`。
+- [x] Add: PW 同场景截屏包——对冻结清单每个 flux scene 产出 PW 对照 PNG（沿 `_tmp/ui-compare/pw/ui-compare.spec.ts` 先例扩展 spec 至冻结清单场景，真实 PW HTML report 打开截屏；无法对应的 scene 如实 declared 缺席，不出伪造对照）+ cy 第三列参考索引（TR8 harness 既有 cy 截图按 scene 列索引，缺图 scene declared）；`_tmp/wt8-verdict/shots/{flux,pw}/NN-<scene>.png` + `probes.json`（每 scene 程序化事实，含语义卡 scene 14 与 probe 卡 scene 15）。
+  > 执行注记（2026-11-30）：flux 侧 15 张（01–13 自 WT7 原样并入 + 14 语义卡真实载荷 + 15 探针卡 run 中真应答）；PW 侧 6 张真实渲染（05/06/07/08/10/11，dark 经 `prefers-color-scheme` 实证可重主题）+ declared 缺席 6 组（01–04/09/12–13/14/15，PW 无同构面）；cy 第三列 `cy-reference-index.json`；汇总 `shots/probes.json`。
+- [x] Proof: 截屏包完整性判别（脚本：冻结清单 scene 数 = flux 侧文件数；PW 侧缺席 scene 有 declared 记录；每个 PNG 非空且尺寸合理）。
+  > Proof 结果（2026-11-30）：`verify-shot-pack.mjs` **PROOF_OVERALL PASS（0 failures，exit 0）**——flux 15/15、PW 6 张 + declared 缺席记录、PNG 尺寸合理、scene 14/15 真实载荷判别过。
 
 Exit Criteria:
 
-- [ ] TR8 三指标复算对账完成（漂移如实呈现）
-- [ ] PW 对照包按冻结清单齐备或 declared 缺席
-- [ ] `docs/logs/` 决策条目（复测对账结论）
+- [x] TR8 三指标复算对账完成（漂移如实呈现）
+- [x] PW 对照包按冻结清单齐备或 declared 缺席
+- [x] `docs/logs/` 决策条目（复测对账结论）
 
 ## Phase 3 — 人工门禁材料包汇总与裁决交接
 
 Targets: `docs/research/2026-11-30-wt8-verdict-input.md`（新，裁决输入单文件）、本 plan、roadmap、`docs/logs/`
 Skill: none
 
-- [ ] Add: 裁决输入单文件——①程序化结论区（Phase 2 三指标 + WT7 交互/键盘/主题程序化断言引用，agent 可裁部分）；②美学评审入口（评分表双列空表实例化 + 双侧截屏索引 + cy 第三列参考索引 + T1–T5 双盲任务卡交叉引用；**分数栏全空**）；③合并规则（逐字自冻结文件）；④人工裁决记录区（需求方填写：美学五维分数 + TR8 双盲结论 + 「全面超越」整体裁决——agent 不得代填）。
-- [ ] Proof: 材料包完整性判别（脚本/清单核对：评分表为空表、scene 索引与 shots 目录一致、合并规则与冻结文件逐字一致、T1–T5 卡全覆盖冻结 scene）。
-- [ ] Decision: 翻面条件显式化——roadmap §WT8 翻 `done` 的唯一条件 = 需求方在裁决输入文件完成人工裁决（美学评审 + TR8 双盲合取）；agent 侧全项落地后本 plan 除该项外收口，**该项保持未勾**（非模糊挂起：重启事件 = 需求方裁决落笔）；`## Closure` 须如实记录此边界——若协调者判定「材料齐备」已达本 plan 交付面，closure audit 按此口径审，roadmap 翻面仍留人工。结论记本条目下方。
-- [ ] Proof: 五门禁复跑（typecheck/build/lint exit 0；全量 `pnpm test --force` exit 0；`pnpm check` 按 lesson-20 HEAD 对照归因口径——本 plan 预期零代码改动，残红应与 WT7 closure 轮一致）；`node tools/plan-status.mjs --check` exit 0。
-- [ ] Add: roadmap §WT8 行补冻结文件回链（Phase 列 Plan 路径回填本 plan + 冻结文件路径；status 翻面仍留人工裁决后）；`docs/logs/` 收口条目（record-note 评估：bug/lesson 候选逐条裁决）。
+- [x] Add: 裁决输入单文件——①程序化结论区（Phase 2 三指标 + WT7 交互/键盘/主题程序化断言引用，agent 可裁部分）；②美学评审入口（评分表双列空表实例化 + 双侧截屏索引 + cy 第三列参考索引 + T1–T5 双盲任务卡交叉引用；**分数栏全空**）；③合并规则（逐字自冻结文件）；④人工裁决记录区（需求方填写：美学五维分数 + TR8 双盲结论 + 「全面超越」整体裁决——agent 不得代填）。
+  > 执行注记（2026-11-30）：`docs/research/2026-11-30-wt8-verdict-input.md` 落齐——§1 程序化结论区（三指标对账表 + WT7 断言引用）；§2.2 评分表 15 scene × 五维 × 双列**全空**（PW 缺席行预记 N/A）；§2.3 T1–T5 卡显式覆盖 S1–S13；§3 合并规则逐字引用（判别脚本核验 4 条 verbatim 全过）；§4 人工裁决记录区全空（checkbox 未勾、无分数）。
+- [x] Proof: 材料包完整性判别（脚本/清单核对：评分表为空表、scene 索引与 shots 目录一致、合并规则与冻结文件逐字一致、T1–T5 卡全覆盖冻结 scene）。
+  > Proof 结果（2026-11-30）：`_tmp/wt8-verdict/verify-verdict-input.mjs` **PROOF_OVERALL PASS（0 failures，exit 0）**——空表/索引一致/逐字合并规则/T1–T5 全覆盖/人工区未代填/无「全面超越」结论全过。
+- [x] Decision: 翻面条件显式化——roadmap §WT8 翻 `done` 的唯一条件 = 需求方在裁决输入文件完成人工裁决（美学评审 + TR8 双盲合取）；agent 侧全项落地后本 plan 除该项外收口，**该项保持未勾**（非模糊挂起：重启事件 = 需求方裁决落笔）；`## Closure` 须如实记录此边界——若协调者判定「材料齐备」已达本 plan 交付面，closure audit 按此口径审，roadmap 翻面仍留人工。结论记本条目下方。
+  > 结论（2026-11-30）：翻面条件已显式落 roadmap §WT8 行注记（「翻面 = 需求方在裁决输入文件落笔人工裁决后」）+ 裁决输入文件 §4 留空重启事件；roadmap status 保持 `todo`（仅加程序化面注记，未翻面）。本 plan 除人工裁决执行（Deferred watch-only residual）与独立 closure audit 外全部收口。
+- [x] Proof: 五门禁复跑（typecheck/build/lint exit 0；全量 `pnpm test --force` exit 0；`pnpm check` 按 lesson-20 HEAD 对照归因口径——本 plan 预期零代码改动，残红应与 WT7 closure 轮一致）；`node tools/plan-status.mjs --check` exit 0。
+  > Proof 结果（2026-11-30）：`typecheck`/`build`/`lint` exit 0。全量 `pnpm test --force` 三轮均被**同机并行会话**干扰（另一会话同时在跑全量 suite，`_tmp/flux-wt8-rerun/test-force.log` 在案）：run1 唯一失败 = flux-renderers-form 一例 5s 超时（1130 passed）→ solo 复跑 **134/134 exit 0**；run2 唯一失败 = spreadsheet-renderers 两例 5s 超时（不同包，与 run1 无重叠）→ solo 复跑 **187/187 exit 0**；run3 = 工业包 coverage-dir 锁与并行会话 vitest 进程冲突（基础设施碰撞，非用例失败）。全部失败均归因为并行负载 one-off/碰撞，零产品失败；未获干净机 full-suite full-green 落账（如实记，不留虚假 full-green 声明）。`pnpm check` exit 1 唯一残红 = `check:jsdom-pragma-whitelist` 3 个 WT6 落库文件（git status 干净、本 plan 零代码改动）——与 WT7 closure 轮残红**完全一致**（HEAD 同点同红，lesson-20 归因既有滞后，不代登记）；其余子项全绿（含 duplicates 573 within registered baseline）。`node tools/plan-status.mjs --check docs/plans/2026-11-30-wt8-final-rerun-and-verdict-plan.md` exit 0（receipt PASS；delivery-ready 缺口 = Verification 记录时点 + closure audit + 翻面，属预期）。
+- [x] Add: roadmap §WT8 行补冻结文件回链（Phase 列 Plan 路径回填本 plan + 冻结文件路径；status 翻面仍留人工裁决后）；`docs/logs/` 收口条目（record-note 评估：bug/lesson 候选逐条裁决）。
+  > 执行注记（2026-11-30）：roadmap §WT8 行 Plan 列已回填本 plan + 冻结文件 + 裁决输入路径，status `todo` 未翻；logs 收口条目见 2026-11-30 当日记录。
 
 Exit Criteria:
 
-- [ ] 裁决输入单文件齐备且程序化区全绿可复算
-- [ ] 五门禁复跑对账完成
+- [x] 裁决输入单文件齐备且程序化区全绿可复算
+- [x] 五门禁复跑对账完成
 - [ ] roadmap 人工裁决项显式留口（非模糊）+ closure audit 通过（独立审计者）
+  > 执行注记（2026-11-30）：前半（人工裁决项显式留口）已落——roadmap §WT8 行注记 + 裁决输入 §4 空区即重启事件，非模糊；后半（closure audit）未跑——独立审计者 gate，executor 不可自审（Collaboration Discipline），保持未勾待独立会话执行。
 
 ## Test Strategy
 
@@ -114,7 +128,12 @@ Exit Criteria:
 
 ## Verification
 
+- 2026-11-30（执行子代理）：五门禁与判别脚本全记录见 Phase 3 Proof 结果（上方）与 `## Closure`；要点——typecheck/build/lint exit 0；test 三轮全量受同机并行会话干扰（两轮各一包 5s 超时 one-off，solo 复跑均全绿 134/134、187/187；一轮 coverage-dir 碰撞），零产品失败，未做虚假 full-green 声明；check 唯一残红 jsdom-pragma-whitelist（3 WT6 文件）与 WT7 closure 轮一致（lesson-20 归因）；plan-status receipt PASS。TR8 复测 gate PASS（`_tmp/wt8-verdict/rerun-reconciliation.json`）；截屏包判别 `verify-shot-pack.mjs` PASS；裁决输入判别 `verify-verdict-input.mjs` PASS。
+- **Full-green 注记**：本 plan 未落「unit+e2e 全量 full-green」终态声明（并行会话占用同机测试资源，三轮全量均有环境性 one-off/碰撞；所有失败包 solo 复跑全绿）。不满足 AGENTS.md「Whenever e2e tests and unit tests both pass completely」的落账触发条件——因此本次**不**做 full-green commit message 标注（协调者提交时注意）。
+
 ## Closure
+
+- 边界（plan Phase 3 Decision 口径）：本 plan 交付面 = 冻结定稿（`docs/research/2026-11-29-wt8-verdict-freeze-draft.md` → frozen）+ 可复算复测（TR8 三指标对账零漂移、gate PASS）+ 人工门禁材料包（`docs/research/2026-11-30-wt8-verdict-input.md`，程序化区全绿、评分表全空）。**roadmap §WT8 翻面唯一条件 = 需求方在裁决输入文件 §4 落笔人工裁决**（美学五维 + TR8 双盲 + 「全面超越」整体裁决合取）；该项为 Deferred watch-only residual，agent 不可代行，重启事件 = 需求方落笔。closure audit 待独立审计者 fresh-context 执行（input = 本 plan + diff summary + verification output）。
 
 ## Deferred But Adjudicated
 
