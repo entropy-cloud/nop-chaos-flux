@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>TR8 shared target page</title></head>
+<body>
+<div id="app" data-testid="app">smoke page</div>
+<script>
+// Shared fake kernel face (TR6 smoke shape) — both flux and Cypress drivers
+// run against this exact page so failure modes are identical across sides.
+window.__NOP_DEBUGGER_API__ = {
+  controllerId: 'tr8-controller',
+  sessionId: 'tr8-session-1',
+  getSnapshot: () => ({ scopes: { root: { label: 'page' } } }),
+  inspectByCid: (cid) => (cid === 1
+    ? { cid, mounted: true, metaSummary: { visible: true }, propsSummary: { label: '0' } }
+    : undefined),
+  why: async (cid) => ({
+    verdict: 'fail',
+    confidence: 'high',
+    parts: [{ category: 'props', verdict: 'fail' }, { category: 'data', verdict: 'pass' }],
+    evidence: [{ type: 'prop', target: 'disabled', label: 'disabled=true' }],
+  }),
+  startRecording: () => true,
+  stopRecording: async () => ({ id: 'tr8-session-1' }),
+  collectDiagnosticBundle: async () => ({ keyframes: [1, 2, 3], cdpFrames: [], degraded: [] }),
+  replaySession: async () => ({ steps: 4, divergences: [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }] }),
+  getLatestErrors: () => [],
+};
+// Console artifact source: fixed-volume emission so both sides capture the same window.
+console.warn('tr8-console-warn-1');
+console.warn('tr8-console-warn-2');
+console.error('tr8-console-error-1');
+// Network artifact source: plain static-server 404 response (a real HTTP round trip).
+fetch('/api/smoke-data').catch(() => {});
+</script>
+</body></html>
