@@ -122,7 +122,7 @@ function ErrorDetail({ spec }: { spec: ViewerSpec }) {
           <dl className="m-0 space-y-1 border-t border-destructive/20 px-3 py-2" data-testid="error-facts">
             {errorFacts.map((fact) => (
               <div key={fact.label} className="flex gap-2 text-xs" data-testid={`error-fact-${fact.label}`}>
-                <dt className="w-20 shrink-0 text-muted-foreground">{fact.label}</dt>
+                <dt className="w-20 shrink-0 pt-0.5 text-xs text-muted-foreground">{fact.label}</dt>
                 <dd className={cn('m-0 flex-1 whitespace-pre-wrap break-words font-mono', fact.tone)}>{fact.value}</dd>
               </div>
             ))}
@@ -197,8 +197,9 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
   // WT10 call-log presentation: consecutive repeated lines dim to 60% with an
   // «N ×» counter badge; error-level entries carry the failure hue. Pure
   // function of the prerendered entries (hydration-safe).
+  const consoleSorted = [...spec.console].sort((a, b) => a.at - b.at);
   const rows: Array<{ entry: (typeof spec.console)[number]; repeat: number; dimmed: boolean; lastOfRun: boolean }> = [];
-  for (const entry of spec.console) {
+  for (const entry of consoleSorted) {
     const prev = rows[rows.length - 1];
     if (prev && prev.entry.text === entry.text && prev.entry.type === entry.type) {
       const runLength = prev.repeat + 1;
@@ -215,8 +216,8 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
   }
   const [levelFilter, setLevelFilter] = useState<'all' | 'log' | 'error'>('all');
   const [expandedRepeats, setExpandedRepeats] = useState<Set<string>>(new Set());
-  const firstAt = spec.console[0]?.at ?? 0;
-  const levelCounts = spec.console.reduce<Record<string, number>>((acc, entry) => {
+  const firstAt = consoleSorted[0]?.at ?? 0;
+  const levelCounts = consoleSorted.reduce<Record<string, number>>((acc, entry) => {
     acc[entry.type] = (acc[entry.type] ?? 0) + 1;
     return acc;
   }, {});
@@ -236,6 +237,9 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
         <p className="text-xs text-muted-foreground">无 console 记录</p>
       ) : (
         <>
+          <p className="m-0 mb-1 text-[11px] text-muted-foreground" data-testid="console-timebase">
+            时间轴以用例首条 console 记录为 +0ms 基准
+          </p>
           <div className="mb-2 flex items-center gap-1.5" data-testid="console-filter">
             {(['all', 'log', 'error'] as const).map((level) => (
               <Button
@@ -262,7 +266,7 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
                     className={cn('relative flex items-start gap-2 py-0.5 pl-4', dimmed && !expanded && 'flux-call-dim', entry.type === 'error' && 'text-fail')}
                     data-testid={dimmed ? 'call-log-dim' : entry.type === 'error' ? 'call-log-error' : 'call-log-line'}
                   >
-                    <span aria-hidden className={cn('absolute left-0 top-0 bottom-0 w-1 rounded', entry.type === 'error' ? 'bg-destructive/70' : 'bg-primary/30')} />
+                    <span aria-hidden className={cn('absolute left-0 top-0 bottom-0 w-1 rounded', entry.type === 'error' ? 'bg-destructive/70' : 'bg-muted-foreground/40')} />
                     <span className="w-14 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground" data-testid="call-log-at">
                       +{entry.at - firstAt}ms
                     </span>
@@ -274,8 +278,8 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
                           收起
                         </Button>
                       ) : (
-                        <Button variant="outline" size="sm" className="h-5 px-1.5 text-[10px]" data-testid="call-log-repeat-count" onClick={() => toggleRepeat(expandKey)}>
-                          {repeat} ×
+                        <Button variant="outline" size="sm" className="ml-auto h-5 shrink-0 px-1.5 text-[10px]" data-testid="call-log-repeat-count" onClick={() => toggleRepeat(expandKey)}>
+                          ▸ {repeat} ×
                         </Button>
                       )
                     ) : null}

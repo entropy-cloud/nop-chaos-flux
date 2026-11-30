@@ -73,7 +73,10 @@ describe('WT10 page container + type scale + stat cards', () => {
     expect(screen.getByTestId('stat-card-passed').getAttribute('data-tone')).toBe('pass');
     expect(screen.getByTestId('stat-card-failed').getAttribute('data-tone')).toBe('fail');
     expect(screen.getByTestId('stat-card-failed').querySelector('.text-fail')).not.toBeNull();
-    expect(screen.getByTestId('stat-card-exit').textContent).toContain('exit 1');
+    // Exit card now renders as label → numeral → sub-line (reference anatomy).
+    expect(screen.getByTestId('stat-card-exit').textContent).toContain('exit code');
+    expect(screen.getByTestId('stat-card-exit').textContent).toContain('1');
+    expect(screen.getByTestId('exit-code').className).not.toContain('flux-status-badge');
     // Duration renders in the compact reference form (1.2s / 842ms), so assert
     // the value is present rather than pinning one unit rendering.
     expect(screen.getByTestId('stat-card-duration').textContent).toMatch(/1234ms|1\.2s/);
