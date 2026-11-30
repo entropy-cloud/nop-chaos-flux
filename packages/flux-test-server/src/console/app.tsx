@@ -240,7 +240,7 @@ export function ConsoleApp(): React.ReactElement {
           <Button size="sm" className="flux-chip" data-tier={tab === 'diagnostics' ? 'active' : 'inactive'} variant={tab === 'diagnostics' ? 'default' : 'ghost'} onClick={() => setTab('diagnostics')}>诊断</Button>
         </div>
         {tab === 'diagnostics' ? <DiagnosticsPage initialRunId={diagnosticRunId} /> : null}
-        <section className={tab === 'runner' ? 'min-h-[120px]' : 'hidden'}>
+        <section className={tab === 'runner' ? 'shrink-0' : 'hidden'}>
           <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">结果</h2>
           {results.length === 0 ? (
             <div className="text-xs text-muted-foreground" data-testid="console-results-empty">尚无结果</div>
