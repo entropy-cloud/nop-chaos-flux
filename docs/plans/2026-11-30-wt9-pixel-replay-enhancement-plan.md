@@ -158,5 +158,7 @@ Exit Criteria:
 
 ## Deferred But Adjudicated
 
+- WT9 交付后重绑定注记（2026-11-30，WT5–WT8 先例）：交付 commit 5ccb6407f 已落（直提形态——`check` 诚实无 exit=0 行致 helper 拒，残红全 HEAD 既有归因在案；收据 digest-exempt 行已对齐交付后内容）；husky prettier 钩子格式化由钩子内自洽（本流收据与 HEAD 无残余差异项归属协调者核）。
+
 - 快照内行为重放（在快照上重演点击/输入）：Classification: out-of-scope improvement；Why Not Blocking Closure: 检视已满足回放诊断价值；行为重放属时间旅行调试器面（M2 preview 调试器轨）；Successor Required: yes（调试器轨时间旅行 UI 交付时重开）
 - 无采样全量 DOM 快照（每锚必拍）：Classification: optimization candidate（b 档为帧策略非快照密度——两者无覆盖关系，iteration 1 审查 M2 勘误；快照密度档位由 Phase 1 Decision 数据驱动，若默认采样被证不足可在该 Decision 内直接加档，非本 Deferred 面）；Why Not Blocking Closure: 采样密度由实测数据裁决（Phase 1 Decision ③）；Successor Required: no
