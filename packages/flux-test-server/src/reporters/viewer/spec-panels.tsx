@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
-import { Badge, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
+import { Badge, Button, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
-import type { ViewerAssertion, ViewerCommand, ViewerNetworkEntry, ViewerSemantic, ViewerSpec, ViewerStatus } from './types.js';
+import type { ViewerNetworkEntry, ViewerSemantic, ViewerSpec, ViewerStatus } from './types.js';
+import { AssertionRow, CommandTree, withLocatorSpans } from './command-tree-panel.js';
 import { TracePanel, WhyEvidenceList } from './trace-viewer.js';
 import { DomReplayPanel } from './dom-replay.js';
+
+// WT10 Phase 2: CommandTree/AssertionRow extracted to command-tree-panel.tsx
+// (pre-registered split — spec-panels was near the 500-line door). The
+// semantic card stays here as the single clone owner and is injected into
+// assertion rows via `semanticSlot`.
 
 export const STATUS_BADGE_VARIANT: Record<ViewerStatus, 'default' | 'destructive' | 'secondary' | 'outline'> = {
   passed: 'default',
@@ -67,61 +73,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-function CommandTreeNode({ node, depth, assertions }: { node: ViewerCommand; depth: number; assertions: ViewerAssertion[] }) {
-  const [open, setOpen] = useState(depth < 2);
-  const [detailOpen, setDetailOpen] = useState(false);
-  const bound = assertions.filter((assertion) => assertion.commandSeq === node.id);
-  const failedBound = bound.filter((assertion) => !assertion.passed);
-  return (
-    <Collapsible open={open} onOpenChange={setOpen} className="pl-3">
-      <div className="flex items-center gap-1.5 flex-wrap" data-testid="command-node" data-node-id={node.id} data-status={node.status ?? 'neutral'}>
-        <CollapsibleTrigger className="text-left text-xs font-mono hover:underline">
-          {node.children.length > 0 ? (open ? '▾' : '▸') : '·'} {node.kind}: {node.summary}
-          {node.durationMs !== undefined ? ` (${node.durationMs}ms)` : ''}
-        </CollapsibleTrigger>
-        {node.status === 'fail' ? <Badge variant="destructive" data-testid="command-status">fail</Badge> : null}
-        {node.status === 'pass' ? <Badge variant="secondary" data-testid="command-status">pass</Badge> : null}
-        {node.actionType !== undefined ? <Badge variant="outline">{node.actionType}</Badge> : null}
-        {node.nodeId !== undefined ? <Badge variant="outline">node {node.nodeId}</Badge> : null}
-        {node.path !== undefined ? <span className="text-xs text-muted-foreground font-mono">{node.path}</span> : null}
-        {bound.length > 0 ? (
-          <>
-            <Badge variant={failedBound.length > 0 ? 'destructive' : 'secondary'} data-testid="command-assertion-count">断言 {bound.length}</Badge>
-            <Button size="sm" variant="ghost" className="h-5 px-1 text-xs" onClick={() => setDetailOpen(!detailOpen)} data-testid="command-detail-toggle">
-              {detailOpen ? '收起' : '详情'}
-            </Button>
-          </>
-        ) : null}
-      </div>
-      <CollapsibleContent>
-        {detailOpen && bound.length > 0 ? (
-          <div className="mt-1 space-y-1" data-testid="command-detail">
-            {bound.map((assertion) => (
-              <AssertionRow
-                key={`${assertion.channel}-${assertion.assertion}-${assertion.passed}-${assertion.expected ?? ''}-${assertion.actual ?? ''}`}
-                assertion={assertion}
-              />
-            ))}
-          </div>
-        ) : null}
-        {node.children.map((child) => (
-          <CommandTreeNode key={child.id} node={child} depth={depth + 1} assertions={assertions} />
-        ))}
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
-
-export function CommandTree({ nodes, assertions = [] }: { nodes: ViewerCommand[]; assertions?: ViewerAssertion[] }) {
-  if (nodes.length === 0) return <p className="text-xs text-muted-foreground">无命令记录</p>;
-  return (
-    <div data-testid="command-tree">
-      {nodes.map((node) => (
-        <CommandTreeNode key={node.id} node={node} depth={0} assertions={assertions} />
-      ))}
-    </div>
-  );
-}
+export { AssertionRow, CommandTree };
 
 function ErrorDetail({ spec }: { spec: ViewerSpec }) {
   const message = spec.error?.message ?? spec.tests.find((t) => t.error)?.error?.message ?? '(无错误信息)';
@@ -136,21 +88,80 @@ function ErrorDetail({ spec }: { spec: ViewerSpec }) {
       ? rawStack.slice(rawStack.indexOf('\n') + 1)
       : rawStack;
   const frame = spec.codeFrame;
+  const errorFacts = extractErrorFacts(message);
   return (
     <div className="space-y-3" data-testid="error-detail">
       <div className="flex items-center gap-2">
         <CopyButton text={`${message}${stack ? `\n${stack}` : ''}`} label="复制错误" />
-        {frame ? <span className="text-xs text-muted-foreground">{frame.disclaimer}</span> : null}
+        {frame ? <span className="flux-type-meta text-muted-foreground">{frame.disclaimer}</span> : null}
       </div>
-      <pre className="whitespace-pre-wrap rounded bg-muted p-3 text-xs font-mono" data-testid="error-message">{message}</pre>
-      {stack ? <pre className="whitespace-pre-wrap rounded bg-muted p-3 text-xs font-mono" data-testid="error-stack">{stack}</pre> : null}
+      {/* Error anatomy follows the reference: the assertion line, then labelled
+          Expected / Received (and Timeout when present) rows with the value set in
+          mono and coloured by polarity. Previously the whole message was one 9.5px
+          run, so "what was expected" vs "what arrived" had to be parsed by eye. */}
+      <div className="rounded-lg border border-destructive/30 bg-destructive/5" data-testid="error-block">
+        <pre className="m-0 whitespace-pre-wrap p-3 flux-type-code font-medium" data-testid="error-message">
+          {withLocatorSpans(message).map((part) =>
+            part.locator ? (
+              <span key={`loc-${part.text}`} className="text-fail font-semibold" data-testid="error-message-locator">
+                {part.text}
+              </span>
+            ) : (
+              <React.Fragment key={part.text}>{part.text}</React.Fragment>
+            ),
+          )}
+        </pre>
+        {errorFacts.length > 0 ? (
+          <dl className="m-0 space-y-1 border-t border-destructive/20 px-3 py-2" data-testid="error-facts">
+            {errorFacts.map((fact) => (
+              <div key={fact.label} className="flex gap-2 text-xs" data-testid={`error-fact-${fact.label}`}>
+                <dt className="w-20 shrink-0 text-muted-foreground">{fact.label}</dt>
+                <dd className={cn('m-0 flex-1 whitespace-pre-wrap break-words font-mono', fact.tone)}>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
+      {stack ? <pre className="whitespace-pre-wrap rounded-lg border bg-muted/40 p-3 flux-type-code" data-testid="error-stack">{stack}</pre> : null}
       {frame ? (
-        <pre className="whitespace-pre rounded bg-muted p-3 text-xs font-mono" data-testid="code-frame">
-          {frame.source}
+        <pre className="whitespace-pre rounded-lg border bg-muted/40 p-3 flux-type-code m-0" data-testid="code-frame">
+          {frame.source.split('\n').map((line, index) => {
+            const lineNo = frame.startLine + index;
+            const current = lineNo === frame.errorLine;
+            return (
+              <div key={lineNo} data-testid="code-frame-line" data-current={current ? 'true' : undefined} className={cn('flex gap-2 rounded px-1', current ? 'bg-timeout/15 font-semibold' : undefined)}>
+                <span className={cn('w-8 shrink-0 text-right select-none', current ? 'text-timeout' : 'text-muted-foreground opacity-60')}>{current ? '>' : ' '} {lineNo}</span>
+                <span className="flex-1">{line}</span>
+              </div>
+            );
+          })}
         </pre>
       ) : null}
     </div>
   );
+}
+
+interface ErrorFact {
+  label: string;
+  value: string;
+  tone?: string;
+}
+
+/** Pull Expected/Received/Timeout out of a raw assertion message so the error
+ * block can present them as labelled rows instead of one run-on line. */
+function extractErrorFacts(message: string): ErrorFact[] {
+  const facts: ErrorFact[] = [];
+  const push = (label: string, value: string | undefined, tone?: string): void => {
+    const trimmed = value?.trim();
+    if (trimmed) facts.push({ label, value: trimmed, tone });
+  };
+  const expected = /expected[:\s]+"?([^"\n]*)"?/i.exec(message)?.[1];
+  const received = /received[:\s]+"?([^"\n]*)"?/i.exec(message)?.[1];
+  const timeout = /timeout[:\s]+(\d+\s*ms)/i.exec(message)?.[1];
+  push('Expected', expected, 'text-pass');
+  push('Received', received, 'text-fail');
+  push('Timeout', timeout);
+  return facts;
 }
 
 function ArtifactPanel({ spec }: { spec: ViewerSpec }) {
@@ -175,15 +186,50 @@ function ArtifactPanel({ spec }: { spec: ViewerSpec }) {
   );
 }
 
-function ConsolePanel({ spec }: { spec: ViewerSpec }) {
+export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
+  // WT10 call-log presentation: consecutive repeated lines dim to 60% with an
+  // «N ×» counter badge; error-level entries carry the failure hue. Pure
+  // function of the prerendered entries (hydration-safe).
+  const rows: Array<{ entry: (typeof spec.console)[number]; repeat: number; dimmed: boolean; lastOfRun: boolean }> = [];
+  for (const entry of spec.console) {
+    const prev = rows[rows.length - 1];
+    if (prev && prev.entry.text === entry.text && prev.entry.type === entry.type) {
+      const runLength = prev.repeat + 1;
+      for (const row of rows) {
+        if (row.entry.text === entry.text && row.entry.type === entry.type) {
+          row.repeat = runLength;
+          row.lastOfRun = false;
+        }
+      }
+      rows.push({ entry, repeat: runLength, dimmed: true, lastOfRun: true });
+    } else {
+      rows.push({ entry, repeat: 1, dimmed: false, lastOfRun: true });
+    }
+  }
   return (
     <div data-testid="console-panel">
       {spec.consoleTruncated ? <Badge variant="outline" className="mb-2">条目已截断（超出内联上限）</Badge> : null}
       {spec.console.length === 0 ? (
         <p className="text-xs text-muted-foreground">无 console 记录</p>
       ) : (
-        <ScrollArea className="max-h-72 rounded border">
-          <pre className="p-2 text-xs font-mono whitespace-pre-wrap">{spec.console.map((entry) => `[${entry.type}] ${entry.text}`).join('\n')}</pre>
+        <ScrollArea className="max-h-72 rounded-lg border">
+          <div className="space-y-0.5 p-2 font-mono flux-type-code">
+            {rows.map(({ entry, repeat, dimmed, lastOfRun }) => (
+              <div
+                key={`${entry.at}-${entry.text}`}
+                className={cn('flex items-center gap-2 pl-3', dimmed && 'flux-call-dim', entry.type === 'error' && 'text-fail')}
+                data-testid={dimmed ? 'call-log-dim' : entry.type === 'error' ? 'call-log-error' : 'call-log-line'}
+              >
+                <span className="opacity-60">[{entry.type}]</span>
+                <span className="whitespace-pre-wrap">{entry.text}</span>
+                {repeat > 1 && lastOfRun ? (
+                  <Badge variant="outline" className="h-4 px-1.5 text-[10px]" data-testid="call-log-repeat-count">
+                    {repeat} ×
+                  </Badge>
+                ) : null}
+              </div>
+            ))}
+          </div>
         </ScrollArea>
       )}
     </div>
@@ -254,25 +300,6 @@ function SemanticCard({ semantic, failed }: { semantic: ViewerSemantic; failed: 
   );
 }
 
-export function AssertionRow({ assertion }: { assertion: ViewerAssertion }) {
-  return (
-    <div className={cn('rounded border p-2 flux-panel-transition', assertion.passed ? '' : 'border-destructive')} data-testid="assertion-row" data-passed={String(assertion.passed)}>
-      <div className="flex items-center gap-2 flex-wrap text-xs">
-        <Badge variant={assertion.passed ? 'secondary' : 'destructive'}>{assertion.passed ? 'pass' : 'fail'}</Badge>
-        <Badge variant="outline">{assertion.channel}</Badge>
-        {assertion.commandSeq === undefined ? <Badge variant="outline" data-testid="spec-level-assertion">spec 级</Badge> : null}
-        {!assertion.semantic ? <Badge variant="outline" data-testid="non-render-tree-assertion">非渲染树断言</Badge> : null}
-        <span className="font-mono">{assertion.assertion}</span>
-        {assertion.durationMs !== undefined ? <span className="text-muted-foreground">{assertion.durationMs}ms</span> : null}
-        {assertion.expected !== undefined ? <span className="text-muted-foreground">expected: <span className="font-mono">{assertion.expected}</span></span> : null}
-        {assertion.actual !== undefined ? <span className="text-muted-foreground">actual: <span className="font-mono">{assertion.actual}</span></span> : null}
-        {assertion.message ? <span className="text-muted-foreground">{assertion.message}</span> : null}
-      </div>
-      {assertion.semantic ? <SemanticCard semantic={assertion.semantic} failed={!assertion.passed} /> : null}
-    </div>
-  );
-}
-
 function AssertionsPanel({ spec }: { spec: ViewerSpec }) {
   const total = spec.tests.reduce((acc, test) => acc + (test.assertions?.length ?? 0), 0);
   return (
@@ -284,7 +311,11 @@ function AssertionsPanel({ spec }: { spec: ViewerSpec }) {
           <div key={test.title} className="space-y-1">
             <p className={cn('text-sm', test.status === 'passed' ? 'text-muted-foreground' : 'font-medium')}>{test.title} ({test.durationMs}ms)</p>
             {(test.assertions ?? []).map((assertion) => (
-              <AssertionRow key={`${test.title}-${assertion.channel}-${assertion.assertion}-${assertion.passed}-${assertion.actual ?? ''}`} assertion={assertion} />
+              <AssertionRow
+                key={`${test.title}-${assertion.channel}-${assertion.assertion}-${assertion.passed}-${assertion.actual ?? ''}`}
+                assertion={assertion}
+                semanticSlot={assertion.semantic ? <SemanticCard semantic={assertion.semantic} failed={!assertion.passed} /> : null}
+              />
             ))}
           </div>
         ))
@@ -386,18 +417,36 @@ function NetworkPanel({ spec }: { spec: ViewerSpec }) {
   );
 }
 
+/** Short ordinary-language statement of what this spec's outcome means. */
+function specHeadline(spec: ViewerSpec): string {
+  if (spec.status === 'failed') {
+    const failed = spec.tests.flatMap((test) => test.assertions ?? []).filter((entry) => !entry.passed);
+    const first = failed[0];
+    if (first) return `${first.assertion} 未通过`;
+    return spec.error?.message ? spec.error.message.split('\n')[0]!.slice(0, 120) : '用例失败';
+  }
+  if (spec.status === 'timeout') return '用例超时未完成';
+  return '全部通过';
+}
+
 export function SpecDetail({ spec }: { spec: ViewerSpec }) {
   return (
-    <div className="rounded-lg border p-4 space-y-4 flux-fade-in" data-testid="spec-detail">
+    <div className="rounded-lg border bg-card p-4 space-y-3 flux-fade-in" data-testid="spec-detail">
       <div className="flex items-center gap-2 flex-wrap">
-        <Badge variant={STATUS_BADGE_VARIANT[spec.status]}>{statusLabel(spec.status)}</Badge>
-        <span className="font-mono text-sm">{spec.spec}</span>
-        <span className="text-xs text-muted-foreground">{spec.durationMs}ms</span>
+        <Badge variant={STATUS_BADGE_VARIANT[spec.status]} className="flux-status-badge" data-status={spec.status} data-testid="spec-status-badge">
+          {statusLabel(spec.status)}
+        </Badge>
+        {/* Reference anatomy: the ordinary-language failure statement is the
+            loudest text; the spec path demotes to a breadcrumb. Before this the
+            path was the largest string and the reader fixated on context first. */}
+        <span className="flux-detail-headline" data-testid="detail-headline">{specHeadline(spec)}</span>
+        <span className="flux-type-meta font-mono text-muted-foreground" data-testid="detail-breadcrumb">{spec.spec}</span>
+        <span className="flux-type-meta text-muted-foreground">{spec.durationMs}ms</span>
         {spec.tags.map((tag) => (
           <Badge key={tag} variant="outline">{tag}</Badge>
         ))}
         {spec.assertions ? (
-          <span className="text-xs text-muted-foreground">断言 {spec.assertions.passed} 通过 / {spec.assertions.failed} 失败</span>
+          <span className="flux-type-meta text-muted-foreground">断言 {spec.assertions.passed} 通过 / {spec.assertions.failed} 失败</span>
         ) : null}
         {spec.kernelAttach && (!spec.kernelAttach.attached || !spec.kernelAttach.gatewayConnected) ? (
           <Badge variant="outline" className="border-destructive text-destructive" data-testid="kernel-degraded">
@@ -410,15 +459,11 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
       </div>
       <Tabs defaultValue="error">
         <TabsList>
-          <TabsTrigger value="error">错误</TabsTrigger>
-          <TabsTrigger value="assertions">断言</TabsTrigger>
-          <TabsTrigger value="replay">回放</TabsTrigger>
-          <TabsTrigger value="console">Console</TabsTrigger>
-          <TabsTrigger value="network">Network</TabsTrigger>
-          <TabsTrigger value="screenshot">截图</TabsTrigger>
-          <TabsTrigger value="commands">命令树</TabsTrigger>
-          <TabsTrigger value="trace">Trace</TabsTrigger>
-          <TabsTrigger value="dom">DOM</TabsTrigger>
+          {(['error', 'assertions', 'replay', 'console', 'network', 'screenshot', 'commands', 'trace', 'dom'] as const).map((tab) => (
+            <TabsTrigger key={tab} value={tab} className="flux-tab-trigger">
+              {tab === 'error' ? '错误' : tab === 'assertions' ? '断言' : tab === 'replay' ? '回放' : tab === 'commands' ? '命令树' : tab}
+            </TabsTrigger>
+          ))}
         </TabsList>
         <TabsContent value="error"><ErrorDetail spec={spec} /></TabsContent>
         <TabsContent value="assertions"><AssertionsPanel spec={spec} /></TabsContent>
@@ -429,7 +474,7 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
         <TabsContent value="commands">
           {spec.tests.map((test) => (
             <div key={test.title} className="mb-3">
-              <p className={cn('text-sm', test.status === 'passed' ? 'text-muted-foreground' : 'font-medium')}>{test.title} ({test.durationMs}ms)</p>
+              <p className={cn('flux-type-body', test.status === 'passed' ? 'text-muted-foreground' : 'font-medium')}>{test.title} ({test.durationMs}ms)</p>
               <CommandTree nodes={test.commands ?? []} assertions={test.assertions ?? []} />
             </div>
           ))}

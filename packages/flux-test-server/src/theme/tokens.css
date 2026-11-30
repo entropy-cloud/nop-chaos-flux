@@ -135,6 +135,14 @@ body {
 }
 
 /* Spec row title weight (reference uses semibold for the test name line). */
+/* Detail headline: the failure statement outranks the spec path and the chrome. */
+.flux-detail-headline {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: hsl(var(--foreground));
+}
+
 .flux-stat-value {
   font-size: 20px;
   font-weight: 700;

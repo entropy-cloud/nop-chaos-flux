@@ -84,12 +84,14 @@ describe('viewer schema frame & degradation chain (WT4)', () => {
     expect(screen.queryByTestId('schema-frame')).toBeNull();
   });
 
-  it('labels semantic-less assertions as 非渲染树断言', () => {
+  it('does not render an internal null check as product UI on semantic-less assertions', () => {
     openDetail(specWith({
       spec: 'nonrender.flux-spec.ts',
       tests: [{ title: 'case', status: 'passed' as const, durationMs: 5, commands: [], assertions: [{ channel: 'expectWeb' as const, assertion: 'toBeVisible', passed: true }] }],
     }));
-    expect(screen.getByTestId('non-render-tree-assertion')).toBeDefined();
+    // A missing `semantic` field must stay invisible; only its PRESENCE earns a chip.
+    expect(screen.queryByTestId('non-render-tree-assertion')).toBeNull();
+    expect(screen.queryByTestId('render-tree-assertion')).toBeNull();
   });
 
   it('deduplicates the error message from the stack head (single message owner)', () => {
