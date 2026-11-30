@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
 import { DiagnosticsPage } from './history.js';
 import { RunErrorDetail } from './run-result.js';
+import { AlertTriangleIcon, EyeIcon, MoonIcon, PlayIcon, SunIcon } from '../reporters/viewer/icons.js';
 import { parseRunHash } from '../spec-replay.js';
 import { attachAssertion, createStepTree, insertEntries, StepTreeView, type StepTree } from './step-tree.js';
 import { ProbePanel } from './probe-panel.js';
@@ -191,16 +192,16 @@ export function ConsoleApp(): React.ReactElement {
     <div className="flex w-full bg-background text-foreground">
       <aside className="flex w-[300px] flex-col gap-3 border-r border-border p-4">
         <h1 className="m-0 text-base font-semibold">Flux Test Console</h1>
-        <div className="text-xs opacity-70">Launchpad · {specs.length} specs</div>
+        <div className="text-xs text-muted-foreground">Launchpad · {specs.length} specs</div>
         <ScrollArea className="max-h-[70vh]">
           {specs.length === 0 ? (
-            <div className="text-xs opacity-60" data-testid="console-specs-empty">空态：当前目录无 spec</div>
+            <div className="text-xs text-muted-foreground" data-testid="console-specs-empty">空态：当前目录无 spec</div>
           ) : (
             specs.map(({ spec }) => (
               <div key={spec} className="flex items-center justify-between border-b border-border px-1 py-1.5">
                 <span className="text-xs">{spec}</span>
                 <Button size="sm" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
-                  {runningSpec === spec ? 'Running' : 'Run'}
+                  {runningSpec === spec ? 'Running' : <><PlayIcon className="flux-icon" /> Run</>}
                 </Button>
               </div>
             ))
@@ -212,6 +213,7 @@ export function ConsoleApp(): React.ReactElement {
         <div className="flex items-center gap-2">
           {runningSpec ? <Badge data-testid="run-state">Runner · {runningSpec} in progress</Badge> : <Badge variant="secondary" data-testid="run-state">Runner · idle</Badge>}
           <Button size="sm" variant={watching ? 'default' : 'outline'} onClick={() => void toggleWatch()}>
+            <EyeIcon className="flux-icon" />
             {watching ? 'Watch: on' : 'Watch: off'}
           </Button>
           <Button
@@ -221,6 +223,7 @@ export function ConsoleApp(): React.ReactElement {
             aria-pressed={mode === 'dark'}
             onClick={() => setMode((prev) => (prev === 'dark' ? 'light' : 'dark'))}
           >
+            {mode === 'dark' ? <MoonIcon className="flux-icon" /> : <SunIcon className="flux-icon" />}
             主题：{mode === 'dark' ? '暗' : '亮'}
           </Button>
           <span className="flex-1" />
@@ -231,7 +234,7 @@ export function ConsoleApp(): React.ReactElement {
         <section className={tab === 'runner' ? 'min-h-[120px]' : 'hidden'}>
           <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">Results</h2>
           {results.length === 0 ? (
-            <div className="text-xs opacity-60" data-testid="console-results-empty">尚无结果</div>
+            <div className="text-xs text-muted-foreground" data-testid="console-results-empty">尚无结果</div>
           ) : (
             results.map((result) => (
               <div key={result.id} className="py-1 text-xs">
@@ -243,7 +246,7 @@ export function ConsoleApp(): React.ReactElement {
                   onClick={() => setExpandedId((prev) => (prev === result.id ? null : result.id))}
                 >
                   <Badge variant={result.status === 'passed' ? 'secondary' : 'destructive'}>{result.status}</Badge>{' '}
-                  {result.spec} ({result.durationMs}ms){result.error ? ' — ⚠' : ''}
+                  {result.spec} ({result.durationMs}ms){result.error ? <AlertTriangleIcon className="flux-icon text-fail" /> : ''}
                 </Button>
                 {expandedId === result.id ? (
                   <div
@@ -281,12 +284,12 @@ export function ConsoleApp(): React.ReactElement {
           <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">
             Command Log {dropped > 0 ? <span className="opacity-60">({dropped} dropped)</span> : null}
           </h2>
-          <div className="pb-1 text-[11px] opacity-55">
+          <div className="pb-1 text-xs text-muted-foreground">
             live 步骤树呈现内核语义步（nodeId / actionType / durationMs / path，可得即显）；现场追问由下方语义探针即时应答。
           </div>
           <ScrollArea className="max-h-[35vh]">
             <StepTreeView tree={tree} />
-            {tree.roots.length === 0 ? <div className="text-xs opacity-60" data-testid="console-commandlog-empty">运行 spec 后此处显示内核 Command Log 步骤树流</div> : null}
+            {tree.roots.length === 0 ? <div className="text-xs text-muted-foreground" data-testid="console-commandlog-empty">运行 spec 后此处显示内核 Command Log 步骤树流</div> : null}
           </ScrollArea>
           <div className="mt-2 border-t border-border pt-2">
             <ProbePanel send={sendCommand} />

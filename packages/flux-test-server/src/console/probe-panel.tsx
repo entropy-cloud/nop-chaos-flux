@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Badge, Button, Input, Label, NativeSelect, NativeSelectOption, ScrollArea } from '@nop-chaos/ui';
+import { CheckIcon, CircleXIcon, ClockIcon, FlaskIcon } from '../reporters/viewer/icons.js';
 
 /**
  * WT6 semantic probe panel (console side): sends `probe.*` request frames over
@@ -70,7 +71,10 @@ export function ProbePanel({ send }: { send: ProbeSend }): React.ReactElement {
         </Label>
         <Label className="flex items-center gap-1 text-xs">impact path <Input data-testid="probe-impact-path" value={impactPath} onChange={(event) => setImpactPath(event.target.value)} placeholder="如 user.name" className="h-7 w-52 px-1 py-0.5" /></Label>
         <div className="flex gap-1.5">
-          <Button size="sm" data-testid="probe-why" onClick={() => dispatch('probe.why', { cid: numericCid })}>why</Button>
+          <Button size="sm" data-testid="probe-why" onClick={() => dispatch('probe.why', { cid: numericCid })}>
+            <FlaskIcon className="flux-icon" />
+            why
+          </Button>
           <Button size="sm" variant="outline" data-testid="probe-expect" onClick={() => dispatch('probe.expect', { cid: numericCid, kind: 'why', expected: 'visible' })}>expect why=visible</Button>
           <Button size="sm" variant="outline" disabled={!expression} data-testid="probe-explain-value" onClick={() => dispatch('probe.explainValue', { cid: numericCid, expression })}>explainValue</Button>
           <Button size="sm" variant="outline" data-testid="probe-explain-meta" onClick={() => dispatch('probe.explainMeta', { cid: numericCid, field })}>explainMeta</Button>
@@ -79,20 +83,27 @@ export function ProbePanel({ send }: { send: ProbeSend }): React.ReactElement {
         </div>
       </div>
       {cards.length === 0 ? (
-        <div className="text-[11px] opacity-55">发探针后此处即时渲染应答卡；探针为交互面，不进 results.json。无内核页（__NOP_DEBUGGER_API__ 缺席）将如实回错误。</div>
+        <div className="text-xs text-muted-foreground">发探针后此处即时渲染应答卡；探针为交互面，不进 results.json。无内核页（__NOP_DEBUGGER_API__ 缺席）将如实回错误。</div>
       ) : (
         <ScrollArea className="max-h-[30vh]">
           <div className="flex flex-col gap-1.5">
             {cards.map((card) => (
-              <div key={card.id} data-testid="probe-card" data-probe-method={card.method} className="rounded border border-border p-1.5 text-[11px]">
+              <div key={card.id} data-testid="probe-card" data-probe-method={card.method} className="rounded border border-border bg-muted/30 p-2 text-xs">
                 <div className="flex items-center gap-1.5">
-                  <Badge variant={card.state === 'error' ? 'destructive' : card.state === 'pending' ? 'secondary' : 'default'}>{card.state}</Badge>
+                  {card.state === 'ok' ? (
+                    <CheckIcon className="flux-icon text-pass" data-testid="probe-state-icon" />
+                  ) : card.state === 'error' ? (
+                    <CircleXIcon className="flux-icon text-fail" data-testid="probe-state-icon" />
+                  ) : (
+                    <ClockIcon className="flux-icon text-muted-foreground animate-pulse" data-testid="probe-state-icon" />
+                  )}
                   <span className="font-mono">{card.method}</span>
+                  <Badge variant={card.state === 'error' ? 'destructive' : card.state === 'pending' ? 'secondary' : 'default'}>{card.state}</Badge>
                 </div>
                 {card.method === 'probe.reactions' && card.state === 'ok' ? (
                   <ReactionsTable payload={card.body} />
                 ) : (
-                  <pre className="m-0 mt-1 whitespace-pre-wrap font-mono opacity-85">{card.body}</pre>
+                  <pre className="flux-type-code m-0 mt-1 whitespace-pre-wrap">{card.body}</pre>
                 )}
               </div>
             ))}

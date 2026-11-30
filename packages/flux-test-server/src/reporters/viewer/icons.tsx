@@ -64,3 +64,5 @@ export const InfoIcon = mk('info', ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
 export const CircleCheckIcon = mk('circle-check', ['M22 11.08V12a10 10 0 1 1-5.93-9.14', 'M22 4 12 14.01l-3-3']);
 export const CircleXIcon = mk('circle-x', ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M15 9l-6 6', 'M9 9l6 6']);
 export const HourglassIcon = mk('hourglass', ['M5 22h14', 'M5 2h14', 'M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22', 'M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2']);
+export const PlayIcon = mk('play', ['M6 4l14 8-14 8V4Z']);
+export const EyeIcon = mk('eye', ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z']);
