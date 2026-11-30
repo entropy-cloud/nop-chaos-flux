@@ -19,6 +19,8 @@
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-border: hsl(var(--border));
+  --color-border-subtle: hsl(var(--border-subtle));
+  --color-surface-page: hsl(var(--surface-page));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-primary: hsl(var(--primary));
@@ -46,19 +48,77 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Page surfaces: the document itself must carry the theme ground, otherwise
- * every card floats on an unstyled (transparent) page and the layout reads
- * as scattered divs rather than as a report surface. */
+/* WT10 rev2: report surface system (measured against the Playwright reference).
+ * The single largest reason the viewer read as "scattered divs" was that the
+ * page ground and the card ground were the SAME white — every card was held
+ * together only by a 1px border. The reference puts white cards on a tinted
+ * page ground, which is what creates card separation without heavier rules. */
 html,
 body {
-  background-color: hsl(var(--background));
+  background-color: hsl(var(--surface-page));
   color: hsl(var(--foreground));
 }
 
+.flux-report-card {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border-subtle));
+  border-radius: var(--radius-lg);
+}
+
+/* Stat card: neutral shell + 3px semantic left accent (reference does not ring
+ * every stat card in its status colour — colouring four full borders at once
+ * reads as noise rather than emphasis). */
+.flux-stat-card {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border-subtle));
+  border-radius: var(--radius-md);
+  border-left-width: 3px;
+  padding: 12px 14px;
+}
+.flux-stat-card[data-tone='pass'] {
+  border-left-color: hsl(var(--status-pass));
+}
+.flux-stat-card[data-tone='fail'] {
+  border-left-color: hsl(var(--status-fail));
+}
+.flux-stat-card[data-tone='timeout'] {
+  border-left-color: hsl(var(--status-timeout));
+}
+.flux-stat-card[data-tone='neutral'] {
+  border-left-color: hsl(var(--border));
+}
+
+/* Spec row title weight (reference uses semibold for the test name line). */
+.flux-spec-row-title {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* Two-line spec row (reference anatomy): title line + meta line, 56px row.
+ * A single cramped 22px line was the second-largest perceived-quality gap. */
+.flux-spec-row > td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  vertical-align: middle;
+}
+.flux-spec-row-meta {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Page surfaces: the document itself must carry the theme ground, otherwise
+ * every card floats on an unstyled (transparent) page and the layout reads
+ * as scattered divs rather than as a report surface. */
 :root {
   color-scheme: light;
   --radius: 0.5rem;
   --background: 0 0% 100%;
+  /* report surface tokens (light) */
+  --surface-page: 220 20% 97%;
+  --border-subtle: 220 16% 90%;
   --foreground: 222 84% 5%;
   --card: 0 0% 100%;
   --card-foreground: 222 84% 5%;
@@ -109,6 +169,9 @@ body {
   --background: 220 12% 5%;
   --foreground: 210 6% 91%;
   --card: 220 10% 8%;
+  /* report surface tokens (dark) */
+  --surface-page: 220 12% 3.5%;
+  --border-subtle: 220 10% 16%;
   --card-foreground: 210 6% 91%;
   --popover: 220 10% 8%;
   --popover-foreground: 210 6% 91%;
@@ -242,9 +305,10 @@ body {
 .flux-status-edge {
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 0;
+  top: 14px;
+  bottom: 14px;
   width: 3px;
+  border-radius: 2px;
 }
 .flux-status-edge[data-status='passed'] {
   background-color: hsl(var(--status-pass));

@@ -35,6 +35,10 @@ export function ViewerLoading({ note }: { note?: string }) {
   );
 }
 
+function formatDuration(ms: number): string {
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`;
+}
+
 export function ReportViewerApp({ report }: { report: ViewerReport }) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);
   const [selected, setSelected] = useState<string | null>(null);
@@ -163,22 +167,18 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
           未归属异常 {report.unattributedExceptions!.length} 条：{report.unattributedExceptions!.map((e) => e.message ?? e.stackDigest ?? 'unknown').join(' · ')}
         </div>
       ) : null}
-      <Table data-testid="spec-table">
+      <Table className="flux-report-card table-fixed overflow-hidden" data-testid="spec-table">
         <TableHeader>
           <TableRow>
-            <TableHead>spec</TableHead>
-            <TableHead>状态</TableHead>
-            <TableHead>时长</TableHead>
-            <TableHead>用例数</TableHead>
-            <TableHead>断言</TableHead>
-            <TableHead>tag</TableHead>
+            <TableHead className="w-[88%]">spec</TableHead>
+            <TableHead className="w-[12%] text-right">时长</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {visible.map((spec) => (
             <TableRow
               key={spec.spec}
-              className="relative cursor-pointer flux-row-hover flux-panel-transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              className="flux-spec-row relative cursor-pointer flux-row-hover flux-panel-transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
               data-testid="spec-row"
               data-spec={spec.spec}
               data-selected={spec.spec === selected ? 'true' : undefined}
@@ -193,31 +193,27 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
                 }
               }}
             >
-              <TableCell className="relative pl-3 font-mono text-xs">
+              <TableCell className="relative pl-4">
                 <span aria-hidden className="flux-status-edge" data-status={spec.status} data-testid="spec-status-edge" />
-                {spec.spec}
-              </TableCell>
-              <TableCell>
-                <Badge variant={STATUS_BADGE_VARIANT[spec.status]} className="flux-status-badge" data-status={spec.status} data-testid="spec-status-badge">
-                  {statusLabel(spec.status)}
-                </Badge>
-              </TableCell>
-              <TableCell className="font-mono text-xs tabular-nums">{spec.durationMs}ms</TableCell>
-              <TableCell className="text-xs">{spec.tests.length}</TableCell>
-              <TableCell className="text-xs">
-                {spec.assertions ? (
-                  <Badge variant={spec.assertions.failed > 0 ? 'destructive' : 'secondary'}>{spec.assertions.passed}/{spec.assertions.passed + spec.assertions.failed}</Badge>
-                ) : (
-                  '-'
-                )}
-              </TableCell>
-              <TableCell className="text-xs">
-                {spec.tags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="mr-1" data-testid="spec-tag-badge">
-                    {tag}
+                <div className="flux-spec-row-title font-mono">{spec.spec}</div>
+                <div className="flux-spec-row-meta" data-testid="spec-row-meta">
+                  <Badge variant={STATUS_BADGE_VARIANT[spec.status]} className="flux-status-badge mr-2" data-status={spec.status} data-testid="spec-status-badge">
+                    {statusLabel(spec.status)}
                   </Badge>
-                ))}
+                  <span className="mr-2">{spec.tests.length} {spec.tests.length === 1 ? 'case' : 'cases'}</span>
+                  {spec.assertions ? (
+                    <span className={spec.assertions.failed > 0 ? 'mr-2 text-fail' : 'mr-2'}>
+                      {spec.assertions.passed}/{spec.assertions.passed + spec.assertions.failed} assertions
+                    </span>
+                  ) : null}
+                  {spec.tags.map((tag) => (
+                    <Badge key={tag} variant="outline" className="mr-1 h-4 px-1 text-[10px]" data-testid="spec-tag-badge">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
               </TableCell>
+              <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums">{spec.durationMs}ms</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -230,7 +226,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
   const passRate = report.total > 0 ? Math.round((report.passed / report.total) * 100) : 0;
   return (
     <div className="mx-auto max-w-[1080px] p-4 space-y-6" data-testid="report-viewer">
-      <section className="rounded-lg border bg-card p-4 space-y-3" data-testid="summary-card">
+      <section className="flux-report-card p-5 space-y-4" data-testid="summary-card">
         <header className="flex flex-wrap items-center gap-2" data-testid="summary-header">
           <h1 className="flux-type-page-title m-0" data-testid="page-title">Flux Test Report</h1>
           {report.runId ? <span className="font-mono text-xs text-muted-foreground">{report.runId}</span> : null}
@@ -246,26 +242,33 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
           </Button>
         </header>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="stat-grid">
-          <div className={cn('rounded-lg border p-3', report.exitCode === 0 ? '' : 'border-destructive/40')} data-testid="stat-card-exit">
+          <div className="flux-stat-card" data-tone={report.exitCode === 0 ? 'neutral' : 'fail'} data-testid="stat-card-exit">
             <p className="m-0 flux-type-meta text-muted-foreground">exit</p>
             <p className="m-0 flux-type-section"><Badge variant={report.exitCode === 0 ? 'default' : 'destructive'} data-testid="exit-code">exit {report.exitCode}</Badge></p>
           </div>
-          <div className="rounded-lg border p-3 text-pass" data-testid="stat-card-passed">
+          <div className="flux-stat-card" data-tone="pass" data-testid="stat-card-passed">
             <p className="m-0 flux-type-meta text-muted-foreground">passed</p>
             <p className="m-0 flux-type-section">{report.passed}</p>
             <p className="m-0 flux-type-meta text-muted-foreground">通过率 {passRate}%</p>
           </div>
-          <div className={cn('rounded-lg border p-3', report.failed > 0 ? 'border-destructive/40' : '')} data-testid="stat-card-failed">
+          <div className="flux-stat-card" data-tone={report.failed > 0 ? 'fail' : 'neutral'} data-testid="stat-card-failed">
             <p className="m-0 flux-type-meta text-muted-foreground">failed</p>
             <p className={cn('m-0 flux-type-section', report.failed > 0 ? 'text-fail font-semibold' : '')}>{report.failed}</p>
             <p className="m-0 flux-type-meta text-muted-foreground">{report.total} total</p>
           </div>
-          <div className="rounded-lg border p-3" data-testid="stat-card-duration">
+          <div className="flux-stat-card" data-tone="neutral" data-testid="stat-card-duration">
             <p className="m-0 flux-type-meta text-muted-foreground">duration</p>
             <p className="m-0 flux-type-section font-mono tabular-nums">{report.durationMs}ms</p>
           </div>
         </div>
-        <span className="flux-type-meta text-muted-foreground" data-testid="summary-counts">{report.passed} passed / {report.failed} failed / {report.total} total</span>
+        <div className="flex flex-wrap items-center justify-between gap-2" data-testid="summary-meta">
+          <span className="flux-type-meta text-muted-foreground" data-testid="summary-counts">
+            {report.passed} passed / {report.failed} failed / {report.total} total
+          </span>
+          <span className="flux-type-meta font-mono text-muted-foreground tabular-nums" data-testid="summary-timing">
+            total {formatDuration(report.durationMs)}
+          </span>
+        </div>
       </section>
       {hasHistoryTab ? (
         <Tabs defaultValue="specs" data-testid="report-tabs">
@@ -274,7 +277,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
             <TabsTrigger value="history" className="flux-tab-trigger" data-testid="tab-history">历史 ({report.history!.trend!.runsAnalyzed})</TabsTrigger>
           </TabsList>
           <TabsContent value="specs" className="space-y-4">
-            <section className="rounded-lg border bg-card p-4 space-y-3" data-testid="list-card">
+            <section className="flux-report-card p-5 space-y-3" data-testid="list-card">
               <h2 className="flux-type-section m-0" data-testid="list-section-title">用例列表</h2>
               {specsView}
             </section>
@@ -282,7 +285,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
           <TabsContent value="history"><HistoryPanel history={report.history!} /></TabsContent>
         </Tabs>
       ) : (
-        <section className="rounded-lg border bg-card p-4 space-y-3" data-testid="list-card">
+        <section className="flux-report-card p-5 space-y-3" data-testid="list-card">
           <h2 className="flux-type-section m-0" data-testid="list-section-title">用例列表</h2>
           {specsView}
         </section>
