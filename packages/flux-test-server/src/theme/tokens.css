@@ -666,3 +666,101 @@ svg.flux-icon[class*='size-'] {
 :where(.flux-console-surface) ::after {
   border-color: hsl(var(--border-subtle));
 }
+
+/* Scrollbar visual contract (console + report surfaces): native scrollbars
+ * (report document, horizontal table containers, forensics <pre> blocks,
+ * anchor picker) match ui ScrollArea's 8px pill thumb (10px track + 1px
+ * transparent inset), subtle color tier (muted-foreground 25% -> 45% hover ->
+ * 60% active), transparent track, and >=32px min thumb length. Zero
+ * specificity (:where) and explicit :not([data-slot='scroll-area-viewport'])
+ * keep Base UI's `.base-ui-disable-scrollbar` rule authoritative inside
+ * ScrollArea viewports. */
+:where(
+  html,
+  body,
+  .flux-console-surface,
+  .flux-report-surface,
+  .flux-console-surface :not([data-slot='scroll-area-viewport']),
+  .flux-report-surface :not([data-slot='scroll-area-viewport'])
+)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:where(
+  html,
+  body,
+  .flux-console-surface,
+  .flux-report-surface,
+  .flux-console-surface :not([data-slot='scroll-area-viewport']),
+  .flux-report-surface :not([data-slot='scroll-area-viewport'])
+)::-webkit-scrollbar-track,
+:where(
+  html,
+  body,
+  .flux-console-surface,
+  .flux-report-surface,
+  .flux-console-surface :not([data-slot='scroll-area-viewport']),
+  .flux-report-surface :not([data-slot='scroll-area-viewport'])
+)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+:where(
+  html,
+  body,
+  .flux-console-surface,
+  .flux-report-surface,
+  .flux-console-surface :not([data-slot='scroll-area-viewport']),
+  .flux-report-surface :not([data-slot='scroll-area-viewport'])
+)::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--muted-foreground) / 0.25);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+  min-height: 32px;
+  min-width: 32px;
+}
+
+:where(
+    html,
+    body,
+    .flux-console-surface,
+    .flux-report-surface,
+    .flux-console-surface :not([data-slot='scroll-area-viewport']),
+    .flux-report-surface :not([data-slot='scroll-area-viewport'])
+  )::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--muted-foreground) / 0.45);
+}
+
+:where(
+    html,
+    body,
+    .flux-console-surface,
+    .flux-report-surface,
+    .flux-console-surface :not([data-slot='scroll-area-viewport']),
+    .flux-report-surface :not([data-slot='scroll-area-viewport'])
+  )::-webkit-scrollbar-thumb:active {
+  background-color: hsl(var(--muted-foreground) / 0.6);
+}
+
+/* Firefox fallback only: Chrome 121+ suppresses ::-webkit-scrollbar whenever
+ * scrollbar-width/scrollbar-color is non-auto, so guard with @supports. */
+@supports not selector(::-webkit-scrollbar) {
+  :where(
+    html,
+    body,
+    .flux-console-surface,
+    .flux-report-surface,
+    .flux-console-surface :not([data-slot='scroll-area-viewport']),
+    .flux-report-surface :not([data-slot='scroll-area-viewport'])
+  ) {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.25) transparent;
+  }
+}
+
+/* Contain scroll chaining on ui Table's built-in horizontal wrapper too. */
+:where(.flux-console-surface, .flux-report-surface) [data-slot='table-container'] {
+  overscroll-behavior-x: contain;
+}

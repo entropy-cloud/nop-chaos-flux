@@ -285,8 +285,8 @@ export function ConsoleApp(): React.ReactElement {
   };
 
   return (
-    <div className="flux-console-surface flex w-full bg-background text-foreground">
-      <aside className="flux-console-aside flex w-[300px] shrink-0 flex-col gap-3 border-r border-border p-4">
+    <div className="flux-console-surface flex h-screen w-full overflow-hidden bg-background text-foreground">
+      <aside className="flux-console-aside flex min-h-0 w-[300px] shrink-0 flex-col gap-3 border-r border-border p-4">
         <h1 className="m-0 text-base font-semibold">Flux Test Console</h1>
         <div className="text-xs text-muted-foreground" data-testid="specs-count">
           Launchpad · {visibleSpecs.length}
@@ -346,65 +346,67 @@ export function ConsoleApp(): React.ReactElement {
             )}
           </Button>
         </div>
-        <ScrollArea className="max-h-[70vh]" data-testid="spec-list-scroll">
+        <ScrollArea className="min-h-0 flex-1" data-testid="spec-list-scroll">
           {specs.length === 0 ? (
             <div className="text-xs text-muted-foreground" data-testid="console-specs-empty">空态：当前目录无 spec</div>
           ) : visibleSpecs.length === 0 ? (
             <div className="text-xs text-muted-foreground" data-testid="spec-no-match">无匹配 spec（当前搜索条件下没有用例）</div>
           ) : (
-            specGroups.map((group) => (
-              <div key={group.prefix}>
-                {specGrouped && group.prefix ? (
-                  <div className="sticky top-0 z-[1] bg-background px-1 py-1 text-[11px] font-medium text-muted-foreground" data-testid="spec-group-header">
-                    {group.prefix} · {group.items.length}
-                  </div>
-                ) : null}
-                {group.items.map(({ spec }) => {
-                  const badge = lastRunBadge(lastRuns.get(spec));
-                  return (
-                    <div
-                      key={spec}
-                      className={specDensity === 'compact' ? 'flex items-center justify-between gap-1 border-b border-border-subtle px-1 py-0.5' : 'flex items-center justify-between gap-1 border-b border-border-subtle px-1 py-1.5'}
-                      data-testid="spec-row"
-                      data-density={specDensity}
-                    >
-                      <span className="min-w-0 truncate text-xs" title={spec}>{specLabel(spec, specGrouped)}</span>
-                      <span
-                        className="shrink-0"
-                        data-testid="spec-last-run"
-                        title={lastRuns.get(spec) ? `上次运行 ${spec}: ${badge.label}（${lastRuns.get(spec)!.runId}）` : '尚无历史运行记录'}
-                      >
-                        <Badge
-                          variant={badge.tier === 'fail' ? 'destructive' : badge.tier === 'none' ? 'outline' : 'secondary'}
-                          className={specDensity === 'compact' ? 'flux-last-run-badge px-1.5 py-0 text-[10px]' : 'flux-last-run-badge'}
-                          data-status={badge.tier}
-                        >
-                          {badge.label}
-                        </Badge>
-                      </span>
-                      <Button size="sm" className="shrink-0" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
-                        {runningSpec === spec ? <><Spinner className="size-3" aria-label="运行中" /> Running</> : <><PlayIcon className="flux-icon" /> Run</>}
-                      </Button>
+            <div className="pr-3">
+              {specGroups.map((group) => (
+                <div key={group.prefix}>
+                  {specGrouped && group.prefix ? (
+                    <div className="sticky top-0 z-[1] bg-background px-1 py-1 text-[11px] font-medium text-muted-foreground" data-testid="spec-group-header">
+                      {group.prefix} · {group.items.length}
                     </div>
-                  );
-                })}
-              </div>
-            ))
+                  ) : null}
+                  {group.items.map(({ spec }) => {
+                    const badge = lastRunBadge(lastRuns.get(spec));
+                    return (
+                      <div
+                        key={spec}
+                        className={specDensity === 'compact' ? 'flex items-center justify-between gap-1 border-b border-border-subtle px-1 py-0.5' : 'flex items-center justify-between gap-1 border-b border-border-subtle px-1 py-1.5'}
+                        data-testid="spec-row"
+                        data-density={specDensity}
+                      >
+                        <span className="min-w-0 truncate text-xs" title={spec}>{specLabel(spec, specGrouped)}</span>
+                        <span
+                          className="shrink-0"
+                          data-testid="spec-last-run"
+                          title={lastRuns.get(spec) ? `上次运行 ${spec}: ${badge.label}（${lastRuns.get(spec)!.runId}）` : '尚无历史运行记录'}
+                        >
+                          <Badge
+                            variant={badge.tier === 'fail' ? 'destructive' : badge.tier === 'none' ? 'outline' : 'secondary'}
+                            className={specDensity === 'compact' ? 'flux-last-run-badge px-1.5 py-0 text-[10px]' : 'flux-last-run-badge'}
+                            data-status={badge.tier}
+                          >
+                            {badge.label}
+                          </Badge>
+                        </span>
+                        <Button size="sm" className="shrink-0" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
+                          {runningSpec === spec ? <><Spinner className="size-3" aria-label="运行中" /> Running</> : <><PlayIcon className="flux-icon" /> Run</>}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           )}
         </ScrollArea>
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-3 overflow-x-hidden p-4">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-4">
         {error ? (
           <div
             role="alert"
             data-testid="console-error"
-            className="flex items-start justify-between gap-2 whitespace-pre-wrap break-words rounded border border-destructive/40 bg-destructive/5 px-2 py-1.5 text-xs text-destructive"
+            className="flex shrink-0 items-start justify-between gap-2 whitespace-pre-wrap break-words rounded border border-destructive/40 bg-destructive/5 px-2 py-1.5 text-xs text-destructive"
           >
             <span>{error}</span>
             <Button size="sm" variant="ghost" className="shrink-0 p-0" aria-label="关闭错误提示" onClick={() => setError(null)}>×</Button>
           </div>
         ) : null}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {runningSpec ? <Badge data-testid="run-state"><Spinner className="size-3" aria-label="运行中" /> 运行器 · {runningSpec} 运行中</Badge> : <Badge variant="secondary" data-testid="run-state">运行器 · 空闲</Badge>}
           <Button size="sm" variant={watching ? 'default' : 'outline'} onClick={() => void toggleWatch()}>
             <EyeIcon className="flux-icon" />
@@ -425,78 +427,84 @@ export function ConsoleApp(): React.ReactElement {
           <Button size="sm" className="flux-chip" data-tier={tab === 'diagnostics' ? 'active' : 'inactive'} variant={tab === 'diagnostics' ? 'default' : 'ghost'} onClick={() => setTab('diagnostics')}>诊断</Button>
         </div>
         {tab === 'diagnostics' ? <DiagnosticsPage initialRunId={diagnosticRunId} /> : null}
-        {tab === 'runner' ? <RunTimeline tree={tree} running={runningSpec !== null} /> : null}
-        <section className={tab === 'runner' ? 'shrink-0' : 'hidden'}>
-          <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">结果</h2>
-          {results.length === 0 ? (
-            <div className="text-xs text-muted-foreground" data-testid="console-results-empty">尚无结果</div>
-          ) : (
-            results.map((result) => (
-              <div key={result.id} className="py-1 text-xs">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="justify-start p-0"
-                  aria-expanded={expandedId === result.id}
-                  onClick={() => setExpandedId((prev) => (prev === result.id ? null : result.id))}
-                >
-                  <Badge variant={result.status === 'passed' ? 'secondary' : 'destructive'}>{result.status}</Badge>{' '}
-                  {result.spec} ({result.durationMs}ms){result.error ? <AlertTriangleIcon className="flux-icon text-fail" /> : ''}
-                </Button>
-                {expandedId === result.id ? (
-                  <div
-                    className="my-1 ml-3 rounded border border-border p-2 flux-fade-in"
-                    data-testid="console-result-detail"
-                    role="group"
-                    aria-label="run 结果详情（Escape 返回列表）"
-                    tabIndex={0}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') setExpandedId(null);
-                    }}
-                  >
-                    <RunErrorDetail
-                      error={result.error}
-                      spec={result.spec}
-                      stack={resolveRecordStack(runDetails, result)}
-                    />
-                    {result.assertions ? (
-                      <div className="mt-1 opacity-80">
-                        断言：{result.assertions.passed} pass / {result.assertions.failed} fail
-                        {result.tests?.length ? ` · ${result.tests.length} 用例` : ''}
+        <ScrollArea className={tab === 'runner' ? 'min-h-0 flex-1' : 'hidden'} data-testid="runner-main-scroll">
+          <div className="flex flex-col gap-3 pr-3">
+            {tab === 'runner' ? <RunTimeline tree={tree} running={runningSpec !== null} /> : null}
+            <section className="shrink-0">
+              <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">结果</h2>
+              {results.length === 0 ? (
+                <div className="text-xs text-muted-foreground" data-testid="console-results-empty">尚无结果</div>
+              ) : (
+                results.map((result) => (
+                  <div key={result.id} className="py-1 text-xs">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start p-0"
+                      aria-expanded={expandedId === result.id}
+                      onClick={() => setExpandedId((prev) => (prev === result.id ? null : result.id))}
+                    >
+                      <Badge variant={result.status === 'passed' ? 'secondary' : 'destructive'}>{result.status}</Badge>{' '}
+                      {result.spec} ({result.durationMs}ms){result.error ? <AlertTriangleIcon className="flux-icon text-fail" /> : ''}
+                    </Button>
+                    {expandedId === result.id ? (
+                      <div
+                        className="my-1 ml-3 rounded border border-border p-2 flux-fade-in"
+                        data-testid="console-result-detail"
+                        role="group"
+                        aria-label="run 结果详情（Escape 返回列表）"
+                        tabIndex={0}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Escape') setExpandedId(null);
+                        }}
+                      >
+                        <RunErrorDetail
+                          error={result.error}
+                          spec={result.spec}
+                          stack={resolveRecordStack(runDetails, result)}
+                        />
+                        {result.assertions ? (
+                          <div className="mt-1 opacity-80">
+                            断言：{result.assertions.passed} pass / {result.assertions.failed} fail
+                            {result.tests?.length ? ` · ${result.tests.length} 用例` : ''}
+                          </div>
+                        ) : null}
+                        <div className="mt-1.5 opacity-70">
+                          Command Log 尾部（≤20 条）:
+                          {result.logTail && result.logTail.length > 0 ? result.logTail.map((entry) => (
+                            <div key={entry.seq} className="font-mono text-[11px]">
+                              [{entry.kind}] {entry.summary}
+                            </div>
+                          )) : <div>（无内核事件）</div>}
+                        </div>
                       </div>
                     ) : null}
-                    <div className="mt-1.5 opacity-70">
-                      Command Log 尾部（≤20 条）:
-                      {result.logTail && result.logTail.length > 0 ? result.logTail.map((entry) => (
-                        <div key={entry.seq} className="font-mono text-[11px]">
-                          [{entry.kind}] {entry.summary}
-                        </div>
-                      )) : <div>（无内核事件）</div>}
-                    </div>
                   </div>
-                ) : null}
+                ))
+              )}
+            </section>
+            <section className="flex-1">
+              <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">
+                命令日志 {dropped > 0 ? <span className="opacity-60">（丢弃 {dropped} 条）</span> : null}
+              </h2>
+              <div className="pb-1 text-xs text-muted-foreground">
+                live 步骤树呈现内核语义步（nodeId / actionType / durationMs / path，可得即显）；现场追问由下方语义探针即时应答。
               </div>
-            ))
-          )}
-        </section>
-        <section className={tab === 'runner' ? 'flex-1' : 'hidden flex-1'}>
-          <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">
-            命令日志 {dropped > 0 ? <span className="opacity-60">（丢弃 {dropped} 条）</span> : null}
-          </h2>
-          <div className="pb-1 text-xs text-muted-foreground">
-            live 步骤树呈现内核语义步（nodeId / actionType / durationMs / path，可得即显）；现场追问由下方语义探针即时应答。
+              {tree.roots.length === 0 ? (
+                <div className="rounded border border-dashed border-border px-2 py-3 text-xs text-muted-foreground" data-testid="console-commandlog-empty">运行 spec 后此处显示内核 Command Log 步骤树流</div>
+              ) : (
+                <ScrollArea className="max-h-[35vh]" data-testid="command-log-scroll">
+                  <div className="pr-3">
+                    <StepTreeView tree={tree} />
+                  </div>
+                </ScrollArea>
+              )}
+              <div className="mt-2 border-t border-border pt-2">
+                <ProbePanel send={sendCommand} />
+              </div>
+            </section>
           </div>
-          {tree.roots.length === 0 ? (
-            <div className="rounded border border-dashed border-border px-2 py-3 text-xs text-muted-foreground" data-testid="console-commandlog-empty">运行 spec 后此处显示内核 Command Log 步骤树流</div>
-          ) : (
-            <ScrollArea className="max-h-[35vh]">
-              <StepTreeView tree={tree} />
-            </ScrollArea>
-          )}
-          <div className="mt-2 border-t border-border pt-2">
-            <ProbePanel send={sendCommand} />
-          </div>
-        </section>
+        </ScrollArea>
       </main>
     </div>
   );

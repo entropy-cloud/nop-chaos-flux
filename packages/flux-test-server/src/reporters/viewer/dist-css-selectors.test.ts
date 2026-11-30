@@ -24,6 +24,17 @@ const REQUIRED_SELECTOR_FAMILIES: ReadonlyArray<{ css: string; selector: string;
   { css: 'report-viewer.css', selector: 'bg-muted\\/40', why: 'error-block surface tint' },
   { css: 'report-viewer.css', selector: 'bg-muted\\/50', why: 'row hover' },
   { css: 'console.css', selector: 'bg-muted\\/50', why: 'console row hover' },
+  { css: 'console.css', selector: 'bg-muted-foreground\\/25', why: 'scrollbar subtle thumb tier (console)' },
+  { css: 'console.css', selector: 'hover\\:bg-muted-foreground\\/45', why: 'scrollbar thumb hover deepen (console)' },
+  { css: 'console.css', selector: 'data-\\[hovering\\]\\:opacity-100', why: 'scrollbar hover reveal (console)' },
+  { css: 'console.css', selector: 'data-\\[scrolling\\]\\:opacity-100', why: 'scrollbar scroll reveal (console)' },
+  { css: 'console.css', selector: 'data-\\[orientation\\=vertical\\]\\:min-h-8', why: 'scrollbar vertical 32px thumb floor (console)' },
+  { css: 'console.css', selector: 'overscroll-contain', why: 'viewport scroll-chain containment (console)' },
+  { css: 'report-viewer.css', selector: 'bg-muted-foreground\\/25', why: 'scrollbar subtle thumb tier (report)' },
+  { css: 'report-viewer.css', selector: 'hover\\:bg-muted-foreground\\/45', why: 'scrollbar thumb hover deepen (report)' },
+  { css: 'report-viewer.css', selector: 'data-\\[hovering\\]\\:opacity-100', why: 'scrollbar hover reveal (report)' },
+  { css: 'report-viewer.css', selector: 'data-\\[orientation\\=vertical\\]\\:min-h-8', why: 'scrollbar vertical 32px thumb floor (report)' },
+  { css: 'report-viewer.css', selector: 'overscroll-contain', why: 'viewport scroll-chain containment (report)' },
 ];
 
 describe('dist css carries variant/opacity utilities (WT10 audit B1 regression)', () => {

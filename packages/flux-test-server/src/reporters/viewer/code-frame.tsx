@@ -20,7 +20,7 @@ export interface CodeFrameLine {
 
 export function CodeFrame({ frame, testid = 'code-frame' }: { frame: CodeFrameLine; testid?: string }): React.ReactElement {
   return (
-    <pre className="m-0 whitespace-pre rounded border border-border-subtle bg-muted/30 p-3 flux-type-code text-xs" data-testid={testid}>
+    <pre className="m-0 overflow-x-auto overscroll-x-contain whitespace-pre rounded border border-border-subtle bg-muted/30 p-3 flux-type-code text-xs" data-testid={testid}>
       {frame.source.split('\n').map((line, index) => {
         const lineNo = frame.startLine + index;
         const current = lineNo === frame.errorLine;

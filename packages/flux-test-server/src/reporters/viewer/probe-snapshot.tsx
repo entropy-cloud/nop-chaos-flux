@@ -56,7 +56,7 @@ export function ProbeSnapshotPanel({ spec }: { spec: { probeSnapshot?: ViewerPro
                   ) : entry.method === 'reactions' ? (
                     <ReactionsTable rows={reactionsOf(entry)} />
                   ) : (
-                    <pre className="m-0 mt-1 max-h-40 overflow-auto whitespace-pre-wrap font-mono" data-testid="probe-snapshot-body">{JSON.stringify(entry.result, null, 1)}</pre>
+                    <pre className="m-0 mt-1 max-h-40 overflow-auto overscroll-contain whitespace-pre-wrap font-mono" data-testid="probe-snapshot-body">{JSON.stringify(entry.result, null, 1)}</pre>
                   )}
                 </div>
               );

@@ -85,8 +85,8 @@ export function ProbePanel({ send }: { send: ProbeSend }): React.ReactElement {
       {cards.length === 0 ? (
         <div className="text-xs text-muted-foreground">发探针后此处即时渲染应答卡；探针为交互面，不进 results.json。无内核页（__NOP_DEBUGGER_API__ 缺席）将如实回错误。</div>
       ) : (
-        <ScrollArea className="max-h-[30vh]">
-          <div className="flex flex-col gap-1.5">
+        <ScrollArea className="max-h-[30vh]" data-testid="probe-cards-scroll">
+          <div className="flex flex-col gap-1.5 pr-3">
             {cards.map((card) => (
               <div key={card.id} data-testid="probe-card" data-probe-method={card.method} className="rounded-md border border-border-subtle bg-muted/30 p-2 text-xs">
                 <div className="flex items-center gap-1.5">

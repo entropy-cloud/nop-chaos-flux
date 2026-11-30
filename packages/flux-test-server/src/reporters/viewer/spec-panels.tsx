@@ -263,8 +263,8 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
               </Button>
             ))}
           </div>
-          <ScrollArea className="max-h-80 rounded-lg border">
-            <div className="space-y-0.5 p-2 font-mono flux-type-code">
+          <ScrollArea className="max-h-80 rounded-lg border" data-testid="console-log-scroll">
+            <div className="space-y-0.5 p-2 pr-5 font-mono flux-type-code">
               {visibleRows.map(({ entry, repeat, dimmed, lastOfRun }) => {
                 const expandKey = `${entry.at}-${entry.text}`;
                 const expanded = expandedRepeats.has(expandKey);
@@ -326,7 +326,7 @@ function SemanticCard({ semantic, failed }: { semantic: ViewerSemantic; failed: 
               ))}
             </ul>
           ) : null}
-          <pre className="whitespace-pre-wrap rounded bg-muted p-2 text-xs font-mono overflow-x-auto max-h-64" data-testid="schema-frame-source">{semantic.schemaFrame.schemaFragment}</pre>
+          <pre className="whitespace-pre-wrap rounded bg-muted p-2 text-xs font-mono overflow-auto overscroll-contain max-h-64" data-testid="schema-frame-source">{semantic.schemaFrame.schemaFragment}</pre>
         </div>
       ) : null}
       {semantic.cid !== undefined && !semantic.schemaFrame ? (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Badge, Button } from '@nop-chaos/ui';
+import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
 import type { StepTree } from './step-tree.js';
 
 /**
@@ -86,26 +86,28 @@ export function RunTimeline({ tree, running }: { tree: StepTree; running: boolea
         ))}
       </div>
       {expanded ? (
-        <ol className="mt-1.5 space-y-0.5" data-testid="run-timeline-steps-list">
-          {segments.map((segment) => (
-            <li key={segment.seq} className="flex items-center gap-2 text-[11px]" data-testid="run-timeline-step">
-              <span className="w-8 shrink-0 text-right font-mono text-muted-foreground" data-testid="run-timeline-step-seq">#{segment.seq}</span>
-              <span className="w-24 shrink-0 truncate font-mono opacity-70">[{segment.kind}]</span>
-              <span className="min-w-0 flex-1 truncate" title={segment.summary}>{segment.summary}</span>
-              <span className="h-1 w-20 shrink-0 overflow-hidden rounded bg-muted" data-testid="run-timeline-step-track">
-                <span
-                  className={segment.status === 'fail' ? 'flux-duration-bar block h-full bg-destructive' : 'flux-duration-bar block h-full'}
-                  data-testid="run-timeline-step-bar"
-                  data-width={segment.widthPct}
-                  style={{ width: `${segment.widthPct === 0 ? 0 : Math.max(6, segment.widthPct)}%` }}
-                />
-              </span>
-              <span className="w-12 shrink-0 text-right tabular-nums text-muted-foreground" data-testid="run-timeline-step-duration">
-                {segment.durationMs > 0 ? `${segment.durationMs}ms` : '—'}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <ScrollArea className="mt-1.5 max-h-48" data-testid="run-timeline-scroll">
+          <ol className="space-y-0.5 pr-3" data-testid="run-timeline-steps-list">
+            {segments.map((segment) => (
+              <li key={segment.seq} className="flex items-center gap-2 text-[11px]" data-testid="run-timeline-step">
+                <span className="w-8 shrink-0 text-right font-mono text-muted-foreground" data-testid="run-timeline-step-seq">#{segment.seq}</span>
+                <span className="w-24 shrink-0 truncate font-mono opacity-70">[{segment.kind}]</span>
+                <span className="min-w-0 flex-1 truncate" title={segment.summary}>{segment.summary}</span>
+                <span className="h-1 w-20 shrink-0 overflow-hidden rounded bg-muted" data-testid="run-timeline-step-track">
+                  <span
+                    className={segment.status === 'fail' ? 'flux-duration-bar block h-full bg-destructive' : 'flux-duration-bar block h-full'}
+                    data-testid="run-timeline-step-bar"
+                    data-width={segment.widthPct}
+                    style={{ width: `${segment.widthPct === 0 ? 0 : Math.max(6, segment.widthPct)}%` }}
+                  />
+                </span>
+                <span className="w-12 shrink-0 text-right tabular-nums text-muted-foreground" data-testid="run-timeline-step-duration">
+                  {segment.durationMs > 0 ? `${segment.durationMs}ms` : '—'}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </ScrollArea>
       ) : null}
     </section>
   );

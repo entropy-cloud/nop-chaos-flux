@@ -11,6 +11,9 @@ import { applyRunResults, foldLastRuns, lastRunBadge, loadLastRuns } from './las
 import { frameFromWindow, frameSourceUrl, parseStackFrame, resolveSpecStack, sourceUrlLabel, stackFrameCandidates } from './stack-frame.js';
 import { CodeFrame } from '../reporters/viewer/code-frame.js';
 
+// happy-dom lacks Element.getAnimations (Base UI ScrollArea animation probe).
+Element.prototype.getAnimations ??= () => [];
+
 const ssr = (element: React.ReactElement): string => renderToString(element);
 
 afterEach(() => {

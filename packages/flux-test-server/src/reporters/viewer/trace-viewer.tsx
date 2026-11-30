@@ -254,7 +254,7 @@ export function TracePanel({ spec, focusKernelEventId }: { spec: ViewerSpec; foc
         <div>
           <p className="mb-1 text-sm font-medium">内核事件时间轴</p>
           <ScrollArea className="max-h-72 rounded border p-1" data-testid="trace-timeline">
-            <div ref={timelineRef}>
+            <div ref={timelineRef} className="pr-3">
               {tree.map((node) => (
                 <AnchorRow key={node.anchor.seq} node={node} activeSeq={active.seq} divergent={divergent} onSelect={(seq) => setCursor(anchors.findIndex((anchor) => anchor.seq === seq))} />
               ))}

@@ -35,7 +35,7 @@ function NetworkEntryDetail({ entry, testidPrefix }: { entry: ViewerNetworkEntry
       {entry.postData !== undefined ? (
         <div>
           <p className="mb-0.5 font-medium">Post Body</p>
-          <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-muted/40 p-2 font-mono" data-testid={`${testidPrefix}-post-body`}>
+          <pre className="m-0 max-h-40 overflow-auto overscroll-contain whitespace-pre-wrap rounded bg-muted/40 p-2 font-mono" data-testid={`${testidPrefix}-post-body`}>
             {entry.postData}
           </pre>
         </div>
@@ -138,18 +138,23 @@ export function NetworkPanel({ spec }: { spec: ViewerSpec }) {
                     {pill}
                   </div>
                 )}
-                <ScrollArea className={cn('rounded-md', single ? (laneOpen ? 'mt-1' : 'mt-0.5') : 'max-h-40')}>
-                  <div className="divide-y divide-border-subtle font-mono text-xs">
-                    {lane.entries.map(({ entry, index }) => {
-                      const rowKey = `${lane.key}-${index}`;
-                      // single-entry lanes toggle/detail by the lane key (the
-                      // row button IS the lane toggle); multi-entry rows key by
-                      // the global entry index.
-                      const open = expanded.has(single ? laneKey : rowKey);
-                      const hasExtras = entry.postData !== undefined || entry.requestHeaders !== undefined || entry.responseHeaders !== undefined;
-                      return (
-                        <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
-                          {!single ? (
+                {single ? (
+                  <div
+                    className={cn('font-mono text-xs', laneOpen ? 'mt-1' : 'mt-0.5')}
+                    data-testid="network-row"
+                    data-expanded={laneOpen ? 'true' : undefined}
+                  >
+                    {laneOpen ? <NetworkEntryDetail entry={lane.entries[0].entry} testidPrefix="network-row" /> : null}
+                  </div>
+                ) : (
+                  <ScrollArea className="max-h-40 rounded-md" data-testid="network-lane-scroll">
+                    <div className="divide-y divide-border-subtle pr-3 font-mono text-xs">
+                      {lane.entries.map(({ entry, index }) => {
+                        const rowKey = `${lane.key}-${index}`;
+                        const open = expanded.has(rowKey);
+                        const hasExtras = entry.postData !== undefined || entry.requestHeaders !== undefined || entry.responseHeaders !== undefined;
+                        return (
+                          <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
                             <button
                               type="button"
                               className="flex min-h-6 w-full cursor-pointer items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition rounded-md"
@@ -162,13 +167,13 @@ export function NetworkPanel({ spec }: { spec: ViewerSpec }) {
                               {entry.mime ? <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime}</span> : null}
                               {hasExtras ? <Badge variant="outline" className="shrink-0 text-[10px]">取证</Badge> : null}
                             </button>
-                          ) : null}
-                          {open ? <NetworkEntryDetail entry={entry} testidPrefix="network-row" /> : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </ScrollArea>
+                            {open ? <NetworkEntryDetail entry={entry} testidPrefix="network-row" /> : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </ScrollArea>
+                )}
               </div>
             );
           })}

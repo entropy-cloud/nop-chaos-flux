@@ -180,7 +180,7 @@ function CommandTreeNode({
                   执行结果 / 抛错对象（in-page 已脱敏 exportedData）
                   {node.resultTruncated ? <Badge variant="outline" className="ml-1.5" data-testid="command-forensics-truncated">已截断（4KB）</Badge> : null}
                 </p>
-                <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-muted/60 p-1.5 font-mono" data-testid="command-forensics-result-body">{node.result}</pre>
+                <pre className="m-0 max-h-40 overflow-auto overscroll-contain whitespace-pre-wrap rounded bg-muted/60 p-1.5 font-mono" data-testid="command-forensics-result-body">{node.result}</pre>
               </div>
             ) : null}
           </div>

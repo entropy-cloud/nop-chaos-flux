@@ -38,7 +38,15 @@ function overlayCss(doc: Document): void {
   if (doc.getElementById('flux-wt9-replay-style')) return;
   const style = doc.createElement('style');
   style.id = 'flux-wt9-replay-style';
-  style.textContent = `.${HOVER_CLASS} { outline: 2px solid #f59e0b !important; outline-offset: -2px; }`;
+  style.textContent = [
+    `.${HOVER_CLASS} { outline: 2px solid #f59e0b !important; outline-offset: -2px; }`,
+    'html, body { overscroll-behavior: contain; }',
+    '::-webkit-scrollbar { width: 10px; height: 10px; }',
+    '::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }',
+    '::-webkit-scrollbar-thumb { background-color: rgba(72, 86, 106, 0.25); border-radius: 9999px; border: 1px solid transparent; background-clip: content-box; min-height: 32px; min-width: 32px; }',
+    '::-webkit-scrollbar-thumb:hover { background-color: rgba(72, 86, 106, 0.45); }',
+    '::-webkit-scrollbar-thumb:active { background-color: rgba(72, 86, 106, 0.6); }',
+  ].join('\n');
   doc.head?.appendChild(style);
 }
 
@@ -152,12 +160,13 @@ function SnapshotBody({ snapshot, side, mainRef, onInspect, onFrameLoad }: Frame
           className="h-72 w-full rounded border bg-white"
           title={`DOM snapshot ${snapshot.html}`}
           onLoad={(event) => {
-          onFrameLoad?.();
-          if (!onInspect) return;
-          const doc = (event.target as HTMLIFrameElement).contentDocument;
-          if (!doc) return;
-          // parent-injected same-origin listeners: raw pointer events fire in the
-          // frame's document; the parent synthesizes inspection from them
+            onFrameLoad?.();
+            const doc = (event.target as HTMLIFrameElement).contentDocument;
+            if (!doc) return;
+            overlayCss(doc);
+            if (!onInspect) return;
+            // parent-injected same-origin listeners: raw pointer events fire in the
+            // frame's document; the parent synthesizes inspection from them
             doc.addEventListener('mousemove', (e) => onInspect(e.clientX, e.clientY, 'move', true));
             doc.addEventListener('click', (e) => onInspect(e.clientX, e.clientY, 'click', true));
           }}
@@ -209,8 +218,8 @@ function AxTreeBody({ snapshot }: { snapshot: ViewerDomSnapshot }) {
           <span className="text-muted-foreground" data-testid="ax-focused-absent">快照锚无 focused 节点（如实）</span>
         )}
       </div>
-      <ScrollArea className="max-h-40 rounded border">
-        <ul className="space-y-0.5 p-2 text-xs font-mono">
+      <ScrollArea className="max-h-40 rounded border" data-testid="ax-tree-scroll">
+        <ul className="space-y-0.5 p-2 pr-5 text-xs font-mono">
           {nodes.slice(0, 100).map((node, index) => (
             <li key={node.nodeId ?? index} data-testid="ax-node" data-focused={node.focused ? 'true' : undefined}>
               {axName(node.role) ?? 'node'}
@@ -301,7 +310,7 @@ export function DomReplayPanel({ spec }: { spec: ViewerSpec }) {
         <span className="text-muted-foreground">{FILE_VIEW_NOTE}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex max-w-full items-center gap-1 overflow-x-auto pb-1" data-testid="dom-replay-anchor-picker">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto overscroll-x-contain pb-1" data-testid="dom-replay-anchor-picker">
           {snapshots.map((snap, snapIndex) => (
             <Button
               key={snap.seq}
