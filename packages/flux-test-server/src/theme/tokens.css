@@ -131,8 +131,11 @@ body {
   padding: 0 6px;
 }
 .flux-chip[data-tier='active'] .flux-chip-count {
-  color: hsl(var(--primary-foreground));
-  background-color: hsl(var(--foreground) / 0.18);
+  /* Opaque card pill + primary ink (需求方 probe: translucent ink ground on the
+     solid primary chip had a 1.34:1 boundary — under the 1.4.11 3:1 bar). The
+     generic muted rule above only fits non-solid chips. */
+  color: hsl(var(--primary));
+  background-color: hsl(var(--card));
 }
 
 .text-pass {
@@ -524,6 +527,14 @@ body {
 svg.flux-icon[class*='size-'] {
   width: 20px;
   height: 20px;
+}
+
+/* Search field icon clearance: the ui Input's px-3 cascade silently beats a
+   bare pl-7 utility, overlapping the leading icon (computed 12px < 22px icon
+   right edge). A scoped surface rule outranks the component default without
+   relying on utility cascade order. */
+.flux-report-surface input[data-testid='search-input'] {
+  padding-left: 1.75rem;
 }
 
 /* Disclosure chevron: 90-degree rotate on expand (reduced-motion safe). */
