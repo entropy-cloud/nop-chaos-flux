@@ -55,7 +55,7 @@ const longDateFormatterCache = new Map<string, Intl.DateTimeFormat>();
 function getLongDateFormatter(locale: string): Intl.DateTimeFormat {
   let formatter = longDateFormatterCache.get(locale);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    formatter = new Intl.DateTimeFormat(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
     longDateFormatterCache.set(locale, formatter);
   }
   return formatter;

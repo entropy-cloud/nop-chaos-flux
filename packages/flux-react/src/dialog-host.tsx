@@ -25,6 +25,7 @@ import {
   SurfaceChromeShell,
   type SurfaceConfirmButtons,
 } from './surface-chrome-shell.js';
+import { resolveSurfaceReturnFocusTarget } from './surface-return-focus.js';
 
 type FluxSurfaceSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
@@ -185,6 +186,9 @@ function useSurfaceView(props: {
   closeOutsideField: 'closeOnOutsideClick' | 'closeOnOutside';
 }) {
   const { surface, surfaceRuntime, modalContainer, closeOutsideField } = props;
+  const [returnFocusTarget] = React.useState<HTMLElement | null>(() =>
+    resolveSurfaceReturnFocusTarget(surface),
+  );
   const handleDeclarativeOpenChange = surface.surface.__handleOpenChange as
     | ((nextOpen: boolean) => void)
     | undefined;
@@ -246,6 +250,7 @@ function useSurfaceView(props: {
 
   return {
     handleClose,
+    returnFocusTarget,
     surfaceContext,
     titleNode,
     actionsNode,
@@ -271,6 +276,7 @@ function DialogView(props: {
   const isMobile = useIsMobile();
   const {
     handleClose,
+    returnFocusTarget,
     surfaceContext,
     titleNode,
     actionsNode,
@@ -372,6 +378,9 @@ function DialogView(props: {
             size={primitiveSize}
             topAnchored={applyTopAnchored}
             showCloseButton={showCloseButton}
+            finalFocus={() =>
+              returnFocusTarget && returnFocusTarget.isConnected ? returnFocusTarget : false
+            }
             style={surfaceStyle}
             onClickCapture={handleCaptureCloseClick}
           >

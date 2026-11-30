@@ -2,6 +2,7 @@ import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux
 import {
   createSnapshotId,
   recordSnapshotRegistry,
+  releaseSnapshotRegistry,
   shouldFailOnSchemaDiagnostics,
 } from '@nop-chaos/flux-core';
 import type {
@@ -243,7 +244,10 @@ export function createSchemaCompiler(input: {
         // M2 Phase 3 error domain split: locatable compile failures become
         // `error` CompiledNodes; contract errors keep throwing. Error nodes
         // bypass afterCompile plugins — those transform compiled trees, not
-        // failure carriers.
+        // failure carriers. Error results carry no snapshotId for the render
+        // layer to release, so the just-recorded index entry is reclaimed here
+        // (P1-MA1.1-001).
+        releaseSnapshotRegistry(snapshotId);
         if (error instanceof SchemaCompileFailureError) {
           return {
             node: { kind: 'error', path: error.path, diagnostics: error.diagnostics },
@@ -256,14 +260,15 @@ export function createSchemaCompiler(input: {
         if (node.length === 0) {
           // Empty array root: no renderable input (Phase 3 adjudication of the
           // Phase 1 deferred mapping) — the `empty` kind carries the reason.
-          return { node: { kind: 'empty', reason: 'no-input' }, arity: 'many' };
+          return { node: { kind: 'empty', reason: 'no-input' }, arity: 'many', snapshotId };
         }
         return applyAfterCompilePlugins({
           node: { kind: 'nodes', children: Array.from(node) },
           arity: 'many',
+          snapshotId,
         });
       }
-      return applyAfterCompilePlugins({ node, arity: 'single' });
+      return applyAfterCompilePlugins({ node, arity: 'single', snapshotId });
     },
     async prepare(schema, options) {
       return prepareSchemaInput(schema, options);

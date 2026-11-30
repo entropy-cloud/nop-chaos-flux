@@ -4,6 +4,7 @@ import { t } from '@nop-chaos/flux-i18n';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import type { CalendarView } from '../../schemas.js';
 import type { CalendarNavigationResult } from '../hooks/use-calendar-navigation.js';
+import { formatUTCDate } from '../utils/calendar-date-utils.js';
 
 export interface CalendarHeaderProps {
   currentDate: Date;
@@ -17,11 +18,11 @@ export interface CalendarHeaderProps {
 function formatPeriodLabel(date: Date, view: CalendarView, locale: string = 'en-US'): string {
   switch (view) {
     case 'month':
-      return date.toLocaleDateString(locale, { year: 'numeric', month: 'long' });
+      return formatUTCDate(date, locale, { year: 'numeric', month: 'long' });
     case 'week':
-      return `${date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}`;
+      return formatUTCDate(date, locale, { month: 'short', day: 'numeric' });
     case 'day':
-      return date.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
+      return formatUTCDate(date, locale, { year: 'numeric', month: 'long', day: 'numeric' });
   }
 }
 

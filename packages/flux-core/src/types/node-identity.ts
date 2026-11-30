@@ -250,6 +250,12 @@ export type CompiledNode =
 export interface CompiledSchema {
   readonly node: CompiledNode | null;
   readonly arity: 'single' | 'many';
+  /**
+   * Snapshot this tree was compiled under (P1-MA1.1-001). Consumers release
+   * the per-snapshot registry entry via `releaseSnapshotRegistry` when the
+   * compiled tree leaves use (schema-renderer effect cleanup).
+   */
+  readonly snapshotId?: SnapshotId;
 }
 
 export interface NodeState {

@@ -119,3 +119,23 @@ export function rollbackTransactionState(
     rolledBackIds,
   };
 }
+
+// P1-MA2.3-002 (arm3 R2.3): undo/redo must hard-reject while a transaction is
+// active — silently consuming history steps (or clearing the redo chain)
+// during a gesture destroys the editing session. Rejection is observable via
+// the same lifecycleHookError channel as the readonly assertion.
+export function assertTransactionFree(
+  transactionStack: unknown[],
+  emit: (event: { type: 'lifecycleHookError'; hook: string; error: Error }) => void,
+  methodName: 'undo' | 'redo',
+): boolean {
+  if (transactionStack.length > 0) {
+    emit({
+      type: 'lifecycleHookError',
+      hook: methodName,
+      error: new Error(`${methodName} inside an active transaction is unavailable`),
+    });
+    return true;
+  }
+  return false;
+}

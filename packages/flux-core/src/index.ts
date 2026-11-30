@@ -76,7 +76,13 @@ export {
   createNodeId,
 } from './utils/schema.js';
 export { decorateRendererEnv } from './utils/renderer-env.js';
-export { createSnapshotId, getSnapshotRegistry, recordSnapshotRegistry } from './snapshot-index.js';
+export {
+  createSnapshotId,
+  getSnapshotRegistry,
+  recordSnapshotRegistry,
+  releaseSnapshotRegistry,
+  snapshotRegistrySize,
+} from './snapshot-index.js';
 export {
   isReportedImportError,
   markImportErrorReported,

@@ -92,7 +92,11 @@ describe('EChartsRenderer loading state (plan 2026-09-28-5 Phase 2)', () => {
     );
 
     expect(document.querySelector('[data-slot="echarts-loading"]')).toBeTruthy();
-    expect(document.querySelector('[data-slot="echarts-canvas"]')).toBeNull();
+    // P1-MA1.2-001: canvas div 常驻挂载（overlay 化），loading 时仅隐藏不卸载——
+    // 重试 attempt 始终能拿到 container。
+    const canvasWhileLoading = document.querySelector('[data-slot="echarts-canvas"]');
+    expect(canvasWhileLoading).toBeTruthy();
+    expect(canvasWhileLoading?.hasAttribute('hidden')).toBe(true);
   });
 
   it('shows the empty state once loading resolves with still-empty data', () => {
@@ -102,10 +106,9 @@ describe('EChartsRenderer loading state (plan 2026-09-28-5 Phase 2)', () => {
     expect(document.querySelector('[data-slot="echarts-empty"]')).toBeTruthy();
   });
 
-  // plan 839 N1 regression: the chunk promise resolves while loading=true, the
-  // init effect finds no canvas container (spinner branch renders none) and
-  // used to bail forever because `loading` was not an effect dependency —
-  // the chart stayed blank after loading resolved.
+  // plan 839 N1 regression + P1-MA1.2-001: init is gated while loading=true;
+  // `loading` is an effect dependency, so the flip re-attempts and the chart
+  // initializes against the always-mounted canvas container.
   it('initializes the chart once loading resolves with a populated option', async () => {
     const option = { series: [{ type: 'bar', data: [1, 2, 3] }] };
     const { rerender } = render(
@@ -125,6 +128,9 @@ describe('EChartsRenderer loading state (plan 2026-09-28-5 Phase 2)', () => {
     });
 
     expect(document.querySelector('[data-slot="echarts-canvas"]')).toBeTruthy();
+    expect(
+      document.querySelector('[data-slot="echarts-canvas"]')?.hasAttribute('hidden'),
+    ).toBe(false);
     expect(initMock).toHaveBeenCalledTimes(1);
     const exposed = (
       window as unknown as Record<string, { chart: unknown } | undefined>

@@ -8,6 +8,7 @@ import type {
   TreeCoreCreationResult,
   TreeChangeReason,
 } from './types.js';
+import { assertTransactionFree } from './core/transactions.js';
 import type { DesignerCore } from './designer-core-types.js';
 import { cloneDocument, cloneTreeDocument } from './core/clone.js';
 import { normalizeConfig } from './core/config.js';
@@ -302,8 +303,12 @@ function createDesignerCoreInternal(
     shellConfig: config.shell,
   });
 
+  const assertNotInTransaction = (methodName: 'undo' | 'redo'): boolean =>
+    assertTransactionFree(transactionStack, emit, methodName);
+
   function undo(): void {
     if (assertReadonly('undo')) return;
+    if (assertNotInTransaction('undo')) return;
     const result = undoHistory(historyState);
     if (!result) {
       return;
@@ -328,6 +333,7 @@ function createDesignerCoreInternal(
 
   function redo(): void {
     if (assertReadonly('redo')) return;
+    if (assertNotInTransaction('redo')) return;
     const result = redoHistory(historyState);
     if (!result) {
       return;

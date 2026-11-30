@@ -4,7 +4,7 @@ import { cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { RenderRegionHandle } from '@nop-chaos/flux-core';
 import type { CalendarEvent, CalendarResource } from '../../schemas.js';
-import { getWeekStartEnd, getDateRange, isToday, toISODateString } from '../utils/calendar-date-utils.js';
+import { formatUTCDate, getWeekStartEnd, getDateRange, isToday, toISODateString } from '../utils/calendar-date-utils.js';
 import { allocateConcurrentWidths } from '../utils/calendar-time-utils.js';
 import { CalendarEventBlock } from './calendar-event-block.js';
 
@@ -117,7 +117,7 @@ export function CalendarWeekView({
             <div
               key={toISODateString(day)}
               role="columnheader"
-              aria-label={day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}
+              aria-label={formatUTCDate(day, locale, { weekday: 'long', month: 'long', day: 'numeric' })}
               aria-current={today ? 'date' : undefined}
               data-slot="calendar-cell"
               data-date={toISODateString(day)}

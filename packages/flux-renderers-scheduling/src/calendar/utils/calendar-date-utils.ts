@@ -78,9 +78,17 @@ export function isToday(date: Date): boolean {
   return isSameDay(date, localCalendarDayToday());
 }
 
-export function formatDate(date: Date, locale?: string): string {
+export function formatUTCDate(
+  date: Date,
+  locale: string | undefined,
+  options: Intl.DateTimeFormatOptions,
+): string {
   const resolvedLocale = locale ?? (typeof navigator !== 'undefined' ? navigator.language : 'en-US');
-  return date.toLocaleDateString(resolvedLocale, {
+  return date.toLocaleDateString(resolvedLocale, { ...options, timeZone: 'UTC' });
+}
+
+export function formatDate(date: Date, locale?: string): string {
+  return formatUTCDate(date, locale, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

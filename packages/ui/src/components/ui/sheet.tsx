@@ -115,7 +115,7 @@ function SheetContent({
   // compensation (wrap + initial-focus fallback) — neither layer was wired
   // before.
   const popupRef = React.useRef<HTMLDivElement | null>(null);
-  const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupRef);
+  const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupRef);
   // plan 666 M8c: opt-in mobile pull-down-to-close (bottom side only).
   const gestureContext = React.useContext(SheetGestureCloseContext);
   useSheetGestureClose({
@@ -128,7 +128,7 @@ function SheetContent({
       <SheetZIndexContext value={zIndex}>
         <SheetOverlay />
         <SheetPrimitive.Popup
-          ref={popupRef}
+          ref={setSurfacePopup}
           data-slot="sheet-content"
           data-side={side}
           data-size={size}

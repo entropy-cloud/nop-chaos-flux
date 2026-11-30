@@ -117,5 +117,48 @@ describe('calendar-time-utils', () => {
       expect(result[0].width).toBe(100);
       expect(result[1].width).toBe(100);
     });
+
+    it('preserves ISO offset semantics in vertical range and column allocation (P1-MA2.2-001)', () => {
+      // 18:00+08:00 === 10:00Z, 19:00+08:00 === 11:00Z
+      const offsetEvent = makeEvent({
+        id: 'offset',
+        title: 'Offset Event',
+        start: '2026-01-15T18:00:00+08:00',
+        end: '2026-01-15T19:00:00+08:00',
+      });
+      const utcEvent = makeEvent({
+        id: 'utc',
+        title: 'UTC Event',
+        start: '2026-01-15T10:30:00Z',
+        end: '2026-01-15T11:30:00Z',
+      });
+
+      const range = eventToVerticalRange(offsetEvent, 8, 20);
+      // 10:00 UTC is 2h after 08:00 out of 12h => 16.67%, duration 1h => 8.33%
+      expect(range.top).toBeCloseTo(16.67, 1);
+      expect(range.height).toBeCloseTo(8.33, 1);
+
+      const positioned = allocateConcurrentWidths([offsetEvent, utcEvent], 8, 20);
+      expect(positioned).toHaveLength(2);
+      const posOffset = positioned.find((p) => p.eventId === 'offset')!;
+      const posUtc = positioned.find((p) => p.eventId === 'utc')!;
+      expect(posOffset.maxConcurrent).toBe(2);
+      expect(posOffset.width).toBe(50);
+      expect(posUtc.width).toBe(50);
+      expect(posOffset.top).toBeCloseTo(16.67, 1);
+      expect(posUtc.top).toBeCloseTo(20.83, 1);
+    });
+
+    it('keeps floating ISO and offset ISO consistent in non-overlapping column allocation', () => {
+      // 18:00+08:00..19:00+08:00 === 10:00Z..11:00Z; floating 11:00..12:00 === 11:00Z..12:00Z
+      const events = [
+        makeEvent({ id: 'offset', title: 'Offset', start: '2026-01-15T18:00:00+08:00', end: '2026-01-15T19:00:00+08:00' }),
+        makeEvent({ id: 'floating', title: 'Floating', start: '2026-01-15T11:00:00', end: '2026-01-15T12:00:00' }),
+      ];
+      const positioned = allocateConcurrentWidths(events, 8, 20);
+      expect(positioned).toHaveLength(2);
+      expect(positioned[0].width).toBe(100);
+      expect(positioned[1].width).toBe(100);
+    });
   });
 });

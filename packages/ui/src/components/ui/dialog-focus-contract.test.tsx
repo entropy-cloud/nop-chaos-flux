@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dialog, DialogContent } from './dialog.js';
 
@@ -87,3 +87,80 @@ describe('Dialog onKeyDown composition (m5)', () => {
     expect(document.activeElement).not.toBe(first);
   });
 });
+
+// P1-MA3.3-001 regression: initial focus must still enter the dialog popup when
+// requestAnimationFrame is stalled (occluded/IAB webview) and when a controlled
+// dialog transitions open: false -> true after initial mount.
+describe('Dialog initial-focus resilience (P1-MA3.3-001)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanup();
+  });
+
+  it('moves focus inside the popup even when requestAnimationFrame never ticks', async () => {
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 0);
+    vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => undefined);
+
+    render(
+      <Dialog open>
+        <DialogContent showCloseButton={false} draggable={false}>
+          <input data-testid="first-input" aria-label="First" />
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const popup = document.querySelector('[data-slot="dialog-content"]') as HTMLElement | null;
+    expect(popup).toBeTruthy();
+
+    await waitFor(
+      () => {
+        expect(popup!.contains(document.activeElement)).toBe(true);
+      },
+      { timeout: 300 },
+    );
+  });
+
+  it('re-arms initial-focus fallback when a controlled dialog opens after mounting closed', async () => {
+    function Harness() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" data-testid="toggle-open" onClick={() => setOpen((v) => !v)}>
+            Toggle
+          </button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent showCloseButton={false} draggable={false} initialFocus={() => false}>
+              <input data-testid="controlled-first" aria-label="Controlled first" />
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+
+    render(<Harness />);
+    const toggle = screen.getByTestId('toggle-open');
+
+    fireEvent.click(toggle);
+    await waitFor(
+      () => {
+        expect(document.activeElement).toBe(screen.getByTestId('controlled-first'));
+      },
+      { timeout: 300 },
+    );
+
+    // Close and reopen to verify re-arming works on repeated open transitions.
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      expect(screen.queryByTestId('controlled-first')).toBeNull();
+    });
+    toggle.focus();
+    fireEvent.click(toggle);
+    await waitFor(
+      () => {
+        expect(document.activeElement).toBe(screen.getByTestId('controlled-first'));
+      },
+      { timeout: 300 },
+    );
+  });
+});
+

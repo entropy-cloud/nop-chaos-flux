@@ -150,14 +150,21 @@ async function runParallelActions(
   // failing child. A child can still reject (a timed request-backed child
   // rejects with AbortError when the batch is aborted), so each branch is
   // normalized here instead of letting Promise.all drop the whole aggregate.
+  // P1-MA2.1-001: each parallel branch gets a branch-scoped debounce key suffix.
+  // The global `owner:action:target` key pool would make same-key siblings cancel
+  // each other's pending debounce (later branch wins, earlier branch silently
+  // resolves `cancelled:true` without running its body), violating the formal
+  // spec §parallel contract: one result per child, siblings never cancelled.
+  // Sequential dispatch keeps the unsuffixed key, so cross-dispatch debounce
+  // coalescing semantics are unchanged.
   const results = await Promise.all(
-    action.parallel.map((entry) =>
+    action.parallel.map((entry, branchIndex) =>
       runActionWithDebounce(ctx, entry, {
         ...actionCtx,
         interactionId: actionCtx.interactionId ?? createInteractionId(),
         signal: actionCtx.signal,
         prevResult: actionCtx.prevResult,
-      }).catch((error: unknown): ActionResult =>
+      }, `parallel:${branchIndex}`).catch((error: unknown): ActionResult =>
         isAbortError(error) ? createCancelledResult(error) : { ok: false, error },
       ),
     ),
@@ -337,6 +344,7 @@ function runActionWithDebounce(
   ctx: ActionDispatcherContext,
   action: CompiledActionNode,
   actionCtx: ActionContext,
+  debounceKeySuffix?: string,
 ): Promise<ActionResult> {
   const debounceMs = getNumericControl(action.control?.debounce);
 
@@ -344,7 +352,9 @@ function runActionWithDebounce(
     return runSingleActionWithRetry(ctx, action, actionCtx);
   }
 
-  const key = createActionKey(action, actionCtx);
+  const key = debounceKeySuffix
+    ? `${createActionKey(action, actionCtx)}#${debounceKeySuffix}`
+    : createActionKey(action, actionCtx);
 
   cancelPendingDebounce(ctx.pendingDebounces, key, createCancelledResult());
 

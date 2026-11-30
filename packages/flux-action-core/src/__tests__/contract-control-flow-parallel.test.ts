@@ -105,6 +105,41 @@ describe('contract: parallel edge cases', () => {
   });
 });
 
+describe('contract: parallel debounce key isolation (P1-MA2.1-001)', () => {
+  it('parallel branches sharing owner:action:target debounce keys both execute and land one result each', async () => {
+    const ajaxCalls: string[] = [];
+    const adapter = createMockAdapter({
+      invokeBuiltInAction: async (inv) => {
+        if (inv.action === 'ajax') {
+          ajaxCalls.push((inv.args as { method?: string }).method ?? 'GET');
+          return { ok: true, data: inv.args };
+        }
+        return { ok: true, data: inv.action };
+      },
+    });
+    const { dispatcher, runtime } = createTestDispatcher({ adapter });
+
+    const result = await dispatcher.dispatch(
+      makeCompiledProgram([
+        parallelNode([
+          actionNode('ajax', { url: '/api/items', method: 'GET' }, { control: { debounce: 20 } }),
+          actionNode('ajax', { url: '/api/items', method: 'POST' }, { control: { debounce: 20 } }),
+        ]),
+      ]),
+      createActionCtx({ runtime }),
+    );
+
+    // One result per child; no sibling silently resolved as cancelled.
+    expect(result.results).toHaveLength(2);
+    expect(result.results![0].cancelled).toBeFalsy();
+    expect(result.results![1].cancelled).toBeFalsy();
+    expect(result.results![0].ok).toBe(true);
+    expect(result.results![1].ok).toBe(true);
+    // Both branches actually ran their action body.
+    expect(ajaxCalls.sort()).toEqual(['GET', 'POST']);
+  });
+});
+
 describe('contract: synchronous throw from adapter', () => {
   it('catches synchronous throw and returns failure result', async () => {
     const adapter = createMockAdapter({

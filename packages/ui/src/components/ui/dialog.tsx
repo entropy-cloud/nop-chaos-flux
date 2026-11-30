@@ -161,14 +161,15 @@ function DialogContent({
     ref,
   );
   const popupElementRef = React.useRef<HTMLDivElement | null>(null);
+  const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupElementRef);
   const setPopupElement = React.useCallback(
     (node: HTMLDivElement | null) => {
       popupElementRef.current = node;
+      setSurfacePopup(node);
       contentRef(node);
     },
-    [contentRef],
+    [contentRef, setSurfacePopup],
   );
-  const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupElementRef);
   const dragContextValue = React.useMemo(
     () => ({
       enabled: draggable,

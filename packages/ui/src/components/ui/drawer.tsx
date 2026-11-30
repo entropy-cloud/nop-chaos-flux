@@ -153,7 +153,7 @@ function DrawerContent({
   // plan 587 M1 (declared increment): the drawer joins the initial-focus
   // fallback layer — the wrap layer alone was wired before.
   const popupRef = React.useRef<HTMLDivElement | null>(null);
-  const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupRef);
+  const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupRef);
 
   const handleClassName = cn(
     // [G6-视角3-03] keyboard-reachable separator: visible focus state rides on
@@ -193,7 +193,7 @@ function DrawerContent({
         style={{ zIndex }}
       >
         <DrawerPrimitive.Popup
-          ref={popupRef}
+          ref={setSurfacePopup}
           data-slot="drawer-popup"
           data-size={size}
           onKeyDown={handleSurfaceKeyDown}

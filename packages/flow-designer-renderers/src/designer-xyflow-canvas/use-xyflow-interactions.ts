@@ -41,6 +41,8 @@ export interface UseXyflowInteractionsParams {
     viewport: { x: number; y: number; zoom: number },
     event?: React.MouseEvent,
   ): void;
+  /** P1-MA1.4-001: Escape 的选择清除须经 rfSelectionBridge 上报 core。 */
+  onSelectionToggles(toggles: SelectionToggle[]): void;
 }
 
 export interface UseXyflowInteractionsResult {
@@ -66,6 +68,7 @@ export function useXyflowInteractions({
   onStartReconnect,
   onCompleteReconnect,
   onViewportChange,
+  onSelectionToggles,
 }: UseXyflowInteractionsParams): UseXyflowInteractionsResult {
   const dragStartPositionsRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const selectedIdsRef = useRef<Set<string>>(new Set());
@@ -186,8 +189,14 @@ export function useXyflowInteractions({
 
   // P1-MA5.1-002: Escape cancels active drag (rollback to pre-drag positions)
   // and clears multi-selection.
+  // P1-MA1.4-001: rollback travels the shared position-change pipeline
+  // (handleNodesChange) instead of the raw local setter, so the restore reaches
+  // the core document channel (onMoveNode + undo stack) and the committed
+  // signature map — otherwise the next snapshot sync (adoptSnapshotPosition)
+  // swallows the restored positions back to the drag-committed document values.
+  // Selection clearing is reported through rfSelectionBridge (onSelectionToggles)
+  // so core selection does not survive the Escape and revive on next sync.
   const handleEscape = useCallback(() => {
-    // rollback active drag to pre-drag positions
     const rollbacks: NodeChange[] = [];
     for (const [id, start] of dragStartPositionsRef.current) {
       rollbacks.push({
@@ -199,18 +208,19 @@ export function useXyflowInteractions({
     }
     dragStartPositionsRef.current.clear();
     if (rollbacks.length > 0) {
-      onNodesChangeInternal(rollbacks);
+      handleNodesChange(rollbacks);
     }
 
-    // clear multi-selection
-    const deselects: NodeChange[] = [];
+    const deselects: Array<NodeChange & { id: string }> = [];
     for (const id of selectedIdsRef.current) {
-      deselects.push({ id, type: 'select', selected: false } as NodeChange);
+      deselects.push({ id, type: 'select', selected: false } as NodeChange & { id: string });
     }
+    selectedIdsRef.current.clear();
     if (deselects.length > 0) {
       onNodesChangeInternal(deselects);
+      onSelectionToggles(deselects.map((deselect) => ({ id: deselect.id, selected: false })));
     }
-  }, [onNodesChangeInternal]);
+  }, [handleNodesChange, onNodesChangeInternal, onSelectionToggles]);
 
   return {
     handleNodesChange,

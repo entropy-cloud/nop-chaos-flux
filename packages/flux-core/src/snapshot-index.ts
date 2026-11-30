@@ -5,8 +5,10 @@ let nextSnapshotIdCounter = 0;
 
 /**
  * Snapshot registries are retained for the lifetime of compiled trees that
- * reference them. Values are the (shared) registry objects, so the retained
- * set is bounded by distinct registries in use, not by compile count.
+ * reference them. One SnapshotId is minted per `compile()` call, so without a
+ * release step the map grows with compile count (P1-MA1.1-001). Call
+ * {@link releaseSnapshotRegistry} at the end of the consuming tree's lifecycle
+ * (flux-react schema-renderer effect cleanup) to reclaim the entry.
  */
 const snapshotRegistries = new Map<SnapshotId, RendererRegistry>();
 
@@ -20,4 +22,12 @@ export function recordSnapshotRegistry(id: SnapshotId, registry: RendererRegistr
 
 export function getSnapshotRegistry(id: SnapshotId): RendererRegistry | undefined {
   return snapshotRegistries.get(id);
+}
+
+export function releaseSnapshotRegistry(id: SnapshotId): boolean {
+  return snapshotRegistries.delete(id);
+}
+
+export function snapshotRegistrySize(): number {
+  return snapshotRegistries.size;
 }

@@ -26,12 +26,25 @@ export interface VerticalRange {
   height: number;
 }
 
-function parseUTCDate(isoStr: string): Date {
-  const dateMatch = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))/);
-  if (dateMatch) {
-    return new Date(Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3]), Number(dateMatch[4]), Number(dateMatch[5])));
+export function parseUTCDate(isoStr: string): Date {
+  if (/(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(isoStr)) {
+    return new Date(isoStr);
   }
-  const dateOnlyMatch = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const dateMatch = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/);
+  if (dateMatch) {
+    return new Date(
+      Date.UTC(
+        Number(dateMatch[1]),
+        Number(dateMatch[2]) - 1,
+        Number(dateMatch[3]),
+        Number(dateMatch[4]),
+        Number(dateMatch[5]),
+        dateMatch[6] ? Number(dateMatch[6]) : 0,
+        dateMatch[7] ? Number(dateMatch[7].padEnd(3, '0')) : 0,
+      ),
+    );
+  }
+  const dateOnlyMatch = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (dateOnlyMatch) {
     return new Date(Date.UTC(Number(dateOnlyMatch[1]), Number(dateOnlyMatch[2]) - 1, Number(dateOnlyMatch[3])));
   }
@@ -85,7 +98,7 @@ export function allocateConcurrentWidths(
   if (events.length === 0) return [];
 
   const sorted = [...events].sort((a, b) => {
-    return new Date(a.start).getTime() - new Date(b.start).getTime();
+    return parseUTCDate(a.start).getTime() - parseUTCDate(b.start).getTime();
   });
 
   const positioned: PositionedEvent[] = [];
@@ -101,8 +114,8 @@ export function allocateConcurrentWidths(
       if (eventIsDateOnly || lastIsDateOnly) {
         continue;
       }
-      const lastEnd = new Date(lastInCol.end);
-      const eventStart = new Date(event.start);
+      const lastEnd = parseUTCDate(lastInCol.end);
+      const eventStart = parseUTCDate(event.start);
       if (lastEnd <= eventStart) {
         columns[col].push(event);
         placed = true;

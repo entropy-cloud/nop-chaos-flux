@@ -3,6 +3,7 @@ import type { BaseSchema, SchemaRendererProps } from '@nop-chaos/flux-core';
 import {
   createRendererRegistry,
   isStrictValidationEnabled,
+  releaseSnapshotRegistry,
   reportImportFailure,
   shouldFailOnSchemaDiagnostics,
 } from '@nop-chaos/flux-core';
@@ -148,6 +149,18 @@ function CompiledSchemaTree(props: {
     fallbackReporter,
   ]);
   const compiledRoot = compileResult.schema;
+
+  // P1-MA1.1-001: the compiler records one authoritative snapshot-index entry
+  // per compile() call. This is the compiled tree's lifecycle endpoint — when
+  // the compile memo produces a replacement tree or the component unmounts, the
+  // previous tree's index entry is released, so the index tracks live trees
+  // instead of growing with compile count. useDeferredDispose keeps StrictMode's
+  // simulated unmount/remount cycle from releasing an entry the live tree still
+  // resolves through.
+  useDeferredDispose({
+    value: compiledRoot?.snapshotId,
+    dispose: (snapshotId) => releaseSnapshotRegistry(snapshotId),
+  });
 
   useEffect(() => {
     if (!compileResult.error) {

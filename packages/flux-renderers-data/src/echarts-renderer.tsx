@@ -236,6 +236,13 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
         if (cancelled) {
           return;
         }
+        // P1-MA1.2-001: 成功即复位——失败位只有这一条复位路径；配合 canvas div
+        // 常驻挂载（overlay 化），复位后的重试 attempt 总能拿到 container。
+        setLoadFailed(false);
+        // init 门禁保持原语义：loading/空数据时不初始化（仅预载 chunk）。
+        if (loading || datasetEmpty) {
+          return;
+        }
         const container = containerRef.current;
         if (!container) {
           return;
@@ -278,11 +285,13 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
     optionIsObject,
     mapUnavailable,
     mapInfo,
+    datasetEmpty,
     rendererMode,
     theme,
     initOptions,
     componentId,
     loading,
+    loadFailed,
   ]);
 
   useEffect(() => {
@@ -409,7 +418,20 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
       data-cid={props.meta.cid || undefined}
       data-empty={isEmpty || !hasSeries ? 'true' : undefined}
     >
-      {loading ? (
+      {/* P1-MA1.2-001: canvas div 常驻挂载（overlay 化）——chunk 失败后不再卸载
+          容器，重试 attempt 的 containerRef 始终可达；error 优先于 loading/empty，
+          「暂无数据」不再掩盖真实故障。 */}
+      <div
+        data-slot="echarts-canvas"
+        ref={containerRef}
+        style={{ width: '100%', height: '100%' }}
+        role="img"
+        aria-label={t('flux.common.chart')}
+        hidden={loadFailed || loading || isEmpty ? true : undefined}
+      />
+      {loadFailed ? (
+        <div data-slot="echarts-error">{t('flux.common.loadFailed')}</div>
+      ) : loading ? (
         <div data-slot="echarts-loading" role="status" aria-live="polite">
           <Spinner className="size-4" aria-hidden="true" />
           <span>{t('flux.common.loading')}</span>
@@ -418,17 +440,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
         <div data-slot="echarts-empty">
           {hasEmptySlotContent ? emptyContent : t('flux.common.noData')}
         </div>
-      ) : loadFailed ? (
-        <div data-slot="echarts-error">{t('flux.common.loadFailed')}</div>
-      ) : (
-        <div
-          data-slot="echarts-canvas"
-          ref={containerRef}
-          style={{ width: '100%', height: '100%' }}
-          role="img"
-          aria-label={t('flux.common.chart')}
-        />
-      )}
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '@nop-chaos/ui';
-import { formatDate, getSixWeekGrid, isSameDay, isToday, toISODateString } from '../utils/calendar-date-utils.js';
+import { formatDate, formatUTCDate, getSixWeekGrid, isSameDay, isToday, toISODateString } from '../utils/calendar-date-utils.js';
 
 export interface CalendarGridViewProps {
   currentDate: Date;
@@ -37,7 +37,7 @@ export function CalendarGridView({ currentDate, firstDayOfWeek, locale, onDateSe
             role="columnheader"
             className="py-1 text-center text-xs font-medium text-muted-foreground"
           >
-            {day.toLocaleDateString(localeTag, { weekday: 'short' })}
+            {formatUTCDate(day, localeTag, { weekday: 'short' })}
           </div>
         ))}
         </div>

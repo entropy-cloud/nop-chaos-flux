@@ -11,6 +11,7 @@ function createParams() {
   return {
     onNodesChangeInternal: vi.fn(),
     onEdgesChangeInternal: vi.fn(),
+    onSelectionToggles: vi.fn(),
     onDeleteNode: vi.fn(),
     onDeleteEdge: vi.fn(),
     onMoveNode: vi.fn(),
@@ -117,5 +118,75 @@ describe('xyflow Escape cancels drag and clears selection (P1-MA5.1-002)', () =>
     });
 
     expect(params.onNodesChangeInternal).not.toHaveBeenCalled();
+  });
+
+  // P1-MA1.4-001: the rollback must travel the core document channel
+  // (onMoveNode + committed-signature update), not just the local RF setter —
+  // otherwise the next snapshot sync (adoptSnapshotPosition) swallows the
+  // restored positions back to the drag-committed document values.
+  it('routes drag rollback through the core move channel and refreshes committed signatures', () => {
+    const params = createParams();
+    params.lastCommittedPositionsRef.current.set('node-1', '100,200');
+    params.lastCommittedPositionsRef.current.set('node-2', '40,60');
+    const { result } = renderHook(() => useXyflowInteractions(params));
+
+    act(() => {
+      result.current.handleNodesChange([
+        { id: 'node-1', type: 'select', selected: true },
+        { id: 'node-2', type: 'select', selected: true },
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 100, y: 200 } },
+        { id: 'node-2', type: 'position', dragging: true, position: { x: 40, y: 60 } },
+        { id: 'node-1', type: 'position', dragging: false, position: { x: 300, y: 400 } },
+        { id: 'node-2', type: 'position', dragging: false, position: { x: 500, y: 600 } },
+      ] as never);
+    });
+
+    params.onNodesChangeInternal.mockClear();
+    params.onMoveNode.mockClear();
+
+    act(() => {
+      result.current.handleEscape();
+    });
+
+    expect(params.onMoveNode).toHaveBeenCalledWith('node-1', undefined, { x: 100, y: 200 });
+    expect(params.onMoveNode).toHaveBeenCalledWith('node-2', undefined, { x: 40, y: 60 });
+    // committed signatures must be refreshed so the next snapshot sync sees
+    // snapshot == committed and keeps the restored local positions.
+    expect(params.lastCommittedPositionsRef.current.get('node-1')).toBe('100:200');
+    expect(params.lastCommittedPositionsRef.current.get('node-2')).toBe('40:60');
+    // the local RF layer still receives the rollback positions for the visual restore
+    const rollbacks = params.onNodesChangeInternal.mock.calls
+      .map((call) => call[0])
+      .flat() as Array<{ id: string; type: string; position?: { x: number; y: number } }>;
+    const node1Rollback = rollbacks.find((c) => c.id === 'node-1' && c.type === 'position');
+    expect(node1Rollback?.position).toEqual({ x: 100, y: 200 });
+  });
+
+  // P1-MA1.4-001: selection clearing must be reported through the selection
+  // bridge (core onSelectionReport), not only flipped in the local RF layer —
+  // otherwise core selection survives the Escape and "revives" on next sync.
+  it('reports deselect toggles through the selection bridge on Escape', () => {
+    const params = createParams();
+    const { result } = renderHook(() => useXyflowInteractions(params));
+
+    act(() => {
+      result.current.handleNodesChange([
+        { id: 'node-1', type: 'select', selected: true },
+        { id: 'node-2', type: 'select', selected: true },
+      ] as never);
+    });
+
+    params.onSelectionToggles.mockClear();
+
+    act(() => {
+      result.current.handleEscape();
+    });
+
+    const toggles = params.onSelectionToggles.mock.calls
+      .map((call) => call[0])
+      .flat() as Array<{ id: string; selected: boolean }>;
+    expect(toggles).toHaveLength(2);
+    expect(toggles.every((t) => t.selected === false)).toBe(true);
+    expect(toggles.map((t) => t.id).sort()).toEqual(['node-1', 'node-2']);
   });
 });

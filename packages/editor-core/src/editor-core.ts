@@ -108,6 +108,10 @@ export function createEditorCore<TDocument = unknown, TDiff = unknown>(
     console.warn(`[editor-core] ${op} on empty stack (no-op)`);
   };
 
+  const warnTxGuard = (op: 'undo' | 'redo'): void => {
+    console.warn(`[editor-core] ${op} inside an active transaction is unavailable (rejected)`);
+  };
+
   const recordEntry = (forward: TDiff, inverse: TDiff, operationKind?: string, coalesceGroup?: string): void => {
     const entry: EditorDiffEntry<TDiff> = {
       forward,
@@ -266,6 +270,10 @@ export function createEditorCore<TDocument = unknown, TDiff = unknown>(
 
     undo() {
       if (disposed) return false;
+      if (txStart !== null) {
+        warnTxGuard('undo');
+        return false;
+      }
       const entry = stack.peekUndo();
       if (!entry) {
         warnEmptyStack('undo');
@@ -281,6 +289,10 @@ export function createEditorCore<TDocument = unknown, TDiff = unknown>(
 
     redo() {
       if (disposed) return false;
+      if (txStart !== null) {
+        warnTxGuard('redo');
+        return false;
+      }
       const entry = stack.peekRedo();
       if (!entry) {
         warnEmptyStack('redo');

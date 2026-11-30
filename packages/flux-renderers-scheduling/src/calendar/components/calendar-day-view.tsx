@@ -4,7 +4,7 @@ import { t } from '@nop-chaos/flux-i18n';
 import type { RenderRegionHandle } from '@nop-chaos/flux-core';
 import type { CalendarEvent, CalendarResource } from '../../schemas.js';
 import { allocateConcurrentWidths } from '../utils/calendar-time-utils.js';
-import { toISODateString, isToday } from '../utils/calendar-date-utils.js';
+import { formatUTCDate, toISODateString, isToday } from '../utils/calendar-date-utils.js';
 import { CalendarEventBlock } from './calendar-event-block.js';
 
 export interface CalendarDayViewProps {
@@ -93,7 +93,7 @@ export function CalendarDayView({
         aria-current={today ? 'date' : undefined}
         className="sticky top-0 bg-background z-10 text-center text-sm font-medium py-2 border-b"
       >
-        {currentDate.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}
+        {formatUTCDate(currentDate, locale, { weekday: 'long', month: 'long', day: 'numeric' })}
       </div>
 
       <div className="flex">

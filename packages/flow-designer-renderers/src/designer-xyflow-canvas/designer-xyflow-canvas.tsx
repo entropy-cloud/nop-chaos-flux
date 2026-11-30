@@ -338,6 +338,9 @@ export function DesignerXyflowCanvas(props: DesignerXyflowCanvasProps) {
     onStartReconnect: props.onStartReconnect,
     onCompleteReconnect: props.onCompleteReconnect,
     onViewportChange,
+    // P1-MA1.4-001: Escape 的选择清除经 bridge 上报 core（镜像翻转 + onSelectionReport），
+    // 与用户 select 类 change 的上报路径一致。
+    onSelectionToggles: (toggles) => rfSelectionBridge.applyToggles(toggles, 'nodes'),
   });
 
   // P1-MA5.1-002: Escape cancels active drag + clears multi-selection

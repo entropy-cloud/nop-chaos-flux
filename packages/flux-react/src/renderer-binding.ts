@@ -99,6 +99,12 @@ type InstalledBinding = RendererBinding<BaseSchema, Record<string, unknown>>;
  * falls back to it once a snapshot id exists. Renderers must resolve
  * components through `resolveRendererComponent` — the single accessor — and
  * never by reading this WeakMap directly.
+ *
+ * Snapshot-index lifecycle (P1-MA1.1-001): entries recorded by the compiler on
+ * every `compile()` call are released at the compiled tree's lifecycle endpoint
+ * (schema-renderer effect cleanup). After release, snapshot-scoped resolution
+ * through this module fails fast on the missing index entry — correct, since no
+ * live tree references that snapshot anymore.
  */
 const installedBindings = new WeakMap<RendererDefinition, InstalledBinding>();
 
