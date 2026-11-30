@@ -38,10 +38,36 @@
 
 验证：scoped 275/275 绿、typecheck/lint 绿。
 
+## R4 — 双盲第 1 轮修复（commit `fcad7d764`）+ 需求方实机项（commit `ccc5505aa`）
+
+盲评输入：评审员 A（设计规范 lens，flux ≈4.0/5；summary 场景与 PW 打平 4.17、失败详情 4.00 vs PW 4.17）+ 评审员 B（信息设计 lens，flux ≈4.0 vs PW 3.1 vs CY 2.25；网络渐进披露 5.0 vs PW 3.0 明确领先）。两 lens 共识高优先项全部落地：
+
+| 发现                                                                           | 判级 | 修复                                                                                                          | 程序化取证（after）                                                                                           |
+| ------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| A-P1-1/B-2 network 行方法重复（pill 与行内 GET 双写）、chevron 视觉主行不明确  | P1   | 行内只留 chevron + URL；方法/状态 pill 留行头                                                                 | 行文本逐行 = 纯 URL，methodGone=true                                                                          |
+| A-P1-2/B-3 行尾"–"占位无语义                                                   | P1   | mime 缺席时不再渲染占位符                                                                                     | dashGone=true                                                                                                 |
+| A-P2-3/B-4 状态 pill 两套填充制（200 实心蓝 vs 4xx/5xx 软底红）且 4xx/5xx 不分 | P2   | `.flux-net-status` 三档软底：2xx 绿 / 4xx 琥珀（timeout 令牌）/ 5xx 强红（fail 令牌 + 600 字重）              | 实测 bg/color：200→rgba(29,175,82/.14)+绿字；404→rgba(209,114,5/.16)+琥珀字；500→rgba(204,30,30/.16)+红字 600 |
+| A-P2-4 dark 嵌套描边近白                                                       | P2   | 探针卡 border-subtle + 底色差分层（8f764f71b 已把 surface 边框钉 subtle）                                     | dark lane/detail 描边实测 rgb(37,39,45)（=subtle 暗档，非近白）；light rgb(225,228,234)                       |
+| A-P3-5 嵌套圆角未递减                                                          | P3   | lane rounded-lg（实测 8px）、内层行/展开块 rounded-md                                                         | laneRadius=8px                                                                                                |
+| A-P3-6 dom tab `<>` 字符混入线形图标体系；globe 每行重复                       | P3   | dom tab 换 BoxIcon 线形立方体；移除行内 globe                                                                 | domTabIcon="box"                                                                                              |
+| B-5 展开信息次序                                                               | P3   | mime → 完整 URL                                                                                               | detail 首行 mime                                                                                              |
+| B-1 搜索空态动线不完整、触发语含混                                             | P2   | EmptyState 加可选 action；viewer 空态接「清除搜索并重置筛选」；触发语改「为何为空？」（对应结构测试同步更新） | actionPresent=true；点击后 rows 0→2、输入清空、action 消失                                                    |
+
+需求方实机复核坐实两条（并入 R4b）：
+
+| 发现                                                                                                                               | 判级 | 修复                                                                                                      | 取证                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| active chip 计数徽标边界对比 1.34:1（WCAG 1.4.11 需 3:1）                                                                          | P2   | 改不透明白 pill（hsl card）+ primary 蓝字                                                                 | 边界 4.60:1、文字 4.60:1 双达标                                          |
+| 搜索框图标与文字重叠（pl-7 被 ui Input px-3 级联覆盖，computed 12px < 图标右缘 22px；"工具类级联"家族缺陷，同 bare border-b 事件） | P1   | tokens.css scoped 规则 `.flux-report-surface input[data-testid='search-input'] { padding-left: 1.75rem }` | padding=28px、overlap=false；全库 grep 仅此一处 absolute 图标+Input 组合 |
+
+B-7（材料与被测版本对齐）已执行：第 2 轮对照图 `_tmp/uiux-iterate/r4-3way-blind-round2.png` 全部由最新 build 重拍（含 R3 时长条与 R4/R4b 全部修复，light+dark）。
+
 ## P-4 盲评状态
 
-- **材料已备**：三方对照图 `_tmp/uiux-iterate/r1-3way-blind-A.png`（PW/CY 参考条复用 `_tmp/ui-compare-3way/`，同页含修复后 flux light/dark）；场景截图与探针 JSON 同目录。
-- **执行者环境无 Agent 工具**，无法按协议自行派独立盲评子代理；盲评（2 名独立评审 × 设计规范/信息设计双 lens × ≥2 轮）须由需求方/coordinator 派 fresh 会话执行。执行者未对"是否超越 PW/Cypress"下任何美学结论——该终判按任务红线归 WT8 人工合闸。
+- 第 1 轮双盲（A 设计规范 / B 信息设计）已完成并全部落 R4/R4b；每轮盲评评分变化：A 轮 4.0/5（summary 4.17=PW、详情 4.00<PW 4.17）；B 轮 flux 4.0 vs PW 3.1 vs CY 2.25。
+- 登记遗留（本轮不做）：B-6 `data-mode`/`.dark` 双主题钩子收敛（tokens.css 双形式是兼容设计，收敛需评估全消费面）；B-5 的 exit/failed KPI 卡合并评估（需信息设计裁决）。
+- **材料已备**：第 2 轮复评对照图 `_tmp/uiux-iterate/r4-3way-blind-round2.png`（PW/CY 参考条复用 `_tmp/ui-compare-3way/`，flux 侧为最新 build light+dark + 控制台 R2 后参照）。
+- 执行者未对"是否超越 PW/Cypress"下任何美学结论——终判归 WT8 人工合闸。
 
 ## 遗留项
 
