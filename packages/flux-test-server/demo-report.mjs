@@ -9,10 +9,13 @@ import { computeFlakeStats, computeTrend } from './dist/flake-stats.js';
  * Full-feature demo report generator: builds a static viewer report into
  * `_tmp/flux-demo-report/` covering every viewer panel — error block with
  * Expected/Received facts + code frame, semantic assertion cards, command
- * tree, replay divergences, console/network lanes, failure screenshot,
- * trace timeline (anchors/checkpoints/inputs/frames), DOM snapshot replay
- * (MHTML + AXTree dual artifacts), timeout/expected-failure badges, and
- * history trend/flake stats. Run: `node demo-report.mjs [outDir]`.
+ * tree, replay divergences, console/network lanes (WT11: post body + sanitized
+ * headers with masked markers), failure screenshot, trace timeline
+ * (anchors/checkpoints/inputs/frames + revision-level scope diff readings),
+ * DOM snapshot replay (MHTML + AXTree dual artifacts), timeout/expected-failure
+ * badges, history trend/flake stats, and the WT11 forensics faces: action
+ * payload/result command forensics with kernelEventId trace jump, probe
+ * snapshot panel, network body/headers. Run: `node demo-report.mjs [outDir]`.
  */
 
 const pkgDir = path.dirname(fileURLToPath(import.meta.url));
@@ -103,13 +106,15 @@ function makeMhtml(pageTitle, bodyHtml) {
 // Scenario: demo-checkout (failed) — the "all panels lit" spec.
 // ---------------------------------------------------------------------------
 
+// WT11: anchor kernelEventId aligns with the command-tree seq space (1..6) so
+// the command→trace jump linkage is demoable.
 const checkoutAnchors = [
-  { seq: 1, at: 120, kind: 'action', summary: 'click 提交订单', kernelEventId: 101, nodeId: 'btn-submit', actionType: 'click', rendererType: 'button', path: 'page.cart' },
-  { seq: 2, at: 240, kind: 'render', summary: 'order-form 重渲染', kernelEventId: 102, parentEventId: 101, nodeId: 'order-form', rendererType: 'form', path: 'page.order' },
-  { seq: 3, at: 360, kind: 'action', summary: 'fill 收货地址', kernelEventId: 103, parentEventId: 102, nodeId: 'input-address', actionType: 'input', rendererType: 'input', path: 'page.order.address' },
-  { seq: 4, at: 480, kind: 'data', summary: 'fetch /api/submit resolves', kernelEventId: 104, parentEventId: 103, path: 'page.order' },
-  { seq: 5, at: 600, kind: 'render', summary: 'result-panel 重渲染（visible=false）', kernelEventId: 105, parentEventId: 104, nodeId: 'result-panel', rendererType: 'panel', path: 'page.result' },
-  { seq: 6, at: 720, kind: 'assert', summary: 'expect visible result-panel — failed', kernelEventId: 106, parentEventId: 105, nodeId: 'result-panel', rendererType: 'panel', path: 'page.result' },
+  { seq: 1, at: 120, kind: 'action', summary: 'click 提交订单', kernelEventId: 1, nodeId: 'btn-submit', actionType: 'click', rendererType: 'button', path: 'page.cart' },
+  { seq: 2, at: 240, kind: 'render', summary: 'order-form 重渲染', kernelEventId: 2, parentEventId: 1, nodeId: 'order-form', rendererType: 'form', path: 'page.order' },
+  { seq: 3, at: 360, kind: 'action', summary: 'fill 收货地址', kernelEventId: 3, parentEventId: 2, nodeId: 'input-address', actionType: 'input', rendererType: 'input', path: 'page.order.address' },
+  { seq: 4, at: 480, kind: 'data', summary: 'fetch /api/submit resolves', kernelEventId: 4, parentEventId: 3, path: 'page.order' },
+  { seq: 5, at: 600, kind: 'render', summary: 'result-panel 重渲染（visible=false）', kernelEventId: 5, parentEventId: 4, nodeId: 'result-panel', rendererType: 'panel', path: 'page.result' },
+  { seq: 6, at: 720, kind: 'assert', summary: 'expect visible result-panel — failed', kernelEventId: 6, parentEventId: 5, nodeId: 'result-panel', rendererType: 'panel', path: 'page.result' },
 ];
 
 const checkoutSession = {
@@ -121,8 +126,8 @@ const checkoutSession = {
     clock: { origin: ORIGIN },
     anchors: checkoutAnchors,
     checkpoints: [
-      { step: 1, epoch: 1, pathHashes: { 'page.cart': 'h_cart_1', 'page.order': 'h_order_1' } },
-      { step: 5, epoch: 1, pathHashes: { 'page.cart': 'h_cart_1', 'page.order': 'h_order_2', 'page.result': 'h_result_1' } },
+      { step: 1, epoch: 1, pathHashes: { 'page.cart': 'h_cart_1', 'page.order': 'h_order_1' }, revisions: { 'page.cart': 1, 'page.order': 3 } },
+      { step: 5, epoch: 1, pathHashes: { 'page.cart': 'h_cart_1', 'page.order': 'h_order_2', 'page.result': 'h_result_1' }, revisions: { 'page.cart': 1, 'page.order': 4, 'page.result': 1 } },
     ],
     inputs: [
       { seq: 1, at: 120, type: 'click' },
@@ -157,12 +162,68 @@ const checkoutConsole = {
     { type: 'error', text: 'expect(visible) failed at node result-panel' },
   ],
 };
+// WT11: network forensics sample — POST entry carries postData + sanitized
+// headers with masked Authorization/Set-Cookie markers (runner-side redaction).
 const checkoutNetwork = {
   entries: [
     { method: 'GET', status: 200, url: 'http://127.0.0.1:4651/index.html', mime: 'text/html' },
     { method: 'GET', status: 200, url: 'http://127.0.0.1:4651/app.js', mime: 'text/javascript' },
     { method: 'GET', status: 404, url: 'http://127.0.0.1:4651/missing-banner.png', mime: 'image/png' },
-    { method: 'POST', status: 500, url: 'http://127.0.0.1:4651/api/submit', mime: 'application/json' },
+    {
+      method: 'POST',
+      status: 500,
+      url: 'http://127.0.0.1:4651/api/submit',
+      mime: 'application/json',
+      postData: JSON.stringify({ orderId: 'A-1024', amount: 12900, payChannel: 'wallet' }),
+      requestHeaders: { Authorization: '<masked:23>', 'Content-Type': 'application/json', 'X-Trace-Id': 'trace-demo-1' },
+      responseHeaders: { 'content-type': 'application/json', 'set-cookie': '<masked:7>' },
+      maskedHeaders: ['Authorization', 'set-cookie'],
+    },
+  ],
+};
+
+// WT11: probe snapshot sample — read-only answers collected at spec settle
+// (reactions 恒采；why/dependencyImpact 取失败断言 cid/scopePath 种子).
+const checkoutProbe = {
+  at: ORIGIN + 760,
+  entries: [
+    {
+      method: 'reactions',
+      state: 'ok',
+      result: {
+        probe: 'reactions',
+        result: {
+          reactions: [
+            { id: 'react-order-1', scopeId: 'page.order', when: 'order.payStatus', dependencies: ['order.payStatus', 'order.message'], fireCount: 4, disposed: false },
+            { id: 'react-result-1', scopeId: 'page.result', when: 'order.payStatus === "ok"', dependencies: ['order.payStatus'], fireCount: 2, disposed: false },
+          ],
+        },
+      },
+    },
+    {
+      method: 'why',
+      params: { cid: 42 },
+      state: 'ok',
+      result: {
+        probe: 'why',
+        cid: 42,
+        result: {
+          verdict: 'mismatch',
+          confidence: 'high',
+          parts: [
+            { category: 'visibility', verdict: 'visible=false（schema visible 表达式求值为 false）' },
+            { category: 'network', verdict: '/api/submit 500 → order.payStatus=failed' },
+          ],
+          evidence: [{ type: 'network', target: 'POST /api/submit', label: 'HTTP 500 (2 attempts)' }],
+        },
+      },
+    },
+    {
+      method: 'dependencyImpact',
+      params: { path: 'page.result' },
+      state: 'ok',
+      result: { probe: 'dependencyImpact', path: 'page.result', result: { impacted: ['page.result.visible', 'result-panel.render'], depth: 2 } },
+    },
   ],
 };
 
@@ -186,6 +247,7 @@ test('checkout submits order and shows result panel', async ({ page }) => {
 writeFileSync(path.join(artifactsDir, 'checkout-session.json'), JSON.stringify(checkoutSession));
 writeFileSync(path.join(artifactsDir, 'checkout-console.json'), JSON.stringify(checkoutConsole));
 writeFileSync(path.join(artifactsDir, 'checkout-network.json'), JSON.stringify(checkoutNetwork));
+writeFileSync(path.join(artifactsDir, 'checkout-probe.json'), JSON.stringify(checkoutProbe, null, 2));
 writeFileSync(path.join(artifactsDir, 'checkout-failure.png'), makePng(320, 180, [252, 165, 165], [127, 29, 29]));
 writeFileSync(path.join(artifactsDir, 'checkout-frame-480.png'), makePng(320, 180, [147, 197, 253], [30, 64, 175]));
 writeFileSync(path.join(artifactsDir, 'checkout-frame-720.png'), makePng(320, 180, [253, 224, 71], [180, 83, 9]));
@@ -213,7 +275,7 @@ writeFileSync(path.join(specsDir, 'demo-checkout.flux-spec.ts'), checkoutSpecSou
 // ---------------------------------------------------------------------------
 
 const loginConsole = { entries: [{ type: 'log', text: 'kernel attach ok (gateway connected)' }, { type: 'log', text: 'login form submitted ok' }] };
-const loginNetwork = { entries: [{ method: 'GET', status: 200, url: 'http://127.0.0.1:4651/index.html', mime: 'text/html' }, { method: 'POST', status: 200, url: 'http://127.0.0.1:4651/api/login', mime: 'application/json' }] };
+const loginNetwork = { entries: [{ method: 'GET', status: 200, url: 'http://127.0.0.1:4651/index.html', mime: 'text/html' }, { method: 'POST', status: 200, url: 'http://127.0.0.1:4651/api/login', mime: 'application/json', postData: '{"user":"demo","remember":true}', requestHeaders: { 'Content-Type': 'application/json', Cookie: '<masked:12>' }, maskedHeaders: ['Cookie'] }] };
 writeFileSync(path.join(artifactsDir, 'login-console.json'), JSON.stringify(loginConsole));
 writeFileSync(path.join(artifactsDir, 'login-network.json'), JSON.stringify(loginNetwork));
 
@@ -277,6 +339,7 @@ reporter.report({
         frames: ['checkout-frame-480.png', 'checkout-frame-720.png'],
         domSnapshots: ['checkout-dom-240.mhtml', 'checkout-dom-600.mhtml', 'checkout-dom-720.mhtml'],
         axTrees: ['checkout-ax-240.json', 'checkout-ax-600.json', 'checkout-ax-720.json'],
+        probe: 'checkout-probe.json',
       },
       diagnostics: {
         sessionId: 'sess-demo-checkout',
@@ -338,7 +401,7 @@ reporter.report({
             },
           ],
           commands: [
-            { id: 1, kind: 'action', summary: 'click 提交订单', durationMs: 45, nodeId: 'btn-submit', actionType: 'click', rendererType: 'button', path: 'page.cart', status: 'pass', children: [] },
+            { id: 1, kind: 'action', summary: 'click 提交订单', durationMs: 45, nodeId: 'btn-submit', actionType: 'click', rendererType: 'button', path: 'page.cart', status: 'pass', detail: 'nodeId=btn-submit | path=page.cart | trigger=ft.click', children: [] },
             {
               id: 2,
               kind: 'container',
@@ -348,8 +411,22 @@ reporter.report({
               rendererType: 'form',
               path: 'page.order',
               children: [
-                { id: 3, kind: 'action', summary: 'fill 收货地址', durationMs: 30, nodeId: 'input-address', actionType: 'input', rendererType: 'input', path: 'page.order.address', status: 'pass', children: [] },
-                { id: 4, kind: 'action', summary: 'submit order-form', durationMs: 470, nodeId: 'order-form', actionType: 'submit', rendererType: 'form', path: 'page.order', status: 'fail', children: [{ id: 5, kind: 'api', summary: 'POST /api/submit → 500', durationMs: 460, path: 'page.order.submit', status: 'fail', children: [] }] },
+                { id: 3, kind: 'action', summary: 'fill 收货地址', durationMs: 30, nodeId: 'input-address', actionType: 'input', rendererType: 'input', path: 'page.order.address', status: 'pass', detail: 'value=上海市静安区（in-page 已脱敏）', children: [] },
+                {
+                  id: 4,
+                  kind: 'action',
+                  summary: 'submit order-form',
+                  durationMs: 470,
+                  nodeId: 'order-form',
+                  actionType: 'submit',
+                  rendererType: 'form',
+                  path: 'page.order',
+                  status: 'fail',
+                  detail: 'nodeId=order-form | path=page.order | action=submit',
+                  result: '{"error":"HTTP 500 from /api/submit","phase":"submit","requestId":"req-demo-1"}',
+                  resultTruncated: true,
+                  children: [{ id: 5, kind: 'api', summary: 'POST /api/submit → 500', durationMs: 460, path: 'page.order.submit', status: 'fail', result: '{"status":500,"body":{"message":"wallet callback timeout"}}', children: [] }],
+                },
               ],
             },
             { id: 6, kind: 'assert', summary: 'expect visible result-panel', durationMs: 510, nodeId: 'result-panel', rendererType: 'panel', path: 'page.result', status: 'fail', children: [] },
