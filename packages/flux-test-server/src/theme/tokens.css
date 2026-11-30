@@ -654,3 +654,15 @@ svg.flux-icon[class*='size-'] {
   font-size: 10px;
   line-height: 14px;
 }
+
+/* WT13 follow-up (demand-side review 2026-12-01): the console never got the
+ * report surface's divider-grade fix — 264 borders still carried the control
+ * grade `--border` (mid-slate) because `border-border` utilities are pinned
+ * to the WCAG-3:1 control token. Same zero-specificity surface default as
+ * the report face: subtle divider grade everywhere, explicit utilities and
+ * the control pin win over it. */
+:where(.flux-console-surface) *,
+:where(.flux-console-surface) ::before,
+:where(.flux-console-surface) ::after {
+  border-color: hsl(var(--border-subtle));
+}

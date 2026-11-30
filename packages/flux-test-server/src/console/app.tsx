@@ -285,7 +285,7 @@ export function ConsoleApp(): React.ReactElement {
   };
 
   return (
-    <div className="flex w-full bg-background text-foreground">
+    <div className="flux-console-surface flex w-full bg-background text-foreground">
       <aside className="flux-console-aside flex w-[300px] shrink-0 flex-col gap-3 border-r border-border p-4">
         <h1 className="m-0 text-base font-semibold">Flux Test Console</h1>
         <div className="text-xs text-muted-foreground" data-testid="specs-count">
