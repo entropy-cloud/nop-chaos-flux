@@ -95,6 +95,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
 
   const counts = countByStatus(report.specs);
   const visible = filterSpecs(report.specs, filters);
+  const maxDuration = Math.max(1, ...visible.map((spec) => spec.durationMs));
   const tags = collectTags(report.specs);
   const patch = (partial: Partial<FilterState>) => setFilters({ ...filters, ...partial });
   const toggleSpec = (spec: string): void => setSelected((prev) => (prev === spec ? null : spec));
@@ -219,7 +220,14 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
                   ))}
                 </div>
               </TableCell>
-              <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums">{spec.durationMs}ms</TableCell>
+              <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums">
+                {spec.durationMs}ms
+                {/* Duration share bar (PW-parity): relative speed read at a glance
+                    across rows; pure prerendered width from data, hydration-safe. */}
+                <div className="mt-1 h-1 w-full overflow-hidden rounded bg-muted" data-testid="duration-bar-track">
+                  <div className="h-full rounded bg-primary/60" data-testid="duration-bar" style={{ width: `${Math.max(4, Math.round((spec.durationMs / maxDuration) * 100))}%` }} />
+                </div>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -273,11 +281,8 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
             <p className="m-0 flux-stat-value-muted font-mono tabular-nums">{formatDuration(report.durationMs)}</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2" data-testid="summary-meta">
-          <span className="flux-type-meta font-mono text-muted-foreground tabular-nums" data-testid="summary-timing">
-            total {formatDuration(report.durationMs)}
-          </span>
-        </div>
+        {/* duration stat card is the single owner of the total; the old trailing
+            "total …" meta row duplicated it (same number, same view). */}
       </section>
       {hasHistoryTab ? (
         <Tabs defaultValue="specs" data-testid="report-tabs">
