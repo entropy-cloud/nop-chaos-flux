@@ -300,22 +300,25 @@ export function DomReplayPanel({ spec }: { spec: ViewerSpec }) {
         <span className="text-muted-foreground">{FILE_VIEW_NOTE}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap items-center gap-1" data-testid="dom-replay-anchor-picker">
-          {snapshots.map((snap) => (
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto pb-1" data-testid="dom-replay-anchor-picker">
+          {snapshots.map((snap, snapIndex) => (
             <Button
               key={snap.seq}
               size="sm"
               variant={snap.seq === active.seq ? 'default' : 'outline'}
               data-testid="dom-replay-anchor"
               data-seq={snap.seq}
-              className="h-6 px-1.5 font-mono text-xs"
+              data-at={snap.at}
+              className="h-auto flex-col px-2 py-1 font-mono text-xs leading-tight"
               onClick={() => {
                 saveScroll();
                 setIndex(snapshots.findIndex((entry) => entry.seq === snap.seq));
                 setSelected(null);
               }}
             >
-              #{snap.seq}
+              <span>#{snap.seq}</span>
+              <span className="text-[10px] font-normal opacity-70">+{snap.at}ms</span>
+              <span aria-hidden className="text-[10px]">{snapIndex === 0 ? '↓' : snapIndex === snapshots.length - 1 ? '↑' : '·'}</span>
             </Button>
           ))}
         </div>
@@ -327,36 +330,38 @@ export function DomReplayPanel({ spec }: { spec: ViewerSpec }) {
         </Button>
         {scrollNote ? <span className="text-xs text-muted-foreground" data-testid="dom-replay-scroll">{scrollNote}</span> : null}
       </div>
-      <div
-        onMouseMove={onMouseMove}
-        onClick={onClick}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') onClickCenter();
-        }}
-        role="button"
-        tabIndex={0}
-        className="space-y-2 rounded border p-2"
-        data-testid="dom-replay-stage"
-      >
-        <p className="text-xs text-muted-foreground">锚 #{active.seq} · t=+{active.at}ms · 移入高亮 / 点击选中（父文档 contentDocument.elementFromPoint 合成检视）</p>
-        <SnapshotPane
-          snapshot={active}
-          mainRef={(frame) => (frameRef.current = frame)}
-          onInspect={inspectAt}
-          onFrameLoad={() => {
-            // the reconstructed document reloads on every anchor switch — scroll
-            // positions must be re-applied at load time, not at click time
-            const pending = pendingScrollSeq.current;
-            pendingScrollSeq.current = null;
-            if (pending !== null) restoreScrollSeq(pending);
+      <div className="grid gap-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" data-testid="dom-replay-layout">
+        <div
+          onMouseMove={onMouseMove}
+          onClick={onClick}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') onClickCenter();
           }}
-        />
-        {selected ? <p className="text-xs font-mono" data-testid="dom-replay-selected">{selected}</p> : null}
-      </div>
-      <div className="grid gap-2 md:grid-cols-2" data-testid="dom-replay-dual">
-        <p className="text-xs font-medium text-muted-foreground md:col-span-2">Before / After 相邻锚双栏（对齐 PW 参考形态）</p>
-        {before ? <SnapshotPane snapshot={before} side="before" /> : <p className="text-xs text-muted-foreground" data-testid="dom-replay-before-absent">无更早锚（首锚）</p>}
-        {after ? <SnapshotPane snapshot={after} side="after" /> : <p className="text-xs text-muted-foreground" data-testid="dom-replay-after-absent">无更晚锚（末锚）</p>}
+          role="button"
+          tabIndex={0}
+          className="space-y-2 rounded border p-2"
+          data-testid="dom-replay-stage"
+        >
+          <p className="text-xs text-muted-foreground">锚 #{active.seq} · t=+{active.at}ms · 移入高亮 / 点击选中（父文档 contentDocument.elementFromPoint 合成检视）</p>
+          <SnapshotPane
+            snapshot={active}
+            mainRef={(frame) => (frameRef.current = frame)}
+            onInspect={inspectAt}
+            onFrameLoad={() => {
+              // the reconstructed document reloads on every anchor switch — scroll
+              // positions must be re-applied at load time, not at click time
+              const pending = pendingScrollSeq.current;
+              pendingScrollSeq.current = null;
+              if (pending !== null) restoreScrollSeq(pending);
+            }}
+          />
+          {selected ? <p className="text-xs font-mono" data-testid="dom-replay-selected">{selected}</p> : null}
+        </div>
+        <div className="space-y-2" data-testid="dom-replay-dual">
+          <p className="text-xs font-medium text-muted-foreground">Before / After 相邻锚（同屏并排，对齐 PW 参考形态）</p>
+          {before ? <SnapshotPane snapshot={before} side="before" /> : <p className="text-xs text-muted-foreground" data-testid="dom-replay-before-absent">无更早锚（首锚）</p>}
+          {after ? <SnapshotPane snapshot={after} side="after" /> : <p className="text-xs text-muted-foreground" data-testid="dom-replay-after-absent">无更晚锚（末锚）</p>}
+        </div>
       </div>
       <AxTreePanel snapshot={active} />
     </div>
