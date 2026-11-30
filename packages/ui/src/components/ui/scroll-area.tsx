@@ -7,19 +7,93 @@ function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
-      className={cn('overflow-hidden', 'relative', className)}
+      className={cn('relative flex flex-col overflow-hidden', className)}
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className="size-full overscroll-contain rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1"
+        className="w-full min-h-0 min-w-0 flex-1 overscroll-contain rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
-      <ScrollBar />
+      <ScrollBar orientation="vertical" />
+      <ScrollBar orientation="horizontal" />
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   );
+}
+
+/**
+ * Rescales Base UI's thumb transform when CSS min-height/min-width (32px)
+ * enlarges the thumb beyond Base UI's proportional size (16px floor). Computes
+ * the target offset idempotently from the viewport's true scroll ratio so
+ * repeated observer ticks never drift and dynamic content growth never clips
+ * the thumb past the end of the track.
+ */
+function clampMinThumbTransform(thumbEl: HTMLDivElement): void {
+  const scrollbarEl = thumbEl.parentElement;
+  if (!scrollbarEl) return;
+
+  const isVertical = thumbEl.dataset.orientation !== 'horizontal';
+  const actualSize = isVertical ? thumbEl.offsetHeight : thumbEl.offsetWidth;
+  if (actualSize <= 0) return;
+
+  const styles = getComputedStyle(scrollbarEl);
+  const pad = isVertical
+    ? (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0)
+    : (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+  const trackInner = (isVertical ? scrollbarEl.offsetHeight : scrollbarEl.offsetWidth) - pad;
+  if (trackInner <= 0) return;
+
+  const viewportEl = scrollbarEl.parentElement?.querySelector<HTMLElement>(
+    '[data-slot="scroll-area-viewport"]',
+  );
+  const viewportSize = viewportEl
+    ? isVertical
+      ? viewportEl.clientHeight
+      : viewportEl.clientWidth
+    : 0;
+  const contentSize = viewportEl
+    ? isVertical
+      ? viewportEl.scrollHeight
+      : viewportEl.scrollWidth
+    : 0;
+  const scrollRange = Math.max(0, contentSize - viewportSize);
+
+  const actualMax = Math.max(0, trackInner - actualSize);
+  let targetOffset: number | null = null;
+
+  if (viewportEl && scrollRange > 0) {
+    const proportionalSize = trackInner * (viewportSize / contentSize);
+    if (actualSize <= proportionalSize + 0.5) return;
+    const scrollPos = isVertical ? viewportEl.scrollTop : viewportEl.scrollLeft;
+    const sign = scrollPos < 0 ? -1 : 1;
+    const ratio = Math.min(1, Math.max(0, Math.abs(scrollPos) / scrollRange));
+    targetOffset = sign * ratio * actualMax;
+  } else {
+    const cssVar = isVertical ? '--scroll-area-thumb-height' : '--scroll-area-thumb-width';
+    const rawSize = parseFloat(scrollbarEl.style.getPropertyValue(cssVar));
+    if (!Number.isFinite(rawSize) || rawSize <= 0 || actualSize <= rawSize + 0.5) return;
+    const rawMax = trackInner - rawSize;
+    if (rawMax <= 0) return;
+    const match = /translate3d\(\s*([^,]+),\s*([^,]+),/.exec(thumbEl.style.transform);
+    if (!match) return;
+    const rawOffset = parseFloat(isVertical ? match[2]! : match[1]!);
+    if (!Number.isFinite(rawOffset)) return;
+    const sign = rawOffset < 0 ? -1 : 1;
+    const ratio = Math.min(1, Math.max(0, Math.abs(rawOffset) / rawMax));
+    targetOffset = sign * ratio * actualMax;
+  }
+
+  const currentMatch = /translate3d\(\s*([^,]+),\s*([^,]+),/.exec(thumbEl.style.transform);
+  const currentOffset = currentMatch
+    ? parseFloat(isVertical ? currentMatch[2]! : currentMatch[1]!)
+    : NaN;
+  if (Number.isFinite(currentOffset) && Math.abs(currentOffset - targetOffset) <= 0.5) return;
+
+  thumbEl.style.transform = isVertical
+    ? `translate3d(0,${targetOffset}px,0)`
+    : `translate3d(${targetOffset}px,0,0)`;
 }
 
 function ScrollBar({
@@ -27,6 +101,35 @@ function ScrollBar({
   orientation = 'vertical',
   ...props
 }: ScrollAreaPrimitive.Scrollbar.Props) {
+  const observerRef = React.useRef<MutationObserver | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+    };
+  }, []);
+
+  const attachThumbRef = (thumbEl: HTMLDivElement | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (!thumbEl || typeof MutationObserver === 'undefined') return;
+
+    const observer = new MutationObserver(() => {
+      clampMinThumbTransform(thumbEl);
+      // Drain the MutationRecord generated by our own transform write so the
+      // observer never re-enters on its own adjustment.
+      observer.takeRecords();
+    });
+    observer.observe(thumbEl, { attributes: true, attributeFilter: ['style'] });
+    if (thumbEl.parentElement) {
+      observer.observe(thumbEl.parentElement, { attributes: true, attributeFilter: ['style'] });
+    }
+    observerRef.current = observer;
+    clampMinThumbTransform(thumbEl);
+    observer.takeRecords();
+  };
+
   return (
     <ScrollAreaPrimitive.Scrollbar
       data-slot="scroll-area-scrollbar"
@@ -36,14 +139,20 @@ function ScrollBar({
         // [G6-R5-视角6-01] explicit bidirectional orientation rules: Base UI
         // emits `data-orientation="horizontal|vertical"`, never a bare
         // `data-horizontal` attribute — the old existence variants never fired.
-        'flex touch-none p-px transition-colors select-none data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:border-t data-[orientation=horizontal]:border-t-transparent data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-l-transparent',
+        // Track is 10px (w-2.5/h-2.5) with 1px symmetric padding (p-px) so the
+        // thumb renders at an exact 8px width/height on a transparent track;
+        // z-20 keeps the overlay scrollbar above sticky group headers inside
+        // the viewport; opacity reveals on hover/scroll/drag so idle lists stay
+        // visually uncluttered.
+        'z-20 flex touch-none bg-transparent p-px select-none opacity-0 transition-opacity duration-150 data-[hovering]:opacity-100 data-[scrolling]:opacity-100 hover:opacity-100 active:opacity-100 focus-within:opacity-100 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5',
         className,
       )}
       {...props}
     >
       <ScrollAreaPrimitive.Thumb
+        ref={attachThumbRef}
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border"
+        className="relative flex-1 rounded-full bg-muted-foreground/25 transition-colors duration-150 hover:bg-muted-foreground/45 active:bg-muted-foreground/60 data-[orientation=vertical]:min-h-8 data-[orientation=horizontal]:min-w-8"
       />
     </ScrollAreaPrimitive.Scrollbar>
   );
