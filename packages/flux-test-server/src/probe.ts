@@ -113,3 +113,49 @@ export async function handleProbeRequest(deps: ProbeChannelDeps, method: string,
   }
   throw new Error(`unknown probe method ${method}`);
 }
+
+// --- WT11 report-side probe snapshot (read-only forensics, not the interactive
+// console channel) -----------------------------------------------------------
+
+export interface ProbeSnapshotSeeds {
+  /** cids derived from failing assertions' semantic.cid (≤3 probed). */
+  cids: number[];
+  /** scope paths derived from failing assertions' semantic.scopePath (≤3 probed). */
+  paths: string[];
+}
+
+export interface ProbeSnapshotEntry {
+  method: 'reactions' | 'why' | 'dependencyImpact';
+  params?: Record<string, unknown>;
+  state: 'ok' | 'error';
+  /** Answer envelope (ok) — same shape the console probe cards render. */
+  result?: unknown;
+  /** Honest error message (kernel absent / bad seed / timeout). */
+  error?: string;
+}
+
+/**
+ * WT11: collect a read-only probe snapshot in the page-alive settle window
+ * (failed/timeout specs only). reactions always probes; why probes per failing
+ * cid; dependencyImpact per failing scopePath — capped at 3 seeds each so the
+ * snapshot stays small. Every probe degrades to a per-entry error record; the
+ * snapshot never changes the spec verdict.
+ */
+export async function captureProbeSnapshot(page: ProbePageHandle, seeds: ProbeSnapshotSeeds): Promise<{ at: number; entries: ProbeSnapshotEntry[] }> {
+  const entries: ProbeSnapshotEntry[] = [];
+  const probe = async (method: ProbeSnapshotEntry['method'], params: ProbeParams | undefined, call: () => Promise<Record<string, unknown>>): Promise<void> => {
+    try {
+      entries.push({ method, ...(params ? { params } : {}), state: 'ok', result: await call() });
+    } catch (err) {
+      entries.push({ method, ...(params ? { params } : {}), state: 'error', error: err instanceof Error ? err.message : String(err) });
+    }
+  };
+  await probe('reactions', undefined, () => handleProbeRequest({ getPage: () => page }, 'probe.reactions', {}));
+  for (const cid of seeds.cids.slice(0, 3)) {
+    await probe('why', { cid }, () => handleProbeRequest({ getPage: () => page }, 'probe.why', { cid }));
+  }
+  for (const path of seeds.paths.slice(0, 3)) {
+    await probe('dependencyImpact', { path }, () => handleProbeRequest({ getPage: () => page }, 'probe.dependencyImpact', { path }));
+  }
+  return { at: Date.now(), entries };
+}

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
 import { alignFramesToAnchors, diffAdjacentCheckpoints, nearestAnchorSeq, type CheckpointTransition } from '../../trace.js';
 import type { WhySemanticView } from '../../semantic.js';
-import type { ViewerSpec, ViewerTest, ViewerTrace, ViewerTraceAnchor, ViewerTraceInput } from './types.js';
+import type { ViewerSpec, ViewerTest, ViewerTrace, ViewerTraceAnchor, ViewerTraceCheckpoint, ViewerTraceInput } from './types.js';
 import { EmptyState } from './empty-state.js';
 
 /** Shared why-evidence list (WT3 dedup with SemanticCard — single clone owner). */
@@ -72,6 +72,26 @@ export function computeDivergentAnchorSeqs(
     if (seq !== null) seqs.add(seq);
   }
   return seqs;
+}
+
+/** WT11 scope diff 读数升级：相邻 checkpoint 的 revisions（路径→修订号）数值
+ * 前后对照。revisions 缺席（老 session/内核未记录）→ 如实空数组。 */
+export function revisionChanges(
+  checkpoints: ReadonlyArray<ViewerTraceCheckpoint>,
+  fromStep: number,
+  toStep: number,
+): Array<{ path: string; from: number; to: number }> {
+  const prev = checkpoints.find((checkpoint) => checkpoint.step === fromStep)?.revisions;
+  const next = checkpoints.find((checkpoint) => checkpoint.step === toStep)?.revisions;
+  if (!prev || !next) return [];
+  const changes: Array<{ path: string; from: number; to: number }> = [];
+  for (const path of Object.keys(next)) {
+    const before = prev[path];
+    const after = next[path]!;
+    if (before !== undefined && before !== after) changes.push({ path, from: before, to: after });
+    else if (before === undefined) changes.push({ path, from: 0, to: after });
+  }
+  return changes;
 }
 
 interface TraceTreeNode {
@@ -144,9 +164,28 @@ const DISCLOSURE_COFRAME = '稀疏帧共帧：一帧可能覆盖多个内核事�
 const DISCLOSURE_SEMANTIC = '语义补偿：帧缺失或锚无 cid 关联时以如实空态与降级文案呈现，不虚构数据';
 const DISCLOSURE_SCOPE_DIFF = 'scope diff 密度：checkpoint 为每 5 个自动化步捕获（仅自动化分发驱动），无 checkpoint 步如实空态';
 
-export function TracePanel({ spec }: { spec: ViewerSpec }) {
+export function TracePanel({ spec, focusKernelEventId }: { spec: ViewerSpec; focusKernelEventId?: number | null }) {
   const trace: ViewerTrace | undefined = spec.trace;
   const [cursor, setCursor] = useState(0);
+  const [lastFocus, setLastFocus] = useState<number | null | undefined>(undefined);
+  const timelineRef = useRef<HTMLDivElement | null>(null);
+  // WT11 kernelEventId 联动（命令树 → trace 时刻锚点）：锚 seq 由 kernelEventId
+  // 反查，定位后滚动入视；反查不中（锚被截断/事件无锚）时如实维持现状。
+  // cursor follows the focus prop via render-phase adjustment (props→state 派生，
+  // 不走 effect setState 级联)；scrollIntoView 是外部系统同步，留在 effect。
+  const anchors = useMemo(() => spec.trace?.anchors ?? [], [spec.trace]);
+  if (focusKernelEventId !== undefined && focusKernelEventId !== null && focusKernelEventId !== lastFocus) {
+    setLastFocus(focusKernelEventId);
+    const index = anchors.findIndex((anchor) => anchor.kernelEventId === focusKernelEventId);
+    if (index >= 0) setCursor(index);
+  }
+  useEffect(() => {
+    if (focusKernelEventId === undefined || focusKernelEventId === null) return;
+    const index = anchors.findIndex((anchor) => anchor.kernelEventId === focusKernelEventId);
+    if (index < 0) return;
+    const el = timelineRef.current?.querySelector(`[data-testid="trace-anchor"][data-seq="${anchors[index]!.seq}"]`);
+    el?.scrollIntoView({ block: 'center' });
+  }, [focusKernelEventId, anchors]);
   const whyIndex = buildNodeIdWhyIndex(spec.tests);
   const divergent = trace ? computeDivergentAnchorSeqs(spec.replay?.divergences ?? [], trace.inputs, trace.anchors) : new Set<number>();
   if (!trace) {
@@ -156,7 +195,6 @@ export function TracePanel({ spec }: { spec: ViewerSpec }) {
       </div>
     );
   }
-  const anchors = trace.anchors;
   const alignment = alignFramesToAnchors(trace.frames, anchors, trace.origin);
   const transitions: CheckpointTransition[] = diffAdjacentCheckpoints(trace.checkpoints);
   if (anchors.length === 0) {
@@ -216,9 +254,11 @@ export function TracePanel({ spec }: { spec: ViewerSpec }) {
         <div>
           <p className="mb-1 text-sm font-medium">内核事件时间轴</p>
           <ScrollArea className="max-h-72 rounded border p-1" data-testid="trace-timeline">
-            {tree.map((node) => (
-              <AnchorRow key={node.anchor.seq} node={node} activeSeq={active.seq} divergent={divergent} onSelect={(seq) => setCursor(anchors.findIndex((anchor) => anchor.seq === seq))} />
-            ))}
+            <div ref={timelineRef}>
+              {tree.map((node) => (
+                <AnchorRow key={node.anchor.seq} node={node} activeSeq={active.seq} divergent={divergent} onSelect={(seq) => setCursor(anchors.findIndex((anchor) => anchor.seq === seq))} />
+              ))}
+            </div>
           </ScrollArea>
         </div>
         <div className="space-y-3">
@@ -273,6 +313,15 @@ export function TracePanel({ spec }: { spec: ViewerSpec }) {
                       ))}
                     </ul>
                   )}
+                  {(() => {
+                    const revisions = revisionChanges(trace.checkpoints, transition.fromStep, transition.toStep);
+                    if (revisions.length === 0) return null;
+                    return (
+                      <p className="mt-0.5 font-mono text-muted-foreground" data-testid="trace-scope-diff-revisions">
+                        revisions: {revisions.map((change) => `${change.path} ${change.from}→${change.to}`).join(' · ')}
+                      </p>
+                    );
+                  })()}
                 </div>
               ))
             )}

@@ -17,6 +17,7 @@ import {
   type ViewerSpec,
   type ViewerTest,
   type ViewerTrace,
+  type ViewerProbeEntry,
 } from './viewer/types.js';
 
 /**
@@ -37,6 +38,7 @@ import {
 
 const INLINE_CONSOLE_CAP = 300;
 const INLINE_NETWORK_CAP = 300;
+const INLINE_PROBE_CAP = 50;
 const CODE_FRAME_CONTEXT_LINES = 4;
 const CODE_FRAME_DISCLAIMER = 'code frame 映射自 bundled 代码执行栈，行号可能有偏移（sourcemap 无损映射为已登记 Deferred）';
 
@@ -86,6 +88,9 @@ function toViewerTest(test: TestRecord): ViewerTest {
         ...(node.actionType !== undefined ? { actionType: node.actionType } : {}),
         ...(node.rendererType !== undefined ? { rendererType: node.rendererType } : {}),
         ...(node.path !== undefined ? { path: node.path } : {}),
+        ...(node.detail !== undefined ? { detail: node.detail } : {}),
+        ...(node.result !== undefined ? { result: node.result } : {}),
+        ...(node.resultTruncated !== undefined ? { resultTruncated: node.resultTruncated } : {}),
         ...(node.status !== undefined ? { status: node.status } : {}),
         children: node.children.map(toNode),
       };
@@ -141,6 +146,29 @@ function artifactPayload(file: string | undefined, sourceDir: string | undefined
   return JSON.parse(readFileSync(full, 'utf8'));
 }
 
+/** WT11: inline probe snapshot projection (capped); absent/unparsable → undefined (honest absence). */
+function readProbeSnapshot(file: string | undefined, sourceDir: string | undefined): ViewerProbeEntry[] | undefined {
+  if (!file || !sourceDir) return undefined;
+  const full = path.join(sourceDir, file);
+  if (!existsSync(full)) return undefined;
+  try {
+    const parsed = JSON.parse(readFileSync(full, 'utf8')) as { entries?: unknown };
+    if (!Array.isArray(parsed.entries)) return undefined;
+    return parsed.entries
+      .filter((entry): entry is Record<string, unknown> => entry !== null && typeof entry === 'object')
+      .slice(0, INLINE_PROBE_CAP)
+      .map((entry) => ({
+        method: typeof entry.method === 'string' ? entry.method : 'unknown',
+        ...(entry.params && typeof entry.params === 'object' ? { params: entry.params as Record<string, unknown> } : {}),
+        state: entry.state === 'ok' ? ('ok' as const) : ('error' as const),
+        ...(entry.result !== undefined ? { result: entry.result } : {}),
+        ...(typeof entry.error === 'string' ? { error: entry.error } : {}),
+      }));
+  } catch {
+    return undefined;
+  }
+}
+
 /** WT3 delivery-round fix: structured failure path for unreadable trace session
  * payloads — registers the artifact as missing and degrades to the honest
  * absent note (rethrow-through from artifactPayload lands here). */
@@ -180,6 +208,7 @@ function toViewerSpec(
   } catch (err) {
     trace = artifacts.session ? setTraceArtifactFailure(missingArtifacts, artifacts.session, err) : readTraceView(undefined, undefined, result.status);
   }
+  const probeSnapshot = readProbeSnapshot(artifacts.probe, runsDir);
   return {
     spec: result.spec,
     status: result.status,
@@ -202,6 +231,7 @@ function toViewerSpec(
       ? { replayNote: 'replayUrl 缺席：本次运行无 console 服务承载（CLI 直跑），回放入口未生成' }
       : {}),
     ...(trace ? { trace } : {}),
+    ...(probeSnapshot ? { probeSnapshot } : {}),
     missingArtifacts,
   };
 }
@@ -217,7 +247,7 @@ export function buildViewerReport(
     const artifacts = summary.results[i]!.artifacts;
     if (!artifacts) continue;
     const spec = specs[i]!;
-    for (const file of [artifacts.screenshot, artifacts.console, artifacts.network, artifacts.video, artifacts.session, ...(artifacts.frames ?? []), ...(artifacts.domSnapshots ?? []), ...(artifacts.axTrees ?? []), ...(artifacts.mutationFrames ?? []), ...(artifacts.forcedFrames ?? [])]) {
+    for (const file of [artifacts.screenshot, artifacts.console, artifacts.network, artifacts.video, artifacts.session, artifacts.probe, ...(artifacts.frames ?? []), ...(artifacts.domSnapshots ?? []), ...(artifacts.axTrees ?? []), ...(artifacts.mutationFrames ?? []), ...(artifacts.forcedFrames ?? [])]) {
       if (file && !existsSync(path.join(summary.runsDir ?? '', file))) spec.missingArtifacts.push(file);
     }
   }
@@ -305,7 +335,7 @@ export function createHtmlReporter(options: HtmlReporterOptions): FluxTestReport
       // stay listed in missingArtifacts and are not fabricated on disk.
       const copied: Array<{ name: string; bytes: Uint8Array }> = [];
       for (const result of summary.results) {
-        for (const file of [result.artifacts?.screenshot, result.artifacts?.console, result.artifacts?.network, result.artifacts?.video, result.artifacts?.session, ...(result.artifacts?.frames ?? []), ...(result.artifacts?.domSnapshots ?? []), ...(result.artifacts?.axTrees ?? []), ...(result.artifacts?.mutationFrames ?? []), ...(result.artifacts?.forcedFrames ?? [])]) {
+        for (const file of [result.artifacts?.screenshot, result.artifacts?.console, result.artifacts?.network, result.artifacts?.video, result.artifacts?.session, result.artifacts?.probe, ...(result.artifacts?.frames ?? []), ...(result.artifacts?.domSnapshots ?? []), ...(result.artifacts?.axTrees ?? []), ...(result.artifacts?.mutationFrames ?? []), ...(result.artifacts?.forcedFrames ?? [])]) {
           if (!file || !summary.runsDir) continue;
           const source = path.join(summary.runsDir, file);
           if (!existsSync(source)) continue;

@@ -96,16 +96,23 @@ function CommandTreeNode({
   depth,
   assertions,
   maxDuration,
+  traceKernelEventIds,
+  onJumpToTrace,
 }: {
   node: ViewerCommand;
   depth: number;
   assertions: ViewerAssertion[];
   maxDuration: number;
+  traceKernelEventIds?: Set<number>;
+  onJumpToTrace?: (seq: number) => void;
 }) {
   const [open, setOpen] = useState(depth < 2);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [forensicsOpen, setForensicsOpen] = useState(false);
   const bound = assertions.filter((assertion) => assertion.commandSeq === node.id);
   const failedBound = bound.filter((assertion) => !assertion.passed);
+  const hasForensics = node.detail !== undefined || node.result !== undefined;
+  const inTrace = traceKernelEventIds?.has(node.id) ?? false;
   const ratio = maxDuration > 0 && node.durationMs !== undefined ? node.durationMs / maxDuration : 0;
   const widthPct = node.durationMs !== undefined ? Math.max(6, Math.round(ratio * 100)) : undefined;
   return (
@@ -137,6 +144,16 @@ function CommandTreeNode({
         {node.actionType !== undefined ? <Badge variant="outline">{node.actionType}</Badge> : null}
         {node.nodeId !== undefined ? <Badge variant="outline">node {node.nodeId}</Badge> : null}
         {node.path !== undefined ? <span className="text-xs text-muted-foreground font-mono">{node.path}</span> : null}
+        {hasForensics ? (
+          <Button size="sm" variant="outline" className="h-5 px-1.5 text-[10px]" onClick={() => setForensicsOpen(!forensicsOpen)} data-testid="command-forensics-toggle" aria-expanded={forensicsOpen}>
+            {forensicsOpen ? '收起取证' : '取证'}
+          </Button>
+        ) : null}
+        {inTrace && onJumpToTrace ? (
+          <Button size="sm" variant="ghost" className="h-5 px-1.5 text-[10px]" onClick={() => onJumpToTrace(node.id)} data-testid="command-trace-jump" title="在 trace 时间轴定位该时刻（kernelEventId 联动）">
+            trace ↗
+          </Button>
+        ) : null}
         {bound.length > 0 ? (
           <>
             <Badge variant={failedBound.length > 0 ? 'destructive' : 'secondary'} data-testid="command-assertion-count">
@@ -149,6 +166,25 @@ function CommandTreeNode({
         ) : null}
       </div>
       <CollapsibleContent className="flux-expand-transition">
+        {forensicsOpen && hasForensics ? (
+          <div className="mt-1 space-y-1 rounded border border-border-subtle bg-muted/30 p-2 text-xs" data-testid="command-forensics">
+            {node.detail !== undefined ? (
+              <div data-testid="command-forensics-input">
+                <p className="m-0 text-[11px] font-medium text-muted-foreground">入参 payload（kernel detail）</p>
+                <pre className="m-0 whitespace-pre-wrap rounded bg-muted/60 p-1.5 font-mono" data-testid="command-forensics-detail">{node.detail}</pre>
+              </div>
+            ) : null}
+            {node.result !== undefined ? (
+              <div data-testid="command-forensics-result">
+                <p className="m-0 text-[11px] font-medium text-muted-foreground">
+                  执行结果 / 抛错对象（in-page 已脱敏 exportedData）
+                  {node.resultTruncated ? <Badge variant="outline" className="ml-1.5" data-testid="command-forensics-truncated">已截断（4KB）</Badge> : null}
+                </p>
+                <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-muted/60 p-1.5 font-mono" data-testid="command-forensics-result-body">{node.result}</pre>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {detailOpen && bound.length > 0 ? (
           <div className="mt-1 space-y-1" data-testid="command-detail">
             {bound.map((assertion) => (
@@ -160,20 +196,31 @@ function CommandTreeNode({
           </div>
         ) : null}
         {node.children.map((child) => (
-          <CommandTreeNode key={child.id} node={child} depth={depth + 1} assertions={assertions} maxDuration={maxDuration} />
+          <CommandTreeNode key={child.id} node={child} depth={depth + 1} assertions={assertions} maxDuration={maxDuration} traceKernelEventIds={traceKernelEventIds} onJumpToTrace={onJumpToTrace} />
         ))}
       </CollapsibleContent>
     </Collapsible>
   );
 }
 
-export function CommandTree({ nodes, assertions = [] }: { nodes: ViewerCommand[]; assertions?: ViewerAssertion[] }) {
+export function CommandTree({
+  nodes,
+  assertions = [],
+  traceKernelEventIds,
+  onJumpToTrace,
+}: {
+  nodes: ViewerCommand[];
+  assertions?: ViewerAssertion[];
+  /** WT11 kernelEventId 联动：anchor.kernelEventId 集合（命令 seq 与 kernel 事件 id 同空间）。 */
+  traceKernelEventIds?: Set<number>;
+  onJumpToTrace?: (seq: number) => void;
+}) {
   if (nodes.length === 0) return <p className="text-xs text-muted-foreground">无命令记录</p>;
   const maxDuration = collectMaxDuration(nodes).max;
   return (
     <div data-testid="command-tree">
       {nodes.map((node) => (
-        <CommandTreeNode key={node.id} node={node} depth={0} assertions={assertions} maxDuration={maxDuration} />
+        <CommandTreeNode key={node.id} node={node} depth={0} assertions={assertions} maxDuration={maxDuration} traceKernelEventIds={traceKernelEventIds} onJumpToTrace={onJumpToTrace} />
       ))}
     </div>
   );

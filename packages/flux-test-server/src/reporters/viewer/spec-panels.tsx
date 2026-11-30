@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Badge, Button, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
-import { ActivityIcon, AlertTriangleIcon, BoxIcon, CameraIcon, CheckIcon, ChevronRightIcon, CircleCheckIcon, CircleXIcon, CopyIcon, ExternalLinkIcon, FlaskIcon, GlobeIcon, HistoryIcon, HourglassIcon, ListIcon, TerminalIcon } from './icons.js';
-import type { ViewerNetworkEntry, ViewerSemantic, ViewerSpec, ViewerStatus } from './types.js';
+import { ActivityIcon, AlertTriangleIcon, BoxIcon, CameraIcon, CheckIcon, CircleCheckIcon, CircleXIcon, CopyIcon, ExternalLinkIcon, FlaskIcon, GlobeIcon, HistoryIcon, HourglassIcon, ListIcon, TerminalIcon } from './icons.js';
+import type { ViewerSemantic, ViewerSpec, ViewerStatus } from './types.js';
 import { AssertionRow, CommandTree, withLocatorSpans } from './command-tree-panel.js';
 import { TracePanel, WhyEvidenceList } from './trace-viewer.js';
 import { DomReplayPanel } from './dom-replay.js';
+import { NetworkPanel } from './network-panel.js';
+import { ProbeSnapshotPanel } from './probe-snapshot.js';
 
 // WT10 Phase 2: CommandTree/AssertionRow extracted to command-tree-panel.tsx
 // (pre-registered split — spec-panels was near the 500-line door). The
@@ -456,118 +458,6 @@ function ReplayPanel({ spec }: { spec: ViewerSpec }) {
   );
 }
 
-function NetworkPanel({ spec }: { spec: ViewerSpec }) {
-  // TR6 lane upgrade: group by method + status, lanes ordered by first-seen
-  // (stable) index; consumes the TR2 responseReceived data unchanged.
-  // D5 progressive disclosure: each entry is now a row with a real hover/chevron
-  // affordance; expanding reveals mime type + the unwrapped full URL (previously
-  // the lane was one flat <pre> with no per-entry interaction).
-  const lanes: Array<{ key: string; method: string; status: number; entries: Array<{ entry: ViewerNetworkEntry; index: number }> }> = [];
-  const laneByKey = new Map<string, { key: string; method: string; status: number; entries: Array<{ entry: ViewerNetworkEntry; index: number }> }>();
-  spec.network.forEach((entry, index) => {
-    const key = `${entry.method} ${entry.status}`;
-    let lane = laneByKey.get(key);
-    if (!lane) {
-      lane = { key, method: entry.method, status: entry.status, entries: [] };
-      laneByKey.set(key, lane);
-      lanes.push(lane);
-    }
-    lane.entries.push({ entry, index });
-  });
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const toggle = (key: string): void =>
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  return (
-    <div data-testid="network-panel">
-      {spec.networkTruncated ? <Badge variant="outline" className="mb-2">条目已截断（超出内联上限）</Badge> : null}
-      {spec.network.length === 0 ? (
-        <p className="text-xs text-muted-foreground">无 network 记录</p>
-      ) : (
-        <div className="space-y-2">
-          {lanes.map((lane) => {
-            // R5 (blind A round 2): a single-entry lane is ONE clickable block —
-            // the chevron leads the true first line (pill line), vertically
-            // centered, aria-expanded lives on that button. Multi-entry lanes
-            // keep per-entry rows (each row's first line IS its own pill-less
-            // URL line, chevron leading).
-            const single = lane.entries.length === 1;
-            const laneKey = `${lane.key}-0`;
-            const laneOpen = expanded.has(laneKey);
-            const pill = (
-              <>
-                <Badge variant="outline">{lane.method}</Badge>
-                <span className="flux-net-status font-mono" data-tier={netStatusTier(lane.status)} data-testid="network-status-pill">
-                  {lane.status}
-                </span>
-                <span className="text-xs text-muted-foreground">{lane.entries.length} 条</span>
-              </>
-            );
-            return (
-              <div key={lane.key} className="rounded-md border p-2" data-testid="network-lane" data-lane={lane.key}>
-                {single ? (
-                  <button
-                    type="button"
-                    className="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-md p-1 text-left flux-row-hover flux-panel-transition"
-                    aria-expanded={laneOpen}
-                    data-testid="network-row-toggle"
-                    onClick={() => toggle(laneKey)}
-                  >
-                    <span className="flex items-center gap-2">
-                      <ChevronRightIcon className={cn('flux-icon shrink-0 text-muted-foreground flux-chevron', laneOpen && 'flux-chevron-open')} />
-                      {pill}
-                    </span>
-                    <span className="truncate pl-[22px] font-mono text-xs" data-testid="network-row-url">
-                      {lane.entries[0].entry.url}
-                    </span>
-                  </button>
-                ) : (
-                  <div className="mb-1.5 flex items-center gap-2 pl-[22px]">
-                    {pill}
-                  </div>
-                )}
-                <ScrollArea className={cn('rounded-md', single ? (laneOpen ? 'mt-1' : 'mt-0.5') : 'max-h-40')}>
-                  <div className="divide-y divide-border-subtle font-mono text-xs">
-                    {lane.entries.map(({ entry, index }) => {
-                      const rowKey = `${lane.key}-${index}`;
-                      const open = expanded.has(rowKey);
-                      return (
-                        <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
-                          {!single ? (
-                            <button
-                              type="button"
-                              className="flex min-h-6 w-full cursor-pointer items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition rounded-md"
-                              aria-expanded={open}
-                              data-testid="network-row-toggle"
-                              onClick={() => toggle(rowKey)}
-                            >
-                              <ChevronRightIcon className={cn('flux-icon shrink-0 text-muted-foreground flux-chevron', open && 'flux-chevron-open')} />
-                              <span className="min-w-0 flex-1 truncate">{entry.url}</span>
-                              {entry.mime ? <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime}</span> : null}
-                            </button>
-                          ) : open ? (
-                            <div className="px-1.5 pb-2 pt-1 text-muted-foreground" data-testid="network-row-detail">
-                              mime: {entry.mime || '(absent)'}
-                            </div>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </ScrollArea>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** Short ordinary-language statement of what this spec's outcome means. */
 function specHeadline(spec: ViewerSpec): string {
   if (spec.status === 'failed') {
@@ -581,6 +471,15 @@ function specHeadline(spec: ViewerSpec): string {
 }
 
 export function SpecDetail({ spec }: { spec: ViewerSpec }) {
+  // WT11 kernelEventId 联动：命令树节点 → trace 时刻锚点。Tabs 转受控以支持
+  // 跨 tab 跳转；focusSeq 是瞬态信号，落到 TracePanel 后由其内部消化。
+  const [activeTab, setActiveTab] = useState('error');
+  const [focusKernelEventId, setFocusKernelEventId] = useState<number | null>(null);
+  const traceKernelEventIds = new Set((spec.trace?.anchors ?? []).map((anchor) => anchor.kernelEventId));
+  const jumpToTrace = (seq: number): void => {
+    setFocusKernelEventId(seq);
+    setActiveTab('trace');
+  };
   return (
     <div className="rounded-lg border bg-card p-4 space-y-3 flux-fade-in" data-testid="spec-detail">
       {/* Reference anatomy: statement first, on its OWN line at real title size —
@@ -616,13 +515,13 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
           <Badge variant="outline" data-testid="dropped-badge">dropped {spec.kernelAttach.dropped}（内核事件限流丢弃，如实呈报）</Badge>
         ) : null}
       </div>
-      <Tabs defaultValue="error">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
-          {(['error', 'assertions', 'replay', 'console', 'network', 'screenshot', 'commands', 'trace', 'dom'] as const).map((tab) => {
-            const TAB_ICONS: Record<(typeof tab), (typeof AlertTriangleIcon)> = { error: AlertTriangleIcon, assertions: CheckIcon, replay: HistoryIcon, console: TerminalIcon, network: GlobeIcon, screenshot: CameraIcon, commands: ListIcon, trace: ActivityIcon, dom: BoxIcon };
+          {(['error', 'assertions', 'replay', 'console', 'network', 'screenshot', 'commands', 'trace', 'dom', 'probe'] as const).map((tab) => {
+            const TAB_ICONS: Record<(typeof tab), (typeof AlertTriangleIcon)> = { error: AlertTriangleIcon, assertions: CheckIcon, replay: HistoryIcon, console: TerminalIcon, network: GlobeIcon, screenshot: CameraIcon, commands: ListIcon, trace: ActivityIcon, dom: BoxIcon, probe: FlaskIcon };
             const Icon = TAB_ICONS[tab];
             return (
-              <TabsTrigger key={tab} value={tab} className="flux-tab-trigger">
+              <TabsTrigger key={tab} value={tab} className="flux-tab-trigger" data-testid={`detail-tab-${tab}`}>
                 <Icon className="flux-icon" />
                 {tab === 'error' ? '错误' : tab === 'assertions' ? '断言' : tab === 'replay' ? '回放' : tab === 'commands' ? '命令树' : tab}
               </TabsTrigger>
@@ -639,12 +538,13 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
           {spec.tests.map((test) => (
             <div key={test.title} className="mb-3">
               <p className={cn('flux-type-body', test.status === 'passed' ? 'text-muted-foreground' : 'font-medium')}>{test.title} ({test.durationMs}ms)</p>
-              <CommandTree nodes={test.commands ?? []} assertions={test.assertions ?? []} />
+              <CommandTree nodes={test.commands ?? []} assertions={test.assertions ?? []} traceKernelEventIds={traceKernelEventIds} onJumpToTrace={jumpToTrace} />
             </div>
           ))}
         </TabsContent>
-        <TabsContent value="trace"><TracePanel spec={spec} /></TabsContent>
+        <TabsContent value="trace"><TracePanel spec={spec} focusKernelEventId={focusKernelEventId} /></TabsContent>
         <TabsContent value="dom"><DomReplayPanel spec={spec} /></TabsContent>
+        <TabsContent value="probe"><ProbeSnapshotPanel spec={spec} /></TabsContent>
       </Tabs>
     </div>
   );

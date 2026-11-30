@@ -41,6 +41,32 @@ export interface KernelEventView {
   actionType?: string;
   rendererType?: string;
   path?: string;
+  /** WT11 action forensics: kernel event detail line (action input side / error detail), capped. */
+  detail?: string;
+  /** WT11 action forensics: redacted exportedData serialized to capped JSON text (result/throw side). */
+  result?: string;
+  resultTruncated?: boolean;
+}
+
+/** WT11 caps: forensic text rides the 1s log.tick — keep per-entry payloads small. */
+const DETAIL_CAP = 2_000;
+const RESULT_CAP = 4_000;
+
+function capDetail(detail: unknown): { detail: string } | Record<string, never> {
+  if (typeof detail !== 'string' || detail.length === 0) return {};
+  return { detail: detail.slice(0, DETAIL_CAP) };
+}
+
+function serializeExported(exported: unknown): { result?: string; resultTruncated?: boolean } {
+  if (exported === undefined || exported === null) return {};
+  let text: string;
+  try {
+    text = JSON.stringify(exported) ?? String(exported);
+  } catch {
+    return { result: String(exported).slice(0, RESULT_CAP), resultTruncated: false };
+  }
+  if (text.length <= RESULT_CAP) return { result: text };
+  return { result: text.slice(0, RESULT_CAP), resultTruncated: true };
 }
 
 /** Pure rate limiter: at most 20 newest events per tick; excess counted as dropped. */
@@ -73,10 +99,14 @@ function startLogEmit(api: () => DebuggerApiView | undefined): void {
         actionType?: string;
         rendererType?: string;
         path?: string;
+        detail?: unknown;
+        exportedData?: unknown;
       }> | undefined;
       if (!raw || raw.length === 0) return;
       // parentEventId passthrough keeps the command-log tree reconstructable
       // after persistence (TR1); orphans surface at root level like log-tree.ts.
+      // WT11: detail/exportedData passthrough carries the action dispatch
+      // req/resp forensics; exportData is already redacted in-page (redactData).
       const events: KernelEventView[] = raw.map((event) => ({
         seq: event.id,
         kind: String(event.kind),
@@ -87,6 +117,8 @@ function startLogEmit(api: () => DebuggerApiView | undefined): void {
         ...(event.actionType !== undefined ? { actionType: event.actionType } : {}),
         ...(event.rendererType !== undefined ? { rendererType: event.rendererType } : {}),
         ...(event.path !== undefined ? { path: event.path } : {}),
+        ...capDetail(event.detail),
+        ...serializeExported(event.exportedData),
       }));
       const batch = collectLogBatch(events, lastSeq);
       if (batch.entries.length === 0) return;

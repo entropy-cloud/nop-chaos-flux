@@ -16,6 +16,11 @@ export interface CommandLogEntry {
   actionType?: string;
   rendererType?: string;
   path?: string;
+  /** WT11 action forensics: kernel detail line (action input side / error detail). */
+  detail?: string;
+  /** WT11 action forensics: redacted exportedData as capped JSON text (result/throw side). */
+  result?: string;
+  resultTruncated?: boolean;
 }
 
 export interface CommandLogNode {
@@ -28,6 +33,9 @@ export interface CommandLogNode {
   actionType?: string;
   rendererType?: string;
   path?: string;
+  detail?: string;
+  result?: string;
+  resultTruncated?: boolean;
   /** WT1 Phase 3: derived from bound assertions — any failing → fail, all passing → pass, unbound → absent. */
   status?: 'pass' | 'fail';
   children: CommandLogNode[];
@@ -44,6 +52,9 @@ export function toCommandNode(entry: CommandLogEntry): CommandLogNode {
     ...(entry.actionType !== undefined ? { actionType: entry.actionType } : {}),
     ...(entry.rendererType !== undefined ? { rendererType: entry.rendererType } : {}),
     ...(entry.path !== undefined ? { path: entry.path } : {}),
+    ...(entry.detail !== undefined ? { detail: entry.detail } : {}),
+    ...(entry.result !== undefined ? { result: entry.result } : {}),
+    ...(entry.resultTruncated !== undefined ? { resultTruncated: entry.resultTruncated } : {}),
     children: [],
   };
 }

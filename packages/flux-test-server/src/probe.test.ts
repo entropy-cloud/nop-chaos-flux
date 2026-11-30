@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handleProbeRequest, type ProbeChannelDeps, type ProbePageHandle } from './probe.js';
+import { handleProbeRequest, captureProbeSnapshot, type ProbeChannelDeps, type ProbePageHandle } from './probe.js';
 
 interface FakePageOptions {
   /** Reject evaluate (e.g. kernel-not-attached thrown in-page). */
@@ -120,5 +120,54 @@ describe('WT6 probe channel (runner probe.* branch)', () => {
     expect(answers[3]).toMatchObject({ probe: 'reactions' });
     expect(answers[4]).toEqual({ ok: true });
     expect(inputCalls).toEqual(['click:10', 'click:20']);
+  });
+});
+
+// --- WT11 captureProbeSnapshot (report-side read-only forensics) -------------
+
+describe('captureProbeSnapshot', () => {
+  it('collects reactions + why/dependencyImpact seeds, degrading per-entry errors honestly', async () => {
+    const evaluated: string[] = [];
+    const page = {
+      evaluate: async (expression: string): Promise<unknown> => {
+        evaluated.push(expression);
+        if (expression.includes('reactionSnapshot')) return { reactions: [{ id: 'r1', scopeId: 's1', fireCount: 2, disposed: false }] };
+        if (expression.includes('api.why(')) return { verdict: 'mismatch', parts: [], evidence: [] };
+        if (expression.includes('queryDependencyImpact')) return { impacted: ['page.result.visible'] };
+        return {};
+      },
+    };
+    const snapshot = await captureProbeSnapshot(page as ProbePageHandle, { cids: [42], paths: ['page.result'] });
+    expect(snapshot.entries).toHaveLength(3);
+    expect(snapshot.entries[0]).toMatchObject({ method: 'reactions', state: 'ok' });
+    expect(snapshot.entries[1]).toMatchObject({ method: 'why', params: { cid: 42 }, state: 'ok' });
+    expect(snapshot.entries[2]).toMatchObject({ method: 'dependencyImpact', params: { path: 'page.result' }, state: 'ok' });
+    expect(evaluated).toHaveLength(3);
+  });
+
+  it('kernel-absent seeds land as per-entry error records (honest absence, no throw)', async () => {
+    const page = {
+      evaluate: async (): Promise<unknown> => {
+        throw new Error('kernel-not-attached: __NOP_DEBUGGER_API__ absent');
+      },
+    };
+    const snapshot = await captureProbeSnapshot(page as ProbePageHandle, { cids: [7], paths: [] });
+    expect(snapshot.entries).toHaveLength(2);
+    expect(snapshot.entries[0]).toMatchObject({ method: 'reactions', state: 'error' });
+    expect(snapshot.entries[0]?.error).toContain('kernel-not-attached');
+    expect(snapshot.entries[1]).toMatchObject({ method: 'why', params: { cid: 7 }, state: 'error' });
+  });
+
+  it('caps seeds at 3 cids / 3 paths', async () => {
+    let calls = 0;
+    const page = {
+      evaluate: async (): Promise<unknown> => {
+        calls += 1;
+        return { ok: true };
+      },
+    };
+    const snapshot = await captureProbeSnapshot(page as ProbePageHandle, { cids: [1, 2, 3, 4, 5], paths: ['a', 'b', 'c', 'd'] });
+    expect(calls).toBe(7);
+    expect(snapshot.entries).toHaveLength(7);
   });
 });

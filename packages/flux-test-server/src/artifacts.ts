@@ -11,11 +11,20 @@ interface ConsoleEntry {
   at: number;
 }
 
-interface NetworkEntry {
+export interface NetworkEntry {
   method: string;
   url: string;
   status: number;
   mime: string;
+  /** WT11: request/post body (capped at NETWORK_BODY_CAP, truncated marker when cut). */
+  postData?: string;
+  bodyTruncated?: boolean;
+  /** WT11: sanitized request headers (sensitive names masked, see maskSensitiveHeaders). */
+  requestHeaders?: Record<string, string>;
+  /** WT11: sanitized response headers (Set-Cookie masked). */
+  responseHeaders?: Record<string, string>;
+  /** WT11: header names whose values were masked (evidence of redaction). */
+  maskedHeaders?: string[];
 }
 
 interface VideoFrame {
@@ -47,6 +56,8 @@ export interface SpecArtifacts {
   mutationFrames?: string[];
   /** WT9: b-tier per-anchor forced frames (jpeg, artifacts-relative). */
   forcedFrames?: string[];
+  /** WT11: read-only probe snapshot json (reactions + failing-seed why/dependencyImpact). */
+  probe?: string;
 }
 
 export interface SpecCapture {
@@ -70,6 +81,79 @@ export interface SpecCapture {
 // fires per asset/xhr; unbounded buffers would balloon a 300s spec run).
 const CONSOLE_CAP = 500;
 const NETWORK_CAP = 500;
+/** WT11: per-entry post-body cap (bytes of the UTF-8 string), truncated marker on cut. */
+export const NETWORK_BODY_CAP = 8 * 1024;
+/** WT11: in-flight request bookkeeping cap (requests without a matching response). */
+const NETWORK_PENDING_CAP = 500;
+
+const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'proxy-authorization', 'set-cookie']);
+
+export interface MaskedHeaders {
+  headers: Record<string, string>;
+  masked: string[];
+}
+
+/** Sensitive-header masking result merge (headers dict + masked-name set). */
+function mergeMasked(target: Record<string, string>, masked: string[], incoming: MaskedHeaders): { headers: Record<string, string>; masked: string[] } {
+  return { headers: { ...target, ...incoming.headers }, masked: [...new Set([...masked, ...incoming.masked])] };
+}
+
+/**
+ * WT11: mask sensitive header values (Authorization/Cookie/Proxy-Authorization/
+ * Set-Cookie, case-insensitive) keeping the header NAME visible and the masked
+ * value carrying the original length so truncation evidence stays honest.
+ */
+export function maskSensitiveHeaders(headers: Record<string, string>): MaskedHeaders {
+  const out: Record<string, string> = {};
+  const masked: string[] = [];
+  for (const [name, value] of Object.entries(headers)) {
+    if (SENSITIVE_HEADERS.has(name.toLowerCase())) {
+      out[name] = `<masked:${value.length}>`;
+      masked.push(name);
+    } else {
+      out[name] = value;
+    }
+  }
+  return { headers: out, masked };
+}
+
+function truncateBody(body: string): { body: string; truncated?: boolean } {
+  if (body.length <= NETWORK_BODY_CAP) return { body };
+  return { body: body.slice(0, NETWORK_BODY_CAP), truncated: true };
+}
+
+function headerRecord(value: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (value && typeof value === 'object') {
+    for (const [name, entry] of Object.entries(value as Record<string, unknown>)) {
+      if (typeof entry === 'string') out[name] = entry;
+      else if (Array.isArray(entry)) out[name] = entry.filter((item): item is string => typeof item === 'string').join('\n');
+    }
+  }
+  return out;
+}
+
+/** CDP headers dicts may be string|list-valued; ExtraInformation uses dot-prefixed
+ * names for single-value hops — normalize to plain names before masking. */
+function extraInfoHeaderRecord(value: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, entry] of Object.entries(headerRecord(value))) {
+    const cleanName = name.startsWith(':') ? name.slice(1) : name;
+    out[cleanName] = entry;
+  }
+  return out;
+}
+
+/** Pending request side (requestWillBeSent + ExtraInformation merges), keyed by requestId. */
+interface PendingNetworkRequest {
+  method: string;
+  url: string;
+  requestHeaders: Record<string, string>;
+  masked: string[];
+  postData?: string;
+  bodyTruncated?: boolean;
+  responseHeaders?: Record<string, string>;
+}
 const UNATTRIBUTED_CAP = 50;
 const VIDEO_MAX_FRAMES = 600;
 /** Screencast thinning: keep every Nth frame (Page.startScreencast everyNthFrame). */
@@ -168,6 +252,9 @@ interface CaptureWiringOptions {
 export function wireSpecCapture(client: CdpClient, sessionId: string, capture: SpecCapture, options: CaptureWiringOptions): () => void {
   const offs: Array<() => void> = [];
   const isCurrent = (event: CdpEvent): boolean => event.sessionId === sessionId;
+  // WT11: request-side ledger (requestWillBeSent + ExtraInformation merges) keyed
+  // by CDP requestId; entries materialize on responseReceived.
+  const pendingRequests = new Map<string, PendingNetworkRequest>();
 
   offs.push(
     client.on('Runtime.consoleAPICalled', (event) => {
@@ -183,20 +270,77 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
         at: Date.now(),
       });
     }),
+    client.on('Network.requestWillBeSent', (event) => {
+      if (!isCurrent(event) || !capture.open) return;
+      const params = event.params as
+        | { requestId?: unknown; request?: { method?: unknown; url?: unknown; headers?: unknown; postData?: unknown } }
+        | undefined;
+      const request = params?.request ?? {};
+      const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
+      if (!requestId) return;
+      const sanitized = maskSensitiveHeaders(headerRecord(request.headers));
+      const pending: PendingNetworkRequest = {
+        method: typeof request.method === 'string' ? request.method : '',
+        url: typeof request.url === 'string' ? request.url : '',
+        requestHeaders: sanitized.headers,
+        masked: [...sanitized.masked],
+        ...(typeof request.postData === 'string' && request.postData.length > 0
+          ? { postData: truncateBody(request.postData).body, ...(truncateBody(request.postData).truncated ? { bodyTruncated: true } : {}) }
+          : {}),
+      };
+      if (pendingRequests.size >= NETWORK_PENDING_CAP) pendingRequests.clear();
+      pendingRequests.set(requestId, pending);
+    }),
+    client.on('Network.requestWillBeSentExtraInformation', (event) => {
+      if (!isCurrent(event) || !capture.open) return;
+      const params = event.params as { requestId?: unknown; headers?: unknown } | undefined;
+      const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
+      const pending = requestId ? pendingRequests.get(requestId) : undefined;
+      if (!pending) return;
+      const merged = mergeMasked(pending.requestHeaders, pending.masked, maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)));
+      pending.requestHeaders = merged.headers;
+      pending.masked = merged.masked;
+    }),
+    client.on('Network.responseReceivedExtraInformation', (event) => {
+      if (!isCurrent(event) || !capture.open) return;
+      const params = event.params as { requestId?: unknown; headers?: unknown } | undefined;
+      const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
+      const pending = requestId ? pendingRequests.get(requestId) : undefined;
+      if (!pending) return;
+      const merged = mergeMasked(pending.responseHeaders ?? {}, [], maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)));
+      pending.responseHeaders = merged.headers;
+      pending.masked = [...new Set([...pending.masked, ...merged.masked])];
+    }),
     client.on('Network.responseReceived', (event) => {
       if (!isCurrent(event) || !capture.open) return;
       if (capture.network.length >= NETWORK_CAP) {
         capture.networkTruncated = true;
         return;
       }
-      const params = event.params as { response?: Record<string, unknown>; request?: { method?: unknown } } | undefined;
+      const params = event.params as
+        | { requestId?: unknown; response?: Record<string, unknown>; request?: { method?: unknown; headers?: unknown } }
+        | undefined;
       const response = params?.response ?? {};
-      capture.network.push({
-        method: typeof params?.request?.method === 'string' ? params.request.method : '',
-        url: typeof response.url === 'string' ? response.url : '',
+      const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
+      const pending = requestId ? pendingRequests.get(requestId) : undefined;
+      if (requestId) pendingRequests.delete(requestId);
+      // late response without a captured request (window edge) — fall back to
+      // the response-carried request headers, byte-compatible with the TR2 shape.
+      const fallbackRequest = maskSensitiveHeaders(headerRecord(params?.request?.headers));
+      const requestHeaders = pending?.requestHeaders ?? fallbackRequest.headers;
+      const responseHeaders = pending?.responseHeaders ?? {};
+      const entry: NetworkEntry = {
+        method: pending?.method ?? (typeof params?.request?.method === 'string' ? params.request.method : ''),
+        url: pending?.url ?? (typeof response.url === 'string' ? response.url : ''),
         status: typeof response.status === 'number' ? response.status : 0,
         mime: typeof response.mimeType === 'string' ? response.mimeType : '',
-      });
+        ...(pending?.postData !== undefined ? { postData: pending.postData } : {}),
+        ...(pending?.bodyTruncated ? { bodyTruncated: true } : {}),
+        ...(Object.keys(requestHeaders).length > 0 ? { requestHeaders } : {}),
+        ...(Object.keys(responseHeaders).length > 0 ? { responseHeaders } : {}),
+        ...(pending !== undefined && pending.masked.length > 0 ? { maskedHeaders: pending.masked } : {}),
+      };
+      capture.network.push(entry);
     }),
     client.on('Runtime.exceptionThrown', (event) => {
       // Window closed (late settle / inter-spec gap) → run-level unattributed

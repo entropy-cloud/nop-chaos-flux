@@ -45,6 +45,11 @@ export interface ViewerCommand {
   actionType?: string;
   rendererType?: string;
   path?: string;
+  /** WT11 action forensics: kernel detail line (action input side / error detail). */
+  detail?: string;
+  /** WT11 action forensics: redacted exportedData as capped JSON text (result/throw side). */
+  result?: string;
+  resultTruncated?: boolean;
   /** WT1: derived from bound assertions — any failing → fail, all passing → pass, unbound → absent (neutral). */
   status?: 'pass' | 'fail';
   children: ViewerCommand[];
@@ -76,6 +81,15 @@ export interface ViewerNetworkEntry {
   url: string;
   status: number;
   mime: string;
+  /** WT11: request/post body (capped runner-side at 8KB, truncated marker on cut). */
+  postData?: string;
+  bodyTruncated?: boolean;
+  /** WT11: sanitized request headers (Authorization/Cookie masked runner-side). */
+  requestHeaders?: Record<string, string>;
+  /** WT11: sanitized response headers (Set-Cookie masked). */
+  responseHeaders?: Record<string, string>;
+  /** WT11: header names whose values were masked (redaction evidence). */
+  maskedHeaders?: string[];
 }
 
 /** TR6 failed-spec replay evidence (steps/divergences with caps applied runner-side). */
@@ -114,6 +128,8 @@ export interface ViewerSpec {
   replayNote?: string;
   /** WT3 light trace data (anchors/checkpoints/inputs/frames) for the trace panel. */
   trace?: ViewerTrace;
+  /** WT11 read-only probe snapshot (reactions + failing-seed why/dependencyImpact); absent = not collected. */
+  probeSnapshot?: ViewerProbeEntry[];
   /** Artifact file names referenced by the summary but absent on disk at report time. */
   missingArtifacts: string[];
 }
@@ -136,6 +152,8 @@ export interface ViewerTraceCheckpoint {
   step: number;
   epoch?: number;
   pathHashes?: Record<string, string>;
+  /** WT11: scope revision numbers per path at checkpoint time（hash 同变、值不一定变的补充读数）. */
+  revisions?: Record<string, number>;
 }
 
 export interface ViewerTraceInput {
@@ -185,6 +203,17 @@ export interface ViewerTrace {
   videoTruncated?: boolean;
   /** Honest note when trace data is absent (success spec / no recorder arm). */
   absentNote?: string;
+}
+
+/** WT11 read-only probe snapshot entry (mirror of the WT6 probe answer envelope). */
+export interface ViewerProbeEntry {
+  method: string;
+  params?: Record<string, unknown>;
+  state: 'ok' | 'error';
+  /** Answer envelope `{ probe, result }` (ok). */
+  result?: unknown;
+  /** Honest error message (kernel absent / bad seed / timeout). */
+  error?: string;
 }
 
 export interface ViewerHistoryData {

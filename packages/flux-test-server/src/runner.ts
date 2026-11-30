@@ -20,7 +20,7 @@ import { summarizeSessionForTrace, TRACE_REDACTION_NOTE, type TraceDomSnapshotRe
 import { createDomCapture, type DomCaptureHandle, type FrameStrategy, type SnapshotDensity } from './dom-capture.js';
 import type { CommandLogNode } from './command-tree.js';
 import { toAssertionRecord, withCommandStatuses, closeSpecWindow, buildCommandTree, type AssertionRecord, type SpecEventWindow, type TestFramePayload } from './spec-window.js';
-import { handleProbeRequest } from './probe.js';
+import { handleProbeRequest, captureProbeSnapshot, type ProbeSnapshotSeeds } from './probe.js';
 
 export interface SpecDiagnostics {
   /** M5 DevSession: in-page kernel sessionId (window.__NOP_DEBUGGER_API__). */
@@ -197,7 +197,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     if (activePage && arg.targetId !== activePage.targetId) return;
     const payload = arg.payload as {
       dropped?: unknown;
-      entries?: Array<{ seq?: unknown; kind?: unknown; summary?: unknown; parentId?: unknown; durationMs?: unknown; nodeId?: unknown; actionType?: unknown; rendererType?: unknown; path?: unknown }>;
+      entries?: Array<{ seq?: unknown; kind?: unknown; summary?: unknown; parentId?: unknown; durationMs?: unknown; nodeId?: unknown; actionType?: unknown; rendererType?: unknown; path?: unknown; detail?: unknown; result?: unknown; resultTruncated?: unknown }>;
     } | undefined;
     if (typeof payload?.dropped === 'number' && payload.dropped > 0) window.dropped += payload.dropped;
     for (const entry of payload?.entries ?? []) {
@@ -212,6 +212,9 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
         ...(typeof entry.actionType === 'string' ? { actionType: entry.actionType } : {}),
         ...(typeof entry.rendererType === 'string' ? { rendererType: entry.rendererType } : {}),
         ...(typeof entry.path === 'string' ? { path: entry.path } : {}),
+        ...(typeof entry.detail === 'string' && entry.detail.length > 0 ? { detail: entry.detail } : {}),
+        ...(typeof entry.result === 'string' && entry.result.length > 0 ? { result: entry.result } : {}),
+        ...(entry.resultTruncated === true ? { resultTruncated: true } : {}),
       });
       window.maxSeq = Math.max(window.maxSeq, entry.seq);
       if (window.open && entry.seq > window.open.seqStart) window.open.lastCommandSeq = entry.seq;
@@ -222,6 +225,27 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   // capture handle itself is created per spec inside runSingleSpec (needs the
   // page session); the subscription stays run-scoped like the other gateway taps.
   const wt9Ref: { current?: DomCaptureHandle } = {};
+  // WT11 probe snapshot seeds: scan the still-open window for failing assertions
+  // carrying semantic cid/scopePath (honest empty seeds when none recorded).
+  const collectProbeSeeds = (): ProbeSnapshotSeeds => {
+    const cids: number[] = [];
+    const paths: string[] = [];
+    const scan = (assertions: Array<{ passed?: boolean; semantic?: { cid?: unknown; scopePath?: unknown } } | unknown>): void => {
+      for (const assertion of (assertions ?? []) as Array<Record<string, unknown>>) {
+        if (!assertion || assertion.passed !== false) continue;
+        const semantic = assertion.semantic as { cid?: unknown; scopePath?: unknown } | undefined;
+        if (typeof semantic?.cid === 'number' || typeof semantic?.cid === 'string') {
+          const cid = Number(semantic.cid);
+          if (Number.isFinite(cid) && !cids.includes(cid)) cids.push(cid);
+        }
+        if (typeof semantic?.scopePath === 'string' && semantic.scopePath && !paths.includes(semantic.scopePath)) paths.push(semantic.scopePath);
+      }
+    };
+    scan(window?.open?.assertions ?? []);
+    scan(window?.pendingAssertions ?? []);
+    for (const test of window?.tests ?? []) scan(test.assertions);
+    return { cids, paths };
+  };
   const offMutated = gateway.on('dom.mutated', (arg) => {
     if (!window || window.closed) return;
     if (activePage && arg.targetId !== activePage.targetId) return;
@@ -333,6 +357,8 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           ...(options.frameStrategy ? { frameStrategy: options.frameStrategy } : {}),
           runId: run.runId,
           getKernelEventCounts: () => ({ emitted: window?.commandEntries.length ?? 0, dropped: window?.dropped ?? 0 }),
+          // WT11 probe snapshot seeds: failing assertions' semantic cid/scopePath.
+          getProbeSeeds: collectProbeSeeds,
         });
         result = { spec: name, status: expectFail ? 'failed' : 'passed', durationMs: Date.now() - started, diagnostics: diagnosticsRef.current };
         if (expectFail) {
@@ -354,7 +380,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       // WT1: honest attach summary — no attach frame (driver never ran/never
       // connected) records as fully degraded rather than a silently empty tree.
       result.kernelAttach = { attached: window.kernelAttach?.attached ?? false, gatewayConnected: window.kernelAttach?.gatewayConnected ?? false, dropped: window.dropped };
-      if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video || capture.artifacts.session || capture.artifacts.frames || capture.artifacts.domSnapshots) {
+      if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video || capture.artifacts.session || capture.artifacts.frames || capture.artifacts.domSnapshots || capture.artifacts.probe) {
         result.artifacts = capture.artifacts;
       }
       activePage = null;
@@ -407,6 +433,8 @@ interface SingleSpecOptions {
   runId?: string;
   /** WT2 coverage: peer-side gateway log.emit accumulated counts for this spec window. */
   getKernelEventCounts?: () => KernelEventCounts;
+  /** WT11 probe snapshot seeds (failing assertions' semantic cid/scopePath). */
+  getProbeSeeds?: () => ProbeSnapshotSeeds;
   /** WT9 per-spec capture handle slot (created in runSingleSpec, fed by runSpecs taps). */
   wt9Ref?: { current?: DomCaptureHandle };
   captureDomSnapshots?: boolean;
@@ -518,6 +546,30 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
         }
         const diagnostics: SpecDiagnostics = {};
         if (sessionId) diagnostics.sessionId = String(sessionId);
+        // WT11 probe snapshot: failed/timeout specs, page still alive — read-only
+        // probe answers (reactions + failing-seed why/dependencyImpact) land as
+        // <base>.probe.json. Best-effort; per-entry errors stay honest in-payload.
+        if (!succeeded && options.getProbeSeeds) {
+          try {
+            const snapshot = await captureProbeSnapshot(page, options.getProbeSeeds());
+            // all-error/empty snapshot (kernel not attached) = honest absence, no artifact.
+            // The envelope's inner `result` must be a structured answer (api
+            // methods return objects); garbage passthrough stays excluded.
+            if (
+              snapshot.entries.some((entry) => {
+                if (entry.state !== 'ok' || entry.result === null || typeof entry.result !== 'object') return false;
+                const inner = (entry.result as { result?: unknown }).result;
+                return inner !== null && typeof inner === 'object';
+              })
+            ) {
+              const probeName = `${options.capture.base}.probe.json`;
+              writeFileSync(path.join(options.capture.dir, probeName), JSON.stringify({ ...snapshot, note: 'collected runner-side at spec settle (window closed); kernel absent seeds record per-entry errors' }, null, 2));
+              options.capture.artifacts.probe = probeName;
+            }
+          } catch {
+            // probe snapshot is best-effort forensics — absence is honest
+          }
+        }
         if (replay) diagnostics.replay = replay;
         if (!succeeded && options.consoleBaseUrl && options.runId) {
           diagnostics.replayUrl = `${options.consoleBaseUrl}/__flux_test__#/runs/${options.runId}`;

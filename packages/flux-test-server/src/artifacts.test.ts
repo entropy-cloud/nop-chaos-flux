@@ -8,7 +8,7 @@ import { CdpClient } from './cdp-client.js';
 import { createBrowserHandle, type BrowserHandle } from './launcher.js';
 import { runSpecs } from './runner.js';
 import { persistRunHistory, readRunHistory } from './run-history.js';
-import { createSpecCapture, finalizeSpecCapture } from './artifacts.js';
+import { createSpecCapture, finalizeSpecCapture, maskSensitiveHeaders, NETWORK_BODY_CAP } from './artifacts.js';
 import { TRACE_FRAME_DECODE_CAP } from './trace.js';
 
 const tempDirs: string[] = [];
@@ -192,6 +192,96 @@ describe('TR2 console/network capture and unattributed exceptions', () => {
       const record = readRunHistory(history.runId, runs);
       expect(record!.unattributedExceptions).toHaveLength(1);
       expect(record!.results[0]!.artifacts?.console).toBe('capture-fail.console.json');
+    } finally {
+      await run.close();
+    }
+  });
+});
+
+describe('WT11 network forensics (postData + headers + sensitive masking)', () => {
+  it('maskSensitiveHeaders masks Authorization/Cookie/Proxy-Authorization/Set-Cookie with length evidence', () => {
+    const { headers, masked } = maskSensitiveHeaders({
+      Authorization: 'Bearer secret-token-123',
+      'X-Trace-Id': 't-1',
+      Cookie: 'a=1; b=2',
+      'Proxy-Authorization': 'Basic abc',
+      'Set-Cookie': 'sid=xyz',
+      'content-type': 'application/json',
+    });
+    expect(headers).toEqual({
+      Authorization: '<masked:23>',
+      'X-Trace-Id': 't-1',
+      Cookie: '<masked:8>',
+      'Proxy-Authorization': '<masked:9>',
+      'Set-Cookie': '<masked:7>',
+      'content-type': 'application/json',
+    });
+    expect(masked.sort()).toEqual(['Authorization', 'Cookie', 'Proxy-Authorization', 'Set-Cookie']);
+  });
+
+  it('captures postData and headers end-to-end, masking sensitive names (window-open only)', async () => {
+    const run = await startMockBrowser({
+      injectInWindow: () => {
+        run.mock.broadcast(
+          'Network.requestWillBeSent',
+          {
+            requestId: 'req-1',
+            request: {
+              method: 'POST',
+              url: 'http://x/api/submit',
+              headers: { Authorization: 'Bearer secret-token-123', 'Content-Type': 'application/json' },
+              postData: JSON.stringify({ user: 'abc', pay: 'ok' }),
+            },
+          },
+          SESSION,
+        );
+        run.mock.broadcast('Network.requestWillBeSentExtraInformation', { requestId: 'req-1', headers: { cookie: 'a=1; b=2' } }, SESSION);
+        run.mock.broadcast('Network.responseReceivedExtraInformation', { requestId: 'req-1', headers: { 'set-cookie': 'sid=xyz' } }, SESSION);
+        run.mock.broadcast(
+          'Network.responseReceived',
+          { requestId: 'req-1', response: { url: 'http://x/api/submit', status: 500, mimeType: 'application/json', headers: { 'content-length': '42' } }, request: { method: 'POST' } },
+          SESSION,
+        );
+        run.mock.broadcast(
+          'Network.requestWillBeSent',
+          {
+            requestId: 'req-2',
+            request: { method: 'POST', url: 'http://x/api/big', headers: {}, postData: 'x'.repeat(NETWORK_BODY_CAP + 100) },
+          },
+          SESSION,
+        );
+        run.mock.broadcast(
+          'Network.responseReceived',
+          { requestId: 'req-2', response: { url: 'http://x/api/big', status: 200, mimeType: 'application/json' }, request: { method: 'POST' } },
+          SESSION,
+        );
+      },
+    });
+    const runs = runsDir();
+    try {
+      const spec = writeTempSpec('net-forensics-fail.flux-spec.ts', FAILING_SPEC);
+      const summary = await runSpecs({
+        specPaths: [spec],
+        baseUrl: 'http://127.0.0.1:59998',
+        screenshot: 'off',
+        runsDir: runs,
+        overrides: { browser: run.browser, skipHttpReady: true },
+      });
+      expect(summary.results[0]!.artifacts?.network).toBe('net-forensics-fail.network.json');
+      const record = JSON.parse(readFileSync(path.join(summary.runsDir!, 'net-forensics-fail.network.json'), 'utf8')) as {
+        entries: Array<{ method: string; url: string; status: number; postData?: string; bodyTruncated?: boolean; requestHeaders?: Record<string, string>; responseHeaders?: Record<string, string>; maskedHeaders?: string[] }>;
+      };
+      const first = record.entries[0]!;
+      expect(first).toMatchObject({ method: 'POST', url: 'http://x/api/submit', status: 500, postData: '{"user":"abc","pay":"ok"}' });
+      expect(first.bodyTruncated).toBeUndefined();
+      expect(first.requestHeaders!.Authorization).toBe('<masked:23>');
+      expect(first.requestHeaders!['Content-Type']).toBe('application/json');
+      expect(first.requestHeaders!.cookie).toBe('<masked:8>');
+      expect(first.responseHeaders!['set-cookie']).toBe('<masked:7>');
+      expect(first.maskedHeaders!.sort()).toEqual(['Authorization', 'cookie', 'set-cookie']);
+      const big = record.entries[1]!;
+      expect(big.postData).toHaveLength(NETWORK_BODY_CAP);
+      expect(big.bodyTruncated).toBe(true);
     } finally {
       await run.close();
     }
