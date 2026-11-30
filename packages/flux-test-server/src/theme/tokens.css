@@ -583,3 +583,12 @@ svg.flux-icon[class*='size-'] {
 [data-mode='dark'] .flux-report-surface .flux-chip[data-tier='inactive'] .flux-chip-count {
   color: hsl(var(--foreground) / 0.82);
 }
+
+/* WT13: the launchpad search carries an absolute leading icon at left-2
+ * (right edge 22px) while ui Input ships `px-3`. Both are single-class
+ * utilities, so the direction override lost to the compile-order default
+ * (computed padding-left 12px < 22px → icon overlapped the placeholder).
+ * Pinned here by a scoped data-testid rule the utility cannot outrank. */
+[data-testid='spec-search'] {
+  padding-left: 1.75rem;
+}

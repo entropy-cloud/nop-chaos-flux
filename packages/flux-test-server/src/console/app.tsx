@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Badge, Button, ScrollArea, Spinner } from '@nop-chaos/ui';
+import { Badge, Button, Input, ScrollArea, Spinner } from '@nop-chaos/ui';
 import { DiagnosticsPage } from './history.js';
 import { RunErrorDetail } from './run-result.js';
-import { AlertTriangleIcon, EyeIcon, MoonIcon, PlayIcon, SunIcon } from '../reporters/viewer/icons.js';
+import { AlertTriangleIcon, EyeIcon, MoonIcon, PlayIcon, SearchIcon, SunIcon } from '../reporters/viewer/icons.js';
 import { parseRunHash } from '../spec-replay.js';
 import { attachAssertion, createStepTree, insertEntries, StepTreeView, type StepTree } from './step-tree.js';
 import { ProbePanel } from './probe-panel.js';
@@ -33,6 +33,11 @@ interface RunResult {
 
 export function ConsoleApp(): React.ReactElement {
   const [specs, setSpecs] = useState<SpecEntry[]>([]);
+  // WT13: launchpad retrieval (search / grouping / density) — 249 specs need
+  // narrowing before a Run click is reachable (scope comparison L1/L2).
+  const [specQuery, setSpecQuery] = useState('');
+  const [specGrouped, setSpecGrouped] = useState(false);
+  const [specDensity, setSpecDensity] = useState<'comfortable' | 'compact'>('comfortable');
   const [runningSpec, setRunningSpec] = useState<string | null>(null);
   const [results, setResults] = useState<RunResult[]>([]);
   const [tree, setTree] = useState<StepTree>(createStepTree);
@@ -54,6 +59,22 @@ export function ConsoleApp(): React.ReactElement {
   const wsRef = useRef<WebSocket | null>(null);
   const pendingCommandsRef = useRef(new Map<number, { resolve: (value: Record<string, unknown>) => void; reject: (err: Error) => void; timer: NodeJS.Timeout }>());
   const nextCommandIdRef = useRef(1);
+
+  // WT13 P3: `/` focuses the launchpad search (same key contract as the report
+  // viewer). Skipped while typing in another field so `/` stays a literal char.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== '/') return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      const search = document.querySelector('[data-testid="spec-search"]') as HTMLInputElement | null;
+      if (!search) return;
+      event.preventDefault();
+      search.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     void fetch('/__flux_test__/api/specs')
@@ -154,6 +175,49 @@ export function ConsoleApp(): React.ReactElement {
     else if (!res.ok) setError(`run 请求失败：HTTP ${res.status}`);
   };
 
+  // WT13 P1: run-all for the CURRENT filter view (never silently widens to the
+  // whole tree — what you see in the launchpad is what runs). The runner is
+  // single-flight, so the queue is driven sequentially and stops on the first
+  // in-progress rejection only if it is not ours.
+  const [runAllProgress, setRunAllProgress] = useState<{ done: number; total: number } | null>(null);
+  const runAll = async (): Promise<void> => {
+    const queue = visibleSpecs.map((entry) => entry.spec);
+    if (queue.length === 0) return;
+    setError(null);
+    setRunAllProgress({ done: 0, total: queue.length });
+    for (let i = 0; i < queue.length; i += 1) {
+      await runSpec(queue[i]!);
+      setRunAllProgress({ done: i + 1, total: queue.length });
+    }
+    setRunAllProgress(null);
+  };
+
+  // WT13 launchpad derivation: filter by query, then optionally group by the
+  // spec's leading directory segment. Pure render-time derivation (no effect
+  // mirror) — the list is small (hundreds) and the filter is a substring test.
+  const visibleSpecs = specQuery.trim()
+    ? specs.filter(({ spec }) => spec.toLowerCase().includes(specQuery.trim().toLowerCase()))
+    : specs;
+  const specGroups = ((): Array<{ prefix: string; items: SpecEntry[] }> => {
+    if (!specGrouped) return [{ prefix: '', items: visibleSpecs }];
+    const byPrefix = new Map<string, SpecEntry[]>();
+    for (const entry of visibleSpecs) {
+      // Flattened spec trees (all files in one dir) group by the area prefix
+      // before the first `-` (ai-*, scada-*, flow-designer-*, …) — directory
+      // grouping when a path exists, area grouping otherwise.
+      const slash = entry.spec.lastIndexOf('/');
+      const base = slash > 0 ? entry.spec.slice(0, slash) : entry.spec;
+      const dash = base.indexOf('-');
+      const prefix = slash > 0 ? base : dash > 0 ? base.slice(0, dash) : '';
+      const bucket = byPrefix.get(prefix);
+      if (bucket) bucket.push(entry);
+      else byPrefix.set(prefix, [entry]);
+    }
+    return [...byPrefix.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([prefix, items]) => ({ prefix, items }));
+  })();
+
   const runSpec = async (spec: string): Promise<void> => {
     setError(null);
     const ws = wsRef.current;
@@ -192,17 +256,89 @@ export function ConsoleApp(): React.ReactElement {
     <div className="flex w-full bg-background text-foreground">
       <aside className="flex w-[300px] flex-col gap-3 border-r border-border p-4">
         <h1 className="m-0 text-base font-semibold">Flux Test Console</h1>
-        <div className="text-xs text-muted-foreground">Launchpad · {specs.length} specs</div>
-        <ScrollArea className="max-h-[70vh]">
+        <div className="text-xs text-muted-foreground" data-testid="specs-count">
+          Launchpad · {visibleSpecs.length}
+          {specQuery ? ` / ${specs.length}` : ''} specs
+        </div>
+        <div className="relative">
+          <Input
+            value={specQuery}
+            placeholder="搜索 spec（/ 聚焦）"
+            aria-label="搜索 spec"
+            data-testid="spec-search"
+            className="w-full pl-7"
+            onChange={(event) => setSpecQuery(event.target.value)}
+          />
+          <SearchIcon className="flux-icon pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        </div>
+        <div className="flex flex-wrap items-center gap-1">
+          <Button
+            size="sm"
+            className="flux-chip"
+            data-tier={specGrouped ? 'active' : 'inactive'}
+            variant={specGrouped ? 'default' : 'ghost'}
+            data-testid="spec-group-toggle"
+            aria-pressed={specGrouped}
+            onClick={() => setSpecGrouped((prev) => !prev)}
+          >
+            目录分组
+          </Button>
+          <Button
+            size="sm"
+            className="flux-chip"
+            data-tier={specDensity === 'compact' ? 'active' : 'inactive'}
+            variant={specDensity === 'compact' ? 'default' : 'ghost'}
+            data-testid="spec-density-toggle"
+            aria-pressed={specDensity === 'compact'}
+            onClick={() => setSpecDensity((prev) => (prev === 'compact' ? 'comfortable' : 'compact'))}
+          >
+            紧凑
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            data-testid="spec-run-all"
+            disabled={runningSpec !== null || visibleSpecs.length === 0}
+            onClick={() => void runAll()}
+          >
+            {runAllProgress ? (
+              <>
+                <Spinner className="size-3" aria-label="运行中" />
+                {runAllProgress.done}/{runAllProgress.total}
+              </>
+            ) : (
+              <>
+                <PlayIcon className="flux-icon" />
+                全部运行（{visibleSpecs.length}）
+              </>
+            )}
+          </Button>
+        </div>
+        <ScrollArea className="max-h-[70vh]" data-testid="spec-list-scroll">
           {specs.length === 0 ? (
             <div className="text-xs text-muted-foreground" data-testid="console-specs-empty">空态：当前目录无 spec</div>
+          ) : visibleSpecs.length === 0 ? (
+            <div className="text-xs text-muted-foreground" data-testid="spec-no-match">无匹配 spec（当前搜索条件下没有用例）</div>
           ) : (
-            specs.map(({ spec }) => (
-              <div key={spec} className="flex items-center justify-between border-b border-border px-1 py-1.5">
-                <span className="text-xs">{spec}</span>
-                <Button size="sm" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
-                  {runningSpec === spec ? <><Spinner className="size-3" aria-label="运行中" /> Running</> : <><PlayIcon className="flux-icon" /> Run</>}
-                </Button>
+            specGroups.map((group) => (
+              <div key={group.prefix}>
+                {specGrouped && group.prefix ? (
+                  <div className="sticky top-0 z-[1] bg-background px-1 py-1 text-[11px] font-medium text-muted-foreground" data-testid="spec-group-header">
+                    {group.prefix} · {group.items.length}
+                  </div>
+                ) : null}
+                {group.items.map(({ spec }) => (
+                  <div
+                    key={spec}
+                    className={specDensity === 'compact' ? 'flex items-center justify-between border-b border-border-subtle px-1 py-0.5' : 'flex items-center justify-between border-b border-border-subtle px-1 py-1.5'}
+                    data-testid="spec-row"
+                  >
+                    <span className="truncate text-xs" title={spec}>{specLabel(spec, specGrouped)}</span>
+                    <Button size="sm" className="shrink-0" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
+                      {runningSpec === spec ? <><Spinner className="size-3" aria-label="运行中" /> Running</> : <><PlayIcon className="flux-icon" /> Run</>}
+                    </Button>
+                  </div>
+                ))}
               </div>
             ))
           )}
@@ -316,3 +452,11 @@ const rootEl = document.getElementById('root');
 if (rootEl) {
   createRoot(rootEl).render(<ConsoleApp />);
 }
+
+/** Grouped rows show the basename (the header already carries the directory). */
+function specLabel(spec: string, grouped: boolean): string {
+  if (!grouped) return spec;
+  const slash = spec.lastIndexOf('/');
+  return slash > 0 ? spec.slice(slash + 1) : spec;
+}
+
