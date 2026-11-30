@@ -99,19 +99,34 @@ export function attachAssertion(tree: StepTree, passed: boolean): StepTree {
   return next;
 }
 
-function StepRow({ node, depth }: { node: StepNode; depth: number }): React.ReactElement {
+function maxDurationOf(nodes: StepNode[], acc = 0): number {
+  for (const node of nodes) {
+    if (node.durationMs !== undefined && node.durationMs > acc) acc = node.durationMs;
+    acc = maxDurationOf(node.children, acc);
+  }
+  return acc;
+}
+
+function StepRow({ node, depth, maxDuration }: { node: StepNode; depth: number; maxDuration: number }): React.ReactElement {
   return (
     <div data-testid="step-node" data-step-id={node.id} className={depth === 0 ? '' : 'ml-4 border-l border-border pl-2'}>
       <div className="flex items-center gap-2 py-0.5 font-mono text-[11px]">
         <span className="opacity-60">[{node.kind}]</span>
         <span>{node.summary}</span>
-        {node.durationMs !== undefined ? <Badge variant="outline" data-testid="step-duration">{node.durationMs}ms</Badge> : null}
+        {node.durationMs !== undefined ? (
+          <>
+            <div className="h-1 w-16 overflow-hidden rounded bg-muted" data-testid="step-duration-track">
+              <div className="flux-duration-bar" style={{ width: `${Math.max(6, Math.round((maxDuration > 0 ? node.durationMs / maxDuration : 1) * 100))}%` }} data-testid="step-duration-bar" />
+            </div>
+            <Badge variant="outline" data-testid="step-duration">{node.durationMs}ms</Badge>
+          </>
+        ) : null}
         {node.nodeId !== undefined ? <Badge variant="secondary" data-testid="step-node-id">{node.nodeId}</Badge> : null}
         {node.actionType !== undefined ? <Badge variant="secondary">{node.actionType}</Badge> : null}
         {node.rendererType !== undefined ? <Badge variant="outline">{node.rendererType}</Badge> : null}
         {node.path !== undefined ? <span className="opacity-50">{node.path}</span> : null}
         {node.status !== undefined ? (
-          <Badge variant={node.status === 'fail' ? 'destructive' : 'secondary'} data-testid="step-status">
+          <Badge variant={node.status === 'fail' ? 'destructive' : 'secondary'} className="flux-status-badge text-[11px]" data-status={node.status} data-testid="step-status">
             {node.status === 'fail' ? 'fail' : 'pass'}
           </Badge>
         ) : null}
@@ -122,17 +137,18 @@ function StepRow({ node, depth }: { node: StepNode; depth: number }): React.Reac
         ) : null}
       </div>
       {node.children.map((child) => (
-        <StepRow key={child.id} node={child} depth={depth + 1} />
+        <StepRow key={child.id} node={child} depth={depth + 1} maxDuration={maxDuration} />
       ))}
     </div>
   );
 }
 
 export function StepTreeView({ tree }: { tree: StepTree }): React.ReactElement {
+  const maxDuration = maxDurationOf(tree.roots);
   return (
     <div data-testid="step-tree">
       {tree.roots.map((node) => (
-        <StepRow key={node.id} node={node} depth={0} />
+        <StepRow key={node.id} node={node} depth={0} maxDuration={maxDuration} />
       ))}
     </div>
   );

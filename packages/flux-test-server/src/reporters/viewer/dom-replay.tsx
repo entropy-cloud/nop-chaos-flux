@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
 import type { ViewerDomSnapshot, ViewerSpec } from './types.js';
+import { EmptyState } from './empty-state.js';
 
 /**
  * WT9 DOM snapshot replay tab (new module — spec-panels gains wiring only):
@@ -253,7 +254,7 @@ export function DomReplayPanel({ spec }: { spec: ViewerSpec }) {
   if (snapshots.length === 0) {
     return (
       <div data-testid="dom-replay-panel">
-        <p className="text-xs text-muted-foreground" data-testid="dom-replay-absent">{DEGRADE_NO_SNAPSHOTS}</p>
+        <EmptyState testid="dom-replay-absent" note={DEGRADE_NO_SNAPSHOTS} reason="trace.captureDomSnapshots 开启后按锚点链采样落盘；未开启或无锚时如实缺席。" />
       </div>
     );
   }

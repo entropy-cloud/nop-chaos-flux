@@ -224,8 +224,8 @@ export function ConsoleApp(): React.ReactElement {
             主题：{mode === 'dark' ? '暗' : '亮'}
           </Button>
           <span className="flex-1" />
-          <Button size="sm" variant={tab === 'runner' ? 'default' : 'outline'} onClick={() => setTab('runner')}>Runner</Button>
-          <Button size="sm" variant={tab === 'diagnostics' ? 'default' : 'outline'} onClick={() => setTab('diagnostics')}>诊断</Button>
+          <Button size="sm" className="flux-chip" data-tier={tab === 'runner' ? 'active' : 'inactive'} variant={tab === 'runner' ? 'default' : 'ghost'} onClick={() => setTab('runner')}>Runner</Button>
+          <Button size="sm" className="flux-chip" data-tier={tab === 'diagnostics' ? 'active' : 'inactive'} variant={tab === 'diagnostics' ? 'default' : 'ghost'} onClick={() => setTab('diagnostics')}>诊断</Button>
         </div>
         {tab === 'diagnostics' ? <DiagnosticsPage initialRunId={diagnosticRunId} /> : null}
         <section className={tab === 'runner' ? 'min-h-[120px]' : 'hidden'}>

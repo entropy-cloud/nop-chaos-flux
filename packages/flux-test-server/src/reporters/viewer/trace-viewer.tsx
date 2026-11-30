@@ -4,6 +4,7 @@ import { cn } from '@nop-chaos/ui';
 import { alignFramesToAnchors, diffAdjacentCheckpoints, nearestAnchorSeq, type CheckpointTransition } from '../../trace.js';
 import type { WhySemanticView } from '../../semantic.js';
 import type { ViewerSpec, ViewerTest, ViewerTrace, ViewerTraceAnchor, ViewerTraceInput } from './types.js';
+import { EmptyState } from './empty-state.js';
 
 /** Shared why-evidence list (WT3 dedup with SemanticCard — single clone owner). */
 export function WhyEvidenceList({ evidence, testid, className }: { evidence: WhySemanticView['evidence']; testid: string; className?: string }) {
@@ -122,7 +123,7 @@ function AnchorRow({
         }}
       >
         <span className="font-mono">#{anchor.seq}</span>
-        <span className="font-mono">{anchor.kind}</span>
+        <span className="font-mono flux-anchor-kind" data-kind={anchor.kind}>{anchor.kind}</span>
         <span className="truncate max-w-80">{anchor.summary}</span>
         {anchor.nodeId !== undefined ? <Badge variant="outline">node {anchor.nodeId}</Badge> : null}
         {isDivergent ? <Badge variant="destructive" data-testid="trace-anchor-divergent">分歧</Badge> : null}
@@ -151,7 +152,7 @@ export function TracePanel({ spec }: { spec: ViewerSpec }) {
   if (!trace) {
     return (
       <div data-testid="trace-panel">
-        <p className="text-xs text-muted-foreground">本 spec 无 trace 数据（仅失败/超时 spec 采集）</p>
+        <EmptyState note="本 spec 无 trace 数据（仅失败/超时 spec 采集）" reason="trace 录制仅对失败/超时 spec 开启；成功 spec 不占用采集预算。" />
       </div>
     );
   }
@@ -161,9 +162,11 @@ export function TracePanel({ spec }: { spec: ViewerSpec }) {
   if (anchors.length === 0) {
     return (
       <div className="space-y-2" data-testid="trace-panel">
-        <p className="text-xs text-muted-foreground" data-testid="trace-empty">
-          {trace.absentNote ?? '本 spec 无内核事件锚（录制窗口内无内核活动）'}
-        </p>
+        <EmptyState
+          testid="trace-empty"
+          note={trace.absentNote ?? '本 spec 无内核事件锚（录制窗口内无内核活动）'}
+          reason="内核事件锚由 SessionEvent 流锚定；录制窗口内无内核活动时如实空态。"
+        />
         <DisclosureBlock />
       </div>
     );

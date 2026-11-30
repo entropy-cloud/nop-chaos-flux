@@ -15,6 +15,7 @@ import {
   type FlakeStat,
   type TrendSummary,
 } from '../flake-stats.js';
+import { FlakeRateCell, Sparkline } from '../reporters/viewer/sparkline.js';
 
 export interface FlakeApiResponse {
   window: number;
@@ -80,7 +81,7 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
                   <TableCell>
                     <Badge variant={FLAKE_BADGE_VARIANT[stat.classification]}>{stat.classification}</Badge>
                   </TableCell>
-                  <TableCell className="text-[11px]">{`${Math.round(stat.flakeRate * 100)}%`}</TableCell>
+                  <TableCell><FlakeRateCell flakeRate={stat.flakeRate} /></TableCell>
                   <TableCell className="text-[11px]">{`${stat.failed}/${stat.runs}`}</TableCell>
                   <TableCell className="text-[11px]">{stat.transitions}</TableCell>
                 </TableRow>
@@ -96,6 +97,7 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
           <div className="text-xs opacity-60" data-testid="console-trend-series-empty">空态：暂无时长序列</div>
         ) : (
           <div className="flex flex-col gap-1" data-testid="console-trend-series">
+            <Sparkline series={data.trend.series} />
             {data.trend.series.map((point) => {
               const pct = Math.max(4, Math.round((point.durationMs / maxDuration) * 100));
               return (

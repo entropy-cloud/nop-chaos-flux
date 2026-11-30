@@ -398,6 +398,14 @@
       "profile": "dynamic"
     },
     {
+      "id": "input-table-erp",
+      "hash": "#/input-table-erp",
+      "family": "domain",
+      "title": "Input Table ERP Enhancement",
+      "batch": "IS-6",
+      "profile": "dynamic"
+    },
+    {
       "id": "m1-responsive",
       "hash": "#/m1-responsive",
       "family": "domain",
@@ -434,6 +442,54 @@
       "hash": "#/m5-showcase",
       "family": "domain",
       "title": "Mobile Component Showcase",
+      "batch": "IS-6",
+      "profile": "dynamic"
+    },
+    {
+      "id": "m11-number-keyboard",
+      "hash": "#/m11-number-keyboard",
+      "family": "domain",
+      "title": "M11 Number Keyboard",
+      "batch": "IS-6",
+      "profile": "dynamic"
+    },
+    {
+      "id": "m10-list-navigation",
+      "hash": "#/m10-list-navigation",
+      "family": "domain",
+      "title": "M10 List Navigation",
+      "batch": "IS-6",
+      "profile": "dynamic"
+    },
+    {
+      "id": "m9-image-signature",
+      "hash": "#/m9-image-signature",
+      "family": "domain",
+      "title": "M9 Image & Signature",
+      "batch": "IS-6",
+      "profile": "dynamic"
+    },
+    {
+      "id": "m8-bottom-panels",
+      "hash": "#/m8-bottom-panels",
+      "family": "domain",
+      "title": "M8 Bottom Panels",
+      "batch": "IS-6",
+      "profile": "dynamic"
+    },
+    {
+      "id": "m7-wheel-pickers",
+      "hash": "#/m7-wheel-pickers",
+      "family": "domain",
+      "title": "M7 Wheel Pickers",
+      "batch": "IS-6",
+      "profile": "dynamic"
+    },
+    {
+      "id": "m6-gesture-lab",
+      "hash": "#/m6-gesture-lab",
+      "family": "domain",
+      "title": "M6 Gesture Lab",
       "batch": "IS-6",
       "profile": "dynamic"
     },
@@ -858,7 +914,7 @@
       "hash": "#/complex-pages/antdpro-form-basic",
       "family": "complex",
       "title": "AntD Pro 基础表单",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -866,7 +922,7 @@
       "hash": "#/complex-pages/antdpro-form-grouped",
       "family": "complex",
       "title": "AntD Pro 分组表单",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -874,7 +930,7 @@
       "hash": "#/complex-pages/antdpro-form-dialog",
       "family": "complex",
       "title": "AntD Pro 弹窗表单",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -882,7 +938,7 @@
       "hash": "#/complex-pages/antdpro-form-step",
       "family": "complex",
       "title": "AntD Pro 分步表单",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -890,7 +946,7 @@
       "hash": "#/complex-pages/antdpro-detail-basic",
       "family": "complex",
       "title": "AntD Pro 基础详情",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -898,7 +954,7 @@
       "hash": "#/complex-pages/antdpro-detail-advanced",
       "family": "complex",
       "title": "AntD Pro 高级详情",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -906,7 +962,7 @@
       "hash": "#/complex-pages/antdpro-dashboard",
       "family": "complex",
       "title": "AntD Pro 数据看板",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -914,7 +970,7 @@
       "hash": "#/complex-pages/antdpro-result",
       "family": "complex",
       "title": "AntD Pro 提交结果页",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -946,7 +1002,7 @@
       "hash": "#/complex-pages/linear-issues",
       "family": "complex",
       "title": "问题追踪 · 列表视图",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -954,7 +1010,7 @@
       "hash": "#/complex-pages/linear-board",
       "family": "complex",
       "title": "问题追踪 · 看板视图",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -962,7 +1018,7 @@
       "hash": "#/complex-pages/linear-inbox",
       "family": "complex",
       "title": "问题追踪 · 收件箱",
-      "batch": "IS-7b",
+      "batch": "IS-7a",
       "profile": "dynamic"
     },
     {
@@ -1034,6 +1090,174 @@
       "hash": "#/complex-pages/bisheng-build",
       "family": "complex",
       "title": "毕昇构建器 · 工作流编排页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "wms-pda-receiving",
+      "hash": "#/complex-pages/wms-pda-receiving",
+      "family": "complex",
+      "title": "WMS PDA 收货/上架作业页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "wms-wave-picking",
+      "hash": "#/complex-pages/wms-wave-picking",
+      "family": "complex",
+      "title": "WMS 拣货路径看板与波次管理页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "wms-stock-ledger",
+      "hash": "#/complex-pages/wms-stock-ledger",
+      "family": "complex",
+      "title": "WMS 库存台账页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "crm-opportunity-kanban",
+      "hash": "#/complex-pages/crm-opportunity-kanban",
+      "family": "complex",
+      "title": "CRM 商机漏斗看板页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "crm-customer-360",
+      "hash": "#/complex-pages/crm-customer-360",
+      "family": "complex",
+      "title": "CRM 客户 360 详情页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "crm-sales-dashboard",
+      "hash": "#/complex-pages/crm-sales-dashboard",
+      "family": "complex",
+      "title": "CRM 销售驾驶舱页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "itam-asset-inventory",
+      "hash": "#/complex-pages/itam-asset-inventory",
+      "family": "complex",
+      "title": "ITAM 资产台账与盘点页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "itam-depreciation-dashboard",
+      "hash": "#/complex-pages/itam-depreciation-dashboard",
+      "family": "complex",
+      "title": "ITAM 折旧仪表盘页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "ai-knowledge-chat",
+      "hash": "#/complex-pages/ai-knowledge-chat",
+      "family": "complex",
+      "title": "AI 知识库对话页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "ai-ticket-console",
+      "hash": "#/complex-pages/ai-ticket-console",
+      "family": "complex",
+      "title": "AI 工单处理台页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "ai-approval-trail",
+      "hash": "#/complex-pages/ai-approval-trail",
+      "family": "complex",
+      "title": "AI 审批轨迹页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "mes-shopfloor-board",
+      "hash": "#/complex-pages/mes-shopfloor-board",
+      "family": "complex",
+      "title": "MES 车间大屏页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "mes-work-reporting",
+      "hash": "#/complex-pages/mes-work-reporting",
+      "family": "complex",
+      "title": "MES 工序报工页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "mes-andon-material",
+      "hash": "#/complex-pages/mes-andon-material",
+      "family": "complex",
+      "title": "MES 异常叫料移动页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "mall-sku-picker",
+      "hash": "#/complex-pages/mall-sku-picker",
+      "family": "complex",
+      "title": "商城商品 SKU 选择页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "mall-distribution",
+      "hash": "#/complex-pages/mall-distribution",
+      "family": "complex",
+      "title": "商城分销后台页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "doc-ocr-workbench",
+      "hash": "#/complex-pages/doc-ocr-workbench",
+      "family": "complex",
+      "title": "OCR 校正工作台页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "doc-hitl-inbox",
+      "hash": "#/complex-pages/doc-hitl-inbox",
+      "family": "complex",
+      "title": "HITL 审批收件箱页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "iot-telemetry-device",
+      "hash": "#/complex-pages/iot-telemetry-device",
+      "family": "complex",
+      "title": "IoT 设备遥测详情页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "iot-ota-rollout",
+      "hash": "#/complex-pages/iot-ota-rollout",
+      "family": "complex",
+      "title": "IoT OTA 灰度管理页",
+      "batch": "IS-7b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "iot-geofence-videowall",
+      "hash": "#/complex-pages/iot-geofence-videowall",
+      "family": "complex",
+      "title": "IoT 围栏地图与视频墙页",
       "batch": "IS-7b",
       "profile": "dynamic"
     },
@@ -1806,6 +2030,14 @@
       "profile": "dynamic"
     },
     {
+      "id": "lab-image-compare",
+      "hash": "#/lab/image-compare",
+      "family": "lab",
+      "title": "Image Compare",
+      "batch": "IS-8b",
+      "profile": "dynamic"
+    },
+    {
       "id": "lab-card",
       "hash": "#/lab/card",
       "family": "lab",
@@ -1882,6 +2114,14 @@
       "hash": "#/lab/status",
       "family": "lab",
       "title": "Status",
+      "batch": "IS-8b",
+      "profile": "dynamic"
+    },
+    {
+      "id": "lab-amount-in-words",
+      "hash": "#/lab/amount-in-words",
+      "family": "lab",
+      "title": "Amount In Words",
       "batch": "IS-8b",
       "profile": "dynamic"
     },
