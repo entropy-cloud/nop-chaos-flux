@@ -70,7 +70,7 @@ export function ProbePanel({ send }: { send: ProbeSend }): React.ReactElement {
           </NativeSelect>
         </Label>
         <Label className="flex items-center gap-1 text-xs">impact path <Input data-testid="probe-impact-path" value={impactPath} onChange={(event) => setImpactPath(event.target.value)} placeholder="如 user.name" className="h-7 w-52 px-1 py-0.5" /></Label>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <Button size="sm" data-testid="probe-why" onClick={() => dispatch('probe.why', { cid: numericCid })}>
             <FlaskIcon className="flux-icon" />
             why
