@@ -65,6 +65,16 @@ body {
   border-radius: var(--radius-lg);
 }
 
+/* Divider grade: the Tailwind preflight leaves border-color at currentColor
+ * (the near-black foreground ink), so every bare `border-b` — table header
+ * and row dividers above all — rendered as a 1px black rule. Pin row-level
+ * dividers to the subtle grade; interactive controls keep their WCAG-grade
+ * --input edge via the explicit pin below. Applies to both themes because it
+ * reads the variable (dark rows were near-white lines by the same token). */
+.flux-report-surface tr {
+  border-color: hsl(var(--border-subtle));
+}
+
 /* Form controls inside the report surface: pin the WCAG-compliant control
  * border explicitly. The ui Input/Select carry `border` + `border-input`, but
  * the utility order in the compiled sheet let the bare `border` win, leaving

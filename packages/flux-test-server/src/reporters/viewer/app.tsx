@@ -243,17 +243,9 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
         </header>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="stat-grid">
           <div className="flux-stat-card" data-tone={report.exitCode === 0 ? 'neutral' : 'fail'} data-testid="stat-card-exit">
-            <p className="m-0 flux-type-meta text-muted-foreground">exit</p>
-            <p className="m-0 flux-type-section">
-              <Badge
-                variant="outline"
-                className={cn('flux-status-badge', report.exitCode === 0 ? '' : 'border-transparent')}
-                data-status={report.exitCode === 0 ? 'pass' : 'fail'}
-                data-testid="exit-code"
-              >
-                exit {report.exitCode}
-              </Badge>
-            </p>
+            <p className="m-0 flux-type-meta text-muted-foreground">exit code</p>
+            <p className={cn('m-0 flux-stat-value', report.exitCode === 0 ? '' : 'text-fail')} data-testid="exit-code">{report.exitCode}</p>
+            <p className="m-0 flux-type-meta text-muted-foreground">{report.exitCode === 0 ? '全部通过' : '存在失败'}</p>
           </div>
           <div className="flux-stat-card" data-tone="pass" data-testid="stat-card-passed">
             <p className="m-0 flux-type-meta text-muted-foreground">passed</p>
