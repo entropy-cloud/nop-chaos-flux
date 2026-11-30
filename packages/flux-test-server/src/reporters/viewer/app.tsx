@@ -225,7 +225,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
                 {/* Duration share bar (PW-parity): relative speed read at a glance
                     across rows; pure prerendered width from data, hydration-safe. */}
                 <div className="mt-1 h-1 w-full overflow-hidden rounded bg-muted" data-testid="duration-bar-track">
-                  <div className="h-full rounded bg-primary/60" data-testid="duration-bar" style={{ width: `${Math.max(4, Math.round((spec.durationMs / maxDuration) * 100))}%` }} />
+                  <div className="h-full rounded bg-muted-foreground/50" data-testid="duration-bar" style={{ width: `${Math.max(4, Math.round((spec.durationMs / maxDuration) * 100))}%` }} />
                 </div>
               </TableCell>
             </TableRow>

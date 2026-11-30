@@ -575,3 +575,11 @@ svg.flux-icon[class*='size-'] {
   color: hsl(var(--status-fail-text));
   font-weight: 600;
 }
+
+/* R5 (blind A round 2): dark inactive chip label/count sit on muted-foreground
+   (~5.8:1, "边缘"). One tier up: near-foreground ink in dark only; light keeps
+   the muted ink (7.5:1 there). */
+[data-mode='dark'] .flux-report-surface .flux-chip[data-tier='inactive'],
+[data-mode='dark'] .flux-report-surface .flux-chip[data-tier='inactive'] .flux-chip-count {
+  color: hsl(var(--foreground) / 0.82);
+}

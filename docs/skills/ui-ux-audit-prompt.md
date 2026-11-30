@@ -537,6 +537,8 @@ docs/analysis/{YYYY}-{MM}-{DD}-uiux-audit/
 
 ### B.3 交互过程态读数脚本模板
 
+> **主题切换探针纪律（R5 登记项）**：外部探针切主题只允许两条路径——直接设根节点 `data-mode` 属性（`document.documentElement.dataset.mode = 'dark'`，并回读核对）或驱动应用自带 toggle；**禁止手动给根节点加 `.dark` class**。tokens 双形式（`[data-mode]` 与 `.dark`）并存时，绕过 data-mode 的 class 注入会让"主题已切换"的读数失真，制造评审假象。
+
 ```js
 // 交互前、后各执行一次，diff 定罪；selector 换成目标页实际容器
 () => {

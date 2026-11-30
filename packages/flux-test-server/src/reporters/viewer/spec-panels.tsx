@@ -489,49 +489,79 @@ function NetworkPanel({ spec }: { spec: ViewerSpec }) {
         <p className="text-xs text-muted-foreground">无 network 记录</p>
       ) : (
         <div className="space-y-2">
-          {lanes.map((lane) => (
-            <div key={lane.key} className="rounded-lg border p-2" data-testid="network-lane" data-lane={lane.key}>
-              <div className="mb-1.5 flex items-center gap-2">
+          {lanes.map((lane) => {
+            // R5 (blind A round 2): a single-entry lane is ONE clickable block —
+            // the chevron leads the true first line (pill line), vertically
+            // centered, aria-expanded lives on that button. Multi-entry lanes
+            // keep per-entry rows (each row's first line IS its own pill-less
+            // URL line, chevron leading).
+            const single = lane.entries.length === 1;
+            const laneKey = `${lane.key}-0`;
+            const laneOpen = expanded.has(laneKey);
+            const pill = (
+              <>
                 <Badge variant="outline">{lane.method}</Badge>
                 <span className="flux-net-status font-mono" data-tier={netStatusTier(lane.status)} data-testid="network-status-pill">
                   {lane.status}
                 </span>
                 <span className="text-xs text-muted-foreground">{lane.entries.length} 条</span>
+              </>
+            );
+            return (
+              <div key={lane.key} className="rounded-md border p-2" data-testid="network-lane" data-lane={lane.key}>
+                {single ? (
+                  <button
+                    type="button"
+                    className="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-md p-1 text-left flux-row-hover flux-panel-transition"
+                    aria-expanded={laneOpen}
+                    data-testid="network-row-toggle"
+                    onClick={() => toggle(laneKey)}
+                  >
+                    <span className="flex items-center gap-2">
+                      <ChevronRightIcon className={cn('flux-icon shrink-0 text-muted-foreground flux-chevron', laneOpen && 'flux-chevron-open')} />
+                      {pill}
+                    </span>
+                    <span className="truncate pl-[22px] font-mono text-xs" data-testid="network-row-url">
+                      {lane.entries[0].entry.url}
+                    </span>
+                  </button>
+                ) : (
+                  <div className="mb-1.5 flex items-center gap-2 pl-[22px]">
+                    {pill}
+                  </div>
+                )}
+                <ScrollArea className={cn('rounded-md', single ? (laneOpen ? 'mt-1' : 'mt-0.5') : 'max-h-40')}>
+                  <div className="divide-y divide-border-subtle font-mono text-xs">
+                    {lane.entries.map(({ entry, index }) => {
+                      const rowKey = `${lane.key}-${index}`;
+                      const open = expanded.has(rowKey);
+                      return (
+                        <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
+                          {!single ? (
+                            <button
+                              type="button"
+                              className="flex min-h-6 w-full cursor-pointer items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition rounded-md"
+                              aria-expanded={open}
+                              data-testid="network-row-toggle"
+                              onClick={() => toggle(rowKey)}
+                            >
+                              <ChevronRightIcon className={cn('flux-icon shrink-0 text-muted-foreground flux-chevron', open && 'flux-chevron-open')} />
+                              <span className="min-w-0 flex-1 truncate">{entry.url}</span>
+                              {entry.mime ? <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime}</span> : null}
+                            </button>
+                          ) : open ? (
+                            <div className="px-1.5 pb-2 pt-1 text-muted-foreground" data-testid="network-row-detail">
+                              mime: {entry.mime || '(absent)'}
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </ScrollArea>
               </div>
-              <ScrollArea className="max-h-40 rounded-md">
-                <div className="divide-y divide-border-subtle font-mono text-xs">
-                  {lane.entries.map(({ entry, index }) => {
-                    const rowKey = `${lane.key}-${index}`;
-                    const open = expanded.has(rowKey);
-                    return (
-                      <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
-                        {/* Method/status live on the lane header; the row is
-                            chevron + URL only (blind round 1: duplicated GET,
-                            meaningless trailing dash). */}
-                        <button
-                          type="button"
-                          className={cn('flex w-full items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition rounded-md', open && 'rounded-b-none rounded-t-md')}
-                          aria-expanded={open}
-                          data-testid="network-row-toggle"
-                          onClick={() => toggle(rowKey)}
-                        >
-                          <ChevronRightIcon className={cn('flux-icon shrink-0 text-muted-foreground flux-chevron', open && 'flux-chevron-open')} />
-                          <span className="min-w-0 flex-1 truncate">{entry.url}</span>
-                          {entry.mime ? <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime}</span> : null}
-                        </button>
-                        {open ? (
-                          <div className="space-y-1 px-1.5 pb-2 pt-1" data-testid="network-row-detail">
-                            <div>mime: {entry.mime || '(absent)'}</div>
-                            <div className="break-all whitespace-pre-wrap text-muted-foreground">{entry.url}</div>
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              </ScrollArea>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
