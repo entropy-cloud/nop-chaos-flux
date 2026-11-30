@@ -123,7 +123,7 @@ export function DiagnosticsPage({ initialRunId }: { initialRunId?: string }): Re
     <div className="flex min-h-0 gap-4">
       <section className="flex w-[340px] flex-col gap-2">
         <div className="flex items-center justify-between">
-          <h2 className="m-0 text-[13px] font-semibold">历史 Run（{runs.length}）</h2>
+          <h2 className="m-0 text-[13px] font-semibold">历史运行（{runs.length}）</h2>
           <Button size="sm" variant="outline" onClick={() => void refresh()}>刷新</Button>
         </div>
         {error ? <Badge variant="destructive">{error}</Badge> : null}

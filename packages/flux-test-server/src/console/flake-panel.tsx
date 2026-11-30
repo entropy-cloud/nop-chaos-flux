@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Badge,
+  Spinner,
   Table,
   TableBody,
   TableCell,
@@ -8,7 +9,6 @@ import {
   TableHeader,
   TableRow,
 } from '@nop-chaos/ui';
-import { cn } from '@nop-chaos/ui';
 import {
   FLAKE_BADGE_VARIANT,
   TREND_BADGE_VARIANT,
@@ -40,8 +40,8 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
   }
   if (!data) {
     return (
-      <div className="text-xs opacity-60 animate-pulse" data-testid="console-flake-loading">
-        正在加载 flake 与趋势统计…
+      <div className="flex items-center gap-1.5 text-xs opacity-60" data-testid="console-flake-loading">
+        <Spinner className="size-3" aria-label="加载中" /> 正在加载 flake 与趋势统计…
       </div>
     );
   }
@@ -67,23 +67,23 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
           <Table data-testid="console-flake-table">
             <TableHeader>
               <TableRow>
-                <TableHead>spec</TableHead>
-                <TableHead>分类</TableHead>
-                <TableHead>flake 率</TableHead>
-                <TableHead>失败/总计</TableHead>
-                <TableHead>切换</TableHead>
+                <TableHead className="px-2">spec</TableHead>
+                <TableHead className="px-2">分类</TableHead>
+                <TableHead className="px-2">flake 率</TableHead>
+                <TableHead className="px-2">失败/总计</TableHead>
+                <TableHead className="px-2">切换</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.flakes.map((stat) => (
                 <TableRow key={stat.spec}>
-                  <TableCell className="font-mono text-[11px]">{stat.spec}</TableCell>
-                  <TableCell>
+                  <TableCell className="px-2 font-mono text-[11px]">{stat.spec}</TableCell>
+                  <TableCell className="px-2">
                     <Badge variant={FLAKE_BADGE_VARIANT[stat.classification]}>{stat.classification}</Badge>
                   </TableCell>
-                  <TableCell><FlakeRateCell flakeRate={stat.flakeRate} /></TableCell>
-                  <TableCell className="text-[11px]">{`${stat.failed}/${stat.runs}`}</TableCell>
-                  <TableCell className="text-[11px]">{stat.transitions}</TableCell>
+                  <TableCell className="px-2"><FlakeRateCell flakeRate={stat.flakeRate} /></TableCell>
+                  <TableCell className="px-2 text-[11px]">{`${stat.failed}/${stat.runs}`}</TableCell>
+                  <TableCell className="px-2 text-[11px]">{stat.transitions}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -102,14 +102,15 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
               const pct = Math.max(4, Math.round((point.durationMs / maxDuration) * 100));
               return (
                 <div key={point.runId} className="flex items-center gap-2 text-[11px]">
-                  <span className="w-40 truncate font-mono opacity-75">{point.runId}</span>
+                  <span className="w-40 truncate font-mono opacity-75" title={point.runId}>{point.runId}</span>
                   <div className="flex-1 h-2 rounded bg-muted overflow-hidden">
                     <div
-                      className={cn('h-full flux-panel-transition', point.failed > 0 ? 'bg-destructive' : 'bg-primary')}
+                      className="h-full bg-muted-foreground/60 flux-panel-transition"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                   <span className="w-16 text-right font-mono">{`${point.durationMs}ms`}</span>
+                  {point.failed > 0 ? <span aria-label="含失败 spec" title="该 run 含失败 spec" className="size-1.5 shrink-0 rounded-full bg-destructive" /> : <span className="size-1.5 shrink-0" />}
                 </div>
               );
             })}
@@ -125,19 +126,19 @@ export function FlakeTrendPanel({ data, error }: { data: FlakeApiResponse | null
           <Table data-testid="console-failure-top-table">
             <TableHeader>
               <TableRow>
-                <TableHead>spec</TableHead>
-                <TableHead>失败次数</TableHead>
-                <TableHead>运行次数</TableHead>
-                <TableHead>失败率</TableHead>
+                <TableHead className="px-2">spec</TableHead>
+                <TableHead className="px-2">失败次数</TableHead>
+                <TableHead className="px-2">运行次数</TableHead>
+                <TableHead className="px-2">失败率</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.trend.failureTop.map((item) => (
                 <TableRow key={item.spec}>
-                  <TableCell className="font-mono text-[11px]">{item.spec}</TableCell>
-                  <TableCell className="text-[11px]">{item.failures}</TableCell>
-                  <TableCell className="text-[11px]">{item.runs}</TableCell>
-                  <TableCell className="text-[11px]">{`${Math.round(item.failRate * 100)}%`}</TableCell>
+                  <TableCell className="px-2 font-mono text-[11px]">{item.spec}</TableCell>
+                  <TableCell className="px-2 text-[11px]">{item.failures}</TableCell>
+                  <TableCell className="px-2 text-[11px]">{item.runs}</TableCell>
+                  <TableCell className="px-2 text-[11px]">{`${Math.round(item.failRate * 100)}%`}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

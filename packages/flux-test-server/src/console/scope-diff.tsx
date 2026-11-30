@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Badge, Button } from '@nop-chaos/ui';
+import { Badge, Button, Spinner } from '@nop-chaos/ui';
 import { diffAdjacentCheckpoints, toTraceCheckpoints, type CheckpointTransition } from '../trace.js';
 
 /**
@@ -80,7 +80,7 @@ export function ScopeDiffPanel({ runId, spec }: { runId: string; spec: string })
         <span className="text-[11px] font-semibold">相邻 checkpoint scope diff</span>
         <Button size="sm" variant="ghost" data-testid="scope-diff-reload" onClick={() => void load()}>重载</Button>
       </div>
-      {diff.state === 'loading' ? <div className="mt-1 text-[11px] opacity-60">读取中…</div> : null}
+      {diff.state === 'loading' ? <div className="mt-1 flex items-center gap-1.5 text-[11px] opacity-60"><Spinner className="size-3" aria-label="读取中" /> 读取中…</div> : null}
       {diff.state === 'missing' ? <div className="mt-1 text-[11px] opacity-60" data-testid="scope-diff-missing">{diff.message}</div> : null}
       {panelError ? <div className="mt-1 text-[11px]" data-testid="scope-diff-error">{panelError}</div> : null}
       {diff.state === 'ok' ? (
