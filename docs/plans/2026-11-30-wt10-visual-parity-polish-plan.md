@@ -1,5 +1,5 @@
 ---
-status: active
+status: completed（程序化面；美学终裁待需求方实机复看/WT8 合闸）
 mission: flux-native-trace-console
 work-item: WT10
 verify: [typecheck, build, lint, check, test]
@@ -74,8 +74,8 @@ Skill: none
 
 Exit Criteria:
 
-- [ ] 容器/卡片系统 + 字阶 + 列表视觉系统 + 页签/过滤器分级落地且判别绿
-- [ ] `docs/logs/` 决策条目
+- [x] 容器/卡片系统 + 字阶 + 列表视觉系统 + 页签/过滤器分级落地且判别绿（closure audit 2026-11-30 独立确认：结构测试 wt10-visual-structure 15/15 + 具名看守全绿）
+- [x] `docs/logs/` 决策条目（docs/logs/2026/11-30.md 实现面 11 项 + Proof 在案）
 
 ## Phase 2 — 详情排版深度（错误块/命令树/时长条；spec-panels 拆分预登记）
 
@@ -88,8 +88,8 @@ Skill: none
 
 Exit Criteria:
 
-- [ ] 错误块深度呈现 + 命令树时长条 + ✓✕ + 12px 节奏判别绿
-- [ ] `docs/logs/` 决策条目
+- [x] 错误块深度呈现 + 命令树时长条 + ✓✕ + 12px 节奏判别绿（closure audit 确认：hydrate.test.tsx :333-349 看守绿）
+- [x] `docs/logs/` 决策条目
 
 ## Phase 3 — 图表 + trace/console 精修 + 空态
 
@@ -103,12 +103,12 @@ Skill: none
 - [x] Add: trace 时间轴/帧泳道/帧类型徽标应用 §Design Spec 四色类（具名可断言：lane/帧徽标类名落 DOM）+ console 步骤树徽标色阶统一 + 时长条复用（light+dark 双侧验证）。
 - [x] Add: 空态结构化呈现（居中 64px 留白 + 主说明 + 原因折叠详情——trace/历史/快照缺席三处空态统一组件）。
 - [x] Proof: `pnpm typecheck`/`pnpm build`/`pnpm lint`/`pnpm check`（归因口径）/ 全量 `pnpm test`（--force）exit 0；`node tools/plan-status.mjs --check <plan>` 干净。（check exit=1 残红全 HEAD 既有——jsdom-pragma 3 + docs-garbled 2，WT10 新增归零，归因注记落 ## Verification；plan-status --check exit 0 receipt PASS）
-- [ ] Add: 前后对照包（wt10-shots 13 scene 重拍 + pw-cy-reference 并置）提交需求方实机复看；roadmap WT10 翻 `done（程序化面；美学终裁待需求方复看）`（closure audit accepted → 翻面 → snapshot）。
-- [ ] Proof: closure audit 通过（独立审计者）。
+- [x] Add: 前后对照包（wt10-shots 13 scene 重拍 + pw-cy-reference 并置）提交需求方实机复看；roadmap WT10 翻 `done（程序化面；美学终裁待需求方复看）`（closure audit accepted → 翻面 → snapshot）。
+- [x] Proof: closure audit 通过（独立审计者，2026-11-30 fresh-context：结论 **pass**——前次 reject 项 B1/B2/色条压字/空态/真并置逐条核销，receipt integrity PASS，诚实边界无隐藏）。
 
 Exit Criteria:
 
-- [ ] 前后对照包 + 门禁 exit 0 + roadmap 注记落账
+- [x] 前后对照包 + 门禁 exit 0 + roadmap 注记落账（本提交完成翻面）
 - [x] 需求方实机复看材料就绪（终裁留需求方）
 
 ## Test Strategy
@@ -141,6 +141,8 @@ Exit Criteria:
   审查员 B（工程 lens）终确认 pass：B1（Phase 2/3 条目-Targets 错位）修正核销、具名看守 (:333-349) 保持、三处单行修正逐一在盘验证；无回归。
 
 ## Execution
+
+- Post-execution 注记（2026-11-30 协调者补登，closure audit 建议）：执行后四轮修复证据链——`918623fba`（B1 Tailwind 候选正则两处根因：`:``/` 不再排除 + arbitrary value 括号组完整 + dist-css-selectors 守卫测试）、`afeb83b10`（双盲评审共识项 D1/D2：sparkline 中性系列 + 内部布尔泄露消除）、`78ec43ca8`（评审员共识最高价值项 D3：console 取证面）、`771182a31`（评审员 B 第 3 轮残留：console 时间轴防御排序/数字解剖/中性色轨）、`daf44fdfc`（需求方反馈黑线根因：bare border-b 走 preflight currentColor，分隔线 scoped 降 border-subtle 档）。详情见 `docs/audits/2026-11-30-wt10-report-ui-ux-audit.md` §10 与 `docs/logs/2026/11-30.md`。
 
 - Executor: wt10-executor-20261130-e7f2
 - 2026-11-30：Executor 身份注记：独立执行子代理，非两名审查者/起草者。
