@@ -160,3 +160,5 @@ TD
 
 - iteration 2（2026-11-29）：全量修订版提交 2e41773ad 后双审查员复核——A（能力深度 lens）verdict pass（5 项修订逐行核实：单向映射披露/realInput verify-first/三联边界披露/scope diff+探针面/minors 全清；WT8 harness `_tmp` 路径注明仅便捷指针、协议以 tracked 冻结文件为准）；B（仓库规范 lens）iteration 2 指出唯一 Major（WT2 表/图依赖不一致，guide rule 4 表格优先）→ 修正提交 91289a64a → B verdict pass。**双审查员共识达成**。
 - iteration 1（2026-11-29）：双审查员并行（A 能力深度 lens / B 仓库规范 lens）均 reject——A：cid→schema 单向映射未披露、realInput 事件覆盖未验证、三联对 DOM 快照盲区未披露、遗漏 scope diff/explainValue/explainMeta/dependencyGraph 高价值面、owner doc 命名、reuse 表缺 live 流指针；B：WT2/WT4 超 single-plan 粒度、WT8 裁决协议未冻结（场景清单/rubric/合并规则）、「整面 cut」措辞过强、⑥项来源引用、TR4 stretch 承接注记、红线归属澄清、guide naming 澄清。全部折入本版：拆分为 8 工作项、新增能力边界披露条款与 realInput 验证裁决项、纳入 scope diff/求值/反应面、WT8 冻结前置、红线归属句、引用与承接补全、owner doc 指向真实设计文档路径。
+
+- WT10. 报告/控制台美学对标精修（需求方 2026-11-30 实机裁定「达不到 PW/CY 美观程度」）: `todo（范围：报告 viewer + 控制台对标 PW report/trace viewer 与 CY report 的视觉密度/排版/色彩/图表/空态体验做系统性精修；评估基线 = §4e/§4f 自评 + §4g 需求方反馈 + pw-cy-reference 参考帧；验收 = 程序化结构验收 + 需求方实机复看；plan 待起草）
