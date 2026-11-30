@@ -36,7 +36,12 @@ function extractCandidates(files) {
   const candidates = new Set();
   for (const file of files) {
     const content = readFileSync(file, 'utf8');
-    for (const match of content.matchAll(/[^\s"'`<>(){}:;/]+/g)) {
+    // Tailwind utilities routinely carry variants and opacity modifiers
+    // (`sm:grid-cols-4`, `bg-muted/40`, `hover:*`, `data-[state=open]:*`).
+    // Excluding `:` or `/` from the token class silently drops every such
+    // utility from the generated CSS — the class stays in the DOM with no
+    // rule behind it (this shipped broken until the WT10 audit).
+    for (const match of content.matchAll(/[^\s"'`<>(){};]+/g)) {
       const candidate = match[0].trim();
       if (candidate) candidates.add(candidate);
     }

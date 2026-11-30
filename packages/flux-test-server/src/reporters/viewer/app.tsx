@@ -5,6 +5,7 @@ import { collectTags, DEFAULT_FILTER_STATE, filterSpecs, parseFilterState, seria
 import { STATUS_ORDER, countByStatus, type ViewerReport } from './types.js';
 import { STATUS_BADGE_VARIANT, SpecDetail, statusLabel } from './spec-panels.js';
 import { HistoryPanel } from './history-panel.js';
+import { EmptyState } from './empty-state.js';
 
 // WT7 theme mechanism: `[data-mode='dark']` on :root is primary (playground
 // precedent; tokens.css also accepts `.dark` as dual-form). Light is the
@@ -100,23 +101,35 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
     <>
       <div className="flex flex-wrap items-center gap-2" data-testid="filter-bar">
         <div className="flex items-center gap-1">
-          <Button size="sm" variant={filters.status === 'all' ? 'default' : 'outline'} onClick={() => patch({ status: 'all' })}>all ({report.specs.length})</Button>
+          <Button size="sm" className="flux-chip" data-tier={filters.status === 'all' ? 'active' : 'inactive'} variant={filters.status === 'all' ? 'default' : 'ghost'} onClick={() => patch({ status: 'all' })}>
+            all (<span className="flux-chip-count" data-testid="filter-count">{report.specs.length}</span>)
+          </Button>
           {STATUS_ORDER.map((status) => (
-            <Button key={status} size="sm" variant={filters.status === status ? 'default' : 'outline'} onClick={() => patch({ status })} data-testid={`filter-${status}`}>
-              {statusLabel(status)} ({counts[status]})
+            <Button
+              key={status}
+              size="sm"
+              className="flux-chip"
+              data-tier={filters.status === status ? 'active' : 'inactive'}
+              variant={filters.status === status ? 'default' : 'ghost'}
+              onClick={() => patch({ status })}
+              data-testid={`filter-${status}`}
+            >
+              {statusLabel(status)} (<span className="flux-chip-count" data-testid="filter-count">{counts[status]}</span>)
             </Button>
           ))}
           {hasFlakeStats ? (
             <Button
               size="sm"
-              variant={filters.tag === 'flaky' ? 'default' : 'outline'}
+              className="flux-chip"
+              data-tier={filters.tag === 'flaky' ? 'active' : 'inactive'}
+              variant={filters.tag === 'flaky' ? 'default' : 'ghost'}
               onClick={() => patch({ tag: filters.tag === 'flaky' ? null : 'flaky' })}
               data-testid="filter-flaky"
             >
-              flaky ({flakyCount})
+              flaky (<span className="flux-chip-count" data-testid="filter-count">{flakyCount}</span>)
             </Button>
           ) : (
-            <Button size="sm" variant="outline" disabled title="flaky 标记由 TR5 历史/flake 统计回填">flaky</Button>
+            <Button size="sm" variant="ghost" disabled title="flaky 标记由 TR5 历史/flake 统计回填">flaky</Button>
           )}
         </div>
         <Input
@@ -146,7 +159,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
         ))}
       </div>
       {(report.unattributedExceptions ?? []).length > 0 ? (
-        <div className="rounded border p-2 text-xs text-muted-foreground" data-testid="unattributed">
+        <div className="rounded-lg border bg-muted/30 p-2 text-xs text-muted-foreground" data-testid="unattributed">
           未归属异常 {report.unattributedExceptions!.length} 条：{report.unattributedExceptions!.map((e) => e.message ?? e.stackDigest ?? 'unknown').join(' · ')}
         </div>
       ) : null}
@@ -165,7 +178,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
           {visible.map((spec) => (
             <TableRow
               key={spec.spec}
-              className="cursor-pointer flux-panel-transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              className="relative cursor-pointer flux-row-hover flux-panel-transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
               data-testid="spec-row"
               data-spec={spec.spec}
               data-selected={spec.spec === selected ? 'true' : undefined}
@@ -180,51 +193,99 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
                 }
               }}
             >
-              <TableCell className="font-mono text-xs">{spec.spec}</TableCell>
-              <TableCell><Badge variant={STATUS_BADGE_VARIANT[spec.status]}>{statusLabel(spec.status)}</Badge></TableCell>
-              <TableCell className="text-xs">{spec.durationMs}ms</TableCell>
+              <TableCell className="relative pl-3 font-mono text-xs">
+                <span aria-hidden className="flux-status-edge" data-status={spec.status} data-testid="spec-status-edge" />
+                {spec.spec}
+              </TableCell>
+              <TableCell>
+                <Badge variant={STATUS_BADGE_VARIANT[spec.status]} className="flux-status-badge" data-status={spec.status} data-testid="spec-status-badge">
+                  {statusLabel(spec.status)}
+                </Badge>
+              </TableCell>
+              <TableCell className="font-mono text-xs tabular-nums">{spec.durationMs}ms</TableCell>
               <TableCell className="text-xs">{spec.tests.length}</TableCell>
-              <TableCell className="text-xs">{spec.assertions ? `${spec.assertions.passed}/${spec.assertions.passed + spec.assertions.failed}` : '-'}</TableCell>
-              <TableCell className="text-xs">{spec.tags.join(', ')}</TableCell>
+              <TableCell className="text-xs">
+                {spec.assertions ? (
+                  <Badge variant={spec.assertions.failed > 0 ? 'destructive' : 'secondary'}>{spec.assertions.passed}/{spec.assertions.passed + spec.assertions.failed}</Badge>
+                ) : (
+                  '-'
+                )}
+              </TableCell>
+              <TableCell className="text-xs">
+                {spec.tags.map((tag) => (
+                  <Badge key={tag} variant="outline" className="mr-1" data-testid="spec-tag-badge">
+                    {tag}
+                  </Badge>
+                ))}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      {visible.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="empty-list">无匹配 spec</p> : null}
+      {visible.length === 0 ? <EmptyState note="无匹配 spec（当前筛选条件下没有用例）" reason="试试清空搜索框、切换状态筛选或清除 tag 过滤。" testid="empty-list" /> : null}
       {selected ? <SpecDetail spec={report.specs.find((s) => s.spec === selected)!} /> : null}
     </>
   );
 
+  const passRate = report.total > 0 ? Math.round((report.passed / report.total) * 100) : 0;
   return (
-    <div className="mx-auto max-w-6xl p-4 space-y-4" data-testid="report-viewer">
-      <header className="flex flex-wrap items-center gap-2" data-testid="summary-header">
-        <h1 className="text-lg font-semibold">Flux Test Report</h1>
-        {report.runId ? <span className="font-mono text-xs text-muted-foreground">{report.runId}</span> : null}
-        <Badge variant={report.exitCode === 0 ? 'default' : 'destructive'} data-testid="exit-code">exit {report.exitCode}</Badge>
-        <span className="text-sm" data-testid="summary-counts">{report.passed} passed / {report.failed} failed / {report.total} total</span>
-        <span className="text-xs text-muted-foreground">{report.durationMs}ms</span>
-        <span className="flex-1" />
-        <Button
-          variant="outline"
-          size="sm"
-          data-testid="theme-toggle"
-          aria-pressed={mode === 'dark'}
-          onClick={() => applyMode(mode === 'dark' ? 'light' : 'dark')}
-        >
-          主题：{mode === 'dark' ? '暗' : '亮'}
-        </Button>
-      </header>
+    <div className="mx-auto max-w-[1080px] p-4 space-y-6" data-testid="report-viewer">
+      <section className="rounded-lg border bg-card p-4 space-y-3" data-testid="summary-card">
+        <header className="flex flex-wrap items-center gap-2" data-testid="summary-header">
+          <h1 className="flux-type-page-title m-0" data-testid="page-title">Flux Test Report</h1>
+          {report.runId ? <span className="font-mono text-xs text-muted-foreground">{report.runId}</span> : null}
+          <span className="flex-1" />
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="theme-toggle"
+            aria-pressed={mode === 'dark'}
+            onClick={() => applyMode(mode === 'dark' ? 'light' : 'dark')}
+          >
+            主题：{mode === 'dark' ? '暗' : '亮'}
+          </Button>
+        </header>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="stat-grid">
+          <div className={cn('rounded-lg border p-3', report.exitCode === 0 ? '' : 'border-destructive/40')} data-testid="stat-card-exit">
+            <p className="m-0 flux-type-meta text-muted-foreground">exit</p>
+            <p className="m-0 flux-type-section"><Badge variant={report.exitCode === 0 ? 'default' : 'destructive'} data-testid="exit-code">exit {report.exitCode}</Badge></p>
+          </div>
+          <div className="rounded-lg border p-3 text-pass" data-testid="stat-card-passed">
+            <p className="m-0 flux-type-meta text-muted-foreground">passed</p>
+            <p className="m-0 flux-type-section">{report.passed}</p>
+            <p className="m-0 flux-type-meta text-muted-foreground">通过率 {passRate}%</p>
+          </div>
+          <div className={cn('rounded-lg border p-3', report.failed > 0 ? 'border-destructive/40' : '')} data-testid="stat-card-failed">
+            <p className="m-0 flux-type-meta text-muted-foreground">failed</p>
+            <p className={cn('m-0 flux-type-section', report.failed > 0 ? 'text-fail font-semibold' : '')}>{report.failed}</p>
+            <p className="m-0 flux-type-meta text-muted-foreground">{report.total} total</p>
+          </div>
+          <div className="rounded-lg border p-3" data-testid="stat-card-duration">
+            <p className="m-0 flux-type-meta text-muted-foreground">duration</p>
+            <p className="m-0 flux-type-section font-mono tabular-nums">{report.durationMs}ms</p>
+          </div>
+        </div>
+        <span className="flux-type-meta text-muted-foreground" data-testid="summary-counts">{report.passed} passed / {report.failed} failed / {report.total} total</span>
+      </section>
       {hasHistoryTab ? (
         <Tabs defaultValue="specs" data-testid="report-tabs">
           <TabsList>
-            <TabsTrigger value="specs" data-testid="tab-specs">用例 ({report.specs.length})</TabsTrigger>
-            <TabsTrigger value="history" data-testid="tab-history">历史 ({report.history!.trend!.runsAnalyzed})</TabsTrigger>
+            <TabsTrigger value="specs" className="flux-tab-trigger" data-testid="tab-specs">用例 ({report.specs.length})</TabsTrigger>
+            <TabsTrigger value="history" className="flux-tab-trigger" data-testid="tab-history">历史 ({report.history!.trend!.runsAnalyzed})</TabsTrigger>
           </TabsList>
-          <TabsContent value="specs" className="space-y-4">{specsView}</TabsContent>
+          <TabsContent value="specs" className="space-y-4">
+            <section className="rounded-lg border bg-card p-4 space-y-3" data-testid="list-card">
+              <h2 className="flux-type-section m-0" data-testid="list-section-title">用例列表</h2>
+              {specsView}
+            </section>
+          </TabsContent>
           <TabsContent value="history"><HistoryPanel history={report.history!} /></TabsContent>
         </Tabs>
       ) : (
-        specsView
+        <section className="rounded-lg border bg-card p-4 space-y-3" data-testid="list-card">
+          <h2 className="flux-type-section m-0" data-testid="list-section-title">用例列表</h2>
+          {specsView}
+        </section>
       )}
     </div>
   );

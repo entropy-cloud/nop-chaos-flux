@@ -27,6 +27,11 @@
   --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
+  /* WT10 status four-color system (pass/fail/timeout/flaky) */
+  --color-pass: hsl(var(--status-pass));
+  --color-fail: hsl(var(--status-fail));
+  --color-timeout: hsl(var(--status-timeout));
+  --color-flaky: hsl(var(--status-flaky));
   --color-sidebar: hsl(var(--sidebar));
   --color-sidebar-foreground: hsl(var(--sidebar-foreground));
   --color-sidebar-primary: hsl(var(--sidebar-primary));
@@ -39,6 +44,15 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Page surfaces: the document itself must carry the theme ground, otherwise
+ * every card floats on an unstyled (transparent) page and the layout reads
+ * as scattered divs rather than as a report surface. */
+html,
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
 }
 
 :root {
@@ -76,6 +90,17 @@
   --chart-3: 142 71% 45%;
   --chart-4: 262 83% 58%;
   --chart-5: 24 95% 53%;
+  /* WT10 status four-color (light) */
+  --status-pass: 142 72% 40%;
+  --status-fail: 0 74% 46%;
+  --status-timeout: 32 95% 42%;
+  --status-flaky: 262 83% 48%;
+  /* WT10 5-level type scale (page title / section / body / meta / code) */
+  --flux-text-page-title: 1.5rem;
+  --flux-text-section: 1rem;
+  --flux-text-body: 0.875rem;
+  --flux-text-meta: 0.75rem;
+  --flux-text-code: 0.8125rem;
 }
 
 :root[data-mode='dark'],
@@ -113,6 +138,11 @@
   --chart-3: 142 60% 45%;
   --chart-4: 262 70% 62%;
   --chart-5: 30 80% 55%;
+  /* WT10 status four-color (dark) */
+  --status-pass: 142 70% 50%;
+  --status-fail: 0 72% 60%;
+  --status-timeout: 43 96% 56%;
+  --status-flaky: 258 85% 66%;
 }
 
 /* WT7 transition vocabulary (Phase 2): opt-in classes consumed by viewer /
@@ -137,5 +167,192 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* WT10 visual-parity vocabulary (values per the plan §Design Spec; every
+ * class is prerender-derivable from props — CSS :hover only, no client-only
+ * state classes — keeping the hydration zero-mismatch invariant). */
+
+.flux-type-page-title {
+  font-size: var(--flux-text-page-title);
+  line-height: 1.2;
+  font-weight: 600;
+}
+.flux-type-section {
+  font-size: var(--flux-text-section);
+  line-height: 1.2;
+  font-weight: 600;
+}
+.flux-type-body {
+  font-size: var(--flux-text-body);
+  line-height: 1.5;
+}
+.flux-type-meta {
+  font-size: var(--flux-text-meta);
+  line-height: 1.5;
+}
+.flux-type-code {
+  font-size: var(--flux-text-code);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Row hover: bg-muted/50 + 120ms transition (CSS :hover only). */
+.flux-row-hover {
+  transition: background-color 120ms ease;
+}
+.flux-row-hover:hover {
+  background-color: hsl(var(--muted) / 0.5);
+}
+
+/* Four-color status badges: 12%-alpha color ground + same-hue text. */
+.flux-status-badge[data-status='passed'],
+.flux-status-badge[data-status='pass'] {
+  background-color: hsl(var(--status-pass) / 0.12);
+  color: hsl(var(--status-pass));
+}
+.flux-status-badge[data-status='failed'],
+.flux-status-badge[data-status='fail'],
+.flux-status-badge[data-status='error'] {
+  background-color: hsl(var(--status-fail) / 0.12);
+  color: hsl(var(--status-fail));
+}
+.flux-status-badge[data-status='timeout'] {
+  background-color: hsl(var(--status-timeout) / 0.12);
+  color: hsl(var(--status-timeout));
+}
+.flux-status-badge[data-status='expected-failure'],
+.flux-status-badge[data-status='flaky'] {
+  background-color: hsl(var(--status-flaky) / 0.12);
+  color: hsl(var(--status-flaky));
+}
+
+/* ✓✕ verdict marks render as CSS marks on the four-color badges so the DOM
+ * text (and the hydration/prerender contract) stays verbatim. */
+.flux-status-badge[data-status='passed']::before,
+.flux-status-badge[data-status='pass']::before {
+  content: '✓ ';
+}
+.flux-status-badge[data-status='failed']::before,
+.flux-status-badge[data-status='fail']::before {
+  content: '✕ ';
+}
+
+/* Spec-row left status edge: 3px full-height bar. */
+.flux-status-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+.flux-status-edge[data-status='passed'] {
+  background-color: hsl(var(--status-pass));
+}
+.flux-status-edge[data-status='failed'] {
+  background-color: hsl(var(--status-fail));
+}
+.flux-status-edge[data-status='timeout'] {
+  background-color: hsl(var(--status-timeout));
+}
+.flux-status-edge[data-status='expected-failure'] {
+  background-color: hsl(var(--status-flaky));
+}
+
+/* Tab / filter chip tiering: active solid, inactive ghost. The tier is a
+ * data attribute derived from filter/tab state (deterministic prerender —
+ * default state) so the CSS below stays hydration-safe. */
+.flux-tab-trigger[data-active] {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.flux-tab-trigger:not([data-active]) {
+  color: hsl(var(--muted-foreground));
+}
+.flux-tab-trigger:not([data-active]):hover {
+  color: hsl(var(--foreground));
+}
+.flux-chip[data-tier='active'] {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.flux-chip[data-tier='inactive'] {
+  color: hsl(var(--muted-foreground));
+  background-color: transparent;
+}
+.flux-chip[data-tier='inactive']:hover {
+  background-color: hsl(var(--muted) / 0.5);
+  color: hsl(var(--foreground));
+}
+.flux-chip-count {
+  display: inline-flex;
+  min-width: 1.25rem;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 0 0.3rem;
+  font-size: 0.6875rem;
+  background-color: hsl(var(--muted) / 0.6);
+  color: inherit;
+}
+
+/* Command-tree duration bar: 4px amber ramp by relative duration. */
+.flux-duration-bar {
+  height: 4px;
+  border-radius: 2px;
+  background-color: hsl(var(--status-timeout) / 0.35);
+}
+.flux-duration-bar[data-ramp='mid'] {
+  background-color: hsl(var(--status-timeout) / 0.65);
+}
+.flux-duration-bar[data-ramp='long'] {
+  background-color: hsl(var(--status-timeout));
+}
+
+/* Call log: consecutive-repeat dimming at 60%. */
+.flux-call-dim {
+  opacity: 0.6;
+}
+
+/* Flake rate four-tier ramp. */
+.flux-flake-tier-0 {
+  color: hsl(var(--status-pass));
+}
+.flux-flake-tier-1 {
+  color: hsl(var(--status-flaky));
+}
+.flux-flake-tier-2 {
+  color: hsl(var(--status-timeout));
+}
+.flux-flake-tier-3 {
+  color: hsl(var(--status-fail));
+  font-weight: 600;
+}
+
+/* Trace anchor lane kind markers (§Design Spec four-color mapping). */
+.flux-anchor-kind[data-kind='error'] {
+  color: hsl(var(--status-fail));
+}
+.flux-anchor-kind[data-kind='render'] {
+  color: hsl(var(--status-pass));
+}
+.flux-anchor-kind[data-kind='state'] {
+  color: hsl(var(--status-timeout));
+}
+.flux-anchor-kind[data-kind='flaky'] {
+  color: hsl(var(--status-flaky));
+}
+
+/* Unified empty state: 64px breathing whitespace. */
+.flux-empty {
+  padding-top: 32px;
+  padding-bottom: 32px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flux-expand-transition {
+    transition:
+      height 150ms ease,
+      opacity 150ms ease;
   }
 }
