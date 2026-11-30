@@ -35,6 +35,7 @@ import {
   useRenderInstancePath,
 } from './context-hooks.js';
 import { useRenderScopeContext, useRendererRuntimeContext } from './runtime-context-hooks.js';
+import { sanitizeSnapshot } from '@nop-chaos/flux-runtime';
 import { NodeMetaContext, RenderInstancePathContext } from './contexts.js';
 import { createFragmentScopeChange } from './fragment-scope.js';
 import { createDefaultSchemaDiagnosticReporter } from './schema-diagnostics-reporter.js';
@@ -445,7 +446,10 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
     if (currentOwnSnapshot !== fragmentBindings) {
       const change = createFragmentScopeChange(currentOwnSnapshot, fragmentBindings);
       if (change) {
-        nextEntry.scope.store?.setSnapshot(fragmentBindings, change);
+        // P1-MA2.1-002: this direct setSnapshot bypasses the scope-store write
+        // sanitizer — host-authored bindings could carry `__proto__`/`constructor`
+        // keys into the snapshot and poison the composed visible view.
+        nextEntry.scope.store?.setSnapshot(sanitizeSnapshot(fragmentBindings), change);
       }
     }
   }, [

@@ -1,4 +1,5 @@
 import type { ScopeRef } from '@nop-chaos/flux-core';
+import { sanitizeSnapshot } from './scope.js';
 
 function collectNestedChangedPaths(
   current: Record<string, unknown>,
@@ -163,15 +164,19 @@ export function createHostProjectionScope(input: {
     },
     replace(data: Record<string, unknown>) {
       if (disposed) return;
-      reservedKeys = new Set(Object.keys(data));
+      // P1-MA2.1-002: this direct setSnapshot bypassed the write sanitizer —
+      // a `__proto__` own key in the projection would poison the composed
+      // visible view for every reader on this scope.
+      const sanitized = sanitizeSnapshot(data);
+      reservedKeys = new Set(Object.keys(sanitized));
       const current = hostScope.readOwn();
-      const changedPaths = collectNestedChangedPaths(current, data);
+      const changedPaths = collectNestedChangedPaths(current, sanitized);
 
       if (changedPaths.length === 0) {
         return;
       }
 
-      hostScope.store?.setSnapshot(data, {
+      hostScope.store?.setSnapshot(sanitized, {
         paths: changedPaths,
         sourceScopeId: hostScope.id,
         kind: 'replace',

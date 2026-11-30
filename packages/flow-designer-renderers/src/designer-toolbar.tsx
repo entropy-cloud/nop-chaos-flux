@@ -1,3 +1,4 @@
+'use no memo';
 import React, { useCallback } from 'react';
 import { t } from '@nop-chaos/flux-i18n';
 import { shallowEqual } from '@nop-chaos/flux-core';
@@ -96,6 +97,32 @@ export function DesignerToolbarContent(props: {
   const runtime = useRendererRuntime();
   const renderScope = useRenderScope();
   const scope = designerScope ?? renderScope;
+  // P0-MA3.1-001: template values (`${!canUndo}` etc.) are evaluated against the
+  // host projection scope, but `useHostScope` replaces that projection in a
+  // layout effect AFTER the toolbar's own snapshot-driven render — the toolbar
+  // would keep evaluating the stale projection forever. Subscribe to the scope
+  // store so a replace notifies and the templates re-resolve.
+  const hostScopeStore = designerScope?.store as
+    | { subscribe: (listener: () => void) => () => void; getSnapshot: () => unknown }
+    | undefined;
+  const [subscribeHostScope, getHostScopeSnapshot] = React.useMemo(() => {
+    // The composite scope store's getSnapshot() is readVisible() — a fresh
+    // object per call — so it cannot feed useSyncExternalStore directly.
+    // Track a monotonic version instead: any store notification bumps it and
+    // re-renders the toolbar so templates re-resolve against fresh scope data.
+    let version = 0;
+    if (!hostScopeStore) {
+      return [() => () => undefined, () => version];
+    }
+    return [
+      (listener: () => void) => hostScopeStore.subscribe(() => {
+        version += 1;
+        listener();
+      }),
+      () => version,
+    ];
+  }, [hostScopeStore]);
+  React.useSyncExternalStore(subscribeHostScope, getHostScopeSnapshot, getHostScopeSnapshot);
 
   const resolveToolbarValue = useCallback(
     <T,>(value: T): T => {

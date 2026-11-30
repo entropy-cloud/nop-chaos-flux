@@ -117,3 +117,7 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [20 跨 checkout 扫描必须用目标 checkout 自带脚本](20-cross-checkout-scans-must-run-the-target-checkouts-own-scripts.md)——self-locating rootDir（\_\_dirname/import.meta.url 锚定）会把扫描锚回脚本所在仓；HEAD/基线对比逐 checkout 绝对路径跑各自脚本，采信前做 provenance 抽查（2026-11-30）
 
 - [21 Tailwind compile() 输入是真 CSS——`//` 注释静默吞掉后续 at-rule](21-tailwind-compile-input-is-real-css-line-comments-silently-void-theme.md)——`//` 致 `@theme` 整块静默忽略零报错；输入 CSS 只用 `/* */`，以生成类存在性断言判成功、不以构建退出码为准（2026-11-30）
+
+- [22 CDP method 必须先对真 Chrome 探测存在性再入 plan wire](22-cdp-method-existence-must-be-probed-against-real-chrome-before-plan-wiring.md)——`DOM.captureSnapshot` 在 Chrome 不存在，序列化文档真身是 `Page.captureSnapshot`（mhtml）；plan Decision 引 vendor 协议面须附 client.send 探测回执（逐字输出），文档转述的 API 名不作证据（2026-11-30）
+
+- [23 React Compiler 缓存使"mock 链单测绿 + 浏览器红"成为默认分裂](23-react-compiler-cache-renders-mock-chain-tests-blind-to-live-reactivity.md)——订阅值不流入缓存表达式依赖面时渲染体不重执行（'use no memo' + ledger 登记）；响应式回归测试最低标准 = 真实 SchemaRenderer + StrictMode + 先红后绿变异验证（2026-12-01）

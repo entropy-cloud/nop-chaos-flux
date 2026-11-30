@@ -117,9 +117,21 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
         body += chunk.toString();
       });
       req.on('end', () => {
-        const { spec } = JSON.parse(body || '{}') as { spec?: string };
-        const full = path.resolve(options.specsDir, spec ?? '');
-        if (!spec || !full.startsWith(path.resolve(options.specsDir))) {
+        let parsed: { spec?: string };
+        try {
+          parsed = JSON.parse(body || '{}') as { spec?: string };
+        } catch {
+          res.writeHead(400, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: 'bad-json' }));
+          return;
+        }
+        const { spec } = parsed;
+        // P1-MA1.5-001: same guard shape as /api/source — flat name only and
+        // containment with a path.sep suffix, so sibling-prefix directories
+        // (specsDir-evil) and nested traversal cannot reach the runner.
+        const specsRoot = path.resolve(options.specsDir);
+        const full = path.resolve(specsRoot, spec ?? '');
+        if (!spec || spec !== path.basename(spec) || !full.startsWith(`${specsRoot}${path.sep}`)) {
           res.writeHead(400, { 'content-type': 'application/json' });
           res.end(JSON.stringify({ error: 'bad-spec' }));
           return;
@@ -268,7 +280,15 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
         body += chunk.toString();
       });
       req.on('end', () => {
-        const { on } = JSON.parse(body || '{}') as { on?: boolean };
+        let parsed: { on?: boolean };
+        try {
+          parsed = JSON.parse(body || '{}') as { on?: boolean };
+        } catch {
+          res.writeHead(400, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: 'bad-json' }));
+          return;
+        }
+        const { on } = parsed;
         if (on === true && !watcher) startWatch();
         else if (on === false && watcher) {
           stopWatch();
@@ -360,8 +380,14 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     if (targetId !== CONSOLE_PEER_ID) throw new Error('console.command is reserved for the console peer');
     if (method === 'console.command.rerun') {
       const spec = String(params.spec ?? '');
-      const full = path.resolve(options.specsDir, spec);
-      if (!spec || !full.startsWith(path.resolve(options.specsDir))) throw new Error('bad-spec');
+      // P1-MA1.5-001 closure-audit Major: same guard shape as the HTTP /api/run
+      // route — flat name + sep-suffixed containment, else a sibling-prefix
+      // directory spec (`../x-evil/a.spec.ts`) reaches the runner.
+      const specsRoot = path.resolve(options.specsDir);
+      const full = path.resolve(specsRoot, spec);
+      if (!spec || spec !== path.basename(spec) || !full.startsWith(`${specsRoot}${path.sep}`)) {
+        throw new Error('bad-spec');
+      }
       if (running) throw new Error('run-in-progress');
       void startRun(full).catch((err: unknown) => reportRunFailure(spec, err));
       return { started: true };

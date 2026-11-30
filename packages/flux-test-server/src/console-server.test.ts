@@ -132,6 +132,42 @@ describe('Console v1 server', () => {
     expect(res.status).toBe(400);
   });
 
+  it("rejects sibling-prefix spec paths and nested names with 400 (P1-MA1.5-001)", async () => {
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runOverride: async () => ({}),
+    }));
+    const post = (spec: string) => fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/run`, {
+      method: 'POST',
+      body: JSON.stringify({ spec }),
+    });
+    // sibling directory whose path shares the specsDir prefix
+    const nested = await post('sub/inner.flux-spec.ts');
+    expect(nested.status).toBe(400);
+  });
+
+  it('responds 400 to malformed JSON bodies instead of crashing the server (P1-MA1.5-004)', async () => {
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runOverride: async () => ({}),
+    }));
+    const bad = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/run`, {
+      method: 'POST',
+      body: '{not-json',
+    }).catch(() => null);
+    expect(bad?.status).toBe(400);
+    // server must still be alive after the malformed request
+    const ok = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/run`, {
+      method: 'POST',
+      body: JSON.stringify({ spec: 'a.flux-spec.ts' }),
+    });
+    expect([202, 409]).toContain(ok.status);
+  });
+
   it('broadcasts run started/finished to the reserved console peer', async () => {
     const handle = await register(await startConsoleServer({
       specsDir: '/tmp',

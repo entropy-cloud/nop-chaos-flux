@@ -71,6 +71,23 @@ export class TestGateway {
     server.on('upgrade', ((req: { url?: string; headers: Record<string, string | undefined> }, socket: unknown, head: Buffer) => {
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
       if (url.pathname !== '/gateway') return;
+      // P1-MA1.5-003: browser-initiated upgrades carry an Origin header; a
+      // malicious web page's origin will not match the server's own host.
+      // Non-browser clients (CLI, tests) send no Origin and are allowed.
+      const origin = req.headers.origin;
+      if (origin) {
+        const host = req.headers.host ?? '127.0.0.1';
+        let originHost = '';
+        try {
+          originHost = new URL(origin).host;
+        } catch {
+          originHost = '\u0000-invalid';
+        }
+        if (originHost !== host) {
+          (socket as { destroy?: () => void }).destroy?.();
+          return;
+        }
+      }
       this.wss!.handleUpgrade(req as never, socket as never, head, (ws: WebSocket) => {
         this.wss!.emit('connection', ws, req);
       });

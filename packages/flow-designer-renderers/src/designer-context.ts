@@ -142,6 +142,10 @@ export function buildDesignerScopeData(input: { snapshot: DesignerSnapshot }) {
   return {
     kind: 'designer',
     dirty: snapshot.isDirty,
+    // P0-MA3.1-001: host schemas express dirty state as `${isDirty}` (matching
+    // the DesignerSnapshot field name); publish the alias alongside the legacy
+    // `dirty` key or save/restore buttons and the dirty badge stay frozen.
+    isDirty: snapshot.isDirty,
     canUndo: snapshot.canUndo,
     canRedo: snapshot.canRedo,
     selectionKind,

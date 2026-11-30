@@ -7,7 +7,7 @@ import {
   shouldFailOnSchemaDiagnostics,
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createRendererRuntime } from '@nop-chaos/flux-runtime';
+import { createRendererRuntime, sanitizeSnapshot } from '@nop-chaos/flux-runtime';
 import { installBindings } from './renderer-binding.js';
 import type { RendererBinding } from './react-contracts.js';
 import { createDefaultSchemaDiagnosticReporter } from './schema-diagnostics-reporter.js';
@@ -337,7 +337,9 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
         return;
       }
       lastSyncedDataRef.current = pageData;
-      page.scope.store?.setSnapshot(pageData, {
+      // P1-MA2.1-002: direct setSnapshot bypasses the write sanitizer —
+      // sanitize host-authored page data before it enters the scope snapshot.
+      page.scope.store?.setSnapshot(sanitizeSnapshot(pageData), {
         paths: ['*'],
         sourceScopeId: page.scope.id,
         kind: 'replace',

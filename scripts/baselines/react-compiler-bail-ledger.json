@@ -1,14 +1,14 @@
 {
   "_header": {
     "description": "React Compiler 'use no memo' bail ledger: live directive sites (apps/ packages/ tests/, comment-aware, test files excluded) keyed by file:line. Any unregistered new bail fails check:react-compiler-bail-ledger; any registered entry missing from the live set (deleted or line-drifted) fails too — re-register drifted lines so the ledger stays honest. Every entry carries an adjudicated reason + the plan that registered it.",
-    "lastUpdated": "2026-11-28",
-    "count": 3
+    "lastUpdated": "2026-12-01",
+    "count": 4
   },
   "entries": [
     {
       "file": "packages/flux-react/src/render-nodes.tsx",
-      "line": 345,
-      "reason": "docs/context/codebase-map.md:34 登记 \"Same as above\"（hand-memoized + compiler opted out）；fragment 渲染管线根（scope 缓存/useId 键控），同删证标准保留。",
+      "line": 346,
+      "reason": "docs/context/codebase-map.md:34 登记 \"Same as above\"（hand-memoized + compiler opted out）；fragment 渲染管线根（scope 缓存/useId 键控），同删证标准保留。 arm3 line drift 345→346（P1-MA2.1-002 sanitize import 插入）re-registered 2026-12-01",
       "registeredBy": "docs/plans/2026-11-22-mmr-m0-react-hotfix-plan.md"
     },
     {
@@ -22,6 +22,12 @@
       "line": 7,
       "reason": "文件头注释：plan 2026-09-28-7 live bisect——bump→useSyncExternalStore→snapshot 失效链在编译器下静默失效（仅排除本文件即修复零行虚拟体）；模块级可变缓存 + version 计数 + post-render population 为编译器不可建模态。",
       "registeredBy": "docs/plans/2026-11-22-mmr-m0-react-hotfix-plan.md"
+    },
+    {
+      "file": "packages/flow-designer-renderers/src/designer-toolbar.tsx",
+      "line": 1,
+      "reason": "arm3 P0-MA3.1-001：工具栏模板求值（${!canUndo} 等）依赖作用域 store 通知重渲染；React Compiler 缓存 items 映射（version 值非其追踪依赖）致 schema 驱动按钮禁用态冻结——live 浏览器取证（探针单次求值）+ StrictMode 集成测试先红后绿。",
+      "registeredBy": "docs/backlog/audit-remediation-r3-roadmap.md（MR1 即时修复批）"
     }
   ]
 }

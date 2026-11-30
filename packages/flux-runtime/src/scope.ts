@@ -123,7 +123,7 @@ export function createScopeStore(
 
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-function sanitizeSnapshot(data: Record<string, any>): Record<string, any> {
+export function sanitizeSnapshot(data: Record<string, any>): Record<string, any> {
   const keys = Object.keys(data);
   let hasDangerous = false;
   for (let i = 0; i < keys.length; i += 1) {
