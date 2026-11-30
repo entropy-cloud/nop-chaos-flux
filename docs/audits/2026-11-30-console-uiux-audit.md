@@ -276,3 +276,18 @@
 | EMPTY-E6-10 空态下部空置      | P3（待盲评）   | 维持现状（audit：flex-1 未填充自然结果，工具页可接受；引导卡待盲评裁决）                                                                                                                                                                                                    | —                     | 盲评材料 `matrix/empty-{dark,light}.png`                                                                                                   |
 
 回归：flux-test-server **288/288**（基线保持）、ui 374/374、ScrollArea 其余消费包（flux-code-editor 121 / flux-renderers-data 1186 / word-editor-renderers 166）typecheck+test 全绿；affected 包 lint/build exit 0；`pnpm check` 残红经 HEAD stash 对照归因 = HEAD 自身既有（mmr 在途工作面），本批零新增命中。reporter/viewer 面未触碰；mmr 在途脏文件零接触。fresh-session 独立复核与 P-4 盲评仍待协调者指派。
+
+---
+
+## 独立复核（2026-11-30 fresh-session 追加）
+
+方法：只读本审计报告 + 修复登记章，live repo 独立探针取证（真实 headless Chrome，data-mode 显式设定回读，无 `.dark` 注入），不采信登记章自报读数。材料 `_tmp/console-uiux-verify/`（probe1*.json / probe2.json / probe3*.json / probe4.json + matrix/ 截图）。探针读数（fix commit 4d982ef37 / cfa53eca9 / 7d8f4b40e 均在 HEAD）：
+
+- **P1 RUN-C2/O-01 + RUN-C7-06**：a11y-axe-baseline 运行态全程采样（n=21），clip-aware 视觉叠印 **0px**、elementFromPoint 探针面板无步骤树遮挡（layout rect 未裁剪读数 120px 系 getBoundingClientRect 不反映 overflow 裁剪，非视觉叠印）；root overflow=hidden、viewport 280/417 内部可滚、scrollTop 触底可达；空态死滚动区 **0**、空态提示 `hintInsideScrollArea=false`、全部 viewport `overscroll: contain`。
+- **P2 RUN-C1/C4-02 + INFO-03**：800×800 / 800×600 不可达裁切控件 **0**（400px 仍有 6 个被裁 = 登记章如实）；探针按钮行 6 按钮 `flex-wrap: wrap`；409 错误横幅 `role=alert` + `pre-wrap` + `break-words` + `overflowX: visible`、h=42 多行全文、关闭按钮在位。
+- **P3 抽验**：诊断页 th/td padding **8px**（9 列两表）；`/api/flakes` 延迟路由实捕加载态 `animate-spin` + aria-label（flake 面板/app.tsx 三处源码级统一）；时长条 20 根全量 `bg-muted-foreground/60`、destructive 整条 **0**，failed 圆点 3 枚带 title 一一对应；术语面内统一（运行器/诊断/监视：开/关/结果/命令日志）。
+- **共享组件回归**：playground #code-editor 变量面板 ScrollArea 消费面 root `flex flex-col overflow-hidden` + viewport `min-h-0 flex-1 overscroll-contain`，内容适配无死区无溢出；`nop-scroll-area` 死类全仓零残留。
+- **遗留裁决**：EMPTY-E6-10 维持现状可接受（实测 probeBottom=412 / 800，下部 ~388px 空置与登记一致，flex-1 自然结果）；SCROLL-C5-07 维持 vh 上限可接受（600px 高视口实测无窗口级滚动、无双滚动条）。
+- **抽验测试**：flux-test-server **288/288**、ui **374/374** 本机复跑通过。
+
+**复核结论：closed**（P1/P2/P3 全部核销，遗留裁决合理、400px 裁切登记如实；美学条目 P-4 盲评不在本次范围）。
