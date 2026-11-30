@@ -3,6 +3,7 @@ import { Badge, Button, Input, Select, SelectContent, SelectItem, SelectTrigger,
 import { cn } from '@nop-chaos/ui';
 import { collectTags, DEFAULT_FILTER_STATE, filterSpecs, parseFilterState, serializeFilterState, type FilterState, type SortOrder } from './filters.js';
 import { STATUS_ORDER, countByStatus, type ViewerReport } from './types.js';
+import { MoonIcon, SearchIcon, SunIcon } from './icons.js';
 import { STATUS_BADGE_VARIANT, SpecDetail, statusLabel } from './spec-panels.js';
 import { HistoryPanel } from './history-panel.js';
 import { EmptyState } from './empty-state.js';
@@ -97,6 +98,8 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
   const tags = collectTags(report.specs);
   const patch = (partial: Partial<FilterState>) => setFilters({ ...filters, ...partial });
   const toggleSpec = (spec: string): void => setSelected((prev) => (prev === spec ? null : spec));
+  const selectedSpec = selected !== null ? report.specs.find((s) => s.spec === selected) : undefined;
+  const selectedVisible = selected !== null && visible.some((s) => s.spec === selected) && selectedSpec !== undefined;
   const hasFlakeStats = Boolean(report.history?.flakes) || report.specs.some((spec) => spec.tags.includes('flaky'));
   const flakyCount = report.specs.filter((spec) => spec.tags.includes('flaky')).length;
   const hasHistoryTab = Boolean(report.history?.trend);
@@ -136,13 +139,16 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
             <Button size="sm" variant="ghost" disabled title="flaky 标记由 TR5 历史/flake 统计回填">flaky</Button>
           )}
         </div>
-        <Input
-          value={filters.query}
-          placeholder="搜索 spec / 用例 / 错误文本（/ 聚焦）"
-          className="w-64"
-          onChange={(event) => patch({ query: event.target.value })}
-          data-testid="search-input"
-        />
+        <div className="relative">
+          <SearchIcon className="flux-icon pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={filters.query}
+            placeholder="搜索 spec / 用例 / 错误文本（/ 聚焦）"
+            className="w-64 pl-7"
+            onChange={(event) => patch({ query: event.target.value })}
+            data-testid="search-input"
+          />
+        </div>
         <Select value={filters.sort} onValueChange={(value) => patch({ sort: value as SortOrder })}>
           <SelectTrigger className="w-40" data-testid="sort-select"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -219,7 +225,11 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
         </TableBody>
       </Table>
       {visible.length === 0 ? <EmptyState note="无匹配 spec（当前筛选条件下没有用例）" reason="试试清空搜索框、切换状态筛选或清除 tag 过滤。" testid="empty-list" /> : null}
-      {selected ? <SpecDetail spec={report.specs.find((s) => s.spec === selected)!} /> : null}
+      {/* Detail only while its spec survives the active filter — keeping a failed
+          spec's detail open under a "无匹配 spec" empty state read as a
+          contradiction (scene 09). The selection is kept so clearing the filter
+          restores the expanded detail. */}
+      {selectedVisible ? <SpecDetail spec={selectedSpec} /> : null}
     </>
   );
 
@@ -238,6 +248,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
             aria-pressed={mode === 'dark'}
             onClick={() => applyMode(mode === 'dark' ? 'light' : 'dark')}
           >
+            {mode === 'dark' ? <MoonIcon className="flux-icon" /> : <SunIcon className="flux-icon" />}
             主题：{mode === 'dark' ? '暗' : '亮'}
           </Button>
         </header>

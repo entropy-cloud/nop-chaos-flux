@@ -508,3 +508,29 @@ body {
       opacity 150ms ease;
   }
 }
+
+/* Flux icon voice: single sizing/alignment contract for every inline svg icon
+ * (report viewer + console). Icons inherit currentColor; never recolor
+ * per-instance except via the semantic status text classes. */
+.flux-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+svg.flux-icon[class*='size-'] {
+  width: 20px;
+  height: 20px;
+}
+
+/* Disclosure chevron: 90-degree rotate on expand (reduced-motion safe). */
+.flux-chevron {
+  transition: transform 120ms ease;
+}
+.flux-chevron-open {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flux-chevron {
+    transition: none;
+  }
+}

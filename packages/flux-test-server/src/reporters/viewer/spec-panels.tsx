@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Badge, Button, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
+import { ActivityIcon, AlertTriangleIcon, CameraIcon, CheckIcon, ChevronRightIcon, CircleCheckIcon, CircleXIcon, CodeIcon, CopyIcon, ExternalLinkIcon, FlaskIcon, GlobeIcon, HistoryIcon, HourglassIcon, ListIcon, TerminalIcon } from './icons.js';
 import type { ViewerNetworkEntry, ViewerSemantic, ViewerSpec, ViewerStatus } from './types.js';
 import { AssertionRow, CommandTree, withLocatorSpans } from './command-tree-panel.js';
 import { TracePanel, WhyEvidenceList } from './trace-viewer.js';
@@ -68,6 +69,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         });
       }}
     >
+      {note === '已复制' ? <CheckIcon className="flux-icon" /> : <CopyIcon className="flux-icon" />}
       {note || label}
     </Button>
   );
@@ -107,7 +109,8 @@ function ErrorDetail({ spec }: { spec: ViewerSpec }) {
           mono and coloured by polarity. Previously the whole message was one 9.5px
           run, so "what was expected" vs "what arrived" had to be parsed by eye. */}
       <div className="rounded-lg border border-destructive/30 bg-destructive/5" data-testid="error-block">
-        <pre className="m-0 whitespace-pre-wrap p-3 flux-type-code font-medium" data-testid="error-message">
+        <pre className="m-0 flex items-start gap-2 whitespace-pre-wrap p-3 flux-type-code font-medium" data-testid="error-message">
+          <AlertTriangleIcon className="flux-icon mt-0.5 shrink-0 text-fail" />
           {withLocatorSpans(message).map((part) =>
             part.locator ? (
               <span key={`loc-${part.text}`} className="text-fail font-semibold" data-testid="error-message-locator">
@@ -175,7 +178,10 @@ function ArtifactPanel({ spec }: { spec: ViewerSpec }) {
   return (
     <div className="space-y-4" data-testid="artifact-panel">
       <div>
-        <p className="mb-2 text-sm font-medium">失败截图（单帧）</p>
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+          <CameraIcon className="flux-icon text-muted-foreground" />
+          失败截图（单帧）
+        </p>
         {spec.screenshot && !spec.screenshotMissing ? (
           <div>
             <img src={`artifacts/${spec.screenshot}`} alt={`failure screenshot of ${spec.spec}`} className="max-w-full rounded border" data-testid="screenshot-img" />
@@ -186,7 +192,10 @@ function ArtifactPanel({ spec }: { spec: ViewerSpec }) {
         )}
       </div>
       <div>
-        <p className="mb-2 text-sm font-medium">视频关键帧</p>
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+          <FlaskIcon className="flux-icon text-muted-foreground" />
+          视频关键帧
+        </p>
         <p className="text-xs text-muted-foreground">{spec.video && !spec.videoMissing ? `关键帧 JSON：artifacts/${spec.video}` : spec.videoMissing ? `关键帧文件缺失：${spec.video}` : '未记录（--video 默认关）'}</p>
       </div>
     </div>
@@ -241,6 +250,7 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
             时间轴以用例首条 console 记录为 +0ms 基准
           </p>
           <div className="mb-2 flex items-center gap-1.5" data-testid="console-filter">
+            <TerminalIcon className="flux-icon mr-0.5 text-muted-foreground" />
             {(['all', 'log', 'error'] as const).map((level) => (
               <Button
                 key={level}
@@ -388,7 +398,10 @@ function ReplayPanel({ spec }: { spec: ViewerSpec }) {
       {spec.replayUrl ? (
         <div className="flex items-center gap-2 text-xs">
           <Badge variant="outline">回放入口</Badge>
-          <a href={spec.replayUrl} className="font-mono text-primary underline" data-testid="replay-link">{spec.replayUrl}</a>
+          <a href={spec.replayUrl} className="inline-flex items-center gap-1 font-mono text-primary underline" data-testid="replay-link">
+            {spec.replayUrl}
+            <ExternalLinkIcon className="flux-icon" />
+          </a>
         </div>
       ) : spec.replayNote ? (
         <p className="text-xs text-muted-foreground" data-testid="replay-note">{spec.replayNote}</p>
@@ -438,6 +451,9 @@ function ReplayPanel({ spec }: { spec: ViewerSpec }) {
 function NetworkPanel({ spec }: { spec: ViewerSpec }) {
   // TR6 lane upgrade: group by method + status, lanes ordered by first-seen
   // (stable) index; consumes the TR2 responseReceived data unchanged.
+  // D5 progressive disclosure: each entry is now a row with a real hover/chevron
+  // affordance; expanding reveals mime type + the unwrapped full URL (previously
+  // the lane was one flat <pre> with no per-entry interaction).
   const lanes: Array<{ key: string; method: string; status: number; entries: Array<{ entry: ViewerNetworkEntry; index: number }> }> = [];
   const laneByKey = new Map<string, { key: string; method: string; status: number; entries: Array<{ entry: ViewerNetworkEntry; index: number }> }>();
   spec.network.forEach((entry, index) => {
@@ -450,6 +466,14 @@ function NetworkPanel({ spec }: { spec: ViewerSpec }) {
     }
     lane.entries.push({ entry, index });
   });
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const toggle = (key: string): void =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   return (
     <div data-testid="network-panel">
       {spec.networkTruncated ? <Badge variant="outline" className="mb-2">条目已截断（超出内联上限）</Badge> : null}
@@ -459,13 +483,43 @@ function NetworkPanel({ spec }: { spec: ViewerSpec }) {
         <div className="space-y-2">
           {lanes.map((lane) => (
             <div key={lane.key} className="rounded border p-2" data-testid="network-lane" data-lane={lane.key}>
-              <div className="mb-1 flex items-center gap-2">
+              <div className="mb-1.5 flex items-center gap-2">
+                <GlobeIcon className="flux-icon text-muted-foreground" />
                 <Badge variant="outline">{lane.method}</Badge>
                 <Badge variant={statusBadgeVariant(lane.status)}>{lane.status}</Badge>
                 <span className="text-xs text-muted-foreground">{lane.entries.length} 条</span>
               </div>
               <ScrollArea className="max-h-40 rounded">
-                <pre className="p-2 text-xs font-mono whitespace-pre-wrap">{lane.entries.map(({ entry }) => `${entry.method} ${entry.status} ${entry.url}`).join('\n')}</pre>
+                <div className="divide-y divide-border-subtle font-mono text-xs">
+                  {lane.entries.map(({ entry, index }) => {
+                    const rowKey = `${lane.key}-${index}`;
+                    const open = expanded.has(rowKey);
+                    return (
+                      <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
+                        <button
+                          type="button"
+                          className={cn('flex w-full items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition', !open && 'rounded')}
+                          aria-expanded={open}
+                          data-testid="network-row-toggle"
+                          onClick={() => toggle(rowKey)}
+                        >
+                          <ChevronRightIcon className={cn('flux-icon shrink-0 text-muted-foreground flux-chevron', open && 'flux-chevron-open')} />
+                          <span className="w-10 shrink-0 opacity-70">{entry.method}</span>
+                          <span className="min-w-0 flex-1 truncate">{entry.url}</span>
+                          <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime || '-'}</span>
+                        </button>
+                        {open ? (
+                          <div className="space-y-1 px-1.5 pb-2 pt-1" data-testid="network-row-detail">
+                            <div className="break-all whitespace-pre-wrap text-muted-foreground">{entry.url}</div>
+                            <div>
+                              mime: {entry.mime || '(absent)'} · status {entry.status}
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
               </ScrollArea>
             </div>
           ))}
@@ -496,6 +550,13 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
         <Badge variant={STATUS_BADGE_VARIANT[spec.status]} className="flux-status-badge" data-status={spec.status} data-testid="spec-status-badge">
           {statusLabel(spec.status)}
         </Badge>
+        {spec.status === 'passed' ? (
+          <CircleCheckIcon className="flux-icon text-pass" />
+        ) : spec.status === 'timeout' ? (
+          <HourglassIcon className="flux-icon text-timeout" />
+        ) : (
+          <CircleXIcon className="flux-icon text-fail" />
+        )}
         <span className="flux-detail-headline block" data-testid="detail-headline">{specHeadline(spec)}</span>
       </div>
       <div className="flex items-center gap-2 flex-wrap text-xs">
@@ -518,11 +579,16 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
       </div>
       <Tabs defaultValue="error">
         <TabsList>
-          {(['error', 'assertions', 'replay', 'console', 'network', 'screenshot', 'commands', 'trace', 'dom'] as const).map((tab) => (
-            <TabsTrigger key={tab} value={tab} className="flux-tab-trigger">
-              {tab === 'error' ? '错误' : tab === 'assertions' ? '断言' : tab === 'replay' ? '回放' : tab === 'commands' ? '命令树' : tab}
-            </TabsTrigger>
-          ))}
+          {(['error', 'assertions', 'replay', 'console', 'network', 'screenshot', 'commands', 'trace', 'dom'] as const).map((tab) => {
+            const TAB_ICONS: Record<(typeof tab), (typeof AlertTriangleIcon)> = { error: AlertTriangleIcon, assertions: CheckIcon, replay: HistoryIcon, console: TerminalIcon, network: GlobeIcon, screenshot: CameraIcon, commands: ListIcon, trace: ActivityIcon, dom: CodeIcon };
+            const Icon = TAB_ICONS[tab];
+            return (
+              <TabsTrigger key={tab} value={tab} className="flux-tab-trigger">
+                <Icon className="flux-icon" />
+                {tab === 'error' ? '错误' : tab === 'assertions' ? '断言' : tab === 'replay' ? '回放' : tab === 'commands' ? '命令树' : tab}
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
         <TabsContent value="error"><ErrorDetail spec={spec} /></TabsContent>
         <TabsContent value="assertions"><AssertionsPanel spec={spec} /></TabsContent>
