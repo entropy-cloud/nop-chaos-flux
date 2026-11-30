@@ -1,5 +1,7 @@
 # 渲染页面视觉质量检查提示词（Visual Page Quality Inspection Prompt）
 
+> **已合并**：本文件内容已并入 `docs/skills/ui-ux-audit-prompt.md`（通用 UI/UX 审计提示词，2026-11-30）。本文件保留为〈页面视觉走查 lens〉深度附录，与合并版冲突时以合并版为准。
+
 > **定位**: 本文档是一份面向 AI 的**页面级视觉质量检查提示词**——打开真实渲染的页面，以"用户看到的画面"为检查对象，对**交互 / 颜色 / 布局 / 间隔 / 排布**做逐页目检 + 程序化取证，覆盖浅色/深色双主题与交互中间态。
 > **触发词**: 显示效果不达标、看着不对、页面很乱、间距不对、颜色不对、视觉走查、visual inspection、page-level visual QA
 > **起源**: 2026-09-22 用户反馈——`visual-quality-roadmap.md` V0–V12f 已全部 done（一致性门禁 newHits=0、unit/e2e/check 全绿），但复杂页面与设计器页面的显示效果**体感仍不达标**。诊断：既有三个方法（ux-design-pattern-audit / complex-component-display-operability-audit / consistency-gate）全部以**代码或静态字面**为检查对象，没有任何一个方法以"渲染出来的页面"为检查对象；逐项修复的绿灯堆叠不等于页面整体达标。
