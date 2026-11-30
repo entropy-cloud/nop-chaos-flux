@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Badge, Button, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
-import { ActivityIcon, AlertTriangleIcon, CameraIcon, CheckIcon, ChevronRightIcon, CircleCheckIcon, CircleXIcon, CodeIcon, CopyIcon, ExternalLinkIcon, FlaskIcon, GlobeIcon, HistoryIcon, HourglassIcon, ListIcon, TerminalIcon } from './icons.js';
+import { ActivityIcon, AlertTriangleIcon, BoxIcon, CameraIcon, CheckIcon, ChevronRightIcon, CircleCheckIcon, CircleXIcon, CopyIcon, ExternalLinkIcon, FlaskIcon, GlobeIcon, HistoryIcon, HourglassIcon, ListIcon, TerminalIcon } from './icons.js';
 import type { ViewerNetworkEntry, ViewerSemantic, ViewerSpec, ViewerStatus } from './types.js';
 import { AssertionRow, CommandTree, withLocatorSpans } from './command-tree-panel.js';
 import { TracePanel, WhyEvidenceList } from './trace-viewer.js';
@@ -23,6 +23,14 @@ export function statusBadgeVariant(status: number): 'default' | 'destructive' | 
   if (status >= 200 && status < 400) return 'default';
   if (status >= 400) return 'destructive';
   return 'secondary';
+}
+
+/** R4 unified soft-ground network status tier: 2xx soft pass, 4xx amber
+ * (timeout token), 5xx strong fail. One pill language, no solid-blue outlier. */
+export function netStatusTier(status: number): 'ok' | 'client-error' | 'server-error' {
+  if (status >= 500) return 'server-error';
+  if (status >= 400) return 'client-error';
+  return 'ok';
 }
 
 export function statusLabel(status: ViewerStatus): string {
@@ -482,38 +490,39 @@ function NetworkPanel({ spec }: { spec: ViewerSpec }) {
       ) : (
         <div className="space-y-2">
           {lanes.map((lane) => (
-            <div key={lane.key} className="rounded border p-2" data-testid="network-lane" data-lane={lane.key}>
+            <div key={lane.key} className="rounded-lg border p-2" data-testid="network-lane" data-lane={lane.key}>
               <div className="mb-1.5 flex items-center gap-2">
-                <GlobeIcon className="flux-icon text-muted-foreground" />
                 <Badge variant="outline">{lane.method}</Badge>
-                <Badge variant={statusBadgeVariant(lane.status)}>{lane.status}</Badge>
+                <span className="flux-net-status font-mono" data-tier={netStatusTier(lane.status)} data-testid="network-status-pill">
+                  {lane.status}
+                </span>
                 <span className="text-xs text-muted-foreground">{lane.entries.length} 条</span>
               </div>
-              <ScrollArea className="max-h-40 rounded">
+              <ScrollArea className="max-h-40 rounded-md">
                 <div className="divide-y divide-border-subtle font-mono text-xs">
                   {lane.entries.map(({ entry, index }) => {
                     const rowKey = `${lane.key}-${index}`;
                     const open = expanded.has(rowKey);
                     return (
                       <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
+                        {/* Method/status live on the lane header; the row is
+                            chevron + URL only (blind round 1: duplicated GET,
+                            meaningless trailing dash). */}
                         <button
                           type="button"
-                          className={cn('flex w-full items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition', !open && 'rounded')}
+                          className={cn('flex w-full items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition rounded-md', open && 'rounded-b-none rounded-t-md')}
                           aria-expanded={open}
                           data-testid="network-row-toggle"
                           onClick={() => toggle(rowKey)}
                         >
                           <ChevronRightIcon className={cn('flux-icon shrink-0 text-muted-foreground flux-chevron', open && 'flux-chevron-open')} />
-                          <span className="w-10 shrink-0 opacity-70">{entry.method}</span>
                           <span className="min-w-0 flex-1 truncate">{entry.url}</span>
-                          <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime || '-'}</span>
+                          {entry.mime ? <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime}</span> : null}
                         </button>
                         {open ? (
                           <div className="space-y-1 px-1.5 pb-2 pt-1" data-testid="network-row-detail">
+                            <div>mime: {entry.mime || '(absent)'}</div>
                             <div className="break-all whitespace-pre-wrap text-muted-foreground">{entry.url}</div>
-                            <div>
-                              mime: {entry.mime || '(absent)'} · status {entry.status}
-                            </div>
                           </div>
                         ) : null}
                       </div>
@@ -580,7 +589,7 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
       <Tabs defaultValue="error">
         <TabsList>
           {(['error', 'assertions', 'replay', 'console', 'network', 'screenshot', 'commands', 'trace', 'dom'] as const).map((tab) => {
-            const TAB_ICONS: Record<(typeof tab), (typeof AlertTriangleIcon)> = { error: AlertTriangleIcon, assertions: CheckIcon, replay: HistoryIcon, console: TerminalIcon, network: GlobeIcon, screenshot: CameraIcon, commands: ListIcon, trace: ActivityIcon, dom: CodeIcon };
+            const TAB_ICONS: Record<(typeof tab), (typeof AlertTriangleIcon)> = { error: AlertTriangleIcon, assertions: CheckIcon, replay: HistoryIcon, console: TerminalIcon, network: GlobeIcon, screenshot: CameraIcon, commands: ListIcon, trace: ActivityIcon, dom: BoxIcon };
             const Icon = TAB_ICONS[tab];
             return (
               <TabsTrigger key={tab} value={tab} className="flux-tab-trigger">

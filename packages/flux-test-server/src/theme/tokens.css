@@ -538,3 +538,29 @@ svg.flux-icon[class*='size-'] {
     transition: none;
   }
 }
+
+/* R4 network status pill: one soft-ground language across tiers (blind A-3:
+   solid-blue 200 vs soft-red 404/500 read as two systems, and 4xx/5xx were
+   indistinguishable). Tiers ride the status tokens so dark parity is free. */
+.flux-net-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.flux-net-status[data-tier='ok'] {
+  background-color: hsl(var(--status-pass) / 0.14);
+  color: hsl(var(--status-pass-text));
+}
+.flux-net-status[data-tier='client-error'] {
+  background-color: hsl(var(--status-timeout) / 0.16);
+  color: hsl(var(--status-timeout-text));
+}
+.flux-net-status[data-tier='server-error'] {
+  background-color: hsl(var(--status-fail) / 0.16);
+  color: hsl(var(--status-fail-text));
+  font-weight: 600;
+}

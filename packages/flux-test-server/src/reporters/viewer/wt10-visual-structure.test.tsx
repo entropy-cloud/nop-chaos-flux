@@ -264,7 +264,7 @@ describe('WT10 sparkline + flake tiers + empty states', () => {
     expect(empty.textContent).toContain('本 spec 无 trace 数据');
     // reason starts collapsed; the trigger expands it
     expect(screen.queryByTestId('empty-state-reason')).toBeNull();
-    fireEvent.click(screen.getByText('原因详情'));
+    fireEvent.click(screen.getByText('为何为空？'));
     expect(screen.getByTestId('empty-state-reason').textContent).toContain('失败/超时');
   });
 });

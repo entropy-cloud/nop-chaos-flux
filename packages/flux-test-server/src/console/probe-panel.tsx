@@ -88,7 +88,7 @@ export function ProbePanel({ send }: { send: ProbeSend }): React.ReactElement {
         <ScrollArea className="max-h-[30vh]">
           <div className="flex flex-col gap-1.5">
             {cards.map((card) => (
-              <div key={card.id} data-testid="probe-card" data-probe-method={card.method} className="rounded border border-border bg-muted/30 p-2 text-xs">
+              <div key={card.id} data-testid="probe-card" data-probe-method={card.method} className="rounded-md border border-border-subtle bg-muted/30 p-2 text-xs">
                 <div className="flex items-center gap-1.5">
                   {card.state === 'ok' ? (
                     <CheckIcon className="flux-icon text-pass" data-testid="probe-state-icon" />

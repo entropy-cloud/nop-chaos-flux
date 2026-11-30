@@ -232,7 +232,14 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
           ))}
         </TableBody>
       </Table>
-      {visible.length === 0 ? <EmptyState note="无匹配 spec（当前筛选条件下没有用例）" reason="试试清空搜索框、切换状态筛选或清除 tag 过滤。" testid="empty-list" /> : null}
+      {visible.length === 0 ? (
+        <EmptyState
+          note="无匹配 spec（当前筛选条件下没有用例）"
+          reason="试试清空搜索框、切换状态筛选或清除 tag 过滤。"
+          testid="empty-list"
+          action={{ label: '清除搜索并重置筛选', onClick: () => setFilters({ ...DEFAULT_FILTER_STATE }) }}
+        />
+      ) : null}
       {/* Detail only while its spec survives the active filter — keeping a failed
           spec's detail open under a "无匹配 spec" empty state read as a
           contradiction (scene 09). The selection is kept so clearing the filter
