@@ -36,7 +36,11 @@ function extractCandidates(files) {
     // Excluding `:` or `/` from the token class silently drops every such
     // utility from the generated CSS — the class stays in the DOM with no
     // rule behind it (this shipped broken until the WT10 audit).
-    for (const match of content.matchAll(/[^\s"'`<>(){};]+/g)) {
+    // Suspect: arbitrary-value utilities (rounded-[min(var(--radius-md),12px)]) carry
+    // brackets, parens and commas. Splitting on any of them truncates the
+    // candidate and Tailwind silently emits nothing (buttons rendered with
+    // radius 0). Pull bracket groups through as single tokens first.
+    for (const match of content.matchAll(/[^\s"'`<>{};]+(?:\[[^\]]*\][^\s"'`<>{};]*)?/g)) {
       const candidate = match[0].trim();
       if (candidate) candidates.add(candidate);
     }

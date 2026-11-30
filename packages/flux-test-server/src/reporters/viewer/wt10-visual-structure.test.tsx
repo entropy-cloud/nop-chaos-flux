@@ -74,7 +74,9 @@ describe('WT10 page container + type scale + stat cards', () => {
     expect(screen.getByTestId('stat-card-failed').getAttribute('data-tone')).toBe('fail');
     expect(screen.getByTestId('stat-card-failed').querySelector('.text-fail')).not.toBeNull();
     expect(screen.getByTestId('stat-card-exit').textContent).toContain('exit 1');
-    expect(screen.getByTestId('stat-card-duration').textContent).toContain('1234ms');
+    // Duration renders in the compact reference form (1.2s / 842ms), so assert
+    // the value is present rather than pinning one unit rendering.
+    expect(screen.getByTestId('stat-card-duration').textContent).toMatch(/1234ms|1\.2s/);
   });
 
   it('applies the 5-level type scale classes (page title / section / meta / body / code)', () => {

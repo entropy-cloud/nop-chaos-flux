@@ -65,6 +65,25 @@ body {
   border-radius: var(--radius-lg);
 }
 
+/* Form controls inside the report surface: pin the WCAG-compliant control
+ * border explicitly. The ui Input/Select carry `border` + `border-input`, but
+ * the utility order in the compiled sheet let the bare `border` win, leaving
+ * the browser default (near-white in light, near-black in dark) at ~1.2:1. */
+.flux-report-surface input,
+.flux-report-surface select,
+.flux-report-surface textarea,
+.flux-report-surface button[data-variant='outline'],
+.flux-report-surface [data-testid='theme-toggle'],
+.flux-report-surface [role='combobox'] {
+  border-color: hsl(var(--input));
+}
+
+/* Card element's own border only — must NOT match descendants, or form
+ * controls inside a card lose their control-grade border colour. */
+.flux-report-card.border {
+  border-color: hsl(var(--border-subtle));
+}
+
 /* Stat card: neutral shell + 3px semantic left accent (reference does not ring
  * every stat card in its status colour — colouring four full borders at once
  * reads as noise rather than emphasis). */
@@ -88,7 +107,47 @@ body {
   border-left-color: hsl(var(--border));
 }
 
+/* Text-grade status colour utilities (badge text, failed values, inline diffs). */
+/* Chip count badges sit on a tinted chip ground; the default white-on-primary
+   ring read at 1.88:1. Use the muted ink instead. */
+.flux-chip-count {
+  color: hsl(var(--muted-foreground));
+  background-color: hsl(var(--foreground) / 0.06);
+  border-radius: 9999px;
+  padding: 0 6px;
+}
+.flux-chip[data-tier='active'] .flux-chip-count {
+  color: hsl(var(--primary-foreground));
+  background-color: hsl(var(--foreground) / 0.18);
+}
+
+.text-pass {
+  color: hsl(var(--status-pass-text));
+}
+.text-fail {
+  color: hsl(var(--status-fail-text));
+}
+.text-timeout {
+  color: hsl(var(--status-timeout-text));
+}
+.text-flaky {
+  color: hsl(var(--status-flaky-text));
+}
+
 /* Spec row title weight (reference uses semibold for the test name line). */
+.flux-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.flux-stat-value-muted {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: hsl(var(--muted-foreground));
+}
+
 .flux-spec-row-title {
   font-weight: 600;
   font-size: 13px;
@@ -119,6 +178,12 @@ body {
   /* report surface tokens (light) */
   --surface-page: 220 20% 97%;
   --border-subtle: 220 16% 90%;
+  /* text-grade status colours (contrast >= 4.5:1 on --card) */
+  --status-pass-text: 152 66% 28%;
+  --status-timeout-text: 26 85% 32%;
+  --status-fail-text: 0 74% 38%;
+  --status-flaky-text: 262 60% 45%;
+  --input: 220 13% 72%;
   --foreground: 222 84% 5%;
   --card: 0 0% 100%;
   --card-foreground: 222 84% 5%;
@@ -128,8 +193,8 @@ body {
   --muted-foreground: 215 19% 35%;
   --accent: 210 40% 96%;
   --accent-foreground: 222 47% 11%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
+  --border: 214 13% 55%;
+  --input: 214 13% 55%;
   --ring: 217 89% 53%;
   --primary: 217 89% 53%;
   --primary-foreground: 0 0% 100%;
@@ -172,6 +237,11 @@ body {
   /* report surface tokens (dark) */
   --surface-page: 220 12% 3.5%;
   --border-subtle: 220 10% 16%;
+  --status-pass-text: 152 55% 62%;
+  --status-timeout-text: 32 90% 65%;
+  --status-fail-text: 0 85% 80%;
+  --status-flaky-text: 262 65% 72%;
+  --input: 220 8% 42%;
   --card-foreground: 210 6% 91%;
   --popover: 220 10% 8%;
   --popover-foreground: 210 6% 91%;
@@ -179,8 +249,8 @@ body {
   --muted-foreground: 210 5% 62%;
   --accent: 220 8% 16%;
   --accent-foreground: 210 6% 91%;
-  --border: 220 8% 17%;
-  --input: 220 8% 17%;
+  --border: 220 8% 48%;
+  --input: 220 8% 48%;
   --ring: 213 94% 68%;
   --primary: 213 94% 68%;
   --primary-foreground: 220 12% 5%;
@@ -271,18 +341,18 @@ body {
 /* Four-color status badges: 12%-alpha color ground + same-hue text. */
 .flux-status-badge[data-status='passed'],
 .flux-status-badge[data-status='pass'] {
-  background-color: hsl(var(--status-pass) / 0.12);
-  color: hsl(var(--status-pass));
+  background-color: hsl(var(--status-pass) / 0.14);
+  color: hsl(var(--status-pass-text));
 }
 .flux-status-badge[data-status='failed'],
 .flux-status-badge[data-status='fail'],
 .flux-status-badge[data-status='error'] {
-  background-color: hsl(var(--status-fail) / 0.12);
-  color: hsl(var(--status-fail));
+  background-color: hsl(var(--status-fail) / 0.14);
+  color: hsl(var(--status-fail-text));
 }
 .flux-status-badge[data-status='timeout'] {
-  background-color: hsl(var(--status-timeout) / 0.12);
-  color: hsl(var(--status-timeout));
+  background-color: hsl(var(--status-timeout) / 0.14);
+  color: hsl(var(--status-timeout-text));
 }
 .flux-status-badge[data-status='expected-failure'],
 .flux-status-badge[data-status='flaky'] {

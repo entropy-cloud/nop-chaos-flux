@@ -225,7 +225,7 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
 
   const passRate = report.total > 0 ? Math.round((report.passed / report.total) * 100) : 0;
   return (
-    <div className="mx-auto max-w-[1080px] p-4 space-y-6" data-testid="report-viewer">
+    <div className="flux-report-surface mx-auto max-w-[1080px] p-4 space-y-6" data-testid="report-viewer">
       <section className="flux-report-card p-5 space-y-4" data-testid="summary-card">
         <header className="flex flex-wrap items-center gap-2" data-testid="summary-header">
           <h1 className="flux-type-page-title m-0" data-testid="page-title">Flux Test Report</h1>
@@ -244,27 +244,33 @@ export function ReportViewerApp({ report }: { report: ViewerReport }) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="stat-grid">
           <div className="flux-stat-card" data-tone={report.exitCode === 0 ? 'neutral' : 'fail'} data-testid="stat-card-exit">
             <p className="m-0 flux-type-meta text-muted-foreground">exit</p>
-            <p className="m-0 flux-type-section"><Badge variant={report.exitCode === 0 ? 'default' : 'destructive'} data-testid="exit-code">exit {report.exitCode}</Badge></p>
+            <p className="m-0 flux-type-section">
+              <Badge
+                variant="outline"
+                className={cn('flux-status-badge', report.exitCode === 0 ? '' : 'border-transparent')}
+                data-status={report.exitCode === 0 ? 'pass' : 'fail'}
+                data-testid="exit-code"
+              >
+                exit {report.exitCode}
+              </Badge>
+            </p>
           </div>
           <div className="flux-stat-card" data-tone="pass" data-testid="stat-card-passed">
             <p className="m-0 flux-type-meta text-muted-foreground">passed</p>
-            <p className="m-0 flux-type-section">{report.passed}</p>
+            <p className="m-0 flux-stat-value">{report.passed}</p>
             <p className="m-0 flux-type-meta text-muted-foreground">通过率 {passRate}%</p>
           </div>
           <div className="flux-stat-card" data-tone={report.failed > 0 ? 'fail' : 'neutral'} data-testid="stat-card-failed">
             <p className="m-0 flux-type-meta text-muted-foreground">failed</p>
-            <p className={cn('m-0 flux-type-section', report.failed > 0 ? 'text-fail font-semibold' : '')}>{report.failed}</p>
+            <p className={cn('m-0 flux-stat-value', report.failed > 0 ? 'text-fail' : '')} data-testid="failed-value">{report.failed}</p>
             <p className="m-0 flux-type-meta text-muted-foreground">{report.total} total</p>
           </div>
           <div className="flux-stat-card" data-tone="neutral" data-testid="stat-card-duration">
             <p className="m-0 flux-type-meta text-muted-foreground">duration</p>
-            <p className="m-0 flux-type-section font-mono tabular-nums">{report.durationMs}ms</p>
+            <p className="m-0 flux-stat-value-muted font-mono tabular-nums">{formatDuration(report.durationMs)}</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2" data-testid="summary-meta">
-          <span className="flux-type-meta text-muted-foreground" data-testid="summary-counts">
-            {report.passed} passed / {report.failed} failed / {report.total} total
-          </span>
+        <div className="flex flex-wrap items-center justify-end gap-2" data-testid="summary-meta">
           <span className="flux-type-meta font-mono text-muted-foreground tabular-nums" data-testid="summary-timing">
             total {formatDuration(report.durationMs)}
           </span>
