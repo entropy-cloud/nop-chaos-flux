@@ -66,12 +66,16 @@ body {
 }
 
 /* Divider grade: the Tailwind preflight leaves border-color at currentColor
- * (the near-black foreground ink), so every bare `border-b` — table header
- * and row dividers above all — rendered as a 1px black rule. Pin row-level
- * dividers to the subtle grade; interactive controls keep their WCAG-grade
- * --input edge via the explicit pin below. Applies to both themes because it
- * reads the variable (dark rows were near-white lines by the same token). */
-.flux-report-surface tr {
+ * (the near-black foreground ink), so every bare `border-b`/`border-t` —
+ * table rows above all, but equally the expanded spec-detail panels, the
+ * error facts dl, and any nested divider — rendered as a 1px black rule.
+ * Surface-wide default at ZERO specificity (`:where`), so explicit color
+ * utilities (border-destructive/20 …), the code-frame's border-subtle, and
+ * the WCAG-grade control pin below all win over it. Applies to both themes
+ * (dark lines were near-white by the same token). */
+:where(.flux-report-surface) *,
+:where(.flux-report-surface) ::before,
+:where(.flux-report-surface) ::after {
   border-color: hsl(var(--border-subtle));
 }
 
