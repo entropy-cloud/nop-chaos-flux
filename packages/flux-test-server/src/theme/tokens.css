@@ -592,3 +592,65 @@ svg.flux-icon[class*='size-'] {
 [data-testid='spec-search'] {
   padding-left: 1.75rem;
 }
+
+/* WT13 P3 last-run badge: the four verdicts ride the status tokens (same
+ * four-colour language as the report's status pills, so dark parity is free).
+ * `none` (no history) stays outline/muted — an absent verdict must not look
+ * like a pass. */
+.flux-last-run-badge[data-status='pass'] {
+  border-color: hsl(var(--status-pass) / 0.45);
+  background-color: hsl(var(--status-pass) / 0.14);
+  color: hsl(var(--status-pass-text));
+}
+.flux-last-run-badge[data-status='fail'] {
+  border-color: hsl(var(--status-fail) / 0.5);
+  background-color: hsl(var(--status-fail) / 0.14);
+  color: hsl(var(--status-fail-text));
+}
+.flux-last-run-badge[data-status='timeout'] {
+  border-color: hsl(var(--status-timeout) / 0.5);
+  background-color: hsl(var(--status-timeout) / 0.16);
+  color: hsl(var(--status-timeout-text));
+}
+.flux-last-run-badge[data-status='none'] {
+  color: hsl(var(--muted-foreground));
+}
+
+/* WT13 deliverables are app-level: the console owns its own viewport, so the
+ * launchpad column relaxes below 900px and the right column's padding keeps
+ * the new timeline/badges reachable at 800/600 widths instead of clipping.
+ * `min-width: 0` on the shell is what stops the aside's `w-[300px]` from
+ * forcing a horizontal scrollbar before the media query can act. */
+#root > div {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .flux-console-aside {
+    width: 240px;
+    padding: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .flux-console-aside {
+    width: 200px;
+    padding: 8px;
+  }
+}
+
+/* WT13 P2 code frame: the current-line ground rides a semantic class, not
+ * `bg-timeout/15` — the console's candidate extractor used to read `/` as the
+ * arbitrary-value opener and drop every opacity-modifier utility, so that
+ * class shipped to the DOM with no rule behind it (WCAG 2.1 SC 1.4.11: a state
+ * conveyed by a transparent background is invisible). Tiers ride the timeout
+ * token like the report viewer's gutter. */
+.flux-code-frame-line[data-current='true'] {
+  background-color: hsl(var(--status-timeout) / 0.15);
+}
+
+/* Compact density: the row badge shrinks with the row (the row itself is
+ * data-density tagged by app.tsx). */
+[data-testid='spec-row'][data-density='compact'] .flux-last-run-badge {
+  padding-inline: 5px;
+  font-size: 10px;
+  line-height: 14px;
+}

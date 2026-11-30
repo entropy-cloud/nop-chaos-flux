@@ -43,6 +43,52 @@ describe('Console v1 server', () => {
     expect(missing.status).toBe(404);
   });
 
+  it('serves a read-only spec source window for the console code frame, with basename containment (WT13 P2)', async () => {
+    const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const specsDir = mkdtempSync(join(tmpdir(), 'flux-console-wt13-source-'));
+    cleanups.push(async () => rmSync(specsDir, { recursive: true, force: true }));
+    writeFileSync(join(specsDir, 'frame.flux-spec.ts'), ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm'].join('\n'));
+    writeFileSync(join(specsDir, '..', 'outside-wt13.flux-spec.ts'), 'secret');
+
+    const handle = await register(await startConsoleServer({
+      specsDir,
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runOverride: async () => ({ results: [], exitCode: 0 }),
+    }));
+    const base = `http://127.0.0.1:${handle.port}/__flux_test__/api/source`;
+
+    const ok = await fetch(`${base}?spec=frame.flux-spec.ts&line=6&context=2`);
+    expect(ok.status).toBe(200);
+    const body = (await ok.json()) as { startLine: number; endLine: number; lines: string[]; totalLines: number };
+    expect(body.startLine).toBe(4);
+    expect(body.endLine).toBe(8);
+    expect(body.lines).toEqual(['d', 'e', 'f', 'g', 'h']);
+    expect(body.totalLines).toBe(13);
+
+    // the window clamps at the file edges instead of running past them
+    const head = await fetch(`${base}?spec=frame.flux-spec.ts&line=1&context=4`);
+    expect(((await head.json()) as { startLine: number; lines: string[] }).startLine).toBe(1);
+
+    for (const bad of ['..%2Foutside-wt13.flux-spec.ts', 'sub%2Fframe.flux-spec.ts', '', 'frame.flux-spec.ts&line=0', 'frame.flux-spec.ts&line=abc']) {
+      const res = await fetch(`${base}?spec=${bad}`);
+      expect(res.status).toBe(400);
+    }
+    // a bundle frame past the file end clamps into the file (never an empty window)
+    const past = await fetch(`${base}?spec=frame.flux-spec.ts&line=26&context=4`);
+    expect(past.status).toBe(200);
+    const pastBody = (await past.json()) as { line: number; requestedLine: number; lines: string[]; endLine: number };
+    expect(pastBody.requestedLine).toBe(26);
+    expect(pastBody.line).toBe(13);
+    expect(pastBody.endLine).toBe(13);
+    expect(pastBody.lines).toEqual(['i', 'j', 'k', 'l', 'm']);
+
+    const missing = await fetch(`${base}?spec=nope.flux-spec.ts&line=1`);
+    expect(missing.status).toBe(404);
+  });
+
   it('rejects a second run with 409 while one is in flight', async () => {
     let release: (() => void) | null = null;
     const gate = new Promise<void>((resolve) => {

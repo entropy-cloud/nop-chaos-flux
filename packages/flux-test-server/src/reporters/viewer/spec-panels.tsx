@@ -8,6 +8,7 @@ import { TracePanel, WhyEvidenceList } from './trace-viewer.js';
 import { DomReplayPanel } from './dom-replay.js';
 import { NetworkPanel } from './network-panel.js';
 import { ProbeSnapshotPanel } from './probe-snapshot.js';
+import { CodeFrame } from './code-frame.js';
 
 // WT10 Phase 2: CommandTree/AssertionRow extracted to command-tree-panel.tsx
 // (pre-registered split — spec-panels was near the 500-line door). The
@@ -143,20 +144,7 @@ function ErrorDetail({ spec }: { spec: ViewerSpec }) {
         ) : null}
       </div>
       {stack ? <pre className="whitespace-pre-wrap rounded-lg border bg-muted/40 p-3 flux-type-code" data-testid="error-stack">{stack}</pre> : null}
-      {frame ? (
-        <pre className="m-0 whitespace-pre rounded border border-border-subtle bg-muted/30 p-3 flux-type-code text-xs" data-testid="code-frame">
-          {frame.source.split('\n').map((line, index) => {
-            const lineNo = frame.startLine + index;
-            const current = lineNo === frame.errorLine;
-            return (
-              <div key={lineNo} data-testid="code-frame-line" data-current={current ? 'true' : undefined} className={cn('flex gap-2 px-1', current ? 'bg-timeout/15' : undefined)}>
-                <span className={cn('w-8 shrink-0 text-right select-none opacity-60', current ? 'font-semibold text-timeout' : 'text-muted-foreground')}>{current ? '>' : ' '} {lineNo}</span>
-                <span className="flex-1">{line}</span>
-              </div>
-            );
-          })}
-        </pre>
-      ) : null}
+      {frame ? <CodeFrame frame={frame} /> : null}
     </div>
   );
 }

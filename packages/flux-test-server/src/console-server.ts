@@ -135,6 +135,41 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
       });
       return;
     }
+    if (url.pathname === '/__flux_test__/api/source' && req.method === 'GET') {
+      // WT13 P2 console code frame: read-only source window for a spec file.
+      // The basename resolves strictly inside specsDir (same guard shape as
+      // /api/run: flat name + containment), so no arbitrary path is readable.
+      const spec = url.searchParams.get('spec') ?? '';
+      const line = Number(url.searchParams.get('line') ?? '0');
+      const context = Number(url.searchParams.get('context') ?? '4');
+      const specsRoot = path.resolve(options.specsDir);
+      const full = path.resolve(specsRoot, spec);
+      if (!spec || spec !== path.basename(spec) || !full.startsWith(`${specsRoot}${path.sep}`) || !Number.isFinite(line) || line <= 0) {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'bad-source-request' }));
+        return;
+      }
+      let text: string;
+      try {
+        text = readFileSync(full, 'utf8');
+      } catch {
+        res.writeHead(404, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'source-not-found' }));
+        return;
+      }
+      const allLines = text.split('\n').map((entry) => entry.replace(/\r$/, ''));
+      const span = Number.isFinite(context) && context >= 0 ? Math.min(context, 40) : 4;
+      // A bundle frame can name a line past the file's end (the eval wrapper
+      // adds one line, and esbuild's entry numbering drifts by the
+      // banner/preamble). Clamp into the file instead of returning an empty
+      // window, which the console would have to report as "unavailable".
+      const target = Math.min(Math.max(1, line), Math.max(1, allLines.length));
+      const startLine = Math.max(1, target - span);
+      const endLine = Math.min(allLines.length, target + span);
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ spec, line: target, requestedLine: line, startLine, endLine, totalLines: allLines.length, lines: allLines.slice(startLine - 1, endLine) }));
+      return;
+    }
     if (url.pathname === '/__flux_test__/api/runs' && req.method === 'GET') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ runs: listRunHistory(options.runsDir) }));

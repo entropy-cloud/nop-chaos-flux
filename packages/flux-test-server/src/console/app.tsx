@@ -7,6 +7,9 @@ import { AlertTriangleIcon, EyeIcon, MoonIcon, PlayIcon, SearchIcon, SunIcon } f
 import { parseRunHash } from '../spec-replay.js';
 import { attachAssertion, createStepTree, insertEntries, StepTreeView, type StepTree } from './step-tree.js';
 import { ProbePanel } from './probe-panel.js';
+import { RunTimeline } from './run-timeline.js';
+import { applyRunResults, lastRunBadge, loadLastRuns, type LastRunDetail, type LastRunSummary, type RunDetailSpecLike } from './last-run.js';
+import { resolveSpecStack, type RunRecordTestLike } from './stack-frame.js';
 import type { CommandLogEntry } from '../command-tree.js';
 
 interface SpecEntry {
@@ -39,6 +42,13 @@ export function ConsoleApp(): React.ReactElement {
   const [specGrouped, setSpecGrouped] = useState(false);
   const [specDensity, setSpecDensity] = useState<'comfortable' | 'compact'>('comfortable');
   const [runningSpec, setRunningSpec] = useState<string | null>(null);
+  // WT13 P3: newest verdict per spec, seeded once from run history and
+  // updated in place when a run finishes in this page.
+  const [lastRuns, setLastRuns] = useState<Map<string, LastRunSummary>>(() => new Map());
+  // Per-run-record details (only for the failures drawn in the results list):
+  // the WS summary carries the launcher-wrapped stack, the record carries the
+  // failing assertion's page-captured one — the drawer prefers the latter.
+  const [runDetails, setRunDetails] = useState<Map<string, Map<string, RunDetailSpecLike>>>(() => new Map());
   const [results, setResults] = useState<RunResult[]>([]);
   const [tree, setTree] = useState<StepTree>(createStepTree);
   const [dropped, setDropped] = useState(0);
@@ -76,10 +86,18 @@ export function ConsoleApp(): React.ReactElement {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // WT13 P3: one history read on load seeds the per-row last-run badges
+  // (bounded window — see last-run.ts); failures leave rows at `—`.
   useEffect(() => {
     void fetch('/__flux_test__/api/specs')
       .then((res) => res.json() as Promise<{ specs: string[] }>)
-      .then((data) => setSpecs(data.specs.map((spec) => ({ spec }))));
+      .then((data) => {
+        const names = data.specs.map((spec) => ({ spec }));
+        setSpecs(names);
+        void loadLastRuns(names.map((entry) => entry.spec))
+          .then((cache) => setLastRuns(cache))
+          .catch(() => undefined);
+      });
   }, []);
 
   // TR6 hash routing: `#/runs/<runId>` opens the run detail on cold start and
@@ -121,10 +139,24 @@ export function ConsoleApp(): React.ReactElement {
         const summary = msg.params?.summary as { results: RunResult[] } | undefined;
         if (summary) {
           const logTail = logTailRef.current.slice(-20);
-          setResults((prev) => [
-            ...summary.results.map((result) => ({ ...result, id: nextIdRef.current++, logTail })),
-            ...prev,
-          ]);
+          // Read before the updater: the updater must stay pure (it is
+          // re-invoked under StrictMode), the badge fold is not.
+          const finishedRunId = typeof msg.params?.runId === 'string' ? msg.params.runId : undefined;
+          const rows = summary.results.map((result) => ({ ...result, id: nextIdRef.current++, logTail }));
+          setLastRuns((prev) => applyRunResults(prev, finishedRunId, summary.results));
+          setResults((prev) => [...rows, ...prev]);
+          const hasFailure = rows.some((row) => row.status === 'failed' || row.status === 'timeout');
+          if (finishedRunId && hasFailure) {
+            void fetch(`/__flux_test__/api/runs/${encodeURIComponent(finishedRunId)}`)
+              .then((res) => (res.ok ? (res.json() as Promise<LastRunDetail>) : Promise.reject(new Error(`HTTP ${res.status}`))))
+              .then((detail) => {
+                // one bucket per run keeps the newest record per spec from
+                // shadowing an older run's still-visible failure row
+                const bySpec = new Map((detail.results ?? []).map((entry) => [entry.spec, entry]));
+                setRunDetails((prev) => new Map([...prev, [finishedRunId, bySpec]]));
+              })
+              .catch(() => undefined);
+          }
         }
       } else if (msg.method === 'console.watch.state') {
         setWatching(Boolean(msg.params?.on));
@@ -254,7 +286,7 @@ export function ConsoleApp(): React.ReactElement {
 
   return (
     <div className="flex w-full bg-background text-foreground">
-      <aside className="flex w-[300px] flex-col gap-3 border-r border-border p-4">
+      <aside className="flux-console-aside flex w-[300px] shrink-0 flex-col gap-3 border-r border-border p-4">
         <h1 className="m-0 text-base font-semibold">Flux Test Console</h1>
         <div className="text-xs text-muted-foreground" data-testid="specs-count">
           Launchpad · {visibleSpecs.length}
@@ -327,24 +359,41 @@ export function ConsoleApp(): React.ReactElement {
                     {group.prefix} · {group.items.length}
                   </div>
                 ) : null}
-                {group.items.map(({ spec }) => (
-                  <div
-                    key={spec}
-                    className={specDensity === 'compact' ? 'flex items-center justify-between border-b border-border-subtle px-1 py-0.5' : 'flex items-center justify-between border-b border-border-subtle px-1 py-1.5'}
-                    data-testid="spec-row"
-                  >
-                    <span className="truncate text-xs" title={spec}>{specLabel(spec, specGrouped)}</span>
-                    <Button size="sm" className="shrink-0" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
-                      {runningSpec === spec ? <><Spinner className="size-3" aria-label="运行中" /> Running</> : <><PlayIcon className="flux-icon" /> Run</>}
-                    </Button>
-                  </div>
-                ))}
+                {group.items.map(({ spec }) => {
+                  const badge = lastRunBadge(lastRuns.get(spec));
+                  return (
+                    <div
+                      key={spec}
+                      className={specDensity === 'compact' ? 'flex items-center justify-between gap-1 border-b border-border-subtle px-1 py-0.5' : 'flex items-center justify-between gap-1 border-b border-border-subtle px-1 py-1.5'}
+                      data-testid="spec-row"
+                      data-density={specDensity}
+                    >
+                      <span className="min-w-0 truncate text-xs" title={spec}>{specLabel(spec, specGrouped)}</span>
+                      <span
+                        className="shrink-0"
+                        data-testid="spec-last-run"
+                        title={lastRuns.get(spec) ? `上次运行 ${spec}: ${badge.label}（${lastRuns.get(spec)!.runId}）` : '尚无历史运行记录'}
+                      >
+                        <Badge
+                          variant={badge.tier === 'fail' ? 'destructive' : badge.tier === 'none' ? 'outline' : 'secondary'}
+                          className={specDensity === 'compact' ? 'flux-last-run-badge px-1.5 py-0 text-[10px]' : 'flux-last-run-badge'}
+                          data-status={badge.tier}
+                        >
+                          {badge.label}
+                        </Badge>
+                      </span>
+                      <Button size="sm" className="shrink-0" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
+                        {runningSpec === spec ? <><Spinner className="size-3" aria-label="运行中" /> Running</> : <><PlayIcon className="flux-icon" /> Run</>}
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
             ))
           )}
         </ScrollArea>
       </aside>
-      <main className="flex flex-1 flex-col gap-3 p-4">
+      <main className="flex min-w-0 flex-1 flex-col gap-3 overflow-x-hidden p-4">
         {error ? (
           <div
             role="alert"
@@ -376,6 +425,7 @@ export function ConsoleApp(): React.ReactElement {
           <Button size="sm" className="flux-chip" data-tier={tab === 'diagnostics' ? 'active' : 'inactive'} variant={tab === 'diagnostics' ? 'default' : 'ghost'} onClick={() => setTab('diagnostics')}>诊断</Button>
         </div>
         {tab === 'diagnostics' ? <DiagnosticsPage initialRunId={diagnosticRunId} /> : null}
+        {tab === 'runner' ? <RunTimeline tree={tree} running={runningSpec !== null} /> : null}
         <section className={tab === 'runner' ? 'shrink-0' : 'hidden'}>
           <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">结果</h2>
           {results.length === 0 ? (
@@ -404,7 +454,11 @@ export function ConsoleApp(): React.ReactElement {
                       if (event.key === 'Escape') setExpandedId(null);
                     }}
                   >
-                    <RunErrorDetail error={result.error} />
+                    <RunErrorDetail
+                      error={result.error}
+                      spec={result.spec}
+                      stack={resolveRecordStack(runDetails, result)}
+                    />
                     {result.assertions ? (
                       <div className="mt-1 opacity-80">
                         断言：{result.assertions.passed} pass / {result.assertions.failed} fail
@@ -446,6 +500,17 @@ export function ConsoleApp(): React.ReactElement {
       </main>
     </div>
   );
+}
+
+/** Page-captured test-author frame for a result (falls back to its own stack). */
+function resolveRecordStack(details: Map<string, Map<string, RunDetailSpecLike>>, result: RunResult): string | undefined {
+  for (const bucket of [...details.values()].reverse()) {
+    const record = bucket.get(result.spec);
+    if (record) return resolveSpecStack(record.error, record.tests as RunRecordTestLike[] | undefined)?.stack;
+  }
+  // WS-only fallback: the spec/result error object keeps its own stack (a
+  // launcher-wrapped one today — the drawer degrades honestly on it).
+  return resolveSpecStack(typeof result.error === 'object' ? result.error : undefined)?.stack;
 }
 
 const rootEl = document.getElementById('root');
