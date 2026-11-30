@@ -16,9 +16,10 @@ import {
 } from './artifacts.js';
 import type { CdpClient } from './cdp-client.js';
 import { armSpecRecording, captureSpecTrace, stopSpecRecording, type KernelEventCounts, type SpecReplayView } from './spec-replay.js';
-import { summarizeSessionForTrace, TRACE_REDACTION_NOTE, type TraceSessionFile } from './trace.js';
-import type { AssertionSemantic } from './semantic.js';
-import { buildCommandTree, type CommandLogEntry, type CommandLogNode } from './command-tree.js';
+import { summarizeSessionForTrace, TRACE_REDACTION_NOTE, type TraceDomSnapshotRef, type TraceSessionFile } from './trace.js';
+import { createDomCapture, type DomCaptureHandle, type FrameStrategy, type SnapshotDensity } from './dom-capture.js';
+import type { CommandLogNode } from './command-tree.js';
+import { toAssertionRecord, withCommandStatuses, closeSpecWindow, buildCommandTree, type AssertionRecord, type SpecEventWindow, type TestFramePayload } from './spec-window.js';
 import { handleProbeRequest } from './probe.js';
 
 export interface SpecDiagnostics {
@@ -37,19 +38,6 @@ export interface SpecDiagnostics {
 
 
 /** Assertion-level record (TR1 four-level model: run → spec → test → assertion). */
-interface AssertionRecord {
-  channel: 'expect' | 'expectWeb';
-  assertion: string;
-  passed: boolean;
-  expected?: string;
-  actual?: string;
-  durationMs?: number;
-  message?: string;
-  semantic?: AssertionSemantic;
-  /** WT1 Phase 3: seq of the most recent command entry in the case window at arrival; absent = spec-level. */
-  commandSeq?: number;
-}
-
 /** Case-level record (TR1). `commands` are the kernel entries recorded during the case window. */
 export interface TestRecord {
   title: string;
@@ -104,6 +92,12 @@ export interface RunnerOptions {
   artifactsDir?: string;
   /** History runs dir (default _tmp/flux-runs); the run dir is created here up front. */
   runsDir?: string;
+  /** WT9: capture DOM snapshot + AXTree dual artifacts at kernel anchors; default off (zero collection). */
+  captureDomSnapshots?: boolean;
+  /** WT9 snapshot density tier: 'sampled' (default: first + every Nth + final) | 'per-anchor'. */
+  snapshotDensity?: SnapshotDensity;
+  /** WT9 frame strategy: 'off' (default) | 'mutation' (c-tier supplement) | 'every-event' (b-tier forced). */
+  frameStrategy?: FrameStrategy;
   /** TR6: base URL of a serving flux-test console; failure specs get
    * `replayUrl = <consoleBaseUrl>/__flux_test__#/runs/<runId>`. Absent (CLI direct
    * run without a console) → replayUrl stays undefined and the viewer annotates it. */
@@ -132,138 +126,6 @@ export interface RunSummary {
 // attributed to the currently running spec's window; the window closes when
 // the spec settles (success or error) and late frames are dropped so they
 // can never bleed into the next spec's record.
-
-interface TestFramePayload {
-  phase: 'start' | 'end' | 'attach';
-  title?: unknown;
-  status?: unknown;
-  durationMs?: unknown;
-  error?: { message?: unknown; stack?: unknown };
-  attached?: unknown;
-  gatewayConnected?: unknown;
-}
-
-interface SpecEventWindow {
-  specTitle: string;
-  usedFtTest: boolean;
-  open: { title: string; startedAt: number; seqStart: number; assertions: AssertionRecord[]; lastCommandSeq?: number } | null;
-  tests: TestRecord[];
-  pendingAssertions: AssertionRecord[];
-  commandEntries: CommandLogEntry[];
-  maxSeq: number;
-  kernelAttach: { attached: boolean; gatewayConnected: boolean } | null;
-  dropped: number;
-  closed: boolean;
-}
-
-function toAssertionRecord(payload: unknown): AssertionRecord | null {
-  if (!payload || typeof payload !== 'object') return null;
-  const raw = payload as Record<string, unknown>;
-  if (typeof raw.assertion !== 'string' || typeof raw.passed !== 'boolean') return null;
-  const record: AssertionRecord = {
-    channel: raw.channel === 'expectWeb' ? 'expectWeb' : 'expect',
-    assertion: raw.assertion,
-    passed: raw.passed,
-  };
-  if (raw.expected !== undefined && raw.expected !== null) record.expected = summarizeAssert(raw.expected);
-  if (raw.actual !== undefined && raw.actual !== null) record.actual = summarizeAssert(raw.actual);
-  if (typeof raw.durationMs === 'number') record.durationMs = raw.durationMs;
-  if (typeof raw.message === 'string') record.message = raw.message;
-  // TR6: structured semantic passthrough — absent on legacy frames (byte-compatible)
-  if (raw.semantic && typeof raw.semantic === 'object') record.semantic = raw.semantic as AssertionSemantic;
-  return record;
-}
-
-function summarizeAssert(value: unknown): string {
-  if (typeof value === 'string') return value;
-  try {
-    return JSON.stringify(value) ?? String(value);
-  } catch {
-    return String(value);
-  }
-}
-
-function collectCovered(nodes: CommandLogNode[], covered: Set<number>): void {
-  for (const node of nodes) {
-    covered.add(node.id);
-    collectCovered(node.children, covered);
-  }
-}
-
-/** WT1 Phase 3: bind case assertions to their arrival-time step node (commandSeq). */
-function deriveCommandStatuses(nodes: CommandLogNode[], assertions: AssertionRecord[]): void {
-  for (const node of nodes) {
-    const bound = assertions.filter((assertion) => assertion.commandSeq === node.id);
-    if (bound.length > 0) node.status = bound.some((assertion) => !assertion.passed) ? 'fail' : 'pass';
-    deriveCommandStatuses(node.children, assertions);
-  }
-}
-
-function withCommandStatuses(test: TestRecord): TestRecord {
-  if (test.commands) deriveCommandStatuses(test.commands, test.assertions);
-  return test;
-}
-
-/** Attach the collected window to a finished SpecResult. */
-function closeSpecWindow(result: SpecResult, window: SpecEventWindow): void {
-  window.closed = true;
-  // a case left open at spec settle (crash/timeout) closes with the spec verdict
-  if (window.open) {
-    window.tests.push({
-      title: window.open.title,
-      status: result.status === 'timeout' ? 'timeout' : result.status === 'passed' ? 'passed' : 'failed',
-      durationMs: Math.max(0, Date.now() - window.open.startedAt),
-      ...(result.error ? { error: result.error } : {}),
-      assertions: window.open.assertions,
-      commands: buildCommandTree(window.commandEntries.filter((entry) => entry.seq > window.open!.seqStart)),
-    });
-    window.open = null;
-  }
-  if (window.tests.length === 0 || window.pendingAssertions.length > 0) {
-    if (window.tests.length === 0) {
-      // no ft.test grouping → single default case titled by the spec basename
-      window.tests.push({
-        title: window.specTitle,
-        status: result.status === 'timeout' ? 'timeout' : result.status === 'passed' ? 'passed' : 'failed',
-        durationMs: result.durationMs,
-        ...(result.error ? { error: result.error } : {}),
-        assertions: [...window.pendingAssertions],
-        commands: buildCommandTree(window.commandEntries),
-      });
-    } else {
-      window.tests.push({
-        title: '(unattributed)',
-        status: 'passed',
-        durationMs: 0,
-        assertions: [...window.pendingAssertions],
-      });
-    }
-    window.pendingAssertions = [];
-  } else if (window.commandEntries.length > 0) {
-    // commands recorded outside any ft.test window (before the first case or
-    // after the last) must not be lost: merge the uncovered remainder into the
-    // last case's tree so the persisted log stays complete.
-    const covered = new Set<number>();
-    for (const test of window.tests) {
-      collectCovered(test.commands ?? [], covered);
-    }
-    const leftover = window.commandEntries.filter((entry) => !covered.has(entry.seq));
-    if (leftover.length > 0) {
-      const last = window.tests[window.tests.length - 1]!;
-      last.commands = [...(last.commands ?? []), ...buildCommandTree(leftover)];
-    }
-  }
-  let passed = 0;
-  let failed = 0;
-  for (const test of window.tests) {
-    for (const assertion of test.assertions) {
-      if (assertion.passed) passed += 1;
-      else failed += 1;
-    }
-  }
-  result.assertions = { passed, failed };
-  result.tests = window.tests.map(withCommandStatuses);
-}
 
 export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const timeoutMs = options.timeoutMs ?? 30_000;
@@ -353,7 +215,18 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       });
       window.maxSeq = Math.max(window.maxSeq, entry.seq);
       if (window.open && entry.seq > window.open.seqStart) window.open.lastCommandSeq = entry.seq;
+      wt9Ref.current?.onKernelAnchor(entry.seq);
     }
+  });
+  // WT9 c-tier channel: dom.mutated notify → supplement-frame decision. The
+  // capture handle itself is created per spec inside runSingleSpec (needs the
+  // page session); the subscription stays run-scoped like the other gateway taps.
+  const wt9Ref: { current?: DomCaptureHandle } = {};
+  const offMutated = gateway.on('dom.mutated', (arg) => {
+    if (!window || window.closed) return;
+    if (activePage && arg.targetId !== activePage.targetId) return;
+    const at = (arg.payload as { at?: unknown } | undefined)?.at;
+    wt9Ref.current?.onMutationNotify(typeof at === 'number' ? at : Date.now());
   });
   gateway.onRequest(async (method, params) => {
     if (!activePage) throw new Error('input channel: no active page');
@@ -454,6 +327,10 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           unattributed,
           cdp: cdpReady ? cdp : undefined,
           ...(options.consoleBaseUrl ? { consoleBaseUrl: options.consoleBaseUrl } : {}),
+          wt9Ref,
+          ...(options.captureDomSnapshots ? { captureDomSnapshots: true } : {}),
+          ...(options.snapshotDensity ? { snapshotDensity: options.snapshotDensity } : {}),
+          ...(options.frameStrategy ? { frameStrategy: options.frameStrategy } : {}),
           runId: run.runId,
           getKernelEventCounts: () => ({ emitted: window?.commandEntries.length ?? 0, dropped: window?.dropped ?? 0 }),
         });
@@ -477,7 +354,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       // WT1: honest attach summary — no attach frame (driver never ran/never
       // connected) records as fully degraded rather than a silently empty tree.
       result.kernelAttach = { attached: window.kernelAttach?.attached ?? false, gatewayConnected: window.kernelAttach?.gatewayConnected ?? false, dropped: window.dropped };
-      if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video || capture.artifacts.session || capture.artifacts.frames) {
+      if (capture.artifacts.screenshot || capture.artifacts.console || capture.artifacts.network || capture.artifacts.video || capture.artifacts.session || capture.artifacts.frames || capture.artifacts.domSnapshots) {
         result.artifacts = capture.artifacts;
       }
       activePage = null;
@@ -488,6 +365,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     offAssert();
     offTestFrame();
     offLog();
+    offMutated();
     disposeBridgeState(bridgeState);
     await browser.close();
     if (!options.overrides?.gateway) {
@@ -529,15 +407,47 @@ interface SingleSpecOptions {
   runId?: string;
   /** WT2 coverage: peer-side gateway log.emit accumulated counts for this spec window. */
   getKernelEventCounts?: () => KernelEventCounts;
+  /** WT9 per-spec capture handle slot (created in runSingleSpec, fed by runSpecs taps). */
+  wt9Ref?: { current?: DomCaptureHandle };
+  captureDomSnapshots?: boolean;
+  snapshotDensity?: SnapshotDensity;
+  frameStrategy?: FrameStrategy;
 }
 
 async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
   const { browser, gatewayPort, timeoutMs, baseUrl } = options;
   const page = await browser.newPage(baseUrl, options.viewport);
   activePage = page;
+  const wt9Ref = options.wt9Ref ?? {};
   const disposeCapture = options.cdp
-    ? wireSpecCapture(options.cdp, page.sessionId, options.capture, { screenshot: options.screenshotMode, video: options.video, unattributed: options.unattributed })
+    ? wireSpecCapture(options.cdp, page.sessionId, options.capture, {
+        screenshot: options.screenshotMode,
+        video: options.video,
+        unattributed: options.unattributed,
+        // WT9: screencast arrivals feed mutation correlation (compositor-covered changes)
+        onScreencastFrame: () => wt9Ref.current?.onScreencastFrame(),
+      })
     : null;
+  // WT9 capture channel: DOM snapshot/AXTree dual artifacts + c/b frame tiers.
+  // Opt-in only — absent switches leave zero collection (honest default-off).
+  const wt9 =
+    options.cdp && (options.captureDomSnapshots || options.frameStrategy === 'mutation' || options.frameStrategy === 'every-event')
+      ? createDomCapture(options.cdp, page.sessionId, options.capture, {
+          density: options.snapshotDensity ?? 'sampled',
+          strategy: options.frameStrategy ?? 'off',
+        })
+      : null;
+  if (wt9) {
+    wt9Ref.current = wt9;
+    try {
+      // current document (driver installs later in this document) + future
+      // documents (addScriptToEvaluateOnNewDocument = bridge.addInitScript path)
+      await page.evaluate('window.__FLUX_TEST_CAPTURE_MUTATIONS__ = true; true');
+      await options.cdp!.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__FLUX_TEST_CAPTURE_MUTATIONS__ = true;' }, page.sessionId);
+    } catch {
+      // arming is best-effort — a failed arm degrades to screencast-only frames
+    }
+  }
   let succeeded = false;
   let armed = false;
   // WT3 delivery-round fix: failures in the diagnostics/trace capture tail are
@@ -573,6 +483,20 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     options.capture.open = false;
     // failure screenshot must happen while the page is still alive (before close)
     const traceFrames = await finalizeSpecCapture(options.capture, page, { screenshot: options.screenshotMode, video: options.video, failed: !succeeded });
+    // WT9 channel close-out (page still alive so the terminal anchor snapshot
+    // can land); supplement/forced frame refs merge into the frame index.
+    const wt9Final = wt9 ? await wt9.finalize().catch(() => null) : null;
+    if (wt9Final) {
+      if (wt9Final.snapshots.length > 0) {
+        options.capture.artifacts.domSnapshots = wt9Final.snapshots.map((s) => s.html);
+        options.capture.artifacts.axTrees = wt9Final.snapshots.map((s) => s.ax);
+      }
+      const mutationFiles = wt9Final.frames.filter((f) => f.kind === 'mutation').map((f) => f.file);
+      const forcedFiles = wt9Final.frames.filter((f) => f.kind === 'anchor-forced').map((f) => f.file);
+      if (mutationFiles.length > 0) options.capture.artifacts.mutationFrames = mutationFiles;
+      if (forcedFiles.length > 0) options.capture.artifacts.forcedFrames = forcedFiles;
+      for (const f of wt9Final.frames) traceFrames.frameIndex.push({ file: f.file, at: f.at, kind: f.kind });
+    }
     // M5 DevSession hook: grab the in-page kernel sessionId before the page
     // goes away so failed specs can link to a diagnostic session.
     if (options.diagnosticsRef) {
@@ -612,6 +536,16 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
               frames: traceFrames.frameIndex,
               ...(traceFrames.framesTruncated ? { framesTruncated: true } : {}),
               ...(options.capture.videoTruncated ? { videoTruncated: true } : {}),
+              ...(wt9Final && wt9Final.snapshots.length > 0
+                ? {
+                    domSnapshots: wt9Final.snapshots as TraceDomSnapshotRef[],
+                    ...(wt9Final.snapshotTruncated ? { domTruncated: true } : {}),
+                    ...(wt9Final.snapshotSkippedOversize > 0 ? { domSkippedOversize: wt9Final.snapshotSkippedOversize } : {}),
+                    frameStrategy: options.frameStrategy ?? 'off',
+                    ...(wt9Final.mutationTruncated ? { mutationTruncated: true } : {}),
+                    ...(wt9Final.forcedTruncated ? { forcedTruncated: true } : {}),
+                  }
+                : {}),
             };
             writeFileSync(path.join(options.capture.dir, name), JSON.stringify(payload, null, 2));
             options.capture.artifacts.session = name;

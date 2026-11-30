@@ -60,6 +60,16 @@ describe('TestGateway', () => {
     expect(seen).toEqual([{ targetId: 't-2', payload: { level: 'info' } }]);
   });
 
+  it('routes the WT9 dom.mutated page event to subscribers', async () => {
+    const { gateway, port } = await startGateway();
+    const ws = await connectPeer(port, 'wt9-target');
+    const seen: Array<{ targetId: string; payload: unknown }> = [];
+    gateway.on('dom.mutated', (arg) => seen.push(arg));
+    ws.send(JSON.stringify({ event: 'dom.mutated', payload: { at: 1_234 } }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(seen).toEqual([{ targetId: 'wt9-target', payload: { at: 1_234 } }]);
+  });
+
   it('rejects pending requests with gateway-peer-lost when the socket drops', async () => {
     const { gateway, port } = await startGateway();
     const peerWs = await connectPeer(port, 't-3');

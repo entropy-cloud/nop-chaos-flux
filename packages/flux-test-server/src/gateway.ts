@@ -5,8 +5,16 @@ import { FluxTestError } from './errors.js';
 /** Reserved gateway peer id for the Test Console page (not a browser target). */
 export const CONSOLE_PEER_ID = '__console__';
 
-/** M0 protocol local subset event names (page → Node). */
-export type GatewayPageEvent = 'session.attach' | 'session.detach' | 'log.emit' | 'assert.result' | 'test.result' | 'capture.upload';
+/** M0 protocol local subset event names (page → Node). WT9 adds `dom.mutated`
+ * (MutationObserver debounce notify — channel shape mirrors capture.upload). */
+export type GatewayPageEvent =
+  | 'session.attach'
+  | 'session.detach'
+  | 'log.emit'
+  | 'assert.result'
+  | 'test.result'
+  | 'capture.upload'
+  | 'dom.mutated';
 
 export interface GatewayPeer {
   targetId: string;

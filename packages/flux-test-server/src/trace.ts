@@ -43,7 +43,16 @@ export interface TraceInput {
 export interface TraceFrameRef {
   file: string;
   at: number;
-  kind: 'screencast' | 'failure-boundary';
+  kind: 'screencast' | 'failure-boundary' | 'mutation' | 'anchor-forced';
+}
+
+/** WT9 DOM snapshot dual-artifact index entry (same anchor chain as frames). */
+export interface TraceDomSnapshotRef {
+  seq: number;
+  at: number;
+  html: string;
+  ax: string;
+  bytes: number;
 }
 
 export interface TraceSession {
@@ -66,6 +75,14 @@ export interface TraceSessionFile {
   frames: TraceFrameRef[];
   framesTruncated?: boolean;
   videoTruncated?: boolean;
+  /** WT9 DOM snapshot/AXTree dual index (sampled anchor chain). */
+  domSnapshots?: TraceDomSnapshotRef[];
+  domTruncated?: boolean;
+  domSkippedOversize?: number;
+  /** WT9 frame-strategy disclosure (c/b supplement channels). */
+  frameStrategy?: 'off' | 'mutation' | 'every-event';
+  mutationTruncated?: boolean;
+  forcedTruncated?: boolean;
 }
 
 export const TRACE_REDACTION_NOTE = 'redacted in-page by nop-debugger redactData before session handoff; Node side performs no second-pass redaction';

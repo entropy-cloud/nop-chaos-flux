@@ -39,6 +39,14 @@ export interface SpecArtifacts {
   session?: string;
   /** WT3: decoded screencast frame files (image/jpeg, artifacts-relative). */
   frames?: string[];
+  /** WT9: DOM snapshot html files (artifacts-relative, per sampled anchor). */
+  domSnapshots?: string[];
+  /** WT9: full AXTree json files (same anchor chain as domSnapshots). */
+  axTrees?: string[];
+  /** WT9: c-tier mutation supplement frames (jpeg, artifacts-relative). */
+  mutationFrames?: string[];
+  /** WT9: b-tier per-anchor forced frames (jpeg, artifacts-relative). */
+  forcedFrames?: string[];
 }
 
 export interface SpecCapture {
@@ -146,6 +154,8 @@ interface CaptureWiringOptions {
   screenshot: ScreenshotMode;
   video: boolean;
   unattributed: UnattributedException[];
+  /** WT9: screencast-frame arrival tap (mutation correlation, runner-epoch). */
+  onScreencastFrame?: () => void;
 }
 
 /**
@@ -203,6 +213,7 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
     offs.push(
       client.on('Page.screencastFrame', (event) => {
         if (!isCurrent(event)) return;
+        options.onScreencastFrame?.();
         const data = typeof event.params.data === 'string' ? event.params.data : '';
         if (data && capture.frames.length < VIDEO_MAX_FRAMES && capture.frameBytes < 32 * 1024 * 1024) {
           capture.frames.push({ bytesBase64: data, at: Date.now() });

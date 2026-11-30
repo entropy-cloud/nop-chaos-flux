@@ -28,7 +28,7 @@
 - WT6. 语义探针与反应面（expect.cid/why 探针 + explainValue/explainMeta + dependencyGraph 反应快照 + 步进间 scope diff 面板）: `done`
 - WT7. 报告/控制台 UI/UX 设计系统 pass（tokens、信息层级、暗/亮、键盘导航、视觉打磨；美学=人工评审门禁）: `done（程序化面；美学门禁延 WT8）`
 - WT8. 收官复测与裁决（冻结新增场景清单 + 三维 rubric 预注册 + 同协议复测 + 美学评审汇总，产出全面超越裁决输入）: `in_progress（裁决输入齐备；待需求方人工裁决合闸后翻 done）`
-- WT9. 像素层回放增强（开关式 DOM 快照回放 + 逐事件补帧）: `todo（2026-11-30 需求方指令重开——原「DOM-clone 形态复刻」不在本轨的裁剪由需求方本人解除；范围：trace.captureDomSnapshots 开关→事件边界 DOM.captureSnapshot 落盘→viewer DOM 快照回放页签（hover/focus/滚动/可访问树事后检视）；帧策略裁定（2026-11-30 需求方授权按使用者价值由 AI 裁定、双独立子代理共识确认）：b 逐事件强制补帧 / c mutation 侦测选择性补帧 双开关并存、默认 c（使用者价值：默认小产物快回放，需逐帧画面时开 b——非二选一）；产物体积上限沿 TR2 caps+truncated 语义；plan 待起草）
+- WT9. 像素层回放增强（开关式 DOM 快照回放 + 逐事件补帧）: `done（2026-11-30 需求方指令重开——原「DOM-clone 形态复刻」不在本轨的裁剪由需求方本人解除；范围：trace.captureDomSnapshots 开关→事件边界 DOM.captureSnapshot 落盘→viewer DOM 快照回放页签（hover/focus/滚动/可访问树事后检视）；帧策略裁定（2026-11-30 需求方授权按使用者价值由 AI 裁定、双独立子代理共识确认）：b 逐事件强制补帧 / c mutation 侦测选择性补帧 双开关并存、默认 c（使用者价值：默认小产物快回放，需逐帧画面时开 b——非二选一）；产物体积上限沿 TR2 caps+truncated 语义；plan 待起草）
 
 ## Framework / Platform Reuse
 

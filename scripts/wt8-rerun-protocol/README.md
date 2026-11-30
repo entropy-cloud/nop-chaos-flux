@@ -1,4 +1,4 @@
-# WT8 rerun protocol (frozen 2026-11-30)
+# WT8 rerun protocol (frozen 2026-11-30; rev.2 2026-11-30 — WT9 switch scenes added)
 
 Tracked, self-contained copy of the TR8 harness protocol (`_tmp/flux-tr8-harness/`, 2026-11-29), frozen for the WT8 rerun (`docs/plans/2026-11-30-wt8-final-verification-verdict-plan.md` Phase 1). The `_tmp` harness is a convenience pre-provisioned copy; **this directory is the authoritative protocol** — a cold checkout can rerun the identical protocol from here without any `_tmp` dependency. Content hashes: `MANIFEST.sha256`. The freeze record (file sha256 + commit ref + revision protocol + face-to-scene mapping) lives in `docs/research/2026-11-30-wt8-freeze-record-and-verdict-input.md`; the frozen rubric itself is `docs/research/2026-11-29-wt8-verdict-freeze-draft.md` (frozen 2026-11-30).
 
@@ -46,6 +46,29 @@ node metrics/gate.mjs         # gate verdict
 ```
 
 Flux-side prereq detail: `flux-test-server` needs a Chromium binary (default Playwright cache path; override `PLAYWRIGHT_BROWSERS_PATH`). Port 46921 is bound by each orchestrator only for the duration of its run.
+
+## Revision 2 (2026-11-30, WT9)
+
+Per the WT8 freeze revision clause (new frozen version + recorded reason): two
+flux-only switch scenes are added for the WT9 pixel-layer replay enhancement
+(`docs/plans/2026-11-30-wt9-pixel-replay-enhancement-plan.md`):
+
+- `flux/specs/s14-capture-dom.flux-spec.ts` — `--capture-dom-snapshots`
+  discrimination: DOM snapshot + AXTree dual artifacts at sampled kernel
+  anchors, session.json dual index consistency, caps/truncated honesty chain,
+  default-off zero collection.
+- `flux/specs/s15-frame-strategy.flux-spec.ts` — `--frame-strategy
+mutation|every-event` discrimination: c-tier supplement frames only when the
+  compositor stayed silent (debounce 250ms / correlation window 700ms / min gap
+  1000ms), b-tier per-anchor forced frames; per-frame/per-anchor size deltas
+  recorded into the WT9 Phase 1 Decision.
+
+Both scenes are **flux-only, completeness-verified, non-gated** (no Cypress
+equivalent — the WT8 gate thresholds and comparability matrix are unchanged;
+S14/S15 report artifact presence/size, they do not enter the 2x gate). The
+flux side runs them with `--capture-dom-snapshots` (S14) and
+`--frame-strategy mutation` / `every-event` + `--capture-dom-snapshots`
+(S15, two runs). MANIFEST.sha256 recomputed for rev.2.
 
 ## Versions recorded at freeze
 

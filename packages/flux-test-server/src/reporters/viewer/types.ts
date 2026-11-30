@@ -147,7 +147,15 @@ export interface ViewerTraceInput {
 export interface ViewerTraceFrame {
   file: string;
   at: number;
-  kind?: 'screencast' | 'failure-boundary';
+  kind?: 'screencast' | 'failure-boundary' | 'mutation' | 'anchor-forced';
+}
+
+/** WT9 DOM snapshot dual-artifact ref (artifacts-relative, never inlined). */
+export interface ViewerDomSnapshot {
+  seq: number;
+  at: number;
+  html: string;
+  ax: string;
 }
 
 /**
@@ -161,6 +169,12 @@ export interface ViewerTrace {
   checkpoints: ViewerTraceCheckpoint[];
   inputs: ViewerTraceInput[];
   frames: ViewerTraceFrame[];
+  /** WT9 DOM snapshot/AXTree dual index (sampled anchor chain; absent = not collected). */
+  domSnapshots?: ViewerDomSnapshot[];
+  /** WT9: snapshot count cap hit runner-side (honest truncation chain). */
+  domTruncated?: boolean;
+  /** WT9 frame strategy disclosure ('off' when unset). */
+  frameStrategy?: 'off' | 'mutation' | 'every-event';
   /** Session payload capped runner-side (anchors/checkpoints/envFrames/inputs/logs). */
   truncated?: boolean;
   /** Inline light-data caps exceeded at report build (honest degradation). */

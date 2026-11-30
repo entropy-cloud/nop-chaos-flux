@@ -33,6 +33,19 @@ export function buildTraceView(payload: unknown): ViewerTrace | null {
       ...(frame.kind === 'failure-boundary' ? { kind: 'failure-boundary' as const } : frame.kind === 'screencast' ? { kind: 'screencast' as const } : {}),
     }))
     .filter((frame) => frame.file !== '');
+  // WT9: DOM snapshot dual refs stay artifacts-relative (never inlined); the
+  // runner cap (20) already bounds the list, so no extra projection cap here.
+  const domSnapshots = Array.isArray(record.domSnapshots)
+    ? (record.domSnapshots as unknown[])
+        .filter((entry): entry is Record<string, unknown> => entry !== null && typeof entry === 'object')
+        .map((snap) => ({
+          seq: typeof snap.seq === 'number' ? snap.seq : 0,
+          at: typeof snap.at === 'number' ? snap.at : 0,
+          html: typeof snap.html === 'string' ? snap.html : '',
+          ax: typeof snap.ax === 'string' ? snap.ax : '',
+        }))
+        .filter((snap) => snap.html !== '' && snap.ax !== '')
+    : [];
   const inlineTruncated = anchors.length > TRACE_INLINE_ANCHOR_CAP || checkpoints.length > TRACE_INLINE_CHECKPOINT_CAP || inputs.length > TRACE_INLINE_INPUT_CAP;
   return {
     origin: typeof clock.origin === 'number' ? clock.origin : typeof meta.startedAt === 'number' ? meta.startedAt : 0,
@@ -40,6 +53,9 @@ export function buildTraceView(payload: unknown): ViewerTrace | null {
     checkpoints: checkpoints.slice(0, TRACE_INLINE_CHECKPOINT_CAP),
     inputs: inputs.slice(0, TRACE_INLINE_INPUT_CAP),
     frames,
+    ...(domSnapshots.length > 0 ? { domSnapshots } : {}),
+    ...(record.domTruncated === true ? { domTruncated: true } : {}),
+    ...(typeof record.frameStrategy === 'string' ? { frameStrategy: record.frameStrategy as 'off' | 'mutation' | 'every-event' } : {}),
     ...(session.truncated === true ? { truncated: true } : {}),
     ...(inlineTruncated ? { inlineTruncated: true } : {}),
     ...(record.framesTruncated === true ? { framesTruncated: true } : {}),

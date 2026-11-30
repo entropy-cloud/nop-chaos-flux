@@ -1124,3 +1124,14 @@ type ReporterOutput = { stdout?: string; files?: Array<{ path: string; content: 
 - **flake-panel 整文件迁移**：26 处 `style={{}}` + 4 处硬编码 hex（`#2a2d31`/`#1d2023`→border/bg-muted token、`#ef4444`/`#22c55e`→destructive/primary）全清；保留动态 width inline（序列条百分比，与 viewer 同口径豁免）。
 - **过渡动画**：`flux-fade-in`/`flux-panel-transition` opt-in 类定义在 tokens.css，`@media (prefers-reduced-motion: no-preference)` 硬降级（真实浏览器 emulateMedia 判别 `flux-fade-in`→`none`）。
 - **判别落点**：组件/DOM 断言 `wt7-keyboard-theme.test.tsx`（键盘逐键 + 主题 DOM 机制 + skeleton + 过渡类）；token **值**判别走真实浏览器通道（happy-dom CSS 自定义属性解析不完整，不作 token 判据）：`_tmp/flux-wt7-smoke/rerun-smoke.sh`（绝对路径冷启动一键复跑）——①双管线构建判别（两 dist css 含 token 块 + prefers-reduced-motion）；②viewer 静态报告生成（gen-viewer-report.mjs，含 command tree/console/network artifacts + trend/flake history）；③console-server 真实 Chrome（WT5 smoke site/specs 复用跑 live tree）；④ui-assert.mjs：dark/light computed 值翻转、color-scheme 同步、`/`-Enter-Escape 键盘 DOM 判别、console 空/加载 testid、inline hex 审计清零、reduced-motion 降级、同脚本产出 `_tmp/wt7-shots/` 13 场景 dark+light 截屏包与 probes.json → `SMOKE_OVERALL PASS` 20/20。美学评分表模板落 WT8 冻结草案 `docs/research/2026-11-29-wt8-verdict-freeze-draft.md`（WT7 起草、WT8 冻结）；美学裁决人工门禁在 WT8 合闸。
+
+### 10.8 像素层回放增强（WT9，2026-11-30）
+
+开关式 DOM 快照回放 + 双档补帧（plan `docs/plans/2026-11-30-wt9-pixel-replay-enhancement-plan.md`）：
+
+- **开关面**（默认全关，零采集）：`--capture-dom-snapshots` + `--snapshot-density sampled|per-anchor` + `--frame-strategy off|mutation|every-event`（`RunnerOptions` 同名，console-server 直通 CLI）。采样密度默认首锚 + 每 5 锚 + 末锚强制。
+- **采集通道**：采样锚上调 `Page.captureSnapshot`（MHTML——`DOM.captureSnapshot` 在真实 Chrome 不存在，实测裁决）+ `Accessibility.getFullAXTree` 双产物（`<base>.dom-<seq>.mhtml` / `.ax-<seq>.json`），双索引入 `<base>.session.json`（`domSnapshots` + `domTruncated`/`domSkippedOversize` 如实链）；c 档 `dom.mutated` gateway 事件（driver `installFt` 臂 MutationObserver，150ms 去抖）→ runner 单一时钟基关联（screencast 帧到达 ≥ mutation-700ms 即不补帧；去抖 250ms / 最小间隔 1000ms）→ `Page.captureScreenshot` 补帧；b 档逐锚强制帧。
+- **caps**：快照 20 份/锚（单份 2MB 超限 skip 计数）、mutation 补帧 40 帧/512KB，truncated/missingArtifacts 沿 TR2 语义。
+- **体积实测**（8s 激变页、18 内核锚）：DOM 快照 1.7 KB、AXTree 21.1 KB 均值；10 事件 spec 采样档 ≈91 KB；c 档补帧 15.1 KB/帧（7 帧/8s）；b 档 15.4 KB/帧（10 事件 ≈154 KB）。
+- **viewer 回放页签**（`reporters/viewer/dom-replay.tsx`，spec-panels 挂线）：`sandbox="allow-same-origin"`（显式排除 allow-scripts）iframe；资源解析 = client-side MHTML 解档（boundary → text/html 分节 quoted-printable 解码 → srcdoc），外链资源按 Content-Location 绝对 URL，离线/file:// 如实降级；事后检视 = 父文档向快照文档注入 same-origin 监听（iframe 区域指针事件不冒泡父文档——合成 mousemove 高亮 overlay + `contentDocument.elementFromPoint` 点击选中）、scrollTop 切换恢复（load 时重放）、AXTree 面板 focused 标注（真实 headless 采集无 OS focus → focused 如实缺席，渲染路径由 fixture 验证）、Before/After 相邻锚双栏（PW 参考形态）、无快照如实降级。
+- **协议**：WT8 复测协议 rev.2 增补 flux-only 场景 s14/s15（开关判别），MANIFEST 重算；gate 阈值与可比性矩阵不变。

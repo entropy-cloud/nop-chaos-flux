@@ -127,6 +127,29 @@ export function notifyEvent(event: string, payload: unknown): void {
   }
 }
 
+let mutationArmed = false;
+let mutationTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * WT9 c-tier wire: arm a MutationObserver that debounce-notifies the runner
+ * (`dom.mutated`, 150ms) so the runner can correlate the mutation against
+ * screencast frames and supplement a frame only when the compositor stayed
+ * silent. Arming is opt-in — the runner sets `__FLUX_TEST_CAPTURE_MUTATIONS__`
+ * before installFt runs (frameStrategy !== 'off').
+ */
+export function armMutationNotify(): void {
+  if (mutationArmed || typeof document === 'undefined') return;
+  mutationArmed = true;
+  const observer = new MutationObserver(() => {
+    if (mutationTimer) return;
+    mutationTimer = setTimeout(() => {
+      mutationTimer = null;
+      notifyEvent('dom.mutated', { at: Date.now() });
+    }, 150);
+  });
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+}
+
 /** TR1 wire contract: kind→assertion, because→message, values String()-summarized. */
 export function toAssertResultPayload(check: AssertCheck): AssertResultPayload {
   const payload: AssertResultPayload = {
@@ -192,6 +215,8 @@ export function installFt(options: { gateway?: boolean; waitForKernelMs?: number
       result.gatewayConnected = connectGateway(window.__FLUX_TEST_GATEWAY_PORT__, targetId, result.controllerId ?? 'no-kernel', result.attached);
       if (result.gatewayConnected) {
         startLogEmit(getApi);
+        // WT9: opt-in DOM mutation notify (frameStrategy !== 'off')
+        if ((window as unknown as { __FLUX_TEST_CAPTURE_MUTATIONS__?: boolean }).__FLUX_TEST_CAPTURE_MUTATIONS__) armMutationNotify();
         // real-input bridge: Locator/keyboard/mouse prefer CDP trust events when
         // the gateway can relay them (CSS :hover and OS-level keys are
         // unreachable synthetically)

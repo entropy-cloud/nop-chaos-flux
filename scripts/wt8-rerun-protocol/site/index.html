@@ -5,9 +5,18 @@
 <script>
 // Shared fake kernel face (TR6 smoke shape) — both flux and Cypress drivers
 // run against this exact page so failure modes are identical across sides.
+// WT9 rev.2 additive face: kernel event stream so anchor-sampled captures have
+// anchors (S14/S15); the WT8 scenes are unaffected (they never read queryEvents).
+window.__wt9Events = [];
+let __wt9NextId = 1;
+setInterval(() => {
+  window.__wt9Events.push({ id: __wt9NextId, kind: 'action', summary: 'tr8 event ' + __wt9NextId });
+  __wt9NextId += 1;
+}, 600);
 window.__NOP_DEBUGGER_API__ = {
   controllerId: 'tr8-controller',
   sessionId: 'tr8-session-1',
+  queryEvents: () => (window.__wt9Events || []).map((e) => ({ id: e.id, kind: e.kind, summary: e.summary })),
   getSnapshot: () => ({ scopes: { root: { label: 'page' } } }),
   inspectByCid: (cid) => (cid === 1
     ? { cid, mounted: true, metaSummary: { visible: true }, propsSummary: { label: '0' } }

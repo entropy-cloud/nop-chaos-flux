@@ -27,6 +27,12 @@ export interface ConsoleServerOptions {
   screenshot?: ScreenshotMode;
   /** Per-spec screencast keyframes recording (default off). */
   video?: boolean;
+  /** WT9: DOM snapshot/AXTree anchor capture (default off). */
+  captureDomSnapshots?: boolean;
+  /** WT9 snapshot density tier (default sampled). */
+  snapshotDensity?: 'sampled' | 'per-anchor';
+  /** WT9 frame strategy: off (default) | mutation (c) | every-event (b). */
+  frameStrategy?: 'off' | 'mutation' | 'every-event';
   /** Artifact output dir override passed through to the runner. */
   artifactsDir?: string;
   /** Generated html-report directory served read-only at /__flux_test__/report (TR4). */
@@ -350,6 +356,9 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     video: options.video,
     artifactsDir: options.artifactsDir,
     runsDir: options.runsDir,
+    ...(options.captureDomSnapshots ? { captureDomSnapshots: true } : {}),
+    ...(options.snapshotDensity ? { snapshotDensity: options.snapshotDensity } : {}),
+    ...(options.frameStrategy ? { frameStrategy: options.frameStrategy } : {}),
     // TR6: the console serves its own run detail at the hash anchor, so replay
     // links are filled here; a CLI direct run (no console) stays absent.
     consoleBaseUrl: `http://127.0.0.1:${port}`,

@@ -3,6 +3,7 @@ import { Badge, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Scr
 import { cn } from '@nop-chaos/ui';
 import type { ViewerAssertion, ViewerCommand, ViewerNetworkEntry, ViewerSemantic, ViewerSpec, ViewerStatus } from './types.js';
 import { TracePanel, WhyEvidenceList } from './trace-viewer.js';
+import { DomReplayPanel } from './dom-replay.js';
 
 export const STATUS_BADGE_VARIANT: Record<ViewerStatus, 'default' | 'destructive' | 'secondary' | 'outline'> = {
   passed: 'default',
@@ -417,6 +418,7 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
           <TabsTrigger value="screenshot">截图</TabsTrigger>
           <TabsTrigger value="commands">命令树</TabsTrigger>
           <TabsTrigger value="trace">Trace</TabsTrigger>
+          <TabsTrigger value="dom">DOM</TabsTrigger>
         </TabsList>
         <TabsContent value="error"><ErrorDetail spec={spec} /></TabsContent>
         <TabsContent value="assertions"><AssertionsPanel spec={spec} /></TabsContent>
@@ -433,6 +435,7 @@ export function SpecDetail({ spec }: { spec: ViewerSpec }) {
           ))}
         </TabsContent>
         <TabsContent value="trace"><TracePanel spec={spec} /></TabsContent>
+        <TabsContent value="dom"><DomReplayPanel spec={spec} /></TabsContent>
       </Tabs>
     </div>
   );

@@ -25,6 +25,9 @@ export interface CliArgs {
   screenshot: ScreenshotMode;
   artifactsDir?: string;
   video?: boolean;
+  captureDomSnapshots?: boolean;
+  snapshotDensity?: 'sampled' | 'per-anchor';
+  frameStrategy?: 'off' | 'mutation' | 'every-event';
   runsDir?: string;
   branch?: string;
   historyRetentionMax?: number;
@@ -116,6 +119,25 @@ export function parseArgs(argv: string[]): CliArgs {
     else if (arg === '--no-screenshot') args.screenshot = 'off';
     else if (arg === '--artifacts-dir') args.artifactsDir = argv[++i];
     else if (arg === '--video') args.video = true;
+    else if (arg === '--capture-dom-snapshots') args.captureDomSnapshots = true;
+    else if (arg === '--snapshot-density') {
+      const value = argv[++i];
+      if (value !== 'sampled' && value !== 'per-anchor') {
+        console.error('flux-test: --snapshot-density requires sampled|per-anchor');
+        args.malformed = true;
+      } else {
+        args.snapshotDensity = value;
+      }
+    }
+    else if (arg === '--frame-strategy') {
+      const value = argv[++i];
+      if (value !== 'off' && value !== 'mutation' && value !== 'every-event') {
+        console.error('flux-test: --frame-strategy requires off|mutation|every-event');
+        args.malformed = true;
+      } else {
+        args.frameStrategy = value;
+      }
+    }
     else if (arg === '--expected-fail') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) {
@@ -156,6 +178,9 @@ export function sharedRunOptions(args: CliArgs) {
     screenshot: args.screenshot,
     video: args.video,
     artifactsDir: args.artifactsDir,
+    ...(args.captureDomSnapshots ? { captureDomSnapshots: true } : {}),
+    ...(args.snapshotDensity ? { snapshotDensity: args.snapshotDensity } : {}),
+    ...(args.frameStrategy ? { frameStrategy: args.frameStrategy } : {}),
   };
 }
 

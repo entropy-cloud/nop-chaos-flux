@@ -217,7 +217,7 @@ export function buildViewerReport(
     const artifacts = summary.results[i]!.artifacts;
     if (!artifacts) continue;
     const spec = specs[i]!;
-    for (const file of [artifacts.screenshot, artifacts.console, artifacts.network, artifacts.video, artifacts.session, ...(artifacts.frames ?? [])]) {
+    for (const file of [artifacts.screenshot, artifacts.console, artifacts.network, artifacts.video, artifacts.session, ...(artifacts.frames ?? []), ...(artifacts.domSnapshots ?? []), ...(artifacts.axTrees ?? []), ...(artifacts.mutationFrames ?? []), ...(artifacts.forcedFrames ?? [])]) {
       if (file && !existsSync(path.join(summary.runsDir ?? '', file))) spec.missingArtifacts.push(file);
     }
   }
@@ -305,7 +305,7 @@ export function createHtmlReporter(options: HtmlReporterOptions): FluxTestReport
       // stay listed in missingArtifacts and are not fabricated on disk.
       const copied: Array<{ name: string; bytes: Uint8Array }> = [];
       for (const result of summary.results) {
-        for (const file of [result.artifacts?.screenshot, result.artifacts?.console, result.artifacts?.network, result.artifacts?.video, result.artifacts?.session, ...(result.artifacts?.frames ?? [])]) {
+        for (const file of [result.artifacts?.screenshot, result.artifacts?.console, result.artifacts?.network, result.artifacts?.video, result.artifacts?.session, ...(result.artifacts?.frames ?? []), ...(result.artifacts?.domSnapshots ?? []), ...(result.artifacts?.axTrees ?? []), ...(result.artifacts?.mutationFrames ?? []), ...(result.artifacts?.forcedFrames ?? [])]) {
           if (!file || !summary.runsDir) continue;
           const source = path.join(summary.runsDir, file);
           if (!existsSync(source)) continue;
