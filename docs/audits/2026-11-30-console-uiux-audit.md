@@ -291,3 +291,9 @@
 - **抽验测试**：flux-test-server **288/288**、ui **374/374** 本机复跑通过。
 
 **复核结论：closed**（P1/P2/P3 全部核销，遗留裁决合理、400px 裁切登记如实；美学条目 P-4 盲评不在本次范围）。
+
+---
+
+## 后续追修索引（2026-12-01 滚动条设计全面修正）
+
+需求方第三轮实机复看指出滚动条自身设计问题（诊断页三滚动条 + 历史列表 200 条 21px thumb 不可拖、sticky 组头遮挡 thumb、`bg-border` 过重常驻、原生滚动条风格割裂），已在独立台账 [`docs/audits/2026-12-01-scrollbar-design-fix.md`](./2026-12-01-scrollbar-design-fix.md) 完成 Console + Report Viewer 全量 17 滚动面排查与修复（`ScrollArea` 组件契约升级 + 诊断页历史分页 20/页 + `tokens.css` 原生滚动条对齐，CDP 双主题 72/72 断言通过）。
