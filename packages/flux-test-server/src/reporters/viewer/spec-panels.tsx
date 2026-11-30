@@ -88,7 +88,14 @@ function ErrorDetail({ spec }: { spec: ViewerSpec }) {
       ? rawStack.slice(rawStack.indexOf('\n') + 1)
       : rawStack;
   const frame = spec.codeFrame;
-  const errorFacts = extractErrorFacts(message);
+  // Facts come from the failing assertion RECORD (expected/actual are captured
+  // fields, scene-07 proven) — never from regexing the prose, which silently
+  // missed every message that does not contain a literal `expected:` token.
+  const failedAssertion = spec.tests.flatMap((test) => test.assertions ?? []).find((entry) => !entry.passed);
+  const errorFacts: Array<{ label: string; value: string; tone?: string }> = [];
+  if (failedAssertion?.expected !== undefined) errorFacts.push({ label: 'Expected', value: failedAssertion.expected, tone: 'text-pass' });
+  if (failedAssertion?.actual !== undefined) errorFacts.push({ label: 'Received', value: failedAssertion.actual, tone: 'text-fail' });
+  if (errorFacts.length === 0) errorFacts.push(...extractErrorFacts(message));
   return (
     <div className="space-y-3" data-testid="error-detail">
       <div className="flex items-center gap-2">
@@ -124,13 +131,13 @@ function ErrorDetail({ spec }: { spec: ViewerSpec }) {
       </div>
       {stack ? <pre className="whitespace-pre-wrap rounded-lg border bg-muted/40 p-3 flux-type-code" data-testid="error-stack">{stack}</pre> : null}
       {frame ? (
-        <pre className="whitespace-pre rounded-lg border bg-muted/40 p-3 flux-type-code m-0" data-testid="code-frame">
+        <pre className="m-0 whitespace-pre rounded border border-border-subtle bg-muted/30 p-3 flux-type-code text-xs" data-testid="code-frame">
           {frame.source.split('\n').map((line, index) => {
             const lineNo = frame.startLine + index;
             const current = lineNo === frame.errorLine;
             return (
-              <div key={lineNo} data-testid="code-frame-line" data-current={current ? 'true' : undefined} className={cn('flex gap-2 rounded px-1', current ? 'bg-timeout/15 font-semibold' : undefined)}>
-                <span className={cn('w-8 shrink-0 text-right select-none', current ? 'text-timeout' : 'text-muted-foreground opacity-60')}>{current ? '>' : ' '} {lineNo}</span>
+              <div key={lineNo} data-testid="code-frame-line" data-current={current ? 'true' : undefined} className={cn('flex gap-2 px-1', current ? 'bg-timeout/15' : undefined)}>
+                <span className={cn('w-8 shrink-0 text-right select-none opacity-60', current ? 'font-semibold text-timeout' : 'text-muted-foreground')}>{current ? '>' : ' '} {lineNo}</span>
                 <span className="flex-1">{line}</span>
               </div>
             );
@@ -206,31 +213,78 @@ export function ConsolePanel({ spec }: { spec: ViewerSpec }) {
       rows.push({ entry, repeat: 1, dimmed: false, lastOfRun: true });
     }
   }
+  const [levelFilter, setLevelFilter] = useState<'all' | 'log' | 'error'>('all');
+  const [expandedRepeats, setExpandedRepeats] = useState<Set<string>>(new Set());
+  const firstAt = spec.console[0]?.at ?? 0;
+  const levelCounts = spec.console.reduce<Record<string, number>>((acc, entry) => {
+    acc[entry.type] = (acc[entry.type] ?? 0) + 1;
+    return acc;
+  }, {});
+  const visibleRows = rows.filter(({ entry }) => levelFilter === 'all' || entry.type === levelFilter || (levelFilter === 'log' && entry.type !== 'error'));
+  const toggleRepeat = (key: string): void => {
+    setExpandedRepeats((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
   return (
     <div data-testid="console-panel">
       {spec.consoleTruncated ? <Badge variant="outline" className="mb-2">条目已截断（超出内联上限）</Badge> : null}
       {spec.console.length === 0 ? (
         <p className="text-xs text-muted-foreground">无 console 记录</p>
       ) : (
-        <ScrollArea className="max-h-72 rounded-lg border">
-          <div className="space-y-0.5 p-2 font-mono flux-type-code">
-            {rows.map(({ entry, repeat, dimmed, lastOfRun }) => (
-              <div
-                key={`${entry.at}-${entry.text}`}
-                className={cn('flex items-center gap-2 pl-3', dimmed && 'flux-call-dim', entry.type === 'error' && 'text-fail')}
-                data-testid={dimmed ? 'call-log-dim' : entry.type === 'error' ? 'call-log-error' : 'call-log-line'}
+        <>
+          <div className="mb-2 flex items-center gap-1.5" data-testid="console-filter">
+            {(['all', 'log', 'error'] as const).map((level) => (
+              <Button
+                key={level}
+                size="sm"
+                variant={levelFilter === level ? 'default' : 'outline'}
+                className="h-6 px-2 text-xs"
+                data-testid={`console-filter-${level}`}
+                onClick={() => setLevelFilter(level)}
               >
-                <span className="opacity-60">[{entry.type}]</span>
-                <span className="whitespace-pre-wrap">{entry.text}</span>
-                {repeat > 1 && lastOfRun ? (
-                  <Badge variant="outline" className="h-4 px-1.5 text-[10px]" data-testid="call-log-repeat-count">
-                    {repeat} ×
-                  </Badge>
-                ) : null}
-              </div>
+                {level}
+                {level !== 'all' && levelCounts[level] ? <span className="ml-1 opacity-70">{levelCounts[level]}</span> : null}
+              </Button>
             ))}
           </div>
-        </ScrollArea>
+          <ScrollArea className="max-h-80 rounded-lg border">
+            <div className="space-y-0.5 p-2 font-mono flux-type-code">
+              {visibleRows.map(({ entry, repeat, dimmed, lastOfRun }) => {
+                const expandKey = `${entry.at}-${entry.text}`;
+                const expanded = expandedRepeats.has(expandKey);
+                return (
+                  <div
+                    key={expandKey}
+                    className={cn('relative flex items-start gap-2 py-0.5 pl-4', dimmed && !expanded && 'flux-call-dim', entry.type === 'error' && 'text-fail')}
+                    data-testid={dimmed ? 'call-log-dim' : entry.type === 'error' ? 'call-log-error' : 'call-log-line'}
+                  >
+                    <span aria-hidden className={cn('absolute left-0 top-0 bottom-0 w-1 rounded', entry.type === 'error' ? 'bg-destructive/70' : 'bg-primary/30')} />
+                    <span className="w-14 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground" data-testid="call-log-at">
+                      +{entry.at - firstAt}ms
+                    </span>
+                    <span className="w-12 shrink-0 opacity-60">[{entry.type}]</span>
+                    <span className="min-w-0 flex-1 whitespace-pre-wrap">{entry.text}</span>
+                    {repeat > 1 && lastOfRun ? (
+                      expanded ? (
+                        <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px]" data-testid="call-log-repeat-expand" onClick={() => toggleRepeat(expandKey)}>
+                          收起
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" className="h-5 px-1.5 text-[10px]" data-testid="call-log-repeat-count" onClick={() => toggleRepeat(expandKey)}>
+                          {repeat} ×
+                        </Button>
+                      )
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        </>
       )}
     </div>
   );
@@ -432,14 +486,15 @@ function specHeadline(spec: ViewerSpec): string {
 export function SpecDetail({ spec }: { spec: ViewerSpec }) {
   return (
     <div className="rounded-lg border bg-card p-4 space-y-3 flux-fade-in" data-testid="spec-detail">
-      <div className="flex items-center gap-2 flex-wrap">
+      {/* Reference anatomy: statement first, on its OWN line at real title size —
+          an inline 15px span inside a badge row reads as badge-sized. */}
+      <div className="flex items-center gap-2">
         <Badge variant={STATUS_BADGE_VARIANT[spec.status]} className="flux-status-badge" data-status={spec.status} data-testid="spec-status-badge">
           {statusLabel(spec.status)}
         </Badge>
-        {/* Reference anatomy: the ordinary-language failure statement is the
-            loudest text; the spec path demotes to a breadcrumb. Before this the
-            path was the largest string and the reader fixated on context first. */}
-        <span className="flux-detail-headline" data-testid="detail-headline">{specHeadline(spec)}</span>
+        <span className="flux-detail-headline block" data-testid="detail-headline">{specHeadline(spec)}</span>
+      </div>
+      <div className="flex items-center gap-2 flex-wrap text-xs">
         <span className="flux-type-meta font-mono text-muted-foreground" data-testid="detail-breadcrumb">{spec.spec}</span>
         <span className="flux-type-meta text-muted-foreground">{spec.durationMs}ms</span>
         {spec.tags.map((tag) => (
