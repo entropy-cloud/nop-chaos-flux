@@ -1,6 +1,6 @@
 # flux CLI 性能全面提升路线图（flux-test-server v2 · 对 Playwright/Cypress 双基线全面超越）
 
-> 最后更新：2026-12-01 · 来源：B1 实测结论（`docs/research/2026-12-01-b1-speed-benchmark-flux-test-server-vs-playwright.md`）+ 用户需求（性能全面超越 Playwright 与 Cypress；并发/复用最大化；参数可控串行，缺省并发；探索单窗口多实例——flux 引擎全自制的红利）
+> 最后更新：2026-12-01（共识审查轮次见文末 §共识审查记录）· 按此法产出：按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出 · 来源：B1 实测结论（`docs/research/2026-12-01-b1-speed-benchmark-flux-test-server-vs-playwright.md`）+ 用户需求（性能全面超越 Playwright 与 Cypress；并发/复用最大化；参数可控串行，缺省并发；探索单窗口多实例——flux 引擎全自制的红利）
 > 性质：**Horizon-goal 路线图**（lesson 19 适用：目标词「全面超越」不得被 AI 侧降维为代理指标；裁剪需人签；详见横切关注点 8）
 > 执行地：**独立 worktree**（从 master 新建，如 `_wt/flux-cli-perf`；在飞 WIP 与本路线图文件零交叉，worktree 内独立提交，收官后按 branch-merge 流程合入）
 
@@ -106,3 +106,9 @@ graph LR
 7. **B1 harness 为唯一裁判**：所有对比用 P0.1 固化的同一 harness 跑，禁止临时口径。
 8. **Horizon-goal 三硬规（lesson 19）**：① 范围裁剪（如 P5 不可行放弃、某优化手段出清单）需**人工签字**记录在案；② 起草期做一次早期人验（真实渲染/运行对照，非仅代码推断）；③ 每轮交付自查「是否把全面超越降维成了代理指标」，任何降维需人工确认。
 9. **test strategy tier**：runner 行为变更（P1/P3/P4）为 must-automate（隔离性/等价性判别测试先红后绿）；性能项以 harness 数字为证。
+
+## 共识审查记录
+
+| 轮次                | 审查者 | verdict | 修正摘要 |
+| ------------------- | ------ | ------- | -------- |
+| （待 Round 1 登记） |        |         |          |

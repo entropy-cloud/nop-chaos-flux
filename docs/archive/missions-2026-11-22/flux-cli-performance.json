@@ -1,0 +1,32 @@
+{
+  "name": "flux-cli-performance",
+  "description": "flux-test-server v2 性能全面提升：缺省并发 + boot 复用 + 断言快路径 + 单窗口多实例（in-page 多实例先证后做），对 Playwright 与 Cypress 双基线实证全面超越。范围排除：功能性缺口（网络拦截/录制/报告管理）另行立项。授权：AI autonomy=implement；批量断言协议触及 flux-core/flux-runtime 快照求值面为 plan-first（roadmap+D 文档即 plan）；ui/src/index.ts 导出面变更需 plan 内理由；结构性重构执行前人工确认。无 Loop Rule 自动派生——R.0 递归展开器的 R.n 追加由 roadmap 横切 8 预授权（附触发证据回写），主体修订仍触发共识审查。",
+  "roadmapPath": "docs/backlog/flux-cli-performance-roadmap.md",
+  "plansDir": "docs/plans",
+  "planGuide": "docs/guides/plan-authoring-and-execution.md",
+  "auditsDir": "docs/audits",
+  "contextDir": "docs/context",
+  "moduleDir": ".",
+  "commands": {
+    "test": "pnpm test",
+    "build": "pnpm build",
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "check": "pnpm check",
+    "b1-harness": "P0.1 固化后的单命令三方对照脚本（路径在 P0.1 定稿并回填此处）"
+  },
+  "prompts": {
+    "authoring": "docs/skills/roadmap-and-mission-authoring-with-consensus-review.md",
+    "b1Benchmark": "docs/research/2026-12-01-b1-speed-benchmark-flux-test-server-vs-playwright.md",
+    "testBackendDesign": "docs/research/2026-11-17-flux-test-backend-design.md",
+    "cypressAssessment": "docs/research/2026-11-28-flux-debugger-cypress-absorption-assessment.md"
+  },
+  "commitFormat": "perf(flux-cli): <description>",
+  "model": "default",
+  "variant": "linear",
+  "status": "active",
+  "startDate": "2026-12-01",
+  "owner": "unassigned",
+  "exitCriteria": "MV 终局门禁：双基线（Playwright 样本 + Cypress 真实引擎）全量 249 wall + 逐场景 median/p95 双口径 ≥1x 且样本无一项 <0.9x；独立 closure audit pass；lesson/基线登记完成；worktree 合并回 master",
+  "targetDate": "unassigned"
+}
