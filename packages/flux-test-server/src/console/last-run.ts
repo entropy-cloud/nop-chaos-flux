@@ -19,6 +19,7 @@ export interface RunListEntryLike {
 export interface RunDetailSpecLike {
   spec: string;
   status: string;
+  durationMs?: number;
   error?: { message?: string; stack?: string };
   tests?: RunRecordTestLike[];
 }
@@ -36,6 +37,8 @@ export interface LastRunSummary {
   durationMs?: number;
 }
 
+export type SpecStatusFilter = 'all' | 'passed' | 'failed' | 'timeout';
+
 const STATUSES: ReadonlySet<string> = new Set(['passed', 'failed', 'timeout', 'expected-failure']);
 
 /** Fold run details (newest run first) into `spec → newest verdict`. */
@@ -46,20 +49,38 @@ export function foldLastRuns(detailsNewestFirst: Array<{ runId: string; results:
     for (const result of detail.results) {
       if (!wanted.has(result.spec) || out.has(result.spec)) continue;
       if (!STATUSES.has(result.status)) continue;
-      out.set(result.spec, { status: result.status as LastRunStatus, runId: detail.runId });
+      const durationMs = typeof result.durationMs === 'number' && result.durationMs >= 0 ? result.durationMs : undefined;
+      out.set(result.spec, { status: result.status as LastRunStatus, runId: detail.runId, ...(durationMs !== undefined ? { durationMs } : {}) });
     }
   }
   return out;
 }
 
 /** Fold a live run's results (just finished in this page) over the cached map. */
-export function applyRunResults(cache: Map<string, LastRunSummary>, runId: string | undefined, results: Array<{ spec: string; status: string }>): Map<string, LastRunSummary> {
+export function applyRunResults(cache: Map<string, LastRunSummary>, runId: string | undefined, results: Array<{ spec: string; status: string; durationMs?: number }>): Map<string, LastRunSummary> {
   const next = new Map(cache);
   for (const result of results) {
     if (!STATUSES.has(result.status)) continue;
-    next.set(result.spec, { status: result.status as LastRunStatus, runId: runId ?? 'live' });
+    const durationMs = typeof result.durationMs === 'number' && result.durationMs >= 0 ? result.durationMs : undefined;
+    next.set(result.spec, { status: result.status as LastRunStatus, runId: runId ?? 'live', ...(durationMs !== undefined ? { durationMs } : {}) });
   }
   return next;
+}
+
+/** WT13-F: does a spec's last-run verdict match the active status chip? */
+export function matchesStatusFilter(summary: LastRunSummary | undefined, filter: SpecStatusFilter): boolean {
+  if (filter === 'all') return true;
+  if (!summary) return false;
+  // xfail counts as a pass for filtering — it never shows in the results list
+  if (summary.status === 'expected-failure') return filter === 'passed';
+  return summary.status === filter;
+}
+
+/** Last-run duration read: ≥1s → `1.2s`, <1s → `850ms`, no data → `—`. */
+export function formatDuration(durationMs: number | undefined): string {
+  if (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < 0) return '—';
+  if (durationMs < 1000) return `${Math.round(durationMs)}ms`;
+  return `${(durationMs / 1000).toFixed(1)}s`;
 }
 
 /**

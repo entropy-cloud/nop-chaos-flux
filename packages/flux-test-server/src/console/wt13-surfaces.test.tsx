@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createStepTree, insertEntries } from './step-tree.js';
 import { RunTimeline, timelineSegments } from './run-timeline.js';
 import { RunErrorCodeFrame, RunErrorDetail } from './run-result.js';
-import { applyRunResults, foldLastRuns, lastRunBadge, loadLastRuns } from './last-run.js';
+import { applyRunResults, foldLastRuns, formatDuration, lastRunBadge, loadLastRuns, matchesStatusFilter } from './last-run.js';
 import { frameFromWindow, frameSourceUrl, parseStackFrame, resolveSpecStack, sourceUrlLabel, stackFrameCandidates } from './stack-frame.js';
 import { CodeFrame } from '../reporters/viewer/code-frame.js';
 
@@ -205,6 +205,51 @@ describe('WT13 P3 last-run cache', () => {
   it('survives an empty history and an unreadable list', async () => {
     expect((await loadLastRuns(['a'], async () => ({ ok: true, json: async () => ({ runs: [] }) }))).size).toBe(0);
     expect((await loadLastRuns(['a'], async () => ({ ok: false, json: async () => ({}) }))).size).toBe(0);
+  });
+
+  it('carries the last-run duration through both cache fills (WT13-F duration column)', () => {
+    const folded = foldLastRuns(
+      [{ runId: 'r1', results: [{ spec: 'a.flux-spec.ts', status: 'passed', durationMs: 1234 }, { spec: 'b.flux-spec.ts', status: 'failed' }] }],
+      ['a.flux-spec.ts', 'b.flux-spec.ts'],
+    );
+    expect(folded.get('a.flux-spec.ts')!.durationMs).toBe(1234);
+    expect(folded.get('b.flux-spec.ts')!.durationMs).toBeUndefined();
+    const live = applyRunResults(folded, 'r2', [{ spec: 'b.flux-spec.ts', status: 'passed', durationMs: 850 }]);
+    expect(live.get('b.flux-spec.ts')!.durationMs).toBe(850);
+    // a negative/garbage duration degrades to absent, not propagated
+    const bad = applyRunResults(folded, 'r3', [{ spec: 'a.flux-spec.ts', status: 'passed', durationMs: -5 }]);
+    expect(bad.get('a.flux-spec.ts')!.durationMs).toBeUndefined();
+  });
+
+  it('formats durations in wall-clock tiers (s / ms / —)', () => {
+    expect(formatDuration(undefined)).toBe('—');
+    expect(formatDuration(0)).toBe('0ms');
+    expect(formatDuration(850)).toBe('850ms');
+    expect(formatDuration(1000)).toBe('1.0s');
+    expect(formatDuration(1234)).toBe('1.2s');
+    expect(formatDuration(-5)).toBe('—');
+    expect(formatDuration(Number.NaN)).toBe('—');
+  });
+});
+
+describe('WT13-F launchpad status filter', () => {
+  const summary = (status: string) => ({ status, runId: 'r' }) as Parameters<typeof matchesStatusFilter>[0];
+
+  it('all passes every spec including ones with no history', () => {
+    expect(matchesStatusFilter(undefined, 'all')).toBe(true);
+    expect(matchesStatusFilter(summary('failed'), 'all')).toBe(true);
+  });
+
+  it('matches chips by verdict; specs without history never match a concrete chip', () => {
+    expect(matchesStatusFilter(summary('passed'), 'passed')).toBe(true);
+    expect(matchesStatusFilter(summary('expected-failure'), 'passed')).toBe(true);
+    expect(matchesStatusFilter(summary('failed'), 'passed')).toBe(false);
+    expect(matchesStatusFilter(summary('failed'), 'failed')).toBe(true);
+    expect(matchesStatusFilter(summary('timeout'), 'timeout')).toBe(true);
+    expect(matchesStatusFilter(summary('timeout'), 'failed')).toBe(false);
+    expect(matchesStatusFilter(undefined, 'passed')).toBe(false);
+    expect(matchesStatusFilter(undefined, 'failed')).toBe(false);
+    expect(matchesStatusFilter(undefined, 'timeout')).toBe(false);
   });
 });
 

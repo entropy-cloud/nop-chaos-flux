@@ -8,7 +8,7 @@ import { parseRunHash } from '../spec-replay.js';
 import { attachAssertion, createStepTree, insertEntries, StepTreeView, type StepTree } from './step-tree.js';
 import { ProbePanel } from './probe-panel.js';
 import { RunTimeline } from './run-timeline.js';
-import { applyRunResults, lastRunBadge, loadLastRuns, type LastRunDetail, type LastRunSummary, type RunDetailSpecLike } from './last-run.js';
+import { applyRunResults, formatDuration, lastRunBadge, loadLastRuns, matchesStatusFilter, type LastRunDetail, type LastRunSummary, type RunDetailSpecLike, type SpecStatusFilter } from './last-run.js';
 import { resolveSpecStack, type RunRecordTestLike } from './stack-frame.js';
 import type { CommandLogEntry } from '../command-tree.js';
 
@@ -41,6 +41,8 @@ export function ConsoleApp(): React.ReactElement {
   const [specQuery, setSpecQuery] = useState('');
   const [specGrouped, setSpecGrouped] = useState(false);
   const [specDensity, setSpecDensity] = useState<'comfortable' | 'compact'>('comfortable');
+  // WT13-F: status filter over the last-run cache (all/passed/failed/timeout).
+  const [specStatus, setSpecStatus] = useState<SpecStatusFilter>('all');
   const [runningSpec, setRunningSpec] = useState<string | null>(null);
   // WT13 P3: newest verdict per spec, seeded once from run history and
   // updated in place when a run finishes in this page.
@@ -224,12 +226,14 @@ export function ConsoleApp(): React.ReactElement {
     setRunAllProgress(null);
   };
 
-  // WT13 launchpad derivation: filter by query, then optionally group by the
-  // spec's leading directory segment. Pure render-time derivation (no effect
-  // mirror) — the list is small (hundreds) and the filter is a substring test.
-  const visibleSpecs = specQuery.trim()
-    ? specs.filter(({ spec }) => spec.toLowerCase().includes(specQuery.trim().toLowerCase()))
-    : specs;
+  // WT13 launchpad derivation: filter by query + status chip, then optionally
+  // group by the spec's leading directory segment. Pure render-time derivation
+  // (no effect mirror) — the list is small (hundreds) and the filter is a
+  // substring test.
+  const visibleSpecs = specs.filter(({ spec }) => {
+    if (specQuery.trim() && !spec.toLowerCase().includes(specQuery.trim().toLowerCase())) return false;
+    return matchesStatusFilter(lastRuns.get(spec), specStatus);
+  });
   const specGroups = ((): Array<{ prefix: string; items: SpecEntry[] }> => {
     if (!specGrouped) return [{ prefix: '', items: visibleSpecs }];
     const byPrefix = new Map<string, SpecEntry[]>();
@@ -290,7 +294,7 @@ export function ConsoleApp(): React.ReactElement {
         <h1 className="m-0 text-base font-semibold">Flux Test Console</h1>
         <div className="text-xs text-muted-foreground" data-testid="specs-count">
           Launchpad · {visibleSpecs.length}
-          {specQuery ? ` / ${specs.length}` : ''} specs
+          {specQuery || specStatus !== 'all' ? ` / ${specs.length}` : ''} specs
         </div>
         <div className="relative">
           <Input
@@ -302,6 +306,29 @@ export function ConsoleApp(): React.ReactElement {
             onChange={(event) => setSpecQuery(event.target.value)}
           />
           <SearchIcon className="flux-icon pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        </div>
+        <div className="flex flex-wrap items-center gap-1" data-testid="spec-status-filter" role="group" aria-label="按上次结果状态过滤">
+          {(
+            [
+              ['all', '全部'],
+              ['passed', 'passed'],
+              ['failed', 'failed'],
+              ['timeout', 'timeout'],
+            ] as Array<[SpecStatusFilter, string]>
+          ).map(([value, label]) => (
+            <Button
+              key={value}
+              size="sm"
+              className="flux-chip"
+              data-tier={specStatus === value ? 'active' : 'inactive'}
+              variant={specStatus === value ? 'default' : 'ghost'}
+              data-testid={`spec-status-${value}`}
+              aria-pressed={specStatus === value}
+              onClick={() => setSpecStatus(value)}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
         <div className="flex flex-wrap items-center gap-1">
           <Button
@@ -350,7 +377,7 @@ export function ConsoleApp(): React.ReactElement {
           {specs.length === 0 ? (
             <div className="text-xs text-muted-foreground" data-testid="console-specs-empty">空态：当前目录无 spec</div>
           ) : visibleSpecs.length === 0 ? (
-            <div className="text-xs text-muted-foreground" data-testid="spec-no-match">无匹配 spec（当前搜索条件下没有用例）</div>
+            <div className="text-xs text-muted-foreground" data-testid="spec-no-match">无匹配 spec（当前搜索/状态条件下没有用例）</div>
           ) : (
             <div className="pr-3">
               {specGroups.map((group) => (
@@ -382,6 +409,13 @@ export function ConsoleApp(): React.ReactElement {
                           >
                             {badge.label}
                           </Badge>
+                        </span>
+                        <span
+                          className="shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground"
+                          data-testid="spec-duration"
+                          title="上次运行时长"
+                        >
+                          {formatDuration(lastRuns.get(spec)?.durationMs)}
                         </span>
                         <Button size="sm" className="shrink-0" disabled={runningSpec !== null} onClick={() => void runSpec(spec)}>
                           {runningSpec === spec ? <><Spinner className="size-3" aria-label="运行中" /> Running</> : <><PlayIcon className="flux-icon" /> Run</>}
@@ -427,11 +461,21 @@ export function ConsoleApp(): React.ReactElement {
           <Button size="sm" className="flux-chip" data-tier={tab === 'diagnostics' ? 'active' : 'inactive'} variant={tab === 'diagnostics' ? 'default' : 'ghost'} onClick={() => setTab('diagnostics')}>诊断</Button>
         </div>
         {tab === 'diagnostics' ? <DiagnosticsPage initialRunId={diagnosticRunId} /> : null}
+        {/* WT13-F: while a run is in flight the timeline is pinned directly
+            under the runner toolbar so live step progress is visible without
+            scrolling; once the run finishes it falls back into the results
+            section (collapsed by the timeline's own finished state). */}
+        {tab === 'runner' && runningSpec ? (
+          <div className="shrink-0 pr-3" data-testid="run-timeline-pinned">
+            <RunTimeline tree={tree} running />
+          </div>
+        ) : null}
         <ScrollArea className={tab === 'runner' ? 'min-h-0 flex-1' : 'hidden'} data-testid="runner-main-scroll">
           <div className="flex flex-col gap-3 pr-3">
-            {tab === 'runner' ? <RunTimeline tree={tree} running={runningSpec !== null} /> : null}
-            <section className="shrink-0">
-              <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">结果</h2>
+            {tab === 'runner' ? (
+              <section className="shrink-0">
+                {!runningSpec ? <RunTimeline tree={tree} running={false} /> : null}
+                <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">结果</h2>
               {results.length === 0 ? (
                 <div className="text-xs text-muted-foreground" data-testid="console-results-empty">尚无结果</div>
               ) : (
@@ -483,6 +527,7 @@ export function ConsoleApp(): React.ReactElement {
                 ))
               )}
             </section>
+            ) : null}
             <section className="flex-1">
               <h2 className="mb-1.5 mt-0 text-[13px] font-semibold">
                 命令日志 {dropped > 0 ? <span className="opacity-60">（丢弃 {dropped} 条）</span> : null}
