@@ -1,114 +1,117 @@
 # flux CLI 性能全面提升路线图（flux-test-server v2 · 对 Playwright/Cypress 双基线全面超越）
 
-> 最后更新：2026-12-01（共识审查轮次见文末 §共识审查记录）· 按此法产出：按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出 · 来源：B1 实测结论（`docs/research/2026-12-01-b1-speed-benchmark-flux-test-server-vs-playwright.md`）+ 用户需求（性能全面超越 Playwright 与 Cypress；并发/复用最大化；参数可控串行，缺省并发；探索单窗口多实例——flux 引擎全自制的红利）
-> 性质：**Horizon-goal 路线图**（lesson 19 适用：目标词「全面超越」不得被 AI 侧降维为代理指标；裁剪需人签；详见横切关注点 8）
-> 执行地：**独立 worktree**（从 master 新建，如 `_wt/flux-cli-perf`；在飞 WIP 与本路线图文件零交叉，worktree 内独立提交，收官后按 branch-merge 流程合入）
+> 最后更新：2026-12-01 · 按此法产出：按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 产出（共识审查轮次见文末 §共识审查记录） · 来源：B1 实测（`docs/research/2026-12-01-b1-speed-benchmark-flux-test-server-vs-playwright.md`）+ 用户需求（性能全面超越 Playwright 与 Cypress；并发/复用最大化；参数可控串行，缺省并发；探索单窗口多实例——flux 引擎全自制的红利）
+> 性质：**Horizon-goal 路线图**（lesson 19 三硬规适用且已落操作锚点，见横切关注点 9）
+> 执行地：**独立 worktree**，路径为主仓**平级外部目录**（如 `../nop-chaos-flux-perf-wt`，不在仓内、不违反 nop-git SKILL）；由 P0.1 从主仓创建；主仓在飞 WIP 不入 worktree
 
 ## 目的
 
-按 `docs/backlog/00-roadmap-authoring-guide.md` 编排。把 flux-test-server CLI 从「逐 spec 独立 boot + 串行执行」的最小后端，提升为**缺省并发、boot 复用、断言快路径、可单窗口多实例**的 v2 执行器，并对 Playwright（迁移回退基线）与 Cypress（对标本体）建立**实证型全面超越门禁**。超越的判定以 B1 式同场景实测为准，不以文档声称为准。
+按 `docs/backlog/00-roadmap-authoring-guide.md` 编排。把 flux-test-server CLI 从当前形态提升为**缺省并发、断言快路径、浏览器复用/多实例**的 v2 执行器，并对 Playwright（迁移回退基线）与 Cypress（对标本体）建立**实证型全面超越门禁**。超越判定以固化 harness 的实测数字为准，不以文档声称为准。
 
 ## Phase Status
 
 > 唯一动态状态区。`todo → planned`（draft review 过）`→ done`（closure audit 过）。
 
-| Work Item | 名称                                                                                                                                            | Status |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| P0.1      | worktree 搭建 + B1 benchmark harness 固化（可重复脚本：三方对照一键跑 + 结果落 JSON）                                                           | `todo` |
-| D1        | 设计文档—v2 并发执行模型（worker 池/调度/隔离语义/失败策略/参数面）                                                                             | `todo` |
-| D2        | 设计文档—单窗口多实例（CDP Target 池/tab 级隔离保证 + in-page 多实例深探索可行性）                                                              | `todo` |
-| D3        | 设计文档—断言快路径（exact-text locator 语义 + 批量断言协议）                                                                                   | `todo` |
-| D4        | 设计文档—boot 复用与常驻 daemon（浏览器池/gateway 复用/profile 生命周期）                                                                       | `todo` |
-| P1        | 批量执行器 v1：缺省并发（`--workers N`，缺省 = min(cpu-1, 8)），`--serial` 显式退出，共享 boot，失败隔离 + 策略化重试                           | `todo` |
-| P2        | 断言快路径落地：exact-text locator（清 E3 `TODO(migrate-debt)` 整页扫描债）+ 批量断言单往返协议                                                 | `todo` |
-| P3        | 常驻浏览器 daemon：`--reuse-browser`（缺省开）跨 spec 复用浏览器/gateway，`--no-reuse-browser` 退出；profile 生命周期治理（905 泄漏前例不回归） | `todo` |
-| P4        | 单窗口多实例 v1：单浏览器进程 N Target（tab）池，每 tab 独立 storage/route/时钟 shim 隔离验证                                                   | `todo` |
-| P5        | 深探索 spike：in-page 多实例可行性论证（单页多 app 实例/事件总线隔离——flux 引擎全自制的极限形态；**先证后做，不可行则书面收口**）               | `todo` |
-| B1.1      | Playwright 全量对照：249 spec 全量 wall + 逐场景组 median/p95（当前基线引擎 A/B）                                                               | `todo` |
-| B1.2      | Cypress 同场景 harness 对照（独立最小 harness，安装/运行 Cypress 真实引擎）                                                                     | `todo` |
-| B1.3      | 性能 ratchet 门禁进 `pnpm check`（per-case median/p95 + 全量 wall 基线登记，只许变快）                                                          | `todo` |
-| R.0       | 递归优化循环展开器：维护「优化手段清单」（D1 产物），每轮 profile→top 热点→修→复测，追加 R.1…R.n 行                                             | `todo` |
-| MV        | 终局门禁：双基线全量实测报告 + 独立 closure audit + 「全面超越」目标词逐条对账（见横切 8）                                                      | `todo` |
-| MG        | 沉淀（lessons + 基线登记 + project-context 刷新申请 + 合并回 master）                                                                           | `todo` |
+| Work Item | 名称                                                                                                                                                                                                                                                                                                                                                                             | Status |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| P0.1      | 基线冻结 + harness 固化 + worktree 创建：① 三方基准样本冻结（新引擎取主仓 committed HEAD 版 flux-spec；旧 Playwright 取 worktree @ `72f5bb025` 冻结样本 = 203 spec，漂移红处置沿用 B1 在册口径）；② B1 对照固化为单命令脚本（参数化场景集、结果落 JSON、环境元数据记录）；③ 创建外部平级 worktree 并初始化分支                                                                   | `todo` |
+| H1        | 早期人验（lesson 19-②，前移到设计期）：Cypress 最小 harness 搭建 + 3 组镜像场景首跑，真实数字呈报人审（在 app 浏览器/终端演示），作为优化目标清单冻结的输入                                                                                                                                                                                                                      | `todo` |
+| D1        | 设计文档—v2 并发执行模型：解锁 `runner.ts:110` 模块级单例（activePage 等进程内并发阻塞点）、worker 池/调度/失败隔离/重试策略、**参数面定稿**（`--serial`、`--workers N`、`--retries N`、`--shard i/n`、`--reuse-browser`/`--no-reuse-browser`、`--no-multi-instance`、`--fail-fast`；缺省值在 D1 定稿，不预先写死）+ **优化手段穷尽清单 v1**（每项标注预期收益/验证方法/优先级） | `todo` |
+| D2        | 设计文档—单窗口多实例：单浏览器进程 N Target 池的隔离契约（cookie/storage/route/时钟/错误事件按 tab 归界）；in-page 多实例（单页多 app 实例）可行性 spike 判据先行                                                                                                                                                                                                               | `todo` |
+| D3        | 设计文档—断言快路径：**负向等待快路径**（`toBeHidden/toBeVisible` 等 negative-await 对隐藏元素立即返回而非死等满超时——实测占 input-suggest 80.4% 耗时，`expect-web.ts:49-54` 透传 `timeoutMs` 给 `locator.isVisible()`，全仓 199 处同类）+ exact-text locator 语义 + 批量断言协议（N 断言 1 次 CDP 往返，单往返可行性先证）                                                      | `todo` |
+| D4        | 设计文档—boot 复用与常驻 daemon：`--dir` 模式既有单 browser+gateway 复用（`runner.ts:147-150,327-390`）扩展到 `--spec` 模式与跨 CLI 调用（daemon 进程形态/健康检查/退出语义）；profile 生命周期治理（905 泄漏前例不回归）                                                                                                                                                        | `todo` |
+| P1        | 批量执行器 v1：解锁进程内并发 + worker 池，缺省并发（workers 缺省值按 D1 定稿），`--serial` 显式退出，失败隔离；验收：`--serial` 与并发全量 249 结果等价（同绿同红集）                                                                                                                                                                                                           | `todo` |
+| P2        | 断言快路径落地：负向等待快路径（优先——B1 最大单一热点）+ exact-text locator + 批量断言（依赖 D3）。验收：input-suggest 场景 ≥1.5× Playwright（B1 0.86× 反超）                                                                                                                                                                                                                    | `todo` |
+| P3        | 复用扩展：`--spec` 模式/跨 CLI 复用既有复用机制 + `--no-reuse-browser` 退出；泄漏回归测试在案（依赖 D4）                                                                                                                                                                                                                                                                         | `todo` |
+| P4        | 多实例隔离强化：tab 池隔离契约测试矩阵（cookie/storage/route/时钟/错误事件互不污染证据）；依赖 P1 与 D2                                                                                                                                                                                                                                                                          | `todo` |
+| P5        | in-page 多实例 spike：可行性论证 + 原型或**书面放弃（放弃需人工签字，横切 9-①）**                                                                                                                                                                                                                                                                                                | `todo` |
+| B1.1      | Playwright 全量对照：203 冻结样本全量 wall + 镜像场景组逐组 median/p95（3 轮交替采样取中位）                                                                                                                                                                                                                                                                                     | `todo` |
+| B1.2      | Cypress 真实引擎同场景全量对照（版本锁定；仓外安装隔离；artifact/截图开关与两引擎公平对齐）                                                                                                                                                                                                                                                                                      | `todo` |
+| B1.3      | 性能 ratchet 双件套：离线校验门禁 `check:flux-cli-perf-baseline` 进 `pnpm check`（基线文件 shape + 与上次登记值比较，统计容差 ±5%，仿 `check:bundle-size` 模式）+ 独立在线实测命令 `pnpm bench:flux-cli`                                                                                                                                                                         | `todo` |
+| R.0       | 递归优化循环展开器：按 D1 手段清单逐轮 profile→top 热点→修→复测，追加 R.1…R.n 行；收敛/升级判据见横切 7                                                                                                                                                                                                                                                                          | `todo` |
+| MV        | 终局门禁：双基线全量实测报告（横切 5 公式逐项对账）+ 独立 closure audit + 「全面超越」目标词逐条核对（未达项如实保留）                                                                                                                                                                                                                                                           | `todo` |
+| MG        | 沉淀（lessons + 基线登记 + project-context 刷新申请 + worktree 合并回 master 按 branch-merge 流程）                                                                                                                                                                                                                                                                              | `todo` |
 
 ## 框架/平台复用
 
-- `flux-test-server`（bare-CDP launcher/gateway/runner/reporter/console）、`flux-test-driver`（ft 白盒语义）、`nop-debugger`（launcher profile 治理前例）
-- B1 harness：`docs/research/2026-12-01-b1-speed-benchmark-flux-test-server-vs-playwright.md` 的方法与 `_tmp/b1-evidence/` 口径
-- e2e 台账设施：`check:e2e-flake-ledger`、`e2e-baseline-ledger`（ratchet 门禁接同一模式）
-- 既有隔离先例：`xlang-debug-mock-server`、`flux-test-server` 静态 seeding（在飞面注意避让）、`Emulation.*` 时区/时钟 shim（Wave 14）
+- `flux-test-server`（bare-CDP launcher/gateway/runner/reporter/console；**`--dir` 模式已具备单 browser+gateway 跨 spec 复用**）、`flux-test-driver`（ft 白盒语义）、`nop-debugger`（launcher profile 治理前例）
+- B1 harness 口径与原始证据 `_tmp/b1-evidence/`；e2e 台账先例 `check:e2e-flake-ledger`；ratchet 机制先例 `check:bundle-size`（离线基线校验 + 独立实测命令 + 统计容差）
+- 隔离先例：`xlang-debug-mock-server`、`Emulation.*` 时区/时钟 shim（Wave 14）
 
-## 当前基线（B1 实测 2026-12-01）
+## 当前基线（B1 实测 2026-12-01 + R1 审查 live 核正）
 
-- 同场景对照：crud-demo 2.8×、kanban-demo 7×、input-suggest **0.86×（慢）**；组合计 ≈2.4×。
-- wall 层两者相当：flux 逐 spec 独立 boot（~2.5-3s）+ 串行 vs playwright 单 boot + workers=2。
-- 已知瓶颈/债：整页扫描断言（E3 migrate-debt）、无批量断言协议、无并行、无 boot 复用、CLI 串行。
-- Cypress 对照：零数据（B1 未做）；11-28 评估的功能缺口清单（网络拦截/用例级报告/录制/重试等）仍然成立——**本路线图只关性能维度**，功能超越另行立项，不混入。
-
-## Phases 总表
-
-| Phase        | Owner Doc                                                                           | Dependencies | Reuse                               |
-| ------------ | ----------------------------------------------------------------------------------- | ------------ | ----------------------------------- |
-| P0 基线固化  | flux-test-server README + B1 报告                                                   | —            | B1 harness                          |
-| D 设计文档批 | `flux-guide/` 无——新建 `docs/architecture/flux-test-runner-v2.md`（D1-D4 产物汇入） | P0.1         | 11-17 测试后端设计 + 11-28 评估报告 |
-| P 实现批     | flux-test-server/driver 源内设计注记（D 批承接）                                    | D 批对应项   | 既有 launcher/gateway               |
-| B 对比门禁批 | B1 报告（滚动更新）+ `docs/testing/e2e-baseline-ledger.md`                          | P1-P4        | P0.1 harness                        |
-| R 递归循环   | D1 手段清单                                                                         | B1.1/B1.2    | 全部                                |
-| MV/MG        | 本文件 + logs                                                                       | R 收敛       | —                                   |
+- 同场景对照（3 组 1:1 镜像，wall 见 B1 报告）：crud-demo 2.8×、kanban-demo 7×、input-suggest 0.86×（**根因已核正：80.4% 耗时在 3 次 `expectWeb.toBeHidden()` 满超时负向等待，`expect-web.ts:49-54` + `locator.ts:176-186`，全仓 199 处同类——非整页扫描债**；整页扫描债在 crud-demo，而 crud-demo 反而 2.8× 领先）。
+- 复用现状三层（live `runner.ts` 核实）：① `--dir` 模式已实现单 browser+gateway 跨 spec 复用（B1 的 3 次 boot 系 `--spec` 单文件参数所致）；② 进程内并发缺失（`runner.ts:110` 模块级单例 `activePage` 等阻塞）；③ 跨 CLI 调用 daemon 缺失。
+- 旧基线冻结口径：worktree @ `72f5bb025` 含 **203 个**旧 Playwright spec（Wave 1 前 303；B1 报告已声明漂移红并逐条在册）；B1.1 以 203 冻结样本为准。
+- Cypress 对照：零数据；11-28 评估的功能缺口清单仍然成立——**本路线图只关性能维度**，不混入功能项。
+- 在飞 WIP 交叉披露：主仓 19 个 flux-spec 与 `flux-test-server/src/console/*` 存在并行会话在飞修改，B1 样本中的 crud-demo/kanban-demo flux-spec 亦在册——B1 数字属「在飞中间态树」口径，P0.1 冻结样本时以 committed HEAD 版本重跑校正。
 
 ## Phase Details（交付范围，无实现步骤）
 
-- **P0.1**：独立 worktree 建立；B1 三方对照固化为单命令脚本（可参数化场景集），结果 JSON 落 `_tmp/b1/`（口径与 B1 报告一致）。
-- **D1**：并发模型定稿——worker 池大小、spec→worker 分配、tab/browser 隔离语义、失败隔离（一 spec 崩不传染）、重试策略（默认 0，`--retries N`）、**参数面定稿**：`--serial`、`--workers N`、`--retries N`、`--shard i/n`、`--no-reuse-browser`、`--fail-fast`。附「优化手段清单」初版（穷尽性清单：boot/调度/断言/协议/编译缓存/数据通道……每项标注预期收益与验证方法）。
-- **D2**：单浏览器进程 N Target 池的隔离契约（cookie/storage/route/时钟/错误事件按 tab 归界）；in-page 多实例（单页多 app 实例）可行性 spike 的判据先行——不可行需书面收口理由（此为唯一允许「探索后放弃」的工作项，放弃亦需证据）。
-- **D3**：exact-text locator 语义（对齐 Playwright `getByText` 语义）；批量断言协议（N 断言 1 次 CDP 往返）。
-- **D4**：daemon 形态（同进程复用 vs 独立 daemon 进程）、健康检查、`--no-reuse-browser` 退出语义、profile 复用与泄漏治理边界。
-- **P1**：批量执行器 v1（依赖 D1）。验收：`--serial` 与缺省并发跑全量 249 结果等价（同绿同红集）。
-- **P2**：断言快路径（依赖 D3）。验收：input-suggest 场景反超 Playwright（B1 0.86× → >1×）。
-- **P3**：常驻 daemon（依赖 D4）。验收：连续 N spec 仅 1 次 boot；泄漏前例回归测试在案。
-- **P4**：单窗口多实例 v1（依赖 D2）。验收：N=4 并发 tab 隔离性测试全绿（互不污染证据）。
-- **P5**：in-page 多实例 spike（依赖 D2）。交付：可行性论证 + 原型或书面放弃。
-- **B1.1/B1.2**：全量三方实测（旧 Playwright 基线可取 B1 harness 冻结样本或临时依赖装回）；产出双基线超越矩阵（per-case median/p95 + 全量 wall）。
-- **B1.3**：ratchet 门禁（基线登记 + check 接线），防「优化后回退」。
-- **R.0 展开器**：每轮追加 R.n 行（热点/手段/预期收益/实测结果），收敛判据：连续一轮边际收益 <5% 且手段清单空 → R 里程碑收口。
-- **MV**：终局实测报告 + 独立 closure audit + 目标词逐条对账（见横切 8）。
-- **MG**：lessons、基线登记、worktree 合并回 master（branch-merge 流程）。
+- **P0.1**：三方基准样本冻结（新引擎=主仓 committed HEAD 版；旧引擎=`72f5bb025` 冻结 203 样本）；harness 单命令脚本化（场景集参数化、结果 JSON、机器负载门控、warmup 与 3 轮交替采样、环境元数据落盘）；外部平级 worktree 创建。
+- **H1**：Cypress 最小 harness（版本锁定、仓外安装隔离、截图/artifact 开关与两引擎对齐）+ 3 组镜像首跑，数字呈报人工冻结优化目标清单（lesson 19-②）。
+- **D1–D4**：设计文档汇入新建 owner doc `docs/architecture/flux-test-runner-v2.md`；D1 附手段穷尽清单 v1。
+- **P1–P5**：实现批，验收判据如 Phase Status 表内注记；P5 放弃路径绑定人工签字。
+- **B1.1–B1.3**：全量对照 + ratchet 双件套。
+- **R.0**：递归循环（判据见横切 7）。
+- **MV/MG**：终局对账与沉淀合并。
 
 ## 依赖图
 
 ```mermaid
 graph LR
-    P0[P0.1 harness] --> D[D1-D4 设计批]
-    D1[D1 并发模型] --> P1[P1 批量执行器]
-    D3[D3 断言快路径] --> P2[P2 断言落地]
-    D4[D4 boot 复用] --> P3[P3 daemon]
-    D2[D2 多实例设计] --> P4[P4 单窗口多实例]
+    P01[P0.1 冻结+harness+worktree] --> H1[H1 早期人验/Cypress harness]
+    P01 --> D[D1-D4 设计批]
+    H1 --> D1Q[D1 手段清单定稿]
+    D1 --> P1[P1 批量执行器]
+    D3 --> P2[P2 断言快路径]
+    D4 --> P3[P3 复用扩展]
+    P1 --> P4[P4 多实例隔离强化]
+    D2 --> P4
     D2 --> P5[P5 in-page spike]
-    P1 --> B1[B1.1/B1.2 全量对照]
-    P2 --> B1
-    P3 --> B1
-    P4 --> B1
-    B1 --> B13[B1.3 ratchet]
+    P1 --> B11[B1.1 Playwright 全量]
+    P2 --> B11
+    P3 --> B11
+    P4 --> B11
+    H1 --> B12[B1.2 Cypress 全量]
+    P1 --> B12
+    P4 --> B12
+    B11 --> B13[B1.3 ratchet]
+    B12 --> B13
     B13 --> R0[R.0 递归展开器]
-    R0 --> MV[MV 终局门禁]
-    P5 --> MV
+    P5 --> MV[MV 终局门禁]
+    R0 --> MV
     MV --> MG[MG 沉淀合并]
 ```
 
 ## 横切关注点
 
-1. **独立 worktree**：本路线图全部工作在从 master 新建的独立 worktree 执行（路径与合并策略在 P0.1 定稿）；主仓工作树的在飞 WIP 零接触。
-2. **缺省并发、参数可控**：所有提速机制（并发/boot 复用/多实例）缺省开启，行为变化通过显式参数退出（`--serial`/`--no-reuse-browser`/`--workers 1`）；退出路径的等价性（同绿同红集）是 P1/P3/P4 的硬验收。
-3. **「全面超越」的实证定义**（防降维）：双基线（Playwright 1.63 样本 + Cypress 真实引擎）在**全量 249 wall + 逐场景组 median/p95** 两个口径下均 ≥1×（含 p95），且样本场景组无一项 <0.9×。MV 前不满足即不得声称超越（roadmap 标题与 Phase Status 如实保留未达项）。
-4. **性能以外的维度不在本路线图**：11-28 评估的功能缺口（网络拦截/录制/报告管理等）另行立项——避免「性能专项」被功能债稀释；但**不得以性能优化为由劣化既有功能**（P1-P4 验收含等价性检查）。
-5. **保护区**：批量断言协议若触及 `flux-core`/`flux-runtime` 快照求值面为 plan-first（本路线图 + 对应 D 文档即 plan）；`ui/src/index.ts` 公共导出面变更需 plan 内给出理由。
-6. **诚实红线延续**：B1 报告红线「实测前不得声称超越」全程有效；每个 P/B 工项的完成声明必须附实测数字。
-7. **B1 harness 为唯一裁判**：所有对比用 P0.1 固化的同一 harness 跑，禁止临时口径。
-8. **Horizon-goal 三硬规（lesson 19）**：① 范围裁剪（如 P5 不可行放弃、某优化手段出清单）需**人工签字**记录在案；② 起草期做一次早期人验（真实渲染/运行对照，非仅代码推断）；③ 每轮交付自查「是否把全面超越降维成了代理指标」，任何降维需人工确认。
-9. **test strategy tier**：runner 行为变更（P1/P3/P4）为 must-automate（隔离性/等价性判别测试先红后绿）；性能项以 harness 数字为证。
+1. **独立 worktree**：主仓**平级外部目录**（`../nop-chaos-flux-perf-wt`），由 P0.1 从主仓 `git worktree add` 创建；主仓在飞 WIP 不入 worktree；B1 样本在飞交叉以 committed HEAD 重跑校正（见基线节披露）。
+2. **缺省并发、参数可控**：并发/复用/多实例缺省开启，`--serial`/`--no-reuse-browser`/`--no-multi-instance`/`--workers 1` 显式退出；退出路径与并发路径「同绿同红集」为 P1/P3/P4 硬验收。
+3. **「全面超越」实证定义**（唯一可判定口径）：设新引擎指标 `S(口径)`、基线 `B(口径)`（Playwright=203 冻结样本、Cypress=真实引擎）：
+   - G1 全量 wall：`S(wall) ≤ 0.5 × B(wall)`（≥2×）；
+   - G2 镜像场景组逐组 median：`median(S) ≥ median(B)` 全组成立；
+   - G3 镜像场景组逐组 p95：`p95(S) ≥ 0.8 × p95(B)` 全组成立；
+   - G4 单场景无塌陷：任何场景组 `median(S) < median(B)` 即不达「全面」，未达项如实保留、不得以均值掩盖。
+     采样协议：warmup 1 轮 + 正式 3 轮交替（ABBA 序）取中位；机器负载门控（采集期间无并发重任务）；环境元数据（机型/OS/Chrome 版本/并发度）落盘。
+4. **性能以外维度不在本路线图**：功能缺口另行立项；**不得以性能优化为由劣化既有功能**（等价性验收兜底）。
+5. **保护区与授权**（对齐 `ai-autonomy-policy.md`，不放宽）：`flux-core/src`、schema validation、renderer 定义字段、样式契约为 plan-first（本 roadmap + 对应 D 文档即 plan，owner doc `docs/architecture/flux-core.md`）；**`packages/ui/src/index.ts` 为 ask-first**（须人工确认，不得以 plan 内理由代答）；`flux-test-server`/`flux-test-driver` 的 `src/index.ts` 导出面变更在 plan 中显式列出。
+6. **诚实红线**：B1 红线「实测前不得声称超越」全程有效；每个 P/B 工项完成声明必须附 harness 实测数字；基线节事实声明以本轮 live 核正为准（R1 审查 B-1/B-2 两处已勘正，详见 §共识审查记录）。
+7. **R.0 收敛判据**：每轮记录手段/预期收益/实测数字；**收敛 = 连续 2 轮全量 wall 边际提升 <5%**；轮次上限 6 轮（超限未收敛 → 触发横切 9-①人工升级裁决：「收敛但未达 G1-G4」时同样升级，不得静默降维）；R.n 追加由本条预授权（附触发证据回写），主体修订仍触发共识审查。
+8. **ratchet 机制**（仿 `check:bundle-size`）：实测命令 `pnpm bench:flux-cli`（在线，产出基线 JSON）；校验门禁 `check:flux-cli-perf-baseline` 进 `pnpm check`（离线，shape 校验 + 与上次登记值比较，容差 ±5% 吸收环境噪声，恶化 >5% 即红）；基线文件 `scripts/baselines/flux-cli-perf.json`，只许经实测更新。
+9. **Horizon-goal 三硬规操作锚点**（lesson 19）：① 范围裁剪/放弃（P5 书面放弃、手段出清单、R 轮升级）→ 记录到 `docs/plans/<对应 plan>` 的 `## Human Sign-Off` 节，**无签字即视为未裁剪、scope 仍开放**；② 早期人验 = H1（真实数字呈报，人在 app 浏览器/终端核对）在目标清单冻结**之前**完成；③ 防降维自查门禁化：MV 逐条核对横切 5 的 G1-G4（而非任何代理指标），自查结论写入 MV 报告。
+
+## 规则
+
+1. 粒度：work item = 一个 plan 能完成；超出即拆。
+2. 状态：本表为唯一动态区；`planned` 仅在 draft review 过后；`done` 仅在独立 closure audit 过后。
+3. 提交纪律：worktree 内提交，`perf(flux-cli): <description>`；主体修订（非 R.n 追加）触发新一轮共识审查（横切与 mission description 第③项预授权除外）。
+4. 基线事实必须 live 实测；悬空引用禁止（交叉引用双向核对）。
+5. 本文件与 mission.json 为成对工件，任一修订两者同步。
 
 ## 共识审查记录
 
-| 轮次                | 审查者 | verdict | 修正摘要 |
-| ------------------- | ------ | ------- | -------- |
-| （待 Round 1 登记） |        |         |          |
+| 轮次 | 审查者                                                                                        | verdict               | 修正摘要                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---- | --------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1   | fresh 子代理（review-only，记录 `docs/audits/2026-12-01-flux-cli-perf-roadmap-review-r1.md`） | `revised`（8B/7M/5m） | 全部 8 Blocker + 7 Major 采纳修订：勘正 input-suggest 根因（负向等待满超时，非整页扫描债）与 boot 复用三层现状（`--dir` 已有复用/进程内并发缺失/daemon 缺失）；基线口径改 203 冻结样本 + G1-G4 可判定公式 + 采样协议；P1/P4 边界重划（P4 依赖 P1+D2）；补 `## 规则` 节；commitFormat 落入规则 3；ui/index.ts 恢复 ask-first + 补导出面声明；ratchet 改离线校验+在线实测双件套（仿 bundle-size）；worktree 改主仓平级外部目录 + 在飞交叉披露；H1 早期人验前移 + Cypress harness 前置；mission description 补沿用指针/variant 修正/commands 补齐；R.0 收敛判据可判定化 + 轮次上限 + 升级分支；Mermaid 依赖修正 |
+| R2   | （待 fresh 子代理）                                                                           |                       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |

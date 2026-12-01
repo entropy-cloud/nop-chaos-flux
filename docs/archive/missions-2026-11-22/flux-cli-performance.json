@@ -1,6 +1,6 @@
 {
   "name": "flux-cli-performance",
-  "description": "flux-test-server v2 性能全面提升：缺省并发 + boot 复用 + 断言快路径 + 单窗口多实例（in-page 多实例先证后做），对 Playwright 与 Cypress 双基线实证全面超越。范围排除：功能性缺口（网络拦截/录制/报告管理）另行立项。授权：AI autonomy=implement；批量断言协议触及 flux-core/flux-runtime 快照求值面为 plan-first（roadmap+D 文档即 plan）；ui/src/index.ts 导出面变更需 plan 内理由；结构性重构执行前人工确认。无 Loop Rule 自动派生——R.0 递归展开器的 R.n 追加由 roadmap 横切 8 预授权（附触发证据回写），主体修订仍触发共识审查。",
+  "description": "flux-test-server v2 性能全面提升：解锁进程内并发 + 负向等待快路径 + 复用扩展（--dir 已有机制扩展到 --spec/跨 CLI）+ 单窗口多 Target 池（in-page 多实例先证后做），对 Playwright（203 冻结样本）与 Cypress（真实引擎）双基线实证全面超越（G1 全量 wall ≥2x / G2-G4 逐场景 median/p95，见 roadmap 横切 5）。范围排除：功能性缺口（网络拦截/录制/报告管理）另行立项。授权：AI autonomy=implement；flux-core/flux-runtime 快照求值面 plan-first（roadmap+D 文档即 plan，owner doc docs/architecture/flux-core.md）；packages/ui/src/index.ts 为 ask-first 须人工确认；结构性重构执行前人工确认。派生机制：R.0 递归展开器 R.n 追加由 roadmap 横切 7 预授权（附触发证据回写），主体修订仍触发共识审查。沿用指针：性能基线口径沿 B1（docs/research/2026-12-01-b1-speed-benchmark-flux-test-server-vs-playwright.md §方法），功能缺口清单沿 11-28 评估报告（不混入本 mission）。",
   "roadmapPath": "docs/backlog/flux-cli-performance-roadmap.md",
   "plansDir": "docs/plans",
   "planGuide": "docs/guides/plan-authoring-and-execution.md",
@@ -13,7 +13,8 @@
     "lint": "pnpm lint",
     "typecheck": "pnpm typecheck",
     "check": "pnpm check",
-    "b1-harness": "P0.1 固化后的单命令三方对照脚本（路径在 P0.1 定稿并回填此处）"
+    "test:flux": "flux-test-server CLI 全量跑（--dir tests/e2e/flux，基线口径）",
+    "bench:flux-cli": "（P0.1 落地后回填确切命令；产出基线 JSON 供 check:flux-cli-perf-baseline 校验）"
   },
   "prompts": {
     "authoring": "docs/skills/roadmap-and-mission-authoring-with-consensus-review.md",
@@ -23,7 +24,7 @@
   },
   "commitFormat": "perf(flux-cli): <description>",
   "model": "default",
-  "variant": "linear",
+  "variant": "max",
   "status": "active",
   "startDate": "2026-12-01",
   "owner": "unassigned",
