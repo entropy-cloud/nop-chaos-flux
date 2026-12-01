@@ -230,8 +230,9 @@ export function DiagnosticsPage({ initialRunId }: { initialRunId?: string }): Re
       <Separator orientation="vertical" className="h-full shrink-0" />
       <ScrollArea className="min-h-0 flex-1" data-testid="diagnostics-detail-scroll">
         <section className="flex flex-col gap-3 pr-3">
-          <FlakeTrendPanel data={flakeData} error={flakeError} />
-          <Separator />
+          {/* WT13-F: the selected run's detail is the primary content of this
+           * pane and renders FIRST — clicking 详情 must visibly change the top
+           * of the viewport, not append below the very tall flake statistics. */}
           {detail ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
@@ -285,6 +286,10 @@ export function DiagnosticsPage({ initialRunId }: { initialRunId?: string }): Re
           ) : (
             <div className="text-xs opacity-60">左侧选择一个历史 run 查看失败明细与视觉 diff 画廊</div>
           )}
+          <Separator />
+          {/* Flake/trend statistics are reference material — they sit below the
+           * selected run's detail so they never push it out of the viewport. */}
+          <FlakeTrendPanel data={flakeData} error={flakeError} />
         </section>
       </ScrollArea>
     </div>
