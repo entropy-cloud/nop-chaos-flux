@@ -1,0 +1,1862 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "newCommit": "9a4a8d101e9da4b693dc58fd44856b99dac1cea5",
+    "oldCommit": "72f5bb025047a2ba222d51a4c0ed918c31afb61f",
+    "generatedAt": "2026-12-01T12:04:44.657Z",
+    "counts": {
+      "new": 249,
+      "old": 203,
+      "cypress": 0
+    },
+    "oldSubdirBreakdown": {
+      "topLevel": 145,
+      "componentLab": 51,
+      "exploratory": 7,
+      "other": 0
+    },
+    "globs": {
+      "new": "tests/e2e/flux/*.flux-spec.ts",
+      "old": "tests/e2e/**/*.spec.ts",
+      "cypress": null
+    },
+    "notes": [
+      "new engine samples frozen from committed HEAD 9a4a8d101 (tests/e2e/flux/*.flux-spec.ts, count=249); parallel-session WIP excluded.",
+      "old engine samples frozen from 72f5bb025 (tests/e2e/**/*.spec.ts, count=203: 145 top-level + 51 component-lab + 7 exploratory); matches B1 reported count (203). Early tests/e2e/flux/*.flux-spec.ts files at 72f5bb025 are excluded.",
+      "cypress slot is intentionally reserved empty for H1 (Cypress minimal harness) to populate."
+    ]
+  },
+  "defaultMirrorScenarios": ["crud-demo", "kanban-demo", "input-suggest"],
+  "scenarioMap": {
+    "crud-demo": {
+      "flux": "tests/e2e/flux/crud-demo.flux-spec.ts",
+      "playwright": "tests/e2e/crud-demo.spec.ts",
+      "cypress": null
+    },
+    "kanban-demo": {
+      "flux": "tests/e2e/flux/kanban-demo.flux-spec.ts",
+      "playwright": "tests/e2e/kanban-demo.spec.ts",
+      "cypress": null
+    },
+    "input-suggest": {
+      "flux": "tests/e2e/flux/input-suggest.flux-spec.ts",
+      "playwright": "tests/e2e/input-suggest.spec.ts",
+      "cypress": null
+    }
+  },
+  "samples": {
+    "new": [
+      {
+        "path": "tests/e2e/flux/a11y-axe-baseline.flux-spec.ts",
+        "oid": "79823b1091387e2651a36115399bf8e3dec32e25"
+      },
+      {
+        "path": "tests/e2e/flux/ai-attachments.flux-spec.ts",
+        "oid": "3c35ed635ee6302528752a23a73d18c655bc9ba1"
+      },
+      {
+        "path": "tests/e2e/flux/ai-branches-linkage.flux-spec.ts",
+        "oid": "256bc30eaea060a4bf1733414daa69fa18737140"
+      },
+      {
+        "path": "tests/e2e/flux/ai-bubble-content.flux-spec.ts",
+        "oid": "9f4113b50aada17e9ceaeee176deb1528af128b6"
+      },
+      {
+        "path": "tests/e2e/flux/ai-bubble-visual.flux-spec.ts",
+        "oid": "9557a42f9cab38a33e2bd289266cb31234af9d61"
+      },
+      {
+        "path": "tests/e2e/flux/ai-chat-states.flux-spec.ts",
+        "oid": "0cebde711b435b5982f058aa72258037fd38bee9"
+      },
+      {
+        "path": "tests/e2e/flux/ai-chat-ux-visual.flux-spec.ts",
+        "oid": "bffc8157d256c5b651b5396ff8df0cdadebd8ece"
+      },
+      {
+        "path": "tests/e2e/flux/ai-chat.flux-spec.ts",
+        "oid": "aa7af42b4903d710536c91455ca9bfdc4ab88c98"
+      },
+      {
+        "path": "tests/e2e/flux/ai-citations.flux-spec.ts",
+        "oid": "4a7d20c50cdf4c214d274b3fe7c7c8d94bfc8768"
+      },
+      {
+        "path": "tests/e2e/flux/ai-component-handle.flux-spec.ts",
+        "oid": "fb056de3db126dc0c79dbaaad364d498dc06bcb0"
+      },
+      {
+        "path": "tests/e2e/flux/ai-conversations.flux-spec.ts",
+        "oid": "324f663280ceabcae0eab6b400c430c674c27d66"
+      },
+      {
+        "path": "tests/e2e/flux/ai-coverage-widgets.flux-spec.ts",
+        "oid": "416fbe7006b55de2ae4221729296caf2ec38df6b"
+      },
+      {
+        "path": "tests/e2e/flux/ai-hitl.flux-spec.ts",
+        "oid": "460a7f014daee54063b374419c1226cd51585c94"
+      },
+      {
+        "path": "tests/e2e/flux/ai-p4-widgets.flux-spec.ts",
+        "oid": "6e69ae259d60ce10293d7027e2c0a2bbd59ea97e"
+      },
+      {
+        "path": "tests/e2e/flux/ai-persistence.flux-spec.ts",
+        "oid": "dc14aa3fcaba9c93e8d80cc7eff6d7ed54c76391"
+      },
+      {
+        "path": "tests/e2e/flux/ai-rich-text-sender.flux-spec.ts",
+        "oid": "af3c37595bcc969dab150f9173d2cef450d2c9cd"
+      },
+      {
+        "path": "tests/e2e/flux/ai-tools.flux-spec.ts",
+        "oid": "01da09b3e643ecae662ed3ab644d106c08eb44b2"
+      },
+      {
+        "path": "tests/e2e/flux/ai-virtual-scroll.flux-spec.ts",
+        "oid": "59aaf7c9f1769adc1852d0cc932fddb601f0c316"
+      },
+      {
+        "path": "tests/e2e/flux/ai-widgets-button-actions.flux-spec.ts",
+        "oid": "0080941a16dd5c3c0430acac28c5941d47222a40"
+      },
+      {
+        "path": "tests/e2e/flux/ai-widgets-demo.flux-spec.ts",
+        "oid": "731f1f568bdef7121b9da3a38b0c67e8869ba0d1"
+      },
+      {
+        "path": "tests/e2e/flux/ai-widgets-fixture.flux-spec.ts",
+        "oid": "edde0b903641c16929b87a56efccd4fb45e49422"
+      },
+      {
+        "path": "tests/e2e/flux/ai-widgets-showcase.flux-spec.ts",
+        "oid": "06ebb3fcb75dfa50aef7c107743d98b6a18d4640"
+      },
+      {
+        "path": "tests/e2e/flux/airtable-replica-interactions.flux-spec.ts",
+        "oid": "f492580fa35396c2cf151c4f5a4c25ef345c4c9b"
+      },
+      {
+        "path": "tests/e2e/flux/airtable-replica-visual.flux-spec.ts",
+        "oid": "cb66a5548190fcc54c012c154f9c2005372c0140"
+      },
+      {
+        "path": "tests/e2e/flux/antdpro-replica-interactions.flux-spec.ts",
+        "oid": "7a78c9d7d6a935cc31ffe00bc5f8a1369de4722a"
+      },
+      {
+        "path": "tests/e2e/flux/antdpro-replica-visual.flux-spec.ts",
+        "oid": "24fd8e4d23ccb6f04c22eef3e87a1c022e2f2bf7"
+      },
+      {
+        "path": "tests/e2e/flux/boolean-control-value-contract.flux-spec.ts",
+        "oid": "463ed2c2f207b4cbb855b6e17aaf1a7daf23486e"
+      },
+      {
+        "path": "tests/e2e/flux/cal-replica-interactions.flux-spec.ts",
+        "oid": "038959e250ada118d32e5ba23357c75425fbda28"
+      },
+      {
+        "path": "tests/e2e/flux/cal-replica-visual.flux-spec.ts",
+        "oid": "af902ed39ed932947a792fa1af62f64e80c7f93e"
+      },
+      {
+        "path": "tests/e2e/flux/calendar-demo.flux-spec.ts",
+        "oid": "6649688756f3825d51f8f6c247d4ab273e758620"
+      },
+      {
+        "path": "tests/e2e/flux/calendar-grid-shape.flux-spec.ts",
+        "oid": "4ab536642f91bacea6d8e744784ade2999bfec14"
+      },
+      {
+        "path": "tests/e2e/flux/calendar-interaction-state.flux-spec.ts",
+        "oid": "d42fe84d24801d6ded35949af213bec2ed04c3ad"
+      },
+      {
+        "path": "tests/e2e/flux/calendar-perf.flux-spec.ts",
+        "oid": "a7aa8960b88dee9a378e8be033fb1a9b0a1a34eb"
+      },
+      {
+        "path": "tests/e2e/flux/code-editor.flux-spec.ts",
+        "oid": "a0dbedf7df63b6750f6d65d7ad934b3ba57c370e"
+      },
+      {
+        "path": "tests/e2e/flux/complex-pages-interaction-state.flux-spec.ts",
+        "oid": "845cc136c95394ddd3e8b2e63926c46982631f74"
+      },
+      {
+        "path": "tests/e2e/flux/complex-pages-replica-interaction-state.flux-spec.ts",
+        "oid": "5fa4e9bf8a3891ac9155ceb9511033380da1d4ac"
+      },
+      {
+        "path": "tests/e2e/flux/complex-pages-ux-r12.flux-spec.ts",
+        "oid": "1369452a8521eb3484f6e2ee4c96e93583bb21d2"
+      },
+      {
+        "path": "tests/e2e/flux/component-handles.flux-spec.ts",
+        "oid": "be3c3f7beed5456c5e3f7eab178f921caac76417"
+      },
+      {
+        "path": "tests/e2e/flux/composite-editor-handles.flux-spec.ts",
+        "oid": "b39ad2dcc3e94093cbc0c59b5b5da10763d70058"
+      },
+      {
+        "path": "tests/e2e/flux/condition-builder-formula.flux-spec.ts",
+        "oid": "b0698bffe52f331d476831b97fb45e3355bdb32b"
+      },
+      {
+        "path": "tests/e2e/flux/control-adjacency-baseline.flux-spec.ts",
+        "oid": "f7dba6cf8457499f37cd65be66edf5c1b66f8328"
+      },
+      {
+        "path": "tests/e2e/flux/convergence-n1-n2.flux-spec.ts",
+        "oid": "e4d0a4437197c9e40ff5430b00274f9158733a83"
+      },
+      {
+        "path": "tests/e2e/flux/cron-editor-visual.flux-spec.ts",
+        "oid": "73a61634ca4dde620a7a795319cc3f9aa097f2b0"
+      },
+      {
+        "path": "tests/e2e/flux/cron-editor.flux-spec.ts",
+        "oid": "863249b8efe14652c71cc9c0aa296f56ed474ca0"
+      },
+      {
+        "path": "tests/e2e/flux/crud-demo.flux-spec.ts",
+        "oid": "c691134add728f66edb48e990f3239e157a87b0c"
+      },
+      {
+        "path": "tests/e2e/flux/crud-views-export-tab-visibility.flux-spec.ts",
+        "oid": "80fb75e46b11e456725c33957c91cecadf1ba4e2"
+      },
+      {
+        "path": "tests/e2e/flux/dashboard-demo.flux-spec.ts",
+        "oid": "57b68acfb944e8006bc189499101a85c8bdab7f5"
+      },
+      {
+        "path": "tests/e2e/flux/data-viz-interaction-state.flux-spec.ts",
+        "oid": "223e3552e0f79f2e2ad023dec7cdb4d5a57973ed"
+      },
+      {
+        "path": "tests/e2e/flux/debugger-ai.flux-spec.ts",
+        "oid": "ff06d8504b7ff4538b50f79a08ae60bc1aae7905"
+      },
+      {
+        "path": "tests/e2e/flux/debugger-m1-stability-snapshots.flux-spec.ts",
+        "oid": "d42dbfa3886e1cd74ba1780987abddd14b499a87"
+      },
+      {
+        "path": "tests/e2e/flux/debugger-m4-why.flux-spec.ts",
+        "oid": "89c440a77abfec8fdd04f595f07292b5bfeb1798"
+      },
+      {
+        "path": "tests/e2e/flux/debugger-m5-record-replay.flux-spec.ts",
+        "oid": "4be258d100d5bc7127442e3f46e55a91df0e1bce"
+      },
+      {
+        "path": "tests/e2e/flux/debugger-meta-diagnostic.flux-spec.ts",
+        "oid": "f1f4f4e75d87d3218c593fbd7381568cb7d00bd9"
+      },
+      {
+        "path": "tests/e2e/flux/debugger.flux-spec.ts",
+        "oid": "96e3b3955bac2853a341e51289bf9236c85a27bd"
+      },
+      {
+        "path": "tests/e2e/flux/demo-capabilities.flux-spec.ts",
+        "oid": "4d0038d5f47136da7114739deb072caf08ed2398"
+      },
+      {
+        "path": "tests/e2e/flux/demo-must-fail.flux-spec.ts",
+        "oid": "885581f04f3fa048d2fa14a95ee9071bf1bb33eb"
+      },
+      {
+        "path": "tests/e2e/flux/demo-smoke.flux-spec.ts",
+        "oid": "1adc9c607b05a4bbfbc9dfd4d3ce9d3f66a2e881"
+      },
+      {
+        "path": "tests/e2e/flux/designer-family-visual-fixes.flux-spec.ts",
+        "oid": "ecb5f94d1fdf632299532680cbe20fd4ba1a5667"
+      },
+      {
+        "path": "tests/e2e/flux/designer-interaction-state.flux-spec.ts",
+        "oid": "4a966c7180f166e4eebba7dbb393418b15280a1e"
+      },
+      {
+        "path": "tests/e2e/flux/designer-summary-renderers.flux-spec.ts",
+        "oid": "26ce25eee960be4a44af08e712993e775de7068d"
+      },
+      {
+        "path": "tests/e2e/flux/designer-toast-hygiene.flux-spec.ts",
+        "oid": "2a6cabce91ebb836131ff00c6128953f33ea0075"
+      },
+      {
+        "path": "tests/e2e/flux/diff-demo.flux-spec.ts",
+        "oid": "9986b6deff1e4385344592f9e2d13ec3670a251f"
+      },
+      {
+        "path": "tests/e2e/flux/diff-perf.flux-spec.ts",
+        "oid": "d0105a8ca4b911d6d91f17186b7b37608ee2ed27"
+      },
+      {
+        "path": "tests/e2e/flux/download-action.flux-spec.ts",
+        "oid": "b5126108ba719d5737fe493e79cd083dc61a17d2"
+      },
+      {
+        "path": "tests/e2e/flux/driver-capabilities-smoke.flux-spec.ts",
+        "oid": "be619b8ecd641e75ee153a57770b09d78fb0f6a0"
+      },
+      {
+        "path": "tests/e2e/flux/editor-demos-ux-r10.flux-spec.ts",
+        "oid": "70200ad39c2643d603dd2b754a99c090d7a29636"
+      },
+      {
+        "path": "tests/e2e/flux/event-prevention.flux-spec.ts",
+        "oid": "29fe0beeab2872a722384d86b901158f421c4f9d"
+      },
+      {
+        "path": "tests/e2e/flux/fixtures-hard-gate.flux-spec.ts",
+        "oid": "2ca747ccdcc3a251758483a61b7edfc750c4ffc4"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-alignment.flux-spec.ts",
+        "oid": "050ac8eefe275a5e0a595d2228ff7eed4ff8cdc0"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-collapsible.flux-spec.ts",
+        "oid": "bf629c844c030c659574cbf50a70e24b2c9e9fd3"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-css-diag.flux-spec.ts",
+        "oid": "be1f31b13c3da5d721caed80d10a4279937d4078"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-dark.flux-spec.ts",
+        "oid": "83b7360208b2ebfe4d0df2a65ad5945e6dcec25a"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-dingtalk-visual.flux-spec.ts",
+        "oid": "39db903bf9492388f0dc6cce993d3d98312136d1"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-edge-creation.flux-spec.ts",
+        "oid": "707b1917a573bd3c93e26e940239fc032411a350"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-label-text.flux-spec.ts",
+        "oid": "cc1d4edef1932b16e7caccff9d9b9feacf6c2820"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-minimap-pan.flux-spec.ts",
+        "oid": "e5c7dc6d3618023c782d6285b3f11af65c53fc39"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-resizable.flux-spec.ts",
+        "oid": "90424341dcf1f33647230e88ad51ed05f73b0cd2"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-selection.flux-spec.ts",
+        "oid": "09b204c2aa5d8b4ae0e36480a660b8a360d639fe"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-slot-drag.flux-spec.ts",
+        "oid": "ac514311eb92aef88cc5e2d7f67d06041582a130"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-tree-mode.flux-spec.ts",
+        "oid": "acee06baa53d1dea56600e492c7a7bf4b1bd3c33"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-ui.flux-spec.ts",
+        "oid": "20b6a21e16ff82276b711d288b8b48594c58ca46"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-undo-clipboard.flux-spec.ts",
+        "oid": "cc0544cd41cc0db79c4485683497f9ac77bf6cf0"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-ux-r7.flux-spec.ts",
+        "oid": "eceafadcec310eb39ad32f33ad990a2c71d7bf01"
+      },
+      {
+        "path": "tests/e2e/flux/flow-designer-ux-visual.flux-spec.ts",
+        "oid": "13f68f1938374da4a48b4a638239569a3da5ad02"
+      },
+      {
+        "path": "tests/e2e/flux/flux-basic-row-inspect.flux-spec.ts",
+        "oid": "168c09b90c211a3f1ad274c6b0c62918dafd5834"
+      },
+      {
+        "path": "tests/e2e/flux/fm3-contract-probes.flux-spec.ts",
+        "oid": "0d7de9098d1fb380c316512d2ca19af63426c56f"
+      },
+      {
+        "path": "tests/e2e/flux/form-ai-mobile-interaction-state.flux-spec.ts",
+        "oid": "839f9dca05fd506d952b9cfb34a336b0a90db0f7"
+      },
+      {
+        "path": "tests/e2e/flux/form-atoms-input-color.flux-spec.ts",
+        "oid": "0fbe04f0c5b8de7fc6c61943fba7fb5c5b9baa5e"
+      },
+      {
+        "path": "tests/e2e/flux/form-atoms-rating.flux-spec.ts",
+        "oid": "e4760689bfb1303c004f05d7e36a6ccf0ffd968c"
+      },
+      {
+        "path": "tests/e2e/flux/form-atoms-slider.flux-spec.ts",
+        "oid": "7f2853c5d6435ed0035991c04962fb2f45c69e72"
+      },
+      {
+        "path": "tests/e2e/flux/form-enter-ime-keyboard.flux-spec.ts",
+        "oid": "45004447f060f18c33cff693c4d0409e220cb570"
+      },
+      {
+        "path": "tests/e2e/flux/form-input-enhancements.flux-spec.ts",
+        "oid": "e5538d4ec6c619f342f032c964d05f9210c1dc34"
+      },
+      {
+        "path": "tests/e2e/flux/form-sync-validation-focus.flux-spec.ts",
+        "oid": "b307bb99d888854248448fac4020e1a754d70452"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-bars-and-links.flux-spec.ts",
+        "oid": "6ed4ccbcdde815d2bb625a03c6a72e8036238296"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-coverage-gaps.flux-spec.ts",
+        "oid": "55c15c282319090d18d527179d7782e8428b18c4"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-demo.flux-spec.ts",
+        "oid": "8b9e09c75acac66d4f93a02562107dc018e03d6a"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-drag-links-advanced.flux-spec.ts",
+        "oid": "5fb1b34ee60b8cf482a4305c830447dc0c96f294"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-editor-and-keyboard.flux-spec.ts",
+        "oid": "9cc16b7ee1a3a68ac28918e42f74ffef0f5c97b6"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-editor-fields.flux-spec.ts",
+        "oid": "8df2faf6c48e48a4624ae811d2f23adc26c6eca1"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-gt3-scroll.flux-spec.ts",
+        "oid": "59a0d6834d98cc12e87747fec4d9fba252b4ed81"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-keyboard-advanced.flux-spec.ts",
+        "oid": "35c3a34a85faee680ef8288250d32bc65afc313d"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-perf.flux-spec.ts",
+        "oid": "d17d5c432cc228dc5635ea4c8d874b3af08efc2c"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-scale-today.flux-spec.ts",
+        "oid": "760e09666ef2a8b18a6f940343965f4c33d090b5"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-scroll-preservation.flux-spec.ts",
+        "oid": "f21a0a7389afc5a4084c68b1b436360f7dc78b97"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-splitter-scroll.flux-spec.ts",
+        "oid": "95d8935172e7d07b38b9da70001c376ea8f14d81"
+      },
+      {
+        "path": "tests/e2e/flux/gantt-states.flux-spec.ts",
+        "oid": "c0605a7fd4127239a53be11187bc7b31c68e9d7d"
+      },
+      {
+        "path": "tests/e2e/flux/graph-demo.flux-spec.ts",
+        "oid": "51880c9cffdebc57a972d5a6f4ed34be8ac6497a"
+      },
+      {
+        "path": "tests/e2e/flux/graph-level-tint.flux-spec.ts",
+        "oid": "b77a085626c1b1fb0349b45c9670fb2e52cb4174"
+      },
+      {
+        "path": "tests/e2e/flux/home-entry-navigation.flux-spec.ts",
+        "oid": "76d7b857d92643accd29d86979819b0f286bfe06"
+      },
+      {
+        "path": "tests/e2e/flux/input-city.flux-spec.ts",
+        "oid": "35c2a5011abba58abfd6864ea95ba9b9c04007b0"
+      },
+      {
+        "path": "tests/e2e/flux/input-password-strength.flux-spec.ts",
+        "oid": "cbc0899e5743eced5edc6c1b00377ccbccda047a"
+      },
+      {
+        "path": "tests/e2e/flux/input-signature.flux-spec.ts",
+        "oid": "8e87582bc88f647ef4430ec0f8f3d09cb147a7fb"
+      },
+      {
+        "path": "tests/e2e/flux/input-suggest.flux-spec.ts",
+        "oid": "dea33f44cb3287a207ba43ccdb1a49080e254dce"
+      },
+      {
+        "path": "tests/e2e/flux/interaction-state-flow-designer-v5.flux-spec.ts",
+        "oid": "f44ffe77506795c5b0ad1aa155c9840a9919bb4f"
+      },
+      {
+        "path": "tests/e2e/flux/interaction-state-flow-designer.flux-spec.ts",
+        "oid": "3bc18cd5842a1a7d31f2c117e1b1693e6f0f7629"
+      },
+      {
+        "path": "tests/e2e/flux/interaction-state-probe-template.flux-spec.ts",
+        "oid": "91831cc55af125c1b4aba3709422f32b22a14470"
+      },
+      {
+        "path": "tests/e2e/flux/kanban-card-template.flux-spec.ts",
+        "oid": "52ab7338607fd4cb12672c3ece3878bae2b57aca"
+      },
+      {
+        "path": "tests/e2e/flux/kanban-demo.flux-spec.ts",
+        "oid": "6fa2a3b417d2ffb94eede03e006e278e53992942"
+      },
+      {
+        "path": "tests/e2e/flux/kanban-keyboard-reorder.flux-spec.ts",
+        "oid": "ec437c084dd6791c28f0ea9c96808d9dd3565f3b"
+      },
+      {
+        "path": "tests/e2e/flux/kanban-perf.flux-spec.ts",
+        "oid": "39b8862ee3b8769c5e8a2354f239d76532e15810"
+      },
+      {
+        "path": "tests/e2e/flux/landing-bisheng-replica.flux-spec.ts",
+        "oid": "284b3f0e9e7d010a5101f1b1bab85650e855fe26"
+      },
+      {
+        "path": "tests/e2e/flux/large-dataset-windowing.flux-spec.ts",
+        "oid": "4f194631f8721ecfe8616d24fbc6ad5dd134a99d"
+      },
+      {
+        "path": "tests/e2e/flux/layout-family-enhancements.flux-spec.ts",
+        "oid": "c3c85b4cab75da8dfd30258391acb996ed98b034"
+      },
+      {
+        "path": "tests/e2e/flux/leafer-examples.flux-spec.ts",
+        "oid": "84d7cd735a621d5b593a996075bbbb955298582c"
+      },
+      {
+        "path": "tests/e2e/flux/linear-issues-fetch-failure.flux-spec.ts",
+        "oid": "bd6644955098555fbcf2179aa9ba133a62dc8826"
+      },
+      {
+        "path": "tests/e2e/flux/linear-replica-interactions.flux-spec.ts",
+        "oid": "7f65bcbf168f94ac9a018b54e210f2fae3662179"
+      },
+      {
+        "path": "tests/e2e/flux/linear-replica-keyboard.flux-spec.ts",
+        "oid": "ff3903c50ce19e51d6e83aae1bdebeffb821efc1"
+      },
+      {
+        "path": "tests/e2e/flux/linear-replica-visual.flux-spec.ts",
+        "oid": "050b14e60ce901998789363fb142b6b78dae91e9"
+      },
+      {
+        "path": "tests/e2e/flux/m1-responsive.flux-spec.ts",
+        "oid": "0600043e41a821c39c116658b9af6a93152f2295"
+      },
+      {
+        "path": "tests/e2e/flux/m2-touch.flux-spec.ts",
+        "oid": "9965205642e8bded76c1e52402bfccf58d659748"
+      },
+      {
+        "path": "tests/e2e/flux/m3-layout.flux-spec.ts",
+        "oid": "a82a8e15e6aee9439e1fb5117f41bd721764c0fa"
+      },
+      {
+        "path": "tests/e2e/flux/m4-data.flux-spec.ts",
+        "oid": "0c8677d64c6eb72a61655426e2535310a2f841df"
+      },
+      {
+        "path": "tests/e2e/flux/m5-mobile-showcase.flux-spec.ts",
+        "oid": "cbf7fbd17a3007219dbe21ee4b021517ccbfd8c0"
+      },
+      {
+        "path": "tests/e2e/flux/map-dark-redraw.flux-spec.ts",
+        "oid": "e3d9ee0737d5cdf7fc2d708a226d85397be4ee46"
+      },
+      {
+        "path": "tests/e2e/flux/map-demo.flux-spec.ts",
+        "oid": "a6789e9a019d3afad5506602d1c18b92031b1686"
+      },
+      {
+        "path": "tests/e2e/flux/mobile-bottom-panels.flux-spec.ts",
+        "oid": "67ec853d877981f9c69c054fa824a623c3f5ebe0"
+      },
+      {
+        "path": "tests/e2e/flux/mobile-components.flux-spec.ts",
+        "oid": "71ee27519332d194d9ec17074331b2656669c829"
+      },
+      {
+        "path": "tests/e2e/flux/mobile-gesture-lab.flux-spec.ts",
+        "oid": "be47207a9cb2c956c58840f13b43e8e9a957bc7e"
+      },
+      {
+        "path": "tests/e2e/flux/mobile-image-signature.flux-spec.ts",
+        "oid": "0fa6c0c77dd69f419e18d7c50afa86b65a23abfe"
+      },
+      {
+        "path": "tests/e2e/flux/mobile-list-navigation.flux-spec.ts",
+        "oid": "7094e246180f1a7e8a30968f12930a30ef748402"
+      },
+      {
+        "path": "tests/e2e/flux/mobile-number-keyboard.flux-spec.ts",
+        "oid": "121df7c8abe39948551ae4d35ae44bd06d8807cb"
+      },
+      {
+        "path": "tests/e2e/flux/mobile-wheel-pickers.flux-spec.ts",
+        "oid": "9a846c35190427dfdd1428d8385c1565f84906c2"
+      },
+      {
+        "path": "tests/e2e/flux/node-title-subtitle-gap.flux-spec.ts",
+        "oid": "bc055b453bb72d81e8a0a948dc9769f00f04e8da"
+      },
+      {
+        "path": "tests/e2e/flux/nop-report-profile.flux-spec.ts",
+        "oid": "f34988d685cc439f66e76cd4c80670cfc2eb5d1d"
+      },
+      {
+        "path": "tests/e2e/flux/notion-replica-interactions.flux-spec.ts",
+        "oid": "6f46a1c956037c4b077631f967d14b1ad21e1cd7"
+      },
+      {
+        "path": "tests/e2e/flux/notion-replica-visual.flux-spec.ts",
+        "oid": "b3d20361dcfc579249a0cad274595df3d24a3f6c"
+      },
+      {
+        "path": "tests/e2e/flux/org-select-department.flux-spec.ts",
+        "oid": "e636c91310de15203507d6c90160f5e7a3889c37"
+      },
+      {
+        "path": "tests/e2e/flux/org-select-user.flux-spec.ts",
+        "oid": "f6c16f742a81e2e9b7d0a0f01da284f9f6f34239"
+      },
+      {
+        "path": "tests/e2e/flux/page-designer-mvp.flux-spec.ts",
+        "oid": "9cc374d26c7266f4148bdb45d80447d3a547bc1b"
+      },
+      {
+        "path": "tests/e2e/flux/page-designer-s3-s4.flux-spec.ts",
+        "oid": "d4199e4ab0c47e2e6a19efb98b81bd77dbc1262a"
+      },
+      {
+        "path": "tests/e2e/flux/page-designer-ux-visual.flux-spec.ts",
+        "oid": "be94c9f7c355ff3a12d0155f7ca55dce26fc51a2"
+      },
+      {
+        "path": "tests/e2e/flux/performance-table.flux-spec.ts",
+        "oid": "38a0e9a954ab7aa3f5af34e5c8a77f34cfec1438"
+      },
+      {
+        "path": "tests/e2e/flux/pivot-table-demo.flux-spec.ts",
+        "oid": "aa4c4574983c64ee59834b143d0e9cf7da435ac1"
+      },
+      {
+        "path": "tests/e2e/flux/playground-entry-pages.flux-spec.ts",
+        "oid": "820a1c7f895d256943f3ab236b0250fad0e367b7"
+      },
+      {
+        "path": "tests/e2e/flux/print-designer.flux-spec.ts",
+        "oid": "88ad0c6b6f794af619c7389d1ddc2567e4b12667"
+      },
+      {
+        "path": "tests/e2e/flux/readme-flux-basic-screenshot.flux-spec.ts",
+        "oid": "1483c61b94a17f17be9c61431e4d6bf14325cea4"
+      },
+      {
+        "path": "tests/e2e/flux/renderer-lab-b-interaction-state.flux-spec.ts",
+        "oid": "6b5c5949e75a99f550002f865a256d21c0bae607"
+      },
+      {
+        "path": "tests/e2e/flux/renderer-lab-c-interaction-state.flux-spec.ts",
+        "oid": "fa57f07b43171ec83aa8b73e631c3e647a8f8b6b"
+      },
+      {
+        "path": "tests/e2e/flux/renderer-lab-interaction-state.flux-spec.ts",
+        "oid": "d382e949e92fec574ee3ef2fdf089da192bb3f02"
+      },
+      {
+        "path": "tests/e2e/flux/replication-ai-approval-trail.flux-spec.ts",
+        "oid": "8881d3a2fe7ada17ab6c7ea02860ab66bbc0b29d"
+      },
+      {
+        "path": "tests/e2e/flux/replication-ai-knowledge-chat.flux-spec.ts",
+        "oid": "c7b481fb7fb9e8e301191dce1df805ecf74d4e3b"
+      },
+      {
+        "path": "tests/e2e/flux/replication-ai-ticket-console.flux-spec.ts",
+        "oid": "4c77ac5fd97e0546c6feb3c808636cadde92ca83"
+      },
+      {
+        "path": "tests/e2e/flux/replication-crm-customer-360.flux-spec.ts",
+        "oid": "fff4d371567f47a3062887126512db7f5c51aedf"
+      },
+      {
+        "path": "tests/e2e/flux/replication-crm-opportunity-kanban.flux-spec.ts",
+        "oid": "382d4a8e4d24a551066d249a02102dc83d83474a"
+      },
+      {
+        "path": "tests/e2e/flux/replication-crm-sales-dashboard.flux-spec.ts",
+        "oid": "847d44b25f63274de24bb65cae27a0f558c837e2"
+      },
+      {
+        "path": "tests/e2e/flux/replication-doc-hitl-inbox.flux-spec.ts",
+        "oid": "a84db89c83db595f8a05f870e58df778a8738e8f"
+      },
+      {
+        "path": "tests/e2e/flux/replication-doc-ocr-workbench.flux-spec.ts",
+        "oid": "36105adf5c242fa34fdbcfa85009af2ee6985709"
+      },
+      {
+        "path": "tests/e2e/flux/replication-iot-geofence-videowall.flux-spec.ts",
+        "oid": "6ea003d54c3586dac68a830a7c86a38d40337ff7"
+      },
+      {
+        "path": "tests/e2e/flux/replication-iot-ota-rollout.flux-spec.ts",
+        "oid": "9fd0e0c18700042bf069359f32ba51235242b3de"
+      },
+      {
+        "path": "tests/e2e/flux/replication-iot-telemetry-device.flux-spec.ts",
+        "oid": "928d75388806d4fbfc3abb92cad2903dc9dd4769"
+      },
+      {
+        "path": "tests/e2e/flux/replication-itam-asset-inventory.flux-spec.ts",
+        "oid": "9d02c8379e4c5b612b51552f1acadffc53e7f9d1"
+      },
+      {
+        "path": "tests/e2e/flux/replication-itam-depreciation-dashboard.flux-spec.ts",
+        "oid": "3897a2ebd26c4249f197a6642e331af2248d4735"
+      },
+      {
+        "path": "tests/e2e/flux/replication-mall-distribution.flux-spec.ts",
+        "oid": "49cbb99c06e71b7f99cc026baa65f8420b209548"
+      },
+      {
+        "path": "tests/e2e/flux/replication-mall-sku-picker.flux-spec.ts",
+        "oid": "60035b3342dda8d3286d963ecead9b6a6a2860a4"
+      },
+      {
+        "path": "tests/e2e/flux/replication-mes-andon-material.flux-spec.ts",
+        "oid": "b5545218988c556ce7e33a91faf776a2ec142c8a"
+      },
+      {
+        "path": "tests/e2e/flux/replication-mes-shopfloor-board.flux-spec.ts",
+        "oid": "565f9151df9f2a8a47c1ccaee87ad4c7d6f3546a"
+      },
+      {
+        "path": "tests/e2e/flux/replication-mes-work-reporting.flux-spec.ts",
+        "oid": "ce8458f4175d02d74079a12f649af3f4dd9ed90a"
+      },
+      {
+        "path": "tests/e2e/flux/replication-wms-pda-receiving.flux-spec.ts",
+        "oid": "f4b7c491a55af8a1c62b98c2fd2185c485350e20"
+      },
+      {
+        "path": "tests/e2e/flux/replication-wms-stock-ledger.flux-spec.ts",
+        "oid": "051516154cca79222a2ac83f2807e3d355b0a5f5"
+      },
+      {
+        "path": "tests/e2e/flux/replication-wms-wave-picking.flux-spec.ts",
+        "oid": "a47cc0915cd9dd9b068c7c60ab2fc4c8de32f7e7"
+      },
+      {
+        "path": "tests/e2e/flux/report-designer-demo.flux-spec.ts",
+        "oid": "82fd2661a5d809672f4ce7cff4efe547ff248e2e"
+      },
+      {
+        "path": "tests/e2e/flux/report-designer-host.flux-spec.ts",
+        "oid": "f4c810d210a78b04fc9672db495629892d4b6581"
+      },
+      {
+        "path": "tests/e2e/flux/report-designer-ux-r9.flux-spec.ts",
+        "oid": "b5daf53f9adb0ec2e9849f7bcf59e62e239e2d42"
+      },
+      {
+        "path": "tests/e2e/flux/report-designer-ux-visual.flux-spec.ts",
+        "oid": "a5a157e99c9273e904af61bc073374d1ca2487dd"
+      },
+      {
+        "path": "tests/e2e/flux/resizable-layout.flux-spec.ts",
+        "oid": "6c7d24dff85670e7955bd5e0fafed0873066f424"
+      },
+      {
+        "path": "tests/e2e/flux/scada-demo.flux-spec.ts",
+        "oid": "d5ccbddc2c1fe99c5150fb3f83a159b220f7cdc9"
+      },
+      {
+        "path": "tests/e2e/flux/scada-edge-cases.flux-spec.ts",
+        "oid": "9bb1aa2fae4702cc42c11f347cb11edf8f965b54"
+      },
+      {
+        "path": "tests/e2e/flux/scada-editor-context-menu.flux-spec.ts",
+        "oid": "7c450e0ec9b964178fc50c12edaed09c8fbea088"
+      },
+      {
+        "path": "tests/e2e/flux/scada-editor-drag-ux.flux-spec.ts",
+        "oid": "17d4e8c05e3b743398a25196e42fa26048ccaa6c"
+      },
+      {
+        "path": "tests/e2e/flux/scada-editor-interaction-correctness.flux-spec.ts",
+        "oid": "4fd0c4ff5990d4927ce9001f3bd05bf8662d44ce"
+      },
+      {
+        "path": "tests/e2e/flux/scada-editor-panel-collapse.flux-spec.ts",
+        "oid": "606ed2af97aa7a1302cf21bf8976ece68a67e212"
+      },
+      {
+        "path": "tests/e2e/flux/scada-editor-perf.flux-spec.ts",
+        "oid": "70d3bd983e13dc30b8abc8782636a52ddd71668b"
+      },
+      {
+        "path": "tests/e2e/flux/scada-editor-plan522.flux-spec.ts",
+        "oid": "17a59f5816404ce669a6211fa00934f6338543d4"
+      },
+      {
+        "path": "tests/e2e/flux/scada-gallery.flux-spec.ts",
+        "oid": "62c41ab7e3adabef34866f3690bc1124f477a08d"
+      },
+      {
+        "path": "tests/e2e/flux/scada-perf.flux-spec.ts",
+        "oid": "b908845d75850c4c8a4973d56cbcf33bef7ccaec"
+      },
+      {
+        "path": "tests/e2e/flux/scada-pointer-events-regression.flux-spec.ts",
+        "oid": "20dbc980eff806da724b18b2f8c7df62dba5eeb5"
+      },
+      {
+        "path": "tests/e2e/flux/scada-pressure-demo.flux-spec.ts",
+        "oid": "80355d3fa3e547aff57c55ee74be7ce126a2fee5"
+      },
+      {
+        "path": "tests/e2e/flux/scada-size-consistency.flux-spec.ts",
+        "oid": "6a258dcd8aed56d163e9ac5048f34cf7ce1062ab"
+      },
+      {
+        "path": "tests/e2e/flux/scada-ux-visual.flux-spec.ts",
+        "oid": "45a3a280f5120b952b5e9aee676f51cece826946"
+      },
+      {
+        "path": "tests/e2e/flux/scheduling-ux-r8.flux-spec.ts",
+        "oid": "09439a19e20f24d0c651570d1879bf99967d1bb0"
+      },
+      {
+        "path": "tests/e2e/flux/scheduling-visual-tokens.flux-spec.ts",
+        "oid": "5d092dfd075ecb58485e5fc76def3da554ea35b7"
+      },
+      {
+        "path": "tests/e2e/flux/spreadsheet-demo.flux-spec.ts",
+        "oid": "784e0f865af6736fa90adbbbfc8b7cbbdf99f15f"
+      },
+      {
+        "path": "tests/e2e/flux/spreadsheet-visual-tokens.flux-spec.ts",
+        "oid": "16ebcf1d77e3de6cfdd6dd611be0bedf3adb3e40"
+      },
+      {
+        "path": "tests/e2e/flux/stripe-replica-interactions.flux-spec.ts",
+        "oid": "00d6f296b348b2187cf599c3779059e725d6468d"
+      },
+      {
+        "path": "tests/e2e/flux/stripe-replica-visual.flux-spec.ts",
+        "oid": "5c62171eb7841e2b82db79bf98d823e50024dac9"
+      },
+      {
+        "path": "tests/e2e/flux/sundial-replica-visual.flux-spec.ts",
+        "oid": "883bf22e355e8d0a04397fc8937aad51cdd4e4ba"
+      },
+      {
+        "path": "tests/e2e/flux/table-column-drag.flux-spec.ts",
+        "oid": "61581a55b1a664e702ca8d0e17abf8cf6f959b45"
+      },
+      {
+        "path": "tests/e2e/flux/table-column-width-layout.flux-spec.ts",
+        "oid": "e72fb15831b8c70001372163f6c911b036aff4ff"
+      },
+      {
+        "path": "tests/e2e/flux/table-density.flux-spec.ts",
+        "oid": "87ab8f55ef8490fd0e861242ac96b23dc128f41a"
+      },
+      {
+        "path": "tests/e2e/flux/table-interaction-maturity.flux-spec.ts",
+        "oid": "0e39d56a35ac3398970cad58c68c1c3d5869879c"
+      },
+      {
+        "path": "tests/e2e/flux/table-popover.flux-spec.ts",
+        "oid": "a47f881a4e52f5db7b15c4d29a1cdd9a0980610c"
+      },
+      {
+        "path": "tests/e2e/flux/table-virtual-body.flux-spec.ts",
+        "oid": "36b13b00e5293b46705f72f2ae1dc709013f84c8"
+      },
+      {
+        "path": "tests/e2e/flux/tailwind-css-scan.flux-spec.ts",
+        "oid": "158bf24bd9b041162174a9f485587122ba6c0370"
+      },
+      {
+        "path": "tests/e2e/flux/taskflow-designer-ui.flux-spec.ts",
+        "oid": "5351b7965520c9f264fe9bc15e171bfe0097804b"
+      },
+      {
+        "path": "tests/e2e/flux/taskflow-io-interaction-state.flux-spec.ts",
+        "oid": "0f4d661e4ed4defd6fd4f64881291664287ddaba"
+      },
+      {
+        "path": "tests/e2e/flux/taskflow-tree-ux-r12.flux-spec.ts",
+        "oid": "749b54a1700d5de85e006df939cf2165c1c18a9a"
+      },
+      {
+        "path": "tests/e2e/flux/text-icon-visual-fields.flux-spec.ts",
+        "oid": "618c1e370023f3a7ecbb208d25743d220efb7f7e"
+      },
+      {
+        "path": "tests/e2e/flux/theme-switcher.flux-spec.ts",
+        "oid": "2c291335703c721e87c464256e176f74593d052d"
+      },
+      {
+        "path": "tests/e2e/flux/three-canvas-perf.flux-spec.ts",
+        "oid": "a81f6a3f6b1b100b18856493264bf3a791eaa5d1"
+      },
+      {
+        "path": "tests/e2e/flux/three-canvas-ux.flux-spec.ts",
+        "oid": "b9d5a4d7e46b82769a3b3eba4bd6fe2d4f78242a"
+      },
+      {
+        "path": "tests/e2e/flux/three-canvas-visual.flux-spec.ts",
+        "oid": "7ff11e86ab332d3ad2769e7700a01f34c75a4a49"
+      },
+      {
+        "path": "tests/e2e/flux/three-gallery.flux-spec.ts",
+        "oid": "772781524150615d69d5eb91ab122afbf477cdff"
+      },
+      {
+        "path": "tests/e2e/flux/three-industrial-demo.flux-spec.ts",
+        "oid": "91229ed95f79e5fa6f3e5f1c84be2462392b5bd0"
+      },
+      {
+        "path": "tests/e2e/flux/tree-display-ux.flux-spec.ts",
+        "oid": "cccd422cdc56ce66bfcfb35ed9e0ed5c40efc0d3"
+      },
+      {
+        "path": "tests/e2e/flux/url-filter-sync.flux-spec.ts",
+        "oid": "550ae213b64c5c3917c8c1b50929ce8be7a3364f"
+      },
+      {
+        "path": "tests/e2e/flux/verification-code.flux-spec.ts",
+        "oid": "daf6962ba60155c9559014122fde396107b4ef05"
+      },
+      {
+        "path": "tests/e2e/flux/visual-assert-helpers.flux-spec.ts",
+        "oid": "f44cb86e8d2c77d73111d1658a09a077e50b741a"
+      },
+      {
+        "path": "tests/e2e/flux/visual-helpers-smoke.flux-spec.ts",
+        "oid": "5647076b0a637e5484b11875bcf9c1e512b0b5b7"
+      },
+      {
+        "path": "tests/e2e/flux/w1a-content-family.flux-spec.ts",
+        "oid": "38dcd6d16aca8cdf2347c331d9198217cedfa67e"
+      },
+      {
+        "path": "tests/e2e/flux/w1b-feedback-family.flux-spec.ts",
+        "oid": "bf16ad22bb8a53915b101c1d732121d2f4d2da76"
+      },
+      {
+        "path": "tests/e2e/flux/w1c-list-pagination.flux-spec.ts",
+        "oid": "ec83e60592b1201eed68f8680f07200dee65ee3a"
+      },
+      {
+        "path": "tests/e2e/flux/w1c-list.flux-spec.ts",
+        "oid": "45869aad28966c53b960667c3788adf258063d33"
+      },
+      {
+        "path": "tests/e2e/flux/w2a-data-composition.flux-spec.ts",
+        "oid": "c514faf758d931d5e68b353d5cb1728641d1db57"
+      },
+      {
+        "path": "tests/e2e/flux/w2b-date-family.flux-spec.ts",
+        "oid": "7b446c3dd0ad30ebca7b3ac7a5d0449b5a2bbd09"
+      },
+      {
+        "path": "tests/e2e/flux/w3a-w3b-layout-action-family.flux-spec.ts",
+        "oid": "1b330fde315dfac74f0735ffe5e725e5519293d7"
+      },
+      {
+        "path": "tests/e2e/flux/w3c-value-mapping.flux-spec.ts",
+        "oid": "cb68d6c4d78ef22099fea3714a4b610345268483"
+      },
+      {
+        "path": "tests/e2e/flux/w3d-editor.flux-spec.ts",
+        "oid": "9e284b356b9850dcf67d0887c479b68af5266b1b"
+      },
+      {
+        "path": "tests/e2e/flux/w3d-markdown-editor.flux-spec.ts",
+        "oid": "5d67981cfe989f1069553d589b6c3978edbc25e9"
+      },
+      {
+        "path": "tests/e2e/flux/w3d-period-family.flux-spec.ts",
+        "oid": "55defb8c6c4da64201c6a16734c4c4d1e0621ac2"
+      },
+      {
+        "path": "tests/e2e/flux/w3d-upload-family.flux-spec.ts",
+        "oid": "51dca360515ec3af7fb580d0e85df79bc6ce9df1"
+      },
+      {
+        "path": "tests/e2e/flux/w4a-multimedia-family.flux-spec.ts",
+        "oid": "c7cac8166f06acc31821117a8b78a1147bd27cec"
+      },
+      {
+        "path": "tests/e2e/flux/w4b-process-display-family.flux-spec.ts",
+        "oid": "16c7efdc55a019076065d48db34d6ef4247fc75f"
+      },
+      {
+        "path": "tests/e2e/flux/w4c-composite-form-family.flux-spec.ts",
+        "oid": "2bbc37405b6bb60f5a1b31533f4a2c179ac0ab88"
+      },
+      {
+        "path": "tests/e2e/flux/word-editor-dataset.flux-spec.ts",
+        "oid": "1438db32efce819e5d0d264f2a3a188688d632dd"
+      },
+      {
+        "path": "tests/e2e/flux/word-editor-persistence.flux-spec.ts",
+        "oid": "5855527eee36491a482926a77a9b287682f0138f"
+      },
+      {
+        "path": "tests/e2e/flux/word-editor-recovery.flux-spec.ts",
+        "oid": "d5153e736003d33dd7f57198357812cc03b4f6a5"
+      },
+      {
+        "path": "tests/e2e/flux/word-editor-template-expr.flux-spec.ts",
+        "oid": "b59ba2267a3d38a1f4d005f71052379931688612"
+      },
+      {
+        "path": "tests/e2e/flux/word-editor-visual.flux-spec.ts",
+        "oid": "d29dfc557a5c7ed8a77c3b86dd742d6c942deb8b"
+      },
+      {
+        "path": "tests/e2e/flux/word-editor.flux-spec.ts",
+        "oid": "27b2b245a097d2411f3bb1f0b93178423d58a657"
+      }
+    ],
+    "old": [
+      {
+        "path": "tests/e2e/a11y-axe-baseline.spec.ts",
+        "oid": "983f1bac491a00db4e9f4b367da8280f30c47b2c"
+      },
+      {
+        "path": "tests/e2e/ai-bubble-content.spec.ts",
+        "oid": "607e35f13cf64a50e58a88793d7cdcbf9ced2f78"
+      },
+      {
+        "path": "tests/e2e/ai-bubble-visual.spec.ts",
+        "oid": "31199df6452b2a15746148888d61aeb53e46c529"
+      },
+      {
+        "path": "tests/e2e/ai-chat-states.spec.ts",
+        "oid": "3aa29e27a6b1a9a7abd2c66593e334dc9f809e92"
+      },
+      {
+        "path": "tests/e2e/ai-chat.spec.ts",
+        "oid": "c323b7a12cb832654e3e2afaa1bc46c7cc9f9c6c"
+      },
+      {
+        "path": "tests/e2e/ai-coverage-widgets.spec.ts",
+        "oid": "609d4c12e289a7672e37a4268c2036bf26306b11"
+      },
+      {
+        "path": "tests/e2e/ai-widgets-demo.spec.ts",
+        "oid": "e17be6917865fdb8e09d89d9b003a70a62f11e61"
+      },
+      {
+        "path": "tests/e2e/ai-widgets-fixture.spec.ts",
+        "oid": "c6a1fb9157b41c41f8832c1ff8daed3ae141eaa9"
+      },
+      {
+        "path": "tests/e2e/airtable-replica-interactions.spec.ts",
+        "oid": "9f112274fdb13a0f2a607628ba92d3499796b14b"
+      },
+      {
+        "path": "tests/e2e/airtable-replica-visual.spec.ts",
+        "oid": "a1576a508c288becec901e9d89a736c234ee09cf"
+      },
+      {
+        "path": "tests/e2e/antdpro-replica-interactions.spec.ts",
+        "oid": "bb42d706c610a9973c731d5a000b5c513850b915"
+      },
+      {
+        "path": "tests/e2e/antdpro-replica-visual.spec.ts",
+        "oid": "dee1ddc99e64bdcf92dc8075bc5eb953dc6359f6"
+      },
+      {
+        "path": "tests/e2e/cal-replica-interactions.spec.ts",
+        "oid": "49cebf3c4f2be17d51c4a09cde505198af845da2"
+      },
+      {
+        "path": "tests/e2e/cal-replica-visual.spec.ts",
+        "oid": "98b536d592b44bdcc751227ae7d69d74c8fc261e"
+      },
+      {
+        "path": "tests/e2e/calendar-interaction-state.spec.ts",
+        "oid": "26a756a3b36a46d7c1c2caea0f1a98ada3eb5813"
+      },
+      {
+        "path": "tests/e2e/code-editor.spec.ts",
+        "oid": "f8df848775f0b05442fff95361cbf804fdbecf9b"
+      },
+      {
+        "path": "tests/e2e/complex-pages-interaction-state.spec.ts",
+        "oid": "0f0dca3acfd3ef9d5a8498d892e98c665abfde62"
+      },
+      {
+        "path": "tests/e2e/complex-pages-replica-interaction-state.spec.ts",
+        "oid": "f69c1c3c5089ad6290f56b33cf28b8f9a6590eb0"
+      },
+      {
+        "path": "tests/e2e/complex-pages-ux-r12.spec.ts",
+        "oid": "df3307ff1e0ebc7047301d8bdb6039b48e39daa9"
+      },
+      {
+        "path": "tests/e2e/component-handles.spec.ts",
+        "oid": "b291eb5e83a3eea49e4eecaf81e377c8e5fffe2d"
+      },
+      {
+        "path": "tests/e2e/component-lab/_probe-crud-row.spec.ts",
+        "oid": "d917d5cedab1dca1dad850f536a53627d86c5f1b"
+      },
+      {
+        "path": "tests/e2e/component-lab/action-logic.spec.ts",
+        "oid": "cad809e6b4830f77e49b9a420e3354b9e3437612"
+      },
+      {
+        "path": "tests/e2e/component-lab/c1-1-host-surfaces.spec.ts",
+        "oid": "da6ed859d1b085697e3c8ca24aa772720b7a6482"
+      },
+      {
+        "path": "tests/e2e/component-lab/c1-2-host-surfaces.spec.ts",
+        "oid": "566e704aedf264adae5856c95bd5985088f78e94"
+      },
+      {
+        "path": "tests/e2e/component-lab/c1-3-host-surfaces.spec.ts",
+        "oid": "fa0c8f521220f5a29af19132a3d663d9a03e648f"
+      },
+      {
+        "path": "tests/e2e/component-lab/c1a-visual-amis-parity.spec.ts",
+        "oid": "8fb9c9b526446b4f367997c723da506ad24d7369"
+      },
+      {
+        "path": "tests/e2e/component-lab/c2-1-host-surfaces.spec.ts",
+        "oid": "4d254005fdad79879081c3b8e27170b4ba2862a5"
+      },
+      {
+        "path": "tests/e2e/component-lab/c2-2-host-surfaces.spec.ts",
+        "oid": "70f217f40a5cd8c549b79f4a84ae991368c0ef60"
+      },
+      {
+        "path": "tests/e2e/component-lab/c2-3-host-surfaces.spec.ts",
+        "oid": "e29cec25244262398a8446670470e8cd73663281"
+      },
+      {
+        "path": "tests/e2e/component-lab/c2-4-host-surfaces.spec.ts",
+        "oid": "9f0f54a60391f3107069db564fcd4e1cd61c47e3"
+      },
+      {
+        "path": "tests/e2e/component-lab/c2-5-host-surfaces.spec.ts",
+        "oid": "7057d198aceec5cf6999698029fd72176e10173a"
+      },
+      {
+        "path": "tests/e2e/component-lab/c3-1-host-surfaces.spec.ts",
+        "oid": "f87de6e5bc7ae7f828c517720dfe2130b0547d60"
+      },
+      {
+        "path": "tests/e2e/component-lab/c3-2-host-surfaces.spec.ts",
+        "oid": "3dd9514389d7fa71f4418ab7d477a06442705ed4"
+      },
+      {
+        "path": "tests/e2e/component-lab/c3-3-host-surfaces.spec.ts",
+        "oid": "d95fd0511a64b2d21af018b084a284b08877911c"
+      },
+      {
+        "path": "tests/e2e/component-lab/c3-4-host-surfaces.spec.ts",
+        "oid": "8c5ceaf59b55282f922b664627dcdaf313dc2302"
+      },
+      {
+        "path": "tests/e2e/component-lab/c3-5-host-surfaces.spec.ts",
+        "oid": "1024da1142b6b582ad2fc15a14a2fe0e6a5983b7"
+      },
+      {
+        "path": "tests/e2e/component-lab/c4-1-host-surfaces.spec.ts",
+        "oid": "837aa0edbcce08e69cf4c90343e36ba00f9e8221"
+      },
+      {
+        "path": "tests/e2e/component-lab/c4-2-host-surfaces.spec.ts",
+        "oid": "9c228d474336d6deb3e7ec2672fb3ec19a69461c"
+      },
+      {
+        "path": "tests/e2e/component-lab/c4-3-host-surfaces.spec.ts",
+        "oid": "1feded33898695377282f266c85aee82fbade7e1"
+      },
+      {
+        "path": "tests/e2e/component-lab/c5-1-host-surfaces.spec.ts",
+        "oid": "005e73c21926801ef7285dd9f446cbb4b787136c"
+      },
+      {
+        "path": "tests/e2e/component-lab/c5-2-host-surfaces.spec.ts",
+        "oid": "d194a5c1f8314323765bafff336fae7f61c62e95"
+      },
+      {
+        "path": "tests/e2e/component-lab/c6-1-host-surfaces.spec.ts",
+        "oid": "bbce9168bafc1d8a5da68c66d6d7a3e453108dcf"
+      },
+      {
+        "path": "tests/e2e/component-lab/c6-2-host-surfaces.spec.ts",
+        "oid": "51a44a57a975d565e64b8d112c8adfc1d54e3e7c"
+      },
+      {
+        "path": "tests/e2e/component-lab/c6-3-host-surfaces.spec.ts",
+        "oid": "a134b0349eda9c5c563cf7b89f2be255571bfae0"
+      },
+      {
+        "path": "tests/e2e/component-lab/c6-4-host-surfaces.spec.ts",
+        "oid": "294894dd8bab7a89754ade7651714eb26dc0c054"
+      },
+      {
+        "path": "tests/e2e/component-lab/c6-5-host-surfaces.spec.ts",
+        "oid": "28b48a0c1ba06f97b27cbd31f0632dc67268db72"
+      },
+      {
+        "path": "tests/e2e/component-lab/c7-host-surfaces.spec.ts",
+        "oid": "e7055018a65eb9db79426ccb42b2a05b7545543b"
+      },
+      {
+        "path": "tests/e2e/component-lab/c8-1-host-surfaces.spec.ts",
+        "oid": "ac6ad5655f5055f507c2f9a1baf29d2018d9dbab"
+      },
+      {
+        "path": "tests/e2e/component-lab/c8-2-host-surfaces.spec.ts",
+        "oid": "b621540803efd39b8d8c1742764029c1a5c5246e"
+      },
+      {
+        "path": "tests/e2e/component-lab/c8-3-host-surfaces.spec.ts",
+        "oid": "2cd2b96e2aec0047bc9220ea816314ada1ca3011"
+      },
+      {
+        "path": "tests/e2e/component-lab/c9-host-surfaces.spec.ts",
+        "oid": "3d179325d61bb2733e087ab4e2c90a045d0d3064"
+      },
+      {
+        "path": "tests/e2e/component-lab/complex-form.spec.ts",
+        "oid": "3b50f7afcda5d4b9428da6c6f4deb17053713f0f"
+      },
+      {
+        "path": "tests/e2e/component-lab/crud-editing-and-selection.spec.ts",
+        "oid": "e2a26cb7fde65a1f0962d776fd0bf4924edeb909"
+      },
+      {
+        "path": "tests/e2e/component-lab/crud-list-mode.spec.ts",
+        "oid": "823f1abf1e1261c40922d74e4452c27f5c190047"
+      },
+      {
+        "path": "tests/e2e/component-lab/crud-query-and-ownership.spec.ts",
+        "oid": "3aa24189644cfb7d788b71e672ad0272ff626519"
+      },
+      {
+        "path": "tests/e2e/component-lab/crud-rendering-and-style.spec.ts",
+        "oid": "414277d894a50f4e688a00b89fd542d67b9c2146"
+      },
+      {
+        "path": "tests/e2e/component-lab/crud-table-body-diag.spec.ts",
+        "oid": "de33fd18ffd66a6635d52c25f77ae4599d1c072a"
+      },
+      {
+        "path": "tests/e2e/component-lab/data-renderers.spec.ts",
+        "oid": "8c3fb3c06f22626596c416d292d545ef9bec87f3"
+      },
+      {
+        "path": "tests/e2e/component-lab/dialog-dropdown-row-edit.spec.ts",
+        "oid": "e1bd12ae398947597eb703956565640e300fba33"
+      },
+      {
+        "path": "tests/e2e/component-lab/dialog-edit-submit.spec.ts",
+        "oid": "1652deb9e84498df89e3b7a13ca1063f112e0f83"
+      },
+      {
+        "path": "tests/e2e/component-lab/dialog-real-schema.spec.ts",
+        "oid": "f89128551a365428fce58b8a2c606d620e7993eb"
+      },
+      {
+        "path": "tests/e2e/component-lab/echarts-lab.spec.ts",
+        "oid": "bd0d670cc5c18f708892517794f0e488ffb5f4ec"
+      },
+      {
+        "path": "tests/e2e/component-lab/form-ajax-includescope.spec.ts",
+        "oid": "01e40bfbdc1432e70e791a484f121049ff54a1c4"
+      },
+      {
+        "path": "tests/e2e/component-lab/layout-content.spec.ts",
+        "oid": "7fca27c0e4c82ae9ae949e3fffe6e338bbf51980"
+      },
+      {
+        "path": "tests/e2e/component-lab/navigation.spec.ts",
+        "oid": "23f4948102b4235fc8283fb02c53d2cce824959a"
+      },
+      {
+        "path": "tests/e2e/component-lab/overlay-ladder-anatomy.spec.ts",
+        "oid": "6e79a182ab3adbef389dc332453a873126fbb7f5"
+      },
+      {
+        "path": "tests/e2e/component-lab/select-virtual-keyboard.spec.ts",
+        "oid": "bd652ded17c172b81a59fea429e8b0958ffcd68c"
+      },
+      {
+        "path": "tests/e2e/component-lab/simple-form.spec.ts",
+        "oid": "c9e2dc18e5bf4ce76199da7f3dd6740875f1bc89"
+      },
+      {
+        "path": "tests/e2e/component-lab/smoke.spec.ts",
+        "oid": "4eb91de0877ba37c8a0923b1549bf9116fe9625b"
+      },
+      {
+        "path": "tests/e2e/component-lab/surface-form-input.spec.ts",
+        "oid": "107ce651b21def2cfa19e1af7343311f561023e5"
+      },
+      {
+        "path": "tests/e2e/component-lab/surface-rhythm-pagination.spec.ts",
+        "oid": "1f07858530a5ab8b1f2db6607a765ac460aad520"
+      },
+      {
+        "path": "tests/e2e/control-adjacency-baseline.spec.ts",
+        "oid": "d22a75227e25227a6e9f83e15bc5767357215a24"
+      },
+      {
+        "path": "tests/e2e/cron-editor-visual.spec.ts",
+        "oid": "c41d63afd184c0f124d5d77a4e1e0522ab4dc94c"
+      },
+      {
+        "path": "tests/e2e/crud-demo.spec.ts",
+        "oid": "4b4004012b910c52a7fc2ccad3c6e3ef63e03f52"
+      },
+      {
+        "path": "tests/e2e/dashboard-demo.spec.ts",
+        "oid": "b226cb5d5fb5f5278c98a119e36fec1dac94b2f8"
+      },
+      {
+        "path": "tests/e2e/data-viz-interaction-state.spec.ts",
+        "oid": "f6577d5d4ecb9cbce025f5b8affc2ede00e02d5e"
+      },
+      {
+        "path": "tests/e2e/debugger-m1-stability-snapshots.spec.ts",
+        "oid": "0aef6a76fe3ea9001ba88c157d436541adf87250"
+      },
+      {
+        "path": "tests/e2e/debugger-m4-why.spec.ts",
+        "oid": "646dc6914a1dd2a914143bf582a44510f3523336"
+      },
+      {
+        "path": "tests/e2e/debugger-m5-record-replay.spec.ts",
+        "oid": "095ea50a812dea6e5886a4e4d0d9b7ca6cbdcc33"
+      },
+      {
+        "path": "tests/e2e/debugger-meta-diagnostic.spec.ts",
+        "oid": "df4f045d6d8e7dab60e696e64053d7ea4b13eec9"
+      },
+      {
+        "path": "tests/e2e/debugger.spec.ts",
+        "oid": "1377b4ffdb9365c8ba6aa06a32182594308f113d"
+      },
+      {
+        "path": "tests/e2e/designer-family-visual-fixes.spec.ts",
+        "oid": "285687719d6ec91bc8c1fb4ec4633ac4401161c6"
+      },
+      {
+        "path": "tests/e2e/designer-interaction-state.spec.ts",
+        "oid": "b36f5d52c11e1ba81e1c6c960de26b1720415139"
+      },
+      {
+        "path": "tests/e2e/designer-toast-hygiene.spec.ts",
+        "oid": "db81cdd0beede1e652910947b0895dd56834a337"
+      },
+      {
+        "path": "tests/e2e/diff-demo.spec.ts",
+        "oid": "d7009ebde1ba60b743180a2b6613b9d7b8339af4"
+      },
+      {
+        "path": "tests/e2e/download-action.spec.ts",
+        "oid": "ca4d9bf5c0cac01ef585a73da9dab628e2621de7"
+      },
+      {
+        "path": "tests/e2e/editor-demos-ux-r10.spec.ts",
+        "oid": "884850f70561f818f2577f16c6c1144c88288798"
+      },
+      {
+        "path": "tests/e2e/exploratory/debug-canvas.spec.ts",
+        "oid": "06305464ef4769e00d46b563acbedc977a936893"
+      },
+      {
+        "path": "tests/e2e/exploratory/domain-page-interactions.spec.ts",
+        "oid": "9afaa1504b1f2541d166de9e7b417cc56eae3865"
+      },
+      {
+        "path": "tests/e2e/exploratory/domain-page-zero-error.spec.ts",
+        "oid": "6beeb0d7ce8c0d31a0c01fa7dcbfd982b2b84105"
+      },
+      {
+        "path": "tests/e2e/exploratory/keyboard-focus-and-teardown.spec.ts",
+        "oid": "db2e864837d80d97c6a9727195a25601376eedcb"
+      },
+      {
+        "path": "tests/e2e/exploratory/lab-batch-zero-error.spec.ts",
+        "oid": "470bba7f349969cd6d96d38d931cd769e0aa8781"
+      },
+      {
+        "path": "tests/e2e/exploratory/performance-table-deep-state.spec.ts",
+        "oid": "728307d7ab1f27a649ed01754f96fc7f4f51c6c8"
+      },
+      {
+        "path": "tests/e2e/exploratory/subagent-a-independent-review.spec.ts",
+        "oid": "4be5ca3411c00c53a03fea663b96330ecd094e9d"
+      },
+      {
+        "path": "tests/e2e/fixtures-hard-gate.spec.ts",
+        "oid": "746f2e63286423565f2e23b3155e37dc7c160673"
+      },
+      {
+        "path": "tests/e2e/flow-designer-alignment.spec.ts",
+        "oid": "916788797bf27e8c7d4a831f1a4f0411696aa3c3"
+      },
+      {
+        "path": "tests/e2e/flow-designer-collapsible.spec.ts",
+        "oid": "f8d320cc9dcb43d790196ced7e5f73fe23a9f3b8"
+      },
+      {
+        "path": "tests/e2e/flow-designer-css-diag.spec.ts",
+        "oid": "fddd55fd041b0a69e288013920242967aa6c157d"
+      },
+      {
+        "path": "tests/e2e/flow-designer-dark.spec.ts",
+        "oid": "651a989687e068811a30f4564c5c58f2e34b6cc8"
+      },
+      {
+        "path": "tests/e2e/flow-designer-dingtalk-visual.spec.ts",
+        "oid": "c05c4c1d56e2e486c4bb99f1aa5e72e4f0768c86"
+      },
+      {
+        "path": "tests/e2e/flow-designer-label-text.spec.ts",
+        "oid": "3d9fdc8986217d1d9d4b5fe2c4ad7de24a22367b"
+      },
+      {
+        "path": "tests/e2e/flow-designer-minimap-pan.spec.ts",
+        "oid": "fbdf73cdc5756d62324c898762d3ef0e0cfb92d6"
+      },
+      {
+        "path": "tests/e2e/flow-designer-resizable.spec.ts",
+        "oid": "205e4b484ea416f5590ce12979c57cbc2b2d3bf6"
+      },
+      {
+        "path": "tests/e2e/flow-designer-selection.spec.ts",
+        "oid": "2de1a1ac5fd24628f9a2c3f1a2a2674aeeddbedd"
+      },
+      {
+        "path": "tests/e2e/flow-designer-slot-drag.spec.ts",
+        "oid": "6f635050139c63fe1bb17f276da1e97d37d3bb0b"
+      },
+      {
+        "path": "tests/e2e/flow-designer-tree-mode.spec.ts",
+        "oid": "afa680a85e5da8a63f30f10925bd6842b3b587b6"
+      },
+      {
+        "path": "tests/e2e/flow-designer-ui.spec.ts",
+        "oid": "a18f40252c5572a7c8a6cb414c0bb9e0b02e7791"
+      },
+      {
+        "path": "tests/e2e/flow-designer-undo-clipboard.spec.ts",
+        "oid": "16b33423f105a54f4d596c57c31d70ce8c6946e5"
+      },
+      {
+        "path": "tests/e2e/flow-designer-ux-r7.spec.ts",
+        "oid": "8a75b9c3f071e1227b91dcef47617700331c1443"
+      },
+      {
+        "path": "tests/e2e/flow-designer-ux-visual.spec.ts",
+        "oid": "0ca3badf93625717225608ca0c0d0b5d195c6ad2"
+      },
+      {
+        "path": "tests/e2e/flux-bundle-built-dist.spec.ts",
+        "oid": "a7e7585327019c511dce86c03d62536040940b25"
+      },
+      {
+        "path": "tests/e2e/fm3-contract-probes.spec.ts",
+        "oid": "c6a5c4854b5e8a167975a5bd04dc5c033976c4e9"
+      },
+      {
+        "path": "tests/e2e/form-sync-validation-focus.spec.ts",
+        "oid": "e1a5113f3c71c3eb68fa722d7e69091aa50c2d2c"
+      },
+      {
+        "path": "tests/e2e/gantt-bars-and-links.spec.ts",
+        "oid": "caea0b76a76ebbeb62cb13ef6beb863bf992a9ca"
+      },
+      {
+        "path": "tests/e2e/gantt-coverage-gaps.spec.ts",
+        "oid": "4a8624fcaf0604294255b114993e095101082d84"
+      },
+      {
+        "path": "tests/e2e/gantt-demo.spec.ts",
+        "oid": "264ec9c6821f9a6865bfe13ed586750f6f9b7dea"
+      },
+      {
+        "path": "tests/e2e/gantt-drag-links-advanced.spec.ts",
+        "oid": "60cacbb37e56b36eed2c60a23cb05348bcda3a4c"
+      },
+      {
+        "path": "tests/e2e/gantt-editor-and-keyboard.spec.ts",
+        "oid": "e6968a740585d1320166bc3e1d17184fedd9780f"
+      },
+      {
+        "path": "tests/e2e/gantt-gt3-scroll.spec.ts",
+        "oid": "529c59a75c88bdf8d5a59431c78a94ae4e219c94"
+      },
+      {
+        "path": "tests/e2e/gantt-keyboard-advanced.spec.ts",
+        "oid": "6a1b86353a0878343d5eaa018d160bf8cd194213"
+      },
+      {
+        "path": "tests/e2e/gantt-scale-today.spec.ts",
+        "oid": "41e3a464a4fa058d335e2213e0b417836194c7cb"
+      },
+      {
+        "path": "tests/e2e/gantt-scroll-preservation.spec.ts",
+        "oid": "661be8f9f0f68d510ac536746ae4363f8a42fd3c"
+      },
+      {
+        "path": "tests/e2e/graph-demo.spec.ts",
+        "oid": "e3138b3bb7560596ed49b96977a291121cd772c7"
+      },
+      {
+        "path": "tests/e2e/input-suggest.spec.ts",
+        "oid": "0a4e04ac482325b56659033b56365ab2c722ce28"
+      },
+      {
+        "path": "tests/e2e/interaction-state-flow-designer.spec.ts",
+        "oid": "7f9e041027609e5730e12fce52298e1ca3dfff9b"
+      },
+      {
+        "path": "tests/e2e/kanban-demo.spec.ts",
+        "oid": "dfca4861f1631664552d0be6ae780be854071776"
+      },
+      {
+        "path": "tests/e2e/kanban-perf.spec.ts",
+        "oid": "b1ada85dd8ab6b9acf342cba4b686bd6ff34a8e1"
+      },
+      {
+        "path": "tests/e2e/linear-issues-fetch-failure.spec.ts",
+        "oid": "5c96614ad4c422276a8ebf64d8dea7316b6fd173"
+      },
+      {
+        "path": "tests/e2e/linear-replica-interactions.spec.ts",
+        "oid": "fbf18a46f0a53bb6141ab82aa6f177b7adf778ee"
+      },
+      {
+        "path": "tests/e2e/linear-replica-keyboard.spec.ts",
+        "oid": "8b9bf7b05d12ccd84b6404a0a967a4932c97617a"
+      },
+      {
+        "path": "tests/e2e/linear-replica-visual.spec.ts",
+        "oid": "42598aa4ebd3afa94bda0b04b6a072b07757fca3"
+      },
+      {
+        "path": "tests/e2e/m1-responsive.spec.ts",
+        "oid": "ec9d5980bd891f6aef4d6949272bbfb51cd0994f"
+      },
+      {
+        "path": "tests/e2e/m4-data.spec.ts",
+        "oid": "61442f8cd7e79a82b0caf26f8923d2a4d4b6bf9c"
+      },
+      {
+        "path": "tests/e2e/mobile-bottom-panels.spec.ts",
+        "oid": "d1e28e68776e97d0056884d1e1629b1c22b7075f"
+      },
+      {
+        "path": "tests/e2e/mobile-components.spec.ts",
+        "oid": "af3e0ae04249b5e99f0136ec73163dd40c046a66"
+      },
+      {
+        "path": "tests/e2e/mobile-list-navigation.spec.ts",
+        "oid": "fcf8c71aaec328d3e58784dbe4f5d1711ea8cfd1"
+      },
+      {
+        "path": "tests/e2e/mobile-wheel-pickers.spec.ts",
+        "oid": "c21142a55be463adca1dd6236a85c6d6b52eb235"
+      },
+      {
+        "path": "tests/e2e/node-title-subtitle-gap.spec.ts",
+        "oid": "237baff108ac223d250d68424a42806047db980a"
+      },
+      {
+        "path": "tests/e2e/notion-replica-interactions.spec.ts",
+        "oid": "55b05a316ce0b0f96ec05cc07d03809699e664dc"
+      },
+      {
+        "path": "tests/e2e/notion-replica-visual.spec.ts",
+        "oid": "542a18166cb3ca8f2fcc2aec7474bd077ea6becd"
+      },
+      {
+        "path": "tests/e2e/page-designer-mvp.spec.ts",
+        "oid": "ffb801b589367b90c8f03499631546f2a6680053"
+      },
+      {
+        "path": "tests/e2e/page-designer-s3-s4.spec.ts",
+        "oid": "d8899d8e4ef856b49778c221278cb1970478c55c"
+      },
+      {
+        "path": "tests/e2e/page-designer-ux-visual.spec.ts",
+        "oid": "284ca7eee8b762a12136ca0b4ae393a403f0e649"
+      },
+      {
+        "path": "tests/e2e/performance-table.spec.ts",
+        "oid": "fea0fe418bae3589aabd39efdd60d529c82285b7"
+      },
+      {
+        "path": "tests/e2e/playground-entry-pages.spec.ts",
+        "oid": "4f61fae75684ac62f5cb415300993454bdbcb219"
+      },
+      {
+        "path": "tests/e2e/print-designer.spec.ts",
+        "oid": "b69dee810d58136623e445504ab7dbcf6e19bec6"
+      },
+      {
+        "path": "tests/e2e/readme-flux-basic-screenshot.spec.ts",
+        "oid": "af7c32118dd5083e537c018f7619b49176990ad9"
+      },
+      {
+        "path": "tests/e2e/renderer-lab-b-interaction-state.spec.ts",
+        "oid": "515eaaa1c7df44c6565578be6796bdf46e7f6dc2"
+      },
+      {
+        "path": "tests/e2e/renderer-lab-interaction-state.spec.ts",
+        "oid": "d65c0c9b2f4f9c4f023e312d07a3bb93cd276841"
+      },
+      {
+        "path": "tests/e2e/replication-ai-approval-trail.spec.ts",
+        "oid": "e6562c34558912efcec4af05174dce1174e59ebc"
+      },
+      {
+        "path": "tests/e2e/replication-ai-knowledge-chat.spec.ts",
+        "oid": "62095243e143ae6e3f9ef1d5c52ca29f32aee9a2"
+      },
+      {
+        "path": "tests/e2e/replication-ai-ticket-console.spec.ts",
+        "oid": "c2370badcd5fa50578bd746106c640d9343a7ab8"
+      },
+      {
+        "path": "tests/e2e/replication-crm-customer-360.spec.ts",
+        "oid": "6b24e949d438aa281e71d81e7d54c6a87b87c4b6"
+      },
+      {
+        "path": "tests/e2e/replication-crm-opportunity-kanban.spec.ts",
+        "oid": "2b0a806d607a291f9a457b52d8a78ea38d01f196"
+      },
+      {
+        "path": "tests/e2e/replication-crm-sales-dashboard.spec.ts",
+        "oid": "b19097273419bbd86051dc191644dd4e5427529a"
+      },
+      {
+        "path": "tests/e2e/replication-doc-hitl-inbox.spec.ts",
+        "oid": "31b59714bcc4d697be00786bda2a80d3faa0a773"
+      },
+      {
+        "path": "tests/e2e/replication-doc-ocr-workbench.spec.ts",
+        "oid": "38189f483f59e64f3a20d631d082fc95e6904e62"
+      },
+      {
+        "path": "tests/e2e/replication-iot-geofence-videowall.spec.ts",
+        "oid": "ddeba523644eb8c467343c0489af5480a0118dd6"
+      },
+      {
+        "path": "tests/e2e/replication-iot-ota-rollout.spec.ts",
+        "oid": "ea371d7e5a14ceb7a5e21728c6f339653e9e5d70"
+      },
+      {
+        "path": "tests/e2e/replication-iot-telemetry-device.spec.ts",
+        "oid": "88b69a750bc6cb67315e9a66003a52386a29731d"
+      },
+      {
+        "path": "tests/e2e/replication-itam-asset-inventory.spec.ts",
+        "oid": "c08cc0bda8d4ec9be0307c92f47f61da2c68df12"
+      },
+      {
+        "path": "tests/e2e/replication-itam-depreciation-dashboard.spec.ts",
+        "oid": "9ae2ea0f49194c1ede3f56a1ece33be3510ed648"
+      },
+      {
+        "path": "tests/e2e/replication-mall-distribution.spec.ts",
+        "oid": "2b1b765dafab4b083f6e9c8f5a4cfae0f2df4cb0"
+      },
+      {
+        "path": "tests/e2e/replication-mall-sku-picker.spec.ts",
+        "oid": "297f8a5b3cdda81a8e764e1c54353930e959964d"
+      },
+      {
+        "path": "tests/e2e/replication-mes-andon-material.spec.ts",
+        "oid": "c4264c85f610532a681e3a7f5d33538b63222987"
+      },
+      {
+        "path": "tests/e2e/replication-mes-shopfloor-board.spec.ts",
+        "oid": "b4c3739f785be110888191a02a8fd7de6e0c4401"
+      },
+      {
+        "path": "tests/e2e/replication-mes-work-reporting.spec.ts",
+        "oid": "fd7fac162f8eecd4e33d59171d5242d2be880cd7"
+      },
+      {
+        "path": "tests/e2e/replication-wms-pda-receiving.spec.ts",
+        "oid": "e20423dddd51b9636049aceed3a3f1a324e0b142"
+      },
+      {
+        "path": "tests/e2e/replication-wms-stock-ledger.spec.ts",
+        "oid": "d6c8e8fb24573124a787dd7f926734dad1760a8a"
+      },
+      {
+        "path": "tests/e2e/replication-wms-wave-picking.spec.ts",
+        "oid": "2fd9832ccabe0bb97c85f6f3ce691bd99a659fbf"
+      },
+      {
+        "path": "tests/e2e/report-designer-demo.spec.ts",
+        "oid": "7825b92c48193a0aa7e2c635f9f8a5903393f54e"
+      },
+      {
+        "path": "tests/e2e/report-designer-host.spec.ts",
+        "oid": "ceeda62f0693a7702e97328027da3861b2fb901b"
+      },
+      {
+        "path": "tests/e2e/report-designer-ux-visual.spec.ts",
+        "oid": "e27fb4f7c057a0e8b75d1531a5cef95492e94995"
+      },
+      {
+        "path": "tests/e2e/scada-demo.spec.ts",
+        "oid": "abd782ef77b9e2cfc08708d7ab22459d140d2945"
+      },
+      {
+        "path": "tests/e2e/scada-edge-cases.spec.ts",
+        "oid": "c589fb3b9273f1b7fd085d8f7c003457791a9574"
+      },
+      {
+        "path": "tests/e2e/scada-editor-context-menu.spec.ts",
+        "oid": "59187983c880a1377acd6e541bbd2e8848f9fb85"
+      },
+      {
+        "path": "tests/e2e/scada-editor-drag-ux.spec.ts",
+        "oid": "1102f85e0de03c0cee29580915940a45f47ae82f"
+      },
+      {
+        "path": "tests/e2e/scada-editor-interaction-correctness.spec.ts",
+        "oid": "51fff4ede7d59bde72912806747bb0aba684fffc"
+      },
+      {
+        "path": "tests/e2e/scada-editor-perf.spec.ts",
+        "oid": "6cc7d510bbfca84894073894f1679e51eb1eff2f"
+      },
+      {
+        "path": "tests/e2e/scada-editor-plan522.spec.ts",
+        "oid": "0f971198c1fed65f79e6ab5b72351beff03799a2"
+      },
+      {
+        "path": "tests/e2e/scada-gallery.spec.ts",
+        "oid": "63938cefd2a8fc9cb4eb50f20fe46ce639cd5d27"
+      },
+      {
+        "path": "tests/e2e/scada-perf.spec.ts",
+        "oid": "4d827bf12e8d93005fc95c87d0270d83be09dfdb"
+      },
+      {
+        "path": "tests/e2e/scada-ux-visual.spec.ts",
+        "oid": "a8d654e9735eb751e0dea78f7c6b3b6ac6069df5"
+      },
+      {
+        "path": "tests/e2e/scheduling-visual-tokens.spec.ts",
+        "oid": "5788e25f433678cd834d854d35c38f853a36dbd8"
+      },
+      {
+        "path": "tests/e2e/spreadsheet-demo.spec.ts",
+        "oid": "8dae2bc5af3866114dbd7190ef18a0d979543b96"
+      },
+      {
+        "path": "tests/e2e/spreadsheet-visual-tokens.spec.ts",
+        "oid": "a71efdc5bd666d146d0494f1e32a610e8cde27fc"
+      },
+      {
+        "path": "tests/e2e/stripe-replica-interactions.spec.ts",
+        "oid": "d45f9d727cba8ed35989207fee14a759e83e252c"
+      },
+      {
+        "path": "tests/e2e/stripe-replica-visual.spec.ts",
+        "oid": "b12b6dff50413b251ed980cfa2a5039024c84900"
+      },
+      {
+        "path": "tests/e2e/sundial-replica-visual.spec.ts",
+        "oid": "de5eabd61e95cf71a45c9e54a7430749c66ed4f1"
+      },
+      {
+        "path": "tests/e2e/table-interaction-maturity.spec.ts",
+        "oid": "8ae5e5825c34a4bb4b1794234de6c242f28e4868"
+      },
+      {
+        "path": "tests/e2e/tailwind-css-scan.spec.ts",
+        "oid": "88e126e87150332a680169d7f0e9bb6b2d3f339d"
+      },
+      {
+        "path": "tests/e2e/taskflow-designer-ui.spec.ts",
+        "oid": "3c46cc0698581e9bfe303cfe23ecee4c3fe0a336"
+      },
+      {
+        "path": "tests/e2e/taskflow-io-interaction-state.spec.ts",
+        "oid": "2ef1929963b60d0868416fe230194106834d439d"
+      },
+      {
+        "path": "tests/e2e/text-icon-visual-fields.spec.ts",
+        "oid": "46d5671e14f74dc1af104aba615fee3a0eeba201"
+      },
+      {
+        "path": "tests/e2e/three-canvas-perf.spec.ts",
+        "oid": "37db8f64162fe638fae76b82945b98df99c7840e"
+      },
+      {
+        "path": "tests/e2e/three-canvas-visual.spec.ts",
+        "oid": "499e9b4ae61fbc9d5ae07f6c26552cb7551f9cc9"
+      },
+      {
+        "path": "tests/e2e/visual-assert-helpers.spec.ts",
+        "oid": "b6838556b0bcaaaa9f07e30a2aafafe9b396ba60"
+      },
+      {
+        "path": "tests/e2e/visual-helpers-smoke.spec.ts",
+        "oid": "1f98cf32bb549549c17123b864a53579f62f760e"
+      },
+      {
+        "path": "tests/e2e/w3d-editor.spec.ts",
+        "oid": "26a9378830445b0f458c786b6f9cc6445d1eeabf"
+      },
+      {
+        "path": "tests/e2e/word-editor-recovery.spec.ts",
+        "oid": "f1c55bee4bf3a5bf5b617f361b6d07b23cd19193"
+      },
+      {
+        "path": "tests/e2e/word-editor-visual.spec.ts",
+        "oid": "0ee202ce44cd03afd51fdf7ee29fa5fba19c17fb"
+      },
+      {
+        "path": "tests/e2e/word-editor.spec.ts",
+        "oid": "ceb85ebf1e96f2bba4c132d74f94c9e428c763b3"
+      },
+      {
+        "path": "tests/e2e/xlang-debug.spec.ts",
+        "oid": "97f27629c7f2f3acf4bf41f66fac16bc3f587dcd"
+      }
+    ],
+    "cypress": []
+  }
+}

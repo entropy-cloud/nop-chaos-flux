@@ -11,6 +11,9 @@
     "scripts/__tests__/fixtures/**"
   ],
   "workspaces": {
+    ".": {
+      "entry": ["scripts/bench/*.mjs"]
+    },
     "apps/playground": {
       "entry": ["package.json", "src/**/*.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx}"],
