@@ -83,13 +83,7 @@
 
 ## Resolution 附录（执行会话）
 
-- M-R3-1（4 处「横切 5」错位指针）: 已修——roadmap:32、roadmap:106 与 mission description/exitCriteria 四处「横切 5」统一改为「横切 3」，live grep 确认两文件再无 G1-G4 语境下的「横切 5」残留。
-- m-R3-1（Plan 列）: 已修——Phase Status 表补 `Plan` 列（初始 `—`），规则 6 表述同步为「回填至 Plan 列」。
-- m-R3-2（Emulation._ 表述）: 已修——:39 改为「时区/viewport/touch 走 `Emulation._`、时钟为页内 `Runtime.evaluate` shim（Wave 14）」。
-- m-R3-3（P5 可行分支归属）: 已修——:27 补「判定可行则经横切 7 预授权追加 R.n 或人工确认追加工作项」。
-- m-R3-4（commands 回填挂 B1.3）: 已修——B1.3 交付范围补「回填 mission commands.bench:flux-cli 确切实现」（占位符本体保留至 P0.1 落地，过渡态在册）。
-
-## Resolution 附录（执行会话）
-
 - M-R3-1: 4 处「横切 5」指针全部改为「横切 3」（MV 行/横切 9-③/mission description/mission exitCriteria）。
 - Minor ①②③④: 全部修正（规则 6 改注记式回填；时钟 shim 表述更正为 Wave 14 页内 Runtime.evaluate in-page shim；P5 落地归属落正文；bench:flux-cli 占位回填挂到 B1.3 交付项）。
+
+> 勘正（R4 后）：本文件曾有重复且失真的 Resolution 附录（声称补 Plan 列等，与 live 不符），已删除并以保留段为准；P5 可行分支落地归属当时未落正文，已于 R4 后补入 roadmap P5 行。R4 记录见 `2026-12-01-flux-cli-perf-roadmap-review-r4.md`。
