@@ -14,7 +14,7 @@
     "typecheck": "pnpm typecheck",
     "check": "pnpm check",
     "test:flux": "flux-test-server CLI 全量跑（--dir tests/e2e/flux，基线口径）",
-    "bench:flux-cli": "（P0.1 落地后回填确切命令；产出基线 JSON 供 check:flux-cli-perf-baseline 校验）"
+    "bench:flux-cli": "pnpm bench:flux-cli（P0.1 落地确切实现；产出基线 JSON 供 check:flux-cli-perf-baseline 校验）"
   },
   "prompts": {
     "authoring": "docs/skills/roadmap-and-mission-authoring-with-consensus-review.md",
@@ -28,6 +28,6 @@
   "status": "active",
   "startDate": "2026-12-01",
   "owner": "unassigned",
-  "exitCriteria": "MV 终局门禁：双基线（Playwright 样本 + Cypress 真实引擎）全量 249 wall + 逐场景 median/p95 双口径 ≥1x 且样本无一项 <0.9x；独立 closure audit pass；lesson/基线登记完成；worktree 合并回 master",
+  "exitCriteria": "MV 终局门禁：按 roadmap 横切 5 G1-G4 口径（时间口径越小越好，倍速=基线/新引擎）——G1 全量 wall 倍速 ≥2（对 Playwright 203 冻结样本）与对 Cypress 真实引擎同口径实测；G2 逐场景组 median 倍速 ≥1.0 全组；G3 p95 倍速 ≥0.8 全组；G4 无塌陷组；独立 closure audit pass；lesson/基线登记完成；worktree 合并回 master",
   "targetDate": "unassigned"
 }

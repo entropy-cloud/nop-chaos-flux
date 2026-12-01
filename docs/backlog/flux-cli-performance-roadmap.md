@@ -62,7 +62,11 @@
 graph LR
     P01[P0.1 冻结+harness+worktree] --> H1[H1 早期人验/Cypress harness]
     P01 --> D[D1-D4 设计批]
-    H1 --> D1Q[D1 手段清单定稿]
+    H1 --> D
+    D --> D1[D1 并发模型]
+    D --> D3[D3 断言快路径]
+    D --> D4[D4 boot 复用]
+    D --> D2[D2 多实例设计]
     D1 --> P1[P1 批量执行器]
     D3 --> P2[P2 断言快路径]
     D4 --> P3[P3 复用扩展]
@@ -86,13 +90,13 @@ graph LR
 
 ## 横切关注点
 
-1. **独立 worktree**：主仓**平级外部目录**（`../nop-chaos-flux-perf-wt`），由 P0.1 从主仓 `git worktree add` 创建；主仓在飞 WIP 不入 worktree；B1 样本在飞交叉以 committed HEAD 重跑校正（见基线节披露）。
+1. **独立 worktree**：主仓**平级外部目录**（`../nop-chaos-flux-perf-wt`），由 P0.1 执行主仓 `git worktree add`（roadmap 本体先于 worktree 存在于主仓，无循环）；主仓在飞 WIP 不入 worktree；B1 样本在飞交叉以 committed HEAD 重跑校正（见基线节披露）。
 2. **缺省并发、参数可控**：并发/复用/多实例缺省开启，`--serial`/`--no-reuse-browser`/`--no-multi-instance`/`--workers 1` 显式退出；退出路径与并发路径「同绿同红集」为 P1/P3/P4 硬验收。
-3. **「全面超越」实证定义**（唯一可判定口径）：设新引擎指标 `S(口径)`、基线 `B(口径)`（Playwright=203 冻结样本、Cypress=真实引擎）：
-   - G1 全量 wall：`S(wall) ≤ 0.5 × B(wall)`（≥2×）；
-   - G2 镜像场景组逐组 median：`median(S) ≥ median(B)` 全组成立；
-   - G3 镜像场景组逐组 p95：`p95(S) ≥ 0.8 × p95(B)` 全组成立；
-   - G4 单场景无塌陷：任何场景组 `median(S) < median(B)` 即不达「全面」，未达项如实保留、不得以均值掩盖。
+3. **「全面超越」实证定义**（唯一可判定口径；全部为**时间口径，越小越好**，倍速 = 基线/新引擎）：设新引擎指标 `S`、基线 `B`（Playwright=203 冻结样本、Cypress=真实引擎）：
+   - G1 全量 wall：`B(wall) / S(wall) ≥ 2`（即 S wall ≤ 0.5×B）；
+   - G2 镜像场景组逐组 median 倍速：`median(B) / median(S) ≥ 1.0` 全组成立（S 不慢于 B）；
+   - G3 镜像场景组逐组 p95 倍速：`p95(B) / p95(S) ≥ 0.8` 全组成立；
+   - G4 单场景无塌陷：任何场景组 `median(B) / median(S) < 1.0` 即「塌陷」不达「全面」，未达项如实保留、不得以均值掩盖。
      采样协议：warmup 1 轮 + 正式 3 轮交替（ABBA 序）取中位；机器负载门控（采集期间无并发重任务）；环境元数据（机型/OS/Chrome 版本/并发度）落盘。
 4. **性能以外维度不在本路线图**：功能缺口另行立项；**不得以性能优化为由劣化既有功能**（等价性验收兜底）。
 5. **保护区与授权**（对齐 `ai-autonomy-policy.md`，不放宽）：`flux-core/src`、schema validation、renderer 定义字段、样式契约为 plan-first（本 roadmap + 对应 D 文档即 plan，owner doc `docs/architecture/flux-core.md`）；**`packages/ui/src/index.ts` 为 ask-first**（须人工确认，不得以 plan 内理由代答）；`flux-test-server`/`flux-test-driver` 的 `src/index.ts` 导出面变更在 plan 中显式列出。
@@ -108,6 +112,7 @@ graph LR
 3. 提交纪律：worktree 内提交，`perf(flux-cli): <description>`；主体修订（非 R.n 追加）触发新一轮共识审查（横切与 mission description 第③项预授权除外）。
 4. 基线事实必须 live 实测；悬空引用禁止（交叉引用双向核对）。
 5. 本文件与 mission.json 为成对工件，任一修订两者同步。
+6. Phase Status 的 Plan 列在对应 plan 过 draft review 时回填路径（此前允许缺省）。
 
 ## 共识审查记录
 
