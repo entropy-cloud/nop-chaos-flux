@@ -29,14 +29,14 @@
 | B1.2      | Cypress 真实引擎同场景全量对照（版本锁定；仓外安装隔离；artifact/截图开关与两引擎公平对齐）                                                                                                                                                                                                                                                                                      | `todo` |
 | B1.3      | 性能 ratchet 双件套：离线校验门禁 `check:flux-cli-perf-baseline` 进 `pnpm check`（基线文件 shape + 与上次登记值比较，统计容差 ±5%，仿 `check:bundle-size` 模式）+ 独立在线实测命令 `pnpm bench:flux-cli`                                                                                                                                                                         | `todo` |
 | R.0       | 递归优化循环展开器：按 D1 手段清单逐轮 profile→top 热点→修→复测，追加 R.1…R.n 行；收敛/升级判据见横切 7                                                                                                                                                                                                                                                                          | `todo` |
-| MV        | 终局门禁：双基线全量实测报告（横切 5 公式逐项对账）+ 独立 closure audit + 「全面超越」目标词逐条核对（未达项如实保留）                                                                                                                                                                                                                                                           | `todo` |
+| MV        | 终局门禁：双基线全量实测报告（横切 3 G1-G4 公式逐项对账）+ 独立 closure audit + 「全面超越」目标词逐条核对（未达项如实保留）                                                                                                                                                                                                                                                     | `todo` |
 | MG        | 沉淀（lessons + 基线登记 + project-context 刷新申请 + worktree 合并回 master 按 branch-merge 流程）                                                                                                                                                                                                                                                                              | `todo` |
 
 ## 框架/平台复用
 
 - `flux-test-server`（bare-CDP launcher/gateway/runner/reporter/console；**`--dir` 模式已具备单 browser+gateway 跨 spec 复用**）、`flux-test-driver`（ft 白盒语义）、`nop-debugger`（launcher profile 治理前例）
 - B1 harness 口径与原始证据 `_tmp/b1-evidence/`；e2e 台账先例 `check:e2e-flake-ledger`；ratchet 机制先例 `check:bundle-size`（离线基线校验 + 独立实测命令 + 统计容差）
-- 隔离先例：`xlang-debug-mock-server`、`Emulation.*` 时区/时钟 shim（Wave 14）
+- 隔离先例：`xlang-debug-mock-server`、时钟 shim 先例（Wave 14 fake-clock：页内 `Runtime.evaluate` in-page shim，按 Playwright setFixedTime 语义）
 
 ## 当前基线（B1 实测 2026-12-01 + R1 审查 live 核正）
 
@@ -103,7 +103,7 @@ graph LR
 6. **诚实红线**：B1 红线「实测前不得声称超越」全程有效；每个 P/B 工项完成声明必须附 harness 实测数字；基线节事实声明以本轮 live 核正为准（R1 审查 B-1/B-2 两处已勘正，详见 §共识审查记录）。
 7. **R.0 收敛判据**：每轮记录手段/预期收益/实测数字；**收敛 = 连续 2 轮全量 wall 边际提升 <5%**；轮次上限 6 轮（超限未收敛 → 触发横切 9-①人工升级裁决：「收敛但未达 G1-G4」时同样升级，不得静默降维）；R.n 追加由本条预授权（附触发证据回写），主体修订仍触发共识审查。
 8. **ratchet 机制**（仿 `check:bundle-size`）：实测命令 `pnpm bench:flux-cli`（在线，产出基线 JSON）；校验门禁 `check:flux-cli-perf-baseline` 进 `pnpm check`（离线，shape 校验 + 与上次登记值比较，容差 ±5% 吸收环境噪声，恶化 >5% 即红）；基线文件 `scripts/baselines/flux-cli-perf.json`，只许经实测更新。
-9. **Horizon-goal 三硬规操作锚点**（lesson 19）：① 范围裁剪/放弃（P5 书面放弃、手段出清单、R 轮升级）→ 记录到 `docs/plans/<对应 plan>` 的 `## Human Sign-Off` 节，**无签字即视为未裁剪、scope 仍开放**；② 早期人验 = H1（真实数字呈报，人在 app 浏览器/终端核对）在目标清单冻结**之前**完成；③ 防降维自查门禁化：MV 逐条核对横切 5 的 G1-G4（而非任何代理指标），自查结论写入 MV 报告。
+9. **Horizon-goal 三硬规操作锚点**（lesson 19）：① 范围裁剪/放弃（P5 书面放弃、手段出清单、R 轮升级）→ 记录到 `docs/plans/<对应 plan>` 的 `## Human Sign-Off` 节，**无签字即视为未裁剪、scope 仍开放**；② 早期人验 = H1（真实数字呈报，人在 app 浏览器/终端核对）在目标清单冻结**之前**完成；③ 防降维自查门禁化：MV 逐条核对横切 3 的 G1-G4（而非任何代理指标），自查结论写入 MV 报告。
 
 ## 规则
 
@@ -112,7 +112,7 @@ graph LR
 3. 提交纪律：worktree 内提交，`perf(flux-cli): <description>`；主体修订（非 R.n 追加）触发新一轮共识审查（横切与 mission description 第③项预授权除外）。
 4. 基线事实必须 live 实测；悬空引用禁止（交叉引用双向核对）。
 5. 本文件与 mission.json 为成对工件，任一修订两者同步。
-6. Phase Status 的 Plan 列在对应 plan 过 draft review 时回填路径（此前允许缺省）。
+6. Phase Status 对应行在 plan 过 draft review 后于名称单元格尾部注记 plan 路径（此前允许缺省）。
 
 ## 共识审查记录
 
