@@ -1,6 +1,6 @@
 # flux-test-runner v2 — 并发执行模型、参数面与双模契约
 
-Status: normative owner doc for the flux-cli-performance-roadmap design batch (D1–D4). D1 authored §1–§4 and §9; D2 authored §5; D3 authored §6; §7–§8 are reserved slots filled by cross-page and D4 plans. Source plans live under `docs/plans/` (D1: `docs/plans/2026-12-02-fcd1-concurrency-execution-model-design-plan.md`, D2: `docs/plans/2026-12-02-fcd2-multi-instance-isolation-design-plan.md`, D3: `docs/plans/2026-12-02-fcd3-assertion-fast-path-design-plan.md`); execution roadmap: `docs/backlog/flux-cli-performance-roadmap.md`.
+Status: normative owner doc for the flux-cli-performance-roadmap design batch (D1–D4). D1 authored §1–§4 and §9; D2 authored §5; D3 authored §6; D4 authored §7–§8, which are held in a companion owner doc `flux-test-runner-v2-daemon.md`（40–50 KB 拆分规则）— this file carries only their summaries and navigation links. Source plans live under `docs/plans/` (D1: `docs/plans/2026-12-02-fcd1-concurrency-execution-model-design-plan.md`, D2: `docs/plans/2026-12-02-fcd2-multi-instance-isolation-design-plan.md`, D3: `docs/plans/2026-12-02-fcd3-assertion-fast-path-design-plan.md`); execution roadmap: `docs/backlog/flux-cli-performance-roadmap.md`.
 
 ## §1 总览与双模契约
 
@@ -180,13 +180,23 @@ P5 评估单 Tab 挂载多 Flux app 实例以进一步削减 Target 开销；本
 - **导出面**：`packages/flux-test-driver/src/index.ts` 与 `packages/flux-test-driver/src/types.ts` 新增导出 `TextLocatorOptions`、`BatchAssertionKind`、`BatchAssertionSpec`、`BatchAssertionResult`，`FtGlobal` 增 `getByText`、`expectBatch`；`packages/flux-test-server/src/index.ts` **P2 零变更**。
 - **量化拆解（≥1.5× 门禁）**：H1 `input-suggest` flux dur 16.36s（PW 10.47s，0.64×），`tests/e2e/flux/input-suggest.flux-spec.ts:57,78,110` 3 处 `toBeHidden`（3s+5s+5s=13.0s 满超时 + 尾差 ≈13.15s，占 80.4%）为主因。§6.1 消除死等省 ~13.1s，加 §6.2 4 处 `click()` 视口快路径（~0.48s）与 10ms 退避（~0.4–0.8s），预计 dur **1.8–2.6s**，对 PW 达 **4.0–5.8×**（远超 ≥1.5×），全仓 199 处同类调用同步加速。
 
-## §7 跨页模式完整契约（占位 — 由 D2/D4 后续批次填充）
+## §7 跨 CLI 常驻 Daemon 与 Boot 复用协议（摘要 — 权威契约见 `flux-test-runner-v2-daemon.md` §7）
 
-跨页模式 `inPage(fn)` driver API、多 target 归档与导航语义在此节落地。本节由后续跨页实施 plan 填充。
+**Owner doc**：`flux-test-runner-v2-daemon.md` §7（D4，P3 实施唯一验收依据）。消除每次 `flux-test --spec` 冷启动 +1.74–4.62s（H1 实测；live 复用现状 `runner.ts:147-150,324,327-400`、无缓存 bundling `spec-loader.ts:15-57`）。要点：
 
-## §8 daemon/profile 与 bundling 缓存契约（占位 — 由 D4 填充）
+1. **执行型 Daemon**：常驻单 `BrowserHandle` + `TestGateway` + 依赖感知 bundle 缓存，执行 `POST /run` 回传 `RunSummary`；多 CLI 并发共享浏览器，按 §5/D2 每 spec 独立 `BrowserContext`，并发受全局上限门控。
+2. **传输**：loopback HTTP（`127.0.0.1:0`）+ 128-bit Bearer token + `0600` 状态文件 `<tmpdir>/flux-test-daemon/<instanceKey>.json`；Unix domain socket 为已否决替代方案（macOS `sun_path` 104 字节上限 + Windows 双栈成本）。
+3. **`instanceKey`（executablePath + headless + sorted args）与 `versionHash` 分离**：漂移原位优雅重启；`esbuild metafile`（`mtimeMs + size`）传递依赖失效（对应 §9 O10）。
+4. **生命周期**：目录原子 `mkdir` 锁防并发拉起；`GET /health`（token + CDP `Browser.getVersion`，500ms）失活重建；120s 空闲 TTL（`FLUX_TEST_DAEMON_IDLE_MS`）**严格受 `inFlight === 0` 门控**（保护 `cli.ts:245-325` 的 120–300s 长 spec）；`--no-reuse-browser` 零 daemon 旁路；`POST /shutdown` + `flux-test daemon status|stop`。
 
-D4 定义 `--spec`/跨 CLI daemon 复用（P3）与 bundling/编译缓存策略。本节由 D4 填充。
+## §8 Profile / 临时目录生命周期与防泄漏不变量（摘要 — 权威契约见 `flux-test-runner-v2-daemon.md` §8）
+
+**Owner doc**：`flux-test-runner-v2-daemon.md` §8。防 905 残留 profile（~115GB，2026-11-19 清理）复发；live 泄漏路径 `launcher.ts:96-153`（尤其 `:137` 早退与 `:143` `CdpClient.connect()` 失败未清理）。要点：
+
+1. **统一归口**：`<tmpdir>/flux-test-profiles/<ownerPid>-<nonce>/` + `meta.json`（`ownerPid`/`chromePid`/`createdAt`）。
+2. **启动前孤儿扫描**：规范化 realpath 前缀包含校验（绝不越界）；`process.kill(pid, 0)` 严格区分 `ESRCH`（死，回收）与 `EPERM`（他用户存活，**严禁删除**）；先 `SIGKILL` 存活 `chromePid` 再 `rmSync(recursive, force)`。
+3. **泄漏修补与信号分工**：`:137`/`:143` 必须 try/finally 清理；`SIGINT`/`SIGTERM` 异步优雅关闭，`uncaughtException`/`exit` 同步杀 + best-effort 删 + 下次启动孤儿扫描兜底。
+4. **P3 回归测试矩阵 L1–L5**（正常退出 / 启动失败回滚 / 死 PID 清扫 / `EPERM` 不误删 / daemon 优雅停止残留 = 0）与导出面增量（`flux-test-server/src/index.ts` 新增 daemon 导出；`flux-test-driver` P3 零变更）。
 
 ## §9 优化手段穷尽清单 v1
 
