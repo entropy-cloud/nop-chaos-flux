@@ -137,7 +137,87 @@ mmr M4b（plan `docs/plans/2026-11-28-mmr-m4b-context-convergence-plan.md`）把
 是该判据的证据面；消费侧聚合读必须由不粗化判别网守护
 （`packages/flux-react/src/__tests__/ambient-context-convergence.test.tsx`）。
 
-## React 19 / Compiler Conventions
+## M5-prereq Benchmark Contract (mmr M5, 2026-11-29)
+
+Normative benchmark contract for the flux-metamodel-refactor M5 work item
+(plan `docs/plans/2026-11-28-mmr-m5-static-analysis-perf-plan.md`). It is the
+gate that must exist in writing before any M5 optimization code lands
+(roadmap red line). The M4b profiler surface (convergence-profile channel) is
+NOT this contract; this contract extends the same page with independent
+measurement modules and must not stack a second `<Profiler>` on the page.
+
+### Collection Surface
+
+- Page: `#/performance-table` in the playground dev server (port 4175 caliber,
+  same as e2e), `?diagnostics=1` profile, Chrome via the flux-test-server CDP
+  launcher. Programmatic fixed script only — manual numbers are not contract
+  numbers.
+- Fixed interaction script (M4b caliber reused): filter input ×20 →
+  scope writes ×10 → pagination next ×5, per-bracket segmented over the single
+  existing `<Profiler>` commit channel.
+- Every collected number carries: a time-caliber label (P8 — `<Profiler>`
+  actualDuration is commit time, never scheduling wait; scheduling/quiescence
+  waits are reported separately when present) and a machine load snapshot.
+  Numbers collected while 1-minute load average > 40 are not contract numbers.
+- before/after comparisons use the same script, same page, same diagnostics
+  profile, 3 runs each, min-value caliber.
+
+### Metrics And Thresholds
+
+1. **p95 per-node refresh latency** — P95 of the per-commit `actualDuration`
+   distribution per interaction bracket (commit-time caliber, P8 label).
+   Threshold (drafted value, calibrated against before-data in the plan):
+   after must stay within `before × 1.10` per bracket (noise band; no
+   regression), and the scope-write bracket is expected to improve measurably
+   from T4-2/T4-3. Failure to hold the noise band on any bracket is a
+   regression and blocks M5 closure.
+2. **Large-table scroll frame rate** — rAF delta series captured while the
+   virtualized mode table body is scrolled by a scripted stepped scroll.
+   Threshold (drafted value): average ≥ 40 fps during the scroll bracket
+   (same caliber as the scada-perf e2e gate) and p95 frame delta ≤ 40 ms.
+3. **Subscriber wake-ups per single scope change** — listener invocations
+   observed on the page scope store (`root ScopeRef.store`) for one scripted
+   scope update, counted via a DEV-gated registration-time wrapper installed
+   by the bench module before passive-phase subscriptions of the same commit
+   (layout-effect arming; zero-leak for same-commit subscribers; surface is
+   direct listeners on that one store — child-store fan-out counted as one).
+   Threshold: no hard pass/fail bound; the measured count is the P7 fan-out
+   baseline consumed by the T4-4 signal-projection gate decision.
+
+### Gate Role
+
+- Metrics 1–3 constitute the M5-prereq baseline; after-numbers must satisfy
+  metric 1 (no regression beyond noise) and metric 2 (fps floor) for M5 to
+  close. Metric 3 is observational (signal-projection gate input).
+- If after-numbers breach a threshold (越线判据命中), the T4-4
+  signal-projection work opens a successor plan; it never starts inside M5.
+
+### M5 Closure Record (2026-11-29)
+
+Contract numbers collected in sub-40 load windows (before 23.8/21.8/17.6,
+after 12.2/13.5/16.1; min-value caliber, 3 runs each, same script/page/
+`?diagnostics=1` profile; before = HEAD `fa3f7f970` worktree, after = M5
+payload):
+
+| Metric (min of 3)               | before     | after      | gate            | verdict |
+| ------------------------------- | ---------- | ---------- | --------------- | ------- |
+| filter-input p95 commit (ms)    | 93.6       | 90.1       | ≤ before × 1.10 | pass    |
+| scope-write p95 commit (ms)     | 3.4        | 3.3        | ≤ before × 1.10 | pass    |
+| pagination-next p95 commit (ms) | 87.4       | 87.1       | ≤ before × 1.10 | pass    |
+| scroll avg fps / p95 Δ (ms)     | 59.48/26.0 | 58.57/25.7 | ≥ 40 / ≤ 40     | pass    |
+| wake-ups per scope change       | 65         | 65         | observational   | —       |
+
+Commit counts per bracket are identical before/after (81/26/20) — render
+parity under the fixed script. No bracket breached the noise band and the
+fps floor holds, so the T4-4 signal-projection reopening condition is NOT
+met: M5 closes on the three static optimizations with the retest within
+bounds; signal projection stays a Deferred adjudicated item (reopening
+event = threshold breach + the four T4-4 gate conditions). Calibrated
+thresholds: the drafted values above held against before-data without
+adjustment. Timing caliber P8: `<Profiler>` actualDuration (commit time,
+not scheduling wait). Raw runs: `_tmp/mmr-m5-before-try6-summary.json` /
+`_tmp/mmr-m5-after-try7-summary.json` (regenerable via
+`_tmp/mmr-m5-bench-3runs.mjs`; watcher `_tmp/mmr-m5-phase5-watcher.mjs`).
 
 ### React Compiler
 

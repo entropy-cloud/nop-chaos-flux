@@ -93,3 +93,110 @@ describe('formula compiler compile cache', () => {
     expect(compiler.compileExpression<number>('${a + b}').exec(createEvalContext(scope as never), env)).toBe(3);
   });
 });
+
+// mmr M5 Phase 3 T4-2 discriminators (plan
+// 2026-11-28-mmr-m5-static-analysis-perf-plan.md): the compile-cache key
+// moves from whole-options object identity to semantic key members
+// {libraryNames value sequence, symbolTable identity, reportDiagnostic
+// identity, epoch}. sourcePath stays OUT of the key (diagnostics-only face —
+// withSourcePath clones in compile-node.ts:14-29 must not force a miss);
+// transform stays OUT (compile-time irrelevant: static-eval reads only
+// options.symbolTable; transform is applied per-callsite by applyTransform).
+describe('formula compiler semantic cache key (mmr M5 T4-2)', () => {
+  function makeSymbolTable(id: string) {
+    return {
+      frames: [{ id, kind: 'root' as const, symbols: {} }],
+      push() {
+        return this;
+      },
+      resolve: () => undefined,
+    };
+  }
+
+  it('hits the cache for fresh option objects with identical semantic key members', () => {
+    const compiler = createFormulaCompiler();
+    const symbolTable = makeSymbolTable('shared');
+    const reportDiagnostic = () => undefined;
+    const first = compiler.compileExpression('${user.name}', {
+      symbolTable,
+      reportDiagnostic,
+    });
+    // Fresh option objects with identical semantic content must hit — this is
+    // the withSourcePath clone scenario (compile-node.ts:14-29 clones
+    // per-segment), currently a guaranteed miss under object-identity keys.
+    const second = compiler.compileExpression('${user.name}', {
+      symbolTable,
+      reportDiagnostic,
+    });
+    expect(Object.is(second, first)).toBe(true);
+  });
+
+  it('does not split the key on sourcePath or transform differences', () => {
+    const compiler = createFormulaCompiler();
+    const symbolTable = makeSymbolTable('shared');
+    const reportDiagnostic = () => undefined;
+    const first = compiler.compileExpression('${user.name}', {
+      symbolTable,
+      reportDiagnostic,
+      sourcePath: 'props.a',
+    });
+    const second = compiler.compileExpression('${user.name}', {
+      symbolTable,
+      reportDiagnostic,
+      sourcePath: 'props.b[0]',
+    });
+    expect(Object.is(second, first)).toBe(true);
+
+    const third = compiler.compileExpression('${user.name}', {
+      symbolTable,
+      reportDiagnostic,
+      sourcePath: 'props.a',
+      transform: (v: unknown) => v,
+    });
+    expect(Object.is(third, first)).toBe(true);
+  });
+
+  it('keeps semantic option differences as distinct cache keys (no false sharing)', () => {
+    const compiler = createFormulaCompiler();
+    const symbolTableA = makeSymbolTable('a');
+    const symbolTableB = makeSymbolTable('b');
+    const reportA = () => undefined;
+    const reportB = () => undefined;
+
+    const viaA = compiler.compileExpression('${x}', {
+      symbolTable: symbolTableA,
+      reportDiagnostic: reportA,
+    });
+    const viaAAgain = compiler.compileExpression('${x}', {
+      symbolTable: symbolTableA,
+      reportDiagnostic: reportA,
+    });
+    expect(Object.is(viaAAgain, viaA)).toBe(true);
+
+    const viaReportB = compiler.compileExpression('${x}', {
+      symbolTable: symbolTableA,
+      reportDiagnostic: reportB,
+    });
+    expect(viaReportB).not.toBe(viaA);
+
+    const viaTableB = compiler.compileExpression('${x}', {
+      symbolTable: symbolTableB,
+      reportDiagnostic: reportA,
+    });
+    expect(viaTableB).not.toBe(viaA);
+
+    const viaLibrary = compiler.compileExpression('${x}', {
+      libraryNames: new Set(['math']),
+      symbolTable: symbolTableA,
+      reportDiagnostic: reportA,
+    });
+    expect(viaLibrary).not.toBe(viaA);
+
+    const viaLibraryAgain = compiler.compileExpression('${x}', {
+      libraryNames: new Set(['math']),
+      symbolTable: symbolTableA,
+      reportDiagnostic: reportA,
+    });
+    expect(Object.is(viaLibraryAgain, viaLibrary)).toBe(true);
+  });
+});

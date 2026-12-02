@@ -36,6 +36,8 @@ import {
 } from './performance-table/index.js';
 import { createPerformanceSchema } from './performance-table/schema.js';
 import { useConvergenceProfiler } from './performance-table/convergence-profile-install.js';
+import { recordM5CommitSample } from './performance-table/m5-bench.js';
+import { useM5BenchProfiler } from './performance-table/m5-bench-install.js';
 
 const TABLE_TARGET_ROW_INDEX = 24;
 const TABLE_PREV_SIBLING_ROW_INDEX = 23;
@@ -90,6 +92,7 @@ export function PerformanceTablePage({
   const lineItemsRef = useRef(lineItems);
   const diagnosticsStoreRef = useRef(createPerformanceDiagnosticsStore());
   useConvergenceProfiler(metricsRef);
+  useM5BenchProfiler(metricsRef);
 
   const initialRows = useMemo(() => createRows(1000), []);
   const initialLineItems = useMemo(() => createLineItems(12), []);
@@ -211,6 +214,9 @@ export function PerformanceTablePage({
   );
 
   const handleProfilerCommit = useCallback((actualDuration: number) => {
+    if (import.meta.env.DEV) {
+      recordM5CommitSample(actualDuration);
+    }
     setMetrics((current) => {
       const next = recordProfilerCommit(current, actualDuration, Date.now());
       metricsRef.current = next;

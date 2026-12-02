@@ -32,16 +32,6 @@ const ignoredPathParts = new Set([
 // exit code. Review the cited decision before adding or removing an entry.
 const OVERSIZED_EXEMPTIONS = [
   {
-    path: 'packages/nop-debugger/src/controller.ts',
-    reason:
-      'Parallel in-flight session (nop-debugger M5/M6 workstream, uncommitted 2026-11-29): live-tree churn pushed this file to 713 during TR8 delivery (same-day, same attribution family as the performance-table-page.tsx transient registration below — TR1 scanner-baselines precedent). Owning session must shrink or re-adjudicate on delivery; split opportunity reopens with the next debugger slice.',
-  },
-  {
-    path: 'apps/playground/src/pages/performance-table-page.tsx',
-    reason:
-      'Parallel in-flight session (mmr M4b/M5 workstream, uncommitted 2026-11-29): +17 lines import/installM5Bench wiring pushed this file to 702 during TR8 verification. Registered as transient live value per the TR1 scanner-baselines precedent (same-day A/B attribution in docs/plans/2026-11-29-tr8-cypress-live-comparison-plan.md Phase 3 and docs/testing/e2e-flake-ledger.md ATTRIBUTED(contention) row); the owning session must shrink or re-adjudicate on delivery — split opportunity reopens there.',
-  },
-  {
     path: 'packages/flux-runtime/src/form-runtime-owner.ts',
     reason:
       'Single `buildFormOwnerRuntime` orchestrator. Documented decision (AUDIT-01 / Plan 2026-06-27-0850-1 Phase 1): the orchestrator closure shares substantial mutable state (sharedState, lifecycle, validation pipeline) already partially extracted to sibling files (`form-runtime-owner-{external-errors,field-states,lifecycle,validation,values}.ts`); further splitting fragments the orchestration coherence without improving maintainability.',

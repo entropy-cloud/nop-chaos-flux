@@ -17,6 +17,7 @@ import { createFormulaRegistry } from '../registry.js';
 import { rewriteFilterPipeSyntax } from './pipe-syntax.js';
 import { emitSymbolDiagnostics } from './symbol-diagnostics.js';
 import { evaluateStaticAst } from './static-eval.js';
+import { projectAstDependencyRoots } from './dependency-projection.js';
 
 function ensureCompileOptions(
   options: ExpressionCompileOptions | undefined,
@@ -85,11 +86,19 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
   // evaluated per row/per cell (table classNameExpr/checkableWhen, keyboard.tsx).
   // The registry snapshot identity is stable between mutations; any mutation bumps
   // the epoch so stale compiled forms are never reused. Options participate by
-  // object identity (fresh option objects simply miss — same as no cache).
+  // SEMANTIC key members (mmr M5 T4-2, plan
+  // 2026-11-28-mmr-m5-static-analysis-perf-plan.md): libraryNames value
+  // sequence, symbolTable identity, reportDiagnostic identity, epoch.
+  // sourcePath stays out of the key (diagnostics-only face — withSourcePath
+  // clones in compile-node.ts must not force a miss); transform stays out
+  // (compile-time irrelevant: static-eval reads only options.symbolTable and
+  // transform is applied per-callsite by compile-node's applyTransform).
   const compileCache = new Map<string, CompiledExpression<unknown> | CompiledStringTemplate<unknown>>();
   const COMPILE_CACHE_LIMIT = 1024;
-  const optionsIds = new WeakMap<ExpressionCompileOptions, number>();
-  let nextOptionsId = 1;
+  const symbolTableIds = new WeakMap<NonNullable<ExpressionCompileOptions['symbolTable']>, number>();
+  const reporterIds = new WeakMap<NonNullable<ExpressionCompileOptions['reportDiagnostic']>, number>();
+  let nextSymbolTableId = 1;
+  let nextReporterId = 1;
   let epochSnapshot: FormulaRegistrySnapshot | undefined;
   let epoch = 0;
 
@@ -107,16 +116,31 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
     source: string,
     options: ExpressionCompileOptions | undefined,
   ): string {
-    let optionsId = 0;
-    if (options) {
-      optionsId = optionsIds.get(options) ?? 0;
-      if (!optionsId) {
-        optionsId = nextOptionsId;
-        nextOptionsId += 1;
-        optionsIds.set(options, optionsId);
+    const parts: string[] = [kind, source, String(currentEpoch())];
+    parts.push(`L:${options?.libraryNames ? [...options.libraryNames].sort().join(',') : ''}`);
+    if (options?.symbolTable) {
+      let symbolTableId = symbolTableIds.get(options.symbolTable);
+      if (symbolTableId === undefined) {
+        symbolTableId = nextSymbolTableId;
+        nextSymbolTableId += 1;
+        symbolTableIds.set(options.symbolTable, symbolTableId);
       }
+      parts.push(`S:${symbolTableId}`);
+    } else {
+      parts.push('S:-');
     }
-    return `${kind}\u0000${source}\u0000${currentEpoch()}\u0000${optionsId}`;
+    if (options?.reportDiagnostic) {
+      let reporterId = reporterIds.get(options.reportDiagnostic);
+      if (reporterId === undefined) {
+        reporterId = nextReporterId;
+        nextReporterId += 1;
+        reporterIds.set(options.reportDiagnostic, reporterId);
+      }
+      parts.push(`R:${reporterId}`);
+    } else {
+      parts.push('R:-');
+    }
+    return parts.join('\u0000');
   }
 
   function cacheGet<T>(key: string): T | undefined {
@@ -186,11 +210,13 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
       bindAst(ast, buildBindingContext(resolvedOptions));
       emitSymbolDiagnostics(ast, resolvedOptions);
       const staticEval = evaluateStaticAst(ast, getSnapshot(), resolvedOptions);
+      const dependencyRoots = projectAstDependencyRoots(ast);
 
       const compiled: CompiledExpression<T> = {
         kind: 'expression',
         source,
         ...(staticEval.static ? { staticValue: staticEval.value as T } : {}),
+        projectDependencies: () => dependencyRoots,
         exec(input: EvalContext, env: RendererEnv): T {
           if (staticEval.static) {
             return staticEval.value as T;
@@ -270,10 +296,22 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
         ? (staticSegments.map((segment) => segment.value).join('') as T)
         : undefined;
 
+      const dependencyRoots = Array.from(
+        segments.reduce((accumulator, segment) => {
+          if (segment.type === 'expr') {
+            for (const root of projectAstDependencyRoots(segment.value.ast)) {
+              accumulator.add(root);
+            }
+          }
+          return accumulator;
+        }, new Set<string>()),
+      ).sort();
+
       const compiledTemplate: CompiledStringTemplate<T> = {
         kind: 'template',
         source,
         ...(staticTemplate !== undefined ? { staticValue: staticTemplate } : {}),
+        projectDependencies: () => dependencyRoots,
         exec(input: EvalContext, env: RendererEnv): T {
           if (staticTemplate !== undefined) {
             return staticTemplate;

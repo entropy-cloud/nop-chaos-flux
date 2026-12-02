@@ -97,28 +97,32 @@ interface LeafValueState<T = unknown> {
 
 ### 1.3 Current Implicit Collection Mechanism
 
-Source: `packages/flux-formula/src/scope.ts`
+Source: `packages/flux-formula/src/evaluate.ts` (per-leaf collection) and `packages/flux-formula/src/evaluator.ts` (record emission)
 
-Dependency collection is driven by a Proxy-based scope wrapper that intercepts property reads during formula evaluation.
+Dependency collection runs per leaf evaluation of a compiled value. `evaluateLeaf` installs a fresh `createScopeDependencyCollector()` on the `EvalContext`, runs the compiled `exec`, and stores the finalized `ScopeDependencySet` on the `LeafValueState` — including on the throw path (paths traversed before the throwing access stay recorded, `evaluate.ts:103-108`).
 
-`createFormulaScope(context: EvalContext)` returns a `Proxy` whose traps record reads. Recording is root-normalized even when the expression touches deeper members.
+The live record channels are the two evaluator emission points (the historical Proxy-scope wrapper `createFormulaScope` was removed as dead code — plan 2026-09-28-6 P14, `flux-formula/src/scope.ts:131-133`):
 
-| Proxy trap                 | Recording                    | Trigger example                |
-| -------------------------- | ---------------------------- | ------------------------------ |
-| `get(target, prop)`        | `collector.recordPath(prop)` | `scope.user`                   |
-| `has(target, prop)`        | `collector.recordPath(prop)` | `"name" in scope`              |
-| `ownKeys(target)`          | `collector.recordWildcard()` | `Object.keys(scope)`           |
-| `getOwnPropertyDescriptor` | `collector.recordWildcard()` | JSON.stringify-like operations |
+| Channel    | Location               | Recording                         | Guard                                                                                     |
+| ---------- | ---------------------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
+| identifier | `evaluator.ts:349-351` | `collector.recordPath(node.name)` | skipped for `library` bindings and lambda-frame hits; `namespace` bindings return earlier |
+| member     | `evaluator.ts:386-393` | `recordPath(`${object}.${prop}`)` | non-computed member on a scope-bound identifier with a string property                    |
 
-Nested objects are recursively wrapped via `wrapTrackedValue(value, basePath)`, but nested member access still records only the lexical root binding. For example, `scope.user.name` records `"user"`, not `"user.name"`.
+The `recordWildcard()` collector channel has zero production emitters since the proxy-scope removal — wildcard sets are unreachable in production evaluation. Every recorded path is root-normalized by the collector (`scope.ts` `recordPath` → `normalizeRootPath`), so member paths collapse onto their root identifier.
 
-Current wildcard behavior is scoped deliberately:
+A fresh `ScopeDependencyCollector` is created for every leaf evaluation. After evaluation, `finalize()` returns the `ScopeDependencySet`, which is stored on the `LeafValueState`.
 
-- enumerating the top-level scope records wildcard
-- enumerating a recursively wrapped nested object records its owning lexical root, not whole-scope wildcard
-- materialized whole-scope access can still drive wildcard through top-level proxy traps
+### 1.3.1 Static Projection Channel (compile-time, mmr M5)
 
-A fresh `ScopeDependencyCollector` is created for every leaf evaluation. The compiled expression receives this collector through the `EvalContext` injection point. After evaluation, `finalize()` returns the `ScopeDependencySet`, which is stored on the `LeafValueState`.
+Source: `packages/flux-formula/src/compile/dependency-projection.ts`, `packages/flux-compiler/src/schema-compiler/static-analysis.ts`
+
+Alongside the runtime channel there is a compile-time static projection: `projectAstDependencyRoots()` walks each bound AST once and emits the same root set the runtime channels can produce, mirrored rule-for-rule (identifier guards, member guard, conservative inclusion of `undefined` bindings that may record when the live registry lacks the name). The compiler stores the union per node in `TemplateNode.staticAnalysis.dependencies` (contract: `docs/architecture/static-analysis.md` §`dependencies` Contract).
+
+Relationship between the two channels:
+
+- the static set is a **superset** of the runtime set per node (enforced corpus-wide by `apps/playground/src/complex-pages/__tests__/static-analysis-superset.test.ts`);
+- the static set feeds the debugger dependency graph's cold state (first-impact-query seeding, `packages/nop-debugger/src/static-seeding.ts`); the runtime channel keeps feeding the graph lazily via why-bridge `recordReadEdge`;
+- neither channel changes invalidation semantics: `scopeChangeHitsDependencies` matching still consumes runtime `ScopeDependencySet`s, and explicit `dependsOn` declarations keep precedence over both.
 
 ### 1.4 Dependency Aggregation
 

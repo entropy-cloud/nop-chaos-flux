@@ -1,5 +1,7 @@
 import type {
   BaseSchema,
+  CompiledRuntimeValue,
+  CompiledValueNode,
   StaticAnalysisResult,
   TemplateNode,
   TemplateRegion,
@@ -23,8 +25,55 @@ export function buildWrapProvidersClosure(
   return fn;
 }
 
-function collectDependencies(_node: TemplateNode): readonly string[] {
-  return [];
+/**
+ * mmr M5 T4-1 (plan 2026-11-28-mmr-m5-static-analysis-perf-plan.md): the
+ * static dependency set of a node is the union of the read-only dependency
+ * projections of its compiled value surfaces (propsProgram + metaProgram) —
+ * the exact surfaces whose runtime evaluation populates per-node leaf
+ * dependency sets (flux-formula evaluate.ts per-leaf collector). Root paths
+ * are normalized by the projection itself; hand-assembled compiled values
+ * without a projection contribute nothing.
+ *
+ * Action/reaction/source programs are the ephemeral evaluation surface
+ * (docs/architecture/dependency-tracking.md Gap 3) and are out of the
+ * superset contract by adjudication.
+ */
+function collectDependencies(node: TemplateNode): readonly string[] {
+  const roots = new Set<string>();
+  collectFromRuntimeValue(node.propsProgram, roots);
+  for (const value of Object.values(node.metaProgram)) {
+    collectFromRuntimeValue(value, roots);
+  }
+  return [...roots].sort();
+}
+
+function collectFromRuntimeValue(
+  value: CompiledRuntimeValue<unknown>,
+  roots: Set<string>,
+): void {
+  if (value.kind !== 'dynamic') {
+    return;
+  }
+  collectFromValueNode(value.node, roots);
+}
+
+function collectFromValueNode(node: CompiledValueNode<unknown>, roots: Set<string>): void {
+  switch (node.kind) {
+    case 'expression-node':
+    case 'template-node':
+      for (const dependency of node.compiled.projectDependencies?.() ?? []) {
+        roots.add(dependency);
+      }
+      return;
+    case 'array-node':
+      node.items.forEach((item) => collectFromValueNode(item, roots));
+      return;
+    case 'object-node':
+      Object.values(node.entries).forEach((entry) => collectFromValueNode(entry, roots));
+      return;
+    case 'static-node':
+      return;
+  }
 }
 
 function getRegionChildren(region: TemplateRegion): readonly TemplateNode[] {

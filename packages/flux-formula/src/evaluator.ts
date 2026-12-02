@@ -238,13 +238,40 @@ function applyUnaryOperator(op: string, value: unknown): unknown {
   }
 }
 
-export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unknown {
-  const registry = options.registry ?? defaultRegistry.getSnapshot();
-  let evalDepth = 0;
+// mmr M5 T4-3 discriminator surface (plan
+// 2026-11-28-mmr-m5-static-analysis-perf-plan.md): counts closure-tree
+// constructions per AST. Pre-fix the tree is rebuilt on every evaluateAst
+// call (count = call count); the per-AST reuse fix lands count = 1 per AST.
+const closureBuildCounts = new WeakMap<FormulaAstNode, number>();
 
-  const evaluateNode = (node: FormulaAstNode, frame?: LambdaFrame): unknown => {
-    evalDepth += 1;
-    if (evalDepth > MAX_EVAL_DEPTH) {
+export function readEvaluateAstClosureBuildCount(ast: FormulaAstNode): number | undefined {
+  return closureBuildCounts.get(ast);
+}
+
+interface EvalCallState {
+  context: EvalContext;
+  registry: FormulaRegistrySnapshot;
+  reportError?: (error: unknown, details?: Record<string, unknown>) => void;
+  onUndefinedVariable?: (info: UndefinedVariableInfo) => void;
+  depth: number;
+}
+
+type AstBoundEvaluator = (state: EvalCallState, node: FormulaAstNode, frame?: LambdaFrame) => unknown;
+
+// mmr M5 T4-3 (plan 2026-11-28-mmr-m5-static-analysis-perf-plan.md): per-AST
+// evaluator closure reuse. The closure tree is built once per AST identity
+// and every per-call quantity — context, registry (fresh snapshot per call),
+// reportError, onUndefinedVariable, and the eval-depth guard — is carried by
+// the per-call state instead of being captured at build time. A stale
+// first-call registry capture would break namespace/function resolution
+// after a registry mutation (iter1 Major-3); the registry is therefore read
+// from `state` at each use.
+const astEvaluators = new WeakMap<FormulaAstNode, AstBoundEvaluator>();
+
+function buildAstEvaluator(): AstBoundEvaluator {
+  const evaluateNode = (state: EvalCallState, node: FormulaAstNode, frame?: LambdaFrame): unknown => {
+    state.depth += 1;
+    if (state.depth > MAX_EVAL_DEPTH) {
       throw createExpressionError(`Evaluation depth limit exceeded (${MAX_EVAL_DEPTH})`);
     }
     try {
@@ -252,65 +279,65 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
         case 'Literal':
           return node.value;
         case 'Identifier':
-          return evaluateIdentifier(node, frame);
+          return evaluateIdentifier(state, node, frame);
         case 'UnaryExpression':
-          return applyUnaryOperator(node.op, evaluateNode(node.argument, frame));
+          return applyUnaryOperator(node.op, evaluateNode(state, node.argument, frame));
         case 'BinaryExpression':
           return applyBinaryOperator(
             node.op,
-            evaluateNode(node.left, frame),
-            evaluateNode(node.right, frame),
-            options.reportError,
+            evaluateNode(state, node.left, frame),
+            evaluateNode(state, node.right, frame),
+            state.reportError,
           );
         case 'LogicalExpression': {
-          const left = evaluateNode(node.left, frame);
+          const left = evaluateNode(state, node.left, frame);
           const op = normalizeLogicalName(node.op);
           return op === '&&'
             ? left
-              ? evaluateNode(node.right, frame)
+              ? evaluateNode(state, node.right, frame)
               : left
             : left
               ? left
-              : evaluateNode(node.right, frame);
+              : evaluateNode(state, node.right, frame);
         }
         case 'NullCoalesceExpression': {
-          const left = evaluateNode(node.left, frame);
-          return left ?? evaluateNode(node.right, frame);
+          const left = evaluateNode(state, node.left, frame);
+          return left ?? evaluateNode(state, node.right, frame);
         }
         case 'ConditionalExpression':
-          return evaluateNode(node.test, frame)
-            ? evaluateNode(node.consequent, frame)
-            : evaluateNode(node.alternate, frame);
+          return evaluateNode(state, node.test, frame)
+            ? evaluateNode(state, node.consequent, frame)
+            : evaluateNode(state, node.alternate, frame);
         case 'ArrayExpression':
-          return node.elements.map((element) => evaluateNode(element, frame));
+          return node.elements.map((element) => evaluateNode(state, element, frame));
         case 'ObjectExpression': {
           const result: Record<string, unknown> = Object.create(null);
           for (const property of node.properties) {
             const key = property.computed
-              ? evaluateNode(property.key, frame)
+              ? evaluateNode(state, property.key, frame)
               : property.key.type === 'Identifier'
                 ? property.key.name
                 : property.key.type === 'Literal'
                   ? property.key.value
-                  : evaluateNode(property.key, frame);
+                  : evaluateNode(state, property.key, frame);
             const keyStr = String(key);
             if (DANGEROUS_MEMBER_KEYS.has(keyStr)) {
               throw createExpressionError(`Object key '${keyStr}' is not allowed in expressions`);
             }
-            result[keyStr] = evaluateNode(property.value, frame);
+            result[keyStr] = evaluateNode(state, property.value, frame);
           }
           return result;
         }
         case 'MemberExpression':
-          return evaluateMember(node, frame);
+          return evaluateMember(state, node, frame);
         case 'CallExpression':
-          return evaluateCall(node, frame);
+          return evaluateCall(state, node, frame);
         case 'ArrowFunctionExpression': {
           const params = node.params;
           if (params.length === 1) {
             const paramName = params[0].name;
             return (...args: unknown[]) => {
-              return evaluateNode(node.body, { values: { [paramName]: args[0] }, parent: frame });
+              return evaluateNode(state, node.body, { values: { [paramName]: args[0] }, parent: frame });
             };
           }
           return (...args: unknown[]) => {
@@ -318,20 +345,22 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
             for (let i = 0; i < params.length; i++) {
               values[params[i].name] = args[i];
             }
-            return evaluateNode(node.body, { values, parent: frame });
+            return evaluateNode(state, node.body, { values, parent: frame });
           };
         }
       }
     } finally {
-      evalDepth -= 1;
+      state.depth -= 1;
     }
   };
 
-  const evaluateIdentifier = (node: IdentifierNode, frame?: LambdaFrame): unknown => {
+  const evaluateIdentifier = (state: EvalCallState, node: IdentifierNode, frame?: LambdaFrame): unknown => {
     const frameValue = lookupFrame(frame, node.name);
     if (frameValue !== FRAME_NOT_FOUND) {
       return frameValue;
     }
+
+    const registry = state.registry;
 
     if (node.binding === 'namespace') {
       return registry.namespaces[node.name];
@@ -347,13 +376,13 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
     }
 
     if (node.binding !== 'library') {
-      options.context.collector?.recordPath(node.name);
+      state.context.collector?.recordPath(node.name);
     }
 
-    const resolved = options.context.resolve(node.name);
+    const resolved = state.context.resolve(node.name);
 
-    if (resolved === undefined && !options.context.has(node.name) && node.binding !== 'library') {
-      options.onUndefinedVariable?.({
+    if (resolved === undefined && !state.context.has(node.name) && node.binding !== 'library') {
+      state.onUndefinedVariable?.({
         variableName: node.name,
       });
     }
@@ -361,11 +390,11 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
     return resolved;
   };
 
-  const evaluateMemberTarget = (node: MemberExpressionNode, frame?: LambdaFrame) => {
-    const objectValue = evaluateNode(node.object, frame);
+  const evaluateMemberTarget = (state: EvalCallState, node: MemberExpressionNode, frame?: LambdaFrame) => {
+    const objectValue = evaluateNode(state, node.object, frame);
 
     if (objectValue === undefined && node.object.type === 'Identifier' && node.object.binding === 'scope') {
-      options.onUndefinedVariable?.({
+      state.onUndefinedVariable?.({
         variableName: `${node.object.name}.${node.property.type === 'Identifier' ? node.property.name : '(computed)'}`,
       });
     }
@@ -378,10 +407,10 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
     }
 
     const propertyValue = node.computed
-      ? evaluateNode(node.property, frame)
+      ? evaluateNode(state, node.property, frame)
       : node.property.type === 'Identifier'
         ? node.property.name
-        : evaluateNode(node.property, frame);
+        : evaluateNode(state, node.property, frame);
 
     if (
       !node.computed &&
@@ -389,7 +418,7 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
       node.object.binding === 'scope' &&
       typeof propertyValue === 'string'
     ) {
-      options.context.collector?.recordPath(`${node.object.name}.${propertyValue}`);
+      state.context.collector?.recordPath(`${node.object.name}.${propertyValue}`);
     }
 
     const key = toPropertyKey(propertyValue);
@@ -403,13 +432,13 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
     };
   };
 
-  const evaluateMember = (node: MemberExpressionNode, frame?: LambdaFrame): unknown => {
-    return evaluateMemberTarget(node, frame).value;
+  const evaluateMember = (state: EvalCallState, node: MemberExpressionNode, frame?: LambdaFrame): unknown => {
+    return evaluateMemberTarget(state, node, frame).value;
   };
 
-  const resolveCallable = (node: FormulaAstNode, frame?: LambdaFrame): ResolvedCallable => {
+  const resolveCallable = (state: EvalCallState, node: FormulaAstNode, frame?: LambdaFrame): ResolvedCallable => {
     if (node.type === 'MemberExpression') {
-      const resolved = evaluateMemberTarget(node, frame);
+      const resolved = evaluateMemberTarget(state, node, frame);
       if (typeof resolved.value !== 'function') {
         throw createExpressionError('Call target is not a function');
       }
@@ -420,7 +449,7 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
       };
     }
 
-    const fn = evaluateNode(node, frame);
+    const fn = evaluateNode(state, node, frame);
     if (typeof fn !== 'function') {
       throw createExpressionError('Call target is not a function');
     }
@@ -433,23 +462,43 @@ export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unkn
   };
 
   const evaluateCall = (
+    state: EvalCallState,
     node: Extract<FormulaAstNode, { type: 'CallExpression' }>,
     frame?: LambdaFrame,
   ): unknown => {
-    const callable = resolveCallable(node.callee, frame);
+    const callable = resolveCallable(state, node.callee, frame);
     const invokeMode = callable.name
-      ? (registry.functionMeta[callable.name]?.invoke ?? 'eager')
+      ? (state.registry.functionMeta[callable.name]?.invoke ?? 'eager')
       : 'eager';
     const args =
       invokeMode === 'lazy'
-        ? node.arguments.map((arg) => () => evaluateNode(arg, frame))
-        : node.arguments.map((arg) => evaluateNode(arg, frame));
+        ? node.arguments.map((arg) => () => evaluateNode(state, arg, frame))
+        : node.arguments.map((arg) => evaluateNode(state, arg, frame));
 
     return callable.fn.apply(callable.receiver, args);
   };
 
+  return (state: EvalCallState, node: FormulaAstNode, frame?: LambdaFrame) =>
+    evaluateNode(state, node, frame);
+}
+
+export function evaluateAst(ast: FormulaAstNode, options: EvaluateOptions): unknown {
+  let evaluator = astEvaluators.get(ast);
+  if (!evaluator) {
+    closureBuildCounts.set(ast, (closureBuildCounts.get(ast) ?? 0) + 1);
+    evaluator = buildAstEvaluator();
+    astEvaluators.set(ast, evaluator);
+  }
+  const state: EvalCallState = {
+    context: options.context,
+    registry: options.registry ?? defaultRegistry.getSnapshot(),
+    reportError: options.reportError,
+    onUndefinedVariable: options.onUndefinedVariable,
+    depth: 0,
+  };
+
   try {
-    return evaluateNode(ast);
+    return evaluator(state, ast);
   } catch (error) {
     options.reportError?.(error, { source: 'formula-evaluator' });
     throw error;

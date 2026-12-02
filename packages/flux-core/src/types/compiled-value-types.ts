@@ -20,6 +20,14 @@ export interface CompiledExpression<T = unknown> {
   kind: 'expression';
   source: string;
   staticValue?: T;
+  /**
+   * mmr M5 T4-1 (plan 2026-11-28-mmr-m5-static-analysis-perf-plan.md):
+   * read-only root-normalized dependency projection of the bound AST —
+   * superset of the runtime per-leaf collector set (identifier + member
+   * channels, evaluator.ts recordPath semantics). Absent on hand-assembled
+   * compiled values; produced by the formula compiler after bindAst.
+   */
+  projectDependencies?(): readonly string[];
   exec(context: EvalContext | object, env: ExpressionExecutionEnv): T;
 }
 
@@ -27,6 +35,11 @@ export interface CompiledStringTemplate<T = unknown> {
   kind: 'template';
   source: string;
   staticValue?: T;
+  /**
+   * mmr M5 T4-1: same contract as {@link CompiledExpression.projectDependencies},
+   * unioned over all expression segments of the template.
+   */
+  projectDependencies?(): readonly string[];
   exec(context: EvalContext | object, env: ExpressionExecutionEnv): T;
 }
 

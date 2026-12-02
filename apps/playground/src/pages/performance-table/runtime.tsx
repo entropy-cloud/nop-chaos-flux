@@ -1,4 +1,4 @@
-import { memo, Profiler, useCallback, useEffect } from 'react';
+import { memo, Profiler, useCallback, useEffect, useLayoutEffect } from 'react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
   createDefaultRegistry,
@@ -23,6 +23,7 @@ import { registerDataRenderers } from '@nop-chaos/flux-renderers-data';
 import { registerFormAdvancedRenderers } from '@nop-chaos/flux-renderers-form-advanced';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { Button } from '@nop-chaos/ui';
+import { armM5ScopeStoreWakeWrapper } from './m5-bench.js';
 import type { PerformanceDebuggerSummary } from './diagnostics.js';
 import { createPerformanceSchema } from './schema.js';
 import type { PerfLineItem, PerfRow, PerformanceMode } from './types.js';
@@ -130,6 +131,28 @@ function PerfFormRuntimeProbeRenderer() {
   return <span data-testid="perf-form-runtime-probe" className="sr-only" />;
 }
 
+function PerfM5BenchProbeRenderer() {
+  const scope = useRenderScope();
+
+  // mmr M5-prereq metric 3: the wake wrapper must be armed before any
+  // passive-phase subscription of this commit registers, so the arm runs in
+  // the layout phase (all layout effects precede all passive effects of the
+  // same commit — zero-leak for the store created during this commit's
+  // render). Re-arming on a mode-switch remount covers the fresh store.
+  useLayoutEffect(() => {
+    if (!import.meta.env.DEV) {
+      return;
+    }
+    let root = scope;
+    while (root.parent) {
+      root = root.parent;
+    }
+    armM5ScopeStoreWakeWrapper({ store: root.store, scopeId: root.id, atLayoutPhase: true });
+  }, [scope]);
+
+  return <span data-testid="perf-m5-bench-probe" className="sr-only" />;
+}
+
 const perfPingButtonRendererDefinition: RendererBindingInput = {
   type: 'perf-ping-button',
   displayName: 'Performance Ping Button',
@@ -177,6 +200,13 @@ const perfFormRuntimeProbeRendererDefinition: RendererBindingInput = {
   component: PerfFormRuntimeProbeRenderer,
 };
 
+const perfM5BenchProbeRendererDefinition: RendererBindingInput = {
+  type: 'perf-m5-bench-probe',
+  displayName: 'Performance M5 Bench Probe',
+  category: 'basic',
+  component: PerfM5BenchProbeRenderer,
+};
+
 const registry = createDefaultRegistry();
 registerBasicRenderers(registry);
 registerFormRenderers(registry);
@@ -188,6 +218,7 @@ installBindings(
     perfPingButtonRendererDefinition,
     perfRenderProbeRendererDefinition,
     perfFormRuntimeProbeRendererDefinition,
+    perfM5BenchProbeRendererDefinition,
   ]),
 );
 

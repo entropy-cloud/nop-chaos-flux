@@ -546,6 +546,7 @@ export function createPerformanceSchema(
           type: 'text',
           text: 'This mode installs page-local render probes and debugger-backed structured reports for Playwright locality gates.',
         },
+        { type: 'perf-m5-bench-probe' },
       ],
     });
   }
