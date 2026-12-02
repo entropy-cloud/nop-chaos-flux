@@ -764,3 +764,12 @@ svg.flux-icon[class*='size-'] {
 :where(.flux-console-surface, .flux-report-surface) [data-slot='table-container'] {
   overscroll-behavior-x: contain;
 }
+
+/* WT13-F: selected run row in the diagnostics history list. The surface-wide
+ * zero-specificity divider default would win over the `border-l-primary`
+ * utility here (same specificity tier, later in the sheet), so the selection
+ * accent is expressed as a semantic class instead of a utility. */
+.flux-history-row-selected {
+  background-color: hsl(var(--muted) / 0.6);
+  border-left-color: hsl(var(--primary));
+}

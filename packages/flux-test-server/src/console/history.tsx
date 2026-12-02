@@ -154,7 +154,13 @@ export function DiagnosticsPage({ initialRunId }: { initialRunId?: string }): Re
                 <div
                   key={run.runId}
                   data-testid="history-run-row"
-                  className="flex items-center justify-between gap-2 border-b border-border px-1 py-1.5"
+                  data-selected={detail?.runId === run.runId ? 'true' : 'false'}
+                  aria-current={detail?.runId === run.runId ? 'true' : undefined}
+                  className={
+                    detail?.runId === run.runId
+                      ? 'flux-history-row-selected flex items-center justify-between gap-2 border-b border-border-subtle border-l-2 px-1 py-1.5'
+                      : 'flex items-center justify-between gap-2 border-b border-border-subtle border-l-2 border-l-transparent px-1 py-1.5'
+                  }
                 >
                   <span className="flex min-w-0 flex-wrap items-center gap-1 font-mono text-[11px]">
                     <span className="break-all">{run.runId}</span>
@@ -235,15 +241,24 @@ export function DiagnosticsPage({ initialRunId }: { initialRunId?: string }): Re
            * of the viewport, not append below the very tall flake statistics. */}
           {detail ? (
             <>
+              <h2 className="m-0 text-[15px] font-semibold" data-testid="detail-title">Run 详情</h2>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={detail.failed > 0 ? 'destructive' : 'secondary'}>{detail.failed > 0 ? 'failed' : 'passed'}</Badge>
                 {detail.mode ? <Badge variant="outline">{detail.mode}</Badge> : null}
                 {detail.branch ? <Badge variant="secondary">{detail.branch}</Badge> : null}
-                <span className="text-xs">{detail.runId} · {detail.baseUrl} · {detail.passed}/{detail.total} passed · {detail.exitCode}</span>
+                <span className="font-mono text-xs">{detail.runId}</span>
               </div>
+              <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4" data-testid="detail-summary">
+                <div><dt className="text-muted-foreground">通过</dt><dd className="m-0 font-mono tabular-nums">{detail.passed}/{detail.total}</dd></div>
+                <div><dt className="text-muted-foreground">失败</dt><dd className="m-0 font-mono tabular-nums">{detail.failed}</dd></div>
+                <div><dt className="text-muted-foreground">exit</dt><dd className="m-0 font-mono tabular-nums">{detail.exitCode}</dd></div>
+                <div><dt className="text-muted-foreground">baseUrl</dt><dd className="m-0 truncate font-mono" title={detail.baseUrl}>{detail.baseUrl}</dd></div>
+              </dl>
               <h3 className="m-0 text-[13px] font-semibold">失败 spec 明细</h3>
               {failedSpecs.length === 0 ? (
-                <div className="text-xs opacity-60">该 run 无失败 spec</div>
+                <div className="rounded border border-dashed border-border-subtle px-2 py-3 text-xs text-muted-foreground" data-testid="detail-no-failures">
+                  该 run 全部通过（{detail.passed}/{detail.total}），无失败明细
+                </div>
               ) : (
                 failedSpecs.map((spec) => (
                   <div key={spec.spec} className="rounded border border-border p-2 text-xs">
