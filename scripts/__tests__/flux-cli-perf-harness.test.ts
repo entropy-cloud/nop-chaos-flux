@@ -101,6 +101,7 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
     expect(defaults.warmup).toBe(1);
     expect(defaults.outDir).toBe(path.resolve('/repo', '_tmp/flux-cli-perf/2026-12-01'));
     expect(defaults.playwrightWorktree).toBe(path.resolve('/repo', '../nop-chaos-flux-pw-baseline'));
+    expect(defaults.cypressHarness).toBe(path.resolve('/repo', '../nop-chaos-flux-cypress-harness'));
     expect(defaults.fluxRoot).toBe(path.resolve('/repo'));
     expect(defaults.devServerRoot).toBe(path.resolve('/repo'));
     expect(defaults.allowLoaded).toBe(false);
@@ -142,10 +143,21 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
     expect(custom.allowLoaded).toBe(true);
     expect(custom.loadThreshold).toBe(0.85);
     expect(custom.port).toBe(4176);
+
+    const cypress = parseHarnessArgs(['--engine', 'cypress', '--cypress-harness', '/cy-harness'], {
+      repoRoot: '/repo',
+    });
+    expect(cypress.engine).toBe('cypress');
+    expect(cypress.engines).toEqual(['cypress']);
+    expect(cypress.cypressHarness).toBe(path.resolve('/cy-harness'));
+
+    const all = parseHarnessArgs(['--engine', 'all'], { repoRoot: '/repo' });
+    expect(all.engine).toBe('all');
+    expect(all.engines).toEqual(['flux', 'playwright', 'cypress']);
   });
 
   it('rejects invalid engine, rounds, warmup, and unknown flags', () => {
-    expect(() => parseHarnessArgs(['--engine', 'cypress'], { repoRoot: '/repo' })).toThrow(/--engine/);
+    expect(() => parseHarnessArgs(['--engine', 'bogus'], { repoRoot: '/repo' })).toThrow(/--engine/);
     expect(() => parseHarnessArgs(['--rounds', '0'], { repoRoot: '/repo' })).toThrow(/--rounds/);
     expect(() => parseHarnessArgs(['--warmup', '-1'], { repoRoot: '/repo' })).toThrow(/--warmup/);
     expect(() => parseHarnessArgs(['--unknown-flag'], { repoRoot: '/repo' })).toThrow(/Unknown argument/);
@@ -165,6 +177,42 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
     expect(buildAbbaOrder(3, ['flux'])).toEqual([['flux'], ['flux'], ['flux']]);
   });
 
+  it('produces the three-way ABBA alternation order for N=1, N=2, N=3', () => {
+    const engines = ['flux', 'playwright', 'cypress'];
+    expect(buildAbbaOrder(1, engines)).toEqual([engines]);
+    expect(buildAbbaOrder(2, engines)).toEqual([engines, [...engines].reverse()]);
+    expect(buildAbbaOrder(3, engines)).toEqual([
+      ['flux', 'playwright', 'cypress'],
+      ['cypress', 'playwright', 'flux'],
+      ['flux', 'playwright', 'cypress'],
+    ]);
+  });
+
+  it('resolves cypress scenario mappings from scenarioMap and samples', () => {
+    const manifest = JSON.parse(readFileSync(DEFAULT_MANIFEST_PATH, 'utf8'));
+    const allEngines = resolveScenarioList('default', manifest, ['flux', 'playwright', 'cypress']);
+    expect(allEngines.map((s: { name: string }) => s.name)).toEqual([
+      'crud-demo',
+      'kanban-demo',
+      'input-suggest',
+    ]);
+    for (const scenario of allEngines) {
+      expect(scenario.cypress, `${scenario.name} cypress path`).toMatch(/^cypress\/e2e\/.+\.cy\.js$/);
+    }
+    const cyOnly = resolveScenarioList('default', manifest, ['cypress']);
+    expect(cyOnly).toHaveLength(3);
+
+    const missing = {
+      ...manifest,
+      samples: { ...manifest.samples, cypress: [] },
+      scenarioMap: {
+        ...manifest.scenarioMap,
+        'crud-demo': { ...manifest.scenarioMap['crud-demo'], cypress: null },
+      },
+    };
+    expect(() => resolveScenarioList('default', missing, ['cypress'])).toThrow(/cypress spec mapping/);
+  });
+
   it('resolves default mirrors and full manifest --scenarios all', () => {
     const manifest = JSON.parse(readFileSync(DEFAULT_MANIFEST_PATH, 'utf8'));
     const mirrors = resolveScenarioList('default', manifest, ['flux', 'playwright']);
@@ -173,6 +221,7 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
       name: 'crud-demo',
       flux: 'tests/e2e/flux/crud-demo.flux-spec.ts',
       playwright: 'tests/e2e/crud-demo.spec.ts',
+      cypress: 'cypress/e2e/crud-demo.cy.js',
     });
 
     const allFlux = resolveScenarioList('all', manifest, ['flux']);
@@ -310,10 +359,12 @@ describe('executeBenchmarkPlan orchestration with fake runner', () => {
       'crud-demo': {
         flux: 'tests/e2e/flux/crud-demo.flux-spec.ts',
         playwright: 'tests/e2e/crud-demo.spec.ts',
+        cypress: 'cypress/e2e/crud-demo.cy.js',
       },
       'kanban-demo': {
         flux: 'tests/e2e/flux/kanban-demo.flux-spec.ts',
         playwright: 'tests/e2e/kanban-demo.spec.ts',
+        cypress: 'cypress/e2e/kanban-demo.cy.js',
       },
     },
     samples: {
@@ -325,7 +376,10 @@ describe('executeBenchmarkPlan orchestration with fake runner', () => {
         { path: 'tests/e2e/crud-demo.spec.ts', oid: 'c' },
         { path: 'tests/e2e/kanban-demo.spec.ts', oid: 'd' },
       ],
-      cypress: [],
+      cypress: [
+        { path: 'cypress/e2e/crud-demo.cy.js', oid: 'e' },
+        { path: 'cypress/e2e/kanban-demo.cy.js', oid: 'f' },
+      ],
     },
   };
 

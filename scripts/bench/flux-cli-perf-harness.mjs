@@ -10,6 +10,7 @@ import {
 } from './lib/harness-core.mjs';
 import {
   collectEnvMetaBase,
+  runCypressEngine,
   runFluxEngine,
   runPlaywrightEngine,
   startSharedDevServers,
@@ -46,9 +47,21 @@ function printSummary(results, outDir) {
         `  playwright wall median=${fmtMs(p.wallMs.median)} p95=${fmtMs(p.wallMs.p95)} | dur median=${fmtMs(p.durationMs.median)} p95=${fmtMs(p.durationMs.p95)} | pass=${p.passedTotal} fail=${p.failedTotal}`,
       );
     }
+    const c = data.summary.cypress;
+    if (c) {
+      console.log(
+        `  cypress    wall median=${fmtMs(c.wallMs.median)} p95=${fmtMs(c.wallMs.p95)} | dur median=${fmtMs(c.durationMs.median)} p95=${fmtMs(c.durationMs.p95)} | pass=${c.passedTotal} fail=${c.failedTotal}`,
+      );
+    }
     if (sp) {
       console.log(
         `  speedup    wall median=${fmtSpeedup(sp.wallMedian)} p95=${fmtSpeedup(sp.wallP95)} | dur median=${fmtSpeedup(sp.durationMedian)} p95=${fmtSpeedup(sp.durationP95)}`,
+      );
+    }
+    const spCy = data.summary.speedupCypress;
+    if (spCy) {
+      console.log(
+        `  speedup-cy wall median=${fmtSpeedup(spCy.wallMedian)} p95=${fmtSpeedup(spCy.wallP95)} | dur median=${fmtSpeedup(spCy.durationMedian)} p95=${fmtSpeedup(spCy.durationP95)}`,
       );
     }
   }
@@ -76,6 +89,7 @@ async function main() {
     fluxRoot: options.fluxRoot,
     devServerRoot: options.devServerRoot,
     playwrightWorktree: options.playwrightWorktree,
+    cypressHarness: options.cypressHarness,
     engines: options.engines,
   });
 
@@ -87,6 +101,9 @@ async function main() {
     console.log(`[flux-cli-perf-harness] devServerRoot=${options.devServerRoot}`);
   }
   console.log(`[flux-cli-perf-harness] playwrightWorktree=${options.playwrightWorktree}`);
+  if (options.engines.includes('cypress')) {
+    console.log(`[flux-cli-perf-harness] cypressHarness=${options.cypressHarness}`);
+  }
 
   let servers = null;
   let finalExitCode = 1;
@@ -117,6 +134,16 @@ async function main() {
             port: options.port,
             outDir: options.outDir,
             label,
+          });
+        }
+        if (engine === 'cypress') {
+          return runCypressEngine({
+            cypressHarness: options.cypressHarness,
+            specRelPath,
+            port: options.port,
+            outDir: options.outDir,
+            label,
+            browser: 'chrome',
           });
         }
         return runPlaywrightEngine({

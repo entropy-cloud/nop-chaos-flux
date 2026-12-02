@@ -1,13 +1,14 @@
 import path from 'node:path';
 import { DEFAULT_MANIFEST_PATH, DEFAULT_MIRROR_SCENARIOS, REPO_ROOT } from './flux-cli-perf-samples.mjs';
-export { parseFluxReport, parsePlaywrightReport } from './harness-reports.mjs';
+export { parseCypressReport, parseFluxReport, parsePlaywrightReport } from './harness-reports.mjs';
 
 const DEFAULT_LOAD_THRESHOLD_PER_CORE = 0.7;
 const DEFAULT_PORT = 4175;
 const DEFAULT_XLANG_PORT = 4180;
 const DEFAULT_PW_WORKTREE_REL = '../nop-chaos-flux-pw-baseline';
+const DEFAULT_CYPRESS_HARNESS_REL = '../nop-chaos-flux-cypress-harness';
 
-const VALID_ENGINES = new Set(['flux', 'playwright', 'both']);
+const VALID_ENGINES = new Set(['flux', 'playwright', 'cypress', 'both', 'all']);
 
 function formatDateStamp(date = new Date()) {
   const yyyy = date.getFullYear();
@@ -21,13 +22,15 @@ export function formatHelpText() {
     'Usage: node scripts/bench/flux-cli-perf-harness.mjs [options]',
     '',
     'Options:',
-    '  --engine <flux|playwright|both>   Engine(s) to benchmark (default: both)',
+    '  --engine <flux|playwright|cypress|both|all>',
+    '                                    Engine(s) to benchmark (default: both; both=flux+playwright, all=three-way)',
     '  --scenarios <name,...|all>        Comma-separated logical scenario names or "all"',
     `                                    (default: ${DEFAULT_MIRROR_SCENARIOS.join(',')})`,
     '  --rounds <N>                      Formal measurement rounds per scenario (default: 3)',
     '  --warmup <N>                      Warmup rounds per scenario, excluded from stats (default: 1)',
     '  --out <dir>                       Output directory (default: _tmp/flux-cli-perf/<YYYY-MM-DD>/)',
     '  --playwright-worktree <path>      Old Playwright baseline worktree (default: ../nop-chaos-flux-pw-baseline)',
+    '  --cypress-harness <path>          Off-repo Cypress harness dir (default: ../nop-chaos-flux-cypress-harness)',
     '  --flux-root <path>                Flux repo/worktree root for CLI + dev servers (default: repo root)',
     '  --dev-server-root <path>          Override cwd for Vite dev server (default: same as --flux-root)',
     '  --manifest <path>                 Frozen samples manifest JSON (default: scripts/baselines/flux-cli-perf-samples.json)',
@@ -74,6 +77,7 @@ export function parseHarnessArgs(argv, { today = formatDateStamp(), repoRoot = R
     warmup: 1,
     outDir: path.resolve(resolvedRoot, '_tmp', 'flux-cli-perf', today),
     playwrightWorktree: path.resolve(resolvedRoot, DEFAULT_PW_WORKTREE_REL),
+    cypressHarness: path.resolve(resolvedRoot, DEFAULT_CYPRESS_HARNESS_REL),
     fluxRoot: resolvedRoot,
     devServerRoot: null,
     manifestPath: DEFAULT_MANIFEST_PATH,
@@ -93,10 +97,15 @@ export function parseHarnessArgs(argv, { today = formatDateStamp(), repoRoot = R
     else if (arg === '--engine') {
       const val = next();
       if (!VALID_ENGINES.has(val)) {
-        throw new Error(`--engine must be one of flux|playwright|both (got "${val}")`);
+        throw new Error(`--engine must be one of flux|playwright|cypress|both|all (got "${val}")`);
       }
       opts.engine = val;
-      opts.engines = val === 'both' ? ['flux', 'playwright'] : [val];
+      opts.engines =
+        val === 'both'
+          ? ['flux', 'playwright']
+          : val === 'all'
+            ? ['flux', 'playwright', 'cypress']
+            : [val];
     } else if (arg === '--scenarios') {
       opts.scenariosRaw = next();
     } else if (arg === '--rounds') {
@@ -107,6 +116,8 @@ export function parseHarnessArgs(argv, { today = formatDateStamp(), repoRoot = R
       opts.outDir = path.resolve(next());
     } else if (arg === '--playwright-worktree') {
       opts.playwrightWorktree = path.resolve(next());
+    } else if (arg === '--cypress-harness') {
+      opts.cypressHarness = path.resolve(next());
     } else if (arg === '--flux-root') {
       opts.fluxRoot = path.resolve(next());
     } else if (arg === '--dev-server-root') {
@@ -135,16 +146,19 @@ export function parseHarnessArgs(argv, { today = formatDateStamp(), repoRoot = R
 
 /**
  * ABBA alternation order formula:
- * For formal round i in [1, N], with dual engines [A, B]:
- *   i odd  -> [A, B]
- *   i even -> [B, A]
- * Yields N=1: AB; N=2: AB BA; N=3: AB BA AB.
+ * For formal round i in [1, N]:
+ *   dual engines [A, B]:   i odd -> [A, B]; i even -> [B, A]
+ *   three engines [A,B,C]: i odd -> [A, B, C]; i even -> [C, B, A]
+ *   other engine counts:   declaration order repeated every round.
+ * Dual yields N=1: AB; N=2: AB BA; N=3: AB BA AB.
+ * Three-way (flux, playwright, cypress) yields N=1: F P C; N=2: F P C C P F;
+ * N=3: F P C C P F F P C.
  */
 export function buildAbbaOrder(rounds, engines) {
   const schedule = [];
   for (let round = 1; round <= rounds; round += 1) {
-    if (engines.length === 2) {
-      schedule.push(round % 2 === 1 ? [engines[0], engines[1]] : [engines[1], engines[0]]);
+    if (engines.length === 2 || engines.length === 3) {
+      schedule.push(round % 2 === 1 ? [...engines] : [...engines].reverse());
     } else {
       schedule.push([...engines]);
     }
@@ -160,9 +174,14 @@ function pwStemFromPath(relPath) {
   return relPath.replace(/^tests\/e2e\//, '').replace(/\.spec\.ts$/, '');
 }
 
+function cyStemFromPath(relPath) {
+  return relPath.replace(/^cypress\/e2e\//, '').replace(/\.cy\.js$/, '');
+}
+
 export function resolveScenarioList(scenariosRaw, manifest, engines) {
   const wantFlux = engines.includes('flux');
   const wantPw = engines.includes('playwright');
+  const wantCy = engines.includes('cypress');
   const scenarioMap = manifest.scenarioMap ?? {};
 
   if (scenariosRaw === 'all') {
@@ -183,6 +202,14 @@ export function resolveScenarioList(scenariosRaw, manifest, engines) {
         byName.set(name, rec);
       }
     }
+    if (wantCy) {
+      for (const entry of manifest.samples?.cypress ?? []) {
+        const name = cyStemFromPath(entry.path);
+        const rec = byName.get(name) ?? { name };
+        rec.cypress = entry.path;
+        byName.set(name, rec);
+      }
+    }
     return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
   }
 
@@ -200,21 +227,27 @@ export function resolveScenarioList(scenariosRaw, manifest, engines) {
 
   const fluxByStem = new Map((manifest.samples?.new ?? []).map((e) => [fluxStemFromPath(e.path), e.path]));
   const pwByStem = new Map((manifest.samples?.old ?? []).map((e) => [pwStemFromPath(e.path), e.path]));
+  const cyByStem = new Map((manifest.samples?.cypress ?? []).map((e) => [cyStemFromPath(e.path), e.path]));
 
   return names.map((name) => {
     const mapped = scenarioMap[name];
     const fluxPath = mapped?.flux ?? fluxByStem.get(name);
     const pwPath = mapped?.playwright ?? pwByStem.get(name);
+    const cyPath = mapped?.cypress ?? cyByStem.get(name);
     if (wantFlux && !fluxPath) {
       throw new Error(`Scenario "${name}" has no flux spec mapping in manifest`);
     }
     if (wantPw && !pwPath) {
       throw new Error(`Scenario "${name}" has no playwright spec mapping in manifest`);
     }
+    if (wantCy && !cyPath) {
+      throw new Error(`Scenario "${name}" has no cypress spec mapping in manifest`);
+    }
     return {
       name,
       ...(fluxPath ? { flux: fluxPath } : {}),
       ...(pwPath ? { playwright: pwPath } : {}),
+      ...(cyPath ? { cypress: cyPath } : {}),
     };
   });
 }
@@ -355,19 +388,23 @@ export async function executeBenchmarkPlan(options, deps) {
 
       const fluxFormal = formalRuns.filter((r) => r.engine === 'flux');
       const pwFormal = formalRuns.filter((r) => r.engine === 'playwright');
+      const cyFormal = formalRuns.filter((r) => r.engine === 'cypress');
       const fluxSummary = options.engines.includes('flux') ? summarizeEngineSamples(fluxFormal) : null;
       const pwSummary = options.engines.includes('playwright') ? summarizeEngineSamples(pwFormal) : null;
+      const cySummary = options.engines.includes('cypress') ? summarizeEngineSamples(cyFormal) : null;
 
       scenarioResults[scenario.name] = {
         paths: {
           ...(scenario.flux ? { flux: scenario.flux } : {}),
           ...(scenario.playwright ? { playwright: scenario.playwright } : {}),
+          ...(scenario.cypress ? { cypress: scenario.cypress } : {}),
         },
         warmupRuns,
         formalRuns,
         summary: {
           ...(fluxSummary ? { flux: fluxSummary } : {}),
           ...(pwSummary ? { playwright: pwSummary } : {}),
+          ...(cySummary ? { cypress: cySummary } : {}),
           ...(fluxSummary && pwSummary
             ? {
                 speedup: {
@@ -375,6 +412,16 @@ export async function executeBenchmarkPlan(options, deps) {
                   wallP95: ratio(pwSummary.wallMs.p95, fluxSummary.wallMs.p95),
                   durationMedian: ratio(pwSummary.durationMs.median, fluxSummary.durationMs.median),
                   durationP95: ratio(pwSummary.durationMs.p95, fluxSummary.durationMs.p95),
+                },
+              }
+            : {}),
+          ...(fluxSummary && cySummary
+            ? {
+                speedupCypress: {
+                  wallMedian: ratio(cySummary.wallMs.median, fluxSummary.wallMs.median),
+                  wallP95: ratio(cySummary.wallMs.p95, fluxSummary.wallMs.p95),
+                  durationMedian: ratio(cySummary.durationMs.median, fluxSummary.durationMs.median),
+                  durationP95: ratio(cySummary.durationMs.p95, fluxSummary.durationMs.p95),
                 },
               }
             : {}),
@@ -399,13 +446,17 @@ export async function executeBenchmarkPlan(options, deps) {
     fluxRoot: options.fluxRoot,
     devServerRoot: options.devServerRoot ?? options.fluxRoot,
     playwrightWorktree: options.playwrightWorktree,
+    cypressHarness: options.cypressHarness ?? null,
     devServerPort: options.port,
     xlangMockPort: options.xlangPort,
     protocol: {
       engines: options.engines,
       rounds: options.rounds,
       warmup: options.warmup,
-      abbaFormula: 'round i in [1..N]: odd -> [flux, playwright], even -> [playwright, flux]',
+      abbaFormula:
+        options.engines.length === 3
+          ? 'round i in [1..N]: odd -> [flux, playwright, cypress], even -> [cypress, playwright, flux]'
+          : 'round i in [1..N]: odd -> [flux, playwright], even -> [playwright, flux]',
       percentileFormula: 'R-7 linear interpolation',
       loadThresholdPerCore: options.loadThreshold,
     },

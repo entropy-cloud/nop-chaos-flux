@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "meta": {
-    "newCommit": "9a4a8d101e9da4b693dc58fd44856b99dac1cea5",
+    "newCommit": "63b10e21daead95a9bf8d0f0f24188876b05431a",
     "oldCommit": "72f5bb025047a2ba222d51a4c0ed918c31afb61f",
-    "generatedAt": "2026-12-01T12:04:44.657Z",
+    "generatedAt": "2026-12-02T08:13:57.364Z",
     "counts": {
       "new": 249,
       "old": 203,
-      "cypress": 0
+      "cypress": 3
     },
     "oldSubdirBreakdown": {
       "topLevel": 145,
@@ -18,30 +18,32 @@
     "globs": {
       "new": "tests/e2e/flux/*.flux-spec.ts",
       "old": "tests/e2e/**/*.spec.ts",
-      "cypress": null
+      "cypress": "cypress/e2e/*.cy.js"
     },
+    "cypressVersion": "16.4.0",
     "notes": [
-      "new engine samples frozen from committed HEAD 9a4a8d101 (tests/e2e/flux/*.flux-spec.ts, count=249); parallel-session WIP excluded.",
+      "new engine samples frozen from committed HEAD 63b10e21d (tests/e2e/flux/*.flux-spec.ts, count=249); parallel-session WIP excluded.",
       "old engine samples frozen from 72f5bb025 (tests/e2e/**/*.spec.ts, count=203: 145 top-level + 51 component-lab + 7 exploratory); matches B1 reported count (203). Early tests/e2e/flux/*.flux-spec.ts files at 72f5bb025 are excluded.",
-      "cypress slot is intentionally reserved empty for H1 (Cypress minimal harness) to populate."
-    ]
+      "cypress samples frozen from the off-repo harness (cypress/e2e/*.cy.js, count=3, cypress 16.4.0); oids are git-blob sha1 over file content (files live outside the main repo, H1)."
+    ],
+    "cypressHarnessRel": "../nop-chaos-flux-cypress-harness"
   },
   "defaultMirrorScenarios": ["crud-demo", "kanban-demo", "input-suggest"],
   "scenarioMap": {
     "crud-demo": {
       "flux": "tests/e2e/flux/crud-demo.flux-spec.ts",
       "playwright": "tests/e2e/crud-demo.spec.ts",
-      "cypress": null
+      "cypress": "cypress/e2e/crud-demo.cy.js"
     },
     "kanban-demo": {
       "flux": "tests/e2e/flux/kanban-demo.flux-spec.ts",
       "playwright": "tests/e2e/kanban-demo.spec.ts",
-      "cypress": null
+      "cypress": "cypress/e2e/kanban-demo.cy.js"
     },
     "input-suggest": {
       "flux": "tests/e2e/flux/input-suggest.flux-spec.ts",
       "playwright": "tests/e2e/input-suggest.spec.ts",
-      "cypress": null
+      "cypress": "cypress/e2e/input-suggest.cy.js"
     }
   },
   "samples": {
@@ -1857,6 +1859,19 @@
         "oid": "97f27629c7f2f3acf4bf41f66fac16bc3f587dcd"
       }
     ],
-    "cypress": []
+    "cypress": [
+      {
+        "path": "cypress/e2e/crud-demo.cy.js",
+        "oid": "9b64955f42b7d4ffe57f7fc909bde9f853c4e154"
+      },
+      {
+        "path": "cypress/e2e/input-suggest.cy.js",
+        "oid": "1209d498b78ecde5658ef58aeb14a3f66d710283"
+      },
+      {
+        "path": "cypress/e2e/kanban-demo.cy.js",
+        "oid": "c2c137281cece18b73a646be25cb7235f0c9e155"
+      }
+    ]
   }
 }

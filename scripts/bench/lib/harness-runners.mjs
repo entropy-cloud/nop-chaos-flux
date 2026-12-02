@@ -5,7 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { parseFluxReport, parsePlaywrightReport } from './harness-core.mjs';
+import { parseFluxReport, parseCypressReport, parsePlaywrightReport } from './harness-core.mjs';
 
 const CHROME_CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -165,11 +165,37 @@ function discoverPlaywrightBrowser(playwrightWorktree) {
   );
 }
 
-export function collectEnvMetaBase({ fluxRoot, devServerRoot = fluxRoot, playwrightWorktree, engines }) {
+function discoverCypressHarness(cypressHarnessDir) {
+  const pkgPath = path.join(cypressHarnessDir, 'package.json');
+  const binPath = path.join(cypressHarnessDir, 'node_modules', '.bin', 'cypress');
+  const cypressPkgPath = path.join(cypressHarnessDir, 'node_modules', 'cypress', 'package.json');
+  if (!existsSync(pkgPath) || !existsSync(binPath) || !existsSync(cypressPkgPath)) {
+    throw new Error(
+      `Cypress harness not ready at "${cypressHarnessDir}" (needs package.json + node_modules/.bin/cypress). Run "npm install" inside that directory first.`,
+    );
+  }
+  const cypressPkg = JSON.parse(readFileSync(cypressPkgPath, 'utf8'));
+  const harnessPkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+  const pinned = harnessPkg.devDependencies?.cypress ?? null;
+  return {
+    version: cypressPkg.version ?? 'unknown',
+    pinned,
+    binPath,
+    versionMismatch: Boolean(pinned && cypressPkg.version && cypressPkg.version !== pinned),
+  };
+}
+
+export function collectEnvMetaBase({
+  fluxRoot,
+  devServerRoot = fluxRoot,
+  playwrightWorktree,
+  cypressHarness = null,
+  engines,
+}) {
   const browsers = {};
   const concurrency = {};
   const fairnessNotes = [
-    `Both engines target the same Vite playground dev server (strict validation flags enabled) started with cwd=${devServerRoot}.`,
+    `All engines target the same Vite playground dev server (strict validation flags enabled) started with cwd=${devServerRoot}.`,
     'Playwright config uses screenshot="only-on-failure"; flux-test-server CLI receives --screenshot viewport (which captures on spec failure only, equivalent to only-on-failure).',
     'Playwright runs with --retries=0 and its frozen config workers=2; flux-test-server runs single-spec serial per invocation (workers=1).',
   ];
@@ -193,6 +219,29 @@ export function collectEnvMetaBase({ fluxRoot, devServerRoot = fluxRoot, playwri
     } else if (engines.includes('flux') && browsers.flux?.executablePath !== browsers.playwright?.executablePath) {
       fairnessNotes.push(
         `Browser binary difference on ${process.platform}: flux uses system Chrome (${browsers.flux?.version}) while Playwright uses bundled Chromium (${browsers.playwright?.version}) per 72f5bb025:playwright.config.ts.`,
+      );
+    }
+  }
+
+  if (engines.includes('cypress')) {
+    if (!cypressHarness) {
+      throw new Error('--engine cypress/all requires --cypress-harness (off-repo Cypress harness directory)');
+    }
+    const cypress = discoverCypressHarness(cypressHarness);
+    browsers.cypress = {
+      version: cypress.version,
+      pinned: cypress.pinned,
+      versionMismatch: cypress.versionMismatch,
+      channel: 'system-chrome',
+      bootModel: 'per-spec-file',
+    };
+    concurrency.cypress = 1;
+    fairnessNotes.push(
+      `Cypress boots its runner per spec file invocation (in-process model): each scenario run pays a fresh Cypress+browser boot that is NOT shared with the flux/pw single long-lived dev-server boot protocol; Cypress wallMs therefore includes per-run boot cost by design of its process model.`,
+    );
+    if (cypress.versionMismatch) {
+      fairnessNotes.push(
+        `Cypress installed version ${cypress.version} differs from the package.json pinned ${cypress.pinned}.`,
       );
     }
   }
@@ -414,5 +463,73 @@ export async function runPlaywrightEngine({ playwrightWorktree, specRelPath, por
   return {
     wallMs: res.wallMs,
     parsed: parsePlaywrightReport(reportJson, res.exitCode),
+  };
+}
+
+export async function runCypressEngine({ cypressHarness, specRelPath, port, outDir, label, browser = 'chrome' }) {
+  const binPath = path.join(cypressHarness, 'node_modules', '.bin', 'cypress');
+  if (!existsSync(binPath)) {
+    throw new Error(
+      `Cypress CLI missing at "${binPath}". Run "npm install" inside "${cypressHarness}" first.`,
+    );
+  }
+  const specAbsPath = path.join(cypressHarness, specRelPath);
+  if (!existsSync(specAbsPath)) {
+    throw new Error(`Cypress spec not found at "${specAbsPath}".`);
+  }
+  const rawDir = path.join(outDir, 'raw');
+  mkdirSync(rawDir, { recursive: true });
+  const reportPath = path.join(rawDir, `${label}.json`);
+
+  const env = {
+    ...process.env,
+    CYPRESS_baseUrl: `http://127.0.0.1:${port}`,
+  };
+
+  const res = await spawnCapture(
+    binPath,
+    [
+      'run',
+      '--spec',
+      specAbsPath,
+      '--browser',
+      browser,
+      '--reporter',
+      'json',
+      '--quiet',
+    ],
+    { cwd: cypressHarness, env },
+  );
+
+  writeFileSync(reportPath, res.stdout, 'utf8');
+  if (res.stderr.trim()) {
+    writeFileSync(path.join(rawDir, `${label}.stderr.log`), res.stderr, 'utf8');
+  }
+
+  // Cypress "json" reporter prints the JSON document to stdout; extract the
+  // first balanced JSON object tolerating any leading banner text.
+  let reportJson = null;
+  const trimmed = res.stdout.trim();
+  const start = trimmed.indexOf('{');
+  if (start >= 0) {
+    const candidate = trimmed.slice(start);
+    try {
+      reportJson = JSON.parse(candidate);
+    } catch {
+      // try progressively shorter prefixes ending at each '}' boundary
+      for (let end = candidate.lastIndexOf('}'); end > 0; end = candidate.lastIndexOf('}', end - 1)) {
+        try {
+          reportJson = JSON.parse(candidate.slice(0, end + 1));
+          break;
+        } catch {
+          // keep scanning
+        }
+      }
+    }
+  }
+
+  return {
+    wallMs: res.wallMs,
+    parsed: parseCypressReport(reportJson, res.exitCode),
   };
 }

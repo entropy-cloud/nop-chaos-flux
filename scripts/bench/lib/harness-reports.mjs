@@ -106,3 +106,83 @@ export function parsePlaywrightReport(json, exitCode) {
     cases,
   };
 }
+
+function collectCypressSuiteCases(suites, prefix, out) {
+  for (const suite of suites ?? []) {
+    const titlePrefix = suite.title ? (prefix ? `${prefix} > ${suite.title}` : suite.title) : prefix;
+    for (const test of suite.tests ?? []) {
+      const fullTitle = titlePrefix ? `${titlePrefix} > ${test.title}` : test.title;
+      out.push({
+        title: fullTitle,
+        status: test.state ?? 'unknown',
+        durationMs: typeof test.duration === 'number' ? test.duration : 0,
+      });
+    }
+    if (Array.isArray(suite.suites) && suite.suites.length > 0) {
+      collectCypressSuiteCases(suite.suites, titlePrefix, out);
+    }
+  }
+}
+
+/**
+ * Cypress exit code semantics (mirrors the B1 drift-red rule):
+ * exitCode !== 0 (test failures) with a valid JSON report is a VALID
+ * measurement (failed test duration still counted). Only missing/malformed
+ * JSON or process crash without a valid report counts as an infra failure.
+ * Reporter shape: Cypress "json" reporter emits
+ * { stats: {passes, failures, duration, ...}, tests: [{title: [...], state,
+ * duration, ...}], suites?: [...] } — parse the flat `tests` array first and
+ * fall back to recursive `suites`.
+ */
+export function parseCypressReport(json, exitCode) {
+  if (!json || typeof json !== 'object') {
+    return {
+      infraFailure: true,
+      exitCode,
+      passed: 0,
+      failed: 0,
+      durationMs: null,
+      cases: [],
+      error: 'missing or malformed Cypress JSON report',
+    };
+  }
+  const cases = [];
+  if (Array.isArray(json.tests) && json.tests.length > 0) {
+    for (const test of json.tests) {
+      const title = Array.isArray(test.title) ? test.title.join(' > ') : test.title ?? 'unnamed';
+      const err = test.err && (test.err.message || test.err.name) ? test.err : null;
+      // Cypress >= 13 json reporter omits per-test `state`; an err entry is the
+      // authoritative failure marker, absence (plus stats.passes) means passed.
+      const status = test.state ?? (err ? 'failed' : 'passed');
+      cases.push({
+        title,
+        status,
+        durationMs: typeof test.duration === 'number' ? test.duration : 0,
+      });
+    }
+  } else if (Array.isArray(json.suites)) {
+    collectCypressSuiteCases(json.suites, '', cases);
+  }
+  if (cases.length === 0) {
+    return {
+      infraFailure: true,
+      exitCode,
+      passed: 0,
+      failed: 0,
+      durationMs: null,
+      cases: [],
+      error: 'Cypress JSON report contained zero test cases',
+    };
+  }
+  const passed = cases.filter((c) => c.status === 'passed').length;
+  const failed = cases.filter((c) => c.status !== 'passed' && c.status !== 'pending' && c.status !== 'skipped').length;
+  const durationMs = cases.reduce((acc, c) => acc + c.durationMs, 0);
+  return {
+    infraFailure: false,
+    exitCode,
+    passed,
+    failed,
+    durationMs,
+    cases,
+  };
+}
