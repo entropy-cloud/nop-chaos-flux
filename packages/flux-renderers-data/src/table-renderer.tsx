@@ -391,7 +391,7 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
   const visibleColumnsSet = useMemo(() => new Set(visibleColumns), [visibleColumns]);
 
   const measureRootRef = useRef<HTMLDivElement | null>(null);
-  const { fixedColumnLayout, colgroupEntries } = useTableColumnLayout({
+  const { fixedColumnLayout, colgroupEntries, fixedTableWidth } = useTableColumnLayout({
     mainColumns,
     effectiveMainColumns,
     visibleColumns,
@@ -534,6 +534,7 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
           data-bordered={isBordered || undefined}
           data-col-resizing={resizeApi.resizingKey ? '' : undefined}
           data-layout-fixed={!resizeApi.resizingKey && resizeApi.hasCommittedResize ? '' : undefined}
+          style={fixedTableWidth !== undefined ? { width: fixedTableWidth } : undefined}
         >
           <colgroup data-slot="table-column-group">
             {colgroupEntries.map(({ key, width }) => (

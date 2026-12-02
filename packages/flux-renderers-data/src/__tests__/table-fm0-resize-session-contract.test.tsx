@@ -97,12 +97,13 @@ describe('resize session contract (FM-0 plan 642)', () => {
     expect(table).toBeTruthy();
     expect(table.getAttribute('data-col-resizing')).toBeNull();
     expect(table.getAttribute('data-layout-fixed')).toBeNull();
+    expect(table.style.width).toBe('');
 
     const handle = container.querySelector('[data-slot="table-column-resize-handle"]') as HTMLElement;
     expect(handle).toBeTruthy();
 
     act(() => {
-      fireEvent.pointerDown(handle);
+      fireEvent.pointerDown(handle, { clientX: 200 });
     });
     expect(table.getAttribute('data-col-resizing')).not.toBeNull();
     const colWidths = Array.from(table.querySelectorAll('colgroup col')).map(
@@ -112,11 +113,22 @@ describe('resize session contract (FM-0 plan 642)', () => {
     for (const width of colWidths) {
       expect(width, `empty col width among: ${JSON.stringify(colWidths)}`).not.toBe('');
     }
+    const sumBefore = colWidths.reduce((sum, w) => sum + Number.parseFloat(w), 0);
+    expect(table.style.width).toBe(`${sumBefore}px`);
 
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 260 }));
+    });
     act(() => {
       window.dispatchEvent(new PointerEvent('pointerup'));
     });
     expect(table.getAttribute('data-col-resizing')).toBeNull();
     expect(table.getAttribute('data-layout-fixed')).not.toBeNull();
+    const colWidthsAfter = Array.from(table.querySelectorAll('colgroup col')).map(
+      (col) => (col as HTMLElement).style.width,
+    );
+    const sumAfter = colWidthsAfter.reduce((sum, w) => sum + Number.parseFloat(w), 0);
+    expect(sumAfter).toBe(sumBefore + 60);
+    expect(table.style.width).toBe(`${sumAfter}px`);
   });
 });

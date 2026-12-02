@@ -109,9 +109,12 @@ export function useTableColumnLayout(options: TableColumnLayoutOptions) {
     }
     effectiveMainColumns.forEach((column, index) => {
       const key = getFixedColumnKey(column, index);
+      const resizeKey = column.name ?? `column-${index}`;
+      const committedResizeWidth = deterministic ? resizeWidths[resizeKey] : undefined;
       const declared = parseColumnWidth(column.width, NaN);
       const width =
         sessionPinnedWidths?.[key] ??
+        committedResizeWidth ??
         measuredWidths.get(key) ??
         (deterministic && Number.isFinite(declared) ? declared : undefined);
       entries.push({ key, width });
@@ -126,6 +129,7 @@ export function useTableColumnLayout(options: TableColumnLayoutOptions) {
   }, [
     effectiveMainColumns,
     measuredWidths,
+    resizeWidths,
     rowSelectionEnabled,
     dragSortActive,
     showExpandColumn,
@@ -134,5 +138,19 @@ export function useTableColumnLayout(options: TableColumnLayoutOptions) {
     deterministic,
   ]);
 
-  return { measureRootRef, measuredWidths, fixedColumnLayout, colgroupEntries };
+  const fixedTableWidth = useMemo(() => {
+    if (!deterministic || colgroupEntries.length === 0) {
+      return undefined;
+    }
+    let total = 0;
+    for (const entry of colgroupEntries) {
+      if (typeof entry.width !== 'number' || !Number.isFinite(entry.width) || entry.width <= 0) {
+        return undefined;
+      }
+      total += entry.width;
+    }
+    return total;
+  }, [deterministic, colgroupEntries]);
+
+  return { measureRootRef, measuredWidths, fixedColumnLayout, colgroupEntries, fixedTableWidth };
 }
