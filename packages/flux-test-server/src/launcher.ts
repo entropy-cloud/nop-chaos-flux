@@ -1,10 +1,14 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import http from 'node:http';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { CdpClient } from './cdp-client.js';
 import { FluxTestError } from './errors.js';
+import {
+  createManagedProfile,
+  registerSyncProfileCleanup,
+  sweepOrphanProfiles,
+  writeProfileChromePid,
+} from './profile-manager.js';
 
 export interface LauncherOptions {
   executablePath?: string;
@@ -12,6 +16,8 @@ export interface LauncherOptions {
   additionalArgs?: string[];
   connectTimeoutMs?: number;
   pageLoadTimeoutMs?: number;
+  /** Override base tmp dir for managed Chrome profiles (used by unit tests). */
+  profileBaseTmpDir?: string;
 }
 
 export interface NewPageOptions {
@@ -50,6 +56,8 @@ export interface PageHandle {
 export interface BrowserHandle {
   wsEndpoint: string;
   client: CdpClient;
+  /** Underlying Chrome child process PID when launched locally. */
+  pid?: number;
   newPage(
     url: string,
     viewportOrOptions?: { width: number; height: number } | NewPageOptions,
@@ -106,10 +114,9 @@ export function createBrowserHandle(
 
 export async function launchBrowser(options: LauncherOptions = {}): Promise<BrowserHandle> {
   const executablePath = discoverBrowserExecutable(options.executablePath);
-  // Temp profile per launch — removed when the handle closes. Without
-  // cleanup each run leaks a ~300MB Chrome profile in tmpdir (905 leaked
-  // profiles, ~115GB, drained from tmpdir on 2026-11-19).
-  const userDataDir = mkdtempSync(path.join(tmpdir(), 'flux-test-profile-'));
+  // Best-effort pre-launch orphan sweep under <tmpdir>/flux-test-profiles/.
+  sweepOrphanProfiles({ baseTmpDir: options.profileBaseTmpDir });
+  const profile = createManagedProfile({ baseTmpDir: options.profileBaseTmpDir });
   const args = [
     options.headless === false ? '' : '--headless=new',
     '--remote-debugging-port=0',
@@ -119,7 +126,7 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
     '--disable-background-timer-throttling',
     '--disable-backgrounding-occluded-windows',
     '--disable-renderer-backgrounding',
-    '--user-data-dir=' + userDataDir,
+    '--user-data-dir=' + profile.dir,
     ...(options.additionalArgs ?? []),
   ].filter(Boolean);
 
@@ -127,62 +134,76 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
   try {
     child = spawn(executablePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   } catch (err) {
-    try {
-      rmSync(userDataDir, { recursive: true, force: true });
-    } catch {
-      // best-effort cleanup
-    }
+    profile.cleanup();
     throw new FluxTestError('cdp-launch-failed', String(err), { executablePath });
   }
 
-  const wsEndpoint = await new Promise<string>((resolve, reject) => {
-    let stderr = '';
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      reject(
-        new FluxTestError(
-          'cdp-launch-failed',
-          'browser did not print DevTools ws endpoint in 10s',
-          { executablePath, stderr: stderr.slice(-500) },
-        ),
-      );
-      void rmSync(userDataDir, { recursive: true, force: true });
-    }, 10_000);
-    child.stderr?.on('data', (chunk: Buffer) => {
-      stderr += chunk.toString();
-      const match = /DevTools listening on (ws:\/\/\S+)/.exec(stderr);
-      if (match) {
-        clearTimeout(timer);
-        resolve(match[1]!);
-      }
-    });
-    child.on('exit', (code) => {
-      clearTimeout(timer);
-      reject(
-        new FluxTestError('cdp-launch-failed', `browser exited with code ${code}`, {
-          executablePath,
-          stderr: stderr.slice(-500),
-        }),
-      );
-    });
-  });
+  if (typeof child.pid === 'number') {
+    writeProfileChromePid(profile.dir, child.pid);
+  }
 
-  const client = await CdpClient.connect(wsEndpoint, options.connectTimeoutMs ?? 5_000);
-  return buildHandle(
+  let wsEndpoint: string;
+  let client: CdpClient;
+  try {
+    wsEndpoint = await new Promise<string>((resolve, reject) => {
+      let stderr = '';
+      const timer = setTimeout(() => {
+        child.kill('SIGKILL');
+        reject(
+          new FluxTestError(
+            'cdp-launch-failed',
+            'browser did not print DevTools ws endpoint in 10s',
+            { executablePath, stderr: stderr.slice(-500) },
+          ),
+        );
+      }, 10_000);
+      child.stderr?.on('data', (chunk: Buffer) => {
+        stderr += chunk.toString();
+        const match = /DevTools listening on (ws:\/\/\S+)/.exec(stderr);
+        if (match) {
+          clearTimeout(timer);
+          resolve(match[1]!);
+        }
+      });
+      child.on('exit', (code) => {
+        clearTimeout(timer);
+        reject(
+          new FluxTestError('cdp-launch-failed', `browser exited with code ${code}`, {
+            executablePath,
+            stderr: stderr.slice(-500),
+          }),
+        );
+      });
+    });
+
+    client = await CdpClient.connect(wsEndpoint, options.connectTimeoutMs ?? 5_000);
+  } catch (err) {
+    try {
+      child.kill('SIGKILL');
+    } catch {
+      // already exited
+    }
+    profile.cleanup();
+    throw err;
+  }
+
+  const unregisterSyncCleanup = registerSyncProfileCleanup(
+    () => child.pid,
+    () => profile.cleanup(),
+  );
+
+  const handle = buildHandle(
     client,
     wsEndpoint,
     async () => {
+      unregisterSyncCleanup();
       await killChild(child);
-      // Chrome may still be flushing the profile when the child exits is
-      // awaited; rm is best-effort — a leftover costs nothing to the next run.
-      try {
-        rmSync(userDataDir, { recursive: true, force: true });
-      } catch {
-        // best-effort cleanup
-      }
+      profile.cleanup();
     },
     options,
   );
+  handle.pid = child.pid;
+  return handle;
 }
 
 function killChild(child: ChildProcess): Promise<void> {

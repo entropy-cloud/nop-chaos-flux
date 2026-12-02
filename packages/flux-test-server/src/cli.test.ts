@@ -53,3 +53,30 @@ describe('parseArgs P1 batch-executor flags', () => {
     expect(parseArgs(['--shard']).malformed).toBe(true);
   });
 });
+
+describe('parseArgs P3 daemon subcommands & --no-reuse-browser bypass', () => {
+  it('parses daemon status and daemon stop subcommands', () => {
+    const status = parseArgs(['daemon', 'status']);
+    expect(status.malformed).toBeUndefined();
+    expect(status.daemonCommand).toBe('status');
+
+    const stop = parseArgs(['daemon', 'stop']);
+    expect(stop.malformed).toBeUndefined();
+    expect(stop.daemonCommand).toBe('stop');
+
+    const bad = parseArgs(['daemon', 'unknown']);
+    expect(bad.malformed).toBe(true);
+  });
+
+  it('parses internal --daemon-serve flag', () => {
+    const serve = parseArgs(['--daemon-serve', '--daemon-instance-key', 'abc123']);
+    expect(serve.malformed).toBeUndefined();
+    expect(serve.daemonServe).toBe(true);
+    expect(serve.daemonInstanceKey).toBe('abc123');
+  });
+
+  it('⑦ --no-reuse-browser resolves reuseBrowser=false (zero-daemon bypass)', () => {
+    const parsed = parseArgs(['--spec', 'foo.flux-spec.ts', '--no-reuse-browser']);
+    expect(parsed.reuseBrowser).toBe(false);
+  });
+});

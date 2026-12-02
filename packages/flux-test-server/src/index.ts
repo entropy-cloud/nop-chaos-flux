@@ -9,7 +9,22 @@ export {
   type PageHandle,
 } from './launcher.js';
 export { TestGateway, type GatewayPeer, type GatewayPageEvent } from './gateway.js';
-export { bundleSpec, specEvaluateExpression, type BundledSpec } from './spec-loader.js';
+export {
+  bundleSpec,
+  createBundleCache,
+  specEvaluateExpression,
+  type BundleCache,
+  type BundleCacheStats,
+  type BundledSpec,
+} from './spec-loader.js';
+export { sweepOrphanProfiles } from './profile-manager.js';
+export {
+  computeDaemonInstanceKey,
+  type DaemonClientOptions,
+  type DaemonHealthResponse,
+  type DaemonStateRecord,
+} from './daemon-protocol.js';
+export { queryDaemonStatus, stopDaemon } from './daemon-client.js';
 export { runSpecs, type RunSummary, type SpecResult, type RunnerOptions } from './runner.js';
 export { resolveWorkerPlan, type ShardOptions, type ResolvedWorkerPlan } from './worker-plan.js';
 export { reportToTerminal, reportToJson } from './reporter.js';

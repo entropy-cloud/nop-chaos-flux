@@ -21,6 +21,10 @@ import {
 } from './flake-stats.js';
 import type { ScreenshotMode } from './artifacts.js';
 import { parseShardOption, resolveWorkerPlan, type ShardOptions } from './worker-plan.js';
+import { queryDaemonStatus, runViaDaemon, stopDaemon } from './daemon-client.js';
+import { startDaemonServer } from './daemon-server.js';
+import { computeDaemonInstanceKey } from './daemon-protocol.js';
+import { discoverBrowserExecutable } from './launcher.js';
 
 export interface CliArgs {
   spec?: string;
@@ -54,6 +58,9 @@ export interface CliArgs {
   reuseBrowser?: boolean;
   multiInstance?: boolean;
   failFast?: boolean;
+  daemonCommand?: 'status' | 'stop';
+  daemonServe?: boolean;
+  daemonInstanceKey?: string;
 }
 
 export { collectSpecFiles } from './spec-discovery.js';
@@ -195,6 +202,16 @@ export function parseArgs(argv: string[]): CliArgs {
     else if (arg === '--no-reuse-browser') args.reuseBrowser = false;
     else if (arg === '--no-multi-instance') args.multiInstance = false;
     else if (arg === '--fail-fast') args.failFast = true;
+    else if (arg === '--daemon-serve') args.daemonServe = true;
+    else if (arg === '--daemon-instance-key') args.daemonInstanceKey = argv[++i];
+    else if (arg === 'daemon' && i === 0) {
+      const sub = argv[++i];
+      if (sub === 'status' || sub === 'stop') args.daemonCommand = sub;
+      else {
+        console.error('flux-test: daemon subcommand requires status|stop');
+        args.malformed = true;
+      }
+    }
   }
   return args;
 }
@@ -240,6 +257,28 @@ export async function runCli(argv: string[]): Promise<number> {
   const args = parseArgs(argv);
   if (args.malformed) {
     return 2;
+  }
+  if (args.daemonServe) {
+    const instanceKey =
+      args.daemonInstanceKey ?? computeDaemonInstanceKey(discoverBrowserExecutable(), true, []);
+    return await new Promise<number>((resolve, reject) => {
+      void startDaemonServer({
+        instanceKey,
+        onShutdownComplete: () => resolve(0),
+      }).catch(reject);
+    });
+  }
+  if (args.daemonCommand === 'status') {
+    const status = await queryDaemonStatus();
+    // eslint-disable-next-line no-console -- CLI 本职：daemon 状态输出
+    console.log(JSON.stringify(status, null, 2));
+    return status.running ? 0 : 1;
+  }
+  if (args.daemonCommand === 'stop') {
+    const stopped = await stopDaemon();
+    // eslint-disable-next-line no-console -- CLI 本职：daemon 停止结果
+    console.log(stopped ? 'flux-test daemon stopped' : 'flux-test daemon not running');
+    return 0;
   }
   if (args.open) {
     const reportDir = htmlReporterDir(args.reporter);
@@ -397,7 +436,7 @@ export async function runCli(argv: string[]): Promise<number> {
     // eslint-disable-next-line no-console -- CLI 本职：参数冲突降级提示
     console.log(workerPlan.notice);
   }
-  const summary: RunSummary = await runSpecs({
+  const runOptions = {
     specPaths: specs,
     baseUrl: args.baseUrl,
     timeoutMs: args.timeoutMs,
@@ -411,7 +450,10 @@ export async function runCli(argv: string[]): Promise<number> {
     ...(workerPlan.shard ? { shard: workerPlan.shard } : {}),
     ...(resolvedRunsDir ? { runsDir: resolvedRunsDir } : {}),
     ...sharedRunOptions(args),
-  });
+  };
+  const summary: RunSummary = workerPlan.reuseBrowser
+    ? await runViaDaemon(runOptions)
+    : await runSpecs(runOptions);
   const runsParentDir =
     resolvedRunsDir ?? (summary.runsDir ? path.dirname(summary.runsDir) : undefined);
   try {

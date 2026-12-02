@@ -36,6 +36,7 @@ import {
   bundleSpec,
   bundleStandalone,
   specEvaluateExpression,
+  type BundleCache,
   type BundledSpec,
 } from './spec-loader.js';
 import { armSpecRecording, type SpecReplayView } from './spec-replay.js';
@@ -97,6 +98,11 @@ export interface RunnerOverrides {
   createBrowser?: () => Promise<BrowserHandle>;
   createGateway?: () => Promise<{ gateway: TestGateway; port: number }>;
   bundleSpec?: (specPath: string) => Promise<BundledSpec>;
+  bundleCache?: BundleCache;
+  /** Pre-wired gateway context map owned by an external host (e.g. daemon). */
+  sharedCtxMap?: Map<string, SpecExecutionContext>;
+  /** Pre-created shared browser runtime owned by an external host (e.g. daemon). */
+  sharedBrowserSlot?: SharedBrowserRuntime;
   historicalDurations?: ReadonlyMap<string, number> | Record<string, number>;
 }
 
@@ -211,10 +217,16 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   );
   const orderedResults = new Array<SpecResult | undefined>(shardedPlan.inputOrder.length);
 
-  const bundleFn = options.overrides?.bundleSpec ?? bundleSpec;
+  const bundleCache = options.overrides?.bundleCache;
+  const bundleFn =
+    options.overrides?.bundleSpec ??
+    (bundleCache ? (specPath: string) => bundleCache.bundleSpec(specPath) : bundleSpec);
+  const standaloneFn = bundleCache
+    ? (entryPath: string, globalName: string) => bundleCache.bundleStandalone(entryPath, globalName)
+    : bundleStandalone;
   const [driverCode, preBundled] = await Promise.all([
     options.driverEntryPath
-      ? bundleStandalone(options.driverEntryPath, 'flux_test_driver').then((b) => b.code)
+      ? standaloneFn(options.driverEntryPath, 'flux_test_driver').then((b) => b.code)
       : Promise.resolve(undefined),
     preBundleSpecs(dispatchEntries, effectiveWorkers, bundleFn),
   ]);
@@ -240,6 +252,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   let sharedCtxMap: Map<string, SpecExecutionContext> | null = null;
   let unwireSharedGateway: (() => void) | null = null;
   let sharedBrowserSlot: SharedBrowserRuntime | null = null;
+  const ownsSharedBrowserSlot = !options.overrides?.sharedBrowserSlot;
 
   if (plan.reuseBrowser) {
     if (options.overrides?.gateway) {
@@ -250,9 +263,14 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       sharedGateway = gw.gateway;
       sharedGatewayPort = gw.port;
     }
-    sharedCtxMap = new Map();
-    unwireSharedGateway = wireGatewayContexts(sharedGateway, sharedCtxMap);
-    sharedBrowserSlot = await createSharedBrowserRuntime(createBrowserFn);
+    if (options.overrides?.sharedCtxMap) {
+      sharedCtxMap = options.overrides.sharedCtxMap;
+    } else {
+      sharedCtxMap = new Map();
+      unwireSharedGateway = wireGatewayContexts(sharedGateway, sharedCtxMap);
+    }
+    sharedBrowserSlot =
+      options.overrides?.sharedBrowserSlot ?? (await createSharedBrowserRuntime(createBrowserFn));
   }
 
   let cursor = 0;
@@ -428,7 +446,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     );
   } finally {
     unwireSharedGateway?.();
-    if (sharedBrowserSlot) {
+    if (sharedBrowserSlot && ownsSharedBrowserSlot) {
       await disposeSharedBrowserRuntime(sharedBrowserSlot, true);
     }
     if (sharedGateway && !options.overrides?.gateway) {
