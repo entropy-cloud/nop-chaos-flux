@@ -1,30 +1,51 @@
 import { escapeAttr } from './escape-attr.js';
 import { monotonicNow } from './helpers.js';
-import type { AssertCheck, DebuggerApiView, FtGlobal, TestCasePayload, WaitForPredicate, WaitForResult } from './types.js';
+import type {
+  AssertCheck,
+  DebuggerApiView,
+  FtGlobal,
+  TestCasePayload,
+  WaitForPredicate,
+  WaitForResult,
+} from './types.js';
 import { createExpect } from './expect.js';
 import { createLocator } from './locator.js';
 import { createWebExpect } from './expect-web.js';
+import { createExpectBatch } from './expect-batch.js';
+import { createTextLocator } from './text-locator.js';
 import { createKeyboard, createMouse } from './input.js';
 import { buildRoleSelector, createRoleLocator } from './roles.js';
 
 export function requireKernel(api: DebuggerApiView | undefined): DebuggerApiView {
   if (!api) {
-    throw new Error('kernel-not-attached: page has no __NOP_DEBUGGER_API__; enable exposeAutomationApi or install the debugger kernel');
+    throw new Error(
+      'kernel-not-attached: page has no __NOP_DEBUGGER_API__; enable exposeAutomationApi or install the debugger kernel',
+    );
   }
   return api;
 }
 
-function waitForViaApi(api: DebuggerApiView | undefined, predicate: WaitForPredicate, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }): Promise<WaitForResult> {
+function waitForViaApi(
+  api: DebuggerApiView | undefined,
+  predicate: WaitForPredicate,
+  options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean },
+): Promise<WaitForResult> {
   const kernel = requireKernel(api);
   if (!kernel.waitFor) {
-    return Promise.resolve({ ok: false, attempts: 0, durationMs: 0, lastError: 'kernel waitFor not wired' });
+    return Promise.resolve({
+      ok: false,
+      attempts: 0,
+      durationMs: 0,
+      lastError: 'kernel waitFor not wired',
+    });
   }
   return kernel.waitFor(predicate, options);
 }
 
 export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlobal {
   const api = getApi();
-  const resolveByTestId = (testId: string): Element | null => document.querySelector(`[data-testid="${escapeAttr(testId)}"]`);
+  const resolveByTestId = (testId: string): Element | null =>
+    document.querySelector(`[data-testid="${escapeAttr(testId)}"]`);
 
   const ft: FtGlobal = {
     async goto(url: string): Promise<void> {
@@ -38,7 +59,9 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
       if (typeof id === 'number') {
         return kernel.inspectByCid?.(id);
       }
-      const element = document.querySelector(`[data-cid="${escapeAttr(String(id))}"]`) ?? resolveByTestId(String(id));
+      const element =
+        document.querySelector(`[data-cid="${escapeAttr(String(id))}"]`) ??
+        resolveByTestId(String(id));
       if (!element) return undefined;
       return kernel.inspectByElement?.(element);
     },
@@ -80,7 +103,11 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
       const segments = path.split('.');
       let current: unknown = snapshot;
       for (const segment of segments) {
-        if (current && typeof current === 'object' && segment in (current as Record<string, unknown>)) {
+        if (
+          current &&
+          typeof current === 'object' &&
+          segment in (current as Record<string, unknown>)
+        ) {
           current = (current as Record<string, unknown>)[segment];
         } else {
           // Fall back to searching scope stores for the leading segment.
@@ -95,7 +122,8 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
     },
     snapshotAt(epoch: number) {
       const kernel = requireKernel(api);
-      if (!kernel.getSnapshotAt) throw new Error('kernel-not-attached: snapshot collector not wired');
+      if (!kernel.getSnapshotAt)
+        throw new Error('kernel-not-attached: snapshot collector not wired');
       return kernel.getSnapshotAt(epoch);
     },
     async evaluate<T>(expression: string): Promise<T> {
@@ -118,6 +146,10 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
     },
     expect: createExpect(getApi, notifyAssertSafe),
     expectWeb: createWebExpect(notifyAssertSafe),
+    expectBatch: createExpectBatch(
+      (selector) => createLocator(() => document, selector, undefined, getApi),
+      notifyAssertSafe,
+    ),
     async test(name, fn) {
       notifyTestEventSafe({ phase: 'start', title: name });
       const started = monotonicNow();
@@ -142,6 +174,9 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
     getByTestId(testId: string, options?) {
       return createLocator(() => document, `[data-testid="${testId}"]`, options, getApi);
     },
+    getByText(text, options) {
+      return createTextLocator(() => document, text, options, getApi);
+    },
     getByRole(role, options) {
       const selector = buildRoleSelector(role, options?.level);
       if (options?.name === undefined) {
@@ -152,13 +187,28 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
     keyboard: createKeyboard(),
     mouse: createMouse(),
     async setViewportSize(width, height) {
-      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
+      const real = (
+        globalThis as {
+          __fluxTestRealInput?: (
+            m: string,
+            p: Record<string, unknown>,
+          ) => Promise<Record<string, unknown>>;
+        }
+      ).__fluxTestRealInput;
       if (!real) throw new Error('viewport: real-input bridge unavailable (gateway not connected)');
       await real('emulation.viewport', { width, height });
     },
     async addInitScript(source) {
-      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-      if (!real) throw new Error('addInitScript: real-input bridge unavailable (gateway not connected)');
+      const real = (
+        globalThis as {
+          __fluxTestRealInput?: (
+            m: string,
+            p: Record<string, unknown>,
+          ) => Promise<Record<string, unknown>>;
+        }
+      ).__fluxTestRealInput;
+      if (!real)
+        throw new Error('addInitScript: real-input bridge unavailable (gateway not connected)');
       // Adjudicated semantics (wave 12): specs run in-page, so a fresh
       // navigation destroys the spec code — Playwright's pre-boot guarantee is
       // not reachable. Register runner-side for future same-target navigations
@@ -168,25 +218,52 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
       await this.evaluate(source);
     },
     async grantPermissions(permissions) {
-      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-      if (!real) throw new Error('grantPermissions: real-input bridge unavailable (gateway not connected)');
+      const real = (
+        globalThis as {
+          __fluxTestRealInput?: (
+            m: string,
+            p: Record<string, unknown>,
+          ) => Promise<Record<string, unknown>>;
+        }
+      ).__fluxTestRealInput;
+      if (!real)
+        throw new Error('grantPermissions: real-input bridge unavailable (gateway not connected)');
       await real('bridge.grantPermissions', { permissions });
     },
     async waitForDownload(trigger) {
-      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-      if (!real) throw new Error('waitForDownload: real-input bridge unavailable (gateway not connected)');
+      const real = (
+        globalThis as {
+          __fluxTestRealInput?: (
+            m: string,
+            p: Record<string, unknown>,
+          ) => Promise<Record<string, unknown>>;
+        }
+      ).__fluxTestRealInput;
+      if (!real)
+        throw new Error('waitForDownload: real-input bridge unavailable (gateway not connected)');
       await real('bridge.armDownload', {});
       if (trigger) await trigger();
       const result = await real('bridge.waitForDownload', {});
       return { suggestedFilename: String(result.suggestedFilename ?? '') };
     },
     async setInputFiles(selector, files) {
-      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-      if (!real) throw new Error('setInputFiles: real-input bridge unavailable (gateway not connected)');
+      const real = (
+        globalThis as {
+          __fluxTestRealInput?: (
+            m: string,
+            p: Record<string, unknown>,
+          ) => Promise<Record<string, unknown>>;
+        }
+      ).__fluxTestRealInput;
+      if (!real)
+        throw new Error('setInputFiles: real-input bridge unavailable (gateway not connected)');
       const list = Array.isArray(files) ? files : [files];
       const payloads = list.map((file) => {
         if (typeof file === 'string') return { path: file };
-        const bytes = file.buffer instanceof Uint8Array ? file.buffer : Uint8Array.from(file.buffer as ArrayLike<number>);
+        const bytes =
+          file.buffer instanceof Uint8Array
+            ? file.buffer
+            : Uint8Array.from(file.buffer as ArrayLike<number>);
         let binary = '';
         for (const byte of bytes) binary += String.fromCharCode(byte);
         return { name: file.name, mimeType: file.mimeType ?? '', bufferBase64: btoa(binary) };
@@ -194,29 +271,68 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
       await real('bridge.setInputFiles', { selector, files: payloads });
     },
     async setTimezone(timezoneId) {
-      const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-      if (!real) throw new Error('setTimezone: real-input bridge unavailable (gateway not connected)');
+      const real = (
+        globalThis as {
+          __fluxTestRealInput?: (
+            m: string,
+            p: Record<string, unknown>,
+          ) => Promise<Record<string, unknown>>;
+        }
+      ).__fluxTestRealInput;
+      if (!real)
+        throw new Error('setTimezone: real-input bridge unavailable (gateway not connected)');
       await real('bridge.setTimezoneOverride', { timezoneId });
     },
     touchscreen: {
       async tap(x, y) {
-        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-        if (!real) throw new Error('touchscreen.tap: real-input bridge unavailable (gateway not connected)');
+        const real = (
+          globalThis as {
+            __fluxTestRealInput?: (
+              m: string,
+              p: Record<string, unknown>,
+            ) => Promise<Record<string, unknown>>;
+          }
+        ).__fluxTestRealInput;
+        if (!real)
+          throw new Error('touchscreen.tap: real-input bridge unavailable (gateway not connected)');
         await real('input.touch.tap', { x, y });
       },
       async drag(from, to, options) {
-        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-        if (!real) throw new Error('touchscreen.drag: real-input bridge unavailable (gateway not connected)');
+        const real = (
+          globalThis as {
+            __fluxTestRealInput?: (
+              m: string,
+              p: Record<string, unknown>,
+            ) => Promise<Record<string, unknown>>;
+          }
+        ).__fluxTestRealInput;
+        if (!real)
+          throw new Error(
+            'touchscreen.drag: real-input bridge unavailable (gateway not connected)',
+          );
         await real('input.touch.drag', { from, to, steps: options?.steps ?? 8 });
       },
     },
     axe: {
       async run(options) {
-        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-        if (!real) throw new Error('axe.run: real-input bridge unavailable (gateway not connected)');
-        const result = await real('bridge.axeRun', { withTags: options?.withTags, withRules: options?.withRules });
+        const real = (
+          globalThis as {
+            __fluxTestRealInput?: (
+              m: string,
+              p: Record<string, unknown>,
+            ) => Promise<Record<string, unknown>>;
+          }
+        ).__fluxTestRealInput;
+        if (!real)
+          throw new Error('axe.run: real-input bridge unavailable (gateway not connected)');
+        const result = await real('bridge.axeRun', {
+          withTags: options?.withTags,
+          withRules: options?.withRules,
+        });
         return {
-          violations: Array.isArray(result.violations) ? (result.violations as import('./types.js').AxeViolationSummary[]) : [],
+          violations: Array.isArray(result.violations)
+            ? (result.violations as import('./types.js').AxeViolationSummary[])
+            : [],
           passes: Number(result.passes ?? 0),
           incomplete: Number(result.incomplete ?? 0),
           inapplicable: Number(result.inapplicable ?? 0),
@@ -225,22 +341,51 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
     },
     clock: {
       async setFixedTime(time) {
-        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-        if (!real) throw new Error('clock.setFixedTime: real-input bridge unavailable (gateway not connected)');
-        const epochMs = typeof time === 'number' ? time : typeof time === 'string' ? Date.parse(time) : time.getTime();
-        if (!Number.isFinite(epochMs)) throw new Error(`clock.setFixedTime: cannot resolve time ${String(time)}`);
+        const real = (
+          globalThis as {
+            __fluxTestRealInput?: (
+              m: string,
+              p: Record<string, unknown>,
+            ) => Promise<Record<string, unknown>>;
+          }
+        ).__fluxTestRealInput;
+        if (!real)
+          throw new Error(
+            'clock.setFixedTime: real-input bridge unavailable (gateway not connected)',
+          );
+        const epochMs =
+          typeof time === 'number'
+            ? time
+            : typeof time === 'string'
+              ? Date.parse(time)
+              : time.getTime();
+        if (!Number.isFinite(epochMs))
+          throw new Error(`clock.setFixedTime: cannot resolve time ${String(time)}`);
         await real('bridge.clockSetFixedTime', { epochMs });
       },
       async restore() {
-        const real = (globalThis as { __fluxTestRealInput?: (m: string, p: Record<string, unknown>) => Promise<Record<string, unknown>> }).__fluxTestRealInput;
-        if (!real) throw new Error('clock.restore: real-input bridge unavailable (gateway not connected)');
+        const real = (
+          globalThis as {
+            __fluxTestRealInput?: (
+              m: string,
+              p: Record<string, unknown>,
+            ) => Promise<Record<string, unknown>>;
+          }
+        ).__fluxTestRealInput;
+        if (!real)
+          throw new Error('clock.restore: real-input bridge unavailable (gateway not connected)');
         await real('bridge.clockRestore', {});
       },
     },
     errors() {
       const kernel = requireKernel(api);
       const latest = kernel.getLatestErrors?.() ?? [];
-      return latest.map((event) => ({ kind: String((event as { kind?: string }).kind ?? 'error'), message: String((event as { message?: string }).message ?? (event as { summary?: string }).summary ?? '') }));
+      return latest.map((event) => ({
+        kind: String((event as { kind?: string }).kind ?? 'error'),
+        message: String(
+          (event as { message?: string }).message ?? (event as { summary?: string }).summary ?? '',
+        ),
+      }));
     },
     kernel: {
       attached: Boolean(api),
@@ -251,10 +396,10 @@ export function buildFtGlobal(getApi: () => DebuggerApiView | undefined): FtGlob
   return ft;
 }
 
-
 function notifyAssertSafe(result: AssertCheck): void {
   try {
-    const notify = (globalThis as { __fluxTestNotifyAssert?: (r: AssertCheck) => void }).__fluxTestNotifyAssert;
+    const notify = (globalThis as { __fluxTestNotifyAssert?: (r: AssertCheck) => void })
+      .__fluxTestNotifyAssert;
     notify?.(result);
   } catch {
     // assertion reporting must never break the spec itself
@@ -263,7 +408,8 @@ function notifyAssertSafe(result: AssertCheck): void {
 
 function notifyTestEventSafe(payload: TestCasePayload): void {
   try {
-    const notify = (globalThis as { __fluxTestNotifyTestEvent?: (p: TestCasePayload) => void }).__fluxTestNotifyTestEvent;
+    const notify = (globalThis as { __fluxTestNotifyTestEvent?: (p: TestCasePayload) => void })
+      .__fluxTestNotifyTestEvent;
     notify?.(payload);
   } catch {
     // case-frame reporting must never break the spec itself
