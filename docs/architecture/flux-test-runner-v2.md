@@ -1,6 +1,6 @@
 # flux-test-runner v2 — 并发执行模型、参数面与双模契约
 
-Status: normative owner doc for the flux-cli-performance-roadmap design batch (D1–D4). D1 authored §1–§4 and §9; D2 authored §5; §6–§8 are reserved slots filled by D3/D4 and cross-page plans. Source plans live under `docs/plans/` (D1: `docs/plans/2026-12-02-fcd1-concurrency-execution-model-design-plan.md`, D2: `docs/plans/2026-12-02-fcd2-multi-instance-isolation-design-plan.md`); execution roadmap: `docs/backlog/flux-cli-performance-roadmap.md`.
+Status: normative owner doc for the flux-cli-performance-roadmap design batch (D1–D4). D1 authored §1–§4 and §9; D2 authored §5; D3 authored §6; §7–§8 are reserved slots filled by cross-page and D4 plans. Source plans live under `docs/plans/` (D1: `docs/plans/2026-12-02-fcd1-concurrency-execution-model-design-plan.md`, D2: `docs/plans/2026-12-02-fcd2-multi-instance-isolation-design-plan.md`, D3: `docs/plans/2026-12-02-fcd3-assertion-fast-path-design-plan.md`); execution roadmap: `docs/backlog/flux-cli-performance-roadmap.md`.
 
 ## §1 总览与双模契约
 
@@ -129,9 +129,56 @@ P5 评估单 Tab 挂载多 Flux app 实例以进一步削减 Target 开销；本
 | **Go**    | C1–C5 全 PASS   | 依 roadmap **横切 7** 预授权，附实测数据与 6 类隔离测试全绿证据向 roadmap `Phase Status` 追加 P5 正式落地行                       |
 | **No-Go** | C1–C5 任一 FAIL | 依 roadmap **横切 9-①** 形成书面放弃结论并记入 P5 plan `## Human Sign-Off` 节待人工签字；**无人工签字即视为未裁剪、scope 仍开放** |
 
-## §6 断言与事件快路径契约（占位 — 由 D3 填充）
+## §6 断言快路径与定位器加速契约
 
-D3 定义负向等待快路径（P2）与断言/事件通道的低开销协议面。本节由 D3 填充。
+本节为 D3 规范性契约，作为 P2 实施的唯一验收依据（P2 验收：`input-suggest` ≥1.5× Playwright）。
+
+### §6.1 外层唯一重试循环 + 内层即时探针不变量
+
+**根因**：`packages/flux-test-driver/src/expect-web.ts:24-98` 外层自带 `while (monotonicNow() < deadline)` 轮询（`:35` 固定 `sleep(50)`），却把 `options` 透传给内含 `retry`（`packages/flux-test-driver/src/locator.ts:31-44`）的方法：`isVisible`（`:45,51`）、`isEnabled`（`:88,94`）、`text`（`:57,63`）、`attr`（`:69`）、`inputValue`（`:76`）（实现于 `locator.ts:155-198`）。对已隐藏/已卸载元素调 `toBeHidden({ timeoutMs: 5000 })` 或 `.not.toBeVisible()` 时，内层 `isVisible` 死等满额超时才返回 `false`，占 `input-suggest` dur 的 **80.4%**（全仓 199 处受影响）；`text`/`attr`/`inputValue` 缺元素时内层直接抛错击穿外层重试；`:29` 的 `while` 在 `timeoutMs === 0` 时跳过首探。
+
+**不变量（P2 锁定）**：重试/超时仅在 `expect-web.ts` 外层存在，改 `do { ... } while (nativeNow() < deadline)`（保障 `timeoutMs: 0` 仍探 1 次）；9 类内层探针一律同步即时探测（`probeNow`，零嵌套 `retry`，可见性用 `locator.ts:55-63` `isElementVisible` 兼容 SVG），返回 `{ found, pass, actual }`，外层判据 `last.found && (last.pass !== inverted)`。9 类断言 × 正/反 × 缺失元素（`null`）真值矩阵（✓=首轮即过，✗=轮询至超时）：
+
+| 断言              | 正向（在）   | `.not`（在） | `null` 正向    | `null` `.not`  |
+| ----------------- | ------------ | ------------ | -------------- | -------------- |
+| `toBeVisible`     | ✓ 可见       | ✓ 不可见     | ✗（`found:T`） | **✓**（即返）  |
+| `toBeHidden`      | ✓ 不可见     | ✓ 可见       | **✓**（即返）  | ✗（`found:T`） |
+| `toHaveCount`     | ✓ `cnt===n`  | ✓ `cnt!==n`  | ✓ `n===0`      | ✓ `n!==0`      |
+| `toContainText`   | ✓ 含子串     | ✓ 不含子串   | ✗（`found:F`） | ✗（not found） |
+| `toHaveText`      | ✓ `trim===e` | ✓ `trim!==e` | ✗（`found:F`） | ✗（not found） |
+| `toHaveAttribute` | ✓ 存在/等值  | ✓ 缺失/不等  | ✗（`found:F`） | ✗（not found） |
+| `toHaveValue`     | ✓ 值等       | ✓ 值不等     | ✗（`found:F`） | ✗（not found） |
+| `toBeEnabled`     | ✓ 可用       | ✓ 禁用       | ✗（`found:F`） | ✗（not found） |
+| `toBeDisabled`    | ✓ 禁用       | ✓ 可用       | ✗（`found:F`） | ✗（not found） |
+
+可见性与计数把 `null` 视作有效域值（`found: true`，`toBeHidden`/`.not.toBeVisible` 微秒级首轮返回）；其余 6 类属性/状态断言在 `null` 时返回 `found: false`（不随 `.not` 反转，对齐 Playwright 严格存在性，杜绝未挂载/错选择器假过，并修复 v1 `toBeDisabled` 缺失误通）。
+
+**原生时钟自保**：`packages/flux-test-server/src/clock-shim.ts:59-66` 偏移 `performance.now`（`:65`）并包装 `setTimeout`/`Date`。`flux-test-driver` 模块顶层加载时（早于 `clockSetFixedTime`）缓存原生 `performance.now`/`timeOrigin`/`setTimeout`/`clearTimeout`/`Date.now`，覆写 `packages/flux-test-driver/src/helpers.ts:24-30`、`locator.ts:14,279-281`、`expect-web.ts:122-124`、`expect.ts:332-341`、`kernel.ts:177-179,241-242,263,273`（同 §5.2 维⑤，P2 先落断言/定位器子集）。
+
+### §6.2 高频交互与轮询微开销收敛
+
+- **`centerOf()` 视口快路径**（`locator.ts:11-22`）：先取 `getBoundingClientRect()`；当 `rect.width > 0 && rect.height > 0` 且完全在 `[0, innerWidth] × [0, innerHeight]` 内时跳过 `scrollIntoView` 与 120ms 睡眠直返中心点；仅需滚动时等 1–2 个 `requestAnimationFrame` 替代 120ms。jsdom 零宽高自动回退原路径。
+- **自适应退避轮询**：`expect-web.ts:35` 与 `locator.ts:33`（`intervalMs ?? 50`）缺省改 `10ms → 20ms → 50ms` 阶梯退避；显式 `intervalMs` 优先。
+- **`stabilityGate` 收敛**（`locator.ts:46-53`）：入口即检 `tracker().stable`，已稳定零等待返回；未稳定时步长 50ms→10ms（2s deadline 不变）。
+
+### §6.3 `getByText(text, { exact?: boolean })` 定位器语义
+
+现 `packages/flux-test-driver/src/ft.ts:139-151` 缺文本定位器，致 `tests/e2e/flux/crud-demo.flux-spec.ts:49-68` 以 `ft.evaluate` 扫全页 `innerText`/`TreeWalker`。P2 新增 `ft.getByText(text: string | RegExp, options?: TextLocatorOptions): Locator`（`TextLocatorOptions = { exact?: boolean } & LocatorOptions`，经 `createLocator` `predicate` 复用 §6.1/§6.2）：
+
+- **空白规范化**（对齐 Playwright）：`normalizeText(s) = s.replace(/\s+/g, ' ').trim()`，忽略 `script`/`style`/`noscript`/`template`，读 `innerText ?? textContent ?? ''`。
+- **`exact: true`**：最深/叶子匹配元素（无子元素同匹配）做大小写敏感规范化全等，替代 `crud-demo.flux-spec.ts:56-68` `hasExactLeafText` 并防祖先容器抢占。
+- **`exact: false`（缺省）**：最深匹配元素做大小写不敏感规范化子串匹配（`RegExp` 测试规范化文本）；多命中遵循 `Locator` 首元素/`nth`/`count` 通用语义。
+
+### §6.4 批量断言协议（`ft.expectBatch` + 跨页单次 CDP 往返）
+
+- **契约**：`BatchAssertionSpec = { selector: string; kind: BatchAssertionKind; expected?: unknown; attribute?: string; not?: boolean; timeoutMs?: number; label?: string }`（`kind` 为 §6.1 九类）；`BatchAssertionResult = { index: number; selector: string; kind: BatchAssertionKind; not?: boolean; passed: boolean; skipped?: boolean; actual: unknown; expected?: unknown; durationMs: number; message?: string }`；`ft.expectBatch(specs, options?: { mode?: 'all' | 'failFast'; throwOnFailure?: boolean }): Promise<BatchAssertionResult[]>`。
+- **模式与保真**：`mode: 'all'`（缺省）全量独立求值；`'failFast'` 首败即停、余项标 `skipped: true`；`throwOnFailure` 缺省 `false`。每条已执行子断言须逐条经 `__fluxTestNotifyAssert`（`kernel.ts:151-153,186-199,227-228`）发 `assert.result`，逐条诊断零丢失、与单独 `expectWeb` 字节等价。
+- **单次往返与边界**：页内为单函数循环；跨页经 `launcher.ts:183-191` 既有 `Runtime.evaluate`（`returnByValue: true, awaitPromise: true`）1 次往返求值 N 条断言（O(N)→O(1)，断连时 runner 回放至 `SpecEventWindow`，`runner.ts:157-166`）。**严格边界**：仅 §6.1 纯读断言可合批，任何写状态交互（`click`/`fill`/`press`/`dispatch` 等）严禁合批。
+
+### §6.5 P2 导出面增量清单（横切 5）与量化拆解
+
+- **导出面**：`packages/flux-test-driver/src/index.ts` 与 `packages/flux-test-driver/src/types.ts` 新增导出 `TextLocatorOptions`、`BatchAssertionKind`、`BatchAssertionSpec`、`BatchAssertionResult`，`FtGlobal` 增 `getByText`、`expectBatch`；`packages/flux-test-server/src/index.ts` **P2 零变更**。
+- **量化拆解（≥1.5× 门禁）**：H1 `input-suggest` flux dur 16.36s（PW 10.47s，0.64×），`tests/e2e/flux/input-suggest.flux-spec.ts:57,78,110` 3 处 `toBeHidden`（3s+5s+5s=13.0s 满超时 + 尾差 ≈13.15s，占 80.4%）为主因。§6.1 消除死等省 ~13.1s，加 §6.2 4 处 `click()` 视口快路径（~0.48s）与 10ms 退避（~0.4–0.8s），预计 dur **1.8–2.6s**，对 PW 达 **4.0–5.8×**（远超 ≥1.5×），全仓 199 处同类调用同步加速。
 
 ## §7 跨页模式完整契约（占位 — 由 D2/D4 后续批次填充）
 
