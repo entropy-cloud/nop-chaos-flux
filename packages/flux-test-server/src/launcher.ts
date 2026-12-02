@@ -14,10 +14,18 @@ export interface LauncherOptions {
   pageLoadTimeoutMs?: number;
 }
 
+export interface NewPageOptions {
+  viewport?: { width: number; height: number };
+  /** Create a dedicated incognito BrowserContext per page (disposed on page.close()). */
+  isolatedContext?: boolean;
+}
+
 export interface PageHandle {
   targetId: string;
   /** Raw CDP session id for this page's tab. */
   sessionId: string;
+  /** Isolated CDP browser context id when created with `isolatedContext: true`. */
+  browserContextId?: string;
   evaluate<T = unknown>(expression: string, timeoutMs?: number): Promise<T>;
   navigate(url: string): Promise<void>;
   screenshot(options?: { fullPage?: boolean; timeoutMs?: number }): Promise<Buffer>;
@@ -42,7 +50,10 @@ export interface PageHandle {
 export interface BrowserHandle {
   wsEndpoint: string;
   client: CdpClient;
-  newPage(url: string, viewport?: { width: number; height: number }): Promise<PageHandle>;
+  newPage(
+    url: string,
+    viewportOrOptions?: { width: number; height: number } | NewPageOptions,
+  ): Promise<PageHandle>;
   close(): Promise<void>;
 }
 
@@ -57,10 +68,7 @@ const CANDIDATE_PATHS = [
 export function discoverBrowserExecutable(explicit?: string): string {
   const candidates = explicit
     ? [explicit]
-    : [
-        ...(process.env.CHROME_PATH ? [process.env.CHROME_PATH] : []),
-        ...CANDIDATE_PATHS,
-      ];
+    : [...(process.env.CHROME_PATH ? [process.env.CHROME_PATH] : []), ...CANDIDATE_PATHS];
   for (const path of candidates) {
     if (existsSync(path)) return path;
   }
@@ -87,7 +95,12 @@ function httpReachable(url: string, timeoutMs: number): Promise<void> {
   });
 }
 
-export function createBrowserHandle(client: CdpClient, wsEndpoint: string, kill?: () => Promise<void>, options: LauncherOptions = {}): BrowserHandle {
+export function createBrowserHandle(
+  client: CdpClient,
+  wsEndpoint: string,
+  kill?: () => Promise<void>,
+  options: LauncherOptions = {},
+): BrowserHandle {
   return buildHandle(client, wsEndpoint, kill, options);
 }
 
@@ -103,6 +116,9 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-background-networking',
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding',
     '--user-data-dir=' + userDataDir,
     ...(options.additionalArgs ?? []),
   ].filter(Boolean);
@@ -123,7 +139,13 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
     let stderr = '';
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
-      reject(new FluxTestError('cdp-launch-failed', 'browser did not print DevTools ws endpoint in 10s', { executablePath, stderr: stderr.slice(-500) }));
+      reject(
+        new FluxTestError(
+          'cdp-launch-failed',
+          'browser did not print DevTools ws endpoint in 10s',
+          { executablePath, stderr: stderr.slice(-500) },
+        ),
+      );
       void rmSync(userDataDir, { recursive: true, force: true });
     }, 10_000);
     child.stderr?.on('data', (chunk: Buffer) => {
@@ -136,21 +158,31 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
     });
     child.on('exit', (code) => {
       clearTimeout(timer);
-      reject(new FluxTestError('cdp-launch-failed', `browser exited with code ${code}`, { executablePath, stderr: stderr.slice(-500) }));
+      reject(
+        new FluxTestError('cdp-launch-failed', `browser exited with code ${code}`, {
+          executablePath,
+          stderr: stderr.slice(-500),
+        }),
+      );
     });
   });
 
   const client = await CdpClient.connect(wsEndpoint, options.connectTimeoutMs ?? 5_000);
-  return buildHandle(client, wsEndpoint, async () => {
-    await killChild(child);
-    // Chrome may still be flushing the profile when the child exits is
-    // awaited; rm is best-effort — a leftover costs nothing to the next run.
-    try {
-      rmSync(userDataDir, { recursive: true, force: true });
-    } catch {
-      // best-effort cleanup
-    }
-  }, options);
+  return buildHandle(
+    client,
+    wsEndpoint,
+    async () => {
+      await killChild(child);
+      // Chrome may still be flushing the profile when the child exits is
+      // awaited; rm is best-effort — a leftover costs nothing to the next run.
+      try {
+        rmSync(userDataDir, { recursive: true, force: true });
+      } catch {
+        // best-effort cleanup
+      }
+    },
+    options,
+  );
 }
 
 function killChild(child: ChildProcess): Promise<void> {
@@ -167,41 +199,98 @@ function killChild(child: ChildProcess): Promise<void> {
   });
 }
 
-function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise<void>) | undefined, options: LauncherOptions): BrowserHandle {
+function buildHandle(
+  client: CdpClient,
+  wsEndpoint: string,
+  kill: (() => Promise<void>) | undefined,
+  options: LauncherOptions,
+): BrowserHandle {
   let closed = false;
 
   const handle: BrowserHandle = {
     wsEndpoint,
     client,
-    async newPage(url, viewport) {
-      const { targetId } = await client.send('Target.createTarget', { url: 'about:blank' });
-      const sessionId = String((await client.send('Target.attachToTarget', { targetId, flatten: true })).sessionId);
+    async newPage(url, viewportOrOptions) {
+      const isViewport = (v: unknown): v is { width: number; height: number } =>
+        Boolean(v && typeof v === 'object' && 'width' in v && 'height' in v);
+      const viewport = isViewport(viewportOrOptions)
+        ? viewportOrOptions
+        : viewportOrOptions?.viewport;
+      const isolatedContext = isViewport(viewportOrOptions)
+        ? false
+        : Boolean(viewportOrOptions?.isolatedContext);
 
-      const sessionSend = (method: string, params: Record<string, unknown> = {}, timeoutMs?: number) =>
-        client.send(method, params, sessionId, timeoutMs);
+      let browserContextId: string | undefined;
+      if (isolatedContext) {
+        const created = await client.send('Target.createBrowserContext', { disposeOnDetach: true });
+        if (typeof created.browserContextId === 'string' && created.browserContextId.length > 0) {
+          browserContextId = created.browserContextId;
+        }
+      }
+
+      const { targetId } = await client.send('Target.createTarget', {
+        url: 'about:blank',
+        ...(browserContextId ? { browserContextId, newWindow: true } : {}),
+      });
+      const sessionId = String(
+        (await client.send('Target.attachToTarget', { targetId, flatten: true })).sessionId,
+      );
+
+      const sessionSend = (
+        method: string,
+        params: Record<string, unknown> = {},
+        timeoutMs?: number,
+      ) => client.send(method, params, sessionId, timeoutMs);
+
+      if (isolatedContext) {
+        // Keep concurrent isolated tabs visible and focused (unthrottled rAF,
+        // ResizeObserver, keyboard Escape, CodeMirror focus, and clipboard).
+        await sessionSend('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
+      }
 
       const evaluate = async <T>(expression: string, timeoutMs?: number): Promise<T> => {
-        const result = await sessionSend('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, timeoutMs);
+        const result = await sessionSend(
+          'Runtime.evaluate',
+          { expression, returnByValue: true, awaitPromise: true },
+          timeoutMs,
+        );
         if (result.exceptionDetails) {
-          const details = result.exceptionDetails as { exception?: { description?: string; value?: string }; text?: string };
-          const message = details.exception?.description ?? details.exception?.value ?? details.text ?? 'unknown evaluate error';
-          throw new FluxTestError('cdp-request-failed', `page evaluate threw: ${message}`, { exceptionDetails: result.exceptionDetails });
+          const details = result.exceptionDetails as {
+            exception?: { description?: string; value?: string };
+            text?: string;
+          };
+          const message =
+            details.exception?.description ??
+            details.exception?.value ??
+            details.text ??
+            'unknown evaluate error';
+          throw new FluxTestError('cdp-request-failed', `page evaluate threw: ${message}`, {
+            exceptionDetails: result.exceptionDetails,
+          });
         }
         return (result.result as { value?: T } | undefined)?.value as T;
       };
 
-      // Fresh-context isolation (Playwright parity): every new document starts
-      // with empty web storage, so UI state persisted by one spec's page
-      // (e.g. the floating debugger panel) cannot leak into the next tab.
-      await sessionSend('Page.addScriptToEvaluateOnNewDocument', {
-        source: 'try { localStorage.clear(); sessionStorage.clear(); } catch {}',
-      });
+      // Isolated incognito BrowserContexts start with clean storage/cookies/IDB
+      // natively; only the shared default context (--no-multi-instance) needs
+      // the storage-clearing new-document script.
+      if (!isolatedContext) {
+        await sessionSend('Page.addScriptToEvaluateOnNewDocument', {
+          source: 'try { localStorage.clear(); sessionStorage.clear(); } catch {}',
+        });
+      }
 
       const navigate = async (target: string) => {
         const loaded = new Promise<void>((resolve, reject) => {
           const timer = setTimeout(() => {
             off();
-            reject(new FluxTestError('page-load-timeout', `page load timed out after ${options.pageLoadTimeoutMs ?? 30_000}ms`, { url: target }));
+            reject(
+              new FluxTestError(
+                'page-load-timeout',
+                `page load timed out after ${options.pageLoadTimeoutMs ?? 30_000}ms`,
+                { url: target },
+              ),
+            );
           }, options.pageLoadTimeoutMs ?? 30_000);
           const off = client.on('Page.loadEventFired', (event) => {
             if (event.sessionId !== sessionId) return;
@@ -223,6 +312,7 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
       const page: PageHandle = {
         targetId: String(targetId),
         sessionId: sessionId as string,
+        ...(browserContextId ? { browserContextId } : {}),
         evaluate,
         navigate,
         screenshot: async (options) => {
@@ -234,32 +324,76 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
           return Buffer.from(String(data), 'base64');
         },
         setViewport: async (width, height) => {
-          await sessionSend('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+          await sessionSend('Emulation.setDeviceMetricsOverride', {
+            width,
+            height,
+            deviceScaleFactor: 1,
+            mobile: false,
+          });
         },
         mouseMove: async (x, y) => {
           // Drag support: while a button is held, moves MUST carry buttons=1 —
           // drag-aware widgets (react-resizable-panels, react-flow pan) ignore
           // buttonless moves, which silently broke panel-resize/pan drags.
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: mouseButtons });
+          await sessionSend('Input.dispatchMouseEvent', {
+            type: 'mouseMoved',
+            x,
+            y,
+            buttons: mouseButtons,
+          });
         },
         mouseClick: async (x, y, button = 'left') => {
           // A trusted right-press makes Chrome synthesize the contextmenu
           // event (button:'right' + buttons:2) — synthetic dispatchEvent
           // contextmenu is ignored by the flow-designer pane/node handlers.
           const right = button === 'right';
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button, buttons: right ? 2 : 1, clickCount: 1 });
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1 });
+          await sessionSend('Input.dispatchMouseEvent', {
+            type: 'mousePressed',
+            x,
+            y,
+            button,
+            buttons: right ? 2 : 1,
+            clickCount: 1,
+          });
+          await sessionSend('Input.dispatchMouseEvent', {
+            type: 'mouseReleased',
+            x,
+            y,
+            button,
+            buttons: 0,
+            clickCount: 1,
+          });
         },
         mouseDown: async (x, y) => {
           mouseButtons = 1;
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1, buttons: 1 });
+          await sessionSend('Input.dispatchMouseEvent', {
+            type: 'mousePressed',
+            x,
+            y,
+            button: 'left',
+            clickCount: 1,
+            buttons: 1,
+          });
         },
         mouseUp: async (x, y) => {
           mouseButtons = 0;
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1, buttons: 0 });
+          await sessionSend('Input.dispatchMouseEvent', {
+            type: 'mouseReleased',
+            x,
+            y,
+            button: 'left',
+            clickCount: 1,
+            buttons: 0,
+          });
         },
         mouseWheel: async (x, y, deltaX, deltaY) => {
-          await sessionSend('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX, deltaY });
+          await sessionSend('Input.dispatchMouseEvent', {
+            type: 'mouseWheel',
+            x,
+            y,
+            deltaX,
+            deltaY,
+          });
         },
         enableTouch: async () => {
           if (touchEnabled) return;
@@ -267,14 +401,23 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
           // on this tab's session — no relaunch, no global launcher flags. The
           // launcher-arg alternative (--touch-events) would be process-global and
           // requires a fresh browser; the per-page channel is the one kept.
-          await sessionSend('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+          await sessionSend('Emulation.setTouchEmulationEnabled', {
+            enabled: true,
+            maxTouchPoints: 5,
+          });
           touchEnabled = true;
         },
         touchStart: async (x, y) => {
-          await sessionSend('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(x), y: Math.round(y) }] });
+          await sessionSend('Input.dispatchTouchEvent', {
+            type: 'touchStart',
+            touchPoints: [{ x: Math.round(x), y: Math.round(y) }],
+          });
         },
         touchMove: async (x, y) => {
-          await sessionSend('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x), y: Math.round(y) }] });
+          await sessionSend('Input.dispatchTouchEvent', {
+            type: 'touchMove',
+            touchPoints: [{ x: Math.round(x), y: Math.round(y) }],
+          });
         },
         touchEnd: async () => {
           await sessionSend('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -285,19 +428,45 @@ function buildHandle(client: CdpClient, wsEndpoint: string, kill: (() => Promise
           // semantics): Chrome generates the insertion from that event only
           // when the page did not preventDefault — a standalone `char` dispatch
           // would bypass prevention and insert text unconditionally.
-          await sessionSend('Input.dispatchKeyEvent', { type: 'keyDown', modifiers, ...descriptor });
+          await sessionSend('Input.dispatchKeyEvent', {
+            type: 'keyDown',
+            modifiers,
+            ...descriptor,
+          });
           await sessionSend('Input.dispatchKeyEvent', { type: 'keyUp', modifiers, ...descriptor });
         },
         close: async () => {
-          await sessionSend('Target.closeTarget', { targetId });
+          let closeErr: unknown;
+          try {
+            await sessionSend('Target.closeTarget', { targetId });
+          } catch (err) {
+            closeErr = err;
+          } finally {
+            if (browserContextId) {
+              await client
+                .send('Target.disposeBrowserContext', { browserContextId }, undefined, 2_000)
+                .catch(() => {});
+            }
+          }
+          if (closeErr && !browserContextId) throw closeErr;
         },
       };
 
       if (viewport) {
-        await page.setViewport(viewport.width, viewport.height);
+        try {
+          await page.setViewport(viewport.width, viewport.height);
+        } catch (err) {
+          await page.close().catch(() => {});
+          throw err;
+        }
       }
       if (url !== 'about:blank') {
-        await navigate(url);
+        try {
+          await navigate(url);
+        } catch (err) {
+          await page.close().catch(() => {});
+          throw err;
+        }
       }
       return page;
     },
@@ -323,7 +492,10 @@ export async function waitForHttpReady(url: string, timeoutMs = 60_000): Promise
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }
-  throw new FluxTestError('page-load-timeout', `base URL never became reachable`, { url, lastError: String(lastError) });
+  throw new FluxTestError('page-load-timeout', `base URL never became reachable`, {
+    url,
+    lastError: String(lastError),
+  });
 }
 
 const SPECIAL_KEYS: Record<string, { code: string; vk: number }> = {
@@ -348,16 +520,31 @@ const SPECIAL_KEYS: Record<string, { code: string; vk: number }> = {
 };
 
 /** CDP Input.dispatchKeyEvent params for a logical key name (single character or special key). */
-export function resolveKeyDescriptor(key: string): { key: string; code: string; windowsVirtualKeyCode: number; text?: string } {
+export function resolveKeyDescriptor(key: string): {
+  key: string;
+  code: string;
+  windowsVirtualKeyCode: number;
+  text?: string;
+} {
   const special = SPECIAL_KEYS[key];
   if (special) {
-    return { key, code: special.code, windowsVirtualKeyCode: special.vk, ...(key === 'Space' ? { text: ' ' } : {}) };
+    return {
+      key,
+      code: special.code,
+      windowsVirtualKeyCode: special.vk,
+      ...(key === 'Space' ? { text: ' ' } : {}),
+    };
   }
   if (key.length === 1) {
     const upper = key.toUpperCase();
     const vk = upper.charCodeAt(0);
     const isLetterOrDigit = /[a-zA-Z0-9]/.test(key);
-    return { key, code: isLetterOrDigit ? `Key${upper}` : '', windowsVirtualKeyCode: vk, text: key };
+    return {
+      key,
+      code: isLetterOrDigit ? `Key${upper}` : '',
+      windowsVirtualKeyCode: vk,
+      text: key,
+    };
   }
   return { key, code: '', windowsVirtualKeyCode: 0 };
 }

@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FluxTestError } from './errors.js';
@@ -12,7 +12,10 @@ export interface BundledSpec {
  * Bundle a flux spec file (default-exports `async (ft) => void`) into a
  * self-contained IIFE exposing the handler on `__flux_spec__`.
  */
-export async function bundleStandalone(entryPath: string, globalName: string): Promise<BundledSpec> {
+export async function bundleStandalone(
+  entryPath: string,
+  globalName: string,
+): Promise<BundledSpec> {
   const result = await build({
     entryPoints: [entryPath],
     bundle: true,
@@ -30,8 +33,11 @@ export async function bundleStandalone(entryPath: string, globalName: string): P
 }
 
 export async function bundleSpec(specPath: string): Promise<BundledSpec> {
-  const entry = readFileSync(specPath, 'utf8');
-  const driverEntry = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts');
+  const entry = await readFile(specPath, 'utf8');
+  const driverEntry = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../flux-test-driver/src/index.ts',
+  );
   const result = await build({
     stdin: {
       contents: entry,

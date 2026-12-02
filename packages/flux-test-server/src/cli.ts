@@ -6,9 +6,21 @@ import { resolveReporters } from './reporters/index.js';
 import { runSpecs, type RunSummary } from './runner.js';
 import { startConsoleServer } from './console-server.js';
 import { collectSpecFiles } from './spec-discovery.js';
-import { applyRetention, loadRecentRunRecords, persistRunHistory, resolveBranch, type RunHistoryMode } from './run-history.js';
-import { computeFlakeStats, computeTrend, DEFAULT_FLAKE_WINDOW, formatFlakeSummary } from './flake-stats.js';
+import {
+  applyRetention,
+  loadRecentRunRecords,
+  persistRunHistory,
+  resolveBranch,
+  type RunHistoryMode,
+} from './run-history.js';
+import {
+  computeFlakeStats,
+  computeTrend,
+  DEFAULT_FLAKE_WINDOW,
+  formatFlakeSummary,
+} from './flake-stats.js';
 import type { ScreenshotMode } from './artifacts.js';
+import { parseShardOption, resolveWorkerPlan, type ShardOptions } from './worker-plan.js';
 
 export interface CliArgs {
   spec?: string;
@@ -35,6 +47,13 @@ export interface CliArgs {
   flakeSummary?: boolean;
   flakeStats?: boolean;
   flakeWindow?: number;
+  workers?: number;
+  serial?: boolean;
+  retries?: number;
+  shard?: ShardOptions;
+  reuseBrowser?: boolean;
+  multiInstance?: boolean;
+  failFast?: boolean;
 }
 
 export { collectSpecFiles } from './spec-discovery.js';
@@ -57,7 +76,12 @@ function parseNonNegativeOption(raw: string | undefined, integerOnly: boolean): 
 }
 
 export function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = { baseUrl: 'http://127.0.0.1:4175', timeoutMs: 30_000, expectedFailures: [], screenshot: 'viewport' };
+  const args: CliArgs = {
+    baseUrl: 'http://127.0.0.1:4175',
+    timeoutMs: 30_000,
+    expectedFailures: [],
+    screenshot: 'viewport',
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === '--spec') args.spec = argv[++i];
@@ -77,8 +101,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.branch = value;
       }
-    }
-    else if (arg === '--history-retention-max') {
+    } else if (arg === '--history-retention-max') {
       const parsed = parseNonNegativeOption(argv[++i], true);
       if (parsed === null) {
         console.error('flux-test: --history-retention-max requires a non-negative integer or off');
@@ -86,8 +109,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.historyRetentionMax = parsed;
       }
-    }
-    else if (arg === '--history-retention-days') {
+    } else if (arg === '--history-retention-days') {
       const parsed = parseNonNegativeOption(argv[++i], false);
       if (parsed === null) {
         console.error('flux-test: --history-retention-days requires a non-negative number or off');
@@ -95,8 +117,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.historyRetentionDays = parsed;
       }
-    }
-    else if (arg === '--flake-summary') args.flakeSummary = true;
+    } else if (arg === '--flake-summary') args.flakeSummary = true;
     else if (arg === '--flake-stats') args.flakeStats = true;
     else if (arg === '--flake-window') {
       const parsed = parseNonNegativeOption(argv[++i], true);
@@ -106,8 +127,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.flakeWindow = parsed;
       }
-    }
-    else if (arg === '--screenshot') {
+    } else if (arg === '--screenshot') {
       const value = argv[++i] as ScreenshotMode | undefined;
       if (!value || !SCREENSHOT_MODES.includes(value)) {
         console.error('flux-test: --screenshot requires one of off|viewport|fullPage');
@@ -115,8 +135,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.screenshot = value;
       }
-    }
-    else if (arg === '--no-screenshot') args.screenshot = 'off';
+    } else if (arg === '--no-screenshot') args.screenshot = 'off';
     else if (arg === '--artifacts-dir') args.artifactsDir = argv[++i];
     else if (arg === '--video') args.video = true;
     else if (arg === '--capture-dom-snapshots') args.captureDomSnapshots = true;
@@ -128,8 +147,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.snapshotDensity = value;
       }
-    }
-    else if (arg === '--frame-strategy') {
+    } else if (arg === '--frame-strategy') {
       const value = argv[++i];
       if (value !== 'off' && value !== 'mutation' && value !== 'every-event') {
         console.error('flux-test: --frame-strategy requires off|mutation|every-event');
@@ -137,8 +155,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.frameStrategy = value;
       }
-    }
-    else if (arg === '--expected-fail') {
+    } else if (arg === '--expected-fail') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) {
         console.error('flux-test: --expected-fail requires a spec basename argument');
@@ -146,8 +163,38 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.expectedFailures.push(value);
       }
-    }
-    else if (arg === '--no-driver') args.noDriver = true;
+    } else if (arg === '--no-driver') args.noDriver = true;
+    else if (arg === '--workers') {
+      const raw = argv[++i];
+      const parsed = raw && !raw.startsWith('--') ? Number(raw) : NaN;
+      if (!Number.isInteger(parsed) || parsed < 1) {
+        console.error('flux-test: --workers requires a positive integer');
+        args.malformed = true;
+      } else {
+        args.workers = parsed;
+      }
+    } else if (arg === '--serial') args.serial = true;
+    else if (arg === '--retries') {
+      const raw = argv[++i];
+      const parsed = raw && !raw.startsWith('--') ? Number(raw) : NaN;
+      if (!Number.isInteger(parsed) || parsed < 0) {
+        console.error('flux-test: --retries requires a non-negative integer');
+        args.malformed = true;
+      } else {
+        args.retries = parsed;
+      }
+    } else if (arg === '--shard') {
+      const parsed = parseShardOption(argv[++i]);
+      if (!parsed) {
+        console.error('flux-test: --shard requires 1-based i/n with 1 <= i <= n');
+        args.malformed = true;
+      } else {
+        args.shard = parsed;
+      }
+    } else if (arg === '--reuse-browser') args.reuseBrowser = true;
+    else if (arg === '--no-reuse-browser') args.reuseBrowser = false;
+    else if (arg === '--no-multi-instance') args.multiInstance = false;
+    else if (arg === '--fail-fast') args.failFast = true;
   }
   return args;
 }
@@ -174,7 +221,12 @@ export function sharedRunOptions(args: CliArgs) {
     // only when `--report`/`--reporter json=path` names one (the runner's
     // legacy reportPath write stays available for direct runner consumers).
     reportPath: args.report,
-    driverEntryPath: args.noDriver ? undefined : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts'),
+    driverEntryPath: args.noDriver
+      ? undefined
+      : path.resolve(
+          path.dirname(fileURLToPath(import.meta.url)),
+          '../../flux-test-driver/src/index.ts',
+        ),
     screenshot: args.screenshot,
     video: args.video,
     artifactsDir: args.artifactsDir,
@@ -198,8 +250,12 @@ export async function runCli(argv: string[]): Promise<number> {
       timeoutMs: args.timeoutMs,
       ...(args.runsDir ? { runsDir: path.resolve(args.runsDir) } : {}),
       ...(branch ? { branch } : {}),
-      ...(args.historyRetentionMax !== undefined ? { historyRetentionMax: args.historyRetentionMax } : {}),
-      ...(args.historyRetentionDays !== undefined ? { historyRetentionDays: args.historyRetentionDays } : {}),
+      ...(args.historyRetentionMax !== undefined
+        ? { historyRetentionMax: args.historyRetentionMax }
+        : {}),
+      ...(args.historyRetentionDays !== undefined
+        ? { historyRetentionDays: args.historyRetentionDays }
+        : {}),
       ...(reportDir ? { reportDir: path.resolve(reportDir) } : {}),
       ...sharedRunOptions(args),
     });
@@ -216,7 +272,9 @@ export async function runCli(argv: string[]): Promise<number> {
     console.log(`flux-test console: http://127.0.0.1:${console_.port}/__flux_test__`);
     if (reportDir) {
       // eslint-disable-next-line no-console -- CLI 本职：只读报告路由提示
-      console.log(`flux-test report (read-only): http://127.0.0.1:${console_.port}/__flux_test__/report (from ${path.resolve(reportDir)})`);
+      console.log(
+        `flux-test report (read-only): http://127.0.0.1:${console_.port}/__flux_test__/report (from ${path.resolve(reportDir)})`,
+      );
     }
     return await new Promise<number>((resolve) => {
       const shutdown = () => {
@@ -325,16 +383,37 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'text-icon-visual-fields.flux-spec.ts') specTimeouts[name] = 120_000;
   }
   const resolvedRunsDir = args.runsDir ? path.resolve(args.runsDir) : undefined;
+  const workerPlan = resolveWorkerPlan({
+    specCount: specs.length,
+    workers: args.workers,
+    serial: args.serial,
+    multiInstance: args.multiInstance,
+    reuseBrowser: args.reuseBrowser,
+    retries: args.retries,
+    failFast: args.failFast,
+    shard: args.shard,
+  });
+  if (workerPlan.notice) {
+    // eslint-disable-next-line no-console -- CLI 本职：参数冲突降级提示
+    console.log(workerPlan.notice);
+  }
   const summary: RunSummary = await runSpecs({
     specPaths: specs,
     baseUrl: args.baseUrl,
     timeoutMs: args.timeoutMs,
     specTimeouts,
     expectedFailures: [...new Set([...args.expectedFailures, ...conventionFailures])],
+    workers: workerPlan.workers,
+    retries: workerPlan.retries,
+    reuseBrowser: workerPlan.reuseBrowser,
+    multiInstance: workerPlan.multiInstance,
+    failFast: workerPlan.failFast,
+    ...(workerPlan.shard ? { shard: workerPlan.shard } : {}),
     ...(resolvedRunsDir ? { runsDir: resolvedRunsDir } : {}),
     ...sharedRunOptions(args),
   });
-  const runsParentDir = resolvedRunsDir ?? (summary.runsDir ? path.dirname(summary.runsDir) : undefined);
+  const runsParentDir =
+    resolvedRunsDir ?? (summary.runsDir ? path.dirname(summary.runsDir) : undefined);
   try {
     // consume the runner's pre-created run id/dir so artifacts and results.json
     // share one directory (no split-run state); persist expects the runs parent
@@ -370,7 +449,9 @@ export async function runCli(argv: string[]): Promise<number> {
       })()
     : null;
   if (args.flakeSummary && analytics) {
-    process.stdout.write(`${formatFlakeSummary(analytics.flakeStats, analytics.runsAnalyzed, flakeWindow)}\n`);
+    process.stdout.write(
+      `${formatFlakeSummary(analytics.flakeStats, analytics.runsAnalyzed, flakeWindow)}\n`,
+    );
   }
   // --reporter wins when both flags are present (Decision in the TR3 plan);
   // bare --report is an alias of `--reporter json=<path>`.
@@ -382,7 +463,9 @@ export async function runCli(argv: string[]): Promise<number> {
       : {}),
   });
   const outputs = reporters.map((reporter) => reporter.report(summary));
-  const stdouts = outputs.map((o, i) => ({ name: reporters[i]!.name, stdout: o.stdout })).filter((o) => o.stdout !== undefined);
+  const stdouts = outputs
+    .map((o, i) => ({ name: reporters[i]!.name, stdout: o.stdout }))
+    .filter((o) => o.stdout !== undefined);
   for (let i = 0; i < stdouts.length; i++) {
     if (stdouts.length > 1) {
       // eslint-disable-next-line no-console -- 报告器分隔注释行
@@ -402,5 +485,7 @@ export async function runCli(argv: string[]): Promise<number> {
 
 const isDirectRun = process.argv[1]?.endsWith('cli.js') && !process.env.VITEST;
 if (isDirectRun) {
-  void runCli(process.argv.slice(2)).then((code) => process.exit(code)).catch(() => process.exit(2));
+  void runCli(process.argv.slice(2))
+    .then((code) => process.exit(code))
+    .catch(() => process.exit(2));
 }
