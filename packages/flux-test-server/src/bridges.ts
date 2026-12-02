@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { rmSync } from 'node:fs';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -6,7 +7,9 @@ import { FluxTestError } from './errors.js';
 import type { CdpClient } from './cdp-client.js';
 import type { PageHandle } from './launcher.js';
 import { buildAxeRunExpression, resolveAxeSource, type AxeRunOptions } from './axe-runner.js';
+import { buildClipboardGrantSource, hasClipboardPermission } from './clipboard-shim.js';
 import { buildClockRestoreSource, buildClockShimSource } from './clock-shim.js';
+import { createDownloadRouter, type DownloadRouter } from './download-router.js';
 
 /** Playwright permission names → CDP Browser.grantPermissions names. */
 const PERMISSION_MAP: Record<string, string> = {
@@ -17,22 +20,14 @@ const PERMISSION_MAP: Record<string, string> = {
 /** Per-spec mutable bridge context owned by SpecExecutionContext. */
 export interface BridgeSpecContext {
   axeInjected: boolean;
+  downloadDir?: string;
+  uploadBatchDirs?: string[];
 }
 
 export interface BridgeState {
   client: CdpClient;
-  downloadDir: string;
   uploadDir: string;
-  downloadBehaviorSet: boolean;
-  /** Armed browserContextIds ('__default__' for default context). */
-  armedDownloadContexts: Set<string>;
-  downloadUnsubscribe: (() => void) | null;
-  capturedDownload: { suggestedFilename: string; guid: string } | null;
-  downloadWaiters: Array<{
-    resolve: (value: { suggestedFilename: string; guid: string }) => void;
-    reject: (err: Error) => void;
-    timer: NodeJS.Timeout;
-  }>;
+  downloadRouter: DownloadRouter;
   /** Legacy shared axe-core flag; per-spec contexts isolate via BridgeSpecContext or axeInjectedSessions. */
   axeInjected: boolean;
   axeInjectedSessions: Set<string>;
@@ -41,38 +36,15 @@ export interface BridgeState {
 }
 
 export async function createBridgeState(client: CdpClient): Promise<BridgeState> {
-  const downloadDir = await mkdtemp(path.join(tmpdir(), 'flux-test-downloads-'));
   const uploadDir = await mkdtemp(path.join(tmpdir(), 'flux-test-uploads-'));
   return {
     client,
-    downloadDir,
     uploadDir,
-    downloadBehaviorSet: false,
-    armedDownloadContexts: new Set(),
-    downloadUnsubscribe: null,
-    capturedDownload: null,
-    downloadWaiters: [],
+    downloadRouter: createDownloadRouter(client),
     axeInjected: false,
     axeInjectedSessions: new Set(),
     uploadSeq: 0,
   };
-}
-
-function captureDownload(
-  state: BridgeState,
-  params: { suggestedFilename?: string; guid?: string },
-): void {
-  const download = {
-    suggestedFilename: String(params.suggestedFilename ?? ''),
-    guid: String(params.guid ?? ''),
-  };
-  const waiter = state.downloadWaiters.shift();
-  if (waiter) {
-    clearTimeout(waiter.timer);
-    waiter.resolve(download);
-    return;
-  }
-  state.capturedDownload = download;
 }
 
 /**
@@ -104,6 +76,17 @@ export async function handleBridgeRequest(
           'bridge-invalid-params',
           'bridge.grantPermissions requires permissions',
         );
+      if (hasClipboardPermission(raw)) {
+        const grantSource = buildClipboardGrantSource(raw);
+        await state.client.send(
+          'Page.addScriptToEvaluateOnNewDocument',
+          { source: grantSource },
+          page.sessionId,
+        );
+        if (typeof page.evaluate === 'function') {
+          await page.evaluate(grantSource);
+        }
+      }
       const permissions = raw.map((name) => PERMISSION_MAP[name] ?? name);
       await state.client.send('Browser.grantPermissions', {
         permissions,
@@ -112,44 +95,14 @@ export async function handleBridgeRequest(
       return { ok: true };
     }
     case 'bridge.armDownload': {
-      // fresh arm per spec: a stale capture from an earlier spec must not
-      // satisfy this spec's waitForDownload.
-      state.capturedDownload = null;
-      const contextKey = page.browserContextId ?? '__default__';
-      if (!state.armedDownloadContexts.has(contextKey)) {
-        await state.client.send('Browser.setDownloadBehavior', {
-          behavior: 'allow',
-          downloadPath: state.downloadDir,
-          eventsEnabled: true,
-          ...(page.browserContextId ? { browserContextId: page.browserContextId } : {}),
-        });
-        state.armedDownloadContexts.add(contextKey);
-        state.downloadBehaviorSet = true;
-      }
-      if (!state.downloadUnsubscribe) {
-        state.downloadUnsubscribe = state.client.on('Browser.downloadWillBegin', (event) => {
-          captureDownload(state, event.params as { suggestedFilename?: string; guid?: string });
-        });
-      }
+      const downloadDir = await state.downloadRouter.armDownload(page);
+      if (specContext) specContext.downloadDir = downloadDir;
       return { ok: true };
     }
     case 'bridge.waitForDownload': {
-      if (state.capturedDownload) {
-        const download = state.capturedDownload;
-        state.capturedDownload = null;
-        return { suggestedFilename: download.suggestedFilename, guid: download.guid };
-      }
       const timeoutMs = Number(params.timeoutMs ?? 15_000);
-      return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          const index = state.downloadWaiters.findIndex((entry) => entry.timer === timer);
-          if (index >= 0) state.downloadWaiters.splice(index, 1);
-          reject(
-            new FluxTestError('bridge-download-timeout', `no download began within ${timeoutMs}ms`),
-          );
-        }, timeoutMs);
-        state.downloadWaiters.push({ resolve, reject, timer });
-      });
+      const download = await state.downloadRouter.waitForDownload(page, timeoutMs);
+      return { suggestedFilename: download.suggestedFilename, guid: download.guid };
     }
     case 'bridge.setInputFiles': {
       const selector = String(params.selector ?? '');
@@ -170,6 +123,7 @@ export async function handleBridgeRequest(
       const safeTarget = page.targetId.replace(/[^a-zA-Z0-9_-]/g, '_');
       const batchDir = path.join(state.uploadDir, `${safeTarget}-${seq}-${nonce}`);
       await mkdir(batchDir, { recursive: true });
+      if (specContext) (specContext.uploadBatchDirs ??= []).push(batchDir);
       for (const [index, file] of raw.entries()) {
         const name = String(file.name ?? `upload-${index}`);
         // Basename-only temp file: Chrome derives the input's File.name from
@@ -243,12 +197,10 @@ export async function handleBridgeRequest(
 }
 
 export function disposeBridgeState(state: BridgeState): void {
-  state.downloadUnsubscribe?.();
-  state.downloadUnsubscribe = null;
-  for (const waiter of state.downloadWaiters.splice(0)) {
-    clearTimeout(waiter.timer);
-    waiter.reject(
-      new FluxTestError('bridge-peer-lost', 'bridge disposed while waiting for download'),
-    );
+  state.downloadRouter.disposeAll();
+  try {
+    rmSync(state.uploadDir, { recursive: true, force: true });
+  } catch {
+    // best-effort temp dir cleanup
   }
 }

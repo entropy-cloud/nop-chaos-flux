@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import http from 'node:http';
 import { CdpClient } from './cdp-client.js';
+import { buildClipboardShimSource } from './clipboard-shim.js';
 import { FluxTestError } from './errors.js';
 import {
   createManagedProfile,
@@ -293,9 +294,14 @@ function buildHandle(
       };
 
       // Isolated incognito BrowserContexts start with clean storage/cookies/IDB
-      // natively; only the shared default context (--no-multi-instance) needs
-      // the storage-clearing new-document script.
-      if (!isolatedContext) {
+      // natively, and receive a page-local virtualized clipboard shim to prevent
+      // OS clipboard races across concurrent tabs (§5.2 ⑦). Only the shared
+      // default context (--no-multi-instance) needs the storage-clear script.
+      if (isolatedContext) {
+        await sessionSend('Page.addScriptToEvaluateOnNewDocument', {
+          source: buildClipboardShimSource(),
+        });
+      } else {
         await sessionSend('Page.addScriptToEvaluateOnNewDocument', {
           source: 'try { localStorage.clear(); sessionStorage.clear(); } catch {}',
         });

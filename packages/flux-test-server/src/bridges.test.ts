@@ -1,15 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { EventEmitter } from 'node:events';
+import { existsSync } from 'node:fs';
+import vm from 'node:vm';
 import { createBridgeState, disposeBridgeState, handleBridgeRequest } from './bridges.js';
+import { buildClipboardGrantSource, buildClipboardShimSource } from './clipboard-shim.js';
 import { CdpClient } from './cdp-client.js';
 import type { PageHandle } from './launcher.js';
 import { MockCdpServer, pageHandlers } from './mock-cdp.js';
+import { createSpecContext, disposeSpecContext } from './spec-context.js';
+import { createSpecCapture } from './artifacts.js';
 
 class FakeCdpClient {
   private events = new EventEmitter();
   sent: Array<{ method: string; params: Record<string, unknown>; sessionId?: string }> = [];
-  /** Scripted CDP responses: method → result (or error throw). */
-  responses = new Map<string, Record<string, unknown>>();
+  /** Scripted CDP responses: method → result (or handler by sessionId). */
+  responses = new Map<
+    string,
+    Record<string, unknown> | ((sessionId?: string) => Record<string, unknown>)
+  >();
 
   /** CdpClient.on contract: unsubscribe fn. */
   on(method: string, handler: (event: unknown) => void): () => void {
@@ -19,7 +27,10 @@ class FakeCdpClient {
     };
   }
 
-  emit(method: string, event: { method: string; params: Record<string, unknown> }): void {
+  emit(
+    method: string,
+    event: { method: string; params: Record<string, unknown>; sessionId?: string },
+  ): void {
     this.events.emit(method, event);
   }
 
@@ -30,6 +41,7 @@ class FakeCdpClient {
   ): Promise<Record<string, unknown>> {
     this.sent.push({ method, params, sessionId });
     const response = this.responses.get(method);
+    if (typeof response === 'function') return response(sessionId);
     if (response) return response;
     return {};
   }
@@ -410,6 +422,215 @@ describe('Proof ⑪: concurrent bridges isolation (upload nonce, per-context axe
       behavior: 'allow',
       eventsEnabled: true,
     });
+    disposeBridgeState(state);
+  });
+});
+
+describe('P4 Proof: per-page clipboard shim & frameId download routing', () => {
+  function makeIsolatedSandbox() {
+    const navigatorObj: { clipboard?: unknown } = {};
+    const sandbox: Record<string, unknown> = {
+      navigator: navigatorObj,
+      DOMException,
+    };
+    sandbox.window = sandbox;
+    const context = vm.createContext(sandbox);
+    vm.runInContext(buildClipboardShimSource(), context);
+    return {
+      context,
+      evalInPage: <T>(code: string) => vm.runInContext(code, context) as T,
+    };
+  }
+
+  it('rejects ungranted readText()/read() with NotAllowedError and isolates memory across dual pages after grant', async () => {
+    const pageA = makeIsolatedSandbox();
+    const pageB = makeIsolatedSandbox();
+    const pageC = makeIsolatedSandbox();
+
+    await expect(
+      pageC.evalInPage<Promise<string>>('navigator.clipboard.readText()'),
+    ).rejects.toThrow(/NotAllowedError|permission denied/i);
+    await expect(
+      pageC
+        .evalInPage<Promise<string>>('navigator.clipboard.readText()')
+        .catch((e: Error) => e.name),
+    ).resolves.toBe('NotAllowedError');
+    await expect(
+      pageC
+        .evalInPage<Promise<unknown[]>>('navigator.clipboard.read()')
+        .catch((e: Error) => e.name),
+    ).resolves.toBe('NotAllowedError');
+
+    pageA.evalInPage(buildClipboardGrantSource(['clipboard-read', 'clipboard-write']));
+    pageB.evalInPage(buildClipboardGrantSource(['clipboard-read', 'clipboard-write']));
+
+    await Promise.all([
+      pageA.evalInPage<Promise<void>>('navigator.clipboard.writeText("token-A")'),
+      pageB.evalInPage<Promise<void>>('navigator.clipboard.writeText("token-B")'),
+    ]);
+    await expect(pageA.evalInPage<Promise<string>>('navigator.clipboard.readText()')).resolves.toBe(
+      'token-A',
+    );
+    await expect(pageB.evalInPage<Promise<string>>('navigator.clipboard.readText()')).resolves.toBe(
+      'token-B',
+    );
+    // Unauthorized page C stays denied even after A and B write.
+    await expect(
+      pageC
+        .evalInPage<Promise<string>>('navigator.clipboard.readText()')
+        .catch((e: Error) => e.name),
+    ).resolves.toBe('NotAllowedError');
+  });
+
+  it('bridge.grantPermissions syncs clipboard grant to current document and new-document script', async () => {
+    const client = new FakeCdpClient();
+    const state = await createBridgeState(client as unknown as CdpClient);
+    const evaluated: string[] = [];
+    const page = {
+      targetId: 't-clip',
+      sessionId: 's-clip',
+      browserContextId: 'ctx-clip',
+      evaluate: async (expr: string) => {
+        evaluated.push(expr);
+        return true;
+      },
+    } as unknown as PageHandle;
+
+    await handleBridgeRequest(state, page, 'bridge.grantPermissions', {
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+    const initScript = client.sent.find(
+      (e) => e.method === 'Page.addScriptToEvaluateOnNewDocument' && e.sessionId === 's-clip',
+    );
+    expect(initScript).toBeDefined();
+    expect(String(initScript!.params.source)).toContain('__FLUX_CLIPBOARD_STATE__');
+    expect(evaluated.some((code) => code.includes('__FLUX_CLIPBOARD_STATE__'))).toBe(true);
+    disposeBridgeState(state);
+  });
+
+  it('routes concurrent Browser.downloadWillBegin events strictly by frameId, drops orphan/detached frames, and cleans up on disposeSpecContext', async () => {
+    const client = new FakeCdpClient();
+    client.responses.set('Page.getFrameTree', (sessionId) =>
+      sessionId === 's-A'
+        ? { frameTree: { frame: { id: 'frame-A-main' }, childFrames: [] } }
+        : { frameTree: { frame: { id: 'frame-B-main' }, childFrames: [] } },
+    );
+    const state = await createBridgeState(client as unknown as CdpClient);
+    const pageA = {
+      targetId: 't-A',
+      sessionId: 's-A',
+      browserContextId: 'ctx-A',
+    } as unknown as PageHandle;
+    const pageB = {
+      targetId: 't-B',
+      sessionId: 's-B',
+      browserContextId: 'ctx-B',
+    } as unknown as PageHandle;
+    const ctxA = createSpecContext({
+      specName: 'a.flux-spec.ts',
+      page: pageA,
+      capture: createSpecCapture('a.flux-spec.ts', '/tmp'),
+      bridgeState: state,
+    });
+    const ctxB = createSpecContext({
+      specName: 'b.flux-spec.ts',
+      page: pageB,
+      capture: createSpecCapture('b.flux-spec.ts', '/tmp'),
+      bridgeState: state,
+    });
+
+    await Promise.all([
+      handleBridgeRequest(state, pageA, 'bridge.armDownload', {}, ctxA.bridgeContext),
+      handleBridgeRequest(state, pageB, 'bridge.armDownload', {}, ctxB.bridgeContext),
+    ]);
+
+    const dlCalls = client.sent.filter((e) => e.method === 'Browser.setDownloadBehavior');
+    expect(dlCalls).toHaveLength(2);
+    const dirA = String(
+      dlCalls.find((e) => e.params.browserContextId === 'ctx-A')!.params.downloadPath,
+    );
+    const dirB = String(
+      dlCalls.find((e) => e.params.browserContextId === 'ctx-B')!.params.downloadPath,
+    );
+    expect(dirA).not.toBe(dirB);
+    expect(existsSync(dirA)).toBe(true);
+    expect(existsSync(dirB)).toBe(true);
+
+    // Dynamically attached child iframe under pageA must route to pageA.
+    client.emit('Page.frameAttached', {
+      method: 'Page.frameAttached',
+      sessionId: 's-A',
+      params: { frameId: 'frame-A-child', parentFrameId: 'frame-A-main' },
+    });
+
+    const waitA = handleBridgeRequest(
+      state,
+      pageA,
+      'bridge.waitForDownload',
+      { timeoutMs: 2_000 },
+      ctxA.bridgeContext,
+    );
+    const waitB = handleBridgeRequest(
+      state,
+      pageB,
+      'bridge.waitForDownload',
+      { timeoutMs: 2_000 },
+      ctxB.bridgeContext,
+    );
+
+    // Orphan frameId must be dropped without satisfying either waiter.
+    client.emit('Browser.downloadWillBegin', {
+      method: 'Browser.downloadWillBegin',
+      params: { frameId: 'frame-orphan', suggestedFilename: 'orphan.txt', guid: 'g-orphan' },
+    });
+    client.emit('Browser.downloadWillBegin', {
+      method: 'Browser.downloadWillBegin',
+      params: { frameId: 'frame-B-main', suggestedFilename: 'b.txt', guid: 'g-B' },
+    });
+    client.emit('Browser.downloadWillBegin', {
+      method: 'Browser.downloadWillBegin',
+      params: { frameId: 'frame-A-child', suggestedFilename: 'a.txt', guid: 'g-A' },
+    });
+
+    const [resA, resB] = await Promise.all([waitA, waitB]);
+    expect(resA).toEqual({ suggestedFilename: 'a.txt', guid: 'g-A' });
+    expect(resB).toEqual({ suggestedFilename: 'b.txt', guid: 'g-B' });
+
+    // Detached frame must no longer route to pageA.
+    client.emit('Page.frameDetached', {
+      method: 'Page.frameDetached',
+      sessionId: 's-A',
+      params: { frameId: 'frame-A-child' },
+    });
+    client.emit('Browser.downloadWillBegin', {
+      method: 'Browser.downloadWillBegin',
+      params: { frameId: 'frame-A-child', suggestedFilename: 'stale.txt', guid: 'g-stale' },
+    });
+    await expect(
+      handleBridgeRequest(
+        state,
+        pageA,
+        'bridge.waitForDownload',
+        { timeoutMs: 40 },
+        ctxA.bridgeContext,
+      ),
+    ).rejects.toThrow(/bridge-download-timeout/);
+
+    // Disposing ctxA rejects pending waiters and cleans up dirA without affecting ctxB.
+    const pendingA = handleBridgeRequest(
+      state,
+      pageA,
+      'bridge.waitForDownload',
+      { timeoutMs: 2_000 },
+      ctxA.bridgeContext,
+    );
+    disposeSpecContext(ctxA);
+    await expect(pendingA).rejects.toThrow(/bridge-peer-lost/);
+    expect(existsSync(dirA)).toBe(false);
+    expect(existsSync(dirB)).toBe(true);
+
+    disposeSpecContext(ctxB);
+    expect(existsSync(dirB)).toBe(false);
     disposeBridgeState(state);
   });
 });

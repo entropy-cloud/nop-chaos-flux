@@ -1,6 +1,5 @@
-import { writeFileSync } from 'node:fs';
-import path from 'node:path';
-import { finalizeSpecCapture, type ScreenshotMode, type SpecCapture } from './artifacts.js';
+import { rmSync } from 'node:fs';
+import type { SpecCapture } from './artifacts.js';
 import {
   createBridgeState,
   disposeBridgeState,
@@ -9,18 +8,12 @@ import {
   type BridgeState,
 } from './bridges.js';
 import type { CdpClient } from './cdp-client.js';
-import type { DomCaptureHandle, FrameStrategy } from './dom-capture.js';
+import type { DomCaptureHandle } from './dom-capture.js';
 import { isFluxTestError } from './errors.js';
 import { CONSOLE_PEER_ID, type GatewayPageEvent, type TestGateway } from './gateway.js';
 import type { BrowserHandle, PageHandle } from './launcher.js';
-import { captureProbeSnapshot, handleProbeRequest, type ProbeSnapshotSeeds } from './probe.js';
-import type { SpecDiagnostics } from './runner.js';
-import {
-  captureSpecTrace,
-  stopSpecRecording,
-  type KernelEventCounts,
-  type SpecReplayView,
-} from './spec-replay.js';
+import { handleProbeRequest, type ProbeSnapshotSeeds } from './probe.js';
+import type { KernelEventCounts } from './spec-replay.js';
 import {
   buildCommandTree,
   toAssertionRecord,
@@ -28,12 +21,10 @@ import {
   type SpecEventWindow,
   type TestFramePayload,
 } from './spec-window.js';
-import {
-  summarizeSessionForTrace,
-  TRACE_REDACTION_NOTE,
-  type TraceDomSnapshotRef,
-  type TraceSessionFile,
-} from './trace.js';
+export {
+  finalizeSpecDiagnostics,
+  type FinalizeSpecDiagnosticsOptions,
+} from './spec-diagnostics.js';
 
 export interface SpecExecutionContext {
   targetId: string;
@@ -379,6 +370,15 @@ export function disposeSpecContext(
   ctx.window.closed = true;
   ctx.capture.open = false;
   ctx.wt9Ref.current = undefined;
+  ctx.bridgeState.downloadRouter.disposeTarget(ctx.targetId);
+  ctx.bridgeContext.downloadDir = undefined;
+  for (const dir of ctx.bridgeContext.uploadBatchDirs?.splice(0) ?? []) {
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // best-effort temp dir cleanup
+    }
+  }
   ctxMap?.delete(ctx.targetId);
 }
 
@@ -546,138 +546,4 @@ export async function ensureHealthyBrowser(
     });
   }
   await slot.rebuilding;
-}
-
-export interface FinalizeSpecDiagnosticsOptions {
-  ctx: SpecExecutionContext;
-  wt9: DomCaptureHandle | null;
-  succeeded: boolean;
-  armed: boolean;
-  screenshotMode: ScreenshotMode;
-  video: boolean;
-  diagnosticsRef?: { current?: SpecDiagnostics };
-  consoleBaseUrl?: string;
-  runId?: string;
-  frameStrategy?: FrameStrategy;
-}
-
-export async function finalizeSpecDiagnostics(
-  options: FinalizeSpecDiagnosticsOptions,
-): Promise<void> {
-  const { ctx, wt9, succeeded, armed } = options;
-  const { page, capture } = ctx;
-  const traceFrames = await finalizeSpecCapture(capture, page, {
-    screenshot: options.screenshotMode,
-    video: options.video,
-    failed: !succeeded,
-  });
-  const wt9Final = wt9 ? await wt9.finalize().catch(() => null) : null;
-  if (wt9Final) {
-    if (wt9Final.snapshots.length > 0) {
-      capture.artifacts.domSnapshots = wt9Final.snapshots.map((s) => s.html);
-      capture.artifacts.axTrees = wt9Final.snapshots.map((s) => s.ax);
-    }
-    const mutationFiles = wt9Final.frames.filter((f) => f.kind === 'mutation').map((f) => f.file);
-    const forcedFiles = wt9Final.frames
-      .filter((f) => f.kind === 'anchor-forced')
-      .map((f) => f.file);
-    if (mutationFiles.length > 0) capture.artifacts.mutationFrames = mutationFiles;
-    if (forcedFiles.length > 0) capture.artifacts.forcedFrames = forcedFiles;
-    for (const f of wt9Final.frames)
-      traceFrames.frameIndex.push({ file: f.file, at: f.at, kind: f.kind });
-  }
-  if (!options.diagnosticsRef) return;
-
-  let captureFailure: string | undefined;
-  try {
-    const sessionId = await page.evaluate(
-      'window.__NOP_DEBUGGER_API__ && window.__NOP_DEBUGGER_API__.sessionId || ""',
-      2_000,
-    );
-    let replay: SpecReplayView | undefined;
-    let traceSession: unknown;
-    if (armed) {
-      if (succeeded) {
-        await stopSpecRecording(page);
-      } else {
-        const captured = await captureSpecTrace(page, ctx.getKernelEventCounts());
-        replay = captured.view ?? undefined;
-        traceSession = captured.session;
-      }
-    }
-    const diagnostics: SpecDiagnostics = {};
-    if (sessionId) diagnostics.sessionId = String(sessionId);
-    if (!succeeded) {
-      try {
-        const snapshot = await captureProbeSnapshot(page, ctx.collectProbeSeeds());
-        if (
-          snapshot.entries.some((entry) => {
-            if (entry.state !== 'ok' || entry.result === null || typeof entry.result !== 'object')
-              return false;
-            const inner = (entry.result as { result?: unknown }).result;
-            return inner !== null && typeof inner === 'object';
-          })
-        ) {
-          const probeName = `${capture.base}.probe.json`;
-          writeFileSync(
-            path.join(capture.dir, probeName),
-            JSON.stringify(
-              {
-                ...snapshot,
-                note: 'collected runner-side at spec settle (window closed); kernel absent seeds record per-entry errors',
-              },
-              null,
-              2,
-            ),
-          );
-          capture.artifacts.probe = probeName;
-        }
-      } catch {
-        // best-effort forensics
-      }
-    }
-    if (replay) diagnostics.replay = replay;
-    if (!succeeded && options.consoleBaseUrl && options.runId) {
-      diagnostics.replayUrl = `${options.consoleBaseUrl}/__flux_test__#/runs/${options.runId}`;
-    }
-    if (Object.keys(diagnostics).length > 0) options.diagnosticsRef.current = diagnostics;
-    if (!succeeded && traceSession) {
-      try {
-        const { session } = summarizeSessionForTrace(traceSession);
-        const name = `${capture.base}.session.json`;
-        const payload: TraceSessionFile = {
-          version: 1,
-          redaction: TRACE_REDACTION_NOTE,
-          session,
-          frames: traceFrames.frameIndex,
-          ...(traceFrames.framesTruncated ? { framesTruncated: true } : {}),
-          ...(capture.videoTruncated ? { videoTruncated: true } : {}),
-          ...(wt9Final && wt9Final.snapshots.length > 0
-            ? {
-                domSnapshots: wt9Final.snapshots as TraceDomSnapshotRef[],
-                ...(wt9Final.snapshotTruncated ? { domTruncated: true } : {}),
-                ...(wt9Final.snapshotSkippedOversize > 0
-                  ? { domSkippedOversize: wt9Final.snapshotSkippedOversize }
-                  : {}),
-                frameStrategy: options.frameStrategy ?? 'off',
-                ...(wt9Final.mutationTruncated ? { mutationTruncated: true } : {}),
-                ...(wt9Final.forcedTruncated ? { forcedTruncated: true } : {}),
-              }
-            : {}),
-        };
-        writeFileSync(path.join(capture.dir, name), JSON.stringify(payload, null, 2));
-        capture.artifacts.session = name;
-      } catch (err) {
-        captureFailure = `trace payload write failed: ${err instanceof Error ? err.message : String(err)}`;
-      }
-    }
-  } catch (err) {
-    captureFailure = `diagnostics capture failed (page gone): ${err instanceof Error ? err.message : String(err)}`;
-  }
-  if (captureFailure) {
-    options.diagnosticsRef.current = {
-      ...(options.diagnosticsRef.current ?? {}),
-      captureError: captureFailure,
-    };
-  }
 }

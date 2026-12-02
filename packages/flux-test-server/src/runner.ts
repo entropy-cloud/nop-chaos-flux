@@ -512,6 +512,8 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     window: options.window,
   });
   ctxMap.set(page.targetId, ctx);
+  slot.bridgeState.downloadRouter.registerPage(page);
+  void slot.bridgeState.downloadRouter.syncFrames(page);
 
   let abortedByCrash = false;
   let rejectAbort!: (err: Error) => void;
@@ -530,6 +532,8 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
         screenshot: options.screenshotMode,
         video: options.video,
         unattributed: options.unattributed,
+        targetId: page.targetId,
+        spec: options.specName,
         onScreencastFrame: () => ctx.wt9Ref.current?.onScreencastFrame(),
       })
     : null;

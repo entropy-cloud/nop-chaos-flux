@@ -134,7 +134,11 @@ describe('fresh-context storage isolation', () => {
     const page = await handle.newPage('http://127.0.0.1:59998/', { isolatedContext: true });
     expect(page.browserContextId).toBe('ctx-iso-1');
     expect(methods).toContain('Target.createBrowserContext');
-    expect(methods).not.toContain('Page.addScriptToEvaluateOnNewDocument');
+    const initScripts = server.requests
+      .filter((r) => r.method === 'Page.addScriptToEvaluateOnNewDocument')
+      .map((r) => String(r.params.source ?? ''));
+    expect(initScripts.some((s) => s.includes('localStorage.clear'))).toBe(false);
+    expect(initScripts.some((s) => s.includes('__FLUX_CLIPBOARD_STATE__'))).toBe(true);
     const createTargetReq = server.requests.find((r) => r.method === 'Target.createTarget');
     expect(createTargetReq?.params).toMatchObject({
       url: 'about:blank',

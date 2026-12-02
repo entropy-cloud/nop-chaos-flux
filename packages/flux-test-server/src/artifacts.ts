@@ -36,6 +36,8 @@ export interface UnattributedException {
   message?: string;
   stackDigest?: string;
   at: number;
+  targetId?: string;
+  spec?: string;
 }
 
 /** Run-relative artifact references persisted on SpecResult. */
@@ -94,8 +96,15 @@ export interface MaskedHeaders {
 }
 
 /** Sensitive-header masking result merge (headers dict + masked-name set). */
-function mergeMasked(target: Record<string, string>, masked: string[], incoming: MaskedHeaders): { headers: Record<string, string>; masked: string[] } {
-  return { headers: { ...target, ...incoming.headers }, masked: [...new Set([...masked, ...incoming.masked])] };
+function mergeMasked(
+  target: Record<string, string>,
+  masked: string[],
+  incoming: MaskedHeaders,
+): { headers: Record<string, string>; masked: string[] } {
+  return {
+    headers: { ...target, ...incoming.headers },
+    masked: [...new Set([...masked, ...incoming.masked])],
+  };
 }
 
 /**
@@ -127,7 +136,8 @@ function headerRecord(value: unknown): Record<string, string> {
   if (value && typeof value === 'object') {
     for (const [name, entry] of Object.entries(value as Record<string, unknown>)) {
       if (typeof entry === 'string') out[name] = entry;
-      else if (Array.isArray(entry)) out[name] = entry.filter((item): item is string => typeof item === 'string').join('\n');
+      else if (Array.isArray(entry))
+        out[name] = entry.filter((item): item is string => typeof item === 'string').join('\n');
     }
   }
   return out;
@@ -198,7 +208,7 @@ function summarizeConsoleArgs(args: unknown): string {
       const value = (arg as { value?: unknown; description?: string } | undefined)?.value;
       if (value !== undefined) {
         try {
-          return typeof value === 'string' ? value : JSON.stringify(value) ?? String(value);
+          return typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value));
         } catch {
           return String(value);
         }
@@ -209,19 +219,29 @@ function summarizeConsoleArgs(args: unknown): string {
     .slice(0, 500);
 }
 
-function toExceptionEntry(event: CdpEvent): UnattributedException {
+function toExceptionEntry(
+  event: CdpEvent,
+  attribution?: { targetId?: string; spec?: string },
+): UnattributedException {
   const details = (event.params ?? {}).exceptionDetails as
-    | { text?: unknown; exception?: { description?: unknown; value?: unknown }; stackTrace?: { callFrames?: unknown[] } }
+    | {
+        text?: unknown;
+        exception?: { description?: unknown; value?: unknown };
+        stackTrace?: { callFrames?: unknown[] };
+      }
     | undefined;
   const description = details?.exception?.description;
-  const message = typeof description === 'string' && description
-    ? description
-    : typeof details?.exception?.value === 'string' && details.exception.value
-      ? details.exception.value
-      : typeof details?.text === 'string'
-        ? details.text
-        : 'unknown exception';
+  const message =
+    typeof description === 'string' && description
+      ? description
+      : typeof details?.exception?.value === 'string' && details.exception.value
+        ? details.exception.value
+        : typeof details?.text === 'string'
+          ? details.text
+          : 'unknown exception';
   const entry: UnattributedException = { at: Date.now() };
+  if (attribution?.targetId) entry.targetId = attribution.targetId;
+  if (attribution?.spec) entry.spec = attribution.spec;
   if (message) entry.message = message.slice(0, 500);
   const frames = details?.stackTrace?.callFrames;
   if (Array.isArray(frames) && frames.length > 0) {
@@ -238,6 +258,10 @@ interface CaptureWiringOptions {
   screenshot: ScreenshotMode;
   video: boolean;
   unattributed: UnattributedException[];
+  /** Target ID owning this session (attributed onto post-window Runtime.exceptionThrown). */
+  targetId?: string;
+  /** Spec name owning this session (attributed onto post-window Runtime.exceptionThrown). */
+  spec?: string;
   /** WT9: screencast-frame arrival tap (mutation correlation, runner-epoch). */
   onScreencastFrame?: () => void;
 }
@@ -249,7 +273,12 @@ interface CaptureWiringOptions {
  * closed into the run-level unattributed list. Returns a dispose fn that must
  * be called when the page closes (prevents cross-spec handler accumulation).
  */
-export function wireSpecCapture(client: CdpClient, sessionId: string, capture: SpecCapture, options: CaptureWiringOptions): () => void {
+export function wireSpecCapture(
+  client: CdpClient,
+  sessionId: string,
+  capture: SpecCapture,
+  options: CaptureWiringOptions,
+): () => void {
   const offs: Array<() => void> = [];
   const isCurrent = (event: CdpEvent): boolean => event.sessionId === sessionId;
   // WT11: request-side ledger (requestWillBeSent + ExtraInformation merges) keyed
@@ -273,7 +302,10 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
     client.on('Network.requestWillBeSent', (event) => {
       if (!isCurrent(event) || !capture.open) return;
       const params = event.params as
-        | { requestId?: unknown; request?: { method?: unknown; url?: unknown; headers?: unknown; postData?: unknown } }
+        | {
+            requestId?: unknown;
+            request?: { method?: unknown; url?: unknown; headers?: unknown; postData?: unknown };
+          }
         | undefined;
       const request = params?.request ?? {};
       const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
@@ -285,7 +317,10 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
         requestHeaders: sanitized.headers,
         masked: [...sanitized.masked],
         ...(typeof request.postData === 'string' && request.postData.length > 0
-          ? { postData: truncateBody(request.postData).body, ...(truncateBody(request.postData).truncated ? { bodyTruncated: true } : {}) }
+          ? {
+              postData: truncateBody(request.postData).body,
+              ...(truncateBody(request.postData).truncated ? { bodyTruncated: true } : {}),
+            }
           : {}),
       };
       if (pendingRequests.size >= NETWORK_PENDING_CAP) pendingRequests.clear();
@@ -297,7 +332,11 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
       const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
       const pending = requestId ? pendingRequests.get(requestId) : undefined;
       if (!pending) return;
-      const merged = mergeMasked(pending.requestHeaders, pending.masked, maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)));
+      const merged = mergeMasked(
+        pending.requestHeaders,
+        pending.masked,
+        maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)),
+      );
       pending.requestHeaders = merged.headers;
       pending.masked = merged.masked;
     }),
@@ -307,7 +346,11 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
       const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
       const pending = requestId ? pendingRequests.get(requestId) : undefined;
       if (!pending) return;
-      const merged = mergeMasked(pending.responseHeaders ?? {}, [], maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)));
+      const merged = mergeMasked(
+        pending.responseHeaders ?? {},
+        [],
+        maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)),
+      );
       pending.responseHeaders = merged.headers;
       pending.masked = [...new Set([...pending.masked, ...merged.masked])];
     }),
@@ -318,7 +361,11 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
         return;
       }
       const params = event.params as
-        | { requestId?: unknown; response?: Record<string, unknown>; request?: { method?: unknown; headers?: unknown } }
+        | {
+            requestId?: unknown;
+            response?: Record<string, unknown>;
+            request?: { method?: unknown; headers?: unknown };
+          }
         | undefined;
       const response = params?.response ?? {};
       const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
@@ -330,7 +377,9 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
       const requestHeaders = pending?.requestHeaders ?? fallbackRequest.headers;
       const responseHeaders = pending?.responseHeaders ?? {};
       const entry: NetworkEntry = {
-        method: pending?.method ?? (typeof params?.request?.method === 'string' ? params.request.method : ''),
+        method:
+          pending?.method ??
+          (typeof params?.request?.method === 'string' ? params.request.method : ''),
         url: pending?.url ?? (typeof response.url === 'string' ? response.url : ''),
         status: typeof response.status === 'number' ? response.status : 0,
         mime: typeof response.mimeType === 'string' ? response.mimeType : '',
@@ -338,7 +387,9 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
         ...(pending?.bodyTruncated ? { bodyTruncated: true } : {}),
         ...(Object.keys(requestHeaders).length > 0 ? { requestHeaders } : {}),
         ...(Object.keys(responseHeaders).length > 0 ? { responseHeaders } : {}),
-        ...(pending !== undefined && pending.masked.length > 0 ? { maskedHeaders: pending.masked } : {}),
+        ...(pending !== undefined && pending.masked.length > 0
+          ? { maskedHeaders: pending.masked }
+          : {}),
       };
       capture.network.push(entry);
     }),
@@ -348,7 +399,9 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
       // inside the open window surface through the spec error itself.
       if (!isCurrent(event) || capture.open) return;
       if (options.unattributed.length < UNATTRIBUTED_CAP) {
-        options.unattributed.push(toExceptionEntry(event));
+        options.unattributed.push(
+          toExceptionEntry(event, { targetId: options.targetId, spec: options.spec }),
+        );
       }
     }),
   );
@@ -359,21 +412,34 @@ export function wireSpecCapture(client: CdpClient, sessionId: string, capture: S
         if (!isCurrent(event)) return;
         options.onScreencastFrame?.();
         const data = typeof event.params.data === 'string' ? event.params.data : '';
-        if (data && capture.frames.length < VIDEO_MAX_FRAMES && capture.frameBytes < 32 * 1024 * 1024) {
+        if (
+          data &&
+          capture.frames.length < VIDEO_MAX_FRAMES &&
+          capture.frameBytes < 32 * 1024 * 1024
+        ) {
           capture.frames.push({ bytesBase64: data, at: Date.now() });
           capture.frameBytes += data.length;
         } else if (data) {
           capture.videoTruncated = true;
         }
-        const frameSessionId = typeof event.params.sessionId === 'string' ? event.params.sessionId : undefined;
-        void client.send('Page.screencastFrameAck', frameSessionId ? { sessionId: frameSessionId } : {}, sessionId).catch(() => {
-          // ack failures must never break the spec
-        });
+        const frameSessionId =
+          typeof event.params.sessionId === 'string' ? event.params.sessionId : undefined;
+        void client
+          .send(
+            'Page.screencastFrameAck',
+            frameSessionId ? { sessionId: frameSessionId } : {},
+            sessionId,
+          )
+          .catch(() => {
+            // ack failures must never break the spec
+          });
       }),
     );
-    void client.send('Page.startScreencast', { everyNthFrame: VIDEO_EVERY_NTH_FRAME }, sessionId).catch(() => {
-      // video is best-effort; a failed start leaves artifacts.video absent
-    });
+    void client
+      .send('Page.startScreencast', { everyNthFrame: VIDEO_EVERY_NTH_FRAME }, sessionId)
+      .catch(() => {
+        // video is best-effort; a failed start leaves artifacts.video absent
+      });
   }
 
   void client.send('Runtime.enable', {}, sessionId).catch(() => {
@@ -410,7 +476,10 @@ export async function finalizeSpecCapture(
   const frameIndex: TraceFrameRef[] = [];
   if (options.failed && options.screenshot !== 'off') {
     try {
-      const png = await page.screenshot({ fullPage: options.screenshot === 'fullPage', timeoutMs: SCREENSHOT_TIMEOUT_MS });
+      const png = await page.screenshot({
+        fullPage: options.screenshot === 'fullPage',
+        timeoutMs: SCREENSHOT_TIMEOUT_MS,
+      });
       if (png.length > 0) {
         const name = `${capture.base}.failed.png`;
         writeFileSync(path.join(capture.dir, name), png);
@@ -427,7 +496,10 @@ export async function finalizeSpecCapture(
   if (options.failed && capture.console.length > 0) {
     try {
       const name = `${capture.base}.console.json`;
-      writeFileSync(path.join(capture.dir, name), JSON.stringify({ entries: capture.console, truncated: capture.consoleTruncated }, null, 2));
+      writeFileSync(
+        path.join(capture.dir, name),
+        JSON.stringify({ entries: capture.console, truncated: capture.consoleTruncated }, null, 2),
+      );
       capture.artifacts.console = name;
     } catch {
       // best-effort
@@ -436,7 +508,10 @@ export async function finalizeSpecCapture(
   if (options.failed && capture.network.length > 0) {
     try {
       const name = `${capture.base}.network.json`;
-      writeFileSync(path.join(capture.dir, name), JSON.stringify({ entries: capture.network, truncated: capture.networkTruncated }, null, 2));
+      writeFileSync(
+        path.join(capture.dir, name),
+        JSON.stringify({ entries: capture.network, truncated: capture.networkTruncated }, null, 2),
+      );
       capture.artifacts.network = name;
     } catch {
       // best-effort
@@ -448,7 +523,17 @@ export async function finalizeSpecCapture(
       const name = `${capture.base}.video.json`;
       writeFileSync(
         path.join(capture.dir, name),
-        JSON.stringify({ mode: 'keyframes', mime: 'image/jpeg', frameCount: capture.frames.length, frames: capture.frames, truncated: capture.videoTruncated }, null, 2),
+        JSON.stringify(
+          {
+            mode: 'keyframes',
+            mime: 'image/jpeg',
+            frameCount: capture.frames.length,
+            frames: capture.frames,
+            truncated: capture.videoTruncated,
+          },
+          null,
+          2,
+        ),
       );
       capture.artifacts.video = name;
     } catch {
