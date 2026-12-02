@@ -55,14 +55,14 @@ cellRegion.render({ scope: rowScope });
 
 This is already enough to adapt many third-party render-prop APIs.
 
-The gap is that the parameter contract is still implicit and renderer-local:
+That runtime pattern carried a gap, since **closed**: the parameter contract used to be implicit and renderer-local —
 
-- the compiler does not know which names the region expects
-- IDE and diagnostics cannot treat those names as declared slot bindings
-- nested slot access rules are undocumented and inconsistent
-- authors must rely on renderer-specific conventions like `record` or `row`
+- the compiler did not know which names the region expects
+- IDE and diagnostics could not treat those names as declared slot bindings
+- nested slot access rules were undocumented and inconsistent
+- authors had to rely on renderer-specific conventions like `record` or `row`
 
-The design goal is to move that contract from runtime convention into renderer metadata.
+The contract now lives in renderer metadata: a `region` slot declares `params` / `isolate` (`packages/flux-core/src/types/schema.ts`), the compiler threads them into the region's `regionMeta` (`resolveRegionSpec` in `node-compiler-helpers.ts`), and slot-local data is exposed to expressions under `$slot`.
 
 ## Keep `region`, Do Not Rename It To `slot`
 
@@ -130,16 +130,17 @@ This avoids collisions with ordinary business data and keeps slot-local data cle
 
 ## Renderer Metadata Contract
 
-Scoped slots should extend the existing `region` field contract rather than introduce a parallel top-level concept.
-
-Recommended direction:
+Scoped slots extend the existing `region` slot member rather than introducing a parallel top-level concept — this is how they landed (M1 slot union, `packages/flux-core/src/types/schema.ts`):
 
 ```ts
-interface RegionFieldRule {
+{
   key: string;
   kind: 'region';
+  regionKey?: string;
+  regionKeySuffix?: string;
   params?: readonly string[];
   isolate?: boolean;
+  // value-or-region / source members — see the Slot union in schema.ts
 }
 ```
 

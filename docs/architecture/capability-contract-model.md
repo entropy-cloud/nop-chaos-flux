@@ -115,33 +115,34 @@ This shared method contract is used in different envelopes.
 
 ## RendererDefinition As Unified Static Entry
 
-Future type inference, authoring tooling, online editing, autocomplete, and diagnostics should be able to start from one place: the renderer definition for the current `type`.
+Type inference, authoring tooling, online editing, autocomplete, and diagnostics start from one place: the renderer definition for the current `type`. This is **landed** (M1a metamodel, plan 2026-11-22-mmr-m1a-metamodel-core-plan), not a direction.
 
 That does **not** mean every renderer uses the same semantic envelope.
 
-Recommended direction:
+Landed shape (authoritative source: `packages/flux-core/src/types/renderer-definition-types.ts` — do not freeze a full copy here, anchor to the file):
 
 ```ts
-interface RendererDefinition {
-  type: string;
-  component: ComponentType<any>;
-
-  rendererClass?: 'instance-renderer' | 'flux-owner-renderer' | 'domain-host-renderer';
+interface RendererDefinition<S extends BaseSchema = BaseSchema> {
+  type: S['type'];
+  rendererClass?: RendererClass;
   rendererTraits?: readonly string[];
-
-  propContracts?: Record<string, RendererPropContract>;
-  componentCapabilityContracts?: readonly RendererCapabilityContract[];
-
-  hostContract?: RendererHostContract;
+  componentCapabilityContracts?: readonly CapabilityContract[];
+  injectedLocals?: Readonly<Record<string, SymbolInfo-like>>;
+  unknownPropPolicy?: 'open' | 'closed';
+  slots?: Readonly<Record<string, Slot>>;
+  genericSlots?: Readonly<Partial<Record<GenericSchemaKey, Slot>>>;
+  // ... validation / authoring / scope members — read the source file
 }
 ```
 
 Meaning:
 
-- editor/tooling gets one lookup root per renderer `type`
-- ordinary renderer metadata remains ordinary renderer metadata
-- host-specific contract remains nested in `hostContract`
-- type inference and diagnostics can assemble a unified derived authoring model without erasing semantic distinctions
+- editor/tooling gets one lookup root per renderer `type`; the definition lives in core and knows nothing about React
+- the React callable is bound separately in `RendererBinding { definition, component }` (`packages/flux-react/src/react-contracts.ts`, installed via `installBindings` in `renderer-binding.ts`) — exactly one layer knows React
+- per-field prop contracts are declared inline on the slot entries (`Slot` with `contract`) and consumed through the central view `resolveRendererPropContracts(definition)` — the former two-channel prop-contract record was removed by RM-4 (plan 606); declaring a value-shape contract a second time no longer exists as a mechanism
+- instance-targeted component capabilities ride on `componentCapabilityContracts` as the unified `Capability` shape (handle-type: `id` is the handle method name with `method` absent; namespace-type: `id` + `method`), type-level binding enforced by `CapabilityBinding<Methods, Declared>` instead of source-regex honesty checks
+- host-specific contract remains nested in the host contract surfaces
+- the tooling-facing derived authoring model is `ResolvedAuthoringContract` (next section)
 
 Typical derived tooling model:
 
@@ -228,7 +229,7 @@ Host manifest needs extra concepts that ordinary renderers do not:
 
 Ordinary renderers need a different envelope.
 
-Directionally:
+Landed shape (RM-4 + M1a): the prop contract travels inside the renderer's slot declarations, and the authoring view over those contracts is the central resolver `resolveRendererPropContracts(definition)` — not a definition field. The definition carries no `component` (the React binding layer is `RendererBinding`, installed via `installBindings`). Read the source: `packages/flux-core/src/types/renderer-definition-types.ts` (M1a merged `RendererDefinition`) and `packages/flux-core/src/renderer-prop-contracts.ts`.
 
 ```ts
 interface RendererPropContract {
@@ -242,14 +243,6 @@ interface RendererPropContract {
 interface RendererCapabilityContract extends CapabilityMethodContract {
   handle: string;
   displayName: string;
-}
-
-interface RendererDefinition {
-  type: string;
-  component: ComponentType<any>;
-  propContracts?: Record<string, RendererPropContract>;
-  componentCapabilityContracts?: readonly RendererCapabilityContract[];
-  hostContract?: RendererHostContract;
 }
 ```
 

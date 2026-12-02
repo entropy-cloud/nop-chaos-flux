@@ -135,18 +135,22 @@ interface Property extends ASTNode {
 
 ```
 packages/flux-formula/src/
-├── ast.ts              # AST 节点类型定义
-├── operators.ts        # 运算符枚举与优先级
-├── features.ts         # Feature flags（位掩码）
-├── lexer.ts            # 分词器
-├── parser.ts           # 递归下降解析器
-├── evaluator.ts        # AST 直接求值器
-├── builtins.ts         # 内置函数（IF, SWITCH, SUM, AVG 等）
-├── compile.ts          # FormulaCompiler 适配层
-├── evaluate.ts         # CompiledValueNode 求值框架（复用）
-├── scope.ts            # Scope 适配 + 依赖追踪 Proxy（复用）
-├── template.ts         # 模板分割（复用）
-└── index.ts            # 公共 API
+├── ast.ts                   # AST 节点类型定义
+├── lexer.ts                 # 分词器
+├── parser.ts                # 递归下降解析器（parseFormula）
+├── parser-node-factories.ts # AST 节点工厂
+├── bind-ast.ts              # AST 绑定（BindingContext 编译期元数据）
+├── evaluator.ts             # AST 直接求值器（evaluateAst，per-AST 求值器复用）
+├── builtins.ts              # 顶层内置函数 + $Math/$JSON/$Date 命名空间
+├── registry.ts              # FormulaRegistry 实例与 snapshot
+├── compile.ts               # createFormulaCompiler 适配层
+├── expression-compiler.ts   # createExpressionCompiler
+├── compile/                 # formula-compiler / compile-node / static-eval / symbol-diagnostics / dependency-projection / pipe-syntax
+├── evaluate.ts              # CompiledValueNode 求值框架（复用）
+├── scope.ts                 # ScopeDependencyCollector（根归一化依赖收集）
+├── template.ts              # 模板分割（parseTemplateSegments）
+├── date-helper.ts           # $Date 通道辅助
+└── index.ts                 # 公共 API
 ```
 
 ### 管线
@@ -154,20 +158,21 @@ packages/flux-formula/src/
 ```
 源字符串
    │
-   ├─ 纯表达式 ──→ parser(source, { evalMode: true }) ──→ AST ──→ evaluator(ast, scope)
+   ├─ 纯表达式 ──→ parseFormula(source) ──→ AST ──┬─→ evaluateAst(ast, options)（直接求值）
+   │                                              └─→ compile 层 ──→ CompiledExpression.exec()（编译产物求值）
    │
-   └─ 模板 ──→ template.parseSegments(source)
+   └─ 模板 ──→ parseTemplateSegments(source)
                    ├─ text segment → 原样保留
-                   └─ expr segment → parser(expr, { evalMode: true }) → AST → evaluator
+                   └─ expr segment → parseFormula(expr) → AST → 编译/求值
                ──→ 拼接结果
 ```
 
-不需要 AST → Executable 编译步骤。解析器直接产出到 AST，求值器在 AST 上做 tree-walking 递归求值。
+两条执行路径并存：直接 `evaluateAst` 求值，以及 `createFormulaCompiler` 的编译层——后者把 AST 编译为 `CompiledExpression` / `CompiledStringTemplate` 的 `exec()` 可执行产物（模板/嵌套路径的生产通道），并在编译产物上暴露 `projectDependencies()` 依赖投影（见 `docs/architecture/static-analysis.md`）。
 
 ### 求值流程
 
 ```
-evaluator(ast, scope, env?)
+evaluateAst(ast, options)
    │
    ├── Literal         → ast.value
    ├── Identifier      → localFrame[ast.name] ?? builtinIdentifiers[ast.name] ?? scope.get(ast.name)
@@ -262,7 +267,7 @@ interface FormulaCompiler {
 
 ### 依赖追踪
 
-沿用现有 Proxy 方案（`scope.ts` 中的 `createFormulaScope`），但文档语义以根依赖收集为准：表达式读取 `user.name` 时，至少记录 `user`；深层路径是否保留只作为实现细节，不能成为上层契约。若与 `docs/architecture/dependency-tracking.md` 冲突，以后者为准。
+依赖收集按叶子求值进行：`evaluate.ts` 在每个编译值叶子求值前安装 fresh `createScopeDependencyCollector()`，求值管线的 identifier / member 两个发射点在运行时调用 `collector.recordPath()`，记录按根归一化（表达式读取 `user.name` 时至少记录 `user`；深层路径是否保留只作为实现细节，不能成为上层契约）。历史上的 Proxy scope 包装方案已作为死代码移除（移除记录见 `docs/architecture/dependency-tracking.md` §1.3）。机制层契约以 `docs/architecture/dependency-tracking.md` 为 owner doc；编译产物静态投影通道见 `docs/architecture/static-analysis.md`。
 
 ---
 
@@ -433,7 +438,7 @@ const dateHelper = {
 | `RAND`           | `() => number`                                                          | 随机数                  |
 | `PI`             | `() => number`                                                          | 圆周率                  |
 
-对比之前的设计：`ABS`/`MAX`/`MIN`/`ROUND`/`FLOOR`/`CEIL`/`SQRT`/`POWER` 等数学函数不再作为顶层函数，改用 `$Math.abs()` 等调用。`ENCODEJSON`/`DECODEJSON` 改用 `$JSON.stringify()`/`$JSON.parse()`。`NOW`/`TODAY`/`YEAR`/`MONTH`/`DAY`/`FORMAT_DATE` 改用 `$Date.now()`/`$Date.format()` 等。
+对比之前的设计：`ABS`/`MAX`/`MIN`/`FLOOR`/`CEIL`/`SQRT`/`POWER` 等数学函数不再作为顶层函数，改用 `$Math.abs()` 等调用（例外：`ROUND(x, precision?)` 仍为顶层内置函数，`$Math.round(x)` 亦可用）。`ENCODEJSON`/`DECODEJSON` 改用 `$JSON.stringify()`/`$JSON.parse()`。`NOW`/`TODAY`/`YEAR`/`MONTH`/`DAY`/`FORMAT_DATE` 改用 `$Date.now()`/`$Date.format()` 等。
 
 ---
 
@@ -465,27 +470,9 @@ const dateHelper = {
 
 ---
 
-## Feature Flags
+## 语法特性开关
 
-参考 nop-xlang 的 `ExprFeatures` 位掩码设计，允许同一引擎在不同场景下启用/禁用语法特性：
-
-| Flag             | 值      | 说明                        |
-| ---------------- | ------- | --------------------------- |
-| `FUNCTION_CALL`  | `0x01`  | 函数调用 `f()`              |
-| `OBJECT_CALL`    | `0x02`  | 方法调用 `obj.method()`     |
-| `OBJECT_PROP`    | `0x04`  | 属性访问 `obj.prop`         |
-| `ARRAY_INDEX`    | `0x08`  | 下标访问 `arr[i]`           |
-| `BIT_OP`         | `0x10`  | 位运算 `& \| ^ ~ << >> >>>` |
-| `JSON`           | `0x20`  | 数组/对象字面量             |
-| `LAMBDA`         | `0x40`  | 箭头函数 `x => expr`        |
-| `OPTIONAL_CHAIN` | `0x80`  | 可选链 `?.`                 |
-| `ALL`            | `0x0FF` | 全部启用                    |
-
-预定义集合：
-
-- **`ALL`** — 默认模式，所有特性
-- **`SIMPLE`** — `FUNCTION_CALL | OBJECT_CALL | JSON | OBJECT_PROP | ARRAY_INDEX`
-- **`FILTER_EXPR`** — `OBJECT_PROP | JSON`（用于简单过滤条件）
+flux-formula 没有特性位掩码或语法开关机制（不存在 nop-xlang 式的逐位特性面）：解析器始终接受完整语法——函数调用、方法调用、属性访问、下标、位运算、数组/对象字面量、lambda 与可选链没有分场景启停。语法面差异只存在于与 amis-formula 的对照（见下节），运行时行为差异由求值语义决定。
 
 ---
 
@@ -514,17 +501,17 @@ const dateHelper = {
 
 ### 函数差异
 
-| 维度         | amis-formula                           | flux-formula（新）                             |
-| ------------ | -------------------------------------- | ---------------------------------------------- | --- | ----------------------------------- |
-| `IF` 实现    | 运行时函数，参数包装 thunk 短路求值    | 同 amis-formula 做法，参数包装 thunk 短路求值  |
-| `SWITCH`     | 不支持（用嵌套 `IF` 替代）             | 支持，参数包装 thunk 短路求值                  |
-| 逻辑组合     | `AND()`/`OR()` 函数 + thunk 短路       | 用 `&&`/`                                      |     | `/`and`/`or` 运算符，运算符级别短路 |
-| 数学函数     | `ABS()`/`MAX()`/`ROUND()` 等顶层函数   | `$Math.abs()`/`$Math.max()`/`$Math.round()` 等 |
-| JSON         | `ENCODEJSON()`/`DECODEJSON()` 顶层函数 | `$JSON.stringify()`/`$JSON.parse()`            |
-| 日期         | `NOW()`/`TODAY()`/`YEAR()` + moment.js | `$Date.now()`/`$Date.format()` + 原生 Intl     |
-| 函数注册     | 静态注册到全局 `Evaluator`             | 实例级 `FormulaRegistry`                       |
-| 函数数量     | ~70 个顶层函数                         | ~25 个顶层函数 + 3 个命名空间对象              |
-| 中文大写金额 | `UPPERMONEY()`                         | 不内置，按需通过 registry 扩展                 |
+| 维度                     | amis-formula                           | flux-formula（新）                                                               |
+| ------------------------ | -------------------------------------- | -------------------------------------------------------------------------------- | --- | ----------------------------------- |
+| `IF` 实现                | 运行时函数，参数包装 thunk 短路求值    | 同 amis-formula 做法，参数包装 thunk 短路求值                                    |
+| `SWITCH`                 | 不支持（用嵌套 `IF` 替代）             | 支持，参数包装 thunk 短路求值                                                    |
+| 逻辑组合                 | `AND()`/`OR()` 函数 + thunk 短路       | 用 `&&`/`                                                                        |     | `/`and`/`or` 运算符，运算符级别短路 |
+| 数学函数（`ROUND` 除外） | `ABS()`/`MAX()` 等顶层函数             | `$Math.abs()`/`$Math.max()` 等（`ROUND()` 仍为顶层内置，`$Math.round()` 亦可用） |
+| JSON                     | `ENCODEJSON()`/`DECODEJSON()` 顶层函数 | `$JSON.stringify()`/`$JSON.parse()`                                              |
+| 日期                     | `NOW()`/`TODAY()`/`YEAR()` + moment.js | `$Date.now()`/`$Date.format()` + 原生 Intl                                       |
+| 函数注册                 | 静态注册到全局 `Evaluator`             | 实例级 `FormulaRegistry`                                                         |
+| 函数数量                 | ~70 个顶层函数                         | ~25 个顶层函数 + 3 个命名空间对象                                                |
+| 中文大写金额             | `UPPERMONEY()`                         | 不内置，按需通过 registry 扩展                                                   |
 
 ### 架构差异
 
@@ -550,7 +537,7 @@ const dateHelper = {
 | `${a \|\| b}`             | 兼容           | 不变                                                       |
 | `${ABS(-3)}`              | **不兼容**     | `$Math.abs(-3)`                                            |
 | `${MAX(1, 2, 3)}`         | **不兼容**     | `$Math.max(1, 2, 3)`                                       |
-| `${ROUND(1.5)}`           | **不兼容**     | `$Math.round(1.5)`                                         |
+| `${ROUND(1.5)}`           | 兼容           | `ROUND(1.5)` 仍为顶层内置；`$Math.round(1.5)` 亦可用       |
 | `${ENCODEJSON(obj)}`      | **不兼容**     | `$JSON.stringify(obj)`                                     |
 | `${DECODEJSON(str)}`      | **不兼容**     | `$JSON.parse(str)`                                         |
 | `${NOW()}`                | **不兼容**     | `$Date.now()`                                              |
@@ -569,12 +556,12 @@ const dateHelper = {
 
 ### 迁移矩阵
 
-| 类别     | 范围                                                                   | 处理方式                                       |
-| -------- | ---------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------- | -------- |
-| 自动迁移 | `${expr                                                                | filter:arg}` 这类过滤器管道                    | 在模板切分层预处理为 `filter(expr, arg)` |
-| 直接兼容 | 三元、算术、比较、`IF()`、`SUM()`、`&&`、`                             |                                                | `                                        | 无需修改 |
-| 手工迁移 | `AND()`、`OR()`、`ABS()`、`MAX()`、`ROUND()`、`NOW()`、`FORMAT_DATE()` | 分别改写为运算符、`$Math.xxx()`、`$Date.xxx()` |
-| 不支持   | `$varName`、`$$`、`window:`、`cookie:`                                 | 改为显式 scope 注入                            |
+| 类别     | 范围                                                        | 处理方式                                       |
+| -------- | ----------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------- | -------- |
+| 自动迁移 | `${expr                                                     | filter:arg}` 这类过滤器管道                    | 在模板切分层预处理为 `filter(expr, arg)` |
+| 直接兼容 | 三元、算术、比较、`IF()`、`SUM()`、`&&`、`                  |                                                | `                                        | 无需修改 |
+| 手工迁移 | `AND()`、`OR()`、`ABS()`、`MAX()`、`NOW()`、`FORMAT_DATE()` | 分别改写为运算符、`$Math.xxx()`、`$Date.xxx()` |
+| 不支持   | `$varName`、`$$`、`window:`、`cookie:`                      | 改为显式 scope 注入                            |
 
 上层接口（`FormulaCompiler`、`ExpressionCompiler`、`CompiledRuntimeValue`）保持不变，`flux-runtime` 和 `flux-react` 无需修改。文档不再声称“所有存量 schema 零修改迁移”，只有过滤器管道可自动迁移，其余不兼容项需按矩阵处理。
 

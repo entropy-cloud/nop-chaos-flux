@@ -10,7 +10,7 @@ This document is normative architecture for dependency tracking concerns.
 
 ## Precedence
 
-The top-level primitive model is defined in `docs/architecture/frontend-programming-model.md` (section "Dependency Tracking Is A Core Execution Baseline"). This document provides the concrete design for how that baseline is implemented and where the remaining follow-up still lives.
+The top-level primitive model is defined in `docs/architecture/frontend-programming-model.md` (§「依赖传播」). This document provides the concrete design for how that baseline is implemented and where the remaining follow-up still lives.
 
 If this document conflicts with `docs/architecture/frontend-programming-model.md` about primitive roles or semantic rules, the top-level document wins.
 
@@ -28,9 +28,9 @@ If this document conflicts with `docs/architecture/frontend-programming-model.md
 
 ```text
 [Evaluation]
-  createScopeDependencyCollector() -> collector
-  Proxy wraps scope, intercepts property reads
-  collector.recordPath("user") / collector.recordPath("user.name") / collector.recordWildcard()
+  evaluateLeaf() installs createScopeDependencyCollector() on the EvalContext
+  compiled exec runs; the two evaluator emission points record reads:
+  collector.recordPath("user") / collector.recordPath("user.name")
   finalize() -> ScopeDependencySet
 
 [Aggregation]
@@ -193,7 +193,7 @@ const unsubscribe = scope.store?.subscribe((change) => {
 
 For formula sources, `collectRuntimeDependencies(runtimeState)` is called after each evaluation and replaces the stored dependency set only when the schema does not declare explicit `dependsOn` roots.
 
-For action-backed remote sources, `trackApiRequestDependencies()` re-evaluates the ajax request config on each request, collects which lexical roots were read, and updates the stored dependency set only when the schema does not declare explicit `dependsOn` roots.
+For action-backed remote sources, each request re-evaluates the ajax request config in a dedicated request child scope, and the standard evaluation pipeline collects the read roots: `api-data-source-controller-runtime.ts` aggregates them with `collectRuntimeDependencies()` (:164) and pushes the set to the registry via `onDependenciesChange` (:278). The stored dependency set updates only when the schema does not declare explicit `dependsOn` roots (`source-registry.ts:223-227`).
 
 ### 1.8 Reaction Invalidation
 
@@ -284,7 +284,7 @@ This remaining gap is therefore about generic collection-owner convergence, not 
 
 ### Gap 5: Validation Uses A Separate Dependency Substrate
 
-Scope dependency tracking (Proxy-based, runtime) and validation dependency tracking (compile-time, explicit) share no infrastructure. This is not a correctness issue, but it is a maintenance seam that should remain explicit.
+Scope dependency tracking (runtime per-leaf collector) and validation dependency tracking (compile-time, explicit) share no infrastructure. This is not a correctness issue, but it is a maintenance seam that should remain explicit.
 
 ---
 
@@ -429,7 +429,7 @@ The current hierarchical `pathMatchesDependency` behavior is a reasonable deep-p
 
 ### 3.5 Source Invalidation
 
-Source targets: `packages/flux-runtime/src/async-data/source-registry.ts`, `packages/flux-runtime/src/async-data/data-source-runtime.ts`
+Source targets: `packages/flux-runtime/src/async-data/source-registry.ts`, `packages/flux-runtime/src/async-data/api-data-source-controller-runtime.ts`, `packages/flux-runtime/src/async-data/formula-data-source-controller.ts`
 
 Source invalidation rules under the target model:
 
@@ -594,7 +594,7 @@ This direction is correct because data visibility flows downward through lexical
 ### Phase 3: Post-Landing Explicit Declaration Follow-Up (Completed)
 
 6. ~~Keep `dependsOn?: string[]` as the producer/watcher-level explicit dependency carrier now that it exists on `DataSourceSchema` and `ReactionSchema`.~~ **Done**: Both schema types include `dependsOn?: string[]`.
-7. ~~Preserve the current runtime rule that explicit roots are authoritative for invalidation, while runtime-collected roots remain the fallback when `dependsOn` is absent.~~ **Done**: `reaction-runtime.ts` line 73 uses `createRootDependencySet(input.dependsOn)` first, falls back to `collectRuntimeDependencies()` only when absent.
+7. ~~Preserve the current runtime rule that explicit roots are authoritative for invalidation, while runtime-collected roots remain the fallback when `dependsOn` is absent.~~ **Done**: `reaction-runtime.ts:110` uses `createRootDependencySet(input.dependsOn)` first, falls back to `collectRuntimeDependencies()` only when absent.
 8. Optionally add dev-only diagnostics that compare explicit roots with runtime-collected reads. **Deferred**: Not yet implemented, low priority.
 
 ### Phase 4: Generic Collection/Row Reconciliation Follow-Up
@@ -614,20 +614,20 @@ This direction is correct because data visibility flows downward through lexical
 
 ## 6. Implementation Anchors
 
-| Concern                         | Current location                                                                                | Convergence target                                                    |
-| ------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `ScopeDependencySet` type       | `packages/flux-core/src/types/scope.ts`                                                         | keep type, redefine `paths` semantically as normalized roots or `'*'` |
-| `ScopeDependencyCollector`      | `packages/flux-formula/src/scope.ts`                                                            | emit root bindings only                                               |
-| Formula scope wrapping          | `packages/flux-formula/src/scope.ts`                                                            | keep nested access anchored to the first root binding                 |
-| `scopeChangeHitsDependencies`   | `packages/flux-runtime/src/scope-change.ts`                                                     | normalize writes to roots before matching                             |
-| `collectRuntimeDependencies`    | `packages/flux-runtime/src/node-runtime.ts`                                                     | unchanged aggregation shape                                           |
-| Explicit dependency carrier     | `packages/flux-core/src/types/schema.ts` (`dependsOn` on `DataSourceSchema` / `ReactionSchema`) | keep explicit roots first, runtime fallback second                    |
-| Source dependency init          | `packages/flux-runtime/src/async-data/source-registry.ts`                                       | explicit roots first, runtime fallback second                         |
-| API request dependency tracking | `packages/flux-runtime/src/async-data/data-source-runtime.ts`                                   | collect request-config roots only when explicit roots are absent      |
-| Reaction dependency init        | `packages/flux-runtime/src/async-data/reaction-runtime.ts`                                      | explicit roots first, runtime fallback second                         |
-| Self-write guard                | `packages/flux-runtime/src/async-data/source-registry.ts`                                       | filter self roots before match                                        |
-| Collection/row root translation | collection-owning renderer/runtime code                                                         | publish row-local root changes for affected rows only                 |
-| Validation dependency system    | `packages/flux-runtime/src/validation/*`                                                        | keep separate unless a concrete reuse case appears                    |
+| Concern                         | Current location                                                                                                                   | Convergence target                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `ScopeDependencySet` type       | `packages/flux-core/src/types/scope.ts`                                                                                            | keep type, redefine `paths` semantically as normalized roots or `'*'`                  |
+| `ScopeDependencyCollector`      | `packages/flux-formula/src/scope.ts`                                                                                               | emit root bindings only                                                                |
+| Formula scope wrapping          | `packages/flux-formula/src/scope.ts`                                                                                               | keep nested access anchored to the first root binding                                  |
+| `scopeChangeHitsDependencies`   | `packages/flux-runtime/src/scope-change.ts`                                                                                        | normalize writes to roots before matching                                              |
+| `collectRuntimeDependencies`    | `packages/flux-runtime/src/node-runtime.ts`                                                                                        | unchanged aggregation shape                                                            |
+| Explicit dependency carrier     | `packages/flux-core/src/types/schema.ts` (`dependsOn` on `DataSourceSchema` / `ReactionSchema`)                                    | keep explicit roots first, runtime fallback second                                     |
+| Source dependency init          | `packages/flux-runtime/src/async-data/source-registry.ts`                                                                          | explicit roots first, runtime fallback second                                          |
+| API request dependency tracking | `packages/flux-runtime/src/async-data/api-data-source-controller-runtime.ts` (`evaluateSingleAjaxAction` → `onDependenciesChange`) | keep runtime-collected request roots as the fallback; explicit `dependsOn` stays first |
+| Reaction dependency init        | `packages/flux-runtime/src/async-data/reaction-runtime.ts`                                                                         | explicit roots first, runtime fallback second                                          |
+| Self-write guard                | `packages/flux-runtime/src/async-data/source-registry.ts`                                                                          | filter self roots before match                                                         |
+| Collection/row root translation | collection-owning renderer/runtime code                                                                                            | publish row-local root changes for affected rows only                                  |
+| Validation dependency system    | `packages/flux-runtime/src/validation/*`                                                                                           | keep separate unless a concrete reuse case appears                                     |
 
 Current runtime note:
 

@@ -121,3 +121,5 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [22 CDP method 必须先对真 Chrome 探测存在性再入 plan wire](22-cdp-method-existence-must-be-probed-against-real-chrome-before-plan-wiring.md)——`DOM.captureSnapshot` 在 Chrome 不存在，序列化文档真身是 `Page.captureSnapshot`（mhtml）；plan Decision 引 vendor 协议面须附 client.send 探测回执（逐字输出），文档转述的 API 名不作证据（2026-11-30）
 
 - [23 React Compiler 缓存使"mock 链单测绿 + 浏览器红"成为默认分裂](23-react-compiler-cache-renders-mock-chain-tests-blind-to-live-reactivity.md)——订阅值不流入缓存表达式依赖面时渲染体不重执行（'use no memo' + ledger 登记）；响应式回归测试最低标准 = 真实 SchemaRenderer + StrictMode + 先红后绿变异验证（2026-12-01）
+
+- [24 flux-test 批量 runner 无过程可观测面——"卡死"判定必须先有 tab 轨迹证据](24-flux-test-batch-runner-has-no-mid-run-progress-face-diagnose-via-cdp-tab-poll.md)——`ps pcpu` 是生命周期均值、批量 run dir 整批共享、stdout 全缓冲三重盲区；kill 前必须有 Chrome DevTools `/json` tab URL 连续采样证据，单点静止读数不构成终止依据（2026-12-02）

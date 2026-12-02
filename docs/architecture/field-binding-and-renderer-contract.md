@@ -402,7 +402,7 @@ interface BoundFieldSchemaBase extends BaseSchema {
 
 ### Global META_FIELDS Frozen Set
 
-以下是当前 live `META_FIELDS` 冻结集合：
+以下是当前 live `META_FIELDS` 冻结集合（10 项）。tuple 源头是 `packages/flux-core/src/constants.ts` 的 `META_FIELD_KEYS`（运行时 `META_FIELDS` Set 与 `MetaKey` 类型都从该 tuple 派生——以源码为唯一真相，本文不另立口径）：
 
 ```ts
 export const META_FIELDS = new Set([
@@ -414,10 +414,12 @@ export const META_FIELDS = new Set([
   'hidden',
   'disabled',
   'testid',
+  'frameWrap',
+  'contextMenu',
 ]);
 ```
 
-移除的字段：`name`、`label`、`title`。这三个字段改由各 renderer 的 `fields` metadata 明确分类。
+移除的字段：`name`、`label`、`title`。这三个字段改由各 renderer 的 slot metadata 明确分类。`frameWrap` / `contextMenu` 为后补的 meta 载体键（wrapper frame 与上下文菜单控制态）。
 
 ### Permitted Static Structural Fields (Raw Schema Read Allowed)
 

@@ -1,0 +1,162 @@
+{
+  "_header": {
+    "description": "Drift-gate configuration for check:active-doc-code-anchors (roadmap M6). Three detection classes over active docs: (a) symbolAnchors — a doc-cited symbol must have at least one hit under packages/*/src + apps/*/src; (b) constantSets — a doc-frozen constant face must equal the live source set; (c) retiredMechanisms — a doc keyword paired with a deleted implementation must not be cited as a live mechanism (tombstoneFiles are provenance comments, not live hits). The whitelist absorbs existing adjudicated hits only; entries are keyed by (file, kind, key) and must match a current hit (stale entries fail the gate). whitelistBaseline.count must equal whitelist length — decrease it only in the same change that removes resolved entries (只减不增).",
+    "lastUpdated": "2026-12-02",
+    "roadmap": "docs/research/2026-11-22-flux-metamodel-refactor-roadmap.md §3 M6",
+    "plan": "docs/plans/2026-11-28-mmr-m6-doc-mechanism-alignment-plan.md"
+  },
+  "symbolAnchors": [
+    {
+      "name": "ExprFeatures",
+      "pattern": "ExprFeatures",
+      "note": "flux-formula.md cited a nonexistent nop-xlang-style 8-bit feature mask; no such symbol exists in src. Roadmap M6 #2."
+    },
+    {
+      "name": "features.ts",
+      "pattern": "features.ts",
+      "note": "flux-formula.md directory tree invented a features.ts module; file does not exist. Roadmap M6 #2."
+    },
+    {
+      "name": "parser(source,{evalMode}) legacy API",
+      "pattern": "\\bparser\\(",
+      "regex": true,
+      "note": "flux-formula.md described a parser(source, { evalMode }) API; the live entry point is parseFormula/parseFormulaAst. Roadmap M6 #2."
+    },
+    {
+      "name": "trackApiRequestDependencies",
+      "pattern": "trackApiRequestDependencies",
+      "note": "dependency-tracking.md described this helper as the live ajax-dependency channel; zero hits in src. Roadmap M6 #1/#2."
+    },
+    {
+      "name": "parseFormula",
+      "pattern": "\\bparseFormula\\b",
+      "regex": true,
+      "note": "Live formula parser entry point; docs citing the parser must cite this name (guards regression to the removed parser(...) shape)."
+    },
+    {
+      "name": "META_FIELD_KEYS",
+      "pattern": "META_FIELD_KEYS",
+      "note": "Live meta-slot tuple (flux-core constants); the single source the runtime Set and MetaKey type derive from (M1a)."
+    },
+    {
+      "name": "collectDependencies",
+      "pattern": "\\bcollectDependencies\\b",
+      "regex": true,
+      "note": "Live static-analysis collector (flux-compiler); filled by M5 T4-1 — docs must not describe it as a stub."
+    },
+    {
+      "name": "projectDependencies",
+      "pattern": "\\bprojectDependencies\\b",
+      "regex": true,
+      "note": "Live read-only dependency-projection handle on CompiledExpression/CompiledStringTemplate (M5 T4-1)."
+    },
+    {
+      "name": "buildAstEvaluator",
+      "pattern": "\\bbuildAstEvaluator\\b",
+      "regex": true,
+      "note": "Live per-AST evaluator reuse factory (M5 T4-3)."
+    },
+    {
+      "name": "recordPath",
+      "pattern": "\\brecordPath\\b",
+      "regex": true,
+      "note": "Live runtime dependency-emission channel (flux-formula collector; evaluator emission points)."
+    }
+  ],
+  "constantSets": [
+    {
+      "name": "META_FIELDS",
+      "liveSource": {
+        "file": "packages/flux-core/src/constants.ts",
+        "declaration": "META_FIELD_KEYS"
+      },
+      "docFace": {
+        "file": "docs/architecture/field-binding-and-renderer-contract.md",
+        "blockMarker": "META_FIELDS"
+      },
+      "note": "Roadmap M6 #5 (plan baseline #4): doc froze an 8-member set while live META_FIELD_KEYS has 10 (frameWrap/contextMenu added) and check-schema-prop-coverage.mjs carries its own 6-member behavior face (adjudicated: script behavior untouched, doc + this config freeze the live 10)."
+    }
+  ],
+  "retiredMechanisms": [
+    {
+      "keyword": "createFormulaScope",
+      "deletedSymbol": "createFormulaScope",
+      "tombstoneFiles": [
+        "packages/flux-formula/src/scope.ts",
+        "packages/flux-formula/src/scope.test.ts"
+      ],
+      "note": "Proxy-scope wrapper removed as dead code (plan 2026-09-28-6 P14). The two tombstoneFiles carry removal-provenance comments and do not count as live hits. Active docs may reference it only as removal provenance (whitelisted); citing it as a live mechanism is drift. Roadmap M6 #3 (flux-formula.md)."
+    }
+  ],
+  "driftLedger": [
+    {
+      "id": "M6-1a",
+      "item": "dependency-tracking.md Proxy trap flow block still describes the removed proxy-scope mechanism",
+      "roadmap": "#1 first half (:31-34 region)",
+      "status": "fixed (2026-12-02: flow block rewritten to the live evaluateLeaf/emission-point pipeline; Proxy line and recordWildcard emitter line removed — zero production emitters per §1.3)",
+      "detection": "editorial (no keyword zero-hit pair; fixed by Phase 2 rewrite + live re-check)"
+    },
+    {
+      "id": "M6-1b",
+      "item": "dependency-tracking.md trackApiRequestDependencies described as live + stale anchors (data-source-runtime barrel, :593-era line counts, :13 section reference)",
+      "roadmap": "#1 second half (:170-192,:613-624,:13)",
+      "status": "fixed (2026-12-02: trackApiRequestDependencies paragraph rewritten to the real api-data-source-controller-runtime channel (:164 collectRuntimeDependencies / :278 onDependenciesChange); §3.5 + Implementation Anchors barrel citations replaced with the real controller owners; reaction-runtime line anchor corrected 73→110; :13 section reference re-anchored to frontend-programming-model.md §依赖传播; whitelist entry removed — hit gone, count 2→1)",
+      "detection": "symbolAnchors(trackApiRequestDependencies) + editorial"
+    },
+    {
+      "id": "M6-2",
+      "item": "flux-formula.md createFormulaScope as live mechanism / ExprFeatures mask / features.ts tree / parser(source,{evalMode}) / ROUND builtin claim",
+      "roadmap": "#2",
+      "status": "fix-in-this-plan → fixed (2026-12-01 执行轮兑现, status 翻面 2026-12-02)",
+      "detection": "retiredMechanisms(createFormulaScope) + symbolAnchors(ExprFeatures, features.ts, parser()"
+    },
+    {
+      "id": "M6-3",
+      "item": "capability-contract-model.md still describes the RM-4-removed propContracts two-channel record",
+      "roadmap": "#3",
+      "status": "fix-in-this-plan → fixed (2026-12-01 执行轮兑现, status 翻面 2026-12-02)",
+      "detection": "editorial (propContracts itself has 33 live src hits as the central view name — no zero-hit pair; fixed by Phase 2 rewrite + live re-check)"
+    },
+    {
+      "id": "M6-4",
+      "item": "field-binding-and-renderer-contract.md frozen META_FIELDS 8 vs live 10 (check-schema-prop-coverage.mjs behavior face 6 adjudicated untouched)",
+      "roadmap": "#5",
+      "status": "fix-in-this-plan → fixed (2026-12-01 执行轮兑现, status 翻面 2026-12-02)",
+      "detection": "constantSets(META_FIELDS)"
+    },
+    {
+      "id": "M6-5",
+      "item": "scoped-render-slots.md future tense for landed params/isolate/$slot",
+      "roadmap": "#6",
+      "status": "fix-in-this-plan → fixed (2026-12-01 执行轮兑现, status 翻面 2026-12-02)",
+      "detection": "editorial"
+    },
+    {
+      "id": "M6-6",
+      "item": "static-analysis.md dependencies described as empty stub",
+      "roadmap": "#7",
+      "status": "moot-裁定 (M5 T4-1 delivered: static-analysis.md §dependencies Contract rewritten in the M5 payload; symbolAnchors collectDependencies/projectDependencies guard regression)",
+      "detection": "symbolAnchors(collectDependencies, projectDependencies)"
+    },
+    {
+      "id": "M6-7",
+      "item": "project-vision.md / system-baseline.md / module-boundaries.md empty templates in curated baseline directory",
+      "roadmap": "#8",
+      "status": "fix-in-this-plan → fixed (2026-12-01 执行轮兑现, status 翻面 2026-12-02)",
+      "detection": "editorial"
+    }
+  ],
+  "whitelist": [
+    {
+      "file": "docs/architecture/dependency-tracking.md",
+      "kind": "retired",
+      "key": "createFormulaScope",
+      "line": 104,
+      "state": "adjudicated-residual",
+      "reason": "Removal-provenance sentence ('was removed as dead code — plan 2026-09-28-6 P14'): legitimate history, not live-mechanism drift. Kept; mirrors the tombstone comments in flux-formula/src/scope.ts."
+    }
+  ],
+  "whitelistBaseline": {
+    "count": 1
+  }
+}

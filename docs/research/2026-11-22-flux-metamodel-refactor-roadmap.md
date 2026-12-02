@@ -3,6 +3,7 @@
 - 日期：2026-11-22
 - 状态：**approved（META-R6 + REACT19-R2 双 PASS）**
 - 前置：`docs/research/2026-11-22-flux-tiered-improvement-design.md`（r8 双评审 PASS）
+- **执行终态（2026-12-02）**：M0（defd78f56）→ M1a（82e826344 + a260e64f6）→ M1b（ba916e822 + cc61abf4d）→ M2（a09815554）→ M3（eeb516908）→ M4（238f30d24 + 28752c493）→ M4b（fa3f7f970）→ M5（7da861f45 + 35b2205b5）→ M6（见 M6 plan 交付 commit）全部落地交付，各阶段落地对齐注见 §3；roadmap 使命完成。
 - **前提：不考虑兼容性**，只求最合理、最自然。
 - 版本沿革：
   - r1 被两名评审 FAIL（4→1 迫使 core 依赖 React；Slot 计数错；`PropsOf` 失效；`<Activity>` 破坏生命周期）
@@ -458,6 +459,8 @@ const closedModel = definition.unknownPropPolicy === 'closed';
 **流程约束**：把"改动机制必须在同一变更里更新 owner doc"写为 Cross-Cutting 条款（见 §8.2）；M1a Phase 1 的 "No owner-doc update required" 逃逸口已在该 plan 的 Phase 1 Exit Criteria 中落字收紧（理由必须是"本阶段不触碰任何机制层文档"，而非"暂无时间"），M6 只需核对执行是否遵守。
 
 **验证**：8 项漂移逐条 live 复核归零；门禁三类检测各有 1 例判别变异自证（注入漂移→红，恢复→绿）；`pnpm check` 零新增红。
+
+**M6 落地对齐注（2026-12-01/12-02 执行轮）**：① 三类检测门禁落地 = `scripts/baselines/active-doc-drift-config.json`（symbolAnchors 10 项 / constantSets 1 对〔META_FIELDS 8/10/6 裁定文档+检测配置双向冻结 live 10 真相、`check-schema-prop-coverage.mjs` 6 项行为面不动〕/ retiredMechanisms 1 对〔createFormulaScope，tombstoneFiles = scope.ts + scope.test.ts 两处移除注释〕）+ `check-active-doc-code-anchors.mjs` 扩形（(file,kind,key) 键白名单吸收、stale-entry 强制清理、count 对账只减不增、NOP_DRIFT_CONFIG/NOP_DRIFT_SRC_ROOTS 测试注入口）；判别变异自证 `scripts/__tests__/check-active-doc-code-anchors.test.ts` 5/5 绿。② 8 项漂移归零兑现：M6-2/M6-3/M6-4/M6-5/M6-7 于 12-01（flux-formula 五处+ROUND、propContracts 段、META_FIELDS 8→10、scoped-render-slots 时态、stub 三文默认填充）；M6-6 moot-裁定（M5 payload 已改述 §dependencies Contract）；M6-1a/1b 于 12-02（M5 交付 commit `7da861f45` 落库后续批兑现——Proxy trap flow 块改述双发射点管线、trackApiRequestDependencies 改述 api-data-source-controller-runtime :164/:278 live 通道、barrel 锚换真实 controller owner、行号 73→110、:13 章节引用改锚 §依赖传播）。③ 白名单终态 7→1（上线 7 → 12-01 兑现 4 → 12-02 兑现 2，每次收缩同变更改 count 对账；唯一 residual = dep-tracking:104 createFormulaScope provenance 留置，理由复核通过）；`check:active-doc-code-anchors` 381 active docs 0 unregistered。④ M1a 逃逸口核对完成：M1~M5 owner-doc 同步逐一 live 抽查 PASS，无缺漏需补修位点（结论落 M6 plan Execution 节）。⑤ driftLedger status 全部翻面（fixed/moot-裁定 + 兑现日期）。
 
 ---
 
