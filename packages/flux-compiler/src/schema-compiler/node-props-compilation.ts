@@ -64,7 +64,7 @@ function collectRenamedSlotParams(schema: BaseSchema): string[] {
   return members;
 }
 
-export type NodePropCompilationResult =
+type NodePropCompilationResult =
   | { kind: 'node'; node: TemplateNode }
   | {
       kind: 'props';

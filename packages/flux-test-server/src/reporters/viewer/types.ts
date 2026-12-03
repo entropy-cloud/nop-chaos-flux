@@ -180,7 +180,7 @@ export interface ViewerDomSnapshot {
  * WT3 light trace data inlined into the report (capped); frame images stay
  * referenced as relative `artifacts/` files (TR4 single-file philosophy).
  */
-export interface ViewerProvenanceSourceSite {
+interface ViewerProvenanceSourceSite {
   assetId?: string;
   schemaRevision?: string;
   missingRevisionReason?: 'unprovided' | 'import-unpinned';
@@ -188,7 +188,7 @@ export interface ViewerProvenanceSourceSite {
   compiledPath?: string;
 }
 
-export interface ViewerProvenanceExecution {
+interface ViewerProvenanceExecution {
   executionId: string;
   parentExecutionId?: string;
   attempt: number;
@@ -203,7 +203,7 @@ export interface ViewerProvenanceExecution {
   definitionSite?: ViewerProvenanceSourceSite;
 }
 
-export interface ViewerProvenanceCommit {
+interface ViewerProvenanceCommit {
   commitId: string;
   ownerKind: 'scope' | 'form';
   ownerId: string;

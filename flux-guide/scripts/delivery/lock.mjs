@@ -31,7 +31,7 @@ export function buildDigests(root) {
   return build;
 }
 
-export function loadSide(path, role) {
+function loadSide(path, role) {
   const pin = process.env[`FLUX_${role.toUpperCase()}_LOCK_SHA256`];
   requireThat(isSha(pin), `Missing independent ${role} lock trust digest`);
   const bytes = readFile(path);

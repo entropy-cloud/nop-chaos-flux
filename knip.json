@@ -15,7 +15,17 @@
       "entry": [
         "scripts/bench/*.mjs",
         "scripts/stage-flux-share-evidence.mjs",
-        "scripts/verify-flux-share-ci.mjs"
+        "scripts/verify-flux-share-ci.mjs",
+        "scripts/bench-mes-delivery-tracking.mjs",
+        "scripts/check-flux-delivery-release.mjs",
+        "scripts/prepare-flux-delivery-inputs.mjs",
+        "scripts/prepare-mes-delivery-worktree-locks.mjs",
+        "scripts/run-mes-delivery-proof.mjs",
+        "scripts/verify-flux-delivery-ci.mjs",
+        "scripts/verify-mes-delivery-evidence.mjs",
+        "scripts/mes-delivery-proof/mes-delivery-failing-subrun.flux-spec.ts",
+        "flux-guide/scripts/compare-delivery.mjs",
+        "tests/e2e/flux/mes-delivery-hardening.flux-spec.ts"
       ]
     },
     "apps/playground": {

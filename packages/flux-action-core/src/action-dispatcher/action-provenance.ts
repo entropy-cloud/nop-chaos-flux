@@ -9,7 +9,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import type { ActionDispatcherContext, PendingDebounceMeta } from './types.js';
 
-export function hasProvenanceListeners(ctx: ActionDispatcherContext): boolean {
+function hasProvenanceListeners(ctx: ActionDispatcherContext): boolean {
   const plugins = ctx.plugins;
   if (!plugins || plugins.length === 0) {
     return false;
@@ -22,7 +22,7 @@ export function hasProvenanceListeners(ctx: ActionDispatcherContext): boolean {
   return false;
 }
 
-export function emitProvenance(
+function emitProvenance(
   ctx: ActionDispatcherContext,
   event: ActionExecutionProvenance,
 ): void {
@@ -47,7 +47,7 @@ export function allocateExecutionId(ctx: ActionDispatcherContext): string {
   return `exec-${ctx.executionSeq}`;
 }
 
-export function classifyResultForProvenance(result: ActionResult): {
+function classifyResultForProvenance(result: ActionResult): {
   status: ActionExecutionStatus;
   reason?: ActionExecutionReason;
 } {

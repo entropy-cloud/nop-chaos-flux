@@ -5,8 +5,6 @@ import { envFrameStub, replaySession as runReplay } from './replayer.js';
 import type { DiagnosticBundle } from './types.js';
 import type { IsolatedReplayFactory } from './isolated-replay-target.js';
 
-export type { IsolatedReplayFactory, IsolatedReplayTarget } from './isolated-replay-target.js';
-
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }

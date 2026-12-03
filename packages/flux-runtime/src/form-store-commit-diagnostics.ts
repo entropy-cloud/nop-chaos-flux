@@ -7,7 +7,7 @@ import type {
 
 const DEFAULT_MAX_RECENT_COMMITS = 50;
 
-export interface FormStoreDiagnosticsState {
+interface FormStoreDiagnosticsState {
   enabled: boolean;
   sequence: number;
   commitCount: number;

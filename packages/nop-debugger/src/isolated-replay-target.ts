@@ -1,4 +1,4 @@
-export interface IsolatedReplayRuntime {
+interface IsolatedReplayRuntime {
   dispatch(action: unknown, ctx?: unknown): Promise<unknown>;
   getStabilityTracker?(): { whenStable(timeoutMs?: number): Promise<{ stable: boolean }> } | undefined;
 }

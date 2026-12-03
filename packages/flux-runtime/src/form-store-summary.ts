@@ -8,11 +8,11 @@ export interface FormStoreSummaryState {
   validatingCount: number;
 }
 
-export function countFieldStateErrors(fieldState: FieldState | undefined): number {
+function countFieldStateErrors(fieldState: FieldState | undefined): number {
   return fieldState?.errors?.length ?? 0;
 }
 
-export function getFieldStateCounterFlags(fieldState: FieldState | undefined) {
+function getFieldStateCounterFlags(fieldState: FieldState | undefined) {
   return {
     dirty: fieldState?.dirty === true ? 1 : 0,
     touched: fieldState?.touched === true ? 1 : 0,

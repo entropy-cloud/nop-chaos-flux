@@ -48,7 +48,7 @@ export function command(exe, args, cwd, log) {
   return result.stdout.trim();
 }
 
-export function pnpm(cwd, log, ...args) {
+function pnpm(cwd, log, ...args) {
   requireThat(
     args.every((arg) => /^[a-zA-Z0-9_@.\/:=,-]+$/.test(arg)),
     'Unsupported pnpm arguments',
@@ -58,7 +58,7 @@ export function pnpm(cwd, log, ...args) {
   return command('pnpm', args, cwd, log);
 }
 
-export function soleTarball(dir) {
+function soleTarball(dir) {
   const names = readdirSync(dir, { withFileTypes: true }).filter(
     (item) => item.isFile() && item.name.endsWith('.tgz'),
   );

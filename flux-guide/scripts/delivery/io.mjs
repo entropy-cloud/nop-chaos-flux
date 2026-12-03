@@ -22,7 +22,7 @@ export function requireThat(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-export function canonical(value) {
+function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
   if (isObject(value))
     return Object.fromEntries(
