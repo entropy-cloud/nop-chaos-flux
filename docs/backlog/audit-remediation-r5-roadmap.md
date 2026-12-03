@@ -129,7 +129,7 @@ graph LR
 5. **保护区已授权**：遵循 `audit-remediation-roadmap-authoring-prompt.md` 授权条款，允许修改保护区代码以修复 P0/P1（修改后必经 `pnpm typecheck && pnpm build` 验证；公共导出面 `packages/ui/src/index.ts` 如无必要不改动）。
 6. **非短路门禁纪律**：`pnpm check` 遇首红短路会掩盖下游回归（arm4 BLK-4 教训）；`MR0.2` 与 `MV` 必须非短路逐项运行全部 39 项门禁 + `pnpm test:scripts` 并对比基线。
 7. **报告归档纪律**：报告命名 `docs/audits/2026-12-03-arm5-<工作项>-<主题>.md`；Finding ID = `P<级别>-<工作项>-<序号>`，全量（含 P2/P3）同步登记至 `docs/audits/arm5-index.md`，修复完成后回填闭环状态。
-8. **共享工作树提交纪律**：工作树存在并行会话未提交 WIP，本轮不执行 `git add -A` 或混入外来文件的提交；待全部闭环后如实汇报变更清单与验证结果。
+8. **共享工作树提交纪律**：工作树存在并行会话未提交 WIP，本轮不执行 `git add -A` 或混入外来文件的提交。→ **已交付（2026-12-03，maintainer 显式授权）**：提交 `63286b556`（322 个 arm4/arm5 自有文件显式路径暂存，§3B 在飞文件零混入；pre-commit hook 拦截的 3 处 lint 残留修复后放行；e2e 未全量重跑故不声明 full-green）。
 
 ## 共识审查记录
 
