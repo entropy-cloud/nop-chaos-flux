@@ -44,7 +44,7 @@ describe('ToolbarButton label-safe rendering (P1-MA4.4-008)', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('integration: the code-editor toolbar keeps the label button-free', { timeout: 30_000 }, async () => {
+  it('integration: the code-editor toolbar keeps the label button-free', { timeout: 60_000 }, async () => {
     // heavier harness — verify lazily so the unit legs stay fast
     const { createSchemaRenderer, createDefaultRegistry } = await import('@nop-chaos/flux-react');
     const { createFormulaCompiler } = await import('@nop-chaos/flux-formula');

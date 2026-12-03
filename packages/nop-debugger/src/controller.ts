@@ -30,7 +30,9 @@ import {
   persistMinimized,
   persistPanelOpen,
   persistPosition,
-  readWindowConfig, DEFAULT_POSITION,
+  readWindowConfig,
+  waitForDebuggerEvent,
+  DEFAULT_POSITION,
 } from './controller-helpers.js';
 import {
   applyEventQuery,
@@ -52,7 +54,7 @@ import {
 } from './explanations.js';
 import { normalizeRedactionOptions, redactData } from './redaction.js';
 import { createForestSnapshotCollector } from './snapshot-repository.js';
-import { buildShareProvenanceInput, createProvenanceIndex, type ProvenanceIndex, type ProvenanceQuery, type ProvenanceQueryResult } from './provenance.js';
+import { buildShareProvenanceInput, createProvenanceIndex, queryProvenanceOrEmpty, type ProvenanceIndex, type ProvenanceQuery } from './provenance.js';
 import { createAssertionBridge } from './assertion-bridge.js';
 import { createWhyBridge } from './why-bridge.js';
 import { createSessionBridge } from './session-bridge.js';
@@ -68,7 +70,6 @@ import { createCdpChannelRegistry } from './capture/cdp-channel.js';
 import { createDebuggerStore } from './store.js';
 import type {
   NopComponentInspectResult,
-  NopDebugEvent,
   NopDebugEventQuery,
   NopDebuggerAnyTab,
   NopDebuggerAutomationApi,
@@ -305,43 +306,10 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
       ...(provenance ? { provenance } : {}),
     });
   };
-  const queryExecutionProvenance = (query: ProvenanceQuery = {}): ProvenanceQueryResult =>
-    provenanceIndex?.query(query) ?? {
-      status: 'unattributed',
-      executions: [],
-      commits: [],
-      evictedExecutions: 0,
-      evictedCommits: 0,
-    };
-  const waitForEvent = (waitOptions?: NopWaitForEventOptions) => {
-    const timeoutMs = waitOptions?.timeoutMs ?? 5000;
-    const immediate = getLatestEvent(waitOptions);
-
-    if (immediate) {
-      return Promise.resolve(immediate);
-    }
-
-    return new Promise<NopDebugEvent>((resolve, reject) => {
-      const startedAt = Date.now();
-      const unsubscribe = store.subscribe(() => {
-        const next = getLatestEvent({
-          ...waitOptions,
-          sinceTimestamp: waitOptions?.sinceTimestamp ?? startedAt,
-        });
-
-        if (next) {
-          clearTimeout(timer);
-          unsubscribe();
-          resolve(next);
-        }
-      });
-
-      const timer = setTimeout(() => {
-        unsubscribe();
-        reject(new Error(`Timed out waiting for debugger event after ${timeoutMs}ms`));
-      }, timeoutMs);
-    });
-  };
+  const queryExecutionProvenance = (query: ProvenanceQuery = {}) =>
+    queryProvenanceOrEmpty(provenanceIndex, query);
+  const waitForEvent = (waitOptions?: NopWaitForEventOptions) =>
+    waitForDebuggerEvent(store.subscribe, getLatestEvent, waitOptions);
 
   const automation: NopDebuggerAutomationApi = createAutomationApi({
     controllerId: debuggerId,

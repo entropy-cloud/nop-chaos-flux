@@ -277,3 +277,18 @@ export function buildShareProvenanceInput(
     evictedCommits: prov.evictedCommits,
   };
 }
+
+export function queryProvenanceOrEmpty(
+  index: ProvenanceIndex | undefined,
+  query: ProvenanceQuery = {},
+): ProvenanceQueryResult {
+  return (
+    index?.query(query) ?? {
+      status: 'unattributed',
+      executions: [],
+      commits: [],
+      evictedExecutions: 0,
+      evictedCommits: 0,
+    }
+  );
+}

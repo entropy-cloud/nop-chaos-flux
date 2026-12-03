@@ -29,7 +29,7 @@ describe('discoverBrowserExecutable', () => {
   });
 
   it('returns the explicit path when it exists', () => {
-    expect(discoverBrowserExecutable('/bin/sh')).toBe('/bin/sh');
+    expect(discoverBrowserExecutable(process.execPath)).toBe(process.execPath);
   });
 });
 

@@ -57,6 +57,7 @@ describe('ScopeRef.merge', () => {
       sourceScopeId: 'test-scope',
       kind: 'merge',
       revision: 1,
+      origin: 'native-edit',
     });
     expect(scope.readOwn()).toEqual({ a: 1, b: 99 });
   });
@@ -74,6 +75,7 @@ describe('ScopeRef.merge', () => {
       sourceScopeId: 'test-scope',
       kind: 'merge',
       revision: 1,
+      origin: 'native-edit',
     });
     expect(scope.readOwn()).toEqual({ a: 1, b: 2 });
   });
@@ -141,6 +143,7 @@ describe('ScopeRef.merge', () => {
       sourceScopeId: 'test-scope',
       kind: 'update',
       revision: 1,
+      origin: 'native-edit',
     });
     expect(scope.get('user.name')).toBe('Bob');
   });
@@ -158,6 +161,7 @@ describe('ScopeRef.merge', () => {
       sourceScopeId: 'test-scope',
       kind: 'update',
       revision: 1,
+      origin: 'native-edit',
     });
     expect(child.get('user.name')).toBe('Bob');
   });

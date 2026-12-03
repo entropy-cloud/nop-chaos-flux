@@ -337,3 +337,33 @@ export function loadPersistedSearchHistory(id: string): string[] {
 export function persistSearchHistory(id: string, history: readonly string[]) {
   writePersisted(id, 'search-history', () => JSON.stringify(history.slice(0, 8)));
 }
+
+export function waitForDebuggerEvent<TEvent, TOptions extends { timeoutMs?: number; sinceTimestamp?: number }>(
+  subscribe: (listener: () => void) => () => void,
+  getLatestEvent: (options?: TOptions) => TEvent | undefined,
+  waitOptions?: TOptions,
+): Promise<TEvent> {
+  const timeoutMs = waitOptions?.timeoutMs ?? 5000;
+  const immediate = getLatestEvent(waitOptions);
+  if (immediate) {
+    return Promise.resolve(immediate);
+  }
+  return new Promise<TEvent>((resolve, reject) => {
+    const startedAt = Date.now();
+    const unsubscribe = subscribe(() => {
+      const next = getLatestEvent({
+        ...waitOptions,
+        sinceTimestamp: waitOptions?.sinceTimestamp ?? startedAt,
+      } as TOptions);
+      if (next) {
+        clearTimeout(timer);
+        unsubscribe();
+        resolve(next);
+      }
+    });
+    const timer = setTimeout(() => {
+      unsubscribe();
+      reject(new Error(`Timed out waiting for debugger event after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+}

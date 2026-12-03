@@ -34,6 +34,9 @@ export const workspacePackageAliases: Record<string, string> = {
   '@nop-chaos/nop-debugger': fileURLToPath(
     new URL('./packages/nop-debugger/src/index.tsx', import.meta.url),
   ),
+  '@nop-chaos/nop-debugger/share-evidence': fileURLToPath(
+    new URL('./packages/nop-debugger/src/share-evidence.ts', import.meta.url),
+  ),
   '@nop-chaos/nop-debugger-ai/panel': fileURLToPath(
     new URL('./packages/nop-debugger-ai/src/panel/index.ts', import.meta.url),
   ),

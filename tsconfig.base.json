@@ -27,6 +27,7 @@
       "@nop-chaos/flux-i18n/locales/zh-CN": ["./packages/flux-i18n/src/locales/zh-CN.ts"],
       "@nop-chaos/flux-i18n/locales/en-US": ["./packages/flux-i18n/src/locales/en-US.ts"],
       "@nop-chaos/nop-debugger": ["./packages/nop-debugger/src/index.tsx"],
+      "@nop-chaos/nop-debugger/share-evidence": ["./packages/nop-debugger/src/share-evidence.ts"],
       "@nop-chaos/flux-runtime": ["./packages/flux-runtime/src/index.ts"],
       "@nop-chaos/flux-react/default-spacing.css": [
         "./packages/flux-react/src/default-spacing.css"

@@ -314,8 +314,7 @@ describe('code-editor onEditorMount event (E2h)', () => {
       expect(flag).toBeTruthy();
       expect(flag?.textContent).toContain('true');
     });
-    // 30s budget: the lazy editor import chain (six dynamic imports above) exceeds
-    // the 5s default under full-suite load (2026-11-26 + 2026-11-28 delivery rounds,
-    // solo 121/121 green each time); assertion strength unchanged.
-  }, 30_000);
+    // 60s budget: the lazy editor import chain (six dynamic imports above) exceeds
+    // the 5s/30s budgets under full-suite load on Windows; assertion strength unchanged.
+  }, 60_000);
 });

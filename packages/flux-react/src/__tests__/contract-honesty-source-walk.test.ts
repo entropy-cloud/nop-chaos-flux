@@ -21,7 +21,7 @@ describe('contract-honesty source walk', () => {
     writeFileSync(join(root, 'node_modules', 'dep', 'index.ts'), 'export const onFake = 1;');
     mkdirSync(join(root, 'dist'), { recursive: true });
     writeFileSync(join(root, 'dist', 'button.d.ts'), 'export declare const onFake: number;');
-    symlinkSync(root, join(root, 'renderers', 'loop'), 'dir');
+    symlinkSync(root, join(root, 'renderers', 'loop'), 'junction');
 
     const paths = readContractHonestySourceFiles(root).map((file) => file.path);
 

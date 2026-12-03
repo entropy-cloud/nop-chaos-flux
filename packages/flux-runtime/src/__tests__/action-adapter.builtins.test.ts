@@ -397,7 +397,7 @@ describe('built-in scope-write and submit semantics', () => {
       createCtx({ form, scope }),
     );
 
-    expect(scopeUpdate).toHaveBeenCalledWith('name', 'Alice');
+    expect(scopeUpdate).toHaveBeenCalledWith('name', 'Alice', { origin: 'action' });
     expect(form.setValue).not.toHaveBeenCalled();
   });
 
@@ -425,7 +425,7 @@ describe('built-in scope-write and submit semantics', () => {
     );
 
     expect(result).toMatchObject({ ok: true, data: 'Alice' });
-    expect(scopeUpdate).toHaveBeenCalledWith('', 'Alice');
+    expect(scopeUpdate).toHaveBeenCalledWith('', 'Alice', { origin: 'action' });
   });
 
   it('setValue uses scope without formId even when form exists', async () => {
@@ -452,7 +452,7 @@ describe('built-in scope-write and submit semantics', () => {
       createCtx({ form, scope }),
     );
 
-    expect(scopeUpdate).toHaveBeenCalledWith('name', 'Alice');
+    expect(scopeUpdate).toHaveBeenCalledWith('name', 'Alice', { origin: 'action' });
     expect(form.setValue).not.toHaveBeenCalled();
   });
 
@@ -479,7 +479,7 @@ describe('built-in scope-write and submit semantics', () => {
       createCtx({ form: undefined, scope }),
     );
 
-    expect(scopeUpdate).toHaveBeenCalledWith('name', 'Alice');
+    expect(scopeUpdate).toHaveBeenCalledWith('name', 'Alice', { origin: 'action' });
   });
 
   it('setValues uses current form runtime when one exists', async () => {
@@ -507,7 +507,7 @@ describe('built-in scope-write and submit semantics', () => {
     );
 
     expect(result).toMatchObject({ ok: true, data: { name: 'Alice' } });
-    expect(form.setValues).toHaveBeenCalledWith({ name: 'Alice' });
+    expect(form.setValues).toHaveBeenCalledWith({ name: 'Alice' }, { origin: 'action' });
     expect(scopeUpdate).not.toHaveBeenCalled();
   });
 
@@ -542,10 +542,13 @@ describe('built-in scope-write and submit semantics', () => {
         'profile.lastName': 'Smith',
       },
     });
-    expect(form.setValues).toHaveBeenCalledWith({
-      'profile.firstName': 'Alice',
-      'profile.lastName': 'Smith',
-    });
+    expect(form.setValues).toHaveBeenCalledWith(
+      {
+        'profile.firstName': 'Alice',
+        'profile.lastName': 'Smith',
+      },
+      { origin: 'action' },
+    );
     expect(form.setValue).not.toHaveBeenCalled();
   });
 
@@ -578,7 +581,10 @@ describe('built-in scope-write and submit semantics', () => {
       ok: true,
       data: { firstName: 'Alice', lastName: 'Smith' },
     });
-    expect(form.setValues).toHaveBeenCalledWith({ firstName: 'Alice', lastName: 'Smith' });
+    expect(form.setValues).toHaveBeenCalledWith(
+      { firstName: 'Alice', lastName: 'Smith' },
+      { origin: 'action' },
+    );
     expect(form.setValue).not.toHaveBeenCalled();
   });
 

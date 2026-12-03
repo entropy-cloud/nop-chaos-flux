@@ -38,10 +38,10 @@ function kernelFakeBrowser(options: KernelFakeOptions): BrowserHandle {
         if (expression.includes('installFt')) return { attached: true } as T;
         if (expression.includes('__FLUX_TEST_GATEWAY_PORT__')) return true as T;
         if (expression.includes('startRecording')) return (options.recorder ? true : false) as T;
-        if (expression.includes('collectDiagnosticBundle')) {
+        if (expression.includes('stopRecording') && expression.includes('eventAnchors')) {
           if (!options.recorder) return { replay: null } as T;
           return {
-            replay: { steps: 3, divergences: [], bundle: { keyframes: 0, cdpFrames: 0, degraded: 0 } },
+            replay: { steps: 0, divergences: [], anchors: 2 },
             ...(options.session !== undefined ? { session: options.session } : {}),
           } as T;
         }

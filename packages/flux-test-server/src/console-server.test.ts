@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createServer, type Server } from 'node:http';
 import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 import { startConsoleServer } from './console-server.js';
 import { CONSOLE_PEER_ID, TestGateway } from './gateway.js';
@@ -24,7 +25,7 @@ afterEach(async () => {
 describe('Console v1 server', () => {
   it('serves the console HTML shell and the spec list', async () => {
     const handle = await register(await startConsoleServer({
-      specsDir: new URL('../../../tests/e2e/flux', import.meta.url).pathname,
+      specsDir: fileURLToPath(new URL('../../../tests/e2e/flux', import.meta.url)),
       baseUrl: 'http://127.0.0.1:59998',
       timeoutMs: 5_000,
       runOverride: async () => ({}),
