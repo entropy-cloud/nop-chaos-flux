@@ -11,7 +11,10 @@ import { MockCdpServer, pageHandlers } from './mock-cdp.js';
 const servers: MockCdpServer[] = [];
 const clients: Array<{ close(): void }> = [];
 async function startPageServer(opts: { stuckNavigations?: boolean } = {}) {
-  const server = new MockCdpServer({ handler: pageHandlers(), stuckNavigations: opts.stuckNavigations });
+  const server = new MockCdpServer({
+    handler: pageHandlers(),
+    stuckNavigations: opts.stuckNavigations,
+  });
   const info = await server.listen();
   servers.push(server);
   return { server, ...info };
@@ -41,7 +44,10 @@ describe('createBrowserHandle (mock CDP)', () => {
   async function makeHandle(opts: { stuckNavigations?: boolean } = {}) {
     const { wsEndpoint } = await startPageServer(opts);
     const client = await CdpClient.connect(wsEndpoint);
-    return { server: servers[servers.length - 1]!, handle: createBrowserHandle(client, wsEndpoint, undefined, { pageLoadTimeoutMs: 300 }) };
+    return {
+      server: servers[servers.length - 1]!,
+      handle: createBrowserHandle(client, wsEndpoint, undefined, { pageLoadTimeoutMs: 300 }),
+    };
   }
 
   it('creates a page, navigates, and evaluates', async () => {
@@ -65,7 +71,9 @@ describe('createBrowserHandle (mock CDP)', () => {
   it('rejects navigate with page-load-timeout when load never fires', async () => {
     const { handle } = await makeHandle({ stuckNavigations: true });
     const page = await handle.newPage('about:blank');
-    await expect(page.navigate('http://example.test/stuck')).rejects.toMatchObject({ code: 'page-load-timeout' });
+    await expect(page.navigate('http://example.test/stuck')).rejects.toMatchObject({
+      code: 'page-load-timeout',
+    });
     await handle.close();
   }, 5_000);
 
@@ -91,7 +99,6 @@ describe('createBrowserHandle (mock CDP)', () => {
   }, 5_000);
 });
 
-
 describe('fresh-context storage isolation', () => {
   it('registers the storage-clearing new-document script before navigation', async () => {
     const methods: string[] = [];
@@ -99,13 +106,75 @@ describe('fresh-context storage isolation', () => {
     const info = await server.listen();
     servers.push(server);
     const client = await CdpClient.connect(info.wsEndpoint);
-    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, { pageLoadTimeoutMs: 300 });
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
     const page = await handle.newPage('http://127.0.0.1:59998/');
     const initIndex = methods.indexOf('Page.addScriptToEvaluateOnNewDocument');
     const navIndex = methods.indexOf('Page.navigate');
     expect(initIndex).toBeGreaterThanOrEqual(0);
     expect(navIndex).toBeGreaterThan(initIndex);
     await page.close();
+  });
+
+  it('Proof ⑧: isolatedContext=true creates and disposes a per-spec BrowserContext and skips storage-clear init script', async () => {
+    const methods: string[] = [];
+    const server = new MockCdpServer({
+      handler: (_socket, msg) => {
+        methods.push(msg.method);
+        if (msg.method === 'Target.createBrowserContext') return { browserContextId: 'ctx-iso-1' };
+        if (msg.method === 'Target.createTarget') return { targetId: 'target-iso-1' };
+        if (msg.method === 'Target.attachToTarget') return { sessionId: 'session-iso-1' };
+        return {};
+      },
+    });
+    const info = await server.listen();
+    servers.push(server);
+    const client = await CdpClient.connect(info.wsEndpoint);
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
+
+    const page = await handle.newPage('http://127.0.0.1:59998/', { isolatedContext: true });
+    expect(page.browserContextId).toBe('ctx-iso-1');
+    expect(methods).toContain('Target.createBrowserContext');
+    const initScripts = server.requests
+      .filter((r) => r.method === 'Page.addScriptToEvaluateOnNewDocument')
+      .map((r) => String(r.params.source ?? ''));
+    expect(initScripts.some((s) => s.includes('localStorage.clear'))).toBe(false);
+    expect(initScripts.some((s) => s.includes('__FLUX_CLIPBOARD_STATE__'))).toBe(true);
+    const createTargetReq = server.requests.find((r) => r.method === 'Target.createTarget');
+    expect(createTargetReq?.params).toMatchObject({
+      url: 'about:blank',
+      browserContextId: 'ctx-iso-1',
+      newWindow: true,
+    });
+    const focusReq = server.requests.find((r) => r.method === 'Emulation.setFocusEmulationEnabled');
+    expect(focusReq?.params).toEqual({ enabled: true });
+
+    await page.close();
+    const disposeReq = server.requests.find((r) => r.method === 'Target.disposeBrowserContext');
+    expect(disposeReq?.params).toEqual({ browserContextId: 'ctx-iso-1' });
+    await handle.close();
+  });
+
+  it('Proof ⑧: isolatedContext=false (--no-multi-instance) skips BrowserContext creation and keeps storage-clear script', async () => {
+    const methods: string[] = [];
+    const server = new MockCdpServer({ handler: pageHandlers(() => {}, methods) });
+    const info = await server.listen();
+    servers.push(server);
+    const client = await CdpClient.connect(info.wsEndpoint);
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
+
+    const page = await handle.newPage('http://127.0.0.1:59998/', { isolatedContext: false });
+    expect(page.browserContextId).toBeUndefined();
+    expect(methods).not.toContain('Target.createBrowserContext');
+    expect(methods).toContain('Page.addScriptToEvaluateOnNewDocument');
+    await page.close();
+    expect(methods).not.toContain('Target.disposeBrowserContext');
+    await handle.close();
   });
 });
 
@@ -119,7 +188,11 @@ describe('keyPress CDP dispatch semantics', () => {
     const server = new MockCdpServer({
       handler: (_socket, msg) => {
         if (msg.method === 'Input.dispatchKeyEvent') {
-          keyEvents.push({ type: String(msg.params.type), text: msg.params.text as string | undefined, key: String(msg.params.key) });
+          keyEvents.push({
+            type: String(msg.params.type),
+            text: msg.params.text as string | undefined,
+            key: String(msg.params.key),
+          });
         }
         return {};
       },
@@ -127,7 +200,9 @@ describe('keyPress CDP dispatch semantics', () => {
     const info = await server.listen();
     servers.push(server);
     const client = await CdpClient.connect(info.wsEndpoint);
-    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, { pageLoadTimeoutMs: 300 });
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
     const page = await handle.newPage('about:blank');
 
     await page.keyPress('a');

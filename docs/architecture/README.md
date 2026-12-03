@@ -87,6 +87,8 @@ They should:
 - scheduling components: `docs/components/roadmap-scheduling.md`, `docs/components/calendar/design.md`, `docs/components/kanban/design.md`, `docs/components/gantt/design.md`
 - UI and styling: `styling-system.md`, `variant-vocabulary.md`, `renderer-markers-and-selectors.md`, `theme-compatibility.md`, `surface-owner.md`, `field-frame.md`
 - validation/performance/security/tooling specialties: `dependency-tracking.md`, `table-row-identity-and-scope-performance.md`, `schema-file-validator.md`, `node-level-compile-time-transforms.md`, `debugger-runtime.md`, `performance-diagnostics-and-e2e-design.md`, `playground-experience.md`, `security-design-requirements.md`, `performance-design-requirements.md`
+- test-runner v2 execution model: `flux-test-runner-v2.md` — flux-test-server 并发执行模型、双模契约（in-page 缺省 / cross-page 可选）、worker 池调度、参数面与优化手段清单（D1–D4 设计批次 owner doc）
+- test-runner v2 daemon/profile lifecycle: `flux-test-runner-v2-daemon.md` — 跨 CLI 常驻执行型 daemon 与 Boot 复用协议、Profile 临时目录生命周期与防泄漏不变量（`flux-test-runner-v2.md` §7–§8 的 companion owner doc，D4）
 
 Some focused docs are stable long-term architecture. Others are candidates for later move or tightening. Use `docs/references/architecture-doc-status-matrix.md` for the current role and placement decision.
 

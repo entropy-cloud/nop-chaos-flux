@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-03T11:29:33.062Z",
+  "commit": "63b10e21daead95a9bf8d0f0f24188876b05431a",
+  "tolerance": 0.05,
+  "env": {
+    "machine": "Apple M4 Max (16 cores)",
+    "os": "darwin 27.0.0 arm64",
+    "chrome": "Google Chrome 158.0.8127.38",
+    "concurrency": { "flux": 1, "playwright": 2, "cypress": 1 },
+    "loadGateOverride": true,
+    "notes": [
+      "mirrorScenarios (all three engines) come from the B1.2 same-window three-way ABBA run: _tmp/flux-cli-perf/2026-12-03-b1-2/mirrors/{results,env}.json (--engine all, warmup 1 + 3 rounds, infraFailures=0).",
+      "fullSuite.playwright203WallMs / flux249WallMs / fluxMatchedWallMs come from B1.1: _tmp/flux-cli-perf/2026-12-03-b1-1/full-suite/summary.json (PW 203 = sum of 3 sequential shards).",
+      "fullSuite.cypressBatch3WallMs / fluxBatch3WallMs come from B1.2 batch: _tmp/flux-cli-perf/2026-12-03-b1-2/batch/summary.json (medians of warmup-excluded 3-round ABBA).",
+      "Host load exceeded the 0.7/core gate throughout; --allow-loaded with loadGateOverride=true as disclosed in docs/testing/2026-12-03-b1-{1,2}-*.md.",
+      "Playwright/Cypress metrics are read-only reference baselines; only the 9 Flux-controlled ratchetBounds keys participate in regression gating."
+    ]
+  },
+  "mirrorScenarios": {
+    "crud-demo": {
+      "flux": {
+        "wallMs": { "median": 2999.52, "p95": 3015.936 },
+        "durationMs": { "median": 1646, "p95": 1704.5 }
+      },
+      "playwright": {
+        "wallMs": { "median": 10294.51, "p95": 10306.777 },
+        "durationMs": { "median": 18195, "p95": 18436.2 }
+      },
+      "cypress": {
+        "wallMs": { "median": 16098.57, "p95": 20572.254 },
+        "durationMs": { "median": 13884, "p95": 18222.9 }
+      },
+      "speedup": {
+        "wallMedian": 3.4321,
+        "wallP95": 3.4174,
+        "durationMedian": 11.0541,
+        "durationP95": 10.8162
+      },
+      "speedupCypress": {
+        "wallMedian": 5.367,
+        "wallP95": 6.8212,
+        "durationMedian": 8.435,
+        "durationP95": 10.6911
+      }
+    },
+    "kanban-demo": {
+      "flux": {
+        "wallMs": { "median": 5301.04, "p95": 6074.527 },
+        "durationMs": { "median": 3607, "p95": 3872.5 }
+      },
+      "playwright": {
+        "wallMs": { "median": 17789.61, "p95": 23324.25 },
+        "durationMs": { "median": 28852, "p95": 35961.1 }
+      },
+      "cypress": {
+        "wallMs": { "median": 25521.1, "p95": 28632.049 },
+        "durationMs": { "median": 22613, "p95": 25423.7 }
+      },
+      "speedup": {
+        "wallMedian": 3.3559,
+        "wallP95": 3.8397,
+        "durationMedian": 7.9989,
+        "durationP95": 9.2863
+      },
+      "speedupCypress": {
+        "wallMedian": 4.8144,
+        "wallP95": 4.7135,
+        "durationMedian": 6.2692,
+        "durationP95": 6.5652
+      }
+    },
+    "input-suggest": {
+      "flux": {
+        "wallMs": { "median": 3539.37, "p95": 3660.285 },
+        "durationMs": { "median": 2078, "p95": 2352.5 }
+      },
+      "playwright": {
+        "wallMs": { "median": 8053.19, "p95": 8583.218 },
+        "durationMs": { "median": 10779, "p95": 11215.5 }
+      },
+      "cypress": {
+        "wallMs": { "median": 11284.35, "p95": 11578.623 },
+        "durationMs": { "median": 9054, "p95": 9113.4 }
+      },
+      "speedup": {
+        "wallMedian": 2.2753,
+        "wallP95": 2.345,
+        "durationMedian": 5.1872,
+        "durationP95": 4.7675
+      },
+      "speedupCypress": {
+        "wallMedian": 3.1882,
+        "wallP95": 3.1633,
+        "durationMedian": 4.3571,
+        "durationP95": 3.8739
+      }
+    }
+  },
+  "fullSuite": {
+    "playwright203WallMs": 3622383.04,
+    "flux249WallMs": 646057.71,
+    "fluxMatchedWallMs": 612915.67,
+    "cypressBatch3WallMs": 43727.09645799999,
+    "fluxBatch3WallMs": 5910.4932499999995,
+    "playwright203OverFlux249": 5.6069,
+    "playwright203OverFluxMatched": 5.9101,
+    "cypressBatch3OverFluxBatch3": 7.398214431257492
+  },
+  "ratchetBounds": {
+    "mirror.crud-demo.flux.wallMedianMs": {
+      "baselineMs": 2999.52,
+      "previousMs": null,
+      "maxAllowedMs": 3149.5
+    },
+    "mirror.crud-demo.flux.durMedianMs": {
+      "baselineMs": 1646,
+      "previousMs": null,
+      "maxAllowedMs": 1728.3
+    },
+    "mirror.kanban-demo.flux.wallMedianMs": {
+      "baselineMs": 5301.04,
+      "previousMs": null,
+      "maxAllowedMs": 5566.09
+    },
+    "mirror.kanban-demo.flux.durMedianMs": {
+      "baselineMs": 3607,
+      "previousMs": null,
+      "maxAllowedMs": 3787.35
+    },
+    "mirror.input-suggest.flux.wallMedianMs": {
+      "baselineMs": 3539.37,
+      "previousMs": null,
+      "maxAllowedMs": 3716.34
+    },
+    "mirror.input-suggest.flux.durMedianMs": {
+      "baselineMs": 2078,
+      "previousMs": null,
+      "maxAllowedMs": 2181.9
+    },
+    "fullSuite.flux249WallMs": {
+      "baselineMs": 646057.71,
+      "previousMs": null,
+      "maxAllowedMs": 678360.6
+    },
+    "fullSuite.fluxMatchedWallMs": {
+      "baselineMs": 612915.67,
+      "previousMs": null,
+      "maxAllowedMs": 643561.45
+    },
+    "fullSuite.fluxBatch3WallMs": {
+      "baselineMs": 5910.4932499999995,
+      "previousMs": null,
+      "maxAllowedMs": 6206.02
+    }
+  }
+}
