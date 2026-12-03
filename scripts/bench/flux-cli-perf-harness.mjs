@@ -7,7 +7,9 @@ import {
   executeBenchmarkPlan,
   formatHelpText,
   parseHarnessArgs,
+  resolveFinalExitCode,
 } from './lib/harness-core.mjs';
+import { mergeBaselineUpdate } from '../check-flux-cli-perf-baseline.mjs';
 import {
   collectEnvMetaBase,
   runCypressEngine,
@@ -157,8 +159,40 @@ async function main() {
       },
     });
 
-    writeFileSync(path.join(options.outDir, 'env.json'), `${JSON.stringify(outcome.env, null, 2)}\n`, 'utf8');
-    writeFileSync(path.join(options.outDir, 'results.json'), `${JSON.stringify(outcome.results, null, 2)}\n`, 'utf8');
+    writeFileSync(
+      path.join(options.outDir, 'env.json'),
+      `${JSON.stringify(outcome.env, null, 2)}\n`,
+      'utf8',
+    );
+    writeFileSync(
+      path.join(options.outDir, 'results.json'),
+      `${JSON.stringify(outcome.results, null, 2)}\n`,
+      'utf8',
+    );
+
+    if (options.writeBaseline) {
+      try {
+        const existing = JSON.parse(readFileSync(options.writeBaseline, 'utf8'));
+        const merged = mergeBaselineUpdate(existing, outcome.results, {
+          commit: outcome.env.newCommit,
+          measuredAt: outcome.results.finishedAt,
+          machine: outcome.env.machine,
+          os: outcome.env.os,
+          chrome: outcome.env.browsers?.flux?.version ?? null,
+          concurrency: outcome.env.concurrency ?? {},
+          loadGateOverride: outcome.env.loadGateOverride,
+        });
+        writeFileSync(options.writeBaseline, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+        console.log(
+          `[flux-cli-perf-harness] perf ratchet baseline merged -> ${options.writeBaseline}`,
+        );
+      } catch (err) {
+        console.error(
+          `[flux-cli-perf-harness] baseline merge rejected: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        finalExitCode = 4;
+      }
+    }
 
     printSummary(outcome.results, options.outDir);
 
@@ -167,7 +201,7 @@ async function main() {
         `[flux-cli-perf-harness] LOAD GATED: machine load exceeded ${options.loadThreshold}/core. Re-run when idle or pass --allow-loaded.`,
       );
     }
-    finalExitCode = outcome.exitCode;
+    finalExitCode = resolveFinalExitCode(finalExitCode === 4, outcome.exitCode);
   } finally {
     if (servers) {
       await servers.stopAll();
@@ -176,9 +210,14 @@ async function main() {
   process.exit(finalExitCode);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+) {
   main().catch((err) => {
-    console.error(`[flux-cli-perf-harness] fatal: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
+    console.error(
+      `[flux-cli-perf-harness] fatal: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`,
+    );
     process.exit(1);
   });
 }
