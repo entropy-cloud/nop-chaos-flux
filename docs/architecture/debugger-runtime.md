@@ -174,6 +174,8 @@ Recommended rules:
 - large exported payloads should prefer summarized/debug-safe shapes over raw deep runtime objects when equivalent diagnostics value can be preserved
 - diagnostic export/session APIs may materialize larger payloads on demand, but the hot event stream should stay lighter-weight
 
+Attaching an action scope while the debugger is enabled records one `state:snapshot` event when the scope provides `getDebugSnapshot()`. The event records the scope/parent identifiers and namespace metadata supplied by that API. It does not collect form values or run actions. An unattached scope or a scope without that API does not emit this event.
+
 ### Sampling And UI Work Rules
 
 The debugger UI is allowed to do richer grouping/search/trace work, but it should keep that work out of the event append hot path.
@@ -264,6 +266,14 @@ Stable automation-facing methods include:
 - `stopFormStoreDiagnosticsSession(query)`
 - `clearFormStoreDiagnosticsSession(query)`
 - `getFormStoreDiagnosticsSnapshot(query)`
+- `queryExecutionProvenance(query?)`
+
+Current execution-provenance baseline (2026-12-01):
+
+- `createNopDebugger({ enabled: false })` does not subscribe to runtime store write observers, does not attach `plugin.onActionExecution`, and does not allocate provenance indices or snapshot collectors.
+- When enabled, `setRuntime` binds `createForestSnapshotCollector({ runtimeId: runtime.runtimeId })` and runtime-filtered store-write observers so same-microtask writes from other runtimes never leak into snapshots or provenance records.
+- `queryExecutionProvenance(query?)` returns bounded execution/commit facts reusing `kernelEventId` and explicitly distinguishes `attributed`, `unattributed`, `evicted`, and `unresolvable-source`.
+- External sharing of provenance uses the closed `execution-provenance/v1` extension inside `ShareEvidence`, validated by `readShareEvidence()` and opaque UUID source refs resolved only via authorized exact-revision `resolveShareSource()`.
 
 Current store-diagnostics routing baseline:
 
@@ -304,6 +314,9 @@ Contract rules:
 - explanation payloads must stay bounded; evidence, dependency paths, related events, and async owners are capped rather than returned as unbounded runtime objects
 - explanations may use current inspect snapshots, recent events, and async owner snapshots as evidence, but they must not expose raw runtime-private objects as the public contract
 - explanations must include `limitations` whenever the debugger can only give a conservative snapshot-based answer rather than a full causal proof
+
+The first dependency-impact query seeds read edges from the mounted nodes' compiled `staticAnalysis.dependencies`, when present. This is once per controller and adds to the observed runtime edges; it does not reparse expressions or prove a write caused an effect. Empty or missing compiled dependencies contribute no edges, and the graph's existing edge limit and degradation rules still apply.
+
 - explanation values must obey the same redaction boundary as session export data
 
 AI/E2E should use explanation methods as the preferred entry point for “why” questions and fall back to lower-level inspect/trace methods only when explanation limitations make that necessary.

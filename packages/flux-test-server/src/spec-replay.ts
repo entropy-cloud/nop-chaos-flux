@@ -110,39 +110,31 @@ export function stopSpecRecordingExpression(): string {
   return `(async function () { const api = window.__NOP_DEBUGGER_API__; if (api && typeof api.stopRecording === 'function') { try { await api.stopRecording(); } catch (err) { return { stopped: false, error: String(err && err.message || err) }; } } return { stopped: true }; })()`;
 }
 
-/** In-page stop → collectDiagnosticBundle → replaySession; counts + the full DevSession (WT3 trace channel). */
+/** Local trace handoff: stop the recorder without replay or diagnostic upload. */
 export function replayCaptureExpression(): string {
   return `(async function () {
   const api = window.__NOP_DEBUGGER_API__;
   if (!api || typeof api.stopRecording !== 'function') return { replay: null };
   try {
     const session = await api.stopRecording();
-    let bundle;
-    if (typeof api.collectDiagnosticBundle === 'function') {
-      try {
-        const diag = await api.collectDiagnosticBundle(session);
-        bundle = {
-          keyframes: Array.isArray(diag && diag.keyframes) ? diag.keyframes.length : 0,
-          cdpFrames: Array.isArray(diag && diag.cdpFrames) ? diag.cdpFrames.length : 0,
-          degraded: Array.isArray(diag && diag.degraded) ? diag.degraded.length : 0,
-        };
-      } catch (err) {
-        return { replay: null, error: 'collectDiagnosticBundle failed: ' + String(err && err.message || err) };
-      }
-    }
-    let steps = 0;
-    let divergences = [];
     const anchors = Array.isArray(session.eventAnchors) ? session.eventAnchors.length : 0;
-    if (typeof api.replaySession === 'function') {
-      const result = await api.replaySession(session);
-      steps = Number(result && result.steps) || 0;
-      divergences = Array.isArray(result && result.divergences) ? result.divergences : [];
-    }
-    return { replay: { steps, divergences, bundle, anchors }, session };
+    return { replay: { steps: 0, divergences: [], anchors }, session };
   } catch (err) {
-    return { replay: null, error: 'replay capture failed: ' + String(err && err.message || err) };
+    return { replay: null, error: 'local trace capture failed: ' + String(err && err.message || err) };
   }
 })()`;
+}
+
+export async function collectSpecShare(page: PageHandle): Promise<string | undefined> {
+  try {
+    const text: unknown = await page.evaluate(`(function () {
+      const api = window.__NOP_DEBUGGER_API__;
+      return typeof api?.exportShareEvidence === 'function' ? JSON.stringify(api.exportShareEvidence()) : null;
+    })()`, 2_000);
+    return typeof text === 'string' ? text : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 interface RawReplayPayload {

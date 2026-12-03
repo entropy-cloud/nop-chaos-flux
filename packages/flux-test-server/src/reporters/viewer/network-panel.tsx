@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { Badge, ScrollArea } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
 import { ChevronRightIcon } from './icons.js';
-import { netStatusTier } from './spec-panels.js';
+import { netStatusTier } from './net-status.js';
 import type { ViewerNetworkEntry, ViewerSpec } from './types.js';
 
 // WT11 extraction (pre-registered split — spec-panels crossed the 700-line hard
 // door after the network-forensics faces landed): the network lane panel + the
-// WT11 body/headers detail live here. `netStatusTier` stays owned by
-// spec-panels (single clone owner of the status-tier language).
+// WT11 body/headers detail live here. `netStatusTier` is owned by the leaf
+// `net-status.ts` module (single clone owner of the status-tier language).
 
 /** WT11 network forensics detail: mime + post body (truncation disclosed) +
  * request/response headers grouped; masked sensitive headers keep their NAME and

@@ -13,10 +13,23 @@ export interface StabilitySnapshot {
 }
 
 export interface StoreWriteObserverEvent {
+  runtimeId?: string;
+  commitId?: string;
   scopeId?: string;
   revision: number;
   snapshot: Record<string, any>;
-  change: { paths: readonly string[]; sourceScopeId?: string; kind?: string; revision?: number };
+  change: {
+    paths: readonly string[];
+    sourceScopeId?: string;
+    kind?: string;
+    revision?: number;
+    commitId?: string;
+    runtimeId?: string;
+    origin?: import('./provenance.js').CommitWriteOrigin;
+    execution?: import('./provenance.js').ExecutionAttemptRef;
+    pathAttributions?: Readonly<Record<string, import('./provenance.js').PathAttributionEntry>>;
+    lateWrite?: boolean;
+  };
 }
 
 export interface StoreWriteObserver {

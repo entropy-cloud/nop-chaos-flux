@@ -39,7 +39,10 @@ type ActionContextRuntime = {
 
 type ActionContextForm = {
   id: string;
-  setValues(values: Record<string, unknown>): void;
+  setValues(
+    values: Record<string, unknown>,
+    meta?: import('./provenance.js').ScopeWriteMeta,
+  ): void;
   submit(options?: { interactionId?: string; signal?: AbortSignal }): Promise<ActionResult>;
 };
 
@@ -333,6 +336,7 @@ export interface ActionContext {
   nodeInstance?: ActionContextNodeInstance;
   getInstanceKey?: () => string | undefined;
   interactionId?: string;
+  execution?: import('./provenance.js').ExecutionAttemptRef;
   signal?: AbortSignal;
   actionScope?: ActionScope;
   componentRegistry?: ComponentHandleRegistryCore;
@@ -483,6 +487,7 @@ export interface CompiledActionNode {
   parallel?: CompiledActionNode[];
   source: ActionSchema;
   sourcePath?: string;
+  sourceOrigin?: import('./provenance.js').ActionSourceOrigin;
 }
 
 /**

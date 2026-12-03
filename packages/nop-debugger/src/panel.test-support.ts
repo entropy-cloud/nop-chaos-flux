@@ -182,6 +182,9 @@ export function createController(snapshot: NopDebuggerSnapshot): NopDebuggerCont
 
   return {
     id: 'panel-test',
+    exportShareEvidence: vi.fn(),
+    queryExecutionProvenance: vi.fn(),
+    registerReplayTarget: vi.fn(),
     enabled: true,
     plugin: { name: 'test-plugin' },
     sessionId: 'session-test',

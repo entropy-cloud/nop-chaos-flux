@@ -1,5 +1,21 @@
-import type { StoreWriteObserver, StoreWriteObserverEvent } from '@nop-chaos/flux-core';
+import type {
+  CommitWriteOrigin,
+  ExecutionAttemptRef,
+  PathAttributionEntry,
+  StoreWriteObserver,
+  StoreWriteObserverEvent,
+} from '@nop-chaos/flux-core';
 import { getPathValue } from './path-walk.js';
+
+export interface ForestSnapshotCommitRecord {
+  commitId?: string;
+  runtimeId?: string;
+  scopeId: string;
+  paths: readonly string[];
+  origin: CommitWriteOrigin;
+  execution?: ExecutionAttemptRef;
+  lateWrite?: boolean;
+}
 
 export interface ForestSnapshot {
   epoch: number;
@@ -7,6 +23,8 @@ export interface ForestSnapshot {
   revisions: Record<string, number>;
   scopes: Record<string, Record<string, any>>;
   changedScopeIds: string[];
+  commits?: ForestSnapshotCommitRecord[];
+  pathAttributions?: Record<string, Record<string, PathAttributionEntry>>;
 }
 
 export interface ForestSnapshotCollector {
@@ -20,6 +38,7 @@ export interface ForestSnapshotCollector {
 }
 
 export function createForestSnapshotCollector(input: {
+  runtimeId?: string;
   maxSnapshots?: number;
   pruneScopeIds?: () => string[];
 } = {}): ForestSnapshotCollector {
@@ -34,6 +53,13 @@ export function createForestSnapshotCollector(input: {
   const observer: StoreWriteObserver = {
     onWrite: (event) => {
       if (disposed) return;
+      if (
+        input.runtimeId !== undefined &&
+        event.runtimeId !== undefined &&
+        event.runtimeId !== input.runtimeId
+      ) {
+        return;
+      }
       pendingWrites.push(event);
       scheduleFlush();
     },
@@ -63,6 +89,8 @@ export function createForestSnapshotCollector(input: {
       }
     }
     const changedScopeIds: string[] = [];
+    const commits: ForestSnapshotCommitRecord[] = [];
+    const pathAttributions: Record<string, Record<string, PathAttributionEntry>> = {};
     for (const event of pendingWrites.splice(0, pendingWrites.length)) {
       const scopeId = event.scopeId ?? '__anonymous__';
       revisions[scopeId] = event.revision;
@@ -71,6 +99,31 @@ export function createForestSnapshotCollector(input: {
       if (!changedScopeIds.includes(scopeId)) {
         changedScopeIds.push(scopeId);
       }
+      commits.push({
+        commitId: event.commitId ?? event.change.commitId,
+        runtimeId: event.runtimeId ?? event.change.runtimeId,
+        scopeId,
+        paths: event.change.paths,
+        origin: event.change.origin ?? 'unknown',
+        ...(event.change.execution ? { execution: event.change.execution } : {}),
+        ...(event.change.lateWrite ? { lateWrite: true } : {}),
+      });
+      const scopeAttrs = (pathAttributions[scopeId] ??= {});
+      const entryAttr: PathAttributionEntry = event.change.execution ?? 'unattributed';
+      for (const path of event.change.paths) {
+        const existing = scopeAttrs[path];
+        if (existing === undefined) {
+          scopeAttrs[path] = entryAttr;
+        } else if (
+          existing === 'mixed' ||
+          typeof existing !== typeof entryAttr ||
+          (typeof existing === 'object' &&
+            typeof entryAttr === 'object' &&
+            (existing.executionId !== entryAttr.executionId || existing.attempt !== entryAttr.attempt))
+        ) {
+          scopeAttrs[path] = 'mixed';
+        }
+      }
     }
     const snapshot: ForestSnapshot = {
       epoch: ++nextEpoch,
@@ -78,6 +131,8 @@ export function createForestSnapshotCollector(input: {
       revisions,
       scopes,
       changedScopeIds,
+      commits,
+      pathAttributions,
     };
     latest = snapshot;
     ring.push(snapshot);

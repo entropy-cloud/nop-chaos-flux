@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./share-evidence": {
+      "types": "./dist/share-evidence.d.ts",
+      "default": "./dist/share-evidence.js"
     }
   },
   "dependencies": {
@@ -27,6 +31,7 @@
     "@nop-chaos/flux-renderers-basic": "workspace:*",
     "@nop-chaos/flux-renderers-data": "workspace:*",
     "@nop-chaos/flux-renderers-form": "workspace:*",
+    "@nop-chaos/flux-runtime": "workspace:*",
     "ajv": "^8.20.0",
     "lucide-react": "^1.17.0",
     "react": "^19.0.0"

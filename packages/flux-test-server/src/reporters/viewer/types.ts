@@ -180,6 +180,49 @@ export interface ViewerDomSnapshot {
  * WT3 light trace data inlined into the report (capped); frame images stay
  * referenced as relative `artifacts/` files (TR4 single-file philosophy).
  */
+export interface ViewerProvenanceSourceSite {
+  assetId?: string;
+  schemaRevision?: string;
+  missingRevisionReason?: 'unprovided' | 'import-unpinned';
+  authorPointer?: string;
+  compiledPath?: string;
+}
+
+export interface ViewerProvenanceExecution {
+  executionId: string;
+  parentExecutionId?: string;
+  attempt: number;
+  actionType: string;
+  scope: 'step' | 'composed';
+  status: 'queued' | 'running' | 'success' | 'failed' | 'skipped' | 'cancelled' | 'timed-out';
+  reason?: string;
+  kernelEventId?: number;
+  transportAttempts?: number;
+  lateResult?: boolean;
+  source?: ViewerProvenanceSourceSite;
+  definitionSite?: ViewerProvenanceSourceSite;
+}
+
+export interface ViewerProvenanceCommit {
+  commitId: string;
+  ownerKind: 'scope' | 'form';
+  ownerId: string;
+  origin: 'action' | 'native-edit' | 'resource' | 'host-sync' | 'unknown';
+  attribution: 'attributed' | 'unattributed' | 'mixed';
+  executionId?: string;
+  attempt?: number;
+  paths: readonly string[];
+  lateWrite?: boolean;
+}
+
+export interface ViewerExecutionProvenance {
+  status: 'attributed' | 'unattributed' | 'evicted' | 'unresolvable-source';
+  evictedExecutions: number;
+  evictedCommits: number;
+  executions: ViewerProvenanceExecution[];
+  commits: ViewerProvenanceCommit[];
+}
+
 export interface ViewerTrace {
   /** Session clock.origin (recording-start epoch ms) — frame↔anchor baseline. */
   origin: number;
@@ -197,6 +240,8 @@ export interface ViewerTrace {
   truncated?: boolean;
   /** Inline light-data caps exceeded at report build (honest degradation). */
   inlineTruncated?: boolean;
+  /** Execution provenance facts produced by runtime/debugger (never reconstructed from logs/DOM). */
+  provenance?: ViewerExecutionProvenance;
   /** Frame file decode cap (200) exceeded — remaining frames stay in video.json. */
   framesTruncated?: boolean;
   /** Screencast capture itself truncated (600 frames / 32MB). */

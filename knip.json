@@ -12,7 +12,11 @@
   ],
   "workspaces": {
     ".": {
-      "entry": ["scripts/bench/*.mjs"]
+      "entry": [
+        "scripts/bench/*.mjs",
+        "scripts/stage-flux-share-evidence.mjs",
+        "scripts/verify-flux-share-ci.mjs"
+      ]
     },
     "apps/playground": {
       "entry": ["package.json", "src/**/*.{ts,tsx}"],
@@ -33,6 +37,7 @@
         "package.json",
         "src/index.{ts,tsx}",
         "src/**/*.{test,spec}.{ts,tsx}",
+        "src/reporters/share.ts",
         "src/reporters/viewer/hydrate.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]

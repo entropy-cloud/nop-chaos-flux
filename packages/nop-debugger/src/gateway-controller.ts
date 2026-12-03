@@ -2,21 +2,19 @@ import type {
   CaptureUploadParams,
   CaptureUploadResult,
   CorrelateSpansQueryResult,
-  DevLogEntry,
-  DevLogStatus,
   FetcherMatcher,
   InterceptAuditQueryResult,
   InterceptFramePayload,
   VisualBaseline,
 } from './protocol/types.js';
 import { GatewayClient, WebSocketTransport, type GatewayTransport } from './gateway-client.js';
-import { createCaptureUploader, type CaptureUploader } from './capture-uploader.js';
+import { createCaptureUploader, type CaptureUploadStore } from './capture-uploader.js';
 import { createSessionCache } from './session-cache.js';
+import { projectShareEvidence, type ShareInputEvent } from './share-evidence.js';
+import { checkGatewayShareUpload, gatewayShareUpload } from './share-gateway.js';
 
 const MAX_FRAMES = 50;
 const MAX_DEGRADED = 20;
-const MIRROR_SET_TRIM = 2000;
-const MIRROR_BATCH_LIMIT = 50;
 
 export type NopDebuggerGatewayState = 'disconnected' | 'connecting' | 'connected';
 
@@ -72,11 +70,12 @@ export interface NopDebuggerGatewayApi {
   upload(capture: CaptureUploadParams): void;
   /** M7-WI2 diagnostic-bundle channel: tracks pending/uploaded/failed-local status for the panel. */
   uploadDiagnosticBundle(capture: CaptureUploadParams): void;
+  shareDiagnostics(): void;
   onUploaded(handler: (result: CaptureUploadResult, capture: CaptureUploadParams) => void): () => void;
 }
 
 /** Structural view of the debugger store event — keeps this module cycle-free with types.ts. */
-interface GatewayDebugEvent {
+interface GatewayDebugEvent extends ShareInputEvent {
   id: number;
   kind: string;
   summary: string;
@@ -95,52 +94,14 @@ interface GatewayStoreLike {
 
 interface WireGatewayArgs {
   store: GatewayStoreLike;
-  sessionId: string;
   gateway: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
   createTransport?: () => GatewayTransport;
-  createUploader?: () => CaptureUploader;
-}
-
-function devLogKindFor(event: GatewayDebugEvent): DevLogEntry['kind'] | null {
-  if (event.kind.startsWith('action')) return 'action';
-  if (event.kind.startsWith('api')) return 'api';
-  if (event.kind.startsWith('render')) return 'render';
-  if (event.kind.startsWith('compile')) return 'eval';
-  if (event.kind === 'state:snapshot') return 'state';
-  if (event.kind === 'assertion') return 'assertion';
-  if (event.kind === 'error') return 'error';
-  if (event.kind === 'notify') return 'lifecycle';
-  return null;
-}
-
-function devLogStatusFor(event: GatewayDebugEvent): DevLogStatus {
-  if (event.level === 'error' || event.level === 'warning') return 'failed';
-  return 'passed';
-}
-
-function toDevLogEntry(event: GatewayDebugEvent): DevLogEntry | null {
-  const kind = devLogKindFor(event);
-  if (!kind) return null;
-  const terminal = event.kind.endsWith(':end') || event.kind === 'api:abort';
-  return {
-    id: `evt-${event.id}`,
-    kind,
-    label: event.summary,
-    status: devLogStatusFor(event),
-    startedAt: event.timestamp,
-    endedAt: terminal ? event.timestamp : undefined,
-    refs: {
-      interactionId: event.interactionId,
-      nodeId: event.nodeId,
-    },
-  };
+  uploadStore?: CaptureUploadStore;
 }
 
 export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGatewayApi {
-  let mirrorFailures = 0;
   let connectFailures = 0;
   let lastError: string | null = null;
-  const mirroredIds = new Set<number>();
   const listeners = new Set<() => void>();
   const degraded: NopDebuggerGatewayDegradedEntry[] = [];
   const frames: InterceptFramePayload[] = [];
@@ -165,23 +126,22 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
   const client = new GatewayClient(
     args.createTransport ?? (() => new WebSocketTransport(args.gateway.url)),
     {
-      attachParams: { sessionId: args.sessionId, capabilities: ['capture', 'intercept', 'baseline'] },
+      attachParams: { capabilities: args.gateway.diagnosticUpload ? ['capture', 'intercept', 'baseline'] : ['intercept', 'baseline'] },
       onError,
       ...(args.gateway.rpcTimeoutMs !== undefined ? { rpcTimeoutMs: args.gateway.rpcTimeoutMs } : {}),
     },
   );
-  const uploader = args.createUploader
-    ? args.createUploader()
-    : createCaptureUploader({
-        upload: (params) => client.rpc('capture.upload', params),
-        store: createSessionCache(),
-        onError,
-      });
+  const prepare = (params: CaptureUploadParams) => args.gateway.diagnosticUpload ? checkGatewayShareUpload(params) : undefined;
+  const uploader = createCaptureUploader({
+    prepare,
+    upload: (params) => client.rpc('capture.upload', params),
+    store: args.uploadStore ?? createSessionCache(),
+    onError,
+  });
 
   client.subscribeState(() => {
     if (client.isConnected()) {
-      uploader.restore().catch((error) => onError('uploader.restore', error));
-      uploader.flush();
+      void uploader.restore().then(() => uploader.flush(), (error) => onError('uploader.restore', error));
     }
     publish();
   });
@@ -253,42 +213,17 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
     });
   });
 
-  function mirrorNewEvents(): void {
-    if (!client.isConnected()) return;
-    const events = args.store.getSnapshot().events;
-    const pending: DevLogEntry[] = [];
-    let capped = false;
-    for (let index = events.length - 1; index >= 0; index--) {
-      const event = events[index]!;
-      if (mirroredIds.has(event.id)) continue;
-      if (pending.length >= MIRROR_BATCH_LIMIT) {
-        capped = true;
-        break;
-      }
-      mirroredIds.add(event.id);
-      if (event.kind === 'intercept') continue;
-      const log = toDevLogEntry(event);
-      if (log) pending.unshift(log);
-    }
-    if (mirroredIds.size > MIRROR_SET_TRIM) {
-      const oldest = events[events.length - 1]?.id ?? 0;
-      for (const id of Array.from(mirroredIds)) {
-        if (id < oldest) mirroredIds.delete(id);
-      }
-    }
-    for (const log of pending) {
-      client.rpc('log.emit', { log }).catch(() => {
-        mirrorFailures += 1;
-        publish();
-      });
-    }
-    if (capped) queueMicrotask(mirrorNewEvents);
-  }
+  args.store.subscribe(publish);
 
-  args.store.subscribe(() => {
-    mirrorNewEvents();
+  function uploadDiagnosticBundle(capture: CaptureUploadParams): void {
+    const prepared = prepare(capture);
+    if (!prepared) return;
+    diagUpload = { status: 'pending' };
+    args.store.append({ kind: 'notify', group: 'notify', level: 'info', source: 'gateway:diagUpload', summary: 'diagUpload pending' });
+    diagUploadStoreEventId = args.store.getSnapshot().events[0]?.id;
+    uploader.enqueue(prepared);
     publish();
-  });
+  }
 
   async function connect(): Promise<void> {
     try {
@@ -314,7 +249,7 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
         pendingUploads: uploader.pendingCount(),
         uploadedCount: uploader.uploadedCount(),
         droppedCount: uploader.droppedCount(),
-        mirrorFailures,
+        mirrorFailures: 0,
         connectFailures,
         lastError,
       };
@@ -360,22 +295,16 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
     async spansQuery(interactionId) {
       return client.rpc('correlate.spansQuery', { interactionId });
     },
-    upload(capture) {
-      uploader.enqueue(capture);
-    },
-    uploadDiagnosticBundle(capture) {
-      diagUpload = { status: 'pending' };
-      args.store.append({
-        kind: 'notify',
-        group: 'notify',
-        level: 'info',
-        source: 'gateway:diagUpload',
-        summary: `diagUpload pending captureId=${capture.id}`,
-        detail: `kind=${capture.kind} mime=${capture.mime} bytes=${capture.bytes.length}`,
-      });
-      diagUploadStoreEventId = args.store.getSnapshot().events[0]?.id;
-      uploader.enqueue(capture);
-      publish();
+    upload() {},
+    uploadDiagnosticBundle,
+    shareDiagnostics() {
+      if (!args.gateway.diagnosticUpload || !client.isConnected()) return;
+      try {
+        uploadDiagnosticBundle(gatewayShareUpload(projectShareEvidence(args.store.getSnapshot().events, { destination: 'gateway' })));
+      } catch {
+        diagUpload = { status: 'failed-local' };
+        publish();
+      }
     },
     onUploaded(handler) {
       return uploader.onUploaded(handler);

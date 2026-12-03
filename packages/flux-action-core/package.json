@@ -21,5 +21,8 @@
     "test": "vitest run",
     "lint": "eslint src --ext .ts,.tsx --cache --cache-location node_modules/.cache/eslint"
   },
-  "description": "Core action types and execution infrastructure for the Flux runtime"
+  "description": "Core action types and execution infrastructure for the Flux runtime",
+  "devDependencies": {
+    "@nop-chaos/flux-formula": "workspace:*"
+  }
 }

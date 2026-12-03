@@ -63,10 +63,13 @@ async function main() {
 
     const jscpdArgs = [
       'jscpd',
-      path.join(rootDir, 'packages'),
-      '--config', path.join(rootDir, '.jscpd.json'),
+      // Relative paths only: execFile + shell re-joins these args without
+      // quoting, so an absolute Windows path (`C:\...`) loses its backslashes
+      // and jscpd silently writes nothing.
+      'packages',
+      '--config', '.jscpd.json',
       '--reporters', 'json',
-      '--output', reportDir,
+      '--output', 'report',
       '--threshold', '0',
       '--silent',
     ];

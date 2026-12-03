@@ -158,6 +158,7 @@ export interface TemplateNode<S extends BaseSchema = BaseSchema> {
   readonly schema: S;
   readonly templatePath: SchemaPath;
   readonly schemaUrl?: string;
+  readonly schemaRevision?: string;
   /**
    * Compile-invocation identity (M2 Phase 2, roadmap §2.6). Present on every
    * node produced through `SchemaCompiler.compile()`; absent only on
@@ -250,6 +251,8 @@ export type CompiledNode =
 export interface CompiledSchema {
   readonly node: CompiledNode | null;
   readonly arity: 'single' | 'many';
+  readonly schemaUrl?: string;
+  readonly schemaRevision?: string;
   /**
    * Snapshot this tree was compiled under (P1-MA1.1-001). Consumers release
    * the per-snapshot registry entry via `releaseSnapshotRegistry` when the

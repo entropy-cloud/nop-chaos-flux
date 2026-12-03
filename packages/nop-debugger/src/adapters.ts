@@ -32,7 +32,14 @@ function isAbortLikeError(error: unknown): boolean {
   return candidate.name === 'AbortError' || candidate.code === 'ABORT_ERR';
 }
 
-export function createDebuggerPlugin(store: NopDebuggerStore, enabled = true): RendererPlugin {
+export function createDebuggerPlugin(
+  store: NopDebuggerStore,
+  enabled = true,
+  onProvenanceEvent?: (
+    event: import('@nop-chaos/flux-core').ActionExecutionProvenance,
+    kernelEventId?: number,
+  ) => void,
+): RendererPlugin {
   return {
     name: 'nop-debugger',
     beforeCompile(schema: SchemaInput) {
@@ -72,6 +79,7 @@ export function createDebuggerPlugin(store: NopDebuggerStore, enabled = true): R
         detail: `type=${normalized.firstType ?? 'n/a'} | path=${normalized.firstPath ?? 'n/a'}`,
         rendererType: normalized.firstType,
         path: normalized.firstPath,
+        ...(schema.schemaRevision !== undefined ? { schemaRevision: schema.schemaRevision } : {}),
       });
       return schema;
     },
@@ -91,9 +99,48 @@ export function createDebuggerPlugin(store: NopDebuggerStore, enabled = true): R
         nodeId: ctx.nodeInstance?.templateNode.id,
         path: ctx.nodeInstance?.templateNode.templatePath,
         interactionId: ctx.interactionId,
+        ...(ctx.execution ? { executionId: ctx.execution.executionId, parentExecutionId: ctx.execution.parentExecutionId, attempt: ctx.execution.attempt } : {}),
       });
       return action;
     },
+    ...(enabled
+      ? {
+          onActionExecution(event: import('@nop-chaos/flux-core').ActionExecutionProvenance) {
+            let kernelEventId: number | undefined;
+            if (event.phase === 'settled' || event.lateResult) {
+              const level =
+                event.status === 'failed'
+                  ? 'error'
+                  : event.status === 'cancelled' || event.status === 'timed-out'
+                    ? 'warning'
+                    : event.status === 'skipped'
+                      ? 'info'
+                      : 'success';
+              store.append({
+                kind: 'action:end',
+                group: 'action',
+                level,
+                source: 'plugin.onActionExecution',
+                summary: `${event.actionType} ${event.status}${event.scope === 'composed' ? ' (composed)' : ''}`,
+                actionType: event.actionType,
+                interactionId: event.interactionId,
+                durationMs: event.durationMs,
+                executionId: event.executionId,
+                parentExecutionId: event.parentExecutionId,
+                attempt: event.attempt,
+                settlementScope: event.scope,
+                executionStatus: event.status,
+                executionReason: event.reason,
+                sourceOrigin: event.source,
+                transportAttempts: event.transportAttempts,
+                lateResult: event.lateResult,
+              });
+              kernelEventId = store.getSnapshot().events[0]?.id;
+            }
+            onProvenanceEvent?.(event, kernelEventId);
+          },
+        }
+      : {}),
     onError(error, payload) {
       if (!enabled) {
         return;
@@ -169,6 +216,7 @@ export function decorateDebuggerEnv(input: {
       requestKey,
       requestInstanceId,
       interactionId: ctx.interactionId,
+      ...(ctx.execution ? { executionId: ctx.execution.executionId, parentExecutionId: ctx.execution.parentExecutionId, attempt: ctx.execution.attempt } : {}),
       exportedData: redactData(api.data, input.redaction),
       network: buildNetworkSummary({ api }),
     });
@@ -189,6 +237,7 @@ export function decorateDebuggerEnv(input: {
         requestKey,
         requestInstanceId,
         interactionId: ctx.interactionId ?? existingRequest?.interactionId,
+        ...(ctx.execution ? { executionId: ctx.execution.executionId, parentExecutionId: ctx.execution.parentExecutionId, attempt: ctx.execution.attempt } : {}),
         durationMs: Math.max(0, Date.now() - startedAt),
         exportedData: redactData(response.data, input.redaction),
         network: buildNetworkSummary({
@@ -217,6 +266,7 @@ export function decorateDebuggerEnv(input: {
         requestKey,
         requestInstanceId,
         interactionId: ctx.interactionId ?? existingRequest?.interactionId,
+        ...(ctx.execution ? { executionId: ctx.execution.executionId, parentExecutionId: ctx.execution.parentExecutionId, attempt: ctx.execution.attempt } : {}),
         durationMs: Math.max(0, Date.now() - startedAt),
         network: buildNetworkSummary({
           api,

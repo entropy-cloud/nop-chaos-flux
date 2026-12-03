@@ -176,11 +176,19 @@ export function buildSessionExport(
   redaction: NormalizedRedactionOptions,
   options?: NopDebuggerSessionExportOptions,
 ): NopDebuggerSessionExport {
+  const limit = options?.eventLimit ?? options?.query?.limit;
   const events = applyEventQuery(snapshot.events, {
     ...options?.query,
-    limit: options?.eventLimit ?? options?.query?.limit,
+    limit: limit === undefined ? undefined : Math.max(0, limit),
+  }).map((event) => ({ ...event, exportedData: redactData(event.exportedData, redaction) }));
+  const overview = buildOverview(events);
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const retained = (entries: NopDebugEvent[]) => entries.flatMap((entry) => {
+    const event = byId.get(entry.id);
+    return event ? [event] : [];
   });
-  const overview = buildOverview(snapshot.events);
+  const pins = snapshot.pinnedErrors ?? EMPTY_PINNED_ERRORS;
+  const pinnedErrors = { earliest: retained(pins.earliest), latest: retained(pins.latest) };
 
   return {
     controllerId,
@@ -188,19 +196,14 @@ export function buildSessionExport(
     generatedAt: Date.now(),
     snapshot: {
       ...snapshot,
-      events: snapshot.events.map((event) => ({
-        ...event,
-        exportedData: redactData(event.exportedData, redaction),
-      })),
+      events,
+      pinnedErrors,
     },
     overview,
     latestError: overview.latestError,
     latestAction: overview.latestAction,
     latestApi: overview.latestApi,
-    events: events.map((event) => ({
-      ...event,
-      exportedData: redactData(event.exportedData, redaction),
-    })),
-    pinnedErrors: snapshot.pinnedErrors ?? EMPTY_PINNED_ERRORS,
+    events,
+    pinnedErrors,
   };
 }

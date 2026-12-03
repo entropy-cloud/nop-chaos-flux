@@ -122,6 +122,7 @@ export interface PreparedImportSpec {
   schemaUrl: string;
   spec: XuiImportSpec;
   resolvedSpec: XuiImportSpec;
+  revision?: string;
   staticMeta?: ImportedLibraryStaticMeta;
 }
 

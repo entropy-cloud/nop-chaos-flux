@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { once } from 'node:events';
+import { runInNewContext } from 'node:vm';
 import WebSocket from 'ws';
 import type { BrowserHandle, PageHandle } from './launcher.js';
 import { runSpecs } from './runner.js';
@@ -72,9 +73,6 @@ interface KernelFakeOptions {
   /** Page carries the recorder face (startRecording/stopRecording/...). */
   recorder: boolean;
   sessionId?: string;
-  steps?: number;
-  divergences?: unknown[];
-  bundle?: { keyframes?: number; cdpFrames?: number; degraded?: number };
   /** WT2: in-page session eventAnchors length reported by the capture expression. */
   anchors?: number;
   /** WT3: full DevSession handed back by the capture expression. */
@@ -98,19 +96,17 @@ function kernelFakeBrowser(options: KernelFakeOptions): { handle: BrowserHandle;
           if (expression.includes('installFt')) return { attached: true } as T;
           if (expression.includes('__FLUX_TEST_GATEWAY_PORT__')) return true as T;
           if (expression.includes('startRecording')) return (options.recorder ? true : false) as T;
-          if (expression.includes('collectDiagnosticBundle')) {
-            if (!options.recorder) return { replay: null } as T;
-            return {
-              replay: {
-                steps: options.steps ?? 3,
-                divergences: options.divergences ?? [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }],
-                bundle: options.bundle ?? { keyframes: 2, cdpFrames: 0, degraded: 0 },
-                ...(options.anchors !== undefined ? { anchors: options.anchors } : {}),
+          if (expression.includes('stopRecording')) {
+            const api = options.recorder ? {
+              stopRecording: async () => options.session ?? {
+                version: 1, meta: { startedAt: 1 }, clock: { origin: 1, events: [] }, inputs: [], envFrames: [], checkpoints: [], logs: [],
+                eventAnchors: Array.from({ length: options.anchors ?? 0 }, (_, i) => ({ seq: i + 1, at: i, kind: 'error', summary: 'local', kernelEventId: i + 1 })),
               },
-              ...(options.session !== undefined ? { session: options.session } : {}),
-            } as T;
+              replaySession: () => { throw new Error('automatic replay is forbidden'); },
+              collectDiagnosticBundle: () => { throw new Error('automatic upload is forbidden'); },
+            } : undefined;
+            return await runInNewContext(expression, { window: { __NOP_DEBUGGER_API__: api } }) as T;
           }
-          if (expression.includes('stopRecording') && expression.includes('stopped')) return { stopped: true } as T;
           if (expression.includes('.sessionId')) return (options.sessionId ?? (options.recorder ? 'sess-1' : '')) as T;
           // spec body evaluate
           if (options.delayMs) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
@@ -527,10 +523,10 @@ describe('runSpecs four-level report aggregation (TR1)', () => {
   });
 });
 
-describe('runSpecs failed-spec replay capture (TR6)', () => {
-  it('attaches replay evidence to a failing spec when the recorder face exists', async () => {
+describe('runSpecs local failed-spec recording', () => {
+  it('retains the V1 trace and does not request automatic replay or diagnostic upload', async () => {
     const spec = writeTempSpec('replay-fail.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
-    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom', steps: 3, divergences: [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }] });
+    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom', anchors: 1 });
     const summary = await runSpecs({
       specPaths: [spec],
       baseUrl: 'http://127.0.0.1:59998',
@@ -539,19 +535,16 @@ describe('runSpecs failed-spec replay capture (TR6)', () => {
     });
     const result = summary.results[0]!;
     expect(result.status).toBe('failed');
-    // evidence chain: session handed off → replaySession divergences land in diagnostics
     expect(result.diagnostics?.sessionId).toBe('sess-1');
-    expect(result.diagnostics?.replay).toMatchObject({
-      steps: 3,
-      divergences: [{ step: 2, path: 'form.total', expected: '9900', actual: '0' }],
-      bundle: { keyframes: 2, cdpFrames: 0, degraded: 0 },
-    });
+    expect(result.diagnostics?.replay).toEqual({ steps: 0, divergences: [], coverage: { kernelEvents: 0, anchors: 1, ratio: 1, aligned: false } });
+    const raw = readFileSync(path.join(summary.runsDir!, result.artifacts!.session!), 'utf8');
+    expect(JSON.parse(raw)).toMatchObject({ version: 1, session: { version: 1, anchors: [{ summary: 'local' }] } });
     expect(result.diagnostics?.replayUrl).toBe(`http://127.0.0.1:45100/__flux_test__#/runs/${summary.runId}`);
-    // arm happened before the spec body, stop+collect ran while the page was alive
     const calls = fake.evaluateCalls.join('\n');
     expect(calls.indexOf('startRecording')).toBeLessThan(calls.indexOf('installFt') === -1 ? calls.length : calls.indexOf('flux_test_driver'));
-    expect(calls).toContain('collectDiagnosticBundle');
-    expect(calls).toContain('replaySession');
+    expect(calls).toContain('await api.stopRecording()');
+    expect(calls).not.toContain('collectDiagnosticBundle');
+    expect(calls).not.toContain('replaySession');
   });
 
   it('success-path spec stops the armed recording with zero collection overhead', async () => {
@@ -605,7 +598,7 @@ describe('runSpecs failed-spec replay capture (TR6)', () => {
 
   it('reports a thin session honestly (steps=0, empty divergences, no fabricated error)', async () => {
     const spec = writeTempSpec('replay-thin.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
-    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom', steps: 0, divergences: [], bundle: { keyframes: 0, cdpFrames: 0, degraded: 0 } });
+    const fake = kernelFakeBrowser({ recorder: true, specError: 'boom' });
     const summary = await runSpecs({
       specPaths: [spec],
       baseUrl: 'http://127.0.0.1:59998',

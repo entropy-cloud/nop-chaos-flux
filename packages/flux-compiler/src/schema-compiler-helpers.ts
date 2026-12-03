@@ -119,16 +119,20 @@ export async function prepareSchemaImports(
     }
   ).resolveImportUrl;
 
+  const resolveImportRevision = options.resolveImportRevision;
+
   for (const spec of imports) {
     const resolvedSpec: XuiImportSpec = {
       ...spec,
       from: resolveImportUrl?.(schemaUrl, spec.from, spec.options) ?? spec.from,
     };
+    const revision = resolveImportRevision?.(schemaUrl, spec.from, resolvedSpec.from, spec.options);
 
     preparedImports.set(normalizeImportSpecKey(schemaUrl, spec), {
       schemaUrl,
       spec,
       resolvedSpec,
+      ...(revision !== undefined ? { revision } : {}),
     });
   }
 

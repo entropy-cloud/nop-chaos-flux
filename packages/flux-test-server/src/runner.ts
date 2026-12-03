@@ -15,7 +15,7 @@ import {
   type UnattributedException,
 } from './artifacts.js';
 import type { CdpClient } from './cdp-client.js';
-import { armSpecRecording, captureSpecTrace, stopSpecRecording, type KernelEventCounts, type SpecReplayView } from './spec-replay.js';
+import { armSpecRecording, captureSpecTrace, collectSpecShare, stopSpecRecording, type KernelEventCounts, type SpecReplayView } from './spec-replay.js';
 import { summarizeSessionForTrace, TRACE_REDACTION_NOTE, type TraceDomSnapshotRef, type TraceSessionFile } from './trace.js';
 import { createDomCapture, type DomCaptureHandle, type FrameStrategy, type SnapshotDensity } from './dom-capture.js';
 import type { CommandLogNode } from './command-tree.js';
@@ -28,8 +28,7 @@ export interface SpecDiagnostics {
   /** TR6: flux-test console diagnostic anchor (`<consoleBase>/__flux_test__#/runs/<runId>`).
    * Absent when no console service is serving the run (CLI direct run). */
   replayUrl?: string;
-  /** TR6: failed-spec replay evidence (steps/divergences/bundle counts) collected
-   * in the page-alive window via stopRecording → collectDiagnosticBundle + replaySession. */
+  /** Local failed-spec recording evidence; no automatic replay. */
   replay?: SpecReplayView;
   /** WT3 delivery-round fix: structured surfacing for failures in the
    * diagnostics/trace capture tail (page gone / payload write failure). */
@@ -82,6 +81,7 @@ export interface RunnerOptions {
   specTimeouts?: Record<string, number>;
   reportPath?: string;
   onResult?: (result: SpecResult) => void;
+  onShareEvidence?: (serialized: string) => void;
   /** In-page driver entry (flux-test-driver index.ts); bundled and injected before each spec. */
   driverEntryPath?: string;
   /** Failure screenshot mode (Cypress screenshotOnRunFailure parity); default 'viewport'. */
@@ -359,6 +359,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
           getKernelEventCounts: () => ({ emitted: window?.commandEntries.length ?? 0, dropped: window?.dropped ?? 0 }),
           // WT11 probe snapshot seeds: failing assertions' semantic cid/scopePath.
           getProbeSeeds: collectProbeSeeds,
+          onShareEvidence: expectFail ? undefined : options.onShareEvidence,
         });
         result = { spec: name, status: expectFail ? 'failed' : 'passed', durationMs: Date.now() - started, diagnostics: diagnosticsRef.current };
         if (expectFail) {
@@ -435,6 +436,7 @@ interface SingleSpecOptions {
   getKernelEventCounts?: () => KernelEventCounts;
   /** WT11 probe snapshot seeds (failing assertions' semantic cid/scopePath). */
   getProbeSeeds?: () => ProbeSnapshotSeeds;
+  onShareEvidence?: RunnerOptions['onShareEvidence'];
   /** WT9 per-spec capture handle slot (created in runSingleSpec, fed by runSpecs taps). */
   wt9Ref?: { current?: DomCaptureHandle };
   captureDomSnapshots?: boolean;
@@ -509,6 +511,10 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     succeeded = true;
   } finally {
     options.capture.open = false;
+    if (!succeeded && options.onShareEvidence) {
+      const serialized = await collectSpecShare(page);
+      if (serialized) options.onShareEvidence(serialized);
+    }
     // failure screenshot must happen while the page is still alive (before close)
     const traceFrames = await finalizeSpecCapture(options.capture, page, { screenshot: options.screenshotMode, video: options.video, failed: !succeeded });
     // WT9 channel close-out (page still alive so the terminal anchor snapshot
@@ -531,8 +537,7 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
       try {
         const sessionId = await page.evaluate('window.__NOP_DEBUGGER_API__ && window.__NOP_DEBUGGER_API__.sessionId || ""', 2_000);
         // TR6: armed recording is always stopped in the page-alive window —
-        // success path stops with zero collection; failure/timeout additionally
-        // collects the diagnostic bundle and replays the session for divergences.
+        // success path stops with zero collection; failure retains the local recording.
         let replay: SpecReplayView | undefined;
         let traceSession: unknown;
         if (armed) {

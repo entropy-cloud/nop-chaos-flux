@@ -184,6 +184,17 @@ interface FormStoreCommitDiagnostic {
   timestamp: number;
   sequence: number;
   ownerId: string;
+  commitId?: string;
+  runtimeId?: string;
+  origin?: 'action' | 'native-edit' | 'resource' | 'host-sync' | 'unknown';
+  execution?: {
+    executionId: string;
+    parentExecutionId?: string;
+    attempt: number;
+    interactionId?: string;
+  };
+  pathAttributions?: Readonly<Record<string, ExecutionAttemptRef | 'unattributed' | 'mixed'>>;
+  lateWrite?: boolean;
   changedPaths: readonly string[];
   changedKinds: readonly ('values' | 'fieldStates' | 'submitting' | 'submitAttempted')[];
 }

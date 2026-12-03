@@ -2,13 +2,12 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { resolveReporters } from './reporters/index.js';
 import { runSpecs, type RunSummary } from './runner.js';
-import { startConsoleServer } from './console-server.js';
 import { collectSpecFiles } from './spec-discovery.js';
 import { applyRetention, loadRecentRunRecords, persistRunHistory, resolveBranch, type RunHistoryMode } from './run-history.js';
 import { computeFlakeStats, computeTrend, DEFAULT_FLAKE_WINDOW, formatFlakeSummary } from './flake-stats.js';
 import type { ScreenshotMode } from './artifacts.js';
+import { createShareRunOutput } from './run-share.js';
 
 export interface CliArgs {
   spec?: string;
@@ -29,6 +28,7 @@ export interface CliArgs {
   snapshotDensity?: 'sampled' | 'per-anchor';
   frameStrategy?: 'off' | 'mutation' | 'every-event';
   runsDir?: string;
+  shareOut?: string;
   branch?: string;
   historyRetentionMax?: number;
   historyRetentionDays?: number;
@@ -69,6 +69,11 @@ export function parseArgs(argv: string[]): CliArgs {
     else if (arg === '--open') args.open = true;
     else if (arg === '--watch') args.watch = true;
     else if (arg === '--runs-dir') args.runsDir = argv[++i];
+    else if (arg === '--share-out') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--') || args.shareOut) args.malformed = true;
+      else args.shareOut = value;
+    }
     else if (arg === '--branch') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) {
@@ -187,9 +192,30 @@ export function sharedRunOptions(args: CliArgs) {
 export async function runCli(argv: string[]): Promise<number> {
   const args = parseArgs(argv);
   if (args.malformed) {
+    if (argv.includes('--share-out')) process.stderr.write('no-compliant-evidence code=share-arguments\n');
     return 2;
   }
+  let share: ReturnType<typeof createShareRunOutput> | undefined;
+  if (args.shareOut) {
+    if (!args.runsDir || args.runsDir.startsWith('--') || args.open || args.watch || args.report || args.reporter || args.artifactsDir || args.flakeStats || args.flakeSummary) {
+      process.stderr.write('no-compliant-evidence code=share-arguments\n');
+      return 2;
+    }
+    try { share = createShareRunOutput(args.shareOut, args.runsDir); }
+    catch { process.stderr.write('no-compliant-evidence code=share-directory\n'); return 2; }
+  }
+  function finishShare(exitCode: number, passed: number, failed: number): number {
+    try {
+      const status = share!.finish(exitCode, passed, failed);
+      process.stdout.write(`${status} passed=${passed} failed=${failed} exit=${exitCode}\n`);
+      return exitCode;
+    } catch {
+      process.stderr.write('no-compliant-evidence code=share-write\n');
+      return exitCode || 2;
+    }
+  }
   if (args.open) {
+    const { startConsoleServer } = await import('./console-server.js');
     const reportDir = htmlReporterDir(args.reporter);
     const branch = resolveBranch(args.branch);
     const console_ = await startConsoleServer({
@@ -228,6 +254,7 @@ export async function runCli(argv: string[]): Promise<number> {
   }
   const specs = collectSpecFiles(args);
   if (specs.length === 0) {
+    if (share) return finishShare(2, 0, 0);
     console.error('flux-test: no *.flux-spec.ts found');
     return 2;
   }
@@ -325,7 +352,7 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'text-icon-visual-fields.flux-spec.ts') specTimeouts[name] = 120_000;
   }
   const resolvedRunsDir = args.runsDir ? path.resolve(args.runsDir) : undefined;
-  const summary: RunSummary = await runSpecs({
+  const run = runSpecs({
     specPaths: specs,
     baseUrl: args.baseUrl,
     timeoutMs: args.timeoutMs,
@@ -333,7 +360,10 @@ export async function runCli(argv: string[]): Promise<number> {
     expectedFailures: [...new Set([...args.expectedFailures, ...conventionFailures])],
     ...(resolvedRunsDir ? { runsDir: resolvedRunsDir } : {}),
     ...sharedRunOptions(args),
+    ...(share ? { onShareEvidence: share.collect } : {}),
   });
+  const summary: RunSummary | undefined = share ? await run.catch(() => undefined) : await run;
+  if (!summary) return finishShare(2, 0, 0);
   const runsParentDir = resolvedRunsDir ?? (summary.runsDir ? path.dirname(summary.runsDir) : undefined);
   try {
     // consume the runner's pre-created run id/dir so artifacts and results.json
@@ -352,11 +382,11 @@ export async function runCli(argv: string[]): Promise<number> {
       maxAgeDays: args.historyRetentionDays,
       keepRunId: history.runId,
     });
-    // eslint-disable-next-line no-console -- CLI 本职：历史 run 落盘位置
-    console.log(`run history: ${history.dir}`);
+    if (!share) process.stdout.write(`run history: ${history.dir}\n`);
   } catch {
     // history persistence must never flip the exit code
   }
+  if (share) return finishShare(summary.exitCode, summary.passed, summary.failed);
   const flakeWindow = args.flakeWindow ?? DEFAULT_FLAKE_WINDOW;
   const needHistoryAnalytics = Boolean(args.flakeStats || args.flakeSummary);
   const analytics = needHistoryAnalytics
@@ -375,6 +405,7 @@ export async function runCli(argv: string[]): Promise<number> {
   // --reporter wins when both flags are present (Decision in the TR3 plan);
   // bare --report is an alias of `--reporter json=<path>`.
   const reporterSpec = args.reporter ?? (args.report ? `json=${args.report}` : 'list');
+  const { resolveReporters } = await import('./reporters/index.js');
   const reporters = resolveReporters(reporterSpec, {
     ...(args.dir ? { specsDir: args.dir } : {}),
     ...(args.flakeStats && analytics

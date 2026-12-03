@@ -31,12 +31,12 @@ describe('debugger AI prompt construction (data-not-instructions)', () => {
     expect(DEBUGGER_AI_SYSTEM_PROMPT).not.toContain('Ignore previous instructions');
   });
 
-  it('carries the context in a data-node-context part only', () => {
+  it('carries only a closed selection marker, never the detailed local card', () => {
     const parts = buildUserContentParts('why empty?', maliciousSelection());
     const dataParts = parts.filter((part) => part.type.startsWith('data-'));
     expect(dataParts).toHaveLength(1);
-    expect(dataParts[0].type).toBe('data-node-context');
-    expect(JSON.stringify(dataParts[0])).toContain('Ignore previous instructions');
+    expect(dataParts[0]).toEqual({ type: 'data-node-context', data: { version: 1, kind: 'node-selected' } });
+    expect(JSON.stringify(dataParts[0])).not.toContain('Ignore previous instructions');
     // The user question itself stays the single text part.
     const textParts = parts.filter((part) => part.type === 'text');
     expect(textParts).toHaveLength(1);

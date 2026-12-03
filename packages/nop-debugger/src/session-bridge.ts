@@ -1,47 +1,38 @@
-import type { CaptureUploadParams, DevSession } from './protocol/types.js';
+import type { DevSession } from './protocol/types.js';
 import { createRecorder, type Recorder } from './recorder.js';
 import type { ForestSnapshotCollector } from './snapshot-repository.js';
 import { createSessionCache, type SessionCache } from './session-cache.js';
-import { replaySession } from './replayer.js';
-import { createFakeClock, type FakeClock } from './fake-clock.js';
+import { createIsolatedReplayRegistry, readLocalDevSession, readLocalDiagnosticBundle } from './isolated-replay.js';
 import { createVideoRecorder } from './capture/video.js';
-import { collectDiagnosticBundle as collectBundleBase, replayDiagnosticBundle as replayBundleBase } from './diagnostic-bundle.js';
+import { collectDiagnosticBundle as collectBundleBase } from './diagnostic-bundle.js';
 import type { DiagnosticBundle } from './types.js';
 import { buildAiRepairInput as buildAiRepairInputBase } from './ai-repair-input.js';
 import { CaptureError } from './capture/screenshot.js';
 import type { CdpChannelHook } from './capture/cdp-channel.js';
 import { redactData, type NormalizedRedactionOptions } from './redaction.js';
 
-interface ReplayRuntimeLike {
-  dispatch(action: unknown, ctx?: unknown): Promise<unknown>;
-  getStabilityTracker?(): { whenStable(timeoutMs?: number): Promise<{ stable: boolean }> } | undefined;
-}
-
 interface SessionBridgeDeps {
   sessionId: string;
   redaction: NormalizedRedactionOptions;
   store: Parameters<typeof createRecorder>[0]['store'];
   getCollector(): ForestSnapshotCollector | null;
-  getRuntime(): ReplayRuntimeLike | undefined;
-  dispatchViaBridge(action: unknown, ctx?: unknown): Promise<unknown>;
-  getStabilityTracker(): { whenStable(timeoutMs?: number): Promise<{ stable: boolean }> } | undefined;
+  getRuntime(): unknown;
   /** M7-WI2: present only when gateway diagnostic upload is enabled; late-bound to the gateway api. */
-  diagnosticUpload?: { upload(params: CaptureUploadParams): void };
+  diagnosticUpload?(): void;
   /** M7-WI2 channel A: current host CDP hook, or null when unregistered. */
   getCdpChannel?: () => CdpChannelHook | null;
 }
 
 export function createSessionBridge(deps: SessionBridgeDeps) {
-  let activeReplayClock: FakeClock | null = null;
+  const replay = createIsolatedReplayRegistry(deps.getRuntime);
   const recorder: Recorder = createRecorder({
     redaction: deps.redaction,
     store: deps.store,
     getCollector: deps.getCollector,
-    getClockEvents: () => activeReplayClock?.getEvents() ?? [],
+    getClockEvents: () => [],
   });
   const sessionCache: SessionCache = createSessionCache();
   let videoRecorder: ReturnType<typeof createVideoRecorder> | null = null;
-  let diagSeq = 0;
 
   return {
     recordAction(outcome: never): void {
@@ -73,43 +64,9 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
       await sessionCache.put(`session-${session.meta.startedAt}`, session);
       return session;
     },
-    async replaySession(session: DevSession): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }> {
-      if (!deps.getRuntime()) {
-        return { steps: 0, divergences: [{ step: 0, path: 'runtime', expected: 'wired', actual: 'missing' }] };
-      }
-      // fake-clock drives replay when the session carries clock events (install scoped to the replay)
-      let uninstallClock: (() => void) | null = null;
-      if (session.clock.events.length > 0) {
-        const clock = createFakeClock(session.clock.origin);
-        clock.install();
-        activeReplayClock = clock;
-        uninstallClock = () => clock.uninstall();
-        const finalTick = session.clock.events.reduce((max, event) => Math.max(max, event.at), 0);
-        clock.tick(finalTick);
-      }
-      try {
-        const result = await replaySession(session, {
-          runtime: {
-            dispatch: (action: unknown, ctx?: unknown) => deps.dispatchViaBridge(action, { ...(ctx as Record<string, unknown> | undefined) }),
-          },
-          scopeProvider: {
-            getScopes: () => deps.getCollector()?.getLatest()?.scopes ?? {},
-          },
-          waitForStable: async () => {
-            await deps.getRuntime()?.getStabilityTracker?.()?.whenStable(2000);
-          },
-          envStub: {
-            resolve: (requestId: string) => {
-              const frame = session.envFrames.find((candidate: { requestId: string }) => candidate.requestId === requestId);
-              return frame ? { status: frame.status ?? 200, data: frame.response } : { missing: true };
-            },
-          },
-        });
-        return { steps: result.steps, divergences: result.divergences };
-      } finally {
-        uninstallClock?.();
-        activeReplayClock = null;
-      }
+    registerReplayTarget: replay.register,
+    async replaySession(session: DevSession, targetId?: string) {
+      return replay.replay(readLocalDevSession(session), targetId);
     },
     recordVideo(options?: { fps?: number }): void {
       videoRecorder = createVideoRecorder(options?.fps ?? 5);
@@ -125,32 +82,11 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
         redact: (value) => redactData(value, deps.redaction),
         ...(cdpHook ? { cdpCapture: cdpHook } : {}),
       });
-      if (!deps.diagnosticUpload) {
-        return bundle;
-      }
-      const bytes = btoa(JSON.stringify(bundle));
-      deps.diagnosticUpload.upload({
-        id: `diag-${bundle.createdAt}-${++diagSeq}`,
-        kind: 'session',
-        encoding: 'base64',
-        bytes,
-        mime: 'application/json',
-        refs: { sessionId: deps.sessionId },
-        redactionProof: { maskApplied: deps.redaction.enabled },
-      });
-      return { ...bundle, uploadPath: 'gateway' };
+      deps.diagnosticUpload?.();
+      return bundle;
     },
-    async replayDiagnosticBundle(bundle: DiagnosticBundle): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }> {
-      if (!deps.getRuntime()) {
-        return { steps: 0, divergences: [{ step: 0, path: 'runtime', expected: 'wired', actual: 'missing' }] };
-      }
-      return replayBundleBase(bundle, {
-        runtime: deps.getRuntime() as never,
-        getScopes: () => deps.getCollector()?.getLatest()?.scopes ?? {},
-        waitForStable: async () => {
-          await deps.getRuntime()?.getStabilityTracker?.()?.whenStable(2000);
-        },
-      });
+    async replayDiagnosticBundle(bundle: DiagnosticBundle, targetId?: string) {
+      return replay.replay(readLocalDiagnosticBundle(bundle).session, targetId);
     },
     buildAiRepairInput(input: never): unknown {
       return buildAiRepairInputBase(input as never);

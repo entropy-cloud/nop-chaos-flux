@@ -1,16 +1,17 @@
 {
   "_header": {
     "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/references/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
-    "lastUpdated": "2026-11-25"
+    "lastUpdated": "2026-12-01"
   },
   "categories": {
     "visual": 19,
     "axe": 5,
     "realInput": 684,
     "crossTab": 0,
-    "evaluate": 1734
+    "evaluate": 1743
   },
   "reRegistrationNotes": [
+    "2026-12-01 flux-delivery-hardening 联合验收：evaluate 1734 -> 1743 (+9)，全部来自新增 tests/e2e/flux/mes-delivery-hardening.flux-spec.ts（文件内 ft.evaluate 计数 9）：读取宿主侧已加载的 @nop-chaos/flux 与 @nop-chaos/ui 制品摘要、schemaRevision、strict 标志与 mock 后端状态，均属白名单探针面（无法用 DOM 断言等价表达；同 handbook §4 永久通道裁定）。附：同轮修正 gate 入口守卫——`import.meta.url === \\`file://${process.argv[1]}\\`` 在 Windows 永不相等，使该 gate 在非 CI 环境成为静默 no-op（本次修正后才暴露上述 +9）；改为 pathToFileURL 比较，gate 恢复实判。",
     "2026-11-27（mmr M3 收口轮 en-route 修复）：evaluate 1736 -> 1734 对齐 live 实数。Wave 5 注释改述已将 live 降至 1734 但基线未同步（gate 只增判红不触发、equality 单测自 Wave 5 起常红），本轮按只减不增契约同步注册值，equality 单测转绿。"
   ]
 }

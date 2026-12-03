@@ -234,6 +234,13 @@ export interface RendererRuntime {
     schema: SchemaInput,
     options?: {
       schemaUrl?: string;
+      schemaRevision?: string;
+      resolveImportRevision?: (
+        schemaUrl: string,
+        from: string,
+        resolvedUrl: string,
+        options?: Record<string, unknown>,
+      ) => string | undefined;
       signal?: AbortSignal;
     },
   ): Promise<{

@@ -36,6 +36,7 @@ export interface FluxSchemaRendererProps
     'schema' | 'env' | 'onActionError' | 'formulaCompiler' | 'registry'
   > {
   schema: FluxSchema;
+  schemaRevision?: string;
   env: FluxRendererEnv;
   onActionError?: (error: unknown, ctx: ActionContext) => void;
 }

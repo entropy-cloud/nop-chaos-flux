@@ -128,6 +128,7 @@ export interface RendererHookApi {
 export interface SchemaRendererProps {
   schema: SchemaInput;
   schemaUrl: string;
+  schemaRevision?: string;
   data?: Record<string, any>;
   env: RendererEnv;
   formulaCompiler: FormulaCompiler;

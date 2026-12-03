@@ -103,13 +103,13 @@ describe('page expression contracts', () => {
     expect(stopSpecRecordingExpression()).toContain("typeof api.stopRecording === 'function'");
   });
 
-  it('capture expression stops before collecting, returns counts, and hands back the full session (WT3)', () => {
+  it('capture expression stops and returns the local V1 session with no replay or diagnostic upload', () => {
     const expression = replayCaptureExpression();
-    expect(expression.indexOf('stopRecording')).toBeLessThan(expression.indexOf('collectDiagnosticBundle'));
-    expect(expression.indexOf('collectDiagnosticBundle')).toBeLessThan(expression.indexOf('replaySession(session)'));
-    expect(expression).toContain('keyframes.length');
+    expect(expression).toContain('await api.stopRecording()');
+    expect(expression).not.toContain('replaySession(');
+    expect(expression).not.toContain('collectDiagnosticBundle(');
     expect(expression).toContain('eventAnchors');
-    expect(expression).toContain('return { replay: { steps, divergences, bundle, anchors }, session }');
+    expect(expression).toContain('return { replay: { steps: 0, divergences: [], anchors }, session }');
     expect(expression).not.toContain('base64');
   });
 });

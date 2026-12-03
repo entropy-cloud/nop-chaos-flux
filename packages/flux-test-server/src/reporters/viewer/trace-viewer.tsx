@@ -3,7 +3,15 @@ import { Badge, Button, ScrollArea } from '@nop-chaos/ui';
 import { cn } from '@nop-chaos/ui';
 import { alignFramesToAnchors, diffAdjacentCheckpoints, nearestAnchorSeq, type CheckpointTransition } from '../../trace.js';
 import type { WhySemanticView } from '../../semantic.js';
-import type { ViewerSpec, ViewerTest, ViewerTrace, ViewerTraceAnchor, ViewerTraceCheckpoint, ViewerTraceInput } from './types.js';
+import type {
+  ViewerExecutionProvenance,
+  ViewerSpec,
+  ViewerTest,
+  ViewerTrace,
+  ViewerTraceAnchor,
+  ViewerTraceCheckpoint,
+  ViewerTraceInput,
+} from './types.js';
 import { EmptyState } from './empty-state.js';
 
 /** Shared why-evidence list (WT3 dedup with SemanticCard — single clone owner). */
@@ -341,8 +349,75 @@ export function TracePanel({ spec, focusKernelEventId }: { spec: ViewerSpec; foc
               <p className="text-muted-foreground" data-testid="trace-why-absent">{active.nodeId === undefined ? '该锚无 nodeId，无法关联 cid，why 不可用' : '该锚无 cid 关联，why 不可用'}</p>
             )}
           </div>
+          {trace.provenance ? <ExecutionProvenancePanel provenance={trace.provenance} /> : null}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ExecutionProvenancePanel({ provenance }: { provenance: ViewerExecutionProvenance }) {
+  return (
+    <div className="rounded border p-2 space-y-2 text-xs" data-testid="execution-provenance-panel">
+      <div className="flex items-center gap-2 flex-wrap">
+        <p className="text-sm font-medium">Execution Provenance</p>
+        <Badge variant="secondary">{provenance.status}</Badge>
+        {provenance.evictedExecutions > 0 || provenance.evictedCommits > 0 ? (
+          <Badge variant="outline">
+            evicted: {provenance.evictedExecutions} executions / {provenance.evictedCommits} commits
+          </Badge>
+        ) : null}
+      </div>
+      {provenance.executions.length > 0 ? (
+        <ul className="space-y-1">
+          {provenance.executions.map((exec) => (
+            <li
+              key={`${exec.executionId}-${exec.scope}-${exec.attempt}-${exec.status}-${exec.lateResult ? 'late' : 'settled'}`}
+              className="rounded bg-muted/30 p-1.5 font-mono space-y-0.5"
+            >
+              <div>
+                {exec.executionId} · {exec.actionType} · {exec.scope} · {exec.status}
+                {exec.reason ? ` (${exec.reason})` : ''} · attempt {exec.attempt}
+                {exec.transportAttempts !== undefined ? ` · transport ${exec.transportAttempts}` : ''}
+                {exec.lateResult ? ' · lateResult' : ''}
+              </div>
+              {exec.source ? (
+                <div className="text-muted-foreground">
+                  call: {exec.source.assetId ?? 'unknown'}
+                  {exec.source.schemaRevision
+                    ? `@${exec.source.schemaRevision}`
+                    : exec.source.missingRevisionReason
+                      ? ` (${exec.source.missingRevisionReason})`
+                      : ''}
+                  {exec.source.authorPointer ? ` ${exec.source.authorPointer}` : ''}
+                </div>
+              ) : null}
+              {exec.definitionSite ? (
+                <div className="text-muted-foreground">
+                  def: {exec.definitionSite.assetId ?? 'unknown'}
+                  {exec.definitionSite.schemaRevision
+                    ? `@${exec.definitionSite.schemaRevision}`
+                    : exec.definitionSite.missingRevisionReason
+                      ? ` (${exec.definitionSite.missingRevisionReason})`
+                      : ''}
+                  {exec.definitionSite.authorPointer ? ` ${exec.definitionSite.authorPointer}` : ''}
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {provenance.commits.length > 0 ? (
+        <ul className="space-y-1">
+          {provenance.commits.map((commit) => (
+            <li key={commit.commitId} className="rounded bg-muted/20 p-1.5 font-mono">
+              {commit.commitId} · {commit.ownerKind}:{commit.ownerId} · {commit.origin} · {commit.attribution}
+              {commit.executionId ? ` → ${commit.executionId}/${commit.attempt ?? 0}` : ''}
+              {commit.paths.length > 0 ? ` [${commit.paths.join(', ')}]` : ''}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

@@ -22,7 +22,12 @@ export interface ApiRequestExecutor {
     api: ApiSchema | ExecutableApiRequest,
     scope: ScopeRef,
     form?: { id: string },
-    options?: { signal?: AbortSignal; interactionId?: string; control?: OperationControlConfig },
+    options?: {
+      signal?: AbortSignal;
+      interactionId?: string;
+      execution?: import('@nop-chaos/flux-core').ExecutionAttemptRef;
+      control?: OperationControlConfig;
+    },
   ): Promise<ApiResponse<T>>;
   dispose(): void;
 }
@@ -517,7 +522,12 @@ export function createApiRequestExecutor(getEnv: () => RendererEnv): ApiRequestE
     api: ApiSchema | ExecutableApiRequest,
     scope: ScopeRef,
     form?: { id: string },
-    options?: { signal?: AbortSignal; interactionId?: string; control?: OperationControlConfig },
+    options?: {
+      signal?: AbortSignal;
+      interactionId?: string;
+      execution?: import('@nop-chaos/flux-core').ExecutionAttemptRef;
+      control?: OperationControlConfig;
+    },
   ) {
     const executableApi = finalizeApiRequest(api as ApiSchema).request;
     const requestKey = createRequestKey(actionType, executableApi, scope, form);
@@ -556,6 +566,7 @@ export function createApiRequestExecutor(getEnv: () => RendererEnv): ApiRequestE
       env,
       signal: controller.signal,
       interactionId: options?.interactionId,
+      ...(options?.execution ? { execution: options.execution } : {}),
     });
 
     if (dedupStrategy !== 'parallel') {

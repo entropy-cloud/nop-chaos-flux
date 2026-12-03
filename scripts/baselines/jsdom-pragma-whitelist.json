@@ -2,8 +2,8 @@
   "_header": {
     "description": "Whitelisted @vitest-environment jsdom pragmas under packages/. Registered entries are deliberate (DOMPurify spec-compliance etc.); new entries fail check:jsdom-pragma-whitelist. Shrink via --update-baselines. Format migration 2026-10-19: keys are file-level (`path`, no line) — live-tree constraints must not key on line numbers.",
     "lastUpdated": "2026-11-30",
-    "count": 14,
-    "adjudication": "flux-renderers-content 5 entries: DOMPurify security tests need spec-compliant DOM (deliberate, kept). flux-renderers-data 1 entry: table-quick-edit-savebar-order.test.tsx — jsdom devDep kept in package for it (adjudicated deliberate 2026-09-30, see daily log). flux-test-server console/history.test.tsx 1 entry: TR6 hash-anchor cold-start behavior test (DiagnosticsPage uses inline-style DOM render against jsdom; same deliberate exception family as reporters/viewer/hydrate.test.tsx, adjudicated 2026-11-29). +3 entries 2026-11-30 (flux-test-server console/probe-panel.test.tsx + console/scope-diff.test.tsx, nop-debugger wt6-reaction-snapshot.test.ts): WT6 session test files committed at HEAD (2ac4fc28b) — real-DOM semantics tests in the same deliberate exception family as console/history.test.tsx + reporters/viewer/hydrate.test.tsx (console panel render/reaction-snapshot assertions against jsdom; adjudicated by mmr coordination session 2026-11-30 to unblock the shared gate, attribution recorded here; owning workstream may shrink via --update-baselines if migrated to happy-dom)."
+    "count": 15,
+    "adjudication": "flux-renderers-content 5 entries: DOMPurify security tests need spec-compliant DOM (deliberate, kept). flux-renderers-data 1 entry: table-quick-edit-savebar-order.test.tsx — jsdom devDep kept in package for it (adjudicated deliberate 2026-09-30, see daily log). flux-test-server console/history.test.tsx 1 entry: TR6 hash-anchor cold-start behavior test (DiagnosticsPage uses inline-style DOM render against jsdom; same deliberate exception family as reporters/viewer/hydrate.test.tsx, adjudicated 2026-11-29). +3 entries 2026-11-30 (flux-test-server console/probe-panel.test.tsx + console/scope-diff.test.tsx, nop-debugger wt6-reaction-snapshot.test.ts): WT6 session test files committed at HEAD (2ac4fc28b) — real-DOM semantics tests in the same deliberate exception family as console/history.test.tsx + reporters/viewer/hydrate.test.tsx (console panel render/reaction-snapshot assertions against jsdom; adjudicated by mmr coordination session 2026-11-30 to unblock the shared gate, attribution recorded here; owning workstream may shrink via --update-baselines if migrated to happy-dom). +1 entry 2026-12-01 (reporters/viewer/wt11-forensics.test.tsx): WT11 report-forensics spec committed at 547aeba89 ahead of its whitelist entry (A/B: unmodified by the flux-delivery-hardening payload; same viewer real-DOM family as hydrate.test.tsx) — registered to unblock the shared gate; owning workstream may shrink if migrated to happy-dom."
   },
   "entries": [
     "packages/flux-renderers-content/src/html.test.tsx",
@@ -19,6 +19,7 @@
     "packages/flux-test-server/src/console/probe-panel.test.tsx",
     "packages/flux-test-server/src/console/scope-diff.test.tsx",
     "packages/flux-test-server/src/reporters/viewer/hydrate.test.tsx",
+    "packages/flux-test-server/src/reporters/viewer/wt11-forensics.test.tsx",
     "packages/nop-debugger/src/wt6-reaction-snapshot.test.ts"
   ],
   "files": [

@@ -8,7 +8,7 @@ const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx']);
 // The guard itself must name the markers to detect them; exempt the guard
 // files from the live scan so the carve-out stays explicit and one-file wide.
-const GUARD_FILES = new Set(['src/ai-boundary.ts', 'src/ai-boundary.test.ts']);
+const GUARD_FILES = new Set([join('src', 'ai-boundary.ts'), join('src', 'ai-boundary.test.ts')]);
 
 function collectSourceFiles(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {

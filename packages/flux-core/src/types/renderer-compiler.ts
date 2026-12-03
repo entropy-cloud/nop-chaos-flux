@@ -19,6 +19,7 @@ export interface CompileSchemaOptions {
   basePath?: SchemaPath;
   parentPath?: SchemaPath;
   schemaUrl?: string;
+  schemaRevision?: string;
   signal?: AbortSignal;
   parentScopePolicy?: ScopePolicy;
   cidState?: CompiledCidState;
@@ -26,6 +27,14 @@ export interface CompileSchemaOptions {
   preparedImports?: ReadonlyMap<string, import('./compilation.js').PreparedImportSpec>;
   importLoader?: import('./actions.js').ImportedLibraryLoader;
   resolveImportUrl?: (schemaUrl: string, from: string, options?: Record<string, unknown>) => string;
+  resolveImportRevision?: (
+    schemaUrl: string,
+    from: string,
+    resolvedUrl: string,
+    options?: Record<string, unknown>,
+  ) => string | undefined;
+  sourcePositions?: ReadonlyMap<string, import('./provenance.js').AuthorSourceSpan>;
+  namedActionOrigins?: ReadonlyMap<string, import('./provenance.js').ActionSourceLocation>;
   diagnostics?: SchemaCompileDiagnosticsOptions;
   validation?: SchemaCompileValidationOptions;
   /**
@@ -45,6 +54,9 @@ export interface CompileNodeOptions {
   path: SchemaPath;
   parentPath?: SchemaPath;
   schemaUrl?: string;
+  schemaRevision?: string;
+  sourcePositions?: ReadonlyMap<string, import('./provenance.js').AuthorSourceSpan>;
+  namedActionOrigins?: ReadonlyMap<string, import('./provenance.js').ActionSourceLocation>;
   symbolTable?: CompileSymbolTable;
   preparedImports?: ReadonlyMap<string, import('./compilation.js').PreparedImportSpec>;
   renderer: RendererDefinition;

@@ -81,6 +81,7 @@ export function createFluxSchemaRendererWithRegistry(
         <SchemaRenderer
           schema={props.schema}
           schemaUrl={props.schemaUrl}
+          schemaRevision={props.schemaRevision}
           env={props.env}
           data={props.data}
           formulaCompiler={formulaCompiler}

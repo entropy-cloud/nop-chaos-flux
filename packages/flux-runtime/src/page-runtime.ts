@@ -15,6 +15,7 @@ export function createManagedPageRuntime(
     modalContainer?: string;
     validationOwner?: ValidationScopeRuntime;
     scope?: ScopeRef;
+    runtimeId?: string;
   } = {},
 ): PageRuntime {
   const data = input.data ?? {};
@@ -41,6 +42,7 @@ export function createManagedPageRuntime(
     createStoreBackedScopeAdapter({
       id: 'page',
       path: '$page',
+      ...(input.runtimeId !== undefined ? { runtimeId: input.runtimeId } : {}),
       initialData: store.getState().data,
       getLastChange: () => lastChange,
       setLastChange,

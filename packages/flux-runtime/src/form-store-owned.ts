@@ -243,11 +243,11 @@ export function createOwnedFormStore(baseStore: FormStoreApi, ownerId: string): 
     setFieldState(path, state) {
       resolvedBaseStore.setFieldState(encodeOwnedFieldStatePath(ownerId, path), state);
     },
-    setValues(values) {
-      resolvedBaseStore.setValues(values);
+    setValues(values, meta) {
+      resolvedBaseStore.setValues(values, meta);
     },
-    setValue(path, value) {
-      resolvedBaseStore.setValue(path, value);
+    setValue(path, value, meta) {
+      resolvedBaseStore.setValue(path, value, meta);
     },
     setPathErrors(path, errors) {
       resolvedBaseStore.setPathErrors(encodeOwnedFieldStatePath(ownerId, path), errors);
@@ -270,17 +270,20 @@ export function createOwnedFormStore(baseStore: FormStoreApi, ownerId: string): 
     setSubmitAttempted(submitAttempted) {
       resolvedBaseStore.setSubmitAttempted(submitAttempted);
     },
-    batchUpdate(updates) {
+    batchUpdate(updates, meta) {
       if (updates.fieldStates === undefined) {
-        resolvedBaseStore.batchUpdate(updates);
+        resolvedBaseStore.batchUpdate(updates, meta);
         return;
       }
 
       const currentState = resolvedBaseStore.getState();
-      resolvedBaseStore.batchUpdate({
-        ...updates,
-        fieldStates: replaceOwnedFieldStates(currentState.fieldStates, ownerId, updates.fieldStates),
-      });
+      resolvedBaseStore.batchUpdate(
+        {
+          ...updates,
+          fieldStates: replaceOwnedFieldStates(currentState.fieldStates, ownerId, updates.fieldStates),
+        },
+        meta,
+      );
     },
     startDiagnosticsSession(options?: FormStoreDiagnosticsOptions) {
       resolvedBaseStore.startDiagnosticsSession(options);

@@ -63,6 +63,7 @@ function CompiledSchemaTree(props: {
   runtime: import('@nop-chaos/flux-core').RendererRuntime;
   schema: SchemaRendererProps['schema'];
   schemaUrl: string;
+  schemaRevision?: string;
   env: SchemaRendererProps['env'];
   preparedImports: ReadonlyMap<string, import('@nop-chaos/flux-core').PreparedImportSpec>;
   strictMode: boolean;
@@ -108,8 +109,10 @@ function CompiledSchemaTree(props: {
       const rawSchemaInput = props.schema; // raw-schema: retained(#1)
       const compiled = props.runtime.schemaCompiler.compile(rawSchemaInput, {
         schemaUrl: props.schemaUrl,
+        schemaRevision: props.schemaRevision,
         importLoader: props.env.importLoader,
         resolveImportUrl: props.env.resolveImportUrl,
+        resolveImportRevision: props.env.resolveImportRevision,
         preparedImports: props.preparedImports,
         validation: {
           strictMode: props.strictMode,
@@ -141,8 +144,10 @@ function CompiledSchemaTree(props: {
     props.runtime,
     props.schema, // raw-schema: retained(#1)
     props.schemaUrl,
+    props.schemaRevision,
     props.env.importLoader,
     props.env.resolveImportUrl,
+    props.env.resolveImportRevision,
     props.env.reportSchemaDiagnostics,
     props.preparedImports,
     props.strictMode,
@@ -491,6 +496,8 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       void prepare(prepareSchemaInput, {
         // raw-schema: retained(#12)
         schemaUrl: props.schemaUrl,
+        schemaRevision: props.schemaRevision,
+        resolveImportRevision: props.env.resolveImportRevision,
         signal,
       })
         .then((result) => {
@@ -524,7 +531,7 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       return () => {
         controller.abort();
       };
-    }, [runtime, props.schema, props.schemaUrl, props.env, hasSchemaImports]); // raw-schema: retained(#12)
+    }, [runtime, props.schema, props.schemaUrl, props.schemaRevision, props.env, hasSchemaImports]); // raw-schema: retained(#12)
 
     const strictMode = isStrictValidationEnabled(props.strictValidation);
 
@@ -551,6 +558,7 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
               runtime={creation.runtime}
               schema={props.schema} // raw-schema: retained(#1)
               schemaUrl={props.schemaUrl}
+              schemaRevision={props.schemaRevision}
               env={props.env}
               preparedImports={preparedImports}
               strictMode={strictMode}

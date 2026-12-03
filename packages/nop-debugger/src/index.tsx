@@ -1,4 +1,14 @@
 export type * from './types.js';
+export type {
+  ProvenanceCommitRecord,
+  ProvenanceExecutionRecord,
+  ProvenanceIndex,
+  ProvenanceQuery,
+  ProvenanceQueryResult,
+  ProvenanceResolutionStatus,
+} from './provenance.js';
+export { readLocalDevSession, readLocalDiagnosticBundle } from './isolated-replay.js';
+export * from './share-evidence.js';
 export { NopDebuggerPanel } from './panel.js';
 export {
   createNopDebugger,

@@ -1,4 +1,4 @@
-import { toCompiledRendererContract, resolveRendererPropContracts } from '@nop-chaos/flux-core';
+import { toCompiledRendererContract } from '@nop-chaos/flux-core';
 import type {
   ActionSchema,
   BaseSchema,
@@ -6,49 +6,30 @@ import type {
   CompiledReactionPlan,
   CompiledRuntimeValue,
   CompileNodeOptions,
-  CompileSchemaOptions,
   DataSourceSchema,
   ExpressionCompiler,
-  FieldCompileContext,
   PreparedImportSpec,
   ReactionSchema,
-  ReactiveActionSchema,
-  SchemaInput,
   ScopePlan,
   TemplateNode,
-  TemplateRegion,
 } from '@nop-chaos/flux-core';
-import {
-  createNodeId,
-  createTemplateRegion,
-  isSchemaInput,
-  resolveExplicitFieldRules,
-  slotRuleRequiresBooleanLiteral,
-} from '@nop-chaos/flux-core';
-import { classifyField, buildMetaProgram } from './fields.js';
+import { createNodeId } from '@nop-chaos/flux-core';
+import { buildMetaProgram } from './fields.js';
 import { collectValidationModel } from './validation-collection.js';
-import { inspectSchemaNodeFields, isNamespacedSchemaKey } from './shape-validation.js';
+import { inspectSchemaNodeFields } from './shape-validation.js';
 import { extractLifecycleActions } from './target-enrichment.js';
 import type { SchemaCompilerDiagnosticsContext } from './diagnostics.js';
+import { schemaPathToJsonPointer } from './diagnostics.js';
 import {
   normalizeImportSpecKey,
   pushImportSymbols,
   pushPreparedImportSymbols,
   pushInjectedLocalSymbols,
-  pushRegionParamSymbols,
   pushNamedActionSymbols,
 } from './symbol-helpers.js';
 import { buildWrapProvidersClosure, computeStaticAnalysis } from './static-analysis.js';
-import { SchemaCompileFailureError } from './compile-failure.js';
 import { compileRuntimeValueTree } from './runtime-value-compilation.js';
-import {
-  isImportSpecCandidate,
-  isSourceCarrier,
-  normalizeBooleanLikeCandidate,
-  createCompileFailureNode,
-  findSchemaDefinitionShape,
-  classifySchemaDefinitionValue,
-} from './node-compiler-helpers.js';
+import { isImportSpecCandidate } from './node-compiler-helpers.js';
 import type {
   CompileSingleNodeFn,
   CompileSchemaToTemplateNodesFn,
@@ -62,43 +43,18 @@ import {
   normalizeValidationVisibilityTriggers,
 } from '../validation-lowering.js';
 import { normalizeHiddenFieldPolicy } from '@nop-chaos/flux-core';
+import { compileNodePropEntries } from './node-props-compilation.js';
 
 // [R2.4] Utility functions (isImportSpecCandidate, isSourceCarrier,
 // normalizeBooleanLikeCandidate, createCompileFailureNode) and types
 // (CompileSingleNodeFn, CompileSchemaToTemplateNodesFn) extracted to
 // node-compiler-helpers.ts.
-// The main compileSingleNode closure remains here because it shares substantial
-// mutable state (symbolTable, regions, compiledPropEntries, sourcePropKeys,
-// rawEventPlans) across sections. Splitting would reduce clarity without
-// improving maintainability.
-
-const SLOT_RENAME_PROP_NAMES = ['itemName', 'indexName', 'keyName'] as const;
-
-/**
- * Loop/recurse-style nodes expose dynamic `$slot` members to their body
- * regions: literal `itemName`/`indexName`/`keyName` props rename the default
- * `item`/`index`/`key` params, and a literal `itemData` object publishes its
- * keys into the loop scratch scope. Compile-time symbol analysis needs those
- * statically-knowable members so `$slot.<name>` expressions resolve (plan 595).
- */
-function collectRenamedSlotParams(schema: BaseSchema): string[] {
-  const members: string[] = [];
-  for (const prop of SLOT_RENAME_PROP_NAMES) {
-    const value = (schema as Record<string, unknown>)[prop];
-    if (typeof value === 'string' && value.length > 0) {
-      members.push(value);
-    }
-  }
-  const itemData = (schema as Record<string, unknown>).itemData;
-  if (itemData && typeof itemData === 'object' && !Array.isArray(itemData)) {
-    for (const key of Object.keys(itemData as Record<string, unknown>)) {
-      if (key.length > 0) {
-        members.push(key);
-      }
-    }
-  }
-  return members;
-}
+// The prop/region/event-plan collection loop is extracted to
+// node-props-compilation.ts; compileSingleNode keeps the node assembly.
+// [R2.4] Utility functions (isImportSpecCandidate, isSourceCarrier,
+// normalizeBooleanLikeCandidate, createCompileFailureNode) and types
+// (CompileSingleNodeFn, CompileSchemaToTemplateNodesFn) extracted to
+// node-compiler-helpers.ts.
 
 export function createCompileSingleNode(
   expressionCompiler: ExpressionCompiler,
@@ -112,18 +68,11 @@ export function createCompileSingleNode(
     depth: number,
   ): TemplateNode {
     const renderer = options.renderer;
-    const contracts = resolveRendererPropContracts(renderer);
     const path = options.path;
     const fieldInspection = inspectSchemaNodeFields(schema, renderer, path, diagnostics, false);
     const metaProgram = buildMetaProgram(schema, renderer, expressionCompiler);
     const structuralWhen = metaProgram.when;
-    const compiledPropEntries: Record<string, CompiledRuntimeValue<unknown>> = {};
-    const sourcePropKeys = new Set<string>();
-    const sourceStatePropKeys: Record<string, string> = {};
-    const regions: Record<string, TemplateRegion> = {};
     const rawLifecycleActions = extractLifecycleActions(schema);
-    const rawEventPlans: Record<string, ActionSchema | ActionSchema[]> = {};
-    const rawReactionPlans: Record<string, ReactiveActionSchema> = {};
     const nodeImports = Array.isArray(fieldInspection.extensions?.['xui:imports'])
       ? (fieldInspection.extensions?.['xui:imports'] as unknown[]).filter(isImportSpecCandidate)
       : undefined;
@@ -154,274 +103,83 @@ export function createCompileSingleNode(
       symbolTable = pushNamedActionSymbols(symbolTable, xuiActionNames, `${path}:xui-actions`);
     }
 
-    const lazyEvalRules = resolveExplicitFieldRules(renderer).filter((f) => f.lazyEval && f.key);
-    const lazyEvalKeys = new Set(lazyEvalRules.map((f) => f.key as string));
+    const nodePointerBase = schemaPathToJsonPointer(path);
+    const joinNodePointer = (segment: string): string => {
+      const escaped = segment.replace(/~/g, '~0').replace(/\//g, '~1');
+      return nodePointerBase === '' || nodePointerBase === '/'
+        ? `/${escaped}`
+        : `${nodePointerBase}/${escaped}`;
+    };
 
-    const structuralFields: Record<
-      string,
-      import('@nop-chaos/flux-core').CompiledRuntimeValue<unknown>
-    > = {};
-    for (const rule of lazyEvalRules) {
-      const rawValue = (schema as Record<string, unknown>)[rule.key as string];
-      if (rawValue === undefined) continue;
-
-      const params = rule.params;
-      const lazySymbolTable = params?.length
-        ? symbolTable.push({
-            id: `${path}.${rule.key}:lazy-eval`,
-            kind: 'region',
-            symbols: Object.fromEntries(
-              params.map((p) => [p, { name: p, kind: 'ambient' as const }]),
-            ),
-          })
-        : symbolTable;
-
-      structuralFields[rule.key as string] = expressionCompiler.compileValue(rawValue, {
-        symbolTable: lazySymbolTable,
-        sourcePath: `${path}.${rule.key}`,
-        reportDiagnostic: (issue) => diagnostics.emit(issue),
-      });
+    const namedActionOrigins = new Map<string, import('@nop-chaos/flux-core').ActionSourceLocation>(
+      options.namedActionOrigins ?? [],
+    );
+    if (rawXuiActions) {
+      for (const name of xuiActionNames) {
+        const defPointer = `${joinNodePointer('xui:actions')}/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`;
+        const pos = options.sourcePositions?.get(defPointer);
+        namedActionOrigins.set(name, {
+          ...(options.schemaUrl !== undefined ? { assetId: options.schemaUrl } : {}),
+          ...(options.schemaRevision !== undefined
+            ? { schemaRevision: options.schemaRevision }
+            : { missingRevisionReason: 'unprovided' as const }),
+          authorPointer: defPointer,
+          compiledPath: `${path}.xui:actions.${name}`,
+          ...(pos !== undefined ? { position: pos } : {}),
+        });
+      }
     }
 
-    for (const key of Object.keys(schema)) {
-      if (fieldInspection.skippedPropKeys.has(key) || isNamespacedSchemaKey(key)) {
-        // M2 Phase 3: the skip channel must not be fully silent — undiagnosed
-        // skips surface as warning-level diagnostics (compile behavior is not
-        // flipped; shape-validation and unknown-property errors keep their own
-        // error-severity diagnostics, so live channels see no duplicates).
-        if (!isNamespacedSchemaKey(key) && !fieldInspection.diagnosedSkipKeys.has(key)) {
-          diagnostics.emit({
-            code: 'invalid-property-value' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
-            path: `${path}.${key}`,
-            message: `Property "${key}" was skipped during compilation (failed declared shape validation) for renderer type "${renderer.type}".`,
-            severity: 'warning',
+    const importedNamespaceOrigins = new Map<string, import('@nop-chaos/flux-core').ActionSourceLocation>();
+    if (options.preparedImports) {
+      for (const prepared of options.preparedImports.values()) {
+        importedNamespaceOrigins.set(prepared.spec.as, {
+          assetId: prepared.resolvedSpec.from,
+          ...(prepared.revision !== undefined
+            ? { schemaRevision: prepared.revision }
+            : { missingRevisionReason: 'import-unpinned' as const }),
+        });
+      }
+    }
+    if (nodeImports) {
+      for (const spec of nodeImports) {
+        if (!importedNamespaceOrigins.has(spec.as)) {
+          importedNamespaceOrigins.set(spec.as, {
+            assetId: spec.from,
+            missingRevisionReason: 'import-unpinned',
           });
-        }
-        continue;
-      }
-
-      const rule = classifyField(renderer, key);
-      const value = schema[key];
-
-      if (rule.kind === 'raw' || rule.kind === 'meta') {
-        continue;
-      }
-
-      if (rule.kind === 'event') {
-        rawEventPlans[key] = value as ActionSchema | ActionSchema[];
-        continue;
-      }
-
-      if (rule.kind === 'reaction') {
-        rawReactionPlans[key] = value as ReactiveActionSchema;
-        continue;
-      }
-
-      if (lazyEvalKeys.has(key)) {
-        continue;
-      }
-
-      // Merged region gate (M1a: `value-or-region` folded into `region`):
-      // extraction happens only for schema-input values, with the
-      // source-carrier escape (`allowSource`) preserved at compile time. A
-      // region rule with a non-schema value falls through to the prop path —
-      // the former value-or-region prop fallback.
-      const treatAsRegion =
-        rule.kind === 'region' &&
-        isSchemaInput(value) &&
-        !(rule.allowSource && isSourceCarrier(value));
-
-      if (treatAsRegion) {
-        const regionMeta = { params: rule.params, isolate: rule.isolate };
-        // Loop/recurse rename channel: literal `itemName`/`indexName`/`keyName`
-        // props rename the default `item`/`index`/`key` slot params at runtime,
-        // so compile-time symbol analysis must accept the renamed members too
-        // (plan 595: otherwise every renamed loop body fails fail-fast with a
-        // false `unknown-slot-param`).
-        const regionSlotParams = [...(rule.params ?? []), ...collectRenamedSlotParams(schema)];
-        const compileAtNextDepth = (s: SchemaInput, o?: CompileSchemaOptions) =>
-          compileSchemaToTemplateNodes(s, o ?? {}, depth + 1);
-        regions[rule.regionKey ?? key] = createTemplateRegion(
-          rule.regionKey ?? key,
-          value,
-          `${path}.${rule.regionKey ?? key}`,
-          (inputValue, regionOptions) =>
-            compileAtNextDepth(inputValue, {
-              ...regionOptions,
-              schemaUrl: regionOptions?.schemaUrl ?? options.schemaUrl,
-              preparedImports: options.preparedImports,
-              diagnostics: diagnostics.enabled
-                ? {
-                    enabled: true,
-                    continueOnError: diagnostics.continueOnError,
-                    maxIssues: diagnostics.maxIssues,
-                    reporter: (issue) => diagnostics.emit(issue),
-                  }
-                : regionOptions?.diagnostics,
-              symbolTable: pushRegionParamSymbols(
-                symbolTable,
-                regionSlotParams,
-                `${path}.${rule.regionKey ?? key}:slot`,
-              ),
-            }),
-          regionMeta,
-        );
-        continue;
-      }
-
-      if (rule.compile) {
-        const fieldContext: FieldCompileContext = {
-          expressionCompiler,
-          symbolTable,
-          sourcePath: `${path}.${key}`,
-          compileValue: <T = unknown>(
-            input: T,
-            sourcePathOverride?: string,
-            compileValueOptions?: Omit<
-              import('@nop-chaos/flux-core').ExpressionCompileOptions,
-              'sourcePath'
-            >,
-          ) =>
-            expressionCompiler.compileValue(input, {
-              ...compileValueOptions,
-              symbolTable: compileValueOptions?.symbolTable ?? symbolTable,
-              sourcePath: sourcePathOverride ?? `${path}.${key}`,
-              reportDiagnostic:
-                compileValueOptions?.reportDiagnostic ?? ((issue) => diagnostics.emit(issue)),
-            }),
-          compileActions: (
-            input: ActionSchema | ActionSchema[],
-            sourcePathOverride?: string,
-            compileActionOptions?: Omit<
-              import('@nop-chaos/flux-core').ExpressionCompileOptions,
-              'sourcePath'
-            >,
-          ) =>
-            compileActions(input, expressionCompiler, {
-              ...compileActionOptions,
-              symbolTable: compileActionOptions?.symbolTable ?? symbolTable,
-              sourcePath: sourcePathOverride ?? `${path}.${key}`,
-              basePath: sourcePathOverride ?? `${path}.${key}`,
-              reportDiagnostic:
-                compileActionOptions?.reportDiagnostic ?? ((issue) => diagnostics.emit(issue)),
-            }),
-          compileSchema: (input: SchemaInput, compileOptions?: CompileSchemaOptions) =>
-            compileSchemaToTemplateNodes(
-              input,
-              {
-                ...compileOptions,
-                schemaUrl: compileOptions?.schemaUrl ?? options.schemaUrl,
-                preparedImports: compileOptions?.preparedImports ?? options.preparedImports,
-                symbolTable: compileOptions?.symbolTable ?? symbolTable,
-              },
-              depth + 1,
-            ),
-        };
-
-        try {
-          compiledPropEntries[key] = compileRuntimeValueTree(rule.compile(value, fieldContext));
-        } catch (error) {
-          const message =
-            error instanceof Error
-              ? `Custom field compilation failed: ${error.message}`
-              : 'Custom field compilation failed.';
-          const fieldPath = `${path}.${key}`;
-          diagnostics.emit({
-            code: 'invalid-schema' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
-            path: fieldPath,
-            message,
-            severity: 'error',
-          });
-
-          if (!diagnostics.continueOnError) {
-            throw new SchemaCompileFailureError(fieldPath, [
-              {
-                code: 'invalid-schema' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
-                path: fieldPath,
-                message,
-                severity: 'error',
-                source: 'core',
-              },
-            ]);
-          }
-
-          return createCompileFailureNode({
-            schema,
-            path,
-            message,
-            schemaUrl: (options as CompileNodeOptions & { schemaUrl?: string }).schemaUrl,
-          });
-        }
-        continue;
-      }
-
-      // Schema-definition classification pipeline (propContracts.shape):
-      // the single nested-handling entry point. The classified value keeps
-      // event/action/literal fields as preserve-literal envelopes and
-      // region/schema fields as extracted regions, so the props program never
-      // expression-evaluates nested action/schema templates.
-      const schemaDefinitionMatch = findSchemaDefinitionShape(contracts[key]);
-      const classifiedValue = schemaDefinitionMatch
-        ? classifySchemaDefinitionValue({
-            value,
-            match: schemaDefinitionMatch,
-            path: `${path}.${key}`,
-            key,
-            regions,
-            registry,
-            emitDiagnostic: (issue) =>
-              diagnostics.emit({
-                ...issue,
-                source: 'core',
-                sourceLocation: options.schemaUrl ? { file: options.schemaUrl } : undefined,
-              }),
-            compileSchema: (
-              s: SchemaInput,
-              o?: CompileSchemaOptions,
-              regionMeta?: { params?: readonly string[]; isolate?: boolean },
-            ) =>
-              compileSchemaToTemplateNodes(
-                s,
-                {
-                  ...o,
-                  schemaUrl: o?.schemaUrl ?? options.schemaUrl,
-                  preparedImports: o?.preparedImports ?? options.preparedImports,
-                  diagnostics: diagnostics.enabled
-                    ? {
-                        enabled: true,
-                        continueOnError: diagnostics.continueOnError,
-                        maxIssues: diagnostics.maxIssues,
-                        reporter: (issue) => diagnostics.emit(issue),
-                      }
-                    : o?.diagnostics,
-                  symbolTable: regionMeta?.params?.length
-                    ? pushRegionParamSymbols(
-                        o?.symbolTable ?? symbolTable,
-                        [...regionMeta.params, ...collectRenamedSlotParams(schema)],
-                        `${path}.${key}:slot`,
-                      )
-                    : (o?.symbolTable ?? symbolTable),
-                },
-                depth + 1,
-              ),
-          })
-        : value;
-
-      compiledPropEntries[key] = expressionCompiler.compileValue(classifiedValue, {
-        symbolTable,
-        sourcePath: `${path}.${key}`,
-        transform: slotRuleRequiresBooleanLiteral(rule) ? normalizeBooleanLikeCandidate : undefined,
-        reportDiagnostic: (issue) => diagnostics.emit(issue),
-      });
-
-      if (rule.allowSource) {
-        sourcePropKeys.add(key);
-
-        if (rule.sourceStateKey) {
-          sourceStatePropKeys[key] = rule.sourceStateKey;
         }
       }
     }
+
+    const propCompilation = compileNodePropEntries({
+      schema,
+      renderer,
+      path,
+      depth,
+      diagnostics,
+      expressionCompiler,
+      symbolTable,
+      options,
+      namedActionOrigins,
+      registry,
+      fieldInspection,
+      compileSchemaToTemplateNodes,
+    });
+
+    if (propCompilation.kind === 'node') {
+      return propCompilation.node;
+    }
+
+    const {
+      structuralFields,
+      compiledPropEntries,
+      regions,
+      rawEventPlans,
+      rawReactionPlans,
+      sourcePropKeys,
+      sourceStatePropKeys,
+    } = propCompilation;
 
     const propsProgram = compileRuntimeValueTree(compiledPropEntries) as CompiledRuntimeValue<
       Record<string, unknown>
@@ -438,11 +196,21 @@ export function createCompileSingleNode(
       }) => diagnostics.emit(issue),
     };
 
+    const actionOriginOptions = {
+      ...(options.schemaUrl !== undefined ? { assetId: options.schemaUrl } : {}),
+      ...(options.schemaRevision !== undefined ? { schemaRevision: options.schemaRevision } : {}),
+      ...(options.sourcePositions ? { sourcePositions: options.sourcePositions } : {}),
+      ...(namedActionOrigins.size > 0 ? { namedActionOrigins } : {}),
+      ...(importedNamespaceOrigins.size > 0 ? { importedNamespaceOrigins } : {}),
+    };
+
     const eventPlans: Record<string, CompiledActionProgram> = {};
     for (const [key, rawActions] of Object.entries(rawEventPlans)) {
       eventPlans[key] = compileActions(rawActions, expressionCompiler, {
         ...compileOptions,
+        ...actionOriginOptions,
         basePath: `${path}.${key}`,
+        authorPointer: joinNodePointer(key),
       });
     }
 
@@ -576,7 +344,9 @@ export function createCompileSingleNode(
               name,
               compileActions(actionSchema, expressionCompiler, {
                 ...compileOptions,
+                ...actionOriginOptions,
                 basePath: `${path}.xui:actions.${name}`,
+                authorPointer: `${joinNodePointer('xui:actions')}/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`,
               }),
             ];
           }),
@@ -591,6 +361,7 @@ export function createCompileSingleNode(
       schema,
       templatePath: path,
       schemaUrl: (options as CompileNodeOptions & { schemaUrl?: string }).schemaUrl,
+      ...(options.schemaRevision !== undefined ? { schemaRevision: options.schemaRevision } : {}),
       rendererType: renderer.type,
       component: toCompiledRendererContract(renderer),
       propsProgram,

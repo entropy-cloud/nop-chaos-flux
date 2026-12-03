@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { strToU8, zipSync } from 'fflate';
 import type { RunSummary, SpecResult, TestRecord } from '../runner.js';
 import { DEFAULT_FLAKE_WINDOW, type FlakeStat, type TrendSummary } from '../flake-stats.js';
 import type { FluxTestReporter } from './types.js';
@@ -24,13 +23,13 @@ import {
  * `html` reporter (TR4): generates a static self-contained report directory —
  * `index.html` (prerendered viewer app + inline bundle + inline compiled CSS
  * + embedded `window.__FLUX_REPORT__` JSON, Playwright HTML-report shape) plus
- * an `artifacts/` subtree of copied TR2 failure artifacts, then packages the
- * whole directory as `<dir>.zip` (fflate).
+ * an `artifacts/` subtree of copied TR2 failure artifacts for local viewing.
+ * Sharing uses the separate projected reporter; this directory has raw data.
  *
  * Interface deviation (Decision, recorded in the TR4 plan): the reporter
  * interface v1 declares "no IO of its own" with `files[]` string outputs. The
- * html report is a multi-file tree with binary artifacts (PNG screenshots) and
- * a binary zip, none of which survive the `content: string` channel without a
+ * html report is a multi-file tree with binary artifacts (PNG screenshots),
+ * which do not survive the `content: string` channel without a
  * lossy base64 round-trip through the CLI — so this reporter performs its own
  * directory IO. Every other reporter stays pure; the deviation is local to
  * `html` and covered by the html reporter tests.
@@ -333,7 +332,7 @@ export function createHtmlReporter(options: HtmlReporterOptions): FluxTestReport
 
       // copy artifacts with missing-file honesty: referenced-but-absent files
       // stay listed in missingArtifacts and are not fabricated on disk.
-      const copied: Array<{ name: string; bytes: Uint8Array }> = [];
+      let copied = 0;
       for (const result of summary.results) {
         for (const file of [result.artifacts?.screenshot, result.artifacts?.console, result.artifacts?.network, result.artifacts?.video, result.artifacts?.session, result.artifacts?.probe, ...(result.artifacts?.frames ?? []), ...(result.artifacts?.domSnapshots ?? []), ...(result.artifacts?.axTrees ?? []), ...(result.artifacts?.mutationFrames ?? []), ...(result.artifacts?.forcedFrames ?? [])]) {
           if (!file || !summary.runsDir) continue;
@@ -341,21 +340,13 @@ export function createHtmlReporter(options: HtmlReporterOptions): FluxTestReport
           if (!existsSync(source)) continue;
           const bytes = readFileSync(source);
           writeFileSync(path.join(outDir, 'artifacts', path.basename(file)), bytes);
-          copied.push({ name: `artifacts/${path.basename(file)}`, bytes });
+          copied += 1;
         }
       }
 
-      const zipPath = `${outDir}.zip`;
-      const zipInput: Record<string, Uint8Array> = {
-        'index.html': strToU8(indexHtml),
-      };
-      for (const entry of copied) zipInput[entry.name] = new Uint8Array(entry.bytes);
-      const zipped = zipSync(zipInput);
-      writeFileSync(zipPath, zipped);
-
       const elapsed = Date.now() - started;
       return {
-        stdout: `html report: ${path.resolve(outDir)} (${summary.results.length} specs, ${copied.length} artifacts, ${zipped.length} bytes zip, ${elapsed}ms)`,
+        stdout: `local-only html report: ${path.resolve(outDir)} (${summary.results.length} specs, ${copied} artifacts, ${elapsed}ms)`,
       };
     },
   };

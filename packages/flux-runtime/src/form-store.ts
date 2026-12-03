@@ -3,190 +3,39 @@ import type {
   FieldState,
   FormStoreCommitDiagnostic,
   FormStoreCommitDiagnosticKind,
-  FormStoreDiagnosticsOptions,
   FormStoreDiagnosticsSnapshot,
   FormPathState,
   FormStoreApi,
   FormStoreState,
 } from '@nop-chaos/flux-core';
-import { getIn, setIn, validationErrorsEqual } from '@nop-chaos/flux-core';
+import { getIn, setIn } from '@nop-chaos/flux-core';
 import { mergeFieldStatePatch } from './form-field-state-patch.js';
+import {
+  addSummaryDelta,
+  computeSummaryFromFieldStates,
+  diffSummaryCounters,
+  emptySummary,
+  type FormStoreSummaryState,
+} from './form-store-summary.js';
+import {
+  buildChangedKinds,
+  buildChangedPaths,
+  clampMaxRecentCommits,
+  createDiagnosticsSnapshot,
+  createDiagnosticsState,
+} from './form-store-commit-diagnostics.js';
+import {
+  collectChangedValuePaths,
+  collectWriteSpineChangedPaths,
+  fieldStateEqual,
+} from './form-store-value-diff.js';
 
-export interface FormStoreSummaryState {
-  errorCount: number;
-  dirtyCount: number;
-  touchedCount: number;
-  visitedCount: number;
-  validatingCount: number;
-}
+export type { FormStoreSummaryState };
+export { computeSummaryFromFieldStates, summarizeFieldStates } from './form-store-summary.js';
 
 type InternalFormStoreState = FormStoreState & {
   summary: FormStoreSummaryState;
 };
-
-const DEFAULT_MAX_RECENT_COMMITS = 50;
-
-interface FormStoreDiagnosticsState {
-  enabled: boolean;
-  sequence: number;
-  commitCount: number;
-  droppedCommitCount: number;
-  maxRecentCommits: number;
-  recentCommits: FormStoreCommitDiagnostic[];
-}
-
-function countFieldStateErrors(fieldState: FieldState | undefined): number {
-  return fieldState?.errors?.length ?? 0;
-}
-
-function getFieldStateCounterFlags(fieldState: FieldState | undefined) {
-  return {
-    dirty: fieldState?.dirty === true ? 1 : 0,
-    touched: fieldState?.touched === true ? 1 : 0,
-    visited: fieldState?.visited === true ? 1 : 0,
-    validating: fieldState?.validating === true ? 1 : 0,
-  } as const;
-}
-
-function diffSummaryCounters(
-  before: FieldState | undefined,
-  after: FieldState | undefined,
-): FormStoreSummaryState {
-  const beforeFlags = getFieldStateCounterFlags(before);
-  const afterFlags = getFieldStateCounterFlags(after);
-
-  return {
-    errorCount: countFieldStateErrors(after) - countFieldStateErrors(before),
-    dirtyCount: afterFlags.dirty - beforeFlags.dirty,
-    touchedCount: afterFlags.touched - beforeFlags.touched,
-    visitedCount: afterFlags.visited - beforeFlags.visited,
-    validatingCount: afterFlags.validating - beforeFlags.validating,
-  };
-}
-
-function addSummaryDelta(
-  summary: FormStoreSummaryState,
-  delta: FormStoreSummaryState,
-): FormStoreSummaryState {
-  return {
-    errorCount: summary.errorCount + delta.errorCount,
-    dirtyCount: summary.dirtyCount + delta.dirtyCount,
-    touchedCount: summary.touchedCount + delta.touchedCount,
-    visitedCount: summary.visitedCount + delta.visitedCount,
-    validatingCount: summary.validatingCount + delta.validatingCount,
-  };
-}
-
-function emptySummary(): FormStoreSummaryState {
-  return {
-    errorCount: 0,
-    dirtyCount: 0,
-    touchedCount: 0,
-    visitedCount: 0,
-    validatingCount: 0,
-  };
-}
-
-export function computeSummaryFromFieldStates(
-  fieldStates: Record<string, FieldState>,
-): FormStoreSummaryState {
-  let summary = {
-    errorCount: 0,
-    dirtyCount: 0,
-    touchedCount: 0,
-    visitedCount: 0,
-    validatingCount: 0,
-  };
-
-  for (const fieldState of Object.values(fieldStates)) {
-    summary = addSummaryDelta(summary, diffSummaryCounters(undefined, fieldState));
-  }
-
-  return summary;
-}
-
-// Truthy-counting fallback (form-status read path): flags are counted by
-// truthiness, NOT by strict `=== true` — deliberately different from
-// getFieldStateCounterFlags above; the two semantics must not be unified.
-export function summarizeFieldStates(
-  fieldStates: Record<string, FieldState>,
-): FormStoreSummaryState {
-  let errorCount = 0;
-  let dirtyCount = 0;
-  let touchedCount = 0;
-  let visitedCount = 0;
-  let validatingCount = 0;
-
-  for (const fieldState of Object.values(fieldStates)) {
-    errorCount += fieldState.errors?.length ?? 0;
-    if (fieldState.dirty) dirtyCount += 1;
-    if (fieldState.touched) touchedCount += 1;
-    if (fieldState.visited) visitedCount += 1;
-    if (fieldState.validating) validatingCount += 1;
-  }
-
-  return {
-    errorCount,
-    dirtyCount,
-    touchedCount,
-    visitedCount,
-    validatingCount,
-  };
-}
-
-function fieldStateEqual(left: FieldState | undefined, right: FieldState | undefined): boolean {
-  if (left === right) {
-    return true;
-  }
-
-  if (!left || !right) {
-    return false;
-  }
-
-  return (
-    left.touched === right.touched &&
-    left.dirty === right.dirty &&
-    left.visited === right.visited &&
-    left.validating === right.validating &&
-    validationErrorsEqual(left.errors, right.errors)
-  );
-}
-
-function clampMaxRecentCommits(value: number | undefined): number {
-  if (!Number.isFinite(value)) {
-    return DEFAULT_MAX_RECENT_COMMITS;
-  }
-
-  return Math.max(1, Math.trunc(value as number));
-}
-
-function createDiagnosticsSnapshot(state: FormStoreDiagnosticsState): FormStoreDiagnosticsSnapshot {
-  return {
-    enabled: state.enabled,
-    commitCount: state.commitCount,
-    recentCommits: state.recentCommits.slice(),
-    droppedCommitCount: state.droppedCommitCount,
-  };
-}
-
-function createDiagnosticsState(options?: FormStoreDiagnosticsOptions): FormStoreDiagnosticsState {
-  return {
-    enabled: false,
-    sequence: 0,
-    commitCount: 0,
-    droppedCommitCount: 0,
-    maxRecentCommits: clampMaxRecentCommits(options?.maxRecentCommits),
-    recentCommits: [],
-  };
-}
-
-function buildChangedPaths(input: Iterable<string>): readonly string[] {
-  return Array.from(new Set(input));
-}
-
-function buildChangedKinds(input: Iterable<FormStoreCommitDiagnosticKind>): readonly FormStoreCommitDiagnosticKind[] {
-  return Array.from(new Set(input));
-}
 
 function mergeFieldState(
   existing: FieldState | undefined,
@@ -195,7 +44,10 @@ function mergeFieldState(
   return mergeFieldStatePatch(existing, patch);
 }
 
-export function createFormStore(initialValues: Record<string, any>): FormStoreApi {
+export function createFormStore(
+  initialValues: Record<string, any>,
+  options?: { runtimeId?: string },
+): FormStoreApi {
   const store = createStore<InternalFormStoreState>(() => ({
     values: initialValues,
     fieldStates: {},
@@ -214,6 +66,7 @@ export function createFormStore(initialValues: Record<string, any>): FormStoreAp
   function captureCommit(input: {
     changedPaths: Iterable<string>;
     changedKinds: Iterable<FormStoreCommitDiagnosticKind>;
+    meta?: import('@nop-chaos/flux-core').ScopeWriteMeta;
   }) {
     if (!diagnostics.enabled) {
       return;
@@ -229,10 +82,17 @@ export function createFormStore(initialValues: Record<string, any>): FormStoreAp
     diagnostics.sequence += 1;
     diagnostics.commitCount += 1;
 
+    const meta = input.meta;
     const commit: FormStoreCommitDiagnostic = {
       timestamp: Date.now(),
       sequence: diagnostics.sequence,
       ownerId: 'form-store',
+      commitId: `fc-${diagnostics.sequence}`,
+      ...(options?.runtimeId !== undefined ? { runtimeId: options.runtimeId } : {}),
+      origin: meta?.origin ?? 'native-edit',
+      ...(meta?.execution ? { execution: meta.execution } : {}),
+      ...(meta?.pathAttributions ? { pathAttributions: meta.pathAttributions } : {}),
+      ...(meta?.lateWrite ? { lateWrite: true } : {}),
       changedPaths,
       changedKinds,
     };
@@ -325,76 +185,6 @@ export function createFormStore(initialValues: Record<string, any>): FormStoreAp
         unsubscribe();
       }
     };
-  }
-
-  function collectChangedValuePaths(
-    before: unknown,
-    after: unknown,
-    changed: Set<string>,
-    basePath?: string,
-  ) {
-    if (Object.is(before, after)) {
-      return;
-    }
-
-    const beforeIsObject = typeof before === 'object' && before !== null;
-    const afterIsObject = typeof after === 'object' && after !== null;
-
-    if (!beforeIsObject || !afterIsObject || Array.isArray(before) || Array.isArray(after)) {
-      if (basePath) {
-        changed.add(basePath);
-      }
-      return;
-    }
-
-    const beforeRecord = before as Record<string, unknown>;
-    const afterRecord = after as Record<string, unknown>;
-    const keys = new Set([...Object.keys(beforeRecord), ...Object.keys(afterRecord)]);
-
-    if (keys.size === 0 && basePath) {
-      changed.add(basePath);
-      return;
-    }
-
-    for (const key of keys) {
-      const nextPath = basePath ? `${basePath}.${key}` : key;
-      collectChangedValuePaths(beforeRecord[key], afterRecord[key], changed, nextPath);
-    }
-  }
-
-  // setValue diff: the write path is known, so only the write spine can
-  // differ (setIn clones exactly the spine and shares every other subtree by
-  // reference). Walking the spine and applying the same leaf/object rules as
-  // the full deep diff produces the identical changed-path set without the
-  // per-level sibling-key Set allocations across a flat record (plan
-  // 2026-09-29-3 R2-P19; batchUpdate/setValues keep the full deep diff).
-  function collectWriteSpineChangedPaths(
-    before: Record<string, any>,
-    after: Record<string, any>,
-    path: string,
-    changed: Set<string>,
-  ) {
-    const segments = path.split('.');
-    let b: unknown = before;
-    let a: unknown = after;
-    let currentPath = '';
-    for (let i = 0; i < segments.length; i++) {
-      const bWalkable = typeof b === 'object' && b !== null && !Array.isArray(b);
-      const aWalkable = typeof a === 'object' && a !== null && !Array.isArray(a);
-      if (!bWalkable || !aWalkable) {
-        // The full diff would have added the current ancestor as a changed
-        // leaf and never descended past a non-object/array boundary.
-        if (currentPath) {
-          changed.add(currentPath);
-        }
-        return;
-      }
-      const key = segments[i]!;
-      currentPath = currentPath ? `${currentPath}.${key}` : key;
-      b = (b as Record<string, unknown>)[key];
-      a = (a as Record<string, unknown>)[key];
-    }
-    collectChangedValuePaths(b, a, changed, path);
   }
 
   function diffAndNotifyValuePathWrite(
@@ -578,16 +368,22 @@ export function createFormStore(initialValues: Record<string, any>): FormStoreAp
     setFieldState(path, state) {
       updateFieldState(path, state);
     },
-    setValues(values) {
+    setValues(values, meta) {
       const before = store.getState().values;
       store.setState({ values });
-      diffAndNotifyValuePaths(before, values);
+      const changed = diffAndNotifyValuePaths(before, values, { capture: false });
+      if (changed.size > 0) {
+        captureCommit({ changedPaths: changed, changedKinds: ['values'], meta });
+      }
     },
-    setValue(path, value) {
+    setValue(path, value, meta) {
       const current = store.getState().values;
       const nextValues = setIn(current, path, value);
       store.setState({ values: nextValues });
-      diffAndNotifyValuePathWrite(current, nextValues, path);
+      const changed = diffAndNotifyValuePathWrite(current, nextValues, path, { capture: false });
+      if (changed.size > 0) {
+        captureCommit({ changedPaths: changed, changedKinds: ['values'], meta });
+      }
     },
     setPathErrors(path, errors) {
       updateFieldState(path, { errors: errors && errors.length > 0 ? errors : undefined });
@@ -620,7 +416,7 @@ export function createFormStore(initialValues: Record<string, any>): FormStoreAp
       notifySubmitting();
       captureCommit({ changedPaths: ['*'], changedKinds: ['submitAttempted'] });
     },
-    batchUpdate(updates) {
+    batchUpdate(updates, meta) {
       const before = store.getState();
       const nextFieldStates = updates.fieldStates;
       store.setState({
@@ -667,7 +463,7 @@ export function createFormStore(initialValues: Record<string, any>): FormStoreAp
       }
 
       if (changedKinds.size > 0) {
-        captureCommit({ changedPaths, changedKinds });
+        captureCommit({ changedPaths, changedKinds, meta });
       }
     },
     startDiagnosticsSession(options) {
@@ -688,4 +484,3 @@ export function createFormStore(initialValues: Record<string, any>): FormStoreAp
     },
   };
 }
-

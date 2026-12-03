@@ -1,5 +1,8 @@
 import type {
   ActionSchema,
+  ActionSourceLocation,
+  ActionSourceOrigin,
+  AuthorSourceSpan,
   CompiledActionControl,
   CompiledActionNode,
   CompiledActionPayload,
@@ -91,12 +94,70 @@ function compileControl(action: ActionSchema): CompiledActionControl {
 
 export const MAX_ACTION_COMPILE_DEPTH = 128;
 
+function escapePointerSegment(segment: string): string {
+  return segment.replace(/~/g, '~0').replace(/\//g, '~1');
+}
+
+function appendPointer(base: string | undefined, segment: string): string | undefined {
+  if (base === undefined) return undefined;
+  const escaped = escapePointerSegment(segment);
+  return base === '' || base === '/' ? `/${escaped}` : `${base}/${escaped}`;
+}
+
+function buildActionSourceOrigin(
+  actionName: string,
+  compiledPath: string,
+  authorPointer: string | undefined,
+  options?: ActionCompilerOptions,
+): ActionSourceOrigin | undefined {
+  const hasOriginInput =
+    authorPointer !== undefined ||
+    options?.assetId !== undefined ||
+    options?.schemaRevision !== undefined ||
+    options?.namedActionOrigins !== undefined ||
+    options?.importedNamespaceOrigins !== undefined ||
+    options?.sourcePositions !== undefined;
+  if (!hasOriginInput) {
+    return undefined;
+  }
+
+  const position =
+    authorPointer !== undefined ? options?.sourcePositions?.get(authorPointer) : undefined;
+  const callSite: ActionSourceLocation = {
+    ...(options?.assetId !== undefined ? { assetId: options.assetId } : {}),
+    ...(options?.schemaRevision !== undefined
+      ? { schemaRevision: options.schemaRevision }
+      : { missingRevisionReason: 'unprovided' as const }),
+    ...(authorPointer !== undefined ? { authorPointer } : {}),
+    compiledPath,
+    ...(position !== undefined ? { position } : {}),
+  };
+
+  let definitionSite: ActionSourceLocation | undefined =
+    typeof actionName === 'string' ? options?.namedActionOrigins?.get(actionName) : undefined;
+  if (!definitionSite && typeof actionName === 'string' && actionName.includes(':')) {
+    const colonIndex = actionName.indexOf(':');
+    const alias = actionName.slice(0, colonIndex);
+    const importOrigin = options?.importedNamespaceOrigins?.get(alias);
+    if (importOrigin) {
+      definitionSite = importOrigin;
+    }
+  }
+
+  return {
+    compiledPath,
+    callSite,
+    ...(definitionSite ? { definitionSite } : {}),
+  };
+}
+
 function compileActionNode(
   action: ActionSchema,
   compiler: ExpressionCompiler,
   basePath: string,
-  options?: ExpressionCompileOptions,
+  options?: ActionCompilerOptions,
   depth = 0,
+  authorPointer?: string,
 ): CompiledActionNode {
   if (depth > MAX_ACTION_COMPILE_DEPTH) {
     throw new Error(
@@ -105,6 +166,7 @@ function compileActionNode(
     );
   }
 
+  const sourceOrigin = buildActionSourceOrigin(action.action, basePath, authorPointer, options);
   const node: CompiledActionNode = {
     action: action.action,
     payload: compilePayload(action, compiler, options),
@@ -112,6 +174,7 @@ function compileActionNode(
     control: compileControl(action),
     source: action,
     sourcePath: basePath,
+    ...(sourceOrigin ? { sourceOrigin } : {}),
   };
 
   if (action.when !== undefined) {
@@ -138,31 +201,68 @@ function compileActionNode(
   const nextDepth = depth + 1;
 
   if (action.then !== undefined) {
-    const thenActions = Array.isArray(action.then) ? action.then : [action.then];
+    const isArray = Array.isArray(action.then);
+    const thenActions: ActionSchema[] = Array.isArray(action.then) ? action.then : [action.then];
+    const branchPointer = appendPointer(authorPointer, 'then');
     node.then = thenActions.map((a, i) =>
-      compileActionNode(a, compiler, `${basePath}.then[${i}]`, options, nextDepth),
+      compileActionNode(
+        a,
+        compiler,
+        `${basePath}.then[${i}]`,
+        options,
+        nextDepth,
+        isArray ? appendPointer(branchPointer, String(i)) : branchPointer,
+      ),
     );
   }
 
   if (action.onError !== undefined) {
-    const onErrorActions = Array.isArray(action.onError) ? action.onError : [action.onError];
+    const isArray = Array.isArray(action.onError);
+    const onErrorActions: ActionSchema[] = Array.isArray(action.onError)
+      ? action.onError
+      : [action.onError];
+    const branchPointer = appendPointer(authorPointer, 'onError');
     node.onError = onErrorActions.map((a, i) =>
-      compileActionNode(a, compiler, `${basePath}.onError[${i}]`, options, nextDepth),
+      compileActionNode(
+        a,
+        compiler,
+        `${basePath}.onError[${i}]`,
+        options,
+        nextDepth,
+        isArray ? appendPointer(branchPointer, String(i)) : branchPointer,
+      ),
     );
   }
 
   if (action.onSettled !== undefined) {
-    const onSettledActions = Array.isArray(action.onSettled)
+    const isArray = Array.isArray(action.onSettled);
+    const onSettledActions: ActionSchema[] = Array.isArray(action.onSettled)
       ? action.onSettled
       : [action.onSettled];
+    const branchPointer = appendPointer(authorPointer, 'onSettled');
     node.onSettled = onSettledActions.map((a, i) =>
-      compileActionNode(a, compiler, `${basePath}.onSettled[${i}]`, options, nextDepth),
+      compileActionNode(
+        a,
+        compiler,
+        `${basePath}.onSettled[${i}]`,
+        options,
+        nextDepth,
+        isArray ? appendPointer(branchPointer, String(i)) : branchPointer,
+      ),
     );
   }
 
   if (action.parallel !== undefined) {
+    const branchPointer = appendPointer(authorPointer, 'parallel');
     node.parallel = action.parallel.map((a, i) =>
-      compileActionNode(a, compiler, `${basePath}.parallel[${i}]`, options, nextDepth),
+      compileActionNode(
+        a,
+        compiler,
+        `${basePath}.parallel[${i}]`,
+        options,
+        nextDepth,
+        appendPointer(branchPointer, String(i)),
+      ),
     );
   }
 
@@ -208,6 +308,12 @@ function isNodeFullyStatic(node: CompiledActionNode, depth = 0): boolean {
 
 export interface ActionCompilerOptions extends ExpressionCompileOptions {
   basePath?: string;
+  authorPointer?: string;
+  assetId?: string;
+  schemaRevision?: string;
+  sourcePositions?: ReadonlyMap<string, AuthorSourceSpan>;
+  namedActionOrigins?: ReadonlyMap<string, ActionSourceLocation>;
+  importedNamespaceOrigins?: ReadonlyMap<string, ActionSourceLocation>;
 }
 
 export function compileAction(
@@ -216,7 +322,7 @@ export function compileAction(
   options?: ActionCompilerOptions,
 ): CompiledActionProgram {
   const basePath = options?.basePath ?? '$';
-  const node = compileActionNode(action, compiler, basePath, options);
+  const node = compileActionNode(action, compiler, basePath, options, 0, options?.authorPointer);
 
   return {
     nodes: [node],
@@ -230,9 +336,17 @@ export function compileActions(
   options?: ActionCompilerOptions,
 ): CompiledActionProgram {
   const basePath = options?.basePath ?? '$';
-  const actionArray = Array.isArray(actions) ? actions : [actions];
+  const isArray = Array.isArray(actions);
+  const actionArray = isArray ? actions : [actions];
   const nodes = actionArray.map((a, i) =>
-    compileActionNode(a, compiler, `${basePath}[${i}]`, options),
+    compileActionNode(
+      a,
+      compiler,
+      `${basePath}[${i}]`,
+      options,
+      0,
+      isArray ? appendPointer(options?.authorPointer, String(i)) : options?.authorPointer,
+    ),
   );
 
   return {

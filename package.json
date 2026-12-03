@@ -82,7 +82,7 @@
     "prepare": "husky",
     "test": "turbo run test --concurrency=2",
     "test:coverage": "turbo run test --concurrency=2 -- --coverage",
-    "test:flux": "pnpm --filter @nop-chaos/flux-test-server build && node packages/flux-test-server/dist/cli.js",
+    "test:flux": "turbo run build --filter=@nop-chaos/flux-test-server && node packages/flux-test-server/dist/cli.js",
     "test:scripts": "vitest run --config vitest.scripts.config.ts",
     "check:test-barrels": "node scripts/check-test-barrels.mjs",
     "check:api-envelope": "node scripts/verify-api-response-envelope.mjs",

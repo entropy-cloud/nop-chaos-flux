@@ -91,6 +91,14 @@ export function createBrowserHandle(client: CdpClient, wsEndpoint: string, kill?
   return buildHandle(client, wsEndpoint, kill, options);
 }
 
+function removeBrowserProfile(userDataDir: string): void {
+  try {
+    rmSync(userDataDir, { recursive: true, force: true });
+  } catch {
+    // Chrome can still hold the profile open even after the browser is killed.
+  }
+}
+
 export async function launchBrowser(options: LauncherOptions = {}): Promise<BrowserHandle> {
   const executablePath = discoverBrowserExecutable(options.executablePath);
   // Temp profile per launch — removed when the handle closes. Without
@@ -111,11 +119,7 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
   try {
     child = spawn(executablePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   } catch (err) {
-    try {
-      rmSync(userDataDir, { recursive: true, force: true });
-    } catch {
-      // best-effort cleanup
-    }
+    removeBrowserProfile(userDataDir);
     throw new FluxTestError('cdp-launch-failed', String(err), { executablePath });
   }
 
@@ -124,7 +128,7 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
       reject(new FluxTestError('cdp-launch-failed', 'browser did not print DevTools ws endpoint in 10s', { executablePath, stderr: stderr.slice(-500) }));
-      void rmSync(userDataDir, { recursive: true, force: true });
+      removeBrowserProfile(userDataDir);
     }, 10_000);
     child.stderr?.on('data', (chunk: Buffer) => {
       stderr += chunk.toString();
@@ -143,13 +147,7 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
   const client = await CdpClient.connect(wsEndpoint, options.connectTimeoutMs ?? 5_000);
   return buildHandle(client, wsEndpoint, async () => {
     await killChild(child);
-    // Chrome may still be flushing the profile when the child exits is
-    // awaited; rm is best-effort — a leftover costs nothing to the next run.
-    try {
-      rmSync(userDataDir, { recursive: true, force: true });
-    } catch {
-      // best-effort cleanup
-    }
+    removeBrowserProfile(userDataDir);
   }, options);
 }
 

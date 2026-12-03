@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 // E4 DOM 断言门禁（plan docs/plans/2026-11-24-e4-playwright-exit-console-v2-plan.md Phase 2；
 // E5 T4 Phase 3 终态裁定 2026-11-28，用户裁决 B）：
@@ -80,6 +80,9 @@ function main() {
   console.log(`[check-e2e-dom-assertion-gate] ok ${JSON.stringify(totals)}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Path comparison, not string concatenation: on Windows `process.argv[1]` is a
+// `C:\...` path and the naive `file://${...}` compare never matches, which made
+// the whole gate a silent no-op outside CI.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main();
 }

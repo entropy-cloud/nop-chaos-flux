@@ -1,5 +1,4 @@
 import type { DevSession } from './protocol/types.js';
-import type { DiagnosticBundle } from './types.js';
 import type { AsyncOwnerDebugSnapshot, FormStoreDiagnosticsOptions, FormStoreDiagnosticsOwnerQuery, FormStoreDiagnosticsOwnerSummary, FormStoreDiagnosticsSnapshot, ReactionRegistryDebugSnapshot } from '@nop-chaos/flux-core';
 import type {
   NopComponentInspectResult,
@@ -106,11 +105,13 @@ export function createAutomationApi(input: {
   suggestSelector?(cid: string): Promise<{ selector: string; tier: string; unique: boolean } | null>;
   startRecording?(): void;
   stopRecording?(): Promise<DevSession>;
-  replaySession?(session: DevSession): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }>;
+  replaySession?: NopDebuggerAutomationApi['replaySession'];
   recordVideo?(options?: { fps?: number }): void;
   stopRecordingVideo?(): Promise<{ mode: string; bytesBase64: string; byteLength: number; frameCount: number }>;
   collectDiagnosticBundle?(session: DevSession): Promise<unknown>;
-  replayDiagnosticBundle?(bundle: DiagnosticBundle): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }>;
+  replayDiagnosticBundle?: NopDebuggerAutomationApi['replayDiagnosticBundle'];
+  exportShareEvidence?: NopDebuggerAutomationApi['exportShareEvidence'];
+  queryExecutionProvenance?: NopDebuggerAutomationApi['queryExecutionProvenance'];
   buildAiRepairInput?(input: unknown): unknown;
 }): NopDebuggerAutomationApi {
   return {
@@ -175,6 +176,8 @@ export function createAutomationApi(input: {
     stopRecordingVideo: input.stopRecordingVideo,
     collectDiagnosticBundle: input.collectDiagnosticBundle,
     replayDiagnosticBundle: input.replayDiagnosticBundle,
+    exportShareEvidence: input.exportShareEvidence,
+    queryExecutionProvenance: input.queryExecutionProvenance,
     buildAiRepairInput: input.buildAiRepairInput,
     inspectByCid: input.inspectByCid,
     inspectByElement: input.inspectByElement,

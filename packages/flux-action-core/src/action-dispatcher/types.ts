@@ -35,6 +35,14 @@ export interface PendingDebounceEntry {
   reject: (error: unknown) => void;
 }
 
+export interface PendingDebounceMeta {
+  executionId: string;
+  parentExecutionId?: string;
+  interactionId?: string;
+  actionType: string;
+  source?: import('@nop-chaos/flux-core').ActionSourceOrigin;
+}
+
 export interface ActionDispatcherContext {
   getEnv: () => RendererEnv;
   plugins?: RendererPlugin[];
@@ -46,5 +54,7 @@ export interface ActionDispatcherContext {
   actionProgramCompiler?: ActionProgramCompiler;
   compiledProgramCache: WeakMap<object, CompiledActionProgram>;
   pendingDebounces: Map<string, PendingDebounceEntry>;
+  pendingDebounceMeta: Map<string, PendingDebounceMeta>;
+  executionSeq: number;
   rootAbortController: AbortController;
 }

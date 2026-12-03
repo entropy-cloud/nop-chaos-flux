@@ -1,6 +1,7 @@
 import { decodeMessage, encodeRequest, isProtocolError, ProtocolError } from './protocol/codec.js';
 import type { ProtocolMethod, ProtocolMethodMap } from './protocol/methods.js';
 import type { SessionAttachParams, SessionAttachResult } from './protocol/types.js';
+import { checkGatewayShareUpload } from './share-gateway.js';
 
 export type GatewayClientState = 'disconnected' | 'connecting' | 'connected';
 
@@ -202,13 +203,17 @@ export class GatewayClient {
   }
 
   rpc<M extends ProtocolMethod>(method: M, params?: ProtocolMethodMap[M]['params']): Promise<ProtocolMethodMap[M]['result']> {
+    if (method === 'log.emit') return Promise.reject(new ProtocolError('share-disabled', 'share-disabled'));
+    const payload = method === 'capture.upload'
+      ? checkGatewayShareUpload(params as ProtocolMethodMap['capture.upload']['params']) : params;
+    if (method === 'capture.upload' && !payload) return Promise.reject(new ProtocolError('share-invalid', 'share-invalid'));
     if (!this.transport) {
       return Promise.reject(new ProtocolError('gateway-disconnected', `rpc ${method} with no transport`));
     }
     const id = `req-${++this.seq}`;
     let request: ReturnType<typeof encodeRequest>;
     try {
-      request = encodeRequest(method, params, id);
+      request = encodeRequest(method, payload, id);
     } catch (error) {
       this.onError(`encodeRequest ${method}`, error);
       return Promise.reject(error);

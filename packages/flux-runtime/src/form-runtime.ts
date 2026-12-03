@@ -92,7 +92,7 @@ export function createManagedFormRuntime(inputValue: CreateManagedFormRuntimeInp
   const store =
     inputValue.existingStore !== undefined
       ? createOwnedFormStore(inputValue.existingStore, formId)
-      : createFormStore(inputValue.initialValues ?? {});
+      : createFormStore(inputValue.initialValues ?? {}, { runtimeId: inputValue.runtimeId });
   const formName = inputValue.name;
   const validationRuns = new Map<string, number>();
   const pendingValidationDebounces = new Map<
@@ -141,6 +141,7 @@ export function createManagedFormRuntime(inputValue: CreateManagedFormRuntimeInp
     createStoreBackedScopeAdapter({
       id: formId,
       path: inputValue.scopePath ?? `${inputValue.parentScope?.path ?? '$root'}.form`,
+      ...(inputValue.runtimeId !== undefined ? { runtimeId: inputValue.runtimeId } : {}),
       parent: inputValue.parentScope,
       getLastChange: () => lastChange,
       setLastChange,
@@ -549,7 +550,7 @@ export function createManagedFormRuntime(inputValue: CreateManagedFormRuntimeInp
       });
     },
 
-    setValue(name, value) {
+    setValue(name, value, meta) {
       if (sharedState.lifecycleState === 'disposed') return;
 
       validationRuns.set(name, (validationRuns.get(name) ?? 0) + 1);
@@ -569,12 +570,17 @@ export function createManagedFormRuntime(inputValue: CreateManagedFormRuntimeInp
         paths: [name || '*'],
         sourceScopeId: formId,
         kind: 'update',
+        origin: meta?.origin ?? 'native-edit',
+        ...(meta?.execution ? { execution: meta.execution } : {}),
       });
 
-      store.batchUpdate({
-        values: patch.nextValues,
-        fieldStates: patch.nextFieldStates,
-      });
+      store.batchUpdate(
+        {
+          values: patch.nextValues,
+          fieldStates: patch.nextFieldStates,
+        },
+        meta,
+      );
 
       if (ownerRuntime.clearExternalErrorsForPath(name)) {
         const currentFieldStates = store.getState().fieldStates;
@@ -591,7 +597,7 @@ export function createManagedFormRuntime(inputValue: CreateManagedFormRuntimeInp
       );
     },
 
-    setValues(values) {
+    setValues(values, meta) {
       executeSetValues(
         {
           sharedState,
@@ -603,6 +609,7 @@ export function createManagedFormRuntime(inputValue: CreateManagedFormRuntimeInp
           reportDependentRevalidationFailure: inputValue.reportDependentRevalidationFailure,
         },
         values,
+        meta,
       ).catch((error) => {
         console.error('[form-runtime] executeSetValues unexpected error:', error);
       });

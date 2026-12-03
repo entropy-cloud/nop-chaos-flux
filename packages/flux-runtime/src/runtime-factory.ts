@@ -174,10 +174,12 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
   const actionRootScope = createScopeRef({
     id: `${runtimeId}:action-root`,
     path: '$',
+    runtimeId,
     initialData: {},
   });
 
   const debug = createRuntimeDebugInstrumentation({
+    runtimeId,
     plugins,
     actionRootScope,
     debugExpressionSamplingRate: input.debugExpressionSamplingRate,
@@ -190,6 +192,7 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
   const actionDispatcherRef: ActionDispatcherRef = {};
   const runtimeOwnedFactories = wireRuntimeOwnedFactories(
     {
+      runtimeId,
       pageStore: input.pageStore,
       getEnv,
       ownedPages,
@@ -327,13 +330,14 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
     },
     createChildScope(parent, patch, options) {
       const data = toRecord(patch);
-      const store = createScopeStore(data);
+      const store = createScopeStore(data, { runtimeId });
       const scopeBaseId = options?.scopeKey ?? `${parent.id}:${options?.pathSuffix ?? 'child'}`;
             // Deliberately not flux-core genId: `${baseId}:${rand}` scope shape.
       const scopeId = `${scopeBaseId}:${Math.random().toString(36).slice(2, 10)}`;
       const scope = createScopeRef({
         id: scopeId,
         path: options?.pathSuffix ? `${parent.path}.${options.pathSuffix}` : `${parent.path}.child`,
+        runtimeId,
         parent,
         store,
         isolate: options?.isolate,
@@ -344,8 +348,8 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
         // (dialogs/drawers) retain write isolation.
         ...(options?.delegateWrites
           ? {
-              update: (path: string, value: unknown) => {
-                parent.update(path, value);
+              update: (path: string, value: unknown, _scope, meta) => {
+                parent.update(path, value, meta);
               },
             }
           : {}),

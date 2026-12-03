@@ -31,6 +31,77 @@ import type {
   NopNodeValueExplanationQuery,
 } from './types-explanations.js';
 import type { ReactNode } from 'react';
+import type { IsolatedReplayFactory } from './isolated-replay-target.js';
+import type { ShareEvidence } from './share-evidence.js';
+import type {
+  DebuggerWindowDock,
+  NopDebuggerAnyTab,
+  NopDebuggerExtensionTabId,
+  NopDebuggerTab,
+} from './types-tabs.js';
+import type {
+  NopDebugEvent,
+  NopDebugEventQuery,
+  NopDebuggerFilterKind,
+  NopDebuggerPinnedErrors,
+} from './types-events.js';
+import type {
+  DiagnosticBundle,
+  NopDebuggerFailureSummary,
+  NopDebuggerOverview,
+  NopDebuggerRedactionOptions,
+  NopDebuggerSessionExport,
+  NopDebuggerSessionExportOptions,
+  NopDebuggerSnapshot,
+  NopDiagnosticReport,
+  NopDiagnosticReportOptions,
+  NopInteractionTrace,
+  NopInteractionTraceQuery,
+  NopNodeAnomalySummary,
+  NopNodeDiagnostics,
+  NopNodeDiagnosticsOptions,
+  NopWaitForEventOptions,
+} from './types-diagnostics.js';
+
+export type { IsolatedReplayFactory, IsolatedReplayTarget } from './isolated-replay-target.js';
+
+export type {
+  DebuggerWindowDock,
+  NopDebuggerAnyTab,
+  NopDebuggerExtensionTabId,
+  NopDebuggerTab,
+} from './types-tabs.js';
+
+export type {
+  NopDebugEvent,
+  NopDebugEventKind,
+  NopDebugEventLevel,
+  NopDebugEventNetworkSummary,
+  NopDebugEventQuery,
+  NopDebuggerFilterKind,
+  NopDebuggerPinnedErrors,
+  NopScopeChainEntry,
+} from './types-events.js';
+
+export type {
+  DiagnosticBundle,
+  NopDebuggerFailureSummary,
+  NopDebuggerOverview,
+  NopDebuggerRedactionMatchContext,
+  NopDebuggerRedactionOptions,
+  NopDebuggerSessionExport,
+  NopDebuggerSessionExportOptions,
+  NopDebuggerSnapshot,
+  NopDiagnosticReport,
+  NopDiagnosticReportOptions,
+  NopInteractionTrace,
+  NopInteractionTraceMode,
+  NopInteractionTraceQuery,
+  NopNodeAnomalySummary,
+  NopNodeDiagnostics,
+  NopNodeDiagnosticsOptions,
+  NopWaitForEventOptions,
+} from './types-diagnostics.js';
 
 export type {
   NopDebuggerExplanation,
@@ -46,13 +117,6 @@ export type {
   NopNodeValueExplanation,
   NopNodeValueExplanationQuery,
 } from './types-explanations.js';
-
-export type NopDebuggerTab = 'overview' | 'timeline' | 'network' | 'node';
-
-/** Host-registered panel tab ids live in the `x-` namespace and can never collide with built-in tabs. */
-export type NopDebuggerExtensionTabId = `x-${string}`;
-
-export type NopDebuggerAnyTab = NopDebuggerTab | NopDebuggerExtensionTabId;
 
 /** Read context handed to a panel tab render factory at activation time. */
 export interface NopDebuggerPanelTabContext {
@@ -126,36 +190,6 @@ export interface NopSchemaPatchApplier {
   preview?(patch: NopSchemaPatch): Promise<{ kind: 'rendered'; summary: string } | { kind: 'unsupported' }>;
 }
 
-export type NopDebugEventKind =
-  | 'assertion'
-  | 'compile:start'
-  | 'compile:end'
-  | 'render:start'
-  | 'render:end'
-  | 'action:start'
-  | 'action:end'
-  | 'api:start'
-  | 'api:end'
-  | 'api:abort'
-  | 'state:snapshot'
-  | 'notify'
-  | 'intercept'
-  | 'error';
-
-export type NopDebugEventLevel = 'info' | 'success' | 'warning' | 'error';
-
-export type NopDebuggerFilterKind =
-  | 'assertion'
-  | 'render'
-  | 'action'
-  | 'api'
-  | 'compile'
-  | 'notify'
-  | 'error'
-  | 'node';
-
-export type DebuggerWindowDock = 'floating' | 'bottom-left';
-
 export interface NopDebuggerWindowConfig {
   enabled?: boolean;
   defaultOpen?: boolean;
@@ -174,213 +208,6 @@ export type {
   NopDebuggerGatewaySnapshot,
   NopDebuggerGatewayApi,
 } from './gateway-controller.js';
-
-export interface NopDebugEventQuery {
-  kind?: NopDebugEventKind | NopDebugEventKind[];
-  group?: NopDebuggerFilterKind | NopDebuggerFilterKind[];
-  level?: NopDebugEventLevel | NopDebugEventLevel[];
-  source?: string | string[];
-  nodeId?: string;
-  path?: string;
-  rendererType?: string;
-  actionType?: string;
-  requestKey?: string;
-  requestInstanceId?: string;
-  interactionId?: string;
-  parentEventId?: number;
-  screenshotId?: string;
-  text?: string;
-  sinceTimestamp?: number;
-  untilTimestamp?: number;
-  limit?: number;
-}
-
-export interface NopDebugEventNetworkSummary {
-  method: string;
-  url: string;
-  status?: number;
-  aborted?: boolean;
-  requestDataKeys?: string[];
-  responseDataKeys?: string[];
-  responseType?: string;
-}
-
-export interface NopDebugEvent {
-  id: number;
-  sessionId: string;
-  timestamp: number;
-  kind: NopDebugEventKind;
-  group: NopDebuggerFilterKind;
-  level: NopDebugEventLevel;
-  source: string;
-  summary: string;
-  detail?: string;
-  instancePath?: readonly InstanceFrame[];
-  nodeId?: string;
-  path?: string;
-  rendererType?: string;
-  actionType?: string;
-  requestKey?: string;
-  requestInstanceId?: string;
-  interactionId?: string;
-  parentEventId?: number;
-  screenshotId?: string;
-  durationMs?: number;
-  network?: NopDebugEventNetworkSummary;
-  exportedData?: unknown;
-}
-
-/** @deprecated Use `ScopeSnapshot` from `@nop-chaos/flux-core` instead. */
-export type NopScopeChainEntry = ScopeSnapshot;
-
-export interface NopDebuggerPinnedErrors {
-  earliest: NopDebugEvent[];
-  latest: NopDebugEvent[];
-}
-
-export interface NopDebuggerSnapshot {
-  enabled: boolean;
-  panelOpen: boolean;
-  minimized: boolean;
-  paused: boolean;
-  strictMode: boolean;
-  activeTab: NopDebuggerAnyTab;
-  position: { x: number; y: number };
-  /** launcher 停靠模式（ux-r6）：bottom-left = 无拖拽持久化位置时的默认停靠；拖拽落点即转 floating。 */
-  dock: DebuggerWindowDock;
-  events: NopDebugEvent[];
-  filters: NopDebuggerFilterKind[];
-  pinnedErrors: NopDebuggerPinnedErrors;
-}
-
-export interface NopDebuggerOverview {
-  latestCompile?: NopDebugEvent;
-  latestAction?: NopDebugEvent;
-  latestApi?: NopDebugEvent;
-  latestError?: NopDebugEvent;
-  errorCount: number;
-  totalEvents: number;
-  countsByGroup: Record<NopDebuggerFilterKind, number>;
-   renderCommitCount: number;
-   renderBurstCount: number;
-   renderUniqueNodeCount: number;
-  slowestRenderMs?: number;
-}
-
-export interface NopNodeDiagnosticsOptions {
-  nodeId?: string;
-  path?: string;
-  limit?: number;
-}
-
-export interface NopNodeDiagnostics {
-  nodeId?: string;
-  path?: string;
-  rendererTypes: string[];
-  totalEvents: number;
-  countsByGroup: Partial<Record<NopDebuggerFilterKind, number>>;
-  countsByKind: Partial<Record<NopDebugEventKind, number>>;
-   renderCommitCount: number;
-   renderBurstCount: number;
-   latestRender?: NopDebugEvent;
-  latestAction?: NopDebugEvent;
-  latestApi?: NopDebugEvent;
-  latestError?: NopDebugEvent;
-  recentEvents: NopDebugEvent[];
-}
-
-export type NopInteractionTraceMode = 'exact' | 'related';
-
-export interface NopInteractionTraceQuery {
-  eventId?: number;
-  requestKey?: string;
-  requestInstanceId?: string;
-  interactionId?: string;
-  actionType?: string;
-  nodeId?: string;
-  path?: string;
-  sinceTimestamp?: number;
-  untilTimestamp?: number;
-  limit?: number;
-  mode?: NopInteractionTraceMode;
-  inferFromLatest?: boolean;
-}
-
-export interface NopInteractionTrace {
-  query: NopInteractionTraceQuery;
-  resolvedQuery: NopInteractionTraceQuery;
-  anchorEvent?: NopDebugEvent;
-  totalEvents: number;
-  matchedEvents: NopDebugEvent[];
-  relatedErrors: NopDebugEvent[];
-  latestAction?: NopDebugEvent;
-  latestApi?: NopDebugEvent;
-  latestError?: NopDebugEvent;
-  requestKeys: string[];
-  requestInstanceIds: string[];
-  interactionIds: string[];
-  actionTypes: string[];
-  nodeIds: string[];
-  paths: string[];
-}
-
-export interface NopDebuggerSessionExportOptions {
-  query?: NopDebugEventQuery;
-  eventLimit?: number;
-}
-
-export interface NopDebuggerRedactionMatchContext {
-  key: string;
-  path: string[];
-  value: unknown;
-}
-
-export interface NopDebuggerRedactionOptions {
-  enabled?: boolean;
-  redactKeys?: string[];
-  mask?: string;
-  maxDepth?: number;
-  redactValue?(context: NopDebuggerRedactionMatchContext): unknown;
-  allowValue?(context: NopDebuggerRedactionMatchContext): boolean;
-}
-
-export interface NopDebuggerSessionExport {
-  controllerId: string;
-  sessionId: string;
-  generatedAt: number;
-  snapshot: NopDebuggerSnapshot;
-  overview: NopDebuggerOverview;
-  latestError?: NopDebugEvent;
-  latestAction?: NopDebugEvent;
-  latestApi?: NopDebugEvent;
-  events: NopDebugEvent[];
-  pinnedErrors: NopDebuggerPinnedErrors;
-}
-
-export interface NopDiagnosticReport {
-  controllerId: string;
-  sessionId: string;
-  generatedAt: number;
-  snapshot: Pick<NopDebuggerSnapshot, 'enabled' | 'panelOpen' | 'paused' | 'activeTab' | 'filters'>;
-  overview: NopDebuggerOverview;
-  latestError?: NopDebugEvent;
-  latestAction?: NopDebugEvent;
-  latestApi?: NopDebugEvent;
-  latestInteractionTrace?: NopInteractionTrace;
-  recentEvents: NopDebugEvent[];
-  pinnedErrors: NopDebuggerPinnedErrors;
-}
-
-export interface NopDiagnosticReportOptions {
-  query?: NopDebugEventQuery;
-  eventLimit?: number;
-  includeLatestInteractionTrace?: boolean;
-  latestInteractionTraceQuery?: NopInteractionTraceQuery;
-}
-
-export interface NopWaitForEventOptions extends NopDebugEventQuery {
-  timeoutMs?: number;
-}
 
 import type { NopSchemaFrameView } from './schema-frame.js';
 export type { NopSchemaFrameView };
@@ -430,38 +257,6 @@ export interface NopComponentTreeItem {
   className?: string;
 }
 
-export interface NopDebuggerFailureSummary {
-  event?: NopDebugEvent;
-  requestInstanceId?: string;
-  interactionId?: string;
-  nodeId?: string;
-  path?: string;
-  actionType?: string;
-  requestKey?: string;
-  hints: string[];
-}
-
-export interface NopNodeAnomalySummary {
-  nodeId?: string;
-  path?: string;
-  recentEvents: NopDebugEvent[];
-  hints: string[];
-}
-
-export interface DiagnosticBundle {
-  version: 1;
-  sessionId: string;
-  createdAt: number;
-  session: DevSession;
-  keyframes: Array<{ tag: string; screenshotId?: string }>;
-  patchAudit: Array<{ at: number; summary: string }>;
-  uploadPath: 'gateway' | 'local';
-  /** M7-WI2 channel A: high-fidelity CDP supplement frames; present only when a host hook is registered. */
-  cdpFrames?: Array<{ tag: 'diag:cdp'; keyframe: string; base64: string; mime: string }>;
-  /** M7-WI2 channel A: per-keyframe skip reasons (hook error/timeout); present only on degradation. */
-  degraded?: string[];
-}
-
 export interface NopDebuggerAutomationApi {
   readonly controllerId: string;
   readonly sessionId: string;
@@ -492,12 +287,16 @@ export interface NopDebuggerAutomationApi {
   /** M5 V2: session recording / deterministic replay / video. */
   startRecording?(): void;
   stopRecording?(): Promise<DevSession>;
-  replaySession?(session: DevSession): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }>;
+  replaySession?(session: DevSession, targetId?: string): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }>;
   recordVideo?(options?: { fps?: number }): void;
   stopRecordingVideo?(): Promise<{ mode: string; bytesBase64: string; byteLength: number; frameCount: number }>;
   /** M7 V2: production diagnostic bundle + AI repair input. */
   collectDiagnosticBundle?(session: DevSession): Promise<unknown>;
-  replayDiagnosticBundle?(bundle: DiagnosticBundle): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }>;
+  replayDiagnosticBundle?(bundle: DiagnosticBundle, targetId?: string): Promise<{ steps: number; divergences: Array<{ step: number; path: string; expected: unknown; actual: unknown }> }>;
+  exportShareEvidence?(options?: NopDebuggerSessionExportOptions): ShareEvidence;
+  queryExecutionProvenance?(
+    query?: import('./provenance.js').ProvenanceQuery,
+  ): import('./provenance.js').ProvenanceQueryResult;
   buildAiRepairInput?(input: unknown): unknown;
   /** M2 V2: S2 screenshot channel; rejects with CaptureError on invalid targets. */
   screenshot?(options?: ScreenshotAutomationOptions): Promise<unknown>;
@@ -586,14 +385,23 @@ export interface NopDebuggerOptions {
   enabled?: boolean;
   capturePerformance?: boolean;
   maxEvents?: number;
+  maxProvenanceExecutions?: number;
+  maxProvenanceCommits?: number;
   exposeAutomationApi?: boolean;
   redaction?: NopDebuggerRedactionOptions;
   errorBuffer?: NopErrorBufferOptions;
   /** WI4: gateway endpoint; when set, log mirror + intercept/upload channels are wired (default off). */
   gateway?: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
+  /** Optional local private store for opaque share-evidence source references (never serialized). */
+  shareSourceStore?: import('./share-evidence.js').ShareSourceStore;
 }
 
 export interface NopDebuggerController {
+  exportShareEvidence(options?: NopDebuggerSessionExportOptions): ShareEvidence;
+  queryExecutionProvenance(
+    query?: import('./provenance.js').ProvenanceQuery,
+  ): import('./provenance.js').ProvenanceQueryResult;
+  registerReplayTarget(factory: IsolatedReplayFactory): { id: string; dispose(): void };
   readonly id: string;
   readonly enabled: boolean;
   readonly plugin: RendererPlugin;

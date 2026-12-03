@@ -76,22 +76,46 @@ describe('check-duplicates output honesty (plan 835 G5)', () => {
     }
   }
 
+  async function stageNpxShim(kind: 'red-report' | 'explode') {
+    await mkdir(shimDir, { recursive: true });
+    const reportFile = join(reportDir, 'jscpd-report.json');
+    const redReport = JSON.stringify({
+      statistics: { total: { clones: 131, percentage: '4.9', lines: 3000, duplicatedLines: 147 } },
+    });
+    if (process.platform === 'win32') {
+      // Windows shell resolution goes through PATHEXT, so the stub has to exist
+      // as `npx.cmd`; cmd never executes the extension-less POSIX shim.
+      const script =
+        kind === 'red-report'
+          ? [
+              "import { mkdirSync, writeFileSync } from 'node:fs';",
+              `mkdirSync(${JSON.stringify(reportDir)}, { recursive: true });`,
+              `writeFileSync(${JSON.stringify(reportFile)}, ${JSON.stringify(redReport)});`,
+              'process.exit(0);',
+              '',
+            ].join('\n')
+          : ["process.stderr.write('jscpd exploded: simulated failure\\n');", 'process.exit(3);', ''].join('\n');
+      await writeFile(join(shimDir, 'npx-stub.mjs'), script, 'utf8');
+      await writeFile(join(shimDir, 'npx.cmd'), '@echo off\r\nnode "%~dp0npx-stub.mjs" %*\r\n', 'utf8');
+      return;
+    }
+    const shimPath = join(shimDir, 'npx');
+    await writeFile(
+      shimPath,
+      kind === 'red-report'
+        ? `#!/bin/sh\nmkdir -p '${reportDir}'\nprintf '%s' '${redReport}' > '${reportFile}'\nexit 0\n`
+        : "#!/bin/sh\necho 'jscpd exploded: simulated failure' >&2\nexit 3\n",
+      'utf8',
+    );
+    await chmod(shimPath, 0o755);
+  }
+
   it('points at the detail report when the real gate path (no --input) fails', async () => {
     // A stub `npx` writes a red jscpd report, so the gate runs its no-`--input`
     // branch without paying for a real scan. The pre-fix `if (!inputIndex)`
     // was false for inputIndex === -1, so this hint never printed here.
     await stageBaseline(100);
-    await mkdir(shimDir, { recursive: true });
-    const shimPath = join(shimDir, 'npx');
-    const redReport = JSON.stringify({
-      statistics: { total: { clones: 131, percentage: '4.9', lines: 3000, duplicatedLines: 147 } },
-    });
-    await writeFile(
-      shimPath,
-      `#!/bin/sh\nmkdir -p '${reportDir}'\nprintf '%s' '${redReport}' > '${join(reportDir, 'jscpd-report.json')}'\nexit 0\n`,
-      'utf8',
-    );
-    await chmod(shimPath, 0o755);
+    await stageNpxShim('red-report');
     try {
       const result = await run(['--baseline', baselinePath], {
         ...process.env,
@@ -111,10 +135,7 @@ describe('check-duplicates output honesty (plan 835 G5)', () => {
     // A green report left behind by an earlier run must not be reused: the
     // pre-fix gate swallowed the jscpd failure and read whatever was on disk.
     await stageBaseline(100);
-    await mkdir(shimDir, { recursive: true });
-    const shimPath = join(shimDir, 'npx');
-    await writeFile(shimPath, "#!/bin/sh\necho 'jscpd exploded: simulated failure' >&2\nexit 3\n", 'utf8');
-    await chmod(shimPath, 0o755);
+    await stageNpxShim('explode');
     await mkdir(reportDir, { recursive: true });
     await writeFile(
       join(reportDir, 'jscpd-report.json'),

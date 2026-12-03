@@ -220,6 +220,7 @@ export async function executeRuntimeAjaxAction(
               helpers.executeApiRequest('ajax', adaptedApi, ctx.scope, ctx.form, {
                 signal: executorSignal,
                 interactionId: ctx.interactionId,
+                execution: ctx.execution,
                 control: requestControl,
               }),
             control: requestControl,

@@ -16,6 +16,7 @@ import type {
 
 export interface CreateManagedFormRuntimeInput {
   id?: string;
+  runtimeId?: string;
   name?: string;
   initialValues?: Record<string, any>;
   parentScope?: ScopeRef;

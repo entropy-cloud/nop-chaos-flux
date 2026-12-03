@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { resolveReporters } from './index.js';
 import { buildCodeFrame, buildViewerReport, createHtmlReporter, sanitizeEmbeddedJson } from './html.js';
 import { computeFlakeStats, computeTrend } from '../flake-stats.js';
@@ -122,7 +122,7 @@ describe('html reporter (TR4)', () => {
     }
   });
 
-  it('packages the report directory as a zip whose entries match the files on disk', () => {
+  it('retains the local HTML and screenshot but never packages raw artifacts into a ZIP', () => {
     const tmp = mkdtempSync(path.join(os.tmpdir(), 'flux-tr4-zip-'));
     try {
       const runDir = path.join(tmp, 'run');
@@ -135,11 +135,9 @@ describe('html reporter (TR4)', () => {
       );
       createHtmlReporter({ dir: reportDir }).report(summary);
       const zipPath = `${reportDir}.zip`;
-      expect(existsSync(zipPath)).toBe(true);
-      const unzipped = unzipSync(new Uint8Array(readFileSync(zipPath)));
-      expect(Object.keys(unzipped).sort()).toEqual(['artifacts/shot.png', 'index.html']);
-      expect(Buffer.from(unzipped['artifacts/shot.png']!)).toEqual(readFileSync(path.join(reportDir, 'artifacts', 'shot.png')));
-      expect(Buffer.from(unzipped['index.html']!).toString('utf8')).toBe(readFileSync(path.join(reportDir, 'index.html'), 'utf8'));
+      expect(existsSync(zipPath)).toBe(false);
+      expect(readFileSync(path.join(reportDir, 'artifacts', 'shot.png'))).toEqual(Buffer.from([0x89, 0x50]));
+      expect(existsSync(path.join(reportDir, 'index.html'))).toBe(true);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
@@ -169,7 +167,7 @@ describe('TR4 performance budgets', () => {
       );
       const reportDir = path.join(tmp, 'flux-report');
       const started = Date.now();
-      createHtmlReporter({ dir: reportDir, distDir: new URL('../../dist', import.meta.url).pathname }).report(fixtureSummary(results));
+      createHtmlReporter({ dir: reportDir, distDir: fileURLToPath(new URL('../../dist', import.meta.url)) }).report(fixtureSummary(results));
       const elapsedMs = Date.now() - started;
       expect(elapsedMs).toBeLessThanOrEqual(5_000);
       const indexBytes = readFileSync(path.join(reportDir, 'index.html')).length;

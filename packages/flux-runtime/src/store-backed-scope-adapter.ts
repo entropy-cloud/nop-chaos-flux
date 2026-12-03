@@ -1,12 +1,13 @@
-import type { ScopeChange, ScopeRef } from '@nop-chaos/flux-core';
+import type { ScopeChange, ScopeRef, ScopeWriteMeta } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import { createScopeRef } from './scope.js';
+import { createScopeRef, notifyStoreWriteObservers } from './scope.js';
 
 type ScopeSubscriptionVerdict = 'skip' | 'emit' | 'wildcard-replace-emit';
 
 interface StoreBackedScopeAdapterInput<TSignal> {
   id: string;
   path: string;
+  runtimeId?: string;
   parent?: ScopeRef;
   initialData?: Record<string, any>;
   getLastChange: () => ScopeChange;
@@ -25,20 +26,31 @@ export function createStoreBackedScopeAdapter<TSignal>(
   return createScopeRef({
     id: input.id,
     path: input.path,
+    ...(input.runtimeId !== undefined ? { runtimeId: input.runtimeId } : {}),
     ...(input.parent !== undefined ? { parent: input.parent } : {}),
     ...(input.initialData !== undefined ? { initialData: input.initialData } : {}),
     store: {
       getSnapshot: input.getSnapshot,
       getLastChange: input.getLastChange,
       setSnapshot: (next, change) => {
-        input.setLastChange(
-          change ?? {
+        const nextChange: ScopeChange = {
+          ...(change ?? {
             paths: ['*'],
             sourceScopeId: input.id,
             kind: 'replace',
-          },
-        );
+          }),
+          ...(input.runtimeId !== undefined ? { runtimeId: input.runtimeId } : {}),
+        };
+        input.setLastChange(nextChange);
         input.commitSnapshot(next);
+        const recorded = input.getLastChange();
+        notifyStoreWriteObservers(
+          input.id,
+          recorded.revision ?? 0,
+          input.getSnapshot(),
+          recorded,
+          input.runtimeId,
+        );
       },
       subscribe: (listener) => {
         let previous = input.readSignal();
@@ -63,7 +75,7 @@ export function createStoreBackedScopeAdapter<TSignal>(
         });
       },
     },
-    update: (path, value) => {
+    update: (path, value, _scope, meta?: ScopeWriteMeta) => {
       const current = input.getSnapshot();
       const oldValue = path ? getIn(current, path) : current;
       if (Object.is(oldValue, value)) {
@@ -73,8 +85,21 @@ export function createStoreBackedScopeAdapter<TSignal>(
         paths: [path || '*'],
         sourceScopeId: input.id,
         kind: 'update',
+        origin: meta?.origin ?? 'native-edit',
+        ...(meta?.execution ? { execution: meta.execution } : {}),
+        ...(meta?.pathAttributions ? { pathAttributions: meta.pathAttributions } : {}),
+        ...(meta?.lateWrite ? { lateWrite: true } : {}),
+        ...(input.runtimeId !== undefined ? { runtimeId: input.runtimeId } : {}),
       });
       input.applyUpdate(path, value);
+      const recorded = input.getLastChange();
+      notifyStoreWriteObservers(
+        input.id,
+        recorded.revision ?? 0,
+        input.getSnapshot(),
+        recorded,
+        input.runtimeId,
+      );
     },
   });
 }

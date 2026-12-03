@@ -55,7 +55,9 @@ async function stageTarballFixture(dtsContent: string): Promise<string> {
   }
 
   const tarballPath = join(workDir, 'nop-chaos-flux-fixture.tgz');
-  await execFileAsync('tar', ['-czf', tarballPath, '-C', workDir, 'package']);
+  // Relative names + cwd: Windows bsdtar reads an absolute `C:\...` as a remote
+  // host (`tar (child): Cannot connect to C:`), so never pass drive-letter paths.
+  await execFileAsync('tar', ['-czf', 'nop-chaos-flux-fixture.tgz', 'package'], { cwd: workDir });
   return tarballPath;
 }
 

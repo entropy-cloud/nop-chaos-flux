@@ -26,7 +26,9 @@ async function makeTarball(mainBytes: number, chunkBytes: number) {
   await writeFile(join(dir, 'package', 'dist', 'index.js.map'), 'm'.repeat(1000), 'utf8');
   await writeFile(join(dir, 'package', 'package.json'), '{"name":"fixture"}', 'utf8');
   const tarball = join(dir, 'fixture.tgz');
-  execFileSync('tar', ['-czf', tarball, '-C', dir, 'package']);
+  // Relative names + cwd: Windows bsdtar reads an absolute `C:\...` as a remote
+  // host (`tar (child): Cannot connect to C:`), so never pass drive-letter paths.
+  execFileSync('tar', ['-czf', 'fixture.tgz', 'package'], { cwd: dir });
   return { dir, tarball };
 }
 

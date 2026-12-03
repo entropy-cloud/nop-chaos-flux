@@ -6,6 +6,7 @@ export type CaptureUploadStore = Pick<SessionCache, 'putRecord' | 'getRecord' | 
 export interface CaptureUploaderOptions {
   upload(params: CaptureUploadParams): Promise<CaptureUploadResult>;
   store?: CaptureUploadStore | null;
+  prepare?(params: CaptureUploadParams): CaptureUploadParams | undefined;
   maxAttempts?: number;
   baseDelayMs?: number;
   onUploaded?(result: CaptureUploadResult, params: CaptureUploadParams): void;
@@ -76,8 +77,15 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
     try {
       while (queue.length > 0) {
         const item = queue[0]!;
+        const prepared = options.prepare ? options.prepare(item.params) : item.params;
+        if (!prepared) {
+          queue.shift();
+          droppedCount += 1;
+          notifyChanged();
+          continue;
+        }
         try {
-          const result = await options.upload(item.params);
+          const result = await options.upload(prepared);
           queue.shift();
           if (store) {
             try {
@@ -135,9 +143,11 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
         return;
       }
       for (const key of keys) {
+        if (!key.startsWith('up:') || queue.some((item) => item.key === key)) continue;
         const record = (await store.getRecord(key)) as { params?: CaptureUploadParams; attempts?: number } | null;
         if (record && record.params && typeof record.params.id === 'string') {
-          queue.push({ key, params: record.params, attempts: record.attempts ?? 0 });
+          const prepared = options.prepare ? options.prepare(record.params) : record.params;
+          if (prepared) queue.push({ key, params: prepared, attempts: record.attempts ?? 0 });
         } else {
           try {
             await store.deleteRecord(key);

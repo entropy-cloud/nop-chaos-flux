@@ -95,7 +95,10 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
           const path = typeof invocation.args?.path === 'string' ? invocation.args.path : '';
           const value = invocation.args?.value;
 
-          ctx.scope.update(path, value);
+          ctx.scope.update(path, value, {
+            origin: 'action',
+            ...(ctx.execution ? { execution: ctx.execution } : {}),
+          });
           return { ok: true, data: value };
         }
 
@@ -117,14 +120,19 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
               )
             : values;
 
+          const writeMeta = {
+            origin: 'action' as const,
+            ...(ctx.execution ? { execution: ctx.execution } : {}),
+          };
+
           if (ctx.form) {
-            ctx.form.setValues(basePath ? resolvedValues : values);
+            ctx.form.setValues(basePath ? resolvedValues : values, writeMeta);
 
             return { ok: true, data: resolvedValues };
           }
 
           for (const [targetPath, val] of Object.entries(values)) {
-            ctx.scope.update(basePath ? `${basePath}.${targetPath}` : targetPath, val);
+            ctx.scope.update(basePath ? `${basePath}.${targetPath}` : targetPath, val, writeMeta);
           }
 
           if (basePath) {

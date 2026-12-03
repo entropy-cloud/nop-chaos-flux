@@ -39,6 +39,7 @@ export type FluxRendererRegistry = RendererRegistry;
 export interface FluxSchemaRendererProps
   extends Omit<SchemaRendererProps, 'schema' | 'env' | 'onActionError' | 'formulaCompiler' | 'registry'> {
   schema: FluxSchema;
+  schemaRevision?: string;
   onActionError?: (error: unknown, ctx: ActionContext) => void;
   env: FluxRendererEnv;
 }

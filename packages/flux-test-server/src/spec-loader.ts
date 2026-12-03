@@ -15,6 +15,7 @@ export interface BundledSpec {
 export async function bundleStandalone(entryPath: string, globalName: string): Promise<BundledSpec> {
   const result = await build({
     entryPoints: [entryPath],
+    logLevel: 'silent',
     bundle: true,
     write: false,
     format: 'iife',
@@ -33,6 +34,7 @@ export async function bundleSpec(specPath: string): Promise<BundledSpec> {
   const entry = readFileSync(specPath, 'utf8');
   const driverEntry = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../flux-test-driver/src/index.ts');
   const result = await build({
+    logLevel: 'silent',
     stdin: {
       contents: entry,
       resolveDir: specPath.replace(/[/\\][^/\\]+$/, ''),

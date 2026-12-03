@@ -52,12 +52,13 @@ import {
 } from './explanations.js';
 import { normalizeRedactionOptions, redactData } from './redaction.js';
 import { createForestSnapshotCollector } from './snapshot-repository.js';
+import { buildShareProvenanceInput, createProvenanceIndex, type ProvenanceIndex, type ProvenanceQuery, type ProvenanceQueryResult } from './provenance.js';
 import { createAssertionBridge } from './assertion-bridge.js';
 import { createWhyBridge } from './why-bridge.js';
 import { createSessionBridge } from './session-bridge.js';
 import { wireGatewayController } from './gateway-controller.js';
-import type { CaptureUploadParams, DevSession } from './protocol/types.js';
-import type { DiagnosticBundle } from './types.js';
+import type { DevSession } from './protocol/types.js';
+import { projectShareEvidence } from './share-evidence.js';
 import { createDependencyGraph } from './dependency-graph.js';
 import { createStaticDependencySeeder } from './static-seeding.js';
 import { suggestSelector } from './selector-suggest.js';
@@ -177,6 +178,12 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
   let runtime: RendererRuntime | undefined;
   let snapshotCollector: ReturnType<typeof createForestSnapshotCollector> | undefined;
   let snapshotObserverDisposer: (() => void) | undefined;
+  const provenanceIndex: ProvenanceIndex | undefined = enabled
+    ? createProvenanceIndex({
+        maxExecutions: options.maxProvenanceExecutions,
+        maxCommits: options.maxProvenanceCommits,
+      })
+    : undefined;
   let previewController: PreviewController | undefined;
   let latestDomShadow: ReturnType<typeof import('./dom-shadow.js').captureDomShadow> | undefined;
   const incrementalCapturer = createIncrementalCapturer();
@@ -197,11 +204,9 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     store,
     getCollector: () => snapshotCollector ?? null,
     getRuntime: () => runtime,
-    dispatchViaBridge: (action, ctx) => assertionBridge.dispatch(action, ctx),
-    getStabilityTracker: () => runtime?.getStabilityTracker?.() ?? undefined,
     getCdpChannel: () => cdpChannel.active(),
     ...(options.gateway?.diagnosticUpload
-      ? { diagnosticUpload: { upload: (params: CaptureUploadParams) => gatewayApi?.uploadDiagnosticBundle(params) } }
+      ? { diagnosticUpload: () => gatewayApi?.shareDiagnostics() }
       : {}),
   });
   const whyBridge = createWhyBridge({
@@ -291,6 +296,23 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     createDiagnosticReport(debuggerId, getSnapshot(), reportOptions);
   const exportSession = (sessionOptions?: NopDebuggerSessionExportOptions) =>
     buildSessionExport(debuggerId, sessionId, getSnapshot(), redaction, sessionOptions);
+  const exportShareEvidence = (sessionOptions?: NopDebuggerSessionExportOptions) => {
+    const events = applyEventQuery(getSnapshot().events, { ...sessionOptions?.query, limit: undefined });
+    const provenance = buildShareProvenanceInput(provenanceIndex?.query({}));
+    return projectShareEvidence(events, {
+      eventLimit: sessionOptions?.eventLimit ?? sessionOptions?.query?.limit,
+      ...(options.shareSourceStore ? { sources: { store: options.shareSourceStore, locate: () => undefined } } : {}),
+      ...(provenance ? { provenance } : {}),
+    });
+  };
+  const queryExecutionProvenance = (query: ProvenanceQuery = {}): ProvenanceQueryResult =>
+    provenanceIndex?.query(query) ?? {
+      status: 'unattributed',
+      executions: [],
+      commits: [],
+      evictedExecutions: 0,
+      evictedCommits: 0,
+    };
   const waitForEvent = (waitOptions?: NopWaitForEventOptions) => {
     const timeoutMs = waitOptions?.timeoutMs ?? 5000;
     const immediate = getLatestEvent(waitOptions);
@@ -371,11 +393,13 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     why: (cid: number) => whyBridge.why(cid),
     startRecording: () => sessionBridge.startRecording(),
     stopRecording: () => sessionBridge.stopRecording(),
-    replaySession: (session: DevSession) => sessionBridge.replaySession(session),
+    replaySession: sessionBridge.replaySession,
     recordVideo: (options?: { fps?: number }) => sessionBridge.recordVideo(options),
     stopRecordingVideo: () => sessionBridge.stopRecordingVideo(),
     collectDiagnosticBundle: (session: DevSession) => sessionBridge.collectDiagnosticBundle(session),
-    replayDiagnosticBundle: (bundle: DiagnosticBundle) => sessionBridge.replayDiagnosticBundle(bundle),
+    replayDiagnosticBundle: sessionBridge.replayDiagnosticBundle,
+    exportShareEvidence,
+    queryExecutionProvenance,
     buildAiRepairInput: (input: never) => sessionBridge.buildAiRepairInput(input),
     // mmr M5 T4-1: first call seeds the cold graph's static edges once-per-controller.
     queryDependencyImpact: async (path: string) => staticDependencySeeder.queryImpact(path),
@@ -421,10 +445,18 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     explainNodeAsync: explainAsyncSummary,
   });
 
-  const plugin: RendererPlugin = createDebuggerPlugin(store, enabled);
+  const plugin: RendererPlugin = createDebuggerPlugin(
+    store,
+    enabled,
+    enabled
+      ? (event, kernelEventId) => {
+          provenanceIndex?.recordExecution(event, kernelEventId);
+        }
+      : undefined,
+  );
 
   const gatewayApi = options.gateway
-    ? wireGatewayController({ store, sessionId, gateway: options.gateway })
+    ? wireGatewayController({ store, gateway: options.gateway })
     : undefined;
 
   const controller = {
@@ -601,6 +633,9 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     getOverview,
     createDiagnosticReport: createReport,
     exportSession,
+    exportShareEvidence,
+    queryExecutionProvenance,
+    registerReplayTarget: sessionBridge.registerReplayTarget,
     waitForEvent,
     registerCdpChannel: (hook) => cdpChannel.register(hook),
     explainNodeValue: explainValue,
@@ -611,17 +646,18 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
       runtime = nextRuntime ?? undefined;
       snapshotObserverDisposer?.();
       snapshotObserverDisposer = undefined;
-      if (runtime?.registerStoreWriteObserver && runtime.getLiveScopeIds) {
-        snapshotCollector ??= createForestSnapshotCollector({
+      if (enabled && runtime?.registerStoreWriteObserver && runtime.getLiveScopeIds) {
+        snapshotCollector = createForestSnapshotCollector({
+          runtimeId: runtime.runtimeId,
           pruneScopeIds: () => runtime?.getLiveScopeIds?.() ?? [],
         });
         snapshotObserverDisposer = runtime.registerStoreWriteObserver({
           onWrite: (event) => {
             snapshotCollector!.observe(event);
+            provenanceIndex?.recordCommit(event);
             for (const path of event.change.paths) {
               dependencyGraph.recordWriteEdge(event.scopeId ?? '__anonymous__', path);
             }
-
           },
         });
         previewController ??= createPreviewController({

@@ -51,6 +51,13 @@ export interface FormStoreCommitDiagnostic {
   timestamp: number;
   sequence: number;
   ownerId: string;
+  commitId?: string;
+  runtimeId?: string;
+  origin?: import('./provenance.js').CommitWriteOrigin;
+  execution?: import('./provenance.js').ExecutionAttemptRef;
+  pathAttributions?: Readonly<Record<string, import('./provenance.js').PathAttributionEntry>>;
+  mixed?: boolean;
+  lateWrite?: boolean;
   changedPaths: readonly string[];
   changedKinds: readonly FormStoreCommitDiagnosticKind[];
 }
@@ -134,8 +141,8 @@ export interface FormStoreApi {
   getPathState(path: string): FormPathState;
   getFieldState(path: string): FieldState | undefined;
   setFieldState(path: string, state: Partial<FieldState>): void;
-  setValues(values: Record<string, unknown>): void;
-  setValue(path: string, value: unknown): void;
+  setValues(values: Record<string, unknown>, meta?: import('./provenance.js').ScopeWriteMeta): void;
+  setValue(path: string, value: unknown, meta?: import('./provenance.js').ScopeWriteMeta): void;
   setPathErrors(path: string, errors?: ValidationError[]): void;
   setValidating(path: string, validating: boolean): void;
   setTouched(path: string, touched: boolean): void;
@@ -143,7 +150,10 @@ export interface FormStoreApi {
   setVisited(path: string, visited: boolean): void;
   setSubmitting(submitting: boolean): void;
   setSubmitAttempted(submitAttempted: boolean): void;
-  batchUpdate(updates: Partial<FormStoreState>): void;
+  batchUpdate(
+    updates: Partial<FormStoreState>,
+    meta?: import('./provenance.js').ScopeWriteMeta,
+  ): void;
   startDiagnosticsSession(options?: FormStoreDiagnosticsOptions): void;
   stopDiagnosticsSession(): void;
   clearDiagnosticsSession(): void;
@@ -559,8 +569,8 @@ export interface FormRuntime extends ValidationScopeRuntime {
   clearErrors(path?: string): void;
   submit(options?: { interactionId?: string; signal?: AbortSignal }): Promise<ActionResult>;
   reset(values?: object): void;
-  setValue(name: string, value: unknown): void;
-  setValues(values: Record<string, unknown>): void;
+  setValue(name: string, value: unknown, meta?: import('./provenance.js').ScopeWriteMeta): void;
+  setValues(values: Record<string, unknown>, meta?: import('./provenance.js').ScopeWriteMeta): void;
   appendValue(path: string, value: unknown): void;
   prependValue(path: string, value: unknown): void;
   insertValue(path: string, index: number, value: unknown): void;

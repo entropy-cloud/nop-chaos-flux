@@ -235,4 +235,12 @@ export const RAW_CONTROL_EXEMPTIONS = [
     reason: 'report 设计器工具按钮（设计器工具域）',
     source: 'plan 864 G9 豁免登记（设计器/调试工具域，执行期裁决）',
   },
+  {
+    path: 'packages/flux-test-server/src/reporters/viewer/network-panel.tsx',
+    rule: 'raw-control-element',
+    count: 2,
+    reason:
+      '静态报告查看器的网络车道折叠行（WT11 取证面板）：整行可点击的 disclosure button，承载 flex 行内布局 + aria-expanded + data-testid，ui Button 的 variant/padding 契约与该行布局冲突；非渲染器产物，报告打包为独立静态页面',
+    source: 'WT11 提交 547aeba89（committed ahead of this registration）；2026-12-01 flux-delivery-hardening 会话按 HEAD 实测对账补登记（同一实测空集 A/B：本 payload 未触碰该文件）',
+  },
 ];

@@ -3,6 +3,12 @@ export interface ScopeChange {
   sourceScopeId?: string;
   kind?: 'update' | 'merge' | 'replace';
   revision?: number;
+  commitId?: string;
+  runtimeId?: string;
+  origin?: import('./provenance.js').CommitWriteOrigin;
+  execution?: import('./provenance.js').ExecutionAttemptRef;
+  pathAttributions?: Readonly<Record<string, import('./provenance.js').PathAttributionEntry>>;
+  lateWrite?: boolean;
 }
 
 export interface ScopeDependencySet {
@@ -48,9 +54,9 @@ export interface ScopeRef {
   readOwn(): Record<string, unknown>;
   readVisible(): Record<string, unknown>;
   materializeVisible(): Record<string, unknown>;
-  update(path: string, value: unknown): void;
-  merge(data: Record<string, unknown>): void;
-  replace?(data: Record<string, unknown>): void;
+  update(path: string, value: unknown, meta?: import('./provenance.js').ScopeWriteMeta): void;
+  merge(data: Record<string, unknown>, meta?: import('./provenance.js').ScopeWriteMeta): void;
+  replace?(data: Record<string, unknown>, meta?: import('./provenance.js').ScopeWriteMeta): void;
 }
 
 export interface CreateScopeOptions {

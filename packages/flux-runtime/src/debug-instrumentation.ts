@@ -23,6 +23,7 @@ interface RuntimeDebugInstrumentation {
 }
 
 export function createRuntimeDebugInstrumentation(input: {
+  runtimeId: string;
   plugins: readonly RendererPlugin[];
   actionRootScope: ScopeRef;
   debugExpressionSamplingRate?: number;
@@ -48,7 +49,7 @@ export function createRuntimeDebugInstrumentation(input: {
       return [...liveScopeStores.keys()];
     },
     registerStoreWriteObserver(observer) {
-      return registerStoreWriteObserver(observer);
+      return registerStoreWriteObserver(observer, { runtimeId: input.runtimeId });
     },
     resolveNodePropsWithSpan<F extends (node: { id?: string }, scope: ScopeRef, state?: unknown) => unknown>(base: F): F {
       if (!plugins.some((plugin) => plugin.onRender)) {

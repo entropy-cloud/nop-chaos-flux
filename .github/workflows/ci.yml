@@ -46,6 +46,25 @@ jobs:
 
       - run: pnpm typecheck
 
+  flux-delivery:
+    name: Flux offline delivery gate (synthetic artifacts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec vitest run --config vitest.scripts.config.ts scripts/__tests__/flux-upgrade-impact.test.ts
+
+      - run: node scripts/verify-flux-delivery-ci.mjs
+
   build:
     name: Build
     runs-on: ubuntu-latest

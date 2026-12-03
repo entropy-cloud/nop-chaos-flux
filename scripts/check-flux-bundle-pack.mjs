@@ -11,6 +11,16 @@ const distPackagesDir = path.join(rootDir, 'dist-packages');
 
 const typeReferencePattern = /(?:\bfrom\s*|\bimport\(\s*)['"](@nop-chaos\/[^'"]+)['"]/g;
 
+// Windows bsdtar reads an absolute `C:\...` argument as a remote host
+// (`tar (child): Cannot connect to C:`), so every tar call runs with the
+// tarball's directory as cwd and sees a bare file name.
+function tarRead(tarballPath, flag, ...rest) {
+  return execFileAsync('tar', [flag, path.basename(tarballPath), ...rest], {
+    cwd: path.dirname(tarballPath),
+    maxBuffer: 64 * 1024 * 1024,
+  });
+}
+
 function packageRootOfSpecifier(specifier) {
   const segments = specifier.split('/');
   return segments.length > 1 && segments[0].startsWith('@')
@@ -48,9 +58,7 @@ async function getLatestTarball() {
 }
 
 export async function verifyTarball({ tarballPath }) {
-  const { stdout: tarListRaw } = await execFileAsync('tar', ['-tf', tarballPath], {
-    maxBuffer: 10 * 1024 * 1024,
-  });
+  const { stdout: tarListRaw } = await tarRead(tarballPath, '-tf');
   const tarEntries = tarListRaw.split(/\r?\n/).filter(Boolean);
 
   const requiredEntries = [
@@ -85,8 +93,7 @@ export async function verifyTarball({ tarballPath }) {
     }
   }
 
-  const readTarText = async (entry) =>
-    (await execFileAsync('tar', ['-xOf', tarballPath, entry], { maxBuffer: 64 * 1024 * 1024 })).stdout;
+  const readTarText = async (entry) => (await tarRead(tarballPath, '-xOf', entry)).stdout;
 
   const indexJs = await readTarText('package/dist/index.js');
 
@@ -141,11 +148,7 @@ export async function verifyTarball({ tarballPath }) {
     );
   }
 
-  const { stdout: manifestRaw } = await execFileAsync('tar', [
-    '-xOf',
-    tarballPath,
-    'package/package.json',
-  ], { maxBuffer: 10 * 1024 * 1024 });
+  const { stdout: manifestRaw } = await tarRead(tarballPath, '-xOf', 'package/package.json');
   const manifest = JSON.parse(manifestRaw);
   const manifestText = JSON.stringify(manifest);
 
@@ -179,11 +182,7 @@ export async function verifyTarball({ tarballPath }) {
     throw new Error('Packed manifest does not export ./style.css');
   }
 
-  const { stdout: typeDeclarations } = await execFileAsync(
-    'tar',
-    ['-xOf', tarballPath, 'package/dist/index.d.ts'],
-    { maxBuffer: 10 * 1024 * 1024 },
-  );
+  const { stdout: typeDeclarations } = await tarRead(tarballPath, '-xOf', 'package/dist/index.d.ts');
   const undeclaredTypeReferences = findUndeclaredTypeReferences(typeDeclarations, peerDependencies);
   if (undeclaredTypeReferences.length > 0) {
     throw new Error(
@@ -192,11 +191,7 @@ export async function verifyTarball({ tarballPath }) {
     );
   }
 
-  const { stdout: styles } = await execFileAsync('tar', [
-    '-xOf',
-    tarballPath,
-    'package/dist/style.css',
-  ], { maxBuffer: 10 * 1024 * 1024 });
+  const { stdout: styles } = await tarRead(tarballPath, '-xOf', 'package/dist/style.css');
   if (styles.includes('\nhtml {') || styles.includes('\nbody {') || styles.includes('\n:root {')) {
     throw new Error('Facade stylesheet contains unscoped global selectors');
   }

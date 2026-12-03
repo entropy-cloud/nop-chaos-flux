@@ -365,6 +365,10 @@ importers:
       '@nop-chaos/flux-core':
         specifier: workspace:*
         version: link:../flux-core
+    devDependencies:
+      '@nop-chaos/flux-formula':
+        specifier: workspace:*
+        version: link:../flux-formula
 
   packages/flux-bundle:
     devDependencies:
@@ -1354,6 +1358,9 @@ importers:
 
   packages/flux-test-server:
     dependencies:
+      '@nop-chaos/nop-debugger':
+        specifier: workspace:*
+        version: link:../nop-debugger
       esbuild:
         specifier: ^0.27.0
         version: 0.27.4
@@ -1490,6 +1497,9 @@ importers:
       '@nop-chaos/flux-renderers-form':
         specifier: workspace:*
         version: link:../flux-renderers-form
+      '@nop-chaos/flux-runtime':
+        specifier: workspace:*
+        version: link:../flux-runtime
       ajv:
         specifier: ^8.20.0
         version: 8.20.0

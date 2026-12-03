@@ -7,6 +7,7 @@ import { AiSessionTab } from './session.js';
 import { composeDebuggerAiToolset } from './propose-tool.js';
 import { createPatchCandidateStore, type PatchCandidateStore } from './patch-candidates.js';
 import { PatchQueue } from './patch-queue.js';
+import { createShareToolFace, withShareConnector } from './share-connector.js';
 
 export interface AiDebuggerExtensionInput {
   controller: NopDebuggerController;
@@ -32,6 +33,7 @@ export interface AiDebuggerExtension {
 // keeps the conversation and staged proposals. Keyed by controller id.
 const engines = new Map<string, MessageEngine>();
 const candidateStores = new Map<string, PatchCandidateStore>();
+const outboundConnectors = new Map<string, AiConnector | null>();
 
 function getOrCreateEngine(input: AiDebuggerExtensionInput): MessageEngine {
   const existing = engines.get(input.controller.id);
@@ -40,23 +42,26 @@ function getOrCreateEngine(input: AiDebuggerExtensionInput): MessageEngine {
   }
   // Read-only diagnostics + stage-only propose behind one dispatcher; no
   // apply/revert tool exists on the model face (adoption is the human gate).
-  const { tools, toolExecutor, store } = composeDebuggerAiToolset({
+  const localTools = composeDebuggerAiToolset({
     controller: input.controller,
     ...(input.preview ? { preview: input.preview } : {}),
     ...(input.redaction ? { redaction: input.redaction } : {}),
     ...(input.maxResultChars !== undefined ? { maxResultChars: input.maxResultChars } : {}),
   });
+  const { tools, toolExecutor } = createShareToolFace(input.automation ?? input.controller.automation, localTools);
+  const connector = input.connector ? withShareConnector(input.connector, tools, DEBUGGER_AI_SYSTEM_PROMPT) : null;
   const engine = createMessageEngine({
     // React-bound engines require the snapshot-caching adapter (useEngineView
     // contract) or useSyncExternalStore loops on fresh snapshots per getState.
     adapter: createReactMessageAdapter(),
-    connector: input.connector,
+    connector,
     tools,
     toolExecutor,
     systemPrompt: DEBUGGER_AI_SYSTEM_PROMPT,
   });
   engines.set(input.controller.id, engine);
-  candidateStores.set(input.controller.id, store);
+  candidateStores.set(input.controller.id, localTools.store);
+  outboundConnectors.set(input.controller.id, connector);
   return engine;
 }
 
@@ -76,7 +81,7 @@ export function createAiDebuggerExtension(input: AiDebuggerExtensionInput): AiDe
     render: (context) => (
       <AiSessionTab
         engine={engine}
-        connector={input.connector}
+        connector={outboundConnectors.get(controller.id) ?? null}
         getInspectSelection={context.getInspectSelection}
         redaction={input.redaction}
         patchQueue={
@@ -94,6 +99,7 @@ export function createAiDebuggerExtension(input: AiDebuggerExtensionInput): AiDe
       unregister();
       engines.delete(controller.id);
       candidateStores.delete(controller.id);
+      outboundConnectors.delete(controller.id);
     },
   };
 }

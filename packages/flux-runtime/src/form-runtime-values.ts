@@ -61,7 +61,11 @@ export function attachDependentRevalidationFailureHandler(
   });
 }
 
-export async function executeSetValues(ctx: SetValuesContext, values: Record<string, unknown>): Promise<void> {
+export async function executeSetValues(
+  ctx: SetValuesContext,
+  values: Record<string, unknown>,
+  meta?: import('@nop-chaos/flux-core').ScopeWriteMeta,
+): Promise<void> {
   const {
     sharedState,
     formId,
@@ -109,12 +113,17 @@ export async function executeSetValues(ctx: SetValuesContext, values: Record<str
     paths: changedPaths.length > 0 ? changedPaths : ['*'],
     sourceScopeId: formId,
     kind: 'update',
+    origin: meta?.origin ?? 'native-edit',
+    ...(meta?.execution ? { execution: meta.execution } : {}),
   });
 
-  store.batchUpdate({
-    values: nextValues,
-    fieldStates: nextFieldStates,
-  });
+  store.batchUpdate(
+    {
+      values: nextValues,
+      fieldStates: nextFieldStates,
+    },
+    meta,
+  );
 
   let externalChanged = false;
   for (const changedPath of changedPaths) {

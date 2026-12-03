@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { encodeResponse, ProtocolError } from './protocol/codec.js';
 import { GatewayClient, type GatewayTransport } from './gateway-client.js';
+import { gatewayShareUpload } from './share-gateway.js';
+import { projectShareEvidence } from './share-evidence.js';
 
 class MockTransport implements GatewayTransport {
   readonly sent: string[] = [];
@@ -90,8 +92,8 @@ describe('GatewayClient', () => {
     await vi.advanceTimersByTimeAsync(0);
     void attachPromise;
 
-    const slow = client.rpc('log.emit', { log: { id: 'l1', kind: 'action', label: 'x', status: 'pending', startedAt: 1 } });
-    const fast = client.rpc('log.emit', { log: { id: 'l2', kind: 'action', label: 'y', status: 'pending', startedAt: 2 } });
+    const slow = client.rpc('baseline.get', { key: 'first' });
+    const fast = client.rpc('baseline.get', { key: 'second' });
     const fastId = JSON.parse(transport.sent[2]!).id;
     const slowId = JSON.parse(transport.sent[1]!).id;
     expect(fastId).not.toEqual(slowId);
@@ -221,7 +223,7 @@ describe('GatewayClient', () => {
     const attach = client.connect();
     await vi.advanceTimersByTimeAsync(0);
     await attach;
-    await expect(client.rpc('capture.upload', { id: 'x', kind: 'screenshot', encoding: 'base64', bytes: 'AA', mime: 'image/png' })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(client.rpc('capture.upload', gatewayShareUpload(projectShareEvidence([], { destination: 'gateway' })))).rejects.toMatchObject({ code: 'forbidden' });
   });
 
   it('connect failure on unreachable transport leaves client disconnected without uncaught throws', async () => {

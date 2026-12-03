@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 // [2026-09-09-0001 follow-up] The nesting guard must actually fail on duplicates.
@@ -9,7 +10,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 // into the real tree, runs the real guard, and restores the tree; the config's
 // fileParallelism: false keeps fixture staging race-free.
 
-const scriptPath = new URL('../audit/check-ui-family-class-nesting.mjs', import.meta.url).pathname;
+const scriptPath = fileURLToPath(new URL('../audit/check-ui-family-class-nesting.mjs', import.meta.url));
 const fixtureDir = `${process.cwd()}/packages/ui/src/components/ui`;
 const fixtureFile = `${fixtureDir}/zz-nesting-guard-fixture.tsx`;
 const fixtureContent = `export function NestingGuardFixture() {

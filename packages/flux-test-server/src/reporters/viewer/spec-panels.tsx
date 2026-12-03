@@ -28,13 +28,9 @@ export function statusBadgeVariant(status: number): 'default' | 'destructive' | 
   return 'secondary';
 }
 
-/** R4 unified soft-ground network status tier: 2xx soft pass, 4xx amber
- * (timeout token), 5xx strong fail. One pill language, no solid-blue outlier. */
-export function netStatusTier(status: number): 'ok' | 'client-error' | 'server-error' {
-  if (status >= 500) return 'server-error';
-  if (status >= 400) return 'client-error';
-  return 'ok';
-}
+/** R4 unified soft-ground network status tier lives in the leaf
+ * `net-status.ts` module (single clone owner of the tier language). */
+export { netStatusTier } from './net-status.js';
 
 export function statusLabel(status: ViewerStatus): string {
   return status === 'expected-failure' ? 'expected-failure' : status;

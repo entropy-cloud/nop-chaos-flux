@@ -4,6 +4,7 @@ import { createNopDebugger } from './controller.js';
 import type { NopDebuggerController } from './types.js';
 import type { InterceptFramePayload } from './protocol/types.js';
 import methodsSchema from '../protocol/methods.schema.json';
+import { readShareEvidence } from './share-evidence.js';
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
@@ -125,7 +126,7 @@ describe('gateway integration (mock gateway full chain)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('attach -> log mirror -> register -> frame -> resolve modify -> auditQuery -> spansQuery -> upload -> baseline', async () => {
+  it('keeps intercept, audit, spans and baseline working with raw log and media egress disabled', async () => {
     controller = createNopDebugger({ id: 'gw-int', enabled: true, gateway: { url: 'wss://mock', rpcTimeoutMs: 1000 } });
     const gateway = controller.gateway!;
     await waitFor(() => gateway.snapshot().state === 'connected', 'gateway connected');
@@ -137,9 +138,6 @@ describe('gateway integration (mock gateway full chain)', () => {
       runtime: {} as never,
       scope: {} as never,
     } as never);
-    await waitFor(() => socket.sent.some((m) => (m as { method: string }).method === 'log.emit'), 'log mirrored');
-    const mirrored = socket.sent.filter((m) => (m as { method: string }).method === 'log.emit');
-    expect(mirrored.length).toBe(1);
 
     await expect(gateway.intercept.register({ service: 'user/query' })).resolves.toBeUndefined();
     await expect(
@@ -183,14 +181,14 @@ describe('gateway integration (mock gateway full chain)', () => {
       uploadedResult = result;
     });
     gateway.upload({ id: 'shot-1', kind: 'screenshot', encoding: 'base64', bytes: 'AAAA', mime: 'image/png' });
-    await waitFor(() => uploadedResult !== null, 'upload result delivered');
-    expect(uploadedResult).toEqual({ mediaId: 'media-shot-1', url: 'oss://bucket/media' });
-    await waitFor(() => gateway.snapshot().uploadedCount === 1, 'upload counted');
 
     await expect(gateway.baseline.get('fp-1:1280x800:step-1')).resolves.toMatchObject({ key: 'fp-1:1280x800:step-1' });
     await expect(
       gateway.baseline.put({ key: 'fp-1', imageRef: 'oss://bucket/b.webp', createdAt: 1 }),
     ).resolves.toBeUndefined();
+    expect(uploadedResult).toBeNull();
+    expect(gateway.snapshot().uploadedCount).toBe(0);
+    expect(socket.sent.filter((message) => ['log.emit', 'capture.upload'].includes((message as { method: string }).method))).toEqual([]);
   });
 
   it('unreachable gateway keeps local behavior intact and counts failures', async () => {
@@ -206,7 +204,7 @@ describe('gateway integration (mock gateway full chain)', () => {
     expect(gateway.snapshot().mirrorFailures).toBe(0);
   });
 
-  it('log mirror drains a large backlog in capped batches without dropping events', async () => {
+  it('never sends raw logs for a large backlog', async () => {
     controller = createNopDebugger({ id: 'gw-int-batch', enabled: true, gateway: { url: 'wss://mock', rpcTimeoutMs: 1000 } });
     const gateway = controller.gateway!;
     await waitFor(() => gateway.snapshot().state === 'connected', 'gateway connected');
@@ -214,11 +212,8 @@ describe('gateway integration (mock gateway full chain)', () => {
     for (let i = 0; i < 120; i++) {
       controller.onActionError(new Error(`boom-${i}`), { runtime: {} as never, scope: {} as never } as never);
     }
-    await waitFor(
-      () => socket.sent.filter((m) => (m as { method: string }).method === 'log.emit').length === 120,
-      'all events eventually mirrored despite batch cap',
-    );
-    expect(socket.sent.filter((m) => (m as { method: string }).method === 'log.emit').length).toBe(120);
+    expect(controller.queryEvents({ kind: 'error' })).toHaveLength(120);
+    expect(socket.sent.filter((m) => (m as { method: string }).method === 'log.emit')).toEqual([]);
     expect(gateway.snapshot().mirrorFailures).toBe(0);
   });
 
@@ -227,7 +222,7 @@ describe('gateway integration (mock gateway full chain)', () => {
     expect(controller.gateway).toBeUndefined();
   });
 
-  it('diagnostic upload enabled: collectDiagnosticBundle enqueues a schema-valid kind=session capture with truthful redactionProof', async () => {
+  it('diagnostic upload enabled: retains local V1 and enqueues only a schema-valid share capture', async () => {
     controller = createNopDebugger({
       id: 'gw-diag-on',
       enabled: true,
@@ -246,7 +241,7 @@ describe('gateway integration (mock gateway full chain)', () => {
       checkpoints: [],
       logs: [],
     } as never)) as { uploadPath: string; sessionId: string };
-    expect(bundle.uploadPath).toBe('gateway');
+    expect(bundle.uploadPath).toBe('local');
 
     await waitFor(
       () => socket.sent.some((m) => (m as { method: string }).method === 'capture.upload'),
@@ -257,11 +252,10 @@ describe('gateway integration (mock gateway full chain)', () => {
     expect(params.kind).toBe('session');
     expect(params.mime).toBe('application/json');
     expect(params.encoding).toBe('base64');
-    expect((params.refs as { sessionId?: string }).sessionId).toBe(controller.sessionId);
-    const proof = params.redactionProof as { maskApplied: boolean };
-    expect(proof.maskApplied).toBe(true);
-    const decoded = JSON.parse(atob(params.bytes as string)) as { sessionId: string };
-    expect(decoded.sessionId).toBe(bundle.sessionId);
+    const decoded = readShareEvidence(atob(params.bytes as string), 'gateway');
+    expect(params.refs).toEqual({ sessionId: decoded.packageId });
+    expect(decoded.packageId).not.toBe(bundle.sessionId);
+    expect(params).not.toHaveProperty('redactionProof');
 
     const ajv = new Ajv({ strict: false, allErrors: true });
     const validate = ajv.compile(
@@ -272,6 +266,7 @@ describe('gateway integration (mock gateway full chain)', () => {
     await waitFor(() => gateway.snapshot().diagUpload?.status === 'uploaded', 'diagUpload uploaded');
     expect(gateway.snapshot().diagUpload?.mediaId).toMatch(/^media-diag-/);
     expect(gateway.snapshot().diagUpload).toMatchObject({ status: 'uploaded' });
+    await waitFor(() => controller.queryEvents({ source: 'gateway:diagUpload' })[0]?.level === 'success', 'store event settles');
     const diagEvents = controller.queryEvents({ source: 'gateway:diagUpload' });
     expect(diagEvents.length).toBe(1);
     expect(diagEvents[0]!.summary).toContain('uploaded');
@@ -353,6 +348,9 @@ describe('gateway integration (mock gateway full chain)', () => {
     expect(gateway.snapshot().uploadedCount).toBe(1);
     const uploadCalls = received.filter((m) => m.method === 'capture.upload');
     expect(uploadCalls.length).toBe(3);
+    expect(uploadCalls.every(({ params }) => JSON.stringify(params) === JSON.stringify(uploadCalls[0]?.params))).toBe(true);
+    const params = uploadCalls[0]!.params as { bytes: string };
+    expect(readShareEvidence(atob(params.bytes), 'gateway').format).toBe('flux-share-evidence');
     await waitFor(() => {
       const localRetained = controller.queryEvents({ source: 'gateway:diagUpload' })[0]!;
       return localRetained.summary.includes('uploaded');

@@ -47,8 +47,17 @@ async function newestTarball() {
   return candidates[0]?.filePath;
 }
 
+// Windows bsdtar reads an absolute `C:\...` argument as a remote host
+// (`tar (child): Cannot connect to C:`), so every tar call runs with the
+// tarball's directory as cwd and sees a bare file name.
+function tarLocation(tarballPath) {
+  return { cwd: path.dirname(tarballPath), file: path.basename(tarballPath) };
+}
+
 async function entryBytes(tarballPath, entry) {
-  const { stdout } = await execFileAsync('tar', ['-xOf', tarballPath, entry], {
+  const { cwd, file } = tarLocation(tarballPath);
+  const { stdout } = await execFileAsync('tar', ['-xOf', file, entry], {
+    cwd,
     encoding: 'buffer',
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -60,7 +69,8 @@ async function entryBytes(tarballPath, entry) {
 // different position on bsdtar (macOS) and GNU tar (CI).
 async function measure(tarballPath) {
   const tarballBytes = (await stat(tarballPath)).size;
-  const { stdout } = await execFileAsync('tar', ['-tf', tarballPath], { maxBuffer: 64 * 1024 * 1024 });
+  const { cwd, file } = tarLocation(tarballPath);
+  const { stdout } = await execFileAsync('tar', ['-tf', file], { cwd, maxBuffer: 64 * 1024 * 1024 });
   let jsBytes = 0;
   let mainEntryBytes = 0;
   for (const name of stdout.split('\n').map((line) => line.trim()).filter(Boolean)) {

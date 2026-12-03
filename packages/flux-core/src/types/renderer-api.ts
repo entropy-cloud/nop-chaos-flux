@@ -11,6 +11,7 @@ export interface ApiRequestContext {
   signal?: AbortSignal;
   interactionId?: string;
   requestInstanceId?: string;
+  execution?: import('./provenance.js').ExecutionAttemptRef;
 }
 
 export interface ApiResponse<T = unknown> {
@@ -255,6 +256,12 @@ export interface RendererEnv extends ExpressionExecutionEnv {
   filters?: Record<string, (input: unknown, ...args: unknown[]) => unknown>;
   importLoader?: ImportedLibraryLoader;
   resolveImportUrl?: (schemaUrl: string, from: string, options?: Record<string, unknown>) => string;
+  resolveImportRevision?: (
+    schemaUrl: string,
+    from: string,
+    resolvedUrl: string,
+    options?: Record<string, unknown>,
+  ) => string | undefined;
 
   /** Load a page schema by path. App provides caching, URL resolution, role filtering. */
   loadPage?: (path: string, signal?: AbortSignal) => Promise<SchemaInput>;

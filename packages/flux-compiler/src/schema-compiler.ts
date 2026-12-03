@@ -155,6 +155,9 @@ export function createSchemaCompiler(input: {
               path,
               parentPath: options.parentPath,
               schemaUrl: options.schemaUrl,
+              schemaRevision: options.schemaRevision,
+              sourcePositions: options.sourcePositions,
+              namedActionOrigins: options.namedActionOrigins,
               symbolTable,
               preparedImports: options.preparedImports,
               renderer: wrappedRenderer,
@@ -198,6 +201,9 @@ export function createSchemaCompiler(input: {
           path,
           parentPath: options.parentPath,
           schemaUrl: options.schemaUrl,
+          schemaRevision: options.schemaRevision,
+          sourcePositions: options.sourcePositions,
+          namedActionOrigins: options.namedActionOrigins,
           symbolTable,
           preparedImports: options.preparedImports,
           renderer: wrappedRenderer,
@@ -256,19 +262,24 @@ export function createSchemaCompiler(input: {
         }
         throw error;
       }
+      const schemaIdentity = {
+        ...(options?.schemaUrl !== undefined ? { schemaUrl: options.schemaUrl } : {}),
+        ...(options?.schemaRevision !== undefined ? { schemaRevision: options.schemaRevision } : {}),
+      };
       if (Array.isArray(node)) {
         if (node.length === 0) {
           // Empty array root: no renderable input (Phase 3 adjudication of the
           // Phase 1 deferred mapping) — the `empty` kind carries the reason.
-          return { node: { kind: 'empty', reason: 'no-input' }, arity: 'many', snapshotId };
+          return { node: { kind: 'empty', reason: 'no-input' }, arity: 'many', snapshotId, ...schemaIdentity };
         }
         return applyAfterCompilePlugins({
           node: { kind: 'nodes', children: Array.from(node) },
           arity: 'many',
           snapshotId,
+          ...schemaIdentity,
         });
       }
-      return applyAfterCompilePlugins({ node, arity: 'single', snapshotId });
+      return applyAfterCompilePlugins({ node, arity: 'single', snapshotId, ...schemaIdentity });
     },
     async prepare(schema, options) {
       return prepareSchemaInput(schema, options);

@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { useMessage, AiChatProvider, AiMessageListView, AiSenderView } from '@nop-chaos/flux-renderers-ai';
 import type { AiConnector, MessageEngine } from '@nop-chaos/flux-renderers-ai';
 import type { NopComponentInspectResult, NopDebuggerRedactionOptions } from '@nop-chaos/nop-debugger';
@@ -22,7 +21,6 @@ export interface AiSessionTabProps {
 export function AiSessionTab(props: AiSessionTabProps) {
   const { engine, connector, getInspectSelection } = props;
   const view = useMessage({ engine, connector: connector ?? null });
-  const lastSentCardRef = useRef<Record<string, unknown> | null>(null);
 
   // `view` is a fresh object per useMessage call — memoizing on it is a no-op
   // (closure audit m3). The provider re-renders with the engine subscription,
@@ -46,11 +44,10 @@ export function AiSessionTab(props: AiSessionTabProps) {
     if (!trimmed || view.isProcessing) {
       return;
     }
-    lastSentCardRef.current = pendingCard;
     // The engine owns failure state (state.lastError); the error banner below
     // renders it. The rejection channel is deliberately inert.
     void view
-      .sendMessage(buildUserContentParts(trimmed, selection, { redaction: props.redaction }))
+      .sendMessage(buildUserContentParts(trimmed, selection))
       .catch(() => undefined);
   };
 

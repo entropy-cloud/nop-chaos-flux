@@ -65,12 +65,11 @@ describe('diagnostic bundle (M7)', () => {
     expect((bundle.session as unknown as Record<string, unknown>).redacted).toBe(true);
   });
 
-  it('malformed bundle is rejected by replayDiagnosticBundle', async () => {
-    const { replayDiagnosticBundle } = await import('./diagnostic-bundle.js');
-    const deps = { runtime: { dispatch: async () => ({}) }, getScopes: () => ({}) };
-    await expect(
-      replayDiagnosticBundle({ version: 1, sessionId: 'x', createdAt: 1 } as never, deps as never),
-    ).rejects.toMatchObject({ code: 'bundle-invalid' });
+  it('malformed bundle is rejected by the local reader', async () => {
+    const { readLocalDiagnosticBundle } = await import('./isolated-replay.js');
+    expect(() => readLocalDiagnosticBundle({ version: 1, sessionId: 'x', createdAt: 1 })).toThrowError(
+      expect.objectContaining({ code: 'bundle-invalid' }),
+    );
   });
 });
 
