@@ -1,13 +1,12 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { launchBrowser } from './launcher.js';
 
 vi.mock('node:child_process', () => ({ spawn: vi.fn() }));
 vi.mock('node:fs', async (importOriginal) => ({
   ...(await importOriginal<typeof import('node:fs')>()),
-  mkdtempSync: vi.fn(),
   rmSync: vi.fn(),
 }));
 
@@ -22,7 +21,6 @@ describe('Chrome profile cleanup on launch timeout', () => {
     const kill = vi.fn();
     const child = Object.assign(new EventEmitter(), { kill, stderr: new EventEmitter() });
     vi.mocked(spawn).mockReturnValue(child as unknown as ChildProcess);
-    vi.mocked(mkdtempSync).mockReturnValue('test-chrome-profile');
     vi.mocked(rmSync).mockImplementation(() => {
       throw Object.assign(new Error('profile is still in use'), { code: 'EPERM' });
     });
@@ -37,6 +35,10 @@ describe('Chrome profile cleanup on launch timeout', () => {
       message: expect.stringContaining('did not print DevTools ws endpoint'),
     });
     expect(kill).toHaveBeenCalledWith('SIGKILL');
-    expect(rmSync).toHaveBeenCalledWith('test-chrome-profile', { recursive: true, force: true });
+    const spawnArgs = (vi.mocked(spawn).mock.calls[0]?.[1] ?? []) as string[];
+    const userDataDirArg = spawnArgs.find((arg) => arg.startsWith('--user-data-dir='));
+    expect(userDataDirArg).toBeDefined();
+    const profileDir = userDataDirArg!.slice('--user-data-dir='.length);
+    expect(rmSync).toHaveBeenCalledWith(profileDir, { recursive: true, force: true });
   });
 });
