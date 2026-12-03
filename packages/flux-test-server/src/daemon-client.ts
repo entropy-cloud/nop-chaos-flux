@@ -16,6 +16,20 @@ import {
 import { FluxTestError } from './errors.js';
 import { discoverBrowserExecutable } from './launcher.js';
 import type { RunnerOptions, RunSummary } from './runner.js';
+import { Agent } from 'undici';
+
+export const daemonDispatcherOptions = { headersTimeout: 0, bodyTimeout: 0 } as const;
+
+export function createDaemonDispatcher(): Agent {
+  return new Agent(daemonDispatcherOptions);
+}
+
+let daemonDispatcher: Agent | undefined;
+export function getDaemonDispatcher(): Agent {
+  return (daemonDispatcher ??= createDaemonDispatcher());
+}
+
+type FetchInit = RequestInit & { dispatcher?: unknown };
 
 export interface DaemonStatusResult {
   running: boolean;
@@ -40,7 +54,8 @@ async function probeDaemonHealth(
       method: 'GET',
       headers: { Authorization: `Bearer ${state.token}` },
       signal: AbortSignal.timeout(timeoutMs),
-    });
+      dispatcher: getDaemonDispatcher(),
+    } as FetchInit);
     if (!res.ok) return null;
     const body = (await res.json()) as DaemonHealthResponse;
     return body && body.ok === true ? body : null;
@@ -104,7 +119,8 @@ export async function stopDaemon(options: DaemonClientOptions = {}): Promise<boo
       method: 'POST',
       headers: { Authorization: `Bearer ${state.token}` },
       signal: AbortSignal.timeout(2_000),
-    });
+      dispatcher: getDaemonDispatcher(),
+    } as FetchInit);
     if (res.ok) {
       const deadline = Date.now() + 3_000;
       while (Date.now() < deadline && readDaemonState(instanceKey, baseTmpDir)) {
@@ -195,7 +211,8 @@ export async function runViaDaemon(
       'content-type': 'application/json',
     },
     body: JSON.stringify(serializable),
-  });
+    dispatcher: getDaemonDispatcher(),
+  } as FetchInit);
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new FluxTestError(

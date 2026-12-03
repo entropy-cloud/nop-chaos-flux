@@ -1360,6 +1360,9 @@ importers:
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
+      undici:
+        specifier: ^7.28.0
+        version: 7.28.0
       ws:
         specifier: ^8.18.0
         version: 8.23.0
