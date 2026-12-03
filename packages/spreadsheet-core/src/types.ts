@@ -56,6 +56,7 @@ export interface WorksheetDocument {
   protectionOptions?: SheetProtectionOptions;
   defaultRowHeight?: number;
   defaultColumnWidth?: number;
+  raw?: Record<string, unknown>;
 }
 
 export interface SheetProtectionOptions {

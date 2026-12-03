@@ -113,12 +113,22 @@ export function useSelection(
     const value = core.commitEditValue();
     core.clearEditing();
 
+    const targetSheetId = cell.sheetId || sheetId;
+    const isFormula = typeof value === 'string' && value.trim().startsWith('=');
     try {
-      await bridge.dispatch({
-        type: 'spreadsheet:setCellValue',
-        cell: { sheetId, address: addr, row: cell.row, col: cell.col },
-        value,
-      });
+      await bridge.dispatch(
+        isFormula
+          ? {
+              type: 'spreadsheet:setCellFormula',
+              cell: { sheetId: targetSheetId, address: addr, row: cell.row, col: cell.col },
+              formula: value.trim(),
+            }
+          : {
+              type: 'spreadsheet:setCellValue',
+              cell: { sheetId: targetSheetId, address: addr, row: cell.row, col: cell.col },
+              value,
+            },
+      );
     } catch (error) {
       if (!isAbortLike(error)) {
         addFailureLog(formatFailureMessage(t('flux.spreadsheet.cellSaveFailed'), error));

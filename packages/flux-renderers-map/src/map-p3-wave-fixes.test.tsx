@@ -172,4 +172,10 @@ describe('[G5-R2-视角5-02] map error destructive semantic', () => {
     const override = errorRule![errorRule!.length - 1];
     expect(override).toContain('var(--destructive');
   });
+
+  it('styles.css positions .ol-control absolutely and hides .ol-hidden so controls do not block top-strip map clicks (P1-MA3.1-005)', () => {
+    const css = readFileSync('src/styles.css', 'utf-8');
+    expect(css).toMatch(/\.nop-map \.ol-control\s*\{[^}]*position:\s*absolute/);
+    expect(css).toMatch(/\.nop-map \.ol-hidden\s*\{[^}]*display:\s*none/);
+  });
 });

@@ -42,6 +42,7 @@ import type {
 import { getDefaultAutoHeight, getDefaultHeight, getDefaultLineNumbers } from './types.js';
 import { useCodeMirror } from './use-code-mirror.js';
 import { useMergeView } from './use-merge-view.js';
+import { useHostColorMode } from './shared/use-host-color-mode.js';
 
 function isEditorMode(value: unknown): value is EditorMode {
   return value === 'expression' || value === 'template' || value === 'code';
@@ -307,7 +308,10 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   const mode = isEditorMode(props.props.mode) ? props.props.mode : undefined;
   const readOnly = props.props.readOnly || props.props.disabled || false;
   const placeholder = props.props.placeholder as string | undefined;
-  const editorTheme = isEditorTheme(props.props.editorTheme) ? props.props.editorTheme : 'light';
+  const hostColorMode = useHostColorMode();
+  const editorTheme = isEditorTheme(props.props.editorTheme)
+    ? props.props.editorTheme
+    : hostColorMode;
   const lineNumbers =
     (props.props.lineNumbers as boolean | undefined) ?? getDefaultLineNumbers(language);
   const folding = (props.props.folding as boolean | undefined) ?? false;
@@ -318,7 +322,24 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   const sqlConfig = sanitizeSqlConfig(props.props.sqlConfig);
   const labelContent = resolveRendererSlotContent(props, 'label');
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const toggleFullscreen = () => setIsFullscreen((value) => !value);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const exitFullscreen = () => {
+    setIsFullscreen(false);
+    const prev = prevFocusRef.current;
+    prevFocusRef.current = null;
+    if (prev && prev.isConnected) {
+      prev.focus();
+    }
+  };
+  const toggleFullscreen = () => {
+    if (isFullscreen) {
+      exitFullscreen();
+    } else {
+      prevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setIsFullscreen(true);
+    }
+  };
 
   const { value, handleChange, handleFocus, handleBlur } = useCodeEditorBinding(props, name);
 
@@ -374,7 +395,14 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   useEffect(() => {
     if (!isFullscreen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsFullscreen(false);
+      if (event.key === 'Escape') {
+        setIsFullscreen(false);
+        const prev = prevFocusRef.current;
+        prevFocusRef.current = null;
+        if (prev && prev.isConnected) {
+          prev.focus();
+        }
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
@@ -468,6 +496,11 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   return (
     <div
       className={cn('nop-code-editor', props.meta.className)}
+      role={isFullscreen ? 'dialog' : undefined}
+      aria-modal={isFullscreen ? true : undefined}
+      aria-label={
+        isFullscreen ? String(labelContent || t('flux.codeEditor.fullscreen')) : undefined
+      }
       data-theme={editorTheme}
       data-fullscreen={isFullscreen || undefined}
       data-has-toolbar={showToolbar || undefined}
@@ -480,7 +513,7 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
           <span data-slot="code-editor-header-title">{String(labelContent ?? '')}</span>
           <ToolbarButton
             data-slot="code-editor-header-close"
-            onClick={() => setIsFullscreen(false)}
+            onClick={exitFullscreen}
             aria-label={t('flux.codeEditor.exitFullscreen')}
             title={t('flux.codeEditor.exitFullscreen')}
           >
@@ -504,7 +537,7 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
         </div>
       ) : null}
 
-      {isSQL ? sqlSlots.body : <div ref={editorRef} />}
+      {isSQL ? sqlSlots.body : <div data-slot="code-editor-content" ref={editorRef} />}
 
       {isSQL ? sqlSlots.resultPanel : null}
     </div>

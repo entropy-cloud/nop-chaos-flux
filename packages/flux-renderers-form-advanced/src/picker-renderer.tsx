@@ -36,6 +36,7 @@ import {
   selectionToRowKeys,
 } from './picker-helpers.js';
 import { PickerDropdown } from './picker-dropdown.js';
+import { PickerTags } from './picker-tags.js';
 
 /**
  * Picker field. v3 design:
@@ -334,6 +335,21 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     scope?.update(PICKER_SELECTION_STATE_PATH, selectionToRowKeys(selectedValues));
   }, [open, scope, selectedValues]);
 
+  const resetPendingDraft = React.useCallback(() => {
+    pickedRef.current = [];
+    pendingRowsRef.current = new Map();
+  }, []);
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen) {
+        resetPendingDraft();
+      }
+      setOpen(nextOpen);
+    },
+    [resetPendingDraft],
+  );
+
   const openDialog = React.useCallback(() => {
     if (!hasPickerPopup && !hasContentSchema) {
       env?.notify?.(
@@ -342,18 +358,29 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       );
       return;
     }
+    resetPendingDraft();
     setOpen(true);
-  }, [env, hasContentSchema, hasPickerPopup]);
+  }, [env, hasContentSchema, hasPickerPopup, resetPendingDraft]);
 
   const clearValue = React.useCallback(() => {
     if (interactionDisabled) {
       return;
     }
+    resetPendingDraft();
+    scope?.update(PICKER_SELECTION_STATE_PATH, []);
     writeValue(
       schemaProps.resetValue !== undefined ? schemaProps.resetValue : multiple ? [] : undefined,
     );
     void props.events.onPick?.();
-  }, [interactionDisabled, multiple, props.events, schemaProps.resetValue, writeValue]);
+  }, [
+    interactionDisabled,
+    multiple,
+    props.events,
+    resetPendingDraft,
+    schemaProps.resetValue,
+    scope,
+    writeValue,
+  ]);
 
   // Confirm reads ONLY the well-known publish variables. Content that
   // published nothing contributes nothing — the picker never inspects what
@@ -370,20 +397,24 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       labelKey: labelField,
     });
 
+    const rows = new Map<PickerValue, { label: string; row: Record<string, unknown> }>(
+      selectionRows,
+    );
     if (pendingRowsRef.current.size > 0) {
-      setSelectionRows((current) => new Map([...current, ...pendingRowsRef.current]));
+      const pendingSnapshot = pendingRowsRef.current;
+      for (const [v, entry] of pendingSnapshot.entries()) {
+        rows.set(v, entry);
+      }
+      setSelectionRows((current) => new Map([...current, ...pendingSnapshot]));
       setResolvedLabelCache((current) => {
         const next = { ...current };
-        for (const [v, entry] of pendingRowsRef.current.entries()) {
+        for (const [v, entry] of pendingSnapshot.entries()) {
           next[String(v)] = entry.label;
         }
         return next;
       });
       pendingRowsRef.current = new Map();
     }
-    const rows = new Map<PickerValue, { label: string; row: Record<string, unknown> }>(
-      selectionRows,
-    );
     const nextValues: PickerValue[] = [];
 
     // Channel 1: pick-triggered accumulation (button-driven content).
@@ -414,6 +445,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     const finalValues = multiple ? nextValues : nextValues.slice(0, 1);
     if (!multiple && finalValues.length === 0) {
       // G1: an empty Confirm never silently clears the field — just close.
+      resetPendingDraft();
       setOpen(false);
       return;
     }
@@ -426,6 +458,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
           ? finalValues.map((v) => rows.get(v)?.row ?? v)
           : firstSelected
         : baseValue;
+    resetPendingDraft();
     writeValue(joinValues && multiple ? (finalValues as PickerValue[]).join(delimiter) : writeVal);
     setOpen(false);
     void props.events.onPick?.();
@@ -437,6 +470,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     labelField,
     multiple,
     props.events,
+    resetPendingDraft,
     scope,
     selectionRows,
     valueField,
@@ -504,12 +538,22 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
           : [...pickedRef.current, value as PickerValue];
         return { ok: true, data: value };
       }
+      resetPendingDraft();
       writeValue(extractValue ? value : (rowList[0] ?? value));
       setOpen(false);
       void props.events.onPick?.();
       return { ok: true, data: value };
     },
-    [applyAutoFill, extractValue, labelField, multiple, props.events, valueField, writeValue],
+    [
+      applyAutoFill,
+      extractValue,
+      labelField,
+      multiple,
+      props.events,
+      resetPendingDraft,
+      valueField,
+      writeValue,
+    ],
   );
 
   const pickerRuntimeValue = React.useMemo(() => ({ pick: handlePick }), [handlePick]);
@@ -591,54 +635,36 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       />
 
       {multiple && selectedValues.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1" data-slot="picker-tags">
-          {selectionLabels
-            .slice(0, maxTagCount != null && maxTagCount >= 0 ? maxTagCount : undefined)
-            .map(({ value, label }) => (
-              <span
-                key={String(value)}
-                className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-xs"
-                data-slot="picker-tag"
-              >
-                <button
-                  type="button"
-                  className="truncate"
-                  onClick={() => void props.events.onItemClick?.()}
-                >
-                  {selectionLabels.find((s2) => String(s2.value) === String(value))?.html || label}
-                </button>
-                {itemClearable && !interactionDisabled && (
-                  <button
-                    type="button"
-                    aria-label={t('flux.picker.remove', { defaultValue: 'Remove' })}
-                    data-slot="picker-tag-remove"
-                    onClick={() =>
-                      writeValue(
-                        joinValues
-                          ? selectedValues.filter((v) => v !== value).join(delimiter)
-                          : selectedValues.filter((v) => v !== value),
-                      )
-                    }
-                  >
-                    <XIcon className="size-3" />
-                  </button>
-                )}
-              </span>
-            ))}
-          {maxTagCount != null && maxTagCount >= 0 && selectionLabels.length > maxTagCount && (
-            <span
-              className="inline-flex items-center rounded bg-accent px-1.5 py-0.5 text-xs"
-              data-slot="picker-tag-overflow"
-            >
-              +{selectionLabels.length - maxTagCount}
-            </span>
-          )}
-        </div>
+        <PickerTags
+          selectionLabels={selectionLabels}
+          selectedValues={selectedValues}
+          maxTagCount={maxTagCount}
+          itemClearable={itemClearable}
+          interactionDisabled={interactionDisabled}
+          onRemoveTag={(value) => {
+            pickedRef.current = pickedRef.current.filter((v) => String(v) !== String(value));
+            const nextSelected = selectedValues.filter((v) => String(v) !== String(value));
+            scope?.update(PICKER_SELECTION_STATE_PATH, selectionToRowKeys(nextSelected));
+            if (!extractValue && Array.isArray(rawFieldValue)) {
+              const nextRaw = rawFieldValue.filter((entry) => {
+                if (isRecord(entry)) {
+                  const entryVal = valueField ? entry[valueField] : (entry.value ?? entry.id);
+                  return String(entryVal) !== String(value);
+                }
+                return String(entry) !== String(value);
+              });
+              writeValue(nextRaw);
+              return;
+            }
+            writeValue(joinValues ? nextSelected.join(delimiter) : nextSelected);
+          }}
+          onItemClick={() => void props.events.onItemClick?.()}
+        />
       )}
 
       <PickerDropdown
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={handleOpenChange}
         surfaceType={surfaceType}
         surfaceSize={surfaceSize}
         placement={placement}
@@ -649,7 +675,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
         content={wrappedContent}
         confirmDisabled={confirmDisabled}
         onConfirm={confirmSelection}
-        onCancel={() => setOpen(false)}
+        onCancel={() => handleOpenChange(false)}
         confirmText={popupConfig.confirmText}
         cancelText={popupConfig.cancelText}
       />

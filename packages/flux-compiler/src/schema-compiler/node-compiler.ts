@@ -70,8 +70,7 @@ export function createCompileSingleNode(
     const renderer = options.renderer;
     const path = options.path;
     const fieldInspection = inspectSchemaNodeFields(schema, renderer, path, diagnostics, false);
-    const metaProgram = buildMetaProgram(schema, renderer, expressionCompiler);
-    const structuralWhen = metaProgram.when;
+    const reportDiagnostic = diagnostics.enabled ? diagnostics.emit : undefined;
     const rawLifecycleActions = extractLifecycleActions(schema);
     const nodeImports = Array.isArray(fieldInspection.extensions?.['xui:imports'])
       ? (fieldInspection.extensions?.['xui:imports'] as unknown[]).filter(isImportSpecCandidate)
@@ -102,6 +101,13 @@ export function createCompileSingleNode(
     if (xuiActionNames.length > 0) {
       symbolTable = pushNamedActionSymbols(symbolTable, xuiActionNames, `${path}:xui-actions`);
     }
+
+    const metaProgram = buildMetaProgram(schema, renderer, expressionCompiler, {
+      symbolTable,
+      sourcePath: path,
+      reportDiagnostic,
+    });
+    const structuralWhen = metaProgram.when;
 
     const nodePointerBase = schemaPathToJsonPointer(path);
     const joinNodePointer = (segment: string): string => {
@@ -187,13 +193,7 @@ export function createCompileSingleNode(
     const compileOptions = {
       symbolTable,
       sourcePath: path,
-      reportDiagnostic: (issue: {
-        code: import('@nop-chaos/flux-core').SchemaDiagnosticCode;
-        message: string;
-        path: string;
-        severity?: import('@nop-chaos/flux-core').SchemaDiagnosticSeverity;
-        source?: import('@nop-chaos/flux-core').SchemaDiagnosticSource;
-      }) => diagnostics.emit(issue),
+      reportDiagnostic,
     };
 
     const actionOriginOptions = {

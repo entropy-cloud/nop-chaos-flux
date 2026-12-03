@@ -10,9 +10,9 @@
 import type { ViewerStatus } from '../reporters/viewer/types.js';
 import type { RunRecordTestLike } from './stack-frame.js';
 
-export type LastRunStatus = ViewerStatus;
+type LastRunStatus = ViewerStatus;
 
-export interface RunListEntryLike {
+interface RunListEntryLike {
   runId: string;
 }
 
@@ -29,7 +29,7 @@ export interface LastRunDetail {
   results?: RunDetailSpecLike[];
 }
 
-export const DEFAULT_LAST_RUN_WINDOW = 5;
+const DEFAULT_LAST_RUN_WINDOW = 5;
 
 export interface LastRunSummary {
   status: LastRunStatus;

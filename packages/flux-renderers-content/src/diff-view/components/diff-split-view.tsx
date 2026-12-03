@@ -37,6 +37,7 @@ export function DiffSplitView({
             hunkIndex={hunkIdx}
             defaultCollapsedLines={defaultCollapsedLines}
             isUnified={false}
+            side="old"
             showLineNumbers={showLineNumbers}
             inlineTokensMap={inlineTokensMaps?.get(hunkIdx)}
             highlightedHtmlMap={highlightedHtmlMaps?.get(hunkIdx)}
@@ -54,6 +55,7 @@ export function DiffSplitView({
             hunkIndex={hunkIdx}
             defaultCollapsedLines={defaultCollapsedLines}
             isUnified={false}
+            side="new"
             showLineNumbers={showLineNumbers}
             inlineTokensMap={inlineTokensMaps?.get(hunkIdx)}
             highlightedHtmlMap={highlightedHtmlMaps?.get(hunkIdx)}

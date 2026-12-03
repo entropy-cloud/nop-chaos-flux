@@ -619,7 +619,7 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
       {showControls ? (
         <div
           data-slot="graph-controls"
-          className="absolute right-3 top-3 z-10 flex flex-col gap-1 rounded-md border border-border bg-background/95 p-1 shadow-sm"
+          className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-md border border-border bg-background/95 p-1 shadow-sm"
         >
           <Button
             variant="ghost"

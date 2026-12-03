@@ -115,4 +115,54 @@ describe('ReportFieldPanel public component', () => {
       }),
     );
   });
+
+  it('keeps matched search results visible and omits unmatched sources when filtering (arm5 P1-MA1.5-013)', () => {
+    cleanup();
+    resetFluxI18n();
+    initFluxI18n();
+
+    const multiSources = [
+      ...fieldSources,
+      {
+        id: 'customers',
+        label: 'Customers',
+        groups: [
+          {
+            id: 'profile',
+            label: 'Profile',
+            expanded: true,
+            fields: [
+              { id: 'customerName', label: 'Customer Name', path: 'customers.name', fieldType: 'string' },
+            ],
+          },
+        ],
+      },
+    ] as any;
+
+    render(
+      <ReportFieldPanel
+        fieldSources={multiSources}
+        onFieldDragStart={vi.fn()}
+        onFieldInsert={vi.fn()}
+        canInsertField={() => true}
+      />,
+    );
+
+    const searchInput = screen.getByTestId('report-field-search');
+    fireEvent.change(searchInput, { target: { value: 'Order' } });
+
+    const renderedSources = Array.from(
+      document.querySelectorAll('[data-slot="report-field-panel-source"]'),
+    );
+    expect(renderedSources).toHaveLength(1);
+    expect(renderedSources[0].className).not.toContain('hidden');
+    expect(screen.getByText('Order ID')).toBeTruthy();
+    expect(screen.queryByText('Customer Name')).toBeNull();
+    expect(screen.queryByTestId('report-field-empty')).toBeNull();
+
+    // Non-matching query displays empty state and renders zero source containers
+    fireEvent.change(searchInput, { target: { value: 'does-not-exist' } });
+    expect(screen.getByTestId('report-field-empty')).toBeTruthy();
+    expect(document.querySelectorAll('[data-slot="report-field-panel-source"]')).toHaveLength(0);
+  });
 });

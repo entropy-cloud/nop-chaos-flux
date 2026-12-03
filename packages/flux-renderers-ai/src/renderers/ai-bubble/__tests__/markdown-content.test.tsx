@@ -386,7 +386,7 @@ describe('MarkdownContentRenderer — D2 typography contract (G2)', () => {
     // fallback second (standalone hosts without theme attributes).
     expect(stylesCss).toContain('hsl(var(--foreground, 210 40% 98%))');
     expect(stylesCss).toContain('hsl(var(--muted-foreground, 215 25% 75%))');
-    expect(stylesCss).toContain('hsl(var(--primary, 217 89% 63%))');
+    expect(stylesCss).toContain('hsl(var(--primary-light, 217 89% 73%))');
     // P2-1 (2026-08-24 open-audit, plan 2026-08-25-0440-1): every
     // prefers-color-scheme dark block must guard its inner selectors with
     // `:root:not([data-mode='light'])` — otherwise a standalone host on a
@@ -394,17 +394,16 @@ describe('MarkdownContentRenderer — D2 typography contract (G2)', () => {
     // (near-invisible text on a light page). Track census: typography /
     // avatar / welcome-icon (D2 baseline) + bubble surface / scroll-to-bottom
     // / assistant actions (plan 472 V2) + tiptap sender content (plan 480 A6)
-    // = 7 media tracks; plan 529 adds the tool-role surface to the bubble
-    // track (+1, user-actions buttons join the existing actions guards via
-    // grouped selectors → actions guard count unchanged) → 10 guards total.
+    // + tool-call tokens / chat empty+error / feedback+citation (P1-MA3.2-004/007)
+    // = 10 media tracks, 16 guards total.
     const blocks = darkPrefersColorSchemeBlocks(stylesCss);
-    expect(blocks.length).toBe(7);
+    expect(blocks.length).toBe(10);
     for (const [index, block] of blocks.entries()) {
       const ruleCount = occurrences(block, '{');
       const guardCount = occurrences(block, ":root:not([data-mode='light'])");
       expect(guardCount, `dark media block #${index + 1} must guard every inner selector`).toBe(ruleCount);
     }
-    expect(occurrences(stylesCss, ":root:not([data-mode='light'])")).toBe(10);
+    expect(occurrences(stylesCss, ":root:not([data-mode='light'])")).toBe(16);
   });
 
   it('(c2) dark path — [data-mode] attribute trigger', () => {

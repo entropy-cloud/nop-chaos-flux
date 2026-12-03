@@ -112,6 +112,31 @@ describe('page-header breadcrumb output matrix', () => {
     expect(queryBreadcrumb()?.textContent).toContain('Keep');
   });
 
+  it('strips unsafe navigation URL schemes from breadcrumb hrefs (P1-MA2.2-002)', () => {
+    renderSchema({
+      type: 'page',
+      title: 'Safe Breadcrumb Page',
+      breadcrumb: [
+        { label: 'Home', href: '/home' },
+        { label: 'JS Attack', href: 'javascript:alert(1)' },
+        { label: 'Tab JS', href: 'java\tscript:alert(1)' },
+        { label: 'Control JS', href: '\x01javascript:alert(1)' },
+        { label: 'VB Attack', href: 'vbscript:msgbox(1)' },
+        { label: 'External', href: 'https://example.com/docs' },
+      ],
+    });
+    expect(queryBreadcrumbEntries()).toHaveLength(6);
+    const links = Array.from(queryBreadcrumbLinks());
+    expect(links).toHaveLength(2);
+    expect(links[0]?.getAttribute('href')).toBe('/home');
+    expect(links[1]?.getAttribute('href')).toBe('https://example.com/docs');
+    expect(queryBreadcrumb()?.textContent).toContain('JS Attack');
+    expect(queryBreadcrumb()?.textContent).toContain('Tab JS');
+    expect(queryBreadcrumb()?.textContent).toContain('Control JS');
+    expect(queryBreadcrumb()?.textContent).toContain('VB Attack');
+    expect(document.querySelector('[data-slot="page-breadcrumb"] a[href*="script"]')).toBeNull();
+  });
+
   it('pageheader-overflow: entries truncate with ellipsis and carry a native title hint', () => {
     renderSchema({
       type: 'page',

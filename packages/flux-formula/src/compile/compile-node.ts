@@ -40,19 +40,44 @@ function describeCompilationError(error: unknown) {
   return String(error);
 }
 
+function handleCompilationError<T>(
+  label: 'Expression' | 'Template',
+  input: T,
+  error: unknown,
+  options?: ExpressionCompileOptions,
+): StaticValueNode<T> {
+  options?.reportDiagnostic?.({
+    code: 'unhandled-compilation-error',
+    message: `${label} compilation failed: ${describeCompilationError(error)}`,
+    path: options?.sourcePath ?? '',
+    source: 'core',
+    cause: error,
+  });
+  return {
+    kind: 'static-node',
+    value: applyTransform(input, options),
+  } as StaticValueNode<T>;
+}
+
+function isPreservedLiteralEnvelope(
+  value: unknown,
+): value is { __nopPreserveLiteral: true; value: unknown } {
+  return (
+    isPlainObject(value) &&
+    (value as Record<string, unknown>).__nopPreserveLiteral === true &&
+    'value' in (value as Record<string, unknown>)
+  );
+}
+
 function compileNode<T>(
   input: T,
   formulaCompiler: FormulaCompiler,
   options?: ExpressionCompileOptions,
 ): CompiledValueNode<T> {
-  if (
-    isPlainObject(input) &&
-    (input as Record<string, unknown>).__nopPreserveLiteral === true &&
-    'value' in (input as Record<string, unknown>)
-  ) {
+  if (isPreservedLiteralEnvelope(input)) {
     return {
       kind: 'static-node',
-      value: applyTransform((input as Record<string, unknown>).value as T, options),
+      value: applyTransform(input.value as T, options),
     } as StaticValueNode<T>;
   }
 
@@ -82,17 +107,7 @@ function compileNode<T>(
           compiled,
         };
       } catch (error) {
-        options?.reportDiagnostic?.({
-          code: 'unhandled-compilation-error',
-          message: `Expression compilation failed: ${describeCompilationError(error)}`,
-          path: options?.sourcePath ?? '',
-          source: 'core',
-          cause: error,
-        });
-        return {
-          kind: 'static-node',
-          value: applyTransform(input, options),
-        } as StaticValueNode<T>;
+        return handleCompilationError('Expression', input, error, options);
       }
     }
 
@@ -111,17 +126,7 @@ function compileNode<T>(
         compiled,
       };
     } catch (error) {
-      options?.reportDiagnostic?.({
-        code: 'unhandled-compilation-error',
-        message: `Template compilation failed: ${describeCompilationError(error)}`,
-        path: options?.sourcePath ?? '',
-        source: 'core',
-        cause: error,
-      });
-      return {
-        kind: 'static-node',
-        value: applyTransform(input, options),
-      } as StaticValueNode<T>;
+      return handleCompilationError('Template', input, error, options);
     }
   }
 
@@ -131,9 +136,20 @@ function compileNode<T>(
     );
 
     if (items.every((item) => item.kind === 'static-node')) {
+      let changed = false;
+      const folded = items.map((item, index) => {
+        const raw = input[index];
+        const next = isPreservedLiteralEnvelope(raw)
+          ? raw
+          : (item as StaticValueNode<unknown>).value;
+        if (!Object.is(next, raw)) {
+          changed = true;
+        }
+        return next;
+      });
       return {
         kind: 'static-node',
-        value: applyTransform(input, options),
+        value: applyTransform((changed ? folded : input) as T, options),
       } as StaticValueNode<T>;
     }
 
@@ -155,9 +171,23 @@ function compileNode<T>(
     const hasDynamic = keys.some((key) => entries[key].kind !== 'static-node');
 
     if (!hasDynamic) {
+      let changed = false;
+      const foldedEntries: [string, unknown][] = keys.map((key) => {
+        const raw = objectInput[key];
+        const next = isPreservedLiteralEnvelope(raw)
+          ? raw
+          : (entries[key] as StaticValueNode<unknown>).value;
+        if (!Object.is(next, raw)) {
+          changed = true;
+        }
+        return [key, next];
+      });
       return {
         kind: 'static-node',
-        value: applyTransform(input, options),
+        value: applyTransform(
+          (changed ? Object.fromEntries(foldedEntries) : input) as T,
+          options,
+        ),
       } as StaticValueNode<T>;
     }
 

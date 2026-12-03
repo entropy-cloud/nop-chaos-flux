@@ -123,3 +123,7 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [23 React Compiler 缓存使"mock 链单测绿 + 浏览器红"成为默认分裂](23-react-compiler-cache-renders-mock-chain-tests-blind-to-live-reactivity.md)——订阅值不流入缓存表达式依赖面时渲染体不重执行（'use no memo' + ledger 登记）；响应式回归测试最低标准 = 真实 SchemaRenderer + StrictMode + 先红后绿变异验证（2026-12-01）
 
 - [24 flux-test 批量 runner 无过程可观测面——"卡死"判定必须先有 tab 轨迹证据](24-flux-test-batch-runner-has-no-mid-run-progress-face-diagnose-via-cdp-tab-poll.md)——`ps pcpu` 是生命周期均值、批量 run dir 整批共享、stdout 全缓冲三重盲区；kill 前必须有 Chrome DevTools `/json` tab URL 连续采样证据，单点静止读数不构成终止依据（2026-12-02）
+
+- [25 结构抽取/重构批次必须在收口前重跑按文件归属与导出面判定的静态门禁](25-extraction-batches-must-rerun-file-attribution-and-export-surface-gates.md)——抽取会让 knip 死导出 / ui-consistency 豁免归属静默回红；「我抽了个组件到新文件」⇒ 立即跑 knip + ui-consistency + duplicates，豁免迁移同步改登记条目并声明「实例迁移总量不变」（2026-12-03）
+
+- [26 裸 CDP 坐标点击驱动必须在取框前 scrollIntoView 并做命中校验](26-raw-cdp-coordinate-drivers-must-scroll-into-view-and-verify-hit-target.md)——headless 默认 800×600 下布局增高类 CSS 把低处控件推出视口，坐标点击/键入静默落空；诊断三元组探针 = activeElement + input.value + elementFromPoint(中心)，`hitTag: null` 即视口外（2026-12-03）

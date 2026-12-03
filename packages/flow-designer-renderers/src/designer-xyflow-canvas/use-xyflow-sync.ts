@@ -92,10 +92,19 @@ export interface UseXyflowSyncResult {
   onNodesChangeInternal: OnNodesChange;
   onEdgesChangeInternal: OnEdgesChange;
   lastCommittedPositionsRef: React.MutableRefObject<Map<string, string>>;
+  committedPositionsRef: React.MutableRefObject<Map<string, { x: number; y: number }>>;
 }
 
 function collectSelectedIds(items: { id: string; selected?: boolean }[]): string[] {
   return items.filter((item) => item.selected === true).map((item) => item.id);
+}
+
+function buildCommittedPositionMap(nodes: Node[]): Map<string, { x: number; y: number }> {
+  const map = new Map<string, { x: number; y: number }>();
+  for (const node of nodes) {
+    map.set(node.id, { x: node.position.x, y: node.position.y });
+  }
+  return map;
 }
 
 export function useXyflowSync({
@@ -105,11 +114,15 @@ export function useXyflowSync({
   onSelectionPushed,
 }: UseXyflowSyncParams): UseXyflowSyncResult {
   const lastCommittedPositionsRef = useRef<Map<string, string>>(new Map());
+  const committedPositionsRef = useRef<Map<string, { x: number; y: number }>>(
+    buildCommittedPositionMap(snapshotNodes),
+  );
 
   const [localNodes, setLocalNodes, onNodesChangeInternal] = useNodesState(snapshotNodes);
   const [, , onEdgesChangeInternal] = useEdgesState(snapshotEdges);
 
   useEffect(() => {
+    committedPositionsRef.current = buildCommittedPositionMap(snapshotNodes);
     setLocalNodes((currentNodes) => {
       return syncLocalNodesWithSnapshot(
         currentNodes,
@@ -154,5 +167,6 @@ export function useXyflowSync({
     onNodesChangeInternal,
     onEdgesChangeInternal,
     lastCommittedPositionsRef,
+    committedPositionsRef,
   };
 }

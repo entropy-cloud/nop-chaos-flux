@@ -313,6 +313,7 @@ export function createEditorCore<TDocument = unknown, TDiff = unknown>(
 
     revert() {
       if (disposed) return;
+      txStart = null;
       working = cloneDocument(committed);
       stack.clear();
       pruneSelection();

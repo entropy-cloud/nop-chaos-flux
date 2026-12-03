@@ -7,6 +7,7 @@ import { useAiChatContext } from '../adapters/ai-chat-context.js';
 import { buildDispatchCtx } from './dispatch-ctx.js';
 import { useCopiedFlag } from './clipboard.js';
 import { extractMessageText } from './message-text.js';
+import { sanitizeSafeSourceUrl } from './safe-url.js';
 import type { ChatMessage } from '../engine/types.js';
 import type { AiFeedbackSchema } from '../schemas.js';
 
@@ -42,7 +43,8 @@ function normalizeFeedbackSources(raw: unknown): FeedbackSourceEntry[] {
             : typeof obj.url === 'string'
               ? obj.url
               : undefined;
-      const url = typeof obj.url === 'string' && obj.url.length > 0 ? obj.url : undefined;
+      const rawUrl = typeof obj.url === 'string' && obj.url.length > 0 ? obj.url : undefined;
+      const url = rawUrl ? sanitizeSafeSourceUrl(rawUrl) : undefined;
       if (label !== undefined) entries.push({ label, url });
     }
   }

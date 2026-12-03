@@ -3,7 +3,8 @@
  * 矩形通过 patch `getBoundingClientRect` 注入（happy-dom 无真实几何）。
  */
 
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { Profiler } from 'react';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CanvasOverlay } from './canvas-overlay.js';
 import type { DesignerDropHint } from './types.js';
@@ -197,5 +198,132 @@ describe('CanvasOverlay', () => {
     const overlay = view.container.querySelector('[data-page-designer-overlay]')!;
     expect(overlay.getAttribute('style')).toContain('none');
     expect(document.querySelector('[data-page-designer-box="selection"]')).toBeNull();
+  });
+
+  it('includes root.scrollLeft and root.scrollTop in selection and placeholder coordinates (P1-MA1.5-007)', async () => {
+    const root = document.createElement('div');
+    Object.defineProperty(root, 'scrollLeft', { value: 40, configurable: true });
+    Object.defineProperty(root, 'scrollTop', { value: 120, configurable: true });
+    for (const [sid] of RECTS) {
+      const child = document.createElement('div');
+      child.setAttribute('data-psid', sid);
+      root.appendChild(child);
+    }
+    document.body.appendChild(root);
+    const rectSpy = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element) {
+        const sid = (this as HTMLElement).getAttribute?.('data-psid');
+        const rect = sid ? RECTS.get(sid) : { left: 10, top: 15, width: 800, height: 600 };
+        return {
+          x: rect?.left ?? 0,
+          y: rect?.top ?? 0,
+          width: rect?.width ?? 0,
+          height: rect?.height ?? 0,
+          top: rect?.top ?? 0,
+          left: rect?.left ?? 0,
+          right: (rect?.left ?? 0) + (rect?.width ?? 0),
+          bottom: (rect?.top ?? 0) + (rect?.height ?? 0),
+          toJSON: () => ({}),
+        } as DOMRect;
+      });
+    try {
+      const view = render(
+        <CanvasOverlay
+          rootRef={{ current: root }}
+          selection={['psid-text']}
+          hoverNodeId={null}
+          dropHint={null}
+          emptyContainers={[{ sid: 'psid-container', type: 'container' }]}
+          visible
+        />,
+      );
+      await waitFor(() => expect(document.querySelector('[data-page-designer-box="selection"]')).toBeTruthy());
+      const selectionBox = document.querySelector('[data-page-designer-box="selection"]')!;
+      // left = 20 - 10 + 40 = 50, top = 20 - 15 + 120 = 125
+      expect(selectionBox.getAttribute('style')).toContain('left: 50px');
+      expect(selectionBox.getAttribute('style')).toContain('top: 125px');
+
+      const placeholderBox = document.querySelector('[data-page-designer-box="placeholder"]')!;
+      // left = 20 - 10 + 40 = 50, top = 80 - 15 + 120 = 185
+      expect(placeholderBox.getAttribute('style')).toContain('left: 50px');
+      expect(placeholderBox.getAttribute('style')).toContain('top: 185px');
+      view.unmount();
+    } finally {
+      rectSpy.mockRestore();
+      root.remove();
+    }
+  });
+
+  it('does not re-render continuously across idle rAF ticks when rects are unchanged (P1-MA1.5-007)', async () => {
+    const callbacks: FrameRequestCallback[] = [];
+    let rafId = 0;
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      callbacks.push(cb);
+      rafId += 1;
+      return rafId;
+    });
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+
+    const root = document.createElement('div');
+    const child = document.createElement('div');
+    child.setAttribute('data-psid', 'psid-text');
+    root.appendChild(child);
+    document.body.appendChild(root);
+
+    const rectSpy = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element) {
+        const sid = (this as HTMLElement).getAttribute?.('data-psid');
+        const rect = sid ? RECTS.get(sid) : { left: 0, top: 0, width: 800, height: 600 };
+        return {
+          x: rect?.left ?? 0,
+          y: rect?.top ?? 0,
+          width: rect?.width ?? 0,
+          height: rect?.height ?? 0,
+          top: rect?.top ?? 0,
+          left: rect?.left ?? 0,
+          right: (rect?.left ?? 0) + (rect?.width ?? 0),
+          bottom: (rect?.top ?? 0) + (rect?.height ?? 0),
+          toJSON: () => ({}),
+        } as DOMRect;
+      });
+
+    const onRender = vi.fn();
+
+    try {
+      const view = render(
+        <Profiler id="canvas-overlay" onRender={onRender}>
+          <CanvasOverlay
+            rootRef={{ current: root }}
+            selection={['psid-text']}
+            hoverNodeId={null}
+            dropHint={null}
+            visible
+          />
+        </Profiler>,
+      );
+
+      // Flush first tick: initial measurement updates state inside CanvasOverlay
+      act(() => {
+        callbacks.shift()?.(16);
+      });
+      await waitFor(() => expect(document.querySelector('[data-page-designer-box="selection"]')).toBeTruthy());
+      const renderCountAfterMeasure = onRender.mock.calls.length;
+
+      // Subsequent identical frames must NOT trigger re-renders of CanvasOverlay
+      for (let i = 0; i < 10; i += 1) {
+        act(() => {
+          callbacks.shift()?.(32 + i * 16);
+        });
+      }
+      expect(onRender.mock.calls.length).toBe(renderCountAfterMeasure);
+      view.unmount();
+    } finally {
+      rafSpy.mockRestore();
+      cancelSpy.mockRestore();
+      rectSpy.mockRestore();
+      root.remove();
+    }
   });
 });

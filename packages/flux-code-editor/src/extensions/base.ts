@@ -51,6 +51,15 @@ const defaultLightTheme = EditorView.theme({
   '.cm-activeLine': {
     backgroundColor: 'color-mix(in srgb, hsl(var(--accent)) 45%, transparent)',
   },
+  '.cm-gutters': {
+    backgroundColor: 'hsl(var(--muted))',
+    color: 'hsl(var(--muted-foreground))',
+    borderRight: '1px solid hsl(var(--border))',
+  },
+  '.cm-activeLineGutter': {
+    backgroundColor: 'color-mix(in srgb, hsl(var(--accent)) 45%, transparent)',
+    color: 'hsl(var(--foreground))',
+  },
   '&.cm-readOnly': {
     backgroundColor: 'hsl(var(--muted))',
   },

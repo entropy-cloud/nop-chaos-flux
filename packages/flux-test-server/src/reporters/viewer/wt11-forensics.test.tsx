@@ -1,25 +1,39 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { SpecDetail } from './spec-panels.js';
 import { CommandTree } from './command-tree-panel.js';
 import { revisionChanges } from './trace-viewer.js';
 import type { ViewerNetworkEntry, ViewerSpec, ViewerTraceCheckpoint } from './types.js';
 
+// happy-dom lacks Element.getAnimations (base-ui ScrollArea animation probe);
+// mirrors dom-replay.test.tsx.
+Element.prototype.getAnimations ??= () => [];
+
 // WT11 forensics surfaces: network body/headers (masked), command payload/
 // result forensics, kernelEventId command→trace jump, probe snapshot panel,
 // revision-level scope diff readings. All pass/fail assertions are DOM reads.
 
-afterEach(() => {
+const mountedRoots: Root[] = [];
+
+afterEach(async () => {
+  while (mountedRoots.length > 0) {
+    const root = mountedRoots.pop()!;
+    await act(async () => {
+      root.unmount();
+    });
+  }
   document.body.innerHTML = '';
 });
 
 async function mount(element: React.ReactElement): Promise<HTMLElement> {
   const container = document.createElement('div');
   document.body.appendChild(container);
+  const root = createRoot(container);
+  mountedRoots.push(root);
   await act(async () => {
-    createRoot(container).render(element);
+    root.render(element);
   });
   return container;
 }

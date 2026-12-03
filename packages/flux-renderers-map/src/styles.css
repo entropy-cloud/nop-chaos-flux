@@ -14,7 +14,22 @@
   height: 100%;
 }
 
+.nop-map .ol-control {
+  position: absolute;
+}
+
+.nop-map .ol-hidden {
+  display: none;
+}
+
+.nop-map .ol-rotate {
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
 .nop-map .ol-attribution {
+  bottom: 0.5rem;
+  right: 0.5rem;
   font-size: 10px;
 }
 

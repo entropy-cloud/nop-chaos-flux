@@ -22,9 +22,15 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
   const disabled = slotProps.disabled === true;
   const magnetic = slotProps.magnetic !== false;
 
+  const bounds = React.useMemo(() => {
+    const width = typeof window !== 'undefined' ? window.innerWidth : 390;
+    const height = typeof window !== 'undefined' ? window.innerHeight : 844;
+    return { maxX: Math.max(0, width - BUBBLE_SIZE), maxY: Math.max(0, height - BUBBLE_SIZE) };
+  }, []);
+
   const [pos, setPos] = React.useState(() => ({
-    x: slotProps.initialX ?? 0,
-    y: slotProps.initialY ?? 0,
+    x: slotProps.initialX ?? bounds.maxX,
+    y: slotProps.initialY ?? bounds.maxY,
   }));
   const bubbleRef = React.useRef<HTMLDivElement | null>(null);
   const animatorRef = React.useRef<MomentumAnimator | null>(null);
@@ -42,23 +48,12 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
     posRef.current = pos;
   }, [pos]);
 
-  const bounds = React.useMemo(() => {
-    const width = typeof window !== 'undefined' ? window.innerWidth : 390;
-    const height = typeof window !== 'undefined' ? window.innerHeight : 844;
-    return { maxX: Math.max(0, width - BUBBLE_SIZE), maxY: Math.max(0, height - BUBBLE_SIZE) };
-  }, []);
-
-  // Default position: bottom-right on first mount when unspecified. The
-  // lazy useState initializer already honors explicit values; the mount
-  // effect only fills in the window-derived defaults without them.
   React.useEffect(() => {
-    const { initialX, initialY } = slotProps;
-    if (initialX !== undefined && initialY !== undefined) return;
-    setPos((prev) => ({
-      x: initialX ?? (prev.x || bounds.maxX),
-      y: initialY ?? (prev.y || bounds.maxY),
-    }));
-  }, [slotProps, bounds.maxX, bounds.maxY]);
+    return () => {
+      animatorRef.current?.stop();
+      animatorRef.current = null;
+    };
+  }, []);
 
   function applyPosition(next: { x: number; y: number }) {
     const bubble = bubbleRef.current;
@@ -73,6 +68,8 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
   }
 
   function settle(target: { x: number; y: number }, from: { x: number; y: number }) {
+    animatorRef.current?.stop();
+    animatorRef.current = null;
     const finish = () => {
       animatorRef.current = null;
       setPos(target);
@@ -135,6 +132,15 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
     applyPosition(next);
   }
 
+  function settleGesture(gesture: { lastX: number; lastY: number }) {
+    const current = { x: gesture.lastX, y: gesture.lastY };
+    const target = clampToBounds(
+      magnetic ? bubbleSnapX(current.x, BUBBLE_SIZE, bounds.maxX + BUBBLE_SIZE) : current.x,
+      current.y,
+    );
+    settle(target, current);
+  }
+
   function onTouchEnd() {
     const gesture = gestureRef.current;
     gestureRef.current = null;
@@ -149,12 +155,18 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
       });
       return;
     }
-    const current = { x: gesture.lastX, y: gesture.lastY };
-    const target = clampToBounds(
-      magnetic ? bubbleSnapX(current.x, BUBBLE_SIZE, bounds.maxX + BUBBLE_SIZE) : current.x,
-      current.y,
-    );
-    settle(target, current);
+    settleGesture(gesture);
+  }
+
+  function onTouchCancel() {
+    const gesture = gestureRef.current;
+    gestureRef.current = null;
+    if (disabled || !gesture) return;
+    if (!gesture.moved) {
+      applyPosition({ x: gesture.startX, y: gesture.startY });
+      return;
+    }
+    settleGesture(gesture);
   }
 
   return (
@@ -184,7 +196,7 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
-      onTouchCancel={onTouchEnd}
+      onTouchCancel={onTouchCancel}
     >
       {(props.regions.body?.render() as React.ReactNode) ?? (
         <span data-slot="floating-bubble-dot" aria-hidden="true" />

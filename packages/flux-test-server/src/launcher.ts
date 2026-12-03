@@ -91,7 +91,7 @@ export function createBrowserHandle(client: CdpClient, wsEndpoint: string, kill?
   return buildHandle(client, wsEndpoint, kill, options);
 }
 
-function removeBrowserProfile(userDataDir: string): void {
+function cleanupUserDataDir(userDataDir: string): void {
   try {
     rmSync(userDataDir, { recursive: true, force: true });
   } catch {
@@ -119,46 +119,70 @@ export async function launchBrowser(options: LauncherOptions = {}): Promise<Brow
   try {
     child = spawn(executablePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   } catch (err) {
-    removeBrowserProfile(userDataDir);
+    cleanupUserDataDir(userDataDir);
     throw new FluxTestError('cdp-launch-failed', String(err), { executablePath });
   }
 
-  const wsEndpoint = await new Promise<string>((resolve, reject) => {
-    let stderr = '';
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      reject(new FluxTestError('cdp-launch-failed', 'browser did not print DevTools ws endpoint in 10s', { executablePath, stderr: stderr.slice(-500) }));
-      removeBrowserProfile(userDataDir);
-    }, 10_000);
-    child.stderr?.on('data', (chunk: Buffer) => {
-      stderr += chunk.toString();
-      const match = /DevTools listening on (ws:\/\/\S+)/.exec(stderr);
-      if (match) {
+  try {
+    const wsEndpoint = await new Promise<string>((resolve, reject) => {
+      let stderr = '';
+      const cleanupListeners = () => {
         clearTimeout(timer);
-        resolve(match[1]!);
-      }
+        child.stderr?.off('data', onStderr);
+        child.off('exit', onExit);
+        child.off('error', onError);
+      };
+      const timer = setTimeout(() => {
+        cleanupListeners();
+        child.kill('SIGKILL');
+        reject(new FluxTestError('cdp-launch-failed', 'browser did not print DevTools ws endpoint in 10s', { executablePath, stderr: stderr.slice(-500) }));
+      }, 10_000);
+      const onStderr = (chunk: Buffer) => {
+        stderr += chunk.toString();
+        const match = /DevTools listening on (ws:\/\/\S+)/.exec(stderr);
+        if (match) {
+          cleanupListeners();
+          resolve(match[1]!);
+        }
+      };
+      const onExit = (code: number | null) => {
+        cleanupListeners();
+        reject(new FluxTestError('cdp-launch-failed', `browser exited with code ${code}`, { executablePath, stderr: stderr.slice(-500) }));
+      };
+      const onError = (err: Error) => {
+        cleanupListeners();
+        reject(new FluxTestError('cdp-launch-failed', String(err), { executablePath, stderr: stderr.slice(-500) }));
+      };
+      child.stderr?.on('data', onStderr);
+      child.on('exit', onExit);
+      child.on('error', onError);
     });
-    child.on('exit', (code) => {
-      clearTimeout(timer);
-      reject(new FluxTestError('cdp-launch-failed', `browser exited with code ${code}`, { executablePath, stderr: stderr.slice(-500) }));
-    });
-  });
 
-  const client = await CdpClient.connect(wsEndpoint, options.connectTimeoutMs ?? 5_000);
-  return buildHandle(client, wsEndpoint, async () => {
+    const client = await CdpClient.connect(wsEndpoint, options.connectTimeoutMs ?? 5_000);
+    return buildHandle(client, wsEndpoint, async () => {
+      await killChild(child);
+      // Chrome may still be flushing the profile when the child exits is
+      // awaited; rm is best-effort — a leftover costs nothing to the next run.
+      cleanupUserDataDir(userDataDir);
+    }, options);
+  } catch (err) {
     await killChild(child);
-    removeBrowserProfile(userDataDir);
-  }, options);
+    cleanupUserDataDir(userDataDir);
+    throw err;
+  }
 }
 
 function killChild(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null || child.pid === undefined) {
+    return Promise.resolve();
+  }
   child.kill('SIGTERM');
   return new Promise<void>((resolve) => {
     const timer = setTimeout(() => {
-      child.kill('SIGKILL');
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
       resolve();
     }, 2_000);
-    child.on('exit', () => {
+    child.once('exit', () => {
       clearTimeout(timer);
       resolve();
     });

@@ -16,6 +16,7 @@ const SNAP_DURATION_MS = 200;
 
 interface GestureState {
   column: number;
+  startIndex: number;
   startClientY: number;
   startOffset: number;
   startTime: number;
@@ -111,6 +112,13 @@ export function WheelView({
     indicesRef.current = indices;
   }, [indices]);
 
+  React.useEffect(() => {
+    return () => {
+      animatorRefs.current.forEach((animator) => animator?.stop());
+      animatorRefs.current = [];
+    };
+  }, []);
+
   // Controlled sync — suppressed while a finger gesture is in flight; a
   // write landing during a settle ANIMATION interrupts it immediately
   // (stopMomentum contract: the rAF animator is stoppable, unlike a CSS
@@ -152,7 +160,8 @@ export function WheelView({
     animatorRefs.current[column] = null;
   }
 
-  function settleAt(column: number, target: number, animateOffset: number) {
+  function settleAt(column: number, target: number, animateOffset: number, emitSettle = true) {
+    stopAnimator(column);
     const targetOffset = offsetForIndex(target, rowHeight);
     const finish = () => {
       animatorRefs.current[column] = null;
@@ -161,7 +170,9 @@ export function WheelView({
         next[column] = target;
         return next;
       });
-      onSettle?.(column, target, currentValues(columns, indicesRef.current, column, target));
+      if (emitSettle) {
+        onSettle?.(column, target, currentValues(columns, indicesRef.current, column, target));
+      }
     };
     if (animateOffset === targetOffset) {
       applyOffset(column, targetOffset);
@@ -189,16 +200,19 @@ export function WheelView({
     const touch = e.touches[0];
     if (!touch) return;
     stopAnimator(column);
+    const startIndex = indicesRef.current[column] ?? 0;
+    const startOffset = offsetForIndex(startIndex, rowHeight);
     gestureCountRef.current += 1;
     gestureRef.current = {
       column,
+      startIndex,
       startClientY: touch.clientY,
-      startOffset: offsetForIndex(indicesRef.current[column] ?? 0, rowHeight),
+      startOffset,
       startTime: e.timeStamp,
       maxY: touch.clientY,
       minY: touch.clientY,
       tracker: new VelocityTracker(),
-      lastVisualOffset: offsetForIndex(indicesRef.current[column] ?? 0, rowHeight),
+      lastVisualOffset: startOffset,
     };
     gestureRef.current.tracker.add(touch.clientX, touch.clientY, e.timeStamp);
   }
@@ -262,10 +276,9 @@ export function WheelView({
     if (!gesture) return;
     gestureRef.current = null;
     gestureCountRef.current = Math.max(0, gestureCountRef.current - 1);
-    // OA-05 lineage: a system cancel is NOT a lift — rebound to the
-    // pre-gesture committed index, no dispatch.
-    const committed = indicesRef.current[gesture.column] ?? 0;
-    settleAt(gesture.column, committed, gesture.lastVisualOffset);
+    // OA-05 lineage: a system cancel is NOT a lift — rebound silently to the
+    // pre-gesture committed index with no dispatch.
+    settleAt(gesture.column, gesture.startIndex, gesture.lastVisualOffset, false);
   }
 
   const viewportHeight = rowHeight * visibleRows;

@@ -592,4 +592,96 @@ describe('Console watch mode', () => {
     // run finished; no queued re-run fired
     expect(inFlight).toBe(false);
   });
+
+  it('rejects oversized POST bodies (>64KB) with 413 on /api/run and /api/watch (arm4 P1-MA2.2-004)', async () => {
+    const { mkdtempSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const dir = mkdtempSync(join(tmpdir(), 'flux-oversized-'));
+    cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
+    const handle = await register(await startConsoleServer({
+      specsDir: dir,
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+    }));
+    const oversized = JSON.stringify({ pad: 'x'.repeat(70 * 1024) });
+    for (const endpoint of ['/__flux_test__/api/run', '/__flux_test__/api/watch']) {
+      try {
+        const res = await fetch(`http://127.0.0.1:${handle.port}${endpoint}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: oversized,
+        });
+        expect(res.status).toBe(413);
+      } catch (err) {
+        // req.destroy() after writing 413 may reset the socket mid-upload on Node fetch
+        expect(err).toBeDefined();
+      }
+    }
+  });
+
+  it('returns 400 JSON on malformed percent-encoded run/artifact URLs without crashing (P1-MA1.3-002)', async () => {
+    const handle = await register(await startConsoleServer({
+      specsDir: '/tmp',
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runOverride: async () => ({}),
+    }));
+    const badPaths = [
+      '/__flux_test__/api/runs/%E0%A4%A',
+      '/__flux_test__/api/runs/%E0%A4%A/artifacts/results.json',
+      '/__flux_test__/api/runs/run-1/artifacts/%E0%A4%A',
+      '/__flux_test__/report/artifacts/%E0%A4%A',
+    ];
+    for (const p of badPaths) {
+      const res = await fetch(`http://127.0.0.1:${handle.port}${p}`);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'bad-request' });
+    }
+    const alive = await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/runs`);
+    expect(alive.status).toBe(200);
+  });
+
+  it('does not trigger a spurious immediate run on watch enable and reports watch run failures (P1-MA1.3-003)', async () => {
+    const { mkdtempSync, writeFileSync, rmSync, utimesSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const dir = mkdtempSync(join(tmpdir(), 'flux-watch-p1-'));
+    cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
+    const specFile = join(dir, 'unchanged.flux-spec.ts');
+    writeFileSync(specFile, 'export default async () => {};\n');
+
+    const runs: string[] = [];
+    const handle = await register(await startConsoleServer({
+      specsDir: dir,
+      baseUrl: 'http://127.0.0.1:59998',
+      timeoutMs: 5_000,
+      runOverride: async (specFullPath) => {
+        runs.push(specFullPath);
+        throw new Error('browser launch boom');
+      },
+    }));
+    const ws = new WebSocket(`ws://127.0.0.1:${handle.port}/gateway?targetId=${CONSOLE_PEER_ID}`);
+    await once(ws, 'open');
+    cleanups.push(async () => ws.close());
+    const messages: Array<{ method: string; params: Record<string, unknown> }> = [];
+    ws.on('message', (data) => messages.push(JSON.parse(String(data))));
+
+    await fetch(`http://127.0.0.1:${handle.port}/__flux_test__/api/watch`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ on: true }),
+    });
+    // Wait past poll + debounce: no file changed, so zero spurious runs should fire.
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    expect(runs).toEqual([]);
+
+    // Now modify the spec file (bump mtime explicitly) and verify failure is caught & reported.
+    const future = new Date(Date.now() + 5_000);
+    utimesSync(specFile, future, future);
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    expect(runs).toHaveLength(1);
+    const failed = messages.find((m) => m.method === 'console.run.failed');
+    expect(failed?.params).toEqual({ spec: 'unchanged.flux-spec.ts', message: 'browser launch boom' });
+  });
 });

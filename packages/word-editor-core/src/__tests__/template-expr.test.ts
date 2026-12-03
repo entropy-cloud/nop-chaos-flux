@@ -266,6 +266,41 @@ describe('roundtrip: exprToUrl → parseExprFromUrl', () => {
     const parsed = parseExprFromUrl(url);
     expect(parsed).toEqual(expr);
   });
+
+  it('escapes and unescapes quotes and XML special chars in tag-open and tag-selfclose attrs (P1-MA1.5-017)', () => {
+    const openExpr: TemplateExpr = {
+      kind: 'tag-open',
+      expr: '',
+      tagName: 'c:if',
+      attrs: { test: 'status == "paid" && total > 0 && a < b' },
+    };
+    const openUrl = exprToUrl(openExpr);
+    expect(openUrl).toContain('&quot;paid&quot;');
+    expect(openUrl).toContain('&amp;&amp;');
+    expect(openUrl).toContain('&gt;');
+    expect(openUrl).toContain('&lt;');
+    const parsedOpen = parseExprFromUrl(openUrl);
+    expect(parsedOpen?.kind).toBe('tag-open');
+    expect(parsedOpen?.tagName).toBe('c:if');
+    expect(parsedOpen?.attrs).toEqual({ test: 'status == "paid" && total > 0 && a < b' });
+
+    const selfCloseExpr: TemplateExpr = {
+      kind: 'tag-selfclose',
+      expr: '',
+      tagName: 'nop:chart',
+      attrs: {
+        id: 'chart-1',
+        name: 'Sales "Q4" & <Net>',
+        type: 'bar',
+        dataset: 'ds1',
+      },
+    };
+    const selfCloseUrl = exprToUrl(selfCloseExpr);
+    const parsedSelfClose = parseExprFromUrl(selfCloseUrl);
+    expect(parsedSelfClose?.kind).toBe('tag-selfclose');
+    expect(parsedSelfClose?.tagName).toBe('nop:chart');
+    expect(parsedSelfClose?.attrs).toEqual(selfCloseExpr.attrs);
+  });
 });
 
 describe('parseFieldReference', () => {

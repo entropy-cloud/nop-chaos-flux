@@ -2,6 +2,7 @@ import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux
 import {
   createSnapshotId,
   recordSnapshotRegistry,
+  releaseSnapshotsOfOwner,
   releaseSnapshotRegistry,
   shouldFailOnSchemaDiagnostics,
 } from '@nop-chaos/flux-core';
@@ -226,6 +227,13 @@ export function createSchemaCompiler(input: {
     compileSchemaToTemplateNodes,
   );
 
+  // arm4 R1 (P1-MA2.1-001): per-compiler-owner token for the snapshot-index
+  // reverse index. Registry identity is NOT a safe group key (the default
+  // createSchemaRenderer pattern shares one registry across runtime
+  // recreations), so releaseSnapshots() must reclaim exactly this compiler's
+  // ids.
+  const snapshotOwnerToken = {};
+
   async function prepareSchemaInput(schema: SchemaInput, options: CompileSchemaOptions = {}) {
     return prepareSchemaImports(schema, options);
   }
@@ -242,7 +250,7 @@ export function createSchemaCompiler(input: {
       // natural snapshot boundary. The producing registry is recorded so the
       // render layer resolves components snapshot-scoped (fail-fast on miss).
       const snapshotId = createSnapshotId();
-      recordSnapshotRegistry(snapshotId, input.registry);
+      recordSnapshotRegistry(snapshotId, input.registry, snapshotOwnerToken);
       let node: TemplateNode | TemplateNode[];
       try {
         node = compileSchemaToTemplateNodes(schema, { ...options, snapshotId });
@@ -321,6 +329,9 @@ export function createSchemaCompiler(input: {
     },
     validate(schema, options) {
       return validateSchemaInput(schema, options ?? {});
+    },
+    releaseSnapshots() {
+      releaseSnapshotsOfOwner(snapshotOwnerToken);
     },
   };
 }

@@ -139,8 +139,9 @@ describe('DiffViewRenderer', () => {
     const addedLine = newPane?.querySelector('[data-diff-type="add"].nop-diff-line-clickable');
     expect(addedLine).toBeTruthy();
     fireEvent.click(addedLine as HTMLElement);
+    // newContent line 2 is "change" (old char-level diff shattered "line1\n" into 2 lines and misreported line 3).
     expect(onLineClick.mock.calls[0][0]).toMatchObject({
-      lineNumber: 3,
+      lineNumber: 2,
       side: 'new',
       type: 'add',
     });
@@ -154,8 +155,27 @@ describe('DiffViewRenderer', () => {
     fireEvent.click(addedLine as HTMLElement);
     const [, ctx] = onLineClick.mock.calls[0] as [unknown, unknown];
     const eventCtx = ctx as { event: unknown; evaluationBindings: unknown };
-    expect(eventCtx.event).toMatchObject({ lineNumber: 3, side: 'new', type: 'add' });
-    expect(eventCtx.evaluationBindings).toMatchObject({ lineNumber: 3, side: 'new', type: 'add' });
+    expect(eventCtx.event).toMatchObject({ lineNumber: 2, side: 'new', type: 'add' });
+    expect(eventCtx.evaluationBindings).toMatchObject({ lineNumber: 2, side: 'new', type: 'add' });
+  });
+
+  it('keeps split-view old/new panes side-filtered and preserves whole lines on intra-line edits (arm5 P0-MA3.3-001)', () => {
+    render(
+      <DiffViewRenderer
+        {...createMockProps({
+          oldContent: '姓名：张三\n年龄：30\n城市：北京',
+          newContent: '姓名：张三\n年龄：31\n城市：北京\n职业：工程师',
+        })}
+      />,
+    );
+    const oldPane = document.querySelector('.nop-diff-split-old')!;
+    const newPane = document.querySelector('.nop-diff-split-new')!;
+    expect(oldPane.querySelectorAll('[data-diff-type="add"]').length).toBe(0);
+    expect(newPane.querySelectorAll('[data-diff-type="delete"]').length).toBe(0);
+    const oldDeletes = Array.from(oldPane.querySelectorAll('[data-diff-type="delete"] .nop-diff-content')).map((el) => el.textContent);
+    const newAdds = Array.from(newPane.querySelectorAll('[data-diff-type="add"] .nop-diff-content')).map((el) => el.textContent);
+    expect(oldDeletes).toEqual(['年龄：30']);
+    expect(newAdds).toEqual(['年龄：31', '职业：工程师']);
   });
 
   it('dispatches onHunkExpand with event/evaluationBindings ctx for args resolution (P1-10)', () => {

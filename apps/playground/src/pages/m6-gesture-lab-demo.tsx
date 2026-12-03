@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { Button } from '@nop-chaos/ui';
 import { notifyWithToast } from './notify-toast.js';
@@ -74,6 +74,17 @@ function LockScrollDemoHost() {
   // touch devices.
   useLockScroll(open);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
+
   return (
     <div className="space-y-2">
       <Button
@@ -86,18 +97,22 @@ function LockScrollDemoHost() {
       </Button>
       {open ? (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="锁定弹层"
           data-testid="m6-lock-overlay"
           className="fixed inset-0 z-50 bg-black/60 flex items-end"
         >
-          <div className="w-full rounded-t-2xl bg-zinc-900 p-4 space-y-3 max-h-[70%] overflow-y-auto">
+          <div className="w-full rounded-t-2xl bg-zinc-900 text-zinc-100 p-4 space-y-3 max-h-[70%] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-zinc-400 m-0">
+              <p className="text-xs text-zinc-300 m-0">
                 弹层内容可滚动（锁生效时 body 不可滚动穿透）
               </p>
               <Button
                 size="sm"
                 variant="ghost"
                 data-testid="m6-lock-close"
+                className="text-zinc-100 hover:bg-zinc-800 hover:text-white"
                 onClick={() => setOpen(false)}
               >
                 关闭
@@ -130,11 +145,11 @@ export function M6GestureLabDemoPage({ onBack }: M6GestureLabDemoPageProps) {
         </div>
       </div>
 
-      <div className="flex-1 flex items-start justify-center gap-8 p-6 lg:p-10">
+      <div className="flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8 p-0 sm:p-6 lg:p-10">
         <div
           data-testid="m6-phone-frame"
-          className="relative mx-auto overflow-hidden rounded-[2.5rem] border-[3px] border-zinc-800 bg-black shadow-2xl shrink-0"
-          style={{ width: 390, height: 844 }}
+          className="relative mx-auto w-full max-w-[390px] overflow-hidden rounded-[2.5rem] border-[3px] border-zinc-800 bg-black shadow-2xl shrink-0"
+          style={{ height: 844 }}
         >
           <div className="relative w-full h-full overflow-y-auto bg-background" style={{ transform: 'translateZ(0)' }}>
             <div className="p-3 space-y-3">
@@ -155,7 +170,7 @@ export function M6GestureLabDemoPage({ onBack }: M6GestureLabDemoPageProps) {
           </div>
         </div>
 
-        <div className="w-full lg:w-80 shrink-0 space-y-4">
+        <div className="w-full lg:w-80 shrink-0 px-4 sm:px-0 space-y-4">
           <div className="bg-zinc-900 rounded-xl p-4 border border-zinc-800">
             <p className="text-xs text-zinc-500 uppercase tracking-widest mb-2">M6a 纯函数层</p>
             <p className="text-xs text-zinc-400 m-0 leading-relaxed">

@@ -123,4 +123,33 @@ describe('wireConnectionDrag (HCA11-P2-2 pointerup 容器外释放)', () => {
 
     cleanup();
   });
+
+  it('pointercancel cancels active drag without committing and removes paired pointerup listener (P1-MA1.2-015)', () => {
+    const ref = { current: false };
+    const writeConnection = vi.fn();
+    const cleanup = wireConnectionDrag(makeCtx(ref), container, writeConnection);
+
+    container.dispatchEvent(
+      new PointerEvent('pointerdown', { clientX: 50, clientY: 50, bubbles: true, pointerId: 1, pointerType: 'touch' }),
+    );
+    expect(ref.current).toBe(true);
+
+    // Move toward target device-1 then interrupt with pointercancel
+    container.dispatchEvent(
+      new PointerEvent('pointermove', { clientX: 300, clientY: 130, bubbles: true, pointerId: 1, pointerType: 'touch' }),
+    );
+    window.dispatchEvent(
+      new PointerEvent('pointercancel', { clientX: 300, clientY: 130, bubbles: true, pointerId: 1, pointerType: 'touch' }),
+    );
+    expect(ref.current).toBe(false);
+    expect(writeConnection).not.toHaveBeenCalled();
+
+    // Subsequent stray pointerup must not commit either
+    window.dispatchEvent(
+      new PointerEvent('pointerup', { clientX: 300, clientY: 130, bubbles: true, pointerId: 1, pointerType: 'touch' }),
+    );
+    expect(writeConnection).not.toHaveBeenCalled();
+
+    cleanup();
+  });
 });

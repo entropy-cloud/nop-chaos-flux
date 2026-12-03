@@ -86,6 +86,16 @@ describe('diffSchemaInput / applyTreePatches', () => {
     expect(() => applyTreePatches({ type: 'page' }, [{ op: 'replace', path: '' }, { op: 'remove', path: '' }])).toThrow();
   });
 
+  it('rejects prototype pollution pointer segments (__proto__, constructor, prototype) (arm5 P0-MA1.5-002)', () => {
+    expect(() =>
+      applyTreePatches({ type: 'page' }, [{ op: 'add', path: '/__proto__/arm5Polluted', value: true }]),
+    ).toThrow(/forbidden/);
+    expect(() =>
+      applyTreePatches({ type: 'page' }, [{ op: 'replace', path: '/constructor/prototype/arm5Polluted', value: true }]),
+    ).toThrow(/forbidden/);
+    expect(({} as Record<string, unknown>).arm5Polluted).toBeUndefined();
+  });
+
   it('move applies per RFC6902 order (remove before re-insert)', () => {
     const doc = { type: 'page', body: [{ n: 1 }, { n: 2 }, { n: 3 }] };
     const next = applyTreePatches(doc, [{ op: 'move', from: '/body/2', path: '/body/0' }]);

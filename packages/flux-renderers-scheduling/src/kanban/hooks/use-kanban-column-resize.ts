@@ -26,7 +26,7 @@ export function useKanbanColumnResize({
   const [resizing, setResizing] = useState<string | null>(null);
 
   const currentWidths = externalWidths ?? internalWidths;
-  const resizeStartRef = useRef<{ columnId: string; startX: number; startWidth: number } | null>(null);
+  const resizeStartRef = useRef<{ columnId: string; startX: number; startWidth: number; latestWidth: number } | null>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -54,8 +54,8 @@ export function useKanbanColumnResize({
 
   const handleResizeStart = useCallback((e: React.PointerEvent, columnId: string) => {
     e.preventDefault();
-    const currentWidth = currentWidths[columnId] ?? defaultWidth;
-    resizeStartRef.current = { columnId, startX: e.clientX, startWidth: currentWidth };
+    const currentWidth = Math.max(minWidth, Math.min(maxWidth, currentWidths[columnId] ?? defaultWidth));
+    resizeStartRef.current = { columnId, startX: e.clientX, startWidth: currentWidth, latestWidth: currentWidth };
     setResizing(columnId);
 
     const detach = () => {
@@ -70,6 +70,7 @@ export function useKanbanColumnResize({
       const { startX, startWidth } = resizeStartRef.current;
       const delta = ev.clientX - startX;
       const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + delta));
+      resizeStartRef.current.latestWidth = newWidth;
       setWidth(columnId, newWidth);
     };
 
@@ -83,10 +84,9 @@ export function useKanbanColumnResize({
       detach();
       setResizing(null);
       if (resizeStartRef.current) {
-        const { columnId: cId } = resizeStartRef.current;
+        const { columnId: cId, latestWidth } = resizeStartRef.current;
         resizeStartRef.current = null;
-        const finalWidth = getWidth(cId);
-        setWidth(cId, finalWidth);
+        setWidth(cId, latestWidth);
       }
     };
 
@@ -97,7 +97,7 @@ export function useKanbanColumnResize({
       resizeStartRef.current = null;
       detach();
     };
-  }, [currentWidths, minWidth, maxWidth, defaultWidth, getWidth, setWidth]);
+  }, [currentWidths, minWidth, maxWidth, defaultWidth, setWidth]);
 
   const handleResizeKeyDown = useCallback((e: React.KeyboardEvent, columnId: string) => {
     if (e.key === 'ArrowLeft') {

@@ -572,4 +572,114 @@ describe('createRendererRuntime', () => {
       undefined,
     );
   });
+
+  it('isolates per-caller AbortSignal from shared pending module loads (P1-MA2.1-013)', async () => {
+    let resolveLoad!: (mod: unknown) => void;
+    const importLoader: import('@nop-chaos/flux-core').ImportedLibraryLoader = {
+      load: vi.fn((_spec: unknown, signal?: AbortSignal) => {
+        return new Promise<import('@nop-chaos/flux-core').ImportedLibraryModule>((resolve, reject) => {
+          signal?.addEventListener(
+            'abort',
+            () => reject(Object.assign(new Error('loader aborted'), { name: 'AbortError' })),
+            { once: true },
+          );
+          resolveLoad = resolve as (mod: unknown) => void;
+        });
+      }),
+    } as never;
+
+    const runtime = createRendererRuntime({
+      registry: createRendererRegistry([textRenderer]),
+      env: { ...env, importLoader },
+      expressionCompiler,
+    });
+
+    const schema = {
+      type: 'text',
+      'xui:imports': [{ from: 'shared-lib', as: 'libA' }],
+    };
+
+    const ac1 = new AbortController();
+    const ac2 = new AbortController();
+
+    const p1 = runtime.prepareSchema!(schema, {
+      signal: ac1.signal,
+      schemaUrl: 'test://shared-lib.json',
+    });
+    const p2 = runtime.prepareSchema!(schema, {
+      signal: ac2.signal,
+      schemaUrl: 'test://shared-lib.json',
+    });
+
+    // Wait for both callers to enter the shared pending load.
+    await vi.waitFor(() => expect(importLoader.load).toHaveBeenCalledTimes(1));
+
+    // Caller 1 cancels — must reject Caller 1 ONLY and never kill Caller 2.
+    ac1.abort();
+    await expect(p1).rejects.toThrow();
+
+    // Now the underlying shared load resolves — Caller 2 must succeed cleanly.
+    const fakeModule = {
+      createNamespace: () => ({
+        kind: 'import' as const,
+        invoke: async () => ({ ok: true }),
+      }),
+    };
+    resolveLoad(fakeModule as unknown);
+
+    const res2 = await p2;
+    expect(res2.preparedImports.size).toBe(1);
+    expect(importLoader.load).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a waiting caller whose own AbortSignal aborts without killing the first caller (P1-MA2.1-013)', async () => {
+    let resolveLoad!: (mod: unknown) => void;
+    const importLoader: import('@nop-chaos/flux-core').ImportedLibraryLoader = {
+      load: vi.fn(
+        () =>
+          new Promise<import('@nop-chaos/flux-core').ImportedLibraryModule>((resolve) => {
+            resolveLoad = resolve as (mod: unknown) => void;
+          }),
+      ),
+    } as never;
+
+    const runtime = createRendererRuntime({
+      registry: createRendererRegistry([textRenderer]),
+      env: { ...env, importLoader },
+      expressionCompiler,
+    });
+
+    const schema = {
+      type: 'text',
+      'xui:imports': [{ from: 'shared-lib-2', as: 'libB' }],
+    };
+
+    const ac1 = new AbortController();
+    const ac2 = new AbortController();
+
+    const p1 = runtime.prepareSchema!(schema, {
+      signal: ac1.signal,
+      schemaUrl: 'test://shared-lib-2.json',
+    });
+    const p2 = runtime.prepareSchema!(schema, {
+      signal: ac2.signal,
+      schemaUrl: 'test://shared-lib-2.json',
+    });
+
+    await vi.waitFor(() => expect(importLoader.load).toHaveBeenCalledTimes(1));
+
+    ac2.abort();
+    await expect(p2).rejects.toThrow();
+
+    resolveLoad({
+      createNamespace: () => ({
+        kind: 'import' as const,
+        invoke: async () => ({ ok: true }),
+      }),
+    });
+
+    const res1 = await p1;
+    expect(res1.preparedImports.size).toBe(1);
+    expect(importLoader.load).toHaveBeenCalledTimes(1);
+  });
 });

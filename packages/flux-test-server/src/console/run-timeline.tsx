@@ -15,7 +15,7 @@ import type { StepTree } from './step-tree.js';
  * not a second capture channel.
  */
 
-export interface TimelineSegment {
+interface TimelineSegment {
   seq: number;
   kind: string;
   summary: string;

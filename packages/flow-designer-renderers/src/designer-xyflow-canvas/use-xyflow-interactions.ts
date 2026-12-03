@@ -8,6 +8,7 @@ import type {
 import {
   normalizePositionSignature,
   normalizeViewportChange,
+  parsePositionSignature,
   viewportsEqual,
   VIEWPORT_EPSILON,
 } from './xyflow-utils.js';
@@ -18,6 +19,7 @@ export interface UseXyflowInteractionsParams {
   onNodesChangeInternal: (changes: NodeChange[]) => void;
   onEdgesChangeInternal: (changes: EdgeChange[]) => void;
   lastCommittedPositionsRef: React.MutableRefObject<Map<string, string>>;
+  committedPositionsRef?: React.RefObject<Map<string, { x: number; y: number }>>;
   onDeleteNode(nodeId: string, event?: React.MouseEvent): void;
   onMoveNode(nodeId: string, event?: React.MouseEvent, position?: { x: number; y: number }): void;
   onDeleteEdge(edgeId: string, event?: React.MouseEvent): void;
@@ -60,6 +62,7 @@ export function useXyflowInteractions({
   onNodesChangeInternal,
   onEdgesChangeInternal,
   lastCommittedPositionsRef,
+  committedPositionsRef,
   onDeleteNode,
   onMoveNode,
   onDeleteEdge,
@@ -95,20 +98,26 @@ export function useXyflowInteractions({
           continue;
         }
 
-        // P1-MA5.1-002: capture pre-drag positions when a drag begins so
-        // Escape can roll back to the pre-drag state.
+        // P1-MA5.1-002 / P1-MA1.5-004: capture pre-drag positions when a drag begins so
+        // Escape can roll back to the pre-drag state. Prefer pending committed signature
+        // (for rapid back-to-back drags before snapshot ack), then snapshot-synced positions.
         if (change.type === 'position' && change.dragging === true) {
           if (!dragStartPositionsRef.current.has(change.id)) {
-            const current = lastCommittedPositionsRef.current.get(change.id);
-            if (current) {
-              const [x, y] = current.split(',').map(Number);
-              dragStartPositionsRef.current.set(change.id, { x: x ?? 0, y: y ?? 0 });
+            const pendingSignature = lastCommittedPositionsRef.current.get(change.id);
+            const parsedPending = pendingSignature ? parsePositionSignature(pendingSignature) : null;
+            const committed = parsedPending ?? committedPositionsRef?.current?.get(change.id);
+            if (committed) {
+              dragStartPositionsRef.current.set(change.id, { x: committed.x, y: committed.y });
             }
           }
           continue;
         }
 
-        if (change.type === 'position' && change.dragging === false && change.position) {
+        if (change.type === 'position' && change.dragging === false) {
+          dragStartPositionsRef.current.delete(change.id);
+          if (!change.position) {
+            continue;
+          }
           if (!Number.isFinite(change.position.x) || !Number.isFinite(change.position.y)) {
             continue;
           }
@@ -122,7 +131,7 @@ export function useXyflowInteractions({
         }
       }
     },
-    [onNodesChangeInternal, onDeleteNode, onMoveNode, lastCommittedPositionsRef],
+    [onNodesChangeInternal, onDeleteNode, onMoveNode, lastCommittedPositionsRef, committedPositionsRef],
   );
 
   const handleEdgesChange = useCallback(

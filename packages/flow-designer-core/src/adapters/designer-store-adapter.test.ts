@@ -153,4 +153,43 @@ describe('createDesignerStoreAdapter', () => {
 
     expect(disposeCalled).toBe(true);
   });
+
+  it('returns fresh snapshots even when there are zero subscribers (P1-MA1.5-019)', () => {
+    let currentSnapshot: DesignerSnapshot = {
+      doc: { id: 'doc-1', kind: 'flow', name: 'Test', version: '1.0', nodes: [], edges: [] },
+      selection: {
+        selectedNodeIds: [],
+        selectedEdgeIds: [],
+        activeNodeId: null,
+        activeEdgeId: null,
+        activeBranchId: null,
+      },
+      activeNode: null,
+      activeEdge: null,
+      activeBranch: null,
+      canUndo: false,
+      canRedo: false,
+      isDirty: false,
+      readonly: false,
+      gridEnabled: false,
+      paletteCollapsed: false,
+      inspectorCollapsed: false,
+      paletteWidth: 240,
+      inspectorWidth: 280,
+      viewport: { x: 0, y: 0, zoom: 1 },
+    };
+
+    const core: DesignerCore = {
+      getSnapshot: () => currentSnapshot,
+      subscribe: vi.fn(() => () => {}),
+    } as unknown as DesignerCore;
+
+    const adapter = createDesignerStoreAdapter(core);
+    expect(adapter.getState().isDirty).toBe(false);
+
+    // Mutate core BEFORE any subscriber attaches
+    currentSnapshot = { ...currentSnapshot, isDirty: true, canUndo: true };
+    expect(adapter.getState().isDirty).toBe(true);
+    expect(adapter.getSnapshot().canUndo).toBe(true);
+  });
 });

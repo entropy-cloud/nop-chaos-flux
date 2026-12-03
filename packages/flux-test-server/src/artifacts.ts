@@ -11,7 +11,7 @@ interface ConsoleEntry {
   at: number;
 }
 
-export interface NetworkEntry {
+interface NetworkEntry {
   method: string;
   url: string;
   status: number;
@@ -88,7 +88,7 @@ const NETWORK_PENDING_CAP = 500;
 
 const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'proxy-authorization', 'set-cookie']);
 
-export interface MaskedHeaders {
+interface MaskedHeaders {
   headers: Record<string, string>;
   masked: string[];
 }

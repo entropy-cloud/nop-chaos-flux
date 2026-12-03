@@ -14,11 +14,14 @@ export function createNamedActionProvider(
   return {
     kind: 'import',
     async invoke(method, payload, ctx) {
-      const program = plans[method];
+      const program = Object.hasOwn(plans, method) ? plans[method] : undefined;
       if (program) {
         return executeProgram(program, {
           ...ctx,
-          evaluationBindings: payload,
+          evaluationBindings:
+            payload !== undefined
+              ? { ...ctx.evaluationBindings, ...payload }
+              : ctx.evaluationBindings,
         });
       }
 

@@ -1,8 +1,7 @@
 import type { SpreadsheetDocument, SpreadsheetCellRef } from '../types.js';
-import { cellAddress } from '../types.js';
 import type { FindResult } from '../commands.js';
 import { isBacktrackingSafePattern } from '@nop-chaos/flux-core';
-import { ensureSheetCells, replaceSheet } from './document-access.js';
+import { resolveExistingCell, replaceSheet } from './document-access.js';
 
 function hasSearchQuery(query: string) {
   return query.length > 0;
@@ -111,9 +110,7 @@ export function replaceInDocument(
     return doc;
   }
 
-  const { doc: updated, sheet } = ensureSheetCells(doc, cell.sheetId);
-  const key = cellAddress(cell.row, cell.col);
-  const existing = sheet.cells?.[key];
+  const { updated, sheet, key, existing } = resolveExistingCell(doc, cell);
   if (!existing) {
     return doc;
   }
@@ -131,7 +128,9 @@ export function replaceInDocument(
     newValue = newValue.replace(new RegExp(escapedQuery, flags), replacement);
   }
 
-  const cells = { ...sheet.cells, [key]: { ...existing, value: newValue } };
+  const updatedCell = { ...existing, value: newValue };
+  delete updatedCell.formula;
+  const cells = { ...sheet.cells, [key]: updatedCell };
   return replaceSheet(updated, cell.sheetId, { ...sheet, cells });
 }
 
@@ -208,7 +207,9 @@ export function replaceAllInDocument(
     for (const [address, { value }] of Object.entries(patch)) {
       const existing = cells[address];
       if (existing) {
-        cells[address] = { ...existing, value };
+        const updatedCell = { ...existing, value };
+        delete updatedCell.formula;
+        cells[address] = updatedCell;
       }
     }
     return { ...sheet, cells };

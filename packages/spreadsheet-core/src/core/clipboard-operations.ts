@@ -7,7 +7,7 @@ import type {
   CellDocument,
 } from '../types.js';
 import { cellAddress, normalizeRange } from '../types.js';
-import { ensureSheetCells, setCell, setCells, replaceSheet } from './document-access.js';
+import { ensureSheetCells, resolveExistingCell, setCell, setCells, replaceSheet } from './document-access.js';
 
 function deleteCells(sheet: import('../types.js').WorksheetDocument, keys: ReadonlyArray<string>) {
   if (!sheet.cells || keys.length === 0) {
@@ -138,6 +138,37 @@ export function applyPasteCells(
   return replaceSheet(updated, target.sheetId, newSheet);
 }
 
+function clearCellFields(
+  existing: CellDocument,
+  key: string,
+  row: number,
+  col: number,
+  clearValues: boolean,
+  clearFormats: boolean,
+  clearComments: boolean,
+): CellDocument {
+  const cleared: CellDocument = {
+    ...existing,
+    address: key,
+    row,
+    col,
+  };
+  if (clearValues) {
+    delete cleared.value;
+    delete cleared.formula;
+    delete cleared.type;
+  }
+  if (clearFormats) {
+    delete cleared.style;
+    delete cleared.styleId;
+    delete cleared.numberFormat;
+  }
+  if (clearComments) {
+    delete cleared.comment;
+  }
+  return cleared;
+}
+
 export function applyClearCells(
   doc: SpreadsheetDocument,
   target: SpreadsheetCellRef | SpreadsheetRange,
@@ -156,18 +187,15 @@ export function applyClearCells(
         if (!existing) {
           continue;
         }
-        const cleared: CellDocument = { address: key, row, col };
-        if (!clearValues) {
-          cleared.value = existing.value;
-          cleared.formula = existing.formula;
-        }
-        if (!clearFormats) {
-          cleared.style = existing.style;
-          cleared.styleId = existing.styleId;
-        }
-        if (!clearComments) {
-          cleared.comment = existing.comment;
-        }
+        const cleared = clearCellFields(
+          existing,
+          key,
+          row,
+          col,
+          clearValues,
+          clearFormats,
+          clearComments,
+        );
         newSheet = setCell(newSheet, row, col, cleared);
       }
     }
@@ -175,23 +203,18 @@ export function applyClearCells(
   }
 
   const cell = target as SpreadsheetCellRef;
-  const { doc: updated, sheet } = ensureSheetCells(doc, cell.sheetId);
-  const key = cellAddress(cell.row, cell.col);
-  const existing = sheet.cells?.[key];
+  const { updated, sheet, key, existing } = resolveExistingCell(doc, cell);
   if (!existing) {
     return doc;
   }
-  const cleared: CellDocument = { address: key, row: cell.row, col: cell.col };
-  if (!clearValues) {
-    cleared.value = existing.value;
-    cleared.formula = existing.formula;
-  }
-  if (!clearFormats) {
-    cleared.style = existing.style;
-    cleared.styleId = existing.styleId;
-  }
-  if (!clearComments) {
-    cleared.comment = existing.comment;
-  }
+  const cleared = clearCellFields(
+    existing,
+    key,
+    cell.row,
+    cell.col,
+    clearValues,
+    clearFormats,
+    clearComments,
+  );
   return replaceSheet(updated, cell.sheetId, setCell(sheet, cell.row, cell.col, cleared));
 }

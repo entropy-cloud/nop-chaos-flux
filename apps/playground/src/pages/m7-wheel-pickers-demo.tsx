@@ -122,11 +122,11 @@ export function M7WheelPickersDemoPage({ onBack }: M7WheelPickersDemoPageProps) 
         </div>
       </div>
 
-      <div className="flex-1 flex items-start justify-center gap-8 p-6 lg:p-10">
+      <div className="flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8 p-0 sm:p-6 lg:p-10">
         <div
           data-testid="m7-phone-frame"
-          className="relative mx-auto overflow-hidden rounded-[2.5rem] border-[3px] border-zinc-800 bg-black shadow-2xl shrink-0"
-          style={{ width: 390, height: 844 }}
+          className="relative mx-auto w-full max-w-[390px] overflow-hidden rounded-[2.5rem] border-[3px] border-zinc-800 bg-black shadow-2xl shrink-0"
+          style={{ height: 844 }}
         >
           <div
             className="relative w-full h-full overflow-y-auto bg-background"
@@ -145,7 +145,7 @@ export function M7WheelPickersDemoPage({ onBack }: M7WheelPickersDemoPageProps) 
           </div>
         </div>
 
-        <div className="w-full lg:w-80 shrink-0 space-y-4">
+        <div className="w-full lg:w-80 shrink-0 px-4 sm:px-0 space-y-4">
           <div className="bg-zinc-900 rounded-xl p-4 border border-zinc-800">
             <p className="text-xs text-zinc-500 uppercase tracking-widest mb-2">内核（M6 底座）</p>
             <p className="text-xs text-zinc-400 m-0 leading-relaxed">

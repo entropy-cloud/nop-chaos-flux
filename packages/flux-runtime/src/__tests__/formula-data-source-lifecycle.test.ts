@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ScopeRef } from '@nop-chaos/flux-core';
+import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
+import { createApiCacheStore } from '../async-data/api-cache.js';
 import { createFormulaDataSourceController } from '../async-data/formula-data-source-controller.js';
+import { createRuntimeSourceRegistry } from '../async-data/source-registry.js';
+import { createScopeRef } from '../scope.js';
 
 function createMockScope(): ScopeRef {
   const data: Record<string, unknown> = {};
@@ -139,5 +143,56 @@ describe('createFormulaDataSourceController lifecycle', () => {
     await controller.refresh();
     expect(scope.get('num')).toBe(7);
     expect(controller.getState().status).toBe('success');
+  });
+
+  it('evaluates compiled object/array formula data sources directly via source-registry without recompiling or losing symbolTable (P1-MA2.1-014)', async () => {
+    const formulaCompiler = createFormulaCompiler();
+    const expressionCompiler = createExpressionCompiler(formulaCompiler);
+    const compileValueSpy = vi.spyOn(expressionCompiler, 'compileValue');
+
+    const compiledFormula = expressionCompiler.compileValue({
+      total: '${price * qty}',
+      tags: ['${label}'],
+    });
+    expect(compiledFormula.isStatic).toBe(false);
+    expect(compiledFormula.node.kind).toBe('object-node');
+    compileValueSpy.mockClear();
+
+    const scope = createScopeRef({
+      id: 'formula-obj-scope',
+      path: '$',
+      initialData: { price: 10, qty: 3, label: 'apple' },
+    });
+    const runtime = {
+      expressionCompiler,
+      env: {},
+      dispatch: vi.fn(),
+    } as any;
+    const registry = createRuntimeSourceRegistry({
+      runtime,
+      apiCache: createApiCacheStore(),
+    });
+
+    const reg = registry.registerDataSource({
+      id: 'summary',
+      scope,
+      compiledSource: {
+        kind: 'formula',
+        formula: compiledFormula,
+      } as any,
+    });
+    void reg;
+
+    // Must use the pre-compiled formula directly instead of re-invoking compileValue.
+    expect(compileValueSpy).not.toHaveBeenCalled();
+
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(scope.get('summary')).toEqual({ total: 30, tags: ['apple'] });
+
+    scope.update('price', 20);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(scope.get('summary')).toEqual({ total: 60, tags: ['apple'] });
   });
 });

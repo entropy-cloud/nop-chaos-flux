@@ -6,7 +6,7 @@ import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react'
 import { buttonRenderer, formulaCompiler } from '../test-support.js';
 import { formAdvancedRendererBindings } from '../index.js';
 import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
-import { buildEditorExtensions, isSafeLinkUrl } from '../editor-renderer.js';
+import { buildEditorExtensions, isSafeLinkUrl, sanitizeEditorJson } from '../editor-renderer.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
 installFormAdvancedTestHooks();
@@ -126,10 +126,56 @@ describe('editor — URL protocol validation (P1-2, security red line)', () => {
     expect(isSafeLinkUrl('//cdn.example.com/x.png')).toBe(true);
     expect(isSafeLinkUrl('javascript:alert(1)')).toBe(false);
     expect(isSafeLinkUrl('JaVaScRiPt:alert(1)')).toBe(false);
+    expect(isSafeLinkUrl('java\tscript:alert(1)')).toBe(false);
+    expect(isSafeLinkUrl('java\nscript:alert(1)')).toBe(false);
+    expect(isSafeLinkUrl('java\rscript:alert(1)')).toBe(false);
+    expect(isSafeLinkUrl('\x01javascript:alert(1)')).toBe(false);
     expect(isSafeLinkUrl('data:text/html,x')).toBe(false);
+    expect(isSafeLinkUrl('da\tta:text/html,<script>1</script>')).toBe(false);
     expect(isSafeLinkUrl('vbscript:msgbox(1)')).toBe(false);
     expect(isSafeLinkUrl('')).toBe(false);
     expect(isSafeLinkUrl('   ')).toBe(false);
+  });
+
+  it('P1-MA1.4-004: strips obfuscated javascript:/data: links and unsafe images from JSON documents', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'evil',
+              marks: [{ type: 'link', attrs: { href: 'java\tscript:alert(1)' } }],
+            },
+            {
+              type: 'text',
+              text: 'good',
+              marks: [{ type: 'link', attrs: { href: 'https://example.com' } }],
+            },
+          ],
+        },
+        {
+          type: 'image',
+          attrs: { src: 'da\tta:text/html,<script>alert(1)</script>' },
+        },
+        {
+          type: 'image',
+          attrs: { src: 'https://cdn.example.com/ok.png' },
+        },
+      ],
+    };
+
+    const sanitized = sanitizeEditorJson(doc) as {
+      content: Array<{ type: string; content?: Array<{ marks?: unknown[] }>; attrs?: { src?: string } }>;
+    };
+    expect(sanitized.content[0]?.content?.[0]?.marks).toEqual([]);
+    expect(sanitized.content[0]?.content?.[1]?.marks).toEqual([
+      { type: 'link', attrs: { href: 'https://example.com' } },
+    ]);
+    expect(sanitized.content).toHaveLength(2);
+    expect(sanitized.content[1]?.attrs?.src).toBe('https://cdn.example.com/ok.png');
   });
 });
 

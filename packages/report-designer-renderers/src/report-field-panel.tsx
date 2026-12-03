@@ -92,18 +92,32 @@ export function ReportFieldPanel({
 }: ReportFieldPanelProps) {
   // plan 528 Phase 2：字段检索（label/fieldType 子串）+ 空结果态
   const [query, setQuery] = useState('');
+  const isFiltering = query.trim().length > 0;
+  const visibleSources = useMemo(() => {
+    if (!isFiltering) {
+      return fieldSources;
+    }
+    return fieldSources
+      .map((source) => ({
+        ...source,
+        groups: source.groups
+          .map((group) => ({
+            ...group,
+            fields: group.fields.filter((field) => matchesReportFieldQuery(field, query)),
+          }))
+          .filter((group) => group.fields.length > 0),
+      }))
+      .filter((source) => source.groups.length > 0);
+  }, [fieldSources, isFiltering, query]);
   const totalMatches = useMemo(() => {
     let count = 0;
-    for (const source of fieldSources) {
+    for (const source of visibleSources) {
       for (const group of source.groups) {
-        for (const field of group.fields) {
-          if (matchesReportFieldQuery(field, query)) count += 1;
-        }
+        count += group.fields.length;
       }
     }
     return count;
-  }, [fieldSources, query]);
-  const isFiltering = query.trim().length > 0;
+  }, [visibleSources]);
 
   return (
     <div className={cn('nop-report-field-panel', className)} data-slot="report-field-panel-shell">
@@ -133,53 +147,48 @@ export function ReportFieldPanel({
           </Button>
         </div>
       ) : null}
-      {fieldSources.map((source) => (
-        <div key={source.id} data-slot="report-field-panel-source" className={cn(isFiltering && 'hidden')}>
+      {visibleSources.map((source) => (
+        <div key={source.id} data-slot="report-field-panel-source">
           <div data-slot="report-field-panel-source-label">{source.label}</div>
           {source.groups.map((group) => (
             <div key={group.id} data-slot="report-field-panel-group">
               <ul data-slot="report-field-panel-items">
-                {group.fields.map((field) => {
-                  if (isFiltering && !matchesReportFieldQuery(field, query)) {
-                    return null;
-                  }
-                  return (
-                    <ReportFieldListItem
-                      key={field.id}
-                      source={source}
-                      field={field}
-                      draggable
-                      showInsert
-                      onDragStart={(event) => {
-                        writeReportFieldDragPayload(event, createReportFieldDragPayload(source, field));
-                        setDragGhost(event, {
-                          testid: 'report-field-drag-ghost',
-                          label: `${field.fieldType ?? 'field'} · ${field.label}`,
-                        });
-                        onFieldDragStart(source.id, field.id, field.label);
-                      }}
-                      onInsert={() => onFieldInsert?.(source.id, field.id, field.label)}
-                      insertDisabled={
-                        !onFieldInsert || (canInsertField ? !canInsertField(source.id, field.id) : false)
-                      }
-                      insertTitle={
-                        canInsertField && !canInsertField(source.id, field.id)
-                          ? t('flux.reportDesigner.insertDisabledNoSelection')
-                          : undefined
-                      }
-                      insertDescribedBy={
-                        canInsertField && !canInsertField(source.id, field.id)
-                          ? 'report-field-insert-disabled-reason'
-                          : undefined
-                      }
-                    >
-                      <div data-slot="report-field-panel-drag-handle">
-                        <span data-slot="report-field-panel-item-type">{field.fieldType}</span>
-                        <span data-slot="report-field-panel-item-label">{field.label}</span>
-                      </div>
-                    </ReportFieldListItem>
-                  );
-                })}
+                {group.fields.map((field) => (
+                  <ReportFieldListItem
+                    key={field.id}
+                    source={source}
+                    field={field}
+                    draggable
+                    showInsert
+                    onDragStart={(event) => {
+                      writeReportFieldDragPayload(event, createReportFieldDragPayload(source, field));
+                      setDragGhost(event, {
+                        testid: 'report-field-drag-ghost',
+                        label: `${field.fieldType ?? 'field'} · ${field.label}`,
+                      });
+                      onFieldDragStart(source.id, field.id, field.label);
+                    }}
+                    onInsert={() => onFieldInsert?.(source.id, field.id, field.label)}
+                    insertDisabled={
+                      !onFieldInsert || (canInsertField ? !canInsertField(source.id, field.id) : false)
+                    }
+                    insertTitle={
+                      canInsertField && !canInsertField(source.id, field.id)
+                        ? t('flux.reportDesigner.insertDisabledNoSelection')
+                        : undefined
+                    }
+                    insertDescribedBy={
+                      canInsertField && !canInsertField(source.id, field.id)
+                        ? 'report-field-insert-disabled-reason'
+                        : undefined
+                    }
+                  >
+                    <div data-slot="report-field-panel-drag-handle">
+                      <span data-slot="report-field-panel-item-type">{field.fieldType}</span>
+                      <span data-slot="report-field-panel-item-label">{field.label}</span>
+                    </div>
+                  </ReportFieldListItem>
+                ))}
               </ul>
             </div>
           ))}

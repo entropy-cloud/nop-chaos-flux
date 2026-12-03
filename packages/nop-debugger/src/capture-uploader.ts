@@ -47,6 +47,7 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
   const changedListeners = new Set<() => void>();
   const queue: UploadQueueItem[] = [];
   let pumping = false;
+  let disposed = false;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let uploadedCount = 0;
   let droppedCount = 0;
@@ -72,10 +73,10 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
   }
 
   async function pump(): Promise<void> {
-    if (pumping) return;
+    if (pumping || disposed) return;
     pumping = true;
     try {
-      while (queue.length > 0) {
+      while (!disposed && queue.length > 0) {
         const item = queue[0]!;
         const prepared = options.prepare ? options.prepare(item.params) : item.params;
         if (!prepared) {
@@ -96,6 +97,8 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
             }
           }
           uploadedCount += 1;
+          // arm5 MR0.1: dispose 后不再触发回调/通知（在飞上传竞态守卫）
+          if (disposed) return;
           options.onUploaded?.(result, item.params);
           for (const listener of uploadedListeners) listener(result, item.params);
           notifyChanged();
@@ -118,11 +121,12 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
             notifyChanged();
             continue;
           }
+          if (disposed) return;
           const delay = backoffDelayMs(item);
           if (retryTimer) clearTimeout(retryTimer);
           retryTimer = setTimeout(() => {
             retryTimer = null;
-            void pump();
+            if (!disposed) void pump();
           }, delay);
           return;
         }
@@ -159,6 +163,8 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
       }
     },
     enqueue(params: CaptureUploadParams): void {
+      // arm5 MR0.1: dispose 后入队直接丢弃
+      if (disposed) return;
       queue.push({ key: `up:${params.id}`, params, attempts: 0 });
       notifyChanged();
       void pump();
@@ -197,6 +203,7 @@ export function createCaptureUploader(options: CaptureUploaderOptions) {
       return mirrorFailures;
     },
     dispose(): void {
+      disposed = true;
       if (retryTimer) {
         clearTimeout(retryTimer);
         retryTimer = null;

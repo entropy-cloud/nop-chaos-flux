@@ -117,5 +117,12 @@ describe('code-editor stylesheet contract', () => {
     expect(baseExtensions).toContain('hsl(var(--border))');
     expect(baseExtensions).toContain('hsl(var(--ring))');
     expect(baseExtensions).toContain('hsl(var(--muted))');
+    expect(baseExtensions).toContain("'.cm-gutters'");
+  });
+
+  it('sets readable foreground on dark ColorizeView and expands fullscreen editor (P1-MA3.3-006 / P1-MA3.3-009)', () => {
+    expect(compactStyles).toContain('color: var(--nop-code-editor-dark-fg, #abb2bf);');
+    expect(styles).toContain(".nop-code-editor[data-fullscreen] [data-slot='code-editor-content']");
+    expect(styles).toContain('.nop-code-editor[data-fullscreen] .cm-editor');
   });
 });

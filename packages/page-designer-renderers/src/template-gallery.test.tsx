@@ -228,12 +228,15 @@ describe('TemplateGallery', () => {
     expect(await store.list()).toHaveLength(0);
   });
 
-  it('supports async stores', async () => {
-    const template: PageDesignerTemplate = { id: 'tpl-9', name: 'Async', document: DOC };
+  it('supports async stores including saving and awaiting async list() (P1-MA1.5-018)', async () => {
+    const items: PageDesignerTemplate[] = [{ id: 'tpl-9', name: 'Async', document: DOC }];
     const store = {
-      list: () => Promise.resolve([template]),
-      save: (input: { name: string; document: SchemaInput }) =>
-        Promise.resolve({ id: 'tpl-x', createdAt: undefined, ...input }),
+      list: () => Promise.resolve([...items]),
+      save: (input: { name: string; document: SchemaInput }) => {
+        const saved: PageDesignerTemplate = { id: 'tpl-x', createdAt: undefined, ...input };
+        items.push(saved);
+        return Promise.resolve(saved);
+      },
     };
     const view = render(
       <TemplateGallery
@@ -245,6 +248,13 @@ describe('TemplateGallery', () => {
       />,
     );
     await waitFor(() => expect(view.getByText('Async')).toBeTruthy());
+
+    const input = view.getByLabelText(/模板名称|Template name/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Saved Async Template' } });
+    fireEvent.click(view.getByTestId('page-designer-template-save'));
+
+    await waitFor(() => expect(view.getByText('Saved Async Template')).toBeTruthy());
+    expect(input.value).toBe('');
   });
 });
 

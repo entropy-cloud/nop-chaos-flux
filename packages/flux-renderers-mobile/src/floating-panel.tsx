@@ -1,6 +1,7 @@
 import React from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
-import { cn } from '@nop-chaos/ui';
+import { t } from '@nop-chaos/flux-i18n';
+import { Button, cn } from '@nop-chaos/ui';
 import type { FloatingPanelSchema } from './schemas.js';
 import { MomentumAnimator } from './hooks/momentum-animator.js';
 import { useLockScroll } from './hooks/use-lock-scroll.js';
@@ -38,6 +39,7 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const animatorRef = React.useRef<MomentumAnimator | null>(null);
+  const suppressHandleClickRef = React.useRef(false);
   const gestureRef = React.useRef<{
     startClientY: number;
     startHeight: number;
@@ -60,6 +62,13 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
     disabledRef.current = disabled;
   }, [anchors, topAnchor, disabled]);
 
+  React.useEffect(() => {
+    return () => {
+      animatorRef.current?.stop();
+      animatorRef.current = null;
+    };
+  }, []);
+
   // Arbitration runs in a NATIVE non-passive touchmove listener: React's
   // synthetic touchmove is passive, so e.preventDefault() inside it throws
   // "Unable to preventDefault inside passive event listener" in real Chrome
@@ -76,6 +85,8 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
   }, []);
 
   function settleAt(target: number, from: number) {
+    animatorRef.current?.stop();
+    animatorRef.current = null;
     const previousIndex = anchorIndexStateRef.current;
     const finish = () => {
       animatorRef.current = null;
@@ -107,10 +118,24 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
     });
   }
 
+  function cycleAnchor() {
+    if (suppressHandleClickRef.current) {
+      suppressHandleClickRef.current = false;
+      return;
+    }
+    if (disabled || anchors.length <= 1) return;
+    const currentIndex = anchorIndexStateRef.current >= 0 ? anchorIndexStateRef.current : 0;
+    const nextIndex = (currentIndex + 1) % anchors.length;
+    const nextHeight = anchors[nextIndex];
+    if (typeof nextHeight !== 'number') return;
+    settleAt(nextHeight, heightRef.current);
+  }
+
   function onTouchStart(e: React.TouchEvent) {
     if (disabled || anchors.length === 0) return;
     animatorRef.current?.stop();
     animatorRef.current = null;
+    suppressHandleClickRef.current = false;
     const touch = e.touches[0];
     if (!touch) return;
     gestureRef.current = {
@@ -149,6 +174,9 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
       // panel ownership: prevent the native scroller from also moving
       event.preventDefault();
       gesture.draggingPanel = true;
+      if (Math.abs(dy) > 4) {
+        suppressHandleClickRef.current = true;
+      }
       const raw = gesture.startHeight - dy;
       const clamped = Math.max(anchorList[0] ?? 0, Math.min(maxAnchor, raw));
       gesture.lastVisualHeight = clamped;
@@ -168,6 +196,8 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
     settleAt(snapToAnchor(from, anchors), from);
   }
 
+  const isAtTop = topAnchor > 0 && height >= topAnchor - 1;
+
   return (
     <div
       ref={panelRef}
@@ -184,28 +214,44 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
         right: 0,
         bottom: 0,
         height,
-        // ux-u6 族 A-3：宿主未定义 --nop-floating-panel-bg 时兜底白底，
-        // 避免面板透出下层列表（plan 846 U1 F-S1-3 同根因的渲染器级收口）。
-        background: 'var(--nop-floating-panel-bg, #ffffff)',
+        display: 'flex',
+        flexDirection: 'column',
+        // P1-MA3.4-003: semantic card tokens follow light/dark mode while
+        // preserving an opaque fallback when no host theme tokens are loaded.
+        background: 'var(--nop-floating-panel-bg, hsl(var(--card, 0 0% 100%)))',
+        color: 'var(--nop-floating-panel-fg, hsl(var(--card-foreground, 222 84% 5%)))',
         borderTopLeftRadius: 16,
         borderTopRightRadius: 16,
         overflow: 'hidden',
         // owns the vertical axis while below the top anchor; the content
         // area switches to pan-y at the top anchor (arbitration contract)
-        touchAction: height >= topAnchor - 1 ? 'pan-y' : 'none',
+        touchAction: isAtTop ? 'pan-y' : 'none',
       }}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={onTouchEnd}
     >
-      <div data-slot="floating-panel-handle" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        data-slot="floating-panel-handle"
+        aria-label={isAtTop ? t('flux.common.collapse') : t('flux.common.expand')}
+        aria-expanded={isAtTop}
+        disabled={disabled || anchors.length <= 1}
+        onClick={cycleAnchor}
+        className="mx-auto flex h-6 w-16 shrink-0 items-center justify-center rounded-none p-0"
+      >
+        <span data-slot="floating-panel-handle-bar" aria-hidden="true" />
+      </Button>
       <div
         ref={contentRef}
         data-slot="floating-panel-content"
         style={{
-          height: '100%',
+          flex: 1,
+          minHeight: 0,
           overflowY: 'auto',
-          touchAction: height >= topAnchor - 1 ? 'pan-y' : 'none',
+          touchAction: isAtTop ? 'pan-y' : 'none',
         }}
       >
         {(props.regions.body?.render() as React.ReactNode) ?? null}

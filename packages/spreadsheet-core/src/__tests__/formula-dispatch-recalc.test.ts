@@ -124,4 +124,33 @@ describe('dispatch 出口重算（ux-r4 Phase 2 集成）', () => {
     expect(cellValue('A1')).toBe(10);
     expect(cellValue('B1')).toBe(30);
   });
+
+  it('setCellValue 覆盖公式格时清除旧公式，recalcDocument 不回滚普通值 (arm5 P0-MA1.5-001)', async () => {
+    expect(cellFormula('B1')).toBe('=SUM(A1:A2)');
+    expect(cellValue('B1')).toBe(30);
+    const result = await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'B1', row: 0, col: 1 },
+      value: 99,
+    });
+    expect(result.ok).toBe(true);
+    expect(cellValue('B1')).toBe(99);
+    expect(cellFormula('B1')).toBeUndefined();
+    // 修改原依赖 A1 也不得把 B1 改回旧公式值
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A1', row: 0, col: 0 },
+      value: 500,
+    });
+    expect(cellValue('B1')).toBe(99);
+  });
+
+  it('recalcDocument rejects huge range A1:ZZ99999 with #REF! without freezing (arm5 P1-MA1.5-011)', async () => {
+    await core.dispatch({
+      type: 'spreadsheet:setCellFormula',
+      cell: { sheetId, address: 'C1', row: 0, col: 2 },
+      formula: '=SUM(A1:ZZ99999)',
+    });
+    expect(cellValue('C1')).toBe('#REF!');
+  });
 });

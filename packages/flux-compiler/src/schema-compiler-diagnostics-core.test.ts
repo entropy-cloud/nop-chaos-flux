@@ -276,4 +276,96 @@ describe('schema compiler diagnostics', () => {
       ]),
     );
   });
+
+  it('reports diagnostics for repeated invalid expressions across sibling props and actions with accurate action paths (P1-MA2.1-003)', () => {
+    const compiler = createCompiler({
+      ...actionHostRenderer,
+      slots: {
+        ...actionHostRenderer.slots,
+        items: { key: 'items', kind: 'prop', shape: { kind: 'unknown' } },
+        onChange: { key: 'onChange', kind: 'event' },
+      },
+    });
+    const diagnostics =
+      compiler.validate?.(
+        {
+          type: 'action-host',
+          items: [
+            { label: '${ $Math.typo() }' },
+            { label: '${ $Math.typo() }' },
+          ],
+          onClick: {
+            action: 'showToast',
+            when: '${ $Math.typo() }',
+            args: {
+              a: '${ $Math.typo() }',
+              b: '${ $Math.typo() }',
+            },
+          },
+          onChange: {
+            action: 'showToast',
+            args: {
+              a: '${ $Math.typo() }',
+            },
+          },
+        } as never,
+        {},
+      ) ?? [];
+
+    const paths = diagnostics
+      .filter((d) => d.code === 'unknown-builtin-member')
+      .map((d) => d.path)
+      .sort();
+
+    expect(paths).toEqual([
+      '$.items[0].label',
+      '$.items[1].label',
+      '$.onChange[0].args.a',
+      '$.onClick[0].args.a',
+      '$.onClick[0].args.b',
+      '$.onClick[0].when',
+    ]);
+  });
+
+  it('compiles meta fields with symbolTable, sourcePath, and reportDiagnostic (P1-MA2.1-006)', () => {
+    const compiler = createCompiler(strictTextRenderer);
+    const diagnostics =
+      compiler.validate?.(
+        {
+          type: 'strict-text',
+          text: 'Hello',
+          visible: '${ $Math.nonExistent() }',
+          className: '${ broken(( }',
+          disabled: '${ $slot.foo }',
+        } as never,
+        {},
+      ) ?? [];
+
+    expect(diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'unknown-builtin-member',
+          path: '$.visible',
+        }),
+        expect.objectContaining({
+          code: 'unhandled-compilation-error',
+          path: '$.className',
+        }),
+        expect.objectContaining({
+          code: 'slot-used-outside-region',
+          path: '$.disabled',
+        }),
+      ]),
+    );
+
+    const compiled = compiler.compile({
+      type: 'strict-text',
+      text: 'Hello',
+      'xui:imports': [{ from: './auth.js', as: 'auth' }],
+      visible: '${ $auth.canEdit() }',
+    } as never);
+    const roots = extractCompiledRoots(compiled);
+    const root = Array.isArray(roots) ? roots[0] : roots;
+    expect(root.staticAnalysis?.dependencies).not.toContain('$auth');
+  });
 });

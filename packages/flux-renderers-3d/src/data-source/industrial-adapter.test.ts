@@ -189,4 +189,46 @@ describe('IndustrialAdapter (plan 467 Phase 2)', () => {
     vi.advanceTimersByTime(100000);
     expect(sockets).toHaveLength(2);
   });
+
+  it('preserves exponential backoff across retries and triggers reconnect-give-up after maxRetries (P1-MA1.2-005)', () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const { scope } = makeScope();
+      const onError = vi.fn();
+      const { env, sockets } = makeEnv();
+      const adapter = new IndustrialAdapter({ env, scope, onError });
+      adapter.connect(cfg());
+      expect(sockets).toHaveLength(1);
+
+      // 1st failure: baseDelay = 500ms (with random=0.5 -> jitter=0 -> exact 500ms)
+      sockets[0].onclose?.({ type: 'close', code: 1006, reason: '' });
+      vi.advanceTimersByTime(499);
+      expect(sockets).toHaveLength(1);
+      vi.advanceTimersByTime(1);
+      expect(sockets).toHaveLength(2);
+
+      // 2nd failure: exponential backoff = 1000ms (not reset back to 500ms!)
+      sockets[1].onclose?.({ type: 'close', code: 1006, reason: '' });
+      vi.advanceTimersByTime(700);
+      expect(sockets).toHaveLength(2);
+      vi.advanceTimersByTime(300);
+      expect(sockets).toHaveLength(3);
+
+      // Exhaust remaining 8 retries (total 10 retries -> sockets[1]..sockets[10])
+      for (let attempt = 2; attempt < 10; attempt++) {
+        const expectedDelay = Math.min(500 * Math.pow(2, attempt), 30000);
+        sockets[attempt].onclose?.({ type: 'close', code: 1006, reason: '' });
+        vi.advanceTimersByTime(expectedDelay);
+        expect(sockets).toHaveLength(attempt + 2);
+      }
+
+      // 11th failure (after 10 retries): must emit reconnect-give-up and stop opening new sockets
+      sockets[10].onclose?.({ type: 'close', code: 1006, reason: '' });
+      vi.advanceTimersByTime(100000);
+      expect(sockets).toHaveLength(11);
+      expect(onError.mock.calls.filter(([code]) => code === 'reconnect-give-up')).toHaveLength(1);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
 });

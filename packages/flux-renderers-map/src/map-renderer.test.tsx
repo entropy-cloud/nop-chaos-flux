@@ -310,6 +310,66 @@ describe('MapRenderer 事件桥接', () => {
     expect(map.view.zoom).toBe(before + 1);
   });
 
+  it('fits the member extent on multi-member cluster click when member geometries span an extent (P1-MA3.1-005)', async () => {
+    const onClick = vi.fn();
+    renderMap(
+      {
+        mapType: 'pin',
+        pinData: [
+          { name: '北京国贸店', lat: 39.9087, lng: 116.4584, value: 32 },
+          { name: '北京中关村店', lat: 39.9847, lng: 116.3167, value: 18 },
+        ],
+      },
+      { onClick },
+    );
+    await waitFor(() => expect(fakeMapInstances.length).toBe(1));
+    const map = lastMap();
+    const m1 = new FakeFeature({ name: '北京国贸店', value: 32 });
+    m1.setGeometry({ getCoordinates: () => [12964091, 4852666] });
+    const m2 = new FakeFeature({ name: '北京中关村店', value: 18 });
+    m2.setGeometry({ getCoordinates: () => [12948317, 4863697] });
+    map.__hitFeature = new FakeFeature({
+      cluster: true,
+      features: [m1, m2],
+    });
+
+    map.__emit('singleclick', { pixel: [370, 84] });
+    expect(onClick).not.toHaveBeenCalled();
+    expect(map.view.fitted).toHaveLength(1);
+    expect((map.view.fitted[0] as [number[], Record<string, unknown>])[0]).toEqual([
+      12948317, 4852666, 12964091, 4863697,
+    ]);
+  });
+
+  it('centers on cluster coordinate and zooms in when cluster members share the same point (P1-MA3.1-005)', async () => {
+    const onClick = vi.fn();
+    renderMap(
+      {
+        mapType: 'pin',
+        pinData: [
+          { name: 'a', lat: 39.9, lng: 116.4 },
+          { name: 'b', lat: 39.9, lng: 116.4 },
+        ],
+      },
+      { onClick },
+    );
+    await waitFor(() => expect(fakeMapInstances.length).toBe(1));
+    const map = lastMap();
+    const m1 = new FakeFeature({ name: 'a' });
+    m1.setGeometry({ getCoordinates: () => [12957587, 4851404] });
+    const m2 = new FakeFeature({ name: 'b' });
+    m2.setGeometry({ getCoordinates: () => [12957587, 4851404] });
+    const cluster = new FakeFeature({ cluster: true, features: [m1, m2] });
+    cluster.setGeometry({ getCoordinates: () => [12957587, 4851404] });
+    map.__hitFeature = cluster;
+    const before = map.view.zoom ?? 4;
+
+    map.__emit('singleclick', { pixel: [370, 84] });
+    expect(onClick).not.toHaveBeenCalled();
+    expect(map.view.center).toEqual([12957587, 4851404]);
+    expect(map.view.zoom).toBe(before + 1);
+  });
+
   it('dispatches the single member payload when clicking a one-member cluster', async () => {
     const onClick = vi.fn();
     renderMap(

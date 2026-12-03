@@ -470,3 +470,32 @@ describe('ai-citations — open-audit P2-8 year false positive (index upper boun
     expect(joined).toContain('[2026]');
   });
 });
+
+describe('ai-citations — adversarial source URL sanitization (P1-MA1.2-003)', () => {
+  it('blocks obfuscated javascript:, data:text/html, and vbscript: URLs in list mode', () => {
+    const sources = [
+      { index: 1, title: 'JS', url: 'javascript:alert(1)' },
+      { index: 2, title: 'Leading WS JS', url: ' \tjavascript:alert(2)' },
+      { index: 3, title: 'Embedded Tab JS', url: 'java\tscript:alert(3)' },
+      { index: 4, title: 'Control Char JS', url: '\x01javascript:alert(4)' },
+      { index: 5, title: 'Data HTML', url: 'data:text/html,<script>alert(5)</script>' },
+      { index: 6, title: 'Leading WS Data', url: ' data:text/html,evil' },
+      { index: 7, title: 'VBScript', url: 'vbscript:msgbox(1)' },
+      { index: 8, title: 'Safe HTTPS', url: 'https://example.com/ok' },
+      { index: 9, title: 'Safe Mailto', url: 'mailto:docs@example.com' },
+    ];
+    const { container } = render(<AiCitationsView sources={sources} mode="list" />);
+    const items = Array.from(container.querySelectorAll('[data-slot="ai-citation-item"]'));
+    expect(items.length).toBe(9);
+    for (let i = 0; i < 7; i += 1) {
+      expect(items[i]!.querySelector('a')).toBeNull();
+      expect(items[i]!.querySelector('span[data-slot="ai-citation-url"]')).not.toBeNull();
+    }
+    expect(items[7]!.querySelector('a[data-slot="ai-citation-url"]')?.getAttribute('href')).toBe(
+      'https://example.com/ok',
+    );
+    expect(items[8]!.querySelector('a[data-slot="ai-citation-url"]')?.getAttribute('href')).toBe(
+      'mailto:docs@example.com',
+    );
+  });
+});

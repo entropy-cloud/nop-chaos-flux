@@ -1,8 +1,9 @@
 import React from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
-import { cn } from '@nop-chaos/ui';
+import { t } from '@nop-chaos/flux-i18n';
+import { Button, cn, useGlobalZIndex } from '@nop-chaos/ui';
+import { X } from 'lucide-react';
 import type { ImageViewerSchema } from './schemas.js';
-import { useGlobalZIndex } from '@nop-chaos/ui';
 import { useLockScroll } from './hooks/use-lock-scroll.js';
 import {
   MIN_SCALE,
@@ -88,6 +89,31 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
       setTransform({ scale: 1, x: 0, y: 0 });
       if (clamped !== pageIndexRef.current) notifyPage(clamped);
     };
+
+  const closeRef = React.useRef(close);
+  const goToPageRef = React.useRef(goToPage);
+  React.useEffect(() => {
+    closeRef.current = close;
+    goToPageRef.current = goToPage;
+  });
+
+  React.useEffect(() => {
+    if (!open || typeof window === 'undefined') return;
+    function onWindowKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRef.current();
+      } else if (!disabled && event.key === 'ArrowLeft' && pageIndexRef.current > 0) {
+        event.preventDefault();
+        goToPageRef.current(pageIndexRef.current - 1);
+      } else if (!disabled && event.key === 'ArrowRight' && pageIndexRef.current < images.length - 1) {
+        event.preventDefault();
+        goToPageRef.current(pageIndexRef.current + 1);
+      }
+    }
+    window.addEventListener('keydown', onWindowKeyDown);
+    return () => window.removeEventListener('keydown', onWindowKeyDown);
+  }, [open, disabled, images.length]);
 
   function onTouchStart(e: React.TouchEvent) {
       for (const touchItem of Array.from(e.touches)) {
@@ -215,14 +241,17 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
     return null;
   }
 
-  const t = transform;
+  const currentTransform = transform;
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('flux.common.preview')}
       data-slot="image-viewer"
       data-testid={props.meta.testid || undefined}
       data-cid={props.meta.cid || undefined}
-      data-scale={t.scale}
+      data-scale={currentTransform.scale}
       data-index={pageIndex}
       className={cn('nop-image-viewer', props.meta.className)}
       style={{
@@ -239,7 +268,7 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
       <div
         data-slot="image-viewer-mask"
         role="button"
-        aria-label="close"
+        aria-label={t('flux.common.close')}
         tabIndex={-1}
         onClick={close}
         onKeyDown={(event: React.KeyboardEvent) => {
@@ -248,12 +277,14 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
         style={{ position: 'absolute', inset: 0 }}
       />
       <div
+        data-slot="image-viewer-stage"
         style={{
           position: 'absolute',
           inset: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          pointerEvents: 'none',
           transform: `translateY(${pullY}px)`,
           transition: pullY === 0 ? 'transform 200ms ease-out' : 'none',
         }}
@@ -266,7 +297,8 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
           style={{
             maxWidth: '100%',
             maxHeight: '100%',
-            transform: `translate(${t.x}px, ${t.y}px) scale(${t.scale})`,
+            pointerEvents: 'auto',
+            transform: `translate(${currentTransform.x}px, ${currentTransform.y}px) scale(${currentTransform.scale})`,
             transition: 'none',
             userSelect: 'none',
           }}
@@ -286,6 +318,23 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
           </span>
         ) : null}
       </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        data-slot="image-viewer-close"
+        aria-label={t('flux.common.close')}
+        onClick={close}
+        className="h-9 w-9 rounded-full"
+        style={{
+          position: 'absolute',
+          top: 16,
+          right: 16,
+          zIndex: 1,
+        }}
+      >
+        <X className="h-5 w-5" aria-hidden="true" />
+      </Button>
     </div>
   );
 }

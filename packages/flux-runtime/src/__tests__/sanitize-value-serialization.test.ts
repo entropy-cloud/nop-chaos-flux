@@ -61,4 +61,28 @@ describe('sanitizeSnapshot security guards', () => {
     const store = createScopeStore({ constructor: null, set: new Set([10, 20]) } as any);
     expect(store.getSnapshot().set).toEqual([10, 20]);
   });
+
+  it('strips nested __proto__, constructor, and prototype keys even when top-level keys are clean (P1-MA1.1-010)', () => {
+    const payload = JSON.parse('{"__proto__":{"polluted":true},"ok":1}');
+    const store = createScopeStore({
+      payload,
+      user: { constructor: { prototype: { hacked: true } }, name: 'Alice' },
+      items: [JSON.parse('{"prototype":{"x":1},"id":7}')],
+    } as any);
+    const snap = store.getSnapshot();
+
+    expect(Object.prototype.hasOwnProperty.call(snap.payload, '__proto__')).toBe(false);
+    expect(snap.payload.ok).toBe(1);
+    expect(Object.prototype.hasOwnProperty.call(snap.user, 'constructor')).toBe(false);
+    expect(snap.user.name).toBe('Alice');
+    expect(Object.prototype.hasOwnProperty.call(snap.items[0], 'prototype')).toBe(false);
+    expect(snap.items[0].id).toBe(7);
+    expect(({} as any).polluted).toBeUndefined();
+  });
+
+  it('returns the original reference for clean nested snapshots without mutating benign objects (P1-MA1.1-010)', () => {
+    const input = { user: { name: 'Bob', tags: ['a', 'b'] } };
+    const store = createScopeStore(input);
+    expect(store.getSnapshot()).toBe(input);
+  });
 });

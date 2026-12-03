@@ -21,39 +21,37 @@ interface UseBarcodeCameraReturn {
   stop: () => void;
 }
 
+function setVideoSrcObject(el: HTMLVideoElement | null, stream: MediaStream | null): void {
+  if (el) {
+    el.srcObject = stream;
+  }
+}
+
 export function useBarcodeCamera(options?: UseBarcodeCameraOptions): UseBarcodeCameraReturn {
   const internalRef = useRef<HTMLVideoElement | null>(null);
   const videoRef = options?.videoRef ?? internalRef;
   const streamRef = useRef<MediaStream | null>(null);
-  const sessionRef = useRef(0);
+  const activeVideoRef = useRef<HTMLVideoElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const optionsRef = useRef(options);
   const [state, setState] = useState<BarcodeCameraState>({ isActive: false, error: null });
 
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- videoRef is a stable ref object; ref.current is null initially
   const stop = useCallback(() => {
     abortRef.current?.abort();
-    sessionRef.current += 1;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
-    if (videoRef.current) {
-      // eslint-disable-next-line react-compiler/react-compiler -- ref mutation is intentional
-      videoRef.current.srcObject = null;
-    }
+    setVideoSrcObject(activeVideoRef.current ?? videoRef.current, null);
+    activeVideoRef.current = null;
     setState({ isActive: false, error: null });
   }, [videoRef]);
 
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- videoRef is a stable ref object; stop is stable
   const start = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     const signal = controller.signal;
-
-    const session = sessionRef.current + 1;
-    sessionRef.current = session;
 
     setState({ isActive: false, error: null });
 
@@ -80,13 +78,22 @@ export function useBarcodeCamera(options?: UseBarcodeCameraOptions): UseBarcodeC
 
       streamRef.current = stream;
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+      const videoEl = videoRef.current;
+      if (videoEl) {
+        activeVideoRef.current = videoEl;
+        setVideoSrcObject(videoEl, stream);
+        await videoEl.play();
       }
 
       if (signal.aborted) {
-        stop();
+        if (streamRef.current === stream) {
+          streamRef.current = null;
+        }
+        stream.getTracks().forEach((t) => t.stop());
+        if (activeVideoRef.current && activeVideoRef.current.srcObject === stream) {
+          setVideoSrcObject(activeVideoRef.current, null);
+          activeVideoRef.current = null;
+        }
         return;
       }
 
@@ -101,7 +108,7 @@ export function useBarcodeCamera(options?: UseBarcodeCameraOptions): UseBarcodeC
           : t('flux.barcode.cameraError', { message: err.message });
       setState({ isActive: false, error: message });
     }
-  }, [stop, videoRef]);
+  }, [videoRef]);
 
   useEffect(() => {
     optionsRef.current = options;
@@ -112,18 +119,16 @@ export function useBarcodeCamera(options?: UseBarcodeCameraOptions): UseBarcodeC
   }, []);
 
   useEffect(() => {
-    const el = videoRef.current;
     return () => {
-      sessionRef.current += 1;
+      abortRef.current?.abort();
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       }
-      if (el) {
-        el.srcObject = null;
-      }
+      setVideoSrcObject(activeVideoRef.current, null);
+      activeVideoRef.current = null;
     };
-  }, [videoRef]);
+  }, []);
 
   return {
     videoRef,

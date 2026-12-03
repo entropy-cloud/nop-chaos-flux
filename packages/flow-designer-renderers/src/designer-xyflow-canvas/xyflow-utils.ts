@@ -169,3 +169,16 @@ export function normalizeViewportChange(
 export function normalizePositionSignature(position: { x: number; y: number }) {
   return `${Math.round(position.x)}:${Math.round(position.y)}`;
 }
+
+export function parsePositionSignature(signature: string): { x: number; y: number } | null {
+  const parts = signature.split(':');
+  if (parts.length !== 2) {
+    return null;
+  }
+  const x = Number(parts[0]);
+  const y = Number(parts[1]);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    return null;
+  }
+  return { x, y };
+}

@@ -106,6 +106,7 @@ export function compileNodePropEntries(input: {
     compileSchemaToTemplateNodes,
   } = input;
   const contracts = resolveRendererPropContracts(renderer);
+  const reportDiagnostic = diagnostics.enabled ? diagnostics.emit : undefined;
   const compiledPropEntries: Record<string, CompiledRuntimeValue<unknown>> = {};
   const sourcePropKeys = new Set<string>();
   const sourceStatePropKeys: Record<string, string> = {};
@@ -138,7 +139,7 @@ export function compileNodePropEntries(input: {
       structuralFields[rule.key as string] = expressionCompiler.compileValue(rawValue, {
         symbolTable: lazySymbolTable,
         sourcePath: `${path}.${rule.key}`,
-        reportDiagnostic: (issue) => diagnostics.emit(issue),
+        reportDiagnostic,
       });
     }
 
@@ -248,8 +249,7 @@ export function compileNodePropEntries(input: {
               ...compileValueOptions,
               symbolTable: compileValueOptions?.symbolTable ?? symbolTable,
               sourcePath: sourcePathOverride ?? `${path}.${key}`,
-              reportDiagnostic:
-                compileValueOptions?.reportDiagnostic ?? ((issue) => diagnostics.emit(issue)),
+              reportDiagnostic: compileValueOptions?.reportDiagnostic ?? reportDiagnostic,
             }),
           compileActions: (
             input: ActionSchema | ActionSchema[],
@@ -264,8 +264,7 @@ export function compileNodePropEntries(input: {
               symbolTable: compileActionOptions?.symbolTable ?? symbolTable,
               sourcePath: sourcePathOverride ?? `${path}.${key}`,
               basePath: sourcePathOverride ?? `${path}.${key}`,
-              reportDiagnostic:
-                compileActionOptions?.reportDiagnostic ?? ((issue) => diagnostics.emit(issue)),
+              reportDiagnostic: compileActionOptions?.reportDiagnostic ?? reportDiagnostic,
             }),
           compileSchema: (input: SchemaInput, compileOptions?: CompileSchemaOptions) =>
             compileSchemaToTemplateNodes(
@@ -382,7 +381,7 @@ export function compileNodePropEntries(input: {
         symbolTable,
         sourcePath: `${path}.${key}`,
         transform: slotRuleRequiresBooleanLiteral(rule) ? normalizeBooleanLikeCandidate : undefined,
-        reportDiagnostic: (issue) => diagnostics.emit(issue),
+        reportDiagnostic,
       });
 
       if (rule.allowSource) {

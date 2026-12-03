@@ -48,7 +48,8 @@
         "src/index.{ts,tsx}",
         "src/**/*.{test,spec}.{ts,tsx}",
         "src/reporters/share.ts",
-        "src/reporters/viewer/hydrate.tsx"
+        "src/reporters/viewer/hydrate.tsx",
+        "src/console/app.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     }

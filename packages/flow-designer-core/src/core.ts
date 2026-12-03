@@ -22,7 +22,12 @@ import {
   undoHistory,
   type DesignerHistoryState,
 } from './core/history.js';
-import { createSelectionState, type DesignerSelectionState } from './core/selection.js';
+import {
+  createSelectionState,
+  getSelectionSummary,
+  pruneSelectionForDocument,
+  type DesignerSelectionState,
+} from './core/selection.js';
 import { createSelectionController } from './core/selection-controller.js';
 import {
   beginTransactionState,
@@ -30,13 +35,13 @@ import {
   rollbackTransactionState,
   type DesignerTransaction,
 } from './core/transactions.js';
-import { createDesignerShellState, resetShellViewportFromDocument, setShellViewport } from './core/shell-state.js';
+import { createDesignerShellState, resetShellViewportFromDocument } from './core/shell-state.js';
 import { createShellControls } from './core/shell-controls.js';
 import { createDesignerSnapshotCache, getDesignerSnapshot } from './core/snapshot.js';
 import { layoutNodesInDocument } from './core/node-operations.js';
-import { viewportsEqual } from './core/viewport.js';
 import { buildTreeSessionContext, createTreeSessionSurface, createTreeDesignerCore as createTreeDesignerCoreImpl } from './tree-session-impl.js';
 import { createGraphCommandGate } from './core/graph-command-gate.js';
+import { createShellCommands } from './core/shell-commands.js';
 
 export interface CreateDesignerCoreOptions {
   readonly?: boolean;
@@ -152,6 +157,25 @@ function createDesignerCoreInternal(
   }
   function updateDirtyState() {
     emit({ type: 'dirtyChanged', isDirty: isDirty() });
+  }
+
+  function clearActiveTransactions() {
+    if (transactionStack.length === 0) {
+      return;
+    }
+    const abortedIds = transactionStack.map((txn) => txn.id);
+    transactionStack = [];
+    for (const transactionId of abortedIds) {
+      emit({ type: 'transactionRolledBack', transactionId });
+    }
+  }
+
+  function pruneSelection() {
+    const nextSelection = pruneSelectionForDocument(selectionState, doc);
+    if (nextSelection !== selectionState) {
+      selectionState = nextSelection;
+      emit({ type: 'selectionChanged', selection: getSelectionSummary(selectionState) });
+    }
   }
 
   function setDocument(nextDoc: GraphDocument) {
@@ -316,6 +340,7 @@ function createDesignerCoreInternal(
 
     historyState = result.state;
     replaceDocument(cloneDocument(result.entry.doc), result.entry.revision);
+    pruneSelection();
     const restoredTree = result.entry.treeDocument ? cloneTreeDocument(result.entry.treeDocument) : undefined;
     if (isTreeMode && restoredTree) {
       currentTreeDocument = restoredTree;
@@ -341,6 +366,7 @@ function createDesignerCoreInternal(
 
     historyState = result.state;
     replaceDocument(cloneDocument(result.entry.doc), result.entry.revision);
+    pruneSelection();
     const restoredTree = result.entry.treeDocument ? cloneTreeDocument(result.entry.treeDocument) : undefined;
     if (isTreeMode && restoredTree) {
       currentTreeDocument = restoredTree;
@@ -355,81 +381,22 @@ function createDesignerCoreInternal(
     }
   }
 
-  function copySelection(): void {
-    if (assertReadonly('copySelection')) return;
-    shellControls.copySelection(selectionState.selectedNodeIds);
-  }
-
-  function pasteClipboard(): void {
-    if (isTreeMode) {
-      rejectTreeMutation('pasteClipboard');
-      return;
-    }
-    if (assertReadonly('pasteClipboard')) return;
-    if (shellState.clipboard.length === 0) {
-      return;
-    }
-    const transactionId = beginTransaction('paste-selection');
-    shellControls.pasteClipboard(addNode);
-    commitTransaction(transactionId);
-  }
-
-  function toggleGrid(): void {
-    shellControls.toggleGrid();
-  }
-
-  function setGrid(enabled: boolean): void {
-    shellControls.setGrid(enabled);
-  }
-
-  function togglePalette(): void {
-    shellControls.togglePalette();
-  }
-
-  function setPaletteCollapsed(collapsed: boolean): void {
-    shellControls.setPaletteCollapsed(collapsed);
-  }
-
-  function toggleInspector(): void {
-    shellControls.toggleInspector();
-  }
-
-  function setInspectorCollapsed(collapsed: boolean): void {
-    shellControls.setInspectorCollapsed(collapsed);
-  }
-
-  function setPaletteWidth(width: number): void {
-    shellControls.setPaletteWidth(width);
-  }
-
-  function setInspectorWidth(width: number): void {
-    shellControls.setInspectorWidth(width);
-  }
-
-  function setViewport(newViewport: { x: number; y: number; zoom: number }): void {
-    shellControls.setViewport(newViewport);
-  }
-
-  // Revision-free viewport persistence: writes the final gesture viewport into
-  // the document (so host save/restore paths can read it) without counting as
-  // a content edit — no docRevision bump, no history entry, no dirty flip.
-  // The gate compares against doc.viewport (not shell state): at gesture end
-  // the shell already holds the final value, so a shell-change gate would skip
-  // the write entirely.
-  function persistViewport(newViewport: { x: number; y: number; zoom: number }): void {
-    const shellChanged = setShellViewport(shellState, newViewport);
-    const viewport = shellState.viewport;
-    const docChanged = !doc.viewport || !viewportsEqual(doc.viewport, viewport);
-
-    if (!shellChanged && !docChanged) {
-      return;
-    }
-
-    if (docChanged) {
-      doc = { ...doc, viewport };
-    }
-    emit({ type: 'viewportChanged', viewport });
-  }
+  const shellCommands = createShellCommands({
+    shellControls,
+    shellState,
+    isTreeMode,
+    assertReadonly,
+    rejectTreeMutation,
+    getDoc: () => doc,
+    getSelectedNodeIds: () => selectionState.selectedNodeIds,
+    setDoc: (nextDoc: GraphDocument) => {
+      doc = nextDoc;
+    },
+    emit,
+    addNode: (type, position, data) => addNode(type, position, data),
+    beginTransaction,
+    commitTransaction,
+  });
 
   function replaceDocumentFromHost(nextDoc: GraphDocument, treeDocument?: TreeDocument): void {
     if (isTreeMode) {
@@ -437,10 +404,12 @@ function createDesignerCoreInternal(
       return;
     }
     if (assertReadonly('replaceDocumentFromHost')) return;
+    clearActiveTransactions();
     if (treeDocument) {
       currentTreeDocument = cloneTreeDocument(treeDocument);
     }
     shellControls.replaceDocumentFromHost(nextDoc);
+    pruneSelection();
   }
 
   function replaceDocumentWithHistory(nextDoc: GraphDocument, treeDocument?: TreeDocument): void {
@@ -457,6 +426,7 @@ function createDesignerCoreInternal(
       currentTreeDocument = cloneTreeDocument(treeDocument);
     }
 
+    pruneSelection();
     if (transactionStack.length === 0) {
       pushHistory();
     }
@@ -480,12 +450,14 @@ function createDesignerCoreInternal(
       return;
     }
 
+    clearActiveTransactions();
     replaceDocument(cloneDocument(savedDoc), savedRevision);
+    pruneSelection();
     if (savedTreeDocument) {
       currentTreeDocument = cloneTreeDocument(savedTreeDocument);
     }
     resetShellViewportFromDocument(shellState, doc);
-    if (transactionStack.length === 0) pushHistory();
+    pushHistory();
     emit({ type: 'documentChanged', doc });
     emit({ type: 'dirtyChanged', isDirty: false });
     emit({ type: 'viewportChanged', viewport: shellState.viewport });
@@ -541,6 +513,7 @@ function createDesignerCoreInternal(
       currentTreeDocument,
       label,
       transactionId,
+      docRevision,
     );
     transactionStack = nextState.stack;
     const { id } = nextState;
@@ -593,7 +566,11 @@ function createDesignerCoreInternal(
     }
 
     transactionStack = result.stack;
-    replaceDocument(result.snapshotBefore, getCurrentRevision(historyState) ?? docRevision);
+    replaceDocument(
+      result.snapshotBefore,
+      result.revisionBefore ?? getCurrentRevision(historyState) ?? docRevision,
+    );
+    pruneSelection();
     if (result.treeSnapshotBefore) {
       currentTreeDocument = cloneTreeDocument(result.treeSnapshotBefore);
     }
@@ -603,8 +580,12 @@ function createDesignerCoreInternal(
     }
 
     emit({ type: 'documentChanged', doc });
+    emit({ type: 'viewportChanged', viewport: shellState.viewport });
     emit({ type: 'historyChanged', canUndo: canUndo(), canRedo: canRedo() });
     updateDirtyState();
+    if (isTreeMode && currentTreeDocument) {
+      emitTreeChanged(emit, currentTreeDocument, 'rollback');
+    }
     return { ok: true, transactionId: result.rolledBackIds[0] };
   }
 
@@ -639,18 +620,18 @@ function createDesignerCoreInternal(
     redo,
     canUndo,
     canRedo,
-    copySelection,
-    pasteClipboard,
-    toggleGrid,
-    setGrid,
-    togglePalette,
-    setPaletteCollapsed,
-    toggleInspector,
-    setInspectorCollapsed,
-    setPaletteWidth,
-    setInspectorWidth,
-    setViewport,
-    persistViewport,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
+    ...shellCommands,
     replaceDocument: replaceDocumentWithHistory,
     replaceDocumentFromHost,
     save,
@@ -679,6 +660,8 @@ function createDesignerCoreInternal(
         docRevision = value;
       },
       getTransactionStack: () => transactionStack,
+      clearTransactions: clearActiveTransactions,
+      pruneSelection,
       shellState,
       isReadonly,
       assertReadonly,

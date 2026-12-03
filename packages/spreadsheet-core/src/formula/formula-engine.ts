@@ -21,6 +21,8 @@ const ERROR_DIV0 = '#DIV/0!';
 const ERROR_REF = '#REF!';
 const ERROR_PARSE = '#ERROR!';
 
+export const MAX_FORMULA_RANGE_CELLS = 100_000;
+
 // P1-MA4.4-005: 错误值枚举匹配（原前缀/后缀谓词漏判 #NAME? 与 #N/A）。
 // 集合 = 引擎产出全集（#CIRC!/#NAME?/#DIV/0!/#REF!/#ERROR!/#VALUE!）∪ Excel 兼容面（#N/A）。
 const FORMULA_ERROR_VALUES = new Set([
@@ -367,6 +369,10 @@ interface EvaluateContext {
   resolveRange: RangeResolver;
 }
 
+function isEmptyFormulaValue(value: FormulaValue): boolean {
+  return value === null || value === undefined || value === '';
+}
+
 function toNumber(value: FormulaValue): number | string {
   if (typeof value === 'number') {
     return value;
@@ -469,6 +475,10 @@ function evaluateNode(node: Node, ctx: EvaluateContext): FormulaValue {
       const argValues: FormulaValue[] = [];
       for (const arg of node.args) {
         if (arg.kind === 'range') {
+          const cellCount = (arg.to.row - arg.from.row + 1) * (arg.to.col - arg.from.col + 1);
+          if (cellCount > MAX_FORMULA_RANGE_CELLS) {
+            return ERROR_REF;
+          }
           argValues.push(...ctx.resolveRange(arg.from, arg.to));
           continue;
         }
@@ -479,6 +489,7 @@ function evaluateNode(node: Node, ctx: EvaluateContext): FormulaValue {
           let sum = 0;
           for (const value of argValues) {
             if (isFormulaError(value)) return value;
+            if (isEmptyFormulaValue(value)) continue;
             const num = toNumber(value);
             // Excel 语义：聚合对非数值文本跳过（区域引用含表头文本时求和不受污染）
             if (typeof num === 'string') continue;
@@ -491,6 +502,7 @@ function evaluateNode(node: Node, ctx: EvaluateContext): FormulaValue {
           let count = 0;
           for (const value of argValues) {
             if (isFormulaError(value)) return value;
+            if (isEmptyFormulaValue(value)) continue;
             const num = toNumber(value);
             if (typeof num === 'string') continue;
             sum += num;
@@ -503,6 +515,7 @@ function evaluateNode(node: Node, ctx: EvaluateContext): FormulaValue {
           let best: number | null = null;
           for (const value of argValues) {
             if (isFormulaError(value)) return value;
+            if (isEmptyFormulaValue(value)) continue;
             const num = toNumber(value);
             if (typeof num === 'string') continue;
             if (best === null || (node.name === 'MIN' ? num < best : num > best)) {

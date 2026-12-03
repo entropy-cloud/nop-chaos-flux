@@ -4,14 +4,9 @@ import { Button, Popover, PopoverContent, PopoverTrigger, cn } from '@nop-chaos/
 import { t } from '@nop-chaos/flux-i18n';
 import { buildDispatchCtx } from './dispatch-ctx.js';
 import { extractMessageText } from './message-text.js';
+import { sanitizeSafeSourceUrl } from './safe-url.js';
 import type { ChatMessage } from '../engine/types.js';
 import type { AiCitationSource, AiCitationsSchema } from '../schemas.js';
-
-const UNSAFE_URL_RE = /^(javascript|data):/i;
-
-function sanitizeUrl(url: string): string | undefined {
-  return UNSAFE_URL_RE.test(url) ? undefined : url;
-}
 
 /**
  * ai-citations (Widget, P3, A-13): renders an assistant message's content as
@@ -199,7 +194,7 @@ function CitationBody({
       ) : null}
       {source.snippet ? <p className="text-muted-foreground">{source.snippet}</p> : null}
       {source.url ? (() => {
-        const safeUrl = sanitizeUrl(source.url);
+        const safeUrl = sanitizeSafeSourceUrl(source.url);
         return safeUrl ? (
           <a
             href={safeUrl}

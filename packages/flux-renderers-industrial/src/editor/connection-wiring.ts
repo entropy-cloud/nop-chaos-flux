@@ -38,22 +38,36 @@ export function wireConnectionDrag(
     const rect = container.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
-  // HCA11-P2-2：pointerup 终止态挂 window（{ once: true }），对齐 editor-adapter.ts:80 transform 事务。
-  // 释放点在容器外（inspector/palette/browser 边缘）时 container 级 pointerup 不 fire，window 级捕获。
-  // 幂等：if (!connectionDragActiveRef.current) return 使容器内 + window 双触发安全（once 自动移除 window listener）。
+  const detachWindowListeners = (): void => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointerup', endConnectionDrag);
+      window.removeEventListener('pointercancel', cancelConnectionDrag);
+    }
+  };
+  // HCA11-P2-2 + P1-MA1.2-015：pointerup/pointercancel 终止态成对挂 window，
+  // 任一事件落地时移除另一个监听；pointercancel 走 cancel 不提交。
   const endConnectionDrag = (): void => {
+    detachWindowListeners();
     if (!connectionDragActiveRef.current) return;
     connectionDragActiveRef.current = false;
     connectionController.endDrag();
+  };
+  const cancelConnectionDrag = (): void => {
+    detachWindowListeners();
+    if (!connectionDragActiveRef.current) return;
+    connectionDragActiveRef.current = false;
+    connectionController.cancel();
   };
   const onConnectionPointerDown = (e: PointerEvent) => {
     if (session.mode !== 'edit') return;
     const junction = connectionController.hitTestJunction(toViewportPoint(e));
     if (!junction) return;
+    detachWindowListeners();
     connectionDragActiveRef.current = true;
     connectionController.beginDrag(junction.id);
     if (typeof window !== 'undefined') {
-      window.addEventListener('pointerup', endConnectionDrag, { once: true });
+      window.addEventListener('pointerup', endConnectionDrag);
+      window.addEventListener('pointercancel', cancelConnectionDrag);
     }
     e.preventDefault();
   };
@@ -67,9 +81,7 @@ export function wireConnectionDrag(
   return () => {
     container.removeEventListener('pointerdown', onConnectionPointerDown);
     container.removeEventListener('pointermove', onConnectionPointerMove);
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('pointerup', endConnectionDrag);
-    }
+    detachWindowListeners();
     connectionDragActiveRef.current = false;
     connectionController.cancel();
     overlayRenderer.clear();

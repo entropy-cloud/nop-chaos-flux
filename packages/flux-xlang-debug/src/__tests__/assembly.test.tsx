@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { WebSocketConnection, WebSocketOpener } from '@nop-chaos/flux-core';
 import { EditorState } from '@codemirror/state';
@@ -15,6 +15,7 @@ import { sourcePathFacet } from '../extension/source-path.js';
 const captures = vi.hoisted(() => ({
   registerCalls: 0,
   languageExtensionArgs: [] as string[],
+  baseExtensionOpts: [] as Array<{ language: string; editorTheme?: 'light' | 'dark' }>,
   linterCalls: [] as Array<{ compile: unknown; sourcePath?: string; debounceMs?: number }>,
   injected: null as unknown[] | null,
 }));
@@ -42,8 +43,9 @@ vi.mock('@nop-chaos/flux-code-editor', async () => {
       captures.languageExtensionArgs.push(language);
       return EditorView.lineWrapping; // 真实 Extension——EditorState 可消费
     },
-    createBaseExtensions: (opts: { language: string }) => {
+    createBaseExtensions: (opts: { language: string; editorTheme?: 'light' | 'dark' }) => {
       captures.languageExtensionArgs.push(opts.language);
+      captures.baseExtensionOpts.push(opts);
       return [EditorView.lineWrapping];
     },
     useCodeMirror: (options: { extensions?: unknown[]; initialValue?: string }) => {
@@ -131,5 +133,69 @@ describe('XlangDebugEditor assembly', () => {
   it('renders editor main + debug panel structure', () => {
     renderEditor();
     expect(document.querySelector('[data-testid="xlang-debug-editor"]')).toBeTruthy();
+  });
+
+  it('transitions status bar out of connecting to disconnected and surfaces error on WS failure (P1-MA3.3-010)', async () => {
+    let conn: WebSocketConnection | null = null;
+    const openSocket: WebSocketOpener = () => {
+      conn = fakeConnection();
+      return conn;
+    };
+    const { getByTestId } = render(
+      <XlangDebugEditor
+        sourcePath="demo.xpl"
+        serverUrl="/ws/xlang-debugger"
+        openSocket={openSocket}
+        compile={async () => []}
+        getToken={() => 't'}
+        initialSource="return 1;"
+      />,
+    );
+
+    const statusBar = getByTestId('xlang-debug-connection-state');
+    expect(statusBar.getAttribute('data-connection-state')).toBe('connecting');
+
+    act(() => {
+      conn?.onclose?.({ type: 'close', code: 1006, reason: '' });
+    });
+
+    await waitFor(() => {
+      expect(statusBar.getAttribute('data-connection-state')).toBe('disconnected');
+      expect(getByTestId('xlang-debug-connect-error').textContent).toContain('1006');
+    });
+  });
+
+  it('syncs editorTheme with document.documentElement[data-mode] (P1-MA3.3-005)', async () => {
+    const prevMode = document.documentElement.dataset.mode;
+    try {
+      document.documentElement.dataset.mode = 'dark';
+      captures.baseExtensionOpts.length = 0;
+      const { getByTestId } = render(
+        <XlangDebugEditor
+          sourcePath="demo.xpl"
+          serverUrl="/ws/xlang-debugger"
+          openSocket={() => fakeConnection()}
+          compile={async () => []}
+          getToken={() => 't'}
+          initialSource="return 1;"
+        />,
+      );
+      expect(getByTestId('xlang-debug-editor').getAttribute('data-theme')).toBe('dark');
+      expect(captures.baseExtensionOpts.at(-1)?.editorTheme).toBe('dark');
+
+      act(() => {
+        document.documentElement.dataset.mode = 'light';
+      });
+      await waitFor(() => {
+        expect(getByTestId('xlang-debug-editor').getAttribute('data-theme')).toBe('light');
+        expect(captures.baseExtensionOpts.at(-1)?.editorTheme).toBe('light');
+      });
+    } finally {
+      if (prevMode === undefined) {
+        delete document.documentElement.dataset.mode;
+      } else {
+        document.documentElement.dataset.mode = prevMode;
+      }
+    }
   });
 });

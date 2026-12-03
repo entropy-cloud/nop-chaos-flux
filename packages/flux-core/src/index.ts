@@ -81,6 +81,7 @@ export {
   getSnapshotRegistry,
   recordSnapshotRegistry,
   releaseSnapshotRegistry,
+  releaseSnapshotsOfOwner,
   snapshotRegistrySize,
 } from './snapshot-index.js';
 export {

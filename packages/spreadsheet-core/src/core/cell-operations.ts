@@ -18,6 +18,8 @@ export function applySetCellValue(
   const { doc: updated, sheet } = ensureSheetCells(doc, cell.sheetId);
   const key = cellAddress(cell.row, cell.col);
   const existing = sheet.cells?.[key];
+  // arm5 P0-MA1.5-001: overwriting a formula cell with a plain value must
+  // clear stale `formula`, otherwise `recalcDocument` immediately reverts it.
   const newCell: CellDocument = {
     ...(existing ?? { address: key, row: cell.row, col: cell.col }),
     value,
@@ -25,6 +27,7 @@ export function applySetCellValue(
     row: cell.row,
     col: cell.col,
   };
+  delete newCell.formula;
   const cells = { ...sheet.cells, [key]: newCell };
   return replaceSheet(updated, cell.sheetId, { ...sheet, cells });
 }
@@ -39,9 +42,17 @@ export function applySetCellFormula(
   const existing = sheet.cells?.[key];
   let newCell: CellDocument;
   if (formula === undefined) {
-    const rest = { ...existing };
+    if (!existing) {
+      return doc;
+    }
+    const rest: CellDocument = {
+      ...existing,
+      address: key,
+      row: cell.row,
+      col: cell.col,
+    };
     delete rest.formula;
-    newCell = rest as CellDocument;
+    newCell = rest;
   } else {
     newCell = {
       ...(existing ?? { address: key, row: cell.row, col: cell.col }),

@@ -6,7 +6,7 @@ import type {
 } from '@nop-chaos/flow-designer-core';
 import { canonicalizeTreeDocument } from '@nop-chaos/flow-designer-core';
 
-export type TreeChangeReason = 'command' | 'undo' | 'redo' | 'restore' | 'coalesced';
+export type TreeChangeReason = 'command' | 'undo' | 'redo' | 'restore' | 'rollback' | 'coalesced';
 
 export interface TreeWritebackItem {
   dispatchId: number;

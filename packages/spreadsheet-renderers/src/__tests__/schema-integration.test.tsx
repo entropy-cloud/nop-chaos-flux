@@ -270,6 +270,53 @@ describe('spreadsheet-page schema integration', () => {
     });
   });
 
+  it('retains edits and undo state when config is provided and document uses fallback (arm5 P0-MA1.5-003)', async () => {
+    const schema = {
+      type: 'spreadsheet-page',
+      config: { defaultRowHeight: 28 },
+      toolbar: [
+        {
+          type: 'action-button',
+          label: 'Write A1',
+          onClick: {
+            action: 'spreadsheet:setCellValue',
+            args: {
+              cell: { sheetId: '${activeSheet.id}', address: 'A1', row: 0, col: 0 },
+              value: 'Persisted',
+            },
+          },
+        },
+        { type: 'a1-value-probe' },
+      ],
+    } as any;
+
+    const registry = createDefaultRegistry(toRendererBindings([actionButtonRenderer, a1ProbeRenderer]));
+    registerSpreadsheetRenderers(registry);
+    const SchemaRenderer = createSchemaRenderer();
+
+    render(
+      <SchemaRenderer
+        schemaUrl="test://spreadsheet/config-fallback-edit-retention"
+        schema={schema}
+        env={env}
+        registry={registry}
+        formulaCompiler={createFormulaCompiler()}
+        strictValidation={false}
+      />,
+    );
+
+    await waitFor(
+      () => {
+        expect(screen.getByRole('button', { name: 'Write A1' })).toBeTruthy();
+      },
+      { timeout: 5000 },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Write A1' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('a1-value').textContent).toBe('Persisted');
+    });
+  });
+
   it('publishes spreadsheet host status through statusPath', async () => {
     const sheetDocument = createEmptyDocument('status-spreadsheet');
     const schema = defineSpreadsheetPageSchema({

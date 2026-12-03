@@ -478,3 +478,142 @@ describe('registerReaction dispose with a queued run', () => {
     }
   });
 });
+
+describe('registerReaction concurrency fixes (P1-MA2.1-015)', () => {
+  it('force() during an in-flight run does not bypass the running lock and never double-fires once:true reactions', async () => {
+    const runtime = createRuntime();
+    const page = runtime.createPageRuntime({ count: 0 });
+    let resolveDispatch: (() => void) | undefined;
+    const dispatch = vi.fn(
+      () =>
+        new Promise<{ ok: boolean }>((resolve) => {
+          resolveDispatch = () => resolve({ ok: true });
+        }),
+    );
+
+    const registration = registerOwnedReaction({
+      id: 'force-once-lock',
+      runtime,
+      scope: page.scope,
+      compiledReaction: compileReaction(
+        'force-once-lock',
+        {
+          type: 'reaction',
+          watch: '${count}',
+          once: true,
+          actions: { action: 'custom:noop' },
+        },
+        expressionCompiler,
+      ),
+      helpers: { dispatch } as never,
+    });
+    const forceable = registration as unknown as { force: (paths?: string[]) => void };
+
+    page.scope.update('count', 1);
+    await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
+
+    // Force while the first run is still in flight.
+    forceable.force(['count']);
+    resolveDispatch?.();
+
+    await vi.waitFor(() => expect(dispatch.mock.calls.length).toBeGreaterThanOrEqual(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    // once:true must hold: the queued force rerun must not produce a second dispatch.
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('consumes the queued governance run handle on same-tick double writes (no orphan pendingRun)', async () => {
+    const { createAsyncGovernanceStore } = await import('../async-data/async-governance.js');
+    const asyncGovernance = createAsyncGovernanceStore();
+    const runtime = createRuntime();
+    const page = runtime.createPageRuntime({ count: 0 });
+    let resolveDispatch: (() => void) | undefined;
+    const dispatch = vi.fn(
+      () =>
+        new Promise<{ ok: boolean }>((resolve) => {
+          resolveDispatch = () => resolve({ ok: true });
+        }),
+    );
+
+    const registration = registerOwnedReaction({
+      id: 'pending-run-consume',
+      runtime,
+      scope: page.scope,
+      asyncGovernance,
+      compiledReaction: compileReaction(
+        'pending-run-consume',
+        { type: 'reaction', watch: '${count}', actions: { action: 'custom:noop' } },
+        expressionCompiler,
+      ),
+      helpers: { dispatch } as never,
+    });
+
+    // Same-tick double write: second write registers a queued pendingRun.
+    page.scope.update('count', 1);
+    page.scope.update('count', 2);
+
+    await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
+    resolveDispatch?.();
+
+    await vi.waitFor(() => {
+      const owner = asyncGovernance.getSnapshot().owners[0];
+      expect(owner?.currentRun).toBeUndefined();
+    });
+
+    // Dispose after everything settled: previously this settled the orphaned
+    // pendingRun, producing a spurious stale-dropped/cancelled audit entry.
+    registration.dispose();
+
+    const owner = asyncGovernance.getSnapshot().owners[0];
+    const suspicious = owner.recentRuns.filter(
+      (run: { outcome: string }) => run.outcome === 'stale-dropped' || run.outcome === 'cancelled',
+    );
+    expect(suspicious).toEqual([]);
+  });
+
+  it('respects the debounce window for changes arriving while a run is in flight', async () => {
+    const runtime = createRuntime();
+    const page = runtime.createPageRuntime({ count: 0 });
+    let resolveDispatch: (() => void) | undefined;
+    const dispatch = vi.fn(
+      () =>
+        new Promise<{ ok: boolean }>((resolve) => {
+          resolveDispatch = () => resolve({ ok: true });
+        }),
+    );
+
+    const registration = registerOwnedReaction({
+      id: 'debounce-while-running',
+      runtime,
+      scope: page.scope,
+      compiledReaction: compileReaction(
+        'debounce-while-running',
+        {
+          type: 'reaction',
+          watch: '${count}',
+          debounce: 50,
+          actions: { action: 'custom:noop' },
+        },
+        expressionCompiler,
+      ),
+      helpers: { dispatch } as never,
+    });
+
+    page.scope.update('count', 1);
+    await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
+
+    // Change arrives while run 1 is in flight.
+    page.scope.update('count', 2);
+    resolveDispatch?.();
+
+    // Immediately after run 1 settles, the queued rerun must still be waiting
+    // inside the 50ms debounce window (the old implementation fired instantly).
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    expect(dispatch).toHaveBeenCalledTimes(1);
+
+    await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(2), { timeout: 1000 });
+
+    registration.dispose();
+  });
+});

@@ -72,17 +72,29 @@ export function AiToolCallView(props: {
 
   // Focus trap for the pending-approval footer (a11y §7 P3).
   const approvalFooterRef = useRef<HTMLDivElement | null>(null);
+  const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
   const wasPendingRef = useRef(false);
+  const trapDismissedRef = useRef(false);
 
   useEffect(() => {
     const pending = approval === 'pending';
     if (pending && !wasPendingRef.current) {
-      // Entering pending: record prior focus and move focus to the approve action.
+      // Entering pending: record prior focus (ignoring non-focusable body/root)
+      // and move focus to the approve action.
       wasPendingRef.current = true;
+      trapDismissedRef.current = false;
       const active = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
-      if (active && approvalFooterRef.current && !approvalFooterRef.current.contains(active)) {
+      if (
+        active &&
+        active !== document.body &&
+        active !== document.documentElement &&
+        approvalFooterRef.current &&
+        !approvalFooterRef.current.contains(active)
+      ) {
         prevFocusRef.current = active;
+      } else {
+        prevFocusRef.current = null;
       }
       const approveBtn = approvalFooterRef.current?.querySelector(
         '[data-slot="ai-tool-call-approve"]',
@@ -92,7 +104,10 @@ export function AiToolCallView(props: {
       // AI-11: leaving the pending state (resolved) — restore focus to the
       // element that held it before the trap engaged, and clear the ref.
       wasPendingRef.current = false;
-      prevFocusRef.current?.focus();
+      trapDismissedRef.current = false;
+      if (prevFocusRef.current?.isConnected) {
+        prevFocusRef.current.focus();
+      }
       prevFocusRef.current = null;
     }
   }, [approval]);
@@ -103,9 +118,12 @@ export function AiToolCallView(props: {
   useEffect(() => {
     return () => {
       if (wasPendingRef.current) {
-        prevFocusRef.current?.focus();
+        if (prevFocusRef.current?.isConnected) {
+          prevFocusRef.current.focus();
+        }
         prevFocusRef.current = null;
         wasPendingRef.current = false;
+        trapDismissedRef.current = false;
       }
     };
   }, []);
@@ -120,10 +138,18 @@ export function AiToolCallView(props: {
     if (approval !== 'pending') return;
     if (event.key === 'Escape') {
       event.preventDefault();
-      prevFocusRef.current?.focus();
+      trapDismissedRef.current = true;
+      if (prevFocusRef.current && prevFocusRef.current !== document.body && prevFocusRef.current.isConnected) {
+        prevFocusRef.current.focus();
+      } else if (toggleBtnRef.current && !toggleBtnRef.current.disabled) {
+        toggleBtnRef.current.focus();
+      } else {
+        event.currentTarget.blur();
+      }
       return;
     }
     if (event.key === 'Tab') {
+      if (trapDismissedRef.current) return;
       const footer = approvalFooterRef.current;
       if (!footer) return;
       const actions = Array.from(
@@ -145,7 +171,7 @@ export function AiToolCallView(props: {
 
   return (
     <div
-      className={cn('nop-ai-tool-call', statusColorClass(status), props.className)}
+      className={cn('nop-ai-tool-call rounded-md border bg-card p-3', statusColorClass(status), props.className)}
       data-slot="ai-tool-call"
       data-tool-status={status}
       data-open={open ? '' : undefined}
@@ -158,6 +184,7 @@ export function AiToolCallView(props: {
     >
       <div className="flex items-center gap-2">
         <Button
+          ref={toggleBtnRef}
           type="button"
           variant="ghost"
           size="sm"
@@ -446,13 +473,14 @@ export function highlightJson(raw: string): string {
       if (tok.kind === 'bool') return `<span class="tok-bool">${escaped}</span>`;
       if (tok.kind === 'key') return `<span class="tok-key">${escaped}</span>`;
       if (tok.kind === 'str') return `<span class="tok-str">${escaped}</span>`;
+      if (tok.kind === 'num') return `<span class="tok-num">${escaped}</span>`;
       return escaped;
     })
     .join('');
 }
 
 interface JsonToken {
-  kind: 'bool' | 'key' | 'str' | 'other';
+  kind: 'bool' | 'key' | 'str' | 'num' | 'other';
   text: string;
 }
 
@@ -508,7 +536,7 @@ function tokenizeJson(text: string): JsonToken[] {
     if (ch === '-' || /[0-9]/.test(ch)) {
       const numMatch = text.slice(i).match(/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/);
       if (numMatch) {
-        push('other', i, i + numMatch[0].length);
+        push('num', i, i + numMatch[0].length);
         i += numMatch[0].length;
         continue;
       }

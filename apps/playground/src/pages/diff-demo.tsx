@@ -170,13 +170,13 @@ export function DiffDemoPage({ onBack }: DiffDemoPageProps) {
 
   return (
     <div className="h-screen flex flex-col">
-      <div className="flex items-center gap-3 px-4 py-2 border-b bg-white shrink-0">
-        <Button variant="ghost" size="sm" onClick={onBack}>
+      <div className="flex items-center gap-3 px-4 py-2 border-b border-border bg-background shrink-0">
+        <Button variant="ghost" size="sm" onClick={onBack} aria-label="Back to Home" title="Back to Home">
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <h1 className="text-lg font-semibold">Diff View Demo</h1>
       </div>
-      <div className="flex items-center gap-4 px-4 py-2 border-b bg-gray-50 shrink-0">
+      <div className="flex items-center gap-4 px-4 py-2 border-b border-border bg-muted/40 shrink-0">
         <Label className="flex items-center gap-2 text-sm">
           Mode:
           <NativeSelect

@@ -491,7 +491,7 @@ export const TREE_INTERNAL_ID_PREFIX = '__fd_internal__/';
 export const TREE_EMPTY_SLOT_NODE_TYPE = '__fd-tree-empty-slot';
 export const TREE_VIRTUAL_DATA_KEY = '__fdVirtual';
 
-export type TreeChangeReason = 'command' | 'undo' | 'redo' | 'restore';
+export type TreeChangeReason = 'command' | 'undo' | 'redo' | 'restore' | 'rollback';
 
 export interface TreeDomainAdapter {
   kind: string;

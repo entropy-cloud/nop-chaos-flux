@@ -168,7 +168,7 @@ export function DashboardDemoPage({ onBack }: DashboardDemoPageProps) {
               type: 'card',
               title: 'Saved Layout (dashboard-editor:save → host persist)',
               body: [
-                { type: 'json-view', data: '${dashboardLayout}' },
+                { type: 'json-view', value: '${dashboardLayout}' },
               ],
             },
           ],

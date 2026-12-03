@@ -8,22 +8,18 @@ export interface DesignerStoreAdapter {
 }
 
 export function createDesignerStoreAdapter(core: DesignerCore): DesignerStoreAdapter {
-  let cached: DesignerSnapshot = core.getSnapshot();
-
   function getState(): DesignerSnapshot {
-    return cached;
+    return core.getSnapshot();
   }
 
   function getSnapshot(): DesignerSnapshot {
-    return cached;
+    return core.getSnapshot();
   }
 
   function subscribe(listener: () => void): () => void {
-    const dispose = core.subscribe(() => {
-      cached = core.getSnapshot();
+    return core.subscribe(() => {
       listener();
     });
-    return dispose;
   }
 
   return { getState, subscribe, getSnapshot };

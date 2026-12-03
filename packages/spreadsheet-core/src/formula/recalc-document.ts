@@ -3,6 +3,8 @@ import { cellAddress } from '../types.js';
 import {
   evaluateFormulaBody,
   isFormulaError,
+  MAX_FORMULA_RANGE_CELLS,
+  parseCellRefText,
   type FormulaValue,
 } from './formula-engine.js';
 
@@ -48,6 +50,17 @@ export function recalcDocument(doc: SpreadsheetDocument): SpreadsheetDocument {
     const memo = new Map<string, FormulaValue>();
     const visiting = new Set<string>();
     const nextCells: Record<string, CellDocument> = { ...cells };
+    const populatedCells: Array<{ address: string; row: number; col: number }> = [];
+    for (const [address, cell] of Object.entries(cells)) {
+      if (typeof cell.row === 'number' && typeof cell.col === 'number') {
+        populatedCells.push({ address, row: cell.row, col: cell.col });
+      } else {
+        const parsed = parseCellRefText(address);
+        if (parsed) {
+          populatedCells.push({ address, row: parsed.row, col: parsed.col });
+        }
+      }
+    }
 
     const resolveAddress = (address: string): FormulaValue => {
       const key = `${sheet.id}!${address}`;
@@ -65,10 +78,27 @@ export function recalcDocument(doc: SpreadsheetDocument): SpreadsheetDocument {
         result = evaluateFormulaBody(formulaText, {
           resolveCell: (col, row) => resolveAddress(cellAddress(row, col)),
           resolveRange: (from, to) => {
+            const cellCount = (to.row - from.row + 1) * (to.col - from.col + 1);
+            if (cellCount > MAX_FORMULA_RANGE_CELLS) {
+              return ['#REF!'];
+            }
             const collected: FormulaValue[] = [];
-            for (let row = from.row; row <= to.row; row += 1) {
-              for (let col = from.col; col <= to.col; col += 1) {
-                collected.push(resolveAddress(cellAddress(row, col)));
+            if (cellCount <= populatedCells.length) {
+              for (let row = from.row; row <= to.row; row += 1) {
+                for (let col = from.col; col <= to.col; col += 1) {
+                  collected.push(resolveAddress(cellAddress(row, col)));
+                }
+              }
+            } else {
+              for (const entry of populatedCells) {
+                if (
+                  entry.row >= from.row &&
+                  entry.row <= to.row &&
+                  entry.col >= from.col &&
+                  entry.col <= to.col
+                ) {
+                  collected.push(resolveAddress(entry.address));
+                }
               }
             }
             return collected;

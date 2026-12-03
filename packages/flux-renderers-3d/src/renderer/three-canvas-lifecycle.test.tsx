@@ -199,4 +199,79 @@ describe('three-canvas events.onReady dispatch (P1-MA4.3-005)', () => {
     expect(postErrorTypes).not.toContain('scene:ready');
     expect(container.querySelector('[data-three-scene-state="error"]')).not.toBeNull();
   });
+
+  it('resets sceneErroredRef on Retry so events.onReady fires after recovery (P1-MA1.2-006)', () => {
+    const onReadyAction = { action: 'setValue', args: { path: 'readyFlag', value: 1 } };
+    const props = buildProps({ events: { onReady: onReadyAction } });
+    const environment = createThreeTestEnvironment();
+    const { container } = render(
+      <ThreeTestProviders environment={environment}>
+        <ThreeCanvasRenderer {...props} />
+      </ThreeTestProviders>,
+    );
+    const dispatch = props.helpers.dispatch as ReturnType<typeof vi.fn>;
+    const firstInstance = sceneManagerMock.instances[0];
+    act(() => {
+      firstInstance.simulateError('model-load-failed');
+    });
+    expect(container.querySelector('[data-three-scene-state="error"]')).not.toBeNull();
+    const readyCountBeforeRetry = dispatch.mock.calls.filter(
+      ([, c]) => (c as { event?: { type?: string } }).event?.type === 'scene:ready',
+    ).length;
+
+    const retryBtn = container.querySelector('[data-slot="three-canvas-retry"]') as HTMLButtonElement | null;
+    expect(retryBtn).not.toBeNull();
+    act(() => {
+      retryBtn!.click();
+    });
+
+    expect(sceneManagerMock.instances.length).toBe(2);
+    expect(container.querySelector('[data-three-scene-state="ready"]')).not.toBeNull();
+    const readyCountAfterRetry = dispatch.mock.calls.filter(
+      ([, c]) => (c as { event?: { type?: string } }).event?.type === 'scene:ready',
+    ).length;
+    expect(readyCountAfterRetry).toBe(readyCountBeforeRetry + 1);
+  });
+
+  it('resets sceneErroredRef when scene prop changes so events.onReady fires for the new scene (P1-MA1.2-006)', () => {
+    const onReadyAction = { action: 'setValue', args: { path: 'readyFlag', value: 1 } };
+    const props = buildProps({ events: { onReady: onReadyAction } });
+    const environment = createThreeTestEnvironment();
+    const { container, rerender } = render(
+      <ThreeTestProviders environment={environment}>
+        <ThreeCanvasRenderer {...props} />
+      </ThreeTestProviders>,
+    );
+    const dispatch = props.helpers.dispatch as ReturnType<typeof vi.fn>;
+    act(() => {
+      sceneManagerMock.instances[0].simulateError('model-load-failed');
+    });
+    expect(container.querySelector('[data-three-scene-state="error"]')).not.toBeNull();
+    const readyCountBeforeSwap = dispatch.mock.calls.filter(
+      ([, c]) => (c as { event?: { type?: string } }).event?.type === 'scene:ready',
+    ).length;
+
+    const nextProps = buildProps({
+      events: { onReady: onReadyAction },
+      scene: {
+        camera: { position: [0, 0, 8] },
+        lights: [{ type: 'ambient', intensity: 0.8 }],
+        models: [{ id: 'pump', url: 'pump.glb' }],
+      },
+    });
+    nextProps.helpers = props.helpers;
+
+    rerender(
+      <ThreeTestProviders environment={environment}>
+        <ThreeCanvasRenderer {...nextProps} />
+      </ThreeTestProviders>,
+    );
+
+    expect(sceneManagerMock.instances.length).toBe(2);
+    expect(container.querySelector('[data-three-scene-state="ready"]')).not.toBeNull();
+    const readyCountAfterSwap = dispatch.mock.calls.filter(
+      ([, c]) => (c as { event?: { type?: string } }).event?.type === 'scene:ready',
+    ).length;
+    expect(readyCountAfterSwap).toBe(readyCountBeforeSwap + 1);
+  });
 });

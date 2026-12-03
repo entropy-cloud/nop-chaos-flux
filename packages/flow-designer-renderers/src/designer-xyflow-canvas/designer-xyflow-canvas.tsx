@@ -269,13 +269,19 @@ export function DesignerXyflowCanvas(props: DesignerXyflowCanvasProps) {
   // 回声，会造成 core/RF 互相覆盖的乒乓（designer-summary Maximum update depth 根因）。
   const rfSelectionBridge = useRfSelectionBridge({ onSelectionReport: props.onSelectionReport });
 
-  const { localNodes, renderedEdges, onNodesChangeInternal, onEdgesChangeInternal, lastCommittedPositionsRef } =
-    useXyflowSync({
-      snapshotNodes,
-      snapshotEdges,
-      hoveredEdgeId,
-      onSelectionPushed: rfSelectionBridge.trackPushedSelection,
-    });
+  const {
+    localNodes,
+    renderedEdges,
+    onNodesChangeInternal,
+    onEdgesChangeInternal,
+    lastCommittedPositionsRef,
+    committedPositionsRef,
+  } = useXyflowSync({
+    snapshotNodes,
+    snapshotEdges,
+    hoveredEdgeId,
+    onSelectionPushed: rfSelectionBridge.trackPushedSelection,
+  });
   // plan 640 UR-13: bounded edge routing — backward (loopback) edges route via
   // explicit waypoints around the node field; shared-handle edges bundle with
   // a center offset. Forward edges stay on the default bezier (no spec).
@@ -330,6 +336,7 @@ export function DesignerXyflowCanvas(props: DesignerXyflowCanvasProps) {
     onNodesChangeInternal,
     onEdgesChangeInternal,
     lastCommittedPositionsRef,
+    committedPositionsRef,
     onDeleteNode: props.onDeleteNode,
     onMoveNode: props.onMoveNode,
     onDeleteEdge: props.onDeleteEdge,

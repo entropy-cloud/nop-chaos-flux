@@ -30,6 +30,8 @@ function deepEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
+const FORBIDDEN_POINTER_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function parsePointer(pointer: string): (string | number)[] {
   if (pointer === '') return [];
   if (!pointer.startsWith('/')) {
@@ -40,6 +42,9 @@ function parsePointer(pointer: string): (string | number)[] {
     .split('/')
     .map((token) => {
       const unescaped = token.replace(/~1/g, '/').replace(/~0/g, '~');
+      if (FORBIDDEN_POINTER_SEGMENTS.has(unescaped)) {
+        throw new Error(`forbidden JSON pointer segment "${unescaped}" in ${pointer}`);
+      }
       return /^\d+$/.test(unescaped) ? Number(unescaped) : unescaped;
     });
 }
@@ -57,7 +62,13 @@ function resolveParent(root: unknown, pointer: string): ContainerLookup {
   const last = tokens.pop() as string | number;
   let current: unknown = root;
   for (const token of tokens) {
-    current = Array.isArray(current) ? current[token as number] : (current as Record<string, unknown>)[token as string];
+    if (Array.isArray(current)) {
+      current = current[token as number];
+    } else if (current !== null && typeof current === 'object' && Object.hasOwn(current, String(token))) {
+      current = (current as Record<string, unknown>)[String(token)];
+    } else {
+      current = undefined;
+    }
     if (current === null || typeof current !== 'object') {
       throw new Error(`path not found while resolving parent of ${pointer}`);
     }

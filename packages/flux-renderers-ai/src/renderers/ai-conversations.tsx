@@ -64,7 +64,7 @@ export function AiConversationsRenderer(
 
   return (
     <aside
-      className={cn('nop-ai-conversations flex flex-col gap-2', props.meta.className)}
+      className={cn('nop-ai-conversations flex flex-col gap-2 overflow-x-hidden', props.meta.className)}
       data-slot="ai-conversations"
       data-cid={props.meta.cid || undefined}
       data-testid={props.meta.testid || undefined}
@@ -103,6 +103,7 @@ export function AiConversationsRenderer(
         {filteredConversations.map((conv) => {
           const isActive = conv.id === activeId;
           const isRenaming = renamingId === conv.id;
+          const displayTitle = conv.title?.trim() || t('flux.ai.emptyConversationTitle');
           return (
             <li
               key={conv.id}
@@ -115,7 +116,7 @@ export function AiConversationsRenderer(
               // not SR-observable.
               aria-current={isActive ? 'true' : undefined}
               className={cn(
-                'flex items-center gap-2 rounded-md border px-2 py-1.5 text-sm',
+                'flex min-w-0 items-center gap-2 overflow-hidden rounded-md border px-2 py-1.5 text-sm',
                 isActive ? 'border-primary bg-accent' : 'border-transparent hover:bg-accent/50',
               )}
             >
@@ -140,14 +141,15 @@ export function AiConversationsRenderer(
                 <Button
                   variant="ghost"
                   data-slot="ai-conversations-item-button"
-                  className="flex-1 justify-start text-left"
+                  title={displayTitle}
+                  className="min-w-0 flex-1 justify-start overflow-hidden text-left"
                   disabled={disabled}
                   onClick={() => {
                     const payload = { type: 'ai:conversation-click', id: conv.id, conversation: conv };
                     void props.events.onItemClick?.(payload, buildDispatchCtx(payload, props.node.scope as ScopeRef | undefined));
                   }}
                 >
-                  {conv.title?.trim() || t('flux.ai.emptyConversationTitle')}
+                  <span className="truncate">{displayTitle}</span>
                 </Button>
               )}
 
@@ -157,6 +159,7 @@ export function AiConversationsRenderer(
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className="shrink-0"
                     data-slot="ai-conversations-rename"
                     aria-label={t('flux.ai.renameConversation')}
                     disabled={disabled}
@@ -171,6 +174,7 @@ export function AiConversationsRenderer(
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className="shrink-0"
                     data-slot="ai-conversations-delete"
                     aria-label={t('flux.ai.deleteConversation')}
                     disabled={disabled}

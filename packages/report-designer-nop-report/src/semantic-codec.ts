@@ -40,6 +40,45 @@ function bagRest(bag: MetadataBag | undefined): Record<string, unknown> | undefi
   return Object.keys(rest).length > 0 ? rest : undefined;
 }
 
+function importBag(
+  model: Record<string, unknown> | undefined,
+  raw: Record<string, unknown> | undefined,
+): MetadataBag {
+  const bag: MetadataBag = {};
+  const nopReportRest = isRecord(raw?.nopReportRest) ? raw.nopReportRest : undefined;
+  if (isRecord(model) || nopReportRest) {
+    bag[NAMESPACE] = {
+      ...(nopReportRest ?? {}),
+      ...(isRecord(model) ? { model: { ...model } } : {}),
+    };
+  }
+  if (isRecord(raw?.namespaces)) {
+    for (const [key, value] of Object.entries(raw.namespaces)) {
+      if (key !== NAMESPACE) {
+        bag[key] = value;
+      }
+    }
+  }
+  return bag;
+}
+
+function exportBagExtras(bag: MetadataBag | undefined): {
+  nopReportRest?: Record<string, unknown>;
+  namespaces?: Record<string, unknown>;
+} {
+  const nopReportRest = bagRest(bag);
+  const otherNamespaces: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(bag ?? {})) {
+    if (key !== NAMESPACE) {
+      otherNamespaces[key] = value;
+    }
+  }
+  return {
+    ...(nopReportRest ? { nopReportRest } : {}),
+    ...(Object.keys(otherNamespaces).length > 0 ? { namespaces: otherNamespaces } : {}),
+  };
+}
+
 export function createSemanticCodec(): SemanticCodec {
   return {
     importSemantic(input) {
@@ -54,17 +93,9 @@ export function createSemanticCodec(): SemanticCodec {
         rangeMeta: {},
       };
 
-      const workbookBag: MetadataBag = {};
-      if (isRecord(source.model)) {
-        workbookBag[NAMESPACE] = { model: { ...source.model } };
-      }
-      const workbookRaw = source.raw;
-      if (isRecord(workbookRaw)) {
-        if (isRecord(workbookRaw.namespaces)) {
-          for (const [key, value] of Object.entries(workbookRaw.namespaces)) {
-            workbookBag[key] = value;
-          }
-        }
+      const workbookRaw = isRecord(source.raw) ? source.raw : undefined;
+      const workbookBag = importBag(source.model, workbookRaw);
+      if (workbookRaw) {
         for (const key of ['rowMeta', 'columnMeta', 'rangeMeta'] as const) {
           const value = workbookRaw[key];
           if (value !== undefined) {
@@ -77,31 +108,13 @@ export function createSemanticCodec(): SemanticCodec {
       }
 
       for (const [sheetId, sheet] of Object.entries(source.sheets ?? {})) {
-        const sheetBag: MetadataBag = {};
-        if (isRecord(sheet?.model)) {
-          sheetBag[NAMESPACE] = { model: { ...sheet!.model } };
-        }
-        const sheetRaw = sheet?.raw;
-        if (isRecord(sheetRaw) && isRecord(sheetRaw.namespaces)) {
-          for (const [key, value] of Object.entries(sheetRaw.namespaces)) {
-            sheetBag[key] = value;
-          }
-        }
+        const sheetBag = importBag(sheet?.model, isRecord(sheet?.raw) ? sheet.raw : undefined);
         if (Object.keys(sheetBag).length > 0) {
           semantic.sheetMeta![sheetId] = sheetBag;
         }
 
         for (const [address, cell] of Object.entries(sheet?.cells ?? {})) {
-          const cellBag: MetadataBag = {};
-          if (isRecord(cell?.model)) {
-            cellBag[NAMESPACE] = { model: { ...cell!.model } };
-          }
-          const cellRaw = cell?.raw;
-          if (isRecord(cellRaw) && isRecord(cellRaw.namespaces)) {
-            for (const [key, value] of Object.entries(cellRaw.namespaces)) {
-              cellBag[key] = value;
-            }
-          }
+          const cellBag = importBag(cell?.model, isRecord(cell?.raw) ? cell.raw : undefined);
           if (Object.keys(cellBag).length > 0) {
             (semantic.cellMeta ??= {})[sheetId] ??= {};
             semantic.cellMeta[sheetId][address] = cellBag;
@@ -122,19 +135,14 @@ export function createSemanticCodec(): SemanticCodec {
       if (model) {
         xpt.model = model;
       }
-      const workbookRest = bagRest(document.workbookMeta);
-      const otherNamespaces: Record<string, unknown> = { ...(workbookRest ?? {}) };
-      for (const [key, value] of Object.entries(document.workbookMeta ?? {})) {
-        if (key !== NAMESPACE) {
-          otherNamespaces[key] = value;
-        }
-      }
+      const workbookExtras = exportBagExtras(document.workbookMeta);
 
       const extra: Record<string, unknown> = {};
       if (document.rowMeta !== undefined) extra.rowMeta = document.rowMeta;
       if (document.columnMeta !== undefined) extra.columnMeta = document.columnMeta;
       if (document.rangeMeta !== undefined) extra.rangeMeta = document.rangeMeta;
-      if (Object.keys(otherNamespaces).length > 0) extra.namespaces = otherNamespaces;
+      if (workbookExtras.nopReportRest) extra.nopReportRest = workbookExtras.nopReportRest;
+      if (workbookExtras.namespaces) extra.namespaces = workbookExtras.namespaces;
       if (Object.keys(extra).length > 0) {
         xpt.raw = extra;
       }
@@ -152,15 +160,9 @@ export function createSemanticCodec(): SemanticCodec {
         if (sheetModel) {
           sheet.model = sheetModel;
         }
-        const sheetRest = bagRest(document.sheetMeta?.[sheetId]);
-        const sheetNamespaces: Record<string, unknown> = { ...(sheetRest ?? {}) };
-        for (const [key, value] of Object.entries(document.sheetMeta?.[sheetId] ?? {})) {
-          if (key !== NAMESPACE) {
-            sheetNamespaces[key] = value;
-          }
-        }
-        if (Object.keys(sheetNamespaces).length > 0) {
-          sheet.raw = { namespaces: sheetNamespaces };
+        const sheetExtras = exportBagExtras(document.sheetMeta?.[sheetId]);
+        if (Object.keys(sheetExtras).length > 0) {
+          sheet.raw = sheetExtras;
         }
 
         const sheetCellMeta = document.cellMeta?.[sheetId];
@@ -172,15 +174,9 @@ export function createSemanticCodec(): SemanticCodec {
             if (cellModel) {
               cell.model = cellModel;
             }
-            const cellRest = bagRest(bag);
-            const cellNamespaces: Record<string, unknown> = { ...(cellRest ?? {}) };
-            for (const [key, value] of Object.entries(bag ?? {})) {
-              if (key !== NAMESPACE) {
-                cellNamespaces[key] = value;
-              }
-            }
-            if (Object.keys(cellNamespaces).length > 0) {
-              cell.raw = { namespaces: cellNamespaces };
+            const cellExtras = exportBagExtras(bag);
+            if (Object.keys(cellExtras).length > 0) {
+              cell.raw = cellExtras;
             }
             sheet.cells[address] = cell;
           }

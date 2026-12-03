@@ -244,6 +244,55 @@ describe('attachEditorAdapter', () => {
     expect(captured).toEqual(['dup']);
     detach();
   });
+
+  it('pointercancel aborts an active transform transaction without firing onTransformEnd (P1-MA1.2-015)', () => {
+    const onTransformStart = vi.fn();
+    const onTransformEnd = vi.fn();
+    const onTransformCancel = vi.fn();
+    const detach = attachEditorAdapter(engine!, {
+      onTransformStart,
+      onTransformEnd,
+      onTransformCancel,
+    });
+    const editor = engine!.editor as { emit?: (e: string) => void; target?: unknown };
+    editor.target = engine!.getSymbol('a1')?.node;
+    editor.emit?.('editor.move');
+    expect(onTransformStart).toHaveBeenCalledTimes(1);
+
+    window.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+    expect(onTransformCancel).toHaveBeenCalledTimes(1);
+    expect(onTransformEnd).not.toHaveBeenCalled();
+
+    // Paired pointerup listener must have been removed so a later pointerup is a no-op
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    expect(onTransformEnd).not.toHaveBeenCalled();
+
+    detach();
+  });
+
+  it('detach during an active transform transaction invokes onTransformCancel and removes window listeners (P1-MA1.2-015)', () => {
+    const onTransformStart = vi.fn();
+    const onTransformEnd = vi.fn();
+    const onTransformCancel = vi.fn();
+    const detach = attachEditorAdapter(engine!, {
+      onTransformStart,
+      onTransformEnd,
+      onTransformCancel,
+    });
+    const editor = engine!.editor as { emit?: (e: string) => void; target?: unknown };
+    editor.target = engine!.getSymbol('a1')?.node;
+    editor.emit?.('editor.move');
+    expect(onTransformStart).toHaveBeenCalledTimes(1);
+
+    detach();
+    expect(onTransformCancel).toHaveBeenCalledTimes(1);
+    expect(onTransformEnd).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    window.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+    expect(onTransformEnd).not.toHaveBeenCalled();
+    expect(onTransformCancel).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('programmaticSelect / programmaticClearSelection', () => {

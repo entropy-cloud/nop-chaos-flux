@@ -319,6 +319,9 @@ export function registerReaction(input: {
       running = false;
       emitDebug();
 
+      // P1-MA2.1-015: the queued rerun must respect the debounce window —
+      // changes arriving while `running` previously bypassed `debounceSource`
+      // entirely (immediate recursive runReaction when no timer was armed).
       if (!abortController.signal.aborted && triggerQueued && !debounceTimer) {
         const queuedRun = pendingRun;
         pendingRun = undefined;
@@ -327,7 +330,14 @@ export function registerReaction(input: {
         pendingChangedPaths = new Set<string>();
         pendingForce = false;
         triggerQueued = false;
-        void runReaction(nextChangedPaths, nextForce, queuedRun, cascadeDepth + 1);
+        if (debounceSource && debounceSource > 0) {
+          debounceTimer = setTimeout(() => {
+            debounceTimer = undefined;
+            void runReaction(nextChangedPaths, nextForce, queuedRun, cascadeDepth + 1);
+          }, debounceSource);
+        } else {
+          void runReaction(nextChangedPaths, nextForce, queuedRun, cascadeDepth + 1);
+        }
       }
     }
   }
@@ -363,6 +373,12 @@ export function registerReaction(input: {
       triggerQueued = false;
       const nextChangedPaths = Array.from(pendingChangedPaths);
       const nextForce = pendingForce;
+      // P1-MA2.1-015: consume the governance run handle registered while
+      // queued — previously a same-tick double write registered `pendingRun`
+      // that `runReaction` never consumed, leaking an orphan run in
+      // asyncGovernance alongside the freshly created one.
+      const queuedRun = pendingRun;
+      pendingRun = undefined;
       pendingChangedPaths = new Set<string>();
       pendingForce = false;
 
@@ -373,12 +389,12 @@ export function registerReaction(input: {
 
         debounceTimer = setTimeout(() => {
           debounceTimer = undefined;
-          void runReaction(nextChangedPaths, nextForce);
+          void runReaction(nextChangedPaths, nextForce, queuedRun);
         }, debounceSource);
         return;
       }
 
-      void runReaction(nextChangedPaths, nextForce);
+      void runReaction(nextChangedPaths, nextForce, queuedRun);
     };
 
     void Promise.resolve().then(invoke);
@@ -453,7 +469,12 @@ export function registerReaction(input: {
       if (abortController.signal.aborted) {
         return;
       }
-      void runReaction(paths ?? [], true);
+      // P1-MA2.1-015: `force()` previously called `runReaction` directly,
+      // bypassing the `running` mutex — two runs could interleave on the same
+      // closure state and `once: true` reactions could dispatch multiple
+      // times. Route through `scheduleReaction` so force respects the running
+      // lock (queues a rerun) and the debounce window.
+      scheduleReaction(paths ?? [], true);
     },
   };
   return registration;

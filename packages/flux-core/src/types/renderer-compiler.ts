@@ -75,4 +75,6 @@ export interface SchemaCompiler {
     options: CompileNodeOptions,
   ): import('./node-identity.js').TemplateNode;
   validate?(schema: SchemaInput, options?: CompileSchemaOptions): SchemaDiagnostic[];
+  /** Reclaim every snapshot-index entry this compiler minted (runtime teardown). */
+  releaseSnapshots?(): void;
 }

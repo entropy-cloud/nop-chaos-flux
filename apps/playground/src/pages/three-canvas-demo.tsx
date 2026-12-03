@@ -125,18 +125,18 @@ export function ThreeCanvasDemoPage({ onBack }: ThreeCanvasDemoPageProps) {
   const [generationError, setGenerationError] = useState<string | null>(null);
 
   return (
-    <main className="h-screen grid place-items-center p-6">
-      <section className="max-w-[1100px] w-full h-full p-10 rounded-3xl bg-[var(--nop-hero-bg)] border border-[var(--nop-hero-border)] shadow-[var(--nop-hero-shadow)] flex flex-col min-h-0">
+    <main className="min-h-screen flex justify-center items-start p-4 sm:p-6 overflow-x-hidden">
+      <section className="max-w-[1100px] w-full min-w-0 p-6 sm:p-10 rounded-3xl bg-[var(--nop-hero-bg)] border border-[var(--nop-hero-border)] shadow-[var(--nop-hero-shadow)] flex flex-col">
         <Button
           variant="outline"
-          className="mb-[18px] px-3.5 py-2.5 rounded-full border border-[var(--nop-nav-border)] bg-[var(--nop-nav-surface)] text-[var(--nop-text-strong)] font-sans text-[13px] font-bold cursor-pointer transition-[transform,box-shadow,border-color] duration-160 hover:-translate-y-px hover:shadow-[var(--nop-nav-shadow-active)] hover:border-[var(--nop-nav-hover-border)]"
+          className="self-start mb-[18px] px-3.5 py-2.5 rounded-full border border-[var(--nop-nav-border)] bg-[var(--nop-nav-surface)] text-[var(--nop-text-strong)] font-sans text-[13px] font-bold cursor-pointer transition-[transform,box-shadow,border-color] duration-160 hover:-translate-y-px hover:shadow-[var(--nop-nav-shadow-active)] hover:border-[var(--nop-nav-hover-border)]"
           onClick={onBack}
         >
           Back to Home
         </Button>
         <p className="mb-3 uppercase tracking-[0.16em] text-xs text-[var(--nop-eyebrow)]">3D Rendering · three-canvas</p>
-        <h1 className="m-0 mb-2">three-canvas 数据驱动 3D 场景演示页</h1>
-        <p className="text-lg leading-relaxed text-[var(--nop-body-copy)]">
+        <h1 className="m-0 mb-2 text-2xl font-bold text-[var(--nop-text-strong)]">three-canvas 数据驱动 3D 场景演示页</h1>
+        <p className="text-base leading-relaxed text-[var(--nop-body-copy)]">
           声明式图元（box/sphere/cylinder/cone/torus/plane）+ 相机/四类灯光 + 表达式绑定
           （range 映射、condition 显隐，纯数据映射）+ onObjectClick/hover；时间线动画走 three 原生 GLTF clip。
           页面 10Hz 注入模拟数据驱动绑定热路径（cube 自旋 / orb 浮沉 / ring 报警显隐 / 立方体热度变色）。
@@ -176,13 +176,13 @@ export function ThreeCanvasDemoPage({ onBack }: ThreeCanvasDemoPageProps) {
         {generatedJson ? (
           <pre
             data-testid="three-demo-ai-json"
-            className="mt-3 max-h-40 overflow-auto rounded-lg bg-black/30 p-3 text-xs text-[var(--nop-body-copy)]"
+            className="mt-3 shrink-0 min-h-48 max-h-96 overflow-auto rounded-lg border border-border bg-muted p-3 text-xs text-foreground"
           >
             {generatedJson}
           </pre>
         ) : null}
 
-        <div className="mt-6">
+        <div className="mt-6 min-w-0 w-full overflow-hidden">
           <SchemaRenderer
             key={generatedSchema ? 'generated' : 'default'}
             schemaUrl={generatedSchema ? 'playground://pages/three-canvas-demo-generated' : 'playground://pages/three-canvas-demo'}
@@ -211,7 +211,7 @@ export function ThreeCanvasDemoPage({ onBack }: ThreeCanvasDemoPageProps) {
         </div>
 
         {/* plan 473 (V3-F4): error 态内建 UI 演示（坏 url → 文案 + Retry） */}
-        <div className="mt-4">
+        <div className="mt-4 min-w-0 w-full overflow-hidden">
           <SchemaRenderer
             schemaUrl="playground://pages/three-canvas-demo-error"
             schema={brokenUrlDemoSchema}

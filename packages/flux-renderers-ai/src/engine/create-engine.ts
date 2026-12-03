@@ -8,11 +8,13 @@ import {
 import { createNativeMessageAdapter } from './native-adapter.js';
 import { resolveAdapterCachesSnapshot } from './snapshot-cache-detection.js';
 import { createBranchSequencer } from './branching.js';
+import { createEngineStateOps } from './engine-state-ops.js';
 import { buildEngineContext } from './build-context.js';
 import {
   executeToolCalls,
   cleanDanglingAssistantAt,
   markToolLoopMaxReached,
+  resolveMessageIndexById,
 } from './tool-execution.js';
 import { regenerateTurn } from './regenerate.js';
 import { invokeIsolated, runWithExitResets } from '@nop-chaos/flux-core';
@@ -22,7 +24,6 @@ import type {
   AiToolSchema,
   ChatMessage,
   ChatMessageContentPart,
-  ChatMessageEditingState,
   ChatMessageMetadata,
   MessageEngine,
   MessageEngineContext,
@@ -83,6 +84,9 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
     connector: options.connector ?? null,
   });
 
+  const { setConnector, registerPlugin, getMessages, setMessages, setMessageEditing, clear } =
+    createEngineStateOps(adapter, plugins);
+
   const engine: MessageEngine = {
     getState,
     // Bind so `engine.subscribe` is safe to pass to `useSyncExternalStore`.
@@ -120,74 +124,6 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
 
   function getState(): MessageEngineState {
     return adapter.getState();
-  }
-
-  function setConnector(connector: AiConnector): void {
-    // Idempotent: skip when the same connector reference is re-assigned (avoids
-    // a spurious notify when the host effect re-runs on mount).
-    if (adapter.getConnector() === connector) {
-      return;
-    }
-    adapter.mutate('full', (draft) => {
-      draft.connector = connector;
-    });
-  }
-
-  function registerPlugin(plugin: MessageEnginePlugin): () => void {
-    plugins.push(plugin);
-    return () => {
-      const idx = plugins.indexOf(plugin);
-      if (idx >= 0) plugins.splice(idx, 1);
-    };
-  }
-
-  function getMessages(): ChatMessage[] {
-    // Return a per-message shallow-isolated copy (O-2): top-level fields are
-    // isolated from the engine's internal state, but nested objects
-    // (metadata / tool_calls / state) still share refs — and DURING
-    // streaming the engine DOES mutate them in place: `applyChunk` →
-    // `combineDeltaData` merges the in-flight assistant in place, and after
-    // the first per-chunk `commitAssistant` the draft is rebound to the live
-    // state element (open P2-6). Benign at per-chunk commit granularity, but
-    // snapshot readers must not hold a nested reference across turns. Only
-    // invoked at turn boundaries (onResponseComplete / saveMessages), so
-    // O(n) per turn is acceptable.
-    return adapter.getState().messages.map((m) => ({ ...m }));
-  }
-
-  function setMessages(messages: ChatMessage[]): void {
-    // Reject replacement while a turn is in-flight: callers should `abort()`
-    // first (mirrors `clear`'s guard). Avoids racing the streaming accumulator.
-    if (adapter.getState().isProcessing) {
-      return;
-    }
-    adapter.mutate('full', (draft) => {
-      draft.messages = messages.map((m) => ({ ...m }));
-      draft.requestState = 'idle';
-      draft.isProcessing = false;
-      draft.processingState = undefined;
-    });
-  }
-
-  function setMessageEditing(
-    messageId: string,
-    editing: ChatMessageEditingState | null,
-  ): void {
-    // Renderer-driven editing state (design.md §11.5). Shallow-copy the
-    // message + its state so the snapshot returned by `getMessages()` (which
-    // shares nested state refs) cannot be written through. No-op when the
-    // messageId is unknown (Failure Path `edit-unknown-message`).
-    adapter.mutate('messages', (draft) => {
-      const idx = draft.messages.findIndex((m) => m.id === messageId);
-      if (idx < 0) return;
-      const current = draft.messages[idx];
-      // Rebind the array ref — ai-chat keys its context on the array identity.
-      draft.messages = draft.messages.slice();
-      draft.messages[idx] = {
-        ...current,
-        state: { ...current.state, editing: editing ?? undefined },
-      };
-    });
   }
 
   async function sendMessage(content: string | ChatMessageContentPart[]): Promise<void> {
@@ -323,7 +259,7 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
             // assistant — drop it (empty content) or strip tool_calls (text
             // kept), so the dangling shape never reaches the next payload or
             // autoSave (strict backends 400 unpaired tool_calls).
-            cleanDanglingAssistantAt(adapter, outcome.assistantIndex);
+            cleanDanglingAssistantAt(adapter, outcome.assistantIndex, outcome.assistantMessage.id);
             callPluginError(abortController, noExecutorError);
             return;
           }
@@ -332,7 +268,7 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
           const shouldContinue = await executeToolCalls(
             outcome.assistantMessage.tool_calls,
             abortController,
-            { adapter, toolExecutor },
+            { adapter, toolExecutor, ownerMessageId: outcome.assistantMessage.id },
           );
           if (!shouldContinue) {
             // Abort signaled mid-execution (P1-1): calls completed BEFORE the
@@ -342,7 +278,7 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
             // now dangling (finishReason='tool_calls', no paired tool
             // response) — this is the abort-mid-executor fallback surface:
             // drop (empty content) or strip only the unpaired entries.
-            cleanDanglingAssistantAt(adapter, outcome.assistantIndex);
+            cleanDanglingAssistantAt(adapter, outcome.assistantIndex, outcome.assistantMessage.id);
             return;
           }
           // Continue the loop → next runOnce will include the tool messages.
@@ -385,29 +321,33 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
         if (!aborted) draft.lastError = error;
       });
     } finally {
-      adapter.mutate('full', (draft) => {
-        // P1#1: only clear the controller this turn created — never clobber a
-        // new turn's controller that replaced it during an abort→send race.
-        if (draft.abortController === abortController) {
-          draft.abortController = null;
+      try {
+        for (const plugin of plugins) {
+          // K-⑨-1 (ai-invariant-loop): isolate onTurnEnd rejections — an aborted
+          // turn's plugin teardown failure must NOT reject the host-facing
+          // promise (`void engine.sendMessage()` → unhandled rejection). The
+          // error is recorded via lastError only when the turn has no prior
+          // error to keep (a failed round keeps its original error; an aborted
+          // round records the teardown failure without changing its terminal
+          // state). Runs before clearing `draft.abortController` so controller
+          // identity ownership still holds during teardown.
+          await invokeIsolated(() => plugin.onTurnEnd?.(buildContext(abortController)), [], {
+            onError: (error) => {
+              adapter.mutate('requestState', (draft) => {
+                if (draft.abortController !== abortController) return;
+                if (draft.lastError) return;
+                draft.lastError = error;
+              });
+            },
+          });
         }
-      });
-      for (const plugin of plugins) {
-        // K-⑨-1 (ai-invariant-loop): isolate onTurnEnd rejections — an aborted
-        // turn's plugin teardown failure must NOT reject the host-facing
-        // promise (`void engine.sendMessage()` → unhandled rejection). The
-        // error is recorded via lastError only when the turn has no prior
-        // error to keep (a failed round keeps its original error; an aborted
-        // round records the teardown failure without changing its terminal
-        // state).
-        await invokeIsolated(() => plugin.onTurnEnd?.(buildContext(abortController)), [], {
-          onError: (error) => {
-            adapter.mutate('requestState', (draft) => {
-              if (draft.abortController !== abortController) return;
-              if (draft.lastError) return;
-              draft.lastError = error;
-            });
-          },
+      } finally {
+        adapter.mutate('full', (draft) => {
+          // P1#1: only clear the controller this turn created — never clobber a
+          // new turn's controller that replaced it during an abort→send race.
+          if (draft.abortController === abortController) {
+            draft.abortController = null;
+          }
         });
       }
     }
@@ -491,10 +431,14 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
     function commitAssistant(): void {
       if (assistantIndex < 0) return;
       adapter.mutate('messages', (draft) => {
-        if (assistantIndex < draft.messages.length) {
-          draft.messages[assistantIndex] = { ...assistant };
-          assistant = draft.messages[assistantIndex];
+        const idx = resolveMessageIndexById(draft.messages, assistant.id, assistantIndex);
+        if (idx < 0) {
+          assistantIndex = -1;
+          return;
         }
+        assistantIndex = idx;
+        draft.messages[idx] = { ...assistant };
+        assistant = draft.messages[idx];
       });
     }
 
@@ -508,10 +452,11 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
       if (assistantIndex < 0) return;
       if (isVacuousAssistantResidue(assistant)) {
         adapter.mutate('messages', (draft) => {
-          if (assistantIndex < draft.messages.length) {
-            draft.messages.splice(assistantIndex, 1);
-            assistantIndex = -1;
+          const idx = resolveMessageIndexById(draft.messages, assistant.id, assistantIndex);
+          if (idx >= 0) {
+            draft.messages.splice(idx, 1);
           }
+          assistantIndex = -1;
         });
         return;
       }
@@ -570,7 +515,7 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
         // P1-2 (⑩, surface 1 of 3): the round ended with
         // finishReason='tool_calls' but no tool response exists — drop the
         // empty assistant / strip tool_calls (text kept).
-        cleanDanglingAssistantAt(adapter, assistantIndex);
+        cleanDanglingAssistantAt(adapter, assistantIndex, assistant.id);
         adapter.mutate('requestState', (draft) => {
           // P1#1 controller-identity guard: the post-stream abort check must
           // not overwrite a new turn's state when this turn was aborted and a
@@ -652,21 +597,6 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
     adapter.mutate('requestState', (draft) => {
       draft.requestState = 'aborted';
       draft.isProcessing = false;
-    });
-  }
-
-  function clear(): void {
-    // Reject clear while a turn is in-flight: callers should `abort()` first.
-    // This matches the design (`ai:clear` is a hard reset; clearing mid-stream
-    // would race the streaming accumulator).
-    if (adapter.getState().isProcessing) {
-      return;
-    }
-    adapter.mutate('full', (draft) => {
-      draft.messages = [];
-      draft.requestState = 'idle';
-      draft.isProcessing = false;
-      draft.processingState = undefined;
     });
   }
 

@@ -158,18 +158,23 @@ function materializeResolvedSources(
   entries: readonly ResolvedSourceEntry[],
 ): ResolvedNodeProps['value'] {
   let nextValue = value;
-  let cleanedValue: Record<string, unknown> | undefined;
+  const syntheticKeysToDelete: string[] = [];
 
   for (const entry of entries) {
     if (entry.key in nextValue) {
       nextValue = setIn(nextValue, entry.targetPath, nextValue[entry.key]);
     }
     if (entry.key !== entry.targetPath && entry.key in nextValue) {
-      const nextCleanedValue = cleanedValue ?? { ...nextValue };
-      delete nextCleanedValue[entry.key];
-      cleanedValue = nextCleanedValue;
-      nextValue = nextCleanedValue;
+      syntheticKeysToDelete.push(entry.key);
     }
+  }
+
+  if (syntheticKeysToDelete.length > 0) {
+    const cleaned = { ...nextValue };
+    for (const key of syntheticKeysToDelete) {
+      delete cleaned[key];
+    }
+    return cleaned;
   }
 
   return nextValue;
@@ -282,6 +287,7 @@ export function createNodeSourcePropController(
   }
 
   function dispose() {
+    currentRunState = undefined;
     observer.dispose();
   }
 

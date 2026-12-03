@@ -14,8 +14,8 @@
  */
 
 import { cleanup, render } from '@testing-library/react';
-import { createElement } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { Component, createElement, type ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useSyncExternalStoreWithSelector } from './use-sync-external-store-with-selector.js';
 
 afterEach(cleanup);
@@ -75,5 +75,52 @@ describe('useSyncExternalStoreWithSelector (react-compiler build)', () => {
     view.rerender(createElement(IsEqualProbe, { token: 2 }));
     expect(view.getByTestId('isequal-probe').textContent).toBe('0');
     expect(selectorRunCount).toBe(2);
+  });
+
+  it('does not poison memoRef when initial selector throws while snapshot stays unchanged (P1-MA1.1-007)', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let attempts = 0;
+    const flakySelector = (snapshot: { tick: number }) => {
+      attempts += 1;
+      if (attempts === 1) {
+        throw new Error('initial selector boom');
+      }
+      return `ok:${snapshot.tick}`;
+    };
+
+    function FlakyProbe() {
+      const value = useSyncExternalStoreWithSelector(
+        noopSubscribe,
+        getConstantSnapshot,
+        getConstantSnapshot,
+        flakySelector,
+      );
+      return createElement('div', { 'data-testid': 'flaky-probe' }, String(value));
+    }
+
+    class RetryBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+      state = { hasError: false };
+      static getDerivedStateFromError() {
+        return { hasError: true };
+      }
+      render() {
+        return this.state.hasError
+          ? createElement('div', { 'data-testid': 'error-fallback' }, 'failed')
+          : this.props.children;
+      }
+    }
+
+    // Without the fix, React 19 retries rendering inside the boundary (or on re-render)
+    // and reads memo.selection === undefined because memo.hasMemo was set before throwing.
+    try {
+      const view = render(createElement(RetryBoundary, null, createElement(FlakyProbe)));
+      // Either React's built-in render retry recovered immediately to 'ok:0',
+      // or the error boundary caught the first throw; in neither case may
+      // FlakyProbe ever observe poisoned `undefined`.
+      expect(view.getByTestId('flaky-probe').textContent).toBe('ok:0');
+      expect(attempts).toBeGreaterThanOrEqual(2);
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 });

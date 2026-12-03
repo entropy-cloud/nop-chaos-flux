@@ -151,6 +151,13 @@ function buildActionSourceOrigin(
   };
 }
 
+function withActionSourcePath(
+  options: ExpressionCompileOptions | undefined,
+  sourcePath: string,
+): ExpressionCompileOptions {
+  return options ? { ...options, sourcePath } : { sourcePath };
+}
+
 function compileActionNode(
   action: ActionSchema,
   compiler: ExpressionCompiler,
@@ -169,7 +176,7 @@ function compileActionNode(
   const sourceOrigin = buildActionSourceOrigin(action.action, basePath, authorPointer, options);
   const node: CompiledActionNode = {
     action: action.action,
-    payload: compilePayload(action, compiler, options),
+    payload: compilePayload(action, compiler, withActionSourcePath(options, `${basePath}.args`)),
     targeting: compileTargeting(action),
     control: compileControl(action),
     source: action,
@@ -180,21 +187,21 @@ function compileActionNode(
   if (action.when !== undefined) {
     node.when = compiler.compileValue(
       action.when,
-      options,
+      withActionSourcePath(options, `${basePath}.when`),
     ) as unknown as CompiledRuntimeValue<boolean>;
   }
 
   if (action.preventDefault !== undefined) {
     node.preventDefault = compiler.compileValue(
       action.preventDefault,
-      options,
+      withActionSourcePath(options, `${basePath}.preventDefault`),
     ) as unknown as CompiledRuntimeValue<boolean>;
   }
 
   if (action.stopPropagation !== undefined) {
     node.stopPropagation = compiler.compileValue(
       action.stopPropagation,
-      options,
+      withActionSourcePath(options, `${basePath}.stopPropagation`),
     ) as unknown as CompiledRuntimeValue<boolean>;
   }
 

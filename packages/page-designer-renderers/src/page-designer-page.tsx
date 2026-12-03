@@ -134,6 +134,16 @@ export function PageDesigner(props: PageDesignerProps) {
     }
   }, [session]);
 
+  const handleUndo = useCallback(() => {
+    endInspectorTransaction();
+    session.core.undo();
+  }, [endInspectorTransaction, session.core]);
+
+  const handleRedo = useCallback(() => {
+    endInspectorTransaction();
+    session.core.redo();
+  }, [endInspectorTransaction, session.core]);
+
   const handleUpdateProps = useCallback(
     (mutation: Record<string, unknown>, stage: 'transient' | 'commit') => {
       if (stage === 'transient') {
@@ -180,7 +190,9 @@ export function PageDesigner(props: PageDesignerProps) {
 
   const insertIntoContext = useCallback(
     (type: string) => {
-      const root = rootSchemaNode;
+      endInspectorTransaction();
+      const working = session.core.getState().working;
+      const root = Array.isArray(working) ? working[0] : working;
       const rootSid = isSchema(root) ? getSessionId(root) ?? null : null;
       let targetParent = rootSid;
       let targetRegion: string | null = null;
@@ -190,7 +202,7 @@ export function PageDesigner(props: PageDesignerProps) {
           targetParent = selectedNodeId;
           targetRegion = regions[0];
         } else {
-          const location = locateNode(state.working, selectedNodeId, registry);
+          const location = locateNode(working, selectedNodeId, registry);
           if (location?.parent && location.containerKey) {
             targetParent = getSessionId(location.parent) ?? null;
             targetRegion = location.containerKey;
@@ -212,11 +224,12 @@ export function PageDesigner(props: PageDesignerProps) {
         session.core.setSelection([inserted]);
       }
     },
-    [insertNode, registry, selectedDefinition, selectedNode, selectedNodeId, rootSchemaNode, session, state.working],
+    [endInspectorTransaction, insertNode, registry, selectedDefinition, selectedNode, selectedNodeId, session],
   );
 
   const handleDrop = useCallback(
     (payload: DesignerDragPayload, hint: DesignerDropHint) => {
+      endInspectorTransaction();
       setDropHint(null);
       /* v8 ignore next -- 几何 hint 对合法 registry 恒非 invalid */
       if (hint.kind === 'invalid') {
@@ -229,43 +242,53 @@ export function PageDesigner(props: PageDesignerProps) {
         session.core.setSelection([inserted]);
       }
     },
-    [insertNode, session],
+    [endInspectorTransaction, insertNode, session],
   );
 
-  const handleDelete = useCallback(() => {
-    endInspectorTransaction();
-    /* v8 ignore next -- 删除按钮仅在有选中时渲染 */
-    if (!selectedNodeId) return;
-    const result = session.dispatch({ kind: 'removeNode', nodeId: selectedNodeId });
-    if (result.ok) {
-      session.core.setSelection([]);
-    } else {
-      toast.error(t('flux.pageDesigner.deleteRejected'));
-    }
-  }, [endInspectorTransaction, selectedNodeId, session]);
+  const handleDelete = useCallback(
+    (targetNodeId?: SessionNodeId | null) => {
+      endInspectorTransaction();
+      const nodeId = typeof targetNodeId === 'string' ? targetNodeId : selectedNodeId;
+      /* v8 ignore next -- 删除按钮仅在有选中时渲染 */
+      if (!nodeId) return;
+      const result = session.dispatch({ kind: 'removeNode', nodeId });
+      if (result.ok) {
+        session.core.setSelection([]);
+      } else {
+        toast.error(t('flux.pageDesigner.deleteRejected'));
+      }
+    },
+    [endInspectorTransaction, selectedNodeId, session],
+  );
 
-  const handleDuplicate = useCallback(() => {
-    /* v8 ignore next -- 复制按钮仅在有选中时渲染 */
-    if (!selectedNodeId || !selectedNode) return;
-    const location = locateNode(state.working, selectedNodeId, registry);
-    if (!location?.parent || !location.containerKey) return;
-    const parentSid = getSessionId(location.parent);
-    /* v8 ignore next -- 有 parent 即有 sid（载入注入不变式） */
-    if (!parentSid) return;
-    // 复制即新 sid（INV-D）：克隆子树经 insertNode 重新注入。
-    const result = session.dispatch({
-      kind: 'insertNode',
-      parentId: parentSid,
-      regionKey: location.containerKey,
-      index: location.index + 1,
-      node: cloneNode(selectedNode),
-    });
-    if (result.ok && result.nodeId) {
-      session.core.setSelection([result.nodeId]);
-    } else {
-      toast.error(t('flux.pageDesigner.dropRejected'));
-    }
-  }, [registry, selectedNode, selectedNodeId, session, state.working]);
+  const handleDuplicate = useCallback(
+    (targetNodeId?: SessionNodeId | null) => {
+      endInspectorTransaction();
+      const nodeId = typeof targetNodeId === 'string' ? targetNodeId : selectedNodeId;
+      /* v8 ignore next -- 复制按钮仅在有选中时渲染 */
+      if (!nodeId) return;
+      const working = session.core.getState().working;
+      const location = locateNode(working, nodeId, registry);
+      if (!location?.parent || !location.containerKey) return;
+      const parentSid = getSessionId(location.parent);
+      /* v8 ignore next -- 有 parent 即有 sid（载入注入不变式） */
+      if (!parentSid) return;
+      // 复制即新 sid（INV-D）：克隆子树经 insertNode 重新注入。
+      const result = session.dispatch({
+        kind: 'insertNode',
+        parentId: parentSid,
+        regionKey: location.containerKey,
+        index: location.index + 1,
+        node: cloneNode(location.node),
+      });
+      if (result.ok && result.nodeId) {
+        session.core.setSelection([result.nodeId]);
+      } else {
+        toast.error(t('flux.pageDesigner.dropRejected'));
+      }
+    },
+    [endInspectorTransaction, registry, selectedNodeId, session],
+  );
 
   // plan 527 Phase 2：Ctrl+C 深拷贝选中子树进内部剪贴板（id 清空策略与 duplicate 的
   // cloneNode→insertNode 重注入一致——insertNode 重新生成 sid）。
@@ -276,9 +299,10 @@ export function PageDesigner(props: PageDesignerProps) {
 
   const handlePaste = useCallback(
     (targetNodeId?: SessionNodeId | null) => {
+      endInspectorTransaction();
       if (!clipboardNode) return;
       const target = resolvePasteTarget({
-        working: state.working,
+        working: session.core.getState().working,
         registry,
         targetNodeId,
         selectedNodeId,
@@ -296,7 +320,7 @@ export function PageDesigner(props: PageDesignerProps) {
         toast.error(t('flux.pageDesigner.dropRejected'));
       }
     },
-    [clipboardNode, registry, selectedNodeId, session, state.working],
+    [clipboardNode, endInspectorTransaction, registry, selectedNodeId, session],
   );
 
   useEffect(() => {
@@ -321,15 +345,15 @@ export function PageDesigner(props: PageDesignerProps) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault();
         if (event.shiftKey) {
-          session.core.redo();
+          handleRedo();
         } else {
-          session.core.undo();
+          handleUndo();
         }
         return;
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
         event.preventDefault();
-        session.core.redo();
+        handleRedo();
         return;
       }
       if (isKeyboardNavKey(event.key)) {
@@ -352,7 +376,7 @@ export function PageDesigner(props: PageDesignerProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [clipboardNode, endInspectorTransaction, handleCopy, handleDelete, handleDuplicate, handlePaste, registry, selectedNodeId, session, state.mode, state.working]);
+  }, [clipboardNode, endInspectorTransaction, handleCopy, handleDelete, handleDuplicate, handlePaste, handleRedo, handleUndo, registry, selectedNodeId, session, state.mode, state.working]);
 
   const exportedJson = useMemo(
     () => session.core.adapter.serialize(state.working),
@@ -368,9 +392,9 @@ export function PageDesigner(props: PageDesignerProps) {
       if (action === 'paste') {
         handlePaste(nodeId);
       } else if (action === 'duplicate' && nodeId) {
-        handleDuplicate();
-      } else if (action === 'delete') {
-        handleDelete();
+        handleDuplicate(nodeId);
+      } else if (action === 'delete' && nodeId) {
+        handleDelete(nodeId);
       }
     },
     [endInspectorTransaction, handleDelete, handleDuplicate, handlePaste, session.core],
@@ -394,7 +418,7 @@ export function PageDesigner(props: PageDesignerProps) {
             size="sm"
             data-testid="page-designer-undo"
             disabled={!state.canUndo}
-            onClick={() => session.core.undo()}
+            onClick={handleUndo}
           >
             {t('flux.pageDesigner.undo')}
           </Button>
@@ -404,7 +428,7 @@ export function PageDesigner(props: PageDesignerProps) {
             size="sm"
             data-testid="page-designer-redo"
             disabled={!state.canRedo}
-            onClick={() => session.core.redo()}
+            onClick={handleRedo}
           >
             {t('flux.pageDesigner.redo')}
           </Button>
@@ -467,7 +491,10 @@ export function PageDesigner(props: PageDesignerProps) {
                 document={state.working}
                 registry={registry}
                 selection={state.selection}
-                onSelect={(nodeId) => session.core.setSelection([nodeId])}
+                onSelect={(nodeId) => {
+                  endInspectorTransaction();
+                  session.core.setSelection([nodeId]);
+                }}
               />
             </TabsContent>
             <TabsContent value="data" className="min-h-0 flex-1 overflow-y-auto">
@@ -568,14 +595,15 @@ export function PageDesigner(props: PageDesignerProps) {
                 controlAdapters={controlAdapters}
                 dataSourceNames={dataSourceNames}
                 onUpdateProps={handleUpdateProps}
-                onDelete={handleDelete}
-                onDuplicate={handleDuplicate}
+                onDelete={() => handleDelete()}
+                onDuplicate={() => handleDuplicate()}
               />
             </TabsContent>
             <TabsContent value="source" className="min-h-0 flex-1 overflow-hidden">
               <JsonSourceView
                 exportedJson={exportedJson}
                 onImport={(doc) => {
+                  endInspectorTransaction();
                   const result = session.dispatch({ kind: 'importDocument', doc: doc as SchemaInput });
                   if (result.ok) {
                     session.core.setSelection([]);

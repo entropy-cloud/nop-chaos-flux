@@ -18,9 +18,30 @@ import type {
  *
  * Framework-agnostic: no `react`/DOM references.
  */
+/**
+ * O(1) fast-path message lookup by ID with safe reverse-scan fallback
+ * (arm5 P0-MA1.2-002): validates the cached index hint against `messageId` so
+ * concurrent abort/splice/clear mutations can never shift or clobber a
+ * different turn's assistant message.
+ */
+export function resolveMessageIndexById(
+  messages: readonly ChatMessage[],
+  messageId: string,
+  hintIndex: number,
+): number {
+  if (hintIndex >= 0 && hintIndex < messages.length && messages[hintIndex]?.id === messageId) {
+    return hintIndex;
+  }
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    if (messages[i]?.id === messageId) return i;
+  }
+  return -1;
+}
+
 export interface ToolExecutionDeps {
   adapter: MessageStateAdapter;
   toolExecutor: ToolExecutor;
+  ownerMessageId?: string;
 }
 
 export async function executeToolCalls(
@@ -32,12 +53,9 @@ export async function executeToolCalls(
   adapter.mutate('requestState', (draft) => {
     draft.processingState = 'calling-tools';
   });
-  // AI-23: cache the owning assistant message's index once. Tool result
-  // messages are appended AFTER the owner, so its position is stable across
-  // the loop (no per-call `lastIndexOf` scan). The owner element itself is
-  // read fresh inside each mutate recipe so the cached snapshot is never
-  // mutated in place (snapshot identity contract).
-  const ownerIndex = adapter.getState().messages.length - 1;
+  const initialMessages = adapter.getState().messages;
+  let ownerIndex = initialMessages.length - 1;
+  const ownerId = deps.ownerMessageId ?? initialMessages[ownerIndex]?.id;
   for (const call of calls) {
     if (abortController.signal.aborted) return false;
     const key = call.id ?? `idx-${call.index}`;
@@ -86,10 +104,12 @@ export async function executeToolCalls(
     // owner element is never mutated in place. The current owner is read from
     // `draft.messages[ownerIndex]` each iteration so accumulated per-call
     // state carries across calls without aliasing a stale cached object.
-    if (ownerIndex >= 0) {
+    if (ownerId !== undefined) {
       adapter.mutate('messages', (draft) => {
-        if (ownerIndex >= draft.messages.length) return;
-        const current = draft.messages[ownerIndex];
+        const idx = resolveMessageIndexById(draft.messages, ownerId, ownerIndex);
+        if (idx < 0) return;
+        ownerIndex = idx;
+        const current = draft.messages[idx];
         const prevToolCall = (current.state?.toolCall ?? {}) as Record<string, ChatToolCallUIState>;
         const toolCallState: Record<string, ChatToolCallUIState> = {
           ...prevToolCall,
@@ -99,7 +119,7 @@ export async function executeToolCalls(
             result: resultText,
           },
         };
-        draft.messages[ownerIndex] = {
+        draft.messages[idx] = {
           ...current,
           state: { ...current.state, toolCall: toolCallState },
         };
@@ -145,15 +165,19 @@ export function normalizeToolResult(raw: string | ToolExecutionResult): ToolExec
 export function cleanDanglingAssistantAt(
   adapter: MessageStateAdapter,
   index: number,
+  assistantId?: string,
 ): void {
-  if (index < 0) return;
+  if (index < 0 && !assistantId) return;
   adapter.mutate('messages', (draft) => {
-    if (index >= draft.messages.length) return;
-    const cleaned = cleanDanglingToolCalls(draft.messages[index], draft.messages);
+    const resolvedIndex = assistantId
+      ? resolveMessageIndexById(draft.messages, assistantId, index)
+      : index;
+    if (resolvedIndex < 0 || resolvedIndex >= draft.messages.length) return;
+    const cleaned = cleanDanglingToolCalls(draft.messages[resolvedIndex], draft.messages);
     if (cleaned === null) {
-      draft.messages.splice(index, 1);
+      draft.messages.splice(resolvedIndex, 1);
     } else {
-      draft.messages[index] = cleaned;
+      draft.messages[resolvedIndex] = cleaned;
     }
   });
 }

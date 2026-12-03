@@ -18,6 +18,7 @@ import { isRequestBackedAction, normalizeCompiledActionProgram } from './program
 import { runBuiltInAction } from './built-in-actions.js';
 import { runComponentAction, runNamespacedAction, runNamedAction } from './action-runners.js';
 import { caughtFailureResults, reportActionError } from './action-diagnostics.js';
+import { createParallelFailureError, getFailureMetadata } from './action-failure-utils.js';
 import {
   allocateExecutionId,
   emitAfterAction,
@@ -27,49 +28,6 @@ import {
   emitStepStart,
   preserveSourceOrigin,
 } from './action-provenance.js';
-
-function createFailureError(message: string, cause?: unknown): Error {
-  const error = new Error(message);
-
-  if (cause !== undefined) {
-    (error as Error & { cause?: unknown }).cause = cause;
-  }
-
-  return error;
-}
-
-function createParallelFailureError(result: ActionResult): Error {
-  if (result.error instanceof Error) {
-    return result.error;
-  }
-
-  const message =
-    typeof result.error === 'string' && result.error.length > 0
-      ? result.error
-      : result.cancelled
-        ? 'Parallel action was cancelled'
-        : result.timedOut
-          ? 'Parallel action timed out'
-          : 'Parallel action failed';
-
-  return createFailureError(message, result);
-}
-
-function getFailureMetadata(
-  error: unknown,
-): Partial<Pick<ActionResult, 'componentId' | 'componentName' | 'componentType' | 'namespace' | 'sourceScopeId' | 'providerKind'>> {
-  const errorMetadata =
-    error && typeof error === 'object' ? (error as Partial<ActionResult>) : undefined;
-
-  return {
-    componentId: errorMetadata?.componentId,
-    componentName: errorMetadata?.componentName,
-    componentType: errorMetadata?.componentType,
-    namespace: errorMetadata?.namespace,
-    sourceScopeId: errorMetadata?.sourceScopeId,
-    providerKind: errorMetadata?.providerKind,
-  };
-}
 
 // plan 841 错⑤: single source of truth for the synthetic branch event types
 // (previously hardcoded inline in the branch logic).
@@ -416,16 +374,34 @@ async function runSingleActionWithRetry(
           ? lastResultWithRetry.failureCount
           : failureCount;
 
-    if (failureCount > 0) {
-      reportActionError(ctx, lastFailureReason ?? lastResult?.error ?? new Error('Action retries failed'), actionCtx);
+    const finalFailed = !lastResult || isFailureClass(lastResult);
+    const unwrappedLastFailureError =
+      lastFailureReason &&
+      typeof lastFailureReason === 'object' &&
+      'error' in lastFailureReason
+        ? (lastFailureReason as ActionResult).error
+        : lastFailureReason;
+
+    if (finalFailed && failureCount > 0) {
+      reportActionError(
+        ctx,
+        lastResult?.error ?? unwrappedLastFailureError ?? new Error('Action retries failed'),
+        actionCtx,
+      );
     }
 
-    const finalResult = preserveCaughtFailureMarker(lastResult, {
-      ...(lastResult ?? { ok: false, error: new Error('Action failed without result') }),
-      attempts: preservedAttempts,
-      failureCount: preservedFailureCount,
-      error: lastResult?.error ?? lastFailureReason,
-    });
+    const finalResult = !finalFailed
+      ? preserveCaughtFailureMarker(lastResult, {
+          ...lastResult,
+          attempts: preservedAttempts,
+          failureCount: preservedFailureCount,
+        })
+      : preserveCaughtFailureMarker(lastResult, {
+          ...(lastResult ?? { ok: false, error: new Error('Action failed without result') }),
+          attempts: preservedAttempts,
+          failureCount: preservedFailureCount,
+          error: lastResult?.error ?? unwrappedLastFailureError,
+        });
     emitStepOutcome(ctx, action, { ...actionCtx, execution: { executionId, parentExecutionId, attempt: attemptCounter, interactionId } }, finalResult, {
       phase: 'settled',
       attempt: finalResult.skipped ? 0 : attemptCounter,

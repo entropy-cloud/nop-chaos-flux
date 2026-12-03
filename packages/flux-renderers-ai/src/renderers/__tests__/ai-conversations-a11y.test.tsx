@@ -72,4 +72,36 @@ describe('ai-conversations — current-item aria-current (multi-audit P2-17)', (
     expect(itemOf('c1')?.getAttribute('aria-current')).toBeNull();
     expect(itemOf('c2')?.getAttribute('aria-current')).toBe('true');
   });
+
+  it('truncates long conversation titles inside the sidebar without pushing action buttons out (P1-MA3.2-001)', () => {
+    const longTitle = 'A very long conversation title that would otherwise overflow the 256px sidebar container';
+    const props = createMockRendererProps<AiConversationsSchema>({
+      schema: { type: 'ai-conversations' },
+      props: {
+        type: 'ai-conversations',
+        conversations: [{ id: 'c-long', title: longTitle, createdAt: 0, updatedAt: 0 }] as never,
+        activeId: 'c-long',
+        showRenameControls: true,
+      } as never,
+    });
+    const { container } = render(<Conversations {...(props as unknown as Record<string, unknown>)} />);
+
+    const aside = container.querySelector('[data-slot="ai-conversations"]') as HTMLElement;
+    const item = container.querySelector('[data-slot="ai-conversations-item"]') as HTMLElement;
+    const titleBtn = container.querySelector('[data-slot="ai-conversations-item-button"]') as HTMLElement;
+    const titleSpan = titleBtn.querySelector('span');
+    const renameBtn = container.querySelector('[data-slot="ai-conversations-rename"]') as HTMLElement;
+    const deleteBtn = container.querySelector('[data-slot="ai-conversations-delete"]') as HTMLElement;
+
+    expect(aside.className).toContain('overflow-x-hidden');
+    expect(item.className).toContain('min-w-0');
+    expect(item.className).toContain('overflow-hidden');
+    expect(titleBtn.className).toContain('min-w-0');
+    expect(titleBtn.className).toContain('overflow-hidden');
+    expect(titleBtn.getAttribute('title')).toBe(longTitle);
+    expect(titleSpan?.className).toContain('truncate');
+    expect(titleSpan?.textContent).toBe(longTitle);
+    expect(renameBtn.className).toContain('shrink-0');
+    expect(deleteBtn.className).toContain('shrink-0');
+  });
 });

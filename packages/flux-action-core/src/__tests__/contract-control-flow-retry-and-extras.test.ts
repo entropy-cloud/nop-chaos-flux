@@ -420,3 +420,147 @@ describe('contract: dispatch returns last previous for multi-action chain', () =
     expect(result.data).toBe('showToast');
   });
 });
+
+describe('regression: retry success hygiene and failure settledError preservation (P1-MA1.1-005 / P1-MA1.1-006)', () => {
+  it('does not call reportError or attach stale error when a retried action succeeds (P1-MA1.1-005)', async () => {
+    let callCount = 0;
+    const onActionError = vi.fn();
+    const pluginOnError = vi.fn();
+    const adapter = createMockAdapter({
+      invokeBuiltInAction: async () => {
+        callCount += 1;
+        if (callCount === 1) {
+          return { ok: false, error: new Error('transient-failure') };
+        }
+        return { ok: true, data: 'done' };
+      },
+    });
+    const { dispatcher, runtime } = createTestDispatcher({
+      adapter,
+      onActionError,
+      plugins: [{ name: 'test-plugin', onError: pluginOnError }],
+    });
+
+    const result = await dispatcher.dispatch(
+      makeCompiledProgram([
+        {
+          action: 'setValue',
+          payload: { args: staticCompiled({ path: 'x', value: 1 }) },
+          targeting: {},
+          control: { retry: { times: 2, delay: 0 } },
+          source: { action: 'setValue', args: { path: 'x', value: 1 }, retry: { times: 2, delay: 0 } },
+        },
+      ]),
+      createActionCtx({ runtime }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(result.data).toBe('done');
+    expect(result.attempts).toBe(2);
+    expect(result.failureCount).toBe(1);
+    expect(result.error).toBeUndefined();
+    expect('error' in result).toBe(false);
+    expect(onActionError).not.toHaveBeenCalled();
+    expect(pluginOnError).not.toHaveBeenCalled();
+  });
+
+  it('reports the unwrapped Error when all retry attempts fail (P1-MA1.1-005)', async () => {
+    const finalError = new Error('final-failure');
+    const onActionError = vi.fn();
+    const adapter = createMockAdapter({
+      invokeBuiltInAction: async () => ({ ok: false, error: finalError }),
+    });
+    const { dispatcher, runtime } = createTestDispatcher({ adapter, onActionError });
+
+    const result = await dispatcher.dispatch(
+      makeCompiledProgram([
+        {
+          action: 'setValue',
+          payload: { args: staticCompiled({ path: 'x', value: 1 }) },
+          targeting: {},
+          control: { retry: { times: 1, delay: 0 } },
+          source: { action: 'setValue', args: { path: 'x', value: 1 }, retry: { times: 1, delay: 0 } },
+        },
+      ]),
+      createActionCtx({ runtime }),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error).toBe(finalError);
+    expect(onActionError).toHaveBeenCalledWith(finalError, expect.anything());
+  });
+
+  it('preserves settledError when primary action fails without continueOnError and onSettled fails (P1-MA1.1-006)', async () => {
+    const primaryError = new Error('primary-fail');
+    const settledError = new Error('settled-fail');
+    const adapter = createMockAdapter({
+      invokeBuiltInAction: async (inv) => {
+        if (inv.action === 'setValue') return { ok: false, error: primaryError };
+        if (inv.action === 'showToast') return { ok: false, error: settledError };
+        return { ok: true };
+      },
+    });
+    const { dispatcher, runtime } = createTestDispatcher({ adapter });
+
+    const resultWithoutOnError = await dispatcher.dispatch(
+      makeCompiledProgram([
+        {
+          action: 'setValue',
+          payload: { args: staticCompiled({ path: 'x', value: 1 }) },
+          targeting: {},
+          control: {},
+          source: { action: 'setValue', args: { path: 'x', value: 1 } },
+          onSettled: [
+            {
+              action: 'showToast',
+              payload: { args: staticCompiled({ message: 'cleanup' }) },
+              targeting: {},
+              control: {},
+              source: { action: 'showToast', args: { message: 'cleanup' } },
+            },
+          ],
+        },
+      ]),
+      createActionCtx({ runtime }),
+    );
+
+    expect(resultWithoutOnError.ok).toBe(false);
+    expect(resultWithoutOnError.error).toBe(primaryError);
+    expect(resultWithoutOnError.settledError).toBe(settledError);
+
+    const resultWithPassingOnError = await dispatcher.dispatch(
+      makeCompiledProgram([
+        {
+          action: 'setValue',
+          payload: { args: staticCompiled({ path: 'x', value: 1 }) },
+          targeting: {},
+          control: {},
+          source: { action: 'setValue', args: { path: 'x', value: 1 } },
+          onError: [
+            {
+              action: 'navigate',
+              payload: { args: staticCompiled({ url: '/err' }) },
+              targeting: {},
+              control: {},
+              source: { action: 'navigate', args: { url: '/err' } },
+            },
+          ],
+          onSettled: [
+            {
+              action: 'showToast',
+              payload: { args: staticCompiled({ message: 'cleanup' }) },
+              targeting: {},
+              control: {},
+              source: { action: 'showToast', args: { message: 'cleanup' } },
+            },
+          ],
+        },
+      ]),
+      createActionCtx({ runtime }),
+    );
+
+    expect(resultWithPassingOnError.ok).toBe(false);
+    expect(resultWithPassingOnError.error).toBe(primaryError);
+    expect(resultWithPassingOnError.settledError).toBe(settledError);
+  });
+});

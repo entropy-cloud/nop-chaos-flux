@@ -2,6 +2,7 @@ import type {
   BaseSchema,
   NodeMetaProgram,
   CompiledRuntimeValue,
+  ExpressionCompileOptions,
   ExpressionCompiler,
   RendererDefinition,
   SlotRule,
@@ -60,6 +61,7 @@ export function buildMetaProgram(
   schema: BaseSchema,
   renderer: RendererDefinition,
   expressionCompiler: ExpressionCompiler,
+  options?: Pick<ExpressionCompileOptions, 'symbolTable' | 'sourcePath' | 'reportDiagnostic'>,
 ): NodeMetaProgram {
   const meta: NodeMetaProgram = {};
 
@@ -86,6 +88,9 @@ export function buildMetaProgram(
       case 'frameWrap':
       case 'contextMenu':
         meta[key] = expressionCompiler.compileValue(value as any, {
+          symbolTable: options?.symbolTable,
+          sourcePath: options?.sourcePath ? `${options.sourcePath}.${key}` : undefined,
+          reportDiagnostic: options?.reportDiagnostic,
           transform: BOOLEAN_META_FIELDS.has(key) ? normalizeBooleanLikeCandidate : undefined,
         });
         break;

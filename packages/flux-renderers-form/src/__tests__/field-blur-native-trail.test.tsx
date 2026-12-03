@@ -100,4 +100,95 @@ describe('field blur native trail (silent blur for unarmed programmatic focus)',
     expect(form.validateField).toHaveBeenCalledWith('role', 'blur');
     stranger.remove();
   });
+
+  it('P1-MA1.4-002: marks armed control engaged when pointerdown precedes focus (real browser click order)', async () => {
+    const form = makeForm();
+    const handlers = makeHandlers(form);
+    const input = document.createElement('input');
+    const outside = document.createElement('button');
+    document.body.append(input, outside);
+
+    // Real browser sequence: pointerdown(input) -> focus(input) -> React onFocus -> pointerdown(outside) -> onBlur
+    input.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    input.focus();
+    handlers.onFocus({ target: input });
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    handlers.onBlur({ target: input });
+    await flush();
+
+    expect(form.touchField).toHaveBeenCalledWith('role');
+    expect(form.validateField).toHaveBeenCalledWith('role', 'blur');
+    input.remove();
+    outside.remove();
+  });
+
+  it('P1-MA1.4-002: marks armed control engaged when clicking its associated label before focus', async () => {
+    const form = makeForm();
+    const handlers = makeHandlers(form);
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    const outside = document.createElement('button');
+    input.id = 'role-input-for-label';
+    label.setAttribute('for', input.id);
+    document.body.append(label, input, outside);
+
+    label.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    input.focus();
+    handlers.onFocus({ target: input });
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    handlers.onBlur({ target: input });
+    await flush();
+
+    expect(form.touchField).toHaveBeenCalledWith('role');
+    expect(form.validateField).toHaveBeenCalledWith('role', 'blur');
+    label.remove();
+    input.remove();
+    outside.remove();
+  });
+
+  it('P1-MA1.4-002: keeps silent-blur for programmatic focus even if armed onFocus fires after clicking another button', async () => {
+    const form = makeForm();
+    const handlers = makeHandlers(form);
+    const nextBtn = document.createElement('button');
+    const input = document.createElement('input');
+    const picker = document.createElement('button');
+    document.body.append(nextBtn, input, picker);
+
+    // User clicks wizard Next button -> step 2 programmatically focuses input -> user clicks picker
+    nextBtn.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    input.focus();
+    handlers.onFocus({ target: input });
+    picker.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    handlers.onBlur({ target: input });
+    await flush();
+
+    expect(form.touchField).not.toHaveBeenCalled();
+    expect(form.validateField).not.toHaveBeenCalled();
+    nextBtn.remove();
+    input.remove();
+    picker.remove();
+  });
+
+  it('P1-MA1.4-002: does not reuse a consumed pointerdown on a subsequent programmatic refocus', async () => {
+    const form = makeForm();
+    const handlers = makeHandlers(form);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+
+    // First interaction: real click + blur
+    input.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    input.focus();
+    handlers.onFocus({ target: input });
+    handlers.onBlur({ target: input });
+    await flush();
+    expect(form.touchField).toHaveBeenCalledTimes(1);
+
+    // Second focus: purely programmatic without any new pointerdown
+    input.focus();
+    handlers.onFocus({ target: input });
+    handlers.onBlur({ target: input });
+    await flush();
+    expect(form.touchField).toHaveBeenCalledTimes(1);
+    input.remove();
+  });
 });

@@ -33,7 +33,7 @@ import {
   createSourceObserver,
 } from './async-data/data-source-runtime.js';
 import { createImportManager } from './imports.js';
-import { createImportStack } from './import-stack.js';
+import { createImportStack, loadSharedImportedModule } from './import-stack.js';
 import { createFormStoreDiagnosticsBridge } from './form-store-diagnostics-bridge.js';
 import { createHostProjectionScope } from './runtime-host-projection-scope.js';
 import { createNodeRuntime } from './node-runtime.js';
@@ -256,23 +256,14 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
           try {
             let loadedModule = moduleCache.get(moduleKey);
 
-            if (!loadedModule) {
-              const pending = moduleCache.getPending(moduleKey);
-
-              if (pending) {
-                loadedModule = await pending;
-              } else if (importLoader) {
-                options?.signal?.throwIfAborted?.();
-                const promise = importLoader.load(prepared.resolvedSpec, options?.signal);
-                moduleCache.setPending(moduleKey, promise);
-                try {
-                  loadedModule = await promise;
-                  options?.signal?.throwIfAborted?.();
-                  moduleCache.set(moduleKey, loadedModule);
-                } finally {
-                  moduleCache.removePending(moduleKey);
-                }
-              }
+            if (!loadedModule && importLoader) {
+              loadedModule = await loadSharedImportedModule({
+                moduleCache,
+                moduleKey,
+                loader: importLoader,
+                spec: prepared.resolvedSpec,
+                signal: options?.signal,
+              });
             }
 
             if (!loadedModule) {
@@ -574,6 +565,7 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
       ownedActionScopes.clear();
       executeApiRequest.dispose?.();
       requestInFlight.dispose();
+      schemaCompiler.releaseSnapshots?.();
       if (ownsModuleCache) {
         moduleCache.clear();
       }

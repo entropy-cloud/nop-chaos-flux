@@ -93,6 +93,101 @@ function toErrorMessage(error: unknown): string {
   return String(error);
 }
 
+function createAbortReasonError(signal: AbortSignal): Error {
+  if (signal.reason instanceof Error) {
+    return signal.reason;
+  }
+  const error = new Error(
+    typeof signal.reason === 'string' && signal.reason.length > 0
+      ? signal.reason
+      : 'The operation was aborted.',
+  );
+  error.name = 'AbortError';
+  return error;
+}
+
+function raceWithAbortSignal<T>(
+  promise: Promise<T>,
+  signal: AbortSignal | undefined,
+): Promise<T> {
+  if (!signal) {
+    return promise;
+  }
+  if (signal.aborted) {
+    return Promise.reject(createAbortReasonError(signal));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      reject(createAbortReasonError(signal));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(error);
+      },
+    );
+  });
+}
+
+export async function loadSharedImportedModule(input: {
+  moduleCache: ModuleCache;
+  moduleKey: string;
+  loader: import('@nop-chaos/flux-core').ImportedLibraryLoader;
+  spec: XuiImportSpec;
+  signal?: AbortSignal;
+}): Promise<ImportedLibraryModule> {
+  const { moduleCache, moduleKey, loader, spec, signal } = input;
+  const cached = moduleCache.get(moduleKey);
+  if (cached) {
+    return cached;
+  }
+
+  let sharedLoad = moduleCache.getPending(moduleKey);
+  if (!sharedLoad) {
+    if (signal?.aborted) {
+      throw createAbortReasonError(signal);
+    }
+    const sharedSignal = signal ? new AbortController().signal : undefined;
+    const rawPromise = loader.load(spec, sharedSignal);
+    const createdLoad = rawPromise.then(
+      (mod) => {
+        moduleCache.set(moduleKey, mod);
+        if (moduleCache.getPending(moduleKey) === createdLoad) {
+          moduleCache.removePending(moduleKey);
+        }
+        return mod;
+      },
+      (error) => {
+        if (moduleCache.getPending(moduleKey) === createdLoad) {
+          moduleCache.removePending(moduleKey);
+        }
+        throw error;
+      },
+    );
+    createdLoad.catch(() => undefined);
+    moduleCache.setPending(moduleKey, createdLoad);
+    sharedLoad = createdLoad;
+  }
+
+  try {
+    const loaded = await raceWithAbortSignal(sharedLoad, signal);
+    if (signal?.aborted) {
+      throw createAbortReasonError(signal);
+    }
+    return loaded;
+  } catch (error) {
+    if (!signal?.aborted && moduleCache.getPending(moduleKey) === sharedLoad) {
+      moduleCache.removePending(moduleKey);
+    }
+    throw error;
+  }
+}
+
 async function loadModule(input: {
   moduleCache: ModuleCache;
   getLoader: () => import('@nop-chaos/flux-core').ImportedLibraryLoader | undefined;
@@ -105,36 +200,13 @@ async function loadModule(input: {
     throw new Error(`No import loader configured for namespace ${input.spec.as}`);
   }
 
-  const key = createModuleKey(input.spec);
-  const cached = input.moduleCache.get(key);
-
-  if (cached) {
-    return cached;
-  }
-
-  const existing = input.moduleCache.getPending(key);
-
-  if (existing) {
-    try {
-      return await existing;
-    } catch (error) {
-      input.moduleCache.removePending(key);
-      throw error;
-    }
-  }
-
-  const pending = loader.load(input.spec, input.signal);
-  input.moduleCache.setPending(key, pending);
-
-  try {
-    const module = await pending;
-    input.moduleCache.set(key, module);
-    input.moduleCache.removePending(key);
-    return module;
-  } catch (error) {
-    input.moduleCache.removePending(key);
-    throw error;
-  }
+  return loadSharedImportedModule({
+    moduleCache: input.moduleCache,
+    moduleKey: createModuleKey(input.spec),
+    loader,
+    spec: input.spec,
+    signal: input.signal,
+  });
 }
 
 function buildFrameBindings(
@@ -208,6 +280,15 @@ export function createImportStack(input: {
     return `${ownerNodeId}:import-frame-${nextFrameId}`;
   }
 
+  function resolveImportList(imports: readonly XuiImportSpec[] | undefined, schemaUrl: string) {
+    return (
+      imports
+        ?.map(normalizeImportSpec)
+        .map((spec) => resolveImportSpec(input.getEnv(), schemaUrl, spec))
+        .filter((spec) => spec.from && spec.as) ?? []
+    );
+  }
+
   function notifyImportFailure(error: Error, spec?: XuiImportSpec) {
     reportImportFailure({
       env: input.getEnv(),
@@ -217,11 +298,7 @@ export function createImportStack(input: {
   }
 
   async function preload(args: { imports?: readonly XuiImportSpec[]; schemaUrl: string }) {
-    const imports =
-      args.imports
-        ?.map(normalizeImportSpec)
-        .map((spec) => resolveImportSpec(input.getEnv(), args.schemaUrl, spec))
-        .filter((spec) => spec.from && spec.as) ?? [];
+    const imports = resolveImportList(args.imports, args.schemaUrl);
 
     for (const spec of imports) {
       await loadModule({
@@ -242,11 +319,7 @@ export function createImportStack(input: {
     schemaUrl: string;
     nodeInstance?: NodeInstance;
   }): Promise<ImportFrame | undefined> {
-    const imports =
-      args.imports
-        ?.map(normalizeImportSpec)
-        .map((spec) => resolveImportSpec(input.getEnv(), args.schemaUrl, spec))
-        .filter((spec) => spec.from && spec.as) ?? [];
+    const imports = resolveImportList(args.imports, args.schemaUrl);
 
     if (imports.length === 0) {
       return undefined;

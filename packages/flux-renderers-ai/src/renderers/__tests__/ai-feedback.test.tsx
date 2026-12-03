@@ -411,4 +411,41 @@ describe('ai-feedback — D4 metadata write + sources Popover', () => {
     expect(empty).not.toBeNull();
     expect(empty?.textContent).toBe('No source available.');
   });
+
+  it('blocks unsafe source URLs (javascript:, data:, vbscript:, whitespace/control-char obfuscated)', async () => {
+    const message: ChatMessage = {
+      id: 'm-unsafe-sources',
+      role: 'assistant',
+      content: 'hello',
+      metadata: {
+        sources: [
+          { label: 'JS', url: 'javascript:alert(1)' },
+          { label: 'WS JS', url: ' \t\njavascript:alert(2)' },
+          { label: 'Tab JS', url: 'java\tscript:alert(3)' },
+          { label: 'Ctrl JS', url: '\x01javascript:alert(4)' },
+          { label: 'Data HTML', url: 'data:text/html,<script>alert(5)</script>' },
+          { label: 'WS Data', url: ' data:text/html,foo' },
+          { label: 'VBScript', url: 'vbscript:msgbox(1)' },
+          { label: 'Safe HTTPS', url: 'https://example.com/safe' },
+          { label: 'Safe Relative', url: '/docs/guide' },
+        ],
+      },
+    };
+    const props = makeProps({
+      props: { type: 'ai-feedback', actions: ['sources'], message: message as never },
+      events: { onAction: vi.fn() },
+    });
+    const { container } = render(<Feedback {...props} />);
+    fireEvent.click(container.querySelector('[data-slot="ai-feedback-sources"]')!);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const items = Array.from(document.querySelectorAll('[data-slot="ai-feedback-source-item"]'));
+    expect(items.length).toBe(9);
+    for (let i = 0; i < 7; i += 1) {
+      expect(items[i]!.querySelector('a')).toBeNull();
+    }
+    expect(items[7]!.querySelector('a')?.getAttribute('href')).toBe('https://example.com/safe');
+    expect(items[8]!.querySelector('a')?.getAttribute('href')).toBe('/docs/guide');
+  });
 });

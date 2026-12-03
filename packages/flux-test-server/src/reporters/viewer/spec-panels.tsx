@@ -31,7 +31,6 @@ export function statusBadgeVariant(status: number): 'default' | 'destructive' | 
 /** R4 unified soft-ground network status tier lives in the leaf
  * `net-status.ts` module (single clone owner of the tier language). */
 export { netStatusTier } from './net-status.js';
-
 export function statusLabel(status: ViewerStatus): string {
   return status === 'expected-failure' ? 'expected-failure' : status;
 }

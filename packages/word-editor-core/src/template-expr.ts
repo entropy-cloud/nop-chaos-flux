@@ -79,6 +79,23 @@ export function buildElExpression(expr: string): string {
   return `\${${expr}}`;
 }
 
+function escapeXmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function unescapeXmlAttr(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
 export function parseTagAttributes(
   tagStr: string,
 ): { tagName: string; attrs: Record<string, string> } | null {
@@ -92,7 +109,7 @@ export function parseTagAttributes(
   const attrRegex = /(\S+?)=(?:"([^"]*)"|'([^']*)')/g;
   let attrMatch: RegExpExecArray | null;
   while ((attrMatch = attrRegex.exec(rest)) !== null) {
-    attrs[attrMatch[1]] = attrMatch[2] ?? attrMatch[3];
+    attrs[attrMatch[1]] = unescapeXmlAttr(attrMatch[2] ?? attrMatch[3] ?? '');
   }
 
   return { tagName, attrs };
@@ -100,14 +117,14 @@ export function parseTagAttributes(
 
 export function buildTagOpenString(tagName: string, attrs: Record<string, string>): string {
   const attrStr = Object.entries(attrs)
-    .map(([k, v]) => `${k}="${v}"`)
+    .map(([k, v]) => `${k}="${escapeXmlAttr(v)}"`)
     .join(' ');
   return `<${tagName}${attrStr ? ' ' + attrStr : ''}>`;
 }
 
 export function buildTagSelfcloseString(tagName: string, attrs: Record<string, string>): string {
   const attrStr = Object.entries(attrs)
-    .map(([k, v]) => `${k}="${v}"`)
+    .map(([k, v]) => `${k}="${escapeXmlAttr(v)}"`)
     .join(' ');
   return `<${tagName}${attrStr ? ' ' + attrStr : ''} />`;
 }

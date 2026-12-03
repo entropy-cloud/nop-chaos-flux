@@ -61,18 +61,34 @@ export function useVariantFieldOwners({
     });
   }, [name, parentForm, parentValidationOwner]);
 
-  const hiddenVariantChildPaths = React.useMemo(
-    () =>
+  const hiddenVariantChildPaths = React.useMemo(() => {
+    const collectVariantPaths = (variant: VariantResolvedOption): string[] => {
+      const region =
+        typeof variant.contentRegionKey === 'string' ? regions[variant.contentRegionKey] : undefined;
+      const templateNames = collectNamedChildPathsFromTemplateNode(region?.templateNode);
+      return templateNames.length > 0 ? templateNames : collectNamedChildPaths(variant.content);
+    };
+
+    const activeChildPaths = new Set(
       variants
-        .filter((variant) => variant.key !== activeKey)
-        .flatMap((variant) => {
-          const region =
-            typeof variant.contentRegionKey === 'string' ? regions[variant.contentRegionKey] : undefined;
-          const templateNames = collectNamedChildPathsFromTemplateNode(region?.templateNode);
-          return templateNames.length > 0 ? templateNames : collectNamedChildPaths(variant.content);
-        }),
-    [activeKey, regions, variants],
-  );
+        .filter((variant) => variant.key === activeKey)
+        .flatMap(collectVariantPaths),
+    );
+
+    const hidden = new Set<string>();
+    for (const variant of variants) {
+      if (variant.key === activeKey) {
+        continue;
+      }
+      for (const childPath of collectVariantPaths(variant)) {
+        if (!activeChildPaths.has(childPath)) {
+          hidden.add(childPath);
+        }
+      }
+    }
+
+    return Array.from(hidden);
+  }, [activeKey, regions, variants]);
 
   React.useLayoutEffect(() => {
     const owner = parentForm ?? parentValidationOwner;

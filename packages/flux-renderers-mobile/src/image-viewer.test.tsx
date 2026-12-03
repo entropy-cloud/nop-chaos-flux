@@ -167,4 +167,32 @@ describe('ImageViewerRenderer (plan 667 Phase 1)', () => {
     dragUp(viewer, 200, 150);
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
+
+  it('exposes dialog semantics, Escape key dismissal, backdrop pointer passthrough, and close button (P1-MA3.4-002)', () => {
+    const { view, viewer, image, onClose } = renderViewer({ initialIndex: 1 });
+    const root = viewer();
+    expect(root.getAttribute('role')).toBe('dialog');
+    expect(root.getAttribute('aria-modal')).toBe('true');
+
+    // Stage wrapper lets backdrop clicks pass through to mask while image retains auto pointer events.
+    const stage = view.container.querySelector('[data-slot="image-viewer-stage"]') as HTMLElement;
+    expect(stage.style.pointerEvents).toBe('none');
+    expect(image().style.pointerEvents).toBe('auto');
+
+    // Visible accessible close button closes the viewer.
+    const closeBtn = view.container.querySelector('button[data-slot="image-viewer-close"]') as HTMLButtonElement;
+    expect(closeBtn).not.toBeNull();
+    expect(closeBtn.getAttribute('aria-label')).toBeTruthy();
+    fireEvent.click(closeBtn);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Clicking backdrop mask closes the viewer.
+    const mask = view.container.querySelector('[data-slot="image-viewer-mask"]') as HTMLElement;
+    fireEvent.click(mask);
+    expect(onClose).toHaveBeenCalledTimes(2);
+
+    // Pressing Escape on window closes the viewer even when focus is elsewhere.
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
 });

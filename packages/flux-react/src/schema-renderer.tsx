@@ -246,6 +246,7 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
         runtime: import('@nop-chaos/flux-core').RendererRuntime;
         page: import('@nop-chaos/flux-core').PageRuntime;
         surface: import('@nop-chaos/flux-core').SurfaceRuntime;
+        initialData: Record<string, any>;
       }
     | { ok: false; error: unknown };
 
@@ -264,9 +265,12 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
     monitorRef.current = props.monitor;
 
     const pageData = props.data ?? EMPTY_SCOPE_DATA;
-    const initialPageDataRef = useRef(pageData);
-    const initialDataAppliedRef = useRef(false);
-    const lastSyncedDataRef = useRef<unknown>(pageData);
+    const latestPageDataRef = useRef(pageData);
+    latestPageDataRef.current = pageData;
+    const lastSyncedRef = useRef<{
+      page: import('@nop-chaos/flux-core').PageRuntime | undefined;
+      data: unknown;
+    }>({ page: undefined, data: undefined });
 
     const creation = useMemo<SchemaRendererCreation>(() => {
       try {
@@ -286,9 +290,16 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
           onActionError: (error, ctx) => onActionErrorRef.current?.(error, ctx),
           monitor: (event) => monitorRef.current?.(event),
         });
-        const createdPage = createdRuntime.createPageRuntime(initialPageDataRef.current);
+        const initialData = latestPageDataRef.current;
+        const createdPage = createdRuntime.createPageRuntime(initialData);
         const createdSurface = createdRuntime.createSurfaceRuntime();
-        return { ok: true, runtime: createdRuntime, page: createdPage, surface: createdSurface };
+        return {
+          ok: true,
+          runtime: createdRuntime,
+          page: createdPage,
+          surface: createdSurface,
+          initialData,
+        };
         // Errors routed through import error state — creation failure caught and
         // surfaced through the typed failure variant (root error card).
       } catch (error) {
@@ -340,10 +351,12 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       if (!page) {
         return;
       }
-      if (!initialDataAppliedRef.current) {
-        initialDataAppliedRef.current = true;
-        lastSyncedDataRef.current = pageData;
-        return;
+      if (lastSyncedRef.current.page !== page) {
+        const initialData = creation.ok ? creation.initialData : undefined;
+        lastSyncedRef.current = { page, data: initialData };
+        if (Object.is(initialData, pageData)) {
+          return;
+        }
       }
 
       // Only sync when the host-authored page data actually changed. The
@@ -351,10 +364,10 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       // snapshot: page-scope writes (statusPath publication, page.data init
       // patch, action writes) would otherwise be clobbered by a no-op replace
       // on the StrictMode re-run.
-      if (Object.is(lastSyncedDataRef.current, pageData)) {
+      if (Object.is(lastSyncedRef.current.data, pageData)) {
         return;
       }
-      lastSyncedDataRef.current = pageData;
+      lastSyncedRef.current = { page, data: pageData };
       // P1-MA2.1-002: direct setSnapshot bypasses the write sanitizer —
       // sanitize host-authored page data before it enters the scope snapshot.
       page.scope.store?.setSnapshot(sanitizeSnapshot(pageData), {
@@ -362,7 +375,7 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
         sourceScopeId: page.scope.id,
         kind: 'replace',
       });
-    }, [page, pageData]);
+    }, [creation, page, pageData]);
 
     useEffect(() => {
       if (!runtime || !page) {
@@ -406,6 +419,9 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       value: rootActionScope,
       isEnabled: ownsRootActionScope,
       dispose: (disposedScope) => {
+        for (const namespace of disposedScope.listNamespaces()) {
+          disposedScope.unregisterNamespace(namespace);
+        }
         runtime?.releaseActionScope(disposedScope);
       },
     });
@@ -417,18 +433,6 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
         disposedRegistry.dispose?.();
       },
     });
-
-    useEffect(() => {
-      return () => {
-        if (!ownsRootActionScope || !rootActionScope) {
-          return;
-        }
-
-        for (const namespace of rootActionScope.listNamespaces()) {
-          rootActionScope.unregisterNamespace(namespace);
-        }
-      };
-    }, [ownsRootActionScope, rootActionScope]);
 
     useEffect(() => {
       onRuntimeChange?.(runtime ?? null);
@@ -493,9 +497,10 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       const { signal } = controller;
 
       const prepareSchemaInput = props.schema; // raw-schema: retained(#12)
+      const schemaUrl = props.schemaUrl;
       void prepare(prepareSchemaInput, {
         // raw-schema: retained(#12)
-        schemaUrl: props.schemaUrl,
+        schemaUrl,
         schemaRevision: props.schemaRevision,
         resolveImportRevision: props.env.resolveImportRevision,
         signal,
@@ -519,11 +524,11 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
           const reportedError =
             error instanceof Error ? error : new Error(String(error), { cause: error });
           reportImportFailure({
-            env: props.env,
+            env: envRef.current,
             error: reportedError,
             message: reportedError.message,
             phase: 'compile',
-            path: props.schemaUrl,
+            path: schemaUrl,
           });
           setPrepareError(error);
         });
@@ -531,7 +536,21 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       return () => {
         controller.abort();
       };
-    }, [runtime, props.schema, props.schemaUrl, props.schemaRevision, props.env, hasSchemaImports]); // raw-schema: retained(#12)
+      // arm4 R3 (P1-MA2.1-003): deps track the env *members* the prepare path
+      // reads (importLoader, resolveImportUrl, resolveImportRevision) rather
+      // than the env object identity — inline `env={{...}}` hosts must not
+      // reset preparedImports (full recompile + remount flicker) on every host
+      // render. Mirrors the compile memo above.
+    }, [
+      runtime,
+      props.schema,
+      props.schemaUrl,
+      props.schemaRevision,
+      props.env.importLoader,
+      props.env.resolveImportUrl,
+      props.env.resolveImportRevision,
+      hasSchemaImports,
+    ]); // raw-schema: retained(#12)
 
     const strictMode = isStrictValidationEnabled(props.strictValidation);
 

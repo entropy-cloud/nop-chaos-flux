@@ -87,6 +87,19 @@ export function getSessionId(node: unknown): SessionNodeId | undefined {
   return isSchema(node) ? readSid(node) : undefined;
 }
 
+function setSafeOwnProperty(target: Record<string, unknown>, key: string, value: unknown): void {
+  if (key === '__proto__') {
+    Object.defineProperty(target, key, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  } else {
+    target[key] = value;
+  }
+}
+
 function injectInto(value: unknown, rng: SidRandom, used: Set<string>): unknown {
   if (Array.isArray(value)) {
     return value.map((item) => injectInto(item, rng, used));
@@ -96,10 +109,12 @@ function injectInto(value: unknown, rng: SidRandom, used: Set<string>): unknown 
   }
   const next: Record<string, unknown> = {};
   for (const key of Object.keys(value)) {
-    next[key] = injectInto(value[key], rng, used);
+    setSafeOwnProperty(next, key, injectInto(value[key], rng, used));
   }
   if (isSchema(value)) {
-    next[SESSION_ID_KEY] = createSessionNodeId(rng, used);
+    const sid = createSessionNodeId(rng, used);
+    used.add(sid);
+    next[SESSION_ID_KEY] = sid;
   }
   return next;
 }
@@ -109,8 +124,12 @@ function injectInto(value: unknown, rng: SidRandom, used: Set<string>): unknown 
  * （sid-collision 失败路径：导入文档 sid 与现文档冲突 → 重新分配）。
  * 键序：除新增 `xui:sid`（键序末尾）外逐字保留（INV-B）。
  */
-export function injectSessionIds(doc: SchemaInput, rng: SidRandom): SchemaInput {
-  return injectInto(doc, rng, new Set<string>()) as SchemaInput;
+export function injectSessionIds(
+  doc: SchemaInput,
+  rng: SidRandom,
+  exclude?: ReadonlySet<string>,
+): SchemaInput {
+  return injectInto(doc, rng, new Set<string>(exclude)) as SchemaInput;
 }
 
 function stripFrom(value: unknown): unknown {
@@ -123,7 +142,7 @@ function stripFrom(value: unknown): unknown {
   const next: Record<string, unknown> = {};
   for (const key of Object.keys(value)) {
     if (key === SESSION_ID_KEY) continue;
-    next[key] = stripFrom(value[key]);
+    setSafeOwnProperty(next, key, stripFrom(value[key]));
   }
   return next;
 }

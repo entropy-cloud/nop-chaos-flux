@@ -23,6 +23,12 @@ export interface MapThemeColors {
 export interface HitFeatureLike {
   getProperties(): Record<string, unknown>;
   get(name: string): unknown;
+  getGeometry?():
+    | {
+        getCoordinates?(): unknown;
+        getExtent?(): number[];
+      }
+    | undefined;
 }
 
 export interface MapLayerManager {
@@ -280,10 +286,14 @@ export function createMapLayerManager(input: {
 
   function getHitFeatureAtPixel(pixel: number[] | Uint8Array): HitFeatureLike | undefined {
     let hit: HitFeatureLike | undefined;
-    map.forEachFeatureAtPixel(pixel as never, (feature: unknown) => {
-      hit = feature as HitFeatureLike;
-      return true;
-    });
+    map.forEachFeatureAtPixel(
+      pixel as never,
+      (feature: unknown) => {
+        hit = feature as HitFeatureLike;
+        return true;
+      },
+      { hitTolerance: 6 },
+    );
     return hit;
   }
 

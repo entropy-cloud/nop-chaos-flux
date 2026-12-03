@@ -29,6 +29,7 @@ export interface XyflowCanvasProps {
 }
 
 const NODE_TYPES = { graphNode: GraphNodeView } as const;
+const FIT_VIEW_OPTIONS = { padding: 0.16 } as const;
 
 /**
  * @xyflow/react 只读适配层（参照 designer-xyflow-canvas 模式，design §2.1-1）。
@@ -103,6 +104,7 @@ export const XyflowCanvas = memo(function XyflowCanvas(props: XyflowCanvasProps)
           onMoveEnd={handleMove}
           onInit={handleInit}
           fitView={fitView}
+          fitViewOptions={FIT_VIEW_OPTIONS}
           minZoom={minZoom}
           maxZoom={maxZoom}
           nodesDraggable={false}

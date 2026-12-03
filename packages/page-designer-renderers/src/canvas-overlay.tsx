@@ -10,7 +10,7 @@
 
 import './page-designer-tokens.css';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SessionNodeId } from '@nop-chaos/page-designer-core';
 import { t } from '@nop-chaos/flux-i18n';
 import { NODE_ANCHOR_ATTRIBUTE } from './constants.js';
@@ -63,6 +63,8 @@ const PLACEHOLDER_MIN_HEIGHT = 44;
 function readAnchorBoxes(root: Element, sids: readonly string[]): Map<string, AnchoredRect> {
   const boxes = new Map<string, AnchoredRect>();
   const origin = root.getBoundingClientRect();
+  const scrollLeft = root.scrollLeft;
+  const scrollTop = root.scrollTop;
   for (const sid of sids) {
     const element = root.querySelector(`[${NODE_ANCHOR_ATTRIBUTE}="${CSS.escape(sid)}"]`);
     if (!element) continue;
@@ -70,8 +72,8 @@ function readAnchorBoxes(root: Element, sids: readonly string[]): Map<string, An
     if (rect.width === 0 && rect.height === 0) continue;
     boxes.set(sid, {
       anchor: element.getAttribute('data-cid') || sid,
-      left: rect.left - origin.left,
-      top: rect.top - origin.top,
+      left: rect.left - origin.left + scrollLeft,
+      top: rect.top - origin.top + scrollTop,
       width: rect.width,
       height: rect.height,
     });
@@ -84,6 +86,8 @@ function readPlaceholderBoxes(
   emptyContainers: readonly EmptyContainerInfo[],
 ): PlaceholderBox[] {
   const origin = root.getBoundingClientRect();
+  const scrollLeft = root.scrollLeft;
+  const scrollTop = root.scrollTop;
   const boxes: PlaceholderBox[] = [];
   for (const info of emptyContainers) {
     const element = root.querySelector(
@@ -97,14 +101,57 @@ function readPlaceholderBoxes(
       sid: info.sid,
       label: element.getAttribute('data-pd-empty-label') ?? info.type,
       rect: {
-        left: rect.left - origin.left,
-        top: rect.top - origin.top,
+        left: rect.left - origin.left + scrollLeft,
+        top: rect.top - origin.top + scrollTop,
         width,
         height,
       },
     });
   }
   return boxes;
+}
+
+function anchorBoxesEqual(
+  prev: Map<string, AnchoredRect>,
+  next: Map<string, AnchoredRect>,
+): boolean {
+  if (prev.size !== next.size) return false;
+  for (const [sid, a] of prev) {
+    const b = next.get(sid);
+    if (
+      !b ||
+      a.anchor !== b.anchor ||
+      a.left !== b.left ||
+      a.top !== b.top ||
+      a.width !== b.width ||
+      a.height !== b.height
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function placeholderBoxesEqual(
+  prev: readonly PlaceholderBox[],
+  next: readonly PlaceholderBox[],
+): boolean {
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i += 1) {
+    const a = prev[i];
+    const b = next[i];
+    if (
+      a.sid !== b.sid ||
+      a.label !== b.label ||
+      a.rect.left !== b.rect.left ||
+      a.rect.top !== b.rect.top ||
+      a.rect.width !== b.rect.width ||
+      a.rect.height !== b.rect.height
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function OverlayBox(props: {
@@ -143,6 +190,8 @@ export function CanvasOverlay(props: CanvasOverlayProps) {
   // 滚动/布局位移免监听）。
   const [boxes, setBoxes] = useState<Map<string, AnchoredRect>>(() => new Map());
   const [placeholderBoxes, setPlaceholderBoxes] = useState<PlaceholderBox[]>([]);
+  const lastBoxesRef = useRef<Map<string, AnchoredRect>>(new Map());
+  const lastPlaceholderBoxesRef = useRef<PlaceholderBox[]>([]);
   const sidsKey = useMemo(() => {
     const sids = [...selection];
     if (hoverNodeId) sids.push(hoverNodeId);
@@ -157,8 +206,16 @@ export function CanvasOverlay(props: CanvasOverlayProps) {
       const root = rootRef.current;
       if (root) {
         const sids = sidsKey.length > 0 ? sidsKey.split('|') : [];
-        setBoxes(readAnchorBoxes(root, sids));
-        setPlaceholderBoxes(readPlaceholderBoxes(root, emptyContainers ?? []));
+        const nextBoxes = readAnchorBoxes(root, sids);
+        if (!anchorBoxesEqual(lastBoxesRef.current, nextBoxes)) {
+          lastBoxesRef.current = nextBoxes;
+          setBoxes(nextBoxes);
+        }
+        const nextPlaceholders = readPlaceholderBoxes(root, emptyContainers ?? []);
+        if (!placeholderBoxesEqual(lastPlaceholderBoxesRef.current, nextPlaceholders)) {
+          lastPlaceholderBoxesRef.current = nextPlaceholders;
+          setPlaceholderBoxes(nextPlaceholders);
+        }
       }
       raf = requestAnimationFrame(tick);
     };

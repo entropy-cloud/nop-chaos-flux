@@ -238,16 +238,33 @@ export function createRendererReactionHandle(input: {
         scope: scopeOverride ?? ctx?.scope ?? input.scope,
         evaluationBindings: { ...callbackBindings, ...ctx?.evaluationBindings },
       });
-      loadCallbacks?.onSettle?.(result);
+      // P1-MA2.1-016: only the newest in-flight dispatch may settle the
+      // renderer's load lifecycle — a superseded run (replaced by a newer
+      // dispatch) or a disposed handle must never overwrite fresh data.
+      // (`phase` is read fresh after the await; TS's pre-await narrowing is
+      // deliberately bypassed because dispose() may run during the dispatch.)
+      const settledPhase = phase as ReactionHandlePhase;
+      if (inFlightController === perFire && settledPhase !== 'disposed') {
+        loadCallbacks?.onSettle?.(result);
+      }
       return result;
     } catch (error) {
       // Surface synchronous/transport failures to the renderer's load lifecycle
       // so loading/error state can be settled uniformly; re-throw so callers
       // (and the reaction registry's own error handling) see the failure too.
-      loadCallbacks?.onSettle?.({
-        ok: false,
-        error: error instanceof Error ? error : new Error(String(error)),
-      });
+      const isAbortFailure =
+        error instanceof Error && (error.name === 'AbortError' || /abort/i.test(error.message));
+      const catchPhase = phase as ReactionHandlePhase;
+      if (inFlightController === perFire && catchPhase !== 'disposed') {
+        loadCallbacks?.onSettle?.({
+          ok: false,
+          // P1-MA2.1-016: an AbortError from a superseded/per-fire abort is a
+          // cancellation, not a hard failure — preserve `cancelled: true` so
+          // consumers (e.g. CRUD) filter it instead of raising error state.
+          ...(isAbortFailure ? { cancelled: true } : {}),
+          error: error instanceof Error ? error : new Error(String(error)),
+        });
+      }
       throw error;
     }
   };

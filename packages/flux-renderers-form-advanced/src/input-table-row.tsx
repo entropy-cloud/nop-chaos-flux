@@ -41,6 +41,15 @@ export type InputTableRowProps = {
 
 const warnedComputedExpressions = new Set<string>();
 
+const DEFAULT_INPUT_TABLE_COLUMN_MIN_WIDTH = 100;
+
+export function resolveInputTableColumnStyle(width: unknown): React.CSSProperties {
+  if (typeof width === 'number' || (typeof width === 'string' && width.trim().length > 0)) {
+    return { width, minWidth: width };
+  }
+  return { minWidth: DEFAULT_INPUT_TABLE_COLUMN_MIN_WIDTH };
+}
+
 /**
  * Plan 785 — read-only computed cell. The expression is evaluated against the
  * row scope; the cell subscribes to row-scope changes so dependent field edits
@@ -61,7 +70,12 @@ function InputTableComputedCell(props: {
   let text = '';
   try {
     const evaluated = helpers.evaluate<unknown>(`\${${expression}}`, scope);
-    text = evaluated === null || evaluated === undefined ? '' : String(evaluated);
+    text =
+      evaluated === null ||
+      evaluated === undefined ||
+      (typeof evaluated === 'number' && !Number.isFinite(evaluated))
+        ? ''
+        : String(evaluated);
   } catch (error) {
     if (!warnedComputedExpressions.has(expression)) {
       warnedComputedExpressions.add(expression);
@@ -74,7 +88,7 @@ function InputTableComputedCell(props: {
   return (
     <TableCell
       data-slot="input-table-computed-cell"
-      style={width != null ? { width } : undefined}
+      style={resolveInputTableColumnStyle(width)}
     >
       {text}
     </TableCell>
@@ -171,7 +185,7 @@ function InputTableRowView(props: InputTableRowProps) {
         <TableCell
           key={colKey}
           data-slot="input-table-row-body"
-          style={column.width != null ? { width: column.width } : undefined}
+          style={resolveInputTableColumnStyle(column.width)}
         >
           {asReactNode(rendered)}
         </TableCell>,
@@ -184,7 +198,11 @@ function InputTableRowView(props: InputTableRowProps) {
         instancePath: itemInstancePath,
       });
       cells.push(
-        <TableCell key={`col-extra-${cells.length}`} data-slot="input-table-row-body">
+        <TableCell
+          key={`col-extra-${cells.length}`}
+          data-slot="input-table-row-body"
+          style={resolveInputTableColumnStyle(undefined)}
+        >
           {asReactNode(rendered)}
         </TableCell>,
       );

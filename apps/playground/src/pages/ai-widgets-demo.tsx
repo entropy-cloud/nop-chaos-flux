@@ -25,6 +25,8 @@ const formulaCompiler = createFormulaCompiler();
 const SCHEMA = {
   type: 'page',
   'xui:imports': [{ from: 'ai', as: 'ai' }],
+  className: 'flex-1 min-h-0 flex flex-col',
+  bodyClassName: 'p-0 flex-1 min-h-0 flex flex-col',
   body: [
     {
       type: 'ai-chat',
@@ -36,11 +38,11 @@ const SCHEMA = {
       placeholder: 'Ask me anything about weather, docs, or data…',
       submitType: 'enter',
       showAvatar: true,
-      className: 'flex flex-col h-[calc(100vh-57px)] max-w-3xl mx-auto',
+      className: 'flex flex-col flex-1 min-h-[640px] w-full max-w-3xl mx-auto pb-14',
       header: {
         type: 'flex',
         direction: 'row',
-        className: 'items-center justify-between px-4 py-3 border-b bg-background shrink-0 flex-wrap gap-2',
+        className: 'items-center justify-between px-4 py-2 border-b bg-background shrink-0 flex-wrap gap-2',
         body: [
           { type: 'text', text: 'AI Assistant', className: 'text-base font-semibold' },
           {
@@ -54,7 +56,7 @@ const SCHEMA = {
       beforeMessages: {
         type: 'flex',
         direction: 'column',
-        className: 'px-4 py-3 gap-3',
+        className: 'px-4 py-2 gap-1.5 shrink-0',
         body: [
           {
             type: 'ai-welcome',
@@ -73,14 +75,14 @@ const SCHEMA = {
                 href: '#/ai-tools',
                 label: 'Tool Call — agentic tool-loop demo →',
                 className:
-                  'nop-link rounded-lg border bg-card px-3 py-2 text-sm font-medium no-underline hover:bg-accent transition-colors',
+                  'nop-link rounded-lg border bg-card px-3 py-1.5 text-xs font-medium no-underline hover:bg-accent transition-colors',
               },
               {
                 type: 'link',
                 href: '#/ai-citations',
                 label: 'Citations — [N] source cards demo →',
                 className:
-                  'nop-link rounded-lg border bg-card px-3 py-2 text-sm font-medium no-underline hover:bg-accent transition-colors',
+                  'nop-link rounded-lg border bg-card px-3 py-1.5 text-xs font-medium no-underline hover:bg-accent transition-colors',
               },
             ],
           },
@@ -100,16 +102,44 @@ const SCHEMA = {
       afterMessages: {
         type: 'flex',
         direction: 'column',
-        className: 'px-4 py-2 gap-2',
+        className: 'px-4 py-1.5 gap-1.5 shrink-0',
         body: [
           {
-            type: 'ai-feedback',
-            actions: ['copy', 'refresh', 'like', 'dislike', 'sources'],
-            message: '${feedbackMsg}',
-            onAction: {
-              action: 'showToast',
-              args: { level: 'info', message: 'feedback: ${action} on ${message.id}' },
-            },
+            type: 'flex',
+            direction: 'row',
+            className: 'items-center justify-between flex-wrap gap-2',
+            body: [
+              {
+                type: 'ai-feedback',
+                actions: ['copy', 'refresh', 'like', 'dislike', 'sources'],
+                message: '${feedbackMsg}',
+                onAction: {
+                  action: 'showToast',
+                  args: { level: 'info', message: 'feedback: ${action} on ${message.id}' },
+                },
+              },
+              {
+                type: 'flex',
+                direction: 'row',
+                className: 'items-center gap-2',
+                body: [
+                  {
+                    type: 'ai-voice-input',
+                    lang: 'en-US',
+                    onResult: {
+                      action: 'component:setSenderDraft',
+                      componentId: 'ai-widgets-chat',
+                      args: { text: '${transcript}', mode: 'append' },
+                    },
+                    onError: {
+                      action: 'showToast',
+                      args: { level: 'warning', message: 'Voice error: ${reason}' },
+                    },
+                  },
+                  { type: 'text', text: 'Try voice input', className: 'text-xs text-muted-foreground' },
+                ],
+              },
+            ],
           },
           {
             type: 'ai-suggestions',
@@ -124,33 +154,19 @@ const SCHEMA = {
           {
             type: 'flex',
             direction: 'row',
-            className: 'items-center gap-2',
+            className: 'items-center flex-wrap gap-x-2 gap-y-1',
             body: [
               {
-                type: 'ai-voice-input',
-                lang: 'en-US',
-                onResult: {
-                  action: 'component:setSenderDraft',
-                  componentId: 'ai-widgets-chat',
-                  args: { text: '${transcript}', mode: 'append' },
-                },
-                onError: {
-                  action: 'showToast',
-                  args: { level: 'warning', message: 'Voice error: ${reason}' },
-                },
+                type: 'text',
+                text: 'Citations — click a [N] marker for its source card:',
+                className: 'text-xs text-muted-foreground shrink-0',
               },
-              { type: 'text', text: 'Try voice input', className: 'text-xs text-muted-foreground' },
+              {
+                type: 'ai-citations',
+                message: '${citationMsg}',
+                sources: '${citationSources}',
+              },
             ],
-          },
-          {
-            type: 'text',
-            text: 'Citations — hover a [N] marker for its source card',
-            className: 'text-xs text-muted-foreground',
-          },
-          {
-            type: 'ai-citations',
-            message: '${citationMsg}',
-            sources: '${citationSources}',
           },
         ],
       },
@@ -240,14 +256,14 @@ export function AiWidgetsDemoPage({ onBack }: Props) {
   );
 
   return (
-    <div className="nop-theme-root min-h-screen flex flex-col">
-      <header className="flex items-center gap-3 p-3 border-b bg-background shrink-0">
+    <div className="nop-theme-root h-screen overflow-hidden flex flex-col">
+      <header className="flex items-center gap-3 px-3 py-2 border-b border-border bg-background shrink-0">
         <Button variant="ghost" size="sm" onClick={onBack}>
           ← Back
         </Button>
         <h1 className="text-lg font-semibold">AI Widgets Showcase</h1>
       </header>
-      <main className="flex-1 min-h-0">
+      <main className="flex-1 min-h-0 flex flex-col overflow-y-auto">
         <SchemaRenderer
           schemaUrl="playground://pages/ai-widgets-demo"
           schema={SCHEMA}

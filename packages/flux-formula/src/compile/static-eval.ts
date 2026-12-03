@@ -1,5 +1,5 @@
 import type { ExpressionCompileOptions, RendererEnv } from '@nop-chaos/flux-core';
-import { evaluateAst } from '../evaluator.js';
+import { DANGEROUS_MEMBER_KEYS, evaluateAst } from '../evaluator.js';
 import type { FormulaAstNode } from '../ast.js';
 import { toEvalContext } from '../scope.js';
 import type { FormulaRegistrySnapshot } from '../registry.js';
@@ -51,24 +51,8 @@ function evaluateStaticAst(
           value: evaluateAst(node, { env: staticEnv, context: staticContext, registry }),
         };
       }
-      case 'BinaryExpression': {
-        const left = evaluateNode(node.left);
-        const right = evaluateNode(node.right);
-        if (!left.static || !right.static) {
-          return { static: false };
-        }
-        const value = evaluateAst(node, { env: staticEnv, context: staticContext, registry });
-        return { static: true, value };
-      }
-      case 'LogicalExpression': {
-        const left = evaluateNode(node.left);
-        const right = evaluateNode(node.right);
-        if (!left.static || !right.static) {
-          return { static: false };
-        }
-        const value = evaluateAst(node, { env: staticEnv, context: staticContext, registry });
-        return { static: true, value };
-      }
+      case 'BinaryExpression':
+      case 'LogicalExpression':
       case 'NullCoalesceExpression': {
         const left = evaluateNode(node.left);
         const right = evaluateNode(node.right);
@@ -100,19 +84,28 @@ function evaluateStaticAst(
         return { static: true, value: values };
       }
       case 'ObjectExpression': {
-        const result: Record<string, unknown> = {};
+        const result: Record<string, unknown> = Object.create(null);
         for (const property of node.properties) {
           const value = evaluateNode(property.value);
           if (!value.static) {
             return value;
           }
-          const key =
-            property.key.type === 'Identifier'
-              ? property.key.name
-              : property.key.type === 'Literal'
-                ? String(property.key.value)
-                : undefined;
-          if (key === undefined) {
+          let key: string | undefined;
+          if (property.computed) {
+            const keyEval = evaluateNode(property.key);
+            if (!keyEval.static) {
+              return { static: false };
+            }
+            key = String(keyEval.value);
+          } else {
+            key =
+              property.key.type === 'Identifier'
+                ? property.key.name
+                : property.key.type === 'Literal'
+                  ? String(property.key.value)
+                  : undefined;
+          }
+          if (key === undefined || DANGEROUS_MEMBER_KEYS.has(key)) {
             return { static: false };
           }
           result[key] = value.value;
@@ -120,17 +113,28 @@ function evaluateStaticAst(
         return { static: true, value: result };
       }
       case 'MemberExpression': {
-        const path = buildMemberPath(node);
-        if (!path || path.length < 2) {
+        if (node.computed) {
+          return { static: false };
+        }
+        const leafKey =
+          node.property.type === 'Identifier'
+            ? node.property.name
+            : node.property.type === 'Literal' && typeof node.property.value === 'string'
+              ? node.property.value
+              : undefined;
+        if (leafKey === undefined || DANGEROUS_MEMBER_KEYS.has(leafKey)) {
           return { static: false };
         }
         const root = evaluateNode(node.object);
         if (!root.static || root.value == null || typeof root.value !== 'object') {
           return { static: false };
         }
+        if (!Object.hasOwn(root.value, leafKey)) {
+          return { static: false };
+        }
         return {
           static: true,
-          value: (root.value as Record<string, unknown>)[path[path.length - 1]],
+          value: (root.value as Record<string, unknown>)[leafKey],
         };
       }
       case 'CallExpression': {
@@ -143,12 +147,16 @@ function evaluateStaticAst(
           return { static: false };
         }
 
+        if (calleePath.some((segment) => DANGEROUS_MEMBER_KEYS.has(segment))) {
+          return { static: false };
+        }
+
         const rootSymbol = symbolTable?.resolve(calleePath[0]);
         if (rootSymbol?.kind !== 'builtin-namespace') {
           return { static: false };
         }
 
-        if (IMPURE_NAMESPACE_MEMBERS.has(`${calleePath[0]}.${calleePath[1]}`)) {
+        if (IMPURE_NAMESPACE_MEMBERS.has(calleePath.join('.'))) {
           return { static: false };
         }
 
@@ -161,7 +169,12 @@ function evaluateStaticAst(
           return { static: false };
         }
 
-        const fn = (objectValue.value as Record<string, unknown>)[calleePath[1]];
+        const leafKey = calleePath[calleePath.length - 1];
+        if (!Object.hasOwn(objectValue.value, leafKey)) {
+          return { static: false };
+        }
+
+        const fn = (objectValue.value as Record<string, unknown>)[leafKey];
         if (typeof fn !== 'function') {
           return { static: false };
         }
@@ -186,7 +199,17 @@ function evaluateStaticAst(
   }
 
   try {
-    return evaluateNode(ast);
+    const result = evaluateNode(ast);
+    if (!result.static) {
+      return result;
+    }
+    if (
+      result.value !== null &&
+      (typeof result.value === 'object' || typeof result.value === 'function')
+    ) {
+      return { static: false };
+    }
+    return result;
     // Errors routed through static evaluation catch — eval errors are captured by inline try/catch
   } catch {
     return { static: false };

@@ -130,6 +130,7 @@ export function PivotTableRenderer(props: RendererComponentProps<PivotTableSchem
         }
         clearExposedInstance(props.id);
       }
+      queueMicrotask(() => setInitError(null));
       return;
     }
     const container = containerRef.current;
@@ -197,7 +198,7 @@ export function PivotTableRenderer(props: RendererComponentProps<PivotTableSchem
     'data-testid': props.meta.testid || undefined,
     'data-cid': props.meta.cid || undefined,
     'data-slot': 'pivot-table',
-    className: cn('nop-pivot', props.meta.className),
+    className: cn('nop-pivot', props.meta.className, 'relative'),
   };
 
   if (loading) {
@@ -232,23 +233,12 @@ export function PivotTableRenderer(props: RendererComponentProps<PivotTableSchem
     );
   }
 
-  if (initError) {
-    return (
-      <div {...commonProps} style={{ height }}>
-        <div
-          data-slot="pivot-error"
-          className="flex h-full w-full items-center justify-center text-sm text-destructive"
-        >
-          {t('flux.common.loadFailed')}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div {...commonProps} style={{ height }}>
       {/* [G3-R2-视角9-01] 画布包装层 a11y 契约（map viewport 同型）：role="application" +
-          可访问名（schema label → 节点 id → 通用 i18n 键），不再是匿名 div。 */}
+          可访问名（schema label → 节点 id → 通用 i18n 键），不再是匿名 div。
+          P1-MA1.2-014: initError 时保持 containerRef 挂载（隐藏），错误占位作为 overlay，
+          确保 option/data 修复后重建路径可达且不会卸载重建后的 VTable DOM。 */}
       <div
         ref={containerRef}
         data-slot="pivot-canvas"
@@ -257,7 +247,16 @@ export function PivotTableRenderer(props: RendererComponentProps<PivotTableSchem
         aria-label={
           resolved.label || props.id || t('flux.pivot.canvasLabel')
         }
+        style={initError ? { visibility: 'hidden' } : undefined}
       />
+      {initError ? (
+        <div
+          data-slot="pivot-error"
+          className="absolute inset-0 flex items-center justify-center text-sm text-destructive"
+        >
+          {t('flux.common.loadFailed')}
+        </div>
+      ) : null}
     </div>
   );
 }

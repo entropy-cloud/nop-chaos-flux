@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import '../xlang-debug.css';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { RendererComponentProps, WebSocketOpener } from '@nop-chaos/flux-core';
 import { useRendererRuntime, useRenderScope } from '@nop-chaos/flux-react';
 import { createBaseExtensions, useCodeMirror } from '@nop-chaos/flux-code-editor';
@@ -10,13 +11,48 @@ import {
 import { createCompileService } from './compile-service.js';
 import type { XlangDebugEditorSchema } from './renderer.js';
 import { createDebugStore } from '../state/debug-store.js';
-import { createDebugClient } from '../client/debug-client.js';
+import { createDebugClient, type DebugConnectionState } from '../client/debug-client.js';
 import { syncStoreToExtensions } from '../extension/sync.js';
 import { createBreakpointGutter } from '../extension/breakpoint-gutter.js';
 import { breakpointsField } from '../extension/fields.js';
 import { exceptionLinesField, suspendedLinesField } from '../extension/decorations.js';
 import { sourcePathFacet } from '../extension/source-path.js';
 import { DebugPanel } from '../panel/debug-panel.js';
+
+function readHostColorMode(): 'light' | 'dark' {
+  if (typeof document === 'undefined') {
+    return 'light';
+  }
+  const mode = document.documentElement.dataset.mode;
+  if (mode === 'dark' || mode === 'light') {
+    return mode;
+  }
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+}
+
+function subscribeHostColorMode(onStoreChange: () => void): () => void {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+    return () => {};
+  }
+  const observer = new MutationObserver(() => {
+    onStoreChange();
+  });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-mode', 'class'],
+  });
+  return () => observer.disconnect();
+}
+
+function useHostColorMode(): 'light' | 'dark' {
+  return useSyncExternalStore(subscribeHostColorMode, readHostColorMode, () => 'light');
+}
+
+const CONNECTION_STATE_LABELS: Record<DebugConnectionState, string> = {
+  connecting: '连接中…',
+  connected: '已连接',
+  disconnected: '已断开',
+};
 
 // 装配层首次渲染即注册（幂等——616 registerLanguage 重复注册仅覆盖告警）
 let languageRegistered = false;
@@ -90,11 +126,18 @@ export function XlangDebugEditor(props: XlangDebugEditorProps) {
     [store, openSocket, serverUrl],
   );
 
+  const hostColorMode = useHostColorMode();
+
   const extensions = useMemo(
     () => [
       // 完整基础能力（行号/折叠/history/search/主题）+ registry 的 xlang 语言分支
       // （m1 勘正：原 createLanguageExtension 仅语言扩展，缺行号/折叠等基础能力）
-      ...createBaseExtensions({ language: 'xlang', lineNumbers: true, folding: true }),
+      ...createBaseExtensions({
+        language: 'xlang',
+        lineNumbers: true,
+        folding: true,
+        editorTheme: hostColorMode,
+      }),
       createBreakpointGutter(store),
       // plan 621 审计 B1：断点集合 StateField 必须在装配 state 里——gutter 的
       // lineMarker 读 field(breakpointsField, false)，缺位则标记永不渲染
@@ -111,7 +154,7 @@ export function XlangDebugEditor(props: XlangDebugEditorProps) {
         debounceMs: 800,
       }),
     ],
-    [store, sourcePath],
+    [store, sourcePath, hostColorMode],
   );
 
   const { editorRef, view } = useCodeMirror({
@@ -129,36 +172,55 @@ export function XlangDebugEditor(props: XlangDebugEditorProps) {
 
   // 连接失败呈现（plan 621 M3：Failure Path openSocket-missing/connect-fail）
   const [connectError, setConnectError] = useState<string | null>(null);
+  const [connectionState, setConnectionState] = useState<DebugConnectionState>(() =>
+    client.connectionState(),
+  );
 
-  // client 生命周期：mount connect / unmount dispose（StrictMode 双挂载安全——cleanup 完整）
+  // client 生命周期：订阅状态变更 + mount connect / unmount dispose（StrictMode 双挂载安全）
   useEffect(() => {
+    const unsubscribe = client.onConnectionStateChange((nextState, info) => {
+      setConnectionState(nextState);
+      if (nextState === 'connected') {
+        setConnectError(null);
+      } else if (nextState === 'disconnected' && info?.error) {
+        setConnectError(info.error);
+      }
+    });
     if (!openSocket) {
+      setConnectionState('disconnected');
       setConnectError('env.openSocket 不可用（宿主未提供 WebSocket 能力）');
-      return;
+      return unsubscribe;
     }
     void client.connect();
     return () => {
+      unsubscribe();
       client.dispose();
     };
   }, [client, openSocket]);
 
+  const rootClassName = className ? `xlang-debug-root ${className}` : 'xlang-debug-root';
+
   return (
-    <div className={className} data-testid="xlang-debug-editor">
+    <div className={rootClassName} data-theme={hostColorMode} data-testid="xlang-debug-editor">
       {connectError && (
-        <div className="xlang-debug-connect-error" data-testid="xlang-debug-connect-error">
+        <div
+          className="xlang-debug-connect-error"
+          role="alert"
+          data-testid="xlang-debug-connect-error"
+        >
           {connectError}
         </div>
       )}
       <div className="xlang-debug-editor-main">
         <div ref={editorRef} />
       </div>
-      {/* P1-MA5.1-006 (plan 740): connection state bar — server disconnect is
-          now visible via polling client.connectionState(). */}
-      <div className="xlang-debug-status-bar" data-testid="xlang-debug-connection-state">
-        <span
-          className={`xlang-debug-state xlang-debug-state-${client.connectionState()}`}
-        >
-          {client.connectionState()}
+      <div
+        className="xlang-debug-status-bar"
+        data-testid="xlang-debug-connection-state"
+        data-connection-state={connectionState}
+      >
+        <span className={`xlang-debug-state xlang-debug-state-${connectionState}`}>
+          {CONNECTION_STATE_LABELS[connectionState]}
         </span>
       </div>
       {/* plan 621 审计 B8：getSourcePath 面板零消费——620 残留 prop 摘除 */}

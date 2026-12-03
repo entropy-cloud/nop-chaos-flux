@@ -67,7 +67,7 @@ export function applySortRange(
   const preservedCells: Record<string, CellDocument> = {};
   for (const [address, cell] of Object.entries(sheet.cells)) {
     if (
-      cell.row < normalized.startRow ||
+      cell.row < startRow ||
       cell.row > normalized.endRow ||
       cell.col < normalized.startCol ||
       cell.col > normalized.endCol

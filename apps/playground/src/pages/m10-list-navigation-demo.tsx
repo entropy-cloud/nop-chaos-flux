@@ -51,8 +51,7 @@ function MaskHost() {
       <div
         ref={scrollerRef}
         data-testid="m10-mask-scroller"
-        className="overflow-x-auto flex gap-2 px-3 py-2"
-        style={{ width: 340 }}
+        className="w-full max-w-[340px] overflow-x-auto flex gap-2 px-3 py-2"
       >
         {Array.from({ length: 16 }, (_, i) => (
           <span
@@ -84,11 +83,11 @@ export function M10ListNavigationDemoPage({ onBack }: M10ListNavigationDemoPageP
         </div>
       </div>
 
-      <div className="flex-1 flex items-start justify-center gap-8 p-6 lg:p-10">
+      <div className="flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8 p-0 sm:p-6 lg:p-10">
         <div
           data-testid="m10-phone-frame"
-          className="relative mx-auto overflow-hidden rounded-[2.5rem] border-[3px] border-zinc-800 bg-black shadow-2xl shrink-0"
-          style={{ width: 390, height: 844 }}
+          className="relative mx-auto w-full max-w-[390px] overflow-hidden rounded-[2.5rem] border-[3px] border-zinc-800 bg-black shadow-2xl shrink-0"
+          style={{ height: 844 }}
         >
           <div className="relative w-full h-full overflow-y-auto bg-background p-3 space-y-3" data-testid="m10-frame-scroll" style={{ transform: 'translateZ(0)' }}>
             <div className="rounded-xl border border-zinc-800 p-3 space-y-2">
@@ -131,7 +130,7 @@ export function M10ListNavigationDemoPage({ onBack }: M10ListNavigationDemoPageP
           </div>
         </div>
 
-        <div className="w-full lg:w-80 shrink-0 space-y-4">
+        <div className="w-full lg:w-80 shrink-0 px-4 sm:px-0 space-y-4">
           <div className="bg-zinc-900 rounded-xl p-4 border border-zinc-800">
             <p className="text-xs text-zinc-500 uppercase tracking-widest mb-2">M10a 定位机制</p>
             <p className="text-xs text-zinc-400 m-0 leading-relaxed">

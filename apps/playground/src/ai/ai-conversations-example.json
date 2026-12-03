@@ -4,7 +4,7 @@
     {
       "type": "flex",
       "direction": "row",
-      "className": "h-[80vh] max-w-6xl mx-auto gap-2 p-4",
+      "className": "w-full h-[80vh] max-w-6xl mx-auto gap-2 p-4",
       "items": [
         {
           "type": "ai-conversations",

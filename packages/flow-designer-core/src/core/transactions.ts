@@ -8,6 +8,7 @@ export interface DesignerTransaction {
   label: string;
   snapshotBefore: GraphDocument;
   treeSnapshotBefore?: TreeDocument;
+  revisionBefore?: number;
 }
 
 export function beginTransactionState(
@@ -16,20 +17,22 @@ export function beginTransactionState(
   treeDocument: TreeDocument | undefined,
   label?: string,
   transactionId?: string,
+  revisionBefore?: number,
 ): { stack: DesignerTransaction[]; id: string } {
   const id = transactionId ?? generateId();
   return {
     id,
     stack: [
       ...stack,
-        {
-          id,
-          label: label ?? '',
-          snapshotBefore: cloneDocument(doc),
-          treeSnapshotBefore: cloneTreeDocument(treeDocument),
-        },
-      ],
-    };
+      {
+        id,
+        label: label ?? '',
+        snapshotBefore: cloneDocument(doc),
+        treeSnapshotBefore: cloneTreeDocument(treeDocument),
+        revisionBefore,
+      },
+    ],
+  };
 }
 
 export function commitTransactionState(
@@ -84,6 +87,7 @@ export function rollbackTransactionState(
   stack: DesignerTransaction[];
   snapshotBefore: GraphDocument;
   treeSnapshotBefore?: TreeDocument;
+  revisionBefore?: number;
   rolledBackIds: string[];
 } | null {
   if (stack.length === 0) {
@@ -92,12 +96,13 @@ export function rollbackTransactionState(
 
   if (!transactionId) {
     const txn = stack[stack.length - 1];
-      return {
-        stack: stack.slice(0, -1),
-        snapshotBefore: cloneDocument(txn.snapshotBefore),
-        treeSnapshotBefore: txn.treeSnapshotBefore ? cloneDeep(txn.treeSnapshotBefore) : undefined,
-        rolledBackIds: [txn.id],
-      };
+    return {
+      stack: stack.slice(0, -1),
+      snapshotBefore: cloneDocument(txn.snapshotBefore),
+      treeSnapshotBefore: txn.treeSnapshotBefore ? cloneDeep(txn.treeSnapshotBefore) : undefined,
+      revisionBefore: txn.revisionBefore,
+      rolledBackIds: [txn.id],
+    };
   }
 
   const index = stack.findIndex((txn) => txn.id === transactionId);
@@ -107,15 +112,16 @@ export function rollbackTransactionState(
 
   const txn = stack[index];
   const innerStack = stack.slice(index);
-  const rolledBackIds = [txn.id];
-  for (let i = innerStack.length - 2; i >= 0; i -= 1) {
-    rolledBackIds.push(innerStack[i].id);
-  }
+  // rolledBackIds keeps stack order: outermost requested id first (the
+  // rollbackTransaction caller contract returns rolledBackIds[0] as the
+  // transactionId), followed by each nested inner id — innermost included.
+  const rolledBackIds = innerStack.map((entry) => entry.id);
 
   return {
     stack: stack.slice(0, index),
     snapshotBefore: cloneDocument(txn.snapshotBefore),
     treeSnapshotBefore: txn.treeSnapshotBefore ? cloneDeep(txn.treeSnapshotBefore) : undefined,
+    revisionBefore: txn.revisionBefore,
     rolledBackIds,
   };
 }

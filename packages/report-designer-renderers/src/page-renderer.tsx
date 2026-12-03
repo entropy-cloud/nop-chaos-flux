@@ -391,14 +391,37 @@ export function ReportDesignerPageRenderer(
     });
   }, [actionScope, core, env, props.path, resolvedDesigner]);
 
+  const lastReportDesignerCoreRef = useRef<ReportDesignerCore | null>(null);
+  const pendingDisposeCancelRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
+    if (lastReportDesignerCoreRef.current === core && pendingDisposeCancelRef.current) {
+      pendingDisposeCancelRef.current();
+      pendingDisposeCancelRef.current = null;
+    }
+
     const previousCore = lastReportDesignerCoreRef.current;
     if (previousCore && previousCore !== core) {
+      pendingDisposeCancelRef.current?.();
+      pendingDisposeCancelRef.current = null;
       previousCore.dispose();
     }
     lastReportDesignerCoreRef.current = core;
+
     return () => {
-      lastReportDesignerCoreRef.current = null;
+      let cancelled = false;
+      pendingDisposeCancelRef.current = () => {
+        cancelled = true;
+      };
+      queueMicrotask(() => {
+        if (!cancelled) {
+          if (lastReportDesignerCoreRef.current === core) {
+            lastReportDesignerCoreRef.current = null;
+          }
+          pendingDisposeCancelRef.current = null;
+          core.dispose();
+        }
+      });
     };
   }, [core]);
 
@@ -419,7 +442,6 @@ export function ReportDesignerPageRenderer(
   const syncingSpreadsheetFromReportRef = useRef(false);
   const lastSyncedSpreadsheetRef = useRef(spreadsheetSnapshot.document);
   const lastAppliedReportSpreadsheetRef = useRef(snapshot.document.spreadsheet);
-  const lastReportDesignerCoreRef = useRef<ReportDesignerCore | null>(null);
 
   useEffect(() => {
     const nextReportSpreadsheet = snapshot.document.spreadsheet;

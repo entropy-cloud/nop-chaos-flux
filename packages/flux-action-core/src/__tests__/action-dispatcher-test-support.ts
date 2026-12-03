@@ -113,6 +113,8 @@ export function createTestDispatcher(options?: {
   env?: RendererEnv;
   evaluator?: ActionEvaluator;
   runtime?: RendererRuntime;
+  onActionError?: (error: unknown, ctx: ActionContext) => void;
+  plugins?: import('@nop-chaos/flux-core').RendererPlugin[];
 }) {
   const env = options?.env ?? createMockEnv();
   const runtime = options?.runtime ?? createMockRuntime(env);
@@ -123,6 +125,8 @@ export function createTestDispatcher(options?: {
     getEnv: () => env,
     evaluator,
     adapter,
+    onActionError: options?.onActionError,
+    plugins: options?.plugins,
     expressionCompiler: runtime.expressionCompiler,
     actionProgramCompiler: {
       compile: vi.fn((action) => {
@@ -133,6 +137,25 @@ export function createTestDispatcher(options?: {
           Array.isArray((action as CompiledActionProgram).nodes)
         ) {
           return action as CompiledActionProgram;
+        }
+
+        if (action && typeof action === 'object' && 'action' in action) {
+          const schema = action as import('@nop-chaos/flux-core').ActionSchema;
+          return makeCompiledProgram([
+            {
+              action: schema.action,
+              payload: schema.args !== undefined ? { args: staticCompiled(schema.args) } : {},
+              targeting: {},
+              control: {
+                control: schema.control,
+                timeout: schema.timeout,
+                retry: schema.retry,
+                debounce: schema.debounce,
+                continueOnError: schema.continueOnError,
+              },
+              source: schema,
+            },
+          ]);
         }
 
         return makeCompiledProgram([]);
