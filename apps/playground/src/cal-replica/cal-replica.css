@@ -536,3 +536,23 @@
   border-color: var(--cal-action, #2563eb);
   background: color-mix(in srgb, var(--cal-action, #2563eb) 10%, var(--cal-bg));
 }
+
+/* ── arm7 P1-MA3.2a-002 / P2-MA3.2a-010: cal-confirm 白卡承载与窄视口降级 ────
+   PageFrame 卡内 nop-page 以 flex-basis:0 被限高，内容（自定义问题区 / 操作按钮）
+   越出白底页面绘制到深色壳层上。改为内容驱动高度 + min-height:100% 撑满卡内，
+   白底随内容生长，radio/checkbox/按钮始终绘制在卡面之上。
+   <700px 容器档位把摘要卡与表单双栏折叠为单栏，消除右侧裁切。 */
+.nop-card .nop-page.cal-root {
+  flex: 0 0 auto;
+  min-height: 100%;
+}
+
+@container (max-width: 700px) {
+  .cal-root [data-testid='cal-confirm-columns'] {
+    flex-direction: column;
+  }
+
+  .cal-root [data-testid='cal-confirm-summary'] {
+    width: 100%;
+  }
+}

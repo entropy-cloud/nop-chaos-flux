@@ -203,6 +203,106 @@ describe('gateway origin policy (P1-MA2.1-001)', () => {
   });
 });
 
+describe('gateway credential policy (P1-MA2.1R2-01)', () => {
+  it('rejects upgrades without the expected token with 403 when a token is configured', async () => {
+    const gateway = new TestGateway();
+    gateways.push(gateway);
+    const port = await gateway.listen({ token: 's3cret-token' });
+    await new Promise<void>((resolve, reject) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/?targetId=t-tokenless`);
+      ws.on('unexpected-response', (_req, res) => {
+        try {
+          expect((res as { statusCode: number }).statusCode).toBe(403);
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+      ws.on('open', () => {
+        ws.terminate();
+        reject(new Error('unauthenticated connection was allowed'));
+      });
+      ws.on('error', () => {});
+    });
+  });
+
+  it('rejects upgrades with a wrong token with 403 when a token is configured', async () => {
+    const gateway = new TestGateway();
+    gateways.push(gateway);
+    const port = await gateway.listen({ token: 's3cret-token' });
+    await new Promise<void>((resolve, reject) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/?targetId=t-impersonator&token=wrong`);
+      ws.on('unexpected-response', (_req, res) => {
+        try {
+          expect((res as { statusCode: number }).statusCode).toBe(403);
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+      ws.on('open', () => {
+        ws.terminate();
+        reject(new Error('wrong-token connection was allowed'));
+      });
+      ws.on('error', () => {});
+    });
+  });
+
+  it('accepts upgrades presenting the correct token (kernel driver path stays open)', async () => {
+    const gateway = new TestGateway();
+    gateways.push(gateway);
+    const port = await gateway.listen({ token: 's3cret-token' });
+    await new Promise<void>((resolve, reject) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/?targetId=t-legit&token=s3cret-token`);
+      ws.on('open', () => {
+        ws.close();
+        resolve();
+      });
+      ws.on('unexpected-response', (_req, res) => {
+        reject(new Error(`correct-token connection rejected with ${(res as { statusCode: number }).statusCode}`));
+      });
+      ws.on('error', reject);
+    });
+  });
+
+  it('binds the peer targetId via the session.attach payload and closes mismatches', async () => {
+    const { gateway, port } = await startGateway();
+    const attachEvents: Array<{ targetId: string; payload: unknown }> = [];
+    gateway.on('session.attach', (arg) => attachEvents.push(arg));
+    const ws = await connectPeer(port, 'claimed-target');
+    let closed = false;
+    ws.on('close', () => {
+      closed = true;
+    });
+    ws.send(JSON.stringify({ event: 'session.attach', payload: { targetId: 'other-target' } }));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(closed).toBe(true);
+    expect(attachEvents).toEqual([]);
+
+    // the impersonating connection must not have claimed the other target
+    expect(() => gateway.getPeer('other-target')).toThrowError(/no attached peer/);
+  });
+
+  it('accepts a session.attach payload matching the URL targetId (kernel attach path)', async () => {
+    const { gateway, port } = await startGateway();
+    const attachEvents: Array<{ targetId: string; payload: unknown }> = [];
+    gateway.on('session.attach', (arg) => attachEvents.push(arg));
+    const ws = await connectPeer(port, 'kernel-target');
+    let closed = false;
+    ws.on('close', () => {
+      closed = true;
+    });
+    ws.send(
+      JSON.stringify({ event: 'session.attach', payload: { targetId: 'kernel-target', controllerId: 'c-1' } }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(closed).toBe(false);
+    expect(attachEvents).toEqual([
+      { targetId: 'kernel-target', payload: { targetId: 'kernel-target', controllerId: 'c-1' } },
+    ]);
+  });
+});
+
 describe('peer reconnect race (P1-MA2.1-002)', () => {
   it('keeps the newer peer registered and emits no false detach when the replaced socket closes', async () => {
     const { gateway, port } = await startGateway();

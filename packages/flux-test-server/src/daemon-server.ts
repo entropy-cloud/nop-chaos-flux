@@ -83,7 +83,11 @@ export async function startDaemonServer(options: DaemonServerOptions): Promise<D
 
   const createBrowserFn = options.createBrowser ?? (() => launchBrowser(options.launcher));
   const gateway = new TestGateway();
-  const gatewayPort = await gateway.listen();
+  // P1-MA2.1R2-01: the daemon's gateway WS face requires the same per-daemon
+  // credential posture as its HTTP face; the token is injected into the kernel
+  // face by the runner and verified at handshake.
+  const gatewayToken = generateDaemonToken();
+  const gatewayPort = await gateway.listen({ token: gatewayToken });
   const sharedCtxMap = new Map<string, SpecExecutionContext>();
   const unwireGateway = wireGatewayContexts(gateway, sharedCtxMap);
   const sharedBrowserSlot = await createSharedBrowserRuntime(createBrowserFn);
@@ -179,6 +183,7 @@ export async function startDaemonServer(options: DaemonServerOptions): Promise<D
               ...body.overrides,
               gateway,
               gatewayPort,
+              gatewayToken,
               sharedCtxMap,
               sharedBrowserSlot,
               bundleCache,

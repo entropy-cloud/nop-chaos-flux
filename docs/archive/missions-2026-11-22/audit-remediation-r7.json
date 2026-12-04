@@ -1,0 +1,30 @@
+{
+  "name": "audit-remediation-r7",
+  "description": "nop-chaos-flux 第七轮差异化审计-修复闭环（arm7）：r6 后增量代码深审 + arm6 R1-R6 修复复核 + 高残留包簇 fresh 深挖 + 开放式对抗审计 + 46 个从未逐页走查复杂页 UI/UX A-O 审计；P0 即时通道 + P1 批量先红后绿修复。保护区全量授权（见 docs/skills/audit-remediation-roadmap-authoring-prompt.md）。",
+  "roadmapPath": "docs/backlog/audit-remediation-r7-roadmap.md",
+  "plansDir": "docs/plans",
+  "planGuide": "docs/guides/plan-authoring-and-execution.md",
+  "auditsDir": "docs/audits",
+  "contextDir": "docs/context",
+  "moduleDir": ".",
+  "commands": {
+    "test": "pnpm test",
+    "build": "pnpm build",
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "check": "pnpm check",
+    "check:audit-suspects": "pnpm check:audit-suspects",
+    "check:audit-async-failure-paths": "pnpm check:audit-async-failure-paths",
+    "check:audit-runtime-raw-schema-reads": "pnpm check:audit-runtime-raw-schema-reads",
+    "check:audit-performance-suspects": "pnpm check:audit-performance-suspects",
+    "check:audit-styling-suspects": "pnpm check:audit-styling-suspects",
+    "check:audit-test-global-leaks": "pnpm check:audit-test-global-leaks",
+    "check:audit-reactive-render-reads": "pnpm check:audit-reactive-render-reads"
+  },
+  "prompts": {
+    "multiAudit": "docs/skills/deep-audit-prompts.md",
+    "openAudit": "docs/skills/open-ended-adversarial-review-prompt.md",
+    "uiuxAudit": "docs/skills/ui-ux-audit-prompt.md"
+  },
+  "commitFormat": "fix(audit): arm7 <description>"
+}

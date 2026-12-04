@@ -393,3 +393,13 @@
   color: var(--adp-text-quaternary);
   font-variant-numeric: tabular-nums;
 }
+
+/* ── arm7 P1-MA3.2b-001: 表格行文字色不进入 transition-property ───────────────
+   行色本由 --adp-text 令牌驱动（data-mode 翻转即换值），但行类携带
+   transition-colors：主题热切换时文字色走 200ms CSSTransition，在动画时间线
+   被节流的视口（后台标签页/隐藏面板）里停在起点，整表残留旧主题残影。
+   表格行/单元格文字色改为即时落位（不再参与过渡），背景/边框过渡保留。 */
+.adp-root .nop-table tbody tr,
+.adp-root .nop-table tbody td {
+  transition-property: background-color, border-color;
+}

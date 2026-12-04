@@ -25,7 +25,8 @@
         "scripts/verify-mes-delivery-evidence.mjs",
         "scripts/mes-delivery-proof/mes-delivery-failing-subrun.flux-spec.ts",
         "flux-guide/scripts/compare-delivery.mjs",
-        "tests/e2e/flux/mes-delivery-hardening.flux-spec.ts"
+        "tests/e2e/flux/mes-delivery-hardening.flux-spec.ts",
+        "tests/e2e/flux/master-detail-add-row-real-save.flux-spec.ts"
       ]
     },
     "apps/playground": {

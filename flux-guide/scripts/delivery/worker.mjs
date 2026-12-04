@@ -10,6 +10,7 @@ import {
   MAX_DIAGNOSTICS,
 } from './compiler-inputs.mjs';
 import { inspectHost } from './installed-host.mjs';
+import { loadPlugin } from './plugin-loader.mjs';
 import { inside, requireThat, stable } from './io.mjs';
 import { compilerPackages } from './lock.mjs';
 import { collectAuthored, compiledSurface, diagnosticsFor } from './surfaces.mjs';
@@ -18,35 +19,6 @@ const output = process.stdout.write.bind(process.stdout);
 const info = process.stderr.write.bind(process.stderr);
 for (const key of ['log', 'info', 'warn', 'error', 'debug'])
   console[key] = (...args) => info(`${args.join(' ')}\n`);
-
-const pluginLoads = new Map();
-
-async function loadPlugin(plugin, root) {
-  const target = realpathSync(join(root, plugin.path));
-  requireThat(inside(realpathSync(root), target), `Plugin outside locked root: ${plugin.id}`);
-  const cached = pluginLoads.get(plugin.id);
-  if (cached) return cached;
-  // Inline the locked source as a data URL: it is read from the already-pinned input tree and
-  // never fetched from outside the root, so the offline/fs-read sandbox stays intact.
-  const source = readFileSync(target, 'utf8');
-  const specifier = `data:text/javascript;base64,${Buffer.from(source, 'utf8').toString('base64')}`;
-  const module = await import(specifier);
-  const grow = plugin.exports === undefined ? 'default' : plugin.exports;
-  const factory = grow === 'default' ? module.default : module[grow];
-  requireThat(typeof factory === 'function', `Invalid compiler plugin export: ${plugin.id}`);
-  const loaded = await factory();
-  requireThat(
-    loaded && typeof loaded === 'object' && loaded.name === plugin.id,
-    `Compiler plugin identity mismatch: ${plugin.id}`,
-  );
-  for (const hook of plugin.hooks)
-    requireThat(
-      typeof loaded[hook] === 'function',
-      `Missing compiler plugin hook: ${plugin.id}.${hook}`,
-    );
-  pluginLoads.set(plugin.id, loaded);
-  return loaded;
-}
 
 function applyPlugins(plugins, hook, value) {
   let next = value;

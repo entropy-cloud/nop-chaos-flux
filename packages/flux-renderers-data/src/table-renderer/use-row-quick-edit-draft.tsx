@@ -212,8 +212,15 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
     saveGenerationRef.current += 1;
     savingRef.current = false;
     setSaving(false);
+    const previous = draftRecordRef.current;
     draftRecordRef.current = { ...savedRecordRef.current };
-    draftScopeStore.publish(['$slot.record']);
+    // V5 cancel rollback: field-level subscribers (the quickEdit body editors)
+    // listen on their own paths — publish every reverted field, not just
+    // `$slot.record`, or the editor keeps showing the canceled draft value.
+    const changedPaths = Object.keys(previous).filter(
+      (key) => !Object.is(previous[key], draftRecordRef.current[key]),
+    );
+    draftScopeStore.publish([...changedPaths, '$slot.record']);
     setDraftVersion((v) => v + 1);
   }, [draftScopeStore]);
 

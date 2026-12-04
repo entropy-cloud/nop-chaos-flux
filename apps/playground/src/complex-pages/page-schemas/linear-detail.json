@@ -16,12 +16,12 @@
     {
       "type": "container",
       "testid": "linear-detail-main",
-      "className": "min-h-screen",
+      "className": "min-h-screen ln-adaptive-main",
       "body": [
         {
           "type": "container",
           "testid": "linear-detail-sidebar",
-          "className": "w-60 shrink-0 border-r flex flex-col py-3",
+          "className": "w-60 shrink-0 border-r flex flex-col py-3 ln-adaptive-side",
           "body": [
             {
               "type": "container",
@@ -207,7 +207,7 @@
             {
               "type": "flex",
               "direction": "row",
-              "className": "flex-1 min-w-0 items-stretch gap-8 px-6 py-6",
+              "className": "flex-1 min-w-0 items-stretch gap-8 px-6 py-6 ln-adaptive-columns",
               "testid": "linear-detail-columns",
               "body": [
                 {
@@ -451,7 +451,7 @@
                 {
                   "type": "container",
                   "testid": "linear-detail-props",
-                  "className": "w-64 shrink-0 border-l pl-5 flex flex-col gap-4",
+                  "className": "w-64 shrink-0 border-l pl-5 flex flex-col gap-4 ln-adaptive-props",
                   "body": [
                     {
                       "type": "text",

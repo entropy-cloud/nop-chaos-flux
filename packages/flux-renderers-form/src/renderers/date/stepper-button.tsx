@@ -19,7 +19,7 @@ export function StepperButton({ direction, label, onClick, testid, disabled }: S
       variant="ghost"
       aria-label={label}
       data-testid={testid}
-      className="size-5 p-0"
+      className="size-6 p-0"
       disabled={disabled || undefined}
       onClick={onClick}
     >

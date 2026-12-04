@@ -287,7 +287,11 @@ PAGE_DATA['crm-sales-dashboard'] = {
           color: DASHBOARD_CHART_PALETTE,
           xAxis: { type: 'category', data: '${dashboardTrend?.months ?? []}' },
           yAxis: { type: 'value' },
-          series: [{ type: 'line', data: '${dashboardTrend?.amounts ?? []}', symbol: 'none' }],
+          // P1-MA3.1b-001 (arm7 R4): `symbol: 'none'` left the declared
+          // onClick→drill chain with only a ~2px stroke as click target —
+          // practically unreachable. Visible circle symbols give each month
+          // vertex a real hit target for the drill dialog.
+          series: [{ type: 'line', data: '${dashboardTrend?.amounts ?? []}', symbol: 'circle', symbolSize: 10 }],
         },
         events: {
           onClick: {

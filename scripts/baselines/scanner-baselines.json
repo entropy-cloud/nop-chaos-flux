@@ -1,8 +1,9 @@
 {
   "_header": {
     "description": "Numeric baselines for the high-risk advisory scanners listed in BASELINED_SCANNERS (check-scanner-baselines.mjs). A count above the baseline fails check:scanner-baselines (new suspects must be fixed or the baseline consciously re-registered).",
-    "lastUpdated": "2026-12-01",
+    "lastUpdated": "2026-12-05",
     "reRegistrationNotes": [
+      "2026-12-05 arm7 MR0.1 (roadmap docs/backlog/audit-remediation-r7-roadmap.md): re-register live gate counts discover-audit-suspects 1000 -> 1063 / find-async-without-failure-path 452 -> 511 / find-performance-suspects 129 -> 132 / find-non-retained-renderer-references 162 -> 165. Attribution: growth originates from the perf/flux-cli-v2 merge (80 files, flux-test-server/flux-test-driver + wave14 replication flux-spec e2e files) that landed during r6 but was deliberately NOT ratcheted then (r6 matrix §3B in-flight avoidance; r6 M0 recorded 1064/511/132/164 as un-ratcheted live values). Current live re-measurement at HEAD 986ca9b78 shows discover net -1 vs r6 (1063 vs 1064) and non-retained +1 (165 vs 164); async delta is dominated by deliberate `} catch {}` best-effort guards in flux-spec e2e/report channels (same registered E1/TR1 intentional-shape family) and flux-test-server private test infra. arm7 policy: arm7-owned changes must not grow counts above these values; MA1.3/MV verify net delta <= 0 for arm7-attributable debt.",
       "2026-12-01 Share Evidence plan: discover-audit-suspects 981 -> 995, async-failure 439 -> 447, performance 123 -> 129. Isolated index-vs-live scan of Share-owned package files (excluding concurrent launcher, debugger restoration and AI audit changes) measured +14, +8 and +6. Async findings are deliberate fixed-code or no-evidence fallbacks and the gateway restore rejection handler. JSON findings are bounded canonical validation/serialization at staging, AI and share-package sinks, not render change detection. Hand-registered only the isolated Share delta; unrelated growth remains outside this registration.",
       "2026-11-28 plan 2026-11-28-tr1-report-data-model-plan (TR1 报告数据模型四级化): discover-audit-suspects 958 -> 967 / find-async-without-failure-path 420 -> 425 / find-react19-optimization-candidates 691 -> 703（按 plan-856 fresh-live-counts 先例登记 gate 实测值）。本 plan 自有贡献：discover +6 / async +4——全部为 flux-test-driver/flux-test-server 断言上报与命令日志落盘新增面「报告与流式通道绝不破坏 spec」的吞异常 catch（toAssertResultPayload 序列化守卫、notifyAssertSafe/notifyTestEventSafe、runner 事件窗口 per-frame 守卫、命令树降级 catch；与 E1 注册家族及 intentional-shape 先例同类），两包均 private 测试基建不进生产 bundle。余额（discover +3 / async +1 / react19 +12）经 stash A/B 实测（不含本 plan 变更时 961/421/703 亦超旧基线）为并行会话未提交 WIP 的瞬态计数，随本注册一并纳入 live 值；该会话交付后应按其真实终态复核/回落。Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-11-28 plan 2026-11-28-m7-wi2-diagnostic-upload-cdp-channel-plan (M7-WI2 诊断包网关上传 + CDP 通道 A): discover-audit-suspects 957 -> 958 (+1)。唯一新增命中 packages/nop-debugger/src/capture/cdp-channel.ts:74 的 per-keyframe catch——CDP 补图钩子异常/超时（2s race reject）按 plan Phase 2 语义降级为跳过，catch 体把原因结构化记录进诊断包 bundle.degraded[] 元数据（本特性的结构化失败路径本身；同 plan-769/772/861 intentional-shape 注册家族）。产品代码单文件新增，同文件其余面（registry/捕获循环）无命中。Hand-edited single value per 09ed6e5b6 precedent; no --update-baselines.",
@@ -58,19 +59,19 @@
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 1000,
+    "discover-audit-suspects": 1063,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
-    "find-async-without-failure-path": 452,
+    "find-async-without-failure-path": 511,
     "find-react19-optimization-candidates": 705,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
     "find-missing-renderer-markers": 15,
     "find-fieldframe-bypasses": 12,
     "find-reactive-render-reads": 23,
-    "find-performance-suspects": 129,
-    "find-non-retained-renderer-references": 162
+    "find-performance-suspects": 132,
+    "find-non-retained-renderer-references": 165
   },
   "notes": [
     "2026-11-30 plan 2026-11-30-wt9-pixel-replay-enhancement-plan (WT9 像素层回放增强): discover-audit-suspects 981 -> 986 / find-async-without-failure-path 439 -> 444（WT9 终态实测重登记）。构成：flux-test-server dom-capture.ts（best-effort 采集通道的 fire-and-forget 守卫——captureAnchorArtifacts/ supplementMutationFrame / onKernelAnchor void 链，采集失败统一静默 skip 以保 spec 判定，与 E1 注册的「报告与流式通道绝不破坏 spec」吞异常家族同类）+ reporters/viewer/dom-replay.tsx（SnapshotBody/AxTreeBody fetch 消费的 .catch 降级与父注入监听器）+ runner.ts WT9 接线（wt9Ref 订阅/ finalize 合并守卫）。两包 private 测试基建与 viewer 静态报告面，不进生产运行时。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",

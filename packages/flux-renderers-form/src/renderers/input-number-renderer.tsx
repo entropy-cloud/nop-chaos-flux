@@ -223,13 +223,14 @@ export function InputNumberRenderer(props: RendererComponentProps<InputNumberSch
     }
   }
 
-  // [G2-视角4-01] the stepper rail occupies right-1 + w-6 = 1.75rem from the
-  // right edge; a suffix pinned at right-3 (0.75rem) rendered underneath it.
-  // Park the suffix past the rail (right-8 = 2rem) when both are shown, and
-  // derive the input padding from the outermost overlay instead of stacking
-  // overwriting paddingRight declarations.
-  const suffixOffsetClass = showStepper ? 'right-8' : 'right-3';
-  const inputPaddingRight = showStepper ? '4rem' : suffix ? '2rem' : undefined;
+  // [G2-视角4-01] the stepper rail (now a horizontal 24×24 pair, arm7 R4)
+  // occupies right-1 + 2×w-6 ≈ 3.25rem from the right edge; a suffix pinned at
+  // right-3 (0.75rem) rendered underneath it. Park the suffix past the rail
+  // (right-14 = 3.5rem) when both are shown, and derive the input padding from
+  // the outermost overlay instead of stacking overwriting paddingRight
+  // declarations.
+  const suffixOffsetClass = showStepper ? 'right-14' : 'right-3';
+  const inputPaddingRight = showStepper ? '4.5rem' : suffix ? '2rem' : undefined;
 
   return (
     <div
@@ -299,14 +300,18 @@ export function InputNumberRenderer(props: RendererComponentProps<InputNumberSch
           </span>
         ) : null}
         {showStepper ? (
-          <span data-slot="stepper" className="absolute right-1 flex flex-col">
+          // P1-MA3.1b-002 / MA31a-A3-009 (arm7 R4): the stepper buttons were
+          // 24×16 (short side < WCAG 2.5.8 24px minimum). Horizontal 24×24
+          // pair fits the 32px control height; the rail/reserved padding
+          // below stays in sync.
+          <span data-slot="stepper" className="absolute right-1 top-1/2 flex -translate-y-1/2">
             <Button
               type="button"
               data-slot="stepper-increase"
               aria-label={t('flux.common.increase')}
               variant="ghost"
               size="icon-xs"
-              className="h-4 w-6 rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="h-6 w-6 rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
               disabled={!presentation.interactive}
               onPointerDown={(event) => handleStepperPointerDown(1, event)}
               onPointerUp={handleStepperPointerUp}
@@ -321,7 +326,7 @@ export function InputNumberRenderer(props: RendererComponentProps<InputNumberSch
               aria-label={t('flux.common.decrease')}
               variant="ghost"
               size="icon-xs"
-              className="h-4 w-6 rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="h-6 w-6 rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
               disabled={!presentation.interactive}
               onPointerDown={(event) => handleStepperPointerDown(-1, event)}
               onPointerUp={handleStepperPointerUp}

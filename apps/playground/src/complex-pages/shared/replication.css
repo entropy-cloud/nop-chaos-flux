@@ -14,9 +14,17 @@
   justify-content: center;
   align-items: flex-start;
   flex: 1 1 auto;
-  min-height: 0;
+  /* [SYS-C2-002] (arm7 R4): the wrapper must be at least screen-height + own
+   * padding (667 + 2×16), or the flex-allotted remainder clips the phone
+   * frame's lower part (page container scrolls instead — showcase shell). */
+  min-height: 699px;
   padding: 16px 0;
   overflow-y: auto;
+}
+
+/* plan 856: tall canvas (375×780) keeps the same +2×16 padding budget. */
+.repl-mobile-canvas[data-canvas='tall'] {
+  min-height: 812px;
 }
 
 /*

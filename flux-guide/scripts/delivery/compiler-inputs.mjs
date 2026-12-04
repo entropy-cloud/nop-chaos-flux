@@ -2,7 +2,7 @@ import { isAbsolute } from 'node:path';
 import { equal, exactKeys, isObject, own, requireThat, sha, stable } from './io.mjs';
 
 export const MAX_DIAGNOSTICS = 1000;
-export const COMPILER_PLUGIN_HOOKS = ['beforeCompile', 'afterCompile'];
+const COMPILER_PLUGIN_HOOKS = ['beforeCompile', 'afterCompile'];
 export const escapePointer = (key) => String(key).replaceAll('~', '~0').replaceAll('/', '~1');
 
 export function walk(value, visitor, pointer = '') {

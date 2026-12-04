@@ -34,6 +34,7 @@ export {
   parsePath,
   normalizeRootPath,
   normalizeRootPaths,
+  DANGEROUS_PATH_SEGMENTS,
   getIn,
   setIn,
   resolveRelativePath,

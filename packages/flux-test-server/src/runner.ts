@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -53,9 +54,11 @@ interface RunnerOverrides {
   browser?: BrowserHandle;
   gateway?: TestGateway;
   gatewayPort?: number;
+  /** P1-MA2.1R2-01: gateway handshake token for an externally owned gateway. */
+  gatewayToken?: string;
   skipHttpReady?: boolean;
   createBrowser?: () => Promise<BrowserHandle>;
-  createGateway?: () => Promise<{ gateway: TestGateway; port: number }>;
+  createGateway?: () => Promise<{ gateway: TestGateway; port: number; token?: string }>;
   bundleSpec?: (specPath: string) => Promise<BundledSpec>;
   bundleCache?: BundleCache;
   /** Pre-wired gateway context map owned by an external host (e.g. daemon). */
@@ -193,12 +196,16 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     options.overrides?.createGateway ??
     (async () => {
       const gateway = new TestGateway();
-      const port = await gateway.listen();
-      return { gateway, port };
+      // P1-MA2.1R2-01: per-gateway handshake token injected into the kernel
+      // face; loopback Origin alone does not authenticate the page under test.
+      const token = randomBytes(24).toString('hex');
+      const port = await gateway.listen({ token });
+      return { gateway, port, token };
     });
 
   let sharedGateway: TestGateway | null = null;
   let sharedGatewayPort = 0;
+  let sharedGatewayToken: string | undefined;
   let sharedCtxMap: Map<string, SpecExecutionContext> | null = null;
   let unwireSharedGateway: (() => void) | null = null;
   let sharedBrowserSlot: SharedBrowserRuntime | null = null;
@@ -208,10 +215,12 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     if (options.overrides?.gateway) {
       sharedGateway = options.overrides.gateway;
       sharedGatewayPort = options.overrides.gatewayPort ?? 0;
+      sharedGatewayToken = options.overrides.gatewayToken;
     } else {
       const gw = await createGatewayFn();
       sharedGateway = gw.gateway;
       sharedGatewayPort = gw.port;
+      sharedGatewayToken = gw.token;
     }
     if (options.overrides?.sharedCtxMap) {
       sharedCtxMap = options.overrides.sharedCtxMap;
@@ -243,19 +252,26 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
     let perSpecUnwire: (() => void) | null = null;
     let activeSlot: SharedBrowserRuntime;
     let activeGatewayPort: number;
+    let activeGatewayToken: string | undefined;
     let activeCtxMap: Map<string, SpecExecutionContext>;
 
     if (plan.reuseBrowser && sharedBrowserSlot && sharedCtxMap) {
       await ensureHealthyBrowser(sharedBrowserSlot, canRebuildBrowser, createBrowserFn);
       activeSlot = sharedBrowserSlot;
       activeGatewayPort = sharedGatewayPort;
+      activeGatewayToken = sharedGatewayToken;
       activeCtxMap = sharedCtxMap;
     } else {
       const gw = options.overrides?.gateway
-        ? { gateway: options.overrides.gateway, port: options.overrides.gatewayPort ?? 0 }
+        ? {
+            gateway: options.overrides.gateway,
+            port: options.overrides.gatewayPort ?? 0,
+            token: options.overrides.gatewayToken,
+          }
         : await createGatewayFn();
       perSpecGateway = options.overrides?.gateway ? null : gw.gateway;
       activeGatewayPort = gw.port;
+      activeGatewayToken = gw.token;
       activeCtxMap = new Map();
       perSpecUnwire = wireGatewayContexts(gw.gateway, activeCtxMap);
       perSpecSlot = await createSharedBrowserRuntime(createBrowserFn);
@@ -270,6 +286,7 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
         slot: activeSlot,
         ctxMap: activeCtxMap,
         gatewayPort: activeGatewayPort,
+        ...(activeGatewayToken ? { gatewayToken: activeGatewayToken } : {}),
         timeoutMs: specTimeout,
         viewport: options.viewport,
         isolatedContext: plan.multiInstance,
@@ -432,6 +449,8 @@ interface SingleSpecOptions {
   slot: SharedBrowserRuntime;
   ctxMap: Map<string, SpecExecutionContext>;
   gatewayPort: number;
+  /** P1-MA2.1R2-01: present when the active gateway enforces a handshake token. */
+  gatewayToken?: string;
   timeoutMs: number;
   viewport?: { width: number; height: number };
   isolatedContext: boolean;
@@ -520,7 +539,11 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
   try {
     await Promise.race([
       page.evaluate(
-        `window.__FLUX_TEST_GATEWAY_PORT__ = ${gatewayPort}; window.__FLUX_TEST_TARGET_ID__ = ${JSON.stringify(page.targetId)}; true`,
+        `window.__FLUX_TEST_GATEWAY_PORT__ = ${gatewayPort}; window.__FLUX_TEST_TARGET_ID__ = ${JSON.stringify(page.targetId)};${
+          options.gatewayToken
+            ? ` window.__FLUX_TEST_GATEWAY_TOKEN__ = ${JSON.stringify(options.gatewayToken)};`
+            : ''
+        } true`,
       ),
       abortPromise,
     ]);

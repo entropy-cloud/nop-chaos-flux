@@ -774,3 +774,14 @@ button[data-slot='button'][data-testid='sundial-settings-save'] {
 [data-testid='sundial-detail-panel'] {
   padding-bottom: 16px;
 }
+
+/* ── arm7 P1-MA3.2a-004: sundial-analytics 死滚动区 ──────────────────────────
+   sd-root 在 PageFrame 卡内被限高（flex-basis 0）但 overflow 可见，尾部内容
+   （待办压力/输出结构卡下半部）被外层 overflow-hidden 裁切且无滚动补偿。
+   sd-root-scroll 由 sundial-analytics.json 携带：自身成为滚动容器，高度链
+   flex:1 + min-height:0 与卡片 min-h-0 契约对齐。 */
+.sd-root.sd-root-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+}

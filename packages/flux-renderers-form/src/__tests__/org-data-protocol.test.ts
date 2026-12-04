@@ -82,6 +82,30 @@ describe('normalizeOrgNode (protocol §3.1)', () => {
       other: 2,
     });
   });
+
+  it('never lets server data inject dangerous keys into extra or pollute prototypes', () => {
+    const payload = JSON.parse(
+      '{"id":"p1","name":"P1","extra":{"__proto__":{"polluted":1},"path":"/etc/passwd"},"__proto__":{"polluted":2},"constructor":{"prototype":{"polluted":3}},"prototype":4}',
+    );
+    const node = normalizeOrgNode(payload)!;
+    expect(node.extra).toEqual({ path: '/etc/passwd' });
+    expect(Object.getPrototypeOf(node.extra)).toBe(Object.prototype);
+    expect(Object.getPrototypeOf(node)).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect((Object.prototype as Record<string, unknown>).polluted).toBeUndefined();
+    const extraRecord = node.extra as Record<string, unknown>;
+    expect(Object.hasOwn(extraRecord, 'constructor')).toBe(false);
+    expect(Object.hasOwn(extraRecord, 'prototype')).toBe(false);
+    expect(Object.hasOwn(extraRecord, '__proto__')).toBe(false);
+
+    const unknownKeyPayload = JSON.parse(
+      '{"id":"p2","name":"P2","__proto__":{"polluted":9},"constructor":{"x":1},"prototype":{"y":2}}',
+    );
+    const node2 = normalizeOrgNode(unknownKeyPayload)!;
+    expect(node2.extra).toBeUndefined();
+    expect(Object.hasOwn(node2, '__proto__')).toBe(false);
+    expect(Object.getPrototypeOf(node2)).toBe(Object.prototype);
+  });
 });
 
 describe('normalizeOrgNodes', () => {

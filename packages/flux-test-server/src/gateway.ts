@@ -26,6 +26,13 @@ export interface GatewayOptions {
   port?: number;
   /** Idle timeout: peer considered lost if no ws traffic in this window. Default off. */
   idleTimeoutMs?: number;
+  /**
+   * P1-MA2.1R2-01: when set, WebSocket upgrades must present this token in the
+   * `?token=` query parameter or they are rejected 403 before the handshake.
+   * Loopback origins alone do not authenticate — the page under test is served
+   * from loopback and is exactly the threat model.
+   */
+  token?: string;
 }
 
 interface PendingRequest {
@@ -131,11 +138,21 @@ export class TestGateway {
             // Origin posture — no Origin (Node peers) and loopback origins
             // pass; anything else gets a 403 before upgrade.
             const origin = info.origin || info.req.headers.origin;
-            if (!origin || isLoopbackOrigin(String(origin))) {
-              callback(true);
+            if (origin && !isLoopbackOrigin(String(origin))) {
+              callback(false, 403, 'forbidden origin');
               return;
             }
-            callback(false, 403, 'forbidden origin');
+            // P1-MA2.1R2-01: loopback origin alone does not authenticate — the
+            // page under test is served from loopback. Require the per-gateway
+            // token when one is configured.
+            if (options.token) {
+              const url = new URL(info.req.url ?? '/', 'http://127.0.0.1');
+              if (url.searchParams.get('token') !== options.token) {
+                callback(false, 403, 'forbidden token');
+                return;
+              }
+            }
+            callback(true);
           },
         },
         () => {
@@ -254,6 +271,20 @@ export class TestGateway {
       return;
     }
     if (typeof msg.event === 'string') {
+      // P1-MA2.1R2-01: the kernel binds its channel via the session.attach
+      // payload, not the URL parameter. A payload claiming a different
+      // targetId than the connection was registered with is an impersonation
+      // attempt — fail closed before the claim can reroute test results.
+      if (
+        msg.event === 'session.attach' &&
+        msg.payload &&
+        typeof msg.payload === 'object' &&
+        typeof (msg.payload as { targetId?: unknown }).targetId === 'string' &&
+        (msg.payload as { targetId: string }).targetId !== peer.targetId
+      ) {
+        peer.ws.close(4003, 'targetId mismatch');
+        return;
+      }
       this.events.emit(msg.event, { targetId: peer.targetId, payload: msg.payload });
     }
   }

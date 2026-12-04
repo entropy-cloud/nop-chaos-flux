@@ -162,7 +162,7 @@ export function TextareaRenderer(props: RendererComponentProps<TextareaSchema>) 
             size="icon"
             data-slot="textarea-clear"
             aria-label={t('flux.common.clear')}
-            className="size-5 text-muted-foreground hover:text-foreground"
+            className="size-6 text-muted-foreground hover:text-foreground"
             onClick={handleClear}
           >
             <XIcon className="pointer-events-none size-3.5" />

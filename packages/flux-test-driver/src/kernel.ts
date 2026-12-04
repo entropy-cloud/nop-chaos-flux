@@ -16,6 +16,7 @@ declare global {
     __FLUX_FT__?: FtGlobal;
     __FLUX_TEST_GATEWAY_PORT__?: number;
     __FLUX_TEST_TARGET_ID__?: string;
+    __FLUX_TEST_GATEWAY_TOKEN__?: string;
   }
 }
 
@@ -148,16 +149,27 @@ function startLogEmit(api: () => DebuggerApiView | undefined): void {
   }, 1_000);
 }
 
+/**
+ * P1-MA2.1R2-01: the gateway handshake requires a per-gateway credential; the
+ * runner injects it via CDP evaluate and it rides the handshake query string.
+ * The targetId claim in the URL must match the session.attach payload sent on
+ * open (the gateway closes mismatched bindings).
+ */
+export function buildGatewayUrl(port: number, targetId: string, token?: string): string {
+  const params = new URLSearchParams({ targetId });
+  if (token) params.set('token', token);
+  return `ws://127.0.0.1:${port}/gateway?${params.toString()}`;
+}
+
 function connectGateway(
   port: number,
   targetId: string,
   controllerId: string,
   attached: boolean,
+  token?: string,
 ): boolean {
   try {
-    gatewaySocket = new WebSocket(
-      `ws://127.0.0.1:${port}/gateway?targetId=${encodeURIComponent(targetId)}`,
-    );
+    gatewaySocket = new WebSocket(buildGatewayUrl(port, targetId, token));
     gatewaySocket.addEventListener('open', () => {
       gatewaySocket?.send(
         JSON.stringify({ event: 'session.attach', payload: { targetId, controllerId } }),
@@ -289,6 +301,7 @@ export function installFt(
         targetId,
         result.controllerId ?? 'no-kernel',
         result.attached,
+        window.__FLUX_TEST_GATEWAY_TOKEN__,
       );
       if (result.gatewayConnected) {
         startLogEmit(getApi);

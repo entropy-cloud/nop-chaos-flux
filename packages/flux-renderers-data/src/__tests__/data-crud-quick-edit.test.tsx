@@ -542,4 +542,92 @@ describe('CRUD renderer quick-edit baseline', () => {
     })) as HTMLInputElement;
     expect(reopenedDialogInput.value).toBe('Alice');
   });
+
+  it('reverts inline quick-edit fields to the row snapshot when the row save bar cancel is clicked, without dispatching save', async () => {
+    cleanup();
+    const observeSave = vi.fn(
+      (_payload: Record<string, unknown> | undefined, ctx: ActionContext) => {
+        return { ok: true, data: ctx.scope.get('$slot.record') };
+      },
+    );
+
+    const SchemaRenderer = createDataSchemaRenderer([buttonRenderer, saveProbeRenderer]);
+    render(
+      <SchemaRenderer
+        schemaUrl="test://data/crud-quick-edit-row-cancel"
+        schema={{
+          type: 'page',
+          body: [
+            {
+              type: 'crud',
+              id: 'quick-edit-crud-row-cancel',
+              source: [{ id: '1', q1: 55 }],
+              quickSaveItemAction: { action: 'probe:saveItem' },
+              columns: [
+                {
+                  name: 'q1',
+                  label: 'Q1',
+                  quickEdit: {
+                    body: {
+                      type: 'input-text',
+                      name: 'q1',
+                      label: 'Inline Q1',
+                      frameWrap: false,
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+        env={env}
+        formulaCompiler={formulaCompiler}
+        onActionScopeChange={(actionScope) => {
+          actionScope?.registerNamespace('probe', {
+            kind: 'host',
+            invoke(
+              method: string,
+              payload: Record<string, unknown> | undefined,
+              ctx: ActionContext,
+            ) {
+              if (method === 'saveItem') {
+                return observeSave(payload, ctx);
+              }
+
+              return { ok: false, error: new Error(`Unsupported method: ${method}`) };
+            },
+          });
+        }}
+      />,
+    );
+
+    const input = screen.getByRole('textbox', { name: 'Inline Q1' }) as HTMLInputElement;
+    expect(input.value).toBe('55');
+
+    fireEvent.change(input, { target: { value: '777' } });
+    await waitFor(() => {
+      expect(input.value).toBe('777');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: t('flux.common.cancel') }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: t('flux.common.cancel') })).toBeNull();
+    });
+    expect(input.value).toBe('55');
+    expect(observeSave).not.toHaveBeenCalled();
+
+    // The canceled edit must not leak into a subsequent save either.
+    fireEvent.change(input, { target: { value: '55' } });
+    fireEvent.change(input, { target: { value: '88' } });
+    fireEvent.click(screen.getByRole('button', { name: t('flux.common.save') }));
+    await waitFor(() => {
+      expect(observeSave).toHaveBeenCalledTimes(1);
+    });
+    expect(observeSave.mock.calls[0]?.[1].scope.get('$slot.record')).toMatchObject({
+      id: '1',
+      q1: '88',
+    });
+    expect(observeSave.mock.calls[0]?.[1].scope.get('$slot.record')).not.toMatchObject({ q1: '777' });
+  });
 });

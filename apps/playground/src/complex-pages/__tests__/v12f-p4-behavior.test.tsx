@@ -162,6 +162,57 @@ describe('V12f P4 behavior — master-detail add gating (G7-R2-视角11-03)', ()
       expect((screen.getByTestId('btn-add-item') as HTMLButtonElement).disabled).toBe(false);
     });
   });
+
+  it('adding a detail row through the dialog actually lands the row in the sub-table (P1-MA3.3b-002)', async () => {
+    const { env, db } = createShowcaseEnv();
+    render(
+      <>
+        <SchemaPage pageId="master-detail" env={env} />
+        <Toaster />
+      </>
+    );
+    await screen.findByText(/NO-20240701\b/);
+
+    fireEvent.click(screen.getByRole('radio', { name: /NO-20240701\b/ }));
+    await waitFor(() => {
+      expect((screen.getByTestId('btn-add-item') as HTMLButtonElement).disabled).toBe(false);
+    });
+    const rowsBefore = db.orderItems.filter((i) => i.orderId === 'o1').length;
+
+    fireEvent.click(screen.getByTestId('btn-add-item'));
+    await waitFor(() => {
+      expect(screen.getByTestId('add-item-dialog')).toBeTruthy();
+    });
+
+    const dialog = screen.getByTestId('add-item-dialog');
+    const inputs = Array.from(dialog.querySelectorAll('input'));
+    expect(inputs.length).toBeGreaterThanOrEqual(4);
+    const setText = (el: HTMLInputElement, value: string) => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(el, value);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    setText(inputs[0], 'SKU-X9');
+    setText(inputs[1], '测试新增商品');
+    setText(inputs[2], '3');
+    setText(inputs[3], '9.9');
+
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+
+    await waitFor(() => {
+      const added = db.orderItems.find((i) => i.sku === 'SKU-X9');
+      expect(added).toBeTruthy();
+      expect(added!.orderId).toBe('o1');
+    });
+
+    // the row appears in the visible sub-table after the save round-trip
+    await waitFor(() => {
+      expect(screen.getByTestId('md-items-table').textContent).toContain('SKU-X9');
+    });
+    const rowsAfter = db.orderItems.filter((i) => i.orderId === 'o1').length;
+    expect(rowsAfter).toBe(rowsBefore + 1);
+  });
 });
 
 describe('V12f P4 behavior — complex-form save status flag (G7-R4-视角3-01)', () => {
