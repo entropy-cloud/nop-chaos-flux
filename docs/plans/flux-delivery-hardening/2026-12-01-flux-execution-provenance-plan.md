@@ -6,6 +6,8 @@ verify: [provenance-tests, typecheck, build, lint, test, check]
 ---
 
 > Status 注（2026-12-04 对抗性审查共识）：实现面已于 2026-12-01/12-02 落地（见 docs/logs/2026/12-01.md、12-02.md 与在飞检查点提交 a6543970b）；本计划保持 active，收口前尚欠全仓最终 verify + **独立 fresh 子代理 closure audit**——不可翻 completed。
+>
+> **Closure audit 裁决（2026-12-04，独立 fresh 子代理）：`pass-with-minors`** —— "Remaining before plan closure" 三项债务已解除；provenance 6 文件 spot-check 全过。minor：全仓 `test`/`check` 未单轮复跑。**可翻 completed**（待协调者补全仓 verify 后升华）。
 
 # 2026-12-01 动作溯源：源 Schema、执行与实际提交
 

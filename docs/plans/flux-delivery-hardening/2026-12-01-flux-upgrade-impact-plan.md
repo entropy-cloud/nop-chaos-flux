@@ -5,7 +5,7 @@ work-item: local:flux-upgrade-impact
 verify: [upgrade-tests, pack, locked-artifacts, release-gate, typecheck, build, lint, test, check]
 ---
 
-> Status 注（2026-12-04 对抗性审查共识）：实现面已于 2026-12-01/12-02 落地（见 docs/logs/2026/12-01.md、12-02.md 与在飞检查点提交 a6543970b）；本计划保持 active，收口前尚欠全仓最终 verify + **独立 fresh 子代理 closure audit**——不可翻 completed。
+> Status 注（2026-12-04 对抗性审查共识）：实现面已于 2026-12-01/12-02 落地（见 docs/logs/2026/12-01.md、12-02.md 与在飞检查点提交 a6543970b）；> **Closure audit 裁决（2026-12-04，独立 fresh 子代理）：`fail`** —— Phase 2 Exit Criteria 与 3 个复选框未达。真实残余：① 可执行 compiler 插件与完整宿主行为未纳入双基线比较（本文件 §"未结项" 自承，遇此类输入 exit 2 而非视同兼容）；② Phase 2 的"每条阻断/不确定项有行为重测入口"仅由脚本夹具 + 真实编译器源码对照 + SCADA 包内运行分别证明，不等价于双制品回放。Phase 1 通过（locked-artifacts 双制品 21/21、比较矩阵 14/14、release-gate 判决矩阵 exit 0/1/2 全绿）。**保持 active**，补 Phase 2 可执行插件锁定入口后方可再审。
 
 # 2026-12-01 Schema 与宿主升级影响：双基线离线报告
 
