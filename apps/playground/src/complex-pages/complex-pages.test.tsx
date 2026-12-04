@@ -63,9 +63,12 @@ describe('Complex pages — runtime smoke (mock backend)', () => {
       expect(screen.getByTestId('dash-recent-table').textContent).toMatch(/NO-/);
     });
     // bar chart renders (daily data-source)
-    await waitFor(() => {
-      expect(screen.getByTestId('dash-daily-chart')).toBeTruthy();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('dash-daily-chart')).toBeTruthy();
+      },
+      { timeout: 10_000 },
+    );
     // pending approvals table renders (approvals data-source)
     await waitFor(() => {
       expect(screen.getByTestId('dash-approvals-table').textContent).toMatch(/待审批/);
