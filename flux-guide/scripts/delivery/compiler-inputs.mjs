@@ -1,6 +1,8 @@
-import { exactKeys, isObject, own, requireThat, sha, stable } from './io.mjs';
+import { isAbsolute } from 'node:path';
+import { equal, exactKeys, isObject, own, requireThat, sha, stable } from './io.mjs';
 
 export const MAX_DIAGNOSTICS = 1000;
+export const COMPILER_PLUGIN_HOOKS = ['beforeCompile', 'afterCompile'];
 export const escapePointer = (key) => String(key).replaceAll('~', '~0').replaceAll('/', '~1');
 
 export function walk(value, visitor, pointer = '') {
@@ -37,10 +39,32 @@ export function registration(config, core, defaultRegistry) {
       Array.isArray(config.plugins),
     'Invalid registration',
   );
-  requireThat(
-    config.plugins.length === 0,
-    'Unreproducible compiler plugins: a data-only registration cannot load code',
-  );
+  const pluginIds = new Set();
+  for (const plugin of config.plugins) {
+    const keys = Object.keys(plugin).sort();
+    requireThat(
+      equal(keys, ['hooks', 'id', 'path']) ||
+        (plugin.exports !== undefined && equal(keys, ['exports', 'hooks', 'id', 'path'])),
+      'Invalid compiler plugin lock entry fields',
+    );
+    requireThat(
+      typeof plugin.id === 'string' &&
+        plugin.id.trim() &&
+        typeof plugin.path === 'string' &&
+        plugin.path.trim() &&
+        !isAbsolute(plugin.path) &&
+        !plugin.path.split(/[\\/]/).includes('..') &&
+        (plugin.exports === undefined ||
+          (typeof plugin.exports === 'string' && plugin.exports.trim())) &&
+        Array.isArray(plugin.hooks) &&
+        plugin.hooks.length > 0 &&
+        new Set(plugin.hooks).size === plugin.hooks.length &&
+        plugin.hooks.every((hook) => COMPILER_PLUGIN_HOOKS.includes(hook)),
+      'Invalid compiler plugin lock entry',
+    );
+    requireThat(!pluginIds.has(plugin.id), `Duplicate compiler plugin id: ${plugin.id}`);
+    pluginIds.add(plugin.id);
+  }
   const registry = config.defaults ? defaultRegistry : core.createRendererRegistry();
   requireThat(
     registry && typeof registry.list === 'function',

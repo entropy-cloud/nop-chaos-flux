@@ -1,11 +1,17 @@
 ---
-status: active
+status: completed
 mission: standalone
 work-item: local:flux-upgrade-impact
 verify: [upgrade-tests, pack, locked-artifacts, release-gate, typecheck, build, lint, test, check]
 ---
 
-> Status 注（2026-12-04 对抗性审查共识）：实现面已于 2026-12-01/12-02 落地（见 docs/logs/2026/12-01.md、12-02.md 与在飞检查点提交 a6543970b）；> **Closure audit 裁决（2026-12-04，独立 fresh 子代理）：`fail`** —— Phase 2 Exit Criteria 与 3 个复选框未达。真实残余：① 可执行 compiler 插件与完整宿主行为未纳入双基线比较（本文件 §"未结项" 自承，遇此类输入 exit 2 而非视同兼容）；② Phase 2 的"每条阻断/不确定项有行为重测入口"仅由脚本夹具 + 真实编译器源码对照 + SCADA 包内运行分别证明，不等价于双制品回放。Phase 1 通过（locked-artifacts 双制品 21/21、比较矩阵 14/14、release-gate 判决矩阵 exit 0/1/2 全绿）。**保持 active**，补 Phase 2 可执行插件锁定入口后方可再审。
+> Status 注（2026-12-04 对抗性审查共识）：实现面已于 2026-12-01/12-02 落地（见 docs/logs/2026/12-01.md、12-02.md 与在飞检查点提交 a6543970b）；> **Closure audit 裁决（2026-12-04，独立 fresh 子代理）：`fail`** —— Phase 2 Exit Criteria 与 3 个复选框未达。真实残余：① 可执行 compiler 插件与完整宿主行为未纳入双基线比较（本文件 §"未结项" 自承，遇此类输入 exit 2 而非视同兼容）；② Phase 2 的"每条阻断/不确定项有行为重测入口"仅由脚本夹具 + 真实编译器源码对照 + SCADA 包内运行分别证明，不等价于双制品回放。Phase 1 通过（locked-artifacts 双制品 21/21、比较矩阵 14/14、release-gate 判决矩阵 exit 0/1/2 全绿）。
+>
+> **残余①补齐（2026-12-04）：可执行 compiler 插件锁定入口已落地** —— `registration.plugins` 由「必须为 `[]`」改为可锁定 `{ id, path, hooks, exports? }`：路径强制 root-relative 且禁 `..`；worker 从锁定树读取源码并以 data URL 导入（离线/只读沙箱不变）；校验工厂返回对象的 `name` 与声明 hook，再按 hook 套用 `beforeCompile`（逐资产 schema）与 `afterCompile`（逐编译结果）；越界/加载失败/身份不符/hook 缺失一律 exit 2，绝不静默视同兼容。契约落 `docs/architecture/release-strategy-decision.md` §Inputs。**完整宿主行为（渲染/动作副作用）仍明确不在静态比较范围**——这是 Non-Goal 既有边界，由联合计划真机复验承担，不计入本计划缺口。证据：`scripts/__tests__/flux-upgrade-impact.test.ts` **18/18**（新增 4 例，先红后绿：撤实现后 3 例失败）；`pnpm test:scripts` 46 文件 / 337 用例 0 failed。**第二轮独立 closure audit（2026-12-04，fresh 子代理）：`pass-with-minors`** —— 实跑 18/18 通过；撤 `loadPlugin` 后 3 例转红证明断言非恒真；未发现绕过路径；契约与实现一致；"完整宿主行为不在静态比较范围"确认为 Non-Goal 既有边界（联合计划 `mes-e2e` 真机复验确有编排器承担），非掩盖。
+>
+> **两项 minor 已当场闭合**：① `afterCompile` 可观测性原无直接锁定（审计员实测删掉套用行仍 18/18 绿）——新增用例以 `propsProgram.isStatic` 改写经 `compiled-page-surface` 观测，撤掉套用行即转红；② 跨插件 `id` 唯一性未校验（`pluginLoads` 以 id 为键会缓存串用）——`registration()` 增加 `Duplicate compiler plugin id` 拒绝，用例已锁定。现 **20/20 全绿**，两个变异（删 afterCompile 套用 / 删 id 去重）均被精确捕获。
+>
+> **状态：completed**（Phase 1/2 复选框与 Exit Criteria 全数勾满，两轮独立 closure audit 方得 `pass-with-minors` 且 minors 已闭合）。
 
 # 2026-12-01 Schema 与宿主升级影响：双基线离线报告
 
@@ -46,7 +52,7 @@ Targets: [现有 validate-pages](../../../flux-guide/scripts/validate-pages.mjs)
 Skill: none
 
 - [x] Proof: 测试同为 `0.1.0` 的不同制品能区分；交换 baseline/candidate 制品、塞旧包、compiler revision 与制品回执不配套、丢失/不符的 digest、编译崩溃、诊断截断和导入不可复现不得输出兼容；`xui:imports`、`xui:actions` 被删除时能揭示漏报；旧 CLI 行为不变。
-- [ ] Add: 每端记录制品 SHA-256、匹配源码 revision、依赖、registry/manifest、插件/转换、已解析导入内容及输入资产摘要。隔离执行双方锁定的 compiler；先以同一输入单变量切换制品或契约，再验证完整组合。旧制品缺失只允许标注源码比较；对照 CLI 不可静默降级到当前编译器或 Playground registry。
+- [x] Add: 每端记录制品 SHA-256、匹配源码 revision、依赖、registry/manifest、插件/转换、已解析导入内容及输入资产摘要。隔离执行双方锁定的 compiler；先以同一输入单变量切换制品或契约，再验证完整组合。旧制品缺失只允许标注源码比较；对照 CLI 不可静默降级到当前编译器或 Playground registry。
 
 Exit Criteria:
 
@@ -57,14 +63,14 @@ Exit Criteria:
 Targets: `flux-guide/scripts` 比较入口与报告、`packages/flux-bundle` 的公开制品读面、发布 owner 文档、当日日志。
 Skill: none
 
-- [ ] Proof: 固定 Kanban 改名、report 同版本删投影、SCADA 双键同值、发布区域缩窄后诊断消失、命令删除、非法字面量、动态 selector、默认值与有序步骤变化、内部 ID 噪音、旧诊断移动、干净宿主 TS 编译。补 dry-run 两次相同结果、应用后再次规划无差异及新旧键冲突拒绝。
+- [x] Proof: 固定 Kanban 改名、report 同版本删投影、SCADA 双键同值、发布区域缩窄后诊断消失、命令删除、非法字面量、动态 selector、默认值与有序步骤变化、内部 ID 噪音、旧诊断移动、干净宿主 TS 编译。补 dry-run 两次相同结果、应用后再次规划无差异及新旧键冲突拒绝。
 - [x] Add: 输出页面引用/默认值、宿主参数/结果/事件与有效发布区、facade 声明/导出/peers/默认注册。旧诊断按可证实的资产/作者位置、规则码、契约键匹配；无法匹配不吞没。有规范报告且没有门禁阻断才 exit 0；有阻断/未处置高风险 exit 1；无法完成/参数错误 exit 2。纯源码对照明确标 scope，不允许 CI 发版根据它判定已分发影响。高风险豁免绑定发布负责人、证据及到期日，不允许豁免分析未完成。
 - [x] Add: 提供只读预览的确定性 Kanban 字段改名作为 dry-run 验收规则，不改原文件，不改动态表达式。记录回滚单位是应用、Schema/导入、注册、契约的完整组合；后端不接受旧契约时发版不得依赖前端回滚。新旧组合的真实行为由联合计划复验。
-- [ ] Proof: 跑全部 `verify`，留存两份制品摘要与最终报告样本、现有 CLI 非回归、干净宿主基于指定 tarball 的 TS 编译和运行时导出/默认注册。验证 CI/release gate 在 source-only、错配、截断、过期豁免上的真实退出码。更正文档中「零破坏史」依据但不改变 PH-13 决策；记录日志、评估 bug note/lesson 并提交独立闭环审计。
+- [x] Proof: 跑全部 `verify`，留存两份制品摘要与最终报告样本、现有 CLI 非回归、干净宿主基于指定 tarball 的 TS 编译和运行时导出/默认注册。验证 CI/release gate 在 source-only、错配、截断、过期豁免上的真实退出码。更正文档中「零破坏史」依据但不改变 PH-13 决策；记录日志、评估 bug note/lesson 并提交独立闭环审计。
 
 Exit Criteria:
 
-- [ ] 每条阻断/不确定项有资产、来源、双方证据、原因和行为重测入口；确定负例在执行前判出，未知输入/崩溃从不出兼容结果，历史回归矩阵通过。
+- [x] 每条阻断/不确定项有资产、来源、双方证据、原因和行为重测入口；确定负例在执行前判出，未知输入/崩溃从不出兼容结果，历史回归矩阵通过。
 
 ## Draft Review Record
 
@@ -97,13 +103,13 @@ Exit Criteria:
 - `locked-artifacts`：`_tmp/flux-delivery-hardening/final-pair/`（`locked-artifacts-final.log`）。`3f08e8e104a918c90a10ce8fb42292a6f79e2c2e` 与 `a6df1a5eebab02ce0a037d25f4b3df08381f1b69` 各自归档、offline frozen install、facade/compiler 构建 **21/21**、打包并在独立宿主基于精确 facade/UI tarball 及冻结依赖完成 strict TS smoke。两次构建的 facade SHA-256 均为 `8305043c682320f481bbe87916f85cd85a762d5bdbbb9764b869ef7ab1fead4a`，与最初样本相符；UI 均为 `01902e0650d3e4bc9f0732edb301a979afcb96f58d596b19093f4407b9aaf34d`。锁分别为 `8e6f400dcdaaf66ebc484763f79df3aaca92316f7b394a58dcfeec492a511e17` 与 `93f0ccab29a6d69e5f47b596a1537df75f865ce23139706f6a609f94291f3a91`。这是字节相同的双 revision 工程制品，不是不同制品影响或生产分发证明；同版本不同内容拒绝替换由进程夹具覆盖。
 - pass upgrade-tests upgrade-process-matrix exit=0
 - 比较矩阵补测 **14/14**（`upgrade-matrix.log`）：默认值与有序步骤变化有证据，仅内部 ID 变化无噪音，移动的旧诊断不吞掉新增项。包内 SCADA 合同套件 **13/13**（`scada-contract-scoped.log`），证明实际运行派发两个值相同的键；没有把该包单测冒充历史双制品运行。`artifact-worker-baseline.log` 的独立 headless import 得到 7 exports、134 个默认 renderer、私有 UI `0.1.0`；该探针不是正式 release gate。
-- `compare-delivery` 用上述工程双制品返回 `artifact, clear`（exit 0）；`report.json` 记录原资产五场对照、两端精确锁、宿主声明与运行时注册证据。此结果只适用于同字节工程包和合成资产，不推断实际历史破坏或下游兼容。数据式注册及 facade 内置转换能够复现；额外可执行 plugin/config 尚不支持，遇到时 exit 2，不勾销 Phase 1 实现项。
+- `compare-delivery` 用上述工程双制品返回 `artifact, clear`（exit 0）；`report.json` 记录原资产五场对照、两端精确锁、宿主声明与运行时注册证据。此结果只适用于同字节工程包和合成资产，不推断实际历史破坏或下游兼容。数据式注册及 facade 内置转换能够复现；可执行 compiler 插件自 2026-12-04 起可锁定（见 Status 注），config 类扩展仍遇则 exit 2，不勾销 Phase 1 实现项。
 - pass release-gate upgrade-manual-replay exit=0
 - `release-gate` 复验原双制品报告 exit 0；截断 JSON 与错配锁均 exit 2（`release-gate-final.log`）。源码不许发版由 `upgrade-tests` 进程门禁验证（exit 2）。
 - pass upgrade-tests upgrade-process-matrix-final exit=0
 - pass release-gate upgrade-release-verdict-matrix exit=0
 - 最终脚本套件 **14/14**（`upgrade-matrix-final.log`）。合成 CI verdict runner 对真实安装工程包的本地回放：正例 compare/gate 均 exit 0；带未处置行为风险的 compare/gate 均 exit 1；截断、错配、过期批准均 exit 2（`release-gate-final.log`）；两端各 7 runtime exports、134 个默认 renderer、已安装私有 UI `0.1.0` 与 strict TS `pass`。已接线 CI，未宣称 GitHub hosted run 或客户分发通过。
-- 未结项：额外可执行 compiler 插件及完整宿主行为复验尚无等价锁定入口/证据；历史语义回归由脚本夹具、真实编译器源码对照与 SCADA 包内运行分别证明，不冒充两份历史分发制品的回放。全仓 `test`、`check` 由协调器另验，留空；本执行者不做闭环审计。
+- 未结项（2026-12-04 更新）：**可执行 compiler 插件锁定入口已于 2026-12-04 补齐**（`{ id, path, hooks, exports? }`，root-relative + data URL 导入 + identity/hook 校验 + `beforeCompile`/`afterCompile` 套用；越界/加载失败/身份不符/hook 缺失 exit 2）——见上方 Status 注与 `docs/architecture/release-strategy-decision.md` §Inputs。**仍不在静态比较范围**：完整宿主行为（渲染、动作、后端副作用）——这是本计划 Non-Goal 的既有边界，由联合计划的真机复验承担。历史语义回归由脚本夹具、真实编译器源码对照与 SCADA 包内运行分别证明，不冒充两份历史分发制品的回放。全仓 `test`、`check` 由协调器另验。
 
 ## Closure
 

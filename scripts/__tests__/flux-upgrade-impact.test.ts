@@ -50,6 +50,12 @@ function side(
   artifact = false,
   importRows: unknown[] = [],
   defaultValue = 'x',
+  pluginOptions: {
+    source?: string;
+    exports?: string;
+    hooks?: string[];
+    path?: string;
+  } | null = null,
 ) {
   const dir = join(work, role);
   const revision = (role === 'baseline' ? '1' : '2').repeat(40);
@@ -58,6 +64,23 @@ function side(
     'export const createRendererRegistry = () => { const defs = new Map(); return { register: d => defs.set(d.type,d), get: k => defs.get(k), list: () => [...defs.values()] }; };';
   const formula =
     'export const createFormulaCompiler = () => ({}); export const createExpressionCompiler = () => ({});';
+  const plugins: unknown[] = [];
+  if (pluginOptions) {
+    const pluginPath = join(dir, 'plugins', 'tag-plugin.mjs');
+    file(
+      pluginPath,
+      pluginOptions.source ??
+        `export default () => ({ name: 'tag-plugin', beforeCompile: (schema) => ({ ...schema, tagged: true }) });`,
+    );
+    plugins.push({
+      id: 'tag-plugin',
+      // Relative to the locked root so both sides resolve their own copy (contract-only compares
+      // the candidate contract against the baseline root).
+      path: pluginOptions.path ?? 'plugins/tag-plugin.mjs',
+      exports: pluginOptions.exports ?? 'default',
+      hooks: pluginOptions.hooks ?? ['beforeCompile'],
+    });
+  }
   const inputs = {
     assets: file(join(dir, 'assets.json'), json([{ id: 'example.page.json', schema }])),
     registration: file(
@@ -71,7 +94,7 @@ function side(
             slots: { boardOwnership: { kind: 'prop' }, boardStatePath: { kind: 'prop' } },
           },
         ],
-        plugins: [],
+        plugins,
       }),
     ),
     imports: file(join(dir, 'imports.json'), json(importRows)),
@@ -389,5 +412,91 @@ describe('locked Flux comparison (real CLI processes)', () => {
         }),
       ]),
     );
+  });
+
+  it('loads a locked executable compiler plugin and applies its beforeCompile hook', () => {
+    side('baseline', { type: 'page' }, false, [], 'x', {
+      source: `export default () => ({
+        name: 'tag-plugin',
+        beforeCompile: (schema) => ({ ...schema, 'xui:tagged': 'baseline' }),
+      });`,
+    });
+    side('candidate', { type: 'page' }, false, [], 'x', {
+      source: `export default () => ({
+        name: 'tag-plugin',
+        beforeCompile: (schema) => ({ ...schema, 'xui:tagged': 'candidate' }),
+      });`,
+    });
+    // Both sides' plugins execute; the differing tag they inject is surfaced as a contract difference.
+    expectExit(run(), 1);
+    expect(report()).toMatchObject({ scope: 'source-only', outcome: 'blocked' });
+  });
+
+  it('applies a locked afterCompile hook so its node rewrite is observable', () => {
+    const withStatic = (value) => `export default () => ({
+      name: 'tag-plugin',
+      afterCompile: (compiled) => ({
+        ...compiled,
+        node: { ...compiled.node, propsProgram: { isStatic: true, value: { tag: '${value}' } } },
+      }),
+    });`;
+    side('baseline', { type: 'page' }, false, [], 'x', {
+      source: withStatic('plain'),
+      hooks: ['afterCompile'],
+    });
+    side('candidate', { type: 'page' }, false, [], 'x', {
+      source: withStatic('after'),
+      hooks: ['afterCompile'],
+    });
+    expectExit(run(), 1);
+    expect(report()).toMatchObject({
+      scope: 'source-only',
+      outcome: 'blocked',
+      findings: expect.arrayContaining([
+        expect.objectContaining({ code: 'compiled-page-surface' }),
+      ]),
+    });
+  });
+
+  it('rejects duplicate compiler plugin ids across lock entries', () => {
+    side('baseline', { type: 'page' }, false, [], 'x');
+    const dir = side('candidate', { type: 'page' }, false, [], 'x');
+    const lockPath = join(dir, 'lock.json');
+    const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
+    const registrationPath = join(dir, 'registration.json');
+    const registration = JSON.parse(readFileSync(registrationPath, 'utf8'));
+    file(
+      join(dir, 'plugins', 'tag-plugin.mjs'),
+      `export default () => ({ name: 'tag-plugin', beforeCompile: (s) => s });`,
+    );
+    const entry = { id: 'tag-plugin', path: 'plugins/tag-plugin.mjs', hooks: ['beforeCompile'] };
+    const registrationDigest = file(
+      registrationPath,
+      json({ ...registration, plugins: [entry, entry] }),
+    );
+    file(lockPath, json({ ...lock, inputs: { ...lock.inputs, registration: registrationDigest } }));
+    expectExit(run(), 2, /Duplicate compiler plugin id/i);
+  });
+
+  it('fails closed when a locked plugin cannot be loaded or violates its declared identity', () => {
+    side('baseline', { type: 'page' }, false, [], 'x', { source: 'export default 42;' });
+    side('candidate', { type: 'page' }, false, [], 'x');
+    expectExit(run(), 2, /plugin/i);
+  });
+
+  it('fails closed when a locked plugin escapes the locked input root', () => {
+    side('candidate', { type: 'page' }, false, [], 'x', { path: '../escape.mjs' });
+    side('baseline', { type: 'page' });
+    expectExit(run(), 2, /Invalid compiler plugin lock entry/i);
+  });
+
+  it('fails closed when a declared plugin hook is missing or unknown', () => {
+    side('baseline', { type: 'page' }, false, [], 'x', {
+      source: `export default () => ({ name: 'tag-plugin' });`,
+    });
+    side('candidate', { type: 'page' });
+    expectExit(run(), 2, /missing compiler plugin hook/i);
+    side('baseline', { type: 'page' }, false, [], 'x', { hooks: ['notAHook'] });
+    expectExit(run(), 2, /Invalid compiler plugin lock entry/i);
   });
 });
