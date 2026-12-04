@@ -109,6 +109,12 @@ describe('codec', () => {
       'capture.upload',
       'baseline.get',
       'baseline.put',
+      'record.start',
+      'record.mark',
+      'record.status',
+      'record.stop',
+      'record.export',
+      'record.abort',
     ]);
   });
 

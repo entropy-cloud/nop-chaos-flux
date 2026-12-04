@@ -10,7 +10,7 @@
 | 文件                            | 内容                                                                        |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | `rpc-envelope.schema.json`      | 三种封包：request / response（result 与 error 互斥，oneOf）/ event          |
-| `methods.schema.json`           | 方法注册表 v1（9 个方法）+ `devLogEntry`、matcher 等公共定义                |
+| `methods.schema.json`           | 方法注册表 v1（17 个方法）+ `devLogEntry`、matcher 等公共定义               |
 | `intercept-frame.schema.json`   | `intercept.frame` 事件、`intercept.resolve` 请求、`intercept.degraded` 事件 |
 | `screenshot-result.schema.json` | 统一截图结果                                                                |
 | `dev-session.schema.json`       | 会话录制格式（meta/clock/inputs/envFrames/checkpoints/logs 六段 + version） |
@@ -19,7 +19,7 @@
 
 ## 方法清单 v1
 
-`session.attach` · `session.detach` · `session.heartbeat` · `log.emit` · `intercept.register` · `intercept.resolve` · `capture.upload` · `baseline.get` · `baseline.put`
+`session.attach` · `session.detach` · `session.heartbeat` · `log.emit` · `intercept.register` · `intercept.resolve` · `capture.upload` · `baseline.get` · `baseline.put` · `intercept.auditQuery` · `correlate.spansQuery`（plan 2597 WI2）· `record.start` · `record.mark` · `record.status` · `record.stop` · `record.export` · `record.abort`（plan 2598 语义录制控制面，形状对齐 nop-entropy 网关 SPI 实现：`record.status` 结果复刻 `LiveRecordingSession.statusPayload()`；`record.export` 结果为 `bundleRef` 或 `bundleDir`/`bundleZipBase64` 双形态，至少一项）
 
 事件（服务端推送）：`intercept.frame` · `intercept.degraded` · `session.forceDetach`（后者 payload 复用 `intercept.degraded` 的 reason 结构；M6 联调如需扩展字段须回本 Schema）。
 

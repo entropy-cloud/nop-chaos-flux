@@ -128,7 +128,13 @@
             "baseline.get",
             "baseline.put",
             "intercept.auditQuery",
-            "correlate.spansQuery"
+            "correlate.spansQuery",
+            "record.start",
+            "record.mark",
+            "record.status",
+            "record.stop",
+            "record.export",
+            "record.abort"
           ]
         }
       ],
@@ -177,10 +183,267 @@
               "baseline.get",
               "baseline.put",
               "intercept.auditQuery",
-              "correlate.spansQuery"
+              "correlate.spansQuery",
+              "record.start",
+              "record.mark",
+              "record.status",
+              "record.stop",
+              "record.export",
+              "record.abort"
             ]
           },
           "reason": "version must be 1"
+        }
+      ]
+    },
+    {
+      "name": "record-start",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordStartParams",
+      "valid": [
+        {
+          "options": {
+            "memoryBudgetBytes": 33554432,
+            "maxEntries": 5000
+          },
+          "capabilities": ["recording.v1"]
+        },
+        {}
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "bogus": true
+          },
+          "reason": "additionalProperties"
+        }
+      ]
+    },
+    {
+      "name": "record-start-result",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordStartResult",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1",
+          "currentSeq": 0,
+          "limits": {
+            "memoryBudgetBytes": 33554432,
+            "maxEntries": 5000
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "recordingSessionId": "rec-2",
+            "currentSeq": 0
+          },
+          "reason": "limits missing"
+        }
+      ]
+    },
+    {
+      "name": "record-mark",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordMarkParams",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1",
+          "label": "checkout-start",
+          "payload": {
+            "cartSize": 3
+          }
+        },
+        {
+          "recordingSessionId": "rec-1",
+          "label": "checkout-end"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "recordingSessionId": "rec-1"
+          },
+          "reason": "label missing"
+        }
+      ]
+    },
+    {
+      "name": "record-status",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordStatusParams",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {},
+          "reason": "recordingSessionId missing"
+        }
+      ]
+    },
+    {
+      "name": "record-status-result",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordStatusResult",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1",
+          "state": "ACTIVE",
+          "currentSeq": 12,
+          "entryCount": 10,
+          "droppedCount": 2,
+          "activeRequestCount": 1,
+          "limitWarning": false,
+          "truncated": false,
+          "createdAt": 1700000000000,
+          "sealedAt": 0
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "recordingSessionId": "rec-1",
+            "state": "PAUSED",
+            "currentSeq": 12,
+            "entryCount": 10,
+            "droppedCount": 2,
+            "activeRequestCount": 1,
+            "limitWarning": false,
+            "truncated": false,
+            "createdAt": 1700000000000,
+            "sealedAt": 0
+          },
+          "reason": "state enum"
+        }
+      ]
+    },
+    {
+      "name": "record-stop",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordStopParams",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {},
+          "reason": "recordingSessionId missing"
+        }
+      ]
+    },
+    {
+      "name": "record-stop-result",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordStopResult",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1",
+          "state": "DRAINING",
+          "currentSeq": 42,
+          "droppedCount": 0
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "recordingSessionId": "rec-1",
+            "state": "DRAINING",
+            "currentSeq": 42
+          },
+          "reason": "droppedCount missing"
+        }
+      ]
+    },
+    {
+      "name": "record-export",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordExportParams",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1",
+          "options": {
+            "form": "zip"
+          }
+        },
+        {
+          "recordingSessionId": "rec-1"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {},
+          "reason": "recordingSessionId missing"
+        }
+      ]
+    },
+    {
+      "name": "record-export-result",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordExportResult",
+      "valid": [
+        {
+          "bundleRef": "vfs:/rec/rec-1/bundle"
+        },
+        {
+          "bundleZipBase64": "AAAA"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {},
+          "reason": "bundleRef/bundleDir/bundleZipBase64 all missing"
+        }
+      ]
+    },
+    {
+      "name": "record-abort",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordAbortParams",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1",
+          "reason": "user-cancel"
+        },
+        {
+          "recordingSessionId": "rec-1"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "reason": "user-cancel"
+          },
+          "reason": "recordingSessionId missing"
+        }
+      ]
+    },
+    {
+      "name": "record-abort-result",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordAbortResult",
+      "valid": [
+        {
+          "aborted": true
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "aborted": false
+          },
+          "reason": "aborted must be true"
+        }
+      ]
+    },
+    {
+      "name": "record-mark-result",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordMarkResult",
+      "valid": [
+        {
+          "marked": true
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "marked": false
+          },
+          "reason": "marked must be true"
         }
       ]
     },

@@ -12,6 +12,18 @@ import type {
   InterceptResolveParams,
   LogEmitParams,
   OkResult,
+  RecordAbortParams,
+  RecordAbortResult,
+  RecordExportParams,
+  RecordExportResult,
+  RecordMarkParams,
+  RecordMarkResult,
+  RecordStartParams,
+  RecordStartResult,
+  RecordStatusParams,
+  RecordStatusResult,
+  RecordStopParams,
+  RecordStopResult,
   SessionAttachParams,
   SessionAttachResult,
   SessionDetachParams,
@@ -31,6 +43,12 @@ export const PROTOCOL_METHODS = [
   'capture.upload',
   'baseline.get',
   'baseline.put',
+  'record.start',
+  'record.mark',
+  'record.status',
+  'record.stop',
+  'record.export',
+  'record.abort',
 ] as const;
 
 export type ProtocolMethod = (typeof PROTOCOL_METHODS)[number];
@@ -47,4 +65,10 @@ export interface ProtocolMethodMap {
   'capture.upload': { params: CaptureUploadParams; result: CaptureUploadResult };
   'baseline.get': { params: BaselineGetParams; result: BaselineGetResult };
   'baseline.put': { params: BaselinePutParams; result: OkResult };
+  'record.start': { params: RecordStartParams; result: RecordStartResult };
+  'record.mark': { params: RecordMarkParams; result: RecordMarkResult };
+  'record.status': { params: RecordStatusParams; result: RecordStatusResult };
+  'record.stop': { params: RecordStopParams; result: RecordStopResult };
+  'record.export': { params: RecordExportParams; result: RecordExportResult };
+  'record.abort': { params: RecordAbortParams; result: RecordAbortResult };
 }

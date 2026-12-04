@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://nop-chaos.dev/schemas/devtools/methods.schema.json",
   "title": "Flux DevTools RPC method registry v1 (frozen)",
-  "description": "Method list v1 per roadmap M0 task 2 + plan 2597 WI2 additions (intercept.auditQuery / correlate.spansQuery): session.attach/detach/heartbeat, log.emit, intercept.register/resolve, capture.upload, baseline.get/put. Binary payloads are transported as base64 strings with an explicit encoding field (see protocol README).",
+  "description": "Method list v1 per roadmap M0 task 2 + plan 2597 WI2 additions (intercept.auditQuery / correlate.spansQuery): session.attach/detach/heartbeat, log.emit, intercept.register/resolve, capture.upload, baseline.get/put. Plan 2598 adds the semantic-recording control plane record.start/mark/status/stop/export/abort (recording session state machine + bounded event buffer; shapes mirror the nop-entropy gateway SPI implementation). Binary payloads are transported as base64 strings with an explicit encoding field (see protocol README).",
   "type": "object",
   "definitions": {
     "devLogEntry": {
@@ -428,6 +428,244 @@
           "type": "number"
         }
       }
+    },
+    "recordStartParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "options": {
+          "type": "object",
+          "description": "Free-form recording options; stored as recording-session metadata by the gateway SPI."
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Caller-declared recording capabilities (e.g. recording.v1)."
+        },
+        "owner": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "userId": {
+              "type": "string"
+            }
+          },
+          "description": "Optional explicit owner override; the gateway defaults to the bound session user."
+        }
+      }
+    },
+    "recordStartResult": {
+      "type": "object",
+      "required": ["recordingSessionId", "currentSeq", "limits"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currentSeq": {
+          "type": "number"
+        },
+        "limits": {
+          "type": "object",
+          "description": "Active quota limits (memoryBudgetBytes/maxEntries shape depends on gateway configuration)."
+        }
+      }
+    },
+    "recordMarkParams": {
+      "type": "object",
+      "required": ["recordingSessionId", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "type": "object",
+          "description": "Optional structured payload attached to the mark entry."
+        }
+      }
+    },
+    "recordMarkResult": {
+      "type": "object",
+      "required": ["marked"],
+      "additionalProperties": false,
+      "properties": {
+        "marked": {
+          "const": true
+        }
+      }
+    },
+    "recordStatusParams": {
+      "type": "object",
+      "required": ["recordingSessionId"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "recordStatusResult": {
+      "type": "object",
+      "required": [
+        "recordingSessionId",
+        "state",
+        "currentSeq",
+        "entryCount",
+        "droppedCount",
+        "activeRequestCount",
+        "limitWarning",
+        "truncated",
+        "createdAt",
+        "sealedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "enum": ["ACTIVE", "DRAINING", "SEALED", "EXPORTED", "ABORTED", "EXPIRED"]
+        },
+        "currentSeq": {
+          "type": "number"
+        },
+        "entryCount": {
+          "type": "number"
+        },
+        "droppedCount": {
+          "type": "number"
+        },
+        "activeRequestCount": {
+          "type": "number"
+        },
+        "limitWarning": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "sealedAt": {
+          "type": "number"
+        }
+      }
+    },
+    "recordStopParams": {
+      "type": "object",
+      "required": ["recordingSessionId"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "recordStopResult": {
+      "type": "object",
+      "required": ["recordingSessionId", "state", "currentSeq", "droppedCount"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "enum": ["ACTIVE", "DRAINING", "SEALED", "EXPORTED", "ABORTED", "EXPIRED"]
+        },
+        "currentSeq": {
+          "type": "number"
+        },
+        "droppedCount": {
+          "type": "number"
+        }
+      }
+    },
+    "recordExportParams": {
+      "type": "object",
+      "required": ["recordingSessionId"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "object",
+          "description": "Export options (bundle form selection etc.), interpreted by the gateway bundle exporter."
+        }
+      }
+    },
+    "recordExportResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bundleRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Store reference to the exported bundle (VFS/OSS path)."
+        },
+        "bundleDir": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Directory form of the exported bundle."
+        },
+        "bundleZipBase64": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "description": "Zip form of the exported bundle, transported as base64 string."
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["bundleRef"]
+        },
+        {
+          "required": ["bundleDir"]
+        },
+        {
+          "required": ["bundleZipBase64"]
+        }
+      ]
+    },
+    "recordAbortParams": {
+      "type": "object",
+      "required": ["recordingSessionId"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "recordAbortResult": {
+      "type": "object",
+      "required": ["aborted"],
+      "additionalProperties": false,
+      "properties": {
+        "aborted": {
+          "const": true
+        }
+      }
     }
   },
   "required": ["protocol", "version", "methods"],
@@ -441,7 +679,7 @@
     },
     "methods": {
       "type": "array",
-      "minItems": 11,
+      "minItems": 17,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -456,7 +694,13 @@
           "baseline.get",
           "baseline.put",
           "intercept.auditQuery",
-          "correlate.spansQuery"
+          "correlate.spansQuery",
+          "record.start",
+          "record.mark",
+          "record.status",
+          "record.stop",
+          "record.export",
+          "record.abort"
         ]
       }
     }

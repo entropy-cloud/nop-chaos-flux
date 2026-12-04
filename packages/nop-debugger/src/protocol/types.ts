@@ -175,6 +175,84 @@ export interface CorrelateSpansQueryResult {
   droppedSpanCount: number;
 }
 
+export type RecordingState =
+  | 'ACTIVE'
+  | 'DRAINING'
+  | 'SEALED'
+  | 'EXPORTED'
+  | 'ABORTED'
+  | 'EXPIRED';
+
+export interface RecordStartParams {
+  options?: Record<string, unknown>;
+  capabilities?: string[];
+  owner?: { userId?: string };
+}
+
+export interface RecordStartResult {
+  recordingSessionId: string;
+  currentSeq: number;
+  limits: Record<string, unknown>;
+}
+
+export interface RecordMarkParams {
+  recordingSessionId: string;
+  label: string;
+  payload?: Record<string, unknown>;
+}
+
+export interface RecordMarkResult {
+  marked: true;
+}
+
+export interface RecordStatusParams {
+  recordingSessionId: string;
+}
+
+export interface RecordStatusResult {
+  recordingSessionId: string;
+  state: RecordingState;
+  currentSeq: number;
+  entryCount: number;
+  droppedCount: number;
+  activeRequestCount: number;
+  limitWarning: boolean;
+  truncated: boolean;
+  createdAt: number;
+  sealedAt: number;
+}
+
+export interface RecordStopParams {
+  recordingSessionId: string;
+}
+
+export interface RecordStopResult {
+  recordingSessionId: string;
+  state: RecordingState;
+  currentSeq: number;
+  droppedCount: number;
+}
+
+export interface RecordExportParams {
+  recordingSessionId: string;
+  options?: Record<string, unknown>;
+}
+
+export interface RecordExportResult {
+  bundleRef?: string;
+  bundleDir?: string;
+  bundleZipBase64?: string;
+}
+
+export interface RecordAbortParams {
+  recordingSessionId: string;
+  reason?: string;
+}
+
+export interface RecordAbortResult {
+  aborted: true;
+}
+
 export interface BaselineGetParams {
   key: string;
 }
