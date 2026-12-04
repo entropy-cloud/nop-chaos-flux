@@ -309,14 +309,14 @@ export async function runCli(argv: string[]): Promise<number> {
   }
   if (args.daemonCommand === 'status') {
     const status = await queryDaemonStatus();
-    // eslint-disable-next-line no-console -- CLI 本职：daemon 状态输出
-    console.log(JSON.stringify(status, null, 2));
+    process.stdout.write(`${JSON.stringify(status, null, 2)}\n`);
     return status.running ? 0 : 1;
   }
   if (args.daemonCommand === 'stop') {
     const stopped = await stopDaemon();
-    // eslint-disable-next-line no-console -- CLI 本职：daemon 停止结果
-    console.log(stopped ? 'flux-test daemon stopped' : 'flux-test daemon not running');
+    process.stdout.write(
+      `${stopped ? 'flux-test daemon stopped' : 'flux-test daemon not running'}\n`,
+    );
     return 0;
   }
   if (args.open) {
@@ -350,9 +350,8 @@ export async function runCli(argv: string[]): Promise<number> {
     // eslint-disable-next-line no-console -- CLI 本职：Console 入口地址
     console.log(`flux-test console: http://127.0.0.1:${console_.port}/__flux_test__`);
     if (reportDir) {
-      // eslint-disable-next-line no-console -- CLI 本职：只读报告路由提示
-      console.log(
-        `flux-test report (read-only): http://127.0.0.1:${console_.port}/__flux_test__/report (from ${path.resolve(reportDir)})`,
+      process.stdout.write(
+        `flux-test report (read-only): http://127.0.0.1:${console_.port}/__flux_test__/report (from ${path.resolve(reportDir)})\n`,
       );
     }
     return await new Promise<number>((resolve) => {
@@ -474,8 +473,7 @@ export async function runCli(argv: string[]): Promise<number> {
     shard: args.shard,
   });
   if (workerPlan.notice) {
-    // eslint-disable-next-line no-console -- CLI 本职：参数冲突降级提示
-    console.log(workerPlan.notice);
+    process.stdout.write(`${workerPlan.notice}\n`);
   }
   const runOptions = {
     specPaths: specs,

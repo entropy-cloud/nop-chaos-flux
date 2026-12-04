@@ -278,9 +278,11 @@ export function createActionDispatcher(config: ActionDispatcherConfig) {
       return ctx.rootAbortController.signal;
     },
     dispose() {
-      if (!ctx.rootAbortController.signal.aborted) {
-        ctx.rootAbortController.abort();
-      }
+      // P1-MA2.1-003: settle pending debounces BEFORE aborting the root signal —
+      // debounced entries now observe the signal, and aborting first would fire
+      // their abort listeners synchronously (rejecting with AbortError and
+      // emptying the pool) before the runtime-disposed provenance could be
+      // emitted.
       const cancelledResult = createCancelledResult();
       for (const [key, pending] of ctx.pendingDebounces) {
         if (pending.timer != null) clearTimeout(pending.timer);
@@ -288,10 +290,15 @@ export function createActionDispatcher(config: ActionDispatcherConfig) {
         if (meta) {
           emitCancelledStep(ctx, meta, 'runtime-disposed');
         }
+        pending.cleanup?.();
         pending.resolve(cancelledResult);
       }
       ctx.pendingDebounces.clear();
       ctx.pendingDebounceMeta.clear();
+
+      if (!ctx.rootAbortController.signal.aborted) {
+        ctx.rootAbortController.abort();
+      }
     },
   };
 }

@@ -85,6 +85,11 @@ async function pollUntil(
   throw new Error(`${message} (timeout after ${timeoutMs}ms)`);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. the crud testids are consumed as count/content reads and real-input clicks (no visible gates; no self data-cid). Phase 3 terminal adjudication.
+ */
+
 export default async function crudDemo(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

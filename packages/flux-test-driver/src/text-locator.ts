@@ -5,7 +5,7 @@ type DocGetter = () => Document;
 
 const IGNORED_TEXT_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE']);
 
-export function normalizeText(text: string): string {
+function normalizeText(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
@@ -32,8 +32,6 @@ function collectTextExcludingIgnored(node: Node): string {
 
 function readElementText(element: Element): string {
   if (IGNORED_TEXT_TAGS.has(element.tagName.toUpperCase())) return '';
-  const htmlEl = element as HTMLElement;
-  if (typeof htmlEl.innerText === 'string') return htmlEl.innerText;
   return collectTextExcludingIgnored(element);
 }
 
@@ -61,7 +59,7 @@ function hasMatchingDescendant(
   return false;
 }
 
-export function matchesTextElement(
+function matchesTextElement(
   element: Element,
   matcher: string | RegExp,
   exact: boolean,

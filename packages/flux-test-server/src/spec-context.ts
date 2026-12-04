@@ -21,10 +21,6 @@ import {
   type SpecEventWindow,
   type TestFramePayload,
 } from './spec-window.js';
-export {
-  finalizeSpecDiagnostics,
-  type FinalizeSpecDiagnosticsOptions,
-} from './spec-diagnostics.js';
 
 export interface SpecExecutionContext {
   targetId: string;
@@ -42,7 +38,7 @@ export interface SpecExecutionContext {
   getKernelEventCounts: () => KernelEventCounts;
 }
 
-export interface CreateSpecContextOptions {
+interface CreateSpecContextOptions {
   specName: string;
   page: PageHandle;
   capture: SpecCapture;
@@ -50,7 +46,7 @@ export interface CreateSpecContextOptions {
   window?: SpecEventWindow;
 }
 
-export interface RoutedGatewayEvent {
+interface RoutedGatewayEvent {
   name: GatewayPageEvent;
   targetId: string;
   payload: unknown;
@@ -125,7 +121,7 @@ export function createSpecContext(options: CreateSpecContextOptions): SpecExecut
   };
 }
 
-export function routeGatewayEvent(
+function routeGatewayEvent(
   ctxMap: Map<string, SpecExecutionContext>,
   event: RoutedGatewayEvent,
 ): void {
@@ -279,7 +275,7 @@ function resolveProbeContext(
   return { ctx: active[active.length - 1]!, ambiguous: true };
 }
 
-export async function routeGatewayRequest(
+async function routeGatewayRequest(
   ctxMap: Map<string, SpecExecutionContext>,
   method: string,
   params: Record<string, unknown>,

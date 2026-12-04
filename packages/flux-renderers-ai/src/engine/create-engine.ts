@@ -250,6 +250,7 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
             // can read the reason, not just the requestState flip.
             const noExecutorError = new Error('tool-no-executor');
             adapter.mutate('requestState', (draft) => {
+              if (draft.abortController !== abortController) return;
               draft.requestState = 'error';
               draft.isProcessing = false;
               draft.processingState = undefined;
@@ -363,7 +364,7 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
       // Isolated: plugin errors never change the turn's outcome (fn runs synchronously).
       void invokeIsolated(() => plugin.onError?.(buildContext(abortController), error), [], {
         onError: () => undefined,
-      });
+      }).catch(() => undefined); // Errors routed through invokeIsolated onError sink
     }
   }
 
@@ -421,10 +422,14 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
     try {
       for (const plugin of plugins) {
         await plugin.onBeforeRequest?.(ctx);
+        if (abortController.signal.aborted) break;
       }
     } catch (error) {
       commitOrDropResidue();
       throw error;
+    }
+    if (abortController.signal.aborted) {
+      return finalizeAbortedRound();
     }
 
     /** Commit the working `assistant` draft into state with a fresh reference. */
@@ -463,8 +468,30 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
       commitAssistant();
     }
 
+    function finalizeAbortedRound(): { kind: 'aborted' } {
+      assistant.loading = false;
+      commitOrDropResidue();
+      // P1-2 (⑩, surface 1 of 3): the round ended with
+      // finishReason='tool_calls' but no tool response exists — drop the
+      // empty assistant / strip tool_calls (text kept).
+      cleanDanglingAssistantAt(adapter, assistantIndex, assistant.id);
+      adapter.mutate('requestState', (draft) => {
+        // P1#1 controller-identity guard: do not overwrite a new turn's state
+        // when this turn was aborted and a new `sendMessage` started concurrently.
+        if (draft.abortController !== abortController) return;
+        draft.requestState = 'aborted';
+        draft.isProcessing = false;
+        draft.processingState = undefined;
+      });
+      return { kind: 'aborted' };
+    }
+
     try {
       const generator = await connector.stream(ctx.request);
+      if (abortController.signal.aborted) {
+        Promise.resolve(generator.return({})).catch(() => {});
+        return finalizeAbortedRound();
+      }
       // K2: register the in-flight generator so abort() can force-terminate
       // it; cleared on every exit from the consume loop below.
       activeGenerator = generator;
@@ -506,27 +533,17 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
         assistant.metadata = { ...assistant.metadata, ...lastMetadata };
       }
 
+      if (abortController.signal.aborted) {
+        return finalizeAbortedRound();
+      }
       for (const plugin of plugins) {
         await plugin.onAfterRequest?.(ctx, assistant);
+        if (abortController.signal.aborted) break;
+      }
+      if (abortController.signal.aborted) {
+        return finalizeAbortedRound();
       }
       commitOrDropResidue();
-
-      if (abortController.signal.aborted) {
-        // P1-2 (⑩, surface 1 of 3): the round ended with
-        // finishReason='tool_calls' but no tool response exists — drop the
-        // empty assistant / strip tool_calls (text kept).
-        cleanDanglingAssistantAt(adapter, assistantIndex, assistant.id);
-        adapter.mutate('requestState', (draft) => {
-          // P1#1 controller-identity guard: the post-stream abort check must
-          // not overwrite a new turn's state when this turn was aborted and a
-          // new `sendMessage` started while the stream was completing.
-          if (draft.abortController !== abortController) return;
-          draft.requestState = 'aborted';
-          draft.isProcessing = false;
-          draft.processingState = undefined;
-        });
-        return { kind: 'aborted' };
-      }
       return {
         kind: 'ok',
         finishReason: lastFinishReason,

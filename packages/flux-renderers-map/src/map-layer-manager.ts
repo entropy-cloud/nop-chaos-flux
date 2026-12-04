@@ -47,6 +47,15 @@ export interface MapLayerManager {
 
 const CLUSTER_DISTANCE = 40;
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function withAlpha(hex: string, alpha: number): string {
   const normalized = hex.replace(/^#/, '');
   if (normalized.length === 6 && /^[0-9a-fA-F]{6}$/.test(normalized)) {
@@ -120,7 +129,7 @@ export function createMapLayerManager(input: {
       map.addLayer(basemapLayer);
     }
     if (config?.attribution && typeof (source as InstanceType<OlApi['XYZ']>).setAttributions === 'function') {
-      (source as InstanceType<OlApi['XYZ']>).setAttributions([config.attribution]);
+      (source as InstanceType<OlApi['XYZ']>).setAttributions([escapeHtml(config.attribution)]);
     }
   }
 

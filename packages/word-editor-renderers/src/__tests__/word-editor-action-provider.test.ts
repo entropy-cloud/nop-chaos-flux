@@ -444,3 +444,57 @@ describe('createWordEditorActionProvider', () => {
     });
   });
 });
+
+describe('createWordEditorActionProvider readonly boundary (arm6 P1-MA1.5-010)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function createReadonlyProvider(overrides: {
+    saveEvent?: (payload: unknown, ctx?: unknown) => Promise<ActionResult>;
+    bridge?: Partial<CanvasEditorBridge>;
+  } = {}) {
+    const editorStore: PartialEditorStoreApi = { setDirty: vi.fn() };
+    const bridge = { isReadonly: true, ...overrides.bridge } as unknown as CanvasEditorBridge;
+    const provider = createWordEditorActionProvider({
+      bridge,
+      editorStore: editorStore as EditorStoreApi,
+      datasetStore: { getAll: () => [] } as PartialDatasetStoreApi as DatasetStoreApi,
+      getPaperSettings: defaultPaperSettings,
+      saveEvent: overrides.saveEvent,
+      onDocumentSaved: vi.fn(),
+    });
+    return { provider, editorStore };
+  }
+
+  it('rejects save in readonly mode without firing saveEvent or persisting', async () => {
+    const saveEvent = vi.fn(async (): Promise<ActionResult> => ({ ok: true }));
+    const { provider, editorStore } = await createReadonlyProvider({ saveEvent });
+    const result = await provider.invoke('save', undefined, {} as ActionContext);
+    expect(result.ok).toBe(false);
+    expect(saveEvent).not.toHaveBeenCalled();
+    const { persistSavedDocument, saveDatasets } = await import('@nop-chaos/word-editor-core');
+    expect(vi.mocked(persistSavedDocument)).not.toHaveBeenCalled();
+    expect(vi.mocked(saveDatasets)).not.toHaveBeenCalled();
+    expect(editorStore.setDirty).not.toHaveBeenCalled();
+  });
+
+  it.each(['insertField', 'insertChart', 'insertCode', 'undo', 'redo'] as const)(
+    'rejects %s in readonly mode without calling the bridge',
+    async (method) => {
+      const bridgeSpies = {
+        insertFieldExpression: vi.fn(),
+        insertChart: vi.fn(),
+        insertCode: vi.fn(),
+        undo: vi.fn(),
+        redo: vi.fn(),
+      };
+      const { provider } = await createReadonlyProvider({ bridge: bridgeSpies });
+      const result = await provider.invoke(method, {}, {} as ActionContext);
+      expect(result.ok).toBe(false);
+      for (const spy of Object.values(bridgeSpies)) {
+        expect(spy).not.toHaveBeenCalled();
+      }
+    },
+  );
+});

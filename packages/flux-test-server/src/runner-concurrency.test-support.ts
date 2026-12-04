@@ -40,7 +40,7 @@ export class StubCdpClient {
   }
 }
 
-export interface MockPageCallbacks {
+interface MockPageCallbacks {
   onSpecEvaluate: (
     specMarker: string,
     page: PageHandle,

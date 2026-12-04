@@ -53,6 +53,21 @@ interface IncomingMessage {
 
 export type GatewayRequestHandler = (method: string, params: Record<string, unknown>, targetId: string) => Promise<Record<string, unknown>>;
 
+/**
+ * P1-MA2.1-001: the gateway binds to loopback only; browser-originated
+ * upgrades must present a loopback Origin (or none, for Node/non-browser
+ * peers). Foreign origins are rejected before the WebSocket handshake.
+ */
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    return ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 export class TestGateway {
   private wss: WebSocketServer | null = null;
   private events = new EventEmitter();
@@ -107,15 +122,40 @@ export class TestGateway {
   async listen(options: GatewayOptions = {}): Promise<number> {
     const port = options.port ?? 0;
     return new Promise((resolve, reject) => {
-      this.wss = new WebSocketServer({ port, host: '127.0.0.1' }, () => {
-        const address = this.wss!.address() as { port: number };
-        resolve(address.port);
-      });
+      this.wss = new WebSocketServer(
+        {
+          port,
+          host: '127.0.0.1',
+          verifyClient: (info, callback) => {
+            // P1-MA2.1-001: daemon main path must match attachToServer's
+            // Origin posture — no Origin (Node peers) and loopback origins
+            // pass; anything else gets a 403 before upgrade.
+            const origin = info.origin || info.req.headers.origin;
+            if (!origin || isLoopbackOrigin(String(origin))) {
+              callback(true);
+              return;
+            }
+            callback(false, 403, 'forbidden origin');
+          },
+        },
+        () => {
+          const address = this.wss!.address() as { port: number };
+          resolve(address.port);
+        },
+      );
       this.wss.on('error', reject);
       this.wss.on('connection', (ws: WebSocket, req: { url?: string }) => {
         this.registerConnection(ws, req);
       });
     });
+  }
+
+  private failPendingRequests(peer: PeerRecord, message: string): void {
+    for (const [, entry] of peer.pending) {
+      clearTimeout(entry.timer);
+      entry.reject(new FluxTestError('gateway-peer-lost', message));
+    }
+    peer.pending.clear();
   }
 
   private registerConnection(ws: WebSocket, req: { url?: string }): void {
@@ -126,15 +166,26 @@ export class TestGateway {
       return;
     }
     const peer: PeerRecord = { targetId, ws, pending: new Map(), nextId: 1 };
+    // P1-MA2.1-002: a reconnect for the same targetId replaces the previous
+    // peer; fail the replaced peer's pending requests and close its socket so
+    // its later close event cannot clobber the new registration.
+    const replaced = this.peers.get(targetId);
     this.peers.set(targetId, peer);
+    if (replaced && replaced !== peer) {
+      this.failPendingRequests(replaced, `peer ${targetId} was replaced by a newer connection`);
+      if (replaced.ws.readyState === WebSocket.OPEN) {
+        replaced.ws.close(4002, 'replaced by newer connection');
+      }
+    }
     this.events.emit('attach', { targetId, payload: undefined });
     ws.on('message', (data: WebSocket.RawData) => this.handlePeerMessage(peer, String(data)));
     ws.on('close', () => {
+      // Only the peer still registered for this targetId may delete the
+      // mapping and emit detach — a replaced socket must not remove the
+      // newer peer or emit a false detach.
+      if (this.peers.get(targetId) !== peer) return;
       this.peers.delete(targetId);
-      for (const [, entry] of peer.pending) {
-        clearTimeout(entry.timer);
-        entry.reject(new FluxTestError('gateway-peer-lost', `peer ${targetId} disconnected with pending request`));
-      }
+      this.failPendingRequests(peer, `peer ${targetId} disconnected with pending request`);
       this.events.emit('detach', { targetId, payload: undefined });
     });
   }
@@ -252,8 +303,10 @@ export class TestGateway {
   async close(): Promise<void> {
     const wss = this.wss;
     if (!wss) return;
-    for (const [, peer] of this.peers) {
+    for (const [targetId, peer] of this.peers) {
       peer.ws.close(4001, 'gateway shutting down');
+      this.failPendingRequests(peer, `peer ${targetId} disconnected with pending request`);
+      this.events.emit('detach', { targetId, payload: undefined });
     }
     this.peers.clear();
     await new Promise<void>((resolve) => wss.close(() => resolve()));

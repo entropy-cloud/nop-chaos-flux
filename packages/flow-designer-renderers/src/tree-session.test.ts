@@ -248,6 +248,24 @@ describe('TreeDocumentSession - FIFO dispatch', () => {
     expect(session.state.coalescedUnsent).not.toBeNull();
     expect(session.state.pendingQueue.length).toBeLessThanOrEqual(TREE_SESSION_MAX_PENDING);
   });
+
+  it('dispatches flushed coalesced item immediately when pendingQueue empties (arm6 P0-MA1.5-001)', async () => {
+    const { session, core, dispatch } = createHarness({ actionResult: { ok: true } });
+    core.replaceTreeFromHost(cloneWithLabel(createTree(), 'Base'), 1);
+    session.applyHostInput({ treeDocument: cloneWithLabel(createTree(), 'Base'), epoch: 1 });
+
+    for (let index = 0; index < TREE_SESSION_MAX_PENDING + 2; index += 1) {
+      core.insertChainNode('root', 'task', { label: `Coalesce ${index}` });
+    }
+    expect(session.state.coalescedUnsent).not.toBeNull();
+    // Drain the pendingQueue manually to isolate the coalesced flush path
+    session.state.pendingQueue.length = 0;
+    await session.dispatchNext();
+    await vi.waitFor(() => {
+      expect(dispatch).toHaveBeenCalledTimes(1);
+    });
+    expect(session.state.coalescedUnsent).toBeNull();
+  });
 });
 
 describe('TreeDocumentSession - host epoch and ack', () => {

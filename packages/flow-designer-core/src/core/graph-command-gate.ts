@@ -13,6 +13,7 @@ import {
   updateMultipleNodesCommand,
   type NodeCommandContext,
 } from '../core-node-commands.js';
+import { checkMaxInstances } from './constraints.js';
 import {
   addEdgeCommand,
   reconnectEdgeCommand,
@@ -100,14 +101,6 @@ export function createGraphCommandGate(ctx: GraphCommandGateContext): GraphComma
     moveNodeCommand(ctx.buildNodeCtx(), nodeId, position);
   }
 
-  function checkMaxInstancesLocal(type: string): boolean {
-    const nodeType = ctx.normalizedConfig.nodeTypes.get(type);
-    if (!nodeType) return true;
-    const max = nodeType.constraints?.maxInstances;
-    if (max === undefined) return true;
-    return ctx.getDoc().nodes.filter((node) => node.type === type).length < Number(max);
-  }
-
   function duplicateNode(nodeId: string): GraphNode | null {
     if (ctx.isTreeMode) {
       ctx.rejectTreeMutation('duplicateNode');
@@ -119,9 +112,12 @@ export function createGraphCommandGate(ctx: GraphCommandGateContext): GraphComma
       return null;
     }
 
+    // arm6 P1-MA1.5-007: use the canonical constraint helper — the previous
+    // local re-implementation turned maxInstances: 'unlimited' into
+    // Number('unlimited') === NaN, so duplication always failed. addNode
+    // below re-checks via checkMaxInstances anyway.
     const nodeType = ctx.normalizedConfig.nodeTypes.get(source.type);
-
-    if (nodeType && !checkMaxInstancesLocal(source.type)) {
+    if (nodeType && !checkMaxInstances(ctx.getDoc(), nodeType.constraints, source.type)) {
       return null;
     }
 

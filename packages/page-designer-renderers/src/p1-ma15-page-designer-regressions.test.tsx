@@ -1,8 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as inspectorFieldModel from './inspector-field-model.js';
 import { PageDesigner } from './page-designer-page.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  vi.restoreAllMocks();
+  cleanup();
+});
 
 async function openDesigner() {
   const view = render(<PageDesigner />);
@@ -157,5 +161,34 @@ describe('P1-MA1.5-006: Active Inspector transaction closes before Undo/Redo/Str
       const redone = getExportedDoc();
       expect(redone.body?.[0]?.label).toBe('Edited Before Tree Click');
     });
+  });
+
+  it('persists Inspector Raw JSON commit mutations onto the selected node (arm6 P0-MA1.5-002)', async () => {
+    const origBuild = inspectorFieldModel.buildInspectorPanelModel;
+    vi.spyOn(inspectorFieldModel, 'buildInspectorPanelModel').mockImplementation((input) => {
+      const real = origBuild(input);
+      if (real.hasTarget && real.rendererType === 'button') {
+        return { ...real, hasContract: false, fields: [] };
+      }
+      return real;
+    });
+
+    await openDesigner();
+    fireEvent.click(document.querySelector('[data-palette-item="button"]')!);
+    await waitFor(() => expect(findChildAnchors()).toHaveLength(1));
+
+    const rawArea = await waitFor(
+      () => document.getElementById('page-designer-inspector-raw-json') as HTMLTextAreaElement,
+    );
+    expect(rawArea).toBeTruthy();
+    const parsed = JSON.parse(rawArea.value) as Record<string, unknown>;
+    parsed.label = 'Raw JSON Persisted Label';
+    const nextJson = JSON.stringify(parsed, null, 2);
+    fireEvent.change(rawArea, { target: { value: nextJson } });
+    fireEvent.blur(rawArea, { target: { value: nextJson } });
+
+    await openSourceTab();
+    const doc = getExportedDoc();
+    expect(doc.body?.[0]?.label).toBe('Raw JSON Persisted Label');
   });
 });

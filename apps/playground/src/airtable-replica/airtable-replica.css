@@ -42,12 +42,31 @@
 
   /* text */
   --at-text: #333333;
-  --at-text-secondary: #6b6b6b;
-  --at-text-tertiary: #9d9d9d;
+  --at-text-secondary: #595959;
+  --at-text-tertiary: #666666;
 
   /* borders (light row separators) */
   --at-border: #e5e5e5;
   --at-border-strong: #d0d0d0;
+
+  /* arm6 P1-MA3.1-004: isolate light-mode shadcn/table tokens inside light-only replica */
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 20%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 20%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 20%;
+  --muted: 240 6% 97%;
+  --muted-foreground: 0 0% 38%;
+  --accent: 215 95% 94%;
+  --accent-foreground: 216 95% 42%;
+  --secondary: 240 6% 96%;
+  --secondary-foreground: 0 0% 20%;
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --table-header-bg: #f7f7f8;
+  --table-striped-bg: #fafafa;
 
   /* primary blue (📊 community value, style-reference positioning) */
   --at-blue: #2d7ff9;

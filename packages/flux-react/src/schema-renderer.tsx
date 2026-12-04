@@ -543,14 +543,14 @@ export function createSchemaRenderer(bindings: RendererBinding[] = []) {
       // render. Mirrors the compile memo above.
     }, [
       runtime,
-      props.schema,
+      props.schema, // raw-schema: retained(#12)
       props.schemaUrl,
       props.schemaRevision,
       props.env.importLoader,
       props.env.resolveImportUrl,
       props.env.resolveImportRevision,
       hasSchemaImports,
-    ]); // raw-schema: retained(#12)
+    ]);
 
     const strictMode = isStrictValidationEnabled(props.strictValidation);
 

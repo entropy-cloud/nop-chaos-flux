@@ -163,6 +163,11 @@ async function dragPaletteToCanvas(ft: FtGlobal, targetX: number, targetY: numbe
   await sleep(300);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. the scada-editor-palette-empty root is a conditional empty-state mount (live probe 2026-11-27: timedOut pre-interaction — not resolvable at gate time without weakening); drag is real input; canvas is a data-slot kernel-handle face. Phase 3 terminal adjudication.
+ */
+
 export default async function scadaEditorDragUx(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

@@ -6,8 +6,6 @@ const boundDateNow = Date.now.bind(Date);
 const boundSetTimeout: typeof globalThis.setTimeout = globalThis.setTimeout.bind(globalThis);
 const boundClearTimeout: typeof globalThis.clearTimeout = globalThis.clearTimeout.bind(globalThis);
 const boundSetInterval: typeof globalThis.setInterval = globalThis.setInterval.bind(globalThis);
-const boundClearInterval: typeof globalThis.clearInterval =
-  globalThis.clearInterval.bind(globalThis);
 
 export function nativeMonotonicNow(): number {
   if (boundPerfNow) {
@@ -29,7 +27,6 @@ export function nativeSleep(ms: number): Promise<void> {
 export const nativeSetTimeout: typeof globalThis.setTimeout = boundSetTimeout;
 export const nativeClearTimeout: typeof globalThis.clearTimeout = boundClearTimeout;
 export const nativeSetInterval: typeof globalThis.setInterval = boundSetInterval;
-export const nativeClearInterval: typeof globalThis.clearInterval = boundClearInterval;
 
 const POLL_BACKOFF_STEPS_MS = [10, 20, 50] as const;
 

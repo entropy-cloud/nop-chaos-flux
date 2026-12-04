@@ -13,8 +13,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const DAEMON_ROOT_DIRNAME = 'flux-test-daemon';
-export const DEFAULT_DAEMON_IDLE_MS = 120_000;
+const DAEMON_ROOT_DIRNAME = 'flux-test-daemon';
+const DEFAULT_DAEMON_IDLE_MS = 120_000;
 const STALE_LOCK_MS = 15_000;
 
 export interface DaemonStateRecord {
@@ -44,12 +44,14 @@ export interface DaemonClientOptions {
   versionHash?: string;
   idleTimeoutMs?: number;
   healthTimeoutMs?: number;
+  /** Max wait for an alive-but-unresponsive (busy) daemon before refusing to rebuild. */
+  busyRecoveryTimeoutMs?: number;
   spawnTimeoutMs?: number;
   /** Test seam: override how a new daemon process is spawned. */
   spawnDaemon?: (instanceKey: string) => Promise<void>;
 }
 
-export function getDaemonRoot(baseTmpDir: string = tmpdir()): string {
+function getDaemonRoot(baseTmpDir: string = tmpdir()): string {
   return path.join(baseTmpDir, DAEMON_ROOT_DIRNAME);
 }
 
@@ -170,7 +172,21 @@ export function readDaemonState(
   }
 }
 
-export function removeDaemonState(instanceKey: string, baseTmpDir: string = tmpdir()): void {
+/**
+ * Delete the daemon state file for `instanceKey`. When `owner` is given the
+ * current on-disk record must match its `{ pid, token }` pair — an older
+ * daemon shutting down must never delete a newer daemon's state file.
+ */
+export function removeDaemonState(
+  instanceKey: string,
+  baseTmpDir: string = tmpdir(),
+  owner?: { pid: number; token: string },
+): void {
+  if (owner) {
+    const current = readDaemonState(instanceKey, baseTmpDir);
+    if (!current) return;
+    if (current.pid !== owner.pid || current.token !== owner.token) return;
+  }
   try {
     rmSync(getDaemonStatePath(instanceKey, baseTmpDir), { force: true });
   } catch {

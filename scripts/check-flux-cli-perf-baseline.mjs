@@ -339,12 +339,28 @@ export function mergeBaselineUpdate(existingBaseline, harnessResults, envMeta = 
     }
   }
 
+  const pendingUpdates = [];
+  const regressions = [];
   for (const key of rolledKeys) {
     const bound = merged.ratchetBounds[key];
     const source = key.startsWith('mirror.')
       ? resolveCandidate({ scenarios: harnessResults.scenarios }, key)
       : harnessResults.fullSuite?.[key.slice('fullSuite.'.length)];
     if (!bound || !isPosFinite(source)) continue;
+    const allowedMax = expectedMaxAllowed(bound.baselineMs, tolerance);
+    if (source > allowedMax) {
+      regressions.push(
+        `${key}: candidate ${source}ms exceeds maxAllowedMs ${allowedMax}ms (baseline ${bound.baselineMs}ms, tolerance +${(tolerance * 100).toFixed(1)}%)`,
+      );
+    }
+    pendingUpdates.push({ bound, source });
+  }
+  if (regressions.length > 0 && !envMeta.allowRegression) {
+    throw new Error(
+      `Refusing to merge regressed performance baseline (${regressions.length} key(s) exceed maxAllowedMs):\n  ${regressions.join('\n  ')}`,
+    );
+  }
+  for (const { bound, source } of pendingUpdates) {
     bound.previousMs = bound.baselineMs;
     bound.baselineMs = source;
     bound.maxAllowedMs = expectedMaxAllowed(source, tolerance);

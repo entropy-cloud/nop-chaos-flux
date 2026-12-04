@@ -27,6 +27,8 @@ export interface UseTableSelectionOptions {
    * freshly added rows) fall back to the legacy create-evaluate-dispose path.
    */
   resolveRowScope?: (cacheKey: string) => ScopeRef | undefined;
+  /** P1-MA1.3-001: owner table `meta.disabled` — disables all row selection. */
+  ownerDisabled?: boolean;
 }
 
 export function useTableSelection(
@@ -140,6 +142,7 @@ export function useTableSelection(
   ]);
 
   const resolveRowScope = options?.resolveRowScope;
+  const ownerDisabled = options?.ownerDisabled === true;
 
   const checkableRowKeys = useMemo(() => {
     if (!checkableWhen) {
@@ -190,12 +193,15 @@ export function useTableSelection(
 
   const isRowCheckable = useCallback(
     (rowKey: string) => {
+      if (ownerDisabled) {
+        return false;
+      }
       if (!checkableRowKeys) {
         return true;
       }
       return checkableRowKeys.has(rowKey);
     },
-    [checkableRowKeys],
+    [checkableRowKeys, ownerDisabled],
   );
 
   const isAtMaxSelection = useMemo(() => {
@@ -234,6 +240,9 @@ export function useTableSelection(
 
   const handleSelectAll = useCallback(
     (checked: boolean) => {
+      if (ownerDisabled) {
+        return;
+      }
       const scopeRows = checkableRowKeys
         ? selectAllScopeRows.filter((row) => checkableRowKeys.has(row.rowKey))
         : selectAllScopeRows;
@@ -342,11 +351,15 @@ export function useTableSelection(
       checkableRowKeys,
       currentRowKeySet,
       modifierSelect,
+      ownerDisabled,
     ],
   );
 
   const handleSelectRow = useCallback(
     (rowKey: string, checked: boolean, modifiers?: RowSelectionModifiers) => {
+      if (ownerDisabled) {
+        return;
+      }
       if (checked && checkableRowKeys && !checkableRowKeys.has(rowKey)) {
         return;
       }
@@ -434,6 +447,7 @@ export function useTableSelection(
     },
     [
       isRadio,
+      ownerDisabled,
       onSelectionChange,
       renderScope,
       selectedRowKeys,

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { finalizeSpecCapture, type ScreenshotMode } from './artifacts.js';
 import type { DomCaptureHandle, FrameStrategy } from './dom-capture.js';
 import { captureProbeSnapshot } from './probe.js';
-import type { SpecDiagnostics } from './runner.js';
+import type { SpecDiagnostics } from './runner-types.js';
 import type { SpecExecutionContext } from './spec-context.js';
 import { captureSpecTrace, stopSpecRecording, type SpecReplayView } from './spec-replay.js';
 import {
@@ -13,7 +13,7 @@ import {
   type TraceSessionFile,
 } from './trace.js';
 
-export interface FinalizeSpecDiagnosticsOptions {
+interface FinalizeSpecDiagnosticsOptions {
   ctx: SpecExecutionContext;
   wt9: DomCaptureHandle | null;
   succeeded: boolean;

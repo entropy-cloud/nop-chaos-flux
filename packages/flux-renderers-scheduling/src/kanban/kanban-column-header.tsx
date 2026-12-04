@@ -118,7 +118,7 @@ export function KanbanColumnHeader({
         variant="ghost"
         size="sm"
         data-slot="kanban-column-drag-handle"
-        className="nop-kanban-column-drag-handle px-0.5 py-0.5 h-auto rounded"
+        className="nop-kanban-column-drag-handle h-6 w-6 p-0 shrink-0 rounded"
         tabIndex={dndEnabled ? 0 : -1}
         aria-label={t('scheduling.kanban.dragColumnLabel', { title })}
         aria-roledescription="drag handle"
@@ -148,7 +148,7 @@ export function KanbanColumnHeader({
         variant="ghost"
         size="sm"
         onClick={onToggleCollapse}
-        className="p-0.5 h-auto text-muted-foreground"
+        className="h-6 w-6 p-0 shrink-0 text-muted-foreground"
         aria-label={collapsed ? t('scheduling.kanban.expandColumn') : t('scheduling.kanban.collapseColumn')}
       >
         {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}

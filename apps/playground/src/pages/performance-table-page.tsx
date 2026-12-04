@@ -519,8 +519,8 @@ export function PerformanceTablePage({
   const modeDescription = getModeDescription(mode);
 
   return (
-    <main className="min-h-screen grid place-items-center p-6">
-      <section className="max-w-[1500px] w-full p-10 rounded-3xl bg-[var(--nop-hero-bg)] border border-[var(--nop-hero-border)] shadow-[var(--nop-hero-shadow)]">
+    <main className="min-h-screen grid place-items-center p-4 sm:p-6 overflow-x-hidden">
+      <section className="max-w-[1500px] w-full min-w-0 p-5 sm:p-10 rounded-3xl bg-[var(--nop-hero-bg)] border border-[var(--nop-hero-border)] shadow-[var(--nop-hero-shadow)]">
         <Button type="button" variant="outline" className="mb-[18px]" onClick={onBack}>
           Back to Home
         </Button>

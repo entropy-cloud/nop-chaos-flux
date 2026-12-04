@@ -95,9 +95,10 @@ export function DataRowView({
 }: DataRowRenderProps) {
   const { rowKey, rowInstancePath, isExpanded, isSelected, isEven, entry, rowScope } = item;
   const viewIndex = entry.viewIndex ?? rowIndex;
+  const ownerDisabled = parentProps.meta.disabled === true;
   const hasRowClickHandler = Boolean(parentProps.events.onRowClick);
   const toggleOnRowClick = schemaProps.rowSelection?.toggleOnRowClick === true;
-  const isRowClickable = hasRowClickHandler || expandRowByClick || toggleOnRowClick;
+  const isRowClickable = !ownerDisabled && (hasRowClickHandler || expandRowByClick || toggleOnRowClick);
 
   // D1 option-row marker driver: explicit binding > internal selection. Without
   // the contract nothing below emits (opt-row-compat: legacy output unchanged).
@@ -182,6 +183,9 @@ export function DataRowView({
   // TableSelectCell (per-row instance).
 
   const handleRowClick = (event: React.MouseEvent<HTMLTableRowElement>) => {
+    if (ownerDisabled) {
+      return;
+    }
     // Selection toggle chain (toggleOnRowClick): skip clicks on interactive controls,
     // respect maxSelectionLength, then preventDefault only when a toggle actually happened
     // (improves amis which always preventDefaults and blocks text selection).
@@ -212,7 +216,7 @@ export function DataRowView({
   };
 
   const handleRowKeyDown = (event: React.KeyboardEvent<HTMLTableRowElement>) => {
-    if (!isRowClickable || (event.key !== 'Enter' && event.key !== ' ')) {
+    if (ownerDisabled || !isRowClickable || (event.key !== 'Enter' && event.key !== ' ')) {
       return;
     }
 
@@ -248,6 +252,8 @@ export function DataRowView({
       ref={measureRef}
       data-index={measureRef ? rowIndex : undefined}
       data-slot="table-row"
+      data-disabled={ownerDisabled ? 'true' : undefined}
+      aria-disabled={ownerDisabled ? true : undefined}
       data-row-toggleable={toggleOnRowClick || undefined}
       data-interactive={isRowClickable || undefined}
       data-expanded={isExpanded || undefined}

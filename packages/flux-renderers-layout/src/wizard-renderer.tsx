@@ -127,6 +127,14 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
   // Kept deliberately separate from `interaction` per design §6 / Phase 4 Exit Criteria.
   const [lifecycle, setLifecycle] = useState<WizardLifecycleState>(INITIAL_LIFECYCLE);
 
+  // P1-MA2.2-014: synchronous re-entrancy & navigation-ordering guards.
+  // `committingRef` prevents same-frame double-clicks from bypassing the
+  // async React state `lifecycle.committing`; `transitionSeqRef` invalidates
+  // any in-flight `runStepTransitionGuards` continuation when a newer jump or
+  // `commitStep` starts.
+  const committingRef = React.useRef(false);
+  const transitionSeqRef = React.useRef(0);
+
   // Track the furthest step the user has reached, for linear-mode gating.
   // Updated inside the navigation handler (goToStep) — NOT via effect+setState,
   // so we avoid the react-hooks/set-state-in-effect violation while still
@@ -299,10 +307,9 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
     targetIndex: number,
     options?: { skipLinearGate?: boolean },
   ) => {
-    // P1-03: navigation is locked while a step commit is in flight — the
-    // commit continuation must not race against a step change (stale closure
-    // navigation + deceptive wizard:change/complete/step-error payloads).
-    if (lifecycle.committing) return;
+    // P1-03 / P1-MA2.2-014: navigation is locked while a step commit is in
+    // flight — checked synchronously via `committingRef` as well as state.
+    if (committingRef.current || lifecycle.committing) return;
     if (targetIndex < 0 || targetIndex >= stepCount) return;
     if (targetIndex === currentStepIndex) return;
     const skipLinearGate = options?.skipLinearGate === true;
@@ -313,8 +320,9 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
       return;
     }
 
+    const seq = ++transitionSeqRef.current;
     const allowed = await runStepTransitionGuards(targetIndex);
-    if (!allowed) {
+    if (!allowed || committingRef.current || transitionSeqRef.current !== seq) {
       return;
     }
 
@@ -339,7 +347,7 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
   };
 
   const goPrev = (): Promise<void> => {
-    if (lifecycle.committing) return Promise.resolve();
+    if (committingRef.current || lifecycle.committing) return Promise.resolve();
     if (!canGoPrev) return Promise.resolve();
     for (let i = currentStepIndex - 1; i >= 0; i -= 1) {
       if (isStepVisible(steps[i]) && !isStepDisabled(steps[i])) {
@@ -352,7 +360,9 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
   // ─────────── Commit handler (lifecycle layer — separated from navigation) ───────────
 
   const commitStep = async () => {
-    if (lifecycle.committing) return;
+    if (committingRef.current || lifecycle.committing) return;
+    committingRef.current = true;
+    transitionSeqRef.current += 1;
 
     // P1-03: freeze the step being committed BEFORE any await — the
     // continuation below must reason about the step that was current when the
@@ -384,6 +394,7 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
           setLifecycle((prev) => ({ ...prev, validating: false }));
 
           if (!validateResult?.ok) {
+            committingRef.current = false;
             setLifecycle({
               committing: false,
               validating: false,
@@ -424,6 +435,7 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
       const ok = !result || (result as { ok?: boolean })?.ok !== false;
 
       if (!ok) {
+        committingRef.current = false;
         setLifecycle({
           committing: false,
           validating: false,
@@ -444,6 +456,7 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
         return;
       }
 
+      committingRef.current = false;
       setLifecycle({
         committing: false,
         validating: false,
@@ -476,6 +489,7 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
         }
       }
     } catch (error) {
+      committingRef.current = false;
       setLifecycle({
         committing: false,
         validating: false,
@@ -525,7 +539,7 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
           allowStepJump={allowStepJump}
           furthestReached={furthestReached}
           onGoToStep={(target) => {
-            void goToStep(target);
+            void goToStep(target).catch(() => undefined); // Errors routed through lifecycle.committing + toast
           }}
         />
       );

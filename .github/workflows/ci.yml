@@ -162,6 +162,7 @@ jobs:
       - name: Start playground dev server (4175)
         run: |
           cd apps/playground
+          # PLAYWRIGHT=true 为 legacy 名称残留（playground 无消费者）；scripts/bench harness 与 legacy harness 测试仍设置该名，改名归 bench 工作线处理
           __FLUX_STRICT_VALIDATION__=true __FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__=true PLAYWRIGHT=true \
             nohup npx vite --host 127.0.0.1 --port 4175 --strictPort > /tmp/playground-dev.log 2>&1 &
           for i in $(seq 1 120); do

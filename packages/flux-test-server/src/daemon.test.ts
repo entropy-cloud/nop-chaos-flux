@@ -7,6 +7,8 @@ import {
   getDaemonLockPath,
   getDaemonStatePath,
   readDaemonState,
+  removeDaemonState,
+  writeDaemonState,
 } from './daemon-protocol.js';
 import { startDaemonServer, type DaemonServerHandle } from './daemon-server.js';
 import { ensureDaemon, queryDaemonStatus, stopDaemon } from './daemon-client.js';
@@ -255,5 +257,111 @@ describe('daemon protocol & server (P3 proof scenarios ①–⑦ + L5)', () => {
     expect(existsSync(getDaemonLockPath(instanceKey, baseTmp))).toBe(false);
     expect(readdirSync(profilesRoot)).toHaveLength(0);
     expect(readDaemonState(instanceKey, baseTmp)).toBeNull();
+  });
+
+  it('⑦ /health skips the CDP probe and reports ok while a run is in flight (P1-MA1.1-001)', async () => {
+    const baseTmp = makeTempDir();
+    let releaseRun!: () => void;
+    const runStarted = new Promise<void>((resolve) => {
+      releaseRun = resolve;
+    });
+    let resolveBlockedRun!: (summary: RunSummary) => void;
+    const blockedRunPromise = new Promise<RunSummary>((resolve) => {
+      resolveBlockedRun = resolve;
+    });
+
+    const server = await startDaemonServer({
+      baseTmpDir: baseTmp,
+      instanceKey: 'busy-health-key',
+      versionHash: 'v1',
+      idleTimeoutMs: 60_000,
+      createBrowser: async () =>
+        createFakeBrowser({
+          onGetVersion: async () => {
+            throw new Error('cdp wedged while busy');
+          },
+        }),
+      runSpecsImpl: async () => {
+        releaseRun();
+        return blockedRunPromise;
+      },
+    });
+    servers.push(server);
+
+    const base = `http://127.0.0.1:${server.state.port}`;
+    const headers = {
+      Authorization: `Bearer ${server.state.token}`,
+      'content-type': 'application/json',
+    };
+
+    const runReq = fetch(`${base}/run`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        specPaths: ['/tmp/a.flux-spec.ts'],
+        baseUrl: 'http://127.0.0.1:4175',
+      }),
+    });
+    await runStarted;
+
+    const res = await fetch(`${base}/health`, { headers });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { ok: boolean; inFlight: number };
+    expect(body.ok).toBe(true);
+    expect(body.inFlight).toBe(1);
+
+    resolveBlockedRun({ results: [], passed: 0, failed: 0, exitCode: 0 });
+    expect((await runReq).status).toBe(200);
+  });
+
+  it('⑧ removeDaemonState is ownership-checked by pid+token (P1-MA1.1-001)', () => {
+    const baseTmp = makeTempDir();
+    const key = 'owner-check-key';
+    writeDaemonState(
+      key,
+      { pid: 1, port: 1, token: 'token-a', startedAt: 0, idleTimeoutMs: 1_000, versionHash: 'v' },
+      baseTmp,
+    );
+
+    removeDaemonState(key, baseTmp, { pid: 2, token: 'token-a' });
+    expect(existsSync(getDaemonStatePath(key, baseTmp))).toBe(true);
+
+    removeDaemonState(key, baseTmp, { pid: 1, token: 'token-b' });
+    expect(existsSync(getDaemonStatePath(key, baseTmp))).toBe(true);
+
+    removeDaemonState(key, baseTmp, { pid: 1, token: 'token-a' });
+    expect(existsSync(getDaemonStatePath(key, baseTmp))).toBe(false);
+  });
+
+  it('⑨ an old daemon close() must never delete a newer daemon’s state file (P1-MA1.1-001)', async () => {
+    const baseTmp = makeTempDir();
+    const instanceKey = 'state-ownership-key';
+    const oldServer = await startDaemonServer({
+      baseTmpDir: baseTmp,
+      instanceKey,
+      versionHash: 'old-version',
+      idleTimeoutMs: 60_000,
+      createBrowser: async () => createFakeBrowser(),
+      runSpecsImpl: async () => ({ results: [], passed: 0, failed: 0, exitCode: 0 }),
+    });
+    servers.push(oldServer);
+
+    const newServer = await startDaemonServer({
+      baseTmpDir: baseTmp,
+      instanceKey,
+      versionHash: 'new-version',
+      idleTimeoutMs: 60_000,
+      createBrowser: async () => createFakeBrowser(),
+      runSpecsImpl: async () => ({ results: [], passed: 0, failed: 0, exitCode: 0 }),
+    });
+    servers.push(newServer);
+
+    // Old daemon shuts down while the newer daemon owns the state file
+    await oldServer.close();
+
+    const current = readDaemonState(instanceKey, baseTmp);
+    expect(current).not.toBeNull();
+    expect(current?.token).toBe(newServer.state.token);
+    expect(current?.port).toBe(newServer.state.port);
   });
 });

@@ -200,7 +200,6 @@ export class TreeDocumentSession {
     const queue = this.state.pendingQueue;
     if (queue.length === 0) {
       this.flushCoalesced();
-      return;
     }
     if (queue.length === 0) {
       return;

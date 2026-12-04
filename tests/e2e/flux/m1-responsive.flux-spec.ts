@@ -45,6 +45,11 @@ async function openM1(ft: FtGlobal): Promise<void> {
   ).toBeVisible({ timeoutMs: 15_000 });
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. the tree-select-mobile-sheet root is a conditional sheet mount (live probe 2026-11-27: timedOut closed state — hidden/visible gates on it would be ancestor-less either way); responsive checks are viewport-geometry reads. Phase 3 terminal adjudication.
+ */
+
 export default async function m1Responsive(ft: FtGlobal): Promise<{ cases: number }> {
   // ── mobile viewport branch (old describe: viewport 390x844) ──
   await ft.setViewportSize(390, 844);

@@ -159,3 +159,61 @@ describe('inspector keystroke coalescing (plan 2026-09-29-4 R2-P14 / audit F1)',
     expect(edgeDispatches[0]![0]).toMatchObject({ edgeId: 'e1', data: { label: 'to-next' } });
   });
 });
+
+describe('inspector cross-field draft flush (arm6 P1-MA2.2-011)', () => {
+  beforeEach(() => {
+    cleanup();
+    vi.useFakeTimers();
+    mockState.snapshot = nodeSnapshot();
+    mockState.context = {
+      config: { toolbar: { items: [] }, palette: { groups: [] }, nodeTypes: [] },
+      dispatch: vi.fn(),
+      openCreateDialog: vi.fn(),
+      designerScope: { materializeVisible: () => mockState.snapshot },
+      core: { subscribe: () => () => {}, getSnapshot: () => mockState.snapshot },
+    } as never;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function inputByValue(container: HTMLElement, value: string): HTMLInputElement {
+    const input = Array.from(
+      container.querySelectorAll('input[type="text"], textarea'),
+    ).find((el) => (el as HTMLInputElement).value === value) as HTMLInputElement | undefined;
+    if (!input) throw new Error(`input with value ${value} not found`);
+    return input;
+  }
+
+  it('flushes the pending field edit synchronously when moving to another field of the same node', () => {
+    const { container } = render(<DefaultInspector />);
+    const nodeDataDispatches = () =>
+      (mockState.context.dispatch as ReturnType<typeof vi.fn>).mock.calls.filter(
+        ([cmd]) => (cmd as { type: string }).type === 'updateNodeData',
+      );
+
+    // Edit label — held in the 300ms draft window.
+    fireEvent.change(inputByValue(container, 'Start'), { target: { value: 'Renamed' } });
+    // Within the window, edit description (same node, different key) — the
+    // pending label edit must flush immediately instead of being overwritten.
+    fireEvent.change(inputByValue(container, 'First node'), {
+      target: { value: 'Updated description' },
+    });
+
+    expect(nodeDataDispatches().length).toBe(1);
+    expect(nodeDataDispatches()[0]![0]).toMatchObject({
+      nodeId: 'n1',
+      data: { label: 'Renamed' },
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(nodeDataDispatches().length).toBe(2);
+    expect(nodeDataDispatches()[1]![0]).toMatchObject({
+      nodeId: 'n1',
+      data: { description: 'Updated description' },
+    });
+  });
+});

@@ -10,7 +10,7 @@ export interface ShardOptions {
   total: number;
 }
 
-export interface ResolveWorkerPlanInput {
+interface ResolveWorkerPlanInput {
   specCount: number;
   workers?: number;
   serial?: boolean;
@@ -40,7 +40,7 @@ export interface OrderedSpecEntry {
   weight: number;
 }
 
-export interface ShardedSpecPlan {
+interface ShardedSpecPlan {
   /** Dispatch order: LPT descending by estimated weight (ties broken by originalIndex). */
   dispatchOrder: OrderedSpecEntry[];
   /** Output order: selected specs sorted by originalIndex ascending. */
@@ -83,18 +83,7 @@ export function resolveWorkerPlan(input: ResolveWorkerPlanInput): ResolvedWorker
     }
   }
   if (input.shard !== undefined) {
-    const { index, total } = input.shard;
-    if (
-      !Number.isInteger(index) ||
-      !Number.isInteger(total) ||
-      total < 1 ||
-      index < 1 ||
-      index > total
-    ) {
-      throw new Error(
-        `flux-test: --shard requires 1-based i/n with 1 <= i <= n, got ${String(index)}/${String(total)}`,
-      );
-    }
+    assertValidShard(input.shard);
   }
 
   const cpuCount = input.cpuCount ?? os.cpus().length;
@@ -132,6 +121,21 @@ export function resolveWorkerPlan(input: ResolveWorkerPlanInput): ResolvedWorker
     ...(input.shard ? { shard: input.shard } : {}),
     ...(notice ? { notice } : {}),
   };
+}
+
+function assertValidShard(shard: ShardOptions): void {
+  const { index, total } = shard;
+  if (
+    !Number.isInteger(index) ||
+    !Number.isInteger(total) ||
+    total < 1 ||
+    index < 1 ||
+    index > total
+  ) {
+    throw new Error(
+      `flux-test: --shard requires 1-based i/n with 1 <= i <= n, got ${String(index)}/${String(total)}`,
+    );
+  }
 }
 
 function defaultGetFileSize(specPath: string): number {
@@ -179,18 +183,8 @@ export function applyShardAndOrder(
 
   let selected = lptSorted;
   if (options.shard) {
+    assertValidShard(options.shard);
     const { index, total } = options.shard;
-    if (
-      !Number.isInteger(index) ||
-      !Number.isInteger(total) ||
-      total < 1 ||
-      index < 1 ||
-      index > total
-    ) {
-      throw new Error(
-        `flux-test: --shard requires 1-based i/n with 1 <= i <= n, got ${String(index)}/${String(total)}`,
-      );
-    }
     const targetRemainder = index - 1;
     selected = lptSorted.filter((_, k) => k % total === targetRemainder);
   }

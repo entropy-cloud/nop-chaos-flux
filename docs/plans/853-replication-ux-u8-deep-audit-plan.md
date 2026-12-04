@@ -43,7 +43,7 @@ U0-U7 全部落地后的阶段深度审计：对照 live repo 与上游基准核
 
 ### Phase 1 - 三组独立深审
 
-Status: planned
+Status: completed（2026-11-04 收口，closure audit approved；证据 `docs/logs/2026/11-04.md` §69-79 与 `docs/audits/replication-ux-u8-deep-audit.md`——2026-12-04 滞后回写勘误）
 Targets: `docs/audits/replication-ux-u8-deep-audit.md`
 
 - Item Types: `Proof`
@@ -57,7 +57,7 @@ Exit Criteria:
 
 ### Phase 2 - 收口
 
-Status: planned
+Status: completed（2026-11-04 收口，closure audit approved；证据 `docs/logs/2026/11-04.md` §69-79 与 `docs/audits/replication-ux-u8-deep-audit.md`——2026-12-04 滞后回写勘误）
 
 - Item Types: `Proof`
 

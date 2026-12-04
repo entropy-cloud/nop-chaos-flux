@@ -5,6 +5,8 @@ work-item: local:flux-delivery-hardening
 verify: [typecheck, build, lint, test, check, mes-e2e, delivery-evidence]
 ---
 
+> Status 注（2026-12-04 对抗性审查共识）：实现面已于 2026-12-01/12-02 落地（见 docs/logs/2026/12-01.md、12-02.md 与在飞检查点提交 a6543970b）；本计划保持 active，收口前尚欠全仓最终 verify + **独立 fresh 子代理 closure audit**——不可翻 completed。
+
 # 2026-12-01 Flux 交付加固：MES 联合验收计划
 
 > Source: [Flux 设计补全分析](../../analysis/2026-12-01-flux-design-completion-and-validation.md)。本文件是验收入口；三个子计划各关闭一项独立交付，最终由本计划验证它们能一起工作。不改现有 roadmap 的任务和状态。

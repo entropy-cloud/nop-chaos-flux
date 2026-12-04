@@ -50,7 +50,7 @@
 
 ### Phase 1 - M1 页全链实现
 
-Status: executed（2026-10-30；closure audit 待独立会话）
+Status: completed（2026-10-30 执行 + closure audit approved 零 Blocker/Major，见下方 Status Note；roadmap M1 → done、头部 "M1-M4 全 done"——2026-12-04 滞后回写勘误）
 Targets: `mock-backend-repl-mes.ts`（新建 delegate）、`shared/render-host.tsx`（**registerScadaRenderers 补注册——评审 MAJ-1：complex-pages 渲染路径未含 industrial 族，M1 为该路径首个 scada-canvas 消费页，W3 勘误 4/C3 Major-1 精确同型**）、`page-schemas/mes-shopfloor-board.json`、`complex-pages-entries.ts`（entry——K2 拆分后落点已定）、`tests/e2e/replication-mes-shopfloor-board.spec.ts`、axe spec/JSON
 
 - Item Types: `Fix | Proof`

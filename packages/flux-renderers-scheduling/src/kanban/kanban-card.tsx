@@ -115,7 +115,7 @@ function KanbanCardInner({ card, column, index, configMap, cardTemplateRegion, o
           type="button"
           onClick={(e) => { e.stopPropagation(); removeFn(); }}
           aria-label={t('scheduling.kanban.removeCardLabel')}
-          className="h-5 w-5 p-0 text-muted-foreground hover:text-destructive"
+          className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
         >
           <X className="w-3 h-3" />
         </Button>

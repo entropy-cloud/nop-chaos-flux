@@ -435,6 +435,21 @@ export function mapDesignTokensToVTableTheme(tokens: DesignTokenThemeInput): Par
   };
 }
 
+const DANGEROUS_PATH_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function copySafeRecord(source: Record<string, unknown>, base?: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (base) {
+    for (const [key, value] of Object.entries(base)) {
+      if (!DANGEROUS_PATH_SEGMENTS.has(key)) out[key] = value;
+    }
+  }
+  for (const [key, value] of Object.entries(source)) {
+    if (!DANGEROUS_PATH_SEGMENTS.has(key)) out[key] = value;
+  }
+  return out;
+}
+
 /**
  * schema `theme` 覆盖合并：按 key 覆盖，section 级对象（defaultStyle/headerStyle/bodyStyle/
  * frameStyle 等）深合并一层——覆盖指定键而保留映射层其余键（VTable 内部同样按 section 合并）。
@@ -443,9 +458,10 @@ export function mergeThemeOverrides(
   base: PartialTableThemeDefine,
   overrides: Record<string, unknown>,
 ): PartialTableThemeDefine {
-  const merged: Record<string, unknown> = { ...base };
+  const merged = copySafeRecord(base as Record<string, unknown>);
   for (const [key, value] of Object.entries(overrides)) {
-    const baseValue = merged[key];
+    if (DANGEROUS_PATH_SEGMENTS.has(key)) continue;
+    const baseValue = Object.hasOwn(merged, key) ? merged[key] : undefined;
     if (
       baseValue &&
       typeof baseValue === 'object' &&
@@ -454,7 +470,12 @@ export function mergeThemeOverrides(
       typeof value === 'object' &&
       !Array.isArray(value)
     ) {
-      merged[key] = { ...baseValue, ...(value as Record<string, unknown>) };
+      merged[key] = copySafeRecord(
+        value as Record<string, unknown>,
+        baseValue as Record<string, unknown>,
+      );
+    } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+      merged[key] = copySafeRecord(value as Record<string, unknown>);
     } else {
       merged[key] = value;
     }

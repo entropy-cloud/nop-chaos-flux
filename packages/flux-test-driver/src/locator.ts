@@ -10,9 +10,9 @@ import {
 
 type DocGetter = () => Document;
 
-export const LOCATOR_PROBE = Symbol.for('flux-test.locator.probeNow');
+const LOCATOR_PROBE = Symbol.for('flux-test.locator.probeNow');
 
-export interface LocatorProbeApi {
+interface LocatorProbeApi {
   queryOne(): Element | null;
   count(): number;
   isVisible(): boolean;
@@ -29,7 +29,7 @@ export function getLocatorProbe(locator: Locator): LocatorProbeApi | undefined {
   return (locator as ProbeCarrier)[LOCATOR_PROBE];
 }
 
-export function isElementVisible(element: Element): boolean {
+function isElementVisible(element: Element): boolean {
   const style = element.ownerDocument.defaultView?.getComputedStyle(element);
   if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
   return (element as HTMLElement).checkVisibility?.() !== false;

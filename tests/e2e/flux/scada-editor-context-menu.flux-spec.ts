@@ -142,6 +142,11 @@ async function rightClickBlank(ft: FtGlobal): Promise<void> {
   await ft.mouse.click(box.x + 10, box.y + 10, { button: 'right' });
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot menu/canvas handles and the context-menu is real input (data-slot family precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function scadaEditorContextMenu(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

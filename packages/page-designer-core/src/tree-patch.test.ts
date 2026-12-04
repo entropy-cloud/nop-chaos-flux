@@ -133,4 +133,24 @@ describe('diffSchemaInput / applyTreePatches', () => {
       expect(deepEqual(applyTreePatches(applied, inverse ?? []), prev), `round ${round} inverse`).toBe(true);
     }
   });
+
+  // arm6 P1-MA1.5-008: `key in obj` walked Object.prototype — a schema prop
+  // named `toString` produced inverse patches carrying Object.prototype
+  // functions, crashing structuredClone (DataCloneError) on undo.
+  it('handles Object.prototype-named keys without leaking inherited values into patches', () => {
+    const prev = { type: 'page', data: {} } as unknown as SchemaInput;
+    const next = { type: 'page', data: { toString: 'custom' } } as unknown as SchemaInput;
+    const forward = diffSchemaInput(prev, next);
+    expect(forward).toEqual([
+      { op: 'add', path: '/data/toString', value: 'custom' },
+    ]);
+    const applied = applyTreePatches(prev, forward as JsonTreePatch[]);
+    expect(Object.hasOwn((applied as Record<string, unknown>).data as object, 'toString')).toBe(
+      true,
+    );
+    const inverse = diffSchemaInput(next, prev) as JsonTreePatch[];
+    expect(inverse).toEqual([{ op: 'remove', path: '/data/toString' }]);
+    expect(() => applyTreePatches(applied, inverse)).not.toThrow();
+    expect(deepEqual(applyTreePatches(applied, inverse), prev)).toBe(true);
+  });
 });

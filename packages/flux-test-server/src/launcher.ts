@@ -21,7 +21,7 @@ export interface LauncherOptions {
   profileBaseTmpDir?: string;
 }
 
-export interface NewPageOptions {
+interface NewPageOptions {
   viewport?: { width: number; height: number };
   /** Create a dedicated incognito BrowserContext per page (disposed on page.close()). */
   isolatedContext?: boolean;

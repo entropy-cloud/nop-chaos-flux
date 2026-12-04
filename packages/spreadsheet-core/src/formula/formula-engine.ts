@@ -540,14 +540,17 @@ function evaluateNode(node: Node, ctx: EvaluateContext): FormulaValue {
         }
         case 'ABS': {
           if (argValues.length !== 1) return ERROR_PARSE;
+          if (isFormulaError(argValues[0])) return argValues[0];
           const num = toNumber(argValues[0]);
           if (typeof num === 'string') return num;
           return Math.abs(num);
         }
         case 'ROUND': {
           if (argValues.length < 1 || argValues.length > 2) return ERROR_PARSE;
+          if (isFormulaError(argValues[0])) return argValues[0];
           const num = toNumber(argValues[0]);
           if (typeof num === 'string') return num;
+          if (argValues.length === 2 && isFormulaError(argValues[1])) return argValues[1];
           const digits = argValues.length === 2 ? toNumber(argValues[1]) : 0;
           if (typeof digits === 'string') return digits;
           const factor = 10 ** digits;

@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildFtGlobal } from './ft.js';
 import { toAssertResultPayload } from './kernel.js';

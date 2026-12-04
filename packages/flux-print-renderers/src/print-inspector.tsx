@@ -126,15 +126,11 @@ export function PrintInspector({ controller, className }: PrintInspectorProps) {
   const template = state.working;
   const selectedId = state.selection[0];
   const selected = template.elements.find((element) => element.id === selectedId);
-  // A pending draft for a previous selection is intentionally NOT flushed on
-  // selection switch: the coalesce timer commits it to its own target element,
-  // and inputs here render the draft-merged value only when targetId matches.
-
   // Inspector text/number fields coalesce into a local draft and commit on a
   // short window (mirroring the flow designer inspector): one undo step and
-  // one commit per burst instead of one per keystroke. The unmount cleanup
-  // flushes immediately; a selection switch relies on the timer commit
-  // landing on the draft's own target (see note above).
+  // one commit per burst instead of one per keystroke. patchElement flushes a
+  // pending draft for a previous selection synchronously before rebinding
+  // (arm6 P1-MA2.2-011); the unmount cleanup flushes immediately too.
   const [draft, setDraft] = useState<{ targetId: string; patch: Partial<PrintElementSchema> } | null>(
     null,
   );
@@ -152,6 +148,7 @@ export function PrintInspector({ controller, className }: PrintInspectorProps) {
   }, [controller]);
   useEffect(() => {
     return () => {
+      window.clearTimeout(draftTimerRef.current);
       const pending = draftRef.current;
       if (!pending) return;
       draftRef.current = null;
@@ -160,6 +157,13 @@ export function PrintInspector({ controller, className }: PrintInspectorProps) {
   }, [controller]);
   const patchElement = (patch: Partial<PrintElementSchema>) => {
     if (!selected) return;
+    // arm6 P1-MA2.2-011: a pending draft bound to a DIFFERENT element must be
+    // flushed synchronously before the switch — overwriting it (with a timer
+    // cancel) silently drops that element's uncommitted edit.
+    const pending = draftRef.current;
+    if (pending && pending.targetId !== selected.id) {
+      flushDraft();
+    }
     setDraft((prev) =>
       prev && prev.targetId === selected.id
         ? { targetId: selected.id, patch: { ...prev.patch, ...patch } }

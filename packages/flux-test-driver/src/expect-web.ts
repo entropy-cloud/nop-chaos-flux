@@ -12,6 +12,52 @@ interface ProbeOutcome {
 
 type Probe = () => ProbeOutcome | Promise<ProbeOutcome>;
 
+function buildTextProbe(
+  probeApi: ReturnType<typeof getLocatorProbe>,
+  locator: Locator,
+  match: (text: string) => boolean,
+): Probe {
+  if (probeApi) {
+    return () => {
+      const res = probeApi.readText();
+      if (!res.found) return { found: false, pass: false, actual: null };
+      const text = res.value ?? '';
+      return { found: true, pass: match(text), actual: text };
+    };
+  }
+  return async () => {
+    try {
+      const text = await locator.text({ timeoutMs: 0 });
+      return { found: true, pass: match(text), actual: text };
+    } catch {
+      return { found: false, pass: false, actual: null };
+    }
+  };
+}
+
+function buildEnabledProbe(
+  probeApi: ReturnType<typeof getLocatorProbe>,
+  locator: Locator,
+  expectDisabled: boolean,
+): Probe {
+  if (probeApi) {
+    return () => {
+      const res = probeApi.readEnabled();
+      if (!res.found) return { found: false, pass: false, actual: null };
+      const enabled = Boolean(res.value);
+      return { found: true, pass: expectDisabled ? !enabled : enabled, actual: enabled };
+    };
+  }
+  return async () => {
+    try {
+      const enabled = await locator.isEnabled({ timeoutMs: 0 });
+      return { found: true, pass: expectDisabled ? !enabled : enabled, actual: enabled };
+    } catch {
+      return { found: false, pass: false, actual: null };
+    }
+  };
+}
+
 export function createWebExpect(notify: WebExpectNotify): WebExpectApi {
   return (locator: Locator) => buildExpectation(locator, false, notify);
 }
@@ -108,21 +154,7 @@ function buildExpectation(
       await assert(
         'toContainText',
         expected,
-        probeApi
-          ? () => {
-              const res = probeApi.readText();
-              if (!res.found) return { found: false, pass: false, actual: null };
-              const text = res.value ?? '';
-              return { found: true, pass: text.includes(expected), actual: text };
-            }
-          : async () => {
-              try {
-                const text = await locator.text({ timeoutMs: 0 });
-                return { found: true, pass: text.includes(expected), actual: text };
-              } catch {
-                return { found: false, pass: false, actual: null };
-              }
-            },
+        buildTextProbe(probeApi, locator, (text) => text.includes(expected)),
         options,
       );
     },
@@ -130,21 +162,7 @@ function buildExpectation(
       await assert(
         'toHaveText',
         expected,
-        probeApi
-          ? () => {
-              const res = probeApi.readText();
-              if (!res.found) return { found: false, pass: false, actual: null };
-              const text = res.value ?? '';
-              return { found: true, pass: text.trim() === expected, actual: text };
-            }
-          : async () => {
-              try {
-                const text = await locator.text({ timeoutMs: 0 });
-                return { found: true, pass: text.trim() === expected, actual: text };
-              } catch {
-                return { found: false, pass: false, actual: null };
-              }
-            },
+        buildTextProbe(probeApi, locator, (text) => text.trim() === expected),
         options,
       );
     },
@@ -213,48 +231,10 @@ function buildExpectation(
       );
     },
     async toBeEnabled(options) {
-      await assert(
-        'toBeEnabled',
-        'enabled',
-        probeApi
-          ? () => {
-              const res = probeApi.readEnabled();
-              if (!res.found) return { found: false, pass: false, actual: null };
-              const enabled = Boolean(res.value);
-              return { found: true, pass: enabled, actual: enabled };
-            }
-          : async () => {
-              try {
-                const enabled = await locator.isEnabled({ timeoutMs: 0 });
-                return { found: true, pass: enabled, actual: enabled };
-              } catch {
-                return { found: false, pass: false, actual: null };
-              }
-            },
-        options,
-      );
+      await assert('toBeEnabled', 'enabled', buildEnabledProbe(probeApi, locator, false), options);
     },
     async toBeDisabled(options) {
-      await assert(
-        'toBeDisabled',
-        'disabled',
-        probeApi
-          ? () => {
-              const res = probeApi.readEnabled();
-              if (!res.found) return { found: false, pass: false, actual: null };
-              const enabled = Boolean(res.value);
-              return { found: true, pass: !enabled, actual: enabled };
-            }
-          : async () => {
-              try {
-                const enabled = await locator.isEnabled({ timeoutMs: 0 });
-                return { found: true, pass: !enabled, actual: enabled };
-              } catch {
-                return { found: false, pass: false, actual: null };
-              }
-            },
-        options,
-      );
+      await assert('toBeDisabled', 'disabled', buildEnabledProbe(probeApi, locator, true), options);
     },
   };
   api.not = {

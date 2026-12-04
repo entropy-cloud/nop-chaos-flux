@@ -4,11 +4,9 @@ import {
   createSpecCapture,
   wireSpecCapture,
   type ScreenshotMode,
-  type SpecArtifacts,
   type SpecCapture,
   type UnattributedException,
 } from './artifacts.js';
-import type { CommandLogNode } from './command-tree.js';
 import { createDomCapture, type FrameStrategy, type SnapshotDensity } from './dom-capture.js';
 import { TestGateway } from './gateway.js';
 import {
@@ -18,6 +16,8 @@ import {
   type LauncherOptions,
 } from './launcher.js';
 import { createRunDir } from './run-dir.js';
+import type { RunSummary, SpecDiagnostics, SpecResult } from './runner-types.js';
+export type { RunSummary, SpecResult, TestRecord } from './runner-types.js';
 import {
   createSharedBrowserRuntime,
   createSpecContext,
@@ -25,13 +25,13 @@ import {
   disposeSharedBrowserRuntime,
   disposeSpecContext,
   ensureHealthyBrowser,
-  finalizeSpecDiagnostics,
   isBrowserCrashError,
   toCrashMessage,
   wireGatewayContexts,
   type SharedBrowserRuntime,
   type SpecExecutionContext,
 } from './spec-context.js';
+import { finalizeSpecDiagnostics } from './spec-diagnostics.js';
 import {
   bundleSpec,
   bundleStandalone,
@@ -39,8 +39,8 @@ import {
   type BundleCache,
   type BundledSpec,
 } from './spec-loader.js';
-import { armSpecRecording, collectSpecShare, type SpecReplayView } from './spec-replay.js';
-import { closeSpecWindow, type AssertionRecord } from './spec-window.js';
+import { armSpecRecording, collectSpecShare } from './spec-replay.js';
+import { closeSpecWindow } from './spec-window.js';
 import {
   applyShardAndOrder,
   loadHistoricalSpecDurations,
@@ -49,48 +49,7 @@ import {
   type ShardOptions,
 } from './worker-plan.js';
 
-export interface SpecDiagnostics {
-  /** M5 DevSession: in-page kernel sessionId (window.__NOP_DEBUGGER_API__). */
-  sessionId?: string;
-  /** TR6: flux-test console diagnostic anchor (`<consoleBase>/__flux_test__#/runs/<runId>`). */
-  replayUrl?: string;
-  /** TR6: failed-spec replay evidence collected in the page-alive window. */
-  replay?: SpecReplayView;
-  /** WT3: structured surfacing for failures in the diagnostics/trace capture tail. */
-  captureError?: string;
-}
-
-/** Case-level record (TR1). `commands` are the kernel entries recorded during the case window. */
-export interface TestRecord {
-  title: string;
-  status: 'passed' | 'failed' | 'timeout';
-  durationMs: number;
-  error?: { message: string; stack?: string };
-  assertions: AssertionRecord[];
-  commands?: CommandLogNode[];
-}
-
-interface KernelAttachSummary {
-  attached: boolean;
-  gatewayConnected: boolean;
-  dropped: number;
-}
-
-export interface SpecResult {
-  spec: string;
-  status: 'passed' | 'failed' | 'timeout' | 'expected-failure';
-  durationMs: number;
-  error?: { message: string; stack?: string };
-  assertions?: { passed: number; failed: number };
-  tests?: TestRecord[];
-  diagnostics?: SpecDiagnostics;
-  kernelAttach?: KernelAttachSummary;
-  artifacts?: SpecArtifacts;
-  /** Total execution attempts for this spec (present when retries > 0 or attempt > 1). */
-  attempts?: number;
-}
-
-export interface RunnerOverrides {
+interface RunnerOverrides {
   browser?: BrowserHandle;
   gateway?: TestGateway;
   gatewayPort?: number;
@@ -134,16 +93,6 @@ export interface RunnerOptions {
   frameStrategy?: FrameStrategy;
   consoleBaseUrl?: string;
   overrides?: RunnerOverrides;
-}
-
-export interface RunSummary {
-  results: SpecResult[];
-  passed: number;
-  failed: number;
-  exitCode: number;
-  runId?: string;
-  runsDir?: string;
-  unattributedExceptions?: UnattributedException[];
 }
 
 type BundleOutcome = { ok: true; bundled: BundledSpec } | { ok: false; error: unknown };

@@ -396,6 +396,7 @@ function createDesignerCoreInternal(
     addNode: (type, position, data) => addNode(type, position, data),
     beginTransaction,
     commitTransaction,
+    rollbackTransaction,
   });
 
   function replaceDocumentFromHost(nextDoc: GraphDocument, treeDocument?: TreeDocument): void {

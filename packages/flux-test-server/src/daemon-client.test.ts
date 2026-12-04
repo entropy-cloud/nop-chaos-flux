@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   runViaDaemon,
   stopDaemon,
+  ensureDaemon,
   createDaemonDispatcher,
   getDaemonDispatcher,
   daemonDispatcherOptions,
@@ -141,5 +142,128 @@ describe('daemon-client long-run timeout safety', () => {
     const fetchCallCount = (source.match(/await fetch\(/g) ?? []).length;
     expect(fetchCallCount).toBeGreaterThan(0);
     expect(source.match(/dispatcher: getDaemonDispatcher\(\)/g)?.length).toBe(fetchCallCount);
+  });
+});
+
+describe('daemon-client busy/stale safety (P1-MA1.1-001 / P1-MA1.1-002)', () => {
+  it('does not SIGTERM a live daemon when /shutdown times out but /health reports ok', async () => {
+    const aliveState = { ...fakeState, pid: process.pid };
+    readDaemonStateMock.mockReturnValue(aliveState);
+    fetchMock
+      .mockImplementationOnce(async () => {
+        throw new Error('shutdown fetch timed out');
+      })
+      .mockImplementationOnce(async () => healthResponse());
+    const killSpy = vi.spyOn(process, 'kill').mockImplementation(() => true);
+    try {
+      const stopped = await stopDaemon({
+        instanceKey: 'busy-alive',
+        versionHash: fakeState.versionHash,
+      });
+      expect(stopped).toBe(false);
+      expect(killSpy).not.toHaveBeenCalledWith(expect.any(Number), 'SIGTERM');
+    } finally {
+      killSpy.mockRestore();
+    }
+  });
+
+  it('handles ESRCH cleanly: dead pid is not killed, state cleanup still reports stopped', async () => {
+    const deadState = { ...fakeState, pid: 999_999 };
+    readDaemonStateMock.mockReturnValue(deadState);
+    fetchMock.mockImplementation(async () => {
+      throw new Error('unreachable daemon');
+    });
+    const killSpy = vi
+      .spyOn(process, 'kill')
+      .mockImplementation(() => {
+        const err = new Error('esrch') as NodeJS.ErrnoException;
+        err.code = 'ESRCH';
+        throw err;
+      });
+    try {
+      const stopped = await stopDaemon({ instanceKey: 'dead-pid' });
+      expect(stopped).toBe(true);
+      expect(killSpy).toHaveBeenCalledWith(deadState.pid, 'SIGTERM');
+    } finally {
+      killSpy.mockRestore();
+    }
+  });
+
+  it('never kills or removes state when the state file now belongs to a newer daemon', async () => {
+    const oldState = { ...fakeState, pid: process.pid, token: 'old-token' };
+    const freshState = { ...fakeState, pid: process.pid, token: 'fresh-token' };
+    readDaemonStateMock.mockReturnValueOnce(oldState).mockReturnValue(freshState);
+    fetchMock.mockImplementation(async () => {
+      throw new Error('unreachable daemon');
+    });
+    const killSpy = vi.spyOn(process, 'kill').mockImplementation(() => true);
+    try {
+      const stopped = await stopDaemon({ instanceKey: 'ownership-guard' });
+      expect(stopped).toBe(false);
+      expect(killSpy).not.toHaveBeenCalledWith(expect.any(Number), 'SIGTERM');
+    } finally {
+      killSpy.mockRestore();
+    }
+  });
+
+  it('ensureDaemon reuses a busy-but-alive daemon once it becomes healthy instead of respawning', async () => {
+    const aliveState = { ...fakeState, pid: process.pid };
+    readDaemonStateMock.mockReturnValue(aliveState);
+    fetchMock
+      .mockImplementationOnce(async () => {
+        throw new Error('probe timed out while busy');
+      })
+      .mockImplementation(async () => healthResponse());
+    const spawn = vi.fn(async () => {});
+    const state = await ensureDaemon({
+      instanceKey: 'busy-reuse',
+      versionHash: fakeState.versionHash,
+      spawnDaemon: spawn,
+    });
+    expect(state).toBe(aliveState);
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it('ensureDaemon refuses to spawn a duplicate when the daemon stays alive but unhealthy', async () => {
+    const aliveState = { ...fakeState, pid: process.pid };
+    readDaemonStateMock.mockReturnValue(aliveState);
+    fetchMock.mockImplementation(async () => {
+      throw new Error('probe timed out while busy');
+    });
+    const spawn = vi.fn(async () => {});
+    await expect(
+      ensureDaemon({
+        instanceKey: 'busy-blocked',
+        versionHash: fakeState.versionHash,
+        spawnDaemon: spawn,
+        busyRecoveryTimeoutMs: 250,
+      }),
+    ).rejects.toThrowError(/alive but unhealthy/);
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it('ensureDaemon does not respawn when a version-drifted daemon answers /shutdown with 409 busy', async () => {
+    const driftedState = { ...fakeState, pid: process.pid, versionHash: 'old-hash' };
+    readDaemonStateMock.mockReturnValue(driftedState);
+    fetchMock
+      .mockImplementationOnce(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, versionHash: 'old-hash' }),
+      }))
+      .mockImplementationOnce(async () => ({
+        ok: false,
+        status: 409,
+        json: async () => ({ error: 'daemon busy' }),
+      }));
+    const spawn = vi.fn(async () => {});
+    await expect(
+      ensureDaemon({
+        instanceKey: 'busy-drift',
+        versionHash: 'new-hash',
+        spawnDaemon: spawn,
+      }),
+    ).rejects.toThrowError(/busy|alive/);
+    expect(spawn).not.toHaveBeenCalled();
   });
 });

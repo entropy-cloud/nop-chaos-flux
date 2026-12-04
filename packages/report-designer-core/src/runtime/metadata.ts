@@ -7,7 +7,7 @@ import type {
 } from '../types.js';
 import { cloneDeep } from '@nop-chaos/flux-core';
 import { cellAddress } from '@nop-chaos/spreadsheet-core';
-import { getTargetMeta, rangeMetaId } from '../types.js';
+import { getTargetMeta, rangeMetaId, safeDeepMerge } from '../types.js';
 
 export function cloneDocument(document: ReportTemplateDocument): ReportTemplateDocument {
   return cloneDeep(document);
@@ -304,7 +304,7 @@ export function updateMetadata(
 }
 
 export function mergeMetadata(base: MetadataBag | undefined, patch: MetadataBag): MetadataBag {
-  return { ...(base ?? {}), ...patch };
+  return safeDeepMerge(base ?? {}, patch);
 }
 
 export function applyFieldDrop(

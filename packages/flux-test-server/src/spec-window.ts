@@ -1,21 +1,7 @@
 import { buildCommandTree, type CommandLogEntry, type CommandLogNode } from './command-tree.js';
 export { buildCommandTree };
 import type { AssertionSemantic } from './semantic.js';
-import type { SpecResult, TestRecord } from './runner.js';
-
-/** Assertion-level record (TR1 four-level model: run → spec → test → assertion). */
-export interface AssertionRecord {
-  channel: 'expect' | 'expectWeb';
-  assertion: string;
-  passed: boolean;
-  expected?: string;
-  actual?: string;
-  durationMs?: number;
-  message?: string;
-  semantic?: AssertionSemantic;
-  /** WT1 Phase 3: seq of the most recent command entry in the case window at arrival; absent = spec-level. */
-  commandSeq?: number;
-}
+import type { AssertionRecord, SpecResult, TestRecord } from './runner-types.js';
 
 export interface TestFramePayload {
   phase: 'start' | 'end' | 'attach';

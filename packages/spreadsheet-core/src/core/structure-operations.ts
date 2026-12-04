@@ -114,10 +114,15 @@ export function applyDeleteRow(
   }
 
   const newMerges = merges
-    .filter((merge) => merge.startRow < row || merge.startRow >= row + count)
+    .filter((merge) => !(merge.startRow >= row && merge.endRow < row + count))
     .map((merge) => ({
       ...merge,
-      startRow: merge.startRow >= row + count ? merge.startRow - count : merge.startRow,
+      startRow:
+        merge.startRow >= row + count
+          ? merge.startRow - count
+          : merge.startRow >= row
+            ? row
+            : merge.startRow,
       endRow:
         merge.endRow >= row + count
           ? merge.endRow - count
@@ -169,10 +174,15 @@ export function applyDeleteColumn(
   }
 
   const newMerges = merges
-    .filter((merge) => merge.startCol < col || merge.startCol >= col + count)
+    .filter((merge) => !(merge.startCol >= col && merge.endCol < col + count))
     .map((merge) => ({
       ...merge,
-      startCol: merge.startCol >= col + count ? merge.startCol - count : merge.startCol,
+      startCol:
+        merge.startCol >= col + count
+          ? merge.startCol - count
+          : merge.startCol >= col
+            ? col
+            : merge.startCol,
       endCol:
         merge.endCol >= col + count
           ? merge.endCol - count

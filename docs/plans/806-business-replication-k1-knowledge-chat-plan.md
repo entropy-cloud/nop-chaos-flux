@@ -50,7 +50,7 @@
 
 ### Phase 1 - K1 页全链实现
 
-Status: planned
+Status: completed（2026-10-30 收口，closure audit 通过；证据 `docs/logs/2026/10-30.md` §232 与 `docs/backlog/business-page-replication-roadmap.md` K1 → done——2026-12-04 滞后回写勘误）
 Targets: `shared/mock-backend-repl-ai.ts`（新建）、`replication/ai-knowledge-chat-host.tsx`（host override）、`complex-pages-registry.tsx`（特例覆盖）、`complex-pages-model.ts`（entry）、`page-schemas/ai-knowledge-chat.json`（host 消费的 schema 面）、`tests/e2e/replication-ai-knowledge-chat.spec.ts`、axe spec/JSON
 
 - Item Types: `Fix | Proof`

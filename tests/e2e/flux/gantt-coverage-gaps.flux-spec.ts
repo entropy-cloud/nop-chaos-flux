@@ -150,6 +150,11 @@ async function selectRowByClick(ft: FtGlobal, taskId: string): Promise<void> {  
   throw new Error(`gantt-gaps: task ${taskId} row not selected after cell click`);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot gantt handles and coverage checks are count/geometry reads (data-slot gantt family precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function ganttCoverageGaps(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

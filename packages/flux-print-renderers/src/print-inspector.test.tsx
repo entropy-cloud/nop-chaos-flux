@@ -214,3 +214,35 @@ describe('paper preset and direction controls', () => {
     expect(paper.height).toBe(210);
   });
 });
+
+describe('PrintInspector - draft flush on selection switch (arm6 P1-MA2.2-011)', () => {
+  it('flushes a pending draft for element A when editing switches to element B', async () => {
+    vi.useFakeTimers();
+    try {
+      const controller = makeController([text('a'), text('b')], ['a']);
+      render(<PrintInspector controller={controller} />);
+      // Edit element a — draft held for the 300ms window.
+      fireEvent.change(screen.getByLabelText('文本内容'), { target: { value: '草稿A' } });
+      // Switch selection to element b before the timer fires, then edit b —
+      // the switch must flush a's pending draft instead of dropping it.
+      controller.setSelection(['b']);
+      // Let React flush the re-render for the new selection (fake timers
+      // freeze React's scheduler, so tick manually).
+      await vi.advanceTimersByTimeAsync(0);
+      fireEvent.change(screen.getByLabelText('文本内容'), { target: { value: '草稿B' } });
+      // The pending edit for 'a' must have landed synchronously on the switch.
+      expect(controller.getTemplate().elements.find((el) => el.id === 'a')).toMatchObject({
+        text: '草稿A',
+      });
+      await vi.advanceTimersByTimeAsync(400);
+      expect(controller.getTemplate().elements.find((el) => el.id === 'b')).toMatchObject({
+        text: '草稿B',
+      });
+      expect(controller.getTemplate().elements.find((el) => el.id === 'a')).toMatchObject({
+        text: '草稿A',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

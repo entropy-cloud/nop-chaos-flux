@@ -20,7 +20,7 @@ const ALLOWED_BATCH_KINDS: ReadonlySet<string> = new Set<BatchAssertionKind>([
   'toBeDisabled',
 ]);
 
-export interface ExpectBatchOptions {
+interface ExpectBatchOptions {
   mode?: 'all' | 'failFast';
   throwOnFailure?: boolean;
 }

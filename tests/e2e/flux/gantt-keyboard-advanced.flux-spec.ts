@@ -63,6 +63,11 @@ async function selectTask(ft: FtGlobal, taskId: string): Promise<void> {
   throw new Error(`task ${taskId} not reachable via ArrowDown`);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot gantt-bar/grid handles and keyboard nav is real input (data-slot gantt family, Wave 6 precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function ganttKeyboardAdvanced(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

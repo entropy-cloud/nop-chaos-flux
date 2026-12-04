@@ -28,6 +28,7 @@ import { KanbanToolbar } from './components/kanban-toolbar.js';
 import { KanbanColumnAdder } from './components/kanban-column-adder.js';
 import { KanbanActivityLog } from './components/kanban-activity-log.js';
 import type { KanbanAction } from './components/kanban-activity-log.js';
+import { escapeCssAttrValue } from '../shared/css-escape.js';
 import type { UndoCommandType } from './utils/kanban-undo-stack.js';
 import { addCard, removeCard, moveCard, moveColumn, getColumns, collectAllTags } from './kanban-helpers.js';
 import { registerKanbanHandle, type KanbanHandleSurface } from './kanban-handle.js';
@@ -358,7 +359,7 @@ export function KanbanBoard(props: RendererComponentProps<KanbanSchema>) {
       scrollToCard: (cardId: string): boolean => {
         const root = boardRef.current;
         if (!root) return false;
-        const el = root.querySelector(`[data-card-id="${cardId}"]`);
+        const el = root.querySelector(`[data-card-id="${escapeCssAttrValue(cardId)}"]`);
         if (!el) return false;
         el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return true;
@@ -366,7 +367,7 @@ export function KanbanBoard(props: RendererComponentProps<KanbanSchema>) {
       scrollToColumn: (columnId: string): boolean => {
         const root = boardRef.current;
         if (!root) return false;
-        const el = root.querySelector(`[data-column-id="${columnId}"]`);
+        const el = root.querySelector(`[data-column-id="${escapeCssAttrValue(columnId)}"]`);
         if (!el) return false;
         el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return true;

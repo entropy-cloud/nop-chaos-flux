@@ -146,7 +146,3 @@ export function isDangerousPathHead(path: string): boolean {
   const head = dotIndex === -1 ? path : path.slice(0, dotIndex);
   return DANGEROUS_KEYS.has(head);
 }
-
-export function safeCreate(parent: Record<string, any>): Record<string, any> {
-  return Object.create(parent) as Record<string, any>;
-}

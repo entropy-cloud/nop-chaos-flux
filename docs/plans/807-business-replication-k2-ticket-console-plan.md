@@ -112,7 +112,7 @@ Exit Criteria:
 
 ## Closure
 
-Status Note: 待收口填写
+Status Note: K2 全链落地（kanban 六态 onCardMove mutation 路由+SLA 静态剩余时长 G9+stat-tile KPI+timeline 操作日志+AI 推荐回复采用链 G12+确认 dialog；mock 扩展+suggestionFind 端点直连不经 connector）。closure audit approved 零 Blocker/Major；roadmap K2 → done。执行会话 2026-10-30，focused e2e/axe/七 spec 回归/typecheck/strict 校验/check 触达面全绿，见 `docs/logs/2026/10-30.md` M3-K2 节。M3 累计 10/21 页。（Status Note 2026-12-04 滞后补写）
 
 Closure Audit Evidence:
 

@@ -41,8 +41,12 @@ export function TreeModeLayoutWrapper(props: TreeModeLayoutWrapperProps) {
   const ackDispatchId = readDesignerResolvedProp<number | undefined>(props, 'treeDocumentAckDispatchId');
   const changeAction = readDesignerResolvedProp<unknown>(props, 'treeDocumentChangeAction');
 
+  // arm6 P1-MA1.5-004: tree cores must honor readOnly at construction — the
+  // core is created once here, so the flag has to be read in the initializer
+  // (DesignerPageInner passes the created core through verbatim).
+  const readOnly = readDesignerResolvedProp<boolean>(props, 'readOnly') ?? false;
   const [creationResult] = useState(() =>
-    inputTreeDocument ? createTreeDesignerCore(inputTreeDocument, config) : null,
+    inputTreeDocument ? createTreeDesignerCore(inputTreeDocument, config, { readonly: readOnly }) : null,
   );
   const core = creationResult?.ok ? creationResult.core : null;
   const sessionRef = useRef<TreeDocumentSession | null>(null);
@@ -94,9 +98,12 @@ export function TreeModeLayoutWrapper(props: TreeModeLayoutWrapperProps) {
         return;
       }
       session.enqueueTreeChange(event.tree, event.reason, event.commandType);
+      // arm6 P0-MA1.5-001: trigger host writeback dispatch on treeChanged;
+      // Errors routed through handleActionCompletion + reportHostIssue.
+      void session.dispatchNext().catch(() => undefined);
     });
 
-    void session.dispatchNext();
+    void session.dispatchNext().catch(() => undefined);
 
     return () => {
       session.dispose();

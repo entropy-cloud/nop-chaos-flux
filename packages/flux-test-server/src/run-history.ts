@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { RunSummary, SpecResult, SpecDiagnostics } from './runner.js';
+import type { RunSummary, SpecResult, SpecDiagnostics } from './runner-types.js';
 import type { UnattributedException } from './artifacts.js';
 import { defaultRunsDir, createRunDir } from './run-dir.js';
 

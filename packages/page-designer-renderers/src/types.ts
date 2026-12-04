@@ -15,8 +15,21 @@ import type { SessionNodeId } from '@nop-chaos/page-designer-core';
  * 「插入页面末尾」提示，而非把整个 page 根描边。 */
 export type DesignerDropHint =
   | { kind: 'inside'; parentId: SessionNodeId; regionKey: string; index: number; viaRootFallback?: boolean }
-  | { kind: 'before'; parentId: SessionNodeId; regionKey: string; index: number }
-  | { kind: 'after'; parentId: SessionNodeId; regionKey: string; index: number }
+  | {
+      kind: 'before';
+      parentId: SessionNodeId;
+      regionKey: string;
+      index: number;
+      /** 被跨越的兄弟锚点（arm6 P1-MA1.5-009）：插入线贴兄弟矩形边，而非父容器边缘。 */
+      anchorSid?: SessionNodeId;
+    }
+  | {
+      kind: 'after';
+      parentId: SessionNodeId;
+      regionKey: string;
+      index: number;
+      anchorSid?: SessionNodeId;
+    }
   | { kind: 'invalid' };
 
 /** 拖拽载荷（S1 §5.1）。S2 仅实现 palette 落节点；canvas 内移动留待后续阶段。 */

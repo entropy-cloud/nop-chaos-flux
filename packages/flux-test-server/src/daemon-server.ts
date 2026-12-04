@@ -24,7 +24,7 @@ import {
 } from './spec-context.js';
 import { createBundleCache } from './spec-loader.js';
 
-export interface DaemonServerOptions {
+interface DaemonServerOptions {
   instanceKey: string;
   baseTmpDir?: string;
   versionHash?: string;
@@ -131,9 +131,12 @@ export async function startDaemonServer(options: DaemonServerOptions): Promise<D
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
 
     if (req.method === 'GET' && url.pathname === '/health') {
-      void probeBrowserHealth().then((ok) => {
-        const body: DaemonHealthResponse = {
-          ok,
+      // P1-MA1.1-001: while a run is in flight the CDP probe can time out
+      // under load and get a busy daemon misjudged as dead (leading clients to
+      // spawn a duplicate). Report ok directly without probing.
+      if (inFlight > 0) {
+        const busyBody: DaemonHealthResponse = {
+          ok: true,
           inFlight,
           versionHash,
           pid: process.pid,
@@ -141,8 +144,25 @@ export async function startDaemonServer(options: DaemonServerOptions): Promise<D
             ? { chromePid: sharedBrowserSlot.browser.pid }
             : {}),
         };
-        sendJson(res, ok ? 200 : 503, body);
-      });
+        sendJson(res, 200, busyBody);
+        return;
+      }
+      void probeBrowserHealth()
+        .then((ok) => {
+          const body: DaemonHealthResponse = {
+            ok,
+            inFlight,
+            versionHash,
+            pid: process.pid,
+            ...(typeof sharedBrowserSlot.browser.pid === 'number'
+              ? { chromePid: sharedBrowserSlot.browser.pid }
+              : {}),
+        };
+          sendJson(res, ok ? 200 : 503, body);
+        })
+        .catch(() => {
+          sendJson(res, 503, { ok: false, inFlight, versionHash, pid: process.pid });
+        });
       return;
     }
 
@@ -184,7 +204,7 @@ export async function startDaemonServer(options: DaemonServerOptions): Promise<D
         return;
       }
       sendJson(res, 200, { ok: true });
-      void close();
+      void close().catch(() => undefined); // Best-effort graceful daemon shutdown
       return;
     }
 
@@ -232,7 +252,9 @@ export async function startDaemonServer(options: DaemonServerOptions): Promise<D
       unwireGateway();
       await disposeSharedBrowserRuntime(sharedBrowserSlot, true);
       await gateway.close().catch(() => {});
-      removeDaemonState(options.instanceKey, baseTmpDir);
+      // P1-MA1.1-001: only delete the state file this daemon still owns — a
+      // newer daemon may have overwritten it while this one was draining.
+      removeDaemonState(options.instanceKey, baseTmpDir, { pid: process.pid, token });
       releaseDaemonLock(getDaemonLockPath(options.instanceKey, baseTmpDir));
       options.onShutdownComplete?.();
     })();

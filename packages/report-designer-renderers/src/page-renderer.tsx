@@ -132,6 +132,8 @@ function resolveReportDesignerProfile(value: unknown): ReportDesignerProfile | u
     codecId: typeof value.codecId === 'string' ? value.codecId : undefined,
     expressionEditorId:
       typeof value.expressionEditorId === 'string' ? value.expressionEditorId : undefined,
+    referencePickerId:
+      typeof value.referencePickerId === 'string' ? value.referencePickerId : undefined,
   };
 }
 

@@ -162,6 +162,9 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
   );
 
   useEffect(() => {
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSaving(false);
     draftRecordRef.current = { ...record };
     savedRecordRef.current = { ...record };
     draftScopeStore.publish(['$slot.record']);
@@ -170,6 +173,13 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
     // value and the save button stays lit for an already-clean row.
     setDraftVersion((v) => v + 1);
   }, [draftScopeStore, record]);
+
+  useEffect(() => {
+    return () => {
+      saveGenerationRef.current += 1;
+      savingRef.current = false;
+    };
+  }, []);
 
   const getFieldValue = useCallback((field: string): string => {
     return toDraftValue(draftRecordRef.current, field);
@@ -199,6 +209,9 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
   }, [draftVersion]);
 
   const cancelEditing = useCallback(() => {
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSaving(false);
     draftRecordRef.current = { ...savedRecordRef.current };
     draftScopeStore.publish(['$slot.record']);
     setDraftVersion((v) => v + 1);
@@ -225,6 +238,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
       savedRecordRef.current = { ...committedRecord };
       draftRecordRef.current = { ...committedRecord };
       draftScopeStore.publish(['$slot.record']);
+      setDraftVersion((v) => v + 1);
     } catch (error) {
       if (saveGenerationRef.current !== generation) return;
       onSaveError?.(error);

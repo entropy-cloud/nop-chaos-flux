@@ -196,10 +196,26 @@ export function ScadaGalleryDemoPage({ onBack }: ScadaGalleryDemoPageProps) {
           {alarmActive ? '⚠ 泵房出口压力越限（> 88 kPa）——声光警灯已联动闪烁' : '⚠ 供料罐液位低（< 20%）——已触发补料与警灯'}
         </div>
       )}
-      {/* FM5-S1-B-3: fixed dark HMI surface — DOM text inside must stay light in
-          both themes (label contrast was 1.48:1 under light); #e6ecf3 equals the
-          dark theme's app text so dark mode is unchanged (15.7:1 on #0b1220). */}
-      <div className="flex-1 min-h-0 rounded-xl border border-[var(--nop-nav-border)] bg-[#0b1220] text-[#e6ecf3] overflow-hidden flex flex-col p-3">
+      {/* FM5-S1-B-3 + arm6 P1-MA3.4-001: fixed dark HMI surface — scope dark
+          shadcn button/border tokens onto this container so outline/destructive
+          buttons stay high-contrast in both global light and dark modes. */}
+      <div
+        className="flex-1 min-h-0 rounded-xl border border-[var(--nop-nav-border)] bg-[#0b1220] text-[#e6ecf3] overflow-hidden flex flex-col p-3"
+        style={{
+          ['--background' as string]: '222 47% 14%',
+          ['--foreground' as string]: '210 40% 96%',
+          ['--card' as string]: '222 47% 11%',
+          ['--card-foreground' as string]: '210 40% 96%',
+          ['--muted' as string]: '217 33% 18%',
+          ['--muted-foreground' as string]: '215 20% 74%',
+          ['--accent' as string]: '217 33% 22%',
+          ['--accent-foreground' as string]: '210 40% 96%',
+          ['--border' as string]: '217 33% 30%',
+          ['--input' as string]: '217 33% 30%',
+          ['--destructive' as string]: '0 72% 48%',
+          ['--destructive-foreground' as string]: '0 0% 100%',
+        }}
+      >
         <GallerySchemaRenderer
           key={scene}
           schemaUrl="playground://pages/scada-gallery"

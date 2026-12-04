@@ -128,6 +128,30 @@ describe('CanvasOverlay', () => {
     expect(bar!.getAttribute('style')).toContain('height: 4px');
   });
 
+  // arm6 P1-MA1.5-009: sibling before/after bars anchor to the hovered
+  // sibling's rect (anchorSid), not the parent container's outer edges.
+  it('anchors sibling insertion bars to the anchorSid sibling rect', async () => {
+    mountOverlay({
+      dropHint: {
+        kind: 'after',
+        parentId: 'psid-page',
+        anchorSid: 'psid-text',
+        regionKey: 'body',
+        index: 1,
+      } as DesignerDropHint,
+    });
+    const bar = await waitFor(() => {
+      const element = document.querySelector('[data-drop-hint="after"]');
+      expect(element).toBeTruthy();
+      return element!;
+    });
+    const style = bar!.getAttribute('style') ?? '';
+    // psid-text rect: top 20, height 32 → after-bar at 20 + 32 - 2 = 50.
+    expect(style).toContain('top: 50px');
+    // Anchored to the sibling width (120), not the page container (800).
+    expect(style).toContain('width: 120px');
+  });
+
   it('renders placeholder box with type label for empty containers (ux-r5)', async () => {
     const root = document.createElement('div');
     for (const [sid] of RECTS) {

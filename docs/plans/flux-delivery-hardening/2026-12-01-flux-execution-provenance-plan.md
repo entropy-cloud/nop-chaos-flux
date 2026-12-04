@@ -5,6 +5,8 @@ work-item: local:flux-execution-provenance
 verify: [provenance-tests, typecheck, build, lint, test, check]
 ---
 
+> Status 注（2026-12-04 对抗性审查共识）：实现面已于 2026-12-01/12-02 落地（见 docs/logs/2026/12-01.md、12-02.md 与在飞检查点提交 a6543970b）；本计划保持 active，收口前尚欠全仓最终 verify + **独立 fresh 子代理 closure audit**——不可翻 completed。
+
 # 2026-12-01 动作溯源：源 Schema、执行与实际提交
 
 > Source: [设计审计 §3](../../analysis/2026-12-01-flux-design-completion-and-validation.md)。依赖 [诊断外发](2026-12-01-flux-share-evidence-plan.md) 已交付的契约；交付给 [MES 联合验收](2026-12-01-flux-delivery-hardening-plan.md)。

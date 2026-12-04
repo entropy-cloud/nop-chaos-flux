@@ -48,6 +48,16 @@ interface AnchorBox {
   rect: PixelRect;
 }
 
+/** arm6 P1-MA1.5-009: before/after 插入线贴被跨越兄弟（anchorSid）的矩形边，
+ * 无锚点信息时才回退父容器。`invalid` 无锚点（返回 null）。 */
+function dropAnchorSidOf(hint: DesignerDropHint): SessionNodeId | null {
+  if (hint.kind === 'invalid') return null;
+  if ((hint.kind === 'before' || hint.kind === 'after') && hint.anchorSid) {
+    return hint.anchorSid;
+  }
+  return hint.parentId;
+}
+
 type AnchoredRect = PixelRect & { anchor: string };
 
 interface PlaceholderBox {
@@ -195,7 +205,10 @@ export function CanvasOverlay(props: CanvasOverlayProps) {
   const sidsKey = useMemo(() => {
     const sids = [...selection];
     if (hoverNodeId) sids.push(hoverNodeId);
-    if (dropHint && dropHint.kind !== 'invalid') sids.push(dropHint.parentId);
+    if (dropHint && dropHint.kind !== 'invalid') {
+      const anchorSid = dropAnchorSidOf(dropHint);
+      if (anchorSid) sids.push(anchorSid);
+    }
     return sids.join('|');
   }, [selection, hoverNodeId, dropHint]);
 
@@ -236,12 +249,14 @@ export function CanvasOverlay(props: CanvasOverlayProps) {
     hoverNodeId && boxes.has(hoverNodeId) && !selection.includes(hoverNodeId)
       ? { sid: hoverNodeId, anchor: boxes.get(hoverNodeId)!.anchor, rect: boxes.get(hoverNodeId)! }
       : null;
+  const dropAnchorSid =
+    dropHint && dropHint.kind !== 'invalid' ? dropAnchorSidOf(dropHint) : null;
   const dropParentBox =
-    dropHint && dropHint.kind !== 'invalid' && boxes.has(dropHint.parentId)
+    dropAnchorSid && boxes.has(dropAnchorSid)
       ? {
-          sid: dropHint.parentId,
-          anchor: boxes.get(dropHint.parentId)!.anchor,
-          rect: boxes.get(dropHint.parentId)!,
+          sid: dropAnchorSid,
+          anchor: boxes.get(dropAnchorSid)!.anchor,
+          rect: boxes.get(dropAnchorSid)!,
         }
       : null;
 

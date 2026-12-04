@@ -65,6 +65,19 @@
   --adp-control-height: 32px;
 }
 
+/* arm6 P1-MA3.2-003: prevent recharts two-column flex row from overflowing at narrow viewports */
+@media (max-width: 1024px) {
+  .adp-root [data-testid='antdpro-dashboard-trend-card'],
+  .adp-root [data-testid='antdpro-dashboard-channel-card'] {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .adp-root .nop-flex:has([data-testid='antdpro-dashboard-trend-card']) {
+    flex-wrap: wrap;
+  }
+}
+
 /* plan 500 R2-4: dark palette follows the AntD dark algorithm seeds.
  * Gates: body/label text ≥4.5:1 on #141414, semantic tag text ≥4.5:1 on
  * their tinted bg, white-on-primary (fill) ≥4.5:1. */

@@ -230,6 +230,11 @@ async function readOverlayRectCount(ft: FtGlobal, cid: string): Promise<number> 
   );
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. the scada-edge testids are consumed as count/attribute contract reads (no visible gates; data-cid/data-status kernel-handle face, Wave 6 precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function scadaEdgeCases(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

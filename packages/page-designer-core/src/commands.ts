@@ -175,6 +175,15 @@ function applyUpdateProps(
 ): DesignerCommandResult {
   const location = locateNode(doc, command.nodeId, ctx.registry);
   if (!location) return fail('unknown-node');
+  // arm6 P1-MA1.5-008: reserved identity keys are not writable via updateProps
+  // — `xui:sid` corrupts node identity (INV-D) and `type` breaks locateNode /
+  // validate. Whole-node writes (raw JSON panel) may carry them back unchanged;
+  // actual mutation or deletion (`undefined`) is rejected.
+  const record = location.node as unknown as Record<string, unknown>;
+  for (const [key, value] of Object.entries(command.props)) {
+    if (key !== SESSION_ID_KEY && key !== 'type') continue;
+    if (value === undefined || value !== record[key]) return fail('reserved-prop');
+  }
   const node = location.node;
   // S3 面板语义：`undefined` 值 = 移除该键（绑定/动作清空走同一通道，不留
   // undefined 幻影键——与导出投影 JSON.stringify 丢弃 undefined 的形态对齐）。

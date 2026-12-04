@@ -137,6 +137,11 @@ async function dragFieldToCell(ft: FtGlobal, fieldIndex: number, cellSelector: s
   })()`);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are class/token-scanned style reads (tailwind-css-scan channel, in-registry) — no testid roots. Phase 3 terminal adjudication.
+ */
+
 export default async function spreadsheetVisualTokens(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

@@ -22,6 +22,7 @@ interface ShellCommandsInput {
   ) => unknown;
   beginTransaction: (label?: string, transactionId?: string) => string;
   commitTransaction: (transactionId?: string) => unknown;
+  rollbackTransaction: (transactionId?: string) => unknown;
 }
 
 export function createShellCommands(input: ShellCommandsInput) {
@@ -42,8 +43,16 @@ export function createShellCommands(input: ShellCommandsInput) {
       return;
     }
     const transactionId = input.beginTransaction('paste-selection');
-    shellControls.pasteClipboard(input.addNode);
-    input.commitTransaction(transactionId);
+    // arm6 P1-MA2.2-009: an exception mid-paste must never leak an open
+    // transaction — flow-designer-core hard-rejects undo()/redo() while a
+    // transaction is open, so a leaked one freezes the whole session.
+    try {
+      shellControls.pasteClipboard(input.addNode);
+      input.commitTransaction(transactionId);
+    } catch (error) {
+      input.rollbackTransaction(transactionId);
+      throw error;
+    }
   }
 
   function toggleGrid(): void {

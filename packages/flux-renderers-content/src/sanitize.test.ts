@@ -184,4 +184,41 @@ describe('rehypeStripUnsafeHtml', () => {
     expect(container.querySelector('img')?.getAttribute('onerror')).toBeNull();
     expect(container.querySelector('a')?.getAttribute('href')).toBeNull();
   });
+
+  it('strips SVG/SMIL/MathML executable elements from rehype-raw output (P1-MA2.2-004)', () => {
+    const { container } = render(
+      createElement(
+        ReactMarkdown,
+        { rehypePlugins: [rehypeRaw, rehypeStripUnsafeHtml] },
+        'safe <svg><animate attributeName="href" values="javascript:alert(1)"/></svg><math><mtext>x</mtext></math>',
+      ),
+    );
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('animate')).toBeNull();
+    expect(container.querySelector('math')).toBeNull();
+    expect(container.textContent).toContain('safe');
+  });
+
+  it('strips SVG/SMIL/MathML tags directly in the HAST tree (P1-MA2.2-004)', () => {
+    const dangerousTags = [
+      'svg',
+      'math',
+      'foreignObject',
+      'animate',
+      'set',
+      'animateMotion',
+      'animateTransform',
+      'use',
+      'handler',
+    ];
+    const tree = {
+      type: 'root',
+      children: [
+        ...dangerousTags.map((tag) => element(tag, {}, [])),
+        element('p', {}, [{ type: 'text', value: 'kept' }]),
+      ],
+    };
+    rehypeStripUnsafeHtml()(tree as never);
+    expect(tree.children.map((child) => child.tagName)).toEqual(['p']);
+  });
 });

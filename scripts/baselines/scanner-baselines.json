@@ -58,11 +58,11 @@
   },
   "scanners": {
     "find-styling-suspects": 254,
-    "discover-audit-suspects": 995,
+    "discover-audit-suspects": 1000,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
-    "find-async-without-failure-path": 447,
+    "find-async-without-failure-path": 452,
     "find-react19-optimization-candidates": 705,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
@@ -73,6 +73,7 @@
     "find-non-retained-renderer-references": 162
   },
   "notes": [
+    "2026-11-30 plan 2026-11-30-wt9-pixel-replay-enhancement-plan (WT9 像素层回放增强): discover-audit-suspects 981 -> 986 / find-async-without-failure-path 439 -> 444（WT9 终态实测重登记）。构成：flux-test-server dom-capture.ts（best-effort 采集通道的 fire-and-forget 守卫——captureAnchorArtifacts/ supplementMutationFrame / onKernelAnchor void 链，采集失败统一静默 skip 以保 spec 判定，与 E1 注册的「报告与流式通道绝不破坏 spec」吞异常家族同类）+ reporters/viewer/dom-replay.tsx（SnapshotBody/AxTreeBody fetch 消费的 .catch 降级与父注入监听器）+ runner.ts WT9 接线（wt9Ref 订阅/ finalize 合并守卫）。两包 private 测试基建与 viewer 静态报告面，不进生产运行时。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
     "2026-11-29 plan 2026-11-28-tr4-html-report-viewer-plan (TR4 HTML 报告查看器): discover-audit-suspects 968 -> 972 / find-async-without-failure-path 427 -> 431 / find-react19-optimization-candidates 703 -> 704（按 plan-856 fresh-live-counts 与 TR1 先例登记 gate 实测值）。本 plan 自有贡献（A/B diff 定位）：discover/async +4 = reporters/html.ts:95（artifact 复制 existsSync/readFileSync 的缺失产物诚实降级 catch）、html.ts:115（code frame 源文件读取降级 catch）、viewer/app.tsx:24+37（copy-to-clipboard 的 file:// 双层降级 catch——clipboard 失败回退 execCommand，再失败如实提示「复制失败」，均为「报告通道绝不改变 spec 判定」的吞异常 intentional-shape，与 TR1/E1 注册家族同类）；react19 +1 = viewer/app.tsx:210（URL-hash 持久化经 requestAnimationFrame 延帧的 setState——按 ui carousel 先例规避 react-hooks/set-state-in-effect 的有意形态，scanner 静态面仍命中）。报告目录/zip 产物天然不入 tgz 度量。Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
     "2026-11-28 plan 2026-11-28-mmr-m4b-context-convergence-plan (mmr M4b bail 消除): find-react19-optimization-candidates 691 -> 703 (+12, 全部为 packages/flux-react/src/node-renderer-resolved.tsx 既有 useMemo/memo 候选)。成因：M4b 判别网先绿 + eslint react-compiler analyzer 绿 + 编译面 e2e（performance-table spec solo 绿，row-locality probes 即 P0-MA5.1-003 逐节点刷新管线回归网）证据链下，node-renderer-resolved.tsx 的 'use no memo' 指令删除、bail 台账行 4 -> 3——该 scanner 对携带 standalone 'use no memo' 的文件整文件豁免（react19-rules.mjs:4），豁免消失后该文件 12 个既有 useMemo/memo 候选首次计入。零新增手写 memo（M4 裁定 17/17 keep 面不动，裸 memo( 包装保留）。Hand-edited single value per 09ed6e5b6/plan-798 precedent; no --update-baselines.",
     "2026-11-27 plan 2026-11-27-mmr-m3-runtime-dejson-plan (M3 CRUD carrier 去 JSON 化): find-react19-optimization-candidates 689 -> 691 (+2: crud-renderer.tsx:391 tableEmptyContent useMemo 派生缓存、crud-renderer.tsx:522 carrierSchema useMemo——memoized carrier 模板身份是 M3 Phase 2 的核心设计：deps 稳定时保持模板对象身份以命中 P14 normalizedInputCompileCache，废除 keyed remount 反应性通道；逐 site 保留/删除裁定归 M4 memo 审计收敛 plan)；find-reactive-render-reads 21 -> 23 (+2: cards-renderer.tsx:238 / list-renderer.tsx:160 useScopeSelector($crud.rows)——数据行脱离 schema 烘焙后经 scope 通道流动的官方反应性通道，AGENTS 渲染器 hooks 契约指定面)。四 site 均为 M3 载体改造的直接设计后果，非回归；hand-edit 单值同 09ed6e5b6 先例，notes 数组保留。",

@@ -139,10 +139,10 @@
   --primary-dark: 217 89% 45%;
   --primary-light: 217 89% 63%;
   --primary-bg: 217 89% 96%;
-  --secondary: 255 92% 76%;
+  --secondary: 255 92% 90%;
   --secondary-surface: 217 89% 96%;
   --secondary-surface-hover: 217 89% 93%;
-  --secondary-foreground: 217 89% 35%;
+  --secondary-foreground: 222 72% 24%;
   --info: 199 89% 48%;
   --info-foreground: 0 0% 13%;
   --success: 160 84% 23%;
@@ -272,10 +272,10 @@
   --primary-dark: 172 76% 30%;
   --primary-light: 172 76% 60%;
   --primary-bg: 172 76% 96%;
-  --secondary: 256 92% 79%;
+  --secondary: 256 92% 90%;
   --secondary-surface: 172 76% 96%;
   --secondary-surface-hover: 172 76% 92%;
-  --secondary-foreground: 172 76% 28%;
+  --secondary-foreground: 172 76% 20%;
   --info: 199 89% 48%;
   --info-foreground: 0 0% 13%;
   --success: 160 84% 23%;

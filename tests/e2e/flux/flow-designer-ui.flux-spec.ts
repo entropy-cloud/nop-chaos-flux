@@ -138,6 +138,11 @@ async function hoverElementCenter(ft: FtGlobal, selector: string): Promise<void>
   await ft.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are .react-flow internals and designer app-chrome (react-flow family gap, Wave 4/6 precedent; the captured skip specimen stays archived per batch-12 precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function flowDesignerUi(ft: FtGlobal): Promise<{ cases: number }> {
   // ── Case 1: palette and top toolbar visual structure ──
   await openFlowDesigner(ft);

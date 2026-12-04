@@ -38,6 +38,31 @@ describe('createRendererRuntime host projection scope', () => {
     expect(JSON.stringify(hostScope.materializeVisible())).not.toContain('remove-me');
   });
 
+  it('sanitizes dangerous keys from replaced projections (P1-MA2.1-002)', () => {
+    const runtime = createRendererRuntime({
+      registry: installBindings(createRendererRegistry(), toRendererBindings([])),
+      env,
+      expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
+    });
+    const page = runtime.createPageRuntime({ pageValue: 'root' });
+    const hostScope = runtime.createHostProjectionScope({
+      parentScope: page.scope,
+      projection: { safe: 1 },
+      path: '$.body[0]',
+      scopeLabel: 'host',
+    });
+
+    // A projection carrying a `__proto__` own key must not poison the scope:
+    // the dangerous key is stripped before it ever reaches the snapshot store.
+    const polluted: Record<string, unknown> = JSON.parse('{"__proto__": {"injected": "pwn"}, "safe": 2}');
+    hostScope.replace?.(polluted);
+
+    const view = hostScope.readVisible() as Record<string, unknown>;
+    expect((view as { injected?: string }).injected).toBeUndefined();
+    expect((Object.getPrototypeOf(view) as { injected?: string }).injected).toBeUndefined();
+    expect(view.safe).toBe(2);
+  });
+
   it('rejects writes to projected host fields while allowing local writes', () => {
     const runtime = createRendererRuntime({
       registry: createRendererRegistry([]),

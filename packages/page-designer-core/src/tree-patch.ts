@@ -25,7 +25,7 @@ function deepEqual(a: unknown, b: unknown): boolean {
     const aKeys = Object.keys(a);
     const bKeys = Object.keys(b);
     if (aKeys.length !== bKeys.length) return false;
-    return aKeys.every((key) => key in b && deepEqual(a[key], b[key]));
+    return aKeys.every((key) => Object.hasOwn(b, key) && deepEqual(a[key], b[key]));
   }
   return false;
 }
@@ -151,12 +151,12 @@ function diffValue(prev: unknown, next: unknown, path: string, patches: JsonTree
 
   if (isPlainObject(prev) && isPlainObject(next)) {
     for (const key of Object.keys(prev)) {
-      if (!(key in next)) {
+      if (!Object.hasOwn(next, key)) {
         patches.push({ op: 'remove', path: formatJsonPointer(path, key) });
       }
     }
     for (const key of Object.keys(next)) {
-      if (!(key in prev)) {
+      if (!Object.hasOwn(prev, key)) {
         patches.push({ op: 'add', path: formatJsonPointer(path, key), value: next[key] });
       } else {
         diffValue(prev[key], next[key], formatJsonPointer(path, key), patches);

@@ -45,6 +45,49 @@ function resolveInstanceKey(options: DaemonClientOptions = {}): string {
   return computeDaemonInstanceKey(executablePath, headless, options.additionalArgs ?? []);
 }
 
+function isProcessAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+async function sleep(ms: number): Promise<void> {
+  await new Promise((r) => setTimeout(r, ms));
+}
+
+/**
+ * Decide what to do with an existing daemon record:
+ * - `reuse`: healthy and version matches -> use it.
+ * - `stop`: healthy with drifted version, or process already dead -> safe to stop/clean.
+ * - `blocked`: alive but unresponsive (busy/in-flight) -> never rebuild over it.
+ */
+async function resolveExistingDaemonVerdict(
+  state: DaemonStateRecord,
+  expectedVersionHash: string,
+  options: DaemonClientOptions,
+): Promise<'reuse' | 'stop' | 'blocked'> {
+  const healthTimeoutMs = options.healthTimeoutMs ?? 500;
+  const health = await probeDaemonHealth(state, healthTimeoutMs);
+  if (health) {
+    return health.versionHash === expectedVersionHash ? 'reuse' : 'stop';
+  }
+  // Probe failed: the daemon may merely be busy with a long run. Wait for it
+  // to become responsive or die instead of blindly spawning a duplicate.
+  const deadline = Date.now() + (options.busyRecoveryTimeoutMs ?? 15_000);
+  while (Date.now() < deadline) {
+    if (!isProcessAlive(state.pid)) return 'stop';
+    const retry = await probeDaemonHealth(state, healthTimeoutMs);
+    if (retry) {
+      return retry.versionHash === expectedVersionHash ? 'reuse' : 'stop';
+    }
+    await sleep(50);
+  }
+  return 'blocked';
+}
+
 async function probeDaemonHealth(
   state: DaemonStateRecord,
   timeoutMs = 500,
@@ -108,11 +151,20 @@ export async function queryDaemonStatus(
   };
 }
 
-export async function stopDaemon(options: DaemonClientOptions = {}): Promise<boolean> {
+type DaemonShutdownResult = 'stopped' | 'busy' | 'stale' | 'missing';
+
+/**
+ * Graceful-stop an existing daemon. Distinguishes a busy (409) daemon and a
+ * live-but-slow daemon from a dead one: a blind SIGTERM fallback only fires
+ * after liveness + ownership verification so reused PIDs and healthy busy
+ * daemons are never signalled.
+ */
+async function shutdownDaemon(options: DaemonClientOptions = {}): Promise<DaemonShutdownResult> {
   const baseTmpDir = options.baseTmpDir ?? tmpdir();
   const instanceKey = resolveInstanceKey(options);
   const state = readDaemonState(instanceKey, baseTmpDir);
-  if (!state) return false;
+  if (!state) return 'missing';
+  const owner = { pid: state.pid, token: state.token };
 
   try {
     const res = await fetch(`http://127.0.0.1:${state.port}/shutdown`, {
@@ -126,23 +178,41 @@ export async function stopDaemon(options: DaemonClientOptions = {}): Promise<boo
       while (Date.now() < deadline && readDaemonState(instanceKey, baseTmpDir)) {
         await new Promise((r) => setTimeout(r, 30));
       }
-      removeDaemonState(instanceKey, baseTmpDir);
-      return true;
+      removeDaemonState(instanceKey, baseTmpDir, owner);
+      return 'stopped';
     }
     if (res.status === 409) {
-      return false;
+      return 'busy';
     }
   } catch {
-    // daemon unreachable -> best-effort terminate stale process
+    // daemon unreachable -> fall through to stale-process recovery
   }
+
+  // Ownership re-check: if the state file was replaced or removed by another
+  // actor, this pid/token pair is no longer ours to terminate.
+  const current = readDaemonState(instanceKey, baseTmpDir);
+  if (!current || current.pid !== state.pid || current.token !== state.token) {
+    return 'stale';
+  }
+
+  // A slow-but-alive daemon (long synchronous work blocking >2s) must not be
+  // SIGTERMed: probe health with a generous window before considering a kill.
+  const health = await probeDaemonHealth(state, options.healthTimeoutMs ?? 2_000);
+  if (health?.ok) return 'busy';
 
   try {
     process.kill(state.pid, 'SIGTERM');
-  } catch {
-    // already dead
+  } catch (err) {
+    // EPERM: PID reused by another user's process -> never touch it.
+    if ((err as NodeJS.ErrnoException).code === 'EPERM') return 'stale';
+    // ESRCH: already dead -> state cleanup still applies.
   }
-  removeDaemonState(instanceKey, baseTmpDir);
-  return true;
+  removeDaemonState(instanceKey, baseTmpDir, owner);
+  return 'stopped';
+}
+
+export async function stopDaemon(options: DaemonClientOptions = {}): Promise<boolean> {
+  return (await shutdownDaemon(options)) === 'stopped';
 }
 
 export async function ensureDaemon(options: DaemonClientOptions = {}): Promise<DaemonStateRecord> {
@@ -153,12 +223,23 @@ export async function ensureDaemon(options: DaemonClientOptions = {}): Promise<D
 
   const existing = readDaemonState(instanceKey, baseTmpDir);
   if (existing) {
-    const health = await probeDaemonHealth(existing, healthTimeoutMs);
-    if (health && health.versionHash === expectedVersionHash) {
-      return existing;
+    const verdict = await resolveExistingDaemonVerdict(existing, expectedVersionHash, options);
+    if (verdict === 'reuse') return existing;
+    if (verdict === 'blocked') {
+      throw new FluxTestError(
+        'cdp-launch-failed',
+        `daemon (pid ${existing.pid}) is alive but unhealthy; refusing to spawn a duplicate daemon`,
+        { instanceKey },
+      );
     }
     // Stale or versionHash drifted -> stop old daemon in-place
-    await stopDaemon({ ...options, baseTmpDir, instanceKey });
+    if ((await shutdownDaemon({ ...options, baseTmpDir, instanceKey })) === 'busy') {
+      throw new FluxTestError(
+        'cdp-launch-failed',
+        `daemon (pid ${existing.pid}) is busy (409) with a drifted version; refusing to spawn a duplicate daemon`,
+        { instanceKey },
+      );
+    }
   }
 
   const lockPath = await acquireDaemonLock(instanceKey, baseTmpDir);
@@ -166,11 +247,22 @@ export async function ensureDaemon(options: DaemonClientOptions = {}): Promise<D
     // Re-check after acquiring lock in case a peer CLI just spawned the daemon
     const afterLock = readDaemonState(instanceKey, baseTmpDir);
     if (afterLock) {
-      const health = await probeDaemonHealth(afterLock, healthTimeoutMs);
-      if (health && health.versionHash === expectedVersionHash) {
-        return afterLock;
+      const verdict = await resolveExistingDaemonVerdict(afterLock, expectedVersionHash, options);
+      if (verdict === 'reuse') return afterLock;
+      if (verdict === 'blocked') {
+        throw new FluxTestError(
+          'cdp-launch-failed',
+          `daemon (pid ${afterLock.pid}) is alive but unhealthy; refusing to spawn a duplicate daemon`,
+          { instanceKey },
+        );
       }
-      await stopDaemon({ ...options, baseTmpDir, instanceKey });
+      if ((await shutdownDaemon({ ...options, baseTmpDir, instanceKey })) === 'busy') {
+        throw new FluxTestError(
+          'cdp-launch-failed',
+          `daemon (pid ${afterLock.pid}) is busy (409) with a drifted version; refusing to spawn a duplicate daemon`,
+          { instanceKey },
+        );
+      }
     }
 
     const spawner = options.spawnDaemon ?? ((key) => defaultSpawnDaemon(key, options));

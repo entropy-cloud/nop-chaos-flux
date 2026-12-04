@@ -85,6 +85,40 @@
   line-height: 1.5;
   color: var(--cal-text);
   background: var(--cal-bg);
+  container-type: inline-size;
+
+  /* arm6 P1-MA3.1-003: isolate light-mode shadcn/calendar tokens inside light-only replica */
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 221 39% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 221 39% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 221 39% 11%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 38%;
+  --accent: 220 14% 96%;
+  --accent-foreground: 221 39% 11%;
+  --secondary: 220 14% 95%;
+  --secondary-foreground: 221 39% 11%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+}
+
+.cal-root .nop-calendar-toolbar-title,
+.cal-root [data-slot='calendar-title'] {
+  white-space: nowrap;
+}
+
+@container (max-width: 760px) {
+  .cal-root [data-testid='cal-booking-columns'] {
+    flex-direction: column;
+  }
+
+  .cal-root [data-testid='cal-booking-right'] {
+    width: 100%;
+    flex-shrink: 1;
+  }
 }
 
 .cal-mono {

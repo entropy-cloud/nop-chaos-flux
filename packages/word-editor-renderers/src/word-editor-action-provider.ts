@@ -29,6 +29,16 @@ const validateMethodPayload = createHostMethodValidator(
   WORD_EDITOR_HOST_METHOD_CONTRACTS as HostCapabilityContract['methods'],
 );
 
+/** arm6 P1-MA1.5-010: methods that mutate the document or persist to the host. */
+const MUTATING_METHODS: ReadonlySet<string> = new Set([
+  'save',
+  'insertField',
+  'insertChart',
+  'insertCode',
+  'undo',
+  'redo',
+]);
+
 function ok(data?: unknown): ActionResult {
   return data === undefined ? { ok: true } : { ok: true, data };
 }
@@ -99,6 +109,13 @@ export function createWordEditorActionProvider(input: {
     },
     async invoke(method, payload, ctx) {
       try {
+        // arm6 P1-MA1.5-010: readonly boundary for the whole host action
+        // namespace — save must not fire saveEvent / persist localStorage, and
+        // mutation methods must not falsely report success while the bridge
+        // silently no-ops.
+        if (MUTATING_METHODS.has(method) && input.bridge.isReadonly) {
+          return fail('Document is readonly');
+        }
         switch (method) {
           case 'save': {
             let saved: SavedDocumentData;

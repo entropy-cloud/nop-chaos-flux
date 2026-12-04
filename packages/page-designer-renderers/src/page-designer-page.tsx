@@ -156,6 +156,9 @@ export function PageDesigner(props: PageDesignerProps) {
         }
         return;
       }
+      if (Object.keys(mutation).length > 0 && selectedNodeId) {
+        session.dispatch({ kind: 'updateProps', nodeId: selectedNodeId, props: mutation });
+      }
       if (inspectorTxActiveRef.current) {
         inspectorTxActiveRef.current = false;
         session.core.endTransaction();

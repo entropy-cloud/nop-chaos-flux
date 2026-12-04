@@ -131,6 +131,12 @@ async function executeSingleAction(
   signal?: AbortSignal,
 ): Promise<ActionResult> {
   const effectiveSignal = signal ?? actionCtx.signal;
+  // P1-MA2.1-003: abort may land while a debounced step is waiting out its
+  // window — the guard below keeps aborted non-request actions (setValue etc.)
+  // from ever reaching their side effects.
+  if (effectiveSignal?.aborted) {
+    return createCancelledResult(effectiveSignal.reason);
+  }
   const activeCtx =
     effectiveSignal && actionCtx.signal !== effectiveSignal
       ? { ...actionCtx, signal: effectiveSignal }
@@ -252,6 +258,12 @@ export function runActionWithDebounce(
     ? `${createActionKey(action, stepCtx)}#${debounceKeySuffix}`
     : createActionKey(action, stepCtx);
 
+  // P1-MA2.1-003: an interaction aborted before the debounce window opens must
+  // not queue at all (and must not supersede a coalesced sibling entry).
+  if (stepCtx.signal?.aborted) {
+    return Promise.resolve(createCancelledResult(stepCtx.signal.reason));
+  }
+
   emitQueuedOrSupersededDebounce(ctx, key, {
     executionId,
     parentExecutionId,
@@ -261,9 +273,23 @@ export function runActionWithDebounce(
   });
   cancelPendingDebounce(ctx.pendingDebounces, key, createCancelledResult());
 
-  return scheduleDebounce<string, ActionResult>(ctx.pendingDebounces, key, debounceMs, () => {
-    ctx.pendingDebounceMeta.delete(key);
-    return runSingleActionWithRetry(ctx, action, stepCtx);
+  // P1-MA2.1-003: the abort signal is observed for the whole debounce window —
+  // an abort cancels the timer, detaches the dispatch listener, and rejects;
+  // rejection is normalized back into the ActionResult contract here.
+  return scheduleDebounce<string, ActionResult>(
+    ctx.pendingDebounces,
+    key,
+    debounceMs,
+    () => {
+      ctx.pendingDebounceMeta.delete(key);
+      return runSingleActionWithRetry(ctx, action, stepCtx);
+    },
+    stepCtx.signal,
+  ).catch((error: unknown): ActionResult => {
+    if (isAbortError(error)) {
+      return createCancelledResult(error);
+    }
+    throw error;
   });
 }
 

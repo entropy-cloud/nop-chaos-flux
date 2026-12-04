@@ -421,4 +421,41 @@ describe('mergeBaselineUpdate (--write-baseline safe partial merge)', () => {
     expect(merged.mirrorScenarios['crud-demo'].playwright).toEqual(pwBefore);
     expect(merged.mirrorScenarios['crud-demo'].cypress).toEqual(cyBefore);
   });
+
+  it('refuses to merge a regressed candidate exceeding baselineMs * (1 + tolerance) so offline gate cannot be poisoned', () => {
+    const existing = makeBaseline();
+    const results = makeHarnessResults({
+      scenarios: {
+        'crud-demo': {
+          summary: {
+            // crud-demo baseline wall median is 3000ms (maxAllowedMs 3150ms); 3600ms is +20% regression
+            flux: { wallMs: { median: 3600, p95: 3700 }, durationMs: { median: 1600, p95: 1700 } },
+          },
+        },
+      },
+    });
+    expect(() => mergeBaselineUpdate(existing, results, { commit: COMMIT })).toThrow(
+      /regression|exceeds|maxAllowedMs/i,
+    );
+    // existing baseline must remain unmutated
+    expect(existing.ratchetBounds['mirror.crud-demo.flux.wallMedianMs'].baselineMs).toBe(3000);
+    expect(existing.ratchetBounds['mirror.crud-demo.flux.wallMedianMs'].previousMs).toBeNull();
+  });
+
+  it('allows merge when candidate is within tolerance (+4.9%) and preserves validatePerfBaseline pass', () => {
+    const existing = makeBaseline();
+    const results = makeHarnessResults({
+      scenarios: {
+        'crud-demo': {
+          summary: {
+            flux: { wallMs: { median: 3140, p95: 3200 }, durationMs: { median: 1600, p95: 1700 } },
+          },
+        },
+      },
+    });
+    const merged = mergeBaselineUpdate(existing, results, { commit: COMMIT });
+    expect(merged.ratchetBounds['mirror.crud-demo.flux.wallMedianMs'].baselineMs).toBe(3140);
+    expect(merged.ratchetBounds['mirror.crud-demo.flux.wallMedianMs'].previousMs).toBe(3000);
+    expect(validatePerfBaseline(merged, { samplesOk: true }).ok).toBe(true);
+  });
 });

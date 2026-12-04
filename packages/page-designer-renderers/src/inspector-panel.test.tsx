@@ -101,6 +101,53 @@ describe('InspectorPanel', () => {
     expect(onUpdateProps).toHaveBeenCalledWith({}, 'commit');
   });
 
+  // arm6 P1-MA1.5-009: an external node swap (Undo/Redo/import) must clear the
+  // local draft — the panel must never keep showing pre-undo values.
+  it('resets the draft when the node object changes externally (undo/redo)', () => {
+    const registry = createPageDesignerRegistry();
+    const definition = registry.get('button')!;
+    const node = injectSessionIds(
+      { type: 'button', label: 'Hello' },
+      createSeededRandom(6),
+    ) as never;
+    // Harness mirrors the real host: transient writes produce a new node
+    // object (new working document identity).
+    let workingNode = node;
+    const setWorking = (next: never) => {
+      workingNode = next;
+      view.rerender(
+        <InspectorPanel
+          nodeId="psid-undo"
+          node={workingNode}
+          definition={definition}
+          onUpdateProps={onUpdateProps}
+        />,
+      );
+    };
+    const onUpdateProps = vi.fn((props: Record<string, unknown>, stage: string) => {
+      if (stage === 'transient') {
+        setWorking({ ...workingNode, ...props } as never);
+      }
+    });
+    const view = render(
+      <InspectorPanel
+        nodeId="psid-undo"
+        node={workingNode}
+        definition={definition}
+        onUpdateProps={onUpdateProps}
+      />,
+    );
+    const labelInput = () =>
+      document.querySelector('[data-inspector-field="label"] input') as HTMLInputElement;
+    expect(labelInput().value).toBe('Hello');
+    // Own transient write — draft keeps the typed value.
+    fireEvent.change(labelInput(), { target: { value: 'Changed' } });
+    expect(labelInput().value).toBe('Changed');
+    // External revert (undo): new node object with the pre-edit value.
+    setWorking(injectSessionIds({ type: 'button', label: 'Hello' }, createSeededRandom(8)) as never);
+    expect(labelInput().value).toBe('Hello');
+  });
+
   it('instant controls (select/switch) commit in one stage', () => {
     const registry = createPageDesignerRegistry();
     const definition = registry.get('text')!;

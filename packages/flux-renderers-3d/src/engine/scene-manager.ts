@@ -449,16 +449,44 @@ export class SceneManager {
 
   private applyUpdate(root: THREE.Object3D, path: string, value: unknown): void {
     const parts = path.split('.');
+    if (parts.length === 0) return;
+    for (const part of parts) {
+      if (
+        !part ||
+        part === '__proto__' ||
+        part === 'constructor' ||
+        part === 'prototype'
+      ) {
+        return;
+      }
+    }
     let target: unknown = root;
     for (let i = 0; i < parts.length - 1; i++) {
       if (target === null || typeof target !== 'object') return;
+      if (target === Object.prototype || target === Function.prototype || target === globalThis) {
+        return;
+      }
       target = (target as Record<string, unknown>)[parts[i]];
     }
-    if (target === null || typeof target !== 'object') return;
+    if (
+      target === null ||
+      typeof target !== 'object' ||
+      target === Object.prototype ||
+      target === Function.prototype ||
+      target === globalThis
+    ) {
+      return;
+    }
     const container = target as Record<string, unknown>;
     const leaf = parts[parts.length - 1];
     const current = container[leaf];
-    if (current && typeof current === 'object' && typeof (current as { set?: unknown }).set === 'function') {
+    if (
+      current &&
+      typeof current === 'object' &&
+      !(current instanceof Map) &&
+      !(current instanceof WeakMap) &&
+      typeof (current as { set?: unknown }).set === 'function'
+    ) {
       const setter = (current as { set: (...args: unknown[]) => unknown }).set;
       if (Array.isArray(value)) setter.call(current, ...value);
       else setter.call(current, value);

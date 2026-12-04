@@ -141,17 +141,29 @@ export function createEditorCore<TDocument = unknown, TDiff = unknown>(
       );
       return { ok: false, error };
     }
+    let serialized: string;
     try {
-      const serialized = adapter.serialize(working);
-      committed = cloneDocument(working);
-      pruneSelection();
-      const result: EditorCommitResult = { ok: true, serialized };
-      options.onCommitted?.(result);
-      notify();
-      return result;
+      serialized = adapter.serialize(working);
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error : new Error(String(error)) };
     }
+    const result: EditorCommitResult = { ok: true, serialized };
+    // arm6 P1-MA1.5-012: advance committed/prune/notify BEFORE onCommitted so
+    // getState() inside the handler observes the fresh snapshot, but roll the
+    // baseline back if the handler throws — a failed host persistence must not
+    // corrupt `committed` nor leave subscribers on an inconsistent snapshot.
+    const previousCommitted = committed;
+    committed = cloneDocument(working);
+    pruneSelection();
+    notify();
+    try {
+      options.onCommitted?.(result);
+    } catch (error) {
+      committed = previousCommitted;
+      notify();
+      return { ok: false, error: error instanceof Error ? error : new Error(String(error)) };
+    }
+    return result;
   };
 
   const core: EditorCore<TDocument, TDiff> = {
@@ -284,6 +296,9 @@ export function createEditorCore<TDocument = unknown, TDiff = unknown>(
       stack.pushRedo(entry);
       pruneSelection();
       notify();
+      // arm6 P1-MA1.5-012: auto policy commits on every working change,
+      // including undo (docs/architecture/editor-core.md §3).
+      if (policy === 'auto') runCommit();
       return true;
     },
 
@@ -303,6 +318,7 @@ export function createEditorCore<TDocument = unknown, TDiff = unknown>(
       stack.pushUndo(entry);
       pruneSelection();
       notify();
+      if (policy === 'auto') runCommit();
       return true;
     },
 

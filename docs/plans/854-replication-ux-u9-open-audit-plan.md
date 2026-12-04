@@ -50,7 +50,7 @@
 
 ### Phase 1 - 开放审计（≥2 轮对抗评审）
 
-Status: planned
+Status: completed（2026-11-04 收口，round-1 Pass + round-2 复核确认；证据 `docs/logs/2026/11-04.md` §69-79 与 `docs/audits/replication-ux-u9-open-audit.md`——2026-12-04 滞后回写勘误）
 Targets: `docs/audits/replication-ux-u9-open-audit.md`（daily log 由 Phase 2 承载）
 
 - [x] 独立 fresh 子代理开放评审 round-1（无预设清单，用户视角）→ findings 分级；round-1 即零未处置 Blocker/Major 时加 1 轮独立复核确认终态，否则 ≤2 轮修复循环直至 Pass（Failure Paths 口径）
@@ -62,7 +62,7 @@ Exit Criteria:
 
 ### Phase 2 - roadmap 收口
 
-Status: planned
+Status: completed（2026-11-04 收口，round-1 Pass + round-2 复核确认；证据 `docs/logs/2026/11-04.md` §69-79 与 `docs/audits/replication-ux-u9-open-audit.md`——2026-12-04 滞后回写勘误）
 
 - Item Types: `Decision | Proof`
 

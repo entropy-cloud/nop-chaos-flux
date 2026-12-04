@@ -7,6 +7,7 @@ import { computeColumnAggregate, type KanbanColumnAggregateConfig } from './kanb
 import { KanbanColumnHeader } from './kanban-column-header.js';
 import { KanbanCard } from './kanban-card.js';
 import { useKanbanVirtualizer } from './hooks/use-kanban-virtualizer.js';
+import { escapeCssAttrValue } from '../shared/css-escape.js';
 
 export interface KanbanColumnProps {
   column: BoardItem;
@@ -224,7 +225,9 @@ function KanbanColumnInner({
 
   useEffect(() => {
     if (rovingCardId == null || !cardContainerRef.current) return;
-    const cardEl = cardContainerRef.current.querySelector(`[data-card-id="${rovingCardId}"]`) as HTMLElement | null;
+    const cardEl = cardContainerRef.current.querySelector(
+      `[data-card-id="${escapeCssAttrValue(rovingCardId)}"]`,
+    ) as HTMLElement | null;
     cardEl?.focus();
   }, [rovingCardId]);
 

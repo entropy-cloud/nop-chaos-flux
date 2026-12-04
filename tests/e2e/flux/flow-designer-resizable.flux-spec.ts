@@ -94,6 +94,11 @@ const syntheticHandleDrag = (testId: string, startX: number, startY: number, dx:
     return true;
   })()`;
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. the resize handles are consumed as boundingBox geometry reads (no visible gates; no cid anchor on react-flow internals). Phase 3 terminal adjudication.
+ */
+
 export default async function flowDesignerResizable(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

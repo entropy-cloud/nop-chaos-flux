@@ -215,6 +215,11 @@ async function readViewport(ft: FtGlobal, cid: string): Promise<{ x: number; y: 
   return JSON.parse(await handleProbe(ft, cid, `return JSON.stringify(h.engine.getViewport());`));
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot scada-canvas kernel-handle faces; scada-screen-* BUTTONs are real-input clicks (probe family: no self data-cid). Phase 3 terminal adjudication.
+ */
+
 export default async function scadaDemo(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

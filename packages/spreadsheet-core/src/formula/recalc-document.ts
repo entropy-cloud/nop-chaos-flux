@@ -19,11 +19,17 @@ import {
  */
 
 function normalizeFormulaText(cell: CellDocument): string | null {
-  if (typeof cell.formula === 'string' && cell.formula.trim().length > 0) {
-    return cell.formula.startsWith('=') ? cell.formula.slice(1) : cell.formula;
+  if (typeof cell.formula === 'string') {
+    const trimmed = cell.formula.trim();
+    if (trimmed.length > 0) {
+      return trimmed.startsWith('=') ? trimmed.slice(1) : trimmed;
+    }
   }
-  if (typeof cell.value === 'string' && cell.value.trim().startsWith('=')) {
-    return cell.value.slice(1);
+  if (typeof cell.value === 'string') {
+    const trimmed = cell.value.trim();
+    if (trimmed.startsWith('=')) {
+      return trimmed.slice(1);
+    }
   }
   return null;
 }

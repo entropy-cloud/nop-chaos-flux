@@ -318,6 +318,7 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
     {
       selectAllRows,
       resolveRowScope,
+      ownerDisabled: props.meta.disabled === true,
     },
   );
 

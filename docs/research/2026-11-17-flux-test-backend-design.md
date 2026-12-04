@@ -1135,3 +1135,20 @@ type ReporterOutput = { stdout?: string; files?: Array<{ path: string; content: 
 - **体积实测**（8s 激变页、18 内核锚）：DOM 快照 1.7 KB、AXTree 21.1 KB 均值；10 事件 spec 采样档 ≈91 KB；c 档补帧 15.1 KB/帧（7 帧/8s）；b 档 15.4 KB/帧（10 事件 ≈154 KB）。
 - **viewer 回放页签**（`reporters/viewer/dom-replay.tsx`，spec-panels 挂线）：`sandbox="allow-same-origin"`（显式排除 allow-scripts）iframe；资源解析 = client-side MHTML 解档（boundary → text/html 分节 quoted-printable 解码 → srcdoc），外链资源按 Content-Location 绝对 URL，离线/file:// 如实降级；事后检视 = 父文档向快照文档注入 same-origin 监听（iframe 区域指针事件不冒泡父文档——合成 mousemove 高亮 overlay + `contentDocument.elementFromPoint` 点击选中）、scrollTop 切换恢复（load 时重放）、AXTree 面板 focused 标注（真实 headless 采集无 OS focus → focused 如实缺席，渲染路径由 fixture 验证）、Before/After 相邻锚双栏（PW 参考形态）、无快照如实降级。
 - **协议**：WT8 复测协议 rev.2 增补 flux-only 场景 s14/s15（开关判别），MANIFEST 重算；gate 阈值与可比性矩阵不变。
+
+### 10.9 报告/控制台美学对标精修（WT10，2026-11-30）
+
+需求方 §4g 实机裁定不达标后的系统性打磨（plan `docs/plans/2026-11-30-wt10-visual-parity-polish-plan.md`，§Design Spec 具体规格为绑定值，双审查员共识 pass 后由独立 executor 执行）：
+
+- **页面容器系统**：viewer 内容列 `max-w-[1080px] mx-auto`；summary/列表/详情收进 `rounded-lg border bg-card` 分组卡片（4/8/12/16/24 间距节奏）。
+- **排版字阶**：tokens.css 5 级变量 + `flux-type-*` 类（页标题 1.5rem semibold / 区块 1rem / 正文 0.875rem / meta 0.75rem / 代码 0.8125rem mono）。
+- **状态四色**：`--status-pass/fail/timeout/flaky`（emerald-500/red-500 系/amber/violet，light+dark 双值）→ `@theme` 语义色；行左缘 3px 色条 + 12% 色底徽标；✓✕ 判定标记走 CSS `::before`（DOM 文本 verbatim——hydrate.test.tsx:343 `toBe('fail')` 具名看守约束）。
+- **summary 统计卡行**：exit/通过率/failed（failed>0 强调色）/duration 四卡网格（`data-testid="stat-grid"`）。
+- **spec 列表**：卡片化 + `flux-row-hover`（bg-muted/50 + 120ms，纯 CSS :hover）+ 断言/tag 徽标化 + 行密度紧凑。
+- **页签/过滤器分级**：`flux-tab-trigger[data-active]` / `flux-chip[data-tier]`（active 实底/ghost + 计数徽标），tier 由确定性 prerender 状态推导，水合零 mismatch。
+- **错误块深度**：code frame 行号（muted）+ 当前行 `>` 高亮（timeout 色）；错误消息 `locator(...)` 内联红 span（纯函数 of 消息串）；断言行 expected 绿/received 红内联 span；call log 缩进 + 连续重复行淡显 60% + 「N ×」计数徽标 + error 级行红。
+- **命令树**：比例时长条（4px，amber 三档 ramp，宽度∝duration，`command-duration-bar` 判别断言宽度比例 25%/100%）+ 右对齐 mono 时长 + ✓✕ 色徽标 13px；CommandTree/AssertionRow 预登记抽取为 `command-tree-panel.tsx`（spec-panels 442→远低于 500 门；语义卡仍单源 spec-panels，经 `semanticSlot` 注入避免模块环）。
+- **图表**：`sparkline.tsx` 纯 SVG 趋势迷你图（无图表库，Non-Goal 保持）+ flake 率四档色类（`flakeRateTier`：0/1/2/3 → pass/violet/amber/fail）；console flake-panel 复用。
+- **空态统一组件**：`empty-state.tsx`（居中 64px 留白 + 主说明 + 「原因详情」折叠），trace 缺席/无锚、DOM 快照缺席三处落位（testid 保持：trace-empty/dom-replay-absent）。
+- **trace/console**：锚 lane kind 四色标记（`flux-anchor-kind[data-kind]`）；console 步骤树 ✓✕ 色徽标 + 时长条复用（StepTreeView 求全树 max 归一）。
+- **判别面**：`wt10-visual-structure.test.tsx` 15 用例（容器 1080/卡片/stat 网格/色条/徽标色阶/chip tier/时长条宽度比例/内联着色/call log 淡显+计数/sparkline SVG/flake 四档/空态折叠/水合零 mismatch 富载荷端到端）；具名看守 hydrate.test.tsx:55-67/:145-152/:227/:333-349、wt7-keyboard-theme.test.tsx:140-141 全绿。前后对照包 `_tmp/wt10-shots/`（13 scene after + pw-cy-reference 并置）；美学终裁留需求方实机复看。

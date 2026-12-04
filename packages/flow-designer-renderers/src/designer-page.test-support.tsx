@@ -46,7 +46,8 @@ vi.mock('@nop-chaos/flow-designer-core', async () => {
       (
         initialTree: Parameters<typeof actual.createTreeDesignerCore>[0],
         config: Parameters<typeof actual.createTreeDesignerCore>[1],
-      ) => actual.createTreeDesignerCore(initialTree, config),
+        options: Parameters<typeof actual.createTreeDesignerCore>[2],
+      ) => actual.createTreeDesignerCore(initialTree, config, options),
     ),
   };
 });

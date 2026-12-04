@@ -6,7 +6,7 @@ import type { CdpClient } from './cdp-client.js';
 import { FluxTestError } from './errors.js';
 import type { PageHandle } from './launcher.js';
 
-export interface CapturedDownload {
+interface CapturedDownload {
   suggestedFilename: string;
   guid: string;
 }
@@ -17,7 +17,7 @@ interface DownloadWaiter {
   timer: NodeJS.Timeout;
 }
 
-export interface DownloadSlot {
+interface DownloadSlot {
   targetId: string;
   sessionId: string;
   browserContextId?: string;
@@ -27,7 +27,7 @@ export interface DownloadSlot {
   waiters: DownloadWaiter[];
 }
 
-export type DownloadPageRef = Pick<PageHandle, 'targetId' | 'sessionId' | 'browserContextId'>;
+type DownloadPageRef = Pick<PageHandle, 'targetId' | 'sessionId' | 'browserContextId'>;
 
 export interface DownloadRouter {
   readonly frameToTarget: Map<string, string>;

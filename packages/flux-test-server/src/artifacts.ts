@@ -284,6 +284,26 @@ export function wireSpecCapture(
   // WT11: request-side ledger (requestWillBeSent + ExtraInformation merges) keyed
   // by CDP requestId; entries materialize on responseReceived.
   const pendingRequests = new Map<string, PendingNetworkRequest>();
+  const applyExtraHeaders = (
+    event: CdpEvent,
+    kind: 'request' | 'response',
+  ) => {
+    if (!isCurrent(event) || !capture.open) return;
+    const params = event.params as { requestId?: unknown; headers?: unknown } | undefined;
+    const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
+    const pending = requestId ? pendingRequests.get(requestId) : undefined;
+    if (!pending) return;
+    const maskedExtra = maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers));
+    if (kind === 'request') {
+      const merged = mergeMasked(pending.requestHeaders, pending.masked, maskedExtra);
+      pending.requestHeaders = merged.headers;
+      pending.masked = merged.masked;
+    } else {
+      const merged = mergeMasked(pending.responseHeaders ?? {}, [], maskedExtra);
+      pending.responseHeaders = merged.headers;
+      pending.masked = [...new Set([...pending.masked, ...merged.masked])];
+    }
+  };
 
   offs.push(
     client.on('Runtime.consoleAPICalled', (event) => {
@@ -326,34 +346,12 @@ export function wireSpecCapture(
       if (pendingRequests.size >= NETWORK_PENDING_CAP) pendingRequests.clear();
       pendingRequests.set(requestId, pending);
     }),
-    client.on('Network.requestWillBeSentExtraInformation', (event) => {
-      if (!isCurrent(event) || !capture.open) return;
-      const params = event.params as { requestId?: unknown; headers?: unknown } | undefined;
-      const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
-      const pending = requestId ? pendingRequests.get(requestId) : undefined;
-      if (!pending) return;
-      const merged = mergeMasked(
-        pending.requestHeaders,
-        pending.masked,
-        maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)),
-      );
-      pending.requestHeaders = merged.headers;
-      pending.masked = merged.masked;
-    }),
-    client.on('Network.responseReceivedExtraInformation', (event) => {
-      if (!isCurrent(event) || !capture.open) return;
-      const params = event.params as { requestId?: unknown; headers?: unknown } | undefined;
-      const requestId = typeof params?.requestId === 'string' ? params.requestId : null;
-      const pending = requestId ? pendingRequests.get(requestId) : undefined;
-      if (!pending) return;
-      const merged = mergeMasked(
-        pending.responseHeaders ?? {},
-        [],
-        maskSensitiveHeaders(extraInfoHeaderRecord(params?.headers)),
-      );
-      pending.responseHeaders = merged.headers;
-      pending.masked = [...new Set([...pending.masked, ...merged.masked])];
-    }),
+    client.on('Network.requestWillBeSentExtraInformation', (event) =>
+      applyExtraHeaders(event, 'request'),
+    ),
+    client.on('Network.responseReceivedExtraInformation', (event) =>
+      applyExtraHeaders(event, 'response'),
+    ),
     client.on('Network.responseReceived', (event) => {
       if (!isCurrent(event) || !capture.open) return;
       if (capture.network.length >= NETWORK_CAP) {

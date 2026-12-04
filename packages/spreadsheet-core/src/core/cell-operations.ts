@@ -279,16 +279,17 @@ export function applyFillSeries(
         const newValue = incrementSeriesValue(sourceCell.value, step);
         const key = cellAddress(row, col);
         const existing = sheet.cells?.[key];
+        const { formula: _staleFormula, ...baseCell } = existing ?? { address: key, row, col };
         entries.push({
           row,
           col,
           cell: {
-          ...(existing ?? { address: key, row, col }),
-          value: newValue,
-          style: sourceCell.style,
-          address: key,
-          row,
-          col,
+            ...baseCell,
+            value: newValue,
+            style: sourceCell.style,
+            address: key,
+            row,
+            col,
           },
         });
       }
@@ -304,16 +305,17 @@ export function applyFillSeries(
         const newValue = incrementSeriesValue(sourceCell.value, step);
         const key = cellAddress(row, col);
         const existing = sheet.cells?.[key];
+        const { formula: _staleFormula, ...baseCell } = existing ?? { address: key, row, col };
         entries.push({
           row,
           col,
           cell: {
-          ...(existing ?? { address: key, row, col }),
-          value: newValue,
-          style: sourceCell.style,
-          address: key,
-          row,
-          col,
+            ...baseCell,
+            value: newValue,
+            style: sourceCell.style,
+            address: key,
+            row,
+            col,
           },
         });
       }

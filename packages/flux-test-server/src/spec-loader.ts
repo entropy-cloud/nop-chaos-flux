@@ -56,14 +56,18 @@ function isCacheEntryValid(entry: CacheEntry): boolean {
   return true;
 }
 
-/**
- * Bundle a flux spec file (default-exports `async (ft) => void`) into a
- * self-contained IIFE exposing the handler on `__flux_spec__`.
- */
-export async function bundleStandalone(
-  entryPath: string,
-  globalName: string,
-): Promise<BundledSpec> {
+function extractBundleCode(
+  result: Awaited<ReturnType<typeof buildWithMetafile>>,
+  label: string,
+): string {
+  const code = result.outputFiles?.[0]?.text;
+  if (!code) {
+    throw new FluxTestError('cdp-request-failed', `esbuild produced no output for ${label}`);
+  }
+  return code;
+}
+
+async function buildStandaloneBundle(entryPath: string, globalName: string) {
   const result = await buildWithMetafile({
     entryPoints: [entryPath],
     logLevel: 'silent',
@@ -74,14 +78,10 @@ export async function bundleStandalone(
     globalName,
     target: 'chrome120',
   });
-  const code = result.outputFiles?.[0]?.text;
-  if (!code) {
-    throw new FluxTestError('cdp-request-failed', `esbuild produced no output for ${entryPath}`);
-  }
-  return { code };
+  return { code: extractBundleCode(result, entryPath), metafile: result.metafile };
 }
 
-export async function bundleSpec(specPath: string): Promise<BundledSpec> {
+async function buildSpecBundle(specPath: string, resolveDir: string) {
   const entry = await readFile(specPath, 'utf8');
   const driverEntry = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -91,7 +91,7 @@ export async function bundleSpec(specPath: string): Promise<BundledSpec> {
     logLevel: 'silent',
     stdin: {
       contents: entry,
-      resolveDir: specPath.replace(/[/\\][^/\\]+$/, ''),
+      resolveDir,
       sourcefile: specPath,
       loader: 'ts',
     },
@@ -105,10 +105,23 @@ export async function bundleSpec(specPath: string): Promise<BundledSpec> {
     globalName: '__flux_spec__',
     target: 'chrome120',
   });
-  const code = result.outputFiles?.[0]?.text;
-  if (!code) {
-    throw new FluxTestError('cdp-request-failed', `esbuild produced no output for ${specPath}`);
-  }
+  return { code: extractBundleCode(result, specPath), metafile: result.metafile };
+}
+
+/**
+ * Bundle a flux spec file (default-exports `async (ft) => void`) into a
+ * self-contained IIFE exposing the handler on `__flux_spec__`.
+ */
+export async function bundleStandalone(
+  entryPath: string,
+  globalName: string,
+): Promise<BundledSpec> {
+  const { code } = await buildStandaloneBundle(entryPath, globalName);
+  return { code };
+}
+
+export async function bundleSpec(specPath: string): Promise<BundledSpec> {
+  const { code } = await buildSpecBundle(specPath, specPath.replace(/[/\\][^/\\]+$/, ''));
   return { code };
 }
 
@@ -152,35 +165,10 @@ export function createBundleCache(): BundleCache {
         return { code: cached.code };
       }
       statsCounter.misses += 1;
-      const driverEntry = path.resolve(
-        path.dirname(fileURLToPath(import.meta.url)),
-        '../../flux-test-driver/src/index.ts',
-      );
-      const entry = await readFile(absSpec, 'utf8');
-      const result = await buildWithMetafile({
-        stdin: {
-          contents: entry,
-          resolveDir: path.dirname(absSpec),
-          sourcefile: absSpec,
-          loader: 'ts',
-        },
-        alias: {
-          '@nop-chaos/flux-test-driver': driverEntry,
-        },
-        bundle: true,
-        write: false,
-        format: 'iife',
-        platform: 'browser',
-        globalName: '__flux_spec__',
-        target: 'chrome120',
-      });
-      const code = result.outputFiles?.[0]?.text;
-      if (!code) {
-        throw new FluxTestError('cdp-request-failed', `esbuild produced no output for ${specPath}`);
-      }
+      const { code, metafile } = await buildSpecBundle(absSpec, path.dirname(absSpec));
       specCache.set(absSpec, {
         code,
-        fingerprints: fingerprintInputs(result.metafile?.inputs, [absSpec]),
+        fingerprints: fingerprintInputs(metafile?.inputs, [absSpec]),
       });
       return { code };
     },
@@ -194,25 +182,10 @@ export function createBundleCache(): BundleCache {
         return { code: cached.code };
       }
       statsCounter.misses += 1;
-      const result = await buildWithMetafile({
-        entryPoints: [absEntry],
-        bundle: true,
-        write: false,
-        format: 'iife',
-        platform: 'browser',
-        globalName,
-        target: 'chrome120',
-      });
-      const code = result.outputFiles?.[0]?.text;
-      if (!code) {
-        throw new FluxTestError(
-          'cdp-request-failed',
-          `esbuild produced no output for ${entryPath}`,
-        );
-      }
+      const { code, metafile } = await buildStandaloneBundle(absEntry, globalName);
       standaloneCache.set(key, {
         code,
-        fingerprints: fingerprintInputs(result.metafile?.inputs, [absEntry]),
+        fingerprints: fingerprintInputs(metafile?.inputs, [absEntry]),
       });
       return { code };
     },

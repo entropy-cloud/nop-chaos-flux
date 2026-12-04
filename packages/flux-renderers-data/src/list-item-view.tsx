@@ -34,6 +34,7 @@ export const ListItemView = React.memo(
   prev.itemKey === next.itemKey &&
   prev.selectionMode === next.selectionMode &&
   prev.selected === next.selected &&
+  prev.ownerDisabled === next.ownerDisabled &&
   prev.isLast === next.isLast &&
   prev.isMobile === next.isMobile &&
   prev.onSelect === next.onSelect &&
@@ -46,6 +47,7 @@ export const ListItemView = React.memo(
     prev.itemKey === next.itemKey &&
     prev.selectionMode === next.selectionMode &&
     prev.selected === next.selected &&
+    prev.ownerDisabled === next.ownerDisabled &&
     prev.isLast === next.isLast &&
     prev.isMobile === next.isMobile &&
     prev.onSelect === next.onSelect &&
@@ -69,6 +71,7 @@ interface ListItemViewProps {
   instancePath: readonly { repeatedTemplateId: string; instanceKey: string }[];
   selectionMode: ListSelectionMode;
   selected: boolean;
+  ownerDisabled?: boolean;
   onSelect: (key: string) => void;
   isLast: boolean;
   isMobile: boolean;
@@ -84,7 +87,7 @@ interface ListItemViewProps {
 }
 
 function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDivElement> }) {
-  const { owner, item, index, itemKey, instancePath, selectionMode, selected, onSelect, isLast, isMobile, optionRow, reorder, rowRef } = props;
+  const { owner, item, index, itemKey, instancePath, selectionMode, selected, ownerDisabled, onSelect, isLast, isMobile, optionRow, reorder, rowRef } = props;
   const helpers = owner.helpers;
   const [itemScope] = useState<ScopeRef>(() => helpers.createScope({ item, index }));
 
@@ -122,9 +125,13 @@ function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDi
       )
     : null;
 
-  const interactive = selectionMode !== 'none' || Boolean(owner.events.onItemClick);
+  const itemDisabled = ownerDisabled === true || optionRow?.disabled === true;
+  const interactive = !itemDisabled && (selectionMode !== 'none' || Boolean(owner.events.onItemClick));
 
   const handleClick = (_event: React.MouseEvent<HTMLDivElement>) => {
+    if (itemDisabled || !interactive) {
+      return;
+    }
     onSelect(itemKey);
     // CX-10 / bug-83 family convention: the second dispatch arg carries
     // { event, evaluationBindings, scope } so action args templates can read
@@ -138,7 +145,7 @@ function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDi
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!interactive) {
+    if (itemDisabled || !interactive) {
       return;
     }
 
@@ -167,11 +174,12 @@ function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDi
       data-option-row={optionRowActive ? 'true' : undefined}
       data-state={optionRowState?.['data-state']}
       data-selected={selected || undefined}
+      data-disabled={itemDisabled ? 'true' : undefined}
       role="listitem"
       aria-selected={optionRowState?.['aria-selected']}
-      aria-disabled={optionRowState?.['aria-disabled']}
+      aria-disabled={itemDisabled ? true : optionRowState?.['aria-disabled']}
       aria-current={selectionMode !== 'none' ? (selected ? 'true' : undefined) : undefined}
-      tabIndex={interactive ? 0 : undefined}
+      tabIndex={itemDisabled ? -1 : interactive ? 0 : undefined}
       className={cn(
         'min-w-0 px-3 text-sm transition-colors',
         isMobile ? 'py-3' : 'py-2',

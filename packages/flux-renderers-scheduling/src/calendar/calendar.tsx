@@ -34,6 +34,7 @@ import { useCalendarConfirmDialog } from './hooks/use-calendar-confirm-dialog.js
 import { parseISODate, flattenResources , localCalendarDayToday } from './utils/calendar-date-utils.js';
 import './utils/calendar-print.css';
 import { useSchedulingEventCtx } from '../shared/scheduling-event-ctx.js';
+import { escapeCssAttrValue } from '../shared/css-escape.js';
 
 export interface CalendarHandle {
   goNext: () => void;
@@ -370,14 +371,16 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
     }
   };
 
-  const prevTargetRef = useRef<string | null>(null);
+  const prevTargetRef = useRef<{ date: string; resource: string } | null>(null);
 
   useEffect(() => {
     const container = calendarRef.current;
     if (!container) return;
     if (prevTargetRef.current) {
-      const [pDate, pRes] = prevTargetRef.current.split(':');
-      const prevEl = container.querySelector(`[data-slot="calendar-cell"][data-date="${pDate}"][data-resource="${pRes}"]`);
+      const { date: pDate, resource: pRes } = prevTargetRef.current;
+      const prevEl = container.querySelector(
+        `[data-slot="calendar-cell"][data-date="${escapeCssAttrValue(pDate)}"][data-resource="${escapeCssAttrValue(pRes)}"]`,
+      );
       if (prevEl) {
         prevEl.removeAttribute('data-drop-target');
         prevEl.removeAttribute('data-drop-valid');
@@ -386,9 +389,10 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
     }
     const { targetDate, targetResource, active, sourceEvent } = dragSwap.dragState;
     if (!active || !targetDate || !targetResource) { prevTargetRef.current = null; return; }
-    const key = `${targetDate}:${targetResource}`;
-    prevTargetRef.current = key;
-    const el = container.querySelector(`[data-slot="calendar-cell"][data-date="${targetDate}"][data-resource="${targetResource}"]`);
+    prevTargetRef.current = { date: targetDate, resource: targetResource };
+    const el = container.querySelector(
+      `[data-slot="calendar-cell"][data-date="${escapeCssAttrValue(targetDate)}"][data-resource="${escapeCssAttrValue(targetResource)}"]`,
+    );
     if (el) {
       el.setAttribute('data-drop-target', 'true');
       const isValid = targetDate !== sourceEvent?.start.split('T')[0] || targetResource !== sourceEvent?.resourceId;

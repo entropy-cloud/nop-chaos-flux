@@ -8,7 +8,7 @@ import type {
   FormStoreApi,
   FormStoreState,
 } from '@nop-chaos/flux-core';
-import { getIn, setIn } from '@nop-chaos/flux-core';
+import { getIn, parsePath, setIn } from '@nop-chaos/flux-core';
 import { mergeFieldStatePatch } from './form-field-state-patch.js';
 import {
   addSummaryDelta,
@@ -119,17 +119,26 @@ export function createFormStore(
     }
   }
 
+  // P1-MA1.2-001: schema paths may arrive in bracket notation (`items[0].name`)
+  // while setIn/parsePath already accept both forms; registry/diff/notify keys
+  // must collapse to the canonical dot form so bracket writes and dot writes
+  // notify the same listeners.
+  function normalizeValuePath(path: string): string {
+    return parsePath(path).join('.');
+  }
+
   function notifyPath(path: string) {
-    notifyPathListeners(pathListeners.get(path));
+    notifyPathListeners(pathListeners.get(normalizeValuePath(path)));
   }
 
   function pathPrefixes(path: string): readonly string[] {
-    const prefixes = [path];
-    let index = path.lastIndexOf('.');
+    const normalized = normalizeValuePath(path);
+    const prefixes = [normalized];
+    let index = normalized.lastIndexOf('.');
 
     while (index >= 0) {
-      prefixes.push(path.slice(0, index));
-      index = path.lastIndexOf('.', index - 1);
+      prefixes.push(normalized.slice(0, index));
+      index = normalized.lastIndexOf('.', index - 1);
     }
 
     return prefixes;
@@ -140,7 +149,8 @@ export function createFormStore(
       return () => undefined;
     }
 
-    const unsubscribers = paths.map((path) => {
+    const unsubscribers = paths.map((rawPath) => {
+      const path = normalizeValuePath(rawPath);
       let listeners = pathListeners.get(path);
       if (!listeners) {
         listeners = new Set();
@@ -215,7 +225,8 @@ export function createFormStore(
 
     const notified = new Set<() => void>();
 
-    for (const changedPath of changedPaths) {
+    for (const rawChangedPath of changedPaths) {
+      const changedPath = normalizeValuePath(rawChangedPath);
       for (const prefix of pathPrefixes(changedPath)) {
         const listeners = pathListeners.get(prefix);
         if (!listeners) {

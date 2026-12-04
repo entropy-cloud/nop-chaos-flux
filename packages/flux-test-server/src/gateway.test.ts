@@ -158,3 +158,85 @@ describe('TestGateway request mux (WT5)', () => {
     expect((reply.error as { message?: string } | undefined)?.message).toContain('no request handler registered');
   });
 });
+
+describe('gateway origin policy (P1-MA2.1-001)', () => {
+  it('rejects foreign origins with 403 on listen() upgrades', async () => {
+    const { port } = await startGateway();
+    await new Promise<void>((resolve, reject) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/?targetId=evil`, {
+        headers: { origin: 'https://evil.example' },
+      });
+      ws.on('unexpected-response', (_req, res) => {
+        try {
+          expect((res as { statusCode: number }).statusCode).toBe(403);
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+      ws.on('open', () => {
+        ws.terminate();
+        reject(new Error('foreign origin connection was allowed'));
+      });
+      ws.on('error', () => {});
+    });
+  });
+
+  it('allows loopback origins (localhost / 127.0.0.1 / [::1]) on listen() upgrades', async () => {
+    const { port } = await startGateway();
+    const origins = ['http://localhost:3999', 'https://127.0.0.1:8443', 'http://[::1]:5000'];
+    for (const [i, origin] of origins.entries()) {
+      await new Promise<void>((resolve, reject) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${port}/?targetId=loop-${i}`, {
+          headers: { origin },
+        });
+        ws.on('open', () => {
+          ws.close();
+          resolve();
+        });
+        ws.on('unexpected-response', (_req, res) => {
+          reject(new Error(`loopback origin ${origin} rejected with ${(res as { statusCode: number }).statusCode}`));
+        });
+        ws.on('error', reject);
+      });
+    }
+  });
+});
+
+describe('peer reconnect race (P1-MA2.1-002)', () => {
+  it('keeps the newer peer registered and emits no false detach when the replaced socket closes', async () => {
+    const { gateway, port } = await startGateway();
+    const detachEvents: string[] = [];
+    gateway.on('detach', ({ targetId }) => detachEvents.push(targetId));
+
+    const first = await connectPeer(port, 'race');
+    const stalePeer = gateway.getPeer('race');
+    const stalePending = stalePeer.sendRequest('slow', {}, 5_000);
+    // The rejection lands as soon as the replacement registers; keep a
+    // handler attached so it is never an unhandled rejection.
+    stalePending.catch(() => {});
+
+    const second = await connectPeer(port, 'race');
+
+    // Old socket closes AFTER the replacement registered for the same targetId
+    first.terminate();
+    await expect(stalePending).rejects.toMatchObject({ code: 'gateway-peer-lost' });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    // The replaced socket's close must not detach the newer peer
+    expect(detachEvents).toEqual([]);
+
+    // Newer peer stays addressable and its channel works end-to-end
+    const newPeer = gateway.getPeer('race');
+    const replyTask = nextMessage(second).then((msg) => {
+      second.send(JSON.stringify({ id: msg.id, result: { pong: true } }));
+    });
+    expect(await newPeer.sendRequest('ping')).toEqual({ pong: true });
+    await replyTask;
+
+    // When the new socket itself closes, exactly one detach fires
+    second.terminate();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(detachEvents).toEqual(['race']);
+  });
+});

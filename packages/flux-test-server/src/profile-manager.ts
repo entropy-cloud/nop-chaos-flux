@@ -13,35 +13,35 @@ import path from 'node:path';
 
 export const PROFILES_ROOT_DIRNAME = 'flux-test-profiles';
 
-export interface ProfileMeta {
+interface ProfileMeta {
   ownerPid: number;
   chromePid?: number;
   createdAt: number;
 }
 
-export interface CreateProfileOptions {
+interface CreateProfileOptions {
   baseTmpDir?: string;
   ownerPid?: number;
 }
 
-export interface ManagedProfileHandle {
+interface ManagedProfileHandle {
   dir: string;
   cleanup: () => void;
 }
 
-export type KillFn = (pid: number, signal?: NodeJS.Signals | number) => boolean | void;
+type KillFn = (pid: number, signal?: NodeJS.Signals | number) => boolean | void;
 
-export interface SweepOrphanOptions {
+interface SweepOrphanOptions {
   baseTmpDir?: string;
   killFn?: KillFn;
 }
 
-export interface SweepOrphanResult {
+interface SweepOrphanResult {
   removed: string[];
   skipped: string[];
 }
 
-export function getProfilesRoot(baseTmpDir: string = tmpdir()): string {
+function getProfilesRoot(baseTmpDir: string = tmpdir()): string {
   return path.join(baseTmpDir, PROFILES_ROOT_DIRNAME);
 }
 

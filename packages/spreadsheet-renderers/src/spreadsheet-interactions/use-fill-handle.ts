@@ -163,7 +163,24 @@ export function useFillHandle(
     };
 
     const handleMouseUp = async () => {
+      if (!fillHandleRef.current.isFilling) {
+        return;
+      }
       const { startRow, startCol, endRow, endCol, currentRow, currentCol } = fillHandleRef.current;
+
+      // Reset filling state synchronously BEFORE dispatching so a rejected
+      // dispatch can never trap the pointer listeners or allow duplicate fills (arm6 P1-MA2.2-008).
+      const reset: FillHandleState = {
+        isFilling: false,
+        startRow: 0,
+        startCol: 0,
+        endRow: 0,
+        endCol: 0,
+        currentRow: 0,
+        currentCol: 0,
+      };
+      fillHandleRef.current = reset;
+      setFillHandleState(reset);
 
       let fillDirection: 'down' | 'right' | null = null;
       let targetRange: SpreadsheetRange | null = null;
@@ -177,27 +194,21 @@ export function useFillHandle(
       }
 
       if (fillDirection && targetRange) {
-        await bridge.dispatch({
-          type: 'spreadsheet:fillSeries',
-          range: targetRange,
-          direction: fillDirection,
-        });
-        addLog(
-          `Series fill ${fillDirection}: ${cellAddress(startRow, startCol)}:${cellAddress(targetRange.endRow, targetRange.endCol)}`,
-        );
+        try {
+          await bridge.dispatch({
+            type: 'spreadsheet:fillSeries',
+            range: targetRange,
+            direction: fillDirection,
+          });
+          addLog(
+            `Series fill ${fillDirection}: ${cellAddress(startRow, startCol)}:${cellAddress(targetRange.endRow, targetRange.endCol)}`,
+          );
+        } catch (error) {
+          addLog(
+            `Series fill failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
       }
-
-      const reset: FillHandleState = {
-        isFilling: false,
-        startRow: 0,
-        startCol: 0,
-        endRow: 0,
-        endCol: 0,
-        currentRow: 0,
-        currentCol: 0,
-      };
-      fillHandleRef.current = reset;
-      setFillHandleState(reset);
     };
 
     window.addEventListener('mousemove', handleMouseMove);

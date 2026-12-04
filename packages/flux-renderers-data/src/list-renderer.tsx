@@ -392,7 +392,7 @@ export function ListRenderer(props: ListOwner) {
   // unchanged items. The latest-ref pattern keeps the callback identity stable
   // while the implementation closure always sees current selection state.
   const handleSelectImpl = (key: string) => {
-    if (selectionMode === 'none') {
+    if (listDisabled || selectionMode === 'none') {
       return;
     }
 
@@ -440,6 +440,8 @@ export function ListRenderer(props: ListOwner) {
         data-cid={props.meta.cid || undefined}
         data-slot="list-root"
         data-empty="true"
+        data-disabled={listDisabled ? 'true' : undefined}
+        aria-disabled={listDisabled ? true : undefined}
         data-responsive={isMobile ? 'narrow' : undefined}
         role="list"
       >
@@ -477,6 +479,8 @@ export function ListRenderer(props: ListOwner) {
       data-testid={props.meta.testid || undefined}
       data-cid={props.meta.cid || undefined}
       data-slot="list-root"
+      data-disabled={listDisabled ? 'true' : undefined}
+      aria-disabled={listDisabled ? true : undefined}
       data-responsive={isMobile ? 'narrow' : undefined}
       data-current-page={pagination.enabled ? pagination.currentPage : undefined}
       data-page-size={pagination.enabled ? pagination.pageSize : undefined}
@@ -521,6 +525,7 @@ export function ListRenderer(props: ListOwner) {
                 instancePath={instancePath}
                 selectionMode={selectionMode}
                 selected={markedSelected}
+                ownerDisabled={listDisabled}
                 onSelect={handleSelect}
                 isLast={index === visibleItems.length - 1}
                 isMobile={isMobile}
@@ -582,6 +587,7 @@ export function ListRenderer(props: ListOwner) {
               instancePath={instancePath}
               selectionMode={selectionMode}
               selected={markedSelected}
+              ownerDisabled={listDisabled}
               onSelect={handleSelect}
               isLast={index === visibleItems.length - 1}
               isMobile={isMobile}
