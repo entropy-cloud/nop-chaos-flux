@@ -666,6 +666,30 @@
           "const": true
         }
       }
+    },
+    "recordResumeParams": {
+      "type": "object",
+      "required": ["recordingSessionId"],
+      "additionalProperties": false,
+      "properties": {
+        "recordingSessionId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "recordResumeResult": {
+      "type": "object",
+      "required": ["resumed"],
+      "additionalProperties": false,
+      "properties": {
+        "resumed": {
+          "const": true
+        },
+        "state": {
+          "type": "string"
+        }
+      }
     }
   },
   "required": ["protocol", "version", "methods"],
@@ -679,7 +703,7 @@
     },
     "methods": {
       "type": "array",
-      "minItems": 17,
+      "minItems": 18,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -700,7 +724,8 @@
           "record.status",
           "record.stop",
           "record.export",
-          "record.abort"
+          "record.abort",
+          "record.resume"
         ]
       }
     }

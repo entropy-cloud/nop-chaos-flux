@@ -134,7 +134,8 @@
             "record.status",
             "record.stop",
             "record.export",
-            "record.abort"
+            "record.abort",
+            "record.resume"
           ]
         }
       ],
