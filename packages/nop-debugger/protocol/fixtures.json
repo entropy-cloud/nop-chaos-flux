@@ -449,6 +449,66 @@
       ]
     },
     {
+      "name": "record-resume",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordResumeParams",
+      "valid": [
+        {
+          "recordingSessionId": "rec-1"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {},
+          "reason": "recordingSessionId missing"
+        },
+        {
+          "sample": {
+            "recordingSessionId": "rec-1",
+            "extra": true
+          },
+          "reason": "additionalProperties"
+        }
+      ]
+    },
+    {
+      "name": "record-resume-result",
+      "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/recordResumeResult",
+      "valid": [
+        {
+          "resumed": true,
+          "state": "ACTIVE"
+        },
+        {
+          "resumed": true,
+          "state": "GRACE"
+        }
+      ],
+      "invalid": [
+        {
+          "sample": {
+            "resumed": false,
+            "state": "ACTIVE"
+          },
+          "reason": "resumed must be const true"
+        },
+        {
+          "sample": {
+            "resumed": true,
+            "state": "SUSPENDED"
+          },
+          "reason": "state enum (must match recordStatusResult state union)"
+        },
+        {
+          "sample": {
+            "resumed": true,
+            "state": "ACTIVE",
+            "extra": 1
+          },
+          "reason": "additionalProperties"
+        }
+      ]
+    },
+    {
       "name": "dev-log-entry",
       "schema": "https://nop-chaos.dev/schemas/devtools/methods.schema.json#/definitions/devLogEntry",
       "valid": [

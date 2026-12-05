@@ -34,7 +34,9 @@ describe('V12f P4 — workbench search / counts / rows (G7-R2-视角11-07, G7-R3
     // every default-board task row is hidden unless it matches the search text;
     // scoped to row `visible` props — the four section `count` expressions reuse
     // the same predicate to keep the badge equal to the visible row count.
-    const filterHits = src.match(/"visible": "\$\{ ISEMPTY\(search \?\? ''\) \|\| CONTAINS\(/g) ?? [];
+    // arm8 R4 (P1-MA31b-019): the predicate is parenthesized and extended with
+    // the `doneTasks` completion guard, so the leading paren is optional.
+    const filterHits = src.match(/"visible": "\$\{ \(?ISEMPTY\(search \?\? ''\) \|\| CONTAINS\(/g) ?? [];
     expect(filterHits.length).toBe(7);
   });
 

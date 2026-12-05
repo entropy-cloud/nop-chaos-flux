@@ -17,6 +17,8 @@ import type {
   RecordExportParams,
   RecordExportResult,
   RecordMarkParams,
+  RecordResumeParams,
+  RecordResumeResult,
   RecordMarkResult,
   RecordStartParams,
   RecordStartResult,
@@ -49,6 +51,7 @@ export const PROTOCOL_METHODS = [
   'record.stop',
   'record.export',
   'record.abort',
+  'record.resume',
 ] as const;
 
 export type ProtocolMethod = (typeof PROTOCOL_METHODS)[number];
@@ -71,4 +74,5 @@ export interface ProtocolMethodMap {
   'record.stop': { params: RecordStopParams; result: RecordStopResult };
   'record.export': { params: RecordExportParams; result: RecordExportResult };
   'record.abort': { params: RecordAbortParams; result: RecordAbortResult };
+  'record.resume': { params: RecordResumeParams; result: RecordResumeResult };
 }

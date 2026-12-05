@@ -536,7 +536,7 @@
         },
         "state": {
           "type": "string",
-          "enum": ["ACTIVE", "DRAINING", "SEALED", "EXPORTED", "ABORTED", "EXPIRED"]
+          "enum": ["ACTIVE", "DRAINING", "GRACE", "SEALED", "EXPORTED", "ABORTED", "EXPIRED"]
         },
         "currentSeq": {
           "type": "number"
@@ -687,7 +687,9 @@
           "const": true
         },
         "state": {
-          "type": "string"
+          "type": "string",
+          "enum": ["ACTIVE", "DRAINING", "GRACE", "SEALED", "EXPORTED", "ABORTED", "EXPIRED"],
+          "description": "Post-resume recording state (v1.1); enum-constrained to the same union as recordStatusResult.state."
         }
       }
     }

@@ -119,6 +119,7 @@ Use `docs/bugs/` for numbered bug histories that should still be understandable 
 - `docs/bugs/98-pagination-render-phase-clamp-fix.md`
 - `docs/bugs/99-surface-scope-dispose-gap-and-gc-test-fix.md`
 - `docs/bugs/100-barcode-batch-consecutive-same-value-drop-fix.md`
+- `docs/bugs/100-fragment-scope-reconcile-snapshot-overwrite-fix.md`
 - `docs/bugs/101-drag-hooks-pointercancel-termination-fix.md`
 - `docs/bugs/102-onerrorerror-suppression-marker-rewrap-fix.md`
 - `docs/bugs/103-gantt-keyboard-edit-event-channel-fix.md`

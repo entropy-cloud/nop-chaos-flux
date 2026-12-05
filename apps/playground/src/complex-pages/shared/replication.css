@@ -329,10 +329,25 @@
    + 置信度三档 badge 文本色。 */
 :root {
   --repl-low-confidence-bg: rgb(254, 226, 226);
+  --repl-low-confidence-fg: #b91c1c;
+  --repl-conf-high-fg: #15803d;
+  --repl-conf-mid-fg: #b45309;
+  --repl-conf-low-fg: #b91c1c;
+}
+
+/* arm8 R3 P1-MA31a-023：dark 档走语义令牌（success/warning/destructive）——
+   此前低置信面只有固定浅红背景、无前景声明，dark 下继承亮色文字 → cr 1.17。 */
+:root[data-mode='dark'] {
+  --repl-low-confidence-bg: rgba(127, 29, 29, 0.35);
+  --repl-low-confidence-fg: color-mix(in oklab, hsl(var(--destructive)) 62%, white);
+  --repl-conf-high-fg: hsl(var(--success));
+  --repl-conf-mid-fg: hsl(var(--warning));
+  --repl-conf-low-fg: color-mix(in oklab, hsl(var(--destructive)) 62%, white);
 }
 
 .repl-low-confidence {
   background-color: var(--repl-low-confidence-bg);
+  color: var(--repl-low-confidence-fg);
   border-radius: 0.375rem;
 }
 
@@ -347,15 +362,15 @@
 }
 
 .repl-conf-high {
-  color: #15803d;
+  color: var(--repl-conf-high-fg);
 }
 
 .repl-conf-mid {
-  color: #b45309;
+  color: var(--repl-conf-mid-fg);
 }
 
 .repl-conf-low {
-  color: #b91c1c;
+  color: var(--repl-conf-low-fg);
 }
 
 /*

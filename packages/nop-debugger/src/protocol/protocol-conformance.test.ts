@@ -10,6 +10,7 @@ import {
   isProtocolError,
   validateAgainst,
 } from './codec';
+import methodsSchema from '../../protocol/methods.schema.json';
 import { PROTOCOL_METHODS } from './methods';
 
 const BASE = 'https://nop-chaos.dev/schemas/devtools/';
@@ -23,7 +24,7 @@ interface FixtureSample {
 
 const samples = fixtures.samples as unknown as FixtureSample[];
 
-describe('protocol conformance (frozen v1)', () => {
+describe('protocol conformance (frozen v1.1)', () => {
   it('covers every sample fixture declared in fixtures.json', () => {
     expect(samples.length).toBeGreaterThanOrEqual(10);
     expect(samples.every((s) => s.valid.length > 0 && s.invalid.length > 0)).toBe(true);
@@ -96,7 +97,15 @@ describe('codec', () => {
     expect(() => detectEnvelopeKind({ id: 42, method: 'x' })).toThrow(ProtocolError);
   });
 
-  it('declares the frozen v1 method registry', () => {
+  it('reconciles schema methods enum with TS PROTOCOL_METHODS (drift gate)', () => {
+    const schemaMethods = methodsSchema.properties.methods.items.enum as string[];
+    expect(new Set(PROTOCOL_METHODS)).toEqual(new Set(schemaMethods));
+    expect(PROTOCOL_METHODS).toHaveLength(schemaMethods.length);
+    expect(methodsSchema.properties.methods.minItems).toBe(schemaMethods.length);
+  });
+
+  it('declares the frozen v1.1 method registry (18 methods)', () => {
+    expect(PROTOCOL_METHODS).toHaveLength(18);
     expect(PROTOCOL_METHODS).toEqual([
       'session.attach',
       'session.detach',
@@ -115,7 +124,48 @@ describe('codec', () => {
       'record.stop',
       'record.export',
       'record.abort',
+      'record.resume',
     ]);
+  });
+
+  it('round-trips record.resume against methods.schema.json shapes', () => {
+    const request = encodeRequest('record.resume', { recordingSessionId: 'rec-1' }, 'req-rr-1');
+    expect(() => decodeMessage(JSON.parse(JSON.stringify(request)))).not.toThrow();
+    expect(() => validateAgainst('methods.schema.json', (request as { params: unknown }).params, '#/definitions/recordResumeParams')).not.toThrow();
+
+    const result = encodeResponse('req-rr-1', { result: { resumed: true, state: 'ACTIVE' } });
+    expect(decodeMessage(JSON.parse(JSON.stringify(result)))).toMatchObject({ id: 'req-rr-1' });
+    expect(() => validateAgainst('methods.schema.json', (result as { result: unknown }).result, '#/definitions/recordResumeResult')).not.toThrow();
+  });
+
+  it('rejects record.resume result with a state outside the recordStatus enum', () => {
+    try {
+      validateAgainst('methods.schema.json', { resumed: true, state: 'SUSPENDED' }, '#/definitions/recordResumeResult');
+      throw new Error('expected rejection (state must be enum-constrained like recordStatusResult)');
+    } catch (e) {
+      expect(isProtocolError(e)).toBe(true);
+    }
+  });
+
+  it('accepts GRACE in recordStatusResult.state (detach grace is observable)', () => {
+    expect(() =>
+      validateAgainst(
+        'methods.schema.json',
+        {
+          recordingSessionId: 'rec-1',
+          state: 'GRACE',
+          currentSeq: 12,
+          entryCount: 10,
+          droppedCount: 2,
+          activeRequestCount: 0,
+          limitWarning: false,
+          truncated: false,
+          createdAt: 1700000000000,
+          sealedAt: 0,
+        },
+        '#/definitions/recordStatusResult',
+      ),
+    ).not.toThrow();
   });
 
   it('round-trips intercept.auditQuery against methods.schema.json shapes', () => {

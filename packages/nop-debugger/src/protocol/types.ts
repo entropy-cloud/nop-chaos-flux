@@ -178,6 +178,7 @@ export interface CorrelateSpansQueryResult {
 export type RecordingState =
   | 'ACTIVE'
   | 'DRAINING'
+  | 'GRACE'
   | 'SEALED'
   | 'EXPORTED'
   | 'ABORTED'
@@ -251,6 +252,15 @@ export interface RecordAbortParams {
 
 export interface RecordAbortResult {
   aborted: true;
+}
+
+export interface RecordResumeParams {
+  recordingSessionId: string;
+}
+
+export interface RecordResumeResult {
+  resumed: true;
+  state: RecordingState;
 }
 
 export interface BaselineGetParams {

@@ -1,0 +1,30 @@
+{
+  "name": "audit-remediation-r8",
+  "description": "nop-chaos-flux 第八轮差异化审计-修复闭环（arm8）：r7 收官后增量（nop-debugger 2606/2608、slot-declaration 拆分）深审 + arm7 修复复核 + 高残留簇深挖 + 开放式对抗审计两轮 + 最后 18 个未走查复杂页 UI/UX A–O 审计（达成 64 页全量覆盖）+ P0 即时通道 + P1 批量修复 + MV/MG。保护区全量授权。",
+  "roadmapPath": "docs/backlog/audit-remediation-r8-roadmap.md",
+  "plansDir": "docs/plans",
+  "planGuide": "docs/guides/plan-authoring-and-execution.md",
+  "auditsDir": "docs/audits",
+  "contextDir": "docs/context",
+  "moduleDir": ".",
+  "commands": {
+    "test": "pnpm test",
+    "build": "pnpm build",
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "check:audit-suspects": "pnpm check:audit-suspects",
+    "check:audit-async-failure-paths": "pnpm check:audit-async-failure-paths",
+    "check:audit-test-global-leaks": "pnpm check:audit-test-global-leaks",
+    "check:audit-performance-suspects": "pnpm check:audit-performance-suspects",
+    "check:audit-styling-suspects": "pnpm check:audit-styling-suspects",
+    "check:audit-runtime-raw-schema-reads": "pnpm check:audit-runtime-raw-schema-reads",
+    "check:audit-hardcoded-type-dispatch": "pnpm check:audit-hardcoded-type-dispatch",
+    "check:audit-react19-optimization-candidates": "pnpm check:audit-react19-optimization-candidates"
+  },
+  "prompts": {
+    "multiAudit": "docs/skills/deep-audit-prompts.md",
+    "openAudit": "docs/skills/open-ended-adversarial-review-prompt.md",
+    "uiuxAudit": "docs/skills/ui-ux-audit-prompt.md"
+  },
+  "commitFormat": "feat(audit): arm8 round 8 audit-remediation delivery — full-green verification"
+}

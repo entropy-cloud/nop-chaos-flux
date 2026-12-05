@@ -444,12 +444,22 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
 
     const currentOwnSnapshot = nextEntry.scope.readOwn();
     if (currentOwnSnapshot !== fragmentBindings) {
-      const change = createFragmentScopeChange(currentOwnSnapshot, fragmentBindings);
+      // P1-MA31b-008: the reconciliation used to REPLACE the fragment scope's
+      // own snapshot with the raw bindings. Anything else living in the same
+      // fragment scope — e.g. a data source whose targetPath lands here
+      // (crm-customer-360 calendar tab) — was wiped on every host re-render
+      // (tab switch), deterministically emptying the view with no refetch.
+      // Re-assert only the binding roots: merge over the current snapshot so
+      // runtime-owned keys survive; dropped/changed binding roots still report
+      // through the change set.
+      const sanitizedBindings = sanitizeSnapshot(fragmentBindings);
+      const nextSnapshot = { ...currentOwnSnapshot, ...sanitizedBindings };
+      const change = createFragmentScopeChange(currentOwnSnapshot, nextSnapshot);
       if (change) {
         // P1-MA2.1-002: this direct setSnapshot bypasses the scope-store write
         // sanitizer — host-authored bindings could carry `__proto__`/`constructor`
         // keys into the snapshot and poison the composed visible view.
-        nextEntry.scope.store?.setSnapshot(sanitizeSnapshot(fragmentBindings), change);
+        nextEntry.scope.store?.setSnapshot(sanitizeSnapshot(nextSnapshot), change);
       }
     }
   }, [

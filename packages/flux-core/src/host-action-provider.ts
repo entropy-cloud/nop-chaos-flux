@@ -112,9 +112,14 @@ export function createHostActionProvider<
       }
 
       try {
+        // The `type` discriminant routes the command downstream; a payload key
+        // of the same name must never override it. Strip it from the validated
+        // args and re-assert the command type after the spread.
+        const args = { ...(validation.args as Record<string, unknown>) };
+        delete args.type;
         const result = await dispatch({
+          ...args,
           type: `${namespace}:${method}`,
-          ...(validation.args as Record<string, unknown>),
         } as TCommand);
         return toActionResult(result);
       } catch (error) {

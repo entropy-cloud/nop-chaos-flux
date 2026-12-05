@@ -826,3 +826,30 @@
   flex: 1 1 42%;
   min-width: 42%;
 }
+
+/* ── 12. Narrow viewport degradation (arm8 R3 P1-MA31a-001) ─────────────── */
+/*
+ * Under ~900px the page host scroll frame has no vertical headroom (toolbar +
+ * viewbar + grid already fill it) and the grid section overflows horizontally
+ * with `overflow: visible` — the sticky-bottom summary bar then pins on top of
+ * the grid body (elementsFromPoint on a row hit `airtable-summary`), rows
+ * render blank. Degrade to pure vertical flow: summary returns to the
+ * document flow and the grid keeps its own horizontal scroller
+ * (linear-replica.css @media degradation precedent, arm7 R3).
+ */
+@media (max-width: 899px) {
+  .at-root [data-testid='airtable-summary'] {
+    position: static;
+    z-index: auto;
+    box-shadow: none;
+  }
+
+  .at-root [data-testid='airtable-grid-section'] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .at-root [data-testid='airtable-grid-scroll'] {
+    overflow-x: auto;
+  }
+}

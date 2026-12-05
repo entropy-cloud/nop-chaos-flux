@@ -1,25 +1,25 @@
-# Flux DevTools Protocol v1（冻结）
+# Flux DevTools Protocol v1.1（冻结，v1 主版本内演进）
 
 前端内核（`@nop-chaos/nop-debugger`）↔ Java 网关（nop-entropy DevTools Gateway）的消息协议单一事实源。
 
 - 设计来源：`docs/research/2026-11-17-flux-devtools-design.md` §8.1、§10.2；`docs/research/2026-11-17-flux-devtools-capture-design.md` §2、§8；roadmap M0。
-- 状态：**v1 已冻结**（2026-11-18，plan `docs/plans/2026-11-18-m0-devtools-protocol-freeze-plan.md`）。
+- 状态：**v1 已冻结**（2026-11-18，plan `docs/plans/2026-11-18-m0-devtools-protocol-freeze-plan.md`）；**v1.1 已生效**（2026-12-05，plan 2606 FT4.4，commit `e8083d11c`：新增 `record.resume`，`schema.version` 常量仍为 1，属冻结主版本内的受控增量）。
 
 ## 文件
 
 | 文件                            | 内容                                                                        |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | `rpc-envelope.schema.json`      | 三种封包：request / response（result 与 error 互斥，oneOf）/ event          |
-| `methods.schema.json`           | 方法注册表 v1（17 个方法）+ `devLogEntry`、matcher 等公共定义               |
+| `methods.schema.json`           | 方法注册表 v1.1（18 个方法）+ `devLogEntry`、matcher 等公共定义             |
 | `intercept-frame.schema.json`   | `intercept.frame` 事件、`intercept.resolve` 请求、`intercept.degraded` 事件 |
 | `screenshot-result.schema.json` | 统一截图结果                                                                |
 | `dev-session.schema.json`       | 会话录制格式（meta/clock/inputs/envFrames/checkpoints/logs 六段 + version） |
 | `visual-baseline.schema.json`   | 视觉基线条目（含 `xui:visual-ignore` 忽略区）                               |
 | `fixtures.json`                 | 共享符合性样例（valid/invalid）；Java 侧（M6）直接消费同一份                |
 
-## 方法清单 v1
+## 方法清单 v1.1
 
-`session.attach` · `session.detach` · `session.heartbeat` · `log.emit` · `intercept.register` · `intercept.resolve` · `capture.upload` · `baseline.get` · `baseline.put` · `intercept.auditQuery` · `correlate.spansQuery`（plan 2597 WI2）· `record.start` · `record.mark` · `record.status` · `record.stop` · `record.export` · `record.abort`（plan 2598 语义录制控制面，形状对齐 nop-entropy 网关 SPI 实现：`record.status` 结果复刻 `LiveRecordingSession.statusPayload()`；`record.export` 结果为 `bundleRef` 或 `bundleDir`/`bundleZipBase64` 双形态，至少一项）
+`session.attach` · `session.detach` · `session.heartbeat` · `log.emit` · `intercept.register` · `intercept.resolve` · `capture.upload` · `baseline.get` · `baseline.put` · `intercept.auditQuery` · `correlate.spansQuery`（plan 2597 WI2）· `record.start` · `record.mark` · `record.status` · `record.stop` · `record.export` · `record.abort`（plan 2598 语义录制控制面，形状对齐 nop-entropy 网关 SPI 实现：`record.status` 结果复刻 `LiveRecordingSession.statusPayload()`；`record.export` 结果为 `bundleRef` 或 `bundleDir`/`bundleZipBase64` 双形态，至少一项）· `record.resume`（plan 2606 FT4.4，断连宽限后恢复录制：GRACE 态会话在宽限内 resume 回 ACTIVE，条目连续；`state` 字段与 `record.status` 同一 state 枚举联合，含 `GRACE`）
 
 事件（服务端推送）：`intercept.frame` · `intercept.degraded` · `session.forceDetach`（后者 payload 复用 `intercept.degraded` 的 reason 结构；M6 联调如需扩展字段须回本 Schema）。
 

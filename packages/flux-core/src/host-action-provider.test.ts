@@ -80,6 +80,31 @@ describe('createHostActionProvider', () => {
     expect((unknown.error as Error).message).toContain('not a published host method');
   });
 
+  it('does not let a payload `type` key hijack the dispatched command discriminant', async () => {
+    const dispatch = vi.fn(async (_command: FakeCommand) => ({ ok: true, changed: true }) as FakeResult);
+    const contractsWithType = {
+      save: {
+        args: {
+          kind: 'object',
+          fields: { range: { kind: 'unknown' } },
+          optional: ['range'],
+        },
+      },
+    } as never;
+    const provider = createHostActionProvider<FakeCommand, FakeResult>({
+      namespace: 'fake',
+      methods: ['save'] as const,
+      contracts: contractsWithType,
+      dispatch,
+      toActionResult,
+    });
+    const result = await provider.invoke!('save', { type: 'fake:evil', range: 'A1' }, {} as never);
+    expect(result.ok).toBe(true);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch.mock.calls[0]![0]!.type).toBe('fake:save');
+    expect(JSON.stringify(dispatch.mock.calls[0]![0])).not.toContain('fake:evil');
+  });
+
   it('normalizes thrown dispatch errors with fallback message, cause, and the observation hook', async () => {
     const onInvokeError = vi.fn();
     const provider = createHostActionProvider<FakeCommand, FakeResult>({

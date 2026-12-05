@@ -63,7 +63,7 @@ export function encodeRequest(method: ProtocolMethod, params?: unknown, id = `re
   const request: RpcRequest = { id, method, ...(params !== undefined ? { params } : {}) };
   validateEnvelope('rpcRequest', request);
   if (!PROTOCOL_METHODS.includes(method as ProtocolMethod)) {
-    throw new ProtocolError('unknown-method', `method ${method} is not in the frozen v1 method registry`);
+    throw new ProtocolError('unknown-method', `method ${method} is not in the frozen protocol method registry`);
   }
   return request;
 }
