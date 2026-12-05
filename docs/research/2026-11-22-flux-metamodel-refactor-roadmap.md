@@ -548,3 +548,36 @@ M0 先行：selector 是**已证实的活 bug**（有 CI 判别器 `use-sync-ext
 - **R3 `approved`**（新 fresh session `ses_dfc936893fferW5JRxddglP64d`，未复用 R2）：5 单点全部 PASS——live grep 恰 6 命中、两条注释位点与四条真实指令逐字吻合；文档 §1.3 注释块与 live 一致；ledger 对账 `count=4` 且 file:line 吻合；三个数字 6/7/4 均可复现、符合 line 14；两文无残留错误断言。零 Blocker / 零 Major / 零 Minor。
 
 **共识达成**：META-R6 PASS（REACT19-R2 沿用）。本轮仅文档修订，未触碰代码；上述三会话均为 review-only。
+
+## 执行收口（2026-12-05）
+
+> 本节由 `docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md` Phase 1 追加（独立 draft review R1 fail→R2 pass-with-minors 后执行）。作用：对齐 `docs/backlog/renderer-metamodel-roadmap.md`（RM 波）的收口宣告形态，将头部"执行终态"一行升格为正式收口记录；本文件编排层职责至此终止，后续维护看各 owner doc 与门禁。
+
+### 交付提交链（逐 milestone，git 可核对）
+
+| Milestone                  | 交付提交                                                                | Closure audit                           |
+| -------------------------- | ----------------------------------------------------------------------- | --------------------------------------- |
+| M0 React hotfix            | `defd78f56`                                                             | approved 0B/0M/3Minor                   |
+| M1a 元模型核心             | `82e826344`（代码）+ `a260e64f6`（收口闭环）                            | approved                                |
+| M1b slots Record 全量迁移  | `ba916e822`（交付）+ `cc61abf4d`（收口）                                | approved + re-accepted                  |
+| M2 CompiledNode/SnapshotId | `a09815554`                                                             | approved 0B/0M/4Minor                   |
+| M3 运行时去 JSON           | `eeb516908`                                                             | approved 0B/1M-repair/2Minor            |
+| M4 React19 机械收敛        | `238f30d24`（交付）+ `28752c493`（收据重绑定收口）                      | accepted（机械修复后）                  |
+| M4b context 订阅收敛       | `fa3f7f970`                                                             | approved 0B/0M/3Minor                   |
+| M5 静态分析+性能           | `7da861f45`（交付）+ `35b2205b5`（收据重绑定收口）                      | accepted 0B/0M/2Minor                   |
+| M6 文档机制对齐+漂移门禁   | `45be3204c`（头部终态行"见 M6 plan 交付 commit"所指即此哈希，本节补齐） | accepted 0B/1M/1Minor（Major 当批修复） |
+
+### 遗留挂起项指针（收口时点台账）
+
+- M5 T4-4 signal projection：Deferred / watch-only，重开条件四条见 M5 plan `Deferred But Adjudicated`。
+- M4b context 聚合三项残余：各带 profiler 触发器，见 M4b plan Closure。
+- M0 CRUD query-form deferral：2026-12-05 裁决（维持 watch-only、触发器改写）见 M0 plan `Deferred But Adjudicated`（裁决轮：`docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md` Phase 2）。
+- M3 retained 通道面（#1/#6/#12 契约保留）：`docs/architecture/renderer-runtime.md` Retained channel register 钉面 + scanner 守卫。
+- M6 单条白名单 tombstone（dep-tracking:104 createFormulaScope 溯源注）：`scripts/baselines/active-doc-drift-config.json` whitelistBaseline。
+- M1b slots 声明表拆分：2026-12-05 裁决为 4 份声明表文件需拆分，successor plan `docs/plans/2026-12-05-slots-declaration-table-split-plan.md`（draft）承接；variant-field 测试文件 watch-only 维持（同上 plan Phase 2）。
+- 治理面全面复核：`docs/analysis/2026-12-05-post-metamodel-refactor-architecture-analysis.md`（含 P1-1 勘误——frontmatter status 值域不含 completed、`--unfinished` 排除 deliveryReady，MMR 计划未污染在飞路由）。
+
+### 收口声明
+
+- 终态定义（头部"执行终态"行，2026-12-02）经 2026-12-05 独立复核确认成立：`pnpm check` 全链 exit 0（39 门禁 + test:scripts）；MMR 全部收口声明经 live 树逐项复核成立（旧通道符号生产码零残余、SlotKind 恒 7 值、residue/raw-schema 扫描器零未裁决命中）。
+- 本 roadmap 自此进入历史档状态（append-only），不再作为活编排层；e2e flux-dir 有效口径与全量单测的在案全绿记录见 `docs/logs/2026/11-26.md` ~ `12-02.md` 各里程碑条目。

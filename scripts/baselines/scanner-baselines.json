@@ -55,10 +55,13 @@
       "2026-11-22 plan 2026-11-22-mmr-m0-react-hotfix-plan (M0 Phase 3): find-react19-optimization-candidates 667 -> 689. +22 hits are the direct, verified consequence of deleting 6 'use no memo' bail directives (mapping.tsx, diff-view-renderer.tsx, diff-file-list.tsx, form.tsx) — files moved from compiler-exempt to compiler-covered; their memo/useCallback now surface as [info] candidates. Disposition of the candidates themselves belongs to M4 audit-driven memo convergence (roadmap docs/research/2026-11-22-flux-metamodel-refactor-roadmap.md §3 M4). Compiler-exemption tracking now owned by check:react-compiler-bail-ledger (4 registered sites).",
       "2026-11-28 plan 2026-11-28-tr2-failure-artifacts-plan (TR2 失败产物采集): discover-audit-suspects 967 -> 968 / find-async-without-failure-path 425 -> 427 / find-performance-suspects 121 -> 122（按 plan-856/TR1 fresh-live-counts 先例登记 gate 实测值）。本 plan 自有贡献：flux-test-server/src/artifacts.ts 新增面（summarizeConsoleArgs 序列化守卫 catch、finalizeSpecCapture 截图/console/network/video 四路 best-effort 降级 catch——失败产物采集绝不改变 spec 判定的吞异常家族，与 TR1 注册的 intentional-shape 先例同类）+ performance 1 处（console args JSON 摘要）。诚实备注：gate 实测时工作树同时承载并行 session WIP（flux-react / tests/e2e/flux / playground 未提交改动），实测值为 live 树合成值；除上列 artifacts.ts 新增面外未逐项排除并行贡献。",
       "2026-11-29 plan 2026-11-28-tr6-semantic-reporting-plan (TR6 语义报告面): discover-audit-suspects 972 -> 981 / find-async-without-failure-path 431 -> 439 / find-react19-optimization-candidates 704 -> 705 / find-performance-suspects 122 -> 123。本 plan 自有贡献与形态：①spec-replay.ts +7（discover/async +6、perf +1）——六个页内表达式字符串合同（arm/stop/capture 的 (async function(){...})() 模板与 summarizeValue JSON.stringify 守卫）被 scanner 按 Node 代码机械命中，实为 in-page 求值字符串（DI 内核面无 Node store，架构即字符串合同，TR6 plan Phase 2 预登记 spec-replay.ts 提取即此形态）；②runner.ts +1——录制臂 best-effort try/catch（无内核面页如实降级 armed=false，plan Phase 2 明文口径）；③console/history.tsx +2（async/discover catch 家族 +1、react19 候选 +1）——openRun 补真实失败路径 catch（本 plan 修复，未净增）后 catch 家族计数 +1（同既有 loadFlakes 吞异常登记家族形态），hash-anchor bootstrap effect 为 react19 optimization candidate 登记位；④余额（react19 其余部分等）经 HEAD worktree A/B 实测为并行会话未提交 WIP（performance-table/flux-react schema-renderer/node-renderer-resolved/scada specs，mmr-m4b 在途工作面）的瞬态计数，随本注册一并纳入 live 值；该会话交付后应按其真实终态复核/回落。Hand-edited per 09ed6e5b6 precedent; no --update-baselines."
+    ],
+    "notes": [
+      "2026-12-05 post-mmr-governance-cleanup (plan docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md Phase 3): find-styling-suspects 254 -> 252. Live recount 252 confirmed before shrink (2 hits resolved since the 254 registration; shrink-only, no new scanners touched)."
     ]
   },
   "scanners": {
-    "find-styling-suspects": 254,
+    "find-styling-suspects": 252,
     "discover-audit-suspects": 1063,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
