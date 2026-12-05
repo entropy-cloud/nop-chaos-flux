@@ -116,6 +116,60 @@ export function mergeNetworkRequests(events: NopDebugEvent[]): MergedRequest[] {
   return results;
 }
 
+export type ParallelRequestGroup = {
+  /** 同操作 requestKey（聚合键）。 */
+  requestKey: string;
+  count: number;
+  statuses: MergedRequest['status'][];
+  /** R2 口径：attempt 序号区间与时间戳区间（面板事件模型无 clientSeq/serverSeq）。 */
+  minAttempt?: number;
+  maxAttempt?: number;
+  firstTimestamp: number;
+  lastTimestamp: number;
+  requests: MergedRequest[];
+};
+
+/**
+ * FT5.1（plan 2608）：同操作多请求聚合（并行分支折叠）——按 requestKey 二次聚合
+ * mergeNetworkRequests 产物（其按 requestInstanceId 逐实例合并），仅返回
+ * count ≥ 2 的组（单请求无折叠价值）。
+ */
+export function aggregateParallelRequests(merged: MergedRequest[]): ParallelRequestGroup[] {
+  const map = new Map<string, ParallelRequestGroup>();
+  for (const request of merged) {
+    const attempts = [request.startEvent?.attempt, request.endEvent?.attempt, request.abortEvent?.attempt]
+      .filter((value): value is number => typeof value === 'number');
+    const minAttempt = attempts.length > 0 ? Math.min(...attempts) : undefined;
+    const maxAttempt = attempts.length > 0 ? Math.max(...attempts) : undefined;
+    const start = request.startEvent?.timestamp ?? 0;
+    const end = request.endEvent?.timestamp ?? request.abortEvent?.timestamp ?? start;
+    const existing = map.get(request.requestKey);
+    if (!existing) {
+      map.set(request.requestKey, {
+        requestKey: request.requestKey,
+        count: 1,
+        statuses: [request.status],
+        minAttempt,
+        maxAttempt,
+        firstTimestamp: start,
+        lastTimestamp: end,
+        requests: [request],
+      });
+      continue;
+    }
+    existing.count += 1;
+    existing.statuses.push(request.status);
+    existing.requests.push(request);
+    if (minAttempt != null && (existing.minAttempt == null || minAttempt < existing.minAttempt))
+      existing.minAttempt = minAttempt;
+    if (maxAttempt != null && (existing.maxAttempt == null || maxAttempt > existing.maxAttempt))
+      existing.maxAttempt = maxAttempt;
+    existing.firstTimestamp = Math.min(existing.firstTimestamp, start);
+    existing.lastTimestamp = Math.max(existing.lastTimestamp, end);
+  }
+  return Array.from(map.values()).filter((group) => group.count >= 2);
+}
+
 export function groupErrors(events: NopDebugEvent[]): ErrorGroup[] {
   const groups = new Map<string, ErrorGroup>();
 

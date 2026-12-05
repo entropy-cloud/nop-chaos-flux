@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { formatClock } from './format.js';
 import type { MergedRequest } from './event-groups.js';
+import { aggregateParallelRequests } from './event-groups.js';
 import { DisclosureTrigger } from './disclosure-trigger.js';
 import { JsonViewer } from './json-viewer.js';
 
@@ -11,6 +13,9 @@ export function NetworkTab(props: {
   setNetworkExpandedKey(value: string | null): void;
 }) {
   const { mergedRequests, networkExpandedKey, setNetworkExpandedKey } = props;
+  // FT5.1（plan 2608）：并行分支折叠（同操作多请求聚合行，展开见实例明细）
+  const [expandedGroupKey, setExpandedGroupKey] = useState<string | null>(null);
+  const parallelGroups = aggregateParallelRequests(mergedRequests);
 
   const getStatusClassName = (status: MergedRequest['status']) =>
     cn('ndbg-badge', {
@@ -25,6 +30,48 @@ export function NetworkTab(props: {
       {mergedRequests.length === 0 ? (
         <p className="ndbg-empty">{t('flux.debugger.noNetworkEvents')}</p>
       ) : null}
+      {parallelGroups.map((group) => {
+        const groupExpanded = expandedGroupKey === group.requestKey;
+        return (
+          <article key={`parallel-${group.requestKey}`} className="ndbg-entry" data-testid="ndbg-parallel-group">
+            <DisclosureTrigger
+              expanded={groupExpanded}
+              controlsId={`ndbg-parallel-${group.requestKey}`}
+              onToggle={() => setExpandedGroupKey(groupExpanded ? null : group.requestKey)}
+            >
+              <div className="ndbg-entry-topline">
+                <span className="ndbg-badge" data-group="api">
+                  {`parallel ×${group.count}`}
+                </span>
+                <time>{formatClock(group.lastTimestamp)}</time>
+              </div>
+              <strong className="ndbg-entry-summary">{group.requestKey}</strong>
+              <span className="ndbg-entry-meta">
+                {group.minAttempt != null && group.maxAttempt != null
+                  ? `attempt ${group.minAttempt}..${group.maxAttempt} | `
+                  : ''}
+                {`${formatClock(group.firstTimestamp)} – ${formatClock(group.lastTimestamp)}`}
+              </span>
+            </DisclosureTrigger>
+            {groupExpanded ? (
+              <div id={`ndbg-parallel-${group.requestKey}`} className="ndbg-entry-expanded">
+                {group.requests.map((request) => (
+                  <div key={request.key} className="flex items-center gap-2 text-[11px] font-mono text-white/70">
+                    <span className={getStatusClassName(request.status)} data-group="api">
+                      {request.status}
+                    </span>
+                    <span>{request.requestInstanceId ?? '—'}</span>
+                    <span className="text-white/40">{request.summary}</span>
+                    <span className="text-white/40">
+                      {request.durationMs != null ? `${request.durationMs}ms` : ''}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </article>
+        );
+      })}
        {mergedRequests.map((request) => {
          const expanded = networkExpandedKey === request.key;
          const detailId = `ndbg-network-detail-${request.startEvent?.id ?? request.endEvent?.id ?? 'pending'}`;
