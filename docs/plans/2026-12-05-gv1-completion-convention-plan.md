@@ -2,15 +2,7 @@
 status: active
 mission: architecture-governance
 work-item: GV-1
-verify:
-  [
-    gv1-frontmatter-scan,
-    gv1-status-list,
-    gv1-unfinished-query,
-    gv1-knip-gate,
-    plan-status-smoke,
-    full-check,
-  ]
+verify: [scan, list, uf, knip, scripts, check]
 ---
 
 # 2026-12-05-gv1-completion-convention 完成态约定归一 + 编排簿记清理
@@ -123,17 +115,17 @@ Exit Criteria:
 
 ## Verification
 
-- pass gv1-frontmatter-scan gv1-coord-20261205-scan exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
+- pass scan gv1-coord-20261205-scan exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
   - `grep -rn "^status: completed" docs/plans/` 零命中（executor 轮 + 协调复跑一致）
-- pass gv1-status-list gv1-coord-20261205-list exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
+- pass list gv1-coord-20261205-list exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
   - `--list`：65 plans，active=58 held=2 superseded=1 draft=4，零 `raw=completed`、零 `(invalid-yaml)`
-- pass gv1-unfinished-query gv1-coord-20261205-uf exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
+- pass uf gv1-coord-20261205-uf exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
   - `--unfinished`：wave12/upgrade-impact 不在（派生完成排除）、wave13/wt10 带 hold 理由可见、wave14（17/18）保持可见——派生完成判据正确
-- pass gv1-knip-gate gv1-coord-20261205-knip exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
+- pass knip gv1-coord-20261205-knip exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
   - 协调会话 de-export 修复（cc2b14be9 预存红）后 `check:knip-baseline` exit 0
-- pass plan-status-smoke gv1-coord-20261205-ts exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
+- pass scripts gv1-coord-20261205-ts exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
   - `pnpm test:scripts` 全量复跑：47 passed | 1 skipped（48 文件），342 passed | 2 skipped（344 用例）
-- pass full-check gv1-coord-20261205-check exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
+- pass check gv1-coord-20261205-check exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
   - de-export 修复后全链复跑 exit 0（224s，`_tmp/gv1-2026-12-05/full-check-rerun.log`）；payload=交付快照（base bde48598b，11 文件）
 
 - payload f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d base=bde48598be4293674b51633ed4c87b960da0011c paths=["docs/backlog/architecture-governance-roadmap.md","docs/guides/plan-authoring-and-execution.md","docs/logs/2026/12-05.md","docs/plans/2026-11-23-e3-batch-migration-wave12-plan.md","docs/plans/2026-11-24-e3-batch-migration-wave13-plan.md","docs/plans/2026-11-30-wt10-visual-parity-polish-plan.md","docs/plans/2026-12-05-gv1-completion-convention-plan.md","docs/plans/flux-delivery-hardening/2026-12-01-flux-upgrade-impact-plan.md","knip.json","packages/nop-debugger/src/panel/event-groups.ts","tools/plan-status.mjs"]
