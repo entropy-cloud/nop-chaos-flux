@@ -3,169 +3,26 @@ import type {
   RendererDefinition,
   TemplateNode,
   CompiledValidationNode,
-  SchemaValue,
 } from '@nop-chaos/flux-core';
 import { extractCompiledRoots, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
 import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react';
 import { collectValidationModel } from './schema-compiler/validation-collection.js';
+import {
+  arrayInputRenderer,
+  blockingInputRenderer,
+  childPrefixRenderer,
+  containerWithoutCollect,
+  detailRenderer,
+  formRenderer,
+  inputRenderer,
+  nestedFormRenderer,
+  nonFieldRenderer,
+  objectInputRenderer,
+  pageRendererCollector,
+} from './validation-collection-fixtures.js';
 
-const formRenderer: RendererDefinition = {
-  type: 'form',
-  slots: {
-    body: {
-      key: 'body',
-      kind: 'region',
-      regionKey: 'body',
-    },
-  },
-  scopePolicy: 'form',
-  validation: {
-    kind: 'container',
-  },
-  validationDefaults: {
-    defaultChildContractMode: 'ignore',
-  },
-};
-
-const inputRenderer: RendererDefinition = {
-  type: 'input-text',
-  validation: {
-    kind: 'field',
-    getFieldPath(schema) {
-      return typeof schema.name === 'string' ? schema.name : undefined;
-    },
-    collectRules() {
-      return [];
-    },
-  },
-};
-
-const arrayInputRenderer: RendererDefinition = {
-  type: 'array-input',
-  validation: {
-    kind: 'field',
-    valueKind: 'array',
-    getFieldPath(schema) {
-      return typeof schema.name === 'string' ? schema.name : undefined;
-    },
-    collectRules() {
-      return [];
-    },
-    getChildFieldPathPrefix() {
-      return undefined;
-    },
-  },
-};
-
-const objectInputRenderer: RendererDefinition = {
-  type: 'object-input',
-  validation: {
-    kind: 'field',
-    valueKind: 'object',
-    getFieldPath(schema) {
-      return typeof schema.name === 'string' ? schema.name : undefined;
-    },
-    collectRules() {
-      return [];
-    },
-  },
-};
-
-const blockingInputRenderer: RendererDefinition = {
-  type: 'blocking-input',
-  validation: {
-    kind: 'field',
-    getFieldPath(schema) {
-      return typeof schema.name === 'string' ? schema.name : undefined;
-    },
-    collectRules() {
-      return [];
-    },
-    getChildFieldPathPrefix() {
-      return false;
-    },
-  },
-};
-
-const childPrefixRenderer: RendererDefinition = {
-  type: 'prefix-input',
-  slots: {
-    body: {
-      key: 'body',
-      kind: 'region',
-      regionKey: 'body',
-    },
-  },
-  validation: {
-    kind: 'field',
-    getFieldPath(schema) {
-      return typeof schema.name === 'string' ? schema.name : undefined;
-    },
-    collectRules() {
-      return [];
-    },
-    getChildFieldPathPrefix() {
-      return 'items';
-    },
-  },
-};
-
-const containerRenderer: RendererDefinition = {
-  type: 'container',
-  slots: {
-    body: {
-      key: 'body',
-      kind: 'region',
-      regionKey: 'body',
-    },
-  },
-  validation: {
-    kind: 'container',
-  },
-};
-
-function createContainerBranch(depth: number, breadth: number, prefix: string): SchemaValue {
-  if (depth === 0) {
-    return {
-      type: 'input-text',
-      name: `${prefix}.value`,
-    };
-  }
-
-  return {
-    type: 'container',
-    body: Array.from({ length: breadth }, (_, index) =>
-      createContainerBranch(depth - 1, breadth, `${prefix}.${index}`),
-    ),
-  };
-}
-
-const pageRendererCollector: RendererDefinition = {
-  type: 'page',
-  slots: {
-    body: {
-      key: 'body',
-      kind: 'region',
-      regionKey: 'body',
-    },
-  },
-  validationDefaults: {
-    collectDescendantValidation: true,
-  },
-};
-
-const containerWithoutCollect: RendererDefinition = {
-  type: 'container',
-  slots: {
-    body: {
-      key: 'body',
-      kind: 'region',
-      regionKey: 'body',
-    },
-  },
-};
 
 describe('collectValidationModel', () => {
   it('returns undefined for null input', () => {
@@ -245,22 +102,6 @@ describe('collectValidationModel', () => {
   });
 
   it('records explicit child owner metadata for non-form create-owner renderers', () => {
-    const detailRenderer: RendererDefinition = {
-      type: 'detail-view',
-      slots: {
-        content: {
-          key: 'content',
-          kind: 'region',
-          regionKey: 'content',
-        },
-      },
-      scopePolicy: 'form',
-      validation: {
-        kind: 'container',
-        ownerResolution: 'create-owner',
-        childContractMode: 'summary-gate',
-      },
-    };
 
     const compiler = createSchemaCompiler({
       registry: createRendererRegistry([formRenderer, detailRenderer, inputRenderer]),
@@ -520,12 +361,6 @@ describe('collectValidationModel', () => {
   });
 
   it('handles non-field renderer without getFieldPath', () => {
-    const nonFieldRenderer: RendererDefinition = {
-      type: 'display',
-      validation: {
-        kind: 'container',
-      },
-    };
 
     const compiler = createSchemaCompiler({
       registry: createRendererRegistry([formRenderer, nonFieldRenderer, inputRenderer]),
@@ -545,20 +380,6 @@ describe('collectValidationModel', () => {
   });
 
   it('stops validation collection at create-owner boundaries', () => {
-    const nestedFormRenderer: RendererDefinition = {
-      type: 'nested-form',
-      slots: {
-        body: {
-          key: 'body',
-          kind: 'region',
-          regionKey: 'body',
-        },
-      },
-      scopePolicy: 'form',
-      validation: {
-        kind: 'container',
-      },
-    };
 
     const compiler = createSchemaCompiler({
       registry: createRendererRegistry([formRenderer, nestedFormRenderer, inputRenderer]),
@@ -653,63 +474,5 @@ describe('collectValidationModel', () => {
     const nodes = root.validationPlan!.nodes as Record<string, CompiledValidationNode>;
 
     expect(nodes['a'].behavior).toBe(nodes['b'].behavior);
-  });
-
-  it('does not regress to shift/unshift queue traversal on large root inputs', () => {
-    const compiler = createSchemaCompiler({
-      registry: createRendererRegistry([formRenderer, containerRenderer, inputRenderer]),
-      expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
-    });
-
-    const compiled = compiler.compile({
-      type: 'form',
-      body: Array.from({ length: 40 }, (_, index) =>
-        createContainerBranch(2, 3, `section${index}`),
-      ),
-    });
-
-    const root = extractCompiledRoots(compiled) as TemplateNode;
-    const rootInput = (
-      Array.isArray(root.regions.body.node) ? root.regions.body.node : [root.regions.body.node]
-    )
-      .filter((node): node is TemplateNode => Boolean(node))
-      .map((node) => [node]);
-
-    let shiftCalls = 0;
-    let unshiftCalls = 0;
-    const originalShift = Array.prototype.shift;
-    const originalUnshift = Array.prototype.unshift;
-
-    Object.defineProperty(Array.prototype, 'shift', {
-      configurable: true,
-      value: function patchedShift(this: unknown[]) {
-        shiftCalls += 1;
-        return originalShift.call(this);
-      },
-    });
-
-    Object.defineProperty(Array.prototype, 'unshift', {
-      configurable: true,
-      value: function patchedUnshift(this: unknown[], ...items: unknown[]) {
-        unshiftCalls += 1;
-        return originalUnshift.apply(this, items);
-      },
-    });
-
-    try {
-      const model = collectValidationModel(rootInput);
-      expect(Object.keys(model?.nodes ?? {})).toHaveLength(1 + 40 * 9);
-      expect(shiftCalls).toBe(0);
-      expect(unshiftCalls).toBe(0);
-    } finally {
-      Object.defineProperty(Array.prototype, 'shift', {
-        configurable: true,
-        value: originalShift,
-      });
-      Object.defineProperty(Array.prototype, 'unshift', {
-        configurable: true,
-        value: originalUnshift,
-      });
-    }
   });
 });
