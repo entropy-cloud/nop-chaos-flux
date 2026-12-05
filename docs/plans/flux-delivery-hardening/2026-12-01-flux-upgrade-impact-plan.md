@@ -1,5 +1,5 @@
 ---
-status: completed
+status: active
 mission: standalone
 work-item: local:flux-upgrade-impact
 verify: [upgrade-tests, pack, locked-artifacts, release-gate, typecheck, build, lint, test, check]
@@ -112,6 +112,9 @@ Exit Criteria:
 - 未结项（2026-12-04 更新）：**可执行 compiler 插件锁定入口已于 2026-12-04 补齐**（`{ id, path, hooks, exports? }`，root-relative + data URL 导入 + identity/hook 校验 + `beforeCompile`/`afterCompile` 套用；越界/加载失败/身份不符/hook 缺失 exit 2）——见上方 Status 注与 `docs/architecture/release-strategy-decision.md` §Inputs。**仍不在静态比较范围**：完整宿主行为（渲染、动作、后端副作用）——这是本计划 Non-Goal 的既有边界，由联合计划的真机复验承担。历史语义回归由脚本夹具、真实编译器源码对照与 SCADA 包内运行分别证明，不冒充两份历史分发制品的回放。全仓 `test`、`check` 由协调器另验。
 
 ## Closure
+
+- dispatch audit #audit-gv1-2026-12-01-flux-upgrade-impact-plan-1-d6ac6cd1 to 5ff2d918-84bd-4881-a797-b316dd7973db
+- accepted #audit-gv1-2026-12-01-flux-upgrade-impact-plan-1-d6ac6cd1: 三项实质面独立复核成立——2026-12-04 closure prose 与 12-04 日志/提交链（9fc585948/99906c073）/契约/实现/测试五方自洽；`flux-upgrade-impact.test.ts` 实跑 20/20 全绿（用例数逐条可核对）；Deferred 分类与 Non-Goals/PH-13 一致，实质已收口（审计员 finding 与 VERDICT: accepted 全文存 `_tmp/gv1-2026-12-05/closure-audit-clean.json`，GV-1 执行轮补记收据）
 
 ## Deferred But Adjudicated
 

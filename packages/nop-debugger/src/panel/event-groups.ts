@@ -116,7 +116,7 @@ export function mergeNetworkRequests(events: NopDebugEvent[]): MergedRequest[] {
   return results;
 }
 
-export type ParallelRequestGroup = {
+type ParallelRequestGroup = {
   /** 同操作 requestKey（聚合键）。 */
   requestKey: string;
   count: number;

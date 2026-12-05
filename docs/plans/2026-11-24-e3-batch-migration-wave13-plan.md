@@ -1,5 +1,6 @@
 ---
-status: completed
+status: held
+hold: 'closure audit accepted 但计数域 14/15（flux-dir 全绿复跑项未勾，Closure prose 如实记录三轮未达成）——完成不可派生，待补齐复跑证据后处置'
 mission: flux-debugger-roadmap
 work-item: E3-WI13
 verify: [flux-dir, full-check]

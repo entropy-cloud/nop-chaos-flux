@@ -1,5 +1,6 @@
 ---
-status: completed（程序化面；美学终裁待需求方实机复看/WT8 合闸）
+status: held
+hold: '程序化面已落地；美学终裁待需求方实机复看（WT8 合闸）后补 closure audit'
 mission: flux-native-trace-console
 work-item: WT10
 verify: [typecheck, build, lint, check, test]

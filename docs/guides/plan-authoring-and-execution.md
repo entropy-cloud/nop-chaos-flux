@@ -68,6 +68,8 @@ Format subset (hard boundary): flat scalar keys plus single-level flow arrays; s
 | `verify`    | flow array of command keys                                       | drafter         | explicit nonempty keys for consumer delivery; bind each to real commands in prerequisites/context (engine defaults are not consumer proof) |
 | `hold`      | string                                                           | reviewer        | required while `status: held`, forbidden otherwise                                                                                         |
 
+**Completion convention (GV-1 adjudication, 2026-12-05)**: the single legal completion state is **ledger-derived**. Frontmatter `status` stays within the writable domain `draft | active | held | cancelled | superseded | deferred`; completion is derived from an accepted Closure receipt + a fully-checked counting domain (`total === checked`) + verify pass lines — `completed` is derived and never written. Pre-ledger plans without frontmatter are frozen read-only archive: no retroactive rewrite, no new ones. An illegal `status: completed` instance is normalized on discovery, by semantics: closure accepted + fully checked → `active`; audit accepted but counting domain incomplete → `held` (pending re-verification); awaiting external human input → `held` + `hold` reason; substantively closed but receipt grammar missing → run a fresh independent closure audit, then `active`.
+
 Example:
 
 ```yaml
@@ -177,6 +179,8 @@ node tools/plan-status.mjs --unfinished
 ```
 
 Terminal states (`cancelled | superseded | deferred`) never revive; restarting = a new plan.
+
+**Completion is derived, never written** (GV-1 adjudication, 2026-12-05): a plan is complete when its ledger says so — Closure accepted receipt + fully-checked counting domain + verify pass lines — not because its frontmatter claims it. The writable domain never includes `completed`; unfinished queries exclude derived-complete plans (closure accepted ∧ `total === checked`), and held rows surface their `hold` reason. Illegal `status: completed` instances found in the wild are normalized per the completion-convention paragraph under the Frontmatter Field Table.
 
 ## When Executing
 
