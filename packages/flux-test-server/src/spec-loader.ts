@@ -125,9 +125,30 @@ export async function bundleSpec(specPath: string): Promise<BundledSpec> {
   return { code };
 }
 
-/** Full evaluate expression: expose handler, hand it the in-page `ft` global. */
+/**
+ * Full evaluate expression: expose handler, hand it the in-page `ft` global,
+ * and enforce the default browser-error gate. A spec opts out per entry with
+ * `export const ignoreConsoleErrors = (entry) => boolean`.
+ */
 export function specEvaluateExpression(bundled: BundledSpec): string {
-  return `(function () {\n${bundled.code}\n;const __flux_spec_handler__ = __flux_spec__.default ?? __flux_spec__;\nreturn __flux_spec_handler__(window.__FLUX_FT__);\n})();`;
+  return `(function () {
+${bundled.code}
+;const __flux_spec_handler__ = __flux_spec__.default ?? __flux_spec__;
+window.__FLUX_SPEC_IGNORE_ERRORS__ =
+  typeof __flux_spec__.ignoreConsoleErrors === 'function' ? __flux_spec__.ignoreConsoleErrors : null;
+return Promise.resolve(__flux_spec_handler__(window.__FLUX_FT__)).then((__flux_result__) => {
+  const __errors__ = (window.__FLUX_TEST_ERRORS__ || []).slice();
+  const __ignore__ = window.__FLUX_SPEC_IGNORE_ERRORS__;
+  const __unignored__ = __ignore__ ? __errors__.filter((entry) => !__ignore__(entry)) : __errors__;
+  if (__unignored__.length > 0) {
+    throw new Error(
+      'unexpected browser errors (' + __unignored__.length + '):\\n' +
+        __unignored__.map((entry) => '[' + entry.type + '] ' + entry.message).join('\\n'),
+    );
+  }
+  return __flux_result__;
+});
+})();`;
 }
 
 export interface BundleCacheStats {

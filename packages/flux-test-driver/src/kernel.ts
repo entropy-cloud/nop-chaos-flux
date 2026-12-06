@@ -1,6 +1,7 @@
 import type { AssertCheck, AssertResultPayload, DebuggerApiView, FtGlobal } from './types.js';
 import { getRealInput as getBridge } from './real-input.js';
 import { buildFtGlobal } from './ft.js';
+import { installErrorRecorder } from './error-recorder.js';
 import {
   nativeClearTimeout,
   nativeDateNow,
@@ -271,6 +272,10 @@ export function installFt(
   const deadline = nativeMonotonicNow() + (options.waitForKernelMs ?? 0);
 
   const install = (): KernelAttachResult => {
+    // Default error gate: record console.error / uncaught errors / unhandled
+    // rejections from here on; the spec runner asserts them at spec end unless
+    // the spec exports an ignoreConsoleErrors callback.
+    installErrorRecorder();
     const api = getApi();
     // TR1 two-hop wiring: unconditional install — notifyAssert no-ops on a
     // closed socket, so no condition branch is needed. notifyAssertSafe in

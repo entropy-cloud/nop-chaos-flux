@@ -61,6 +61,38 @@ describe('bundleSpec', () => {
     });
     expect(result).toBe('bound');
   });
+
+  it('fails the spec by default when the page recorded browser errors', async () => {
+    const file = writeTempSpec(`export default async () => 'done';`);
+    const bundled = await bundleSpec(file);
+    const expression = specEvaluateExpression(bundled);
+    // eslint-disable-next-line no-new-func -- 同上：验证 evaluate 表达式形状
+    const run = new Function('window', `return ${expression}`);
+    await expect(
+      run({
+        __FLUX_FT__: {},
+        __FLUX_TEST_ERRORS__: [{ type: 'console.error', message: 'schema exploded' }],
+      }),
+    ).rejects.toThrow(/unexpected browser errors \(1\)[\s\S]*schema exploded/);
+  });
+
+  it('lets a spec ignore recorded errors through ignoreConsoleErrors', async () => {
+    const file = writeTempSpec(
+      `export const ignoreConsoleErrors = (entry: { message: string }) => entry.message.includes('known');\nexport default async () => 'ok';`,
+    );
+    const bundled = await bundleSpec(file);
+    const expression = specEvaluateExpression(bundled);
+    // eslint-disable-next-line no-new-func -- 同上：验证 evaluate 表达式形状
+    const run = new Function('window', `return ${expression}`);
+    await expect(
+      run({
+        __FLUX_FT__: {},
+        __FLUX_TEST_ERRORS__: [
+          { type: 'console.error', message: 'known noise' },
+        ],
+      }),
+    ).resolves.toBe('ok');
+  });
 });
 
 describe('createBundleCache (metafile transitive invalidation)', () => {

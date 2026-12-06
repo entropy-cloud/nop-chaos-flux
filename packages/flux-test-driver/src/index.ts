@@ -22,6 +22,11 @@ export {
 } from './roles.js';
 export { getRealInput, type RealInputFn } from './real-input.js';
 export { expectNoPageErrors } from './helpers.js';
+export {
+  installErrorRecorder,
+  collectUnignoredErrors,
+  type RecordedBrowserError,
+} from './error-recorder.js';
 export type {
   AssertCheck,
   AssertSemantic,
