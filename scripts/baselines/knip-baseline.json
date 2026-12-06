@@ -110,6 +110,7 @@
     "tests/e2e/flux/composite-editor-handles.flux-spec.ts",
     "tests/e2e/flux/condition-builder-formula.flux-spec.ts",
     "tests/e2e/flux/control-adjacency-baseline.flux-spec.ts",
+    "tests/e2e/flux/control-column-centering.flux-spec.ts",
     "tests/e2e/flux/convergence-n1-n2.flux-spec.ts",
     "tests/e2e/flux/cron-editor-visual.flux-spec.ts",
     "tests/e2e/flux/cron-editor.flux-spec.ts",

@@ -89,10 +89,18 @@ export function useCalendarDrag(options: UseCalendarDragOptions): UseCalendarDra
     });
   };
 
+  const isSameCellTarget = (source: CalendarEvent, target: { date: string; resourceId: string }) =>
+    target.date === (source.start.split('T')[0] ?? source.start) &&
+    target.resourceId === (source.resourceId ?? '');
+
   const confirmDrop = () => {
     const source = sourceEventRef.current;
     const target = pendingTargetRef.current;
     if ((!activeRef.current && !keyboardActiveRef.current) || !target || !source) return;
+    if (isSameCellTarget(source, target)) {
+      cancelDrag();
+      return;
+    }
 
     if (onEventChangeRef.current) {
       onEventChangeRef.current({
@@ -141,7 +149,8 @@ export function useCalendarDrag(options: UseCalendarDragOptions): UseCalendarDra
       const source = sourceEventRef.current;
       const target = pendingTargetRef.current;
 
-      if (target && source && onEventChangeRef.current) {
+      // C-D3: dropping on the source cell is a no-op (no emit, no dialog).
+      if (target && source && !isSameCellTarget(source, target) && onEventChangeRef.current) {
         onEventChangeRef.current({
           eventId: source.id,
           fromResource: source.resourceId ?? '',

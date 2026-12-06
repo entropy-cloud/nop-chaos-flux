@@ -142,8 +142,8 @@ describe('fill series', () => {
     expect(cells?.['A3']?.value).toBe('Header');
   });
 
-  it('should fill series with multiple cells in source', async () => {
-    // Set up source: A1=1, A2=2
+  it('should fill series from a multi-cell source range without overwriting it', async () => {
+    // Source: A1=1, A2=2 → explicit sourceRange is the pattern owner.
     await core.dispatch({
       type: 'spreadsheet:setCellValue',
       cell: { sheetId, address: 'A1', row: 0, col: 0 },
@@ -159,6 +159,7 @@ describe('fill series', () => {
     await core.dispatch({
       type: 'spreadsheet:fillSeries',
       range: { sheetId, startRow: 0, startCol: 0, endRow: 4, endCol: 0 },
+      sourceRange: { sheetId, startRow: 0, startCol: 0, endRow: 1, endCol: 0 },
       direction: 'down',
     });
 
@@ -170,9 +171,10 @@ describe('fill series', () => {
     expect(cells?.['A5']?.value).toBe(5);
   });
 
-  it('should fill series with custom step (2, 4, 6...)', async () => {
-    // Note: Current implementation uses simple increment (1, 2, 3...)
-    // not detecting step from source cells. This is a known limitation.
+  it('should infer the step from a multi-cell source range (1, 3 → 5, 7)', async () => {
+    // 契约更新（原 known-limitation 测试）：sourceRange 存在时按 source 的等差
+    // 步长外推，而非固定 +1。原标题 "custom step (2, 4, 6...)" 与 source(1,2) 不符，
+    // 已同步订正。
     await core.dispatch({
       type: 'spreadsheet:setCellValue',
       cell: { sheetId, address: 'A1', row: 0, col: 0 },
@@ -181,22 +183,88 @@ describe('fill series', () => {
     await core.dispatch({
       type: 'spreadsheet:setCellValue',
       cell: { sheetId, address: 'A2', row: 1, col: 0 },
-      value: 2,
+      value: 3,
     });
 
     await core.dispatch({
       type: 'spreadsheet:fillSeries',
-      range: { sheetId, startRow: 0, startCol: 0, endRow: 4, endCol: 0 },
+      range: { sheetId, startRow: 0, startCol: 0, endRow: 3, endCol: 0 },
+      sourceRange: { sheetId, startRow: 0, startCol: 0, endRow: 1, endCol: 0 },
       direction: 'down',
     });
 
     const cells = core.getSnapshot().document.workbook.sheets[0].cells;
-    // Current implementation doesn't detect step, just uses row index
     expect(cells?.['A1']?.value).toBe(1);
-    expect(cells?.['A2']?.value).toBe(2);
-    expect(cells?.['A3']?.value).toBe(3);
-    expect(cells?.['A4']?.value).toBe(4);
-    expect(cells?.['A5']?.value).toBe(5);
+    expect(cells?.['A2']?.value).toBe(3);
+    expect(cells?.['A3']?.value).toBe(5);
+    expect(cells?.['A4']?.value).toBe(7);
+  });
+
+  it('should fall back to +1 for a non-linear numeric source', async () => {
+    // Decision: 非等差数值源回退 +1（不做回归外推）。
+    for (const [row, value] of [[0, 1], [1, 2], [2, 4]] as const) {
+      await core.dispatch({
+        type: 'spreadsheet:setCellValue',
+        cell: { sheetId, address: `A${row + 1}`, row, col: 0 },
+        value,
+      });
+    }
+    await core.dispatch({
+      type: 'spreadsheet:fillSeries',
+      range: { sheetId, startRow: 0, startCol: 0, endRow: 4, endCol: 0 },
+      sourceRange: { sheetId, startRow: 0, startCol: 0, endRow: 2, endCol: 0 },
+      direction: 'down',
+    });
+    const cells = core.getSnapshot().document.workbook.sheets[0].cells;
+    expect(cells?.['A4']?.value).toBe(5);
+    expect(cells?.['A5']?.value).toBe(6);
+  });
+
+  it('should fill upward from the first source row', async () => {
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A3', row: 2, col: 0 },
+      value: 30,
+    });
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A4', row: 3, col: 0 },
+      value: 40,
+    });
+    await core.dispatch({
+      type: 'spreadsheet:fillSeries',
+      range: { sheetId, startRow: 0, startCol: 0, endRow: 3, endCol: 0 },
+      sourceRange: { sheetId, startRow: 2, startCol: 0, endRow: 3, endCol: 0 },
+      direction: 'up',
+    });
+    const cells = core.getSnapshot().document.workbook.sheets[0].cells;
+    expect(cells?.['A1']?.value).toBe(10);
+    expect(cells?.['A2']?.value).toBe(20);
+    expect(cells?.['A3']?.value).toBe(30);
+    expect(cells?.['A4']?.value).toBe(40);
+  });
+
+  it('should fill leftward from the first source column', async () => {
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'B1', row: 0, col: 1 },
+      value: 20,
+    });
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'C1', row: 0, col: 2 },
+      value: 30,
+    });
+    await core.dispatch({
+      type: 'spreadsheet:fillSeries',
+      range: { sheetId, startRow: 0, startCol: 0, endRow: 0, endCol: 2 },
+      sourceRange: { sheetId, startRow: 0, startCol: 1, endRow: 0, endCol: 2 },
+      direction: 'left',
+    });
+    const cells = core.getSnapshot().document.workbook.sheets[0].cells;
+    expect(cells?.['A1']?.value).toBe(10);
+    expect(cells?.['B1']?.value).toBe(20);
+    expect(cells?.['C1']?.value).toBe(30);
   });
 
   it('should fill series with trailing-digit string down (abc12 → abc13, abc14...)', async () => {

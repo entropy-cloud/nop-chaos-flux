@@ -59,7 +59,7 @@
 - spreadsheet host action provider 必须完整保留 core `SpreadsheetCommandResult` 的取消语义；当前 supported baseline 下，resolved `{ ok: false, cancelled: true }` 会继续以 `ActionResult.cancelled` 向上传递，而不是被重分类为普通失败。
 - grid viewport 变更现在也属于 canonical spreadsheet command surface：scroll/zoom 同步通过 `spreadsheet:setViewport` 回写 core viewport snapshot，host scope 与 `statusPath` 只读取这条统一 viewport baseline。
 - 当前 row/column resize 的支持基线是 shared-context-menu size-edit path，而不是 keyboard-focusable resize handle。
-- fill handle 是 canvas 内部的 pointer-only drag affordance，不发布 `button` / focus target 语义；支持的非-pointer fill path 仍是 selection + shared context menu actions。
+- fill handle 是 canvas 内部的 pointer-only drag affordance，不发布 `button` / focus target 语义；支持的非-pointer fill path 仍是 selection + shared context menu actions。fill 支持下/右/上/左四个方向：`sourceRange` 是序列来源（永不被覆盖），等差数值源按其步长外推，公式按位移重写相对引用（`$` 绝对引用不动）。
 - keyboard path 固定为：row/column header button 聚焦后，使用 `Context Menu` key 或 `Shift+F10` 打开共享 context menu；grid 先把 selection/anchor 归一化到对应单行或单列，再决定 row-height / column-width action 的启用状态。
 - `row-height` / `column-width` 仅在 exactly-one row 或 exactly-one column 选择时启用；多选 header 时对应 action 必须 disabled。
 - 最终尺寸变更通过 canonical `spreadsheet:resizeRow` / `spreadsheet:resizeColumn` command surface 提交。旧 mouse-drag handle 仍可保留，但它不再暴露 interactive `role="separator"` / focus target 语义。
@@ -83,13 +83,15 @@ This section defines the intended user-visible spreadsheet interaction model. Wh
 - Single click on a cell moves the active cell to that position.
 - Single click does **not** enter edit mode.
 - Mouse drag from a cell extends the selection range.
+- `Shift + click` extends the range from the selection anchor; `Ctrl/Cmd + click` toggles a non-contiguous cell into the selection (`SpreadsheetSelection.ranges`, `range` mirrors the last entry). Non-contiguous ranges are selection/highlight semantics only: copy / fill / delete still act on the active (last) range until multi-range commands land.
 - Single click on a different cell while another cell is being edited first resolves the current edit (save/cancel by existing result contract), then moves the active cell.
-- Row/column headers remain selection surfaces, not value-edit surfaces.
+- Row/column headers remain selection surfaces, not value-edit surfaces; shift-click extends row/column selection contiguously.
 
 **Keyboard navigation while not editing**
 
 - `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight` move the active cell.
-- `Shift + Arrow*` is the expected future range-extension model; until fully implemented, ordinary arrow navigation must still keep the active cell stable and predictable.
+- `Shift + Arrow*` extends the selection range from the anchor while keeping the extended end as the active cell.
+- `Ctrl/Cmd + A` selects the whole sheet.
 - `Enter` enters inline edit mode for the active cell.
 - `F2` enters inline edit mode for the active cell.
 - Typing a printable character while a cell is selected enters inline edit mode and seeds the draft with that character, replacing the previous displayed value draft baseline just like Excel's overwrite-on-direct-entry behavior.
@@ -126,6 +128,7 @@ This section defines the intended user-visible spreadsheet interaction model. Wh
 - **求值挂点**：全量重算挂统一分发出口 `dispatchSpreadsheetCommand`（覆盖键入/粘贴/排序/填充/undo/redo 等），装载时 `createSpreadsheetCore` 对种子文档执行一次全量求值；值无变化时重算返回原文档引用（不污染 undo/dirty）。
 - **错误值契约**：循环引用 `#CIRC!`、未知函数 `#NAME?`、除零 `#DIV/0!`、引用越界 `#REF!`、语法错误 `#ERROR!`；错误值入格显示且沿依赖传播。
 - **能力边界（当前支持面）**：单 sheet 引用、全量重算（无增量依赖图）、无易变函数/数组公式/跨 sheet 引用；聚合函数对非数值文本跳过（区域含表头文本时求和不受污染），数值字符串参与聚合。
+- **相对引用重写**：复制/填充/粘贴（copy，非 cut）经 `shiftFormulaReferences` 按位移重写相对引用；`$` 锁定的行/列不动，公式内字符串字面量不改写。
 
 ## 10. 样式与 DOM marker 约定
 

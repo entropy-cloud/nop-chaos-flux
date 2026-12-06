@@ -138,6 +138,13 @@ export interface CalendarSchema extends BaseSchema {
   onDateSelect?: ActionSchema | ActionSchema[];
   onViewChange?: ActionSchema | ActionSchema[];
   onEventChange?: ActionSchema | ActionSchema[];
+  /**
+   * Pointer drag-drop commit policy. Default false: dropping an event commits
+   * immediately via `onEventChange` (mainstream calendar behavior, matching
+   * design.md §12.1). true: keep the legacy confirm dialog before dispatch.
+   * Keyboard drag is unaffected (it dispatches per keypress).
+   */
+  confirmOnDrop?: boolean;
   onEventCreate?: ActionSchema | ActionSchema[];
   onBatchSchedule?: ActionSchema | ActionSchema[];
   onImport?: ActionSchema | ActionSchema[];

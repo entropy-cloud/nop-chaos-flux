@@ -79,6 +79,10 @@ export function useSelection(
     endCol: -1,
   });
   const hasDraggedRef = useRef(false);
+  // Range anchor for Shift+click / Shift+Arrow extension.
+  const selectionAnchorRef = useRef<{ row: number; col: number } | null>(null);
+  // A modifier click must not be overridden by the trailing onClick handler.
+  const modifierClickRef = useRef(false);
 
   const settleSelectionDispatch = useCallback(
     async (work: () => Promise<unknown>, successLog?: string) => {
@@ -187,6 +191,13 @@ export function useSelection(
     [sheetId, syncSelectionToCore],
   );
 
+  const dispatchSelection = useCallback(
+    async (selection: SpreadsheetSelection, successLog?: string) => {
+      await settleSelectionDispatch(() => syncSelectionToCore(selection), successLog);
+    },
+    [settleSelectionDispatch, syncSelectionToCore],
+  );
+
   const getSelectedRange = useCallback((): SpreadsheetRange | null => {
     if (previewRange) {
       return previewRange;
@@ -231,18 +242,30 @@ export function useSelection(
 
   const isInRange = useCallback(
     (row: number, col: number): boolean => {
+      const multi = snapshot.selection.kind === 'range' ? snapshot.selection.ranges : undefined;
+      if (multi && multi.length > 0) {
+        return multi.some(
+          (r) => row >= r.startRow && row <= r.endRow && col >= r.startCol && col <= r.endCol,
+        );
+      }
       const range = getSelectedRange();
       if (!range) return false;
       return (
         row >= range.startRow && row <= range.endRow && col >= range.startCol && col <= range.endCol
       );
     },
-    [getSelectedRange],
+    [getSelectedRange, snapshot.selection],
   );
 
   const handleCellClick = useCallback(
     (row: number, col: number) => {
+      if (modifierClickRef.current) {
+        modifierClickRef.current = false;
+        hasDraggedRef.current = false;
+        return;
+      }
       if (!hasDraggedRef.current) {
+        selectionAnchorRef.current = { row, col };
         dragStateRef.current = {
           isDragging: false,
           startRow: row,
@@ -269,6 +292,78 @@ export function useSelection(
       if (e.button !== 0) return;
       e.preventDefault();
       hasDraggedRef.current = false;
+      const anchor = selectionAnchorRef.current ?? selectedCell;
+
+      if (e.shiftKey && anchor) {
+        // Excel: Shift+click extends the range from the anchor.
+        modifierClickRef.current = true;
+        dragStateRef.current = {
+          isDragging: true,
+          startRow: anchor.row,
+          startCol: anchor.col,
+          endRow: row,
+          endCol: col,
+        };
+        const range = createRange(sheetId, anchor.row, anchor.col, row, col);
+        setPreviewRange(range);
+        void dispatchSelection(
+          {
+            kind: 'range',
+            sheetId,
+            range,
+            anchor: {
+              sheetId,
+              address: cellAddress(anchor.row, anchor.col),
+              row: anchor.row,
+              col: anchor.col,
+            },
+          },
+          `Selected range ${cellAddress(range.startRow, range.startCol)}:${cellAddress(range.endRow, range.endCol)}`,
+        );
+        return;
+      }
+
+      if (e.metaKey || e.ctrlKey) {
+        // Excel: Ctrl/Cmd+click toggles a non-contiguous cell in the selection.
+        modifierClickRef.current = true;
+        const clicked: SpreadsheetRange = createRange(sheetId, row, col, row, col);
+        const existing =
+          snapshot.selection.kind === 'range'
+            ? [...(snapshot.selection.ranges ?? (snapshot.selection.range ? [snapshot.selection.range] : []))]
+            : getSelectedRange()
+              ? [getSelectedRange()!]
+              : [];
+        const withoutClicked = existing.filter(
+          (r) =>
+            !(
+              r.startRow === clicked.startRow &&
+              r.endRow === clicked.endRow &&
+              r.startCol === clicked.startCol &&
+              r.endCol === clicked.endCol
+            ),
+        );
+        const toggledOff = withoutClicked.length !== existing.length;
+        const ranges = toggledOff ? withoutClicked : [...existing, clicked];
+        if (ranges.length === 0) {
+          void dispatchSelection({ kind: 'none' });
+        } else {
+          void dispatchSelection({
+            kind: 'range',
+            sheetId,
+            range: ranges[ranges.length - 1],
+            ranges,
+            anchor: {
+              sheetId,
+              address: cellAddress(row, col),
+              row,
+              col,
+            },
+          });
+        }
+        return;
+      }
+
+      selectionAnchorRef.current = { row, col };
       dragStateRef.current = {
         isDragging: true,
         startRow: row,
@@ -279,7 +374,32 @@ export function useSelection(
       setPreviewRange(createRange(sheetId, row, col, row, col));
       void settleSelectionDispatch(() => requestSelectedCell({ row, col }));
     },
-    [requestSelectedCell, settleSelectionDispatch, sheetId],
+    [dispatchSelection, getSelectedRange, requestSelectedCell, selectedCell, settleSelectionDispatch, sheetId, snapshot.selection],
+  );
+
+  // Shift+Arrow keyboard extension (Excel semantics). The anchor is the last
+  // unmodified cell; the extended end becomes the new active cell.
+  const handleCellKeyExtend = useCallback(
+    (row: number, col: number) => {
+      const anchor = selectionAnchorRef.current ?? selectedCell ?? { row, col };
+      const range = createRange(sheetId, anchor.row, anchor.col, row, col);
+      setPreviewRange(range);
+      void dispatchSelection(
+        {
+          kind: 'range',
+          sheetId,
+          range,
+          anchor: {
+            sheetId,
+            address: cellAddress(anchor.row, anchor.col),
+            row: anchor.row,
+            col: anchor.col,
+          },
+        },
+        `Selected range ${cellAddress(range.startRow, range.startCol)}:${cellAddress(range.endRow, range.endCol)}`,
+      );
+    },
+    [dispatchSelection, selectedCell, sheetId],
   );
 
   const handleCellMouseEnter = useCallback(
@@ -381,6 +501,7 @@ export function useSelection(
     handleCellClick,
     handleCellMouseDown,
     handleCellMouseEnter,
+    handleCellKeyExtend,
     handleMouseUp,
     handleSelectRow,
     handleSelectColumn,

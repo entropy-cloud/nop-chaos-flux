@@ -42,16 +42,27 @@ export function useFillHandle(
     (row: number, col: number): boolean => {
       if (!fillHandleState.isFilling) return false;
       const { startRow, startCol, endRow, endCol, currentRow, currentCol } = fillHandleState;
+      let previewStartRow = startRow;
+      let previewStartCol = startCol;
       let previewEndRow = endRow;
       let previewEndCol = endCol;
       if (currentRow > endRow) {
         previewEndRow = currentRow;
       } else if (currentCol > endCol) {
         previewEndCol = currentCol;
+      } else if (currentRow < startRow) {
+        previewStartRow = currentRow;
+      } else if (currentCol < startCol) {
+        previewStartCol = currentCol;
       } else {
         return false;
       }
-      return row >= startRow && row <= previewEndRow && col >= startCol && col <= previewEndCol;
+      return (
+        row >= previewStartRow &&
+        row <= previewEndRow &&
+        col >= previewStartCol &&
+        col <= previewEndCol
+      );
     },
     [fillHandleState],
   );
@@ -129,6 +140,7 @@ export function useFillHandle(
         endRow: fillEndRow,
         endCol: range.endCol,
       },
+      sourceRange: range,
       direction: 'down',
     });
     addLog(
@@ -182,7 +194,7 @@ export function useFillHandle(
       fillHandleRef.current = reset;
       setFillHandleState(reset);
 
-      let fillDirection: 'down' | 'right' | null = null;
+      let fillDirection: 'down' | 'right' | 'up' | 'left' | null = null;
       let targetRange: SpreadsheetRange | null = null;
 
       if (currentRow > endRow) {
@@ -191,6 +203,12 @@ export function useFillHandle(
       } else if (currentCol > endCol) {
         fillDirection = 'right';
         targetRange = { sheetId, startRow, startCol, endRow, endCol: currentCol };
+      } else if (currentRow < startRow) {
+        fillDirection = 'up';
+        targetRange = { sheetId, startRow: currentRow, startCol, endRow, endCol };
+      } else if (currentCol < startCol) {
+        fillDirection = 'left';
+        targetRange = { sheetId, startRow, startCol: currentCol, endRow, endCol };
       }
 
       if (fillDirection && targetRange) {
@@ -198,6 +216,7 @@ export function useFillHandle(
           await bridge.dispatch({
             type: 'spreadsheet:fillSeries',
             range: targetRange,
+            sourceRange: { sheetId, startRow, startCol, endRow, endCol },
             direction: fillDirection,
           });
           addLog(

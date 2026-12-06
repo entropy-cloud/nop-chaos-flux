@@ -114,6 +114,12 @@ export const schedulingAuxRendererBindings: RendererBinding[] = [
           kind: 'prop',
           shape: { kind: 'unknown' },
         },
+        confirmOnDrop: {
+          key: 'confirmOnDrop',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: { displayName: 'Confirm On Drop', defaultValue: false },
+        },
         eventTemplate: {
           key: 'eventTemplate',
           kind: 'region',

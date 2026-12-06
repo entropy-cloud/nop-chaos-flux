@@ -64,6 +64,7 @@ export interface SpreadsheetInteractionsReturn {
   handleCellDoubleClick: (row: number, col: number) => void;
   handleCellMouseDown: (row: number, col: number, e: React.MouseEvent) => void;
   handleCellMouseEnter: (row: number, col: number) => void;
+  handleCellKeyExtend: (row: number, col: number) => void;
   handleMouseUp: () => void;
   handleSelectRow: (row: number, extend?: boolean) => void;
   handleSelectColumn: (col: number, extend?: boolean) => void;
@@ -198,6 +199,7 @@ export function useSpreadsheetInteractions(
     handleCellClick,
     handleCellMouseDown,
     handleCellMouseEnter,
+    handleCellKeyExtend,
     handleMouseUp: selectionMouseUp,
     handleSelectRow,
     handleSelectColumn,
@@ -321,6 +323,7 @@ export function useSpreadsheetInteractions(
     setShowCommentInput,
     gridRef,
     readOnly,
+    handleSelectAll,
   );
 
   const onCanvasMouseDown = useCallback(() => {
@@ -367,6 +370,7 @@ export function useSpreadsheetInteractions(
     handleCellDoubleClick,
     handleCellMouseDown,
     handleCellMouseEnter,
+    handleCellKeyExtend,
     handleMouseUp,
     handleSelectRow,
     handleSelectColumn,

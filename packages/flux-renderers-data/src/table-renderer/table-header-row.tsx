@@ -153,16 +153,21 @@ function renderLeafHeaderCell(
   const resolvedWidth = resizeApi?.getColumnWidth(column, index) ?? column.width;
   const cellProps = fixedColumnLayout.getColumnCellProps(column, index);
   const headerAlignClass =
-    column.headerAlign === 'center'
-      ? 'text-center'
-      : column.headerAlign === 'right'
-        ? 'text-right'
-        : undefined;
+    column.headerAlign === 'left'
+      ? 'text-left'
+      : column.headerAlign === 'center'
+        ? 'text-center'
+        : column.headerAlign === 'right'
+          ? 'text-right'
+          : undefined;
+  // 序号列 body 恒 text-center（table-body-row-rendering）；表头默认左对齐会与
+  // 数字错位，故 index 列表头默认居中（headerAlign 显式值仍优先）。
+  const indexColumnAlignClass = column.type === 'index' ? 'text-center' : undefined;
 
   return (
     <TableHead
       key={columnKey}
-      className={cn('relative', cellProps.className, headerAlignClass)}
+      className={cn('relative', cellProps.className, indexColumnAlignClass, headerAlignClass)}
       style={{
         ...(resolvedWidth
           ? { width: resolvedWidth, minWidth: resolvedWidth, maxWidth: resolvedWidth }
@@ -416,12 +421,13 @@ function FlatTableHeaderRow({
         <TableHead
           data-slot="table-select-column"
           data-column-width-key="__selection__"
-          className={fixedColumnLayout.getSelectionCellProps().className}
+          className={cn('text-center', fixedColumnLayout.getSelectionCellProps().className)}
           style={fixedColumnLayout.getSelectionCellProps().style}
         >
           {schemaProps.rowSelection.type === 'checkbox' && (
             <>
               <Checkbox
+                className="mx-auto"
                 checked={
                   selectAllChecked ??
                   (allSelected && selectedRowCount === sourceLength && sourceLength > 0)
@@ -636,12 +642,13 @@ function NestedTableHeaderRows({
                 rowSpan={rows.length}
                 data-slot="table-select-column"
                 data-column-width-key="__selection__"
-                className={fixedColumnLayout.getSelectionCellProps().className}
+                className={cn('text-center', fixedColumnLayout.getSelectionCellProps().className)}
                 style={fixedColumnLayout.getSelectionCellProps().style}
               >
                 {schemaProps.rowSelection.type === 'checkbox' && (
                   <>
                     <Checkbox
+                      className="mx-auto"
                       checked={selectAllChecked ?? allSelected}
                       indeterminate={selectAllIndeterminate ?? (!allSelected && selectedRowCount > 0)}
                       disabled={selectAllDisabled || undefined}

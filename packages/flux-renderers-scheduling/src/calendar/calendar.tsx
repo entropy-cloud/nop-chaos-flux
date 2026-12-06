@@ -274,6 +274,48 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
     return { date, resourceId };
   };
 
+  // C-D1/C-D2: default commits on drop (mainstream calendar + design §12.1);
+  // confirmOnDrop=true keeps the legacy confirm dialog. Without a consumer
+  // handler the event cannot move (controlled events) — say so once instead of
+  // silently pretending the drop succeeded.
+  const confirmOnDrop = resolved.confirmOnDrop === true;
+  const swapWarnedRef = useRef(false);
+  const commitSwap = (swapPayload: {
+    eventId: string;
+    fromResource: string;
+    toResource: string;
+    fromDate: string;
+    toDate: string;
+    event: CalendarEvent;
+  }) => {
+    if (!events.onEventChange) {
+      if (!swapWarnedRef.current) {
+        swapWarnedRef.current = true;
+        console.warn(
+          'Calendar: onEventChange is not configured; the dropped event stays in place (controlled events).',
+        );
+      }
+      return;
+    }
+    // Guard above makes the missing handler observable; the optional call is
+    // the repo-wide fire-and-forget dispatch idiom (async-failure scanner).
+    void events.onEventChange?.(swapPayload, eventCtx(swapPayload));
+  };
+  const handleDropCommit = (swapPayload: {
+    eventId: string;
+    fromResource: string;
+    toResource: string;
+    fromDate: string;
+    toDate: string;
+    event: CalendarEvent;
+  }) => {
+    if (confirmOnDrop) {
+      handleSwapConfirm(swapPayload);
+      return;
+    }
+    commitSwap(swapPayload);
+  };
+
   const executeSwap = () => {
     if (!confirmDialog) return;
     const swapPayload = {
@@ -284,7 +326,7 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
       toDate: confirmDialog.targetDate,
       event: confirmDialog.event,
     };
-    void events.onEventChange?.(swapPayload, eventCtx(swapPayload));
+    commitSwap(swapPayload);
     setConfirmDialog(null);
   };
 
@@ -301,7 +343,7 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
     const event = eventsData.find((e) => e.id === eventId);
     if (event) {
       const payload = { eventId, fromResource, toResource, fromDate, toDate, event };
-      void events.onEventChange?.(payload, eventCtx(payload));
+      commitSwap(payload);
     }
   };
 
@@ -343,7 +385,7 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
   const dragSwap = useCalendarDrag({
     events: eventsData,
     resources: resourcesData,
-    onEventChange: handleSwapConfirm,
+    onEventChange: handleDropCommit,
     getCellFromPoint,
     onKeyboardMoveEvent: handleKeyboardMoveEvent,
     onGhostFrame: handleGhostFrame,
@@ -395,7 +437,11 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
     );
     if (el) {
       el.setAttribute('data-drop-target', 'true');
-      const isValid = targetDate !== sourceEvent?.start.split('T')[0] || targetResource !== sourceEvent?.resourceId;
+      // 与 use-calendar-drag 的 isSameCellTarget 同口径：resourceId 缺省统一为 ''，
+      // 避免 validity 标记与 no-op 判定在无资源事件上不一致。
+      const isValid =
+        targetDate !== sourceEvent?.start.split('T')[0] ||
+        targetResource !== (sourceEvent?.resourceId ?? '');
       el.setAttribute('data-drop-valid', String(isValid));
       el.classList.add(isValid ? 'drag-ok' : 'drag-conflict');
       el.classList.remove(isValid ? 'drag-conflict' : 'drag-ok');

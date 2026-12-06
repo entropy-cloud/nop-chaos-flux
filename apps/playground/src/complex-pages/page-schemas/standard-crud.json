@@ -212,6 +212,7 @@
         }
       ],
       "columns": [
+        { "type": "index", "name": "__index", "label": "序号", "width": 50 },
         { "name": "id", "label": "ID", "width": 80 },
         { "name": "name", "label": "姓名", "sortable": true, "width": 140 },
         { "name": "email", "label": "邮箱", "width": 220 },

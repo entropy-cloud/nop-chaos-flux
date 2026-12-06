@@ -41,6 +41,7 @@ export function SpreadsheetGrid({
   onCellDoubleClick,
   onCellMouseDown,
   onCellMouseEnter,
+  onCellKeyExtend,
   onSelectRow,
   onSelectColumn,
   onSelectAll,
@@ -192,6 +193,12 @@ export function SpreadsheetGrid({
         ) as HTMLElement | null;
         cell?.focus();
       });
+    };
+
+  const extendSelection = (nextRow: number, nextCol: number) => {
+      const next = clampCell(nextRow, nextCol);
+      keyboardCellRef.current = next;
+      onCellKeyExtend?.(next.row, next.col);
     };
 
   const focusGridRoot = () => {
@@ -368,22 +375,26 @@ export function SpreadsheetGrid({
 
           if (event.key === 'ArrowUp') {
             event.preventDefault();
-            moveSelection(active.row - 1, active.col);
+            if (event.shiftKey) extendSelection(active.row - 1, active.col);
+            else moveSelection(active.row - 1, active.col);
             return;
           }
           if (event.key === 'ArrowDown') {
             event.preventDefault();
-            moveSelection(active.row + 1, active.col);
+            if (event.shiftKey) extendSelection(active.row + 1, active.col);
+            else moveSelection(active.row + 1, active.col);
             return;
           }
           if (event.key === 'ArrowLeft') {
             event.preventDefault();
-            moveSelection(active.row, active.col - 1);
+            if (event.shiftKey) extendSelection(active.row, active.col - 1);
+            else moveSelection(active.row, active.col - 1);
             return;
           }
           if (event.key === 'ArrowRight') {
             event.preventDefault();
-            moveSelection(active.row, active.col + 1);
+            if (event.shiftKey) extendSelection(active.row, active.col + 1);
+            else moveSelection(active.row, active.col + 1);
             return;
           }
           if (event.key === 'Enter') {

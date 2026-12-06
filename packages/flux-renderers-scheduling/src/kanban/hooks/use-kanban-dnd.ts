@@ -178,11 +178,19 @@ export function useKanbanDnd({ boardData, onBoardChange, onCardMove, wipOverLimi
         return true;
       },
       onDragEnter() {
-        setDropState((prev) => ({ ...prev, targetColumnId: columnId }));
+        // K-D3: 列级落点也要给出位置反馈（插到列尾），否则空列/列空白区只有
+        // 高亮而无落点指示。cardCount 为真实 children 长度（调用方传入）。
+        setDropState({
+          targetColumnId: columnId,
+          targetCardIndex: cardCount,
+          closestEdge: 'after',
+        });
       },
       onDragLeave() {
         setDropState((prev) =>
-          prev.targetColumnId === columnId ? { ...prev, targetColumnId: null } : prev,
+          prev.targetColumnId === columnId
+            ? { targetColumnId: null, targetCardIndex: null, closestEdge: null }
+            : prev,
         );
       },
     });

@@ -7,6 +7,7 @@ import type {
   CellDocument,
 } from '../types.js';
 import { cellAddress, normalizeRange } from '../types.js';
+import { shiftFormulaReferences } from '../formula/shift-references.js';
 import { ensureSheetCells, resolveExistingCell, setCell, setCells, replaceSheet } from './document-access.js';
 
 function deleteCells(sheet: import('../types.js').WorksheetDocument, keys: ReadonlyArray<string>) {
@@ -78,13 +79,22 @@ export function applyPasteCells(
       const sourceCell = clipboard.cells[rowOffset][colOffset];
       const key = cellAddress(targetRow, targetCol);
       const existing = sheet.cells?.[key];
+      // Copy adjusts relative references (Excel semantics); cut keeps them verbatim.
+      const shiftedFormula =
+        clipboard.type === 'copy' && sourceCell.formula
+          ? shiftFormulaReferences(
+              sourceCell.formula,
+              targetRow - (clipboard.range.startRow + rowOffset),
+              targetCol - (clipboard.range.startCol + colOffset),
+            )
+          : sourceCell.formula;
       pasteEntries.push({
         row: targetRow,
         col: targetCol,
         cell: {
           ...(existing ?? { address: key, row: targetRow, col: targetCol }),
           value: sourceCell.value,
-          formula: sourceCell.formula,
+          formula: shiftedFormula,
           style: sourceCell.style,
           comment: sourceCell.comment,
           linkUrl: sourceCell.linkUrl,

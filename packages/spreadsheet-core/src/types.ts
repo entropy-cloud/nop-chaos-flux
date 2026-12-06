@@ -173,6 +173,8 @@ export interface SpreadsheetSelection {
   sheetId?: string;
   anchor?: SpreadsheetCellRef;
   range?: SpreadsheetRange;
+  /** Non-contiguous ranges (Ctrl/Cmd+click). `range` mirrors the last entry. */
+  ranges?: SpreadsheetRange[];
   rows?: number[];
   columns?: number[];
 }

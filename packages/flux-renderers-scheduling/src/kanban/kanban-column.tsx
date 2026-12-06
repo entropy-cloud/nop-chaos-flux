@@ -135,7 +135,9 @@ function KanbanColumnInner({
 
   useEffect(() => {
     if (!registerColumn || !columnRef.current) return;
-    const r1 = registerColumn(columnRef.current, column.id, filteredCards.length);
+    // K-D2: 列级落点必须用真实 children 长度（moveCard 插入真实 column.children），
+    // 不能用过滤后的可见长度，否则过滤态下落点与显示位置错位。
+    const r1 = registerColumn(columnRef.current, column.id, column.children.length);
     const root = board['root'];
     const colIndex = root ? root.children.indexOf(column.id) : -1;
     const r2 = registerBoardDropZone && colIndex >= 0 ? registerBoardDropZone(columnRef.current, colIndex) : undefined;
@@ -143,13 +145,25 @@ function KanbanColumnInner({
       r1();
       r2?.();
     };
-  }, [registerColumn, column.id, filteredCards.length, registerBoardDropZone, board]);
+  }, [registerColumn, column.id, column.children.length, registerBoardDropZone, board]);
 
   const displayCards = useMemo(
     () => (collapsed ? [] : filteredCards),
     [collapsed, filteredCards],
   );
   const showEmptyZone = !collapsed && filteredCards.length === 0;
+
+  // K-D2: dropState 的 targetCardIndex 是真实 board 序（registerCard 用
+  // cardIndexMap），而渲染下标是过滤后的 display 序。把真实落点映射到显示
+  // 间隙（gap），指示线与真实落点同源；过滤隐藏卡片时不再错位。
+  const dropGap = (() => {
+    if (dropTargetCardIndex == null || !dropClosestEdge) return null;
+    const realIndexByDisplay = displayCards.map((card) => cardIndexMap.get(card.id) ?? 0);
+    let pos = realIndexByDisplay.findIndex((real) => real >= dropTargetCardIndex);
+    if (pos === -1) pos = displayCards.length;
+    const gap = dropClosestEdge === 'before' ? pos : pos + 1;
+    return Math.min(gap, displayCards.length);
+  })();
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -161,6 +175,14 @@ function KanbanColumnInner({
     scrollContainerRef: virtualize ? scrollContainerRef : { current: null },
     virtualizationEnabled: virtualize,
   });
+
+  // K-D1: 虚拟条目外层已 translateY(start)，指示线必须是列表层独立元素、
+  // 直接定位到 gap 的 start（列尾用 totalSize），不能再叠加 wrapper 偏移。
+  const virtualGapTop = (() => {
+    if (dropGap == null) return null;
+    if (dropGap >= displayCards.length) return totalSize;
+    return virtualItems.find((item) => item.index === dropGap)?.start ?? null;
+  })();
 
   const columnStyle: React.CSSProperties = {};
   if (columnWidth != null) {
@@ -313,12 +335,20 @@ function KanbanColumnInner({
                   </div>
                 );
               })}
+              {virtualGapTop != null && (
+                <div
+                  role="none"
+                  className="nop-kanban-drop-indicator"
+                  data-gap-index={dropGap ?? undefined}
+                  style={{ position: 'absolute', top: virtualGapTop, left: 0, right: 0, margin: 0 }}
+                />
+              )}
             </div>
           ) : (
             <div ref={cardContainerRef} role="list" className="space-y-2">
               {displayCards.map((card, idx) => (
                 <React.Fragment key={card.id}>
-                  {dropTargetCardIndex === idx && dropClosestEdge === 'before' && (
+                  {dropGap === idx && (
                     // [G4-视角9-02] list 的子项只能是 listitem——视觉占位条
                     // 以 role="none" 透明化，不破坏列表结构层。
                     <div role="none" className="nop-kanban-drop-indicator" />
@@ -339,12 +369,9 @@ function KanbanColumnInner({
                     onRovingKeyDown={handleCardKeyDown}
                     displayIndex={idx}
                   />
-                  {dropTargetCardIndex === idx && dropClosestEdge === 'after' && (
-                    <div role="none" className="nop-kanban-drop-indicator" />
-                  )}
                 </React.Fragment>
               ))}
-              {dropTargetCardIndex === displayCards.length && dropClosestEdge === 'after' && (
+              {dropGap === displayCards.length && (
                 <div role="none" className="nop-kanban-drop-indicator" />
               )}
             </div>

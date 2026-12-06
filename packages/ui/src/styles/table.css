@@ -66,6 +66,17 @@
   padding-right: var(--table-edge-padding-x);
 }
 
+/* Selection control column holds one small control: zero asymmetric cell
+   padding and center it. Must stay after the first/last-child edge rules above
+   (equal specificity, source order decides); the renderer's utility `pr-0`
+   also loses to `.nop-table tbody td`. */
+.nop-table thead th[data-slot='table-select-column'],
+.nop-table tbody td[data-slot='table-select-cell'] {
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+
 .nop-table tbody tr[data-striped]:not(:hover) {
   background: var(--table-striped-bg);
 }

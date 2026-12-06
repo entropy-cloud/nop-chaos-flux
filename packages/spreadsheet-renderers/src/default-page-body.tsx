@@ -116,6 +116,7 @@ export function DefaultSpreadsheetPageBody(props: {
     handleCellDoubleClick,
     handleCellMouseDown,
     handleCellMouseEnter,
+    handleCellKeyExtend,
     handleSelectRow,
     handleSelectColumn,
     handleSelectAll,
@@ -222,6 +223,7 @@ export function DefaultSpreadsheetPageBody(props: {
         onCellDoubleClick={handleCellDoubleClick}
         onCellMouseDown={handleCellMouseDown}
         onCellMouseEnter={handleCellMouseEnter}
+        onCellKeyExtend={handleCellKeyExtend}
         onSelectRow={handleSelectRow}
         onSelectColumn={handleSelectColumn}
         onSelectAll={handleSelectAll}

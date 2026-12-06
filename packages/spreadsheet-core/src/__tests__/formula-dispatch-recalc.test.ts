@@ -76,9 +76,11 @@ describe('dispatch 出口重算（ux-r4 Phase 2 集成）', () => {
     });
     expect(result.ok).toBe(true);
     expect(cellValue('E1')).toBe(10);
-    // 粘贴进来的 B1 公式格 → F1（同行右移，公式文本保持原文并按现址求值）
-    expect(cellFormula('F1')).toBe('=SUM(A1:A2)');
-    expect(cellValue('F1')).toBe(30);
+    // 粘贴进来的 B1 公式格 → F1（同行右移 4 列，相对引用随位移重写 A→E，
+    // 与 Excel 一致；`$` 绝对引用不动的契约见 shift-references.test.ts）
+    expect(cellFormula('F1')).toBe('=SUM(E1:E2)');
+    // 重写后引用 E1:E2（E1=10、E2 空）= 10；旧断言 30 依赖原引用 A1:A2。
+    expect(cellValue('F1')).toBe(10);
   });
 
   it('排序搬移公式格：搬移后仍自洽求值', async () => {

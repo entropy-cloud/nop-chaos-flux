@@ -88,7 +88,9 @@ export interface FillRightCommand extends SpreadsheetCommandBase {
 export interface FillSeriesCommand extends SpreadsheetCommandBase {
   type: 'spreadsheet:fillSeries';
   range: SpreadsheetRange;
-  direction: 'down' | 'right';
+  direction: 'down' | 'right' | 'up' | 'left';
+  /** Original selection; when present it is the pattern source and is never overwritten. */
+  sourceRange?: SpreadsheetRange;
   seriesType?: 'linear' | 'auto';
 }
 
