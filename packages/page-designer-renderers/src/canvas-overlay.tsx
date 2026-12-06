@@ -10,7 +10,7 @@
 
 import './page-designer-tokens.css';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SessionNodeId } from '@nop-chaos/page-designer-core';
 import { t } from '@nop-chaos/flux-i18n';
 import { NODE_ANCHOR_ATTRIBUTE } from './constants.js';
@@ -202,7 +202,7 @@ export function CanvasOverlay(props: CanvasOverlayProps) {
   const [placeholderBoxes, setPlaceholderBoxes] = useState<PlaceholderBox[]>([]);
   const lastBoxesRef = useRef<Map<string, AnchoredRect>>(new Map());
   const lastPlaceholderBoxesRef = useRef<PlaceholderBox[]>([]);
-  const sidsKey = useMemo(() => {
+  const sidsKey = (() => {
     const sids = [...selection];
     if (hoverNodeId) sids.push(hoverNodeId);
     if (dropHint && dropHint.kind !== 'invalid') {
@@ -210,7 +210,7 @@ export function CanvasOverlay(props: CanvasOverlayProps) {
       if (anchorSid) sids.push(anchorSid);
     }
     return sids.join('|');
-  }, [selection, hoverNodeId, dropHint]);
+  })();
 
   useEffect(() => {
     if (!visible) return;

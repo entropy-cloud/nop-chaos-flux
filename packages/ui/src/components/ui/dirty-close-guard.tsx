@@ -36,22 +36,22 @@ export interface DirtyCloseGuard {
 export function useDirtyCloseGuard({ isDirty, onClose }: DirtyCloseGuardOptions): DirtyCloseGuard {
   const [discardPromptOpen, setDiscardPromptOpen] = React.useState(false);
 
-  const requestClose = React.useCallback(() => {
+  const requestClose = () => {
     if (isDirty()) {
       setDiscardPromptOpen(true);
       return;
     }
     onClose();
-  }, [isDirty, onClose]);
+  };
 
-  const keepEditing = React.useCallback(() => {
+  const keepEditing = () => {
     setDiscardPromptOpen(false);
-  }, []);
+  };
 
-  const discardAndClose = React.useCallback(() => {
+  const discardAndClose = () => {
     setDiscardPromptOpen(false);
     onClose();
-  }, [onClose]);
+  };
 
   const guardDialog = (
     <AlertDialog

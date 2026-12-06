@@ -540,8 +540,7 @@
 }
 
 [data-slot='spreadsheet-default-toolbar'] [data-slot='spreadsheet-find-replace-panel'],
-[data-slot='spreadsheet-default-toolbar'] [data-slot='spreadsheet-cell-editor'],
-[data-slot='spreadsheet-default-toolbar'] [data-slot='spreadsheet-comment-editor'] {
+[data-slot='spreadsheet-default-toolbar'] [data-slot='spreadsheet-cell-editor'] {
   position: absolute;
   top: 0;
   left: 0;
@@ -561,10 +560,6 @@
 [data-slot='spreadsheet-default-toolbar'] [data-slot='spreadsheet-find-replace-panel'] {
   top: 8px;
   left: 8px;
-}
-
-[data-slot='spreadsheet-default-toolbar'] [data-slot='spreadsheet-comment-editor'] {
-  min-width: 200px;
 }
 
 [data-slot='spreadsheet-default-toolbar'] [data-slot='spreadsheet-find-row'] {

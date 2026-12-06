@@ -8,7 +8,7 @@
 import './page-designer-tokens.css';
 import { getSchemaType } from './schema-type.js';
 
-import { useMemo } from 'react';
+
 import { isSchema } from '@nop-chaos/flux-core';
 import type { BaseSchema, RendererRegistry, SchemaInput } from '@nop-chaos/flux-core';
 import type { SessionNodeId } from '@nop-chaos/page-designer-core';
@@ -69,7 +69,7 @@ function collectRows(
 }
 
 export function StructureTree(props: StructureTreeProps) {
-  const rows = useMemo(() => {
+  const rows = (() => {
     const out: TreeRow[] = [];
     if (Array.isArray(props.document)) {
       props.document.forEach((item) => collectRows(item, props.registry, 0, out));
@@ -77,7 +77,7 @@ export function StructureTree(props: StructureTreeProps) {
       collectRows(props.document, props.registry, 0, out);
     }
     return out;
-  }, [props.document, props.registry]);
+  })();
 
   return (
     <div className="h-full min-h-0 overflow-y-auto" data-testid="page-designer-structure-tree">

@@ -8,7 +8,7 @@
  * 由生成器与 definition 契约面天然收敛。
  */
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { MousePointerClick } from 'lucide-react';
 import {
   Badge,
@@ -245,7 +245,7 @@ function InspectorField(props: {
 export function InspectorPanel(props: InspectorPanelProps) {
   const { nodeId, node, definition } = props;
 
-  const schema = useMemo(() => {
+  const schema = (() => {
     if (!node || !definition) return null;
     const contract = resolveRendererAuthoringContract(definition);
     // M1b Phase 1: fieldRules read through the dual-source 归一只读视图.
@@ -253,15 +253,11 @@ export function InspectorPanel(props: InspectorPanelProps) {
       fieldRules: resolveExplicitFieldRules(definition),
       controlAdapters: props.controlAdapters,
     });
-  }, [node, definition, props.controlAdapters]);
+  })();
 
-  const model = useMemo(
-    () =>
-      node && schema
+  const model = node && schema
         ? buildInspectorPanelModel({ nodeId: nodeId ?? '', node, schema })
-        : buildInspectorPanelModel(null),
-    [node, schema, nodeId],
-  );
+        : buildInspectorPanelModel(null);
 
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [rawText, setRawText] = useState<string | null>(null);

@@ -25,6 +25,7 @@ export function HiddenRenderer(props: RendererComponentProps<HiddenSchema>) {
   return (
     <input
       type="hidden"
+      className="nop-hidden"
       name={name || undefined}
       value={String(value ?? '')}
       data-slot="hidden-input"

@@ -139,13 +139,13 @@ export function PrintInspector({ controller, className }: PrintInspectorProps) {
     draftRef.current = draft;
   }, [draft]);
   const draftTimerRef = useRef<number | undefined>(undefined);
-  const flushDraft = React.useCallback(() => {
+  const flushDraft = () => {
     const pending = draftRef.current;
     if (!pending) return;
     draftRef.current = null;
     setDraft(null);
     controller.updateElement(pending.targetId, pending.patch);
-  }, [controller]);
+  };
   useEffect(() => {
     return () => {
       window.clearTimeout(draftTimerRef.current);

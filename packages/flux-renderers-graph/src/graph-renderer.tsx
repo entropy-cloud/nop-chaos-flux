@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { ReactFlowInstance } from '@xyflow/react';
 import type { ComponentHandle, RendererComponentProps } from '@nop-chaos/flux-core';
@@ -79,17 +79,14 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
   const resolved = props.props;
   const componentRegistry = useCurrentComponentRegistry();
 
-  const rawNodes = useMemo(() => normalizeNodes(resolved.nodes), [resolved.nodes]);
-  const rawEdges = useMemo(() => normalizeEdges(resolved.edges), [resolved.edges]);
+  const rawNodes = normalizeNodes(resolved.nodes);
+  const rawEdges = normalizeEdges(resolved.edges);
   const layout = isGraphLayout(resolved.layout) ? resolved.layout : 'flow';
   const orientation: GraphOrientation = resolved.orientation === 'TB' ? 'TB' : 'LR';
   const labelField = typeof resolved.labelField === 'string' ? resolved.labelField : 'label';
   const typeField = typeof resolved.typeField === 'string' ? resolved.typeField : 'type';
   const levelField = typeof resolved.levelField === 'string' ? resolved.levelField : 'level';
-  const levelMap = useMemo(
-    () => ({ ...DEFAULT_LEVEL_MAP, ...(resolved.levelMap ?? {}) }),
-    [resolved.levelMap],
-  );
+  const levelMap = ({ ...DEFAULT_LEVEL_MAP, ...(resolved.levelMap ?? {}) });
   const fitView = resolved.fitView !== false;
   const zoomable = resolved.zoomable !== false;
   const pannable = resolved.pannable !== false;
@@ -128,10 +125,7 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
   const matchIndex = useStore(store, (state) => state.matchIndex);
   const selectedNodeId = useStore(store, (state) => state.selectedNodeId);
 
-  const projection = useMemo(
-    () => computeGraphLayout(rawNodes, rawEdges, layoutMode, orientation),
-    [rawNodes, rawEdges, layoutMode, orientation],
-  );
+  const projection = computeGraphLayout(rawNodes, rawEdges, layoutMode, orientation);
 
   // 句柄/事件处理读取的最新数据镜像（不在 render 期读写 ref，react-compiler 安全）
   useEffect(() => {
@@ -309,28 +303,13 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
     };
   });
 
-  const stableOnNodeClick = useCallback(
-    (nodeId: string) => canvasHandlersRef.current.onNodeClick(nodeId),
-    [],
-  );
-  const stableOnNodeDoubleClick = useCallback(
-    (nodeId: string) => canvasHandlersRef.current.onNodeDoubleClick(nodeId),
-    [],
-  );
-  const stableOnSelectionChange = useCallback(
-    (nodeId: string | null) => canvasHandlersRef.current.onSelectionChange(nodeId),
-    [],
-  );
-  const stableOnPaneClick = useCallback(() => canvasHandlersRef.current.onPaneClick(), []);
-  const stableOnViewportChange = useCallback(
-    (nextViewport: GraphViewport) => canvasHandlersRef.current.onViewportChange(nextViewport),
-    [],
-  );
-  const stableOnInstanceReady = useCallback(
-    (instance: ReactFlowInstance<GraphCanvasNode, GraphCanvasEdge> | null) =>
-      canvasHandlersRef.current.onInstanceReady(instance),
-    [],
-  );
+  const stableOnNodeClick = (nodeId: string) => canvasHandlersRef.current.onNodeClick(nodeId);
+  const stableOnNodeDoubleClick = (nodeId: string) => canvasHandlersRef.current.onNodeDoubleClick(nodeId);
+  const stableOnSelectionChange = (nodeId: string | null) => canvasHandlersRef.current.onSelectionChange(nodeId);
+  const stableOnPaneClick = () => canvasHandlersRef.current.onPaneClick();
+  const stableOnViewportChange = (nextViewport: GraphViewport) => canvasHandlersRef.current.onViewportChange(nextViewport);
+  const stableOnInstanceReady = (instance: ReactFlowInstance<GraphCanvasNode, GraphCanvasEdge> | null) =>
+      canvasHandlersRef.current.onInstanceReady(instance);
 
   // 22-06: schema `layout` prop → store 单向同步（值不等才写回）。prop 是
   // schema 驱动源（host 表达式/数据源切换布局）；component:setLayout 句柄
@@ -472,7 +451,7 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
   // 每次渲染重建数组会触发 setNodes 更新风暴（Maximum update depth exceeded）。
   // 选中态不写入 xyflow node.selected 字段（会触发 elevateNodesOnSelect z-index 更新风暴），
   // 而是经 node data 下发（renderer 自持单选模型，design §4.2）。
-  const canvasNodes: GraphCanvasNode[] = useMemo(() => {
+  const canvasNodes: GraphCanvasNode[] = (() => {
     const region = props.regions.node;
     const renderContent = (node: GraphNode, index: number): React.ReactNode | undefined =>
       region ? asReactNode(region.render({ bindings: { node, nodeId: node.id, index } })) : undefined;
@@ -498,12 +477,12 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
         },
       };
     });
-  }, [rawNodes, projection, matchNodeIds, selectedNodeId, levelField, levelMap, props.regions]);
+  })();
 
   // GR-2 (plan 640): edges sharing a source handle (fan-out) or a target
   // handle (convergence) get a per-edge vertical bundle offset so adjacent
   // edges no longer overlap into a small loop at the shared handle.
-  const canvasEdges: GraphCanvasEdge[] = useMemo(() => {
+  const canvasEdges: GraphCanvasEdge[] = (() => {
     const sourceBuckets = new Map<string, number>();
     const targetBuckets = new Map<string, number>();
     return projection.layoutedEdges.map((edge) => {
@@ -532,7 +511,7 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
           : {}),
       };
     });
-  }, [projection.layoutedEdges]);
+  })();
 
   if (empty) {
     const emptyContent = props.regions.empty

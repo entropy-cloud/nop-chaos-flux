@@ -132,10 +132,7 @@ export function PageDesignerCanvas(props: PageCanvasBridgeProps) {
 
   const plugins = useMemo<RendererPlugin[]>(() => (mode === 'edit' ? [EDIT_ASSEMBLY_PLUGIN] : []), [mode]);
 
-  const canvasDocument = useMemo(
-    () => (mode === 'edit' ? doc : stripSessionIds(doc)),
-    [doc, mode],
-  );
+  const canvasDocument = (mode === 'edit' ? doc : stripSessionIds(doc));
 
   // 空容器投影（ux-r5 PD-1）：投影随文档变化经 effect 依赖刷新
   useAnchorProjection(rootRef, mode, doc, registry);

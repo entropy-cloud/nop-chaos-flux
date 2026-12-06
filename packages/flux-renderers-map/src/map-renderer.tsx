@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { RendererComponentProps, RendererEventHandler } from '@nop-chaos/flux-core';
 import { resolveRendererSlotContent } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
@@ -134,20 +134,12 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
   const height = typeof resolved.height === 'number' ? resolved.height : 400;
   const externalLoading = resolved.loading === true;
 
-  const regionData = useMemo(
-    () =>
-      Array.isArray(resolved.regionData)
+  const regionData = Array.isArray(resolved.regionData)
         ? (resolved.regionData as Array<{ name: string; value?: number }>)
-        : [],
-    [resolved.regionData],
-  );
-  const pinData = useMemo(
-    () =>
-      Array.isArray(resolved.pinData)
+        : [];
+  const pinData = Array.isArray(resolved.pinData)
         ? (resolved.pinData as Array<{ name?: string; lat: number; lng: number; value?: number }>)
-        : [],
-    [resolved.pinData],
-  );
+        : [];
 
   const [olApi, setOlApi] = useState<OlApi | null>(null);
   const [olError, setOlError] = useState<string | null>(null);
@@ -184,7 +176,7 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
     ? geojsonAction.geojson
     : BUILTIN_GEOJSON[geojsonName];
 
-  const center = useMemo(() => {
+  const center = (() => {
     if (Array.isArray(resolved.center) && resolved.center.length === 2) {
       const [lng, lat] = resolved.center;
       if (typeof lng === 'number' && typeof lat === 'number') {
@@ -192,7 +184,7 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
       }
     }
     return undefined;
-  }, [resolved.center]);
+  })();
   const centerKey = center ? center.join(',') : '';
   const zoom = typeof resolved.zoom === 'number' ? resolved.zoom : undefined;
   const hasExplicitView = Boolean(center || zoom !== undefined);
@@ -234,23 +226,17 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
     };
   }, [mapType, props.events.onClick, props.node.scope, center, zoom, geojsonName, theme]);
 
-  const regionBuild = useMemo(() => {
+  const regionBuild = (() => {
     if (mapType !== 'region' || !geojson) {
       return null;
     }
     return buildRegionFeatures(regionData, geojson);
-  }, [mapType, regionData, geojson]);
+  })();
 
-  const pinBuild = useMemo(
-    () => (mapType === 'pin' ? buildPinFeatures(pinData) : null),
-    [mapType, pinData],
-  );
+  const pinBuild = (mapType === 'pin' ? buildPinFeatures(pinData) : null);
 
   const dataRange = mapType === 'region' ? (regionBuild?.dataRange ?? null) : (pinBuild?.dataRange ?? null);
-  const colorScale: MapColorScale = useMemo(
-    () => buildColorScale(resolved.visualMap, dataRange),
-    [resolved.visualMap, dataRange],
-  );
+  const colorScale: MapColorScale = buildColorScale(resolved.visualMap, dataRange);
 
   // 畸形数据 dev warn（一次）
   useEffect(() => {

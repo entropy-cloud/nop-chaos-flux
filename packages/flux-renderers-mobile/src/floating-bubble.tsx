@@ -22,11 +22,11 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
   const disabled = slotProps.disabled === true;
   const magnetic = slotProps.magnetic !== false;
 
-  const bounds = React.useMemo(() => {
+  const bounds = (() => {
     const width = typeof window !== 'undefined' ? window.innerWidth : 390;
     const height = typeof window !== 'undefined' ? window.innerHeight : 844;
     return { maxX: Math.max(0, width - BUBBLE_SIZE), maxY: Math.max(0, height - BUBBLE_SIZE) };
-  }, []);
+  })();
 
   const [pos, setPos] = React.useState(() => ({
     x: slotProps.initialX ?? bounds.maxX,

@@ -1,4 +1,4 @@
-import { useEffect, useId as useReactId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId as useReactId, useRef, useState } from 'react';
 import type { RendererComponentProps, RendererRenderOutput, ScopeRef } from '@nop-chaos/flux-core';
 import { buildDispatchCtx } from './dispatch-ctx.js';
 import { Button, Badge, Spinner, cn } from '@nop-chaos/ui';
@@ -59,7 +59,7 @@ export function AiToolCallView(props: {
   const open = state?.open !== undefined ? state.open : internalOpen;
   // plan 529 Phase 4：渲染执行结果——字符串直显、对象/数组 JSON 折叠展示；
   // 无 result（尚未完成/引擎未写入）不渲染结果区。
-  const resultText = useMemo(() => {
+  const resultText = (() => {
     const result = state?.result;
     if (result == null || result === '') return null;
     if (typeof result === 'string') return result;
@@ -68,7 +68,7 @@ export function AiToolCallView(props: {
     } catch {
       return String(result);
     }
-  }, [state?.result]);
+  })();
 
   // Focus trap for the pending-approval footer (a11y §7 P3).
   const approvalFooterRef = useRef<HTMLDivElement | null>(null);

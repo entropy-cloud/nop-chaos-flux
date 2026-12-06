@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MonitorX } from 'lucide-react';
 import { Button, cn, Spinner } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
@@ -70,10 +70,7 @@ export function ThreeCanvasRenderer(props: RendererComponentProps<ThreeCanvasSch
   const hasSceneJson = sceneConfig?.json !== undefined && sceneConfig?.json !== null;
   const isEmpty = !hasSceneJson && (!Array.isArray(models) || models.length === 0);
 
-  const engineOptions = useMemo(
-    () => ({} as ConstructorParameters<typeof SceneManager>[1]),
-    [],
-  );
+  const engineOptions = ({} as ConstructorParameters<typeof SceneManager>[1]);
 
   const engine = useSceneManager({
     config: scene as ThreeSceneConfig | undefined,

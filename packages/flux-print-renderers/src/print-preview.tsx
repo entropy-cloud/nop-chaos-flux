@@ -27,10 +27,10 @@ export function PrintPreview({ controller, open, onOpenChange }: PrintPreviewPro
   // Pagination layout + full-document serialization are expensive; any dialog
   // state churn while the preview is open must not rerun them. Hooks stay
   // above the closed-dialog early return.
-  const { layout, html } = React.useMemo(() => {
+  const { layout, html } = (() => {
     const memoLayout = layoutPrintTemplate(template, template.testData ?? {});
     return { layout: memoLayout, html: renderPrintTemplateToHtml(template, template.testData ?? {}) };
-  }, [template]);
+  })();
 
   if (!open) return null;
   const diagnostics: PrintDiagnostic[] = layout.diagnostics;

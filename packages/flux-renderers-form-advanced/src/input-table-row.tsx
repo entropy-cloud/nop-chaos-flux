@@ -211,7 +211,7 @@ function InputTableRowView(props: InputTableRowProps) {
   }, [itemRegion, helpers, itemScope, itemInstancePath, columns, itemContent]);
 
   return (
-    <TableRow data-slot="input-table-row" data-row-index={index}>
+    <TableRow data-slot="input-table-row" className="nop-input-table__row" data-row-index={index}>
       <FormLayoutContext value={itemLayout}>
         <FormContext value={itemForm ?? undefined}>
           <ScopeContext value={itemScope}>

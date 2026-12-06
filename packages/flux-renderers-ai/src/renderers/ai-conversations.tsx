@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { RendererComponentProps, RendererRenderOutput } from '@nop-chaos/flux-core';
 import {
   AlertDialog,
@@ -45,11 +45,11 @@ export function AiConversationsRenderer(
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   // plan 529 Phase 4：会话检索（标题子串，大小写不敏感）+ 空结果态
   const [query, setQuery] = useState('');
-  const filteredConversations = useMemo(() => {
+  const filteredConversations = (() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return conversations;
     return conversations.filter((conv) => (conv.title ?? '').toLowerCase().includes(needle));
-  }, [conversations, query]);
+  })();
   const isFiltering = query.trim().length > 0;
 
   function commitRename() {

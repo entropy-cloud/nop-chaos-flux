@@ -61,10 +61,7 @@ export function MappingRenderer(props: RendererComponentProps<MappingSchema>) {
       : null;
 
   const resolvedSource = isPlainObject(source) ? source : undefined;
-  const effectiveMap = React.useMemo(
-    () => mergeMaps(staticMap, resolvedSource),
-    [staticMap, resolvedSource],
-  );
+  const effectiveMap = mergeMaps(staticMap, resolvedSource);
 
   const itemRegion = props.regions.item;
   const hasItemRegion = Boolean(itemRegion);

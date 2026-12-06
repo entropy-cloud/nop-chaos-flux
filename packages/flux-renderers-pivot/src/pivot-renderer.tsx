@@ -83,8 +83,8 @@ export function PivotTableRenderer(props: RendererComponentProps<PivotTableSchem
 
   const themeTokens = usePivotTheme();
 
-  const data = useMemo(() => resolvePivotData(resolved), [resolved]);
-  const baseOption = useMemo(() => buildPivotOption(resolved, data), [resolved, data]);
+  const data = resolvePivotData(resolved);
+  const baseOption = buildPivotOption(resolved, data);
   // schema `theme` 覆盖映射结果（design.md §5：映射层产出后按 key/section 覆盖；theme 变化走 option 签名路径）
   const option = useMemo<PivotTableConstructorOptions | null>(() => {
     if (!baseOption) {

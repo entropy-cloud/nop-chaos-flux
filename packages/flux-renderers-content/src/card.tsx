@@ -23,12 +23,9 @@ export function CardRenderer(props: RendererComponentProps<CardSchema>) {
     typeof slotProps.image === 'string' && slotProps.image.length > 0 ? slotProps.image : undefined;
 
   const onClick = props.events.onClick;
-  const handleClick = React.useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
       void onClick?.(event);
-    },
-    [onClick],
-  );
+    };
 
   const showHeader = hasTitle || hasHeader;
   const showFooter = hasFooter || hasActions;

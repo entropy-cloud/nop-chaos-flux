@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { Button, Input } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { DiffFileMeta } from '../../schemas.js';
@@ -42,7 +42,7 @@ export function DiffFileList({ files, activeIndex, onFileSelect }: DiffFileListP
     });
   }, [files, visitedSet]);
 
-  const filteredEntries = useMemo(() => {
+  const filteredEntries = (() => {
     let result = entries;
     if (searchText) {
       const lower = searchText.toLowerCase();
@@ -52,27 +52,24 @@ export function DiffFileList({ files, activeIndex, onFileSelect }: DiffFileListP
       result = result.filter((e) => e.status === statusTab);
     }
     return result;
-  }, [entries, searchText, statusTab]);
+  })();
 
-  const handleSelect = useCallback(
-    (index: number) => {
+  const handleSelect = (index: number) => {
       setVisitedSet((prev) => {
         const next = new Set(prev);
         next.add(index);
         return next;
       });
       onFileSelect(index);
-    },
-    [onFileSelect],
-  );
+    };
 
-  const statusCounts = useMemo(() => {
+  const statusCounts = (() => {
     const counts: Record<string, number> = { all: files.length, added: 0, modified: 0, deleted: 0 };
     for (const f of files) {
       if (counts[f.status] !== undefined) counts[f.status]++;
     }
     return counts;
-  }, [files]);
+  })();
 
   const tabs: { key: StatusTab; label: string }[] = [
     { key: 'all', label: t('flux.diff.all', { count: statusCounts.all }) },

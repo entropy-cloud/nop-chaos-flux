@@ -35,7 +35,7 @@
 
 - GV-1. 完成态约定归一 + 编排簿记清理（三形态归一裁决落字 + knip.json mall-mobile 行清除）: `done`（2026-12-05 closure audit accepted，plan `docs/plans/2026-12-05-gv1-completion-convention-plan.md`）
 - GV-2. duplicates 门禁语义改造 + 存量分族裁决收缩: `done`（2026-12-05 closure audit accepted，plan `docs/plans/2026-12-05-gv2-duplicates-semantics-shrink-plan.md`）
-- GV-3. scanner 四大族存量收缩轮: `todo`
+- GV-3. scanner 四大族存量收缩轮: `done`（2026-12-06 closure audit accepted，plan `docs/plans/2026-12-05-gv3-scanner-four-family-shrink-plan.md`；async 族零净下降为显式裁决缺口）
 - GV-4a. oversized 500+ 全量处置台账（294 WARN 逐文件三分裁决，零悬置）: `todo`
 - GV-4b. oversized 拆分执行波次（按 GV-4a 立项队列逐波执行，波次粒度=一个 plan）: `todo`
 - GV-5. 登记基线对称纪律 + 触发器台账机制化: `todo`
@@ -65,7 +65,7 @@
 | ------------------------------ | ------ | ----------------------------- | ------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------- |
 | GV-1 完成态归一+簿记清理       | `done` | 分析报告勘误节 + 本文件基线节 | 无                                               | plan-status 工具语义                 | docs/plans/2026-12-05-gv1-completion-convention-plan.md       |
 | GV-2 duplicates 语义+收缩      | `done` | 分析报告 P2-2 + 11-05 A2      | 无                                               | duplicates-baseline 门禁             | docs/plans/2026-12-05-gv2-duplicates-semantics-shrink-plan.md |
-| GV-3 scanner 四族收缩          | `todo` | 分析报告 P2-3                 | 无（可与 GV-2 并行，执行顺序仍按列表）           | scanner-baselines 棘轮               | —                                                             |
+| GV-3 scanner 四族收缩          | `done` | 分析报告 P2-3                 | 无（可与 GV-2 并行，执行顺序仍按列表）           | scanner-baselines 棘轮               | docs/plans/2026-12-05-gv3-scanner-four-family-shrink-plan.md  |
 | GV-4a oversized 处置台账       | `todo` | 分析报告 P2（294 WARN 数据）  | 建议在 GV-3 后（scanner 收缩可能改变行数归属面） | slots-split 先例                     | —                                                             |
 | GV-4b 拆分执行波次             | `todo` | GV-4a 裁决产出                | GV-4a（波次范围由其裁定；每波一个 plan）         | slots-split 先例（指纹判别+hook 化） | —                                                             |
 | GV-5 对称纪律+触发器台账机制化 | `todo` | 11-05 F-A + 分析报告 §六      | GV-1~GV-4b（沉淀其执行经验）                     | 既有 registry 协议                   | —                                                             |

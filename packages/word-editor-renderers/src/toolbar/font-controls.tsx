@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from "react";
 import {
   Bold,
   Italic,
@@ -64,10 +64,10 @@ export function FontControls({ bridge, selection }: FontControlsProps) {
   const highlightedItemRef = useRef<string | number | null>(null);
 
   const currentFont = selection.font || DEFAULT_FONT;
-  const fontItems = useMemo(() => withCurrentValueAsFreeValue(FONTS, currentFont), [currentFont]);
+  const fontItems = withCurrentValueAsFreeValue(FONTS, currentFont);
 
   const currentSize = selection.size;
-  const sizeItems = useMemo(() => withCurrentValueAsFreeValue(FONT_SIZES, currentSize), [currentSize]);
+  const sizeItems = withCurrentValueAsFreeValue(FONT_SIZES, currentSize);
 
   const commitFontInput = (raw: string) => {
     if (highlightedItemRef.current != null) {

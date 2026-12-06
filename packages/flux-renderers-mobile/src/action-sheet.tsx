@@ -15,7 +15,7 @@ import { useLockScroll } from './hooks/use-lock-scroll.js';
  */
 export function ActionSheetRenderer(props: RendererComponentProps<ActionSheetSchema>) {
   const slotProps = props.props;
-  const items = React.useMemo(() => slotProps.items ?? [], [slotProps.items]);
+  const items = slotProps.items ?? [];
   const display = slotProps.display === 'grid' ? 'grid' : 'list';
   const disabled = slotProps.disabled === true;
   const closeOnMask = slotProps.closeOnMask !== false;

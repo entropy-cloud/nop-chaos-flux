@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import type { RendererComponentProps, RendererRenderOutput } from '@nop-chaos/flux-core';
 import { useCurrentComponentRegistry, useStatusPathPublication } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
@@ -145,14 +145,14 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
   const [mountedSteps, setMountedSteps] = useState<ReadonlySet<number>>(
     () => new Set([interaction.currentStepIndex]),
   );
-  const markStepMounted = React.useCallback((index: number) => {
+  const markStepMounted = (index: number) => {
     setMountedSteps((prev) => {
       if (prev.has(index)) return prev;
       const next = new Set(prev);
       next.add(index);
       return next;
     });
-  }, []);
+  };
 
   const currentStepIndex = interaction.currentStepIndex;
   const currentStep = steps[currentStepIndex];
@@ -187,34 +187,33 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
       (currentStepKey !== undefined ? toStepKeyString(currentStepKey) : '')
     : '';
 
-  const canGoPrev = useMemo(() => {
+  const canGoPrev = (() => {
     for (let i = currentStepIndex - 1; i >= 0; i -= 1) {
       if (isStepVisible(steps[i]) && !isStepDisabled(steps[i])) return true;
     }
     return false;
-  }, [currentStepIndex, steps]);
+  })();
 
-  const canGoNext = useMemo(() => {
+  const canGoNext = (() => {
     for (let i = currentStepIndex + 1; i < steps.length; i += 1) {
       if (computeCanGoTo(steps, i, linear, allowStepJump, furthestReached)) return true;
     }
     return false;
-  }, [currentStepIndex, steps, linear, allowStepJump, furthestReached]);
+  })();
 
   // The FINAL step is the last VISIBLE step (C5.1 P1-3): a hidden trailing
   // step must not leave the wizard un-finishable (canGoNext=false yet the
   // current step is not treated as final, so onComplete never fires).
-  const lastVisibleStepIndex = useMemo(() => {
+  const lastVisibleStepIndex = (() => {
     for (let i = steps.length - 1; i >= 0; i -= 1) {
       if (isStepVisible(steps[i])) return i;
     }
     return -1;
-  }, [steps]);
+  })();
 
   const isLastStep = stepCount > 0 && currentStepIndex === lastVisibleStepIndex;
 
-  const summary: WizardStatusSummary = useMemo(
-    () => ({
+  const summary: WizardStatusSummary = ({
       kind: 'wizard',
       currentStepKey,
       currentStepIndex,
@@ -225,19 +224,7 @@ export function WizardRenderer(props: RendererComponentProps<WizardSchema>) {
       validating: lifecycle.validating,
       lastCommitStatus: lifecycle.lastCommitStatus,
       stepError: lifecycle.stepError,
-    }),
-    [
-      currentStepKey,
-      currentStepIndex,
-      stepCount,
-      canGoNext,
-      canGoPrev,
-      lifecycle.committing,
-      lifecycle.validating,
-      lifecycle.lastCommitStatus,
-      lifecycle.stepError,
-    ],
-  );
+    });
 
   useStatusPathPublication(props.node.scope.parent ?? props.node.scope, statusPath, summary);
 

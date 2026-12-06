@@ -26,7 +26,7 @@ export function KeyboardRenderer(props: RendererComponentProps<KeyboardSchema>) 
   const resolved = resolvedProps as Record<string, unknown>;
   const warnedRef = useRef(new Set<string>());
 
-  const parsed = useMemo(() => {
+  const parsed = (() => {
     const rawBindings = Array.isArray(resolved.bindings) ? resolved.bindings : [];
     const seenSignatures = new Set<string>();
     const bindings: ParsedBinding[] = [];
@@ -61,7 +61,7 @@ export function KeyboardRenderer(props: RendererComponentProps<KeyboardSchema>) 
       bindings.push({ id: index, keys, tokens, allowInInput, preventDefault, when, action });
     }
     return { bindings, warnings };
-  }, [resolved.bindings, props.id]);
+  })();
 
   useEffect(() => {
     if (!isDevRuntime()) {

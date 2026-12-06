@@ -1,11 +1,9 @@
-import { useMemo } from 'react';
 import type { HighlightStyle } from '@codemirror/language';
 import { defaultHighlightStyle } from '@codemirror/language';
 import { oneDarkHighlightStyle } from '@codemirror/theme-one-dark';
 import { highlightTree } from '@lezer/highlight';
 import { getLanguageParser } from '../extensions/base.js';
 import type { EditorLanguage } from '../types.js';
-
 export interface ColorizeViewProps {
   value: string;
   language: EditorLanguage;
@@ -13,22 +11,18 @@ export interface ColorizeViewProps {
   className?: string;
   style?: React.CSSProperties;
 }
-
 interface HighlightRange {
   from: number;
   to: number;
   classes: string;
 }
-
 function resolveHighlightStyle(editorTheme: 'light' | 'dark'): HighlightStyle {
   return editorTheme === 'dark' ? oneDarkHighlightStyle : defaultHighlightStyle;
 }
-
 interface ColorizeResult {
   ranges: HighlightRange[] | null;
   fallback: boolean;
 }
-
 function buildColorize(
   code: string,
   language: EditorLanguage,
@@ -50,7 +44,6 @@ function buildColorize(
     return { ranges: null, fallback: true };
   }
 }
-
 function renderHighlighted(code: string, ranges: HighlightRange[] | null): React.ReactNode[] {
   const parts: React.ReactNode[] = [];
   if (!ranges || ranges.length === 0) {
@@ -77,20 +70,12 @@ function renderHighlighted(code: string, ranges: HighlightRange[] | null): React
   }
   return parts;
 }
-
 export function ColorizeView({ value, language, editorTheme, className, style }: ColorizeViewProps) {
   const code = value ?? '';
   const highlightStyle = resolveHighlightStyle(editorTheme);
-
-  const result = useMemo(
-    () => buildColorize(code, language, highlightStyle),
-    [code, language, highlightStyle],
-  );
-
-  const cssRules = useMemo(() => highlightStyle.module?.getRules() ?? '', [highlightStyle]);
-
+  const result = buildColorize(code, language, highlightStyle);
+  const cssRules = highlightStyle.module?.getRules() ?? '';
   const content = renderHighlighted(code, result.ranges);
-
   return (
     <pre
       data-colorize=""

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
 import { getIn, toRecord } from '@nop-chaos/flux-core';
 import type {
@@ -204,8 +204,7 @@ export function ResizableRenderer(props: ResizableRendererProps) {
   const collapsibleRefs = useRef<Record<number, React.RefObject<PanelImperativeHandle | null>>>({});
   const collapsiblePanelRef = useRef<PanelImperativeHandle | null>(null);
 
-  const registerCollapsibleRef = useCallback(
-    (index: number, ref: React.RefObject<PanelImperativeHandle | null> | null) => {
+  const registerCollapsibleRef = (index: number, ref: React.RefObject<PanelImperativeHandle | null> | null) => {
       if (ref) {
         collapsibleRefs.current[index] = ref;
       } else {
@@ -214,9 +213,7 @@ export function ResizableRenderer(props: ResizableRendererProps) {
       // The root handle drives the last-registered collapsible panel.
       const entries = Object.values(collapsibleRefs.current);
       collapsiblePanelRef.current = entries[entries.length - 1]?.current ?? null;
-    },
-    [],
-  );
+    };
 
   // Root component handle: component:collapse/expand/toggle on the resizable
   // node `id` drives the collapsible panel's imperative API. Built inside the
