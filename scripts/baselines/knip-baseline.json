@@ -107,6 +107,7 @@
     "tests/e2e/flux/complex-pages-replica-interaction-state.flux-spec.ts",
     "tests/e2e/flux/complex-pages-ux-r12.flux-spec.ts",
     "tests/e2e/flux/component-handles.flux-spec.ts",
+    "tests/e2e/flux/component-lab-crud-interactions.flux-spec.ts",
     "tests/e2e/flux/composite-editor-handles.flux-spec.ts",
     "tests/e2e/flux/condition-builder-formula.flux-spec.ts",
     "tests/e2e/flux/control-adjacency-baseline.flux-spec.ts",

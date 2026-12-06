@@ -78,11 +78,15 @@ const cardsModeCrud = {
           type: 'button',
           variant: 'outline',
           size: 'sm',
+          testid: 'cards-mode-toggle',
           label: '${ARRAYINCLUDES($selCards, $slot.item.id) ? "✓ Selected" : "Select"}',
           onClick: {
-            action: 'component:toggleSelection',
-            componentId: 'cards-mode-crud',
-            args: { key: '${$slot.item.id}' },
+            action: 'setValue',
+            args: {
+              path: '$selCards',
+              value:
+                '${ARRAYINCLUDES($selCards || [], $slot.item.id) ? ARRAYFILTER($selCards, x => x !== $slot.item.id) : CONCAT($selCards || [], [$slot.item.id])}',
+            },
           },
         },
         { type: 'text', text: '${$slot.item.name} · ${$slot.item.status} · ${$slot.item.owner}' },
@@ -111,11 +115,15 @@ const listModeCrud = {
           type: 'button',
           variant: 'ghost',
           size: 'sm',
+          testid: 'list-mode-toggle',
           label: '${ARRAYINCLUDES($selList, $slot.item.id) ? "✓ Selected" : "Select"}',
           onClick: {
-            action: 'component:toggleSelection',
-            componentId: 'list-mode-crud',
-            args: { key: '${$slot.item.id}' },
+            action: 'setValue',
+            args: {
+              path: '$selList',
+              value:
+                '${ARRAYINCLUDES($selList || [], $slot.item.id) ? ARRAYFILTER($selList, x => x !== $slot.item.id) : CONCAT($selList || [], [$slot.item.id])}',
+            },
           },
         },
         { type: 'text', text: '${$slot.item.name} · ${$slot.item.status} · ${$slot.item.owner}' },
@@ -140,7 +148,16 @@ const basicCrud = {
         { label: 'Name', name: 'name', fixed: 'left', width: 160 },
         { label: 'Status', name: 'status' },
       ],
-      toolbar: [{ type: 'button', label: 'Create' }],
+      toolbar: [
+        {
+          type: 'button',
+          label: 'Create',
+          onClick: {
+            action: 'showToast',
+            args: { level: 'info', message: 'Create clicked (demo)' },
+          },
+        },
+      ],
     },
   ],
 };
@@ -188,7 +205,16 @@ const queryCrud = {
           label: 'Actions',
           fixed: 'right',
           width: 180,
-          buttons: [{ type: 'button', label: 'Inspect' }],
+          buttons: [
+            {
+              type: 'button',
+              label: 'Inspect',
+              onClick: {
+                action: 'showToast',
+                args: { level: 'info', message: 'Inspect clicked (demo)' },
+              },
+            },
+          ],
         },
       ],
     },
