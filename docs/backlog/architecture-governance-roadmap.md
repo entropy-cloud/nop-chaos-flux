@@ -5,7 +5,7 @@
 > 授权 provenance：2026-12-05 维护者显式指令「需要登记新工作的拟制新的roadmap登记，确保你认为必须修改的都在roadmap中登记」——本文件全部工作项（GV-1~GV-5）经该指令授权登记（guide §Roadmap Role「工作项增删先报人工确认」的确认即此指令）；本轨不设 mission.json（mission driver 已于 2026-11-22 退役，编排状态以本文件为唯一权威载体，见 Rule 7）
 > 先例：`docs/backlog/renderer-metamodel-roadmap.md`（线性收口 + 共识审查链 + 收口宣告形态）、`docs/plans/2026-12-05-slots-declaration-table-split-plan.md`（声明表拆分先例——GV-4 的裁决模板）、`docs/analysis/2026-11-05-full-repo-deep-audit.md` F-A（基线失真模式先例——GV-5 的根因依据）
 > 按 `docs/skills/roadmap-and-mission-authoring-with-consensus-review.md` 流程产出（skill 步骤 0 诊断 + 步骤 1a 线性选型）。
-> 共识审查记录：R1 `revised`（独立 fresh 子代理，2026-12-05；0 Blocker / 5 Major / 10 Minor——MA-1 "77"不可复现→定义化勘正为 `*renderers*` 包 70/全仓 120；MA-2 duplicates 门禁实为双语义、计数棘轮活跃→GV-2 前提重构；MA-3 GV-4 超一个 plan 宽度→预拆 GV-4a 处置台账 + GV-4b 执行波次；MA-4 P2-5 包内 type-only 环漏登记→显式排除清单补录；M1~M10 全数吸收。修订后 R2 `approved`（同一独立 fresh 审查员 delta 复核，2026-12-05；14 项修订逐一对照 R1 实测数字核验 faithful——MA-1 三口径数字与其测量完全一致、MA-2 live 578/2.38% 逐位吻合；残留 2 Minor〔选型裁定"五链"措辞、依赖图缺 GV4b→GV5 边〕已随手修正。**共识达成，本文件可执行：GV-1 为首个 todo 工作项**；后续结构性修订〔如 GV-4a 收口时增列 GV-4b 波次工作项〕按 Rule 触发新一轮审查）。
+> 共识审查记录：R1 `revised`（独立 fresh 子代理，2026-12-05；0 Blocker / 5 Major / 10 Minor——MA-1 "77"不可复现→定义化勘正为 `*renderers*` 包 70/全仓 120；MA-2 duplicates 门禁实为双语义、计数棘轮活跃→GV-2 前提重构；MA-3 GV-4 超一个 plan 宽度→预拆 GV-4a 处置台账 + GV-4b 执行波次；MA-4 P2-5 包内 type-only 环漏登记→显式排除清单补录；M1~M10 全数吸收。修订后 R2 `approved`（同一独立 fresh 审查员 delta 复核，2026-12-05；14 项修订逐一对照 R1 实测数字核验 faithful——MA-1 三口径数字与其测量完全一致、MA-2 live 578/2.38% 逐位吻合；残留 2 Minor〔选型裁定"五链"措辞、依赖图缺 GV4b→GV5 边〕已随手修正。**共识达成，本文件可执行：GV-1 为首个 todo 工作项**；后续结构性修订〔如 GV-4a 收口时增列 GV-4b 波次工作项〕按 Rule 触发新一轮审查）。R3 `approved`（独立 fresh 审查员，2026-12-06；GV-4a 收口触发的结构性修订审查——GV-4b 单项展开为 10 个波次工作项 GV-4b-D1/D2/R1~R5/G1/G2/I1，逐项核对 Wave Queue 忠实性/波次规模 6+5+8+8+4+6+7+5+4+6=59/覆盖完备/GV-4b→GV-5 依赖保持，0 Blocker / 0 Major / 1 Minor〔聚合 Phases 表行状态改为派生标注〕）。
 
 ## 授权边界（本轨）
 
@@ -37,7 +37,16 @@
 - GV-2. duplicates 门禁语义改造 + 存量分族裁决收缩: `done`（2026-12-05 closure audit accepted，plan `docs/plans/2026-12-05-gv2-duplicates-semantics-shrink-plan.md`）
 - GV-3. scanner 四大族存量收缩轮: `done`（2026-12-06 closure audit accepted，plan `docs/plans/2026-12-05-gv3-scanner-four-family-shrink-plan.md`；async 族零净下降为显式裁决缺口）
 - GV-4a. oversized 500+ 全量处置台账（294 WARN 逐文件三分裁决，零悬置）: `done`（2026-12-06 closure audit accepted，plan `docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md`；live 297 WARN/10 ERROR，307 行全裁决 59 split/25 exempt/223 rejected，10 波次队列在案）
-- GV-4b. oversized 拆分执行波次（按 GV-4a 立项队列逐波执行，波次粒度=一个 plan）: `todo`
+- GV-4b-D1. 拆分波次 D1（声明表族 6 文件，slots-split 模板，队列事实源 = GV-4a plan Wave Queue）: `done`（2026-12-07 closure audit accepted，plan `docs/plans/2026-12-06-gv4b-d1-declarations-split-plan.md`；指纹逐位一致 + 五包单测 + 门禁全绿）
+- GV-4b-D2. 拆分波次 D2（声明表族 5 文件，slots-split 模板）: `todo`
+- GV-4b-R1. 拆分波次 R1（renderers/data 表格面 8 文件，hook 化先例）: `todo`
+- GV-4b-R2. 拆分波次 R2（renderers/form-advanced 8 文件）: `todo`
+- GV-4b-R3. 拆分波次 R3（renderers/form 4 文件）: `todo`
+- GV-4b-R4. 拆分波次 R4（renderers/scheduling+layout+ai 6 文件）: `todo`
+- GV-4b-R5. 拆分波次 R5（renderers/basic+content+graph+industrial 7 文件）: `todo`
+- GV-4b-G1. 拆分波次 G1（designer 画布/面板 5 文件）: `todo`
+- GV-4b-G2. 拆分波次 G2（designer 报表/表格面 4 文件）: `todo`
+- GV-4b-I1. 拆分波次 I1（infra 大型面板 6 文件）: `todo`
 - GV-5. 登记基线对称纪律 + 触发器台账机制化: `todo`
 
 ## 框架/平台复用
@@ -61,14 +70,14 @@
 
 ## Phases 表
 
-| 工作项                         | 状态   | Owner 事实源                  | 依赖                                             | 复用                                 | Plan                                                             |
-| ------------------------------ | ------ | ----------------------------- | ------------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------- |
-| GV-1 完成态归一+簿记清理       | `done` | 分析报告勘误节 + 本文件基线节 | 无                                               | plan-status 工具语义                 | docs/plans/2026-12-05-gv1-completion-convention-plan.md          |
-| GV-2 duplicates 语义+收缩      | `done` | 分析报告 P2-2 + 11-05 A2      | 无                                               | duplicates-baseline 门禁             | docs/plans/2026-12-05-gv2-duplicates-semantics-shrink-plan.md    |
-| GV-3 scanner 四族收缩          | `done` | 分析报告 P2-3                 | 无（可与 GV-2 并行，执行顺序仍按列表）           | scanner-baselines 棘轮               | docs/plans/2026-12-05-gv3-scanner-four-family-shrink-plan.md     |
-| GV-4a oversized 处置台账       | `done` | 分析报告 P2（294 WARN 数据）  | 建议在 GV-3 后（scanner 收缩可能改变行数归属面） | slots-split 先例                     | docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md |
-| GV-4b 拆分执行波次             | `todo` | GV-4a 裁决产出                | GV-4a（波次范围由其裁定；每波一个 plan）         | slots-split 先例（指纹判别+hook 化） | —                                                                |
-| GV-5 对称纪律+触发器台账机制化 | `todo` | 11-05 F-A + 分析报告 §六      | GV-1~GV-4b（沉淀其执行经验）                     | 既有 registry 协议                   | —                                                                |
+| 工作项                         | 状态                                                                         | Owner 事实源                  | 依赖                                             | 复用                                 | Plan                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------- |
+| GV-1 完成态归一+簿记清理       | `done`                                                                       | 分析报告勘误节 + 本文件基线节 | 无                                               | plan-status 工具语义                 | docs/plans/2026-12-05-gv1-completion-convention-plan.md          |
+| GV-2 duplicates 语义+收缩      | `done`                                                                       | 分析报告 P2-2 + 11-05 A2      | 无                                               | duplicates-baseline 门禁             | docs/plans/2026-12-05-gv2-duplicates-semantics-shrink-plan.md    |
+| GV-3 scanner 四族收缩          | `done`                                                                       | 分析报告 P2-3                 | 无（可与 GV-2 并行，执行顺序仍按列表）           | scanner-baselines 棘轮               | docs/plans/2026-12-05-gv3-scanner-four-family-shrink-plan.md     |
+| GV-4a oversized 处置台账       | `done`                                                                       | 分析报告 P2（294 WARN 数据）  | 建议在 GV-3 后（scanner 收缩可能改变行数归属面） | slots-split 先例                     | docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md |
+| GV-4b 拆分执行波次             | `todo（聚合行——状态见 GV-4b-D1..I1 波次项，随波次收口机械汇总，不独立更新）` | GV-4a 裁决产出                | GV-4a（波次范围由其裁定；每波一个 plan）         | slots-split 先例（指纹判别+hook 化） | —                                                                |
+| GV-5 对称纪律+触发器台账机制化 | `todo`                                                                       | 11-05 F-A + 分析报告 §六      | GV-1~GV-4b（沉淀其执行经验）                     | 既有 registry 协议                   | —                                                                |
 
 ## Phase Details（交付范围，无实现步骤）
 

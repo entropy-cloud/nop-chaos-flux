@@ -308,7 +308,7 @@ describe('ButtonGroupRenderer (W3b — grouped action container)', () => {
     // the renderer reads value/defaultValue only in the useState initializer (seed).
     const renderer = readFileSync('src/button-group-renderer.tsx', 'utf8');
     const schemas = readFileSync('src/schemas.ts', 'utf8');
-    const definitions = readFileSync('src/layout-renderer-definitions.ts', 'utf8');
+    const definitions = readFileSync('src/definitions/button-group.ts', 'utf8');
 
     const buttonGroupSchemaBlock = schemas.slice(
       schemas.indexOf('export interface ButtonGroupSchema'),
