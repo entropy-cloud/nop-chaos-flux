@@ -127,3 +127,7 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [25 结构抽取/重构批次必须在收口前重跑按文件归属与导出面判定的静态门禁](25-extraction-batches-must-rerun-file-attribution-and-export-surface-gates.md)——抽取会让 knip 死导出 / ui-consistency 豁免归属静默回红；「我抽了个组件到新文件」⇒ 立即跑 knip + ui-consistency + duplicates，豁免迁移同步改登记条目并声明「实例迁移总量不变」（2026-12-03）
 
 - [26 裸 CDP 坐标点击驱动必须在取框前 scrollIntoView 并做命中校验](26-raw-cdp-coordinate-drivers-must-scroll-into-view-and-verify-hit-target.md)——headless 默认 800×600 下布局增高类 CSS 把低处控件推出视口，坐标点击/键入静默落空；诊断三元组探针 = activeElement + input.value + elementFromPoint(中心)，`hitTag: null` 即视口外（2026-12-03）
+
+- [27 模板 slot 内 setValue 写页面级 scope 结构性不同源——选择/计数类状态必须单 owner](27-template-slot-setvalue-page-scope-divergence.md)——setValue 写 item 子 scope own store 无向上写；一致态集合/计数只允许一个 owner 写入口（component:\* 语义目标或 selectionStatePath），strict 误报修编译通道不退回 setValue（2026-12-07）
+
+- [28 清单/锚点类静态门禁双漂移：grep 命中≠指令本体、路径+regex 锚随拆分批量过期](28-static-gate-list-and-anchor-drift.md)——存在性清单以指令本体为准逐条回读；静态门禁优先锚稳定符号，声明表/组件拆分 plan 必须列路径锚门禁为受影响面并随波次重锚（2026-12-07）

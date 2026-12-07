@@ -1,4 +1,5 @@
 import type { RendererDefinition } from '@nop-chaos/flux-core';
+import { crudComponentCapabilityContracts } from './contracts.js';
 import { CrudRenderer } from '../crud-renderer.js';
 import { transformCrudAuthoringSchema, validateCrudSchema } from '../data-schema-validation.js';
 import { bindComponent } from '@nop-chaos/flux-react';
@@ -18,56 +19,7 @@ export const crudRendererDefinition: RendererDefinition = {
   rendererTraits: ['semantic-owner', 'composite'],
   authoringTransform: transformCrudAuthoringSchema,
   schemaValidator: validateCrudSchema,
-  componentCapabilityContracts: [
-    {
-      id: 'refresh',
-      displayName: 'Refresh',
-      description: 'Refresh the CRUD table source.',
-    },
-    {
-      id: 'querySubmit',
-      displayName: 'Query Submit',
-      description:
-        'Apply the embedded query form values and reload (the query-form default Search button target).',
-      args: {
-        kind: 'object',
-        fields: {
-          values: { kind: 'object', fields: {} },
-        },
-        optional: ['values'],
-      },
-    },
-    {
-      id: 'queryReset',
-      displayName: 'Query Reset',
-      description:
-        'Reset the embedded query form values and reload (the query-form default Reset button target).',
-    },
-    {
-      id: 'getSelection',
-      displayName: 'Get Selection',
-      description: 'Return selected row keys.',
-      result: { kind: 'array', item: { kind: 'string' } },
-    },
-    {
-      id: 'clearSelection',
-      displayName: 'Clear Selection',
-      description: 'Clear the current selection.',
-    },
-    {
-      id: 'toggleSelection',
-      displayName: 'Toggle Selection',
-      description:
-        'Toggle a single row key in the CRUD-owned selectionStatePath (used by non-table carrier templates to express selection).',
-      args: { kind: 'object', fields: { key: { kind: 'string' } } },
-    },
-    {
-      id: 'loadMore',
-      displayName: 'Load More',
-      description:
-        'Load the next page of data when the CRUD pagination mode is "infinite". Triggers the loadAction or source refresh.',
-    },
-  ],
+  componentCapabilityContracts: crudComponentCapabilityContracts,
   injectedLocals: {
     $crud: {
       kind: 'injected-local',

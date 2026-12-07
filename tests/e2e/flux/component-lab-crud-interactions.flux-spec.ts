@@ -28,11 +28,16 @@ export default async function componentLabCrudInteractions(
   await ft.expectWeb(ft.getByText('Inspect clicked (demo)')).toBeVisible({ timeoutMs: 5_000 });
   await expectNoPageErrors(ft, 'lab-crud:inspect');
 
-  // Cards-mode selection toggle writes through selectionStatePath ($selCards)
-  // and the card label reflects the new selection.
-  const cardsToggle = ft.getByTestId('cards-mode-toggle').first();
-  await cardsToggle.click();
-  await ft.expectWeb(ft.getByText('✓ Selected').first()).toBeVisible({ timeoutMs: 5_000 });
+  // Cards-mode selection toggles route through the crud owner capability
+  // (component:toggleSelection) so the button label and the page-level
+  // selection counter share one source of truth (P1-MA3.1b-R07 counter parity).
+  const cardsToggle = ft.getByTestId('cards-mode-toggle');
+  await cardsToggle.nth(0).click();
+  await cardsToggle.nth(1).click();
+  await ft.expectWeb(ft.getByText('✓ Selected').nth(1)).toBeVisible({ timeoutMs: 5_000 });
+  await ft
+    .expectWeb(ft.getByText('Selected: 2 / Total: 25'))
+    .toBeVisible({ timeoutMs: 5_000 });
   await expectNoPageErrors(ft, 'lab-crud:cards-toggle');
 
   return { cases: 4 };

@@ -5,6 +5,7 @@ import { Button, cn, useGlobalZIndex } from '@nop-chaos/ui';
 import { X } from 'lucide-react';
 import type { ImageViewerSchema } from './schemas.js';
 import { useLockScroll } from './hooks/use-lock-scroll.js';
+import { useOverlaySemantics } from './hooks/use-overlay-semantics.js';
 import {
   MIN_SCALE,
   panClamp,
@@ -82,6 +83,10 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
         scope: props.node.scope,
       });
     };
+
+  // P1-MA2.2-001 sibling sweep: escape:false — the window listener below owns
+  // Esc (plus arrow paging); the hook supplies focus-in / Tab trap / restore.
+  const { overlayProps } = useOverlaySemantics({ open, onClose: close, escape: false });
 
   const goToPage = (index: number) => {
       const clamped = Math.max(0, Math.min(images.length - 1, index));
@@ -245,6 +250,7 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
 
   return (
     <div
+      {...overlayProps}
       role="dialog"
       aria-modal="true"
       aria-label={t('flux.common.preview')}
@@ -265,15 +271,10 @@ export function ImageViewerRenderer(props: RendererComponentProps<ImageViewerSch
       onTouchEnd={disabled ? undefined : onTouchEnd}
       onTouchCancel={disabled ? undefined : onTouchEnd}
     >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer-only dismiss surface (P1-MA2.2-001): keyboard users close via the window-level Esc listener; the dialog root carries the useOverlaySemantics focus trap */}
       <div
         data-slot="image-viewer-mask"
-        role="button"
-        aria-label={t('flux.common.close')}
-        tabIndex={-1}
         onClick={close}
-        onKeyDown={(event: React.KeyboardEvent) => {
-          if (event.key === 'Escape' || event.key === 'Enter') close();
-        }}
         style={{ position: 'absolute', inset: 0 }}
       />
       <div

@@ -213,6 +213,7 @@ export function compileNodePropEntries(input: {
               sourcePositions: regionOptions?.sourcePositions ?? options.sourcePositions,
               namedActionOrigins: regionOptions?.namedActionOrigins ?? namedActionOrigins,
               preparedImports: options.preparedImports,
+              componentTargets: regionOptions?.componentTargets ?? options.componentTargets,
               diagnostics: diagnostics.enabled
                 ? {
                     enabled: true,
@@ -277,6 +278,7 @@ export function compileNodePropEntries(input: {
                 namedActionOrigins: compileOptions?.namedActionOrigins ?? namedActionOrigins,
                 preparedImports: compileOptions?.preparedImports ?? options.preparedImports,
                 symbolTable: compileOptions?.symbolTable ?? symbolTable,
+                componentTargets: compileOptions?.componentTargets ?? options.componentTargets,
               },
               depth + 1,
             ),
@@ -356,6 +358,7 @@ export function compileNodePropEntries(input: {
                   sourcePositions: o?.sourcePositions ?? options.sourcePositions,
                   namedActionOrigins: o?.namedActionOrigins ?? namedActionOrigins,
                   preparedImports: o?.preparedImports ?? options.preparedImports,
+                  componentTargets: o?.componentTargets ?? options.componentTargets,
                   diagnostics: diagnostics.enabled
                     ? {
                         enabled: true,

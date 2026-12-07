@@ -15,6 +15,20 @@ export type WrapProvidersFn = (
   children: unknown,
 ) => unknown;
 
+/**
+ * Compile-time contract snapshot for a component-target resolution candidate
+ * (`componentId` → renderer capability contracts). The compiler collects these
+ * from `id`-carrying schema nodes so `component:<method>` selectors can be
+ * statically validated. Derived sub-compiles (e.g. a crud carrier rebuilt from
+ * region templates) can pass the owner's entry through
+ * `CompileSchemaOptions.componentTargets` to keep that validation working
+ * without ancestor compile context (P1-MA3.1b-R07).
+ */
+export interface ComponentTargetContract {
+  rendererType: string;
+  componentCapabilityContracts: readonly import('./renderer-definition-types.js').CapabilityContract[];
+}
+
 export interface CompileSchemaOptions {
   basePath?: SchemaPath;
   parentPath?: SchemaPath;
@@ -35,6 +49,7 @@ export interface CompileSchemaOptions {
   ) => string | undefined;
   sourcePositions?: ReadonlyMap<string, import('./provenance.js').AuthorSourceSpan>;
   namedActionOrigins?: ReadonlyMap<string, import('./provenance.js').ActionSourceLocation>;
+  componentTargets?: ReadonlyMap<string, ComponentTargetContract>;
   diagnostics?: SchemaCompileDiagnosticsOptions;
   validation?: SchemaCompileValidationOptions;
   /**
@@ -59,6 +74,7 @@ export interface CompileNodeOptions {
   namedActionOrigins?: ReadonlyMap<string, import('./provenance.js').ActionSourceLocation>;
   symbolTable?: CompileSymbolTable;
   preparedImports?: ReadonlyMap<string, import('./compilation.js').PreparedImportSpec>;
+  componentTargets?: ReadonlyMap<string, ComponentTargetContract>;
   renderer: RendererDefinition;
   fieldRules?: readonly SlotRule[];
   diagnostics?: { enabled?: boolean };

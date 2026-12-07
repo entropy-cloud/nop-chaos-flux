@@ -81,12 +81,9 @@ const cardsModeCrud = {
           testid: 'cards-mode-toggle',
           label: '${ARRAYINCLUDES($selCards, $slot.item.id) ? "✓ Selected" : "Select"}',
           onClick: {
-            action: 'setValue',
-            args: {
-              path: '$selCards',
-              value:
-                '${ARRAYINCLUDES($selCards || [], $slot.item.id) ? ARRAYFILTER($selCards, x => x !== $slot.item.id) : CONCAT($selCards || [], [$slot.item.id])}',
-            },
+            action: 'component:toggleSelection',
+            componentId: 'cards-mode-crud',
+            args: { key: '${$slot.item.id}' },
           },
         },
         { type: 'text', text: '${$slot.item.name} · ${$slot.item.status} · ${$slot.item.owner}' },
@@ -118,12 +115,9 @@ const listModeCrud = {
           testid: 'list-mode-toggle',
           label: '${ARRAYINCLUDES($selList, $slot.item.id) ? "✓ Selected" : "Select"}',
           onClick: {
-            action: 'setValue',
-            args: {
-              path: '$selList',
-              value:
-                '${ARRAYINCLUDES($selList || [], $slot.item.id) ? ARRAYFILTER($selList, x => x !== $slot.item.id) : CONCAT($selList || [], [$slot.item.id])}',
-            },
+            action: 'component:toggleSelection',
+            componentId: 'list-mode-crud',
+            args: { key: '${$slot.item.id}' },
           },
         },
         { type: 'text', text: '${$slot.item.name} · ${$slot.item.status} · ${$slot.item.owner}' },

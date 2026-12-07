@@ -26,12 +26,82 @@ export const p0RendererBindings: RendererBinding[] = [
       category: 'ai',
       sourcePackage: '@nop-chaos/flux-renderers-ai',
       defaultSchema: { type: 'ai-chat' },
-      // P1-MA9.2-001: capability declarations NOT added for ai-chat — the handle
-      // uses invoke-based model (createAiComponentHandle), not flat method
-      // registration. Adding standard componentCapabilityContracts caused a
-      // component-handle.test.tsx regression (invoke model incompatible with
-      // flat contract validation). Declarations for ai-chat need a dedicated
-      // invoke-model contract pattern (R3.x/MV follow-up).
+      // P1-MA9.2-001 (arm9 R1): capability declarations aligned with
+      // AI_COMPONENT_METHODS (ai-component-handle.ts). The handle keeps its
+      // invoke-based dispatch; the contracts are a validation overlay only
+      // (runtime action-adapter.ts payload/result check + compile-time
+      // action-selector-validation.ts args check). Guarded by the drift pin
+      // in definitions/__tests__/ai-chat-capability-drift.test.ts.
+      componentCapabilityContracts: [
+        {
+          id: 'sendMessage',
+          displayName: 'Send Message',
+          description: 'Send a text ({ text }) or multimodal ({ parts }) user message.',
+          args: {
+            kind: 'object',
+            fields: {
+              text: { kind: 'string' },
+              parts: { kind: 'array', item: { kind: 'unknown' } },
+            },
+            optional: ['text', 'parts'],
+          },
+        },
+        {
+          id: 'abort',
+          displayName: 'Abort',
+          description: 'Abort the in-flight AI request.',
+        },
+        {
+          id: 'clear',
+          displayName: 'Clear',
+          description: 'Clear all messages in the conversation.',
+        },
+        {
+          id: 'getMessages',
+          displayName: 'Get Messages',
+          description: 'Return a read-only snapshot of the current messages.',
+          result: { kind: 'array', item: { kind: 'unknown' } },
+        },
+        {
+          id: 'setMessages',
+          displayName: 'Set Messages',
+          description: 'Replace the message list with { messages: ChatMessage[] }.',
+          args: {
+            kind: 'object',
+            fields: {
+              messages: { kind: 'array', item: { kind: 'unknown' } },
+            },
+          },
+        },
+        {
+          id: 'regenerate',
+          displayName: 'Regenerate',
+          description: 'Regenerate the last assistant reply, optionally at { branchId }.',
+          args: {
+            kind: 'object',
+            fields: {
+              branchId: { kind: 'string' },
+            },
+            optional: ['branchId'],
+          },
+        },
+        {
+          id: 'setSenderDraft',
+          displayName: 'Set Sender Draft',
+          description: 'Write the sender draft with { text, mode?: "append" | "replace" }.',
+          args: {
+            kind: 'object',
+            fields: {
+              text: { kind: 'string' },
+              mode: {
+                kind: 'union',
+                anyOf: ['append', 'replace'].map((v) => ({ kind: 'literal', value: v })),
+              },
+            },
+            optional: ['mode'],
+          },
+        },
+      ],
       slots: {
         connector: {
           key: 'connector',

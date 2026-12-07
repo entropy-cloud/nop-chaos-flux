@@ -24,6 +24,16 @@ export const dashboardEditorRendererDefinition: RendererDefinition = {
       id: 'setMode',
       displayName: 'Set Mode',
       description: 'Switch between edit and preview mode.',
+      // arm9 R1: implemented in use-dashboard-editor-handles.ts (was declared-only).
+      args: {
+        kind: 'object',
+        fields: {
+          mode: {
+            kind: 'union',
+            anyOf: ['edit', 'preview'].map((v) => ({ kind: 'literal', value: v })),
+          },
+        },
+      },
     },
   ],
   slots: {

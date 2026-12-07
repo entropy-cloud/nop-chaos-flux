@@ -2,6 +2,7 @@ import type { BaseSchema, TemplateNode } from '@nop-chaos/flux-core';
 import type { CrudSchema, CrudSelectionConfig, CrudSelectionInput } from './crud-schema.js';
 import type { TableSchema } from './schemas.js';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from './crud-renderer-state.js';
+import { crudComponentCapabilityContracts } from './crud-definition/contracts.js';
 
 /**
  * Normalize the `selection` shorthand forms into a config object.
@@ -135,6 +136,32 @@ export function buildCrudTableSchema(input: {
   }
 
   return base as TableSchema;
+}
+
+/**
+ * Compile-time component-target context for the derived carrier compile
+ * (P1-MA3.1b-R07). The carrier is assembled from root-validated region
+ * templates (extractRegionSchema), so its re-compile cannot see ancestor
+ * component ids and would emit false `unvalidated-component-target` errors
+ * for carrier template actions like `component:toggleSelection`. Re-declaring
+ * the crud node's own capability contracts keeps those actions validating
+ * against the same owner contracts the page-level pass used.
+ */
+export function buildCrudCarrierComponentTargets(
+  componentId: string | undefined,
+): ReadonlyMap<string, import('@nop-chaos/flux-core').ComponentTargetContract> {
+  if (!componentId) {
+    return new Map();
+  }
+  return new Map([
+    [
+      componentId,
+      {
+        rendererType: 'crud',
+        componentCapabilityContracts: crudComponentCapabilityContracts,
+      },
+    ],
+  ]);
 }
 
 function extractRegionSchema(

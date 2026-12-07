@@ -28,7 +28,11 @@ import { useCrudDataProjection, useCrudLoadRevision } from './crud-renderer-proj
 import { useCrudLoadAction, type CrudLoadState } from './crud-renderer-load.js';
 import { CrudToolbarBlocks } from './crud-renderer-toolbar.js';
 import { resolveCrudToolbarBlockState } from './crud-renderer-toolbar-blocks.js';
-import { buildCrudCarrierSchema, buildCrudTableSchema } from './crud-renderer-schema-builders.js';
+import {
+  buildCrudCarrierComponentTargets,
+  buildCrudCarrierSchema,
+  buildCrudTableSchema,
+} from './crud-renderer-schema-builders.js';
 import { createCrudQueryFormId } from './crud-query-form-id.js';
 import {
   createCrudOwnerPaths,
@@ -562,12 +566,10 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     ],
   );
 
+  const carrierRenderOptions = { scope: crudScope, pathSuffix: listMode, compileOptions: { componentTargets: buildCrudCarrierComponentTargets(props.id) } };
   const carrierNode =
     carrierSchema && nonTableMode
-      ? props.helpers.render(carrierSchema, {
-          scope: crudScope,
-          pathSuffix: listMode,
-        })
+      ? props.helpers.render(carrierSchema, carrierRenderOptions)
       : null;
 
   // C2 (plan 593): project the CRUD load lifecycle onto the root as

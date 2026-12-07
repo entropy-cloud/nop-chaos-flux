@@ -34,6 +34,8 @@
 | `flux-runtime/src/action-adapter.ts` handle 型通道（:610-626） | 排除：handle 调用不经过 `{ type, ...payload }` 展开                                                       |
 | `flux-action-core/src/action-runners.ts:124`                   | 排除：其展开对象不含判别键路由（`evaluationBindings` 回落问题属 AR8-03，独立条目，不在本批次范围）        |
 
+> **勘误注记（arm9 MA1.2 N-2 / P3-MA1.2-002，2026-12-07 回写）**：上表第 5 行引用的 `flux-action-core/src/action-runners.ts:124` 路径在交付提交 `2410f7b22` 及其父提交的 git 树中均不存在（flux-action-core 实际结构为 `action-core.ts` / `action-dispatcher/` / `action-dispatcher.ts`），系报告撰写时的路径失真，排除证据不可按该路径溯源。arm9 MA1.2 已独立 grep 复核：全仓唯一"展开后置判别键"站点即本批修复站点，其余 4 个可溯源排除站点全部核实在案——**清扫结论成立、无漏修兄弟**，仅证据引用失真。详见 `docs/audits/2026-12-07-arm9-MA1.2-arm8-remediation-recheck.md` §N-2。
+
 ## 验证输出
 
 - `pnpm --filter @nop-chaos/flux-core test`：872/872 passed

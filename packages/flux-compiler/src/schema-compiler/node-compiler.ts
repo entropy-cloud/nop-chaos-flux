@@ -69,7 +69,9 @@ export function createCompileSingleNode(
   ): TemplateNode {
     const renderer = options.renderer;
     const path = options.path;
-    const fieldInspection = inspectSchemaNodeFields(schema, renderer, path, diagnostics, false);
+    const fieldInspection = inspectSchemaNodeFields(schema, renderer, path, diagnostics, false, {
+      componentTargets: options.componentTargets,
+    });
     const reportDiagnostic = diagnostics.enabled ? diagnostics.emit : undefined;
     const rawLifecycleActions = extractLifecycleActions(schema);
     const nodeImports = Array.isArray(fieldInspection.extensions?.['xui:imports'])

@@ -360,18 +360,20 @@ export function RenderNodes(props: { input: RenderNodeInput; options?: RenderFra
   const ownerNodeInstance = options?.ownerNodeInstance ?? currentNodeMeta?.node ?? undefined;
   const compileOptions = useMemo<CompileSchemaOptions | undefined>(() => {
     const ownerTemplatePath = getOwnerTemplatePath({ ownerNodeInstance });
+    const extra = options?.compileOptions;
 
     if (!ownerTemplatePath) {
-      return undefined;
+      return extra;
     }
 
     const basePath = `${ownerTemplatePath}.${pathSuffix ?? 'fragment'}`;
 
     return {
-      basePath,
-      parentPath: ownerTemplatePath,
+      ...extra,
+      basePath: extra?.basePath ?? basePath,
+      parentPath: extra?.parentPath ?? ownerTemplatePath,
     };
-  }, [ownerNodeInstance, pathSuffix]);
+  }, [ownerNodeInstance, pathSuffix, options?.compileOptions]);
   const compiled = useMemo(
     () => normalizeNodeInput(runtime, props.input, compileOptions),
     [runtime, props.input, compileOptions],

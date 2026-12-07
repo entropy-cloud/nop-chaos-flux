@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActionSchema, RendererComponentProps, SchemaValue } from '@nop-chaos/flux-core';
 import { useStandardFieldHandle } from '../../use-standard-field-handle.js';
 import { queryFocusTarget } from '../focus-target.js';
@@ -88,6 +88,20 @@ export function InputCityRenderer(props: RendererComponentProps<InputCitySchema>
   const pathText = pathNodes.map((node) => node.name).join(' / ');
   const triggerText = pathText || valueKey;
 
+  // P1-MA2.2-001 sibling sweep: the desktop popover backdrop previously carried
+  // the dead `tabIndex={-1}` + onKeyDown(Esc) idiom; Esc now lives on window.
+  useEffect(() => {
+    if (!panelOpen || isMobile) return;
+    function onWindowKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setPanelOpen(false);
+      }
+    }
+    window.addEventListener('keydown', onWindowKeyDown);
+    return () => window.removeEventListener('keydown', onWindowKeyDown);
+  }, [panelOpen, isMobile]);
+
   return (
     <div
       ref={rootRef}
@@ -143,18 +157,11 @@ export function InputCityRenderer(props: RendererComponentProps<InputCitySchema>
         />
       ) : panelOpen ? (
         <div className="relative">
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer-only dismiss surface (P1-MA2.2-001 sibling sweep): keyboard users close via the window-level Esc listener owned by this component */}
           <div
-            role="button"
-            tabIndex={-1}
-            aria-label={t('flux.form.orgPanelClose')}
             className="fixed inset-0 z-40"
             data-slot="region-backdrop"
             onClick={() => setPanelOpen(false)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                setPanelOpen(false);
-              }
-            }}
           />
           <div
             className="absolute z-50 mt-1 flex w-[33rem] rounded-md border bg-popover p-1 shadow-md"

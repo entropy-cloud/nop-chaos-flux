@@ -29,7 +29,10 @@ import {
 } from './schema-compiler/shape-validation.js';
 import { enrichTemplateNodeIds } from './schema-compiler/target-enrichment.js';
 import { createSchemaCompilerDiagnosticsContext } from './schema-compiler/diagnostics.js';
-import { createDefaultValidationTraversalState } from './schema-compiler/shape-validation-traversal.js';
+import {
+  collectComponentTargets,
+  createDefaultValidationTraversalState,
+} from './schema-compiler/shape-validation-traversal.js';
 import { createFormulaAwareCompileSymbolTable } from './compile-symbol-table.js';
 import { createCompileSingleNode } from './schema-compiler/node-compiler.js';
 import { createValidateSchemaInput } from './schema-compiler/validation-compiler.js';
@@ -100,6 +103,13 @@ export function createSchemaCompiler(input: {
       plugins: input.plugins,
     });
 
+    // Component-target contracts: an explicit `options.componentTargets` (a
+    // derived sub-compile re-declaring its owner's contracts, e.g. the crud
+    // carrier) wins; otherwise collect from this compile's full tree. Nested
+    // depth>0 calls inherit the root map through their node options.
+    const componentTargets =
+      options.componentTargets ?? collectComponentTargets(canonicalPrepared, input.registry);
+
     // Only analyze at the root level (depth === 0) to preserve componentTargets
     // across the full tree. Child region compilations skip analyzeSchemaInput
     // since the root pass already validated all descendants.
@@ -108,6 +118,7 @@ export function createSchemaCompiler(input: {
         diagnostics,
         canonicalPrepared,
         input.registry,
+        componentTargets,
       );
       traversalState.symbolTable = symbolTable;
       analyzeSchemaInput(
@@ -161,6 +172,7 @@ export function createSchemaCompiler(input: {
               namedActionOrigins: options.namedActionOrigins,
               symbolTable,
               preparedImports: options.preparedImports,
+              componentTargets,
               renderer: wrappedRenderer,
             },
             diagnostics,
@@ -207,6 +219,7 @@ export function createSchemaCompiler(input: {
           namedActionOrigins: options.namedActionOrigins,
           symbolTable,
           preparedImports: options.preparedImports,
+          componentTargets,
           renderer: wrappedRenderer,
         },
         diagnostics,
