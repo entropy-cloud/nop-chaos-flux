@@ -10,7 +10,7 @@ type ColumnDef = {
   buttons?: SchemaInput[];
 };
 
-type DiagnosticsProbeSlots = {
+export type DiagnosticsProbeSlots = {
   tableTargetRowKey: string;
   tablePrevSiblingRowKey: string;
   tableNextSiblingRowKey: string;
@@ -469,6 +469,83 @@ function createArrayDiagnosticsScenario(options: PerformanceSchemaOptions): Sche
   };
 }
 
+function createDialogDiagnosticsScenario(options: PerformanceSchemaOptions): SchemaInput | null {
+  if (!options.diagnosticsEnabled) {
+    return null;
+  }
+
+  return {
+    type: 'container',
+    className: 'stack-sm border rounded-lg p-4',
+    body: [
+      { type: 'text', text: 'Diagnostics Dialog Scenario', className: 'font-semibold' },
+      {
+        type: 'text',
+        text:
+          'Dialog edit locality gate: while the dialog overlay is open, a page-scope write must refresh only its subscribers — the dialog interior and the page-level subscriber probe — across open, edit, and close, and never rerender or remount unrelated page content.',
+      },
+      {
+        type: 'container',
+        className: 'hstack-sm items-center',
+        body: [
+          {
+            type: 'perf-render-probe',
+            probeKey: 'dialog-page-subscriber',
+            testid: 'dialog-page-subscriber-probe',
+            trackedValue: '${perfState.dialogDraft}',
+          },
+          {
+            type: 'perf-render-probe',
+            probeKey: 'dialog-page-sibling',
+            testid: 'dialog-page-sibling-probe',
+            trackedValue: '${perfState.pagination.pageSize}',
+          },
+          {
+            type: 'text',
+            testid: 'perf-dialog-draft-text',
+            text: 'Dialog draft: "${perfState.dialogDraft || "(empty)"}"',
+          },
+          {
+            type: 'button',
+            label: 'Open Locality Dialog',
+            onClick: {
+              action: 'setValue',
+              args: { path: 'perfState.dialogOpen', value: true },
+            },
+          },
+        ],
+      },
+      {
+        type: 'dialog',
+        id: 'perf-dialog-locality',
+        title: 'Locality Dialog',
+        open: '${perfState.dialogOpen}',
+        body: [
+          {
+            type: 'container',
+            className: 'stack-sm',
+            body: [
+              {
+                type: 'perf-render-probe',
+                probeKey: 'dialog-inside',
+                testid: 'dialog-inside-probe',
+                trackedValue: '${perfState.dialogDraft}',
+              },
+              {
+                type: 'input-text',
+                name: 'perfState.dialogDraft',
+                label: 'Draft (scope mirror)',
+                readOnly: true,
+              },
+              { type: 'text', text: 'Draft: "${perfState.dialogDraft || "(empty)"}"' },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export function createPerformanceSchema(
   mode: PerformanceMode,
   options: PerformanceSchemaOptions = {},
@@ -564,6 +641,11 @@ export function createPerformanceSchema(
   const arrayDiagnosticsScenario = createArrayDiagnosticsScenario(options);
   if (arrayDiagnosticsScenario) {
     body.push(arrayDiagnosticsScenario);
+  }
+
+  const dialogDiagnosticsScenario = createDialogDiagnosticsScenario(options);
+  if (dialogDiagnosticsScenario) {
+    body.push(dialogDiagnosticsScenario);
   }
 
   return {

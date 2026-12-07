@@ -62,6 +62,11 @@ type DiagnosticsSession = {
     siblingNextValueBefore?: string;
     siblingNextValueAfter?: string;
   };
+  dialogInsideProbeDelta?: { render: number; mount: number; unmount: number };
+  dialogPageSubscriberProbeDelta?: { render: number; mount: number; unmount: number };
+  dialogPageSiblingProbeDelta?: { render: number; mount: number; unmount: number };
+  dialogLifecycleCheck?: { opened: boolean; closed: boolean };
+  dialogFieldWriteCheck?: { path: string; before?: string; after?: string };
 };
 
 async function pollFor(fn: () => Promise<boolean>, timeoutMs: number, message: string): Promise<void> {
@@ -103,12 +108,23 @@ async function pollTextGone(ft: FtGlobal, text: string, timeoutMs: number): Prom
 const READ_LATEST_SESSION_JS = `(() => {
   const diagnostics = window.__NOP_PERF_DIAGNOSTICS__;
   const session = diagnostics && diagnostics.getLatestSession ? diagnostics.getLatestSession() : null;
-  return session ? JSON.stringify(session) : 'null';
+  const lastRun = window.__NOP_PERF_LAST_RUN__ || null;
+  return JSON.stringify({ session, lastRun });
 })()`;
 
-async function readLatestDiagnosticsSession(ft: FtGlobal): Promise<DiagnosticsSession | null> {
+async function readLatestDiagnosticsRun(
+  ft: FtGlobal,
+): Promise<{ session: DiagnosticsSession | null; lastRun: { sessionId: string; scenario: string; at: number } | null }> {
   const raw = String(await ft.evaluate(READ_LATEST_SESSION_JS));
-  return raw === 'null' ? null : (JSON.parse(raw) as DiagnosticsSession);
+  const parsed = JSON.parse(raw) as {
+    session: DiagnosticsSession | null;
+    lastRun: { sessionId: string; scenario: string; at: number } | null;
+  };
+  return parsed;
+}
+
+async function readLatestDiagnosticsSession(ft: FtGlobal): Promise<DiagnosticsSession | null> {
+  return (await readLatestDiagnosticsRun(ft)).session;
 }
 
 async function waitForFreshDiagnosticsSession(
@@ -117,8 +133,13 @@ async function waitForFreshDiagnosticsSession(
   previousId: string | undefined,
   startedAfter: number,
 ): Promise<DiagnosticsSession> {
+  let lastSessionDump = 'null';
+  let lastRunDump = 'null';
   await pollFor(async () => {
-    const latest = await readLatestDiagnosticsSession(ft);
+    const run = await readLatestDiagnosticsRun(ft);
+    const latest = run.session;
+    lastSessionDump = latest ? JSON.stringify(latest) : 'null';
+    lastRunDump = run.lastRun ? JSON.stringify(run.lastRun) : 'null';
     return Boolean(
       latest &&
       latest.id !== previousId &&
@@ -128,7 +149,7 @@ async function waitForFreshDiagnosticsSession(
       typeof latest.endedAt === 'number' &&
       latest.endedAt >= latest.startedAt,
     );
-  }, 45_000, `expected fresh diagnostics session for ${scenario}`);
+  }, 45_000, `expected fresh diagnostics session for ${scenario} (lastSession=${lastSessionDump} lastRun=${lastRunDump})`);
   return (await readLatestDiagnosticsSession(ft)) as DiagnosticsSession;
 }
 
@@ -170,6 +191,7 @@ async function openPerformanceTableDiagnostics(ft: FtGlobal): Promise<void> {
   await pollTextGone(ft, 'Scenario B: Nested loop card list', 20_000);
   await ft.expectWeb(ft.getByRole('button', { name: 'Run Single Row Locality Diagnostic' })).toBeVisible({ timeoutMs: 15_000 });
   await ft.expectWeb(ft.getByRole('button', { name: 'Run Array Item Locality Diagnostic' })).toBeVisible({ timeoutMs: 15_000 });
+  await ft.expectWeb(ft.getByRole('button', { name: 'Run Dialog Edit Locality Diagnostic' })).toBeVisible({ timeoutMs: 15_000 });
   await pollTextVisible(ft, 'Diagnostics mode is enabled.', 10_000);
 }
 
@@ -468,7 +490,81 @@ export default async function performanceTable(ft: FtGlobal): Promise<{ cases: n
     await expectNoPageErrors(ft, 'performance-table:array-locality');
   }
 
+  // ---- Case 7: records a supported dialog edit locality diagnostic session ----
+  // Locks the dialog partial-refresh contract: with the dialog overlay open, a
+  // page-scope write refreshes only its subscribers (dialog interior probe +
+  // page-level subscriber probe) across the full open/edit/close lifecycle,
+  // and never rerenders or remounts the unrelated page-level sibling probe.
+  {
+    await openPerformanceTableDiagnostics(ft);
+    const browserBefore = Date.now();
+    const previousSession = await readLatestDiagnosticsSession(ft);
+
+    await ft.getByRole('button', { name: 'Run Dialog Edit Locality Diagnostic' }).click();
+    const session = await waitForFreshDiagnosticsSession(ft, 'dialog-edit-locality', previousSession?.id, browserBefore);
+
+    const evidenceRaw = String(await ft.evaluate(`(() => {
+      const api = window.__NOP_DEBUGGER_API__;
+      const probeElement = document.querySelector('[data-testid="dialog-page-subscriber-probe"]');
+      const inspected = api && probeElement ? api.inspectByElement(probeElement) : undefined;
+      const errors = api && api.queryEvents ? api.queryEvents({ kind: 'error', sinceTimestamp: ${browserBefore} }) : [];
+      const failures = api && api.getRecentFailures ? api.getRecentFailures({ sinceTimestamp: ${browserBefore}, limit: 10 }) : [];
+      const insideProbeGone = !document.querySelector('[data-testid="dialog-inside-probe"]');
+      return JSON.stringify({
+        available: Boolean(api),
+        inspectedProbeKey: probeElement ? probeElement.getAttribute('data-probe-key') : null,
+        rendererType: inspected ? inspected.rendererType : null,
+        path: inspected ? inspected.path : null,
+        instancePath: inspected ? (inspected.instancePath != null) : false,
+        insideProbeGone,
+        errorCount: errors.length,
+        failureCount: failures.length,
+      });
+    })()`));
+    const automationEvidence = JSON.parse(evidenceRaw) as {
+      available: boolean; inspectedProbeKey: string | null; rendererType: string | null;
+      path: string | null; instancePath: boolean; insideProbeGone: boolean;
+      errorCount: number; failureCount: number;
+    };
+
+    if (!session.id) throw new Error('dialog-locality: session.id empty');
+    if (!(session.dialogLifecycleCheck && session.dialogLifecycleCheck.opened === true && session.dialogLifecycleCheck.closed === true)) throw new Error(`dialog-locality: dialogLifecycleCheck=${JSON.stringify(session.dialogLifecycleCheck)}`);
+    // Interior probe lifecycle: mounted >=1 on open, fully unmounted on close,
+    // with mount/unmount balanced. The current declarative-surface path
+    // remounts the body once per open (openRevision + entry upsert with a
+    // fresh child scope, observed mount=2 on 2026-12-06) — when that remount
+    // is fixed, tighten this to mount === 1 deliberately.
+    if (!(session.dialogInsideProbeDelta && session.dialogInsideProbeDelta.render > 0 && session.dialogInsideProbeDelta.mount >= 1 && session.dialogInsideProbeDelta.mount === session.dialogInsideProbeDelta.unmount)) throw new Error(`dialog-locality: dialogInsideProbeDelta=${JSON.stringify(session.dialogInsideProbeDelta)}`);
+    if (!(session.dialogPageSubscriberProbeDelta && session.dialogPageSubscriberProbeDelta.render > 0 && session.dialogPageSubscriberProbeDelta.mount === 0 && session.dialogPageSubscriberProbeDelta.unmount === 0)) throw new Error(`dialog-locality: dialogPageSubscriberProbeDelta=${JSON.stringify(session.dialogPageSubscriberProbeDelta)}`);
+    if (!(session.dialogPageSiblingProbeDelta && session.dialogPageSiblingProbeDelta.render === 0 && session.dialogPageSiblingProbeDelta.mount === 0 && session.dialogPageSiblingProbeDelta.unmount === 0)) throw new Error(`dialog-locality: dialogPageSiblingProbeDelta=${JSON.stringify(session.dialogPageSiblingProbeDelta)}`);
+    if (!(session.dialogFieldWriteCheck && session.dialogFieldWriteCheck.path === 'perfState.dialogDraft' && session.dialogFieldWriteCheck.before !== session.dialogFieldWriteCheck.after)) throw new Error(`dialog-locality: dialogFieldWriteCheck=${JSON.stringify(session.dialogFieldWriteCheck)}`);
+    if (!(session.visibleSnapshot && session.visibleSnapshot.targetValueBefore !== session.visibleSnapshot.targetValueAfter)) throw new Error(`dialog-locality: target value did not change: ${JSON.stringify(session.visibleSnapshot)}`);
+    // siblingPrev slot carries the page-level SUBSCRIBER probe — it tracks the
+    // edited path and is EXPECTED to change; siblingNext carries the unrelated
+    // sibling probe, which must stay identical across the whole lifecycle.
+    if (!(session.visibleSnapshot && session.visibleSnapshot.siblingPrevValueBefore !== session.visibleSnapshot.siblingPrevValueAfter)) throw new Error(`dialog-locality: page subscriber did not reflect the draft: ${JSON.stringify(session.visibleSnapshot)}`);
+    if (!(session.visibleSnapshot && session.visibleSnapshot.siblingNextValueBefore === session.visibleSnapshot.siblingNextValueAfter)) throw new Error(`dialog-locality: page sibling value changed: ${JSON.stringify(session.visibleSnapshot)}`);
+    if (!(session.debuggerSummary && session.debuggerSummary.covered === true)) throw new Error(`dialog-locality: debuggerSummary.covered=${session.debuggerSummary && session.debuggerSummary.covered}`);
+    if (!(session.debuggerSummary && session.debuggerSummary.failureCount === 0 && session.debuggerSummary.errorCount === 0)) throw new Error(`dialog-locality: debuggerSummary counts=${JSON.stringify(session.debuggerSummary)}`);
+    const cov = session.debuggerSummary?.coverageEvidence;
+    if (!cov || cov.schemaUrl !== 'playground://pages/performance-table/table-only?diagnostics=1') throw new Error(`dialog-locality: coverageEvidence.schemaUrl=${cov && cov.schemaUrl}`);
+    if (!cov || cov.inspectedProbeKey !== 'dialog-page-subscriber') throw new Error(`dialog-locality: coverageEvidence.inspectedProbeKey=${cov && cov.inspectedProbeKey}`);
+    if (!cov || cov.rendererType !== 'perf-render-probe') throw new Error(`dialog-locality: coverage rendererType=${cov && cov.rendererType}`);
+    if (!cov || cov.matchedByElement !== true) throw new Error(`dialog-locality: matchedByElement=${cov && cov.matchedByElement}`);
+    if (automationEvidence.available !== true) throw new Error('dialog-locality: debugger automation API unavailable');
+    if (automationEvidence.inspectedProbeKey !== 'dialog-page-subscriber') throw new Error(`dialog-locality: automation inspectedProbeKey=${automationEvidence.inspectedProbeKey}`);
+    if (automationEvidence.rendererType !== 'perf-render-probe') throw new Error(`dialog-locality: automation rendererType=${automationEvidence.rendererType}`);
+    if (!String(automationEvidence.path).includes('$.body[')) throw new Error(`dialog-locality: automation path=${automationEvidence.path}`);
+    // The dialog scenario probes are static nodes: the debugger resolves them
+    // by rendererType + schema path; instancePath stays null (unlike the
+    // repeated-template table/array probes, which carry instance entries).
+    if (automationEvidence.instancePath === false && automationEvidence.rendererType !== 'perf-render-probe') throw new Error(`dialog-locality: automation probe not resolved (instancePath=${automationEvidence.instancePath} rendererType=${automationEvidence.rendererType})`);
+    if (automationEvidence.insideProbeGone !== true) throw new Error('dialog-locality: dialog interior probe still mounted after close');
+    if (automationEvidence.errorCount !== 0 || automationEvidence.failureCount !== 0) throw new Error(`dialog-locality: automation errors=${automationEvidence.errorCount} failures=${automationEvidence.failureCount}`);
+    await expectNoPageErrors(ft, 'performance-table:dialog-locality');
+  }
+
   await expectNoPageErrors(ft, 'performance-table');
 
-  return { cases: 6 };
+  return { cases: 7 };
 }

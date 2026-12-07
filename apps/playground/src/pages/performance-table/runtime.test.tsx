@@ -3,11 +3,15 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readDiagnosticsProbe } from './runtime.js';
 
+const HOOK_SOURCE = readFileSync(
+  resolve(process.cwd(), 'src/pages/performance-table/use-locality-diagnostics.ts'),
+  'utf8');
 const PAGE_SOURCE = readFileSync(resolve(process.cwd(), 'src/pages/performance-table-page.tsx'), 'utf8');
 
 describe('readDiagnosticsProbe single source (WA-pages-009①)', () => {
-  it('runtime exports the probe reader; the page imports it and keeps no local copy', () => {
-    expect(PAGE_SOURCE).toContain("readDiagnosticsProbe,\n");
+  it('runtime exports the probe reader; the locality diagnostics hook imports it and no consumer keeps a local copy', () => {
+    expect(HOOK_SOURCE).toContain("readDiagnosticsProbe,\n");
+    expect(HOOK_SOURCE).not.toContain('function readDiagnosticsProbe(');
     expect(PAGE_SOURCE).not.toContain('function readDiagnosticsProbe(');
   });
 

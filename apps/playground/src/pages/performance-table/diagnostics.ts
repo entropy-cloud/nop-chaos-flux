@@ -57,9 +57,21 @@ export type PerformanceValidationPathCheck = {
   usedItemKeyPath: boolean;
 };
 
+export type PerformanceDialogLifecycleCheck = {
+  opened: boolean;
+  closed: boolean;
+};
+
+export type PerformanceDialogFieldWriteCheck = {
+  path: string;
+  before?: string;
+  after?: string;
+};
+
 export type PerformanceDiagnosticScenario =
   | 'table-single-row-locality'
-  | 'array-item-locality';
+  | 'array-item-locality'
+  | 'dialog-edit-locality';
 
 export type PerformanceDiagnosticStatus = 'running' | 'completed' | 'failed';
 
@@ -88,6 +100,11 @@ export type PerformanceDiagnosticSession = {
   unchangedItemUnmountDelta: number;
   targetRowKey?: string;
   targetItemKey?: string;
+  dialogInsideProbeDelta?: PerfProbeDelta;
+  dialogPageSubscriberProbeDelta?: PerfProbeDelta;
+  dialogPageSiblingProbeDelta?: PerfProbeDelta;
+  dialogLifecycleCheck?: PerformanceDialogLifecycleCheck;
+  dialogFieldWriteCheck?: PerformanceDialogFieldWriteCheck;
   error?: string;
 };
 

@@ -48,6 +48,31 @@ describe('performance diagnostics store', () => {
     expect(store.getProbeCounters().target).toMatchObject({ render: 1, mount: 1, unmount: 0, lastCid: 11 });
   });
 
+  it('carries dialog edit locality session fields through completion', () => {
+    const store = createPerformanceDiagnosticsStore();
+
+    store.startSession({ id: 'session-dialog', scenario: 'dialog-edit-locality' });
+    store.completeSession('session-dialog', {
+      dialogInsideProbeDelta: { render: 3, mount: 1, unmount: 1 },
+      dialogPageSubscriberProbeDelta: { render: 2, mount: 0, unmount: 0 },
+      dialogPageSiblingProbeDelta: { render: 0, mount: 0, unmount: 0 },
+      dialogLifecycleCheck: { opened: true, closed: true },
+      dialogFieldWriteCheck: { path: 'perfState.dialogDraft', before: '', after: 'dialog-edit-diag' },
+      debuggerSummary: { covered: true, failureCount: 0, errorCount: 0 },
+    });
+
+    expect(store.getLatestSession()).toMatchObject({
+      id: 'session-dialog',
+      scenario: 'dialog-edit-locality',
+      status: 'completed',
+      dialogInsideProbeDelta: { render: 3, mount: 1, unmount: 1 },
+      dialogPageSubscriberProbeDelta: { render: 2, mount: 0, unmount: 0 },
+      dialogPageSiblingProbeDelta: { render: 0, mount: 0, unmount: 0 },
+      dialogLifecycleCheck: { opened: true, closed: true },
+      dialogFieldWriteCheck: { path: 'perfState.dialogDraft', before: '', after: 'dialog-edit-diag' },
+    });
+  });
+
   it('computes probe and data deltas deterministically', () => {
     expect(
       computeProbeDeltas({

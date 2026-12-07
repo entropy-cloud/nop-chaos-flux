@@ -414,6 +414,11 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'scada-editor-plan522.flux-spec.ts') specTimeouts[name] = 180_000;
     if (name === 'scada-ux-visual.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'scheduling-visual-tokens.flux-spec.ts') specTimeouts[name] = 120_000;
+    // 2026-12-06 dialog-edit-locality: the host-mutation benchmark plus three
+    // remounting locality diagnostics sessions (table single-row, array item,
+    // dialog open/edit/close) exceed the 30s default solo (was ~15.5s with two
+    // sessions, 2026-11-28 evidence run).
+    if (name === 'performance-table.flux-spec.ts') specTimeouts[name] = 120_000;
     // E3 wave 10 batch B: spreadsheet / report-designer families (13 + 4 + 9 +
     // 5 + 4 cases, each remounting a cold-started designer host via '/#/' bounce).
     if (name === 'spreadsheet-demo.flux-spec.ts') specTimeouts[name] = 300_000;
