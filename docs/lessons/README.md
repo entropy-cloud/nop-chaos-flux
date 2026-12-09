@@ -132,3 +132,4 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 
 - [28 清单/锚点类静态门禁双漂移：grep 命中≠指令本体、路径+regex 锚随拆分批量过期](28-static-gate-list-and-anchor-drift.md)——存在性清单以指令本体为准逐条回读；静态门禁优先锚稳定符号，声明表/组件拆分 plan 必须列路径锚门禁为受影响面并随波次重锚（2026-12-07）
 - [29 字段渲染器的 schema className 落在控件元素本体](29-schema-classname-lands-on-the-control-element-not-a-wrapper.md)——复刻页 CSS 后代选择器对裸 input/textarea 从未命中（light 下碰巧没坏=暗雷）；钉渲染器控件视觉前先 getComputedStyle 探针确认 class 落点与 computed 值，双主题 computed 断言随交付（2026-12-09）
+- [30 共享取证环境下 P1 级 UI/UX 发现必须独占环境复现 ≥2 次](30-shared-env-p1-findings-need-isolated-repro.md)——HMR 重载/transition-colors 滞留帧/gateway 远程驱动三类噪声伪造崩坏读数；对比度结论需静置+回读+双源一致；验证命令失败先做并发伪红归因（2026-12-09）

@@ -1,7 +1,7 @@
 {
   "_header": {
     "description": "Numeric baselines for the high-risk advisory scanners listed in BASELINED_SCANNERS (check-scanner-baselines.mjs). A count above the baseline fails check:scanner-baselines (new suspects must be fixed or the baseline consciously re-registered).",
-    "lastUpdated": "2026-12-05",
+    "lastUpdated": "2026-12-09",
     "reRegistrationNotes": [
       "2026-12-05 arm7 MR0.1 (roadmap docs/backlog/audit-remediation-r7-roadmap.md): re-register live gate counts discover-audit-suspects 1000 -> 1063 / find-async-without-failure-path 452 -> 511 / find-performance-suspects 129 -> 132 / find-non-retained-renderer-references 162 -> 165. Attribution: growth originates from the perf/flux-cli-v2 merge (80 files, flux-test-server/flux-test-driver + wave14 replication flux-spec e2e files) that landed during r6 but was deliberately NOT ratcheted then (r6 matrix §3B in-flight avoidance; r6 M0 recorded 1064/511/132/164 as un-ratcheted live values). Current live re-measurement at HEAD 986ca9b78 shows discover net -1 vs r6 (1063 vs 1064) and non-retained +1 (165 vs 164); async delta is dominated by deliberate `} catch {}` best-effort guards in flux-spec e2e/report channels (same registered E1/TR1 intentional-shape family) and flux-test-server private test infra. arm7 policy: arm7-owned changes must not grow counts above these values; MA1.3/MV verify net delta <= 0 for arm7-attributable debt.",
       "2026-12-01 Share Evidence plan: discover-audit-suspects 981 -> 995, async-failure 439 -> 447, performance 123 -> 129. Isolated index-vs-live scan of Share-owned package files (excluding concurrent launcher, debugger restoration and AI audit changes) measured +14, +8 and +6. Async findings are deliberate fixed-code or no-evidence fallbacks and the gateway restore rejection handler. JSON findings are bounded canonical validation/serialization at staging, AI and share-package sinks, not render change detection. Hand-registered only the isolated Share delta; unrelated growth remains outside this registration.",
@@ -64,7 +64,7 @@
   },
   "scanners": {
     "find-styling-suspects": 250,
-    "discover-audit-suspects": 1055,
+    "discover-audit-suspects": 1057,
     "find-test-global-leaks": 118,
     "find-todo-exitless": 0,
     "find-as-any-casts": 31,
@@ -75,10 +75,11 @@
     "find-missing-renderer-markers": 8,
     "find-fieldframe-bypasses": 12,
     "find-reactive-render-reads": 23,
-    "find-performance-suspects": 133,
+    "find-performance-suspects": 135,
     "find-non-retained-renderer-references": 165
   },
   "notes": [
+    "2026-12-09 arm10 MV 治红: discover-audit-suspects 1055 -> 1057 (+4) / find-performance-suspects 133 -> 135 (+2)。HEAD worktree 对照法归因（git worktree @HEAD，comm 双向 diff，2026-12-09 实证）：arm10 R1-R4 自有增量（crud-renderer.tsx +8、crud-renderer-state.ts +26、crud-definition/contracts.ts setSelection 契约、crud-renderer-state.unit.test.tsx setSelection 用例、data-renderer-contracts/contract-honesty 基线 +1）命中数为零——crud-renderer.tsx:498 仅为既有 catch-without-structured-failure-path 命中的行号漂移（HEAD 为 :491），R1 新增面无任何 suspect。净增全部来自并行在飞 WIP 文件（2026-12-07 日志登记的在飞面，本注册不触碰）：①performance-table WIP 重构——performance-table.flux-spec.ts 6→0 命中（Case 7 于 2026-12-06 注册的 +2/+2 随 spec 拆分消解），新增 performance-table-locality.flux-spec.ts +4（:56/:110 各两路——READ_LATEST_SESSION_JS 内联 evaluate 字符串的 JSON.stringify 会话断言，与 2026-11-20 批次 7 / 2026-12-06 Case 7 注册的既有 e2e 断言家族同型）与 performance-table-shared.ts +2（:68 catch 家族、:132 JSON.stringify 会话断言）；②replication-mall-distribution.flux-spec.ts 在飞 +56 行新增 Cases：discover +2（:520/:438 会话断言面）、perf +2（:438 gotOrderNos 与 :630 lastPayoutAuditBody 的 JSON.stringify 请求体比对——断言比对用途，非热路径 change detection，scanner 固有误报模式）。全部为测试支撑/e2e 断言良性形态，无产品代码回归。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
     "2026-12-06 dialog 局部刷新固化: discover-audit-suspects 1053 -> 1055 (+2) / find-performance-suspects 131 -> 133 (+2)，全部来自 tests/e2e/flux/performance-table.flux-spec.ts 新增 Case 7（dialog-edit-locality 会话断言）——READ_LATEST_SESSION_JS 内联 evaluate 字符串（discover 扫描命中，既有 helper 改造）与会话等待轮询环（perf-suspects 计时/采样环家族）。同 spec 既有 Case 5/6 同型命中已登记（2026-11-20 批次 7 先例）；新模块 use-locality-diagnostics.ts 零命中（实测核对）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
     "2026-11-30 plan 2026-11-30-wt9-pixel-replay-enhancement-plan (WT9 像素层回放增强): discover-audit-suspects 981 -> 986 / find-async-without-failure-path 439 -> 444（WT9 终态实测重登记）。构成：flux-test-server dom-capture.ts（best-effort 采集通道的 fire-and-forget 守卫——captureAnchorArtifacts/ supplementMutationFrame / onKernelAnchor void 链，采集失败统一静默 skip 以保 spec 判定，与 E1 注册的「报告与流式通道绝不破坏 spec」吞异常家族同类）+ reporters/viewer/dom-replay.tsx（SnapshotBody/AxTreeBody fetch 消费的 .catch 降级与父注入监听器）+ runner.ts WT9 接线（wt9Ref 订阅/ finalize 合并守卫）。两包 private 测试基建与 viewer 静态报告面，不进生产运行时。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
     "2026-11-29 plan 2026-11-28-tr4-html-report-viewer-plan (TR4 HTML 报告查看器): discover-audit-suspects 968 -> 972 / find-async-without-failure-path 427 -> 431 / find-react19-optimization-candidates 703 -> 704（按 plan-856 fresh-live-counts 与 TR1 先例登记 gate 实测值）。本 plan 自有贡献（A/B diff 定位）：discover/async +4 = reporters/html.ts:95（artifact 复制 existsSync/readFileSync 的缺失产物诚实降级 catch）、html.ts:115（code frame 源文件读取降级 catch）、viewer/app.tsx:24+37（copy-to-clipboard 的 file:// 双层降级 catch——clipboard 失败回退 execCommand，再失败如实提示「复制失败」，均为「报告通道绝不改变 spec 判定」的吞异常 intentional-shape，与 TR1/E1 注册家族同类）；react19 +1 = viewer/app.tsx:210（URL-hash 持久化经 requestAnimationFrame 延帧的 setState——按 ui carousel 先例规避 react-hooks/set-state-in-effect 的有意形态，scanner 静态面仍命中）。报告目录/zip 产物天然不入 tgz 度量。Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
