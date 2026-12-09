@@ -5,6 +5,7 @@ import type {
   ValidationRule,
 } from '@nop-chaos/flux-core';
 import { formFieldSlots, formFieldGenericSlots } from '@nop-chaos/flux-renderers-form';
+import { PICKER_CAPABILITY_CONTRACTS } from './picker-capability-contracts.js';
 
 export const pickerRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
@@ -15,18 +16,7 @@ export const pickerRendererDefinition: RendererDefinition = {
   sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
 
   wrap: true,
-  componentCapabilityContracts: [
-    {
-      id: 'open',
-      displayName: 'Open',
-      description: 'Open the picker popup (registered via useInputComponentHandle).',
-    },
-    {
-      id: 'clear',
-      displayName: 'Clear',
-      description: 'Clear the committed picker value (registered via useInputComponentHandle).',
-    },
-  ],
+  componentCapabilityContracts: PICKER_CAPABILITY_CONTRACTS,
   slots: {
     ...formFieldSlots,
     pickerSchema: {

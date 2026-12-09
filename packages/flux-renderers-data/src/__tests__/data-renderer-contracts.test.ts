@@ -16,6 +16,7 @@ describe('data renderer static contracts', () => {
       'queryReset',
       'getSelection',
       'clearSelection',
+      'setSelection',
       'toggleSelection',
       'loadMore',
     ]);

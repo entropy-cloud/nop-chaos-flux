@@ -3,6 +3,7 @@ import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { Calendar } from './calendar/calendar.js';
 import { BarcodeInputRenderer } from './barcode-input/barcode-input.js';
+import { BARCODE_INPUT_CAPABILITY_CONTRACTS } from './barcode-input/barcode-input-capability-contracts.js';
 import {
   barcodeInputFieldRules,
   createBarcodeInputFieldValidation,
@@ -316,27 +317,8 @@ export const schedulingAuxRendererBindings: RendererBinding[] = [
       sourcePackage: '@nop-chaos/flux-renderers-scheduling',
       defaultSchema: { type: 'barcode-input', name: 'barcode' },
 
-      // P1-MA9.2-001 (plan 748): capability declarations aligned with barcode-input handle methods.
-      componentCapabilityContracts: [
-        { id: 'clear', displayName: 'Clear', description: 'Clear the current barcode value.' },
-        {
-          id: 'reset',
-          displayName: 'Reset',
-          description: 'Reset the scanner to its initial state.',
-        },
-        { id: 'focus', displayName: 'Focus', description: 'Focus the barcode input.' },
-        {
-          id: 'scanNow',
-          displayName: 'Scan Now',
-          description: 'Trigger an immediate barcode scan.',
-        },
-        { id: 'stopScan', displayName: 'Stop Scan', description: 'Stop the active barcode scan.' },
-        {
-          id: 'resetWasmPromise',
-          displayName: 'Reset WASM',
-          description: 'Reset the WASM barcode detector promise.',
-        },
-      ],
+      // Arm10 R4 (P1-MA1.3-001): shared constant with barcode-input.tsx dispatch table; drift pinned by barcode-input-handle-drift.test.ts.
+      componentCapabilityContracts: BARCODE_INPUT_CAPABILITY_CONTRACTS,
       slots: barcodeInputFieldRules,
       validation: createBarcodeInputFieldValidation(),
       wrap: false,

@@ -22,7 +22,7 @@ registerAiRenderers(registry);
 const SchemaRenderer = createSchemaRenderer();
 const formulaCompiler = createFormulaCompiler();
 
-const SCHEMA = {
+export const SCHEMA = {
   type: 'page',
   'xui:imports': [{ from: 'ai', as: 'ai' }],
   className: 'flex-1 min-h-0 flex flex-col',
@@ -30,6 +30,7 @@ const SCHEMA = {
   body: [
     {
       type: 'ai-chat',
+      id: 'ai-widgets-chat',
       componentId: 'ai-widgets-chat',
       connector: '${$ai.connectors.mock}',
       tools: '${$ai.tools}',

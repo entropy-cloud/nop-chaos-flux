@@ -335,6 +335,24 @@ export default async function replicationDocHitlInbox(ft: FtGlobal): Promise<{ c
   if (JSON.stringify(got) !== JSON.stringify(want)) {
     throw new Error(`batchApprove payload should be exactly ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
   }
+  // R1 parity (P1-MA3.6-001): the toast's promised write-back must be visible
+  // — the batch-approved page-1 rows flip their 审批状态 badge to 已批准 and
+  // the selection clears (batch bar disappears), not just a toast.
+  await clickRoleByName(ft, `${CRUD_SEL} [data-slot="table-pagination"]`, 'button', '1');
+  await ft.expectWeb(ft.locator(`${CRUD_SEL} tbody tr`).first()).toContainText(approvalNo(1), { timeoutMs: 15_000 });
+  await pollUntil(ft, 'rows 1/2 flip to 已批准 after batch toast', 15_000, async () => {
+    const states = (await ft.evaluate(
+      `(() => { const rows = Array.from(document.querySelectorAll('${CRUD_SEL} tbody tr')); const pick = (no) => (rows.find((r) => (r.textContent || '').includes(no))?.textContent || ''); return [pick('${approvalNo(1)}').includes('已批准'), pick('${approvalNo(2)}').includes('已批准')]; })()`,
+    )) as boolean[];
+    return Array.isArray(states) && states[0] === true && states[1] === true;
+  });
+  await pollUntil(ft, 'batch bar cleared after batch approve', 10_000, async () =>
+    Boolean(
+      await ft.evaluate(
+        `(() => { const el = document.querySelector('[data-testid="doc-hitl-inbox-batch-bar"]'); return !el || el.getBoundingClientRect().height === 0; })()`,
+      ),
+    ),
+  );
   await expectNoPageErrors(ft, 'replication-doc-hitl-inbox:cross-page-batch');
 
   // Case 3 (old 交互⑤): HITL 卡：pending data-requires-approval → approve →
@@ -361,10 +379,28 @@ export default async function replicationDocHitlInbox(ft: FtGlobal): Promise<{ c
   await ft.expectWeb(card).not.toHaveAttribute('data-requires-approval');
   await expectNoPageErrors(ft, 'replication-doc-hitl-inbox:hitl-card');
   await closeVisibleDialog(ft, `审批详情 ${approvalNo(6)}`);
+  // R1 parity (P1-MA3.6-001): the HITL approve refreshes the crud behind the
+  // dialog — row 6's 审批状态 badge must read 已批准, not stay 待审批.
+  await pollUntil(ft, 'row 6 flips to 已批准 after HITL approve', 15_000, async () =>
+    Boolean(
+      await ft.evaluate(
+        `(() => { const row = Array.from(document.querySelectorAll('${CRUD_SEL} tbody tr')).find((r) => (r.textContent || '').includes('${approvalNo(6)}')); return !!row && (row.textContent || '').includes('已批准'); })()`,
+      ),
+    ),
+  );
 
   // Case 4 (old 交互④): 三视图：字段对照行数 = fieldDiffs、tree 节点数 =
   // diffTree、json-view 含 rawRequest 键
   await openO2(ft);
+  // R1 parity persistence (P1-MA3.6-001): decisions survive the hash-route
+  // remount (fresh inboxPage served from the same mock session closure) —
+  // rows 1/2/6 read 已批准 while the untouched row 3 stays 待审批.
+  await pollUntil(ft, 'decisions persist across remount', 15_000, async () => {
+    const states = (await ft.evaluate(
+      `(() => { const rows = Array.from(document.querySelectorAll('${CRUD_SEL} tbody tr')); const pick = (no) => (rows.find((r) => (r.textContent || '').includes(no))?.textContent || ''); return [pick('${approvalNo(1)}').includes('已批准'), pick('${approvalNo(2)}').includes('已批准'), pick('${approvalNo(6)}').includes('已批准'), pick('${approvalNo(3)}').includes('待审批')]; })()`,
+    )) as boolean[];
+    return Array.isArray(states) && states.every((s) => s === true);
+  });
   const diffDialog = await openReview(ft, 1);
 
   await ft.expectWeb(diffDialog.locator('[data-testid="doc-hitl-inbox-diff-fields"]').locator('tbody tr')).toHaveCount(FIELD_DIFFS);

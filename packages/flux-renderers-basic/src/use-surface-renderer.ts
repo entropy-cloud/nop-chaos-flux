@@ -8,6 +8,7 @@ import type {
 import { useCurrentActionScope, useCurrentComponentRegistry, useCurrentSurfaceRuntime, useRendererRuntime, useSurfaceComponentHandle } from '@nop-chaos/flux-react';
 import type { DialogSchema, DrawerSchema } from './schemas.js';
 import { OPEN_BINDING_KIND, type SurfaceOpenBinding } from './surface-open-binding.js';
+import { SURFACE_HANDLE_METHODS } from './surface-handle-capability-contracts.js';
 
 function getSurfaceScopeId(
   surfaceId: string,
@@ -479,7 +480,7 @@ export function useSurfaceRenderer(
     id,
     kind,
     cid: resolvedMeta.cid,
-    methods: ['open', 'close', 'toggle'],
+    methods: SURFACE_HANDLE_METHODS,
     isControlled: () => controlledOpen !== undefined,
     isOpen: () => {
       if (!surfaceRuntime) {

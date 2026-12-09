@@ -88,6 +88,8 @@ export interface ReplMallTestHooks {
   lastCommissionRulesBody?: Record<string, unknown>;
   /** S2 mirror: last `payoutAudit` POST body. */
   lastPayoutAuditBody?: Record<string, unknown>;
+  /** S2 mirror: last `settleBatch` POST body (arm10 R1 parity evidence). */
+  lastSettleBatchBody?: Record<string, unknown>;
 }
 
 function readReplMallTestHooks(): ReplMallTestHooks | undefined {
@@ -421,6 +423,13 @@ export function defaultCommissionRules(): MallCommissionRule[] {
 
 export function createReplMallFetcherBranch(): ReplicaFetcherBranch {
   const session = createReplMallSession();
+  // arm10 R1 (P1-MA3.6-001): batch settlement writes back onto the commission
+  // rows, so the settle toast's promised queue entries are visible on re-query.
+  const settledOrderNos = new Set<string>();
+  const currentCommissionRows = (): MallCommissionRow[] =>
+    buildCommissionRows().map((row) =>
+      settledOrderNos.has(row.orderNo) ? { ...row, status: 'settled' as const } : row,
+    );
 
   const countEndpointCall = createEndpointCounter({
     countersKey: '__replMallCalls',
@@ -517,7 +526,7 @@ export function createReplMallFetcherBranch(): ReplicaFetcherBranch {
       }
       const page = asNumber(read('page')) ?? 1;
       const pageSize = asNumber(read('pageSize')) ?? 10;
-      const filtered = filterCommissionRows(buildCommissionRows(), {
+      const filtered = filterCommissionRows(currentCommissionRows(), {
         level: read('level'),
         status: read('status'),
         distributor: read('distributor'),
@@ -534,7 +543,7 @@ export function createReplMallFetcherBranch(): ReplicaFetcherBranch {
       if (hooks && forceEmpty) hooks.forceExportEmpty = undefined;
       const filtered = forceEmpty
         ? []
-        : filterCommissionRows(buildCommissionRows(), {
+        : filterCommissionRows(currentCommissionRows(), {
             level: input.body?.level,
             status: input.body?.status,
             distributor: input.body?.distributor,
@@ -563,6 +572,22 @@ export function createReplMallFetcherBranch(): ReplicaFetcherBranch {
 
     if (input.url.includes('/r/ReplMall__distPivot') && method === 'get') {
       return { status: 0, data: { items: buildDistPivotItems() } as unknown as T };
+    }
+
+    // arm10 R1 (P1-MA3.6-001): the batch settle entry goes through a real
+    // endpoint and the write-back is observable on the next commissionPage.
+    if (input.url.includes('/r/ReplMall__settleBatch') && method === 'post') {
+      if (hooks) hooks.lastSettleBatchBody = JSON.parse(JSON.stringify(bodyView(input)));
+      const raw = input.body?.orderNos ?? input.body?.keys;
+      const orderNos = Array.isArray(raw) ? raw.map((key) => String(key)) : [];
+      if (orderNos.length === 0) {
+        return { status: 1, data: { msg: 'REPL_MALL_SETTLE_EMPTY' } as unknown as T };
+      }
+      for (const orderNo of orderNos) settledOrderNos.add(orderNo);
+      return {
+        status: 0,
+        data: { settled: orderNos.length, queued: orderNos.length } as unknown as T,
+      };
     }
 
     if (input.url.includes('/r/ReplMall__distTree') && method === 'get') {
@@ -602,6 +627,12 @@ export function createReplMallFetcherBranch(): ReplicaFetcherBranch {
         return { status: 1, data: { msg: 'REPL_MALL_PAYOUT_REJECTED_REQUIRED' } as unknown as T };
       }
       const payoutId = typeof input.body?.payoutId === 'string' ? input.body.payoutId : '';
+      // arm10 MV live-recheck: single-row payout audit must persist like the
+      // batch path, or the approval toast promises a state change that a
+      // re-query never shows (P1-MA3.6-001 write-back contract). The audit
+      // action carries payoutId; the write-back set is keyed by orderNo.
+      const auditedRow = buildCommissionRows().find((row) => row.payoutId === payoutId);
+      if (auditedRow && auditResult !== 'rejected') settledOrderNos.add(auditedRow.orderNo);
       return {
         status: 0,
         data: {

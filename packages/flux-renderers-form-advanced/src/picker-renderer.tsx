@@ -5,6 +5,7 @@ import type {
   RendererComponentProps,
 } from '@nop-chaos/flux-core';
 import { writeFieldValue } from './write-field-value.js';
+import { PICKER_HANDLE_METHODS } from './picker-capability-contracts.js';
 import { getIn, isRecord } from '@nop-chaos/flux-core';
 import {
   useCurrentForm,
@@ -482,7 +483,7 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     name: name || undefined,
     type: 'picker',
     cid: props.meta.cid,
-    methods: ['open', 'clear'],
+    methods: PICKER_HANDLE_METHODS,
     getFocusTarget: () => triggerRef.current,
     isInteractive: () => !interactionDisabled,
     isVisible: () => props.meta.visible,

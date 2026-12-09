@@ -10,7 +10,7 @@ import {
   useSchemaProps,
 } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
-import { Separator, cn, useIsMobile } from '@nop-chaos/ui';
+import { cn, useIsMobile } from '@nop-chaos/ui';
 import type { CrudSchema, CrudStatusSummary } from './crud-schema.js';
 import type { TableSchema } from './schemas.js';
 import { normalizeCrudSchema } from './crud-schema.js';
@@ -26,7 +26,6 @@ import {
 } from './crud-renderer-state.js';
 import { useCrudDataProjection, useCrudLoadRevision } from './crud-renderer-projections.js';
 import { useCrudLoadAction, type CrudLoadState } from './crud-renderer-load.js';
-import { CrudToolbarBlocks } from './crud-renderer-toolbar.js';
 import { resolveCrudToolbarBlockState } from './crud-renderer-toolbar-blocks.js';
 import {
   buildCrudCarrierComponentTargets,
@@ -53,6 +52,7 @@ import { useCrudQueryFormScope } from './use-crud-query-form-scope.js';
 import { useCrudUrlSync } from './use-crud-url-sync.js';
 import { CrudListPagination } from './crud-list-pagination.js';
 import { CrudInfiniteScrollArea } from './crud-infinite-scroll-area.js';
+import { CrudFooterToolbar, CrudHeaderToolbar } from './crud-renderer-toolbar-sections.js';
 
 type CrudRefreshContext = Parameters<
   NonNullable<RendererComponentProps<CrudSchema>['events']['onRefresh']>
@@ -484,6 +484,13 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     scope.update(selectionStatePath, next);
   };
 
+  const handleSetSelection = (keys: unknown[]) => {
+    if (!scope) {
+      return;
+    }
+    scope.update(selectionStatePath, keys.map((key) => String(key)));
+  };
+
   const handleQuerySubmitForHandle = useCallback(
     async (payload?: { values?: Record<string, unknown> }) => {
       try {
@@ -509,6 +516,7 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     handleLoadMore,
     handleQuerySubmitForHandle,
     handleQueryReset,
+    handleSetSelection,
   );
 
   const handleToolbarPageChange = (page: number) => {
@@ -612,35 +620,18 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
         />
       ) : null}
 
-      {hasToolbar || hasListActions || headerBlocks.length > 0 || pollingToggleProps ? (
-        <div
-          className="nop-crud-toolbar flex flex-col gap-[var(--crud-toolbar-gap)]"
-          data-slot="crud-toolbar"
-        >
-          <div
-            data-slot="crud-toolbar-row"
-            className="flex flex-wrap items-center gap-[var(--crud-toolbar-gap)]"
-          >
-            {hasToolbar ? (
-              <div data-slot="crud-toolbar-main">{asReactNode(toolbarContent)}</div>
-            ) : null}
-            {hasListActions ? (
-              <div data-slot="crud-list-actions">{asReactNode(listActionsContent)}</div>
-            ) : null}
-          </div>
-          <CrudToolbarBlocks
-            slot="header"
-            blocks={headerBlocks}
-            summary={summary}
-            listActionsContent={asReactNode(listActionsContent)}
-            hasListActions={hasListActions}
-            pagination={paginationState}
-            onPageChange={handleToolbarPageChange}
-            onPageSizeChange={handleToolbarPageSizeChange}
-            pollingToggle={pollingToggleProps}
-          />
-        </div>
-      ) : null}
+      <CrudHeaderToolbar
+        hasToolbar={hasToolbar}
+        toolbarNode={asReactNode(toolbarContent)}
+        hasListActions={hasListActions}
+        listActionsNode={asReactNode(listActionsContent)}
+        headerBlocks={headerBlocks}
+        summary={summary}
+        pagination={paginationState}
+        onPageChange={handleToolbarPageChange}
+        onPageSizeChange={handleToolbarPageSizeChange}
+        pollingToggle={pollingToggleProps}
+      />
 
       {nonTableMode ? (
         <div className="nop-crud-list-body" data-slot="crud-list-body" data-list-mode={listMode}>
@@ -671,29 +662,18 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
         />
       ) : null}
 
-      {hasFooterToolbar || footerBlocks.length > 0 || pollingToggleProps ? (
-        <div className="nop-crud-footer" data-slot="crud-footer">
-          {hasFooterToolbar ? (
-            <div data-slot="crud-footer-toolbar">{asReactNode(footerToolbarContent)}</div>
-          ) : null}
-          {footerBlocks.length > 0 || pollingToggleProps ? (
-            <>
-              <Separator />
-              <CrudToolbarBlocks
-                slot="footer"
-                blocks={footerBlocks}
-                summary={summary}
-                listActionsContent={asReactNode(listActionsContent)}
-                hasListActions={hasListActions}
-                pagination={paginationState}
-                onPageChange={handleToolbarPageChange}
-                onPageSizeChange={handleToolbarPageSizeChange}
-                pollingToggle={pollingToggleProps}
-              />
-            </>
-          ) : null}
-        </div>
-      ) : null}
+      <CrudFooterToolbar
+        hasFooterToolbar={hasFooterToolbar}
+        footerToolbarNode={asReactNode(footerToolbarContent)}
+        footerBlocks={footerBlocks}
+        summary={summary}
+        listActionsNode={asReactNode(listActionsContent)}
+        hasListActions={hasListActions}
+        pagination={paginationState}
+        onPageChange={handleToolbarPageChange}
+        onPageSizeChange={handleToolbarPageSizeChange}
+        pollingToggle={pollingToggleProps}
+      />
     </div>
   );
 }

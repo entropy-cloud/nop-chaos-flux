@@ -1,19 +1,24 @@
 {
   "_header": {
     "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/references/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
-    "lastUpdated": "2026-12-06"
+    "lastUpdated": "2026-12-09"
   },
   "categories": {
     "visual": 19,
     "axe": 5,
-    "realInput": 687,
+    "realInput": 688,
     "crossTab": 0,
-    "evaluate": 1749
+    "evaluate": 1760
   },
   "reRegistrationNotes": [
+    "2026-12-09 arm10 MV WIP 瞬态再注册：evaluate 1758 -> 1760 (+2)、归因在飞 WIP tests/e2e/flux/performance-table-locality.flux-spec.ts（dialog-edit-locality 并行会话增量取证站点；同 MR0.1 WIP 瞬态口径，不立项不治红，WIP 落地会话须随其交付自行归并注记）。arm10 自有注册见上一条 2026-12-09 注记。",
+    "2026-12-09 arm10 R1 续（focus ①/交互⑤ 点击稳健化）：evaluate 1756 -> 1758 (+2 ft.evaluate scrollIntoView)。replication-mall-distribution.flux-spec.ts focus ① 与交互⑤ 两处 audit-open .first() 点击前补 scrollIntoView——固定右列首个审核按钮在 1280x800 位于首屏下方（实测 y=865），driver locator click 不自动滚动，点击落在页内主题切换 select 上（DIAG elementFromPoint 实证）。属既有 spec 站点稳健化预注册（同 2026-12-05 master-detail 先例的滚动稳定化形态）。",
+    "2026-12-09 arm10 R1/R2：realInput 687 -> 688 (+1 ft.keyboard)、evaluate 1747 -> 1756 (+9 ft.evaluate)。来源三处：(1) tests/e2e/flux/sundial-overlay-dark.flux-spec.ts 新文件（R2 回归门，file 内 ft.keyboard ×1 + ft.evaluate ×4：弹层面板/header/input computed 读数与 Esc 关闭）；(2) replication-doc-hitl-inbox.flux-spec.ts +4 ft.evaluate（R1 parity：批量/HITL 后行状态翻转 pollUntil、批量条消失、hash-route remount 持久性读取）；(3) replication-mall-distribution.flux-spec.ts +1 ft.evaluate（R1 parity：结算后行状态+批量条读取）。均为无 DOM 断言语义等价物的跨节点状态/样式读取白名单探针面（同 2026-12-05 master-detail-add-row 先例）。",
     "2026-12-06 dialog 局部刷新固化：evaluate 1748 -> 1749 (+1 ft.evaluate)，来自 tests/e2e/flux/performance-table.flux-spec.ts 新增 Case 7（dialog-edit-locality 诊断会话断言）：在既有 Case 5/6 形态上追加 debugger automation 取证块——inspectByElement 读弹窗场景页面级订阅 probe、queryEvents/getRecentFailures 计数、弹窗内部 probe 关闭后卸载检查，属白名单探针面（同 Case 5/6 与 2026-12-01 mes-delivery-hardening 先例；无 DOM 断言语义等价物）。",
     "2026-12-05 arm7 R2/MV：realInput 684 -> 687 (+3 ft.mouse)、evaluate 1743 -> 1748 (+5 ft.evaluate)，全部来自新增 tests/e2e/flux/master-detail-add-row-real-save.flux-spec.ts（P1-MA3.3b-002 回归网）。该 spec 复现审计探针场景：对话框表单填写/保存后断言新行真实落表——坐标点击经 ft.mouse 合成（jsdom/探针环境下原生点击不可达），行存在性经 ft.evaluate 读 DOM（无内核语义等价物的白名单永久通道面），形态同 2026-12-01 mes-delivery-hardening 注册先例。knip 面同步：该 spec 已加入 knip.json 根 workspace entry（同 mes-delivery-hardening 先例）。",
     "2026-12-01 flux-delivery-hardening 联合验收：evaluate 1734 -> 1743 (+9)，全部来自新增 tests/e2e/flux/mes-delivery-hardening.flux-spec.ts（文件内 ft.evaluate 计数 9）：读取宿主侧已加载的 @nop-chaos/flux 与 @nop-chaos/ui 制品摘要、schemaRevision、strict 标志与 mock 后端状态，均属白名单探针面（无法用 DOM 断言等价表达；同 handbook §4 永久通道裁定）。附：同轮修正 gate 入口守卫——`import.meta.url === \\`file://${process.argv[1]}\\`` 在 Windows 永不相等，使该 gate 在非 CI 环境成为静默 no-op（本次修正后才暴露上述 +9）；改为 pathToFileURL 比较，gate 恢复实判。",
-    "2026-11-27（mmr M3 收口轮 en-route 修复）：evaluate 1736 -> 1734 对齐 live 实数。Wave 5 注释改述已将 live 降至 1734 但基线未同步（gate 只增判红不触发、equality 单测自 Wave 5 起常红），本轮按只减不增契约同步注册值，equality 单测转绿。"
+    "2026-11-27（mmr M3 收口轮 en-route 修复）：evaluate 1736 -> 1734 对齐 live 实数。Wave 5 注释改述已将 live 降至 1734 但基线未同步（gate 只增判红不触发、equality 单测自 Wave 5 起常红），本轮按只减不增契约同步注册值，equality 单测转绿。",
+    "2026-12-07 visible-toggle + field-edit 局部刷新固化：evaluate 1749 -> 1751 (+2 ft.evaluate)，来自 tests/e2e/flux/performance-table.flux-spec.ts 新增 Case 8（visible-toggle-locality：条件可见性 hide/hidden 写入/reshow 全链路 probe 取证）与 Case 9（field-edit-page-locality：真实键入路径订阅/sibling probe 取证）：在 Case 7 形态上各追加一个 debugger automation 取证 evaluate 块（inspectByElement + queryEvents/getRecentFailures + DOM 存在性检查），属白名单探针面（同 Case 5/6/7 先例；无 DOM 断言语义等价物）。",
+    "2026-12-07 performance-table spec 拆分（oversized 硬门禁）：evaluate 1751 -> 1747（-4）， READ_LATEST_SESSION_JS/取证 evaluate 站点随共享 helpers 迁入 performance-table-shared.ts 去重（双 spec 复用单一站点）；五个 locality gate 语义不变（cases 语义编号见新 spec 文件）。门禁棘轮只减不增，本行为棘轮收紧登记。"
   ]
 }

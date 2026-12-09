@@ -143,11 +143,43 @@
                   "variant": "outline",
                   "testid": "mall-distribution-batch-settle",
                   "onClick": {
-                    "action": "showToast",
+                    "action": "ajax",
                     "args": {
-                      "level": "info",
-                      "message": "结算批次已提交（${COUNT($crud.selectedRowKeys ?? [])} 条进入结算队列）"
-                    }
+                      "url": "/r/ReplMall__settleBatch",
+                      "method": "post",
+                      "data": {
+                        "orderNos": "${$crud.selectedRowKeys}"
+                      }
+                    },
+                    "then": [
+                      {
+                        "action": "showToast",
+                        "args": {
+                          "level": "success",
+                          "message": "结算批次已提交（${COUNT($crud.selectedRowKeys ?? [])} 条进入结算队列）"
+                        }
+                      },
+                      {
+                        "action": "component:refresh",
+                        "componentId": "mall-distribution-crud"
+                      },
+                      {
+                        "action": "component:setSelection",
+                        "componentId": "mall-distribution-crud",
+                        "args": {
+                          "selectedRowKeys": []
+                        }
+                      }
+                    ],
+                    "onError": [
+                      {
+                        "action": "showToast",
+                        "args": {
+                          "level": "error",
+                          "message": "结算批次提交失败（${error?.message ?? 'UNKNOWN'}）"
+                        }
+                      }
+                    ]
                   }
                 }
               ]

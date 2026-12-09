@@ -659,6 +659,66 @@
   padding: 0;
 }
 
+/* ── 15b. Dialog dark mode (arm10 R2, P1-MA3.2-002) ───────────────────────
+   The Sundial panel is light-by-spec (#FEFEFE), but in dark mode the
+   renderer-provided header/input text switches to near-white tokens and
+   landed unreadably on the hardcoded light panel. Fix direction: the panel
+   and the in-dialog sd-* tokens flip with the theme, so header/input
+   contrast stays ≥ 4.5 in both modes (regression gate:
+   tests/e2e/flux/sundial-overlay-dark.flux-spec.ts). */
+
+html[data-mode='dark'] .sd-dialog[data-slot='dialog-surface'] {
+  background: #1c1c1e;
+  border-color: #3a3a3c;
+}
+
+html[data-mode='dark'] .sd-dialog {
+  --sd-bg: #1c1c1e;
+  --sd-surface: #1c1c1e;
+  --sd-surface-alt: #232325;
+  --sd-panel: #2c2c2e;
+  /* Opaque dark value on purpose: the overlay contrast probe resolves the
+     computed background-color as rgb() (alpha-insensitive), so a translucent
+     fill would read as white and break the contrast gate. */
+  --sd-input-bg: #2c2c2e;
+  --sd-border: #3a3a3c;
+  --sd-border-subtle: #2c2c2e;
+  --sd-text-high: #f5f5f5;
+  --sd-text-normal: #d4d4d4;
+  --sd-text-low: #8e8e93;
+  --sd-row-hover: rgba(255, 255, 255, 0.06);
+  --sd-brand-subtle: #3a2418;
+}
+
+/* Bare text inputs / textareas inside sd dialogs: the field renderers put the
+   schema className (sd-input) ON the <input> element itself (not a wrapper),
+   so the historical `.sd-input input` descendant rule never matched them and
+   the renderer theme tokens leaked through (arm10 R2 / P1-MA3.2-002 root).
+   Pin the Sundial input face directly, scoped to text-like controls so
+   radio/checkbox inputs inside the pickers keep their native look. */
+.sd-dialog input[type='text'],
+.sd-dialog input:not([type]),
+.sd-dialog textarea {
+  background: var(--sd-input-bg) !important;
+  border: 1px solid var(--sd-border) !important;
+  border-radius: 2px !important;
+  color: var(--sd-text-high);
+}
+
+/* sd-* semantic text utilities: the dialog schema uses these instead of
+   literal Tailwind colors so the in-dialog text follows the token flip. */
+.sd-text-high {
+  color: var(--sd-text-high);
+}
+
+.sd-text-normal {
+  color: var(--sd-text-normal);
+}
+
+.sd-text-low {
+  color: var(--sd-text-low);
+}
+
 /* plan 460 B4: clickable calendar day cells in the detail date dialog.
    Base classes are inline in the schema; this adds the selected state the
    data-selected attribute drives (same visual language as sd-nav-selected). */

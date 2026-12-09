@@ -2,9 +2,9 @@
   "_header": {
     "description": "knip baseline: registered dead-code inventory. New hits fail check:knip-baseline; shrink via --update-baselines.",
     "knipVersion": "6.9.0",
-    "lastUpdated": "2026-12-05",
+    "lastUpdated": "2026-12-09",
     "counts": {
-      "files": 309,
+      "files": 313,
       "exports": 366,
       "types": 588,
       "dependencies": 0,
@@ -14,7 +14,9 @@
     "unlistedReconciliation": "CQ-S17 reconciled 2026-09-30: check-workspace-manifest-deps forward check scans packages/*/src only (apps/ and scripts/ are out of scope), so the two tools are complementary, not contradictory. unlisted=35 (plan 624 sync 2026-10-17, was 30 at 2026-09-30 reconciliation): apps/playground 11 (graph/pivot/industrial imports incl. tests+demo pages), scripts/visual-quality 18 (root-manifest renderer imports + playwright), flux-renderers-data test jsdom 1 (workspace-scoping quirk; package devDeps declares jsdom). All resolve via pnpm workspace hoisting today. Cleanup transferred to cq-6 Phase 5 (declare playground graph/pivot/industrial deps).",
     "adjudication": "2026-11-30 update (--update-baselines, files 259→309 / exports 358→366 / types 574→590, +69 hits): test-backend mission (flux-metamodel roadmap 之外) delivered commits on 11-30 without knip re-baseline — scripts/wt8-rerun-protocol/** ~40 files are WT8's frozen cold-start rerun protocol (MANIFEST.sha256-tracked, deliberately unreferenced by src, commit 19a057a6c); flux-test-server dom-capture/trace/command-tree/probe/viewer exports+types are WT9/WT10 deliberate export surfaces (caps constants, viewer panel internals, commit 5ccb6407f / d0cd68647). Zero hits touch mmr M5 payload dirs (A/B cross-check in _tmp/mmr-m5-check-rerun-1130.log). Registered by mmr coordination session to unblock the shared check gate; owning workstream shrinks via --update-baselines on its next slice.",
     "notes": [
-      "2026-12-05 post-mmr-governance-cleanup (plan docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md Phase 3): shrink 2 stale rows — diagnostic-bundle.ts#ReplayBundleDeps/#ReplayRuntimeLike no longer exist in source (removed by the debugger auxiliary-extraction commits 3decd6855/986ca9b78 era); knip gate passes on subset semantics so stale rows were invisible until the shrink-hint listing. The other 7 shrink-hint entries (console/app.tsx file, StepTree, BridgeState, ViewerTraceCheckpoint, FakeLayer, FakeVectorSource, getCreateDesignerCoreMock) are KEPT: per-symbol grep found live consumers for each (run-timeline.tsx / spec-context.ts->runner.ts / trace-viewer.tsx / map-layer-manager.test.ts / designer-page.toolbar-reactivity.test.tsx; app.tsx is the build-console.mjs:74 esbuild entry) — root-run knip blind spot vs workspace/knip.json entry config, documented here per plan Decision."
+      "2026-12-05 post-mmr-governance-cleanup (plan docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md Phase 3): shrink 2 stale rows — diagnostic-bundle.ts#ReplayBundleDeps/#ReplayRuntimeLike no longer exist in source (removed by the debugger auxiliary-extraction commits 3decd6855/986ca9b78 era); knip gate passes on subset semantics so stale rows were invisible until the shrink-hint listing. The other 7 shrink-hint entries (console/app.tsx file, StepTree, BridgeState, ViewerTraceCheckpoint, FakeLayer, FakeVectorSource, getCreateDesignerCoreMock) are KEPT: per-symbol grep found live consumers for each (run-timeline.tsx / spec-context.ts->runner.ts / trace-viewer.tsx / map-layer-manager.test.ts / designer-page.toolbar-reactivity.test.tsx; app.tsx is the build-console.mjs:74 esbuild entry) — root-run knip blind spot vs workspace/knip.json entry config, documented here per plan Decision.",
+      "2026-12-07 performance-table spec 拆分（oversized 硬门禁）：新增 performance-table-locality.flux-spec.ts（五个 locality 诊断 case 自 performance-table.flux-spec.ts 迁出）与 performance-table-shared.ts（双 spec 共享 helpers）——flux spec 由 runner 动态加载，knip 静态面视为未引用，与既有 performance-table.flux-spec.ts 登记同因；files 309 -> 311。",
+      "2026-12-09 arm10 R2：tests/e2e/flux/sundial-overlay-dark.flux-spec.ts（dark 弹层回归门新 spec）按 mes-delivery-hardening / master-detail-add-row-real-save 先例加入 knip.json 根 workspace entry（flux-test runner 发现式加载、无静态 import），无需 baseline 行。"
     ]
   },
   "files": [
@@ -328,7 +330,9 @@
     "tools/commit-plan.mjs",
     "tools/consumer-ledger.mjs",
     "tools/plan-status.mjs",
-    "tools/vendor/js-yaml.mjs"
+    "tools/vendor/js-yaml.mjs",
+    "tests/e2e/flux/performance-table-locality.flux-spec.ts",
+    "tests/e2e/flux/performance-table-shared.ts"
   ],
   "exports": [
     "flux-guide/scripts/shared.mjs#REGISTER_PACKAGES",

@@ -131,3 +131,4 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [27 模板 slot 内 setValue 写页面级 scope 结构性不同源——选择/计数类状态必须单 owner](27-template-slot-setvalue-page-scope-divergence.md)——setValue 写 item 子 scope own store 无向上写；一致态集合/计数只允许一个 owner 写入口（component:\* 语义目标或 selectionStatePath），strict 误报修编译通道不退回 setValue（2026-12-07）
 
 - [28 清单/锚点类静态门禁双漂移：grep 命中≠指令本体、路径+regex 锚随拆分批量过期](28-static-gate-list-and-anchor-drift.md)——存在性清单以指令本体为准逐条回读；静态门禁优先锚稳定符号，声明表/组件拆分 plan 必须列路径锚门禁为受影响面并随波次重锚（2026-12-07）
+- [29 字段渲染器的 schema className 落在控件元素本体](29-schema-classname-lands-on-the-control-element-not-a-wrapper.md)——复刻页 CSS 后代选择器对裸 input/textarea 从未命中（light 下碰巧没坏=暗雷）；钉渲染器控件视觉前先 getComputedStyle 探针确认 class 落点与 computed 值，双主题 computed 断言随交付（2026-12-09）

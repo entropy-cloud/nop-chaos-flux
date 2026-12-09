@@ -37,6 +37,13 @@ export const crudComponentCapabilityContracts: readonly CapabilityContract[] = [
       description: 'Clear the current selection.',
     },
     {
+      id: 'setSelection',
+      displayName: 'Set Selection',
+      description:
+        'Replace the CRUD-owned selection with the given row keys (table setSelection handle parity, used by post-action chains such as batch write-backs). Args stay permissive (kind: unknown) matching the table setSelection contract — template-evaluated payloads may arrive in the preserve-literal envelope.',
+      args: { kind: 'unknown' },
+    },
+    {
       id: 'toggleSelection',
       displayName: 'Toggle Selection',
       description:

@@ -544,7 +544,7 @@ export function CodeEditorRenderer(props: CodeEditorRendererProps) {
   );
 }
 
-const codeEditorCapabilityContracts = [
+export const codeEditorCapabilityContracts = [
   {
     id: 'clear',
     displayName: 'Clear',

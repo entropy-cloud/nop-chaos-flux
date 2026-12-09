@@ -10,6 +10,7 @@ import { ScanLine } from 'lucide-react';
 import { BarcodeScannerOverlay } from './barcode-scanner-overlay.js';
 import { checkCameraAvailability } from './utils/camera-utils.js';
 import { resetWasmPromise as resetWasm } from './utils/prepare-wasm-utils.js';
+import { BARCODE_INPUT_HANDLE_METHODS } from './barcode-input-capability-contracts.js';
 import type { WasmFetcher } from './utils/prepare-wasm-utils.js';
 import type { BarcodeInputSchema, BarcodeDetectResult } from './barcode-input.types.js';
 
@@ -231,7 +232,7 @@ export function BarcodeInputRenderer(props: RendererComponentProps<BarcodeInputS
     name,
     type: 'barcode-input',
     cid: props.meta.cid,
-    methods: ['clear', 'reset', 'focus', 'scanNow', 'stopScan', 'resetWasmPromise'],
+    methods: BARCODE_INPUT_HANDLE_METHODS,
     getFocusTarget: () => inputRef.current,
     isInteractive: () => !meta.disabled,
     isVisible: () => meta.visible !== false,

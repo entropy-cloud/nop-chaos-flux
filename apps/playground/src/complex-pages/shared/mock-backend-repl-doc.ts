@@ -169,6 +169,8 @@ export interface InboxRow {
   remainingSeconds: number;
   changeSummary: string;
   riskFlag: boolean;
+  /** Session write-back face (arm10 R1): decisions reflect on the inbox rows. */
+  approvalStatus: 'pending' | 'approved' | 'rejected';
 }
 
 export function buildInboxRows(): InboxRow[] {
@@ -186,6 +188,7 @@ export function buildInboxRows(): InboxRow[] {
       remainingSeconds: 300 + n * 420,
       changeSummary: `${bizObject}变更：${n % 3 === 0 ? '银行账户' : n % 3 === 1 ? '金额调整' : '联系人电话'}`,
       riskFlag: n % 4 === 0,
+      approvalStatus: 'pending',
     };
   });
 }
@@ -316,7 +319,16 @@ export function createReplDocFetcherBranch(): ReplicaFetcherBranch {
     if (input.url.includes('/r/ReplDoc__inboxPage') && method === 'get') {
       const page = asNumber(read('page')) ?? 1;
       const pageSize = asNumber(read('perPage')) ?? asNumber(read('pageSize')) ?? 10;
-      const filtered = filterInboxRows(buildInboxRows(), {
+      // arm10 R1 (P1-MA3.6-001): approval decisions write back onto the inbox
+      // rows, so the toast's promised effect is visible on a plain re-query.
+      const decided = (rows: InboxRow[]) =>
+        rows.map((row) => {
+          const decision = decidedApprovalNos.get(row.approvalNo);
+          return decision
+            ? { ...row, approvalStatus: decision === 'approved' ? ('approved' as const) : ('rejected' as const) }
+            : row;
+        });
+      const filtered = filterInboxRows(decided(buildInboxRows()), {
         bizObject: read('bizObject'),
         action: read('action'),
         riskOnly: read('riskOnly'),

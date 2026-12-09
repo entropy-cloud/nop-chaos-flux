@@ -193,6 +193,8 @@ export {
   isRendererEventKeyReferenced,
   buildPerRendererSourceResolver,
 } from './contract-honesty.js';
+export { collectCapabilityContractDrift } from './capability-contract-drift.js';
+export type { CapabilityContractDriftIssue } from './capability-contract-drift.js';
 export type {
   ContractHonestyViolation,
   ContractHonestySources,

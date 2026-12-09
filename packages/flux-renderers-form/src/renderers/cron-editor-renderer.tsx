@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { type RendererComponentProps } from '@nop-chaos/flux-core';
 import { useStandardFieldHandle } from '../use-standard-field-handle.js';
+import { CRON_EDITOR_HANDLE_METHODS } from './cron-editor-capability-contracts.js';
 import { Button, Input, Label, NativeSelect, NativeSelectOption, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { builtinPresets, deriveFrequency, fireSequence, validateCronScheduleValue, type CronScheduleValue, type CronFrequency, type ValueDiagnosticCode } from '../cron/index.js';
@@ -112,7 +113,7 @@ export function CronEditorRenderer(props: RendererComponentProps<CronEditorSchem
     name,
     type: 'cron-editor',
     cid: props.meta.cid,
-    methods: ['clear', 'reset', 'focus'] as const,
+    methods: CRON_EDITOR_HANDLE_METHODS,
     getFocusTarget: () =>
       (activeMode === 'text' ? textInputRef.current : firstSegmentRef.current) ?? rootRef.current,
     interactive: presentation.interactive,

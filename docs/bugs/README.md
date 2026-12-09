@@ -189,3 +189,4 @@ Use `docs/bugs/` for numbered bug histories that should still be understandable 
 - `docs/bugs/16-flux-test-runner-storage-leak.md`——flux-test runner 单浏览器 profile localStorage 跨 spec 泄漏（浮动面板持久化遮挡后续 spec 真实点击，14 个 dir 模式 spec 顺序性失败）；CDP addScriptToEvaluateOnNewDocument 每文档清 storage（Playwright fresh-context 等价，判别：65/65 复绿 + mock methodLog 单测）。
 - `docs/bugs/173-carrier-recompile-channel-misses-component-targets.md`——carrier 二次编译通道 componentTargets 不可见 → strict `unvalidated-component-target` 误报族（crud 面已修 by arm9 R3；ai setSenderDraft 残留 successor）。
 - `docs/bugs/174-overlay-close-focus-return-body.md`——use-overlay-semantics 弹层关闭焦点归还 body（真机 7/7；单测绿口径差，R2 successor 待诊断）。
+- `docs/bugs/175-action-pipeline-reports-bare-validation-error-array-onactionerror.md`——action pipeline 对失败 action 向 onActionError 上报裸 ValidationError[]，plan-551 静音护栏形状失配从未生效（arm10 R1 en-route；doc-hitl spec Case 6 回归钉；stash 归因实证 HEAD 既有红）。

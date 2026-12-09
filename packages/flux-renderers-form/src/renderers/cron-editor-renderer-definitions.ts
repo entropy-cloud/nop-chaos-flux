@@ -3,6 +3,7 @@ import { formFieldContractSlots, formFieldContractGenericSlots } from '../field-
 import { createFieldValidation } from './input.js';
 import { validateCronEditorSchema } from './cron-editor-schema-validator.js';
 import { CronEditorRenderer } from './cron-editor-renderer.js';
+import { CRON_EDITOR_CAPABILITY_CONTRACTS } from './cron-editor-capability-contracts.js';
 
 import { bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
@@ -118,23 +119,7 @@ export const cronEditorRendererDefinition: RendererDefinition = {
   },
   validation: createFieldValidation(),
   schemaValidator: validateCronEditorSchema,
-  componentCapabilityContracts: [
-    {
-      id: 'clear',
-      displayName: 'Clear',
-      description: 'Clear the schedule value (commit undefined).',
-    },
-    {
-      id: 'reset',
-      displayName: 'Reset',
-      description: 'Restore the field value to its current bound value.',
-    },
-    {
-      id: 'focus',
-      displayName: 'Focus',
-      description: 'Focus the primary input of the current mode.',
-    },
-  ],
+  componentCapabilityContracts: CRON_EDITOR_CAPABILITY_CONTRACTS,
   wrap: true,
 };
 
