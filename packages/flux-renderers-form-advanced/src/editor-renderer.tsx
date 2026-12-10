@@ -6,7 +6,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Highlight from '@tiptap/extension-highlight';
 import { Placeholder } from '@tiptap/extensions';
-import type { Extensions } from '@tiptap/core';
+import type { Editor, Extensions } from '@tiptap/core';
 import type {
   BaseSchema,
   RendererComponentProps,
@@ -31,6 +31,7 @@ import {
   type EditorSchema,
 } from './editor-schemas.js';
 import {
+  isSafeImageUrl,
   isSafeLinkUrl,
   TOOLBAR_BUTTONS,
   TOOLBAR_ICONS,
@@ -64,6 +65,61 @@ export function sanitizeEditorHtml(html: string): string {
     return '';
   }
   return sanitizeHtml(html);
+}
+
+/**
+ * Defense-in-depth URL sanitizer for TipTap JSON documents (`outputFormat: 'json'`):
+ * strips unsafe `link` marks and drops `image` nodes with unsafe `src` URLs so
+ * control-char/tab-obfuscated schemes can never persist in JSON mode either.
+ */
+export function sanitizeEditorJson(node: unknown): unknown {
+  if (Array.isArray(node)) {
+    const out: unknown[] = [];
+    for (const entry of node) {
+      const sanitized = sanitizeEditorJson(entry);
+      if (sanitized !== null) {
+        out.push(sanitized);
+      }
+    }
+    return out;
+  }
+  if (!node || typeof node !== 'object') {
+    return node;
+  }
+  const record = node as Record<string, unknown>;
+  if (record.type === 'image') {
+    const attrs = record.attrs as Record<string, unknown> | undefined;
+    const src = attrs?.src;
+    if (typeof src !== 'string' || !isSafeImageUrl(src)) {
+      return null;
+    }
+  }
+  let nextMarks = record.marks;
+  if (Array.isArray(record.marks)) {
+    nextMarks = record.marks.filter((mark) => {
+      if (!mark || typeof mark !== 'object') {
+        return true;
+      }
+      const markRecord = mark as Record<string, unknown>;
+      if (markRecord.type === 'link') {
+        const attrs = markRecord.attrs as Record<string, unknown> | undefined;
+        const href = attrs?.href;
+        return typeof href === 'string' && isSafeLinkUrl(href);
+      }
+      return true;
+    });
+  }
+  const nextContent = Array.isArray(record.content)
+    ? sanitizeEditorJson(record.content)
+    : record.content;
+  if (nextMarks === record.marks && nextContent === record.content) {
+    return record;
+  }
+  return {
+    ...record,
+    ...(nextMarks !== undefined ? { marks: nextMarks } : {}),
+    ...(nextContent !== undefined ? { content: nextContent } : {}),
+  };
 }
 
 /**
@@ -140,9 +196,22 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
       return '';
     }
     if (outputFormat === 'json') {
-      return value as Content;
+      return sanitizeEditorJson(value) as Content;
     }
     return sanitizeEditorHtml(String(value));
+  }
+
+  function flushPendingHtmlCommit(activeEditor: Editor | null | undefined): void {
+    if (htmlCommitTimerRef.current === undefined) {
+      return;
+    }
+    window.clearTimeout(htmlCommitTimerRef.current);
+    htmlCommitTimerRef.current = undefined;
+    if (activeEditor && !activeEditor.isDestroyed) {
+      const nextHtml = sanitizeEditorHtml(activeEditor.getHTML());
+      lastCommittedRef.current = nextHtml;
+      handlersRef.current.onChange(nextHtml);
+    }
   }
 
   const editor = useEditor(
@@ -157,7 +226,7 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
       onUpdate({ editor: activeEditor }) {
         const fmt = outputFormatRef.current;
         if (fmt === 'json') {
-          const nextJson = activeEditor.getJSON();
+          const nextJson = sanitizeEditorJson(activeEditor.getJSON());
           lastCommittedRef.current = nextJson;
           handlersRef.current.onChange(nextJson);
           return;
@@ -181,7 +250,10 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
       onFocus() {
         handlersRef.current.onFocus();
       },
-      onBlur() {
+      onBlur({ editor: activeEditor }) {
+        // Flush any pending trailing-debounced HTML commit synchronously BEFORE
+        // blur validation / form submit reads the field value (P1-MA1.4-005).
+        flushPendingHtmlCommit(activeEditor);
         handlersRef.current.onBlur();
         // [G2-R4-视角5-01] focus released — apply the external change that was
         // queued while the user was editing (emitUpdate:false keeps the applied
@@ -212,7 +284,9 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
       return;
     }
     const nextContent: Content =
-      outputFormat === 'json' ? (next as Content) : sanitizeEditorHtml(String(next ?? ''));
+      outputFormat === 'json'
+        ? (sanitizeEditorJson(next) as Content)
+        : sanitizeEditorHtml(String(next ?? ''));
     try {
       editor.commands.setContent(nextContent || '', { emitUpdate: false });
       lastCommittedRef.current = next;
@@ -280,8 +354,19 @@ export function EditorRenderer(props: RendererComponentProps<EditorSchema>) {
     getFocusTarget: () => editor?.view.dom ?? null,
     isInteractive: () => presentation.interactive,
     isVisible: () => props.meta.visible !== false,
+    // Imperative capability callback (invoked by host actions, never during
+    // render): resetting the debounce/queue/commit refs here is the P1-MA1.4-005
+    // fix — otherwise the pending timer resurrects '<p></p>' after a clear.
     clearValue: () => {
-      editor?.commands.clearContent();
+      if (htmlCommitTimerRef.current !== undefined) {
+        window.clearTimeout(htmlCommitTimerRef.current);
+        htmlCommitTimerRef.current = undefined;
+      }
+      // eslint-disable-next-line react-hooks/immutability -- imperative capability, see above
+      pendingSyncRef.current = null;
+      // eslint-disable-next-line react-hooks/immutability -- imperative capability, see above
+      lastCommittedRef.current = '';
+      editor?.commands.clearContent(false);
       handlersRef.current.onChange('');
     },
   });

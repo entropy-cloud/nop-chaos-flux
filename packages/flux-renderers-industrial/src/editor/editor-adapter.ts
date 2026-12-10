@@ -24,6 +24,8 @@ export interface EditorAdapterListeners {
   onTransformStart?: () => void;
   /** transform 事务终止回调（pointerup 触发，host 经 undoRedo.commitTransaction 入栈 1 个 diff）。 */
   onTransformEnd?: () => void;
+  /** transform 事务取消回调（pointercancel / detach 触发，host 经 undoRedo.abortTransaction 中止不提交）。 */
+  onTransformCancel?: () => void;
   /**
    * 装配失败回调（plan 2026-08-08-0900-1 Phase 2 / P2 #19）：Editor 实例缺失时经此派发 editor-mount-failed，
    * 非静默失活。mock 环境 Editor 就绪（分支不触发）；生产装配失败才命中。
@@ -71,20 +73,36 @@ export function attachEditorAdapter(
   // transform 事务状态（design-undo-redo.md §4.2：节流起止帧，一拖拽 = 一 diff）。
   let inTransformTransaction = false;
 
+  const detachWindowPointerListeners = (): void => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointerup', endTransformTransaction);
+      window.removeEventListener('pointercancel', cancelTransformTransaction);
+    }
+  };
+
   const beginTransformTransaction = (): void => {
     if (inTransformTransaction) return;
     inTransformTransaction = true;
     listeners.onTransformStart?.();
-    // 事务终止经 pointerup 触发（一次性 window listener，spike §2.5 pointerup = 事务边界）。
+    // 事务终止经 pointerup/pointercancel 成对触发，任一落地移除另一个监听（P1-MA1.2-015）。
     if (typeof window !== 'undefined') {
-      window.addEventListener('pointerup', endTransformTransaction, { once: true });
+      window.addEventListener('pointerup', endTransformTransaction);
+      window.addEventListener('pointercancel', cancelTransformTransaction);
     }
   };
 
   const endTransformTransaction = (): void => {
+    detachWindowPointerListeners();
     if (!inTransformTransaction) return;
     inTransformTransaction = false;
     listeners.onTransformEnd?.();
+  };
+
+  const cancelTransformTransaction = (): void => {
+    detachWindowPointerListeners();
+    if (!inTransformTransaction) return;
+    inTransformTransaction = false;
+    listeners.onTransformCancel?.();
   };
 
   // transform 族（editor.move/scale/rotate/skew）：读 target 几何 → 写回 working copy（spike 约束 #5）。
@@ -115,8 +133,10 @@ export function attachEditorAdapter(
     for (const { event, fn } of handlers) {
       editor.off?.(event, fn);
     }
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('pointerup', endTransformTransaction);
+    detachWindowPointerListeners();
+    if (inTransformTransaction) {
+      inTransformTransaction = false;
+      listeners.onTransformCancel?.();
     }
   };
 }

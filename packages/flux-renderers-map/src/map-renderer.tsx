@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { RendererComponentProps, RendererEventHandler } from '@nop-chaos/flux-core';
 import { resolveRendererSlotContent } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
@@ -134,20 +134,12 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
   const height = typeof resolved.height === 'number' ? resolved.height : 400;
   const externalLoading = resolved.loading === true;
 
-  const regionData = useMemo(
-    () =>
-      Array.isArray(resolved.regionData)
+  const regionData = Array.isArray(resolved.regionData)
         ? (resolved.regionData as Array<{ name: string; value?: number }>)
-        : [],
-    [resolved.regionData],
-  );
-  const pinData = useMemo(
-    () =>
-      Array.isArray(resolved.pinData)
+        : [];
+  const pinData = Array.isArray(resolved.pinData)
         ? (resolved.pinData as Array<{ name?: string; lat: number; lng: number; value?: number }>)
-        : [],
-    [resolved.pinData],
-  );
+        : [];
 
   const [olApi, setOlApi] = useState<OlApi | null>(null);
   const [olError, setOlError] = useState<string | null>(null);
@@ -184,7 +176,7 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
     ? geojsonAction.geojson
     : BUILTIN_GEOJSON[geojsonName];
 
-  const center = useMemo(() => {
+  const center = (() => {
     if (Array.isArray(resolved.center) && resolved.center.length === 2) {
       const [lng, lat] = resolved.center;
       if (typeof lng === 'number' && typeof lat === 'number') {
@@ -192,7 +184,7 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
       }
     }
     return undefined;
-  }, [resolved.center]);
+  })();
   const centerKey = center ? center.join(',') : '';
   const zoom = typeof resolved.zoom === 'number' ? resolved.zoom : undefined;
   const hasExplicitView = Boolean(center || zoom !== undefined);
@@ -234,23 +226,17 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
     };
   }, [mapType, props.events.onClick, props.node.scope, center, zoom, geojsonName, theme]);
 
-  const regionBuild = useMemo(() => {
+  const regionBuild = (() => {
     if (mapType !== 'region' || !geojson) {
       return null;
     }
     return buildRegionFeatures(regionData, geojson);
-  }, [mapType, regionData, geojson]);
+  })();
 
-  const pinBuild = useMemo(
-    () => (mapType === 'pin' ? buildPinFeatures(pinData) : null),
-    [mapType, pinData],
-  );
+  const pinBuild = (mapType === 'pin' ? buildPinFeatures(pinData) : null);
 
   const dataRange = mapType === 'region' ? (regionBuild?.dataRange ?? null) : (pinBuild?.dataRange ?? null);
-  const colorScale: MapColorScale = useMemo(
-    () => buildColorScale(resolved.visualMap, dataRange),
-    [resolved.visualMap, dataRange],
-  );
+  const colorScale: MapColorScale = buildColorScale(resolved.visualMap, dataRange);
 
   // 畸形数据 dev warn（一次）
   useEffect(() => {
@@ -299,7 +285,7 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
     managerRef.current = manager;
     exposeMapInstance(props.id, map);
 
-    map.on('singleclick', (event: { pixel?: number[] }) => {
+    map.on('singleclick', (event: { pixel?: number[]; coordinate?: number[] }) => {
       if (!event.pixel) {
         return;
       }
@@ -310,9 +296,61 @@ export function MapRenderer(props: RendererComponentProps<MapSchema>) {
       const hitProps = hit.getProperties();
       const members = Array.isArray(hitProps.features) ? (hitProps.features as HitFeatureLike[]) : undefined;
       if (members && members.length > 1) {
-        // cluster 聚合点击：放大一级，不派发单点事件
-        const currentZoom = map.getView().getZoom() ?? DEFAULT_ZOOM.pin;
-        map.getView().setZoom(currentZoom + 1);
+        // cluster 聚合点击：优先按成员范围居中放大展开，否则居中并放大一级，不派发单点事件
+        const view = map.getView();
+        const currentZoom = view.getZoom() ?? DEFAULT_ZOOM.pin;
+        let minX = Number.POSITIVE_INFINITY;
+        let minY = Number.POSITIVE_INFINITY;
+        let maxX = Number.NEGATIVE_INFINITY;
+        let maxY = Number.NEGATIVE_INFINITY;
+        for (const member of members) {
+          const geom = member.getGeometry?.();
+          const ext = geom?.getExtent?.();
+          if (
+            Array.isArray(ext) &&
+            ext.length >= 4 &&
+            ext.every((n) => typeof n === 'number' && Number.isFinite(n))
+          ) {
+            if (ext[0] < minX) minX = ext[0];
+            if (ext[1] < minY) minY = ext[1];
+            if (ext[2] > maxX) maxX = ext[2];
+            if (ext[3] > maxY) maxY = ext[3];
+            continue;
+          }
+          const coords = geom?.getCoordinates?.();
+          if (
+            Array.isArray(coords) &&
+            coords.length >= 2 &&
+            typeof coords[0] === 'number' &&
+            typeof coords[1] === 'number' &&
+            Number.isFinite(coords[0]) &&
+            Number.isFinite(coords[1])
+          ) {
+            if (coords[0] < minX) minX = coords[0];
+            if (coords[1] < minY) minY = coords[1];
+            if (coords[0] > maxX) maxX = coords[0];
+            if (coords[1] > maxY) maxY = coords[1];
+          }
+        }
+        if (Number.isFinite(minX) && Number.isFinite(minY) && (maxX > minX || maxY > minY)) {
+          view.fit([minX, minY, maxX, maxY], { padding: [60, 60, 60, 60], maxZoom: 16 });
+          if ((view.getZoom() ?? currentZoom) <= currentZoom) {
+            view.setZoom(currentZoom + 1);
+          }
+        } else {
+          const hitCoords = hit.getGeometry?.()?.getCoordinates?.();
+          if (
+            Array.isArray(hitCoords) &&
+            hitCoords.length >= 2 &&
+            typeof hitCoords[0] === 'number' &&
+            typeof hitCoords[1] === 'number'
+          ) {
+            view.setCenter([hitCoords[0], hitCoords[1]]);
+          } else if (Array.isArray(event.coordinate) && event.coordinate.length >= 2) {
+            view.setCenter(event.coordinate);
+          }
+          view.setZoom(currentZoom + 1);
+        }
         return;
       }
       const target = members && members.length === 1 ? members[0] : hit;

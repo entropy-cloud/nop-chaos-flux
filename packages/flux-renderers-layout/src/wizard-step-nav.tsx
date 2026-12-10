@@ -116,7 +116,7 @@ export function WizardStepNavItem(props: WizardStepNavItemProps) {
         disabled={!clickable && !isActive}
         onClick={handleStepClick}
         className={cn(
-          'h-auto gap-1.5 px-3 py-2 text-sm',
+          'nop-wizard__step-nav-item h-auto gap-1.5 px-3 py-2 text-sm',
           isActive
             ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
             : stepStatus === 'error'

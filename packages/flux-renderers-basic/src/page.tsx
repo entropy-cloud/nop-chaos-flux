@@ -1,6 +1,7 @@
 import React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { PageStatusSummary, RendererComponentProps } from '@nop-chaos/flux-core';
+import { isSafeNavigationUrl } from '@nop-chaos/flux-core';
 import {
   hasRendererSlotContent,
   resolveRendererSlotContent,
@@ -56,7 +57,9 @@ export function normalizeBreadcrumbItems(value: unknown): PageBreadcrumbItem[] {
     }
     const href = (entry as { href?: unknown }).href;
     items.push(
-      typeof href === 'string' && href.length > 0 ? { label, href } : { label },
+      typeof href === 'string' && href.length > 0 && isSafeNavigationUrl(href)
+        ? { label, href }
+        : { label },
     );
   }
   return items;
@@ -72,12 +75,16 @@ function PageBreadcrumbNav({ items }: { items: PageBreadcrumbItem[] }) {
     <Breadcrumb data-slot="page-breadcrumb" className="min-w-0">
       <BreadcrumbList>
         {items.map((item, index) => {
-          const crumbKey = `crumb-${item.label}-${item.href ?? ''}`;
+          const safeHref =
+            typeof item.href === 'string' && item.href.length > 0 && isSafeNavigationUrl(item.href)
+              ? item.href
+              : undefined;
+          const crumbKey = `crumb-${item.label}-${safeHref ?? ''}`;
           return (
             <React.Fragment key={crumbKey}>
               <BreadcrumbItem className="min-w-0">
-                {item.href ? (
-                  <BreadcrumbLink href={item.href} title={item.label}>
+                {safeHref ? (
+                  <BreadcrumbLink href={safeHref} title={item.label}>
                     {item.label}
                   </BreadcrumbLink>
                 ) : (

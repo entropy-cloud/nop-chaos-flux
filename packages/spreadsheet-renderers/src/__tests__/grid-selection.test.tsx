@@ -263,4 +263,82 @@ describe('spreadsheet grid selection', () => {
       expect(core.getSnapshot().selection.anchor?.address).toBe('B2');
     });
   });
+
+  it('extends a cell range with shift+click (Excel semantics)', async () => {
+    const documentModel = createEmptyDocument('cell-shift-selection');
+    const core = createSpreadsheetCore({ document: documentModel });
+    const sheetId = core.getSnapshot().activeSheetId;
+    const bridge = createSpreadsheetBridge(core);
+    const { container } = render(<SpreadsheetGridHarness sheetId={sheetId} bridge={bridge} />);
+
+    const cells = container.querySelectorAll('td.ss-cell');
+    fireEvent.mouseDown(cells[0]!);
+    await waitFor(() => {
+      expect(core.getSnapshot().selection.anchor?.address).toBe('A1');
+    });
+
+    fireEvent.mouseDown(cells[6]!, { shiftKey: true });
+    await waitFor(() => {
+      const selection = core.getSnapshot().selection;
+      expect(selection.kind).toBe('range');
+      expect(selection.range).toMatchObject({ startRow: 0, startCol: 0, endRow: 1, endCol: 1 });
+    });
+  });
+
+  it('toggles a non-contiguous cell with ctrl+click', async () => {
+    const documentModel = createEmptyDocument('cell-ctrl-selection');
+    const core = createSpreadsheetCore({ document: documentModel });
+    const sheetId = core.getSnapshot().activeSheetId;
+    const bridge = createSpreadsheetBridge(core);
+    const { container } = render(<SpreadsheetGridHarness sheetId={sheetId} bridge={bridge} />);
+
+    const cells = container.querySelectorAll('td.ss-cell');
+    fireEvent.mouseDown(cells[0]!);
+    await waitFor(() => {
+      expect(core.getSnapshot().selection.anchor?.address).toBe('A1');
+    });
+
+    fireEvent.mouseDown(cells[12]!, { ctrlKey: true });
+    await waitFor(() => {
+      const selection = core.getSnapshot().selection;
+      expect(selection.kind).toBe('range');
+      expect(selection.ranges?.length).toBe(2);
+    });
+  });
+
+  it('extends the selection with shift+arrow', async () => {
+    const documentModel = createEmptyDocument('cell-shift-arrow');
+    const core = createSpreadsheetCore({ document: documentModel });
+    const sheetId = core.getSnapshot().activeSheetId;
+    const bridge = createSpreadsheetBridge(core);
+    const { container } = render(<SpreadsheetGridHarness sheetId={sheetId} bridge={bridge} />);
+
+    const cells = container.querySelectorAll('td.ss-cell');
+    fireEvent.mouseDown(cells[0]!);
+    await waitFor(() => {
+      expect(core.getSnapshot().selection.anchor?.address).toBe('A1');
+    });
+
+    const grid = container.querySelector('[role="grid"]') as HTMLElement;
+    fireEvent.keyDown(grid, { key: 'ArrowRight', shiftKey: true });
+    await waitFor(() => {
+      const selection = core.getSnapshot().selection;
+      expect(selection.kind).toBe('range');
+      expect(selection.range).toMatchObject({ startRow: 0, startCol: 0, endRow: 0, endCol: 1 });
+    });
+  });
+
+  it('selects the whole sheet with ctrl+a', async () => {
+    const documentModel = createEmptyDocument('ctrl-a-select-all');
+    const core = createSpreadsheetCore({ document: documentModel });
+    const sheetId = core.getSnapshot().activeSheetId;
+    const bridge = createSpreadsheetBridge(core);
+    const { container } = render(<SpreadsheetGridHarness sheetId={sheetId} bridge={bridge} />);
+
+    const grid = container.querySelector('[role="grid"]') as HTMLElement;
+    fireEvent.keyDown(grid, { key: 'a', ctrlKey: true });
+    await waitFor(() => {
+      expect(core.getSnapshot().selection.kind).toBe('sheet');
+    });
+  });
 });

@@ -258,6 +258,9 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
       return;
     }
 
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSaving(false);
     draftRecordRef.current = { ...record };
     savedRecordRef.current = { ...record };
     draftScopeStore.publish({
@@ -271,6 +274,13 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
     setSaveError(undefined);
   }, [draftScopeStore, field, hasCustomBody, record]);
 
+  useEffect(() => {
+    return () => {
+      saveGenerationRef.current += 1;
+      savingRef.current = false;
+    };
+  }, []);
+
   const dirty = hasCustomBody ? bodyDirty : draftValue !== savedValue;
 
   const markBodyDirty = useCallback(() => {
@@ -280,6 +290,9 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
   }, [hasCustomBody]);
 
   const restoreSavedValue = useCallback(() => {
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSaving(false);
     draftRecordRef.current = { ...savedRecordRef.current };
     draftScopeStore.publish({
       paths: field ? [field, '$slot.record'] : ['$slot.record'],

@@ -196,13 +196,13 @@ export function CalendarDemoPage({ onBack }: CalendarDemoPageProps) {
 
   return (
     <div className="h-screen flex flex-col">
-      <div className="flex items-center gap-3 px-4 py-2 border-b bg-white shrink-0">
-        <Button variant="ghost" size="sm" onClick={onBack}>
+      <div className="flex items-center gap-3 px-4 py-2 border-b border-border bg-background shrink-0">
+        <Button variant="ghost" size="sm" onClick={onBack} aria-label="Back to Home" title="Back to Home">
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <h1 className="text-lg font-semibold">Calendar Demo</h1>
         <div className="flex-1" />
-        <div className="flex items-center gap-2 text-xs text-gray-500">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-block w-3 h-3 rounded-sm" style={{ backgroundColor: '#4ade80' }} />
           早班
           <span className="inline-block w-3 h-3 rounded-sm ml-2" style={{ backgroundColor: '#f87171' }} />

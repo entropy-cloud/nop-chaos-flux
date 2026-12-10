@@ -1,4 +1,4 @@
-import type { SpreadsheetDocument, WorksheetDocument, CellDocument, CellStyle } from '../types.js';
+import type { SpreadsheetCellRef, SpreadsheetDocument, WorksheetDocument, CellDocument, CellStyle } from '../types.js';
 import { cellAddress } from '../types.js';
 
 export function ensureSheetCells(
@@ -105,4 +105,13 @@ export function replaceSheet(
       sheets: doc.workbook.sheets.map((sheetDoc) => (sheetDoc.id === sheetId ? nextSheet : sheetDoc)),
     },
   };
+}
+
+export function resolveExistingCell(
+  doc: SpreadsheetDocument,
+  cell: SpreadsheetCellRef,
+): { updated: SpreadsheetDocument; sheet: WorksheetDocument; key: string; existing?: CellDocument } {
+  const { doc: updated, sheet } = ensureSheetCells(doc, cell.sheetId);
+  const key = cellAddress(cell.row, cell.col);
+  return { updated, sheet, key, existing: sheet.cells?.[key] };
 }

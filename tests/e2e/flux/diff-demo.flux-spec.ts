@@ -65,6 +65,11 @@ async function pollUntil(
   throw new Error(`${message} (timeout after ${timeoutMs}ms)`);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. the diff face is in-page DOM probes and content reads (no bare-testid gates). Phase 3 terminal adjudication.
+ */
+
 export default async function diffDemo(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

@@ -332,4 +332,51 @@ describe('PickerViewRenderer M7 audit remediation (plan 665 R1)', () => {
     expect(stripOf(view).style.transform).toBe(`translateY(${damped}px)`);
     expect(parseFloat(stripOf(view).style.transform.replace('translateY(', ''))).toBeLessThan(raw);
   });
+
+  it('touchcancel rebounds to pre-gesture startIndex without dispatching onChange (P1-MA1.2-009)', async () => {
+    const raf = installRafStub();
+    const { view, onChange } = renderPickerView({ value: [1] });
+    const root = rootOf(view);
+
+    fireTouch(root, 'touchstart', 100, 200, 1000);
+    fireTouch(root, 'touchmove', 100, 68, 1050); // drag down 3 rows (to index 4)
+    expect(activeRow(view)?.getAttribute('data-index')).toBe('4');
+
+    const cancelEvent = new TouchEvent('touchcancel', { bubbles: true, cancelable: true });
+    act(() => {
+      root.dispatchEvent(cancelEvent);
+    });
+    raf.fireFrame(1050);
+    raf.fireFrame(1400);
+
+    await waitFor(() => expect(activeRow(view)?.getAttribute('data-index')).toBe('1'));
+    expect(stripOf(view).style.transform).toBe(`translateY(${offsetForIndex(1, 44)}px)`);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('cancels active momentum rAF on unmount without dispatching onChange (P1-MA1.2-009)', () => {
+    let nextHandle = 0;
+    const queue = new Map<number, FrameRequestCallback>();
+    const cancelSpy = vi.fn((handle: number) => {
+      queue.delete(handle);
+    });
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback): number => {
+      const handle = ++nextHandle;
+      queue.set(handle, cb);
+      return handle;
+    });
+    vi.stubGlobal('cancelAnimationFrame', cancelSpy);
+
+    const { view, onChange } = renderPickerView({ value: [0] });
+    const root = rootOf(view);
+    fireTouch(root, 'touchstart', 100, 200, 1000);
+    fireTouch(root, 'touchmove', 100, 134, 1100);
+    fireTouchEnd(root, 100, 134, 1100);
+    expect(queue.size).toBeGreaterThan(0);
+
+    view.unmount();
+    expect(cancelSpy).toHaveBeenCalled();
+    expect(queue.size).toBe(0);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

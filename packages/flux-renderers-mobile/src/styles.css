@@ -115,7 +115,14 @@ body.nop-scroll-lock {
 /* M8 (plan 666): floating panel / bubble palette — package-local defaults via
  * public override variables (same model as notice-bar / wheel-picker). */
 [data-slot='floating-panel'] {
-  background: var(--nop-floating-panel-bg, #ffffff);
+  background: var(--nop-floating-panel-bg, hsl(var(--card, 0 0% 100%)));
+  color: var(--nop-floating-panel-fg, hsl(var(--card-foreground, 222 84% 5%)));
+}
+
+.dark [data-slot='floating-panel'],
+[data-mode='dark'] [data-slot='floating-panel'] {
+  background: var(--nop-floating-panel-bg, hsl(var(--card, 222 47% 11%)));
+  color: var(--nop-floating-panel-fg, hsl(var(--card-foreground, 210 40% 98%)));
 }
 
 [data-slot='floating-bubble'] {
@@ -126,10 +133,13 @@ body.nop-scroll-lock {
 }
 
 [data-slot='floating-panel-handle'] {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nop-floating-panel [data-slot='floating-panel-handle-bar'] {
+  display: block;
   width: 36px;
   height: 4px;
   border-radius: 2px;
@@ -144,6 +154,17 @@ body.nop-scroll-lock {
 
 [data-slot='image-viewer-indicator'] {
   color: var(--nop-image-viewer-indicator-fg, #ffffff);
+}
+
+.nop-image-viewer [data-slot='image-viewer-close'] {
+  background: var(--nop-image-viewer-close-bg, rgba(255, 255, 255, 0.16));
+  color: var(--nop-image-viewer-close-fg, #ffffff);
+  border: 1px solid var(--nop-image-viewer-close-border, rgba(255, 255, 255, 0.32));
+}
+
+.nop-image-viewer [data-slot='image-viewer-close']:hover {
+  background: var(--nop-image-viewer-close-hover-bg, rgba(255, 255, 255, 0.28));
+  color: var(--nop-image-viewer-close-fg, #ffffff);
 }
 
 /* M10 (plan 668): index-bar palette — package-local defaults via public

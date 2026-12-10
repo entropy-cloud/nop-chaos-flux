@@ -152,12 +152,14 @@ function cmdList(rootArg, unfinished = false) {
     const mission = typeof data.mission === "string" ? data.mission : "—";
     const workItem = typeof data["work-item"] === "string" ? data["work-item"] : "—";
     const ledger = interpretPlan(content);
-    if (unfinished && (ledger.deliveryReady || ["completed", ...TERMINAL].includes(status))) continue;
-    rows.push({ status, mission, workItem, ready: ledger.deliveryReady, path: relative(REPO_ROOT, p).split("\\").join("/") });
+    const derivedComplete = !!ledger.audit.accepted && ledger.total === ledger.checked;
+    if (unfinished && (ledger.deliveryReady || derivedComplete || ["completed", ...TERMINAL].includes(status))) continue;
+    const hold = typeof data.hold === "string" ? data.hold : null;
+    rows.push({ status, mission, workItem, ready: ledger.deliveryReady, hold, path: relative(REPO_ROOT, p).split("\\").join("/") });
     byStatus.set(status, (byStatus.get(status) || 0) + 1);
   }
   rows.sort((x, y) => x.path.localeCompare(y.path));
-  for (const r of rows) console.log(`raw=${r.status.padEnd(14)} deliveryReady=${!!r.ready} ${r.mission.padEnd(26)} ${r.workItem.padEnd(12)} ${r.path}`);
+  for (const r of rows) console.log(`raw=${r.status.padEnd(14)} deliveryReady=${!!r.ready} ${r.mission.padEnd(26)} ${r.workItem.padEnd(12)} ${r.path}${r.hold ? `  [hold] ${r.hold}` : ""}`);
   console.log(`\n${rows.length} plan(s): ${[...byStatus.entries()].map(([k, v]) => `${k}=${v}`).join(", ")}`);
   console.log("Consumer delivery eligibility is derived; historical records are not automatically queued. Git payload acceptance is a separate delivery check.");
 }

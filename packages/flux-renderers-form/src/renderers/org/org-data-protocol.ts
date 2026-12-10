@@ -1,4 +1,5 @@
 import type { SchemaObject, SchemaValue } from '@nop-chaos/flux-core';
+import { DANGEROUS_PATH_SEGMENTS } from '@nop-chaos/flux-core';
 import type { OrgNode, OrgNodePage } from '../../schemas-org.js';
 
 export type { OrgNode, OrgNodePage };
@@ -59,10 +60,14 @@ export function normalizeOrgNode(input: unknown): OrgNode | null {
   }
   const extra: Record<string, SchemaValue> = {};
   if (entry.extra && typeof entry.extra === 'object' && !Array.isArray(entry.extra)) {
-    Object.assign(extra, entry.extra as SchemaObject);
+    for (const [key, value] of Object.entries(entry.extra as SchemaObject)) {
+      if (!DANGEROUS_PATH_SEGMENTS.has(key)) {
+        extra[key] = value;
+      }
+    }
   }
   for (const key of Object.keys(entry)) {
-    if (!ORG_NODE_KEYS.has(key)) {
+    if (!ORG_NODE_KEYS.has(key) && !DANGEROUS_PATH_SEGMENTS.has(key)) {
       extra[key] = entry[key] as SchemaValue;
     }
   }

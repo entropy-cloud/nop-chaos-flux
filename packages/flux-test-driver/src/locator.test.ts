@@ -58,7 +58,9 @@ describe('Locator compat layer', () => {
   });
 
   it('click throws locator timeout when element never appears', async () => {
-    await expect(locator('[data-testid="ghost"]', { timeoutMs: 120 }).click()).rejects.toThrow(/locator timeout/);
+    await expect(locator('[data-testid="ghost"]', { timeoutMs: 120 }).click()).rejects.toThrow(
+      /locator timeout/,
+    );
   });
 
   it('click does not hit invisible elements', async () => {
@@ -159,16 +161,22 @@ describe('Locator compat layer', () => {
 
   it('waitFor visible resolves when element mounts late', async () => {
     setTimeout(() => mountButton({ 'data-testid': 'late-wait' }), 100);
-    await expect(locator('[data-testid="late-wait"]').waitFor('visible', { timeoutMs: 1_000 })).resolves.toBeUndefined();
+    await expect(
+      locator('[data-testid="late-wait"]').waitFor('visible', { timeoutMs: 1_000 }),
+    ).resolves.toBeUndefined();
   });
 
   it('waitFor hidden resolves for absent elements', async () => {
-    await expect(locator('nonexistent').waitFor('hidden', { timeoutMs: 300 })).resolves.toBeUndefined();
+    await expect(
+      locator('nonexistent').waitFor('hidden', { timeoutMs: 300 }),
+    ).resolves.toBeUndefined();
   });
 
   it('waitFor visible rejects on timeout when element stays hidden', async () => {
     mountButton({ style: 'display:none' });
-    await expect(locator('button').waitFor('visible', { timeoutMs: 150 })).rejects.toThrow(/locator timeout/);
+    await expect(locator('button').waitFor('visible', { timeoutMs: 150 })).rejects.toThrow(
+      /locator timeout/,
+    );
   });
 });
 
@@ -179,7 +187,12 @@ describe('nth() carries the getByRole predicate', () => {
       <span id="noise">noise</span>
       <button id="b">Inspect</button>
       <button id="c">Cancel</button>`;
-    const inspect = createLocator(() => doc, 'button', { timeoutMs: 300, intervalMs: 20, predicate: (el) => matchesAccessibleName(el, 'Inspect') }, () => makeApi(true));
+    const inspect = createLocator(
+      () => doc,
+      'button',
+      { timeoutMs: 300, intervalMs: 20, predicate: (el) => matchesAccessibleName(el, 'Inspect') },
+      () => makeApi(true),
+    );
     await expect(inspect.count()).resolves.toBe(2);
     await expect(inspect.nth(0).text()).resolves.toBe('Inspect');
     await expect(inspect.nth(1).text()).resolves.toBe('Inspect');
@@ -210,7 +223,12 @@ describe('indexed locator full-method delegation', () => {
       <button id="ok1">Inspect</button>
       <button id="no">Cancel</button>
       <button id="ok2">Inspect</button>`;
-    const inspects = createLocator(() => doc, 'button', { timeoutMs: 300, intervalMs: 20, predicate: (el) => matchesAccessibleName(el, 'Inspect') }, () => makeApi(true));
+    const inspects = createLocator(
+      () => doc,
+      'button',
+      { timeoutMs: 300, intervalMs: 20, predicate: (el) => matchesAccessibleName(el, 'Inspect') },
+      () => makeApi(true),
+    );
     const last = inspects.last();
     await expect(last.text()).resolves.toBe('Inspect');
     (doc.querySelector('#ok2') as HTMLButtonElement).disabled = true;
@@ -229,5 +247,154 @@ describe('nested locator under an indexed parent', () => {
     await expect(child.count()).resolves.toBe(1);
     const childBtn = card.locator('button');
     await expect(childBtn.text()).resolves.toBe('Inspect');
+  });
+});
+
+describe('§6.2 centerOf viewport fast-path, adaptive backoff & stabilityGate', () => {
+  type RealInputBag = {
+    __fluxTestRealInput?: (
+      method: string,
+      params: Record<string, unknown>,
+    ) => Promise<Record<string, unknown>>;
+  };
+
+  it('centerOf skips scrollIntoView and 120ms sleep for in-viewport non-zero rect (< 30ms click)', async () => {
+    const button = mountButton({ id: 'in-vp' }, 'Click me');
+    let scrollCalls = 0;
+    button.scrollIntoView = () => {
+      scrollCalls++;
+    };
+    button.getBoundingClientRect = () =>
+      ({
+        left: 100,
+        top: 100,
+        right: 200,
+        bottom: 140,
+        width: 100,
+        height: 40,
+        x: 100,
+        y: 100,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    const clicks: Array<Record<string, unknown>> = [];
+    (globalThis as RealInputBag).__fluxTestRealInput = async (method, params) => {
+      clicks.push({ method, ...params });
+      return {};
+    };
+    try {
+      const t0 = performance.now();
+      await locator('#in-vp').click();
+      const elapsed = performance.now() - t0;
+      expect(scrollCalls).toBe(0);
+      expect(elapsed).toBeLessThan(30);
+      expect(clicks).toEqual([{ method: 'input.click', x: 150, y: 120 }]);
+    } finally {
+      delete (globalThis as RealInputBag).__fluxTestRealInput;
+    }
+  });
+
+  it('centerOf scrolls out-of-viewport element and converges via rAF (not 120ms sleep)', async () => {
+    const button = mountButton({ id: 'off-vp' }, 'Far');
+    let scrolled = false;
+    button.scrollIntoView = () => {
+      scrolled = true;
+    };
+    button.getBoundingClientRect = () =>
+      (scrolled
+        ? {
+            left: 50,
+            top: 60,
+            right: 150,
+            bottom: 100,
+            width: 100,
+            height: 40,
+            x: 50,
+            y: 60,
+            toJSON: () => ({}),
+          }
+        : {
+            left: 50,
+            top: 2500,
+            right: 150,
+            bottom: 2540,
+            width: 100,
+            height: 40,
+            x: 50,
+            y: 2500,
+            toJSON: () => ({}),
+          }) as DOMRect;
+
+    const clicks: Array<Record<string, unknown>> = [];
+    (globalThis as RealInputBag).__fluxTestRealInput = async (method, params) => {
+      clicks.push({ method, ...params });
+      return {};
+    };
+    try {
+      const t0 = performance.now();
+      await locator('#off-vp').click();
+      const elapsed = performance.now() - t0;
+      expect(scrolled).toBe(true);
+      expect(elapsed).toBeLessThan(95);
+      expect(clicks).toEqual([{ method: 'input.click', x: 100, y: 80 }]);
+    } finally {
+      delete (globalThis as RealInputBag).__fluxTestRealInput;
+    }
+  });
+
+  it('adaptive polling detects fast-mounting element well under fixed 50ms interval, while honoring explicit intervalMs', async () => {
+    const defaultLoc = createLocator(
+      () => doc,
+      '#fast-mount',
+      { timeoutMs: 500 },
+      () => makeApi(true),
+    );
+    setTimeout(() => {
+      mountButton({ id: 'fast-mount' }, 'Fast');
+    }, 8);
+    const t0 = performance.now();
+    await expect(defaultLoc.text()).resolves.toBe('Fast');
+    const fastElapsed = performance.now() - t0;
+    expect(fastElapsed).toBeLessThan(40);
+
+    doc.body.innerHTML = '';
+    const explicitLoc = createLocator(
+      () => doc,
+      '#slow-poll',
+      { timeoutMs: 500, intervalMs: 80 },
+      () => makeApi(true),
+    );
+    setTimeout(() => {
+      mountButton({ id: 'slow-poll' }, 'Slow');
+    }, 10);
+    const t1 = performance.now();
+    await expect(explicitLoc.text()).resolves.toBe('Slow');
+    const explicitElapsed = performance.now() - t1;
+    expect(explicitElapsed).toBeGreaterThanOrEqual(70);
+  });
+
+  it('stabilityGate checks immediately and uses 10ms polling step when unstable', async () => {
+    let stable = false;
+    const unstableApi = {
+      controllerId: 'c-1',
+      sessionId: 's-1',
+      getSnapshot: () => ({}),
+      getStability: () => ({ stable, counters: {} }),
+    } as DebuggerApiView;
+    const loc = createLocator(
+      () => doc,
+      '#stab-btn',
+      { timeoutMs: 500 },
+      () => unstableApi,
+    );
+    mountButton({ id: 'stab-btn' }, 'Go');
+
+    setTimeout(() => {
+      stable = true;
+    }, 12);
+    const t0 = performance.now();
+    await loc.click();
+    const elapsed = performance.now() - t0;
+    expect(elapsed).toBeLessThan(40);
   });
 });

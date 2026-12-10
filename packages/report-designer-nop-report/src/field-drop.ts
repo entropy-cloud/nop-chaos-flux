@@ -23,11 +23,24 @@ export function createNopReportCellBindingDropAdapter(): FieldDropAdapter {
       const data = args.field.data ?? {};
       const dataset = typeof data.dataset === 'string' ? data.dataset : undefined;
       const path = typeof data.path === 'string' ? data.path : args.field.fieldId;
-      const model: Record<string, unknown> = { field: path };
+      const existingNop =
+        args.currentMeta &&
+        typeof args.currentMeta['nop-report'] === 'object' &&
+        args.currentMeta['nop-report'] !== null &&
+        !Array.isArray(args.currentMeta['nop-report'])
+          ? (args.currentMeta['nop-report'] as Record<string, unknown>)
+          : {};
+      const existingModel =
+        typeof existingNop.model === 'object' &&
+        existingNop.model !== null &&
+        !Array.isArray(existingNop.model)
+          ? (existingNop.model as Record<string, unknown>)
+          : {};
+      const model: Record<string, unknown> = { ...existingModel, field: path };
       if (dataset) {
         model.ds = dataset;
       }
-      return { 'nop-report': { model } };
+      return { 'nop-report': { ...existingNop, model } };
     },
   };
 }

@@ -87,6 +87,7 @@ export const c4c2HostSchemas = {
         type: 'crud',
         id: 'c4c2-query-load',
         loadAction: {
+          dependsOn: ['__init_load__'],
           action: 'ajax',
           args: { url: '/api/c4c2/load', data: { keyword: '${query.keyword}' } },
         },
@@ -109,6 +110,7 @@ export const c4c2HostSchemas = {
         type: 'crud',
         id: 'c4c2-include',
         loadAction: {
+          dependsOn: ['__init_load__'],
           action: 'ajax',
           args: { url: '/api/c4c2/include', includeScope: '*' },
         },
@@ -126,7 +128,7 @@ export const c4c2HostSchemas = {
       {
         type: 'crud',
         id: 'c4c2-flaky',
-        loadAction: { action: 'ajax', args: { url: '/api/c4c2/flaky' } },
+        loadAction: { dependsOn: ['__init_load__'], action: 'ajax', args: { url: '/api/c4c2/flaky' } },
         toolbar: [
           {
             type: 'button',

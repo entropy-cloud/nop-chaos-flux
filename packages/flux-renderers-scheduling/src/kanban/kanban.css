@@ -136,9 +136,19 @@
   margin-bottom: 0.375rem;
 }
 
+/* K-D4：拖拽源保留为占位空槽（占位效果），而非只是缩小半透明。
+   卡片盒子保持原尺寸，内容隐藏，虚线轮廓标出可落位空槽。 */
 .nop-kanban-card[data-dragging='true'] {
-  opacity: 0.5;
-  transform: scale(0.95);
+  opacity: 1;
+  transform: none;
+  background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  outline: 2px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.nop-kanban-card[data-dragging='true'] > * {
+  visibility: hidden;
 }
 
 .nop-kanban [data-drop-target='true'] {

@@ -1,7 +1,7 @@
 {
   "type": "page",
   "testid": "sundial-analytics-page",
-  "className": "sd-root",
+  "className": "sd-root sd-root-scroll",
   "body": [
     {
       "type": "data-source",

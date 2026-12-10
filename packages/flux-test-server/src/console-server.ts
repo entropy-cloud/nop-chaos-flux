@@ -51,6 +51,53 @@ export interface ConsoleHandle {
 const WATCH_DEBOUNCE_MS = 500;
 const WATCH_POLL_INTERVAL_MS = 300;
 
+const MAX_POST_BODY_BYTES = 64 * 1024;
+
+function safeDecodeURIComponent(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch (err) {
+    if (!(err instanceof URIError)) throw err;
+    return null;
+  }
+}
+
+function sendJson(res: import('node:http').ServerResponse, status: number, payload: unknown): void {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(payload));
+}
+
+/**
+ * P1-MA2.2-004: bound POST body accumulation (64KB cap → 413 + socket destroy)
+ * so a runaway client cannot OOM the long-lived console process, then hand the
+ * collected body to the route handler.
+ */
+function readJsonBody(
+  req: import('node:http').IncomingMessage,
+  res: import('node:http').ServerResponse,
+  onBody: (body: string) => void,
+): void {
+  let body = '';
+  let bodyBytes = 0;
+  let tooLarge = false;
+  req.on('data', (chunk: Buffer) => {
+    if (tooLarge) return;
+    bodyBytes += chunk.length;
+    if (bodyBytes > MAX_POST_BODY_BYTES) {
+      tooLarge = true;
+      res.writeHead(413, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'payload-too-large' }));
+      req.destroy();
+      return;
+    }
+    body += chunk.toString();
+  });
+  req.on('end', () => {
+    if (tooLarge) return;
+    onBody(body);
+  });
+}
+
 // WT7: token definitions moved to the single shared source src/theme/tokens.css
 // (compiled into the served console.css by build-console.mjs — light+dark
 // blocks, `[data-mode='dark']` primary). The shell keeps only layout chrome
@@ -112,11 +159,7 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
       return;
     }
     if (url.pathname === '/__flux_test__/api/run' && req.method === 'POST') {
-      let body = '';
-      req.on('data', (chunk: Buffer) => {
-        body += chunk.toString();
-      });
-      req.on('end', () => {
+      readJsonBody(req, res, (body) => {
         let parsed: { spec?: string };
         try {
           parsed = JSON.parse(body || '{}') as { spec?: string };
@@ -215,22 +258,30 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     }
     const runDetailMatch = url.pathname.match(/^\/__flux_test__\/api\/runs\/([^/]+)$/);
     if (runDetailMatch && req.method === 'GET') {
-      const record = readRunHistory(decodeURIComponent(runDetailMatch[1]!), options.runsDir);
-      if (!record) {
-        res.writeHead(404, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ error: 'run-not-found' }));
+      const runId = safeDecodeURIComponent(runDetailMatch[1]!);
+      if (runId === null) {
+        sendJson(res, 400, { error: 'bad-request' });
         return;
       }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(record));
+      const record = readRunHistory(runId, options.runsDir);
+      if (!record) {
+        sendJson(res, 404, { error: 'run-not-found' });
+        return;
+      }
+      sendJson(res, 200, record);
       return;
     }
     const runArtifactMatch = url.pathname.match(/^\/__flux_test__\/api\/runs\/([^/]+)\/artifacts\/([^/]+)$/);
     if (runArtifactMatch && req.method === 'GET') {
-      const file = resolveRunArtifact(decodeURIComponent(runArtifactMatch[1]!), decodeURIComponent(runArtifactMatch[2]!), options.runsDir);
+      const runId = safeDecodeURIComponent(runArtifactMatch[1]!);
+      const artifactName = safeDecodeURIComponent(runArtifactMatch[2]!);
+      if (runId === null || artifactName === null) {
+        sendJson(res, 400, { error: 'bad-request' });
+        return;
+      }
+      const file = resolveRunArtifact(runId, artifactName, options.runsDir);
       if (!file) {
-        res.writeHead(404, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ error: 'artifact-not-found' }));
+        sendJson(res, 404, { error: 'artifact-not-found' });
         return;
       }
       const ext = path.extname(file).toLowerCase();
@@ -242,14 +293,12 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     if (url.pathname === '/__flux_test__/report' && req.method === 'GET') {
       // read-only static serve of the most recently generated html report
       if (!options.reportDir) {
-        res.writeHead(404, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ error: 'report-not-configured' }));
+        sendJson(res, 404, { error: 'report-not-configured' });
         return;
       }
       const indexFile = path.join(options.reportDir, 'index.html');
       if (!existsSync(indexFile)) {
-        res.writeHead(404, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ error: 'report-not-generated' }));
+        sendJson(res, 404, { error: 'report-not-generated' });
         return;
       }
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -260,12 +309,15 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
     if (reportArtifactMatch && req.method === 'GET') {
       // same path-safety discipline as run artifacts: flat file names only,
       // `..` and nested paths rejected before any filesystem touch.
-      const file = decodeURIComponent(reportArtifactMatch[1]!);
+      const file = safeDecodeURIComponent(reportArtifactMatch[1]!);
+      if (file === null) {
+        sendJson(res, 400, { error: 'bad-request' });
+        return;
+      }
       const safe = /^[A-Za-z0-9._-]+$/.test(file) && !file.includes('..');
       const artifactFile = safe && options.reportDir ? path.join(options.reportDir, 'artifacts', file) : null;
       if (!artifactFile || !artifactFile.startsWith(path.join(options.reportDir ?? '', 'artifacts')) || !existsSync(artifactFile)) {
-        res.writeHead(404, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ error: 'artifact-not-found' }));
+        sendJson(res, 404, { error: 'artifact-not-found' });
         return;
       }
       const ext = path.extname(artifactFile).toLowerCase();
@@ -275,11 +327,7 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
       return;
     }
     if (url.pathname === '/__flux_test__/api/watch' && req.method === 'POST') {
-      let body = '';
-      req.on('data', (chunk: Buffer) => {
-        body += chunk.toString();
-      });
-      req.on('end', () => {
+      readJsonBody(req, res, (body) => {
         let parsed: { on?: boolean };
         try {
           parsed = JSON.parse(body || '{}') as { on?: boolean };
@@ -328,7 +376,7 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
   const startWatch = (): void => {
     if (watcher) return;
     lastMtimeMs = 0;
-    scanSpecMtimes();
+    lastMtimeMs = scanSpecMtimes()?.mtimeMs ?? 0;
     watcher = setInterval(() => {
       try {
         const changed = scanSpecMtimes();
@@ -341,7 +389,7 @@ export async function startConsoleServer(options: ConsoleServerOptions): Promise
         watchDebounce = setTimeout(() => {
           watchDebounce = null;
           if (running) return;
-          void startRun(path.resolve(options.specsDir, changed.file));
+          void startRun(path.resolve(options.specsDir, changed.file)).catch((err: unknown) => reportRunFailure(changed.file, err));
         }, WATCH_DEBOUNCE_MS);
       } catch {
         // scan errors must never take the console down

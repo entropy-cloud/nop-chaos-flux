@@ -636,3 +636,13 @@ body {
 .dark .json-viewer .json-view-lite-boolean-value {
   color: var(--chart-3, #f9e2af);
 }
+
+/* [SYS-A2-001] (arm7 R4): shell-level keyboard focus fallback — every
+ * interactive element in the playground shell shows a visible focus ring when
+ * :focus-visible applies, including primitives that don't consume the ui
+ * Button ring (native select, list rows, custom nav items). :where(...) keeps
+ * specificity 0 so component-level ring/outline utilities always win. */
+:where(body) :focus-visible {
+  outline: 2px solid hsl(var(--ring, 217 91% 60%));
+  outline-offset: 2px;
+}

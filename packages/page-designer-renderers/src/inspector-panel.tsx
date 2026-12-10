@@ -8,7 +8,7 @@
  * 由生成器与 definition 契约面天然收敛。
  */
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { MousePointerClick } from 'lucide-react';
 import {
   Badge,
@@ -245,7 +245,7 @@ function InspectorField(props: {
 export function InspectorPanel(props: InspectorPanelProps) {
   const { nodeId, node, definition } = props;
 
-  const schema = useMemo(() => {
+  const schema = (() => {
     if (!node || !definition) return null;
     const contract = resolveRendererAuthoringContract(definition);
     // M1b Phase 1: fieldRules read through the dual-source 归一只读视图.
@@ -253,28 +253,39 @@ export function InspectorPanel(props: InspectorPanelProps) {
       fieldRules: resolveExplicitFieldRules(definition),
       controlAdapters: props.controlAdapters,
     });
-  }, [node, definition, props.controlAdapters]);
+  })();
 
-  const model = useMemo(
-    () =>
-      node && schema
+  const model = node && schema
         ? buildInspectorPanelModel({ nodeId: nodeId ?? '', node, schema })
-        : buildInspectorPanelModel(null),
-    [node, schema, nodeId],
-  );
+        : buildInspectorPanelModel(null);
 
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [rawText, setRawText] = useState<string | null>(null);
   const [rawError, setRawError] = useState(false);
-
+  // arm6 P1-MA1.5-009: transient own writes also replace the `node` object —
+  // swallow exactly one node swap after each own write; any other node swap
+  // (Undo/Redo, JSON import, DataBindingPanel) is external and must reset the
+  // draft so the panel never shows pre-undo values.
+  const [ownWrite, setOwnWrite] = useState(false);
   // node 身份变化（换选中）即重置草稿（渲染期派生复位，避免跨节点草稿串扰）。
   const draftKey = `${model.nodeId}:${model.rendererType}`;
   const [lastKey, setLastKey] = useState(draftKey);
+  const [lastNode, setLastNode] = useState(node);
   if (lastKey !== draftKey) {
     setLastKey(draftKey);
     setDraft({});
     setRawText(null);
     setRawError(false);
+    if (ownWrite) setOwnWrite(false);
+  } else if (lastNode !== node) {
+    setLastNode(node);
+    if (ownWrite) {
+      setOwnWrite(false);
+    } else {
+      setDraft({});
+      setRawText(null);
+      setRawError(false);
+    }
   }
 
   const readValue = (field: InspectorFieldModel): unknown =>
@@ -372,6 +383,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
               callbacks={{
                 onFieldChange: (value) => {
                   setDraft((prev) => ({ ...prev, [field.name]: value }));
+                  setOwnWrite(true);
                   props.onUpdateProps({ [field.name]: value }, 'transient');
                 },
                 onEditSessionCommit: () => props.onUpdateProps(COMMIT_ONLY, 'commit'),

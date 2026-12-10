@@ -1,4 +1,4 @@
-import React, { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import React, { useEffect, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import type { EditorCore } from '@nop-chaos/editor-core';
 import { Button, cn } from '@nop-chaos/ui';
 import { GripVertical, X } from 'lucide-react';
@@ -58,7 +58,7 @@ export function EditorCanvas({
   renderPanelContent,
 }: EditorCanvasProps) {
   const { t } = useFluxTranslation();
-  const { canvasRef, canvasWidth } = useCanvasWidth();
+  const { canvasRef, canvasElementRef, canvasWidth } = useCanvasWidth();
   const working = core.getState().working;
   const dragRef = useRef<{
     panelId: string;
@@ -68,6 +68,16 @@ export function EditorCanvas({
     handle?: ResizeHandle;
   } | null>(null);
   const draggedRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (dragRef.current) {
+        dragRef.current = null;
+        draggedRef.current = false;
+        core.endTransaction();
+      }
+    };
+  }, [core]);
 
   const gridOptions = { cols, rowHeight, gap, canvasWidth, maxY: 30 };
 
@@ -109,8 +119,13 @@ export function EditorCanvas({
     if (event.button === 2) return;
     event.preventDefault();
     event.stopPropagation();
-    const canvas = canvasRef.current;
+    const canvas = canvasElementRef.current;
     if (!canvas) return;
+    if (dragRef.current) {
+      dragRef.current = null;
+      draggedRef.current = false;
+      core.endTransaction();
+    }
     core.setSelection([panelId]);
     core.beginTransaction();
     dragRef.current = {
@@ -168,7 +183,7 @@ export function EditorCanvas({
     event.preventDefault();
     const type = event.dataTransfer.getData('application/x-dashboard-panel-type');
     if (!type) return;
-    const canvas = canvasRef.current;
+    const canvas = canvasElementRef.current;
     if (!canvas) return;
     const { x, y } = clientToGrid(event.clientX, event.clientY, canvas, { cols, rowHeight, gap });
     const panel = buildPalettePanel(working, type, { x, y }, { cols }, palette);
@@ -214,7 +229,7 @@ export function EditorCanvas({
               data-slot="dashboard-editor-panel"
               data-panel-id={panel.id}
               data-selected={selected ? 'true' : undefined}
-              role="button"
+              role="group"
               tabIndex={0}
               aria-label={t('flux.dashboard.editor.panelLabel', {
                 name: resolvePanelDisplayName(panel, (key) => t(key), palette),
@@ -236,7 +251,7 @@ export function EditorCanvas({
                 <>
                   <div
                     data-slot="dashboard-editor-panel-remove"
-                    className="absolute right-1 top-1 z-10 hidden group-hover:flex"
+                    className="absolute right-1 top-1 z-10 flex opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                   >
                     <Button
                       type="button"
@@ -245,7 +260,8 @@ export function EditorCanvas({
                       aria-label={t('flux.dashboard.editor.removePanel', {
                         name: resolvePanelDisplayName(panel, (key) => t(key), palette),
                       })}
-                      className="rounded-full border border-border bg-background text-muted-foreground hover:text-destructive"
+                      className="rounded-full border border-border bg-background text-muted-foreground hover:text-destructive focus-visible:opacity-100"
+                      onPointerDown={(event) => event.stopPropagation()}
                       onClick={(event) => {
                         event.stopPropagation();
                         core.update((doc) => ({

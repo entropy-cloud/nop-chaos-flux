@@ -1,4 +1,4 @@
-import type { BaseSchema, CapabilityContract, RendererDefinition } from '@nop-chaos/flux-core';
+import type { BaseSchema, RendererDefinition } from '@nop-chaos/flux-core';
 import { schemaPathToJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 import {
   createHostActionValidationContext,
@@ -13,18 +13,16 @@ export interface ValidationTraversalState {
   startsHostBoundary: boolean;
 }
 
-export interface ComponentTargetContractResolution {
-  rendererType: string;
-  componentCapabilityContracts: readonly CapabilityContract[];
-}
+export type ComponentTargetContractResolution =
+  import('@nop-chaos/flux-core').ComponentTargetContract;
 
-function collectComponentTargets(
+function collectComponentTargetsInto(
   inputValue: unknown,
   out: Map<string, ComponentTargetContractResolution | null>,
   registry: import('@nop-chaos/flux-core').RendererRegistry,
 ) {
   if (Array.isArray(inputValue)) {
-    inputValue.forEach((entry) => collectComponentTargets(entry, out, registry));
+    inputValue.forEach((entry) => collectComponentTargetsInto(entry, out, registry));
     return;
   }
 
@@ -50,19 +48,37 @@ function collectComponentTargets(
   }
 
   for (const value of Object.values(schema)) {
-    collectComponentTargets(value, out, registry);
+    collectComponentTargetsInto(value, out, registry);
   }
+}
+
+export function collectComponentTargets(
+  inputValue: unknown,
+  registry: import('@nop-chaos/flux-core').RendererRegistry,
+): Map<string, ComponentTargetContractResolution> {
+  const componentTargets = new Map<string, ComponentTargetContractResolution>();
+  const rawTargets = new Map<string, ComponentTargetContractResolution | null>();
+  collectComponentTargetsInto(inputValue, rawTargets, registry);
+  for (const [id, resolution] of rawTargets) {
+    if (resolution) {
+      componentTargets.set(id, resolution);
+    }
+  }
+  return componentTargets;
 }
 
 export function createDefaultValidationTraversalState(
   diagnostics: SchemaCompilerDiagnosticsContext,
   inputValue?: unknown,
   registry?: import('@nop-chaos/flux-core').RendererRegistry,
+  prebuiltComponentTargets?: ReadonlyMap<string, ComponentTargetContractResolution>,
 ): ValidationTraversalState {
-  const componentTargets = new Map<string, ComponentTargetContractResolution>();
+  const componentTargets = new Map<string, ComponentTargetContractResolution>(
+    prebuiltComponentTargets ?? [],
+  );
   if (inputValue !== undefined && registry) {
     const rawTargets = new Map<string, ComponentTargetContractResolution | null>();
-    collectComponentTargets(inputValue, rawTargets, registry);
+    collectComponentTargetsInto(inputValue, rawTargets, registry);
     for (const [id, resolution] of rawTargets) {
       if (resolution) {
         componentTargets.set(id, resolution);

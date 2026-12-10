@@ -115,6 +115,7 @@ function importSheet(sheet: ExcelSheetLike, sheetIndex: number): WorksheetDocume
     columns: sheet.columns ? ({ ...sheet.columns } as WorksheetDocument['columns']) : undefined,
     cells: Object.keys(cells).length > 0 ? cells : undefined,
     merges: merges.length > 0 ? merges : undefined,
+    raw: isRecord(sheet.raw) && Object.keys(sheet.raw).length > 0 ? { ...sheet.raw } : undefined,
     ...sheetRest,
   };
   return document;
@@ -213,11 +214,12 @@ function normalizeMerges(sheet: ExcelSheetLike): MergeRange[] {
     }
   }
 
-  for (const cell of Object.values(sheet.cells ?? {})) {
+  for (const [address, cell] of Object.entries(sheet.cells ?? {})) {
     const across = cell?.mergeAcross ?? 0;
     const down = cell?.mergeDown ?? 0;
-    if ((across > 0 || down > 0) && cell?.name) {
-      const parsed = parseAddress(cell.name);
+    if (across > 0 || down > 0) {
+      const cellRef = cell?.name || address;
+      const parsed = parseAddress(cellRef);
       push({
         startRow: parsed.row,
         startCol: parsed.col,
@@ -264,6 +266,7 @@ function exportSheet(sheet: WorksheetDocument): ExcelSheetLike {
     columns: sheet.columns ? ({ ...sheet.columns } as Record<string, unknown>) : undefined,
     cells: {},
     merges: sheet.merges ? sheet.merges.map((merge) => ({ ...merge })) : undefined,
+    ...(isRecord(sheet.raw) && Object.keys(sheet.raw).length > 0 ? { raw: { ...sheet.raw } } : {}),
   };
 
   for (const key of SHEET_PASSTHROUGH_KEYS) {

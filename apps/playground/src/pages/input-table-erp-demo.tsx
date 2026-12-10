@@ -36,6 +36,12 @@ function schemaEnv() {
   } as never;
 }
 
+/**
+ * P1-MA3.3-008 (demo half): `tfoot` summary row is enabled with `aggregate` on
+ * both `qty` and `小计`, `summaryBinding` writes `totalQty` back to the parent
+ * form, and the order total + `amount-in-words` bind to the real monetary
+ * subtotal sum (`SUM(ARRAYMAP(rows, ...))`) rather than item count.
+ */
 export function InputTableErpDemoPage({ onBack }: InputTableErpDemoPageProps) {
   const schema = useMemo(
     () => ({
@@ -50,7 +56,7 @@ export function InputTableErpDemoPage({ onBack }: InputTableErpDemoPageProps) {
               { sku: 'SKU-1001', qty: 2, price: 1299 },
               { sku: 'SKU-2002', qty: 1, price: 458 },
             ],
-            totalAmount: 0,
+            totalQty: 0,
             lastChanged: '',
           },
           body: [
@@ -70,11 +76,19 @@ export function InputTableErpDemoPage({ onBack }: InputTableErpDemoPageProps) {
                   label: '订单明细 (input-table ERP 增强)',
                   testid: 'erp-input-table',
                   itemKey: 'sku',
+                  summaryVisible: true,
                   columns: [
                     { label: '商品编码', name: 'sku', width: 180 },
-                    { label: '数量', name: 'qty', width: 100 },
+                    { label: '数量', name: 'qty', width: 100, aggregate: 'sum' },
                     { label: '单价', name: 'price', width: 120 },
-                    { label: '小计', computed: 'qty * price', width: 120 },
+                    {
+                      label: '小计',
+                      computed: '(qty || 0) * (price || 0)',
+                      width: 120,
+                      aggregate: {
+                        expr: 'SUM(ARRAYMAP(rows, r => (r.qty || 0) * (r.price || 0)))',
+                      },
+                    },
                     { label: '金额大写', width: 260 },
                   ],
                   item: [
@@ -83,11 +97,11 @@ export function InputTableErpDemoPage({ onBack }: InputTableErpDemoPageProps) {
                     { type: 'input-number', name: 'price', placeholder: 'Price', testid: 'erp-row-price' },
                     {
                       type: 'amount-in-words',
-                      value: '${qty * price}',
+                      value: '${(qty || 0) * (price || 0)}',
                       testid: 'erp-row-words',
                     },
                   ],
-                  summaryBinding: { field: 'totalAmount', column: 'qty', agg: 'sum' },
+                  summaryBinding: { field: 'totalQty', column: 'qty', agg: 'sum' },
                   onRowChange: {
                     action: 'setValue',
                     args: { path: 'lastChanged', value: 'row ${index} field ${name} -> ${value}' },
@@ -95,7 +109,12 @@ export function InputTableErpDemoPage({ onBack }: InputTableErpDemoPageProps) {
                 },
                 {
                   type: 'text',
-                  text: '订单总数量（summaryBinding 回写）：${totalAmount}',
+                  text: '订单总数量（summaryBinding 回写）：${totalQty}',
+                  testid: 'erp-total-qty',
+                },
+                {
+                  type: 'text',
+                  text: '订单总金额：¥${SUM(ARRAYMAP(rows, r => (r.qty || 0) * (r.price || 0)))}',
                   testid: 'erp-total-amount',
                 },
                 {
@@ -105,7 +124,7 @@ export function InputTableErpDemoPage({ onBack }: InputTableErpDemoPageProps) {
                 },
                 {
                   type: 'amount-in-words',
-                  value: '${totalAmount}',
+                  value: '${SUM(ARRAYMAP(rows, r => (r.qty || 0) * (r.price || 0)))}',
                   testid: 'erp-total-words',
                 },
               ],

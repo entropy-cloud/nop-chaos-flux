@@ -122,4 +122,52 @@ describe('runtime mutators — mode/load boundaries', () => {
     expect(s.engine.currentMode).toBe('edit');
     s.container.remove();
   });
+
+  it('switchMode aborts active transform transaction and clears connectionDragActiveRef (P1-MA1.2-015)', () => {
+    const s = setup('edit');
+    s.mutators.updateWorkingNode('top-1', { fill: '#111111' });
+    expect(s.session.undoStack.canUndo).toBe(true);
+
+    s.ctx.undoRedo.beginTransaction('transform-move', s.session.workingConfig);
+    s.ctx.connectionDragActiveRef.current = true;
+    expect(s.ctx.undoRedo.isInTransaction).toBe(true);
+
+    s.mutators.switchMode('preview');
+    expect(s.ctx.undoRedo.isInTransaction).toBe(false);
+    expect(s.ctx.connectionDragActiveRef.current).toBe(false);
+
+    // Switching back to edit: undo must remain functional (not wedged by stuck transaction)
+    s.mutators.switchMode('edit');
+    s.mutators.undo();
+    expect(s.session.workingConfig.symbols[0].fill).toBeUndefined();
+    s.container.remove();
+  });
+
+  it('non-undo mutators are guarded no-ops during an active undoRedo transaction (P1-MA1.2-015)', () => {
+    const s = setup('edit');
+    s.ctx.undoRedo.beginTransaction('transform-move', s.session.workingConfig);
+    const before = structuredClone(s.session.workingConfig);
+
+    s.mutators.updateWorkingNode('top-1', { x: 99 });
+    s.mutators.writeConnection('top-1', []);
+    const addedId = s.mutators.addWorkingSymbol({
+      id: 'new-1',
+      type: 'scada-rect',
+      x: 10,
+      y: 10,
+      width: 20,
+      height: 20,
+    });
+    s.mutators.nudgeWorkingSymbols(['top-1'], 10, 10);
+    s.mutators.removeWorkingSymbol('top-1');
+    s.mutators.groupSymbols(['top-1']);
+    s.mutators.ungroupSymbols('top-1');
+
+    expect(addedId).toBe('');
+    expect(s.session.workingConfig).toEqual(before);
+    expect(s.session.undoStack.canUndo).toBe(false);
+
+    s.ctx.undoRedo.abortTransaction();
+    s.container.remove();
+  });
 });

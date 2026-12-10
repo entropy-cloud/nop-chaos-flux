@@ -55,11 +55,11 @@ export const RAW_CONTROL_EXEMPTIONS = [
     source: 'plan 864 G9 豁免登记（执行期裁决，同 plan 859 行内 affordance 判例口径）',
   },
   {
-    path: 'packages/flux-renderers-form-advanced/src/picker-renderer.tsx',
+    path: 'packages/flux-renderers-form-advanced/src/picker-tags.tsx',
     rule: 'raw-control-element',
     count: 2,
-    reason: 'picker tag chip 复合控件内部按钮（chip 内 truncate 标签展开 + chip 移除 ×；chip 内嵌位非独立动作按钮，无 ui 对应物）',
-    source: 'plan 864 G9 豁免登记（执行期裁决：复合控件内部控件）',
+    reason: 'picker tag chip 复合控件内部按钮（chip 内 truncate 标签展开 + chip 移除 ×；chip 内嵌位非独立动作按钮，无 ui 对应物）。arm5（2026-12-03）：原 picker-renderer.tsx 的 2 个已裁决实例随 PickerTags 抽取整体迁入本文件（oversized 治理拆分），实例总量不变、归属更新',
+    source: 'plan 864 G9 豁免登记（执行期裁决：复合控件内部控件）；arm5 oversized 拆分文件归属迁移（picker-renderer.tsx → picker-tags.tsx）',
   },
   // mobile 手势/自绘交互域：数字键盘、滚轮选择器、动作面板——自绘触控交互，
   // ui 无语义等价物（plan 859「判定可接受」对照面同口径）。

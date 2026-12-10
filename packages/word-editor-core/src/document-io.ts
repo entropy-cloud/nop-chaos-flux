@@ -257,6 +257,30 @@ function collectTemplateAttrs(
     if (nested.length > 0) {
       collected.push(...nested);
     }
+
+    if (Array.isArray(record.trList)) {
+      for (const tr of record.trList) {
+        if (!tr || typeof tr !== 'object' || Array.isArray(tr)) {
+          continue;
+        }
+        const tdList = (tr as Record<string, unknown>).tdList;
+        if (!Array.isArray(tdList)) {
+          continue;
+        }
+        for (const td of tdList) {
+          if (!td || typeof td !== 'object' || Array.isArray(td)) {
+            continue;
+          }
+          const cellValue = (td as Record<string, unknown>).value;
+          if (Array.isArray(cellValue)) {
+            const fromCell = collectTemplateAttrs(cellValue as WordEditorElement[], tagName);
+            if (fromCell.length > 0) {
+              collected.push(...fromCell);
+            }
+          }
+        }
+      }
+    }
   }
 
   return collected;

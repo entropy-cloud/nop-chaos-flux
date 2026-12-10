@@ -1,5 +1,27 @@
 import type { ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
-import { normalizeRootPath, normalizeRootPaths } from '@nop-chaos/flux-core';
+import { normalizeRootPath, normalizeRootPaths, parsePath } from '@nop-chaos/flux-core';
+
+function normalizePathForMatch(path: string): string {
+  if (!path.includes('[')) {
+    return path;
+  }
+  const segments = parsePath(path);
+  return segments.length > 0 ? segments.join('.') : path;
+}
+
+function normalizePathsForMatch(paths: readonly string[]): readonly string[] {
+  let hasBracket = false;
+  for (let i = 0; i < paths.length; i += 1) {
+    if (paths[i].includes('[')) {
+      hasBracket = true;
+      break;
+    }
+  }
+  if (!hasBracket) {
+    return paths;
+  }
+  return paths.map(normalizePathForMatch);
+}
 
 // P14 (plan 2026-09-28-6): dependency sets are static per subscription and a
 // change object fans out to N subscribers — cache the derived artifacts per
@@ -7,6 +29,7 @@ import { normalizeRootPath, normalizeRootPaths } from '@nop-chaos/flux-core';
 // change × subscriber pair.
 interface DependencyMatchArtifacts {
   roots: readonly string[];
+  hasMultiSegment: boolean;
   index: { exact: Set<string>; descendantsByPrefix: Map<string, Set<string>> };
 }
 
@@ -16,7 +39,12 @@ function getDependencyArtifacts(dependencies: ScopeDependencySet): DependencyMat
   let cached = dependencyArtifactsCache.get(dependencies);
   if (!cached) {
     const roots = dependencies.wildcard ? ['*'] : normalizeRootPaths(dependencies.paths);
-    cached = { roots, index: buildDependencyPathIndex(dependencies.paths) };
+    const normalizedPaths = normalizePathsForMatch(dependencies.paths);
+    cached = {
+      roots,
+      hasMultiSegment: hasMultiSegmentPath(normalizedPaths),
+      index: buildDependencyPathIndex(normalizedPaths),
+    };
     dependencyArtifactsCache.set(dependencies, cached);
   }
   return cached;
@@ -25,6 +53,8 @@ function getDependencyArtifacts(dependencies: ScopeDependencySet): DependencyMat
 interface ChangeArtifacts {
   roots: readonly string[];
   rootSet: Set<string>;
+  normalizedPaths: readonly string[];
+  hasMultiSegment: boolean;
 }
 
 const changeArtifactsCache = new WeakMap<ScopeChange, ChangeArtifacts>();
@@ -33,7 +63,13 @@ function getChangeArtifacts(change: ScopeChange): ChangeArtifacts {
   let cached = changeArtifactsCache.get(change);
   if (!cached) {
     const roots = normalizeRootPaths(change.paths);
-    cached = { roots, rootSet: new Set(roots) };
+    const normalizedPaths = normalizePathsForMatch(change.paths);
+    cached = {
+      roots,
+      rootSet: new Set(roots),
+      normalizedPaths,
+      hasMultiSegment: hasMultiSegmentPath(normalizedPaths),
+    };
     changeArtifactsCache.set(change, cached);
   }
   return cached;
@@ -184,7 +220,7 @@ export function scopeChangeHitsDependencies(
 
   const changeRootsSet = changeArtifacts.rootSet;
 
-  if (!hasMultiSegmentPath(change.paths) && !hasMultiSegmentPath(dependencies.paths)) {
+  if (!changeArtifacts.hasMultiSegment && !dependencyArtifacts.hasMultiSegment) {
     for (const root of dependencyRoots) {
       if (changeRootsSet.has(root)) return true;
     }
@@ -193,7 +229,7 @@ export function scopeChangeHitsDependencies(
 
   const dependencyIndex = dependencyArtifacts.index;
 
-  for (const changePath of change.paths) {
+  for (const changePath of changeArtifacts.normalizedPaths) {
     if (dependencyIndex.exact.has(changePath)) {
       return true;
     }

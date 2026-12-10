@@ -136,4 +136,35 @@ describe('createNamedActionProvider', () => {
     const provider = createNamedActionProvider({}, undefined, vi.fn());
     expect(provider.kind).toBe('import');
   });
+
+  it('does not resolve Object.prototype keys as named action plans (P1-MA2.1-020)', async () => {
+    const executeProgram = vi.fn(async () => ({ ok: true }) as ActionResult);
+    const provider = createNamedActionProvider(
+      { myAction: createMockProgram() },
+      undefined,
+      executeProgram,
+    );
+
+    for (const method of ['constructor', 'toString', 'valueOf', 'hasOwnProperty']) {
+      const result = await provider.invoke(method, {}, {} as ActionContext);
+      expect(result.ok).toBe(false);
+      expect((result as any).error.message).toContain(`Unknown named action: ${method}`);
+    }
+    expect(executeProgram).not.toHaveBeenCalled();
+  });
+
+  it('merges payload with existing ctx.evaluationBindings instead of clobbering them (P1-MA2.1-020)', async () => {
+    const program = createMockProgram();
+    const executeProgram = vi.fn(async () => ({ ok: true }) as ActionResult);
+    const provider = createNamedActionProvider({ myAction: program }, undefined, executeProgram);
+
+    await provider.invoke('myAction', { b: 2 }, {
+      evaluationBindings: { a: 1 },
+    } as unknown as ActionContext);
+
+    expect(executeProgram).toHaveBeenCalledWith(
+      program,
+      expect.objectContaining({ evaluationBindings: { a: 1, b: 2 } }),
+    );
+  });
 });

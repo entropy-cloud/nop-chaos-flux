@@ -108,4 +108,51 @@ describe('nop-report interaction adapters (plan 752)', () => {
       document.querySelector('[data-slot="nop-report-reference-value"]')?.getAttribute('value'),
     ).toBe('B7');
   });
+
+  it('dispatches kind:event props.events.onChange and resets picked state when cell value changes (arm6 P0-MA1.5-003)', async () => {
+    const eventOnChange = vi.fn();
+    const [expressionDef, referenceDef] = createNopReportRendererDefinitions({
+      expressionEditor: createNopReportExpressionEditorAdapter(),
+      referencePicker: createNopReportReferencePickerAdapter({ selectAddress: () => 'C9' }),
+    });
+
+    const exprView = render(
+      expressionDef.component({
+        props: { name: 'xpt.valueExpr', value: '${a}' },
+        events: { onChange: eventOnChange },
+      } as never) as never,
+    );
+    const exprEl = exprView.container.querySelector(
+      `[data-slot="${NOP_REPORT_EXPRESSION_EDITOR_SLOT}"]`,
+    ) as HTMLTextAreaElement;
+    fireEvent.change(exprEl, { target: { value: '${b}' } });
+    expect(eventOnChange).toHaveBeenCalledWith({ name: 'xpt.valueExpr', value: '${b}' });
+    exprView.unmount();
+
+    const refEventOnChange = vi.fn();
+    const refView = render(
+      referenceDef.component({
+        props: { name: 'xpt.rowParent', value: 'A1' },
+        events: { onChange: refEventOnChange },
+      } as never) as never,
+    );
+    fireEvent.click(screen.getByText(/Pick|选择引用/));
+    await vi.waitFor(() => {
+      expect(refEventOnChange).toHaveBeenCalledWith({ name: 'xpt.rowParent', value: 'C9' });
+    });
+    expect(
+      refView.container.querySelector('[data-slot="nop-report-reference-value"]')?.getAttribute('value'),
+    ).toBe('C9');
+
+    // Switching to another cell with a different prop value must not leak stale 'C9'
+    refView.rerender(
+      referenceDef.component({
+        props: { name: 'xpt.rowParent', value: 'D2' },
+        events: { onChange: refEventOnChange },
+      } as never) as never,
+    );
+    expect(
+      refView.container.querySelector('[data-slot="nop-report-reference-value"]')?.getAttribute('value'),
+    ).toBe('D2');
+  });
 });

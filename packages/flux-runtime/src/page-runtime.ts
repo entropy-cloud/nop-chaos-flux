@@ -28,6 +28,8 @@ export function createManagedPageRuntime(
     kind: 'replace',
     revision: nextRevision,
   };
+  let lastChangeData = store.getState().data;
+  let pendingScopeWrite = false;
 
   function setLastChange(change: ScopeChange) {
     nextRevision += 1;
@@ -37,6 +39,22 @@ export function createManagedPageRuntime(
     };
   }
 
+  function syncDirectStoreChange(currentData: Record<string, any>) {
+    if (pendingScopeWrite) {
+      pendingScopeWrite = false;
+      lastChangeData = currentData;
+      return;
+    }
+    if (currentData !== lastChangeData) {
+      lastChangeData = currentData;
+      setLastChange({
+        paths: ['*'],
+        sourceScopeId: 'page',
+        kind: 'replace',
+      });
+    }
+  }
+
   const scope =
     input.scope ??
     createStoreBackedScopeAdapter({
@@ -44,15 +62,39 @@ export function createManagedPageRuntime(
       path: '$page',
       ...(input.runtimeId !== undefined ? { runtimeId: input.runtimeId } : {}),
       initialData: store.getState().data,
-      getLastChange: () => lastChange,
+      getLastChange: () => {
+        syncDirectStoreChange(store.getState().data);
+        return lastChange;
+      },
       setLastChange,
       getSnapshot: () => store.getState().data,
-      commitSnapshot: (next) => store.setData(next),
+      commitSnapshot: (next) => {
+        pendingScopeWrite = true;
+        try {
+          store.setData(next);
+        } finally {
+          pendingScopeWrite = false;
+          lastChangeData = store.getState().data;
+        }
+      },
       subscribeStore: (listener) => store.subscribe(listener),
       readSignal: () => store.getState().data,
-      subscriptionGate: (nextData, previousData) =>
-        nextData === previousData ? 'skip' : 'emit',
-      applyUpdate: (path, value) => store.updateData(path, value),
+      subscriptionGate: (nextData, previousData) => {
+        if (nextData === previousData) {
+          return 'skip';
+        }
+        syncDirectStoreChange(nextData);
+        return 'emit';
+      },
+      applyUpdate: (path, value) => {
+        pendingScopeWrite = true;
+        try {
+          store.updateData(path, value);
+        } finally {
+          pendingScopeWrite = false;
+          lastChangeData = store.getState().data;
+        }
+      },
   });
   return {
     store,

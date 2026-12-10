@@ -1,5 +1,6 @@
 import { BoldIcon, CodeIcon, Heading1Icon, Heading2Icon, HighlighterIcon, ImageIcon, ItalicIcon, LinkIcon, ListIcon, ListOrderedIcon, QuoteIcon, Redo2Icon, StrikethroughIcon, UnderlineIcon, Undo2Icon } from 'lucide-react';
 import type { Editor } from '@tiptap/core';
+import { isSafeNavigationUrl } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import type { EditorToolbarButton } from './editor-schemas.js';
 
@@ -211,40 +212,57 @@ export function toolbarButtonTitle(id: EditorToolbarButton): string {
   }
 }
 
-/**
- * Security red line (design §W3d): links may only use safe schemes. Absolute
- * URLs must be http/https/mailto/tel; anything else with a scheme
- * (javascript:/data:/vbscript:/file: …) is rejected. Relative URLs,
- * protocol-relative URLs and anchors are allowed.
- */
-export function isSafeLinkUrl(url: string): boolean {
-  const trimmed = url.trim();
+const RELATIVE_URL_BASE = 'https://relative.invalid/';
+const SAFE_LINK_SCHEMES = new Set(['http:', 'https:', 'mailto:', 'tel:']);
+const SAFE_IMAGE_SCHEMES = new Set(['http:', 'https:']);
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+
+function parseWhatwgUrl(raw: string): URL | null {
+  const trimmed = raw.trim();
   if (!trimmed) {
-    return false;
+    return null;
   }
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
-    return /^(https?|mailto|tel):/i.test(trimmed);
+  try {
+    return new URL(trimmed, RELATIVE_URL_BASE);
+  } catch {
+    return null;
   }
-  return true;
 }
 
 /**
- * Image src guard (plan 480 Failure Path: image-unsafe-src). Mirrors
- * `isSafeLinkUrl` plus one extension: `data:image/…` URIs are allowed (inline
- * image payloads), while every other `data:` type (`data:text/html` …) and
- * every script-capable scheme is rejected. The image URL prompt refuses to
- * insert a node when this returns false.
+ * Security red line (design §W3d): links may only use safe schemes. Absolute
+ * URLs must be http/https/mailto/tel; anything else with a scheme
+ * (javascript:/data:/vbscript:/file: …) is rejected. Uses WHATWG URL parsing
+ * (aligned with `@nop-chaos/flux-core` `isSafeNavigationUrl`) so control chars,
+ * tabs, and newlines cannot bypass scheme detection. Relative URLs,
+ * protocol-relative URLs and anchors are allowed.
  */
-export function isSafeImageUrl(src: string): boolean {
-  const trimmed = src.trim();
-  if (!trimmed) {
+export function isSafeLinkUrl(url: string): boolean {
+  const parsed = parseWhatwgUrl(url);
+  if (!parsed) {
     return false;
   }
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
-    if (/^data:image\//i.test(trimmed)) {
-      return true;
-    }
-    return /^(https?):/i.test(trimmed);
+  return isSafeNavigationUrl(url) && SAFE_LINK_SCHEMES.has(parsed.protocol);
+}
+
+/**
+ * Image src guard (plan 480 Failure Path: image-unsafe-src). Uses WHATWG URL
+ * parsing (aligned with `@nop-chaos/flux-core` `isSafeNavigationUrl`) plus one
+ * extension: `data:image/…` URIs without embedded control characters are
+ * allowed (inline image payloads), while every other `data:` type
+ * (`data:text/html` …) and every script-capable scheme is rejected.
+ */
+export function isSafeImageUrl(src: string): boolean {
+  const parsed = parseWhatwgUrl(src);
+  if (!parsed) {
+    return false;
   }
-  return true;
+  if (parsed.protocol === 'data:') {
+    if (CONTROL_CHAR_RE.test(src.trim())) {
+      return false;
+    }
+    return /^image\//i.test(parsed.pathname);
+  }
+  return isSafeNavigationUrl(src) && SAFE_IMAGE_SCHEMES.has(parsed.protocol);
 }

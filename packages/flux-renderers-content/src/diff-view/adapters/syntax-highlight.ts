@@ -62,6 +62,31 @@ class LRUCache {
 
 const cache = new LRUCache(50);
 
+interface HastLikeNode {
+  type: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: unknown[];
+}
+
+function serializeHastNodes(nodes: readonly HastLikeNode[]): string {
+  let html = '';
+  for (const node of nodes) {
+    if (node.type === 'text') {
+      html += escapeHtml(node.value ?? '');
+    } else if (node.type === 'element') {
+      const classNames = Array.isArray(node.properties?.className)
+        ? (node.properties.className as string[]).map((c) => `hl-${escapeHtml(String(c))}`).join(' ')
+        : '';
+      const inner = Array.isArray(node.children)
+        ? serializeHastNodes(node.children as HastLikeNode[])
+        : '';
+      html += classNames ? `<span class="${classNames}">${inner}</span>` : inner;
+    }
+  }
+  return html;
+}
+
 export function highlight(code: string, language: string): string {
   if (!language || PLAIN_LANGUAGES.has(language)) {
     return escapeHtml(code);
@@ -74,21 +99,10 @@ export function highlight(code: string, language: string): string {
 
   try {
     const result = lowlightInstance.highlight(resolved, code);
-    let html = '';
-    for (const node of result.children) {
-      if (node.type === 'text') {
-        html += escapeHtml(node.value);
-      } else if (node.type === 'element') {
-        const classes = Array.isArray(node.properties?.className) ? (node.properties.className as string[]).join(' hl-') : '';
-        html += `<span class="hl-${classes}">`;
-        for (const child of node.children) {
-          if (child.type === 'text') {
-            html += escapeHtml(child.value);
-          }
-        }
-        html += '</span>';
-      }
-    }
+    // arm5 P0-MA3.3-002 / P1-MA1.4-001: recursively serialize arbitrarily nested
+    // HAST elements (e.g. hljs-params -> hljs-type, hljs-tag -> hljs-attr) so
+    // identifiers, types, and interpolations are never silently dropped.
+    const html = serializeHastNodes(result.children as unknown as HastLikeNode[]);
     cache.set(cacheKey, { html });
     return html;
   } catch {

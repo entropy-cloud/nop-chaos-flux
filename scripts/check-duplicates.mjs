@@ -11,7 +11,7 @@ const rootDir = path.join(__dirname, '..');
 const reportDir = path.join(rootDir, 'report');
 const reportFile = path.join(reportDir, 'jscpd-report.json');
 const baselineFile = path.join(rootDir, 'scripts', 'baselines', 'duplicates-baseline.json');
-const THRESHOLD_PCT = 8;
+const THRESHOLD_PCT = 8; // First-registration default only; a committed baseline's thresholdPct is authoritative.
 
 // Pure gate decision: statistics + baseline -> { ok, failure }.
 // The clone count is compared against the committed baseline because the
@@ -35,11 +35,12 @@ function evaluateDuplicates(total, baseline) {
   return { ok: true, failure: null };
 }
 
-async function loadBaseline(explicitPath) {
+async function loadBaseline(explicitPath, { optional = false } = {}) {
   const baselinePath = explicitPath ?? baselineFile;
   try {
     return JSON.parse(await readFile(baselinePath, 'utf8'));
   } catch {
+    if (optional) return null;
     console.error(`[check:duplicates] missing duplicates baseline (${baselinePath}); refusing to gate without one`);
     process.exit(1);
   }
@@ -113,23 +114,27 @@ async function main() {
   const dupLines = total?.duplicatedLines ?? 0;
   const totalLines = total?.lines ?? 0;
 
+  const committed = await loadBaseline(baselineIndex >= 0 ? args[baselineIndex + 1] : undefined, {
+    optional: updateIndex >= 0,
+  });
+  const effectiveThresholdPct = committed?.thresholdPct ?? THRESHOLD_PCT;
+
   console.log(
-    `[check:duplicates] ${clones} clones, ${dupLines}/${totalLines} duplicated lines (${pct}%), threshold: ${THRESHOLD_PCT}%`,
+    `[check:duplicates] ${clones} clones, ${dupLines}/${totalLines} duplicated lines (${pct}%), threshold: ${effectiveThresholdPct}%`,
   );
 
   if (updateIndex >= 0) {
     const target = baselineIndex >= 0 ? args[baselineIndex + 1] : baselineFile;
     await writeFile(
       target,
-      `${JSON.stringify({ clones, percentage: total?.percentage ?? String(pct), thresholdPct: THRESHOLD_PCT, updated: new Date().toISOString().slice(0, 10) }, null, 2)}\n`,
+      `${JSON.stringify({ clones, percentage: total?.percentage ?? String(pct), thresholdPct: effectiveThresholdPct, updated: new Date().toISOString().slice(0, 10) }, null, 2)}\n`,
       'utf8',
     );
     console.log('[check:duplicates] baseline updated');
     return;
   }
 
-  const baseline = await loadBaseline(baselineIndex >= 0 ? args[baselineIndex + 1] : undefined);
-  const verdict = evaluateDuplicates(total, baseline);
+  const verdict = evaluateDuplicates(total, committed);
 
   if (!verdict.ok) {
     console.error(`[check:duplicates] ERROR: ${verdict.failure}`);
@@ -137,7 +142,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`[check:duplicates] OK: within baseline (${baseline.clones} clones registered)`);
+  console.log(`[check:duplicates] OK: within baseline (${committed.clones} clones registered)`);
 }
 
 main().catch((error) => {

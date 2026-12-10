@@ -164,6 +164,17 @@ describe('setCellFormula', () => {
     const snap = core.getSnapshot();
     expect(snap.document.workbook.sheets[0].cells?.['A1']?.formula).toBeUndefined();
   });
+
+  it('does not create a corrupt empty cell when clearing formula on an empty cell (arm5 P1-MA1.5-012)', async () => {
+    await core.dispatch({
+      type: 'spreadsheet:setCellFormula',
+      cell: { sheetId, address: 'C3', row: 2, col: 2 },
+      formula: undefined,
+    });
+
+    const cell = core.getSnapshot().document.workbook.sheets[0].cells?.['C3'];
+    expect(cell).toBeUndefined();
+  });
 });
 
 describe('setCellStyle', () => {

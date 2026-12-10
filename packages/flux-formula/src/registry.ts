@@ -23,6 +23,14 @@ export interface FormulaRegistry {
   reset(): void;
 }
 
+function toNullProtoRecord<T>(entries: Iterable<[string, T]>): Readonly<Record<string, T>> {
+  const record: Record<string, T> = Object.create(null);
+  for (const [key, value] of entries) {
+    record[key] = value;
+  }
+  return Object.freeze(record);
+}
+
 export function createFormulaRegistry(): FormulaRegistry {
   const functions = new Map<string, FormulaFunction>();
   const functionMeta = new Map<string, FormulaFunctionMeta>();
@@ -51,9 +59,9 @@ export function createFormulaRegistry(): FormulaRegistry {
       }
 
       cachedSnapshot = {
-        functions: Object.freeze(Object.fromEntries(functions.entries())),
-        functionMeta: Object.freeze(Object.fromEntries(functionMeta.entries())),
-        namespaces: Object.freeze(Object.fromEntries(namespaces.entries())),
+        functions: toNullProtoRecord(functions.entries()),
+        functionMeta: toNullProtoRecord(functionMeta.entries()),
+        namespaces: toNullProtoRecord(namespaces.entries()),
       };
       return cachedSnapshot;
     },

@@ -78,7 +78,7 @@ function monthDiff(a: Date, b: Date): number {
   return (a.getUTCFullYear() - b.getUTCFullYear()) * 12 + (a.getUTCMonth() - b.getUTCMonth());
 }
 
-export const dateHelper = {
+export const dateHelper = Object.freeze({
   now(): Date {
     return new Date();
   },
@@ -154,4 +154,4 @@ export const dateHelper = {
         return Math.trunc(monthDiff(a, b) / 12);
     }
   },
-};
+});

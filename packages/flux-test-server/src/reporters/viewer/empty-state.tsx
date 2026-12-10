@@ -9,7 +9,7 @@ import { InfoIcon } from './icons.js';
 // action was the audit's "动线不完整" finding; the reason trigger reads as a
 // question, not a vague noun.
 
-export interface EmptyStateAction {
+interface EmptyStateAction {
   label: string;
   onClick: () => void;
 }

@@ -34,6 +34,8 @@ export interface SpreadsheetGridProps {
   onCellDoubleClick: (row: number, col: number) => void;
   onCellMouseDown: (row: number, col: number, e: MouseEvent) => void;
   onCellMouseEnter: (row: number, col: number) => void;
+  /** Shift+Arrow range extension from the selection anchor (Excel semantics). */
+  onCellKeyExtend?: (row: number, col: number) => void;
   onSelectRow: (row: number, extend?: boolean) => void;
   onSelectColumn: (col: number, extend?: boolean) => void;
   onSelectAll: () => void;

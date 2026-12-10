@@ -99,4 +99,48 @@ describe('scopeChangeHitsDependencies', () => {
       ),
     ).toBe(false);
   });
+
+  it('normalizes bracket-notation paths for root, exact, ancestor, and sibling matching (P1-MA2.1-010)', () => {
+    expect(
+      scopeChangeHitsDependencies(
+        { paths: ['items[0].name'], sourceScopeId: 'scope', kind: 'update' },
+        { paths: ['items'], wildcard: false, broadAccess: false },
+      ),
+    ).toBe(true);
+
+    expect(
+      scopeChangeHitsDependencies(
+        { paths: ['items[0].name'], sourceScopeId: 'scope', kind: 'update' },
+        { paths: ['items.0.name'], wildcard: false, broadAccess: false },
+      ),
+    ).toBe(true);
+
+    expect(
+      scopeChangeHitsDependencies(
+        { paths: ['items[0]'], sourceScopeId: 'scope', kind: 'update' },
+        { paths: ['items.0.name'], wildcard: false, broadAccess: false },
+      ),
+    ).toBe(true);
+
+    expect(
+      scopeChangeHitsDependencies(
+        { paths: ["data['foo'].bar"], sourceScopeId: 'scope', kind: 'update' },
+        { paths: ['data.foo'], wildcard: false, broadAccess: false },
+      ),
+    ).toBe(true);
+
+    expect(
+      scopeChangeHitsDependencies(
+        { paths: ['items.0.name'], sourceScopeId: 'scope', kind: 'update' },
+        { paths: ['items[0].name'], wildcard: false, broadAccess: false },
+      ),
+    ).toBe(true);
+
+    expect(
+      scopeChangeHitsDependencies(
+        { paths: ['items[1].name'], sourceScopeId: 'scope', kind: 'update' },
+        { paths: ['items.0.name'], wildcard: false, broadAccess: false },
+      ),
+    ).toBe(false);
+  });
 });

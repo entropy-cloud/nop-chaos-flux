@@ -213,6 +213,11 @@ async function caseDragMove(ft: FtGlobal, mode: 'real-ghost' | 'real-lean' | 'sy
   await expectNoPageErrors(ft, 'calendar-interaction-state:v3-drag-move');
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot calendar and data-view handles and the drag/keyboard faces are real-input by contract (registered transient family for cold-machine runs, solo-re-attributed each wave). Phase 3 terminal adjudication.
+ */
+
 export default async function calendarInteractionState(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 720);
 

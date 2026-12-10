@@ -43,7 +43,7 @@ export function CellContentWithPopOver(props: CellContentWithPopOverProps) {
   }
 
   return (
-    <span className="inline-flex items-center">
+    <span className="nop-table__cell-chrome inline-flex items-center">
       <span ref={hasPopOver ? cellContentRef : undefined} className="truncate">
         {cellText}
       </span>

@@ -24,14 +24,19 @@ export function SQLEditorBody({
 }: SQLEditorBodyProps) {
   return (
     <div
-      data-slot={hasVariablePanel ? 'code-editor-body' : undefined}
-      style={hasVariablePanel ? { display: 'flex', flex: 1, minHeight: 0 } : undefined}
+      data-slot="code-editor-body"
+      style={
+        hasVariablePanel || isFullscreen
+          ? { display: 'flex', flex: 1, minHeight: 0 }
+          : undefined
+      }
     >
       <div
+        data-slot="code-editor-content"
         ref={editorRef}
         style={
           isFullscreen
-            ? { flex: 1, overflow: 'auto' }
+            ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
             : hasVariablePanel
               ? { flex: 1, minHeight: 0 }
               : undefined

@@ -62,4 +62,23 @@ describe('ai-feedback selected state channel (G5-R3-视角3-02)', () => {
   it('the package stylesheet consumes the selected state (token-driven)', () => {
     expect(aiStyles).toMatch(/\[data-slot='ai-feedback-(like|dislike)'\]\[data-state~='selected'\]/);
   });
+
+  it('uses high-contrast primary-dark (light) and primary-light (dark) tokens for selected vote & dark markdown links (P1-MA3.2-004)', () => {
+    expect(aiStyles).toContain('hsl(var(--primary-dark, var(--primary, 217 89% 45%)))');
+    expect(aiStyles).toContain('hsl(var(--primary-light, 217 89% 73%))');
+    expect(aiStyles).toContain("--ai-md-primary: hsl(var(--primary-light, 217 89% 73%))");
+  });
+
+  it('restores markdown and rich-text sender ul/ol list markers (P1-MA3.2-005)', () => {
+    expect(aiStyles).toMatch(/\[data-slot='ai-bubble-markdown'\] ul\s*\{[^}]*list-style-type:\s*disc/);
+    expect(aiStyles).toMatch(/\[data-slot='ai-bubble-markdown'\] ol\s*\{[^}]*list-style-type:\s*decimal/);
+    expect(aiStyles).toMatch(/\[data-slot='ai-sender-tiptap-content'\] ul\s*\{[^}]*list-style-type:\s*disc/);
+    expect(aiStyles).toMatch(/\[data-slot='ai-sender-tiptap-content'\] ol\s*\{[^}]*list-style-type:\s*decimal/);
+  });
+
+  it('wraps HSL CSS variables in hsl(...) for tool tokens and chat empty/error states (P1-MA3.2-007)', () => {
+    expect(aiStyles).not.toMatch(/color:\s*var\(--(?:primary|success|destructive|muted-foreground)/);
+    expect(aiStyles).toMatch(/\[data-slot='ai-chat-empty'\][^}]*color:\s*hsl\(var\(--muted-foreground/);
+    expect(aiStyles).toMatch(/\[data-slot='ai-chat-error'\][^}]*color:\s*hsl\(var\(--destructive/);
+  });
 });

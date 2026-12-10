@@ -7,7 +7,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { getPathValue } from './path-walk.js';
 
-export interface ForestSnapshotCommitRecord {
+interface ForestSnapshotCommitRecord {
   commitId?: string;
   runtimeId?: string;
   scopeId: string;

@@ -522,4 +522,28 @@ describe('useCountdownTimer', () => {
       vi.useRealTimers();
     }
   });
+
+  it('fires onFinish only once under StrictMode when mounted already elapsed (time <= 0 / targetTime <= now, P1-MA1.2-008)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(10_000);
+    try {
+      const onFinishZero = vi.fn();
+      render(
+        <React.StrictMode>
+          <CountdownTimerHarness time={0} format="ss" onFinish={onFinishZero} />
+        </React.StrictMode>,
+      );
+      expect(onFinishZero).toHaveBeenCalledTimes(1);
+
+      const onFinishElapsedTarget = vi.fn();
+      render(
+        <React.StrictMode>
+          <CountdownTimerHarness targetTime={5_000} format="ss" onFinish={onFinishElapsedTarget} />
+        </React.StrictMode>,
+      );
+      expect(onFinishElapsedTarget).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+
 import { Handle, Position } from '@xyflow/react';
 import type { NodeProps } from '@xyflow/react';
 import type { GraphNode } from './schemas.js';
@@ -20,7 +20,7 @@ export interface GraphNodeViewData {
  * - 选中 `data-selected`（renderer 经 node data 下发，单选模型）、搜索命中 `data-matching`
  * - 内容优先 node region 编译产物（`content`），未提供时回退 label 文本（`data-slot="graph-node-label"`）
  */
-export const GraphNodeView = memo(function GraphNodeView({ data }: NodeProps) {
+export const GraphNodeView = function GraphNodeView({ data }: NodeProps) {
   const viewData = data as unknown as GraphNodeViewData;
   const { semanticLevel, matching, selected, content, node } = viewData;
   const label = typeof node.label === 'string' ? node.label : node.id;
@@ -37,4 +37,4 @@ export const GraphNodeView = memo(function GraphNodeView({ data }: NodeProps) {
       <Handle type="source" position={Position.Right} isConnectable={false} />
     </div>
   );
-});
+};

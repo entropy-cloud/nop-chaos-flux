@@ -1,10 +1,6 @@
 import React from 'react';
 import type {
-  ActionSchema,
-  BaseSchema,
   RendererComponentProps,
-  RendererDefinition,
-  Slot,
 } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
 import { resolveRendererSlotContent, bindComponent } from '@nop-chaos/flux-react';
@@ -18,11 +14,7 @@ import {
 } from '@nop-chaos/flux-react';
 import { Button, Input, cn, Spinner } from '@nop-chaos/ui';
 import type { DetailFieldSchema } from '../composite-field/composite-schemas.js';
-import {
-  formFieldSlots,
-  formFieldGenericSlots,
-  useFieldPresentation,
-} from '@nop-chaos/flux-renderers-form';
+import { useFieldPresentation } from '@nop-chaos/flux-renderers-form';
 import { t } from '@nop-chaos/flux-i18n';
 import {
   publishValidateResultErrors,
@@ -40,16 +32,11 @@ import {
   useDetailDraftControllerState,
 } from './detail-draft-controller.js';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
+import { logDetailFieldAsyncError, toAsyncFailureMessage } from './detail-field-async.js';
+import { useDetailFieldInlineEditing } from './use-detail-field-inline-editing.js';
+import { detailFieldRendererDefinition } from './detail-field-definition.js';
 
-function logDetailFieldAsyncError(action: 'open' | 'confirm', error: unknown) {
-  console.warn(`[detail-field] ${action} failed`, error);
-}
-
-function toAsyncFailureMessage(error: unknown, fallback: string) {
-  return error instanceof Error
-    ? t('flux.common.saveFailedDetail', { message: error.message })
-    : fallback;
-}
+export { detailFieldRendererDefinition };
 
 export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSchema>) {
   const parentForm = useCurrentForm();
@@ -338,159 +325,38 @@ export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSch
   const editContent = resolveRendererSlotContent(props, 'content');
 
   const inlineMode = schemaProps.editMode === 'inline';
-  const [inlinePhase, setInlinePhase] = React.useState<
-    'idle' | 'opening' | 'editing' | 'confirming'
-  >('idle');
-  const [inlineDraft, setInlineDraft] = React.useState('');
-  const [inlineError, setInlineError] = React.useState<string | undefined>(undefined);
-  const inlineBusyRef = React.useRef(false);
-  const inlineViewerRef = React.useRef<HTMLButtonElement | null>(null);
-  const inlineEditorRef = React.useRef<HTMLInputElement | null>(null);
-  const inlinePrevPhaseRef = React.useRef(inlinePhase);
-
-  React.useEffect(() => {
-    if (inlinePrevPhaseRef.current === inlinePhase) return;
-    inlinePrevPhaseRef.current = inlinePhase;
-    if (inlinePhase === 'editing') {
-      inlineEditorRef.current?.focus();
-    } else if (inlinePhase === 'idle') {
-      inlineViewerRef.current?.focus();
-    }
-  }, [inlinePhase]);
-
-  async function handleInlineOpen() {
-    if (!hasName || !presentation.interactive || inlineBusyRef.current) return;
-
-    const openToken = openSequencer.nextToken();
-    inlineBusyRef.current = true;
-    setInlineError(undefined);
-    setInlinePhase('opening');
-
-    try {
-      const adaptedValue = await runTransformIn(
-        schemaProps.transformInAction,
-        { rawValue: fieldValue, name, readOnly },
-        runAdaptationAction,
-      );
-
-      if (!mountedRef.current || !openSequencer.isCurrent(openToken)) return;
-
-      inlineBusyRef.current = false;
-      setInlineDraft(
-        adaptedValue === null || adaptedValue === undefined ? '' : String(adaptedValue),
-      );
-      setInlinePhase('editing');
-    } catch (error) {
-      if (mountedRef.current && openSequencer.isCurrent(openToken)) {
-        inlineBusyRef.current = false;
-        setInlinePhase('idle');
-        reportOpenFailure(error);
-        throw error;
-      }
-    }
-  }
-
-  async function handleInlineCommit() {
-    if (!hasName || inlineBusyRef.current) return;
-
-    const confirmToken = confirmSequencer.nextToken();
-    inlineBusyRef.current = true;
-    setInlineError(undefined);
-    setInlinePhase('confirming');
-
-    const backToEditing = () => {
-      inlineBusyRef.current = false;
-      setInlinePhase('editing');
-    };
-
-    const reportInlineSettleFailure = (message: string) => {
-      setInlineError(message);
-      runtime?.env?.notify?.('warning', message);
-    };
-
-    try {
-      const workingValue = inlineDraft;
-
-      const validation = await runValidate(
-        schemaProps.validateValueAction,
-        { workingValue, originalValue: fieldValue, name },
-        runAdaptationAction,
-      );
-
-      if (!mountedRef.current || !confirmSequencer.isCurrent(confirmToken)) return;
-
-      if (parentForm) {
-        publishValidateResultErrors(validation, name, parentForm);
-      } else if (parentValidationOwner) {
-        parentValidationOwner.applyExternalErrors({
-          sourceId: `value-adaptation:${name}`,
-          errors: validation.valid
-            ? []
-            : (validation.issues ?? []).map((issue) => ({
-                path: issue.path ? `${name}.${issue.path}` : name,
-                message: issue.message,
-                rule: 'async',
-                sourceKind: 'runtime-overlay',
-              })),
-          replace: true,
-        });
-      }
-
-      if (!validation.valid) {
-        const issueMessage = validation.issues?.[0]?.message ?? validationMessage;
-        setInlineError(issueMessage);
-        runtime?.env?.notify?.('warning', issueMessage);
-        backToEditing();
-        return;
-      }
-
-      const writeback = await runTransformOut(
-        schemaProps.transformOutAction,
-        { workingValue, originalValue: fieldValue, name, readOnly },
-        runAdaptationAction,
-      );
-
-      if (!mountedRef.current || !confirmSequencer.isCurrent(confirmToken)) return;
-
-      const previousValue = readCurrentParentValue();
-
-      applyParentWriteback(writeback);
-
-      const fieldValidationResult = await settleParentValidation(reportInlineSettleFailure);
-
-      if (!mountedRef.current || !confirmSequencer.isCurrent(confirmToken)) return;
-
-      if (!fieldValidationResult) {
-        await rollbackParentWriteback(previousValue, reportInlineSettleFailure);
-
-        if (!mountedRef.current || !confirmSequencer.isCurrent(confirmToken)) return;
-
-        backToEditing();
-        return;
-      }
-
-      parentForm?.touchField(name);
-
-      inlineBusyRef.current = false;
-      setInlinePhase('idle');
-      setInlineDraft('');
-    } catch (error) {
-      if (mountedRef.current && confirmSequencer.isCurrent(confirmToken)) {
-        logDetailFieldAsyncError('confirm', error);
-        const message = toAsyncFailureMessage(error, confirmFailureMessage);
-        setInlineError(message);
-        runtime?.env?.notify?.('warning', message);
-        backToEditing();
-      }
-    }
-  }
-
-  function handleInlineCancel() {
-    if (inlineBusyRef.current) return;
-    setInlineDraft('');
-    setInlineError(undefined);
-    setInlinePhase('idle');
-  }
+  const {
+    inlinePhase,
+    inlineDraft,
+    setInlineDraft,
+    inlineError,
+    inlineViewerRef,
+    inlineEditorRef,
+    handleInlineOpen,
+    handleInlineCommit,
+    handleInlineCancel,
+  } = useDetailFieldInlineEditing({
+    schemaProps,
+    fieldValue,
+    name,
+    hasName,
+    readOnly,
+    presentation,
+    runtime,
+    parentForm,
+    parentValidationOwner,
+    validationMessage,
+    confirmFailureMessage,
+    runAdaptationAction,
+    mountedRef,
+    openSequencer,
+    confirmSequencer,
+    reportOpenFailure,
+    readCurrentParentValue,
+    applyParentWriteback,
+    settleParentValidation,
+    rollbackParentWriteback,
+  });
 
   return (
     <>
@@ -612,103 +478,6 @@ export function DetailFieldRenderer(props: RendererComponentProps<DetailFieldSch
     </>
   );
 }
-
-function compileDetailValueAdaptationAction(
-  value: unknown,
-  context: {
-    compileActions: (
-      input: ActionSchema | ActionSchema[],
-      sourcePath?: string,
-    ) => import('@nop-chaos/flux-core').CompiledActionProgram;
-    sourcePath: string;
-  },
-) {
-  if (!value) {
-    return value;
-  }
-
-  if (Array.isArray(value)) {
-    return context.compileActions(value, context.sourcePath);
-  }
-
-  if (typeof value === 'object' && value !== null && 'action' in value) {
-    return context.compileActions(value as ActionSchema, context.sourcePath);
-  }
-
-  return value;
-}
-
-export const detailFieldRendererDefinition: RendererDefinition = {
-  type: 'detail-field',
-  displayName: 'Detail Field',
-  category: 'Form Advanced',
-  sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-
-  wrap: true,
-  frameRootTag: 'div',
-  slots: {
-    ...formFieldSlots,
-    viewer: {
-      key: 'viewer',
-      kind: 'region',
-      regionKey: 'viewer',
-    },
-    content: {
-      key: 'content',
-      kind: 'region',
-      regionKey: 'content',
-    },
-    triggerLabel: {
-      key: 'triggerLabel',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    editMode: {
-      key: 'editMode',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    surface: {
-      key: 'surface',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    transformInAction: {
-      key: 'transformInAction',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-      compile: compileDetailValueAdaptationAction,
-    },
-    validateValueAction: {
-      key: 'validateValueAction',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-      compile: compileDetailValueAdaptationAction,
-    },
-    transformOutAction: {
-      key: 'transformOutAction',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-      compile: compileDetailValueAdaptationAction,
-    },
-  } satisfies Record<string, Slot>,
-  genericSlots: {
-    ...formFieldGenericSlots,
-  },
-  scopePolicy: 'form',
-  validation: {
-    kind: 'field',
-    ownerResolution: 'create-owner',
-    childContractMode: 'summary-gate',
-    valueKind: 'object',
-    getFieldPath(schema: BaseSchema) {
-      return typeof schema.name === 'string' ? schema.name : undefined;
-    },
-    collectRules() {
-      return [];
-    },
-  },
-};
 
 export const detailFieldRendererBinding: RendererBinding = bindComponent(
   detailFieldRendererDefinition,

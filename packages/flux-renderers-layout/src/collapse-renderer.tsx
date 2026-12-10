@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import { asReactNode,  unwrapPreservedLiteral, unwrapBooleanLiteral } from '@nop-chaos/flux-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, cn } from '@nop-chaos/ui';
@@ -76,7 +76,7 @@ function useCollapseValue(props: RendererComponentProps<CollapseSchema>) {
         ? toKeyArray(effectiveScopeValue ?? schemaProps.value ?? localExpanded)
         : localExpanded;
 
-  const expandedSet = useMemo(() => new Set(expanded), [expanded]);
+  const expandedSet = new Set(expanded);
 
   const writeScope = useScopeWrite();
 

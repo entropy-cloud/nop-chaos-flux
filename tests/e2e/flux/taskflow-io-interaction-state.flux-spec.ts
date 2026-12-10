@@ -179,6 +179,11 @@ async function nodeLabelsJoined(ft: FtGlobal): Promise<string> {
   );
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot taskflow handles and IO interactions are real input (data-slot family precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function taskflowIoInteractionState(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
   await ft.addInitScript(INSTALL_RECORDER);

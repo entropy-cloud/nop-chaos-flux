@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useState, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useState, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Button, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { ThreeWayRow, ThreeWayRowType } from '../model/diff-3way.js';
@@ -142,29 +142,26 @@ export function DiffThreeColumnView({
   showLineNumbers,
   onLineClick,
 }: DiffThreeColumnViewProps) {
-  const { rows, conflictZones } = useMemo(
-    () => computeThreeWayDiff(oldContent, middleContent, newContent),
-    [oldContent, middleContent, newContent],
-  );
+  const { rows, conflictZones } = computeThreeWayDiff(oldContent, middleContent, newContent);
 
   const rowFlags = rows.map((row) => ({ conflict: isConflictRow(row), marker: isMarkerRow(row) }));
 
   const [currentDiffIndex, setCurrentDiffIndex] = useState(() => conflictZones.length > 0 ? 0 : -1);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const goToPrevDiff = useCallback(() => {
+  const goToPrevDiff = () => {
     setCurrentDiffIndex((prev) => {
       if (conflictZones.length === 0) return -1;
       return prev <= 0 ? conflictZones.length - 1 : prev - 1;
     });
-  }, [conflictZones]);
+  };
 
-  const goToNextDiff = useCallback(() => {
+  const goToNextDiff = () => {
     setCurrentDiffIndex((prev) => {
       if (conflictZones.length === 0) return -1;
       return prev >= conflictZones.length - 1 ? 0 : prev + 1;
     });
-  }, [conflictZones]);
+  };
 
   useEffect(() => {
     if (currentDiffIndex < 0 || currentDiffIndex >= conflictZones.length) return;

@@ -94,11 +94,10 @@ describe('useTableQuickEditController — record swap during save (H20)', () => 
       await savePromise!;
     });
 
-    // The committed record must be the snapshot at save start ("Alicia"), not the
-    // mutated "Bob" — no cross-record saving.
-    expect(rowScope.merge).toHaveBeenCalled();
-    const mergeCall = rowScope.merge.mock.calls.find(() => true);
-    const merged = mergeCall?.[0] as Record<string, unknown> | undefined;
-    expect(merged?.name).toBe('Alicia');
+    // P1-MA2.2-006 (supersedes H20): a record swap mid-save invalidates the
+    // in-flight save generation so the stale response neither commits the
+    // swapped record ("Bob") nor overwrites the new row with the stale
+    // snapshot ("Alicia").
+    expect(rowScope.merge).not.toHaveBeenCalled();
   });
 });

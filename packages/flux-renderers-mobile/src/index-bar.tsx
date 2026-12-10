@@ -3,6 +3,13 @@ import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import { cn } from '@nop-chaos/ui';
 import type { IndexBarSchema } from './schemas.js';
 
+function escapeCssValue(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(`a${value}`).slice(1);
+  }
+  return value.replace(/["\\\n\r\f]/g, '\\$&');
+}
+
 /**
  * Index bar (plan 668 Phase 1, M10a): vertical letter/key sidebar for list
  * navigation. Non-passive touchmove tracks the key under the finger via
@@ -43,24 +50,29 @@ export function IndexBarRenderer(props: RendererComponentProps<IndexBarSchema>) 
   const scrollToTarget = React.useCallback(
     (index: number) => {
       if (!targetSelector) return;
-      const target = document.querySelector(`${targetSelector} [data-index-anchor="${index}"]`);
-      if (target) {
-        target.scrollIntoView({ block: 'start' });
+      try {
+        const target = document.querySelector(
+          `${targetSelector} [data-index-anchor="${escapeCssValue(String(index))}"]`,
+        );
+        if (target) {
+          target.scrollIntoView({ block: 'start' });
+        }
+      } catch {
+        // target-miss / invalid selector: no-op, no throw (Failure Path indexbar-target-miss)
       }
-      // target-miss: no-op, no throw (Failure Path indexbar-target-miss)
     },
     [targetSelector],
   );
 
-  const sidebarRef = React.useRef<HTMLDivElement | null>(null);
+  const [sidebarEl, setSidebarEl] = React.useState<HTMLDivElement | null>(null);
   const locate = React.useCallback(
     (x: number, y: number) => {
       const element = document.elementFromPoint(x, y);
       let keyEl = element?.closest('[data-index-key]') as HTMLElement | null;
-      if (!keyEl && sidebarRef.current) {
+      if (!keyEl && sidebarEl) {
         // geometric fallback for real browsers: pick the key whose rect
         // contains the touch Y (handles gaps between keys)
-        for (const key of sidebarRef.current.querySelectorAll<HTMLElement>('[data-index-key]')) {
+        for (const key of sidebarEl.querySelectorAll<HTMLElement>('[data-index-key]')) {
           const rect = key.getBoundingClientRect();
           if (y >= rect.top && y <= rect.bottom) {
             keyEl = key;
@@ -68,7 +80,7 @@ export function IndexBarRenderer(props: RendererComponentProps<IndexBarSchema>) 
           }
         }
         if (!keyEl) {
-          const keys = [...sidebarRef.current.querySelectorAll<HTMLElement>('[data-index-key]')];
+          const keys = [...sidebarEl.querySelectorAll<HTMLElement>('[data-index-key]')];
           if (keys.length > 0) {
             const first = keys[0].getBoundingClientRect();
             const last = keys[keys.length - 1].getBoundingClientRect();
@@ -85,11 +97,14 @@ export function IndexBarRenderer(props: RendererComponentProps<IndexBarSchema>) 
       notify(index);
       scrollToTarget(index);
     },
-    [notify, scrollToTarget],
+    [notify, scrollToTarget, sidebarEl],
   );
 
   const locateFromTouch = (x: number, y: number) => locate(x, y);
   const locateFromTouchRef = React.useRef(locateFromTouch);
+  React.useEffect(() => {
+    locateFromTouchRef.current = locate;
+  }, [locate]);
 
   function onTouchStart(e: React.TouchEvent) {
     if (disabled || items.length === 0) return;
@@ -101,21 +116,18 @@ export function IndexBarRenderer(props: RendererComponentProps<IndexBarSchema>) 
     locate(touch.clientX, touch.clientY);
   }
 
-
   React.useEffect(() => {
-    if (disabled) return;
-    const sidebar = sidebarRef.current;
-    if (!sidebar) return;
+    if (disabled || !sidebarEl) return;
     function onNativeTouchMove(event: TouchEvent) {
       const touch = event.touches[0];
       if (!touch) return;
       locateFromTouchRef.current(touch.clientX, touch.clientY);
     }
-    sidebar.addEventListener('touchmove', onNativeTouchMove, { passive: false });
+    sidebarEl.addEventListener('touchmove', onNativeTouchMove, { passive: false });
     return () => {
-      sidebar.removeEventListener('touchmove', onNativeTouchMove);
+      sidebarEl.removeEventListener('touchmove', onNativeTouchMove);
     };
-  }, [disabled]);
+  }, [disabled, sidebarEl]);
 
   if (items.length === 0) {
     return null;
@@ -123,7 +135,7 @@ export function IndexBarRenderer(props: RendererComponentProps<IndexBarSchema>) 
 
   return (
     <div
-      ref={sidebarRef}
+      ref={setSidebarEl}
       className={cn('nop-index-bar', props.meta.className)}
       data-testid={props.meta.testid || undefined}
       data-cid={props.meta.cid || undefined}

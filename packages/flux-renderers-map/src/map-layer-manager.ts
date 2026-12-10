@@ -23,6 +23,12 @@ export interface MapThemeColors {
 export interface HitFeatureLike {
   getProperties(): Record<string, unknown>;
   get(name: string): unknown;
+  getGeometry?():
+    | {
+        getCoordinates?(): unknown;
+        getExtent?(): number[];
+      }
+    | undefined;
 }
 
 export interface MapLayerManager {
@@ -40,6 +46,15 @@ export interface MapLayerManager {
 }
 
 const CLUSTER_DISTANCE = 40;
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function withAlpha(hex: string, alpha: number): string {
   const normalized = hex.replace(/^#/, '');
@@ -114,7 +129,7 @@ export function createMapLayerManager(input: {
       map.addLayer(basemapLayer);
     }
     if (config?.attribution && typeof (source as InstanceType<OlApi['XYZ']>).setAttributions === 'function') {
-      (source as InstanceType<OlApi['XYZ']>).setAttributions([config.attribution]);
+      (source as InstanceType<OlApi['XYZ']>).setAttributions([escapeHtml(config.attribution)]);
     }
   }
 
@@ -280,10 +295,14 @@ export function createMapLayerManager(input: {
 
   function getHitFeatureAtPixel(pixel: number[] | Uint8Array): HitFeatureLike | undefined {
     let hit: HitFeatureLike | undefined;
-    map.forEachFeatureAtPixel(pixel as never, (feature: unknown) => {
-      hit = feature as HitFeatureLike;
-      return true;
-    });
+    map.forEachFeatureAtPixel(
+      pixel as never,
+      (feature: unknown) => {
+        hit = feature as HitFeatureLike;
+        return true;
+      },
+      { hitTolerance: 6 },
+    );
     return hit;
   }
 

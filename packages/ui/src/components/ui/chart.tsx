@@ -67,6 +67,8 @@ function ChartContainer({
   children,
   config,
   initialDimension = INITIAL_DIMENSION,
+  containerWidth,
+  containerHeight,
   ...props
 }: React.ComponentProps<'div'> & {
   config: ChartConfig;
@@ -75,10 +77,20 @@ function ChartContainer({
     width: number;
     height: number;
   };
+  /** Host-measured pixel size; when both are finite the recharts RO loop is bypassed. */
+  containerWidth?: number;
+  containerHeight?: number;
 }) {
   const uniqueId = React.useId();
   const chartId = sanitizeChartId(`chart-${id ?? uniqueId.replace(/:/g, '')}`);
   const contextValue = React.useMemo(() => ({ config }), [config]);
+  // aspect-video derives width from height; when the caller pins an explicit
+  // height (e.g. chart renderer height="100%"), that ratio widens the box past
+  // its parent and locks the chart at a constant overflow, so the aspect
+  // fallback only applies to height-less containers.
+  const hasExplicitHeight =
+    typeof (props.style as React.CSSProperties | undefined)?.height === 'string' ||
+    typeof (props.style as React.CSSProperties | undefined)?.height === 'number';
 
   return (
     <ChartContext value={contextValue}>
@@ -91,13 +103,19 @@ function ChartContainer({
           // label as text.recharts-cartesian-axis-tick-value inside
           // g.recharts-cartesian-axis-tick-label(s), while 2.x nested <text>
           // under g.recharts-cartesian-axis-tick (kept for version drift).
-          'flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick-value]:fill-muted-foreground [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_[stroke]]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke]]:stroke-background [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke]]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke]]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke]]:stroke-background [&_.recharts-surface]:outline-hidden',
+          'flex justify-center text-xs',
+          !hasExplicitHeight && 'aspect-video',
+          '[&_.recharts-cartesian-axis-tick-value]:fill-muted-foreground [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_[stroke]]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke]]:stroke-background [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke]]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke]]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke]]:stroke-background [&_.recharts-surface]:outline-hidden',
           className,
         )}
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
-        <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
+        <RechartsPrimitive.ResponsiveContainer
+          initialDimension={initialDimension}
+          width={typeof containerWidth === 'number' && containerWidth > 0 ? Math.round(containerWidth) : undefined}
+          height={typeof containerHeight === 'number' && containerHeight > 0 ? Math.round(containerHeight) : undefined}
+        >
           {children}
         </RechartsPrimitive.ResponsiveContainer>
       </div>

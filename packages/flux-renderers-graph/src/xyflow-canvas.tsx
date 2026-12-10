@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from 'react';
+
 import { ReactFlow, ReactFlowProvider, Background } from '@xyflow/react';
 import type { Edge, Node, ReactFlowInstance } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -29,6 +29,7 @@ export interface XyflowCanvasProps {
 }
 
 const NODE_TYPES = { graphNode: GraphNodeView } as const;
+const FIT_VIEW_OPTIONS = { padding: 0.16 } as const;
 
 /**
  * @xyflow/react 只读适配层（参照 designer-xyflow-canvas 模式，design §2.1-1）。
@@ -38,7 +39,7 @@ const NODE_TYPES = { graphNode: GraphNodeView } as const;
  * 禁用 xyflow 内部选中状态机（其与受控 selected 互打会产生 setNodes 更新风暴）。
  * 视口受控（viewport + onViewportChange），单实例经由 onInstanceReady 暴露给句柄层。
  */
-export const XyflowCanvas = memo(function XyflowCanvas(props: XyflowCanvasProps) {
+export const XyflowCanvas = function XyflowCanvas(props: XyflowCanvasProps) {
   const {
     nodes,
     edges,
@@ -52,43 +53,28 @@ export const XyflowCanvas = memo(function XyflowCanvas(props: XyflowCanvasProps)
     onlyRenderVisibleElements,
   } = props;
 
-  const nodeTypes = useMemo(() => NODE_TYPES, []);
-  const edgeTypes = useMemo(() => ({ graphBundle: GraphBundleEdge }), []);
+  const nodeTypes = NODE_TYPES;
+  const edgeTypes = ({ graphBundle: GraphBundleEdge });
   const { onNodeClick, onNodeDoubleClick, onSelectionChange, onPaneClick, onInstanceReady } = props;
 
   // ReactFlow 的 StoreUpdater/SelectionListener 依赖回调 identity：全部回调引用稳定，
   // 避免父级渲染引发 xyflow 内部更新风暴（Maximum update depth exceeded）。
-  const handleMove = useCallback(
-    (_event: unknown, nextViewport: { x: number; y: number; zoom: number }) => {
+  const handleMove = (_event: unknown, nextViewport: { x: number; y: number; zoom: number }) => {
       onViewportChange({ x: nextViewport.x, y: nextViewport.y, zoom: nextViewport.zoom });
-    },
-    [onViewportChange],
-  );
-  const handleInit = useCallback(
-    (instance: ReactFlowInstance<GraphCanvasNode, GraphCanvasEdge>) => {
+    };
+  const handleInit = (instance: ReactFlowInstance<GraphCanvasNode, GraphCanvasEdge>) => {
       onInstanceReady(instance);
-    },
-    [onInstanceReady],
-  );
-  const handleNodeClick = useCallback(
-    (_event: unknown, node: { id: string }) => {
+    };
+  const handleNodeClick = (_event: unknown, node: { id: string }) => {
       onNodeClick(node.id);
-    },
-    [onNodeClick],
-  );
-  const handleNodeDoubleClick = useCallback(
-    (_event: unknown, node: { id: string }) => {
+    };
+  const handleNodeDoubleClick = (_event: unknown, node: { id: string }) => {
       onNodeDoubleClick(node.id);
-    },
-    [onNodeDoubleClick],
-  );
-  const handleSelectionChange = useCallback(
-    ({ nodes: selectedNodes }: { nodes: Array<{ id: string }> }) => {
+    };
+  const handleSelectionChange = ({ nodes: selectedNodes }: { nodes: Array<{ id: string }> }) => {
       const first = selectedNodes[0];
       onSelectionChange(first ? first.id : null);
-    },
-    [onSelectionChange],
-  );
+    };
 
   return (
     <div className="nop-graph-viewport" data-slot="graph-viewport">
@@ -103,6 +89,7 @@ export const XyflowCanvas = memo(function XyflowCanvas(props: XyflowCanvasProps)
           onMoveEnd={handleMove}
           onInit={handleInit}
           fitView={fitView}
+          fitViewOptions={FIT_VIEW_OPTIONS}
           minZoom={minZoom}
           maxZoom={maxZoom}
           nodesDraggable={false}
@@ -129,4 +116,4 @@ export const XyflowCanvas = memo(function XyflowCanvas(props: XyflowCanvasProps)
       </ReactFlowProvider>
     </div>
   );
-});
+}

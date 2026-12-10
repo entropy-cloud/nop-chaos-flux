@@ -114,12 +114,28 @@ export function applyDeleteRow(
   }
 
   const newMerges = merges
-    .filter((merge) => merge.startRow < row || merge.startRow >= row + count)
+    .filter((merge) => !(merge.startRow >= row && merge.endRow < row + count))
     .map((merge) => ({
       ...merge,
-      startRow: merge.startRow >= row + count ? merge.startRow - count : merge.startRow,
-      endRow: merge.endRow >= row + count ? merge.endRow - count : merge.endRow,
-    }));
+      startRow:
+        merge.startRow >= row + count
+          ? merge.startRow - count
+          : merge.startRow >= row
+            ? row
+            : merge.startRow,
+      endRow:
+        merge.endRow >= row + count
+          ? merge.endRow - count
+          : merge.endRow >= row
+            ? row - 1
+            : merge.endRow,
+    }))
+    .filter(
+      (merge) =>
+        merge.endRow >= merge.startRow &&
+        merge.endCol >= merge.startCol &&
+        (merge.endRow > merge.startRow || merge.endCol > merge.startCol),
+    );
 
   return replaceSheet(updated, sheetId, { ...sheet, cells: newCells, rows: newRows, merges: newMerges });
 }
@@ -158,12 +174,28 @@ export function applyDeleteColumn(
   }
 
   const newMerges = merges
-    .filter((merge) => merge.startCol < col || merge.startCol >= col + count)
+    .filter((merge) => !(merge.startCol >= col && merge.endCol < col + count))
     .map((merge) => ({
       ...merge,
-      startCol: merge.startCol >= col + count ? merge.startCol - count : merge.startCol,
-      endCol: merge.endCol >= col + count ? merge.endCol - count : merge.endCol,
-    }));
+      startCol:
+        merge.startCol >= col + count
+          ? merge.startCol - count
+          : merge.startCol >= col
+            ? col
+            : merge.startCol,
+      endCol:
+        merge.endCol >= col + count
+          ? merge.endCol - count
+          : merge.endCol >= col
+            ? col - 1
+            : merge.endCol,
+    }))
+    .filter(
+      (merge) =>
+        merge.endRow >= merge.startRow &&
+        merge.endCol >= merge.startCol &&
+        (merge.endRow > merge.startRow || merge.endCol > merge.startCol),
+    );
 
   return replaceSheet(updated, sheetId, { ...sheet, cells: newCells, columns: newColumns, merges: newMerges });
 }

@@ -8,15 +8,37 @@ export interface DebuggerApiView {
   getStability?(): { stable: boolean; degraded?: boolean; counters: Record<string, number> };
   getSnapshotAt?(epoch: number): unknown | null;
   getSnapshotEpochs?(): number[];
-  waitFor?(predicate: unknown, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }): Promise<{ ok: boolean; attempts: number; durationMs: number; lastError?: string }>;
-  waitForScopePath?(predicate: { scopeId?: string; path: string; op: 'eq' | 'ne' | 'truthy' | 'defined'; value?: unknown }, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }): Promise<{ ok: boolean; attempts: number; durationMs: number; lastError?: string }>;
+  waitFor?(
+    predicate: unknown,
+    options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean },
+  ): Promise<{ ok: boolean; attempts: number; durationMs: number; lastError?: string }>;
+  waitForScopePath?(
+    predicate: {
+      scopeId?: string;
+      path: string;
+      op: 'eq' | 'ne' | 'truthy' | 'defined';
+      value?: unknown;
+    },
+    options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean },
+  ): Promise<{ ok: boolean; attempts: number; durationMs: number; lastError?: string }>;
   dispatch?(action: unknown, ctx?: Record<string, unknown>): Promise<unknown>;
   why?(cid: number): Promise<WhyReportView>;
   inspectByCid?(cid: number): InspectResultView | undefined;
   inspectByElement?(element: Element): InspectResultView | undefined;
-  evaluateNodeExpression?(args: { cid: number; expression: string }): { ok: boolean; value?: unknown; error?: string; usedScopeLabel?: string };
+  evaluateNodeExpression?(args: { cid: number; expression: string }): {
+    ok: boolean;
+    value?: unknown;
+    error?: string;
+    usedScopeLabel?: string;
+  };
   queryEvents?(query?: { kind?: string; limit?: number }): DebugEventView[];
-  getLatestErrors?(): Array<{ id?: number; kind?: string; level?: string; summary?: string; message?: string }>;
+  getLatestErrors?(): Array<{
+    id?: number;
+    kind?: string;
+    level?: string;
+    summary?: string;
+    message?: string;
+  }>;
   screenshot?(options?: unknown): Promise<unknown>;
 }
 
@@ -142,6 +164,45 @@ export interface LocatorOptions {
   predicate?: (element: Element) => boolean;
 }
 
+export interface TextLocatorOptions extends LocatorOptions {
+  /** When true, require case-sensitive exact match on normalized text; default false (case-insensitive substring). */
+  exact?: boolean;
+}
+
+export type BatchAssertionKind =
+  | 'toBeVisible'
+  | 'toBeHidden'
+  | 'toContainText'
+  | 'toHaveText'
+  | 'toHaveAttribute'
+  | 'toHaveValue'
+  | 'toHaveCount'
+  | 'toBeEnabled'
+  | 'toBeDisabled';
+
+export interface BatchAssertionSpec {
+  selector: string;
+  kind: BatchAssertionKind;
+  expected?: unknown;
+  attribute?: string;
+  not?: boolean;
+  timeoutMs?: number;
+  label?: string;
+}
+
+export interface BatchAssertionResult {
+  index: number;
+  selector: string;
+  kind: BatchAssertionKind;
+  not?: boolean;
+  passed: boolean;
+  skipped?: boolean;
+  actual: unknown;
+  expected?: unknown;
+  durationMs: number;
+  message?: string;
+}
+
 export interface BoundingBox {
   x: number;
   y: number;
@@ -177,7 +238,14 @@ export interface Locator {
 }
 
 export interface WebExpectNotify {
-  (result: { passed: boolean; kind: string; actual: unknown; expected: unknown; durationMs?: number; channel?: 'expect' | 'expectWeb' }): void;
+  (result: {
+    passed: boolean;
+    kind: string;
+    actual: unknown;
+    expected: unknown;
+    durationMs?: number;
+    channel?: 'expect' | 'expectWeb';
+  }): void;
 }
 
 export interface WebLocatorExpectation {
@@ -239,13 +307,20 @@ export interface WhyExpectation {
   /** Assert the overall verdict string (e.g. `meta:disabled`, `not-rendered:region-inactive`). */
   verdict(expected: string, options?: { because?: string }): Promise<AssertCheck>;
   /** Assert a part verdict by attribution category (meta / unrendered / reaction / data / ...). */
-  part(category: string, expectedVerdict: string, options?: { because?: string }): Promise<AssertCheck>;
+  part(
+    category: string,
+    expectedVerdict: string,
+    options?: { because?: string },
+  ): Promise<AssertCheck>;
   /** Assert that at least one evidence link of the given type is reachable. */
   evidenceType(type: string, options?: { because?: string }): Promise<AssertCheck>;
 }
 
 export interface ScopeExpectation {
-  toEqual(expected: unknown, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }): Promise<AssertCheck>;
+  toEqual(
+    expected: unknown,
+    options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean },
+  ): Promise<AssertCheck>;
 }
 
 export interface EventExpectation {
@@ -284,15 +359,24 @@ export interface FtGlobal {
    */
   evalNode(cid: string | number, expression: string): Promise<unknown>;
   dispatch(cid: string, action: unknown): Promise<unknown>;
-  waitFor(predicate: WaitForPredicate, options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean }): Promise<WaitForResult>;
+  waitFor(
+    predicate: WaitForPredicate,
+    options?: { timeoutMs?: number; intervalMs?: number; stableGate?: boolean },
+  ): Promise<WaitForResult>;
   scope<T = unknown>(path: string): T;
   snapshotAt(epoch: number): unknown;
   evaluate<T = unknown>(expression: string): Promise<T>;
   screenshot(options?: unknown): Promise<unknown>;
   expect: ExpectApi;
   expectWeb(locator: Locator): WebLocatorExpectation;
+  expectBatch(
+    specs: BatchAssertionSpec[],
+    options?: { mode?: 'all' | 'failFast'; throwOnFailure?: boolean },
+  ): Promise<BatchAssertionResult[]>;
   locator(selector: string, options?: LocatorOptions): Locator;
   getByTestId(testId: string, options?: LocatorOptions): Locator;
+  /** Text locator with Playwright-aligned whitespace normalization and deepest-element matching. */
+  getByText(text: string | RegExp, options?: TextLocatorOptions): Locator;
   /** Basic role locator: `[role=...]` (+ implicit heading/button roles) with accessible-name matching. */
   getByRole(role: string, options?: { name?: string | RegExp; level?: number }): Locator;
   keyboard: KeyboardApi;
@@ -307,7 +391,10 @@ export interface FtGlobal {
   /** Kernel-tracked page errors (white-box: stricter than console error capture). */
   errors(): Array<{ kind: string; message: string }>;
   /** Set files on a file input (Playwright setInputFiles parity): local paths or buffer payloads, single or array. */
-  setInputFiles(selector: string, files: string | FluxTestFilePayload | Array<string | FluxTestFilePayload>): Promise<void>;
+  setInputFiles(
+    selector: string,
+    files: string | FluxTestFilePayload | Array<string | FluxTestFilePayload>,
+  ): Promise<void>;
   /** Override the page timezone (Playwright timezoneId parity): Emulation.setTimezoneOverride via the gateway CDP bridge. */
   setTimezone(timezoneId: string): Promise<void>;
   /** Real touch input: Input.dispatchTouchEvent sequences (real TouchEvents). */
@@ -329,7 +416,11 @@ export interface FluxTestFilePayload {
 
 export interface TouchscreenApi {
   tap(x: number, y: number): Promise<void>;
-  drag(from: { x: number; y: number }, to: { x: number; y: number }, options?: { steps?: number }): Promise<void>;
+  drag(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    options?: { steps?: number },
+  ): Promise<void>;
 }
 
 export interface AxeViolationSummary {

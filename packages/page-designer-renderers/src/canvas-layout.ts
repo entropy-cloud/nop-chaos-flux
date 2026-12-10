@@ -177,6 +177,9 @@ export function computeDropHintAt(ctx: DropHintContext, x: number, y: number): D
       return {
         kind: after ? 'after' : 'before',
         parentId: hit.parentSid,
+        // arm6 P1-MA1.5-009: keep the hovered sibling so the overlay anchors
+        // the insertion line to the child's rect, not the parent container's.
+        anchorSid: hit.sid,
         regionKey: hit.containerKey,
         index: after ? hit.index + 1 : hit.index,
       };

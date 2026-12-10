@@ -1,4 +1,4 @@
-import { memo } from 'react';
+
 import { Button } from '@nop-chaos/ui';
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import { t } from '@nop-chaos/flux-i18n';
@@ -18,7 +18,7 @@ interface DiffHeaderProps {
   onNextFile?: () => void;
 }
 
-export const DiffHeader = memo(function DiffHeader({
+export const DiffHeader = function DiffHeader({
   stats,
   oldFileName,
   newFileName,
@@ -71,4 +71,4 @@ export const DiffHeader = memo(function DiffHeader({
       </Button>
     </div>
   );
-});
+};

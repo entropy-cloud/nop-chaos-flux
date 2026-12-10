@@ -1,4 +1,4 @@
-import { memo } from 'react';
+
 import { generateLineContentHtml } from '../utils.js';
 import type { DiffLine } from '../model/diff-file.js';
 import type { InlineToken } from '../model/diff-inline.js';
@@ -92,7 +92,7 @@ interface DiffGutterProps {
   isUnified?: boolean;
 }
 
-export const DiffGutter = memo(function DiffGutter({
+export const DiffGutter = function DiffGutter({
   oldLineNum,
   newLineNum,
   isUnified,
@@ -111,4 +111,4 @@ export const DiffGutter = memo(function DiffGutter({
       )}
     </div>
   );
-});
+};

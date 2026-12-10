@@ -147,6 +147,23 @@ export function ShowcaseSchemaHost({
             ) {
               return;
             }
+            // arm10 R1 en-route: the action pipeline reports failed action
+            // results via the bare `result.error` payload, so gated submits
+            // arrive here as a bare ValidationError[] — same plan-551
+            // inline-surfacing intent, same silence.
+            if (
+              Array.isArray(error) &&
+              error.length > 0 &&
+              error.every(
+                (entry) =>
+                  entry &&
+                  typeof entry === 'object' &&
+                  typeof (entry as { path?: unknown }).path === 'string' &&
+                  typeof (entry as { message?: unknown }).message === 'string',
+              )
+            ) {
+              return;
+            }
             console.error('[showcase] action error:', error);
           }}
         />

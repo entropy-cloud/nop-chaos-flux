@@ -93,9 +93,10 @@ export function TemplateGallery(props: TemplateGalleryProps) {
       return;
     }
     void Promise.resolve(props.store.save({ name, document }))
-      .then(() => {
+      .then(() => Promise.resolve(props.store.list()))
+      .then((items) => {
         setNameDraft('');
-        setTemplates([...(props.store.list() as PageDesignerTemplate[])]);
+        setTemplates([...items]);
         toast.success(t('flux.pageDesigner.templateSaved'));
       })
       .catch(() => {

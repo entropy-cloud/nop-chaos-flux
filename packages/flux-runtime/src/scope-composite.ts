@@ -100,6 +100,29 @@ export function createCompositeScopeStore(
     unsubscribe();
   }
 
+  // P12 (plan 2026-09-28-6): a parent change whose paths are ALL shadowed
+  // by the child's own root keys cannot alter the composed visible view —
+  // the prototype-chain lookup hits the own snapshot first for those
+  // subtrees. Skip the readVisible() rebuild and the listener fan-out.
+  // Changes without path information keep the safe (always-notify) path.
+  const parentChangeFullyShadowed = (change: ScopeChange): boolean => {
+    const paths = change?.paths;
+    if (!paths || paths.length === 0) {
+      return false;
+    }
+    const ownSnapshot = ownStore.getSnapshot();
+    for (const path of paths) {
+      const dot = path.indexOf('.');
+      const bracket = path.indexOf('[');
+      const cut = dot === -1 ? bracket : bracket === -1 ? dot : Math.min(dot, bracket);
+      const root = cut === -1 ? path : path.slice(0, cut);
+      if (!root || !Object.prototype.hasOwnProperty.call(ownSnapshot, root)) {
+        return false;
+      }
+    }
+    return true;
+  };
+
   // Plan 552 (IS-lab-hidden-001/002): lastChange must track the own store
   // EAGERLY — from store creation, not from the first subscriber. Mount-time
   // writes (field default-value pushes, hiddenFieldPolicy clears) fire before
@@ -107,10 +130,22 @@ export function createCompositeScopeStore(
   // change was never replayed, getLastChange() kept returning the initial
   // wildcard change, and the useSyncExternalStore subscribe-time consistency
   // check saw "no change" — the node latched its first evaluation forever.
+  // P1-MA2.1-012: also track parent.store eagerly (same rationale — parent
+  // updates occurring before the child gains subscribers must advance
+  // lastChange, otherwise the child latches a stale parent value). The
+  // subscription is released in dispose() together with the own-store one.
   const trackLastChange = ownStore.subscribe((change) => {
     lastChange = change;
   });
   activeUnsubscribers.add(trackLastChange);
+
+  const trackParentLastChange =
+    parent.store?.subscribe((change) => {
+      if (!parentChangeFullyShadowed(change)) {
+        lastChange = change;
+      }
+    }) ?? (() => {});
+  activeUnsubscribers.add(trackParentLastChange);
 
   const store: ScopeStore<Record<string, any>> & { dispose?: () => void } = {
     getSnapshot: readVisible,
@@ -126,29 +161,6 @@ export function createCompositeScopeStore(
       }
 
       let lastVisibleForParent: Record<string, any> | undefined;
-
-      // P12 (plan 2026-09-28-6): a parent change whose paths are ALL shadowed
-      // by the child's own root keys cannot alter the composed visible view —
-      // the prototype-chain lookup hits the own snapshot first for those
-      // subtrees. Skip the readVisible() rebuild and the listener fan-out.
-      // Changes without path information keep the safe (always-notify) path.
-      const parentChangeFullyShadowed = (change: ScopeChange): boolean => {
-        const paths = change?.paths;
-        if (!paths || paths.length === 0) {
-          return false;
-        }
-        const ownSnapshot = ownStore.getSnapshot();
-        for (const path of paths) {
-          const dot = path.indexOf('.');
-          const bracket = path.indexOf('[');
-          const cut = dot === -1 ? bracket : bracket === -1 ? dot : Math.min(dot, bracket);
-          const root = cut === -1 ? path : path.slice(0, cut);
-          if (!root || !Object.prototype.hasOwnProperty.call(ownSnapshot, root)) {
-            return false;
-          }
-        }
-        return true;
-      };
 
       const unsubOwn = ownStore.subscribe((change) => {
         lastChange = change;

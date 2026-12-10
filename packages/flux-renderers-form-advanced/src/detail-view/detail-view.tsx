@@ -1,9 +1,6 @@
 import React from 'react';
 import type {
-  ActionSchema,
   RendererComponentProps,
-  RendererDefinition,
-  Slot,
 } from '@nop-chaos/flux-core';
 import { resolveRendererSlotContent, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
@@ -14,13 +11,11 @@ import {
   useRenderScope,
   useScopeSelector,
 } from '@nop-chaos/flux-react';
-import { getIn, setIn } from '@nop-chaos/flux-core';
+import { getIn } from '@nop-chaos/flux-core';
 import { Button, cn, Spinner } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { DetailViewSchema } from '../composite-field/composite-schemas.js';
 import {
-  formFieldSlots,
-  formFieldGenericSlots,
   resolveFieldLabelContent,
   FieldLabel,
 } from '@nop-chaos/flux-renderers-form';
@@ -40,6 +35,15 @@ import {
   useDetailDraftControllerState,
 } from './detail-draft-controller.js';
 import { useCurrentValidationScope } from '@nop-chaos/flux-react';
+import {
+  applyCommittedWrites,
+  buildCommittedWrites,
+  buildDraftValuesFromCommitResult,
+  readCurrentValueAtPath,
+} from './detail-view-commit.js';
+import { detailViewRendererDefinition } from './detail-view-definition.js';
+
+export { detailViewRendererDefinition };
 
 export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchema>) {
   const parentForm = useCurrentForm();
@@ -182,141 +186,8 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
     );
   }
 
-  function buildDraftValuesFromCommitResult(
-    draftValues: Record<string, unknown>,
-    currentDraftValues: Record<string, unknown>,
-  ): Record<string, unknown> {
-    if ('patch' in draftValues && Array.isArray(draftValues.patch)) {
-      return (draftValues.patch as Array<{ path: string; value: unknown }>).reduce<
-        Record<string, unknown>
-      >((acc, patch) => setIn(acc, patch.path, patch.value) as Record<string, unknown>, {
-        ...currentDraftValues,
-      });
-    }
-
-    if (
-      'updates' in draftValues &&
-      typeof draftValues.updates === 'object' &&
-      draftValues.updates !== null
-    ) {
-      return {
-        ...currentDraftValues,
-        ...(draftValues.updates as Record<string, unknown>),
-      };
-    }
-
-    const commitValue = Object.prototype.hasOwnProperty.call(draftValues, '__value')
-      ? draftValues.__value
-      : draftValues;
-
-    if (Object.prototype.hasOwnProperty.call(currentDraftValues, '__value')) {
-      return { __value: commitValue };
-    }
-
-    return typeof commitValue === 'object' && commitValue !== null
-      ? { ...(commitValue as Record<string, unknown>) }
-      : { __value: commitValue };
-  }
-
-  function buildCommittedWrites(draftValues: Record<string, unknown>): Record<string, unknown> {
-    const commitValue = Object.prototype.hasOwnProperty.call(draftValues, '__value')
-      ? draftValues.__value
-      : draftValues;
-
-    if (scopePath) {
-      if ('patch' in draftValues && Array.isArray(draftValues.patch)) {
-        return Object.fromEntries(
-          (draftValues.patch as Array<{ path: string; value: unknown }>).map((patch) => [
-            `${scopePath}.${patch.path}`,
-            patch.value,
-          ]),
-        );
-      }
-
-      if (
-        'updates' in draftValues &&
-        typeof draftValues.updates === 'object' &&
-        draftValues.updates !== null
-      ) {
-        return Object.fromEntries(
-          Object.entries(draftValues.updates as Record<string, unknown>).map(([key, value]) => [
-            `${scopePath}.${key}`,
-            value,
-          ]),
-        );
-      }
-
-      return { [scopePath]: commitValue };
-    }
-
-    const updates =
-      draftValues.updates !== undefined
-        ? (draftValues.updates as Record<string, unknown>)
-        : commitValue;
-
-    return updates as Record<string, unknown>;
-  }
-
-  function readCurrentValueAtPath(path: string): unknown {
-    if (parentForm) {
-      if (!scopePath) {
-        return path
-          ? getIn(formProjectedValue as Record<string, unknown>, path)
-          : formProjectedValue;
-      }
-
-      if (path === scopePath) {
-        return formProjectedValue;
-      }
-
-      if (path.startsWith(`${scopePath}.`)) {
-        return getIn(
-          formProjectedValue as Record<string, unknown>,
-          path.slice(scopePath.length + 1),
-        );
-      }
-
-      return getIn(parentScope.get(''), path);
-    }
-
-    if (scopePath) {
-      if (path === scopePath) {
-        return currentValue;
-      }
-
-      if (path.startsWith(`${scopePath}.`) && currentValue && typeof currentValue === 'object') {
-        return getIn(currentValue as Record<string, unknown>, path.slice(scopePath.length + 1));
-      }
-    }
-
-    return parentScope.get(path);
-  }
-
-  function applyCommittedWrites(writes: Record<string, unknown>) {
-    if (parentForm) {
-      const entries = Object.entries(writes);
-      if (entries.length === 1) {
-        const [path, value] = entries[0]!;
-        parentForm.setValue(path, value);
-      } else if (entries.length > 1) {
-        parentForm.setValues(writes);
-      }
-      return;
-    }
-
-    const entries = Object.entries(writes);
-    if (!scopePath && entries.length > 1) {
-      parentScope.merge(writes);
-      return;
-    }
-
-    for (const [path, value] of entries) {
-      parentScope.update(path, value);
-    }
-  }
-
   async function rollbackCommittedWrites(previousValues: Record<string, unknown>) {
-    applyCommittedWrites(previousValues);
+    applyCommittedWrites(previousValues, { parentForm, scopePath, parentScope });
 
     if (parentForm) {
       await settleParentValidation();
@@ -407,9 +278,12 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
   }
 
   async function applyCommitResult(draftValues: Record<string, unknown>): Promise<boolean> {
-    const writes = buildCommittedWrites(draftValues);
+    const writes = buildCommittedWrites(draftValues, scopePath);
     const previousValues = Object.fromEntries(
-      Object.keys(writes).map((path) => [path, readCurrentValueAtPath(path)]),
+      Object.keys(writes).map((path) => [
+        path,
+        readCurrentValueAtPath(path, { parentForm, scopePath, formProjectedValue, currentValue, parentScope }),
+      ]),
     );
 
     // 19-01: the apply→validate→rollback chain must converge on rollback even
@@ -420,7 +294,7 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
     // confirm. Behavior mirrors the explicit !settled / !draftValid branches:
     // restore previousValues, then let the error escape.
     try {
-      applyCommittedWrites(writes);
+      applyCommittedWrites(writes, { parentForm, scopePath, parentScope });
 
       if (parentForm) {
         const settled = await settleParentValidation();
@@ -612,99 +486,6 @@ export function DetailViewRenderer(props: RendererComponentProps<DetailViewSchem
     </div>
   );
 }
-
-function compileDetailValueAdaptationAction(
-  value: unknown,
-  context: {
-    compileActions: (
-      input: ActionSchema | ActionSchema[],
-      sourcePath?: string,
-    ) => import('@nop-chaos/flux-core').CompiledActionProgram;
-    sourcePath: string;
-  },
-) {
-  if (!value) {
-    return value;
-  }
-
-  if (Array.isArray(value)) {
-    return context.compileActions(value, context.sourcePath);
-  }
-
-  if (typeof value === 'object' && value !== null && 'action' in value) {
-    return context.compileActions(value as ActionSchema, context.sourcePath);
-  }
-
-  return value;
-}
-
-export const detailViewRendererDefinition: RendererDefinition = {
-  type: 'detail-view',
-  displayName: 'Detail View',
-  category: 'Form Advanced',
-  sourcePackage: '@nop-chaos/flux-renderers-form-advanced',
-
-  slots: {
-    ...formFieldSlots,
-    viewer: {
-      key: 'viewer',
-      kind: 'region',
-      regionKey: 'viewer',
-    },
-    content: {
-      key: 'content',
-      kind: 'region',
-      regionKey: 'content',
-    },
-    scopePath: {
-      key: 'scopePath',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    data: {
-      key: 'data',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    triggerLabel: {
-      key: 'triggerLabel',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    surface: {
-      key: 'surface',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    transformInAction: {
-      key: 'transformInAction',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-      compile: compileDetailValueAdaptationAction,
-    },
-    validateValueAction: {
-      key: 'validateValueAction',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-      compile: compileDetailValueAdaptationAction,
-    },
-    transformOutAction: {
-      key: 'transformOutAction',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-      compile: compileDetailValueAdaptationAction,
-    },
-  } satisfies Record<string, Slot>,
-  genericSlots: {
-    ...formFieldGenericSlots,
-  },
-  scopePolicy: 'form',
-  validation: {
-    kind: 'container',
-    ownerResolution: 'create-owner',
-    childContractMode: 'summary-gate',
-  },
-};
 
 export const detailViewRendererBinding: RendererBinding = bindComponent(
   detailViewRendererDefinition,

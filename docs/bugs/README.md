@@ -119,6 +119,7 @@ Use `docs/bugs/` for numbered bug histories that should still be understandable 
 - `docs/bugs/98-pagination-render-phase-clamp-fix.md`
 - `docs/bugs/99-surface-scope-dispose-gap-and-gc-test-fix.md`
 - `docs/bugs/100-barcode-batch-consecutive-same-value-drop-fix.md`
+- `docs/bugs/100-fragment-scope-reconcile-snapshot-overwrite-fix.md`
 - `docs/bugs/101-drag-hooks-pointercancel-termination-fix.md`
 - `docs/bugs/102-onerrorerror-suppression-marker-rewrap-fix.md`
 - `docs/bugs/103-gantt-keyboard-edit-event-channel-fix.md`
@@ -186,3 +187,6 @@ Use `docs/bugs/` for numbered bug histories that should still be understandable 
 - `docs/bugs/172-raw-hsl-component-token-var-usage-invalid.md`——裸 HSL 分量令牌直用 var() 渲染失效（复刻页透明/恒 light 三处实证；var() fallback 不防"定义了但无效"；renderers 三通道修复+判别单测）
 - `docs/bugs/15-flux-basic-decorate-env-stub-race.md`——playground 路由页永久持有 trimmedControllerStub（React Compiler 视模块级 let 为不可变绑定；E1 stub→real 交接只修了面板半边）；devtoolsReady promise 载荷 + RouteHost use() 挂起，页面单次挂载即持真控制器（flux-basic-row-inspect 恰红→绿）。
 - `docs/bugs/16-flux-test-runner-storage-leak.md`——flux-test runner 单浏览器 profile localStorage 跨 spec 泄漏（浮动面板持久化遮挡后续 spec 真实点击，14 个 dir 模式 spec 顺序性失败）；CDP addScriptToEvaluateOnNewDocument 每文档清 storage（Playwright fresh-context 等价，判别：65/65 复绿 + mock methodLog 单测）。
+- `docs/bugs/173-carrier-recompile-channel-misses-component-targets.md`——carrier 二次编译通道 componentTargets 不可见 → strict `unvalidated-component-target` 误报族（crud 面已修 by arm9 R3；ai setSenderDraft 残留 successor）。
+- `docs/bugs/174-overlay-close-focus-return-body.md`——use-overlay-semantics 弹层关闭焦点归还 body（真机 7/7；单测绿口径差，R2 successor 待诊断）。
+- `docs/bugs/175-action-pipeline-reports-bare-validation-error-array-onactionerror.md`——action pipeline 对失败 action 向 onActionError 上报裸 ValidationError[]，plan-551 静音护栏形状失配从未生效（arm10 R1 en-route；doc-hitl spec Case 6 回归钉；stash 归因实证 HEAD 既有红）。

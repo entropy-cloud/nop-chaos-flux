@@ -10,7 +10,7 @@
  * 行 uid 保持稳定（重命名/收敛重渲染不重挂输入框）；外部改值才重新投影。
  */
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Badge, Button, Input, Label, NativeSelect } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { BaseSchema } from '@nop-chaos/flux-core';
@@ -50,8 +50,8 @@ function withUids(rows: ActionRow[]): ActionRow[] {
 export function ActionsEditorPanel(props: ActionsEditorPanelProps) {
   const { node, onUpdateProps } = props;
   const record: unknown = node ? (node as unknown as Record<string, unknown>)[ACTIONS_RECORD_KEY] : undefined;
-  const preservedEntries = useMemo(() => parseActionsRecord(record).preservedEntries, [record]);
-  const preservedRaw = useMemo(() => parseActionsRecord(record).preservedRaw, [record]);
+  const preservedEntries = parseActionsRecord(record).preservedEntries;
+  const preservedRaw = parseActionsRecord(record).preservedRaw;
   const recordJson = JSON.stringify(record ?? null);
 
   const [rows, setRows] = useState<ActionRow[]>(() => withUids(parseActionsRecord(record).rows));
@@ -283,13 +283,13 @@ export function ActionsEditorPanel(props: ActionsEditorPanelProps) {
 
 function ActionTypeSelect(props: { index: number; row: ActionRow; onSelect(actionType: string): void }) {
   const { row } = props;
-  const options = useMemo(() => {
+  const options = (() => {
     const list = KNOWN_ACTION_TYPES.map((type) => ({ value: type, label: type }));
     if (!row.known && row.actionType) {
       list.push({ value: row.actionType, label: `${row.actionType} · ${t('flux.pageDesigner.actionUnknown')}` });
     }
     return list;
-  }, [row.actionType, row.known]);
+  })();
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1">
       <Label className="sr-only" htmlFor={`page-designer-action-type-${props.index}`}>

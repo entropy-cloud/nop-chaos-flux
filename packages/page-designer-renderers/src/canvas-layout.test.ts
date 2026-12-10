@@ -159,12 +159,25 @@ describe('canvas-layout', () => {
 
   it('computes before/after hints for atomic hits within parent region', () => {
     const registry = buildRegistry();
-    const { model, typeToSid, findNode } = assemble(DOC, registry);
+    const { model, typeToSid, textToSid, findNode } = assemble(DOC, registry);
     const containerSid = typeToSid.get('container')!;
     const before = computeDropHintAt({ model, registry, findNode }, 160, 10);
-    expect(before).toEqual({ kind: 'before', parentId: containerSid, regionKey: 'body', index: 1 });
+    expect(before).toEqual({
+      kind: 'before',
+      parentId: containerSid,
+      // arm6 P1-MA1.5-009: the insertion line anchors to the hovered sibling.
+      anchorSid: textToSid.get('b'),
+      regionKey: 'body',
+      index: 1,
+    });
     const after = computeDropHintAt({ model, registry, findNode }, 160, 39);
-    expect(after).toEqual({ kind: 'after', parentId: containerSid, regionKey: 'body', index: 2 });
+    expect(after).toEqual({
+      kind: 'after',
+      parentId: containerSid,
+      anchorSid: textToSid.get('b'),
+      regionKey: 'body',
+      index: 2,
+    });
   });
 
   it('marks root-level atomic hits as invalid', () => {

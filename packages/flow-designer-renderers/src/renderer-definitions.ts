@@ -321,6 +321,19 @@ export const flowDesignerRendererBindings: RendererBinding[] = [
             editorType: 'action',
           },
         },
+        // arm6 P1-MA1.5-004: readOnly must be declared for the closed prop
+        // policy — designer-page-inner / tree-mode read the resolved value to
+        // construct their cores with { readonly }.
+        readOnly: {
+          key: 'readOnly',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: {
+            displayName: 'Read Only',
+            description: 'Opens the designer in readonly mode (no mutations allowed).',
+            editorType: 'switch',
+          },
+        },
         config: {
           key: 'config',
           kind: 'prop',

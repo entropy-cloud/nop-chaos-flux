@@ -1,5 +1,5 @@
 import type { FieldState } from '@nop-chaos/flux-core';
-import { validationErrorsEqual } from '@nop-chaos/flux-core';
+import { parsePath, validationErrorsEqual } from '@nop-chaos/flux-core';
 
 export function fieldStateEqual(left: FieldState | undefined, right: FieldState | undefined): boolean {
   if (left === right) {
@@ -66,7 +66,11 @@ export function collectWriteSpineChangedPaths(
   path: string,
   changed: Set<string>,
 ) {
-  const segments = path.split('.');
+  // P1-MA1.2-001: normalize bracket notation to the canonical dot form so the
+  // produced changed-path keys match dot-form listeners and commit capture
+  // (setIn/parsePath already accept both notations for the actual write).
+  const normalizedPath = parsePath(path).join('.');
+  const segments = parsePath(path);
   let b: unknown = before;
   let a: unknown = after;
   let currentPath = '';
@@ -86,5 +90,5 @@ export function collectWriteSpineChangedPaths(
     b = (b as Record<string, unknown>)[key];
     a = (a as Record<string, unknown>)[key];
   }
-  collectChangedValuePaths(b, a, changed, path);
+  collectChangedValuePaths(b, a, changed, normalizedPath);
 }

@@ -5,6 +5,7 @@ import {
   getSnapshotRegistry,
   recordSnapshotRegistry,
   releaseSnapshotRegistry,
+  releaseSnapshotsOfOwner,
   snapshotRegistrySize,
 } from './snapshot-index.js';
 
@@ -54,5 +55,28 @@ describe('snapshot-index release (P1-MA1.1-001)', () => {
     recordSnapshotRegistry(id, fakeRegistry());
     expect(releaseSnapshotRegistry(id)).toBe(true);
     expect(releaseSnapshotRegistry(id)).toBe(false);
+  });
+
+  it('releaseSnapshotsOfOwner reclaims exactly the ids of one owner, leaving sibling owners live (arm4 R1)', () => {
+    const registry = fakeRegistry();
+    const ownerA = {};
+    const ownerB = {};
+    const aIds = [createSnapshotId(), createSnapshotId()].map((id) => {
+      recordSnapshotRegistry(id, registry, ownerA);
+      return id;
+    });
+    const bId = createSnapshotId();
+    recordSnapshotRegistry(bId, registry, ownerB);
+    const before = snapshotRegistrySize();
+
+    releaseSnapshotsOfOwner(ownerA);
+    expect(snapshotRegistrySize()).toBe(before - aIds.length);
+    for (const id of aIds) {
+      expect(getSnapshotRegistry(id)).toBeUndefined();
+    }
+    expect(getSnapshotRegistry(bId)).toBe(registry);
+
+    releaseSnapshotsOfOwner(ownerA);
+    expect(snapshotRegistrySize()).toBe(before - aIds.length);
   });
 });

@@ -17,6 +17,7 @@ import {
   parseFluxReport,
   parseHarnessArgs,
   parsePlaywrightReport,
+  resolveFinalExitCode,
   resolveScenarioList,
 } from '../bench/lib/harness-core.mjs';
 
@@ -53,7 +54,10 @@ describe('flux-cli-perf-samples manifest verification', () => {
 
     const tampered = structuredClone(manifest);
     tampered.samples.new[0].oid = '0000000000000000000000000000000000000000';
-    tampered.samples.old.push({ path: 'tests/e2e/ghost-extra.spec.ts', oid: '1111111111111111111111111111111111111111' });
+    tampered.samples.old.push({
+      path: 'tests/e2e/ghost-extra.spec.ts',
+      oid: '1111111111111111111111111111111111111111',
+    });
     tampered.samples.old.shift();
     tampered.scenarioMap['crud-demo'].flux = 'tests/e2e/flux/nonexistent.flux-spec.ts';
 
@@ -77,7 +81,12 @@ describe('flux-cli-perf-samples manifest verification', () => {
     try {
       execFileSync(
         process.execPath,
-        [path.resolve('scripts/bench/lib/flux-cli-perf-samples.mjs'), '--verify', '--manifest', tamperedPath],
+        [
+          path.resolve('scripts/bench/lib/flux-cli-perf-samples.mjs'),
+          '--verify',
+          '--manifest',
+          tamperedPath,
+        ],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
       );
     } catch (err: unknown) {
@@ -100,8 +109,12 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
     expect(defaults.rounds).toBe(3);
     expect(defaults.warmup).toBe(1);
     expect(defaults.outDir).toBe(path.resolve('/repo', '_tmp/flux-cli-perf/2026-12-01'));
-    expect(defaults.playwrightWorktree).toBe(path.resolve('/repo', '../nop-chaos-flux-pw-baseline'));
-    expect(defaults.cypressHarness).toBe(path.resolve('/repo', '../nop-chaos-flux-cypress-harness'));
+    expect(defaults.playwrightWorktree).toBe(
+      path.resolve('/repo', '../nop-chaos-flux-pw-baseline'),
+    );
+    expect(defaults.cypressHarness).toBe(
+      path.resolve('/repo', '../nop-chaos-flux-cypress-harness'),
+    );
     expect(defaults.fluxRoot).toBe(path.resolve('/repo'));
     expect(defaults.devServerRoot).toBe(path.resolve('/repo'));
     expect(defaults.allowLoaded).toBe(false);
@@ -157,10 +170,14 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
   });
 
   it('rejects invalid engine, rounds, warmup, and unknown flags', () => {
-    expect(() => parseHarnessArgs(['--engine', 'bogus'], { repoRoot: '/repo' })).toThrow(/--engine/);
+    expect(() => parseHarnessArgs(['--engine', 'bogus'], { repoRoot: '/repo' })).toThrow(
+      /--engine/,
+    );
     expect(() => parseHarnessArgs(['--rounds', '0'], { repoRoot: '/repo' })).toThrow(/--rounds/);
     expect(() => parseHarnessArgs(['--warmup', '-1'], { repoRoot: '/repo' })).toThrow(/--warmup/);
-    expect(() => parseHarnessArgs(['--unknown-flag'], { repoRoot: '/repo' })).toThrow(/Unknown argument/);
+    expect(() => parseHarnessArgs(['--unknown-flag'], { repoRoot: '/repo' })).toThrow(
+      /Unknown argument/,
+    );
   });
 
   it('produces exact ABBA alternation order for N=1, N=2, N=3, and single-engine runs', () => {
@@ -188,6 +205,13 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
     ]);
   });
 
+  it('keeps the refused --write-baseline exit code 4 non-zero even when the run itself passed', () => {
+    expect(resolveFinalExitCode(true, 0)).toBe(4);
+    expect(resolveFinalExitCode(true, 1)).toBe(4);
+    expect(resolveFinalExitCode(false, 0)).toBe(0);
+    expect(resolveFinalExitCode(false, 3)).toBe(3);
+  });
+
   it('resolves cypress scenario mappings from scenarioMap and samples', () => {
     const manifest = JSON.parse(readFileSync(DEFAULT_MANIFEST_PATH, 'utf8'));
     const allEngines = resolveScenarioList('default', manifest, ['flux', 'playwright', 'cypress']);
@@ -197,7 +221,9 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
       'input-suggest',
     ]);
     for (const scenario of allEngines) {
-      expect(scenario.cypress, `${scenario.name} cypress path`).toMatch(/^cypress\/e2e\/.+\.cy\.js$/);
+      expect(scenario.cypress, `${scenario.name} cypress path`).toMatch(
+        /^cypress\/e2e\/.+\.cy\.js$/,
+      );
     }
     const cyOnly = resolveScenarioList('default', manifest, ['cypress']);
     expect(cyOnly).toHaveLength(3);
@@ -210,13 +236,19 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
         'crud-demo': { ...manifest.scenarioMap['crud-demo'], cypress: null },
       },
     };
-    expect(() => resolveScenarioList('default', missing, ['cypress'])).toThrow(/cypress spec mapping/);
+    expect(() => resolveScenarioList('default', missing, ['cypress'])).toThrow(
+      /cypress spec mapping/,
+    );
   });
 
   it('resolves default mirrors and full manifest --scenarios all', () => {
     const manifest = JSON.parse(readFileSync(DEFAULT_MANIFEST_PATH, 'utf8'));
     const mirrors = resolveScenarioList('default', manifest, ['flux', 'playwright']);
-    expect(mirrors.map((s: { name: string }) => s.name)).toEqual(['crud-demo', 'kanban-demo', 'input-suggest']);
+    expect(mirrors.map((s: { name: string }) => s.name)).toEqual([
+      'crud-demo',
+      'kanban-demo',
+      'input-suggest',
+    ]);
     expect(mirrors[0]).toEqual({
       name: 'crud-demo',
       flux: 'tests/e2e/flux/crud-demo.flux-spec.ts',
@@ -232,7 +264,9 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
 
     const allBoth = resolveScenarioList('all', manifest, ['flux', 'playwright']);
     expect(allBoth.filter((s: { flux?: string }) => s.flux).length).toBe(manifest.meta.counts.new);
-    expect(allBoth.filter((s: { playwright?: string }) => s.playwright).length).toBe(manifest.meta.counts.old);
+    expect(allBoth.filter((s: { playwright?: string }) => s.playwright).length).toBe(
+      manifest.meta.counts.old,
+    );
   });
 
   it('computes median and p95 accurately', () => {
@@ -251,19 +285,34 @@ describe('harness-core CLI args, ABBA ordering, scenarios, and stats', () => {
   });
 
   it('evaluates machine load gate with and without --allow-loaded', () => {
-    const clean = evaluateLoadGate({ loadAvg1m: 4.0, cpuCount: 16, threshold: 0.7, allowLoaded: false });
+    const clean = evaluateLoadGate({
+      loadAvg1m: 4.0,
+      cpuCount: 16,
+      threshold: 0.7,
+      allowLoaded: false,
+    });
     expect(clean.perCoreLoad).toBeCloseTo(0.25, 4);
     expect(clean.exceeded).toBe(false);
     expect(clean.loadGated).toBe(false);
     expect(clean.overridden).toBe(false);
 
-    const gated = evaluateLoadGate({ loadAvg1m: 14.4, cpuCount: 16, threshold: 0.7, allowLoaded: false });
+    const gated = evaluateLoadGate({
+      loadAvg1m: 14.4,
+      cpuCount: 16,
+      threshold: 0.7,
+      allowLoaded: false,
+    });
     expect(gated.perCoreLoad).toBeCloseTo(0.9, 4);
     expect(gated.exceeded).toBe(true);
     expect(gated.loadGated).toBe(true);
     expect(gated.overridden).toBe(false);
 
-    const overridden = evaluateLoadGate({ loadAvg1m: 14.4, cpuCount: 16, threshold: 0.7, allowLoaded: true });
+    const overridden = evaluateLoadGate({
+      loadAvg1m: 14.4,
+      cpuCount: 16,
+      threshold: 0.7,
+      allowLoaded: true,
+    });
     expect(overridden.exceeded).toBe(true);
     expect(overridden.loadGated).toBe(false);
     expect(overridden.overridden).toBe(true);
@@ -291,7 +340,9 @@ describe('dual-engine report parsing and exit-code semantics', () => {
                 {
                   title: 'drags card across column',
                   ok: false,
-                  tests: [{ status: 'unexpected', results: [{ status: 'failed', duration: 6400 }] }],
+                  tests: [
+                    { status: 'unexpected', results: [{ status: 'failed', duration: 6400 }] },
+                  ],
                 },
               ],
             },
@@ -512,10 +563,23 @@ describe('executeBenchmarkPlan orchestration with fake runner', () => {
       {
         manifest: sampleManifest,
         sampleLoad: () => ({ loadAvg1m: 16.0, cpuCount: 16 }),
-        envMetaBase: { machine: 'M4', os: 'darwin', browsers: {}, concurrency: { flux: 1 }, fairnessNotes: [] },
+        envMetaBase: {
+          machine: 'M4',
+          os: 'darwin',
+          browsers: {},
+          concurrency: { flux: 1 },
+          fairnessNotes: [],
+        },
         runEngine: async () => ({
           wallMs: 5000,
-          parsed: { infraFailure: false, exitCode: 0, passed: 1, failed: 0, durationMs: 4000, cases: [] },
+          parsed: {
+            infraFailure: false,
+            exitCode: 0,
+            passed: 1,
+            failed: 0,
+            durationMs: 4000,
+            cases: [],
+          },
         }),
       },
     );
@@ -544,10 +608,23 @@ describe('executeBenchmarkPlan orchestration with fake runner', () => {
       {
         manifest: sampleManifest,
         sampleLoad: () => ({ loadAvg1m: 16.0, cpuCount: 16 }),
-        envMetaBase: { machine: 'M4', os: 'darwin', browsers: {}, concurrency: { flux: 1 }, fairnessNotes: [] },
+        envMetaBase: {
+          machine: 'M4',
+          os: 'darwin',
+          browsers: {},
+          concurrency: { flux: 1 },
+          fairnessNotes: [],
+        },
         runEngine: async () => ({
           wallMs: 5000,
-          parsed: { infraFailure: false, exitCode: 0, passed: 1, failed: 0, durationMs: 4000, cases: [] },
+          parsed: {
+            infraFailure: false,
+            exitCode: 0,
+            passed: 1,
+            failed: 0,
+            durationMs: 4000,
+            cases: [],
+          },
         }),
       },
     );
@@ -577,10 +654,24 @@ describe('executeBenchmarkPlan orchestration with fake runner', () => {
       {
         manifest: sampleManifest,
         sampleLoad: () => ({ loadAvg1m: 1.0, cpuCount: 16 }),
-        envMetaBase: { machine: 'M4', os: 'darwin', browsers: {}, concurrency: { playwright: 2 }, fairnessNotes: [] },
+        envMetaBase: {
+          machine: 'M4',
+          os: 'darwin',
+          browsers: {},
+          concurrency: { playwright: 2 },
+          fairnessNotes: [],
+        },
         runEngine: async () => ({
           wallMs: 500,
-          parsed: { infraFailure: true, exitCode: 1, passed: 0, failed: 0, durationMs: null, cases: [], error: 'missing json' },
+          parsed: {
+            infraFailure: true,
+            exitCode: 1,
+            passed: 0,
+            failed: 0,
+            durationMs: null,
+            cases: [],
+            error: 'missing json',
+          },
         }),
       },
     );

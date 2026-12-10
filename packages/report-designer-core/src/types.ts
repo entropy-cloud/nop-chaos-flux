@@ -210,14 +210,19 @@ export function setCellMeta(
   return { ...semantic, cellMeta: sheetEntries };
 }
 
-function deepMerge(
+const DANGEROUS_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export function safeDeepMerge(
   target: Record<string, unknown>,
   source: Record<string, unknown>,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = { ...target };
   for (const key of Object.keys(source)) {
+    if (DANGEROUS_MERGE_KEYS.has(key)) {
+      continue;
+    }
     const sourceVal = source[key];
-    const targetVal = result[key];
+    const targetVal = Object.hasOwn(result, key) ? result[key] : undefined;
     if (
       sourceVal !== null &&
       typeof sourceVal === 'object' &&
@@ -226,7 +231,7 @@ function deepMerge(
       typeof targetVal === 'object' &&
       !Array.isArray(targetVal)
     ) {
-      result[key] = deepMerge(
+      result[key] = safeDeepMerge(
         targetVal as Record<string, unknown>,
         sourceVal as Record<string, unknown>,
       );
@@ -244,7 +249,7 @@ export function updateCellMeta(
   patch: MetadataBag,
 ): ReportSemanticDocument {
   const existing = getCellMeta(semantic, sheetId, address) ?? {};
-  const merged = deepMerge(existing, patch);
+  const merged = safeDeepMerge(existing, patch);
   return setCellMeta(semantic, sheetId, address, merged);
 }
 

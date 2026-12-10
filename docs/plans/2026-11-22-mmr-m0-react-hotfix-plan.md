@@ -183,3 +183,4 @@ Executor 聚焦级验证（2026-11-22，runId=agent_018f0e8e；全链 typecheck/
 - Why Not Blocking Closure: M0 退出判据为"useDeferredValue 接入且有测试"，表格过滤/搜索已满足；CRUD 查询表单的输入→scope 更新→autoQuery 链路 deferral 需先界定 autoQuery 触发语义，属独立行为面。
 - Successor Required: `yes`
 - Promotion Trigger: M4b profiler 轮或 CRUD 查询输入卡顿的 profiler 证据（roadmap §6 M4 验证矩阵产出）。
+- **裁决（2026-12-05，`docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md` Phase 2）**：触发窗口已过而未评估——M4b 已交付（`fa3f7f970`，2026-11-28）且其 profiler 对照轮已发生（scope-write 49.0→43.9ms、filter -2.5%、pagination +1.2% 噪声带内，见 `docs/logs/2026/11-28.md` M4b 条），未记录任何 CRUD 查询输入卡顿证据；其后的 arm3~arm7 审计-修复轮亦无该面命中登记。裁决=**维持 watch-only 挂起**（不立项 successor、不驳回），Promotion Trigger 改写为"下一次任何涉及 CRUD 查询表单链路的 profiler 轮或该面 profiler 卡顿证据"；本次裁决即触发器过窗的显式评估记录，消除"依赖有人记得触发器"的悬置态。

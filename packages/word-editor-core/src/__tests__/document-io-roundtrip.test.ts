@@ -6,10 +6,13 @@ import {
 } from './document-io-test-utils.js';
 import {
   SaveDocumentError,
+  extractDocChartsFromDocument,
+  extractDocCodesFromDocument,
   loadDocument,
   saveDocument,
   setRecoveryLoadErrorHandler,
 } from '../document-io.js';
+import { exprToUrl } from '../template-expr.js';
 
 // P1-MA4.4-006 regression guard: the save/recovery chain end-to-end. The
 // five boundaries each had one-side mocks (save produced payloads no loader
@@ -106,5 +109,78 @@ describe('word save/recovery chain round-trip (P1-MA4.4-006)', () => {
     } catch (error) {
       expect((error as SaveDocumentError).reason).toBe('bridge-read-failed');
     }
+  });
+
+  it('extracts charts and codes with quotes in names and inside table cells (P1-MA1.5-017)', () => {
+    const chartUrl = exprToUrl({
+      kind: 'tag-selfclose',
+      expr: '',
+      tagName: 'nop:chart',
+      attrs: {
+        id: 'chart-tbl-1',
+        name: 'Sales "Q4" & <Net>',
+        type: 'bar',
+        dataset: 'ds_sales',
+        category: 'month',
+        valueField: 'amount',
+        seriesField: '',
+        showTitle: 'true',
+      },
+    });
+    const codeUrl = exprToUrl({
+      kind: 'tag-selfclose',
+      expr: '',
+      tagName: 'nop:code',
+      attrs: {
+        id: 'code-tbl-1',
+        name: 'Order "QR"',
+        type: 'qrcode',
+        dataset: 'ds_orders',
+        valueField: 'orderNo',
+      },
+    });
+
+    const doc = {
+      header: [],
+      main: [
+        {
+          value: '',
+          trList: [
+            {
+              tdList: [
+                {
+                  value: [
+                    { value: '<nop:chart />', url: chartUrl },
+                    { value: '', valueList: [{ value: '<nop:code />', url: codeUrl }] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      footer: [],
+    };
+
+    const charts = extractDocChartsFromDocument(doc as any);
+    expect(charts).toHaveLength(1);
+    expect(charts[0]).toMatchObject({
+      id: 'chart-tbl-1',
+      chartName: 'Sales "Q4" & <Net>',
+      chartType: 'bar',
+      datasetId: 'ds_sales',
+      categoryField: 'month',
+      valueField: ['amount'],
+    });
+
+    const codes = extractDocCodesFromDocument(doc as any);
+    expect(codes).toHaveLength(1);
+    expect(codes[0]).toMatchObject({
+      id: 'code-tbl-1',
+      codeName: 'Order "QR"',
+      codeType: 'qrcode',
+      datasetId: 'ds_orders',
+      valueField: 'orderNo',
+    });
   });
 });

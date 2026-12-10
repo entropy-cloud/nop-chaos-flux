@@ -572,6 +572,40 @@ describe('Invariant ⑨ — plugin error isolation (N4)', () => {
     await expect(turn).resolves.toBeUndefined();
     expect(adapter.peek().requestState).toBe('aborted');
     expect(adapter.peek().isProcessing).toBe(false);
+    expect(adapter.peek().abortController).toBeNull();
+    expect(adapter.peek().lastError).toBeInstanceOf(Error);
+    expect((adapter.peek().lastError as Error).message).toBe('onTurnEnd-boom');
+  });
+
+  it('completed turn: onTurnEnd rejection records lastError without clobbering completed state (P1-MA1.2-004)', async () => {
+    const { engine, adapter } = makeEngine(slowConnector(okChunks));
+    engine.registerPlugin({
+      name: 'end-throws',
+      onTurnEnd: async () => {
+        throw new Error('teardown-failure');
+      },
+    });
+
+    await expect(engine.sendMessage('hi')).resolves.toBeUndefined();
+    expect(adapter.peek().requestState).toBe('completed');
+    expect(adapter.peek().abortController).toBeNull();
+    expect(adapter.peek().lastError).toBeInstanceOf(Error);
+    expect((adapter.peek().lastError as Error).message).toBe('teardown-failure');
+  });
+
+  it('failed turn: onTurnEnd rejection preserves the original connector lastError (P1-MA1.2-004)', async () => {
+    const { engine, adapter } = makeEngine(throwingStream());
+    engine.registerPlugin({
+      name: 'end-throws',
+      onTurnEnd: async () => {
+        throw new Error('onTurnEnd-boom');
+      },
+    });
+
+    await expect(engine.sendMessage('hi')).resolves.toBeUndefined();
+    expect(adapter.peek().requestState).toBe('error');
+    expect(adapter.peek().abortController).toBeNull();
+    expect((adapter.peek().lastError as Error).message).not.toBe('onTurnEnd-boom');
   });
 });
 

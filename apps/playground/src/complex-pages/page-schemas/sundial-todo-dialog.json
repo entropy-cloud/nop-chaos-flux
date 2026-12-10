@@ -60,12 +60,12 @@
                 {
                   "type": "text",
                   "text": "日期",
-                  "className": "text-xs text-[#333333]"
+                  "className": "text-xs sd-text-normal"
                 },
                 {
                   "type": "text",
                   "text": "${todoDate === 'today' ? '今天' : todoDate === 'tomorrow' ? '明天' : todoDate === 'next-week' ? '下周' : '无'}",
-                  "className": "ml-auto text-xs text-[#636363]",
+                  "className": "ml-auto text-xs sd-text-low",
                   "testid": "sundial-todo-date-value"
                 }
               ],
@@ -148,12 +148,12 @@
                 {
                   "type": "text",
                   "text": "旗标",
-                  "className": "text-xs text-[#333333]"
+                  "className": "text-xs sd-text-normal"
                 },
                 {
                   "type": "text",
                   "text": "${todoFlag ? '已标记' : '未标记'}",
-                  "className": "ml-auto text-xs text-[#636363]",
+                  "className": "ml-auto text-xs sd-text-low",
                   "testid": "sundial-todo-flag-value"
                 }
               ],
@@ -189,7 +189,7 @@
                 {
                   "type": "text",
                   "text": "列表",
-                  "className": "text-xs text-[#333333]"
+                  "className": "text-xs sd-text-normal"
                 },
                 {
                   "type": "text",
@@ -199,7 +199,7 @@
                 {
                   "type": "text",
                   "text": "${todoList === 'work' ? '工作' : todoList === 'family' ? '家庭' : todoList === 'shopping' ? '购物' : '收件箱'}",
-                  "className": "text-xs text-[#0d0d0d]",
+                  "className": "text-xs sd-text-high",
                   "testid": "sundial-todo-list-value"
                 }
               ],

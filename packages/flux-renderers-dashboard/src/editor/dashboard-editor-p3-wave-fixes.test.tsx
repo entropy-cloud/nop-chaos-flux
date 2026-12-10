@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { EditorCore } from '@nop-chaos/editor-core';
 import {
   createDashboardSchemaRenderer,
   env,
@@ -7,6 +8,8 @@ import {
 } from '../test-support.js';
 import { findFreePosition } from '../layout-math.js';
 import type { DashboardPanelSchema } from '../schemas.js';
+import type { DashboardDocument } from './dashboard-domain-adapter.js';
+import { EditorCanvas } from './editor-canvas.js';
 
 afterEach(() => {
   cleanup();
@@ -152,5 +155,84 @@ describe('[G3-视角9-01] panel aria-label uses a readable name', () => {
     const panel = canvasPanels()[0];
     expect(panel.getAttribute('aria-label')).toContain('Sales');
     expect(panel.getAttribute('aria-label')).not.toContain('p1');
+  });
+});
+
+describe('EditorCanvas remove button, a11y, and unmount transaction cleanup (P1-MA1.2-013, P1-MA2.2-005)', () => {
+  function createMockCore(panels: DashboardPanelSchema[]) {
+    let working: DashboardDocument = { panels };
+    const core = {
+      getState: vi.fn(() => ({ working })),
+      beginTransaction: vi.fn(),
+      endTransaction: vi.fn(),
+      setSelection: vi.fn(),
+      update: vi.fn((updater: (doc: DashboardDocument) => DashboardDocument) => {
+        working = updater(working);
+      }),
+      undo: vi.fn(),
+      redo: vi.fn(),
+    } as unknown as EditorCore<DashboardDocument, unknown>;
+    return { core, getWorking: () => working };
+  }
+
+  it('remove button stops pointerDown propagation so drag/pointer-capture does not hijack clicks, is keyboard accessible, and avoids nested role=button', () => {
+    const panels: DashboardPanelSchema[] = [
+      { id: 'p1', type: 'chart', title: 'Sales', x: 0, y: 0, w: 6, h: 2 },
+    ];
+    const { core, getWorking } = createMockCore(panels);
+    render(
+      <EditorCanvas
+        core={core}
+        selection={['p1']}
+        palette={[]}
+        cols={12}
+        rowHeight={40}
+        gap={8}
+        renderPanelContent={() => null}
+      />,
+    );
+
+    const panel = document.querySelector('[data-slot="dashboard-editor-panel"]') as HTMLElement;
+    expect(panel.getAttribute('role')).toBe('group');
+
+    const removeWrapper = document.querySelector('[data-slot="dashboard-editor-panel-remove"]') as HTMLElement;
+    expect(removeWrapper.className).not.toContain('hidden');
+    expect(removeWrapper.className).toContain('group-focus-within:opacity-100');
+
+    const removeBtn = removeWrapper.querySelector('button') as HTMLButtonElement;
+    expect(removeBtn).toBeTruthy();
+
+    fireEvent.pointerDown(removeBtn, { button: 0, pointerId: 1 });
+    expect(core.beginTransaction).not.toHaveBeenCalled();
+
+    fireEvent.click(removeBtn);
+    expect(getWorking().panels).toHaveLength(0);
+    expect(core.setSelection).toHaveBeenCalledWith([]);
+  });
+
+  it('ends an open drag transaction when EditorCanvas unmounts mid-drag (P1-MA2.2-005)', () => {
+    const panels: DashboardPanelSchema[] = [
+      { id: 'p1', type: 'chart', title: 'Sales', x: 0, y: 0, w: 6, h: 2 },
+    ];
+    const { core } = createMockCore(panels);
+    const { unmount } = render(
+      <EditorCanvas
+        core={core}
+        selection={['p1']}
+        palette={[]}
+        cols={12}
+        rowHeight={40}
+        gap={8}
+        renderPanelContent={() => null}
+      />,
+    );
+
+    const panel = document.querySelector('[data-slot="dashboard-editor-panel"]') as HTMLElement;
+    fireEvent.pointerDown(panel, { button: 0, clientX: 20, clientY: 20, pointerId: 1 });
+    expect(core.beginTransaction).toHaveBeenCalledTimes(1);
+    expect(core.endTransaction).not.toHaveBeenCalled();
+
+    unmount();
+    expect(core.endTransaction).toHaveBeenCalledTimes(1);
   });
 });

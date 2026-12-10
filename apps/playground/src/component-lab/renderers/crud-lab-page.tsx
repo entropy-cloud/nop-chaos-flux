@@ -78,6 +78,7 @@ const cardsModeCrud = {
           type: 'button',
           variant: 'outline',
           size: 'sm',
+          testid: 'cards-mode-toggle',
           label: '${ARRAYINCLUDES($selCards, $slot.item.id) ? "✓ Selected" : "Select"}',
           onClick: {
             action: 'component:toggleSelection',
@@ -111,6 +112,7 @@ const listModeCrud = {
           type: 'button',
           variant: 'ghost',
           size: 'sm',
+          testid: 'list-mode-toggle',
           label: '${ARRAYINCLUDES($selList, $slot.item.id) ? "✓ Selected" : "Select"}',
           onClick: {
             action: 'component:toggleSelection',
@@ -140,7 +142,16 @@ const basicCrud = {
         { label: 'Name', name: 'name', fixed: 'left', width: 160 },
         { label: 'Status', name: 'status' },
       ],
-      toolbar: [{ type: 'button', label: 'Create' }],
+      toolbar: [
+        {
+          type: 'button',
+          label: 'Create',
+          onClick: {
+            action: 'showToast',
+            args: { level: 'info', message: 'Create clicked (demo)' },
+          },
+        },
+      ],
     },
   ],
 };
@@ -188,7 +199,16 @@ const queryCrud = {
           label: 'Actions',
           fixed: 'right',
           width: 180,
-          buttons: [{ type: 'button', label: 'Inspect' }],
+          buttons: [
+            {
+              type: 'button',
+              label: 'Inspect',
+              onClick: {
+                action: 'showToast',
+                args: { level: 'info', message: 'Inspect clicked (demo)' },
+              },
+            },
+          ],
         },
       ],
     },

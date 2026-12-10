@@ -1,13 +1,20 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
 import { CdpClient } from './cdp-client.js';
-import { discoverBrowserExecutable, createBrowserHandle } from './launcher.js';
+import { discoverBrowserExecutable, createBrowserHandle, launchBrowser } from './launcher.js';
 import { FluxTestError } from './errors.js';
 import { MockCdpServer, pageHandlers } from './mock-cdp.js';
 
 const servers: MockCdpServer[] = [];
 const clients: Array<{ close(): void }> = [];
 async function startPageServer(opts: { stuckNavigations?: boolean } = {}) {
-  const server = new MockCdpServer({ handler: pageHandlers(), stuckNavigations: opts.stuckNavigations });
+  const server = new MockCdpServer({
+    handler: pageHandlers(),
+    stuckNavigations: opts.stuckNavigations,
+  });
   const info = await server.listen();
   servers.push(server);
   return { server, ...info };
@@ -37,7 +44,10 @@ describe('createBrowserHandle (mock CDP)', () => {
   async function makeHandle(opts: { stuckNavigations?: boolean } = {}) {
     const { wsEndpoint } = await startPageServer(opts);
     const client = await CdpClient.connect(wsEndpoint);
-    return { server: servers[servers.length - 1]!, handle: createBrowserHandle(client, wsEndpoint, undefined, { pageLoadTimeoutMs: 300 }) };
+    return {
+      server: servers[servers.length - 1]!,
+      handle: createBrowserHandle(client, wsEndpoint, undefined, { pageLoadTimeoutMs: 300 }),
+    };
   }
 
   it('creates a page, navigates, and evaluates', async () => {
@@ -61,7 +71,9 @@ describe('createBrowserHandle (mock CDP)', () => {
   it('rejects navigate with page-load-timeout when load never fires', async () => {
     const { handle } = await makeHandle({ stuckNavigations: true });
     const page = await handle.newPage('about:blank');
-    await expect(page.navigate('http://example.test/stuck')).rejects.toMatchObject({ code: 'page-load-timeout' });
+    await expect(page.navigate('http://example.test/stuck')).rejects.toMatchObject({
+      code: 'page-load-timeout',
+    });
     await handle.close();
   }, 5_000);
 
@@ -87,7 +99,6 @@ describe('createBrowserHandle (mock CDP)', () => {
   }, 5_000);
 });
 
-
 describe('fresh-context storage isolation', () => {
   it('registers the storage-clearing new-document script before navigation', async () => {
     const methods: string[] = [];
@@ -95,13 +106,75 @@ describe('fresh-context storage isolation', () => {
     const info = await server.listen();
     servers.push(server);
     const client = await CdpClient.connect(info.wsEndpoint);
-    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, { pageLoadTimeoutMs: 300 });
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
     const page = await handle.newPage('http://127.0.0.1:59998/');
     const initIndex = methods.indexOf('Page.addScriptToEvaluateOnNewDocument');
     const navIndex = methods.indexOf('Page.navigate');
     expect(initIndex).toBeGreaterThanOrEqual(0);
     expect(navIndex).toBeGreaterThan(initIndex);
     await page.close();
+  });
+
+  it('Proof ⑧: isolatedContext=true creates and disposes a per-spec BrowserContext and skips storage-clear init script', async () => {
+    const methods: string[] = [];
+    const server = new MockCdpServer({
+      handler: (_socket, msg) => {
+        methods.push(msg.method);
+        if (msg.method === 'Target.createBrowserContext') return { browserContextId: 'ctx-iso-1' };
+        if (msg.method === 'Target.createTarget') return { targetId: 'target-iso-1' };
+        if (msg.method === 'Target.attachToTarget') return { sessionId: 'session-iso-1' };
+        return {};
+      },
+    });
+    const info = await server.listen();
+    servers.push(server);
+    const client = await CdpClient.connect(info.wsEndpoint);
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
+
+    const page = await handle.newPage('http://127.0.0.1:59998/', { isolatedContext: true });
+    expect(page.browserContextId).toBe('ctx-iso-1');
+    expect(methods).toContain('Target.createBrowserContext');
+    const initScripts = server.requests
+      .filter((r) => r.method === 'Page.addScriptToEvaluateOnNewDocument')
+      .map((r) => String(r.params.source ?? ''));
+    expect(initScripts.some((s) => s.includes('localStorage.clear'))).toBe(false);
+    expect(initScripts.some((s) => s.includes('__FLUX_CLIPBOARD_STATE__'))).toBe(true);
+    const createTargetReq = server.requests.find((r) => r.method === 'Target.createTarget');
+    expect(createTargetReq?.params).toMatchObject({
+      url: 'about:blank',
+      browserContextId: 'ctx-iso-1',
+      newWindow: true,
+    });
+    const focusReq = server.requests.find((r) => r.method === 'Emulation.setFocusEmulationEnabled');
+    expect(focusReq?.params).toEqual({ enabled: true });
+
+    await page.close();
+    const disposeReq = server.requests.find((r) => r.method === 'Target.disposeBrowserContext');
+    expect(disposeReq?.params).toEqual({ browserContextId: 'ctx-iso-1' });
+    await handle.close();
+  });
+
+  it('Proof ⑧: isolatedContext=false (--no-multi-instance) skips BrowserContext creation and keeps storage-clear script', async () => {
+    const methods: string[] = [];
+    const server = new MockCdpServer({ handler: pageHandlers(() => {}, methods) });
+    const info = await server.listen();
+    servers.push(server);
+    const client = await CdpClient.connect(info.wsEndpoint);
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
+
+    const page = await handle.newPage('http://127.0.0.1:59998/', { isolatedContext: false });
+    expect(page.browserContextId).toBeUndefined();
+    expect(methods).not.toContain('Target.createBrowserContext');
+    expect(methods).toContain('Page.addScriptToEvaluateOnNewDocument');
+    await page.close();
+    expect(methods).not.toContain('Target.disposeBrowserContext');
+    await handle.close();
   });
 });
 
@@ -115,7 +188,11 @@ describe('keyPress CDP dispatch semantics', () => {
     const server = new MockCdpServer({
       handler: (_socket, msg) => {
         if (msg.method === 'Input.dispatchKeyEvent') {
-          keyEvents.push({ type: String(msg.params.type), text: msg.params.text as string | undefined, key: String(msg.params.key) });
+          keyEvents.push({
+            type: String(msg.params.type),
+            text: msg.params.text as string | undefined,
+            key: String(msg.params.key),
+          });
         }
         return {};
       },
@@ -123,7 +200,9 @@ describe('keyPress CDP dispatch semantics', () => {
     const info = await server.listen();
     servers.push(server);
     const client = await CdpClient.connect(info.wsEndpoint);
-    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, { pageLoadTimeoutMs: 300 });
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
     const page = await handle.newPage('about:blank');
 
     await page.keyPress('a');
@@ -135,5 +214,105 @@ describe('keyPress CDP dispatch semantics', () => {
     expect(keyEvents.map((e) => e.type)).toEqual(['keyDown', 'keyUp']);
     expect(keyEvents[0].text).toBeUndefined();
     await page.close();
+  });
+});
+
+async function allocateClosedPort(): Promise<number> {
+  const srv = net.createServer();
+  await new Promise<void>((resolve) => srv.listen(0, '127.0.0.1', () => resolve()));
+  const { port } = srv.address() as { port: number };
+  await new Promise<void>((resolve) => srv.close(() => resolve()));
+  return port;
+}
+
+function writeFakeBrowser(dir: string, name: string, jsBody: string): string {
+  const scriptPath = path.join(dir, `${name}.mjs`);
+  const wrapperPath = path.join(dir, `${name}.sh`);
+  writeFileSync(scriptPath, jsBody);
+  writeFileSync(wrapperPath, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(scriptPath)} "$@"\n`);
+  chmodSync(wrapperPath, 0o755);
+  return wrapperPath;
+}
+
+describe('launchBrowser failure cleanup (P1-MA1.3-004)', () => {
+  it('kills the spawned child and deletes userDataDir when CdpClient.connect fails', async () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'flux-launcher-connect-fail-'));
+    const recordPath = path.join(tmp, 'record.json');
+    let leakedPid: number | null = null;
+    let leakedDir: string | null = null;
+    try {
+      const closedPort = await allocateClosedPort();
+      const fakeBrowser = writeFakeBrowser(
+        tmp,
+        'connect-fail',
+        `import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+const arg = process.argv.find((a) => a.startsWith('--user-data-dir='));
+const userDataDir = arg ? arg.slice('--user-data-dir='.length) : '';
+writeFileSync(path.join(userDataDir, 'marker'), 'profile-bytes');
+writeFileSync(${JSON.stringify(recordPath)}, JSON.stringify({ pid: process.pid, userDataDir }));
+process.stderr.write('DevTools listening on ws://127.0.0.1:${closedPort}/devtools/browser/fake\\n');
+setInterval(() => {}, 1_000);
+`,
+      );
+
+      await expect(launchBrowser({ executablePath: fakeBrowser, connectTimeoutMs: 500 })).rejects.toThrow();
+
+      const recorded = JSON.parse(readFileSync(recordPath, 'utf8')) as { pid: number; userDataDir: string };
+      leakedPid = recorded.pid;
+      leakedDir = recorded.userDataDir;
+
+      expect(existsSync(recorded.userDataDir)).toBe(false);
+      let stillAlive = true;
+      try {
+        process.kill(recorded.pid, 0);
+      } catch {
+        stillAlive = false;
+      }
+      expect(stillAlive).toBe(false);
+    } finally {
+      if (leakedPid !== null) {
+        try {
+          process.kill(leakedPid, 'SIGKILL');
+        } catch {
+          // already dead
+        }
+      }
+      if (leakedDir) rmSync(leakedDir, { recursive: true, force: true });
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('removes userDataDir promptly when the spawned child exits before printing DevTools endpoint', async () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'flux-launcher-early-exit-'));
+    const recordPath = path.join(tmp, 'record.json');
+    let leakedDir: string | null = null;
+    try {
+      const fakeBrowser = writeFakeBrowser(
+        tmp,
+        'early-exit',
+        `import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+const arg = process.argv.find((a) => a.startsWith('--user-data-dir='));
+const userDataDir = arg ? arg.slice('--user-data-dir='.length) : '';
+writeFileSync(path.join(userDataDir, 'marker'), 'profile-bytes');
+writeFileSync(${JSON.stringify(recordPath)}, JSON.stringify({ userDataDir }));
+process.stderr.write('startup crashed\\n');
+process.exit(1);
+`,
+      );
+
+      const started = Date.now();
+      await expect(launchBrowser({ executablePath: fakeBrowser })).rejects.toMatchObject({ code: 'cdp-launch-failed' });
+      const elapsedMs = Date.now() - started;
+
+      const recorded = JSON.parse(readFileSync(recordPath, 'utf8')) as { userDataDir: string };
+      leakedDir = recorded.userDataDir;
+      expect(existsSync(recorded.userDataDir)).toBe(false);
+      expect(elapsedMs).toBeLessThan(1_500);
+    } finally {
+      if (leakedDir) rmSync(leakedDir, { recursive: true, force: true });
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

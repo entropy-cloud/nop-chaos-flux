@@ -1,7 +1,7 @@
 import type { PrintElementSchema } from '@nop-chaos/flux-print-core';
 import { getRegionRect, mmToPx, PX_PER_MM } from '@nop-chaos/flux-print-core';
 import { cn } from '@nop-chaos/ui';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   getPrintElementRenderer,
   usePrintEditorSnapshot,
@@ -201,6 +201,20 @@ export function PrintDesignerCanvas({ controller, className }: PrintDesignerCanv
     dragRef.current = null;
     controller.endDrag();
   };
+
+  useEffect(() => {
+    return () => {
+      if (moveFrameRafRef.current !== null) {
+        cancelAnimationFrame(moveFrameRafRef.current);
+        moveFrameRafRef.current = null;
+      }
+      pendingMoveRef.current = null;
+      if (dragRef.current) {
+        dragRef.current = null;
+        controller.endDrag();
+      }
+    };
+  }, [controller]);
 
   /** palette 拖入落位（design.md §8）：drop 点换算 body 区域坐标 + 网格吸附。 */
   const handlePaletteDrop = (event: React.DragEvent) => {

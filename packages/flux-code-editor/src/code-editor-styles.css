@@ -140,11 +140,42 @@
   z-index: 9999;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
   background-color: var(--nop-code-editor-surface, hsl(var(--background)));
 }
 
 .nop-code-editor[data-fullscreen][data-theme='dark'] {
   background-color: var(--nop-code-editor-dark-surface, #1e1e1e);
+}
+
+.nop-code-editor[data-fullscreen] [data-slot='code-editor-body'],
+.nop-code-editor[data-fullscreen] [data-slot='code-editor-content'] {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.nop-code-editor[data-fullscreen] [data-slot='code-editor-content'] {
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nop-code-editor[data-fullscreen] .cm-editor,
+.nop-code-editor[data-fullscreen] .cm-mergeView,
+.nop-code-editor[data-fullscreen] .cm-mergeViewEditors {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.nop-code-editor[data-fullscreen] .cm-scroller {
+  overflow: auto;
+}
+
+.nop-code-editor:focus-within .cm-editor {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
 }
 
 .nop-code-editor [data-slot='code-editor-toolbar'] {
@@ -340,11 +371,13 @@
   border: 1px solid hsl(var(--border));
   border-radius: 6px;
   background-color: var(--nop-code-editor-surface, hsl(var(--background)));
+  color: hsl(var(--foreground));
   overflow: hidden;
 }
 
 .nop-code-editor[data-colorize-container][data-theme='dark'] {
   background-color: var(--nop-code-editor-dark-surface, #282c34);
+  color: var(--nop-code-editor-dark-fg, #abb2bf);
 }
 
 .nop-code-editor-colorize {

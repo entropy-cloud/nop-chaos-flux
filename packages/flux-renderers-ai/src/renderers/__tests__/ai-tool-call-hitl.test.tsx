@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, render, fireEvent, act } from '@testing-library/react';
 import { initFluxI18n } from '@nop-chaos/flux-i18n';
-import { AiToolCallView } from '../ai-tool-call.js';
+import { AiToolCallView, highlightJson } from '../ai-tool-call.js';
 import type { ChatToolCall, ChatToolCallUIState } from '../../engine/types.js';
 
 initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
@@ -245,5 +245,50 @@ describe('ai-tool-call — AI-11 focus restore on resolve / unmount', () => {
     unmount();
     expect(document.activeElement).toBe(outside);
     document.body.removeChild(outside);
+  });
+
+  it('Escape on initial mount (body focused) releases the focus trap to the toggle button and stops intercepting Tab (P1-MA3.2-002)', () => {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const { container } = render(
+      <AiToolCallView toolCall={toolCall} state={stateWith({ approval: 'pending' })} onApproval={noopHandler} />,
+    );
+    const approve = container.querySelector('[data-slot="ai-tool-call-approve"]') as HTMLElement;
+    const toggle = container.querySelector('[data-slot="ai-tool-call-toggle"]') as HTMLElement;
+    expect(document.activeElement).toBe(approve);
+
+    act(() => {
+      fireEvent.keyDown(approve, { key: 'Escape' });
+    });
+    expect(document.activeElement).toBe(toggle);
+
+    // If user focuses approve again after dismissing with Escape, Tab is no longer trapped (not prevented).
+    approve.focus();
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    act(() => {
+      approve.dispatchEvent(tabEvent);
+    });
+    expect(tabEvent.defaultPrevented).toBe(false);
+  });
+
+  it('renders bordered card surface classes and highlights JSON numbers with tok-num (P1-MA3.2-007)', () => {
+    const { container } = render(
+      <AiToolCallView
+        toolCall={{
+          ...toolCall,
+          function: { name: 'transfer_funds', arguments: '{"amount":2500,"ok":true}' },
+        }}
+        state={stateWith({ status: 'success' })}
+        defaultOpen
+      />,
+    );
+    const root = container.querySelector('[data-slot="ai-tool-call"]') as HTMLElement;
+    expect(root.className).toContain('border');
+    expect(root.className).toContain('rounded-md');
+    expect(root.className).toContain('bg-card');
+    expect(root.className).toContain('p-3');
+
+    const html = highlightJson('{"amount":2500,"rate":-1.5}');
+    expect(html).toContain('<span class="tok-num">2500</span>');
+    expect(html).toContain('<span class="tok-num">-1.5</span>');
   });
 });

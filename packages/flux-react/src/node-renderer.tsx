@@ -36,17 +36,6 @@ function useMountedCid(runtime: import('@nop-chaos/flux-core').RendererRuntime) 
   return useMemo(() => runtime.allocateMountedCid(), [runtime]);
 }
 
-function createImportOwnedActionScope(
-  runtime: import('@nop-chaos/flux-core').RendererRuntime,
-  parent: ActionScope | undefined,
-  nodeId: string,
-) {
-  return runtime.createActionScope({
-    id: `${nodeId}:action-scope`,
-    parent,
-  });
-}
-
 function createImportFrameStore() {
   const listeners = new Set<() => void>();
 
@@ -75,24 +64,23 @@ export const NodeRenderer = memo(function NodeRenderer(props: {
   const parentImportFrame = useCurrentImportFrame();
   const mountedCid = useMountedCid(runtime);
   const nodeImports = props.node.importsPlan?.preparedImports;
-  const importOwnedActionScope = useMemo(() => {
-    if (!nodeImports?.length) {
-      return undefined;
-    }
-
-    return createImportOwnedActionScope(runtime, props.actionScope, props.node.id);
-  }, [runtime, props.actionScope, props.node.id, nodeImports]);
-  const { activeActionScope, activeComponentRegistry } = useNodeScopes(
+  const namedActionPlans = props.node.namedActionPlans;
+  const hasNamedActionPlans = Boolean(
+    namedActionPlans && Object.keys(namedActionPlans).length > 0,
+  );
+  const needsNodeOwnedActionScope = Boolean(nodeImports?.length) || hasNamedActionPlans;
+  const { activeActionScope: resolvedActionScope, activeComponentRegistry } = useNodeScopes(
     runtime,
     {
       nodeId: props.node.id,
-      actionScopePolicy: props.node.component.definition.actionScopePolicy,
+      actionScopePolicy: needsNodeOwnedActionScope
+        ? 'new'
+        : props.node.component.definition.actionScopePolicy,
       componentRegistryPolicy: props.node.component.definition.componentRegistryPolicy,
     },
     props.actionScope,
     props.componentRegistry,
   );
-  const resolvedActionScope = importOwnedActionScope ?? activeActionScope;
   const importSetupState = useMemo<NodeRuntimeState | undefined>(
     () => (nodeImports?.length ? createTemplateNodeRuntimeState(props.node) : undefined),
     [props.node, nodeImports],
@@ -168,9 +156,8 @@ export const NodeRenderer = memo(function NodeRenderer(props: {
     props.scope,
     importOwnerNodeInstance,
   ]);
-  const namedActionPlans = props.node.namedActionPlans;
   useLayoutEffect(() => {
-    if (!namedActionPlans || !resolvedActionScope) {
+    if (!hasNamedActionPlans || !namedActionPlans || !resolvedActionScope) {
       return;
     }
 
@@ -181,7 +168,7 @@ export const NodeRenderer = memo(function NodeRenderer(props: {
     );
 
     return resolvedActionScope.registerNamespace(XUI_ACTIONS_NAMESPACE, provider);
-  }, [namedActionPlans, resolvedActionScope]);
+  }, [hasNamedActionPlans, namedActionPlans, resolvedActionScope]);
   const importBindings = useMemo(
     () => (importFrame ? runtime.importStack.currentBindings(importFrame.id) : undefined),
     [runtime, importFrame],

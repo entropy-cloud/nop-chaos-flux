@@ -246,7 +246,7 @@ function TreeNodeRenderer(props: {
           {hasChildren && !interactiveNode ? (
             <CollapsibleTrigger
               aria-label={effectiveOpen ? t('flux.common.collapse') : t('flux.common.expand')}
-              className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-accent"
+              className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-accent"
               tabIndex={-1}
               onMouseDown={(event) => {
                 event.preventDefault();
@@ -261,7 +261,7 @@ function TreeNodeRenderer(props: {
             </CollapsibleTrigger>
           ) : hasChildren ? (
             <span
-              className="inline-flex size-5 shrink-0 items-center justify-center"
+              className="inline-flex size-6 shrink-0 items-center justify-center"
               aria-hidden="true"
             >
               <ChevronRightIcon
@@ -270,7 +270,7 @@ function TreeNodeRenderer(props: {
             </span>
           ) : (
             <span
-              className="inline-flex size-5 shrink-0 items-center justify-center"
+              className="inline-flex size-6 shrink-0 items-center justify-center"
               aria-hidden="true"
             />
           )}

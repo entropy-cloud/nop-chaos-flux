@@ -391,3 +391,179 @@ describe('registerRendererReaction (Phase 4)', () => {
     });
   });
 });
+
+describe('registerRendererReaction onSettle generation guards (P1-MA2.1-016)', () => {
+  it('a superseded in-flight run never overwrites fresh data via onSettle', async () => {
+    const { runtime, page } = setup();
+    const settled: unknown[] = [];
+    const resolvers: Array<(result: { ok: boolean; data?: unknown }) => void> = [];
+
+    const handle = runtime.registerRendererReaction({
+      id: 'stale-settle-guard',
+      scope: page.scope,
+      compiledReactionPlan: makePlan(['user']),
+      dispatch: () =>
+        new Promise<{ ok: boolean; data?: unknown }>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    });
+    handle.configure({
+      loadCallbacks: {
+        onSettle: (result) => settled.push(result),
+      },
+    });
+
+    // Run 1 starts; Run 2 (imperative) supersedes it (Run 1's per-fire
+    // controller aborted). Imperative dispatches bypass the reaction's running
+    // lock, so the two runs genuinely overlap.
+    void handle.dispatch();
+    await vi.waitFor(() => expect(resolvers).toHaveLength(1));
+    void handle.dispatch();
+    await vi.waitFor(() => expect(resolvers).toHaveLength(2));
+
+    // Run 2 (fresh) settles first.
+    resolvers[1]?.({ ok: true, data: 'fresh' });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Run 1 (stale, ignored its abort signal) resolves late with old data.
+    resolvers[0]?.({ ok: true, data: 'stale-overwrite' });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Only the fresh result may reach onSettle.
+    expect(settled).toHaveLength(1);
+    expect(settled[0]).toMatchObject({ ok: true, data: 'fresh' });
+    void runtime;
+    void page;
+  });
+
+  it('an AbortError from a superseded run settles as cancelled:true instead of a hard failure', async () => {
+    const { runtime, page } = setup();
+    const settled: Array<{ ok: boolean; cancelled?: boolean; error?: unknown }> = [];
+    let run1Started = false;
+    let rejectRun1: ((error: unknown) => void) | undefined;
+    let resolveRun2: ((result: { ok: boolean }) => void) | undefined;
+
+    const handle = runtime.registerRendererReaction({
+      id: 'abort-error-cancelled',
+      scope: page.scope,
+      compiledReactionPlan: makePlan(['user']),
+      dispatch: (_action, ctx) => {
+        if (!run1Started) {
+          run1Started = true;
+          return new Promise<{ ok: boolean }>((_resolve, reject) => {
+            rejectRun1 = reject;
+            ctx?.signal?.addEventListener(
+              'abort',
+              () => {
+                const abortError = new Error('The operation was aborted');
+                abortError.name = 'AbortError';
+                reject(abortError);
+              },
+              { once: true },
+            );
+          });
+        }
+        return new Promise<{ ok: boolean }>((resolve) => {
+          resolveRun2 = resolve;
+        });
+      },
+    });
+    handle.configure({
+      loadCallbacks: {
+        onSettle: (result) => settled.push(result),
+      },
+    });
+
+    const run1 = handle.dispatch().catch((err) => err);
+    await vi.waitFor(() => expect(rejectRun1).toBeDefined());
+    const run2 = handle.dispatch();
+    await vi.waitFor(() => expect(resolveRun2).toBeDefined());
+
+    // Run 2 settles fresh; Run 1 already rejected with AbortError when superseded.
+    resolveRun2?.({ ok: true });
+    await run2;
+    await run1;
+
+    const settledResults = settled as Array<{ ok: boolean; cancelled?: boolean }>;
+    // The fresh result settles normally; the superseded AbortError must not
+    // settle as a bare ok:false hard error.
+    for (const entry of settledResults) {
+      if (!entry.ok) {
+        expect(entry.cancelled).toBe(true);
+      }
+    }
+    expect(settledResults.some((entry) => entry.ok)).toBe(true);
+  });
+
+  it('preserves cancelled: true on onSettle when the active dispatch throws AbortError via external signal', async () => {
+    const { runtime, page } = setup();
+    const settled: Array<{ ok: boolean; cancelled?: boolean; error?: unknown }> = [];
+    const externalController = new AbortController();
+
+    const handle = runtime.registerRendererReaction({
+      id: 'external-abort-cancelled',
+      scope: page.scope,
+      compiledReactionPlan: makePlan(['user']),
+      dispatch: (_action, ctx) =>
+        new Promise<{ ok: boolean }>((_resolve, reject) => {
+          ctx?.signal?.addEventListener(
+            'abort',
+            () => {
+              const abortError = new Error('The operation was aborted');
+              abortError.name = 'AbortError';
+              reject(abortError);
+            },
+            { once: true },
+          );
+        }),
+    });
+    handle.configure({
+      loadCallbacks: {
+        onSettle: (result) => settled.push(result),
+      },
+    });
+
+    const p = handle.dispatch({ signal: externalController.signal }).catch((err) => err);
+    externalController.abort();
+    await p;
+
+    expect(settled).toHaveLength(1);
+    expect(settled[0]).toMatchObject({ ok: false, cancelled: true });
+  });
+
+  it('a late settle after dispose() never reaches loadCallbacks.onSettle', async () => {
+    const { runtime, page } = setup();
+    const settled: unknown[] = [];
+    let resolveDispatch: ((result: { ok: boolean; data?: unknown }) => void) | undefined;
+
+    const handle = runtime.registerRendererReaction({
+      id: 'dispose-settle-guard',
+      scope: page.scope,
+      compiledReactionPlan: makePlan(['user']),
+      dispatch: () =>
+        new Promise<{ ok: boolean; data?: unknown }>((resolve) => {
+          resolveDispatch = resolve;
+        }),
+    });
+    handle.ready();
+    handle.configure({
+      loadCallbacks: {
+        onSettle: (result) => settled.push(result),
+      },
+    });
+
+    page.scope.update('user', { id: 'u1' });
+    await vi.waitFor(() => expect(resolveDispatch).toBeDefined());
+
+    handle.dispose();
+    resolveDispatch?.({ ok: true, data: 'late' });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(settled).toHaveLength(0);
+    void runtime;
+    void page;
+  });
+});

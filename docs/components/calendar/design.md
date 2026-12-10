@@ -139,18 +139,22 @@ Calendar 使用三层 ownership 模型控制 `view` 和 `date` 状态：
 
 ## 8. 事件、动作与组件句柄能力
 
-| 事件/动作                | 类型   | 参数                        | 说明                                                                                  |
-| ------------------------ | ------ | --------------------------- | ------------------------------------------------------------------------------------- |
-| `onEventClick`           | event  | `{ event, resource, date }` | 事件/色块点击（实现不含 nativeEvent；行为以实现为准）                                 |
-| `onDateChange`           | event  | `{ date, view }`            | 导航切换（翻月/翻周）                                                                 |
-| `onViewChange`           | event  | `{ view, date }`            | 视图切换                                                                              |
-| `onMount`                | event  | —                           | 组件挂载完成后触发                                                                    |
-| `onUnmount`              | event  | —                           | 组件卸载前触发                                                                        |
-| `component:goNext`       | action | 无                          | 下一个月/周/日（根据当前视图）。失败路径：`not-mounted`、`not-visible`、`at-boundary` |
-| `component:goPrev`       | action | 无                          | 上一个月/周/日。失败路径：`not-mounted`、`not-visible`、`at-boundary`                 |
-| `component:goToday`      | action | 无                          | 回到今天。失败路径：`not-mounted`、`not-visible`                                      |
-| `component:setView`      | action | `{ view }`                  | 切换视图。失败路径：`not-mounted`、`not-visible`、`invalid-view`                      |
-| `component:scrollToDate` | action | `{ date }`                  | 滚动到指定日期。失败路径：`not-mounted`、`not-visible`、`date-out-of-range`           |
+| 事件/动作                | 类型   | 参数                                                             | 说明                                                                                  |
+| ------------------------ | ------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `onEventClick`           | event  | `{ event, resource, date }`                                      | 事件/色块点击（实现不含 nativeEvent；行为以实现为准）                                 |
+| `onEventChange`          | event  | `{ eventId, fromResource, fromDate, toResource, toDate, event }` | 拖拽/键盘移动事件；controlled，宿主回写 `events`。原位 drop 不派发                    |
+| `onEventCreate`          | event  | `{ event, ... }`                                                 | 拖拽创建或新增事件（以实现 payload 为准）                                             |
+| `onDateChange`           | event  | `{ date, view }`                                                 | 导航切换（翻月/翻周）                                                                 |
+| `onViewChange`           | event  | `{ view, date }`                                                 | 视图切换                                                                              |
+| `onMount`                | event  | —                                                                | 组件挂载完成后触发                                                                    |
+| `onUnmount`              | event  | —                                                                | 组件卸载前触发                                                                        |
+| `component:goNext`       | action | 无                                                               | 下一个月/周/日（根据当前视图）。失败路径：`not-mounted`、`not-visible`、`at-boundary` |
+| `component:goPrev`       | action | 无                                                               | 上一个月/周/日。失败路径：`not-mounted`、`not-visible`、`at-boundary`                 |
+| `component:goToday`      | action | 无                                                               | 回到今天。失败路径：`not-mounted`、`not-visible`                                      |
+| `component:setView`      | action | `{ view }`                                                       | 切换视图。失败路径：`not-mounted`、`not-visible`、`invalid-view`                      |
+| `component:scrollToDate` | action | `{ date }`                                                       | 滚动到指定日期。失败路径：`not-mounted`、`not-visible`、`date-out-of-range`           |
+
+相关 prop：`confirmOnDrop?: boolean`（默认 `false`）。`false` 时指针 drop 直接派发 `onEventChange`；`true` 时保留确认 dialog，确认后再派发。键盘拖拽不受影响（逐键派发）。
 
 ## 9. 数据源、表达式、导入能力接入点
 
@@ -270,12 +274,12 @@ CalendarState 使用 scope-level state path 存储 `view` 和 `date`，允许外
 
 **交互流程**：
 
-1. **选中**：pointerdown 事件选中当前事件块（`data-event-id`），事件块增加 2px 蓝色边框 + 轻微 scale(1.02) 高亮
-2. **拖拽**：pointermove 跟随鼠标移动，原位置保留半透明 ghost（opacity 0.3），目标单元格 hover 时 show color 变化预览（浅绿表示可放置，浅红表示冲突）
-3. **确认**：pointerup 触发 `onEventChange` update（payload: `{ eventId, fromResource, fromDate, toResource, toDate, event }`——键名以实现为准，见 `calendar.tsx` executeSwap）
-4. **取消**：按 Escape 或拖出组件区域外回滚，事件块回到原始位置
+1. **选中**：pointerdown 选中当前事件块（`data-event-id`）。
+2. **拖拽**：pointermove 跟随鼠标移动，ghost 元素（`nop-calendar-drag-ghost`）跟随光标；目标单元格 hover 时给出可放置/冲突颜色预览（`drag-ok` / `drag-conflict`）。
+3. **提交**：pointerup 触发 `onEventChange`（payload: `{ eventId, fromResource, fromDate, toResource, toDate, event }`）。默认 `confirmOnDrop: false` 即 drop 直接派发；`confirmOnDrop: true` 时先弹确认 dialog，确认后再派发。同一单元格（原位）放下为 no-op，不派发。事件是 controlled：最终移动由宿主消费 `onEventChange` 并回写 `events` 决定；未配置 handler 时不发生移动（dev 下有一次 warn）。
+4. **取消**：按 Escape、`pointercancel`（触屏滚动接管）或拖出组件区域外回滚。
 
-**冲突检测**：目标单元格已被其他事件占满（超过 `maxConcurrent`）时，显示禁止标记且无法放置。冲突检测钩子可配置为允许覆盖（替换原有事件，通过二次确认 dialog 确认）或严格阻止。
+**冲突检测**：当前 `data-drop-valid=false` / `drag-conflict` 仅表示放到源单元格（no-op，不派发）；基于 `maxConcurrent` 的事件重叠冲突与硬阻断尚未实现。事件块上的重叠标记（`data-overlap` / 红色圆点）仍是既有展示能力。
 
 **拖拽视觉规则（plan 481 V11a 落地，2026-09-21）**：拖拽悬停目标格由发射端（`calendar.tsx` dragState effect）打 `data-drop-target='true'`/`data-drop-valid` + `drag-ok`/`drag-conflict` 类，`calendar.css` 以 token 驱动规则消费：drop-target ring（`var(--color-primary)`）、drag-ok（`var(--color-success)` 系 color-mix 底 + ring）、drag-conflict（`var(--color-destructive)` 系），dark 随 `[data-mode="dark"]` 翻转；e2e 锁定见 `tests/e2e/flux/scheduling-visual-tokens.flux-spec.ts`。事件块默认底色亦由 `[data-event-type]` 语义 token 规则（success/destructive/primary/warning）提供，`event.color` 显式覆盖走 inline 通道；无类型事件 fallback 为 `--color-muted-foreground`。
 

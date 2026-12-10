@@ -3,6 +3,7 @@ import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-rea
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerThreeRenderers } from '@nop-chaos/flux-renderers-3d';
 import type { ExecutableApiRequest, RendererEnv } from '@nop-chaos/flux-core';
+import { notifyWithToast } from './notify-toast';
 
 /**
  * three-gallery 共享基建（559 Phase 4）：registry/env 单例 + 页面骨架常量。
@@ -19,11 +20,12 @@ export const galleryFormulaCompiler = createFormulaCompiler();
 
 export function makeGalleryEnv(): RendererEnv {
   return {
-    fetcher: async <T,>(api: ExecutableApiRequest) => {
-      console.log('[three-gallery] ajax', api.method ?? 'GET', api.url);
+    fetcher: async <T,>(_api: ExecutableApiRequest) => {
       return { status: 0, data: { ok: true } as T };
     },
-    notify: (level, message) => console.log('[three-gallery] notify', level, message),
+    notify: (level, message) => {
+      notifyWithToast(level, message);
+    },
     navigate: (to) => {
       if (typeof to === 'string') window.location.hash = to;
       else window.history.back();

@@ -6,12 +6,12 @@
     {
       "type": "container",
       "testid": "linear-settings-main",
-      "className": "min-h-screen",
+      "className": "min-h-screen ln-adaptive-main",
       "body": [
         {
           "type": "container",
           "testid": "linear-settings-subnav",
-          "className": "w-56 shrink-0 border-r flex flex-col py-6 px-3 gap-1",
+          "className": "w-56 shrink-0 border-r flex flex-col py-6 px-3 gap-1 ln-adaptive-side",
           "body": [
             {
               "type": "text",

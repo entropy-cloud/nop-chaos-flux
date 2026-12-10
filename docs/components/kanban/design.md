@@ -252,7 +252,7 @@ interface KanbanEvents {
 - `loading`：受控 region，`params: []`。首次 data resolve 前或 data-source 加载中显示。缺省渲染为脉冲骨架占位（三列缩略卡片）。
 - `configMap` 中的 `render`：受控 region，`params: ['card', 'column', 'index']`。当同时指定 configMap 和 cardTemplate 时，configMap 优先于 cardTemplate。卡片渲染优先级：configMap[type].render → cardTemplate → 默认卡片渲染。configMap 不处理 column 容器渲染。
 - 空列时，column 容器本身始终是有效的 drop target，确保卡片可拖入无卡片的列。
-- 现状注记（R2-2c 复核 DA-1，2026-09-25）：live 实现违反本断言——列级 drop target（use-kanban-dnd L153-178）全宿主不参与落位（弹层与 demo 页空列/列体落点 drop:0 双双失败，仅 card-target 生效，R2-2c-A6-88 review-a 根因改判）；且 L319 `data-drop-target="true"` 属性生产者断链（css 有消费规则、tsx 零设置）。修复前列拖拽入空列不可用。
+- 列级 drop target 由 `use-kanban-dnd` 的 `registerColumn`（列体）与 `use-column-dnd` 的 `registerBoardDropZone`（列容器）注册，`data-drop-target` 由 `use-kanban-board-effects` 按 `dropState.targetColumnId` 写入；列级落点同时给出列尾位置指示。
 - 空列时（column.children.length === 0），column-body 渲染为虚线边框占位区域 + '拖拽卡片到此处' 浅灰提示文字（若无拖拽则仅显示最小占位高度 60px）。
 
 ## 7. 运行期状态归属
@@ -328,7 +328,7 @@ interface KanbanEvents {
   > `className`、`classAliases` 继承自 BaseSchema，用于覆写根节点样式。`classAliases` 短名→Tailwind 串映射由宿主应用配置。
 
 - 列间距 12px，背景色通过 CSS 变量 `--kanban-column-bg` 控制。
-- 拖拽时卡片从原位置以 0.5 透明度 + scale(0.95) 缩小，跟随光标渲染带 shadow（box-shadow: 0 4px 12px rgba(0,0,0,0.15)）的 ghost 副本。放置目标列以 box-shadow ring（`0 0 0 2px var(--color-primary)`，`kanban.css` `[data-drop-target='true']` 规则）高亮，目标卡片间隙显示 2px 蓝色指示线。（plan 481 勘误：本行原文「放置目标列边框高亮 2px #3b82f6」与实现不符——实现自始为 box-shadow ring + 语义 token，随回写订正。）
+- 拖拽时源卡片保留为占位空槽：卡片盒子尺寸不变、内容隐藏、虚线轮廓（`kanban.css` `.nop-kanban-card[data-dragging='true']`），浏览器原生拖拽预览跟随光标，不另绘 ghost 副本。放置目标列以 box-shadow ring（`0 0 0 2px var(--color-primary)`，`kanban.css` `[data-drop-target='true']` 规则）高亮；落点间隙显示 2px 指示线（`nop-kanban-drop-indicator`，非虚拟化与虚拟化分支均渲染）。指示线把真实 board 序号映射到过滤后的显示间隙，过滤态下与最终落点一致。
 - Test anchor 优先顺序：getByRole > data-slot > .nop-\* > data-testid。
 
 ## 11. 实现拆分建议

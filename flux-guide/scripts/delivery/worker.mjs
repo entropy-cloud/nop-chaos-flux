@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,6 +10,7 @@ import {
   MAX_DIAGNOSTICS,
 } from './compiler-inputs.mjs';
 import { inspectHost } from './installed-host.mjs';
+import { loadPlugin } from './plugin-loader.mjs';
 import { inside, requireThat, stable } from './io.mjs';
 import { compilerPackages } from './lock.mjs';
 import { collectAuthored, compiledSurface, diagnosticsFor } from './surfaces.mjs';
@@ -18,6 +19,20 @@ const output = process.stdout.write.bind(process.stdout);
 const info = process.stderr.write.bind(process.stderr);
 for (const key of ['log', 'info', 'warn', 'error', 'debug'])
   console[key] = (...args) => info(`${args.join(' ')}\n`);
+
+function applyPlugins(plugins, hook, value) {
+  let next = value;
+  for (const plugin of plugins) {
+    if (!plugin.locked.hooks.includes(hook)) continue;
+    const applied = plugin.impl[hook](next);
+    requireThat(
+      applied !== undefined,
+      `Compiler plugin ${plugin.locked.id} returned no ${hook} result`,
+    );
+    next = applied;
+  }
+  return next;
+}
 
 async function main() {
   requireThat(
@@ -74,6 +89,9 @@ async function main() {
       core,
       job.registration.defaults ? newRegistry(installed) : null,
     );
+    const plugins = [];
+    for (const locked of job.registration.plugins)
+      plugins.push({ locked, impl: await loadPlugin(locked, root) });
     const compiler = engine.createSchemaCompiler({
       registry,
       expressionCompiler: formula.createExpressionCompiler(formula.createFormulaCompiler()),
@@ -87,19 +105,25 @@ async function main() {
     for (const asset of indexAssets(job.assets).values()) {
       const { authored, references, dynamic } = collectAuthored(asset.schema);
       const input = await prepareAsset(compiler, asset, imports);
+      const beforeCompiled = applyPlugins(plugins, 'beforeCompile', asset.schema);
+      const evaluated =
+        beforeCompiled === asset.schema
+          ? input
+          : await prepareAsset(compiler, { id: asset.id, schema: beforeCompiled }, imports);
       const validated = diagnosticsFor(
-        compiler.validate(input.schema, input.options),
+        compiler.validate(evaluated.schema, evaluated.options),
         authored,
         asset.id,
       );
       const compileIssues = [];
-      const compiled = compiler.compile(input.schema, {
-        ...input.options,
+      const rawCompiled = compiler.compile(evaluated.schema, {
+        ...evaluated.options,
         diagnostics: {
-          ...input.options.diagnostics,
+          ...evaluated.options.diagnostics,
           reporter: (issue) => compileIssues.push(issue),
         },
       });
+      const compiled = applyPlugins(plugins, 'afterCompile', rawCompiled);
       requireThat(
         compileIssues.length < MAX_DIAGNOSTICS,
         `Compile diagnostics truncated: ${asset.id}`,
@@ -114,7 +138,7 @@ async function main() {
         id: asset.id,
         schema: asset.schema,
         issues,
-        imports: input.imports,
+        imports: evaluated.imports,
         references,
         dynamic,
         nodes,

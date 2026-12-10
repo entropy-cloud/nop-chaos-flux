@@ -16,6 +16,18 @@ export interface NopReportPreviewEndpointArgs {
   signal?: AbortSignal;
 }
 
+function isAbortError(error: unknown): boolean {
+  if (error instanceof DOMException) {
+    return error.name === 'AbortError';
+  }
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    (error as { name?: unknown }).name === 'AbortError'
+  );
+}
+
 export function createNopReportPreviewAdapter(options: {
   id?: string;
   previewEndpoint: (args: NopReportPreviewEndpointArgs) => Promise<Pick<PreviewResult, 'data' | 'error'>> | Pick<PreviewResult, 'data' | 'error'>;
@@ -35,8 +47,21 @@ export function createNopReportPreviewAdapter(options: {
           }),
         )
         .then(
-          (result) => ({ ok: true, mode: args.mode, data: result.data }),
-          (error: unknown) => ({ ok: false, mode: args.mode, error }),
+          (result) => {
+            if (result.error !== undefined) {
+              if (isAbortError(result.error)) {
+                throw result.error;
+              }
+              return { ok: false, mode: args.mode, data: result.data, error: result.error };
+            }
+            return { ok: true, mode: args.mode, data: result.data };
+          },
+          (error: unknown) => {
+            if (isAbortError(error)) {
+              throw error;
+            }
+            return { ok: false, mode: args.mode, error };
+          },
         );
     },
   };

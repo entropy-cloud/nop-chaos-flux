@@ -1,6 +1,6 @@
 # 167 Diff-View Lowlight Zero-Grammar Registration（语法高亮从未生效）
 
-> Status: open（登记不修复——预存在缺陷，归属 content 包 owner；发现于 ai-widgets-product D6 执行期 cross-package 复核）
+> Status: fixed（WA-content-007 / plan 567，2026-10-12；live 核实 `createLowlight(common)` 已落位，回归钉 `packages/flux-renderers-content/src/diff-view/__tests__/syntax-highlight.test.ts` 在案。状态回写 2026-12-07，依据 arm9 MA1.3 报告 `docs/audits/2026-12-07-arm9-MA1.3-unclosed-p1-adjudication.md` §2——该报告为勘误来源）
 > Successor: content 包 owner（候选 = `ai-invariant-loop` 轮次或独立修复 plan；不属 ai-widgets-product mission scope，该 mission 授权目录为 flux-renderers-ai + apps/playground + tests/e2e + docs/components/flux-renderers-ai）
 
 ## Problem
@@ -23,7 +23,7 @@
 - `syntax-highlight.ts:7` 裸 `createLowlight()` 零 grammar 注册（lowlight@3 API 语义：无参数 = 空语言集，注册与使用分离）。
 - 放大器：`highlight()` 的 catch-all 静默回退（`:73-74`）把"必然抛错"转成"永远纯文本"，无任何可观测信号。
 
-## Fix（修复方向——本 note 只登记，未实施）
+## Fix（已实施：WA-content-007 / plan 567，2026-10-12——采用首选方案 `createLowlight(common)`；下文原始登记方向保留作历史记录）
 
 - 首选：`createLowlight(common)`（`import { common } from 'lowlight'`），与 D6 在 `packages/flux-renderers-ai/src/renderers/ai-bubble/renderers/markdown.tsx:112` 的接法同款（~37 语言；live 核实 highlight.js common bundle 为 `typescript` 注册 `ts`/`tsx` 别名，tsx fence 免额外 `register()`）。
 - 备选：按需 `lowlight.register(lang, grammar)`（体积敏感场景只注册 demo 实际语言）。
@@ -32,7 +32,7 @@
 
 ## Tests
 
-- 未新增（登记不修复；successor 修复时应补：`diff-split-view` / `diff-unified-view` 至少各 1 例——非 plaintext 语言行内出现 token span 而非纯转义文本）。
+- 回归钉已在案（WA-content-007 / plan 567）：`packages/flux-renderers-content/src/diff-view/__tests__/syntax-highlight.test.ts`（含非 plaintext 语言产生 token span 而非纯转义文本的断言）。
 
 ## Affected Files
 
@@ -41,6 +41,7 @@
 - `packages/flux-renderers-content/src/diff-view/components/diff-unified-view.tsx`（消费面 `:5`）
 - `packages/flux-renderers-content/src/diff-view/components/diff-three-column-view.tsx`（消费面 `:7`）
 - 参照实现：`packages/flux-renderers-ai/src/renderers/ai-bubble/renderers/markdown.tsx:112`（`createLowlight(common)`，D6）
+- 回归钉：`packages/flux-renderers-content/src/diff-view/__tests__/syntax-highlight.test.ts`（WA-content-007 / plan 567）
 
 ## Notes For Future Refactors
 

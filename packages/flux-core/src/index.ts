@@ -34,6 +34,7 @@ export {
   parsePath,
   normalizeRootPath,
   normalizeRootPaths,
+  DANGEROUS_PATH_SEGMENTS,
   getIn,
   setIn,
   resolveRelativePath,
@@ -81,6 +82,7 @@ export {
   getSnapshotRegistry,
   recordSnapshotRegistry,
   releaseSnapshotRegistry,
+  releaseSnapshotsOfOwner,
   snapshotRegistrySize,
 } from './snapshot-index.js';
 export {
@@ -191,6 +193,8 @@ export {
   isRendererEventKeyReferenced,
   buildPerRendererSourceResolver,
 } from './contract-honesty.js';
+export { collectCapabilityContractDrift } from './capability-contract-drift.js';
+export type { CapabilityContractDriftIssue } from './capability-contract-drift.js';
 export type {
   ContractHonestyViolation,
   ContractHonestySources,

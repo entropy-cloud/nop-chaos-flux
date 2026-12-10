@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { comboMatchesKey, parseKeyCombo } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import type { BoardData, KanbanSchema } from '../kanban.types.js';
+import { escapeCssAttrValue } from '../../shared/css-escape.js';
 
 interface ColumnInfo {
   id: string;
@@ -178,7 +179,9 @@ export function useKanbanBoardEffects({
     if (!boardRef.current) return;
     boardRef.current.querySelectorAll('[data-dnd-card]').forEach((el) => { el.removeAttribute('data-dragging'); el.removeAttribute('aria-grabbed'); });
     if (dragState.isDragging && dragState.draggingCardId) {
-      const cardEl = boardRef.current.querySelector(`[data-card-id="${dragState.draggingCardId}"]`);
+      const cardEl = boardRef.current.querySelector(
+        `[data-card-id="${escapeCssAttrValue(dragState.draggingCardId)}"]`,
+      );
       if (cardEl) { cardEl.setAttribute('data-dragging', 'true'); cardEl.setAttribute('aria-grabbed', 'true'); }
       setDndAnnouncement(t('scheduling.kanban.draggingCard', { title: boardData[dragState.draggingCardId]?.data?.title || dragState.draggingCardId }));
     } else if (!dragState.isDragging) { setDndAnnouncement(''); }

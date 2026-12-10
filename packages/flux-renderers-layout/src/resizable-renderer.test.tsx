@@ -2,7 +2,7 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLayoutSchemaRenderer, env, formulaCompiler } from './test-support.js';
 import { resizableRendererBinding } from './resizable-renderer-definition.js';
-import { createResizablePanelCapabilities, normalizePersistedSizes } from './resizable-renderer.js';
+import { clampPercent, createResizablePanelCapabilities, normalizePersistedSizes } from './resizable-renderer.js';
 
 const SchemaRenderer = createLayoutSchemaRenderer([resizableRendererBinding]);
 
@@ -78,7 +78,13 @@ describe('resizable persistence seed normalization (QA.1-L4b m2)', () => {
 
   it('clamps entries to percent strings and keeps valid seeds', () => {
     expect(normalizePersistedSizes([40, 60], 2)).toEqual(['40%', '60%']);
+    expect(normalizePersistedSizes(['40%', '60%'], 2)).toEqual(['40%', '60%']);
+    expect(normalizePersistedSizes([0, 100], 2)).toEqual(['0%', '100%']);
     expect(normalizePersistedSizes([6, 999, 20], 3)).toEqual(['6%', undefined, '20%']);
+    expect(clampPercent('40%')).toBe('40%');
+    expect(clampPercent(0, { allowZero: true })).toBe('0%');
+    expect(clampPercent(null, { allowZero: true })).toBeUndefined();
+    expect(clampPercent('', { allowZero: true })).toBeUndefined();
   });
 });
 

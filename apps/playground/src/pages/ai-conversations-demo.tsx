@@ -118,7 +118,7 @@ export function AiConversationsDemoPage({ onBack }: Props) {
           AI Conversations — P1 {realConfig ? '(real API)' : '(mock)'}
         </h1>
       </header>
-      <main className="flex-1">
+      <main className="flex-1 w-full">
         <SchemaRenderer
           schemaUrl="playground://pages/ai-conversations-demo"
           schema={exampleSchema as never}

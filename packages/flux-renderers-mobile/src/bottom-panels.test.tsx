@@ -54,11 +54,57 @@ describe('FloatingPanelRenderer (plan 666 Phase 1)', () => {
     expect(panel.style.height).toBe('100px');
   });
 
-  it('inline background 带 #ffffff fallback（ux-u6 族 A-3：宿主未定义令牌时面板不透明）', () => {
-    // happy-dom 会在 CSSStyleDeclaration 层丢弃 var() 背景声明（React 内联赋值
-    // 同样被吞），故对渲染器源码做契约断言；旧实现（无 fallback）下此断言必挂。
+  it('inline background 使用语义 --card 令牌与不透明兜底（P1-MA3.4-003 & ux-u6 族 A-3）', () => {
     const source = readFileSync(join(import.meta.dirname, 'floating-panel.tsx'), 'utf8');
-    expect(source).toContain("background: 'var(--nop-floating-panel-bg, #ffffff)'");
+    expect(source).toContain("background: 'var(--nop-floating-panel-bg, hsl(var(--card, 0 0% 100%)))'");
+    expect(source).toContain("color: 'var(--nop-floating-panel-fg, hsl(var(--card-foreground, 222 84% 5%)))'");
+  });
+
+  it('handle button cycles anchors on click for single-pointer/keyboard accessibility (P1-MA3.4-003)', async () => {
+    const { view, onChange } = renderPanel({ anchors: [100, 300], defaultHeight: 100 });
+    const panel = panelOf(view);
+    const handle = view.container.querySelector('button[data-slot="floating-panel-handle"]') as HTMLButtonElement;
+    expect(handle).not.toBeNull();
+    expect(handle.getAttribute('aria-label')).toBeTruthy();
+
+    fireEvent.click(handle);
+    await waitFor(() => expect(panel.getAttribute('data-height')).toBe('300'));
+    expect(panel.getAttribute('data-anchor')).toBe('1');
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(handle);
+    await waitFor(() => expect(panel.getAttribute('data-height')).toBe('100'));
+    expect(panel.getAttribute('data-anchor')).toBe('0');
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancels active momentum rAF on unmount without dispatching onChange (P1-MA1.2-009)', () => {
+    let nextHandle = 0;
+    const queue = new Map<number, FrameRequestCallback>();
+    const cancelSpy = vi.fn((handle: number) => {
+      queue.delete(handle);
+    });
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      const handle = ++nextHandle;
+      queue.set(handle, cb);
+      return handle;
+    });
+    vi.stubGlobal('cancelAnimationFrame', cancelSpy);
+    try {
+      const { view, onChange } = renderPanel({ anchors: [100, 300], defaultHeight: 100 });
+      const panel = panelOf(view);
+      fireEvent.touchStart(panel, touch(100, 400));
+      fireEvent.touchMove(panel, touch(100, 250));
+      fireEvent.touchEnd(panel, touch(100, 250));
+      expect(queue.size).toBeGreaterThan(0);
+
+      view.unmount();
+      expect(cancelSpy).toHaveBeenCalled();
+      expect(queue.size).toBe(0);
+      expect(onChange).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('drag up grows the panel and release snaps to the nearest anchor', async () => {
@@ -162,6 +208,68 @@ describe('FloatingBubbleRenderer (plan 666 Phase 2)', () => {
       const x = parseFloat(bubble.style.transform.match(/translate\((-?\d+(\.\d+)?)px/)?.[1] ?? '0');
       expect(x).toBeGreaterThan(800);
     });
+  });
+
+  it('touchcancel on a sub-threshold touch does not fire onClick (P1-MA1.2-009)', () => {
+    const { view, onClick } = renderBubble({ initialX: 900, initialY: 700 });
+    const bubble = bubbleOf(view);
+    fireEvent.touchStart(bubble, touch(920, 720));
+    fireEvent.touchCancel(bubble, touch(921, 721));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('keeps x === 0 on re-render after snapping to the left edge when initialX/initialY are omitted (P1-MA1.2-009)', async () => {
+    const makeProps = () =>
+      createMockRendererProps<FloatingBubbleSchema>({
+        schema: { type: 'floating-bubble' },
+        props: { testid: 'fb-left' },
+      });
+    const view = render(<FloatingBubbleRenderer {...makeProps()} />);
+    const bubble = bubbleOf(view);
+
+    // Drag to near the left edge so magnetic snap commits x = 0.
+    fireEvent.touchStart(bubble, touch(300, 300));
+    fireEvent.touchMove(bubble, touch(-500, 300));
+    fireEvent.touchEnd(bubble, touch(-500, 300));
+    await waitFor(() => {
+      const x = parseFloat(bubble.style.transform.match(/translate\((-?\d+(\.\d+)?)px/)?.[1] ?? '999');
+      expect(x).toBe(0);
+    });
+
+    // Re-render with a fresh slotProps object reference: x must stay 0 (not jump to maxX).
+    view.rerender(<FloatingBubbleRenderer {...makeProps()} />);
+    const xAfterRerender = parseFloat(
+      bubble.style.transform.match(/translate\((-?\d+(\.\d+)?)px/)?.[1] ?? '999',
+    );
+    expect(xAfterRerender).toBe(0);
+  });
+
+  it('cancels active momentum rAF on unmount (P1-MA1.2-009)', () => {
+    let nextHandle = 0;
+    const queue = new Map<number, FrameRequestCallback>();
+    const cancelSpy = vi.fn((handle: number) => {
+      queue.delete(handle);
+    });
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      const handle = ++nextHandle;
+      queue.set(handle, cb);
+      return handle;
+    });
+    vi.stubGlobal('cancelAnimationFrame', cancelSpy);
+    try {
+      const { view } = renderBubble({ initialX: 850, initialY: 700 });
+      const bubble = bubbleOf(view);
+      fireEvent.touchStart(bubble, touch(870, 720));
+      fireEvent.touchMove(bubble, touch(900, 720));
+      fireEvent.touchEnd(bubble, touch(900, 720));
+      expect(queue.size).toBeGreaterThan(0);
+
+      view.unmount();
+      expect(cancelSpy).toHaveBeenCalled();
+      expect(queue.size).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

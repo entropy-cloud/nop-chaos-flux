@@ -8,7 +8,7 @@
  * 数据建模层、不产第二套文档模型（§11.2 终裁）。
  */
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Badge, Input, Label } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { resolveRendererAuthoringContract } from '@nop-chaos/flux-core';
@@ -53,13 +53,13 @@ function draftFromNode(node: BaseSchema | null, target: string): BindingDraft {
 export function DataBindingPanel(props: DataBindingPanelProps) {
   const { node, definition, onUpdateProps } = props;
 
-  const candidates = useMemo(() => {
+  const candidates = (() => {
     const names = stringPropCandidates(definition);
     return names.includes('value') ? names : ['value', ...names];
-  }, [definition]);
+  })();
 
   const defaultTarget = candidates[0] ?? 'value';
-  const initialDraft = useMemo(() => draftFromNode(node, defaultTarget), [node, defaultTarget]);
+  const initialDraft = draftFromNode(node, defaultTarget);
 
   const [draft, setDraft] = useState<BindingDraft | null>(null);
   const current = draft ?? initialDraft;

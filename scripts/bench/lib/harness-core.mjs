@@ -1,5 +1,9 @@
 import path from 'node:path';
-import { DEFAULT_MANIFEST_PATH, DEFAULT_MIRROR_SCENARIOS, REPO_ROOT } from './flux-cli-perf-samples.mjs';
+import {
+  DEFAULT_MANIFEST_PATH,
+  DEFAULT_MIRROR_SCENARIOS,
+  REPO_ROOT,
+} from './flux-cli-perf-samples.mjs';
 export { parseCypressReport, parseFluxReport, parsePlaywrightReport } from './harness-reports.mjs';
 
 const DEFAULT_LOAD_THRESHOLD_PER_CORE = 0.7;
@@ -38,6 +42,7 @@ export function formatHelpText() {
     '  --xlang-port <N>                  xlang mock server port (default: 4180)',
     `  --load-threshold <float>          Per-core 1m loadavg gate threshold (default: ${DEFAULT_LOAD_THRESHOLD_PER_CORE})`,
     '  --allow-loaded                    Allow running when machine load exceeds gate (annotated in output)',
+    '  --write-baseline [path]           Merge measured results into the perf ratchet baseline (default: scripts/baselines/flux-cli-perf.json); rejected on infraFailures/loadGated',
     '  --help, -h                        Show this help message',
   ].join('\n');
 }
@@ -85,6 +90,7 @@ export function parseHarnessArgs(argv, { today = formatDateStamp(), repoRoot = R
     xlangPort: DEFAULT_XLANG_PORT,
     loadThreshold: DEFAULT_LOAD_THRESHOLD_PER_CORE,
     allowLoaded: false,
+    writeBaseline: null,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -132,6 +138,12 @@ export function parseHarnessArgs(argv, { today = formatDateStamp(), repoRoot = R
       opts.loadThreshold = parsePositiveFloat(next(), '--load-threshold');
     } else if (arg === '--allow-loaded') {
       opts.allowLoaded = true;
+    } else if (arg === '--write-baseline') {
+      const peek = argv[i + 1];
+      opts.writeBaseline =
+        peek && !peek.startsWith('--')
+          ? path.resolve(next())
+          : path.resolve(resolvedRoot, 'scripts', 'baselines', 'flux-cli-perf.json');
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
@@ -225,9 +237,15 @@ export function resolveScenarioList(scenariosRaw, manifest, engines) {
     throw new Error('--scenarios resolved to an empty scenario list');
   }
 
-  const fluxByStem = new Map((manifest.samples?.new ?? []).map((e) => [fluxStemFromPath(e.path), e.path]));
-  const pwByStem = new Map((manifest.samples?.old ?? []).map((e) => [pwStemFromPath(e.path), e.path]));
-  const cyByStem = new Map((manifest.samples?.cypress ?? []).map((e) => [cyStemFromPath(e.path), e.path]));
+  const fluxByStem = new Map(
+    (manifest.samples?.new ?? []).map((e) => [fluxStemFromPath(e.path), e.path]),
+  );
+  const pwByStem = new Map(
+    (manifest.samples?.old ?? []).map((e) => [pwStemFromPath(e.path), e.path]),
+  );
+  const cyByStem = new Map(
+    (manifest.samples?.cypress ?? []).map((e) => [cyStemFromPath(e.path), e.path]),
+  );
 
   return names.map((name) => {
     const mapped = scenarioMap[name];
@@ -269,7 +287,12 @@ export function computeMedian(values) {
   return computePercentile(values, 50);
 }
 
-export function evaluateLoadGate({ loadAvg1m, cpuCount, threshold = DEFAULT_LOAD_THRESHOLD_PER_CORE, allowLoaded = false }) {
+export function evaluateLoadGate({
+  loadAvg1m,
+  cpuCount,
+  threshold = DEFAULT_LOAD_THRESHOLD_PER_CORE,
+  allowLoaded = false,
+}) {
   const safeCpus = Math.max(1, cpuCount || 1);
   const perCoreLoad = Number((loadAvg1m / safeCpus).toFixed(4));
   const exceeded = perCoreLoad > threshold;
@@ -313,7 +336,13 @@ function ratio(baseline, candidate) {
 }
 
 export async function executeBenchmarkPlan(options, deps) {
-  const { manifest, runEngine, sampleLoad, envMetaBase = {}, now = () => new Date().toISOString() } = deps;
+  const {
+    manifest,
+    runEngine,
+    sampleLoad,
+    envMetaBase = {},
+    now = () => new Date().toISOString(),
+  } = deps;
   const scenarios = resolveScenarioList(options.scenariosRaw, manifest, options.engines);
   const formalOrder = buildAbbaOrder(options.rounds, options.engines);
   const loadSamples = [];
@@ -373,7 +402,13 @@ export async function executeBenchmarkPlan(options, deps) {
         for (const engine of enginePair) {
           const specRelPath = scenario[engine];
           if (!specRelPath) continue;
-          const res = await runEngine({ engine, scenario, specRelPath, phase: 'formal', round: roundNum });
+          const res = await runEngine({
+            engine,
+            scenario,
+            specRelPath,
+            phase: 'formal',
+            round: roundNum,
+          });
           formalRuns.push({
             engine,
             round: roundNum,
@@ -389,9 +424,15 @@ export async function executeBenchmarkPlan(options, deps) {
       const fluxFormal = formalRuns.filter((r) => r.engine === 'flux');
       const pwFormal = formalRuns.filter((r) => r.engine === 'playwright');
       const cyFormal = formalRuns.filter((r) => r.engine === 'cypress');
-      const fluxSummary = options.engines.includes('flux') ? summarizeEngineSamples(fluxFormal) : null;
-      const pwSummary = options.engines.includes('playwright') ? summarizeEngineSamples(pwFormal) : null;
-      const cySummary = options.engines.includes('cypress') ? summarizeEngineSamples(cyFormal) : null;
+      const fluxSummary = options.engines.includes('flux')
+        ? summarizeEngineSamples(fluxFormal)
+        : null;
+      const pwSummary = options.engines.includes('playwright')
+        ? summarizeEngineSamples(pwFormal)
+        : null;
+      const cySummary = options.engines.includes('cypress')
+        ? summarizeEngineSamples(cyFormal)
+        : null;
 
       scenarioResults[scenario.name] = {
         paths: {
@@ -486,4 +527,10 @@ export async function executeBenchmarkPlan(options, deps) {
   else if (infraFailures > 0) exitCode = 1;
 
   return { exitCode, env, results };
+}
+
+/** Final CLI exit code: a refused `--write-baseline` (4) stays non-zero even on a passing run. */
+export function resolveFinalExitCode(baselineRejected, outcomeExitCode) {
+  if (baselineRejected) return 4;
+  return outcomeExitCode;
 }

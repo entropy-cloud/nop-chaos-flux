@@ -5,6 +5,9 @@ import type {
   ExpressionCompileOptions,
   FormulaCompiler,
   RendererEnv,
+  SchemaDiagnosticCode,
+  SchemaDiagnosticSeverity,
+  SchemaDiagnosticSource,
 } from '@nop-chaos/flux-core';
 import { bindAst, type BindingContext } from '../bind-ast.js';
 import { installBuiltins } from '../builtins.js';
@@ -70,6 +73,60 @@ type CompiledTemplateSegment =
       };
     };
 
+interface RecordedDiagnostic {
+  code: SchemaDiagnosticCode;
+  message: string;
+  severity?: SchemaDiagnosticSeverity;
+  source?: SchemaDiagnosticSource;
+}
+
+interface CompileCacheEntry<T> {
+  compiled: T;
+  diagnostics: readonly RecordedDiagnostic[];
+}
+
+function replayCachedDiagnostics(
+  diagnostics: readonly RecordedDiagnostic[],
+  options: ExpressionCompileOptions | undefined,
+): void {
+  const report = options?.reportDiagnostic;
+  if (!report || diagnostics.length === 0) {
+    return;
+  }
+  const sourcePath = options.sourcePath ?? '$';
+  for (const issue of diagnostics) {
+    report({
+      code: issue.code,
+      message: issue.message,
+      path: sourcePath,
+      severity: issue.severity,
+      source: issue.source,
+    });
+  }
+}
+
+function withDiagnosticRecorder(
+  resolvedOptions: ExpressionCompileOptions,
+  recorded: RecordedDiagnostic[],
+): ExpressionCompileOptions {
+  const report = resolvedOptions.reportDiagnostic;
+  if (!report) {
+    return resolvedOptions;
+  }
+  return {
+    ...resolvedOptions,
+    reportDiagnostic: (issue) => {
+      recorded.push({
+        code: issue.code,
+        message: issue.message,
+        severity: issue.severity,
+        source: issue.source,
+      });
+      report(issue);
+    },
+  };
+}
+
 // monitor removed — kept as noop for ExpressionExecutionEnv reportError compatibility
 function createExpressionMonitorReporter(_env: RendererEnv, _source: string) {
   return (_error: unknown, _details?: Record<string, unknown>) => {};
@@ -93,7 +150,10 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
   // clones in compile-node.ts must not force a miss); transform stays out
   // (compile-time irrelevant: static-eval reads only options.symbolTable and
   // transform is applied per-callsite by compile-node's applyTransform).
-  const compileCache = new Map<string, CompiledExpression<unknown> | CompiledStringTemplate<unknown>>();
+  const compileCache = new Map<
+    string,
+    CompileCacheEntry<CompiledExpression<unknown> | CompiledStringTemplate<unknown>>
+  >();
   const COMPILE_CACHE_LIMIT = 1024;
   const symbolTableIds = new WeakMap<NonNullable<ExpressionCompileOptions['symbolTable']>, number>();
   const reporterIds = new WeakMap<NonNullable<ExpressionCompileOptions['reportDiagnostic']>, number>();
@@ -143,18 +203,22 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
     return parts.join('\u0000');
   }
 
-  function cacheGet<T>(key: string): T | undefined {
+  function cacheGet<T>(key: string): CompileCacheEntry<T> | undefined {
     const cached = compileCache.get(key);
     if (cached !== undefined) {
       // LRU refresh on hit.
       compileCache.delete(key);
       compileCache.set(key, cached);
     }
-    return cached as T | undefined;
+    return cached as CompileCacheEntry<T> | undefined;
   }
 
-  function cacheSet(key: string, compiled: CompiledExpression<unknown> | CompiledStringTemplate<unknown>): void {
-    compileCache.set(key, compiled);
+  function cacheSet(
+    key: string,
+    compiled: CompiledExpression<unknown> | CompiledStringTemplate<unknown>,
+    diagnostics: readonly RecordedDiagnostic[],
+  ): void {
+    compileCache.set(key, { compiled, diagnostics });
     if (compileCache.size > COMPILE_CACHE_LIMIT) {
       const oldest = compileCache.keys().next().value;
       if (oldest !== undefined) {
@@ -187,6 +251,30 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
     };
   }
 
+  function compileWithCache<T extends CompiledExpression<any> | CompiledStringTemplate<any>>(
+    kind: 'expr' | 'tmpl',
+    source: string,
+    options: ExpressionCompileOptions | undefined,
+    build: (
+      resolvedOptions: ExpressionCompileOptions,
+      diagnosticOptions: ExpressionCompileOptions,
+    ) => T,
+  ): T {
+    const cacheK = cacheKey(kind, source, options);
+    const cachedEntry = cacheGet<T>(cacheK);
+    if (cachedEntry) {
+      replayCachedDiagnostics(cachedEntry.diagnostics, options);
+      return cachedEntry.compiled;
+    }
+
+    const resolvedOptions = ensureCompileOptions(options, getSnapshot, builtinSymbolTables);
+    const recordedDiagnostics: RecordedDiagnostic[] = [];
+    const diagnosticOptions = withDiagnosticRecorder(resolvedOptions, recordedDiagnostics);
+    const compiled = build(resolvedOptions, diagnosticOptions);
+    cacheSet(cacheK, compiled, recordedDiagnostics);
+    return compiled;
+  }
+
   return {
     hasExpression(input: string) {
       return typeof input === 'string' && input.includes('${');
@@ -198,159 +286,145 @@ function createFormulaCompiler(formulaRegistry?: FormulaRegistry): FormulaCompil
       source: string,
       options?: ExpressionCompileOptions,
     ): CompiledExpression<T> {
-      const cacheK = cacheKey('expr', source, options);
-      const cachedResult = cacheGet<CompiledExpression<T>>(cacheK);
-      if (cachedResult) {
-        return cachedResult;
-      }
+      return compileWithCache('expr', source, options, (resolvedOptions, diagnosticOptions) => {
+        const normalized = rewriteFilterPipeSyntax(normalizeExpressionSource(source));
+        const ast = parseFormula(normalized);
+        bindAst(ast, buildBindingContext(resolvedOptions));
+        emitSymbolDiagnostics(ast, diagnosticOptions);
+        const staticEval = evaluateStaticAst(ast, getSnapshot(), resolvedOptions);
+        const dependencyRoots = projectAstDependencyRoots(ast);
 
-      const resolvedOptions = ensureCompileOptions(options, getSnapshot, builtinSymbolTables);
-      const normalized = rewriteFilterPipeSyntax(normalizeExpressionSource(source));
-      const ast = parseFormula(normalized);
-      bindAst(ast, buildBindingContext(resolvedOptions));
-      emitSymbolDiagnostics(ast, resolvedOptions);
-      const staticEval = evaluateStaticAst(ast, getSnapshot(), resolvedOptions);
-      const dependencyRoots = projectAstDependencyRoots(ast);
+        return {
+          kind: 'expression',
+          source,
+          ...(staticEval.static ? { staticValue: staticEval.value as T } : {}),
+          projectDependencies: () => dependencyRoots,
+          exec(input: EvalContext, env: RendererEnv): T {
+            if (staticEval.static) {
+              return staticEval.value as T;
+            }
 
-      const compiled: CompiledExpression<T> = {
-        kind: 'expression',
-        source,
-        ...(staticEval.static ? { staticValue: staticEval.value as T } : {}),
-        projectDependencies: () => dependencyRoots,
-        exec(input: EvalContext, env: RendererEnv): T {
-          if (staticEval.static) {
-            return staticEval.value as T;
-          }
+            const context = toEvalContext(input);
 
-          const context = toEvalContext(input);
-
-          try {
-            return evaluateAst(ast, {
-              env,
-              context,
-              registry: getSnapshot(),
-              reportError: createExpressionMonitorReporter(env, source),
-              onUndefinedVariable: env.onUndefinedVariable,
-            }) as T;
-          } catch (error) {
-            const wrappedError = new Error(`Expression evaluation failed for: ${source}`, {
-              cause: error,
-            });
-            createExpressionMonitorReporter(env, source)(wrappedError, {
-              source: 'formula-compiler',
-            });
-            throw wrappedError;
-          }
-        },
-      };
-      cacheSet(cacheK, compiled);
-      return compiled;
+            try {
+              return evaluateAst(ast, {
+                env,
+                context,
+                registry: getSnapshot(),
+                reportError: createExpressionMonitorReporter(env, source),
+                onUndefinedVariable: env.onUndefinedVariable,
+              }) as T;
+            } catch (error) {
+              const wrappedError = new Error(`Expression evaluation failed for: ${source}`, {
+                cause: error,
+              });
+              createExpressionMonitorReporter(env, source)(wrappedError, {
+                source: 'formula-compiler',
+              });
+              throw wrappedError;
+            }
+          },
+        };
+      });
     },
     compileTemplate<T = unknown>(
       source: string,
       options?: ExpressionCompileOptions,
     ): CompiledStringTemplate<T> {
-      const cacheK = cacheKey('tmpl', source, options);
-      const cachedResult = cacheGet<CompiledStringTemplate<T>>(cacheK);
-      if (cachedResult) {
-        return cachedResult;
-      }
+      return compileWithCache('tmpl', source, options, (resolvedOptions, diagnosticOptions) => {
+        const bindingContext = buildBindingContext(resolvedOptions);
+        const segments: CompiledTemplateSegment[] = parseTemplateSegments(source).map((segment) => {
+          if (segment.type === 'text') {
+            return {
+              type: 'text',
+              value: segment.value,
+            };
+          }
 
-      const resolvedOptions = ensureCompileOptions(options, getSnapshot, builtinSymbolTables);
-      const bindingContext = buildBindingContext(resolvedOptions);
-      const segments: CompiledTemplateSegment[] = parseTemplateSegments(source).map((segment) => {
-        if (segment.type === 'text') {
           return {
-            type: 'text',
-            value: segment.value,
+            type: 'expr' as const,
+            value: (() => {
+              const ast = parseFormula(rewriteFilterPipeSyntax(segment.value));
+              bindAst(ast, bindingContext);
+              emitSymbolDiagnostics(ast, diagnosticOptions);
+              return { ast };
+            })(),
           };
-        }
+        });
 
-        return {
-          type: 'expr' as const,
-          value: (() => {
-            const ast = parseFormula(rewriteFilterPipeSyntax(segment.value));
-            bindAst(ast, bindingContext);
-            emitSymbolDiagnostics(ast, resolvedOptions);
-            return { ast };
-          })(),
-        };
-      });
+        const staticSegments = segments.map((segment) => {
+          if (segment.type === 'text') {
+            return { static: true as const, value: segment.value };
+          }
 
-      const staticSegments = segments.map((segment) => {
-        if (segment.type === 'text') {
-          return { static: true as const, value: segment.value };
-        }
+          const evaluated = evaluateStaticAst(segment.value.ast, getSnapshot(), resolvedOptions);
+          if (!evaluated.static) {
+            return evaluated;
+          }
 
-        const evaluated = evaluateStaticAst(segment.value.ast, getSnapshot(), resolvedOptions);
-        if (!evaluated.static) {
-          return evaluated;
-        }
+          return {
+            static: true as const,
+            value: evaluated.value == null ? '' : String(evaluated.value),
+          };
+        });
+        const staticTemplate = staticSegments.every((segment) => segment.static)
+          ? (staticSegments.map((segment) => segment.value).join('') as T)
+          : undefined;
 
-        return {
-          static: true as const,
-          value: evaluated.value == null ? '' : String(evaluated.value),
-        };
-      });
-      const staticTemplate = staticSegments.every((segment) => segment.static)
-        ? (staticSegments.map((segment) => segment.value).join('') as T)
-        : undefined;
-
-      const dependencyRoots = Array.from(
-        segments.reduce((accumulator, segment) => {
-          if (segment.type === 'expr') {
-            for (const root of projectAstDependencyRoots(segment.value.ast)) {
-              accumulator.add(root);
+        const dependencyRoots = Array.from(
+          segments.reduce((accumulator, segment) => {
+            if (segment.type === 'expr') {
+              for (const root of projectAstDependencyRoots(segment.value.ast)) {
+                accumulator.add(root);
+              }
             }
-          }
-          return accumulator;
-        }, new Set<string>()),
-      ).sort();
+            return accumulator;
+          }, new Set<string>()),
+        ).sort();
 
-      const compiledTemplate: CompiledStringTemplate<T> = {
-        kind: 'template',
-        source,
-        ...(staticTemplate !== undefined ? { staticValue: staticTemplate } : {}),
-        projectDependencies: () => dependencyRoots,
-        exec(input: EvalContext, env: RendererEnv): T {
-          if (staticTemplate !== undefined) {
-            return staticTemplate;
-          }
+        return {
+          kind: 'template',
+          source,
+          ...(staticTemplate !== undefined ? { staticValue: staticTemplate } : {}),
+          projectDependencies: () => dependencyRoots,
+          exec(input: EvalContext, env: RendererEnv): T {
+            if (staticTemplate !== undefined) {
+              return staticTemplate;
+            }
 
-          const context = toEvalContext(input);
-          const result = segments
-            .map((segment) => {
-              if (segment.type === 'text') {
-                return segment.value;
-              }
+            const context = toEvalContext(input);
+            const result = segments
+              .map((segment) => {
+                if (segment.type === 'text') {
+                  return segment.value;
+                }
 
-              try {
-                const evaluated = evaluateAst(segment.value.ast, {
-                  env,
-                  context,
-                  registry: getSnapshot(),
-                  reportError: createExpressionMonitorReporter(env, source),
-                  onUndefinedVariable: env.onUndefinedVariable,
-                });
+                try {
+                  const evaluated = evaluateAst(segment.value.ast, {
+                    env,
+                    context,
+                    registry: getSnapshot(),
+                    reportError: createExpressionMonitorReporter(env, source),
+                    onUndefinedVariable: env.onUndefinedVariable,
+                  });
 
-                return evaluated == null ? '' : String(evaluated);
-              } catch (segmentError) {
-                const wrappedError = new Error(`Template evaluation failed for: ${source}`, {
-                  cause: segmentError,
-                });
-                createExpressionMonitorReporter(env, source)(wrappedError, {
-                  source: 'formula-compiler-template',
-                });
-                throw wrappedError;
-              }
-            })
-            .join('');
+                  return evaluated == null ? '' : String(evaluated);
+                } catch (segmentError) {
+                  const wrappedError = new Error(`Template evaluation failed for: ${source}`, {
+                    cause: segmentError,
+                  });
+                  createExpressionMonitorReporter(env, source)(wrappedError, {
+                    source: 'formula-compiler-template',
+                  });
+                  throw wrappedError;
+                }
+              })
+              .join('');
 
-          return result as T;
-        },
-      };
-      cacheSet(cacheK, compiledTemplate);
-      return compiledTemplate;
+            return result as T;
+          },
+        };
+      });
     },
   };
 }

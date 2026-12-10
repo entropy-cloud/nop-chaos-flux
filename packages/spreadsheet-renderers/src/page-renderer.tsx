@@ -90,10 +90,33 @@ function sanitizeSpreadsheetConfig(value: unknown): SpreadsheetConfig | undefine
 
 export function SpreadsheetPageRenderer(props: RendererComponentProps<SpreadsheetPageSchema>) {
   const titleContent = resolveRendererSlotContent(props, 'title');
-  const resolvedDocument = isSpreadsheetDocument(props.props.document)
-    ? props.props.document
-    : createEmptyDocument(`spreadsheet-page:${props.id}`);
-  const resolvedConfig = sanitizeSpreadsheetConfig(props.props.config);
+  const rawDocument = props.props.document;
+  const rawConfig =
+    props.props.config && typeof props.props.config === 'object'
+      ? (props.props.config as Record<string, unknown>)
+      : undefined;
+  const defaultRowHeight = typeof rawConfig?.defaultRowHeight === 'number' ? rawConfig.defaultRowHeight : undefined;
+  const defaultColumnWidth = typeof rawConfig?.defaultColumnWidth === 'number' ? rawConfig.defaultColumnWidth : undefined;
+  const maxUndoDepth = typeof rawConfig?.maxUndoDepth === 'number' ? rawConfig.maxUndoDepth : undefined;
+
+  // arm5 P0-MA1.5-003: memoize fallback document and sanitized config so edits
+  // or selection changes never recreate `spreadsheetCore` and wipe user state.
+  const resolvedDocument = useMemo(
+    () =>
+      isSpreadsheetDocument(rawDocument)
+        ? rawDocument
+        : createEmptyDocument(`spreadsheet-page:${props.id}`),
+    [rawDocument, props.id],
+  );
+  const resolvedConfig = useMemo(
+    () =>
+      sanitizeSpreadsheetConfig(
+        defaultRowHeight !== undefined || defaultColumnWidth !== undefined || maxUndoDepth !== undefined
+          ? { defaultRowHeight, defaultColumnWidth, maxUndoDepth }
+          : undefined,
+      ),
+    [defaultRowHeight, defaultColumnWidth, maxUndoDepth],
+  );
   const resolvedReadOnly = typeof props.props.readOnly === 'boolean' ? props.props.readOnly : undefined;
 
   const spreadsheetCore = useMemo(

@@ -25,15 +25,12 @@
         "scripts/verify-mes-delivery-evidence.mjs",
         "scripts/mes-delivery-proof/mes-delivery-failing-subrun.flux-spec.ts",
         "flux-guide/scripts/compare-delivery.mjs",
-        "tests/e2e/flux/mes-delivery-hardening.flux-spec.ts"
+        "tests/e2e/flux/mes-delivery-hardening.flux-spec.ts",
+        "tests/e2e/flux/master-detail-add-row-real-save.flux-spec.ts",
+        "tests/e2e/flux/sundial-overlay-dark.flux-spec.ts"
       ]
     },
     "apps/playground": {
-      "entry": ["package.json", "src/**/*.{ts,tsx}"],
-      "project": ["src/**/*.{ts,tsx}"],
-      "ignoreDependencies": ["@nop-chaos/theme-tokens"]
-    },
-    "apps/mall-mobile": {
       "entry": ["package.json", "src/**/*.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx}"],
       "ignoreDependencies": ["@nop-chaos/theme-tokens"]
@@ -48,7 +45,8 @@
         "src/index.{ts,tsx}",
         "src/**/*.{test,spec}.{ts,tsx}",
         "src/reporters/share.ts",
-        "src/reporters/viewer/hydrate.tsx"
+        "src/reporters/viewer/hydrate.tsx",
+        "src/console/app.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     }

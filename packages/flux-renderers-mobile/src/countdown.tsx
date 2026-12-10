@@ -90,7 +90,12 @@ export function useCountdownTimer(options: CountdownTimerOptions): CountdownTime
   // toggle. The two effects below keep the `time`/`targetTime` reset path
   // (remaining + finishedRef) separate from the `autoStart`-only `started`
   // recompute.
+  const prevConfigRef = React.useRef({ time, targetTime });
   React.useEffect(() => {
+    if (prevConfigRef.current.time === time && prevConfigRef.current.targetTime === targetTime) {
+      return;
+    }
+    prevConfigRef.current = { time, targetTime };
     const initial = computeInitialRemaining();
     setRemaining(initial);
     // MM-14/OA-21: re-anchor the wall-clock origin on a config change so the
@@ -100,7 +105,7 @@ export function useCountdownTimer(options: CountdownTimerOptions): CountdownTime
     remainingAtStartRef.current = initial;
     startTimestampRef.current = Date.now();
     finishedRef.current = false;
-  }, [computeInitialRemaining]);
+  }, [time, targetTime, computeInitialRemaining]);
 
   React.useEffect(() => {
     setStarted(autoStart !== false);

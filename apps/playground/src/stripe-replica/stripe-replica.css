@@ -99,6 +99,59 @@
   color: var(--st-text);
   background: var(--st-canvas);
   min-height: 100%;
+  container-type: inline-size;
+
+  /* arm6 P1-MA3.1-002: isolate light-mode shadcn/table tokens inside light-only replica */
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 210 73% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 73% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 73% 15%;
+  --muted: 210 38% 97%;
+  --muted-foreground: 212 20% 36%;
+  --accent: 244 100% 97%;
+  --accent-foreground: 243 100% 62%;
+  --secondary: 210 25% 94%;
+  --secondary-foreground: 210 73% 15%;
+  --border: 213 28% 91%;
+  --input: 213 28% 91%;
+  --table-header-bg: #ffffff;
+  --table-striped-bg: #f6f8fa;
+}
+
+@media (max-width: 960px) {
+  .st-root [data-testid='stripe-shell'] {
+    flex-direction: column;
+  }
+
+  .st-root .st-nav {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--st-border);
+  }
+
+  .st-root [data-testid='stripe-main'] {
+    min-width: 0;
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .st-root [data-testid='stripe-header'],
+  .st-root [data-testid='stripe-toolbar'],
+  .st-root [data-testid='stripe-filterbar'] {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .st-root [data-testid='stripe-daterange'] {
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-left: 0;
+    height: auto;
+  }
 }
 
 .st-dialog {
@@ -490,11 +543,12 @@
 }
 
 .st-kpi-value {
-  font-size: 24px;
+  font-size: clamp(16px, 1.45vw, 22px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--st-text);
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 .st-kpi-delta {

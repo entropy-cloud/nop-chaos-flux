@@ -36,6 +36,7 @@ export function SpreadsheetGridHarness(props: {
       onCellDoubleClick={interactions.handleCellDoubleClick}
       onCellMouseDown={interactions.handleCellMouseDown}
       onCellMouseEnter={interactions.handleCellMouseEnter}
+      onCellKeyExtend={interactions.handleCellKeyExtend}
       onSelectRow={interactions.handleSelectRow}
       onSelectColumn={interactions.handleSelectColumn}
       onSelectAll={interactions.handleSelectAll}

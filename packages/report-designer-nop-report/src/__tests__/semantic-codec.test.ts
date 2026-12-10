@@ -107,7 +107,7 @@ describe('ReportSemanticCodec round-trip', () => {
     expect(like.raw?.columnMeta).toEqual(original.columnMeta);
     expect(like.raw?.rangeMeta).toEqual(original.rangeMeta);
     expect(like.sheets!['sheet-main']!.raw).toEqual({
-      namespaces: { repeatSetting: 'rows' },
+      nopReportRest: { repeatSetting: 'rows' },
     });
     expect(like.sheets!['sheet-main']!.cells!.B2!.raw).toEqual({
       namespaces: { 'other-profile': { note: 'kept' } },
@@ -118,8 +118,45 @@ describe('ReportSemanticCodec round-trip', () => {
     expect(restored.rowMeta).toEqual(original.rowMeta);
     expect(restored.columnMeta).toEqual(original.columnMeta);
     expect(restored.rangeMeta).toEqual(original.rangeMeta);
-    expect(restored.sheetMeta?.['sheet-main']?.repeatSetting).toBe('rows');
+    expect(restored.sheetMeta?.['sheet-main']?.repeatSetting).toBeUndefined();
+    expect(restored.sheetMeta?.['sheet-main']?.['nop-report']).toEqual({
+      model: { pageSetup: 'A4' },
+      repeatSetting: 'rows',
+    });
     expect((restored.cellMeta?.['sheet-main']?.B2?.['other-profile'] as Record<string, unknown>)?.note).toBe('kept');
+  });
+
+  it('keeps non-model nop-report keys isolated from top-level namespaces on round-trip (arm5 P1-MA1.5-015)', () => {
+    const doc: ReportSemanticDocument = {
+      workbookMeta: {
+        'nop-report': { model: { exportFormat: 'xlsx' }, customFlag: 'inside-nop-report' },
+        customFlag: 'top-level-namespace',
+      },
+      sheetMeta: {},
+      cellMeta: {
+        s1: {
+          A1: {
+            'nop-report': { model: { field: 'id' }, extraCellKey: 123 },
+            extraCellKey: 'outer',
+          },
+        },
+      },
+      rangeMeta: {},
+    };
+
+    const exported = codec.exportSemantic(doc)!;
+    expect(exported.raw?.namespaces).toEqual({ customFlag: 'top-level-namespace' });
+    expect(exported.raw?.nopReportRest).toEqual({ customFlag: 'inside-nop-report' });
+
+    const restored = codec.importSemantic(JSON.parse(JSON.stringify(exported)))!;
+    expect(restored.workbookMeta).toEqual({
+      'nop-report': { model: { exportFormat: 'xlsx' }, customFlag: 'inside-nop-report' },
+      customFlag: 'top-level-namespace',
+    });
+    expect(restored.cellMeta?.s1?.A1).toEqual({
+      'nop-report': { model: { field: 'id' }, extraCellKey: 123 },
+      extraCellKey: 'outer',
+    });
   });
 
   it('returns undefined for non-record input and undefined document export', () => {

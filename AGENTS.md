@@ -34,18 +34,18 @@ Always run `typecheck`, `build`, and `lint` after making **CODE** changes. Run t
 ### Test Execution Strategy
 
 1. Run full test suite once to identify failures.
-2. Fix individually: `npx playwright test "path/to/test.spec.ts:42" --reporter=list` or `pnpm --filter @nop-chaos/flux-runtime test -- --grep "test name"`.
+2. Fix individually: single e2e spec via flux-test runner (e.g. `pnpm --filter @nop-chaos/flux-test-server exec flux-test run tests/e2e/flux/<spec>.flux-spec.ts`) or unit test via `pnpm --filter @nop-chaos/flux-runtime test -- --grep "test name"`. Playwright was fully removed from the repo (E-track E4, 2026-11); e2e runs on the self-hosted flux-test-server (real Chrome + in-page kernel driver).
 3. Run full suite after all fixes pass.
 
 **UI failure diagnosis may use page snapshots/screenshots for visual review** — multimodal models can read snapshot images directly（原 ui-review mission 政策，2026-08-28；mission-driver 已退役，政策保留）. Pass/fail verification MUST still be programmatic: `page.evaluate()`, `page.locator().innerHTML()`, `getComputedStyle()`. A screenshot alone is never test proof. Pass/fail verification MUST still be programmatic: `page.evaluate()`, `page.locator().innerHTML()`, `getComputedStyle()`. A screenshot alone is never test proof.
 
 ### Temporary Debug Artifacts
 
-When you produce side artifacts during testing/debugging — Playwright screenshots, dumpPageSchemaToFile HTML/JSON dumps, `inspect*.mjs` probe scripts, copied DOM fragments, captured network traces — write them under `<repo>/_tmp/`, **never** under `/tmp/`, `tests/e2e/`, `scripts/`, or any tracked directory. `_tmp/` is `.gitignore`d (line 19). Naming convention: `<topic>-inspect*.{mjs,png,html,json}` or `<topic>-<date>/`. Before finishing a task, delete artifacts that no longer have a purpose; keep the directory itself. If a probe script is worth keeping as regression coverage, promote it into `tests/e2e/` or `scripts/__tests__/` with proper review — do not leave it under `_tmp/`.
+When you produce side artifacts during testing/debugging — e2e screenshots/CDP frame captures, dumpPageSchemaToFile HTML/JSON dumps, `inspect*.mjs` probe scripts, copied DOM fragments, captured network traces — write them under `<repo>/_tmp/`, **never** under `/tmp/`, `tests/e2e/`, `scripts/`, or any tracked directory. `_tmp/` is `.gitignore`d (line 19). Naming convention: `<topic>-inspect*.{mjs,png,html,json}` or `<topic>-<date>/`. Before finishing a task, delete artifacts that no longer have a purpose; keep the directory itself. If a probe script is worth keeping as regression coverage, promote it into `tests/e2e/` or `scripts/__tests__/` with proper review — do not leave it under `_tmp/`.
 
 ### Generated Visual Regression Artifacts
 
-The `*-visual.spec.ts` files under `tests/e2e/` (e.g. `airtable-replica-visual`, `notion-replica-visual`, `sundial-replica-visual`, etc.) write reproducible PNG snapshots into `tests/e2e/artifacts/<replica-name>/*.png` via `page.screenshot({ path: ... })`. **These snapshots are generated artifacts, not source — they MUST NEVER be committed.**
+The `*-visual.flux-spec.ts` files under `tests/e2e/flux/` (e.g. `airtable-replica-visual`, `notion-replica-visual`, `sundial-replica-visual`, etc.) write reproducible PNG snapshots into `tests/e2e/artifacts/<replica-name>/*.png` via the flux-test runner screenshot/artifacts channel (`packages/flux-test-server/src/artifacts.ts`). **These snapshots are generated artifacts, not source — they MUST NEVER be committed.**
 
 Rationale:
 
@@ -139,7 +139,7 @@ Classify the task before acting; then read the matching guide/owner doc first. T
 | Change core architecture (compilation, scope, expressions)                            | `docs/architecture/flux-core.md`                                              | `docs/references/terminology.md`                                                                                                        |
 | **Extend `RendererEnv` / add new IO type / implement host fetcher/stream/openSocket** | `docs/architecture/renderer-env.md`                                           | `docs/references/new-renderer-introduction-audit.md` (INV-1/INV-2), `docs/discussions/2026-07-21-env-stream-and-websocket-extension.md` |
 | Write Flux JSON schema or look up component JSON fields                               | `flux-guide/README.md`                                                        | `flux-guide/01-quickstart.md`, or the topic file under `flux-guide/` matching the component type                                        |
-| Run or debug e2e tests (Playwright)                                                   | `docs/references/e2e-test-diagnostic-guide.md`                                | `playwright.config.ts`                                                                                                                  |
+| Run or debug e2e tests (flux-test runner, real Chrome)                                | `docs/references/e2e-test-diagnostic-guide.md`                                | `packages/flux-test-server/`（Playwright 已于 E4 移除，`playwright.config.ts` 不存在）                                                  |
 | Debug a CSS class not being generated in a monorepo package                           | `docs/bugs/14-tailwind-v4-monorepo-content-scan-canvas-invisible-fix.md`      | `apps/playground/src/styles.css` (check `@source` directive)                                                                            |
 
 ### By Code Location

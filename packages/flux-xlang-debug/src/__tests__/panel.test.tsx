@@ -19,6 +19,7 @@ function makeClient(overrides: Partial<DebugClient> = {}): DebugClient {
     dispose: vi.fn(),
     sessionId: vi.fn().mockReturnValue('u1:c1'),
     connectionState: vi.fn().mockReturnValue('connected'),
+    onConnectionStateChange: vi.fn().mockReturnValue(() => {}),
     query: vi.fn().mockResolvedValue({}),
     onLog: vi.fn().mockReturnValue(() => {}),
     onCompleted: vi.fn().mockReturnValue(() => {}),

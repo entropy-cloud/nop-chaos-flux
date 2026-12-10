@@ -36,11 +36,13 @@ export function createFormulaDataSourceController(input: {
   mergeStrategy?: 'replace' | 'append' | 'prepend' | 'merge' | 'upsert';
   mergeKey?: string;
   statusPath?: string;
-  formula: unknown;
+  formula?: unknown;
+  compiledFormula?: CompiledRuntimeValue<unknown>;
   initialData?: unknown;
   onDependenciesChange?: (dependencies: ScopeDependencySet | undefined) => void;
 }): DataSourceController {
-  const compiled = input.runtime.expressionCompiler.compileValue(input.formula);
+  const compiled =
+    input.compiledFormula ?? input.runtime.expressionCompiler.compileValue(input.formula);
   const staticCompiled = compiled.isStatic ? (compiled as StaticRuntimeValue<unknown>) : undefined;
   const dynamicCompiled = compiled.isStatic
     ? undefined

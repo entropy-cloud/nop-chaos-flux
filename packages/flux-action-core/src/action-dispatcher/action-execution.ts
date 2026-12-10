@@ -16,6 +16,8 @@ import {
 import { composeAbortSignals } from '@nop-chaos/flux-core';
 import type { ActionDispatcherConfig, ActionDispatcherContext } from './types.js';
 import { normalizeCompiledActionProgram, applyActionControl } from './program-utils.js';
+import { buildBranchEvent } from './action-branch-events.js';
+import { hasOwnDefined } from './action-failure-utils.js';
 import {
   describeActionFailure,
   reportActionError,
@@ -27,10 +29,6 @@ import {
   emitComposedRecovery,
 } from './action-provenance.js';
 import { preserveCaughtFailureMarker, runActionWithDebounce } from './action-execution-pipeline.js';
-
-function hasOwnDefined<T extends object, K extends keyof T>(value: T, key: K): boolean {
-  return Object.prototype.hasOwnProperty.call(value, key) && value[key] !== undefined;
-}
 
 function mergeAbortSignals(rootSignal: AbortSignal, actionSignal?: AbortSignal): {
   signal: AbortSignal;
@@ -152,15 +150,12 @@ async function dispatch(
               interactionId: currentActionCtx.interactionId,
               execution: childParentExecution,
               prevResult: result,
-              event: {
-                ...(baseActionCtx.event && typeof baseActionCtx.event === 'object'
-                  ? (baseActionCtx.event as Record<string, unknown>)
-                  : {}),
+              event: buildBranchEvent(baseActionCtx, {
                 type: eventType,
                 result,
                 error: result.error,
                 prevResult: currentActionCtx.prevResult,
-              },
+              }),
               evaluationBindings: branchBindings,
             },
           );
@@ -207,16 +202,13 @@ async function dispatch(
               interactionId: currentActionCtx.interactionId,
               execution: childParentExecution,
               prevResult: result,
-              event: {
-                ...(baseActionCtx.event && typeof baseActionCtx.event === 'object'
-                  ? (baseActionCtx.event as Record<string, unknown>)
-                  : {}),
+              event: buildBranchEvent(baseActionCtx, {
                 type: settledEventType,
                 result,
                 error: isFailureClass(result) ? result.error : undefined,
                 prevResult: currentActionCtx.prevResult,
                 settled: true,
-              },
+              }),
               evaluationBindings: branchBindings,
             },
           );
@@ -241,7 +233,16 @@ async function dispatch(
       }
 
       if (isFailureClass(result) && !normalizedAction.control?.continueOnError) {
-        return hasOwnDefined(previous, 'onErrorError') ? previous : result;
+        if (hasOwnDefined(previous, 'onErrorError')) {
+          return previous;
+        }
+        if (hasOwnDefined(previous, 'settledError')) {
+          return preserveCaughtFailureMarker(result, {
+            ...result,
+            settledError: previous.settledError,
+          });
+        }
+        return result;
       }
     }
 
@@ -277,9 +278,11 @@ export function createActionDispatcher(config: ActionDispatcherConfig) {
       return ctx.rootAbortController.signal;
     },
     dispose() {
-      if (!ctx.rootAbortController.signal.aborted) {
-        ctx.rootAbortController.abort();
-      }
+      // P1-MA2.1-003: settle pending debounces BEFORE aborting the root signal —
+      // debounced entries now observe the signal, and aborting first would fire
+      // their abort listeners synchronously (rejecting with AbortError and
+      // emptying the pool) before the runtime-disposed provenance could be
+      // emitted.
       const cancelledResult = createCancelledResult();
       for (const [key, pending] of ctx.pendingDebounces) {
         if (pending.timer != null) clearTimeout(pending.timer);
@@ -287,10 +290,15 @@ export function createActionDispatcher(config: ActionDispatcherConfig) {
         if (meta) {
           emitCancelledStep(ctx, meta, 'runtime-disposed');
         }
+        pending.cleanup?.();
         pending.resolve(cancelledResult);
       }
       ctx.pendingDebounces.clear();
       ctx.pendingDebounceMeta.clear();
+
+      if (!ctx.rootAbortController.signal.aborted) {
+        ctx.rootAbortController.abort();
+      }
     },
   };
 }

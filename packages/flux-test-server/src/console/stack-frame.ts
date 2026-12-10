@@ -15,7 +15,7 @@ import type { CodeFrameLine } from '../reporters/viewer/code-frame.js';
  * parse is unit-testable without a server).
  */
 
-export interface StackFrameLocation {
+interface StackFrameLocation {
   /** file:line:column exactly as the stack spells it (absolute path or file URL). */
   raw: string;
   file: string;
@@ -133,7 +133,7 @@ export function frameSourceUrl(location: StackFrameLocation, runSpec?: string): 
   return `/__flux_test__/api/source?spec=${encodeURIComponent(basename)}&line=${Math.max(1, location.line)}&context=${FRAME_CONTEXT_LINES}`;
 }
 
-export const FRAME_CONTEXT_LINES = 4;
+const FRAME_CONTEXT_LINES = 4;
 
 /** One assertion record as the run history stores it (TR1 four-level model). */
 export interface RunRecordTestLike {

@@ -142,6 +142,45 @@ describe('SpreadsheetCodec round-trip', () => {
     ]);
   });
 
+  it('preserves mergeAcross/mergeDown when cell.name is absent and round-trips sheet.raw (arm5 P1-MA1.5-015)', () => {
+    const restored = codec.importSpreadsheet({
+      sheets: [
+        {
+          name: 'MapKeyMerged',
+          cells: {
+            B2: { value: 'Title', mergeAcross: 2, mergeDown: 1 },
+          },
+          raw: { extSheetXmlFlag: true, nested: { v: 7 } },
+        },
+      ],
+    });
+
+    expect(restored.workbook.sheets[0].merges).toEqual([
+      { startRow: 1, startCol: 1, endRow: 2, endCol: 3 },
+    ]);
+    expect(restored.workbook.sheets[0].raw).toEqual({
+      extSheetXmlFlag: true,
+      nested: { v: 7 },
+    });
+
+    const exported = codec.exportSpreadsheet(restored);
+    expect(exported.sheets[0].raw).toEqual({
+      extSheetXmlFlag: true,
+      nested: { v: 7 },
+    });
+
+    // Even if exported merges array is stripped, re-importing via mergeAcross/mergeDown map keys recovers merges
+    delete exported.sheets[0].merges;
+    const reimported = codec.importSpreadsheet(exported);
+    expect(reimported.workbook.sheets[0].merges).toEqual([
+      { startRow: 1, startCol: 1, endRow: 2, endCol: 3 },
+    ]);
+    expect(reimported.workbook.sheets[0].raw).toEqual({
+      extSheetXmlFlag: true,
+      nested: { v: 7 },
+    });
+  });
+
   it('refills anchor mergeAcross/mergeDown on export and round-trips canonical merges', () => {
     const original = sampleDocument();
     const like = codec.exportSpreadsheet(original);

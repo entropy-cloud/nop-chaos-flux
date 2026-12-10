@@ -45,6 +45,8 @@ export function useGanttLinkDraw(
     const task = store.tasks.get(taskId);
     if (!task || !svgRef.current) return;
 
+    cleanupRef.current?.();
+
     const tempLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     tempLine.style.stroke = 'var(--color-primary)';
     tempLine.setAttribute('stroke-width', '2');
@@ -72,8 +74,22 @@ export function useGanttLinkDraw(
       drawingRef.current.tempLine?.setAttribute('y2', String(y));
     };
 
+    let tornDown = false;
+    const teardown = () => {
+      if (tornDown) return;
+      tornDown = true;
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointercancel', onPointerCancel);
+      document.removeEventListener('keydown', onKeyDown);
+      cleanup();
+    };
+
     const onPointerUp = (ev: PointerEvent) => {
-      if (!drawingRef.current) return;
+      if (!drawingRef.current) {
+        teardown();
+        return;
+      }
       const target = document.elementFromPoint(ev.clientX, ev.clientY);
       const taskBarEl = target?.closest('[data-task-id]');
       if (taskBarEl) {
@@ -93,18 +109,18 @@ export function useGanttLinkDraw(
           }
         }
       }
-      cleanup();
+      teardown();
     };
 
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') cleanup();
+      if (ev.key === 'Escape') teardown();
     };
 
     // 2-14: pointercancel (touch-scroll interrupt / OS gesture) must terminate
     // the drawing session like Escape — temp line removed, listeners dropped,
     // NO link committed by a later pointerup.
     const onPointerCancel = () => {
-      cleanup();
+      teardown();
     };
 
     document.addEventListener('pointermove', onPointerMove);
@@ -112,13 +128,7 @@ export function useGanttLinkDraw(
     document.addEventListener('pointercancel', onPointerCancel);
     document.addEventListener('keydown', onKeyDown);
 
-    cleanupRef.current = () => {
-      document.removeEventListener('pointermove', onPointerMove);
-      document.removeEventListener('pointerup', onPointerUp);
-      document.removeEventListener('pointercancel', onPointerCancel);
-      document.removeEventListener('keydown', onKeyDown);
-      cleanup();
-    };
+    cleanupRef.current = teardown;
   };
 
   const startKeyboardLink = (sourceTaskId: string | number) => {
@@ -158,7 +168,11 @@ export function useGanttLinkDraw(
   };
 
   const cancelLink = () => {
-    cleanup();
+    if (cleanupRef.current) {
+      cleanupRef.current();
+    } else {
+      cleanup();
+    }
   };
 
   useEffect(() => {

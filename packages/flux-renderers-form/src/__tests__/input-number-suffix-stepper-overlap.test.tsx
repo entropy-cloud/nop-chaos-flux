@@ -40,8 +40,11 @@ function renderInputNumber(field: Record<string, unknown>) {
  * is shown (default), the suffix span was pinned at `right-3` underneath the
  * stepper buttons (`right-1` + `w-6` = 1.75rem of rail). The suffix must clear
  * the rail; the input's right padding must cover the outermost overlay.
- * jsdom has no layout, so the contract is pinned at the class-token level:
- * right-8 = 2rem > 1.75rem rail edge, right-3 = 0.75rem < 1.75rem.
+ * jsdom has no layout, so the contract is pinned at the class-token level.
+ * arm7 R4 (SYS small-target sweep) widened the stepper to 24x24 horizontal,
+ * so the rail offset moved right-8 -> right-14 (3.5rem) and the derived
+ * input padding 4rem -> 4.5rem; right-3 (0.75rem) stays the hidden-stepper
+ * near-edge pin.
  */
 describe('[G2-视角4-01] input-number suffix vs stepper overlap', () => {
   it('moves the suffix clear of the stepper rail when both are shown', () => {
@@ -49,14 +52,14 @@ describe('[G2-视角4-01] input-number suffix vs stepper overlap', () => {
 
     const suffix = document.querySelector('[data-slot="suffix"]') as HTMLElement | null;
     expect(suffix, 'suffix must render').toBeTruthy();
-    expect(suffix!.className).toContain('right-8');
+    expect(suffix!.className).toContain('right-14');
     expect(suffix!.className).not.toContain('right-3');
 
     const stepper = document.querySelector('[data-slot="stepper"]') as HTMLElement | null;
     expect(stepper, 'stepper rail renders by default').toBeTruthy();
 
     const input = document.querySelector('input[type="number"]') as HTMLInputElement;
-    expect(input.style.paddingRight).toBe('4rem');
+    expect(input.style.paddingRight).toBe('4.5rem');
   });
 
   it('keeps the suffix at the near edge when the stepper is hidden', () => {
@@ -65,7 +68,7 @@ describe('[G2-视角4-01] input-number suffix vs stepper overlap', () => {
     const suffix = document.querySelector('[data-slot="suffix"]') as HTMLElement | null;
     expect(suffix).toBeTruthy();
     expect(suffix!.className).toContain('right-3');
-    expect(suffix!.className).not.toContain('right-8');
+    expect(suffix!.className).not.toContain('right-14');
 
     const input = document.querySelector('input[type="number"]') as HTMLInputElement;
     expect(input.style.paddingRight).toBe('2rem');
@@ -75,6 +78,6 @@ describe('[G2-视角4-01] input-number suffix vs stepper overlap', () => {
     renderInputNumber({});
 
     const input = document.querySelector('input[type="number"]') as HTMLInputElement;
-    expect(input.style.paddingRight).toBe('4rem');
+    expect(input.style.paddingRight).toBe('4.5rem');
   });
 });

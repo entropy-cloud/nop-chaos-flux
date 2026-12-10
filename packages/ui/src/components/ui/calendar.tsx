@@ -29,14 +29,10 @@ function Calendar({
   // PopoverContent wrapper), the fresh components object drops in, and the
   // pressed button is replaced before mouseup — day clicks were silently dead
   // in every date control.
-  const dayButtonComponent = React.useCallback(
-    (dayButtonProps: React.ComponentProps<typeof DayButton>) => (
+  const dayButtonComponent = (dayButtonProps: React.ComponentProps<typeof DayButton>) => (
       <CalendarDayButton locale={locale} {...dayButtonProps} />
-    ),
-    [locale],
-  );
-  const chevronComponent = React.useCallback(
-    ({ className, orientation, size, disabled }: { className?: string; size?: number; disabled?: boolean; orientation?: 'down' | 'left' | 'right' | 'up' }) => {
+    );
+  const chevronComponent = ({ className, orientation, size, disabled }: { className?: string; size?: number; disabled?: boolean; orientation?: 'down' | 'left' | 'right' | 'up' }) => {
       const iconProps = { className: cn('size-4', className), size, 'aria-disabled': disabled || undefined };
       if (orientation === 'left') {
         return <ChevronLeftIcon {...iconProps} />;
@@ -47,11 +43,8 @@ function Calendar({
       }
 
       return <ChevronDownIcon {...iconProps} />;
-    },
-    [],
-  );
-  const weekNumberComponent = React.useCallback(
-    ({ children, ...weekNumberProps }: React.ComponentProps<'td'>) => {
+    };
+  const weekNumberComponent = ({ children, ...weekNumberProps }: React.ComponentProps<'td'>) => {
       return (
         <td {...weekNumberProps}>
           <div className="flex size-(--cell-size) items-center justify-center text-center">
@@ -59,11 +52,8 @@ function Calendar({
           </div>
         </td>
       );
-    },
-    [],
-  );
-  const rootComponent = React.useCallback(
-    ({ className, rootRef, ...rootProps }: React.ComponentProps<'div'> & { rootRef?: React.Ref<HTMLDivElement> }) => {
+    };
+  const rootComponent = ({ className, rootRef, ...rootProps }: React.ComponentProps<'div'> & { rootRef?: React.Ref<HTMLDivElement> }) => {
       return (
         <div
           data-slot="calendar"
@@ -72,19 +62,14 @@ function Calendar({
           {...rootProps}
         />
       );
-    },
-    [],
-  );
-  const mergedComponents = React.useMemo(
-    () => ({
+    };
+  const mergedComponents = ({
       Root: rootComponent,
       Chevron: chevronComponent,
       DayButton: dayButtonComponent,
       WeekNumber: weekNumberComponent,
       ...components,
-    }),
-    [rootComponent, chevronComponent, dayButtonComponent, weekNumberComponent, components],
-  );
+    });
 
   return (
     <DayPicker

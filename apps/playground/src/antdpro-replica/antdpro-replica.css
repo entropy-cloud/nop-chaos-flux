@@ -65,6 +65,19 @@
   --adp-control-height: 32px;
 }
 
+/* arm6 P1-MA3.2-003: prevent recharts two-column flex row from overflowing at narrow viewports */
+@media (max-width: 1024px) {
+  .adp-root [data-testid='antdpro-dashboard-trend-card'],
+  .adp-root [data-testid='antdpro-dashboard-channel-card'] {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .adp-root .nop-flex:has([data-testid='antdpro-dashboard-trend-card']) {
+    flex-wrap: wrap;
+  }
+}
+
 /* plan 500 R2-4: dark palette follows the AntD dark algorithm seeds.
  * Gates: body/label text ≥4.5:1 on #141414, semantic tag text ≥4.5:1 on
  * their tinted bg, white-on-primary (fill) ≥4.5:1. */
@@ -379,4 +392,14 @@
   font-size: 12px;
   color: var(--adp-text-quaternary);
   font-variant-numeric: tabular-nums;
+}
+
+/* ── arm7 P1-MA3.2b-001: 表格行文字色不进入 transition-property ───────────────
+   行色本由 --adp-text 令牌驱动（data-mode 翻转即换值），但行类携带
+   transition-colors：主题热切换时文字色走 200ms CSSTransition，在动画时间线
+   被节流的视口（后台标签页/隐藏面板）里停在起点，整表残留旧主题残影。
+   表格行/单元格文字色改为即时落位（不再参与过渡），背景/边框过渡保留。 */
+.adp-root .nop-table tbody tr,
+.adp-root .nop-table tbody td {
+  transition-property: background-color, border-color;
 }

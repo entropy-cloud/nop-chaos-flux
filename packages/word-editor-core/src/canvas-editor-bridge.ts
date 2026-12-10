@@ -1,5 +1,5 @@
 import Editor from '@hufe921/canvas-editor';
-import { PaperDirection } from '@hufe921/canvas-editor';
+import { EditorMode, PaperDirection } from '@hufe921/canvas-editor';
 import type { EditorZone } from './canvas-editor-types.js';
 import type { WordEditorData, WordEditorRangeStyle, WordEditorResult } from './canvas-editor-types.js';
 import type { PaperSettings } from './paper-settings.js';
@@ -60,15 +60,27 @@ export class CanvasEditorBridge {
       this.unmount();
     }
 
+    if (typeof options?.readonly === 'boolean') {
+      this._readonly = options.readonly;
+    }
+
+    const editorOptions: { locale?: string; mode?: typeof EditorMode.READONLY } = {};
+    if (options?.locale) {
+      editorOptions.locale = options.locale;
+    }
+    if (this._readonly) {
+      editorOptions.mode = EditorMode?.READONLY ?? 'readonly';
+    }
+
     this.instance = new Editor(
       container,
       data,
-      options?.locale ? { locale: options.locale } : undefined,
+      Object.keys(editorOptions).length > 0 ? editorOptions : undefined,
     );
     this.setupListeners(options);
 
     if (paperSettings) {
-      this.applyPaperSettings(paperSettings);
+      this.applyPaperSettingsInternal(paperSettings);
     }
   }
 
@@ -93,6 +105,7 @@ export class CanvasEditorBridge {
     if (!this.instance) return;
 
     this.instance.listener.contentChange = () => {
+      if (this._readonly) return;
       options?.onContentChange?.();
 
       for (const subscriber of this.contentChangeSubscribers) {
@@ -123,7 +136,7 @@ export class CanvasEditorBridge {
     this.instance?.command.executeSetValue(data);
   }
 
-  applyPaperSettings(settings: PaperSettings): void {
+  private applyPaperSettingsInternal(settings: PaperSettings): void {
     const cmd = this.instance?.command;
     if (!cmd) return;
     cmd.executePaperSize(settings.width, settings.height);
@@ -131,6 +144,11 @@ export class CanvasEditorBridge {
       settings.direction === 'vertical' ? PaperDirection.VERTICAL : PaperDirection.HORIZONTAL;
     cmd.executePaperDirection(direction);
     cmd.executeSetPaperMargin(settings.margins);
+  }
+
+  applyPaperSettings(settings: PaperSettings): void {
+    if (this._readonly) return;
+    this.applyPaperSettingsInternal(settings);
   }
 
   getPaperSettings(): PaperSettings | null {

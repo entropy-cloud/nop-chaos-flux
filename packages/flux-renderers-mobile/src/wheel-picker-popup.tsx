@@ -3,6 +3,7 @@ import { Button, useGlobalZIndex } from '@nop-chaos/ui';
 import type { WheelPickerOption } from './schemas.js';
 import { WheelView } from './wheel-view.js';
 import { useLockScroll } from './hooks/use-lock-scroll.js';
+import { useOverlaySemantics } from './hooks/use-overlay-semantics.js';
 
 interface WheelPickerPopupProps {
   columns: WheelPickerOption[][];
@@ -21,22 +22,19 @@ interface WheelPickerPopupProps {
 export function WheelPickerPopup(props: WheelPickerPopupProps) {
   const zIndex = useGlobalZIndex();
   useLockScroll(true);
+  const { overlayProps } = useOverlaySemantics({ open: true, onClose: props.onCancelClick });
 
   return (
     <div
       data-slot="wheel-picker-popup"
+      {...overlayProps}
       data-cid={props.cid}
       style={{ position: 'fixed', inset: 0, zIndex, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}
     >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer-only dismiss surface (P1-MA2.2-001): keyboard users close via the window-level Esc listener + focus trap from useOverlaySemantics on the dialog root */}
       <div
         data-slot="wheel-picker-backdrop"
-        role="button"
-        aria-label={t('flux.mobile.wheelPicker.cancel', { defaultValue: '取消' })}
-        tabIndex={-1}
         onClick={props.onCancelClick}
-        onKeyDown={(event: React.KeyboardEvent) => {
-          if (event.key === 'Escape' || event.key === 'Enter') props.onCancelClick();
-        }}
         style={{ position: 'absolute', inset: 0 }}
       />
       <div

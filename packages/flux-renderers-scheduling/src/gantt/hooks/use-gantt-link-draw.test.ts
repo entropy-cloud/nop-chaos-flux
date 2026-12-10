@@ -342,4 +342,49 @@ describe('useGanttLinkDraw', () => {
     addSpy.mockRestore();
     removeSpy.mockRestore();
   });
+
+  it('removes all 4 document listeners on pointerup, Escape, and pointercancel (P1-MA1.2-010)', () => {
+    const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svgEl.setAttribute('width', '800');
+    svgEl.setAttribute('height', '600');
+    document.body.appendChild(svgEl);
+    const svgRef = { current: svgEl };
+    const { result } = renderHook(() => useGanttLinkDraw(mockStore as any, svgRef));
+
+    const handle = document.createElement('div');
+    handle.addEventListener('pointerdown', (e: PointerEvent) => {
+      result.current.onLinkHandlePointerDown(e, 't1', 'end');
+    });
+    document.body.appendChild(handle);
+
+    const endEvents: Array<() => void> = [
+      () => document.dispatchEvent(new PointerEvent('pointerup', { clientX: 300, clientY: 100 })),
+      () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+      () => document.dispatchEvent(new PointerEvent('pointercancel', { clientX: 300, clientY: 100 })),
+    ];
+
+    for (const endGesture of endEvents) {
+      const addSpy = vi.spyOn(document, 'addEventListener');
+      const removeSpy = vi.spyOn(document, 'removeEventListener');
+
+      act(() => {
+        handle.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+      });
+      const addedTypes = addSpy.mock.calls.map(([type]) => type);
+      expect(addedTypes).toEqual(expect.arrayContaining(['pointermove', 'pointerup', 'pointercancel', 'keydown']));
+
+      act(() => {
+        endGesture();
+      });
+
+      for (const [type, listener] of addSpy.mock.calls) {
+        if (['pointermove', 'pointerup', 'pointercancel', 'keydown'].includes(type)) {
+          expect(removeSpy).toHaveBeenCalledWith(type, listener);
+        }
+      }
+
+      addSpy.mockRestore();
+      removeSpy.mockRestore();
+    }
+  });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MonitorX } from 'lucide-react';
 import { Button, cn, Spinner } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
@@ -39,12 +39,29 @@ export function ThreeCanvasRenderer(props: RendererComponentProps<ThreeCanvasSch
   // error 终态（同挂载内已入 error）后 ready 不再派发（场景从未就绪）。
   const onReadyDispatchedRef = useRef(false);
   const sceneErroredRef = useRef(false);
+  const prevSceneRef = useRef(scene);
+  const lastEngineRef = useRef<SceneManager | null>(null);
   // plan 533 D1 Phase 2：错误码（webgl-unavailable 与加载失败差异化降级）；retry 清理。
   const [errorCode, setErrorCode] = useState<string | null>(null);
   // plan 473 (V3-F4): GLTF 加载进度（0..1 | null 不确定态），rAF 合流防 onProgress 高频重渲
   const [progress, setProgress] = useState<number | null>(null);
   const progressRef = useRef<number | null>(null);
   const progressFrameRef = useRef<number | null>(null);
+
+  const [prevScene, setPrevScene] = useState(scene);
+  if (prevScene !== scene) {
+    setPrevScene(scene);
+    setSceneState('loading');
+    setProgress(null);
+    setErrorCode(null);
+  }
+
+  useEffect(() => {
+    if (prevSceneRef.current === scene) return;
+    prevSceneRef.current = scene;
+    sceneErroredRef.current = false;
+    onReadyDispatchedRef.current = false;
+  }, [scene]);
 
   // 559 Phase 2：scene 双形态空态判别——json（SceneJSON）存在即非空，
   // 否则按 models 数组判（models 形态语义不变）。
@@ -53,10 +70,7 @@ export function ThreeCanvasRenderer(props: RendererComponentProps<ThreeCanvasSch
   const hasSceneJson = sceneConfig?.json !== undefined && sceneConfig?.json !== null;
   const isEmpty = !hasSceneJson && (!Array.isArray(models) || models.length === 0);
 
-  const engineOptions = useMemo(
-    () => ({} as ConstructorParameters<typeof SceneManager>[1]),
-    [],
-  );
+  const engineOptions = ({} as ConstructorParameters<typeof SceneManager>[1]);
 
   const engine = useSceneManager({
     config: scene as ThreeSceneConfig | undefined,
@@ -125,11 +139,14 @@ export function ThreeCanvasRenderer(props: RendererComponentProps<ThreeCanvasSch
 
   useEffect(() => {
     if (!engine) return;
-    // error 是挂载周期终态（组件不卸载不恢复），ready 不覆盖
-    onReadyDispatchedRef.current = false;
+    if (lastEngineRef.current !== engine) {
+      lastEngineRef.current = engine;
+      onReadyDispatchedRef.current = false;
+    }
     return engine.onReady(() => {
+      if (sceneErroredRef.current) return;
       setSceneState((current) => (current === 'error' ? current : 'ready'));
-      if (sceneErroredRef.current || onReadyDispatchedRef.current) {
+      if (onReadyDispatchedRef.current) {
         return;
       }
       onReadyDispatchedRef.current = true;
@@ -213,6 +230,8 @@ export function ThreeCanvasRenderer(props: RendererComponentProps<ThreeCanvasSch
               size="xs"
               data-slot="three-canvas-retry"
               onClick={() => {
+                sceneErroredRef.current = false;
+                onReadyDispatchedRef.current = false;
                 setSceneState('loading');
                 setProgress(null);
                 setErrorCode(null);

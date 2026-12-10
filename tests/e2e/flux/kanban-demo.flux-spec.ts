@@ -107,6 +107,11 @@ async function columnOfCard(ft: FtGlobal, cardId: string): Promise<string | null
   );
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot kanban handles and drag is real input (data-slot family precedent). Phase 3 terminal adjudication.
+ */
+
 export default async function kanbanDemo(ft: FtGlobal): Promise<{ cases: number }> {
   // Old spec ran at Playwright's default viewport 1280x720.
   await ft.setViewportSize(1280, 720);

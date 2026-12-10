@@ -113,26 +113,6 @@ export function __setSourceCascadeDepthForTests(value: number) {
   sourceCascadeGuard.setDepth(value);
 }
 
-function extractExpressionSource(
-  compiled: import('@nop-chaos/flux-core').CompiledRuntimeValue<unknown> | undefined,
-): string | undefined {
-  if (!compiled || compiled.isStatic) return undefined;
-  const node = compiled.node;
-  if (node.kind === 'expression-node' || node.kind === 'template-node') {
-    return node.source;
-  }
-  return undefined;
-}
-
-function extractFormulaValue(
-  compiled: import('@nop-chaos/flux-core').CompiledRuntimeValue<unknown> | undefined,
-): unknown {
-  if (!compiled) return undefined;
-  if (compiled.isStatic) return compiled.value;
-  const source = extractExpressionSource(compiled);
-  return source ?? undefined;
-}
-
 export interface RuntimeSourceRegistry {
   registerDataSource(input: {
     id: string;
@@ -237,7 +217,7 @@ export function createRuntimeSourceRegistry(input: {
           mergeStrategy: evaluateCompiledValue(compiled.mergeStrategy),
           mergeKey: evaluateCompiledValue(compiled.mergeKey),
           statusPath,
-          formula: extractFormulaValue(compiled.formula),
+          compiledFormula: compiled.formula,
           initialData: evaluateCompiledValue(compiled.initialData),
           onDependenciesChange(nextDependencies) {
             if (!explicitDependencies) {

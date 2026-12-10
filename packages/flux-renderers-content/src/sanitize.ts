@@ -34,8 +34,16 @@ export function sanitizeHtml(html: string, options: SanitizeOptions = {}): strin
   }
 
   if (typeof window === 'undefined' || !DOMPurify.isSupported) {
-    // Fail-closed when no DOM is available (SSR): drop all markup.
-    return html.replace(/<\/?[a-zA-Z][^>]*>/g, '');
+    // Fail-closed when no DOM is available (SSR): iteratively strip tags to a
+    // fixed point and escape any residual angle brackets so nested payloads like
+    // `<<script>script>` or unclosed `<img onerror=...` can never emit live markup.
+    let stripped = html;
+    let prev: string;
+    do {
+      prev = stripped;
+      stripped = stripped.replace(/<[^>]*>/g, '');
+    } while (stripped !== prev);
+    return stripped.replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   return DOMPurify.sanitize(html, {
@@ -64,6 +72,18 @@ const UNSAFE_HAST_TAGS = new Set([
   'meta',
   'noscript',
   'template',
+  // SVG/SMIL/MathML executable elements (P1-MA2.2-004): `<animate>`/`<set>` can
+  // rewrite parent `href`/event attributes at runtime without carrying a static
+  // unsafe property, and DOMPurify's HTML-only profile already forbids them.
+  'svg',
+  'math',
+  'foreignobject',
+  'animate',
+  'set',
+  'animatemotion',
+  'animatetransform',
+  'use',
+  'handler',
 ]);
 
 const URL_HAST_PROPERTIES = new Set(['href', 'src', 'action', 'formAction', 'xLinkHref', 'poster', 'cite', 'background']);

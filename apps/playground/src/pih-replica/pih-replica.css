@@ -46,6 +46,7 @@
   background: var(--pih-bg-window);
   font-size: 13px;
   line-height: 1.45;
+  container-type: inline-size;
 
   /* shadcn/theme-token baseline mapped from the Pi-Harness palette, so flux
    * built-in controls (Button / Input / Select / Switch / Tabs / Dialog …)
@@ -1698,4 +1699,55 @@
 .pih-ai-chat .pih-composer-controls .pih-tool-strip {
   padding-left: 12px;
   border-left: 1px solid var(--pih-border-default);
+}
+
+/* arm6 P1-MA3.2-002: narrow-viewport responsive titlebar + composer controls */
+@media (max-width: 960px) {
+  .pih-titlebar {
+    gap: 10px;
+  }
+
+  .pih-brand {
+    position: static;
+    transform: none;
+    flex-direction: row;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .pih-search {
+    width: auto;
+    min-width: 100px;
+    flex: 1 1 110px;
+    max-width: 200px;
+  }
+
+  .pih-sidebar {
+    width: 165px;
+    flex-shrink: 0;
+  }
+
+  .pih-main {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .pih-ai-chat .pih-composer-controls {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pih-ai-chat .pih-composer-controls .pih-tool-strip {
+    flex-wrap: wrap;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .pih-composer-controls label.nop-field[data-testid='pih-model-select'],
+  .pih-composer-controls label.nop-field[data-testid='pih-tool-select'] {
+    flex: 1 1 140px;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+  }
 }

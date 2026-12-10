@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Badge, ScrollArea } from '@nop-chaos/ui';
-import { cn } from '@nop-chaos/ui';
+import { Badge, Button, ScrollArea, cn } from '@nop-chaos/ui';
 import { ChevronRightIcon } from './icons.js';
 import { netStatusTier } from './net-status.js';
 import type { ViewerNetworkEntry, ViewerSpec } from './types.js';
@@ -118,9 +117,10 @@ export function NetworkPanel({ spec }: { spec: ViewerSpec }) {
             return (
               <div key={lane.key} className="rounded-md border p-2" data-testid="network-lane" data-lane={lane.key}>
                 {single ? (
-                  <button
+                  <Button
                     type="button"
-                    className="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-md p-1 text-left flux-row-hover flux-panel-transition"
+                    variant="ghost"
+                    className="flex h-auto w-full cursor-pointer flex-col items-start justify-start gap-0.5 rounded-md p-1 text-left font-normal flux-row-hover flux-panel-transition"
                     aria-expanded={laneOpen}
                     data-testid="network-row-toggle"
                     onClick={() => toggle(laneKey)}
@@ -132,7 +132,7 @@ export function NetworkPanel({ spec }: { spec: ViewerSpec }) {
                     <span className="truncate pl-[22px] font-mono text-xs" data-testid="network-row-url">
                       {lane.entries[0].entry.url}
                     </span>
-                  </button>
+                  </Button>
                 ) : (
                   <div className="mb-1.5 flex items-center gap-2 pl-[22px]">
                     {pill}
@@ -155,9 +155,10 @@ export function NetworkPanel({ spec }: { spec: ViewerSpec }) {
                         const hasExtras = entry.postData !== undefined || entry.requestHeaders !== undefined || entry.responseHeaders !== undefined;
                         return (
                           <div key={rowKey} data-testid="network-row" data-expanded={open ? 'true' : undefined}>
-                            <button
+                            <Button
                               type="button"
-                              className="flex min-h-6 w-full cursor-pointer items-center gap-1.5 px-1.5 py-1 text-left flux-row-hover flux-panel-transition rounded-md"
+                              variant="ghost"
+                              className="flex h-auto min-h-6 w-full cursor-pointer items-center justify-start gap-1.5 px-1.5 py-1 text-left font-mono text-xs font-normal flux-row-hover flux-panel-transition rounded-md"
                               aria-expanded={open}
                               data-testid="network-row-toggle"
                               onClick={() => toggle(rowKey)}
@@ -166,7 +167,7 @@ export function NetworkPanel({ spec }: { spec: ViewerSpec }) {
                               <span className="min-w-0 flex-1 truncate">{entry.url}</span>
                               {entry.mime ? <span className="shrink-0 text-muted-foreground opacity-70">{entry.mime}</span> : null}
                               {hasExtras ? <Badge variant="outline" className="shrink-0 text-[10px]">取证</Badge> : null}
-                            </button>
+                            </Button>
                             {open ? <NetworkEntryDetail entry={entry} testidPrefix="network-row" /> : null}
                           </div>
                         );

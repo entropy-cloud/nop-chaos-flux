@@ -18,6 +18,23 @@
 - Until the repo adds a separate diagnostic Playwright project, keep those helpers explicitly isolated with `test.skip(...)` or `test.describe.skip(...)` so they do not mix with the supported gate.
 - When converting a diagnostic helper into supported coverage, replace the probe with a user-visible assertion path instead of just unskipping the old test.
 
+## Default Browser-Error Gate (flux-test)
+
+Every flux spec fails at the end if the page recorded any `console.error`, uncaught error, or unhandled rejection while it ran. Recording starts when `ft` is installed (`installFt`), so spec navigation and interactions are covered. This is on by default; `expectNoPageErrors` alone is no longer the only backstop.
+
+Opt out per entry with an exported callback:
+
+```ts
+export const ignoreConsoleErrors = (entry: { type: string; message: string }) =>
+  entry.message.includes('known third-party noise');
+```
+
+Rules:
+
+- Prefer fixing the error over ignoring it.
+- Keep an ignore as narrow as possible; never `() => true`.
+- `expectNoPageErrors(ft, marker)` remains useful for mid-spec assertions against kernel-tracked errors; the default gate runs at spec end.
+
 ## Project-Specific Inline Diagnostic Script
 
 ```bash

@@ -6,7 +6,7 @@
 
 import './page-designer-tokens.css';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Input, setDragGhost } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { PaletteItem } from '@nop-chaos/page-designer-core';
@@ -84,15 +84,15 @@ function PaletteEntry(props: { item: PaletteItem; onClick(): void }) {
 
 export function PalettePanel(props: PalettePanelProps) {
   const [filter, setFilter] = useState('');
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     const needle = filter.trim().toLowerCase();
     if (!needle) return props.items;
     return props.items.filter(
       (item) =>
         item.type.toLowerCase().includes(needle) || item.displayName.toLowerCase().includes(needle),
     );
-  }, [props.items, filter]);
-  const groups = useMemo(() => groupItems(filtered), [filtered]);
+  })();
+  const groups = groupItems(filtered);
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2" data-testid="page-designer-palette">

@@ -39,21 +39,29 @@ function writePropsRecord(record: Record<string, unknown>): ScadaSymbolProps {
   return record as unknown as ScadaSymbolProps;
 }
 
+const DANGEROUS_PATH_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype']);
+
 /** 深合并（实例优先；对象递归合并，数组/基元整体替换）。 */
 export function deepMergeInstanceProps(
   base: ScadaSymbolProps | undefined,
   instance: ScadaSymbolProps,
 ): ScadaSymbolProps {
   const baseRecord = readPropsRecord(base);
-  const out: Record<string, unknown> = { ...baseRecord };
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(baseRecord)) {
+    if (DANGEROUS_PATH_SEGMENTS.has(key)) continue;
+    out[key] = value;
+  }
   for (const [key, value] of Object.entries(readPropsRecord(instance))) {
-    if (value === undefined) continue;
-    const baseValue = baseRecord[key];
+    if (DANGEROUS_PATH_SEGMENTS.has(key) || value === undefined) continue;
+    const baseValue = Object.hasOwn(baseRecord, key) ? baseRecord[key] : undefined;
     if (isPlainObject(value) && isPlainObject(baseValue)) {
       out[key] = deepMergeInstanceProps(
         writePropsRecord(baseValue),
         writePropsRecord(value),
       );
+    } else if (isPlainObject(value)) {
+      out[key] = deepMergeInstanceProps(undefined, writePropsRecord(value));
     } else {
       out[key] = value;
     }

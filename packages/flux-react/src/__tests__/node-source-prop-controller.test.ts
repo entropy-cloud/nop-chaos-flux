@@ -443,4 +443,59 @@ describe('createNodeSourcePropController', () => {
     controller.dispose();
     expect(observer.dispose).toHaveBeenCalledTimes(1);
   });
+
+  it('re-runs observer with identical inputs after dispose (StrictMode simulated remount)', async () => {
+    const { observer } = createObserverMock();
+    const controller = createNodeSourcePropController(
+      {
+        sourcePropKeys: ['items'],
+        sourceStatePropKeys: { items: 'itemsState' },
+      } as any,
+      { createSourceObserver: () => observer } as any,
+    );
+
+    const scope = createScope();
+    const propsValue = { items: { type: 'source', action: 'loadItems' }, plain: 'same' };
+
+    controller.run(propsValue, scope);
+    expect(observer.run).toHaveBeenCalledTimes(1);
+
+    controller.dispose();
+    controller.run(propsValue, scope);
+    await flushAsync();
+
+    expect(observer.run).toHaveBeenCalledTimes(2);
+    expect(controller.getSnapshot().value).toMatchObject({
+      items: 'resolved',
+      plain: 'same',
+    });
+  });
+
+  it('materializes every nested source, not just the first (P1-MA2.1-011)', async () => {
+    const { observer } = createObserverMock();
+    const controller = createNodeSourcePropController(
+      {
+        sourcePropKeys: [],
+        sourceStatePropKeys: {},
+      } as any,
+      { createSourceObserver: () => observer } as any,
+    );
+
+    const scope = createScope();
+    controller.run(
+      {
+        columns: [
+          { options: { type: 'source', action: 'loadA' } },
+          { options: { type: 'source', action: 'loadB' } },
+          { options: { type: 'source', action: 'loadC' } },
+        ],
+      },
+      scope,
+    );
+    await flushAsync();
+
+    expect(controller.getSnapshot().value).toEqual({
+      columns: [{ options: 'resolved' }, { options: 'resolved' }, { options: 'resolved' }],
+    });
+  });
 });

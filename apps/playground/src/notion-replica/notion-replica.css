@@ -53,6 +53,26 @@
   --nt-blue: #2383e2;
   --nt-blue-hover: #1b74ca;
 
+  /* arm6 P1-MA3.1-001: isolate light-mode shadcn/table tokens inside light-only
+     replica so global data-mode="dark" never turns table headers/pagination black. */
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 45 8% 20%;
+  --card: 0 0% 100%;
+  --card-foreground: 45 8% 20%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 45 8% 20%;
+  --muted: 45 10% 96%;
+  --muted-foreground: 45 6% 36%;
+  --accent: 45 10% 95%;
+  --accent-foreground: 45 8% 20%;
+  --secondary: 45 10% 94%;
+  --secondary-foreground: 45 8% 20%;
+  --border: 45 8% 89%;
+  --input: 45 8% 89%;
+  --table-header-bg: #ffffff;
+  --table-striped-bg: #fbfbfa;
+
   /* 10-color semantic palette ×3 sets (text / bg / icon) — full set */
   --nt-c-default-text: #37352f;
   --nt-c-default-bg: #f1f1ef;

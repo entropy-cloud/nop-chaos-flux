@@ -232,14 +232,11 @@ export function InputSignatureRenderer(props: RendererComponentProps<InputSignat
       }
       drawingRef.current = false;
       commit();
-      // A stroke-finish layout shift can drop the browser's synthesized click
-      // onto a toolbar button that scrolled under the pointer — swallow it.
-      const swallow = (event: MouseEvent) => {
-        event.stopPropagation();
-        event.preventDefault();
-      };
-      document.addEventListener('click', swallow, { capture: true, once: true });
-      window.setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 400);
+      // P1-MA2.2-012: `preventDefault()` on pointerdown already suppresses the
+      // compatibility click synthesis, so no post-stroke stray click exists and
+      // the legacy 400ms global capture-phase `document` click swallower
+      // (which leaked listeners/timers and swallowed real toolbar clicks) is
+      // intentionally gone.
     };
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);

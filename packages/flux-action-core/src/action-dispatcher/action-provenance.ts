@@ -8,6 +8,7 @@ import type {
   CompiledActionNode,
 } from '@nop-chaos/flux-core';
 import type { ActionDispatcherContext, PendingDebounceMeta } from './types.js';
+import { reportActionError } from './action-diagnostics.js';
 
 function hasProvenanceListeners(ctx: ActionDispatcherContext): boolean {
   const plugins = ctx.plugins;
@@ -139,7 +140,14 @@ export function emitAfterAction(
     ...normalizeOutcomeEvent(actionCtx.event),
   };
   for (const plugin of plugins) {
-    plugin.afterAction?.(outcome);
+    try {
+      plugin.afterAction?.(outcome);
+    } catch (error) {
+      // arm4 P1-MA2.1-002: 插件观察者隔离——afterAction 抛错不得逃逸 dispatch
+      // （与 beforeAction 的受保护路径对称）。复用 reportActionError 的受保护
+      // 诊断通道（onActionError 抛错 → monitor 兜底 → plugin.onError 隔离）。
+      reportActionError(ctx, error, actionCtx);
+    }
   }
 }
 

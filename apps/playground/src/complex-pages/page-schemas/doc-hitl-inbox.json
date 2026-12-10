@@ -148,6 +148,17 @@
                           "level": "success",
                           "message": "批量通过完成：通过 ${result.data.approved} 行，跳过 ${result.data.skipped} 行"
                         }
+                      },
+                      {
+                        "action": "component:refresh",
+                        "componentId": "doc-hitl-inbox-crud"
+                      },
+                      {
+                        "action": "component:setSelection",
+                        "componentId": "doc-hitl-inbox-crud",
+                        "args": {
+                          "selectedRowKeys": []
+                        }
                       }
                     ],
                     "onError": [
@@ -262,6 +273,15 @@
                           "messages": {
                             "success": "HITL 批准已提交"
                           },
+                          "then": [
+                            {
+                              "action": "refreshNearest",
+                              "args": {
+                                "targetType": "crud",
+                                "notFound": "error"
+                              }
+                            }
+                          ],
                           "onError": [
                             {
                               "action": "showToast",
@@ -581,6 +601,25 @@
                 "levelMap": {
                   "high": "error",
                   "normal": "neutral"
+                }
+              }
+            },
+            {
+              "name": "approvalStatus",
+              "label": "审批状态",
+              "width": 90,
+              "cell": {
+                "type": "status",
+                "value": "${approvalStatus ?? 'pending'}",
+                "labelMap": {
+                  "pending": "待审批",
+                  "approved": "已批准",
+                  "rejected": "已驳回"
+                },
+                "levelMap": {
+                  "pending": "warning",
+                  "approved": "success",
+                  "rejected": "error"
                 }
               }
             }

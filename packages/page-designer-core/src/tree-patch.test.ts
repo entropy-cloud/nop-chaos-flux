@@ -86,6 +86,16 @@ describe('diffSchemaInput / applyTreePatches', () => {
     expect(() => applyTreePatches({ type: 'page' }, [{ op: 'replace', path: '' }, { op: 'remove', path: '' }])).toThrow();
   });
 
+  it('rejects prototype pollution pointer segments (__proto__, constructor, prototype) (arm5 P0-MA1.5-002)', () => {
+    expect(() =>
+      applyTreePatches({ type: 'page' }, [{ op: 'add', path: '/__proto__/arm5Polluted', value: true }]),
+    ).toThrow(/forbidden/);
+    expect(() =>
+      applyTreePatches({ type: 'page' }, [{ op: 'replace', path: '/constructor/prototype/arm5Polluted', value: true }]),
+    ).toThrow(/forbidden/);
+    expect(({} as Record<string, unknown>).arm5Polluted).toBeUndefined();
+  });
+
   it('move applies per RFC6902 order (remove before re-insert)', () => {
     const doc = { type: 'page', body: [{ n: 1 }, { n: 2 }, { n: 3 }] };
     const next = applyTreePatches(doc, [{ op: 'move', from: '/body/2', path: '/body/0' }]);
@@ -122,5 +132,25 @@ describe('diffSchemaInput / applyTreePatches', () => {
       const inverse = diffSchemaInput(next, prev) as JsonTreePatch[] | null;
       expect(deepEqual(applyTreePatches(applied, inverse ?? []), prev), `round ${round} inverse`).toBe(true);
     }
+  });
+
+  // arm6 P1-MA1.5-008: `key in obj` walked Object.prototype — a schema prop
+  // named `toString` produced inverse patches carrying Object.prototype
+  // functions, crashing structuredClone (DataCloneError) on undo.
+  it('handles Object.prototype-named keys without leaking inherited values into patches', () => {
+    const prev = { type: 'page', data: {} } as unknown as SchemaInput;
+    const next = { type: 'page', data: { toString: 'custom' } } as unknown as SchemaInput;
+    const forward = diffSchemaInput(prev, next);
+    expect(forward).toEqual([
+      { op: 'add', path: '/data/toString', value: 'custom' },
+    ]);
+    const applied = applyTreePatches(prev, forward as JsonTreePatch[]);
+    expect(Object.hasOwn((applied as Record<string, unknown>).data as object, 'toString')).toBe(
+      true,
+    );
+    const inverse = diffSchemaInput(next, prev) as JsonTreePatch[];
+    expect(inverse).toEqual([{ op: 'remove', path: '/data/toString' }]);
+    expect(() => applyTreePatches(applied, inverse)).not.toThrow();
+    expect(deepEqual(applyTreePatches(applied, inverse), prev)).toBe(true);
   });
 });

@@ -182,6 +182,33 @@ vi.mock('../detail-view/projected-validation-runtime.js', () => ({
   }),
 }));
 
+function installNonFormOwnerHarness(value = 'alpha') {
+  state.parentScope = {
+    id: 'page-scope',
+    path: '$page',
+    get: vi.fn((path?: string) => (path === 'kind' ? { value } : undefined)),
+    has: vi.fn(() => true),
+    readOwn: vi.fn(() => ({ kind: { value } })),
+    readVisible: vi.fn(() => ({ kind: { value } })),
+    materializeVisible: vi.fn(() => ({ kind: { value } })),
+    update: vi.fn(),
+    merge: vi.fn(),
+  };
+  state.parentValidationOwner = {
+    scopeId: 'page-owner',
+    notifyFieldHidden: vi.fn(),
+    registerChildContract: vi.fn(),
+    unregisterChildContract: vi.fn(),
+    getScopeState: vi.fn(() => ({
+      ready: true,
+      validating: false,
+      valid: true,
+      hasErrors: false,
+    })),
+    validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
+  };
+}
+
 import { VariantFieldRenderer } from './variant-field.js';
 
 afterEach(() => {
@@ -197,30 +224,7 @@ afterEach(() => {
 
 describe('variant-field generic owner contracts', () => {
   it('writes the canonical variant value back to non-form owners when switching variants', async () => {
-    state.parentScope = {
-      id: 'page-scope',
-      path: '$page',
-      get: vi.fn((path?: string) => (path === 'kind' ? { value: 'alpha' } : undefined)),
-      has: vi.fn(() => true),
-      readOwn: vi.fn(() => ({ kind: { value: 'alpha' } })),
-      readVisible: vi.fn(() => ({ kind: { value: 'alpha' } })),
-      materializeVisible: vi.fn(() => ({ kind: { value: 'alpha' } })),
-      update: vi.fn(),
-      merge: vi.fn(),
-    };
-    state.parentValidationOwner = {
-      scopeId: 'page-owner',
-      notifyFieldHidden: vi.fn(),
-      registerChildContract: vi.fn(),
-      unregisterChildContract: vi.fn(),
-      getScopeState: vi.fn(() => ({
-        ready: true,
-        validating: false,
-        valid: true,
-        hasErrors: false,
-      })),
-      validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
-    };
+    installNonFormOwnerHarness();
 
     render(
       <VariantFieldRenderer
@@ -373,30 +377,7 @@ describe('variant-field generic owner contracts', () => {
   });
 
   it('routes hidden paths and validation context through non-form owners without child contracts', () => {
-    state.parentScope = {
-      id: 'page-scope',
-      path: '$page',
-      get: vi.fn(() => ({ kind: 'text', value: 'alpha' })),
-      has: vi.fn(() => true),
-      readOwn: vi.fn(() => ({ kind: 'text', value: 'alpha' })),
-      readVisible: vi.fn(() => ({ kind: 'text', value: 'alpha' })),
-      materializeVisible: vi.fn(() => ({ kind: 'text', value: 'alpha' })),
-      update: vi.fn(),
-      merge: vi.fn(),
-    };
-    state.parentValidationOwner = {
-      scopeId: 'page-owner',
-      notifyFieldHidden: vi.fn(),
-      registerChildContract: vi.fn(),
-      unregisterChildContract: vi.fn(),
-      getScopeState: vi.fn(() => ({
-        ready: true,
-        validating: false,
-        valid: true,
-        hasErrors: false,
-      })),
-      validateAll: vi.fn(async () => ({ ok: true, errors: [], fieldErrors: {} })),
-    };
+    installNonFormOwnerHarness();
 
     render(
       <VariantFieldRenderer

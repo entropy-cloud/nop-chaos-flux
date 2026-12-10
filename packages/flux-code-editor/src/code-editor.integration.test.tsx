@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, afterEach, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { t } from '@nop-chaos/flux-i18n';
 import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-react';
@@ -477,6 +477,99 @@ describe('code-editor integration', () => {
     expect(screen.getByLabelText(t('flux.codeEditor.insertAtCursor'))).toBeTruthy();
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+
+  it('syncs editorTheme with host document.documentElement[data-mode] when editorTheme prop is unset (P1-MA3.3-005)', async () => {
+    const prevMode = document.documentElement.dataset.mode;
+    try {
+      document.documentElement.dataset.mode = 'dark';
+      const view = renderCodeEditorSchema({
+        type: 'page',
+        body: [
+          {
+            type: 'form',
+            name: 'themeForm',
+            body: [
+              {
+                type: 'code-editor',
+                name: 'autoThemed',
+                label: 'Auto Themed',
+                language: 'javascript',
+              },
+              {
+                type: 'code-editor',
+                name: 'forcedLight',
+                label: 'Forced Light',
+                language: 'javascript',
+                editorTheme: 'light',
+              },
+              {
+                type: 'code-editor',
+                name: 'autoColorize',
+                label: 'Auto Colorize',
+                language: 'json',
+                colorize: true,
+                value: '{"ok": true}',
+              },
+            ],
+          },
+        ],
+      });
+
+      const editors = view.container.querySelectorAll('.nop-code-editor');
+      expect(editors[0]?.getAttribute('data-theme')).toBe('dark');
+      expect(editors[1]?.getAttribute('data-theme')).toBe('light');
+      expect(editors[2]?.getAttribute('data-theme')).toBe('dark');
+
+      act(() => {
+        document.documentElement.dataset.mode = 'light';
+      });
+      await waitFor(() => {
+        expect(editors[0]?.getAttribute('data-theme')).toBe('light');
+        expect(editors[2]?.getAttribute('data-theme')).toBe('light');
+      });
+    } finally {
+      if (prevMode === undefined) {
+        delete document.documentElement.dataset.mode;
+      } else {
+        document.documentElement.dataset.mode = prevMode;
+      }
+    }
+  });
+
+  it('sets dialog semantics and content slot in fullscreen mode (P1-MA3.3-009)', () => {
+    const view = renderCodeEditorSchema({
+      type: 'page',
+      body: [
+        {
+          type: 'form',
+          name: 'fsForm',
+          body: [
+            {
+              type: 'code-editor',
+              name: 'jsonEditor',
+              label: 'JSON Editor',
+              language: 'json',
+              height: 200,
+              allowFullscreen: true,
+            },
+          ],
+        },
+      ],
+    });
+
+    const editorRoot = view.container.querySelector('.nop-code-editor');
+    expect(editorRoot?.getAttribute('role')).toBeNull();
+    expect(editorRoot?.querySelector('[data-slot="code-editor-content"]')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: t('flux.codeEditor.enterFullscreen') }));
+    expect(editorRoot?.getAttribute('data-fullscreen')).toBe('true');
+    expect(editorRoot?.getAttribute('role')).toBe('dialog');
+    expect(editorRoot?.getAttribute('aria-modal')).toBe('true');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(editorRoot?.getAttribute('data-fullscreen')).toBeNull();
+    expect(editorRoot?.getAttribute('role')).toBeNull();
   });
 
 });

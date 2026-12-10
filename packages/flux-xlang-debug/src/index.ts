@@ -27,6 +27,8 @@ export {
   createDebugClient,
   type CreateDebugClientOptions,
   type DebugClient,
+  type DebugConnectionState,
+  type DebugConnectionStateInfo,
   type LeasePolicy,
   type SessionCloseReason,
   type XlangLogEntry,

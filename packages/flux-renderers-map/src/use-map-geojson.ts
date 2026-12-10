@@ -53,6 +53,14 @@ export function useMapGeojson(input: {
     return `${scope?.id ?? ''}:${serialized}`;
   }, [geojsonSource, scope]);
 
+  const [prevCacheKey, setPrevCacheKey] = useState(cacheKey);
+  if (prevCacheKey !== cacheKey) {
+    setPrevCacheKey(cacheKey);
+    if (!cacheKey) {
+      setState({ loading: false, error: undefined, geojson: undefined });
+    }
+  }
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -62,8 +70,10 @@ export function useMapGeojson(input: {
 
   const dispatchGeojson = useCallback(() => {
     if (!geojsonSource || !cacheKey) {
+      latestKeyRef.current = undefined;
       return;
     }
+    latestKeyRef.current = cacheKey;
     if (inFlightRef.current.has(cacheKey)) {
       return;
     }
@@ -74,7 +84,6 @@ export function useMapGeojson(input: {
     }
 
     inFlightRef.current.add(cacheKey);
-    latestKeyRef.current = cacheKey;
     setState((prev) => ({ ...prev, loading: true, error: undefined }));
 
     void helpers

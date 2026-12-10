@@ -177,4 +177,33 @@ describe('check-duplicates output honesty (plan 835 G5)', () => {
       await rm(baselinePath, { force: true });
     }
   });
+
+  it('preserves the committed baseline thresholdPct in --update-baseline mode (GV-2)', async () => {
+    // The adjudicated threshold lives in the committed baseline; a legitimate
+    // count update must never silently overwrite it with the constant default.
+    const inputPath = join(fixturesDir, 'temp-duplicates-gv2-stats.json');
+    const baselinePath = join(fixturesDir, 'temp-duplicates-gv2-baseline.json');
+    await mkdir(fixturesDir, { recursive: true });
+    await writeFile(
+      inputPath,
+      JSON.stringify({ statistics: { total: { clones: 42, percentage: '3.1', lines: 3000, duplicatedLines: 93 } } }),
+      'utf8',
+    );
+    await writeFile(
+      baselinePath,
+      JSON.stringify({ clones: 100, percentage: '5.0', thresholdPct: 3, updated: '2026-12-05' }, null, 2),
+      'utf8',
+    );
+    try {
+      const result = await run(['--input', inputPath, '--baseline', baselinePath, '--update-baseline']);
+      expect(result.code).toBe(0);
+      expect(result.stdout).toContain('threshold: 3%');
+      const written = JSON.parse(await readFile(baselinePath, 'utf8'));
+      expect(written.clones).toBe(42);
+      expect(written.thresholdPct).toBe(3);
+    } finally {
+      await rm(inputPath, { force: true });
+      await rm(baselinePath, { force: true });
+    }
+  });
 });

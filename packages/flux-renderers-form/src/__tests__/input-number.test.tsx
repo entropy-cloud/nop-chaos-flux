@@ -197,6 +197,22 @@ describe('input-number renderer', () => {
     expect(screen.getByLabelText('Increase')).toBeTruthy();
   });
 
+  it('keeps stepper buttons at the 24×24 minimum target size (P1-MA3.1b-002)', () => {
+    renderNumberField({
+      type: 'form',
+      data: { count: 5 },
+      body: [{ type: 'input-number', name: 'count', label: 'Count' }],
+    });
+
+    for (const label of ['Increase', 'Decrease']) {
+      const button = screen.getByLabelText(label);
+      // WCAG 2.5.8: the earlier h-4 (16px) rail was below the 24px minimum.
+      expect(String(button.className)).toContain('h-6');
+      expect(String(button.className)).toContain('w-6');
+      expect(String(button.className)).not.toContain('h-4');
+    }
+  });
+
   it('keeps stepper buttons keyboard-focusable', () => {
     renderNumberField({
       type: 'form',

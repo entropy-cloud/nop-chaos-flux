@@ -1016,7 +1016,40 @@
                                         "name": "t1",
                                         "className": "sd-checkbox",
                                         "testid": "sundial-cb-t1",
-                                        "shape": "circle"
+                                        "shape": "circle",
+                                        "onChange": [
+                                          {
+                                            "action": "ajax",
+                                            "args": {
+                                              "url": "/r/Sundial__updateTodoItem",
+                                              "method": "post",
+                                              "data": {
+                                                "id": 1,
+                                                "done": "${t1}"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "doneTasks.t1",
+                                              "value": "${t1}"
+                                            }
+                                          },
+                                          {
+                                            "action": "showToast",
+                                            "args": {
+                                              "message": "${t1 ? '已完成：整理季度报税材料' : '已恢复待办：整理季度报税材料'}"
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "sundialTodosRev",
+                                              "value": "${(sundialTodosRev ?? 0) + 1}"
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
                                         "type": "container",
@@ -1046,12 +1079,12 @@
                                         "color": "#db7706"
                                       }
                                     ],
-                                    "visible": "${ ISEMPTY(search ?? '') || CONTAINS('整理季度报税材料', search ?? '') }"
+                                    "visible": "${ (ISEMPTY(search ?? '') || CONTAINS('整理季度报税材料', search ?? '') ) && !(doneTasks?.t1) }"
                                   }
                                 ]
                               },
                               "tone": "danger",
-                              "count": "${ (ISEMPTY(search ?? '') || CONTAINS('整理季度报税材料', search ?? '')) ? 1 : 0 }"
+                              "count": "${ ((ISEMPTY(search ?? '') || CONTAINS('整理季度报税材料', search ?? '')) && !(doneTasks?.t1)) ? 1 : 0 }"
                             }
                           ],
                           "visible": "${activeView === 'all' || activeView === 'scheduled'}"
@@ -1099,7 +1132,40 @@
                                         "name": "t2",
                                         "className": "sd-checkbox",
                                         "testid": "sundial-cb-t2",
-                                        "shape": "circle"
+                                        "shape": "circle",
+                                        "onChange": [
+                                          {
+                                            "action": "ajax",
+                                            "args": {
+                                              "url": "/r/Sundial__updateTodoItem",
+                                              "method": "post",
+                                              "data": {
+                                                "id": 2,
+                                                "done": "${t2}"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "doneTasks.t2",
+                                              "value": "${t2}"
+                                            }
+                                          },
+                                          {
+                                            "action": "showToast",
+                                            "args": {
+                                              "message": "${t2 ? '已完成：给项目经理回电话' : '已恢复待办：给项目经理回电话'}"
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "sundialTodosRev",
+                                              "value": "${(sundialTodosRev ?? 0) + 1}"
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
                                         "type": "container",
@@ -1129,7 +1195,7 @@
                                         "color": "#636363"
                                       }
                                     ],
-                                    "visible": "${ ISEMPTY(search ?? '') || CONTAINS('给项目经理回电话', search ?? '') }"
+                                    "visible": "${ (ISEMPTY(search ?? '') || CONTAINS('给项目经理回电话', search ?? '') ) && !(doneTasks?.t2) }"
                                   },
                                   {
                                     "type": "flex",
@@ -1159,7 +1225,40 @@
                                         "name": "t3",
                                         "className": "sd-checkbox",
                                         "testid": "sundial-cb-t3",
-                                        "shape": "circle"
+                                        "shape": "circle",
+                                        "onChange": [
+                                          {
+                                            "action": "ajax",
+                                            "args": {
+                                              "url": "/r/Sundial__updateTodoItem",
+                                              "method": "post",
+                                              "data": {
+                                                "id": 5,
+                                                "done": "${t3}"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "doneTasks.t3",
+                                              "value": "${t3}"
+                                            }
+                                          },
+                                          {
+                                            "action": "showToast",
+                                            "args": {
+                                              "message": "${t3 ? '已完成：整理收件箱里的票据' : '已恢复待办：整理收件箱里的票据'}"
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "sundialTodosRev",
+                                              "value": "${(sundialTodosRev ?? 0) + 1}"
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
                                         "type": "container",
@@ -1189,12 +1288,12 @@
                                         "color": "#636363"
                                       }
                                     ],
-                                    "visible": "${ ISEMPTY(search ?? '') || CONTAINS('整理收件箱里的票据', search ?? '') }"
+                                    "visible": "${ (ISEMPTY(search ?? '') || CONTAINS('整理收件箱里的票据', search ?? '') ) && !(doneTasks?.t3) }"
                                   }
                                 ]
                               },
                               "tone": "brand",
-                              "count": "${ ((ISEMPTY(search ?? '') || CONTAINS('给项目经理回电话', search ?? '')) ? 1 : 0) + ((ISEMPTY(search ?? '') || CONTAINS('整理收件箱里的票据', search ?? '')) ? 1 : 0) }"
+                              "count": "${ (((ISEMPTY(search ?? '') || CONTAINS('给项目经理回电话', search ?? '')) && !(doneTasks?.t2)) ? 1 : 0) + (((ISEMPTY(search ?? '') || CONTAINS('整理收件箱里的票据', search ?? '')) && !(doneTasks?.t3)) ? 1 : 0) }"
                             }
                           ],
                           "visible": "${activeView === 'all' || activeView === 'today'}"
@@ -1242,7 +1341,40 @@
                                         "name": "t4",
                                         "className": "sd-checkbox",
                                         "testid": "sundial-cb-t4",
-                                        "shape": "circle"
+                                        "shape": "circle",
+                                        "onChange": [
+                                          {
+                                            "action": "ajax",
+                                            "args": {
+                                              "url": "/r/Sundial__updateTodoItem",
+                                              "method": "post",
+                                              "data": {
+                                                "id": 3,
+                                                "done": "${t4}"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "doneTasks.t4",
+                                              "value": "${t4}"
+                                            }
+                                          },
+                                          {
+                                            "action": "showToast",
+                                            "args": {
+                                              "message": "${t4 ? '已完成：预约牙医检查' : '已恢复待办：预约牙医检查'}"
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "sundialTodosRev",
+                                              "value": "${(sundialTodosRev ?? 0) + 1}"
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
                                         "type": "container",
@@ -1272,7 +1404,7 @@
                                         "color": "#636363"
                                       }
                                     ],
-                                    "visible": "${ ISEMPTY(search ?? '') || CONTAINS('预约牙医检查', search ?? '') }"
+                                    "visible": "${ (ISEMPTY(search ?? '') || CONTAINS('预约牙医检查', search ?? '') ) && !(doneTasks?.t4) }"
                                   },
                                   {
                                     "type": "flex",
@@ -1302,7 +1434,40 @@
                                         "name": "t5",
                                         "className": "sd-checkbox",
                                         "testid": "sundial-cb-t5",
-                                        "shape": "circle"
+                                        "shape": "circle",
+                                        "onChange": [
+                                          {
+                                            "action": "ajax",
+                                            "args": {
+                                              "url": "/r/Sundial__updateTodoItem",
+                                              "method": "post",
+                                              "data": {
+                                                "id": 6,
+                                                "done": "${t5}"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "doneTasks.t5",
+                                              "value": "${t5}"
+                                            }
+                                          },
+                                          {
+                                            "action": "showToast",
+                                            "args": {
+                                              "message": "${t5 ? '已完成：撰写周报' : '已恢复待办：撰写周报'}"
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "sundialTodosRev",
+                                              "value": "${(sundialTodosRev ?? 0) + 1}"
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
                                         "type": "container",
@@ -1332,12 +1497,12 @@
                                         "color": "#636363"
                                       }
                                     ],
-                                    "visible": "${ ISEMPTY(search ?? '') || CONTAINS('撰写周报', search ?? '') }"
+                                    "visible": "${ (ISEMPTY(search ?? '') || CONTAINS('撰写周报', search ?? '') ) && !(doneTasks?.t5) }"
                                   }
                                 ]
                               },
                               "tone": "info",
-                              "count": "${ ((ISEMPTY(search ?? '') || CONTAINS('预约牙医检查', search ?? '')) ? 1 : 0) + ((ISEMPTY(search ?? '') || CONTAINS('撰写周报', search ?? '')) ? 1 : 0) }"
+                              "count": "${ (((ISEMPTY(search ?? '') || CONTAINS('预约牙医检查', search ?? '')) && !(doneTasks?.t4)) ? 1 : 0) + (((ISEMPTY(search ?? '') || CONTAINS('撰写周报', search ?? '')) && !(doneTasks?.t5)) ? 1 : 0) }"
                             }
                           ],
                           "visible": "${activeView === 'all' || activeView === 'scheduled'}"
@@ -1385,7 +1550,40 @@
                                         "name": "t6",
                                         "className": "sd-checkbox",
                                         "testid": "sundial-cb-t6",
-                                        "shape": "circle"
+                                        "shape": "circle",
+                                        "onChange": [
+                                          {
+                                            "action": "ajax",
+                                            "args": {
+                                              "url": "/r/Sundial__updateTodoItem",
+                                              "method": "post",
+                                              "data": {
+                                                "id": 4,
+                                                "done": "${t6}"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "doneTasks.t6",
+                                              "value": "${t6}"
+                                            }
+                                          },
+                                          {
+                                            "action": "showToast",
+                                            "args": {
+                                              "message": "${t6 ? '已完成：读完《设计中的设计》' : '已恢复待办：读完《设计中的设计》'}"
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "sundialTodosRev",
+                                              "value": "${(sundialTodosRev ?? 0) + 1}"
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
                                         "type": "container",
@@ -1410,12 +1608,12 @@
                                         "color": "#db7706"
                                       }
                                     ],
-                                    "visible": "${ ISEMPTY(search ?? '') || CONTAINS('读完《设计中的设计》', search ?? '') }"
+                                    "visible": "${ (ISEMPTY(search ?? '') || CONTAINS('读完《设计中的设计》', search ?? '') ) && !(doneTasks?.t6) }"
                                   }
                                 ]
                               },
                               "tone": "neutral",
-                              "count": "${ (ISEMPTY(search ?? '') || CONTAINS('读完《设计中的设计》', search ?? '')) ? 1 : 0 }"
+                              "count": "${ ((ISEMPTY(search ?? '') || CONTAINS('读完《设计中的设计》', search ?? '')) && !(doneTasks?.t6)) ? 1 : 0 }"
                             }
                           ],
                           "visible": "${activeView === 'all'}"
@@ -1447,7 +1645,29 @@
                                         "name": "t7",
                                         "className": "sd-checkbox",
                                         "testid": "sundial-cb-t7",
-                                        "shape": "circle"
+                                        "shape": "circle",
+                                        "onChange": [
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "doneTasks.t7",
+                                              "value": "${t7}"
+                                            }
+                                          },
+                                          {
+                                            "action": "showToast",
+                                            "args": {
+                                              "message": "${t7 ? '已完成：把会议纪要归档到项目文件夹' : '已恢复待办：把会议纪要归档到项目文件夹'}"
+                                            }
+                                          },
+                                          {
+                                            "action": "setValue",
+                                            "args": {
+                                              "path": "sundialTodosRev",
+                                              "value": "${(sundialTodosRev ?? 0) + 1}"
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
                                         "type": "container",
@@ -1472,12 +1692,12 @@
                                         "color": "#636363"
                                       }
                                     ],
-                                    "visible": "${ ISEMPTY(search ?? '') || CONTAINS('把会议纪要归档到项目文件夹', search ?? '') }"
+                                    "visible": "${ (ISEMPTY(search ?? '') || CONTAINS('把会议纪要归档到项目文件夹', search ?? '') ) && !(doneTasks?.t7) }"
                                   }
                                 ]
                               },
                               "tone": "warning",
-                              "count": "1"
+                              "count": "${ (ISEMPTY(search ?? '') || CONTAINS('把会议纪要归档到项目文件夹', search ?? '')) && !(doneTasks?.t7) ? 1 : 0 }"
                             }
                           ],
                           "visible": "${activeView === 'all'}"
@@ -1550,6 +1770,56 @@
                                       "className": "${$slot.item.dueTone === 'overdue' ? 'sd-badge sd-badge-error' : 'sd-badge sd-badge-brand'}"
                                     }
                                   ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "flex",
+                              "direction": "row",
+                              "gap": 10,
+                              "className": "sd-task-row items-center",
+                              "testid": "sundial-task-completed-t7",
+                              "visible": "${doneTasks?.t7}",
+                              "body": [
+                                {
+                                  "type": "checkbox",
+                                  "name": "t7",
+                                  "shape": "circle",
+                                  "className": "sd-checkbox",
+                                  "testid": "sundial-cb-completed-t7",
+                                  "value": "${doneTasks?.t7 ?? false}",
+                                  "onChange": [
+                                    {
+                                      "action": "setValue",
+                                      "args": {
+                                        "path": "doneTasks.t7",
+                                        "value": "${t7}"
+                                      }
+                                    },
+                                    {
+                                      "action": "showToast",
+                                      "args": {
+                                        "message": "${t7 ? '已完成：把会议纪要归档到项目文件夹' : '已恢复待办：把会议纪要归档到项目文件夹'}"
+                                      }
+                                    },
+                                    {
+                                      "action": "setValue",
+                                      "args": {
+                                        "path": "sundialTodosRev",
+                                        "value": "${(sundialTodosRev ?? 0) + 1}"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "把会议纪要归档到项目文件夹",
+                                  "className": "flex-1 min-w-0 text-sm text-[#636363] line-through truncate"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "整理",
+                                  "className": "sd-badge sd-badge-brand"
                                 }
                               ]
                             },
@@ -1773,15 +2043,35 @@
               "method": "post",
               "includeScope": "*"
             },
-            "messages": { "success": "待办已添加" }
+            "messages": {
+              "success": "待办已添加"
+            }
           },
           "onSubmitSuccess": [
-            { "action": "refreshSource", "targetId": "todosAll" },
-            { "action": "refreshSource", "targetId": "todosToday" },
-            { "action": "refreshSource", "targetId": "todosScheduled" },
-            { "action": "refreshSource", "targetId": "todosDone" },
-            { "action": "refreshSource", "targetId": "todosTrash" },
-            { "action": "refreshSource", "targetId": "pressure" },
+            {
+              "action": "refreshSource",
+              "targetId": "todosAll"
+            },
+            {
+              "action": "refreshSource",
+              "targetId": "todosToday"
+            },
+            {
+              "action": "refreshSource",
+              "targetId": "todosScheduled"
+            },
+            {
+              "action": "refreshSource",
+              "targetId": "todosDone"
+            },
+            {
+              "action": "refreshSource",
+              "targetId": "todosTrash"
+            },
+            {
+              "action": "refreshSource",
+              "targetId": "pressure"
+            },
             {
               "action": "setValue",
               "args": {

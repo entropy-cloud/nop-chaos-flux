@@ -1101,3 +1101,40 @@
 .ln-dialog [data-slot='drawer-header'] button {
   color: var(--ln-text-3);
 }
+
+/* ── arm7 P1-MA3.2a-001 / P1-MA3.2a-005 / P2-MA3.2a-010: 窄视口降级 ──────────
+   800px 档位：固定宽度侧栏（w-60/w-56）+ 属性栏（w-64）合计超出内容列可用宽度，
+   flex 压缩把标题压成单字竖排、tabs 压扁到 42×10。标记类（ln-adaptive-*）由
+   page-schemas/linear-*.json 携带；<900px 视口折叠为纵向堆叠，tabs 允许换行。
+   两段选择器特异性（.ln-root .ln-adaptive-*）稳定压过工具类的单类特异性。 */
+@media (max-width: 899px) {
+  .ln-root .ln-adaptive-main > [data-slot='container-body'],
+  .ln-root .ln-adaptive-columns {
+    flex-direction: column;
+  }
+
+  .ln-root .ln-adaptive-side,
+  .ln-root .ln-adaptive-props {
+    width: 100%;
+    min-width: 0;
+    border-right: 0;
+    border-left: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .ln-root .ln-adaptive-columns {
+    gap: 24px;
+  }
+
+  .ln-root [data-slot='tabs-list'] {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 32px;
+  }
+
+  .ln-root [data-slot='tabs-trigger'] {
+    height: 32px;
+    min-height: 32px;
+  }
+}

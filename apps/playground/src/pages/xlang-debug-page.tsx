@@ -1,4 +1,14 @@
 import { useState } from 'react';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+} from '@nop-chaos/ui';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-react';
 import type { RendererEnv } from '@nop-chaos/flux-core';
@@ -37,19 +47,37 @@ export default function XlangDebugPage() {
 
   if (!connected || !token) {
     return (
-      <div style={{ padding: 24, maxWidth: 480 }}>
-        <h2>XLang 在线调试（演示）</h2>
-        <p>输入平台 access token 并连接 WS 调试网关（/ws/xlang-debugger）。</p>
-        <input
-          type="text"
-          placeholder="access token"
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-          style={{ width: '100%', marginBottom: 8 }}
-        />
-        <button type="button" disabled={!token} onClick={() => setConnected(true)}>
-          连接调试会话
-        </button>
+      <div className="min-h-screen flex items-center justify-center p-6 bg-background text-foreground">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>
+              <h1 className="text-base font-semibold">XLang 在线调试（演示）</h1>
+            </CardTitle>
+            <CardDescription>
+              输入平台 access token 并连接 WS 调试网关（/ws/xlang-debugger）。
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="xlang-debug-token">Access Token</Label>
+              <Input
+                id="xlang-debug-token"
+                type="text"
+                placeholder="access token"
+                aria-label="Access Token"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+              />
+            </div>
+            <Button
+              type="button"
+              disabled={!token.trim()}
+              onClick={() => setConnected(true)}
+            >
+              连接调试会话
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -76,14 +104,22 @@ export default function XlangDebugPage() {
   } as RendererEnv;
 
   return (
-    <div style={{ padding: 24, height: '100%' }}>
-      <SchemaRenderer
-        schemaUrl="playground://pages/xlang-debug"
-        schema={schema}
-        env={env}
-        registry={registry}
-        formulaCompiler={formulaCompiler}
-      />
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <header className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border bg-background shrink-0">
+        <h1 className="text-lg font-semibold">XLang 在线调试（演示）</h1>
+        <Button type="button" variant="outline" size="sm" onClick={() => setConnected(false)}>
+          断开连接
+        </Button>
+      </header>
+      <main className="flex-1 p-6">
+        <SchemaRenderer
+          schemaUrl="playground://pages/xlang-debug"
+          schema={schema}
+          env={env}
+          registry={registry}
+          formulaCompiler={formulaCompiler}
+        />
+      </main>
     </div>
   );
 }

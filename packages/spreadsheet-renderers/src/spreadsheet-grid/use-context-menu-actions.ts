@@ -76,16 +76,31 @@ export function useContextMenuActions(params: UseContextMenuActionsParams): Cont
       });
       return;
     }
-    await bridge.dispatch({ type: 'spreadsheet:beginTransaction', label: 'Delete rows' });
-    for (let i = indexes.length - 1; i >= 0; i--) {
-      await bridge.dispatch({
-        type: 'spreadsheet:deleteRow',
-        sheetId: activeSheetId,
-        row: indexes[i],
-        count: 1,
-      });
+    const beginResult = await bridge.dispatch({
+      type: 'spreadsheet:beginTransaction',
+      label: 'Delete rows',
+    });
+    if (beginResult && beginResult.ok === false) {
+      return;
     }
-    await bridge.dispatch({ type: 'spreadsheet:commitTransaction' });
+    try {
+      for (let i = indexes.length - 1; i >= 0; i--) {
+        const result = await bridge.dispatch({
+          type: 'spreadsheet:deleteRow',
+          sheetId: activeSheetId,
+          row: indexes[i],
+          count: 1,
+        });
+        if (result && result.ok === false) {
+          await bridge.dispatch({ type: 'spreadsheet:rollbackTransaction' }).catch(() => undefined);
+          return;
+        }
+      }
+      await bridge.dispatch({ type: 'spreadsheet:commitTransaction' });
+    } catch (error) {
+      await bridge.dispatch({ type: 'spreadsheet:rollbackTransaction' }).catch(() => undefined);
+      throw error;
+    }
   }, [activeSheetId, bridge, selectedRowIndexes, selectedRowInfo, selectionAnchorCell]);
 
   const deleteSelectedColumns = useCallback(async (): Promise<void> => {
@@ -109,16 +124,31 @@ export function useContextMenuActions(params: UseContextMenuActionsParams): Cont
       });
       return;
     }
-    await bridge.dispatch({ type: 'spreadsheet:beginTransaction', label: 'Delete columns' });
-    for (let i = indexes.length - 1; i >= 0; i--) {
-      await bridge.dispatch({
-        type: 'spreadsheet:deleteColumn',
-        sheetId: activeSheetId,
-        col: indexes[i],
-        count: 1,
-      });
+    const beginResult = await bridge.dispatch({
+      type: 'spreadsheet:beginTransaction',
+      label: 'Delete columns',
+    });
+    if (beginResult && beginResult.ok === false) {
+      return;
     }
-    await bridge.dispatch({ type: 'spreadsheet:commitTransaction' });
+    try {
+      for (let i = indexes.length - 1; i >= 0; i--) {
+        const result = await bridge.dispatch({
+          type: 'spreadsheet:deleteColumn',
+          sheetId: activeSheetId,
+          col: indexes[i],
+          count: 1,
+        });
+        if (result && result.ok === false) {
+          await bridge.dispatch({ type: 'spreadsheet:rollbackTransaction' }).catch(() => undefined);
+          return;
+        }
+      }
+      await bridge.dispatch({ type: 'spreadsheet:commitTransaction' });
+    } catch (error) {
+      await bridge.dispatch({ type: 'spreadsheet:rollbackTransaction' }).catch(() => undefined);
+      throw error;
+    }
   }, [activeSheetId, bridge, selectedColumnIndexes, selectedColumnInfo, selectionAnchorCell]);
 
   const handleContextCopy = useCallback(async () => {

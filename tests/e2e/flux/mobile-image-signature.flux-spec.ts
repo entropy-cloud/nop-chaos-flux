@@ -1,6 +1,16 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
 /**
  * m9 image & signature — verification (mobile-native interaction): smoke render,
  * image-viewer double-tap zoom / swipe-down close, signature stroke bitmap
@@ -95,6 +105,16 @@ async function waitForBitmapLength(
   throw new Error(`m9: bitmap length never satisfied "${description}", last ${last}`);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite: the m9-signature (cid 2) arrival gates
+ * travel the kernel semantic face (`ft.expect.cid(...).visible()` retry —
+ * live probe 2026-11-27, selfCid non-null). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the
+ * m9-phone-frame wrapper and m9-viewer-open button (probe: no data-cid
+ * ancestry), the canvas/pad geometry reads, and the real input stay locator-
+ * or probe-based.
+ */
+
 export default async function mobileImageSignature(ft: FtGlobal): Promise<{ cases: number }> {
   // old test.use viewport 1280x900 + hasTouch
   await ft.setViewportSize(1280, 900);
@@ -103,7 +123,7 @@ export default async function mobileImageSignature(ft: FtGlobal): Promise<{ case
   await openDemoPage(ft);
   await ft.expectWeb(ft.getByTestId('m9-phone-frame')).toBeVisible({ timeoutMs: 10_000 });
   await ft.expectWeb(ft.getByTestId('m9-viewer-open')).toBeVisible();
-  await ft.expectWeb(ft.getByTestId('m9-signature').first()).toBeVisible();
+  await waitSemanticallyVisible(ft, 'm9-signature', 10_000);
   await ft.expectWeb(ft.locator('[data-slot="signature-canvas"]').first()).toBeVisible();
   await ft.expectWeb(ft.locator('[data-slot="signature-undo"]').first()).toBeVisible();
 
@@ -209,7 +229,7 @@ export default async function mobileImageSignature(ft: FtGlobal): Promise<{ case
   await ft.setViewportSize(390, 844);
   await openDemoPage(ft);
   await ft.expectWeb(ft.getByTestId('m9-phone-frame')).toBeVisible({ timeoutMs: 10_000 });
-  await ft.expectWeb(ft.getByTestId('m9-signature').first()).toBeVisible();
+  await waitSemanticallyVisible(ft, 'm9-signature', 10_000);
 
   await expectNoPageErrors(ft, 'm9-image-signature:responsive');
 

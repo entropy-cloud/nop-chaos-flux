@@ -62,6 +62,44 @@ describe('createNopReportPreviewAdapter', () => {
     await adapter.preview({ document: sampleDocument() as never, context: {} as never, signal: controller.signal });
     expect((endpoint.mock.calls[0][0] as { signal?: AbortSignal }).signal).toBe(controller.signal);
   });
+
+  it('propagates resolved result.error with ok:false instead of returning ok:true (arm5 P1-MA1.5-015)', async () => {
+    const validationErr = new Error('template invalid');
+    const adapter = createNopReportPreviewAdapter({
+      previewEndpoint: () => ({ error: validationErr }),
+    });
+    const result = await adapter.preview({
+      document: sampleDocument() as never,
+      mode: 'pdf',
+      context: {} as never,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.mode).toBe('pdf');
+    expect(result.error).toBe(validationErr);
+  });
+
+  it('rethrows AbortError instead of swallowing cancellation (arm5 P1-MA1.5-015)', async () => {
+    const abortErr = new DOMException('Request aborted', 'AbortError');
+    const adapter = createNopReportPreviewAdapter({
+      previewEndpoint: () => Promise.reject(abortErr),
+    });
+    await expect(
+      adapter.preview({ document: sampleDocument() as never, context: {} as never }),
+    ).rejects.toBe(abortErr);
+
+    const adapters = createNopReportAdapters({
+      previewEndpoint: () => Promise.reject(abortErr),
+    });
+    const core = createReportDesignerCore({
+      document: sampleDocument() as never,
+      config: { kind: 'nop-report' },
+      profile: createNopReportProfile() as ReportDesignerProfile,
+      adapters: adapters as never,
+    });
+    const previewRes = await core.dispatch({ type: 'report-designer:preview', mode: 'inline' });
+    expect(previewRes.ok).toBe(false);
+    expect(previewRes.cancelled).toBe(true);
+  });
 });
 
 describe('createNopReportProfile + createNopReportAdapters assembly', () => {

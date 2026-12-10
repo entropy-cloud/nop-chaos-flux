@@ -78,12 +78,12 @@ export function useEditing(
       isFormula
         ? {
             type: 'spreadsheet:setCellFormula',
-            cell: { sheetId, address: addr, row: cell.row, col: cell.col },
+            cell: { sheetId: cell.sheetId, address: addr, row: cell.row, col: cell.col },
             formula: value,
           }
         : {
             type: 'spreadsheet:setCellValue',
-            cell: { sheetId, address: addr, row: cell.row, col: cell.col },
+            cell: { sheetId: cell.sheetId, address: addr, row: cell.row, col: cell.col },
             value,
           },
     );
@@ -104,7 +104,7 @@ export function useEditing(
     if (result.ok) {
       core.clearEditing();
     }
-  }, [bridge, core, sheetId, snapshot]);
+  }, [bridge, core, snapshot]);
 
   const handleEditCancel = useCallback(() => {
     core.clearEditing();

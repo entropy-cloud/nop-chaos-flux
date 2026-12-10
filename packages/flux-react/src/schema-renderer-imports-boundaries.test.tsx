@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from './schema-renderer.js';
 import {
   componentHandleProviderRenderer,
@@ -326,6 +326,179 @@ describe('createSchemaRenderer import scope boundaries', () => {
     expect(fallbackHandleResult).toMatchObject({
       ok: true,
       data: 'outer-handle:ping:after-unmount',
+    });
+  });
+
+  it('releases import-owned ActionScope on unmount without leaking in StrictMode (P1-MA1.1-008)', async () => {
+    const importLoader = {
+      load: vi.fn(async (spec: { from: string; as: string }) => ({
+        createNamespace: () => ({
+          kind: 'import' as const,
+          invoke: async (method: string) => ({ ok: true, data: `${spec.as}:${method}` }),
+        }),
+      })),
+    };
+    let capturedRuntime: any;
+    let releaseSpy: ReturnType<typeof vi.spyOn> | undefined;
+
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, toggleHostRenderer, dispatchProbeRenderer]),
+    );
+
+    const view = render(
+      <React.StrictMode>
+        <SchemaRenderer
+          schemaUrl="test://schema.json"
+          onRuntimeChange={(rt) => {
+            if (rt && !capturedRuntime) {
+              capturedRuntime = rt;
+              releaseSpy = vi.spyOn(rt, 'releaseActionScope');
+            }
+          }}
+          schema={
+            {
+              type: 'page',
+              body: [
+                {
+                  type: 'toggle-host',
+                  body: [
+                    {
+                      type: 'dispatch-probe',
+                      'xui:imports': [{ from: 'demo-lib', as: 'demo' }],
+                      label: 'Run imported',
+                      resultKey: 'imported-res',
+                      runAction: { action: 'demo:ping' },
+                    },
+                  ],
+                },
+              ],
+            } as any
+          }
+          env={{ ...env, importLoader }}
+          formulaCompiler={sharedFormulaCompiler}
+        />
+      </React.StrictMode>,
+    );
+
+    await screen.findByText('Run imported');
+    await act(async () => {
+      for (let i = 0; i < 4; i += 1) {
+        await Promise.resolve();
+      }
+    });
+
+    // StrictMode mount simulation must NOT release the live import-owned scope.
+    const releasedBeforeUnmount = (releaseSpy?.mock.calls ?? []).filter((call: any[]) =>
+      String(call[0]?.id ?? '').includes(':action-scope'),
+    );
+    expect(releasedBeforeUnmount).toHaveLength(0);
+
+    // Unmount the child node with xui:imports via toggle.
+    fireEvent.click(screen.getByText('Hide child boundary'));
+    await waitFor(() => {
+      expect(screen.queryByText('Run imported')).toBeNull();
+    });
+    await act(async () => {
+      for (let i = 0; i < 4; i += 1) {
+        await Promise.resolve();
+      }
+    });
+
+    const releasedAfterUnmount = (releaseSpy?.mock.calls ?? []).filter((call: any[]) =>
+      String(call[0]?.id ?? '').includes(':action-scope'),
+    );
+    expect(releasedAfterUnmount.length).toBeGreaterThanOrEqual(1);
+    view.unmount();
+  });
+
+  it('isolates xui:actions in child ActionScopes so nested/sibling actions never clobber or clear parent actions (P1-MA2.1-020)', async () => {
+    const fetcher = vi.fn(async (req: any) => ({
+      status: 0,
+      data: `fetched:${String(req.url)}`,
+    }));
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, toggleHostRenderer, dispatchProbeRenderer]),
+    );
+
+    render(
+      <SchemaRenderer
+        schemaUrl="test://xui-actions-isolation.json"
+        schema={
+          {
+            type: 'page',
+            'xui:actions': {
+              save: { action: 'ajax', args: { url: '/parent-save' } },
+            },
+            body: [
+              {
+                type: 'dispatch-probe',
+                label: 'Parent Save',
+                resultKey: 'parent-save-result',
+                runAction: { action: 'save' },
+              },
+              {
+                type: 'toggle-host',
+                body: [
+                  {
+                    type: 'page',
+                    'xui:actions': {
+                      reset: { action: 'ajax', args: { url: '/child-reset' } },
+                    },
+                    body: [
+                      {
+                        type: 'dispatch-probe',
+                        label: 'Child Reset',
+                        resultKey: 'child-reset-result',
+                        runAction: { action: 'reset' },
+                      },
+                      {
+                        type: 'dispatch-probe',
+                        label: 'Child Calls Parent Save',
+                        resultKey: 'child-parent-save-result',
+                        runAction: { action: 'save' },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          } as any
+        }
+        env={{ ...env, fetcher: fetcher as unknown as typeof env.fetcher }}
+        formulaCompiler={sharedFormulaCompiler}
+      />,
+    );
+
+    // While child xui:actions is mounted, child's reset works, child falls back to parent's save,
+    // and sibling outside child still invokes parent's save cleanly.
+    fireEvent.click(screen.getByText('Child Reset'));
+    await waitFor(() => {
+      expect(screen.getByTestId('child-reset-result').textContent).toBe('fetched:/child-reset');
+    });
+
+    fireEvent.click(screen.getByText('Child Calls Parent Save'));
+    await waitFor(() => {
+      expect(screen.getByTestId('child-parent-save-result').textContent).toBe(
+        'fetched:/parent-save',
+      );
+    });
+
+    fireEvent.click(screen.getByText('Parent Save'));
+    await waitFor(() => {
+      expect(screen.getByTestId('parent-save-result').textContent).toBe('fetched:/parent-save');
+    });
+
+    // Unmount child xui:actions and verify parent's save is NOT cleared.
+    fireEvent.click(screen.getByText('Hide child boundary'));
+    await waitFor(() => {
+      expect(screen.queryByText('Child Reset')).toBeNull();
+    });
+
+    const callsBefore = fetcher.mock.calls.length;
+    fireEvent.click(screen.getByText('Parent Save'));
+    await waitFor(() => {
+      expect(fetcher.mock.calls.length).toBe(callsBefore + 1);
+      expect(screen.getByTestId('parent-save-result').textContent).toBe('fetched:/parent-save');
     });
   });
 });

@@ -52,6 +52,39 @@ describe('dataRendererDefinitions tree rendering and status', () => {
     });
   });
 
+  it('renders tree collapse handles at the 24px minimum target size (P1-MA3.1b-002)', async () => {
+    const SchemaRenderer = createDataSchemaRenderer();
+    render(
+      <SchemaRenderer
+        schemaUrl="test://data/tree-collapse-target-size"
+        schema={{
+          type: 'page',
+          body: [{ type: 'tree', data: '${nodes}' }],
+        }}
+        data={{
+          nodes: [
+            {
+              id: 'root',
+              label: 'Root',
+              children: [{ id: 'child', label: 'Child', children: [] }],
+            },
+          ],
+        }}
+        env={env}
+        formulaCompiler={formulaCompiler}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByText('Root')).toBeTruthy();
+    });
+    const handle = document.querySelector('[data-slot="tree-node-row"] [aria-label]');
+    expect(handle).toBeTruthy();
+    // WCAG 2.5.8: the expand/collapse handle must keep a ≥24×24 target
+    // (tailwind size-6); the earlier size-5 (20×20) regression is guarded here.
+    expect(String(handle?.className)).toContain('size-6');
+    expect(String(handle?.className)).not.toContain('size-5');
+  });
+
   it('renders tree empty content when data is empty', () => {
     const SchemaRenderer = createDataSchemaRenderer();
     render(

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     asReactNode,
   createNormalizedActionEvent,
@@ -187,8 +187,7 @@ export function DashboardEditorRenderer(props: RendererComponentProps<DashboardE
   // P3.3（plan 554）：family 只读投影（形状 = P3.1 manifest projection）+ statusPath 发布。
   // INV-4：投影只读快照（selection 浅拷贝），域 state 不进 scope 可写面。
   // hooks 须置于 `if (!core)` early return 之前（rules of hooks）；statusPath 未声明不发布。
-  const dashboardScopeData = useMemo(
-    () => ({
+  const dashboardScopeData = ({
       layout: session.working,
       selection: [...session.selection],
       mode: session.mode,
@@ -197,9 +196,7 @@ export function DashboardEditorRenderer(props: RendererComponentProps<DashboardE
         canRedo: session.canRedo,
         dirty: session.dirty,
       },
-    }),
-    [session],
-  );
+    });
   useHostScope(dashboardScopeData, props.path, 'dashboard-editor');
   const statusPath =
     typeof schemaProps.statusPath === 'string' ? schemaProps.statusPath : undefined;
@@ -215,10 +212,7 @@ export function DashboardEditorRenderer(props: RendererComponentProps<DashboardE
 
   // P4.1（plan 555）：palette 生效目录——声明常量 × registry 在场过滤（共享契约）。
   // 线程化传入全部 4 消费站点（palette/inspector/addPanel 尺寸/显示名），防覆盖目录漂移。
-  const effectivePalette = useMemo(
-    () => buildDesignerPaletteCatalog(DEFAULT_DASHBOARD_PALETTE_CATALOG, runtime.registry),
-    [runtime.registry],
-  );
+  const effectivePalette = buildDesignerPaletteCatalog(DEFAULT_DASHBOARD_PALETTE_CATALOG, runtime.registry);
 
   // P3.2（plan 553）：sessionChange/modeChange 推送事件（裁决③最小事件集对齐）。
   // effect 内 core 守卫（core 建立后的首次快照派发一次初始 sessionChange——挂载时派发为裁定行为）；

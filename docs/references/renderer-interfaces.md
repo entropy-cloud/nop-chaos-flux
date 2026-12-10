@@ -865,6 +865,17 @@ Key contracts:
 - Zero-regression: without a `columnAggregate` declaration the header renders
   byte-identical to pre-enhancement behavior.
 
+## Calendar Drop Commit Contract
+
+Status: landed (2026-12-05; owner plan
+`docs/plans/2026-12-05-2019-calendar-dnd-drop/plan.md`; regressions in
+`packages/flux-renderers-scheduling/src/calendar/calendar-drop-commit.test.tsx`).
+
+- `CalendarSchema.confirmOnDrop?: boolean` (default `false`) is a renderer prop registered in the calendar definition (`scheduling-renderer-definitions-aux.ts`, `unknownPropPolicy: 'closed'`).
+- Pointer drop semantics: `false` → commit immediately via `onEventChange`; `true` → confirm dialog, then commit. Keyboard drag always dispatches per keypress (no dialog).
+- Dropping on the source cell is a no-op (no dispatch, no dialog). A drop the grid marked `data-drop-valid="false"` does not dispatch.
+- Events are controlled: the host must apply `onEventChange` and write back `events`. With no handler, nothing moves and a one-time dev warning is emitted.
+
 ## Table Group And Aggregate Contract
 
 Status: landed (live-verified 2026-08-31; owner plan

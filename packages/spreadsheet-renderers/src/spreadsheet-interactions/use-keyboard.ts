@@ -29,6 +29,7 @@ export function useKeyboard(
   setShowCommentInput: React.Dispatch<React.SetStateAction<boolean>>,
   rootRef: React.RefObject<HTMLElement | null>,
   readOnly?: boolean,
+  onSelectAll?: () => void,
 ) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -104,6 +105,9 @@ export function useKeyboard(
         }
         e.preventDefault();
         void handleStyleTool('underline').catch(onCommandError);
+      } else if (ctrl && e.key === 'a') {
+        e.preventDefault();
+        onSelectAll?.();
       } else if (ctrl && e.key === 'f') {
         e.preventDefault();
         setShowFindReplace((prev) => !prev);
@@ -134,5 +138,6 @@ export function useKeyboard(
     setShowCommentInput,
     rootRef,
     readOnly,
+    onSelectAll,
   ]);
 }

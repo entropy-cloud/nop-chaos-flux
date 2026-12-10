@@ -38,7 +38,21 @@ export function selectSingleNode(
   state: DesignerSelectionState,
   nodeId: string | null,
 ): DesignerSelectionState {
-  if (state.selectedNodeIds.length === 1 && state.selectedNodeIds[0] === nodeId) {
+  if (
+    nodeId === null &&
+    state.selectedNodeIds.length === 0 &&
+    state.selectedEdgeIds.length === 0 &&
+    state.activeBranchId === null
+  ) {
+    return state;
+  }
+  if (
+    nodeId !== null &&
+    state.selectedNodeIds.length === 1 &&
+    state.selectedNodeIds[0] === nodeId &&
+    state.selectedEdgeIds.length === 0 &&
+    state.activeBranchId === null
+  ) {
     return state;
   }
 
@@ -53,7 +67,21 @@ export function selectSingleEdge(
   state: DesignerSelectionState,
   edgeId: string | null,
 ): DesignerSelectionState {
-  if (state.selectedEdgeIds.length === 1 && state.selectedEdgeIds[0] === edgeId) {
+  if (
+    edgeId === null &&
+    state.selectedNodeIds.length === 0 &&
+    state.selectedEdgeIds.length === 0 &&
+    state.activeBranchId === null
+  ) {
+    return state;
+  }
+  if (
+    edgeId !== null &&
+    state.selectedEdgeIds.length === 1 &&
+    state.selectedEdgeIds[0] === edgeId &&
+    state.selectedNodeIds.length === 0 &&
+    state.activeBranchId === null
+  ) {
     return state;
   }
 
@@ -65,7 +93,11 @@ export function selectSingleEdge(
 }
 
 export function clearSelectionState(state: DesignerSelectionState): DesignerSelectionState {
-  if (state.selectedNodeIds.length === 0 && state.selectedEdgeIds.length === 0) {
+  if (
+    state.selectedNodeIds.length === 0 &&
+    state.selectedEdgeIds.length === 0 &&
+    state.activeBranchId === null
+  ) {
     return state;
   }
   return createSelectionState();
@@ -113,7 +145,11 @@ export function selectAllNodeIds(
   state: DesignerSelectionState,
   nodeIds: string[],
 ): DesignerSelectionState {
-  if (sameIds(state.selectedNodeIds, nodeIds) && state.selectedEdgeIds.length === 0) {
+  if (
+    sameIds(state.selectedNodeIds, nodeIds) &&
+    state.selectedEdgeIds.length === 0 &&
+    state.activeBranchId === null
+  ) {
     return state;
   }
 
@@ -129,7 +165,11 @@ export function setSelectionState(
   nodeIds: string[],
   edgeIds: string[],
 ): DesignerSelectionState {
-  if (sameIds(state.selectedNodeIds, nodeIds) && sameIds(state.selectedEdgeIds, edgeIds)) {
+  if (
+    sameIds(state.selectedNodeIds, nodeIds) &&
+    sameIds(state.selectedEdgeIds, edgeIds) &&
+    state.activeBranchId === null
+  ) {
     return state;
   }
 
@@ -137,21 +177,6 @@ export function setSelectionState(
     selectedNodeIds: nodeIds,
     selectedEdgeIds: edgeIds,
     activeBranchId: null,
-  };
-}
-
-export function removeNodeFromSelection(
-  state: DesignerSelectionState,
-  nodeId: string,
-): DesignerSelectionState {
-  if (!state.selectedNodeIds.includes(nodeId)) {
-    return state;
-  }
-
-  return {
-    selectedNodeIds: state.selectedNodeIds.filter((id) => id !== nodeId),
-    selectedEdgeIds: state.selectedEdgeIds,
-    activeBranchId: state.selectedNodeIds[0] === nodeId ? null : state.activeBranchId,
   };
 }
 
@@ -178,6 +203,7 @@ export function selectActiveBranch(
   if (
     state.selectedNodeIds.length === 1 &&
     state.selectedNodeIds[0] === ownerNodeId &&
+    state.selectedEdgeIds.length === 0 &&
     state.activeBranchId === branchId
   ) {
     return state;
@@ -187,5 +213,32 @@ export function selectActiveBranch(
     selectedNodeIds: [ownerNodeId],
     selectedEdgeIds: [],
     activeBranchId: branchId,
+  };
+}
+
+export function pruneSelectionForDocument(
+  state: DesignerSelectionState,
+  doc: { nodes: readonly { id: string }[]; edges: readonly { id: string }[] },
+): DesignerSelectionState {
+  const nodeIds = new Set(doc.nodes.map((node) => node.id));
+  const edgeIds = new Set(doc.edges.map((edge) => edge.id));
+  const nextNodeIds = state.selectedNodeIds.filter((id) => nodeIds.has(id));
+  const nextEdgeIds = state.selectedEdgeIds.filter((id) => edgeIds.has(id));
+  const activeNodeSurvived =
+    nextNodeIds.length > 0 && nextNodeIds[0] === state.selectedNodeIds[0];
+  const nextActiveBranchId = activeNodeSurvived ? state.activeBranchId : null;
+
+  if (
+    nextNodeIds.length === state.selectedNodeIds.length &&
+    nextEdgeIds.length === state.selectedEdgeIds.length &&
+    nextActiveBranchId === state.activeBranchId
+  ) {
+    return state;
+  }
+
+  return {
+    selectedNodeIds: nextNodeIds,
+    selectedEdgeIds: nextEdgeIds,
+    activeBranchId: nextActiveBranchId,
   };
 }

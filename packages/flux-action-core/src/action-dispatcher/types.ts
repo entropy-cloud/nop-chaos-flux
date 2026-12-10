@@ -33,6 +33,9 @@ export interface PendingDebounceEntry {
   timer: ReturnType<typeof setTimeout>;
   resolve: (result: ActionResult) => void;
   reject: (error: unknown) => void;
+  // P1-MA2.1-003: detaches the debounce window's abort listener when the entry
+  // is settled by any path other than the abort itself (supersede/dispose).
+  cleanup?: () => void;
 }
 
 export interface PendingDebounceMeta {

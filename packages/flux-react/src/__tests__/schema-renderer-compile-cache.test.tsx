@@ -62,4 +62,55 @@ describe('compile cache runtime-identity contract (FM-2 plan 643 P1-1)', () => {
     // rendered "A:shared" too.
     expect(marks[1]!.textContent).toContain('B:');
   });
+
+  it('initializes recreated PageRuntime with latest props.data after data updated (P1-MA1.1-009)', () => {
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, markerRenderer('V')]),
+    );
+    const schema = {
+      type: 'page',
+      body: [{ type: 'text', text: '${title}' }],
+    };
+    const compiler = createFormulaCompiler();
+    const dataV1 = { title: 'v1' };
+    const dataV2 = { title: 'v2' };
+
+    const view = render(
+      <SchemaRenderer
+        schemaUrl="test://p1-ma1.1-009.json"
+        schema={schema}
+        data={dataV1}
+        env={env}
+        formulaCompiler={compiler}
+        strictValidation={false}
+      />,
+    );
+    expect(screen.getByTestId('registry-mark').textContent).toBe('V:v1');
+
+    // Update props.data to v2.
+    view.rerender(
+      <SchemaRenderer
+        schemaUrl="test://p1-ma1.1-009.json"
+        schema={schema}
+        data={dataV2}
+        env={env}
+        formulaCompiler={compiler}
+        strictValidation={false}
+      />,
+    );
+    expect(screen.getByTestId('registry-mark').textContent).toBe('V:v2');
+
+    // Trigger runtime/page recreation (strictValidation toggles) while props.data stays dataV2.
+    view.rerender(
+      <SchemaRenderer
+        schemaUrl="test://p1-ma1.1-009.json"
+        schema={schema}
+        data={dataV2}
+        env={env}
+        formulaCompiler={compiler}
+        strictValidation={true}
+      />,
+    );
+    expect(screen.getByTestId('registry-mark').textContent).toBe('V:v2');
+  });
 });

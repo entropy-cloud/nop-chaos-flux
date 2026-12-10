@@ -186,9 +186,8 @@ describe('input-signature renderer (missing-components L2.3, plan 507)', () => {
     // (the one mount-time sizing redraw happened before the stroke started).
     expect(context.clearRect).toHaveBeenCalledTimes(clearRectAfterMountAndDown);
 
-    // Full redraw stays reserved for undo/clear. The undo click must wait out
-    // the post-stroke stray-click swallow window (finishStroke, 400ms).
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    // Full redraw stays reserved for undo/clear. The undo click works
+    // immediately after the stroke (P1-MA2.2-012 removed the swallow window).
     context.clearRect.mockClear();
     fireEvent.click(document.querySelector('[data-slot="signature-undo"]') as HTMLElement);
     expect(context.clearRect).toHaveBeenCalled();
@@ -244,9 +243,8 @@ describe('input-signature M9b enhancements (plan 667 Phase 2)', () => {
       { x: 30, y: 30 },
     ]);
 
-    // Full redraw stays reserved for undo/clear; the undo click must wait out
-    // the post-stroke stray-click swallow window (finishStroke, 400ms).
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    // Full redraw stays reserved for undo/clear; the undo click works
+    // immediately after the stroke (P1-MA2.2-012 removed the swallow window).
     fireEvent.click(document.querySelector('[data-slot="signature-undo"]') as HTMLElement);
 
     expect(ctx.quadraticCurveTo).toHaveBeenCalled();
@@ -274,10 +272,8 @@ describe('input-signature M9b enhancements (plan 667 Phase 2)', () => {
     await waitFor(() => expect(probeText('sig')).toContain('data:image/png'));
 
     // undo pops one stroke per click; the handle 'undo' method dispatches the
-    // same internal path as the toolbar button. Wait out the 400ms stray-click
-    // swallow window before the first undo. Four strokes ⇒ four undos ⇒ zero
-    // strokes ⇒ value undefined (plan 507 zero-stroke invariant).
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    // same internal path as the toolbar button. Four strokes ⇒ four undos ⇒
+    // zero strokes ⇒ value undefined (plan 507 zero-stroke invariant).
     const undoButton = document.querySelector('[data-slot="signature-undo"]') as HTMLElement;
     for (let i = 0; i < 4; i += 1) {
       fireEvent.click(undoButton);
@@ -285,5 +281,61 @@ describe('input-signature M9b enhancements (plan 667 Phase 2)', () => {
     }
     await waitFor(() => expect(['undefined', 'null', ''].map((v) => probeText('sig') === v).some(Boolean)).toBe(true));
   });
-
 });
+
+describe('input-signature post-stroke click behavior (P1-MA2.2-012)', () => {
+  function pointerDrag(canvas: HTMLCanvasElement, points: Array<{ x: number; y: number }>) {
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: points[0].x, clientY: points[0].y });
+    for (const point of points.slice(1)) {
+      fireEvent.pointerMove(canvas, { pointerId: 1, clientX: point.x, clientY: point.y });
+    }
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: points[points.length - 1].x, clientY: points[points.length - 1].y });
+  }
+
+  it('does not swallow a click on the undo button immediately after a stroke ends', () => {
+    const ctx = fake2d();
+    stubCanvas(ctx);
+    renderSignatureForm([{ type: 'input-signature', name: 'sig', label: 'Signature' }]);
+    const canvas = document.querySelector('[data-slot="signature-canvas"]') as HTMLCanvasElement;
+    pointerDrag(canvas, [
+      { x: 10, y: 10 },
+      { x: 30, y: 30 },
+      { x: 50, y: 10 },
+      { x: 70, y: 30 },
+    ]);
+    pointerDrag(canvas, [
+      { x: 10, y: 10 },
+      { x: 30, y: 30 },
+    ]);
+    // No 400ms wait: the legacy global capture-phase click swallower used to
+    // silently drop this first post-stroke click on Save/Submit/Clear/Undo.
+    // One undo pops the 2-point stroke; the full redraw re-renders the
+    // surviving 4-point stroke through the quadratic midpoint chain.
+    fireEvent.click(document.querySelector('[data-slot="signature-undo"]') as HTMLElement);
+    expect(ctx.quadraticCurveTo).toHaveBeenCalled();
+  });
+
+  it('unmounting after a stroke leaves no capture-phase click listener on document', () => {
+    const ctx = fake2d();
+    stubCanvas(ctx);
+    const { unmount } = renderSignatureForm([{ type: 'input-signature', name: 'sig', label: 'Signature' }]);
+    const canvas = document.querySelector('[data-slot="signature-canvas"]') as HTMLCanvasElement;
+    pointerDrag(canvas, [{ x: 10, y: 10 }]);
+    const before = getCaptureClickListenerCount();
+    unmount();
+    expect(getCaptureClickListenerCount()).toBeLessThanOrEqual(before);
+  });
+});
+
+function getCaptureClickListenerCount(): number {
+  // jsdom does not expose listener lists; instead prove behaviorally that a
+  // capture-phase click still reaches a fresh listener (not stopped).
+  let reached = 0;
+  const probe = () => {
+    reached += 1;
+  };
+  document.addEventListener('click', probe, { capture: true, once: true });
+  document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  document.removeEventListener('click', probe, { capture: true });
+  return reached;
+}

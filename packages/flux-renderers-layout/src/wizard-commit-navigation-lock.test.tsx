@@ -280,6 +280,102 @@ describe('WizardRenderer — commit navigation lock / key-match / stepError (P1-
     expect(wizardRoot().getAttribute('data-current-step-index')).toBe('1');
   });
 
+  it('same-frame double click on Next commits exactly once (P1-MA2.2-014)', async () => {
+    const { fetcher, urls, resolveCommit } = deferredFetcher();
+    const SchemaRenderer = createLayoutSchemaRenderer();
+    render(
+      <SchemaRenderer
+        schemaUrl="test://layout/wizard-double-click-commit"
+        schema={{
+          type: 'page',
+          body: [
+            {
+              type: 'wizard',
+              allowStepJump: true,
+              steps: [
+                { key: 'a', title: 'A', body: [{ type: 'text', text: 'A' }] },
+                { key: 'b', title: 'B', body: [{ type: 'text', text: 'B' }] },
+                { key: 'c', title: 'C', body: [{ type: 'text', text: 'C' }] },
+              ],
+              onChange: { action: 'ajax', args: { url: '/change-${currentStepKey}' } },
+              onStepCommit: { action: 'ajax', args: { url: '/commit-${currentStepKey}' } },
+            },
+          ],
+        }}
+        data={{}}
+        env={{ ...env, fetcher }}
+        formulaCompiler={formulaCompiler}
+      />,
+    );
+
+    // Two clicks inside the same frame — the React state guard
+    // (`lifecycle.committing`) is still false for both invocations.
+    fireEvent.click(screen.getByTestId('wizard-next'));
+    fireEvent.click(screen.getByTestId('wizard-next'));
+    await act(async () => { resolveCommit({ status: 0, data: null }); });
+    await waitFor(() => expect(wizardRoot().getAttribute('data-current-step-index')).toBe('1'));
+
+    expect(urls.filter((u) => u.startsWith('/commit-'))).toHaveLength(1);
+    expect(urls.filter((u) => u.startsWith('/change-'))).toHaveLength(1);
+  });
+
+  it('out-of-order step jumps cannot clobber the latest navigation target (P1-MA2.2-014)', async () => {
+    let resolveEnter1!: (value: { status: number; data: null }) => void;
+    const enter1Gate = new Promise<{ status: number; data: null }>((res) => {
+      resolveEnter1 = res;
+    });
+    const fetcher = vi.fn(async (api: { url?: string }) => {
+      if (api?.url === '/enter-1') {
+        return await enter1Gate;
+      }
+      return { status: 0, data: null as never };
+    }) as unknown as RendererEnv['fetcher'];
+    const SchemaRenderer = createLayoutSchemaRenderer();
+    render(
+      <SchemaRenderer
+        schemaUrl="test://layout/wizard-out-of-order-jump"
+        schema={{
+          type: 'page',
+          body: [
+            {
+              type: 'wizard',
+              allowStepJump: true,
+              steps: [
+                { key: 'a', title: 'A', body: [{ type: 'text', text: 'A' }] },
+                { key: 'b', title: 'B', body: [{ type: 'text', text: 'B' }], beforeEnter: { action: 'ajax', args: { url: '/enter-1' } } },
+                { key: 'c', title: 'C', body: [{ type: 'text', text: 'C' }], beforeEnter: { action: 'ajax', args: { url: '/enter-2' } } },
+              ],
+              onChange: { action: 'ajax', args: { url: '/change-${currentStepKey}' } },
+            },
+          ],
+        }}
+        data={{}}
+        env={{ ...env, fetcher }}
+        formulaCompiler={formulaCompiler}
+      />,
+    );
+
+    // Jump to 1 (its beforeEnter guard hangs), then jump to 2 in the same
+    // frame (its guard resolves immediately). The stale continuation for
+    // target 1 must NOT land after target 2's.
+    fireEvent.click(stepNavButton(1));
+    fireEvent.click(stepNavButton(2));
+    await act(async () => { await Promise.resolve(); });
+    expect(wizardRoot().getAttribute('data-current-step-index')).toBe('2');
+
+    // Now the stale guard for target 1 resolves — the wizard must stay on 2.
+    await act(async () => { resolveEnter1({ status: 0, data: null }); });
+    await act(async () => { await Promise.resolve(); });
+    expect(wizardRoot().getAttribute('data-current-step-index')).toBe('2');
+    expect(urlsChangeCount()).toBe(1);
+
+    function urlsChangeCount(): number {
+      return (fetcher as unknown as { mock: { calls: Array<[{ url?: string }]> } }).mock.calls.filter(
+        (call) => call[0]?.url?.startsWith('/change-'),
+      ).length;
+    }
+  });
+
   it('error box renders the real stepError message; generic i18n only as fallback (P2-10)', async () => {
     // Direct-render path: a REJECTING onStepCommit drives the catch branch
     // where stepError carries the real error.message (the schema-compiler ajax

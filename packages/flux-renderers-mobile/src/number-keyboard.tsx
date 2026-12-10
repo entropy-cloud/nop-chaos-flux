@@ -5,6 +5,7 @@ import { cn } from '@nop-chaos/ui';
 import { useGlobalZIndex } from '@nop-chaos/ui';
 import type { NumberKeyboardSchema } from './schemas.js';
 import { useLockScroll } from './hooks/use-lock-scroll.js';
+import { useOverlaySemantics } from './hooks/use-overlay-semantics.js';
 
 /**
  * Virtual number keyboard (plan 669 Phase 1, M11a): controlled bottom-sheet
@@ -87,6 +88,8 @@ export function NumberKeyboardRenderer(props: RendererComponentProps<NumberKeybo
     setOpen(false);
   }
 
+  const { overlayProps } = useOverlaySemantics({ open, onClose: cancel });
+
   if (!open) {
     return null;
   }
@@ -111,21 +114,17 @@ export function NumberKeyboardRenderer(props: RendererComponentProps<NumberKeybo
   return (
     <div
       data-slot="number-keyboard"
+      {...overlayProps}
       data-testid={props.meta.testid || undefined}
       data-cid={props.meta.cid || undefined}
       data-disabled={disabled || undefined}
       className={cn('nop-number-keyboard', props.meta.className)}
       style={{ position: 'fixed', inset: 0, zIndex, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}
     >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer-only dismiss surface (P1-MA2.2-001): keyboard users close via the window-level Esc listener + focus trap from useOverlaySemantics on the dialog root */}
       <div
         data-slot="number-keyboard-mask"
-        role="button"
-        aria-label={t('flux.mobile.numberKeyboard.cancel', { defaultValue: '取消' })}
-        tabIndex={-1}
         onClick={cancel}
-        onKeyDown={(event: React.KeyboardEvent) => {
-          if (event.key === 'Escape' || event.key === 'Enter') cancel();
-        }}
         style={{ position: 'absolute', inset: 0 }}
       />
       <div

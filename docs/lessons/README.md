@@ -123,3 +123,13 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [23 React Compiler 缓存使"mock 链单测绿 + 浏览器红"成为默认分裂](23-react-compiler-cache-renders-mock-chain-tests-blind-to-live-reactivity.md)——订阅值不流入缓存表达式依赖面时渲染体不重执行（'use no memo' + ledger 登记）；响应式回归测试最低标准 = 真实 SchemaRenderer + StrictMode + 先红后绿变异验证（2026-12-01）
 
 - [24 flux-test 批量 runner 无过程可观测面——"卡死"判定必须先有 tab 轨迹证据](24-flux-test-batch-runner-has-no-mid-run-progress-face-diagnose-via-cdp-tab-poll.md)——`ps pcpu` 是生命周期均值、批量 run dir 整批共享、stdout 全缓冲三重盲区；kill 前必须有 Chrome DevTools `/json` tab URL 连续采样证据，单点静止读数不构成终止依据（2026-12-02）
+
+- [25 结构抽取/重构批次必须在收口前重跑按文件归属与导出面判定的静态门禁](25-extraction-batches-must-rerun-file-attribution-and-export-surface-gates.md)——抽取会让 knip 死导出 / ui-consistency 豁免归属静默回红；「我抽了个组件到新文件」⇒ 立即跑 knip + ui-consistency + duplicates，豁免迁移同步改登记条目并声明「实例迁移总量不变」（2026-12-03）
+
+- [26 裸 CDP 坐标点击驱动必须在取框前 scrollIntoView 并做命中校验](26-raw-cdp-coordinate-drivers-must-scroll-into-view-and-verify-hit-target.md)——headless 默认 800×600 下布局增高类 CSS 把低处控件推出视口，坐标点击/键入静默落空；诊断三元组探针 = activeElement + input.value + elementFromPoint(中心)，`hitTag: null` 即视口外（2026-12-03）
+
+- [27 模板 slot 内 setValue 写页面级 scope 结构性不同源——选择/计数类状态必须单 owner](27-template-slot-setvalue-page-scope-divergence.md)——setValue 写 item 子 scope own store 无向上写；一致态集合/计数只允许一个 owner 写入口（component:\* 语义目标或 selectionStatePath），strict 误报修编译通道不退回 setValue（2026-12-07）
+
+- [28 清单/锚点类静态门禁双漂移：grep 命中≠指令本体、路径+regex 锚随拆分批量过期](28-static-gate-list-and-anchor-drift.md)——存在性清单以指令本体为准逐条回读；静态门禁优先锚稳定符号，声明表/组件拆分 plan 必须列路径锚门禁为受影响面并随波次重锚（2026-12-07）
+- [29 字段渲染器的 schema className 落在控件元素本体](29-schema-classname-lands-on-the-control-element-not-a-wrapper.md)——复刻页 CSS 后代选择器对裸 input/textarea 从未命中（light 下碰巧没坏=暗雷）；钉渲染器控件视觉前先 getComputedStyle 探针确认 class 落点与 computed 值，双主题 computed 断言随交付（2026-12-09）
+- [30 共享取证环境下 P1 级 UI/UX 发现必须独占环境复现 ≥2 次](30-shared-env-p1-findings-need-isolated-repro.md)——HMR 重载/transition-colors 滞留帧/gateway 远程驱动三类噪声伪造崩坏读数；对比度结论需静置+回读+双源一致；验证命令失败先做并发伪红归因（2026-12-09）

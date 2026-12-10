@@ -1,7 +1,7 @@
 {
   "_header": {
     "description": "Registered no-circular signatures (plan 767 Phase 2, MA8.3-002). check:deps-baseline fails on any signature not in this list. Shrink-only ratchet: re-register downward when cycles are fixed.",
-    "lastUpdated": "2026-11-30",
+    "lastUpdated": "2026-12-05",
     "source": "npx depcruise --config .dependency-cruiser.mjs --output-type json apps packages scripts",
     "notes": [
       "2026-10-30 plan 807 (K2 entry 使 model 达 501 触发 oversized warn，按拆分纪律抽 complex-pages-entries.ts；type-only 单向类型引用 conscious re-register)",
@@ -9,7 +9,8 @@
       "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan）：value-shape.ts 形状语言独立自 manifest.ts（ValueShape 系列），其 type-only 引用 types/schema.ts → renderer-definition-types.ts 产生 0 条类型级循环签名，conscious re-register（无运行时反向边，单向类型引用，同 plan 807 K2 先例）。58 -> 58。",
       "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan）：value-shape.ts 形状语言独立自 manifest.ts（ValueShape 系列），type-only 引用 types/schema.ts → renderer-definition-types.ts 产生 6 条类型级循环签名，conscious re-register（无运行时反向边，单向类型引用，同 plan 807 K2 先例）。58 -> 64。",
       "2026-11-23 mmr M1a 收口验证轮（plan 2026-11-22-mmr-m1a-metamodel-core-plan）: +2 type-only 环登记——constants→schema（BUILT_IN_ACTION_DEFINITIONS 的 fieldRules 类型引用，M1a 前该引用位于已登记的长环中，value-shape 独立后环形态变化拆出）；schema→value-shape（Slot.shape ↔ SchemaDefinitionShape.fieldRules 互指，import type 纯类型边，运行时擦除无值环）。62→64；同步下向清除 4 条 manifest→schema 旧环签名（ValueShape 抽出 manifest.ts 后环形态移至 value-shape 边，M1a 收口验证轮复核）；66-4=62 收敛。",
-      "2026-11-30 mmr 协调会话（M5 收口轮共享门禁清障，WT 会话 committed 代码 2ac4fc28b 族）：+1 登记 flux-test-server runner.ts → spec-window.ts——spec-window.ts 对 runner.ts 为 import type { SpecResult, TestRecord } 纯类型反向边（运行时无值环，同 plan 807 K2 / M1a type-only 先例）；WT 测试后端工作流后续切片可经共享 types 模块下向清除。62→63。"
+      "2026-11-30 mmr 协调会话（M5 收口轮共享门禁清障，WT 会话 committed 代码 2ac4fc28b 族）：+1 登记 flux-test-server runner.ts → spec-window.ts——spec-window.ts 对 runner.ts 为 import type { SpecResult, TestRecord } 纯类型反向边（运行时无值环，同 plan 807 K2 / M1a type-only 先例）；WT 测试后端工作流后续切片可经共享 types 模块下向清除。62→63。",
+      "2026-12-05 post-mmr-governance-cleanup (plan docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md Phase 3): shrink-only re-registration 63 -> 53. Removed 10 stale signatures verified absent from a fresh live depcruise run (same command as _header.source): 9 flux-core schema-diagnostics/value-shape/renderer-definition-types type-only rings (M1a-era registrations whose ring shapes dissolved in later evolution — value-shape-runtime.ts and schema-validation-types.ts edges no longer form these cycles) + 1 flux-test-server runner.ts -> spec-window.ts (type-only edge removed by later runner/spec-window refactor). All 10 confirmed not in live set; no new signatures introduced by this edit. Live recount 53 = registered 53."
     ]
   },
   "signatures": [
@@ -26,16 +27,7 @@
     "packages/flow-designer-core/src/designer-core-types.ts -> packages/flow-designer-core/src/types.ts",
     "packages/flux-code-editor/src/shared/editor-compartments.ts -> packages/flux-code-editor/src/use-code-mirror.ts",
     "packages/flux-core/src/constants.ts -> packages/flux-core/src/types/schema.ts",
-    "packages/flux-core/src/schema-diagnostics/index.ts -> packages/flux-core/src/schema-diagnostics/manifest.ts -> packages/flux-core/src/value-shape.ts -> packages/flux-core/src/types/schema.ts -> packages/flux-core/src/types/renderer-definition-types.ts",
-    "packages/flux-core/src/schema-diagnostics/index.ts -> packages/flux-core/src/schema-diagnostics/value-shape-runtime.ts -> packages/flux-core/src/schema-diagnostics/manifest.ts -> packages/flux-core/src/value-shape.ts -> packages/flux-core/src/types/schema.ts -> packages/flux-core/src/types/renderer-definition-types.ts",
-    "packages/flux-core/src/schema-diagnostics/index.ts -> packages/flux-core/src/schema-diagnostics/value-shape-runtime.ts -> packages/flux-core/src/types/schema.ts -> packages/flux-core/src/types/renderer-definition-types.ts",
-    "packages/flux-core/src/schema-diagnostics/index.ts -> packages/flux-core/src/schema-diagnostics/value-shape-runtime.ts -> packages/flux-core/src/value-shape.ts -> packages/flux-core/src/types/schema.ts -> packages/flux-core/src/types/renderer-definition-types.ts",
-    "packages/flux-core/src/schema-diagnostics/index.ts -> packages/flux-core/src/types/schema-validation-types.ts -> packages/flux-core/src/schema-diagnostics/manifest.ts -> packages/flux-core/src/value-shape.ts -> packages/flux-core/src/types/schema.ts -> packages/flux-core/src/types/renderer-definition-types.ts",
-    "packages/flux-core/src/schema-diagnostics/index.ts -> packages/flux-core/src/types/schema.ts -> packages/flux-core/src/types/renderer-definition-types.ts",
     "packages/flux-core/src/schema-diagnostics/manifest.ts -> packages/flux-core/src/value-shape.ts -> packages/flux-core/src/types/schema.ts -> packages/flux-core/src/types/schema-validation-types.ts",
-    "packages/flux-core/src/types/renderer-definition-types.ts -> packages/flux-core/src/types/schema.ts",
-    "packages/flux-core/src/types/renderer-definition-types.ts -> packages/flux-core/src/types/validation.ts -> packages/flux-core/src/types/schema.ts",
-    "packages/flux-core/src/types/renderer-definition-types.ts -> packages/flux-core/src/value-shape.ts -> packages/flux-core/src/types/schema.ts",
     "packages/flux-core/src/types/schema.ts -> packages/flux-core/src/value-shape.ts",
     "packages/flux-print-renderers/src/index.ts -> packages/flux-print-renderers/src/print-designer-canvas.tsx",
     "packages/flux-print-renderers/src/index.ts -> packages/flux-print-renderers/src/print-designer.tsx -> packages/flux-print-renderers/src/print-designer-canvas.tsx",
@@ -74,7 +66,6 @@
     "packages/flux-renderers-scheduling/src/gantt/gantt-store.ts -> packages/flux-renderers-scheduling/src/gantt/utils/scale.ts -> packages/flux-renderers-scheduling/src/gantt/gantt.types.ts",
     "packages/flux-renderers-scheduling/src/kanban/kanban-aggregate.ts -> packages/flux-renderers-scheduling/src/kanban/kanban.types.ts",
     "packages/flux-xlang-debug/src/assembly/renderer.ts -> packages/flux-xlang-debug/src/assembly/xlang-debug-editor.tsx",
-    "packages/page-designer-core/src/round-trip.ts -> packages/page-designer-core/src/types.ts",
-    "packages/flux-test-server/src/runner.ts -> packages/flux-test-server/src/spec-window.ts"
+    "packages/page-designer-core/src/round-trip.ts -> packages/page-designer-core/src/types.ts"
   ]
 }

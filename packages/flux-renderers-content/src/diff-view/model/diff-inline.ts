@@ -30,10 +30,12 @@ export function computeInlineTokensForLine(
   const otherText = lineType === 'add' ? oldLine : newLine;
   const tokens = computeInlineDiff(otherText, lineType === 'add' ? newLine : oldLine);
   if (lineType === 'delete') {
-    return tokens.map((t) => ({
-      ...t,
-      type: t.type === 'insert' ? 'delete' as InlineTokenType : t.type,
-    }));
+    return tokens
+      .filter((t) => t.type !== 'delete')
+      .map((t) => ({
+        ...t,
+        type: t.type === 'insert' ? ('delete' as InlineTokenType) : t.type,
+      }));
   }
   return tokens.filter((t) => t.type !== 'delete').map((t) => ({
     ...t,

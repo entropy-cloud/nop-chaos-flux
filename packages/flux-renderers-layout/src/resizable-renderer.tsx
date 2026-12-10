@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
 import { getIn, toRecord } from '@nop-chaos/flux-core';
 import type {
@@ -19,9 +19,27 @@ import type { ResizablePanelSchema, ResizableSchema } from './schemas.js';
 
 export interface ResizableRendererProps extends RendererComponentProps<ResizableSchema> {}
 
-function clampPercent(value: unknown): string | undefined {
-  const n = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(n) && n > 0 && n < 100 ? `${n}%` : undefined;
+function parsePercentNumber(value: unknown): number | undefined {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    const raw = trimmed.endsWith('%') ? trimmed.slice(0, -1).trim() : trimmed;
+    if (!raw) return undefined;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  return undefined;
+}
+
+export function clampPercent(value: unknown, options?: { allowZero?: boolean; allowHundred?: boolean }): string | undefined {
+  const n = parsePercentNumber(value);
+  if (n === undefined) return undefined;
+  const minOk = options?.allowZero ? n >= 0 : n > 0;
+  const maxOk = options?.allowHundred ? n <= 100 : n < 100;
+  return minOk && maxOk ? `${n}%` : undefined;
 }
 
 /**
@@ -31,7 +49,7 @@ function clampPercent(value: unknown): string | undefined {
  */
 export function normalizePersistedSizes(stored: unknown, panelCount: number): (string | undefined)[] | null {
   if (!Array.isArray(stored) || stored.length !== panelCount) return null;
-  const normalized = stored.map((value) => clampPercent(value));
+  const normalized = stored.map((value) => clampPercent(value, { allowZero: true, allowHundred: true }));
   return normalized.every((value) => value === undefined) ? null : normalized;
 }
 
@@ -107,7 +125,9 @@ function ResizablePanelEntry(props: ResizablePanelEntryProps) {
   const collapsible = unwrapBooleanLiteral(entry.collapsible);
   const collapsedSizeRaw = unwrapPreservedLiteral(entry.collapsedSize);
   const defaultCollapsed = unwrapBooleanLiteral(entry.defaultCollapsed);
-  const defaultSize = clampPercent(seededSize) ?? clampPercent(defaultSizeRaw);
+  const defaultSize =
+    seededSize ??
+    clampPercent(defaultSizeRaw, { allowZero: true, allowHundred: true });
 
   // Expose the collapsible panel's imperative API to the root handle.
   useEffect(() => {
@@ -146,10 +166,10 @@ function ResizablePanelEntry(props: ResizablePanelEntryProps) {
         data-panel-key={panelKey}
         panelRef={panelRef}
         defaultSize={defaultSize}
-        minSize={clampPercent(minRaw)}
-        maxSize={clampPercent(maxRaw)}
+        minSize={clampPercent(minRaw, { allowZero: true, allowHundred: true })}
+        maxSize={clampPercent(maxRaw, { allowZero: true, allowHundred: true })}
         collapsible={collapsible}
-        collapsedSize={clampPercent(collapsedSizeRaw)}
+        collapsedSize={clampPercent(collapsedSizeRaw, { allowZero: true, allowHundred: true })}
       >
         {bodyContent}
       </ResizablePanel>
@@ -184,8 +204,7 @@ export function ResizableRenderer(props: ResizableRendererProps) {
   const collapsibleRefs = useRef<Record<number, React.RefObject<PanelImperativeHandle | null>>>({});
   const collapsiblePanelRef = useRef<PanelImperativeHandle | null>(null);
 
-  const registerCollapsibleRef = useCallback(
-    (index: number, ref: React.RefObject<PanelImperativeHandle | null> | null) => {
+  const registerCollapsibleRef = (index: number, ref: React.RefObject<PanelImperativeHandle | null> | null) => {
       if (ref) {
         collapsibleRefs.current[index] = ref;
       } else {
@@ -194,9 +213,7 @@ export function ResizableRenderer(props: ResizableRendererProps) {
       // The root handle drives the last-registered collapsible panel.
       const entries = Object.values(collapsibleRefs.current);
       collapsiblePanelRef.current = entries[entries.length - 1]?.current ?? null;
-    },
-    [],
-  );
+    };
 
   // Root component handle: component:collapse/expand/toggle on the resizable
   // node `id` drives the collapsible panel's imperative API. Built inside the
@@ -243,11 +260,20 @@ export function ResizableRenderer(props: ResizableRendererProps) {
       onLayoutChanged={(layout: Record<string, number>) => {
         if (persistStatePath && scope) {
           const total = Object.values(layout).reduce((sum, grow) => sum + grow, 0);
-          scope.merge({
-            [persistStatePath]: Object.values(layout).map((grow) =>
-              total > 0 ? Math.round((grow / total) * 1000) / 10 : grow,
-            ),
+          const orderedSizes = panels.map((entry, index) => {
+            const panelKey = String(unwrapPreservedLiteral(entry.key) ?? entry.key ?? `panel-${index}`);
+            const grow = layout[panelKey];
+            if (typeof grow !== 'number' || !Number.isFinite(grow)) {
+              return undefined;
+            }
+            return total > 0 ? Math.round((grow / total) * 1000) / 10 : grow;
           });
+          const nextSizes = orderedSizes.every((size) => typeof size === 'number')
+            ? orderedSizes
+            : Object.values(layout).map((grow) =>
+                total > 0 ? Math.round((grow / total) * 1000) / 10 : grow,
+              );
+          scope.update(persistStatePath, nextSizes);
         }
       }}
     >

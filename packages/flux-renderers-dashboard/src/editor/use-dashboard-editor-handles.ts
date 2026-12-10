@@ -6,7 +6,7 @@ import { useEditorComponentHandles } from '@nop-chaos/flux-react';
 import type { EditorCore } from '@nop-chaos/editor-core';
 import type { DashboardDocument } from './dashboard-domain-adapter.js';
 
-const EDITOR_HANDLE_METHODS = ['save', 'undo', 'redo', 'getLayout'] as const;
+const EDITOR_HANDLE_METHODS = ['save', 'undo', 'redo', 'getLayout', 'setMode'] as const;
 
 export interface UseDashboardEditorHandlesArgs {
   componentRegistry: ComponentHandleRegistry | undefined;
@@ -36,7 +36,7 @@ export function useDashboardEditorHandles(args: UseDashboardEditorHandlesArgs): 
     cid: args.cid,
     componentType: 'dashboard-editor',
     methods: EDITOR_HANDLE_METHODS,
-    invoke: (method) => {
+    invoke: (method, payload) => {
       const current = latest.current.core;
       if (!current) return { ok: false, error: new Error('not-mounted') };
       switch (method) {
@@ -56,6 +56,20 @@ export function useDashboardEditorHandles(args: UseDashboardEditorHandlesArgs): 
         }
         case 'getLayout': {
           return { ok: true, data: current.getState().working.panels };
+        }
+        case 'setMode': {
+          // arm9 R1 (P1-MA9.2-001 sibling sweep): the definition declared
+          // `setMode` but the handle never implemented it — component:setMode
+          // was rejected as an unknown method while authoring advertised it.
+          const mode = (payload as { mode?: unknown } | undefined)?.mode;
+          if (mode !== 'edit' && mode !== 'preview') {
+            return {
+              ok: false,
+              error: new Error('component:setMode requires { mode: "edit" | "preview" }'),
+            };
+          }
+          current.setMode(mode);
+          return { ok: true };
         }
         default:
           return { ok: false, error: new Error(`unknown method "${method}"`) };

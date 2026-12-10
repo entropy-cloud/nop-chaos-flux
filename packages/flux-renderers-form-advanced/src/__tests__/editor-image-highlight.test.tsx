@@ -92,8 +92,12 @@ describe('plan 480 Phase 3 — isSafeImageUrl guard (red-first)', () => {
   it('rejects script-capable and non-image data URIs (case-insensitive)', () => {
     expect(isSafeImageUrl('javascript:alert(1)')).toBe(false);
     expect(isSafeImageUrl('JaVaScRiPt:alert(1)')).toBe(false);
+    expect(isSafeImageUrl('java\tscript:alert(1)')).toBe(false);
+    expect(isSafeImageUrl('\x01javascript:alert(1)')).toBe(false);
     expect(isSafeImageUrl('vbscript:msgbox(1)')).toBe(false);
     expect(isSafeImageUrl('data:text/html,<script>x</script>')).toBe(false);
+    expect(isSafeImageUrl('da\tta:text/html,<script>x</script>')).toBe(false);
+    expect(isSafeImageUrl('da\tta:image/png;base64,AAAA')).toBe(false);
     expect(isSafeImageUrl('file:///etc/passwd')).toBe(false);
     expect(isSafeImageUrl('')).toBe(false);
     expect(isSafeImageUrl('   ')).toBe(false);

@@ -423,4 +423,55 @@ describe('DashboardRenderer runtime canvas width measurement (A1)', () => {
     rectSpy.mockRestore();
     vi.unstubAllGlobals();
   });
+
+  it('attaches ResizeObserver when canvas mounts after an initial empty state (P1-MA1.2-012)', () => {
+    MeasuredResizeObserver.instances = [];
+    vi.stubGlobal('ResizeObserver', MeasuredResizeObserver);
+    const SchemaRenderer = createDashboardSchemaRenderer();
+    const { rerender } = render(
+      <SchemaRenderer
+        schemaUrl="test://dashboard/runtime-empty-to-loaded"
+        schema={{
+          type: 'page',
+          body: [{ type: 'dashboard', panels: '${panels}' }],
+        }}
+        data={{ panels: [] }}
+        env={env}
+        formulaCompiler={formulaCompiler}
+      />,
+    );
+    expect(document.querySelector('[data-slot="dashboard-canvas"]')).toBeNull();
+    expect(MeasuredResizeObserver.instances).toHaveLength(0);
+
+    rerender(
+      <SchemaRenderer
+        schemaUrl="test://dashboard/runtime-empty-to-loaded"
+        schema={{
+          type: 'page',
+          body: [{ type: 'dashboard', panels: '${panels}' }],
+        }}
+        data={{
+          panels: [
+            { id: 'p1', type: 'panel-content', x: 0, y: 0, w: 6, h: 2 },
+            { id: 'p2', type: 'panel-content', x: 6, y: 0, w: 6, h: 2 },
+          ],
+        }}
+        env={env}
+        formulaCompiler={formulaCompiler}
+      />,
+    );
+
+    const canvas = document.querySelector('[data-slot="dashboard-canvas"]') as HTMLElement;
+    expect(canvas).toBeTruthy();
+    expect(lastObserver().observed).toContain(canvas);
+
+    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({ width: 800 } as DOMRect);
+    act(() => lastObserver().trigger());
+
+    const panels = document.querySelectorAll('[data-slot="dashboard-panel"]');
+    // cols=12, gap=8, canvasWidth=800 -> cellWidth = (800 - 11*8)/12 = 59.333... -> w6 = 6*59.333 + 5*8 = 396px
+    expect((panels[0] as HTMLElement).style.width).toBe('396px');
+    expect((panels[1] as HTMLElement).style.left).toBe('404px');
+    vi.unstubAllGlobals();
+  });
 });

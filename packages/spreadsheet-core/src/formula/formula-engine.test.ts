@@ -94,6 +94,42 @@ describe('evaluateFormulaBody - 单元格引用与函数', () => {
     expect(evaluateFormulaBody('SUM(B1:B2)', numericText)).toBe(15);
     expect(evaluateFormulaBody('AVERAGE(B1:B2)', numericText)).toBe(7.5);
   });
+
+  it('AVERAGE/MIN/MAX skip empty cells instead of coercing them to 0 (arm5 P1-MA1.5-011)', () => {
+    const sparse = makeCtx({ A1: 10, A3: 20 });
+    expect(evaluateFormulaBody('AVERAGE(A1:A3)', sparse)).toBe(15);
+    expect(evaluateFormulaBody('MIN(A1:A3)', sparse)).toBe(10);
+    expect(evaluateFormulaBody('MAX(A1:A3)', sparse)).toBe(20);
+    expect(evaluateFormulaBody('SUM(A1:A3)', sparse)).toBe(30);
+
+    const negatives = makeCtx({ A1: -10, A3: -20 });
+    expect(evaluateFormulaBody('MAX(A1:A3)', negatives)).toBe(-10);
+    expect(evaluateFormulaBody('MIN(A1:A3)', negatives)).toBe(-20);
+    expect(evaluateFormulaBody('AVERAGE(A1:A3)', negatives)).toBe(-15);
+
+    const withZero = makeCtx({ A1: 0, A3: 10 });
+    expect(evaluateFormulaBody('AVERAGE(A1:A3)', withZero)).toBe(5);
+    expect(evaluateFormulaBody('MIN(A1:A3)', withZero)).toBe(0);
+
+    const emptyRange = makeCtx({});
+    expect(evaluateFormulaBody('AVERAGE(A1:A3)', emptyRange)).toBe('#DIV/0!');
+    expect(evaluateFormulaBody('MIN(A1:A3)', emptyRange)).toBe(0);
+    expect(evaluateFormulaBody('MAX(A1:A3)', emptyRange)).toBe(0);
+  });
+
+  it('bounds oversized ranges with #REF! to prevent DoS (arm5 P1-MA1.5-011)', () => {
+    let rangeCalls = 0;
+    const ctx = {
+      resolveCell: () => null,
+      resolveRange: () => {
+        rangeCalls += 1;
+        return [];
+      },
+    };
+    expect(evaluateFormulaBody('SUM(A1:ZZ99999)', ctx)).toBe('#REF!');
+    expect(evaluateFormulaBody('AVERAGE(A1:Z1000000)', ctx)).toBe('#REF!');
+    expect(rangeCalls).toBe(0);
+  });
 });
 
 describe('evaluateFormulaBody - 错误值（ux-r4 Failure Paths）', () => {

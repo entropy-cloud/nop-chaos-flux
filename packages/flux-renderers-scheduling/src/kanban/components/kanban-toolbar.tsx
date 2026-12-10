@@ -48,7 +48,7 @@ export function KanbanToolbar({
           data-slot="kanban-search-clear"
           aria-label={t('scheduling.kanban.clearFilter')}
           onClick={clearSearch}
-          className="text-muted-foreground hover:text-foreground p-0 h-auto"
+          className="text-muted-foreground hover:text-foreground h-6 w-6 p-0 shrink-0"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </Button>

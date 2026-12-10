@@ -2,6 +2,7 @@ import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux
 import {
   createSnapshotId,
   recordSnapshotRegistry,
+  releaseSnapshotsOfOwner,
   releaseSnapshotRegistry,
   shouldFailOnSchemaDiagnostics,
 } from '@nop-chaos/flux-core';
@@ -28,7 +29,10 @@ import {
 } from './schema-compiler/shape-validation.js';
 import { enrichTemplateNodeIds } from './schema-compiler/target-enrichment.js';
 import { createSchemaCompilerDiagnosticsContext } from './schema-compiler/diagnostics.js';
-import { createDefaultValidationTraversalState } from './schema-compiler/shape-validation-traversal.js';
+import {
+  collectComponentTargets,
+  createDefaultValidationTraversalState,
+} from './schema-compiler/shape-validation-traversal.js';
 import { createFormulaAwareCompileSymbolTable } from './compile-symbol-table.js';
 import { createCompileSingleNode } from './schema-compiler/node-compiler.js';
 import { createValidateSchemaInput } from './schema-compiler/validation-compiler.js';
@@ -99,6 +103,13 @@ export function createSchemaCompiler(input: {
       plugins: input.plugins,
     });
 
+    // Component-target contracts: an explicit `options.componentTargets` (a
+    // derived sub-compile re-declaring its owner's contracts, e.g. the crud
+    // carrier) wins; otherwise collect from this compile's full tree. Nested
+    // depth>0 calls inherit the root map through their node options.
+    const componentTargets =
+      options.componentTargets ?? collectComponentTargets(canonicalPrepared, input.registry);
+
     // Only analyze at the root level (depth === 0) to preserve componentTargets
     // across the full tree. Child region compilations skip analyzeSchemaInput
     // since the root pass already validated all descendants.
@@ -107,6 +118,7 @@ export function createSchemaCompiler(input: {
         diagnostics,
         canonicalPrepared,
         input.registry,
+        componentTargets,
       );
       traversalState.symbolTable = symbolTable;
       analyzeSchemaInput(
@@ -160,6 +172,7 @@ export function createSchemaCompiler(input: {
               namedActionOrigins: options.namedActionOrigins,
               symbolTable,
               preparedImports: options.preparedImports,
+              componentTargets,
               renderer: wrappedRenderer,
             },
             diagnostics,
@@ -206,6 +219,7 @@ export function createSchemaCompiler(input: {
           namedActionOrigins: options.namedActionOrigins,
           symbolTable,
           preparedImports: options.preparedImports,
+          componentTargets,
           renderer: wrappedRenderer,
         },
         diagnostics,
@@ -226,6 +240,13 @@ export function createSchemaCompiler(input: {
     compileSchemaToTemplateNodes,
   );
 
+  // arm4 R1 (P1-MA2.1-001): per-compiler-owner token for the snapshot-index
+  // reverse index. Registry identity is NOT a safe group key (the default
+  // createSchemaRenderer pattern shares one registry across runtime
+  // recreations), so releaseSnapshots() must reclaim exactly this compiler's
+  // ids.
+  const snapshotOwnerToken = {};
+
   async function prepareSchemaInput(schema: SchemaInput, options: CompileSchemaOptions = {}) {
     return prepareSchemaImports(schema, options);
   }
@@ -242,7 +263,7 @@ export function createSchemaCompiler(input: {
       // natural snapshot boundary. The producing registry is recorded so the
       // render layer resolves components snapshot-scoped (fail-fast on miss).
       const snapshotId = createSnapshotId();
-      recordSnapshotRegistry(snapshotId, input.registry);
+      recordSnapshotRegistry(snapshotId, input.registry, snapshotOwnerToken);
       let node: TemplateNode | TemplateNode[];
       try {
         node = compileSchemaToTemplateNodes(schema, { ...options, snapshotId });
@@ -321,6 +342,9 @@ export function createSchemaCompiler(input: {
     },
     validate(schema, options) {
       return validateSchemaInput(schema, options ?? {});
+    },
+    releaseSnapshots() {
+      releaseSnapshotsOfOwner(snapshotOwnerToken);
     },
   };
 }

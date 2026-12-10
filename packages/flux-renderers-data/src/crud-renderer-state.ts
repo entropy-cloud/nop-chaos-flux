@@ -404,6 +404,7 @@ export function useCrudHandle(
   handleLoadMore: () => Promise<unknown> | void,
   querySubmit?: (payload?: { values?: Record<string, unknown> }) => Promise<void>,
   queryReset?: () => void,
+  setSelection?: (keys: unknown[]) => void,
 ) {
   const componentRegistry = useCurrentComponentRegistry();
   const cid = props.meta.cid;
@@ -416,9 +417,9 @@ export function useCrudHandle(
   // toggles and query churn no longer tear down/re-register all six handle
   // indexes per state change (plan 2026-09-29-4 R2-P15). Re-registration is
   // keyed on identity + method-set presence only.
-  const latestRef = useRef({ selectedRowKeys, clearSelection, handleRefresh, toggleSelection, handleLoadMore, querySubmit, queryReset });
+  const latestRef = useRef({ selectedRowKeys, clearSelection, handleRefresh, toggleSelection, handleLoadMore, querySubmit, queryReset, setSelection });
   useEffect(() => {
-    latestRef.current = { selectedRowKeys, clearSelection, handleRefresh, toggleSelection, handleLoadMore, querySubmit, queryReset };
+    latestRef.current = { selectedRowKeys, clearSelection, handleRefresh, toggleSelection, handleLoadMore, querySubmit, queryReset, setSelection };
   });
 
   const hasQuerySubmit = querySubmit != null;
@@ -430,6 +431,7 @@ export function useCrudHandle(
     }
 
     const methods = ['refresh', 'getSelection', 'clearSelection', 'toggleSelection', 'loadMore'];
+    if (latestRef.current.setSelection) methods.push('setSelection');
     if (latestRef.current.querySubmit) methods.push('querySubmit');
     if (latestRef.current.queryReset) methods.push('queryReset');
 
@@ -457,6 +459,26 @@ export function useCrudHandle(
               case 'clearSelection':
                 latest.clearSelection();
                 return { ok: true };
+              case 'setSelection':
+                if (latest.setSelection) {
+                  // Permissive payload face (matches the table setSelection
+                  // contract kind:unknown): accept a bare array, the
+                  // {selectedRowKeys} envelope, or a preserve-literal wrapper.
+                  const raw = payload as
+                    | { selectedRowKeys?: unknown[]; value?: unknown }
+                    | unknown[]
+                    | undefined;
+                  const keys = Array.isArray(raw)
+                    ? raw
+                    : Array.isArray((raw as { selectedRowKeys?: unknown[] })?.selectedRowKeys)
+                      ? (raw as { selectedRowKeys: unknown[] }).selectedRowKeys
+                      : Array.isArray((raw as { value?: unknown[] })?.value)
+                        ? (raw as { value: unknown[] }).value
+                        : [];
+                  latest.setSelection(keys);
+                  return { ok: true };
+                }
+                return { ok: false, error: new Error('setSelection not available') };
               case 'toggleSelection':
                 latest.toggleSelection((payload as { key?: unknown } | undefined)?.key);
                 return { ok: true };

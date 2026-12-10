@@ -507,3 +507,96 @@ describe('onUndefinedVariable callback', () => {
     expect(onUndefinedVariable).not.toHaveBeenCalled();
   });
 });
+
+describe('evaluator security & callable invocation parity (P1-MA2.1-004 / P1-MA2.1-005)', () => {
+  it('passes eager argument values to object methods and shadowed lambda params named after lazy builtins', () => {
+    const registry = createFormulaRegistry();
+    createFormulaCompiler(registry);
+    const snapshot = registry.getSnapshot();
+
+    const receivedMemberArgs: unknown[] = [];
+    const receivedShadowArgs: unknown[] = [];
+    const ctx = createContext({
+      api: {
+        IF(...args: unknown[]) {
+          receivedMemberArgs.push(...args);
+          return args;
+        },
+      },
+      customIf(...args: unknown[]) {
+        receivedShadowArgs.push(...args);
+        return args;
+      },
+    });
+
+    expect(
+      evaluateAst(parseFormula('api.IF(1 + 1, 2 + 2)'), {
+        env,
+        context: ctx,
+        registry: snapshot,
+      }),
+    ).toEqual([2, 4]);
+    expect(receivedMemberArgs).toEqual([2, 4]);
+
+    expect(
+      evaluateAst(parseFormula('((IF) => IF(3 + 1, 4 + 1))(customIf)'), {
+        env,
+        context: ctx,
+        registry: snapshot,
+      }),
+    ).toEqual([4, 5]);
+    expect(receivedShadowArgs).toEqual([4, 5]);
+
+    // Unshadowed builtin IF must remain lazy (dead branch never throws).
+    expect(
+      evaluateAst(parseFormula('IF(true, 10, missingObj.prop)'), {
+        env,
+        context: ctx,
+        registry: snapshot,
+      }),
+    ).toBe(10);
+  });
+
+  it('uses null-prototype lambda frames and registry snapshots so __proto__/constructor never leak Object.prototype', () => {
+    const registry = createFormulaRegistry();
+    createFormulaCompiler(registry);
+    const snapshot = registry.getSnapshot();
+
+    expect(Object.getPrototypeOf(snapshot.functions)).toBeNull();
+    expect(Object.getPrototypeOf(snapshot.functionMeta)).toBeNull();
+    expect(Object.getPrototypeOf(snapshot.namespaces)).toBeNull();
+
+    expect(
+      evaluateAst(parseFormula('((a, __proto__) => __proto__)(1, 42)'), {
+        env,
+        context: createContext({}),
+        registry: snapshot,
+      }),
+    ).toBe(42);
+
+    expect(
+      evaluateAst(parseFormula('((__proto__) => __proto__)(99)'), {
+        env,
+        context: createContext({}),
+        registry: snapshot,
+      }),
+    ).toBe(99);
+
+    // Unbound AST identifiers for prototype properties must not resolve via registry prototype chain.
+    const emptyNullContext = createContext(Object.create(null));
+    expect(
+      evaluateAst(parseFormula('constructor'), {
+        env,
+        context: emptyNullContext,
+        registry: snapshot,
+      }),
+    ).toBeUndefined();
+    expect(
+      evaluateAst(parseFormula('__proto__'), {
+        env,
+        context: emptyNullContext,
+        registry: snapshot,
+      }),
+    ).toBeUndefined();
+  });
+});

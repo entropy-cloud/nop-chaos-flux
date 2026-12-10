@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, afterEach } from 'vitest';
+import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
 import { cancelPendingDebounce, scheduleDebounce } from './debounce.js';
 
 describe('scheduleDebounce', () => {
@@ -130,5 +130,101 @@ describe('cancelPendingDebounce', () => {
 
     await promise;
     expect(resolveSpy).toHaveBeenCalledWith('kept');
+  });
+});
+
+// P1-MA2.1-003: debounce windows must observe abort signals — an aborted
+// interaction must never run its debounced factory, and the abort listener
+// must not leak past the end of the debounce window.
+describe('scheduleDebounce abort signal', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('rejects immediately without scheduling when signal is already aborted', async () => {
+    const pending = new Map();
+    const controller = new AbortController();
+    controller.abort();
+    let factoryCalled = false;
+
+    const promise = scheduleDebounce(pending, 'a', 100, () => {
+      factoryCalled = true;
+      return 1;
+    }, controller.signal);
+
+    await expect(promise).rejects.toMatchObject({ name: 'AbortError' });
+    expect(pending.has('a')).toBe(false);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(factoryCalled).toBe(false);
+  });
+
+  it('cancels the timer and rejects when aborted mid-window', async () => {
+    const pending = new Map();
+    const controller = new AbortController();
+    let factoryCalled = false;
+
+    const promise = scheduleDebounce(pending, 'a', 100, () => {
+      factoryCalled = true;
+      return 1;
+    }, controller.signal);
+
+    expect(pending.has('a')).toBe(true);
+    controller.abort();
+
+    await expect(promise).rejects.toMatchObject({ name: 'AbortError' });
+    expect(pending.has('a')).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(200);
+    expect(factoryCalled).toBe(false);
+  });
+
+  it('detaches the abort listener when the timer fires normally', async () => {
+    const pending = new Map();
+    const controller = new AbortController();
+
+    const promise = scheduleDebounce(pending, 'a', 50, () => 'done', controller.signal);
+    await vi.advanceTimersByTimeAsync(50);
+    await expect(promise).resolves.toBe('done');
+
+    // The abort listener must be gone: firing the signal afterwards must not
+    // reject the already-settled promise or resurrect the map entry.
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(50);
+    await expect(promise).resolves.toBe('done');
+    expect(pending.has('a')).toBe(false);
+  });
+
+  it('detaches the abort listener when superseded by cancelPendingDebounce', async () => {
+    const pending = new Map();
+    const controller = new AbortController();
+
+    const promise = scheduleDebounce(pending, 'a', 100, () => 'original', controller.signal);
+    cancelPendingDebounce(pending, 'a', 'replaced');
+    await expect(promise).resolves.toBe('replaced');
+
+    // Aborting after cancellation must not reject the resolved promise again.
+    controller.abort();
+    await expect(promise).resolves.toBe('replaced');
+    expect(pending.has('a')).toBe(false);
+  });
+
+  it('does not cancel a sibling entry when the signal is pre-aborted', async () => {
+    const pending = new Map();
+    const controller = new AbortController();
+
+    const sibling = scheduleDebounce(pending, 'a', 100, () => 'sibling');
+    controller.abort();
+
+    await expect(
+      scheduleDebounce(pending, 'a', 100, () => 'never', controller.signal),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(pending.has('a')).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(100);
+    await expect(sibling).resolves.toBe('sibling');
   });
 });

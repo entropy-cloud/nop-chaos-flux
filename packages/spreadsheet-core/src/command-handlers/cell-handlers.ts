@@ -168,7 +168,12 @@ const handleFillRight: CommandHandler<FillRightCommand> = (store, command) => {
 
 const handleFillSeries: CommandHandler<FillSeriesCommand> = (store, command) => {
   const state = store.getState();
-  const nextDoc = applyFillSeries(state.document, command.range, command.direction);
+  const nextDoc = applyFillSeries(
+    state.document,
+    command.range,
+    command.direction,
+    command.sourceRange,
+  );
   store.setState(applySimpleDocumentMutation(store.getState(), nextDoc));
   return { ok: true, changed: true };
 };

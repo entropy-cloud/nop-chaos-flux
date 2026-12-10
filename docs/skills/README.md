@@ -150,7 +150,7 @@ flux-core → flux-formula → flux-compiler → flux-action-core → flux-runti
    - 检测：React Strict Mode 下观察 `useEffect` cleanup + re-run 时序，检查异步回调中是否有 stale closure
    - 防护：`useEffect` 中使用 ref 或 cleanup flag 防止 cleanup 后的回调修改状态
 
-2. **'use no memo' 文件误改** —— `node-renderer-resolved.tsx`、`render-nodes.tsx`、`dynamic-renderer.tsx` 使用 `'use no memo'` 声明，React Compiler 不得重写其 memo 化
+2. **'use no memo' 文件误改** —— 携带 `'use no memo'` 声明（pragma 指令本体，非注释提及）的文件（live 实测 4 处，2026-12-07 R4 校准；`node-renderer-resolved.tsx` 已无 pragma）：`packages/flow-designer-renderers/src/designer-toolbar.tsx`、`packages/flux-react/src/render-nodes.tsx`（`:346` 函数级）、`packages/flux-renderers-basic/src/dynamic-renderer.tsx`、`packages/flux-renderers-data/src/table-renderer/use-table-row-scope-cache.ts` —— React Compiler 不得重写其 memo 化。注意：`packages/flux-react/vitest.config.ts` 的 selector fork transform 名单镜像该 pragma 集，增删 pragma 时需同步；`ai-bubble/renderers/markdown.tsx` 与 `performance-table-page.test.tsx` 仅有注释提及（明示不携带 pragma），勿计入清单
    - 检测：grep 检查 `'use no memo'` 文件是否被 React Compiler 自动重写
    - 防护：修改这些文件时显式验证 `'use no memo'` 声明未被移除；PR review 中重点检查
 

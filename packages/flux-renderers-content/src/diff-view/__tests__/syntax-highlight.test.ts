@@ -38,4 +38,25 @@ describe('diff-view syntax highlighting (WA-content-007)', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('not registered'));
     warn.mockRestore();
   });
+
+  it('preserves arbitrarily nested HAST tokens (TS params/types, template subst, XML attrs) without dropping text (arm5 P0-MA3.3-002 / P1-MA1.4-001)', () => {
+    const stripTags = (s: string) =>
+      s
+        .replace(/<[^>]+>/g, '')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, '&');
+
+    const cases: Array<[string, string]> = [
+      ['export function getDisplayName(user: User): string {', 'typescript'],
+      ['function foo(x: number) { return `hi ${x}`; }', 'typescript'],
+      ['<div class="a" data-id="1">hello</div>', 'xml'],
+    ];
+    for (const [code, lang] of cases) {
+      const html = highlight(code, lang);
+      expect(stripTags(html)).toBe(code);
+    }
+  });
 });

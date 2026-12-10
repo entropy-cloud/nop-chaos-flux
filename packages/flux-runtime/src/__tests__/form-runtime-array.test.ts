@@ -512,3 +512,86 @@ describe('executeArrayMutation', () => {
     ]);
   });
 });
+
+describe('remapValidationRunState two-phase rebuild (P1-MA2.1-022)', () => {
+  function makeRunState(overrides: Partial<FormRuntimeValidationRunState> = {}) {
+    return {
+      validationRuns: new Map<string, number>(),
+      pendingValidationDebounces: new Map<string, PendingValidationDebounce>(),
+      ...overrides,
+    } as FormRuntimeValidationRunState;
+  }
+
+  it('preserves every entry through a chained prepend transform (i => i + 1)', () => {
+    const state = makeRunState({
+      validationRuns: new Map<string, number>([
+        ['items.0.name', 10],
+        ['items.1.name', 20],
+        ['items.2.name', 30],
+      ]),
+    });
+
+    remapValidationRunState(state, 'items', (i) => i + 1, vi.fn());
+
+    expect(Array.from(state.validationRuns.entries())).toEqual([
+      ['items.1.name', 10],
+      ['items.2.name', 20],
+      ['items.3.name', 30],
+    ]);
+  });
+
+  it('preserves both entries through a swap transform (0 <-> 1)', () => {
+    const state = makeRunState({
+      validationRuns: new Map<string, number>([
+        ['items.0.name', 10],
+        ['items.1.name', 20],
+      ]),
+    });
+
+    const swapped = (i: number) => (i === 0 ? 1 : i === 1 ? 0 : undefined);
+    remapValidationRunState(state, 'items', swapped, vi.fn());
+
+    expect(state.validationRuns.get('items.0.name')).toBe(20);
+    expect(state.validationRuns.get('items.1.name')).toBe(10);
+  });
+
+  it('preserves pending debounces and abort controllers through prepend, aborting dropped entries', () => {
+    const timer0 = { timer: 1, resolve: vi.fn(), reject: vi.fn() } as unknown as PendingValidationDebounce;
+    const timer1 = { timer: 2, resolve: vi.fn(), reject: vi.fn() } as unknown as PendingValidationDebounce;
+    const controller0 = new AbortController();
+    const controller1 = new AbortController();
+    const cancelValidationDebounce = vi.fn();
+
+    const state = makeRunState({
+      validationRuns: new Map<string, number>(),
+      pendingValidationDebounces: new Map<string, PendingValidationDebounce>([
+        ['items.0.name', timer0],
+        ['items.1.name', timer1],
+      ]),
+      validationAbortControllers: new Map<string, AbortController>([
+        ['items.0.name', controller0],
+        ['items.1.name', controller1],
+      ]),
+    });
+
+    remapValidationRunState(state, 'items', (i) => i + 1, cancelValidationDebounce);
+
+    expect(state.pendingValidationDebounces.get('items.1.name')).toBe(timer0);
+    expect(state.pendingValidationDebounces.get('items.2.name')).toBe(timer1);
+    expect(state.pendingValidationDebounces.has('items.0.name')).toBe(false);
+
+    expect(state.validationAbortControllers?.get('items.1.name')).toBe(controller0);
+    expect(state.validationAbortControllers?.get('items.2.name')).toBe(controller1);
+    expect(controller0.signal.aborted).toBe(false);
+    expect(controller1.signal.aborted).toBe(false);
+
+    // Dropping entry 0 aborts its controller and cancels its debounce.
+    remapValidationRunState(state, 'items', () => undefined, cancelValidationDebounce);
+    expect(controller0.signal.aborted).toBe(true);
+    expect(controller1.signal.aborted).toBe(true);
+    expect(cancelValidationDebounce).toHaveBeenCalledWith('items.1.name');
+    expect(cancelValidationDebounce).toHaveBeenCalledWith('items.2.name');
+    expect(state.validationRuns.size).toBe(0);
+    expect(state.pendingValidationDebounces.size).toBe(0);
+  });
+});

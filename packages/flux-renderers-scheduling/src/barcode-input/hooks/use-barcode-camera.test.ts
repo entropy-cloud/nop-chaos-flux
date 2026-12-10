@@ -172,4 +172,62 @@ describe('useBarcodeCamera', () => {
     });
     expect(getUserMedia).toHaveBeenCalledTimes(2);
   });
+
+  it('aborts in-flight getUserMedia on unmount and stops resolved MediaStream tracks (P1-MA1.2-011)', async () => {
+    const trackStop = vi.fn();
+    const resolvedStream = {
+      getTracks: () => [{ stop: trackStop, kind: 'video' }],
+    } as unknown as MediaStream;
+    let resolveMedia!: (stream: MediaStream) => void;
+    const { getUserMedia } = setupGetUserMediaMock();
+    getUserMedia.mockImplementation(
+      () =>
+        new Promise<MediaStream>((resolve) => {
+          resolveMedia = resolve;
+        }),
+    );
+
+    const { result, unmount } = renderHook(() => useBarcodeCamera());
+    let startPromise!: Promise<void>;
+    act(() => {
+      startPromise = result.current.start();
+    });
+
+    // Unmount while getUserMedia is still pending
+    unmount();
+
+    // Stream resolves after unmount — all tracks must be stopped immediately
+    resolveMedia(resolvedStream);
+    await startPromise;
+
+    expect(trackStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears videoRef.current.srcObject on unmount even when video element mounted after hook mount (P1-MA1.2-011)', async () => {
+    const trackStop = vi.fn();
+    const mockStream = {
+      getTracks: () => [{ stop: trackStop, kind: 'video' }],
+    } as unknown as MediaStream;
+    const { getUserMedia } = setupGetUserMediaMock();
+    getUserMedia.mockResolvedValue(mockStream);
+
+    const videoRef = { current: null as HTMLVideoElement | null };
+    const { result, unmount } = renderHook(() => useBarcodeCamera({ videoRef }));
+
+    // Simulate conditional portal attaching <video> AFTER initial mount
+    const fakeVideo = {
+      srcObject: null as MediaStream | null,
+      play: vi.fn().mockResolvedValue(undefined),
+    } as unknown as HTMLVideoElement;
+    videoRef.current = fakeVideo;
+
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(fakeVideo.srcObject).toBe(mockStream);
+
+    unmount();
+    expect(trackStop).toHaveBeenCalledTimes(1);
+    expect(fakeVideo.srcObject).toBeNull();
+  });
 });

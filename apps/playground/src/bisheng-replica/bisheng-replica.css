@@ -26,6 +26,28 @@
   background: var(--bs-bg);
   color: var(--bs-ink);
   font-size: 14px;
+
+  /* arm6 P1-MA3.2-001: isolate light-mode shadcn/theme-tokens inside light-only
+     replica root (same pattern as pih-replica.css) so global data-mode="dark"
+     never yields 1.05:1 white-on-white text in topbar/palette/inspector. */
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 220 30% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 30% 16%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 30% 16%;
+  --muted: 215 60% 97%;
+  --muted-foreground: 218 17% 35%;
+  --accent: 210 100% 96%;
+  --accent-foreground: 220 98% 45%;
+  --secondary: 215 60% 95%;
+  --secondary-foreground: 220 30% 16%;
+  --border: 215 90% 92%;
+  --input: 215 90% 92%;
+  --ring: 220 98% 45%;
+  --primary: 220 98% 45%;
+  --primary-foreground: 0 0% 100%;
 }
 
 .bs-shell {

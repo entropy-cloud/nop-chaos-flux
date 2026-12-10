@@ -58,6 +58,8 @@ export interface TreeSessionContext {
   // always-true inside transactions (double history push + premature
   // treeChanged).
   readonly transactionStack: unknown[];
+  clearTransactions(): void;
+  pruneSelection(): void;
   shellState: DesignerShellState;
   isReadonly: boolean;
   assertReadonly(methodName: string): boolean;
@@ -110,6 +112,8 @@ export interface TreeSessionContextInput {
   getDocRevision(): number;
   setDocRevision(value: number): void;
   getTransactionStack(): unknown[];
+  clearTransactions(): void;
+  pruneSelection(): void;
   shellState: DesignerShellState;
   isReadonly: boolean;
   assertReadonly(methodName: string): boolean;
@@ -152,6 +156,8 @@ export function buildTreeSessionContext(input: TreeSessionContextInput): TreeSes
     get transactionStack() {
       return input.getTransactionStack();
     },
+    clearTransactions: input.clearTransactions,
+    pruneSelection: input.pruneSelection,
     shellState: input.shellState,
     isReadonly: input.isReadonly,
     assertReadonly: input.assertReadonly,
@@ -207,6 +213,7 @@ export function createTreeSessionSurface(ctx: TreeSessionContext): TreeSessionSu
     if (!setDocument(projection.view.document)) {
       return makeTreeCommandResult(false, 'unchanged');
     }
+    ctx.pruneSelection();
     if (ctx.transactionStack.length === 0) {
       ctx.pushHistory();
     }
@@ -282,11 +289,13 @@ export function createTreeSessionSurface(ctx: TreeSessionContext): TreeSessionSu
       return { ok: false, error: projection.error };
     }
 
+    ctx.clearTransactions();
     ctx.currentTreeDocument = projection.view.tree;
     if (epoch !== undefined) {
       ctx.lastAcceptedHostEpoch = epoch;
     }
     ctx.replaceDocument(cloneDocument(projection.view.document), ctx.docRevision);
+    ctx.pruneSelection();
     ctx.replaceHistoryBaseline(projection.view.document);
     ctx.markHostDocumentSaved(projection.view.document);
     // plan 544 seed 2 adjudication: host document replacement also keeps the

@@ -44,7 +44,7 @@ import {
   formFieldGenericSlots,
   useFieldPresentation,
 } from '@nop-chaos/flux-renderers-form';
-import { InputTableRow } from './input-table-row.js';
+import { InputTableRow, resolveInputTableColumnStyle } from './input-table-row.js';
 import {
   aggregateColumn,
   formatAggregateValue,
@@ -256,19 +256,21 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
   const summaryBinding = isValidSummaryBinding(props.props.summaryBinding)
     ? props.props.summaryBinding
     : undefined;
-  const lastSummaryWrittenRef = React.useRef<{ key: string; value: number } | null>(null);
+  const lastSummaryWrittenRef = React.useRef<{ key: string; value: number | null } | null>(null);
   React.useEffect(() => {
     if (!summaryBinding || !parentForm) return;
     // Same skip-and-sum semantics as the visible summary row: non-numeric
-    // cells are skipped; the write-back only pauses when the aggregate itself
-    // is undefined (zero numeric cells for sum/avg).
+    // cells are skipped. When all rows are deleted or all numeric cells are
+    // cleared (`value === null`), reset the parent field (`0` for `sum`,
+    // `null` for `avg`) so stale ERP totals never linger (P1-MA1.4-006).
     const { value } = aggregateColumn(items, summaryBinding.column, summaryBinding.agg);
-    if (value === null) return;
+    const nextValue: number | null =
+      value !== null ? value : summaryBinding.agg === 'sum' ? 0 : null;
     const key = `${summaryBinding.field}:${summaryBinding.column}:${summaryBinding.agg}:${items.length}`;
     const last = lastSummaryWrittenRef.current;
-    if (last && last.key === key && last.value === value) return;
-    lastSummaryWrittenRef.current = { key, value };
-    parentForm.setValue(summaryBinding.field, value);
+    if (last && last.key === key && last.value === nextValue) return;
+    lastSummaryWrittenRef.current = { key, value: nextValue };
+    parentForm.setValue(summaryBinding.field, nextValue);
   }, [summaryBinding, parentForm, items]);
 
   const hasAggregateColumn = columns.some((column) => column.aggregate !== undefined);
@@ -326,11 +328,7 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
                 columns.map((column, index) => (
                   <TableHead
                     key={columnKeys[index]}
-                    style={
-                      typeof column.width === 'number' || typeof column.width === 'string'
-                        ? { width: column.width as string | number }
-                        : undefined
-                    }
+                    style={resolveInputTableColumnStyle(column.width)}
                   >
                     {column.label ?? ''}
                   </TableHead>
@@ -398,12 +396,7 @@ export function InputTableRenderer(props: RendererComponentProps<InputTableSchem
                     <TableCell
                       key={columnKeys[index]}
                       data-slot="input-table-summary-cell"
-                      style={
-                        typeof columns[index].width === 'number' ||
-                        typeof columns[index].width === 'string'
-                          ? { width: columns[index].width as string | number }
-                          : undefined
-                      }
+                      style={resolveInputTableColumnStyle(columns[index].width)}
                     >
                       {cellContent}
                     </TableCell>

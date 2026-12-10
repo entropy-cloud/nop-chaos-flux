@@ -6,6 +6,7 @@ import type {
   SlotKey,
 } from '@nop-chaos/flux-core';
 import { CommandPaletteRenderer } from './command-palette.js';
+import { SURFACE_CAPABILITY_CONTRACTS } from './surface-handle-capability-contracts.js';
 import { DialogRenderer } from './dialog.js';
 import { DrawerRenderer } from './drawer.js';
 import { compileOpenBinding } from './surface-open-binding.js';
@@ -140,26 +141,7 @@ const sharedSurfaceSlots: Record<string, Slot> = {
   container: { key: 'container', kind: 'prop', shape: { kind: 'unknown' } },
 };
 
-const surfaceHandleCapabilityContracts = [
-  {
-    id: 'open',
-    displayName: 'Open',
-    description:
-      'Open the declarative surface. No-op when already open or when the surface is externally controlled via the `open` prop; returns { ok: true, skipped: true } in those cases.',
-  },
-  {
-    id: 'close',
-    displayName: 'Close',
-    description:
-      'Close the declarative surface. No-op when already closed or when the surface is externally controlled via the `open` prop; returns { ok: true, skipped: true } in those cases.',
-  },
-  {
-    id: 'toggle',
-    displayName: 'Toggle',
-    description:
-      'Toggle the declarative surface open/close state. No-op when the surface is externally controlled via the `open` prop; returns { ok: true, skipped: true } in that case.',
-  },
-] as const;
+const surfaceHandleCapabilityContracts = SURFACE_CAPABILITY_CONTRACTS;
 
 export const dialogRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',

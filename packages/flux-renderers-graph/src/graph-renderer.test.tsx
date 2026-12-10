@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentHandle, ComponentHandleRegistry, RendererEventHandler } from '@nop-chaos/flux-core';
@@ -415,5 +416,14 @@ describe('GraphRenderer', () => {
     expect(button?.getAttribute('aria-label')).toBeTruthy();
     expect(button?.querySelector('svg.lucide-x')).toBeTruthy();
     expect(button?.textContent).not.toContain('×');
+  });
+
+  it('wraps .nop-graph base sizing in @layer base so Tailwind utilities like h-96 win and anchors controls at bottom-right (P1-MA3.1-004)', () => {
+    const css = readFileSync('src/styles.css', 'utf-8');
+    expect(css).toMatch(/@layer\s+base\s*\{\s*\.nop-graph\s*\{[^}]*height:\s*100%/);
+    const { utils } = renderGraph();
+    const controls = utils.container.querySelector('[data-slot="graph-controls"]');
+    expect(controls?.className).toContain('bottom-3');
+    expect(controls?.className).toContain('right-3');
   });
 });

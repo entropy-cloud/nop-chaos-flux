@@ -7,6 +7,7 @@ import type {
   FormRuntimeInitialStateSlice,
   FormRuntimeStoreScopeState,
   FormRuntimeValidationRunState,
+  PendingValidationDebounce,
 } from './form-runtime-types.js';
 import type { ExternalErrorEntry } from './form-runtime-types.js';
 import {
@@ -28,9 +29,21 @@ export function remapValidationRunState(
   cancelValidationDebounce: (path: string) => void,
 ) {
   const prefix = `${arrayPath}.`;
-  const validationAbortControllers = sharedState.validationAbortControllers;
 
-  for (const path of Array.from(sharedState.validationRuns.keys())) {
+  // P1-MA2.1-022: remapping must be a two-phase write. The old implementation
+  // did `delete(path); set(nextPath, value)` per entry while walking chained
+  // transforms (prepend/insert/swap/move), so entry `i+1` was overwritten by
+  // the shifted value of entry `i` before it was ever read — silently
+  // destroying validation runs, debounce timers, and abort controllers for
+  // all but the last shifted item. Now: snapshot the affected entries first,
+  // delete ALL old keys, then write ALL new keys (and abort/cancel entries
+  // whose transform drops them) — the Map identity is preserved for callers
+  // holding a reference.
+  const validationRuns = sharedState.validationRuns;
+  const validationRunMoves: Array<{ from: string; to: string; value: number }> = [];
+  const validationRunDeletes: string[] = [];
+
+  for (const [path, value] of Array.from(validationRuns.entries())) {
     if (!path.startsWith(prefix)) {
       continue;
     }
@@ -38,21 +51,30 @@ export function remapValidationRunState(
     const nextPath = transformArrayIndexedPath(path, arrayPath, transformIndex);
 
     if (!nextPath) {
-      sharedState.validationRuns.delete(path);
+      validationRunDeletes.push(path);
       continue;
     }
 
     if (nextPath !== path) {
-      const value = sharedState.validationRuns.get(path);
-      sharedState.validationRuns.delete(path);
-
+      validationRuns.delete(path);
       if (value !== undefined) {
-        sharedState.validationRuns.set(nextPath, value);
+        validationRunMoves.push({ from: path, to: nextPath, value });
       }
     }
   }
 
-  for (const path of Array.from(sharedState.pendingValidationDebounces.keys())) {
+  for (const path of validationRunDeletes) {
+    validationRuns.delete(path);
+  }
+  for (const move of validationRunMoves) {
+    validationRuns.set(move.to, move.value);
+  }
+
+  const pendingValidationDebounces = sharedState.pendingValidationDebounces;
+  const pendingMoves: Array<{ from: string; to: string; pending: PendingValidationDebounce }> = [];
+  const pendingDeletes: string[] = [];
+
+  for (const [path, pending] of Array.from(pendingValidationDebounces.entries())) {
     if (!path.startsWith(prefix)) {
       continue;
     }
@@ -60,51 +82,65 @@ export function remapValidationRunState(
     const nextPath = transformArrayIndexedPath(path, arrayPath, transformIndex);
 
     if (!nextPath) {
+      pendingDeletes.push(path);
       cancelValidationDebounce(path);
       continue;
     }
 
+    if (!pending) {
+      continue;
+    }
+
     if (nextPath !== path) {
-      const pending = sharedState.pendingValidationDebounces.get(path);
-
-      if (!pending) {
-        continue;
-      }
-
-      sharedState.pendingValidationDebounces.delete(path);
-      sharedState.pendingValidationDebounces.set(nextPath, pending);
+      pendingDeletes.push(path);
+      pendingMoves.push({ from: path, to: nextPath, pending });
     }
   }
+
+  for (const path of pendingDeletes) {
+    pendingValidationDebounces.delete(path);
+  }
+  for (const move of pendingMoves) {
+    pendingValidationDebounces.set(move.to, move.pending);
+  }
+
+  const validationAbortControllers = sharedState.validationAbortControllers;
 
   if (!validationAbortControllers) {
     return;
   }
 
-  for (const path of Array.from(validationAbortControllers.keys())) {
+  const abortDeletes: string[] = [];
+  const abortMoves: Array<{ from: string; to: string; controller: AbortController }> = [];
+
+  for (const [path, controller] of Array.from(validationAbortControllers.entries())) {
     if (!path.startsWith(prefix)) {
       continue;
     }
 
     const nextPath = transformArrayIndexedPath(path, arrayPath, transformIndex);
-    const controller = validationAbortControllers.get(path);
 
     if (!controller) {
       continue;
     }
 
-    validationAbortControllers.delete(path);
-
     if (!nextPath) {
+      abortDeletes.push(path);
       controller.abort();
       continue;
     }
 
-    if (nextPath === path) {
-      validationAbortControllers.set(path, controller);
-      continue;
+    if (nextPath !== path) {
+      abortDeletes.push(path);
+      abortMoves.push({ from: path, to: nextPath, controller });
     }
+  }
 
-    validationAbortControllers.set(nextPath, controller);
+  for (const path of abortDeletes) {
+    validationAbortControllers.delete(path);
+  }
+  for (const move of abortMoves) {
+    validationAbortControllers.set(move.to, move.controller);
   }
 }
 

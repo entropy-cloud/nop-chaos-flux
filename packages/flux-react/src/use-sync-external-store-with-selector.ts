@@ -107,16 +107,18 @@ export function useSyncExternalStoreWithSelector<TSnapshot, TSelection>(
 
   function memoizedSelector(memo: SelectorMemo<TSnapshot, TSelection>, nextSnapshot: TSnapshot): TSelection {
     if (!memo.hasMemo) {
-      memo.hasMemo = true;
-      memo.snapshot = nextSnapshot;
       const nextSelection = memo.selector(nextSnapshot);
       const inst = instRef.current;
 
       if (inst.hasValue && memo.isEqual(inst.value, nextSelection)) {
+        memo.hasMemo = true;
+        memo.snapshot = nextSnapshot;
         memo.selection = inst.value;
         return inst.value;
       }
 
+      memo.hasMemo = true;
+      memo.snapshot = nextSnapshot;
       memo.selection = nextSelection;
       return nextSelection;
     }

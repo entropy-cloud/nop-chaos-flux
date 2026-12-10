@@ -87,6 +87,7 @@ export function DefaultInspector(props: DefaultInspectorProps = {}) {
   }, [commitDraft]);
   React.useEffect(() => {
     return () => {
+      window.clearTimeout(fieldCommitTimerRef.current);
       const pending = draftRef.current;
       if (!pending) return;
       commitDraft(pending, false);
@@ -102,6 +103,14 @@ export function DefaultInspector(props: DefaultInspectorProps = {}) {
     key: string,
     value: string,
   ) => {
+    // arm6 P1-MA2.2-011: the draft holds ONE field — moving to a different
+    // target or field key must flush the pending edit synchronously, or the
+    // 300ms overwrite silently discards it (fast Tab-across-fields edits).
+    const pending = draftRef.current;
+    if (pending && (pending.kind !== kind || pending.targetId !== targetId || pending.key !== key)) {
+      window.clearTimeout(fieldCommitTimerRef.current);
+      flushDraft();
+    }
     setDraft({ kind, targetId, key, value });
     window.clearTimeout(fieldCommitTimerRef.current);
     fieldCommitTimerRef.current = window.setTimeout(flushDraft, 300);

@@ -1,6 +1,15 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+// The three expected-rejection cases (交互②b/④/⑤, see case-order note below)
+// surface their ajax failure as a host action-error console entry by design
+// (old allowConsoleErrors(1) precedent). The final browser-error sweep would
+// otherwise fail the spec on exactly these adjudicated entries — scope the
+// opt-out to those two server rejection codes and nothing else.
+export const ignoreConsoleErrors = (entry: { message: string }): boolean =>
+  entry.message.includes('REPL_MALL_RULE_INVALID') ||
+  entry.message.includes('REPL_MALL_PAYOUT_REJECTED_REQUIRED');
+
 async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -402,7 +411,11 @@ export default async function mallDistribution(ft: FtGlobal): Promise<{ cases: n
   }
 
   // ── Case 交互⑦（G17）: batch-bar 结算入口 — 勾 2 行 → countTemplate
-  //「已选 2 条」→ 发起结算 toast 携带条数 ──
+  //「已选 2 条」→ 发起结算 toast 携带条数。R1 parity (P1-MA3.6-001): the
+  // settle now goes through ReplMall__settleBatch and really flips the
+  // selected pending rows' status badge to 已结算 + clears the selection.
+  // Rows 3/5 (both pending) are selected instead of rows 1/2 so 交互⑤'s
+  // row-1 payoutAudit fixture stays the first pending row.
   await openS2(ft);
 
   {
@@ -410,13 +423,39 @@ export default async function mallDistribution(ft: FtGlobal): Promise<{ cases: n
     const bar = ft.getByTestId('mall-distribution-batch-bar');
     await ft.expectWeb(bar).toBeHidden();
     const checkboxes = crudTable.locator('tbody [role="checkbox"]');
-    await checkboxes.nth(0).click();
-    await checkboxes.nth(1).click();
+    await checkboxes.nth(2).click();
+    await checkboxes.nth(4).click();
     await ft.expectWeb(bar).toHaveAttribute('data-count', '2');
     await ft.expectWeb(bar).toContainText('已选 2 条佣金记录');
 
     await ft.getByTestId('mall-distribution-batch-settle').click();
     await waitForBodyText(ft, '结算批次已提交（2 条进入结算队列）');
+    await expectEndpointCall(ft, 'ReplMall__settleBatch', 1);
+    const settleHooks = await hooksData(ft);
+    const settleBody = settleHooks.lastSettleBatchBody as { orderNos?: string[] } | undefined;
+    const gotOrderNos = [...(settleBody?.orderNos ?? [])].sort();
+    const wantOrderNos = ['ORD-2026-1003', 'ORD-2026-1005'].sort();
+    if (JSON.stringify(gotOrderNos) !== JSON.stringify(wantOrderNos)) {
+      throw new Error(`settleBatch payload should be exactly ${JSON.stringify(wantOrderNos)}, got ${JSON.stringify(gotOrderNos)}`);
+    }
+    // Parity: the toast's promised queue entries are visible — rows 3/5 flip
+    // to 已结算 and the batch bar clears; row 1 stays pending for 交互⑤.
+    const deadline = Date.now() + 15_000;
+    for (;;) {
+      const states = (await ft.evaluate(
+        `(() => { const rows = Array.from(document.querySelectorAll('[data-testid="mall-distribution-crud"] tbody tr')); const pick = (no) => (rows.find((r) => (r.textContent || '').includes(no))?.textContent || ''); return [pick('ORD-2026-1003').includes('已结算'), pick('ORD-2026-1005').includes('已结算'), pick('ORD-2026-1001').includes('待结算')]; })()`,
+      )) as boolean[];
+      if (Array.isArray(states) && states.every((s) => s === true)) break;
+      if (Date.now() > deadline) throw new Error(`settle parity timeout: last ${JSON.stringify(states)}`);
+      await sleep(200);
+    }
+    await retryEvaluate<boolean>(
+      ft,
+      `(() => { const el = document.querySelector('[data-testid="mall-distribution-batch-bar"]'); return !el || el.getBoundingClientRect().height === 0; })()`,
+      (hidden) => hidden === true,
+      10_000,
+      'batch bar hidden after settle',
+    );
     await expectNoPageErrors(ft, 'replication-mall-distribution:interaction-7');
   }
 
@@ -424,6 +463,13 @@ export default async function mallDistribution(ft: FtGlobal): Promise<{ cases: n
   await openS2(ft);
 
   {
+    // arm10 R1 (P1-MA3.6-001 follow-up): the fixed-right 操作 column's first
+    // 审核 button can sit below the fold (row 1 measured y=865 at 1280x800);
+    // the driver's locator click does not auto-scroll, so without this the
+    // click lands on the in-page theme switcher instead of the button.
+    await ft.evaluate(
+      `(() => { document.querySelector('[data-testid="mall-distribution-audit-open"]')?.scrollIntoView({ block: 'center' }); return true; })()`,
+    );
     await ft.getByTestId('mall-distribution-audit-open').first().click();
     const dialog = ft.getByTestId('mall-distribution-audit-dialog');
     await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 10_000 });
@@ -540,6 +586,13 @@ export default async function mallDistribution(ft: FtGlobal): Promise<{ cases: n
   await openS2(ft);
 
   {
+    // arm10 R1 (P1-MA3.6-001 follow-up): the fixed-right 操作 column's first
+    // 审核 button can sit below the fold (row 1 measured y=865 at 1280x800);
+    // the driver's locator click does not auto-scroll, so without this the
+    // click lands on the in-page theme switcher instead of the button.
+    await ft.evaluate(
+      `(() => { document.querySelector('[data-testid="mall-distribution-audit-open"]')?.scrollIntoView({ block: 'center' }); return true; })()`,
+    );
     await ft.getByTestId('mall-distribution-audit-open').first().click();
     const dialog = ft.getByTestId('mall-distribution-audit-dialog');
     await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 10_000 });
@@ -580,6 +633,37 @@ export default async function mallDistribution(ft: FtGlobal): Promise<{ cases: n
     await ft.expectWeb(dialog).toHaveCount(0);
     // No trailing expectNoPageErrors: the fallback branch's expected console
     // entry stays unaccounted (old allowConsoleErrors(1)).
+  }
+
+  // ── arm10 MV live-recheck follow-up: single-row approve must persist like
+  // the batch path. The audit toast promises settlement; a refresh-driven
+  // re-query must show the row flipped to 已结算 (P1-MA3.6-001 write-back
+  // contract). Runs at the very end, so mutating the row-1 fixture is safe.
+  {
+    await ft.evaluate(
+      `(() => { document.querySelector('[data-testid="mall-distribution-audit-open"]')?.scrollIntoView({ block: 'center' }); return true; })()`,
+    );
+    await ft.getByTestId('mall-distribution-audit-open').first().click();
+    const dialog = ft.getByTestId('mall-distribution-audit-dialog');
+    await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 10_000 });
+    await ft.getByTestId('mall-distribution-audit-reason').locator('textarea').fill('凭证核验通过');
+    await ft.getByTestId('mall-distribution-audit-approve').click();
+    await waitForBodyText(ft, '审核已提交');
+    await expectEndpointCall(ft, 'ReplMall__payoutAudit', 2);
+    await ft.expectWeb(dialog).toHaveCount(0);
+    await ft.getByTestId('mall-distribution-crud-refresh').click();
+    const deadline = Date.now() + 8_000;
+    for (;;) {
+      const rowText = await ft.evaluate(
+        `(() => { const rows = [...document.querySelectorAll('[data-testid^="mall-distribution"] , tr')].map((e) => e.textContent ?? ''); return rows.find((t) => t.includes('${ROW1.orderNo}')) ?? ''; })()`,
+      );
+      if (rowText.includes('已结算')) break;
+      if (Date.now() > deadline) {
+        throw new Error(`approve parity timeout: row ${ROW1.orderNo} still shows ${JSON.stringify(rowText)}`);
+      }
+      await ft.getByTestId('mall-distribution-crud-refresh').click();
+      await sleep(300);
+    }
   }
 
   return { cases: 11 };

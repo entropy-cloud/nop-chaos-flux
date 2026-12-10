@@ -30,6 +30,8 @@ export interface SpreadsheetInternalState {
   /** undo/redo 栈（editor-core 单源；实例引用跨 setState 稳定，快照对 entry 见类注释）。 */
   undo: UndoCommandStack<SpreadsheetDocument>;
   transactionDoc: SpreadsheetDocument | null;
+  transactionDirty: boolean;
+  transactionBaseDirty: boolean;
   clipboard: ClipboardData | null;
   maxUndoDepth: number;
 }
@@ -69,8 +71,7 @@ function pushUndoDocument(
   previousDocument: SpreadsheetDocument,
 ): SpreadsheetInternalState {
   if (state.transactionDoc) {
-    state.undo.clearRedo();
-    return { ...state };
+    return { ...state, transactionDirty: true };
   }
   state.undo.push({
     forward: state.document,

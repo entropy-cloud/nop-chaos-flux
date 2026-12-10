@@ -32,8 +32,8 @@
     {
       "id": "rm-reg-c2-family-assertion",
       "family": "C",
-      "reason": "defineRendererFamily assertion — roadmap explicit-exclusion list; live form is a single `as RegisteredRendererDefinition` (renderer-definition-builder.ts:37), the report's 'double assertion' wording is superseded by RM-1 registry typing.",
-      "ref": "renderer-definition-builder.ts:37"
+      "reason": "defineRendererFamily assertion — roadmap explicit-exclusion list; live form after the M1a 4->2 type split is a single `as RendererDefinition` in the builder now located at flux-core (packages/flux-core/src/renderer-definition-builder.ts:33); the report's \"double assertion\" wording and the former RegisteredRendererDefinition type are both superseded/retired (M1a). Info-only ref/reason refresh 2026-12-05 (plan docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md Phase 3), same adjudication, no new exemption.",
+      "ref": "packages/flux-core/src/renderer-definition-builder.ts:33"
     },
     {
       "id": "rm-reg-c3-shape-group-comments",

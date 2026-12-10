@@ -174,8 +174,15 @@ export function computeDiffFile(oldContent: string, newContent: string): DiffFil
     };
   }
 
-  const diffs = dmp.diff_main(oldContent, newContent);
-  dmp.diff_cleanupSemantic(diffs);
+  // arm5 P0-MA3.3-001: line-level diff via diff_linesToChars_ so intra-line edits
+  // never shatter a single modified line into bogus char-fragment lines.
+  const toLineInput = (s: string) => (s.length === 0 ? '' : s.endsWith('\n') ? s : `${s}\n`);
+  const { chars1, chars2, lineArray } = dmp.diff_linesToChars_(
+    toLineInput(oldContent),
+    toLineInput(newContent),
+  );
+  const diffs = dmp.diff_main(chars1, chars2, false);
+  dmp.diff_charsToLines_(diffs, lineArray);
 
   const hunks: DiffHunk[] = [];
   let currentHunkLines: DiffLine[] = [];
@@ -199,8 +206,17 @@ export function computeDiffFile(oldContent: string, newContent: string): DiffFil
     currentHunkLines = [];
   }
 
+  function splitDiffBlockLines(text: string): string[] {
+    if (text.length === 0) return [];
+    const lines = text.split('\n');
+    if (lines.length > 0 && lines[lines.length - 1] === '') {
+      lines.pop();
+    }
+    return lines;
+  }
+
   for (const [op, text] of diffs) {
-    const textLines = text.split('\n');
+    const textLines = splitDiffBlockLines(text);
     if (op === 0) {
       for (const line of textLines) {
         currentHunkLines.push({
@@ -213,12 +229,11 @@ export function computeDiffFile(oldContent: string, newContent: string): DiffFil
         newLineNum++;
       }
     } else if (op === -1) {
-      const lines = text.split('\n');
       if (currentHunkLines.length === 0) {
         hunkOldStart = oldLineNum;
         hunkNewStart = newLineNum;
       }
-      for (const line of lines) {
+      for (const line of textLines) {
         currentHunkLines.push({
           type: 'delete',
           content: line,
@@ -228,12 +243,11 @@ export function computeDiffFile(oldContent: string, newContent: string): DiffFil
         oldLineNum++;
       }
     } else if (op === 1) {
-      const lines = text.split('\n');
       if (currentHunkLines.length === 0) {
         hunkOldStart = oldLineNum;
         hunkNewStart = newLineNum;
       }
-      for (const line of lines) {
+      for (const line of textLines) {
         currentHunkLines.push({
           type: 'add',
           content: line,

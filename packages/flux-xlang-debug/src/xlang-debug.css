@@ -1,48 +1,310 @@
-/* P1-MA5.1-005 (plan 740): xlang-debug panel styles — the entire debug face
- * had zero CSS rules, making debug state (suspended/breakpoints/errors)
- * visually indistinguishable. This file provides the minimum viable styles
- * for the debug panel and connection state feedback (P1-MA5.1-006). */
+/* xlang-debug panel & editor styles (imported by xlang-debug-editor.tsx).
+ * Uses theme-tokens HSL triplets wrapped in hsl(var(--..., fallback)) for full light/dark parity. */
+
+.xlang-debug-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .xlang-debug-connect-error {
   padding: 8px 12px;
-  margin: 4px 0;
-  border: 1px solid var(--destructive, #ef4444);
+  border: 1px solid hsl(var(--destructive, 0 84% 42%));
   border-radius: 6px;
-  background: color-mix(in srgb, var(--destructive, #ef4444) 10%, transparent);
-  color: var(--destructive, #ef4444);
+  background: hsl(var(--destructive, 0 84% 42%) / 0.1);
+  color: hsl(var(--destructive, 0 84% 42%));
   font-size: 13px;
   font-weight: 500;
 }
 
 .xlang-debug-editor-main {
-  min-height: 200px;
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 4px;
+  min-height: 220px;
+  border: 1px solid hsl(var(--border, 214 32% 91%));
+  border-radius: 6px;
+  background: hsl(var(--background, 0 0% 100%));
   overflow: auto;
+}
+
+.xlang-debug-editor-main:focus-within .cm-editor {
+  outline: 2px solid hsl(var(--ring, 217 89% 53%));
+  outline-offset: -2px;
 }
 
 .xlang-debug-status-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px;
+  padding: 6px 10px;
   font-size: 12px;
-  color: var(--muted-foreground, #64748b);
-  border-top: 1px solid var(--border, #e2e8f0);
+  color: hsl(var(--muted-foreground, 215 19% 35%));
+  background: hsl(var(--muted, 210 40% 96%) / 0.5);
+  border: 1px solid hsl(var(--border, 214 32% 91%));
+  border-radius: 6px;
 }
 
 .xlang-debug-status-bar .xlang-debug-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 600;
 }
 
+.xlang-debug-status-bar .xlang-debug-state::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.xlang-debug-state-connecting {
+  color: hsl(var(--warning, 38 92% 45%));
+}
+
+.xlang-debug-state-connecting::before {
+  animation: xlang-debug-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes xlang-debug-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
 .xlang-debug-state-connected {
-  color: var(--chart-1, #22c55e);
+  color: hsl(var(--success, 160 84% 23%));
 }
 
 .xlang-debug-state-disconnected {
-  color: var(--destructive, #ef4444);
+  color: hsl(var(--destructive, 0 84% 42%));
 }
 
 .xlang-debug-state-suspended {
-  color: var(--chart-4, #f59e0b);
+  color: hsl(var(--warning, 38 92% 45%));
+}
+
+.xlang-debug-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid hsl(var(--border, 214 32% 91%));
+  border-radius: 6px;
+  background: hsl(var(--card, 0 0% 100%));
+  color: hsl(var(--card-foreground, 222 84% 5%));
+  overflow: hidden;
+}
+
+.xlang-debug-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid hsl(var(--border, 214 32% 91%));
+  background: hsl(var(--muted, 210 40% 96%) / 0.5);
+}
+
+.xlang-debug-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid hsl(var(--border, 214 32% 91%));
+  border-radius: 6px;
+  background: hsl(var(--background, 0 0% 100%));
+  color: hsl(var(--foreground, 222 84% 5%));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    opacity 120ms ease;
+}
+
+.xlang-debug-btn:hover:not(:disabled) {
+  background: hsl(var(--accent, 217 89% 96%));
+  color: hsl(var(--accent-foreground, 217 89% 35%));
+}
+
+.xlang-debug-btn:focus-visible {
+  outline: 2px solid hsl(var(--ring, 217 89% 53%));
+  outline-offset: 1px;
+}
+
+.xlang-debug-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: hsl(var(--muted, 210 40% 96%));
+  color: hsl(var(--muted-foreground, 215 19% 35%));
+}
+
+.xlang-debug-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid hsl(var(--border, 214 32% 91%));
+  background: hsl(var(--card, 0 0% 100%));
+}
+
+.xlang-debug-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 6px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: hsl(var(--muted-foreground, 215 19% 35%));
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.xlang-debug-tab:hover {
+  color: hsl(var(--foreground, 222 84% 5%));
+  background: hsl(var(--muted, 210 40% 96%) / 0.6);
+}
+
+.xlang-debug-tab:focus-visible {
+  outline: 2px solid hsl(var(--ring, 217 89% 53%));
+  outline-offset: -2px;
+}
+
+.xlang-debug-tab.active {
+  color: hsl(var(--primary, 217 89% 53%));
+  border-bottom-color: hsl(var(--primary, 217 89% 53%));
+  background: hsl(var(--accent, 217 89% 96%) / 0.5);
+  font-weight: 600;
+}
+
+[data-mode='dark'] .xlang-debug-tab.active {
+  color: hsl(var(--primary-light, 217 89% 73%));
+  border-bottom-color: hsl(var(--primary-light, 217 89% 73%));
+}
+
+.xlang-debug-tab-content {
+  padding: 12px;
+  min-height: 120px;
+  font-size: 13px;
+  color: hsl(var(--foreground, 222 84% 5%));
+}
+
+.xlang-debug-eval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.xlang-debug-eval input {
+  flex: 1;
+  min-width: 180px;
+  height: 30px;
+  padding: 4px 8px;
+  border: 1px solid hsl(var(--input, 214 32% 91%));
+  border-radius: 6px;
+  background: hsl(var(--background, 0 0% 100%));
+  color: hsl(var(--foreground, 222 84% 5%));
+  font-size: 12px;
+}
+
+.xlang-debug-eval input:focus-visible {
+  outline: 2px solid hsl(var(--ring, 217 89% 53%));
+  outline-offset: 1px;
+}
+
+.xlang-debug-eval button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid hsl(var(--border, 214 32% 91%));
+  border-radius: 6px;
+  background: hsl(var(--background, 0 0% 100%));
+  color: hsl(var(--foreground, 222 84% 5%));
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.xlang-debug-eval button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.xlang-debug-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.xlang-debug-frame,
+.xlang-debug-var-node {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: hsl(var(--foreground, 222 84% 5%));
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xlang-debug-frame:hover,
+.xlang-debug-var-node:hover {
+  background: hsl(var(--muted, 210 40% 96%));
+}
+
+.xlang-debug-frame.active {
+  background: hsl(var(--accent, 217 89% 96%));
+  color: hsl(var(--accent-foreground, 217 89% 35%));
+  border-color: hsl(var(--primary, 217 89% 53%) / 0.35);
+}
+
+.xlang-debug-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.xlang-debug-error,
+.xlang-debug-exception-line {
+  color: hsl(var(--destructive, 0 84% 42%));
+}
+
+.xlang-debug-breakpoint-marker {
+  color: hsl(var(--destructive, 0 84% 42%));
+  cursor: pointer;
+}
+
+.xlang-debug-suspended-line {
+  background: hsl(var(--warning, 38 92% 50%) / 0.22);
+}
+
+.xlang-debug-exception-mark {
+  text-decoration: wavy underline hsl(var(--destructive, 0 84% 42%));
 }

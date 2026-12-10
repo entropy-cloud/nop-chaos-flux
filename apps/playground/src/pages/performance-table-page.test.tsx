@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
@@ -151,6 +151,59 @@ describe('PerformanceTablePage', () => {
       expect(session?.validationPathCheck?.expectedPath).toBe('lineItems.7.qty');
       expect(session?.validationPathCheck?.usedItemKeyPath).toBe(false);
       expect(session?.debuggerSummary.covered).toBe(true);
+    }, { timeout: 30000 });
+  }, 35000);
+
+  it('records a completed dialog edit locality session across the full dialog lifecycle', async () => {
+    render(
+      <PerformanceTablePage
+        diagnosticsEnabled
+        debuggerController={createMockDebuggerController()}
+        onBack={() => undefined}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Run Dialog Edit Locality Diagnostic' })).toBeTruthy();
+    }, { timeout: 30000 });
+    // The dialog scenario mounts late (probe nodes appear with the async props
+    // resolution commit) and the runner snapshots probe counters synchronously
+    // on click. Flush the pending passive effects deterministically so the
+    // page-level probes' initial mounts land in the before-snapshot. (Probe
+    // COUNTERS cannot serve as the ready signal: the first render pass records
+    // before the page effect assigns window.__NOP_PERF_DIAGNOSTICS__, so
+    // initial mounts are dropped by design.)
+    await waitFor(() => {
+      expect(document.querySelector('[data-testid="dialog-page-subscriber-probe"]')).toBeTruthy();
+      expect(document.querySelector('[data-testid="dialog-page-sibling-probe"]')).toBeTruthy();
+    }, { timeout: 30000 });
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run Dialog Edit Locality Diagnostic' }));
+
+    await waitFor(() => {
+      const session = window.__NOP_PERF_DIAGNOSTICS__?.getLatestSession();
+      const sessionDebug = JSON.stringify(session, null, 2);
+      expect(session?.scenario).toBe('dialog-edit-locality');
+      expect(session?.status, sessionDebug).toBe('completed');
+      expect(session?.dialogLifecycleCheck, sessionDebug).toEqual({ opened: true, closed: true });
+      expect(session?.dialogInsideProbeDelta?.render, sessionDebug).toBeGreaterThan(0);
+      expect(session?.dialogInsideProbeDelta?.mount, sessionDebug).toBeGreaterThanOrEqual(1);
+      expect(session?.dialogInsideProbeDelta?.mount, sessionDebug).toBe(session?.dialogInsideProbeDelta?.unmount);
+      expect(session?.dialogPageSubscriberProbeDelta?.render, sessionDebug).toBeGreaterThan(0);
+      expect(session?.dialogFieldWriteCheck?.path, sessionDebug).toBe('perfState.dialogDraft');
+      expect(session?.dialogFieldWriteCheck?.before, sessionDebug).not.toBe(session?.dialogFieldWriteCheck?.after);
+      expect(session?.debuggerSummary.covered, sessionDebug).toBe(true);
+      // NOT asserted here by design: the strict locality numbers (subscriber
+      // mount/unmount === 0, sibling render/mount/unmount === 0). In
+      // happy-dom the dialog scenario probes resolve their trackedValue props
+      // around the session window, so resolution-timing renders leak into the
+      // deltas. The authoritative strict locality lock lives in the real
+      // Chrome e2e (tests/e2e/flux/performance-table.flux-spec.ts Case 7).
     }, { timeout: 30000 });
   }, 35000);
 });

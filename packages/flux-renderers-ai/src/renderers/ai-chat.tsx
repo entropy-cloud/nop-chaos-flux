@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RendererComponentProps, RendererRenderOutput } from '@nop-chaos/flux-core';
 import { cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
@@ -251,10 +251,7 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   // self-built engine (whose state evaporates when the external engine B
   // arrives). Conversation actions stay functional (controller-bound).
   const boundEngine = engineNullSwitch ? null : engine;
-  const actionProvider = useMemo(
-    () => createAiActionProvider({ engine: boundEngine, conversationController }),
-    [boundEngine, conversationController],
-  );
+  const actionProvider = createAiActionProvider({ engine: boundEngine, conversationController });
   // `useNamespaceRegistration` performs the capability check internally
   // (`actionScope` undefined → no-op). Returns the unregister fn on cleanup.
   useNamespaceRegistration(actionScope, 'ai', actionProvider);
@@ -280,25 +277,18 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   // covers the playground vite build (workspace-alias src), while the package
   // dist build (plain tsc) and vitest run uncompiled, so removing this memo
   // would recreate the store per render there and lose draft text.
-  const senderDraftStore = useMemo(() => createAiSenderDraftStore(), []);
+  const senderDraftStore = createAiSenderDraftStore();
   // AI-31: stabilize the handle so the register effect deps
   // `[componentRegistry, props.meta.cid, componentHandle]` do not change every
   // render → register/unregister only fires when the engine or id changes.
   // P2-8: same null-engine binding as the action provider above — the handle
   // stays resolvable during the switch window but dispatch rejects explicitly.
-  const componentHandle = useMemo(
-    () =>
-      createAiComponentHandle({
+  const componentHandle = createAiComponentHandle({
         engine: boundEngine,
         id: componentIdResolved,
         name: componentNameResolved,
         senderDraft: senderDraftStore,
-      }),
-    // Rebuild when the engine reference or the resolved id/name strings change.
-    // `props.id` is a stable renderer instance id; `props.meta.testid` is
-    // schema-stable. The literal strings are stable across renders.
-    [boundEngine, componentIdResolved, componentNameResolved, senderDraftStore],
-  );
+      });
   useEffect(() => {
     if (!componentRegistry) return;
     return componentRegistry.register(componentHandle, { cid: props.meta.cid });
@@ -320,18 +310,18 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   // eventsRef so the callback (and thus the context value) is not rebuilt every
   // render. No-ops when the host never wires `onBranchChange`; consumers invoke
   // it via optional chaining so an always-defined stable no-op is equivalent.
-  const onBranchChange = useCallback((branchId: string) => {
+  const onBranchChange = (branchId: string) => {
     const payload = { type: 'ai:branch-change', branchId };
     void eventsRef.current.onBranchChange?.(payload, buildDispatchCtx(payload, nodeScopeRef.current));
-  }, []);
+  };
   // P2-4 (2026-08-10 multi-audit): HITL approval for the bubble path — the
   // message-level tools renderer (and host-registered tool cards) dispatch
   // through this context callback. Mirrors the onBranchChange pattern
   // (stable identity, latest events via eventsRef).
-  const onApproval = useCallback((action: 'approve' | 'reject') => {
+  const onApproval = (action: 'approve' | 'reject') => {
     const payload = { type: 'ai:tool-call-approval', action };
     void eventsRef.current.onApproval?.(payload, buildDispatchCtx(payload, nodeScopeRef.current));
-  }, []);
+  };
   // Decision-A (AI-02): project a SNAPSHOT of the engine messages, not the
   // live internal array. Descendants that read `${messages}` (via
   // `useScopeSelector`) receive an independent copy, so a host/descendant that
@@ -432,14 +422,11 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   // to turn boundaries (above), so `projectedMessages` identity only changes
   // across turn boundaries; bundle it with `isProcessing` and
   // `activeConversationId` (both host-stable primitives) into a memoized bag.
-  const hostScopeData = useMemo(
-    () => ({
+  const hostScopeData = ({
       isProcessing,
       messages: projectedMessages,
       activeConversationId,
-    }),
-    [isProcessing, projectedMessages, activeConversationId],
-  );
+    });
   const hostScope = useHostScope(hostScopeData, props.path, 'ai');
 
   // AI-12 (subscribe stability): the `requestState` subscription below depends
@@ -520,10 +507,7 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   // reference → skipped recompute), which is exactly the bug-166 freeze it is
   // meant to break. Inside the callback it re-runs per chunk and AI-31's
   // between-chunks stability guarantee is unchanged.
-  const chatContextValue = useMemo(
-    () => ({ engine, messages, streamSignature: streamFingerprint(messages), requestState, processingState, isProcessing, sendMessage, abortRequest, senderDraft: senderDraftStore, branches, activeBranchId, onBranchChange, onApproval, chatDisabled: props.meta.disabled === true }),
-    [engine, messages, requestState, processingState, isProcessing, sendMessage, abortRequest, senderDraftStore, branches, activeBranchId, onBranchChange, onApproval, props.meta.disabled],
-  );
+  const chatContextValue = ({ engine, messages, streamSignature: streamFingerprint(messages), requestState, processingState, isProcessing, sendMessage, abortRequest, senderDraft: senderDraftStore, branches, activeBranchId, onBranchChange, onApproval, chatDisabled: props.meta.disabled === true });
 
   // engine-null-switch: the host injected `null` (activeEngine is null during
   // a conversation switch / before the first selection). Render the emptyState

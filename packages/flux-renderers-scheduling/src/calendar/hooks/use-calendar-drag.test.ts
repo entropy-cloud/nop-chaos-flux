@@ -149,4 +149,27 @@ describe('useCalendarDrag', () => {
     });
     expect(onEventChange).not.toHaveBeenCalled();
   });
+
+  it('does not dispatch when dropping on the source cell (same-cell no-op, C-D3)', () => {
+    const onEventChange = vi.fn();
+    const getCellFromPoint = vi.fn().mockReturnValue({ date: '2026-07-20', resourceId: 'r1' });
+
+    const { result } = renderHook(() =>
+      useCalendarDrag({ events: [], resources: [], onEventChange, getCellFromPoint }),
+    );
+
+    const event = makeEvent({ id: 'e1', title: '早班', resourceId: 'r1', start: '2026-07-20' });
+    act(() => {
+      result.current.startDrag(event, createPointerEvent(100, 200));
+    });
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 120, clientY: 220 }));
+    });
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointerup', { clientX: 120, clientY: 220 }));
+    });
+
+    expect(onEventChange).not.toHaveBeenCalled();
+    expect(result.current.dragState.active).toBe(false);
+  });
 });

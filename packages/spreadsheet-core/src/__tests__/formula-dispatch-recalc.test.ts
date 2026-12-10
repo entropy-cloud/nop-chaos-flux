@@ -76,9 +76,11 @@ describe('dispatch 出口重算（ux-r4 Phase 2 集成）', () => {
     });
     expect(result.ok).toBe(true);
     expect(cellValue('E1')).toBe(10);
-    // 粘贴进来的 B1 公式格 → F1（同行右移，公式文本保持原文并按现址求值）
-    expect(cellFormula('F1')).toBe('=SUM(A1:A2)');
-    expect(cellValue('F1')).toBe(30);
+    // 粘贴进来的 B1 公式格 → F1（同行右移 4 列，相对引用随位移重写 A→E，
+    // 与 Excel 一致；`$` 绝对引用不动的契约见 shift-references.test.ts）
+    expect(cellFormula('F1')).toBe('=SUM(E1:E2)');
+    // 重写后引用 E1:E2（E1=10、E2 空）= 10；旧断言 30 依赖原引用 A1:A2。
+    expect(cellValue('F1')).toBe(10);
   });
 
   it('排序搬移公式格：搬移后仍自洽求值', async () => {
@@ -123,5 +125,34 @@ describe('dispatch 出口重算（ux-r4 Phase 2 集成）', () => {
     await core.dispatch({ type: 'spreadsheet:rollbackTransaction' });
     expect(cellValue('A1')).toBe(10);
     expect(cellValue('B1')).toBe(30);
+  });
+
+  it('setCellValue 覆盖公式格时清除旧公式，recalcDocument 不回滚普通值 (arm5 P0-MA1.5-001)', async () => {
+    expect(cellFormula('B1')).toBe('=SUM(A1:A2)');
+    expect(cellValue('B1')).toBe(30);
+    const result = await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'B1', row: 0, col: 1 },
+      value: 99,
+    });
+    expect(result.ok).toBe(true);
+    expect(cellValue('B1')).toBe(99);
+    expect(cellFormula('B1')).toBeUndefined();
+    // 修改原依赖 A1 也不得把 B1 改回旧公式值
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A1', row: 0, col: 0 },
+      value: 500,
+    });
+    expect(cellValue('B1')).toBe(99);
+  });
+
+  it('recalcDocument rejects huge range A1:ZZ99999 with #REF! without freezing (arm5 P1-MA1.5-011)', async () => {
+    await core.dispatch({
+      type: 'spreadsheet:setCellFormula',
+      cell: { sheetId, address: 'C1', row: 0, col: 2 },
+      formula: '=SUM(A1:ZZ99999)',
+    });
+    expect(cellValue('C1')).toBe('#REF!');
   });
 });

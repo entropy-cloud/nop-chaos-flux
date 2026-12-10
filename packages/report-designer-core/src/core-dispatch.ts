@@ -94,7 +94,7 @@ export async function dispatchReportDesignerCommand(
             const result = applyFieldDrop(current.document, command.field, command.target);
             store.setState((s) => ({
               ...s,
-              ...ctx.pushUndoEntry(s),
+              ...(result.changed ? ctx.pushUndoEntry(s) : {}),
               document: result.document,
               fieldDrag: { active: false },
             }));
@@ -119,7 +119,7 @@ export async function dispatchReportDesignerCommand(
 
           store.setState((s) => ({
             ...s,
-            ...ctx.pushUndoEntry(s),
+            ...(result.changed ? ctx.pushUndoEntry(s) : {}),
             document: result.document,
             selectionTarget: command.target,
             fieldDrag: {
@@ -145,7 +145,11 @@ export async function dispatchReportDesignerCommand(
           const currentMeta = getTargetMeta(current.document.semantic, target);
           const nextMeta = mergeMetadata(currentMeta, command.patch);
           const result = updateMetadata(current.document, target, nextMeta);
-          store.setState((s) => ({ ...s, ...ctx.pushUndoEntry(s), document: result.document }));
+          store.setState((s) => ({
+            ...s,
+            ...(result.changed ? ctx.pushUndoEntry(s) : {}),
+            document: result.document,
+          }));
 
           return { ok: true, changed: result.changed };
         });
@@ -155,7 +159,11 @@ export async function dispatchReportDesignerCommand(
         return withDerivedRefresh(async () => {
           const current = store.getState();
           const result = updateMetadata(current.document, command.target, command.nextMeta);
-          store.setState((s) => ({ ...s, ...ctx.pushUndoEntry(s), document: result.document }));
+          store.setState((s) => ({
+            ...s,
+            ...(result.changed ? ctx.pushUndoEntry(s) : {}),
+            document: result.document,
+          }));
 
           return { ok: true, changed: result.changed };
         });

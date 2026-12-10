@@ -203,6 +203,11 @@ export class CdpPageDriver {
     return this.page.evaluate(`(() => {
       const el = document.querySelectorAll(${JSON.stringify(selector)})[${index}];
       if (!el) return null;
+      // Real-user parity: a human scrolls the target into view before clicking.
+      // The legacy default 800x600 window clips lower panel rows (e.g. the
+      // xlang-debug eval row) — without this, the center point falls outside
+      // the viewport and the CDP click/keys silently hit nothing.
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
       const rect = el.getBoundingClientRect();
       return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
     })()`);

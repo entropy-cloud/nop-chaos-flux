@@ -499,7 +499,10 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
       actionScope={activeActionScope}
       provideActionScope={
         props.node.component.definition.actionScopePolicy !== 'new' &&
-        Boolean(props.node.importsPlan?.preparedImports.length)
+        (Boolean(props.node.importsPlan?.preparedImports.length) ||
+          Boolean(
+            props.node.namedActionPlans && Object.keys(props.node.namedActionPlans).length > 0,
+          ))
       }
       componentRegistry={activeComponentRegistry}
       importFrame={props.importFrame}

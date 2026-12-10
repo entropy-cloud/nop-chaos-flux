@@ -55,6 +55,23 @@ describe('capture-uploader', () => {
     expect(uploader.uploadedCount()).toBe(1);
   });
 
+  it('dispose stops an in-flight retry loop from re-scheduling uploads (arm4 P1-MA1.3-005)', async () => {
+    upload.mockRejectedValue(new Error('gateway down'));
+    const uploader = createCaptureUploader({
+      upload: upload as never,
+      maxAttempts: 99,
+      baseDelayMs: 0,
+    });
+    uploader.enqueue(capture('c-dispose'));
+    await queueMicroFlush();
+    const attemptsAtDispose = upload.mock.calls.length;
+    uploader.dispose();
+
+    // Without the disposed flag the pump's backoff timer would retry forever.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(upload.mock.calls.length).toBe(attemptsAtDispose);
+  });
+
   it('persists failed uploads locally and keeps the local queue order', async () => {
     const store = memoryStore();
     upload.mockRejectedValueOnce(new Error('gateway down'));

@@ -88,6 +88,11 @@ async function expectUserBubbleContains(ft: FtGlobal, needle: string): Promise<v
   throw new Error(`user bubble never contained "${needle}" (last="${last.slice(0, 80)}")`);
 }
 
+/**
+ * E5 T4 Wave 10 semantic rewrite adjudication: zero converted sites in this
+ * spec. gates are data-slot ai-* family handles and the persistence face is in-page storage probes (registered probe channel). Phase 3 terminal adjudication.
+ */
+
 export default async function aiPersistence(ft: FtGlobal): Promise<{ cases: number }> {
   // Case 1: a sent message survives a page refresh and renders through ai-chat
   {

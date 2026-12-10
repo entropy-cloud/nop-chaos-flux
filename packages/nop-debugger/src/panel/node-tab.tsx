@@ -2,11 +2,14 @@ import { useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { Button, Input, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { NopComponentInspectResult, NopComponentTreeItem, NopNodeDiagnostics } from '../types.js';
+import type { NopDebuggerGatewayApi } from '../types.js';
+import { GatewayFailureAttribution } from './gateway-failure-attribution.js';
 import { DisclosureTrigger } from './disclosure-trigger.js';
 import { formatClock } from './format.js';
 import { JsonViewer } from './json-viewer.js';
 
 export function NodeTab(props: {
+  gateway?: NopDebuggerGatewayApi;
   componentTree: NopComponentTreeItem[];
   scanComponentTree(): void;
   inspectMode: boolean;
@@ -33,6 +36,7 @@ export function NodeTab(props: {
   };
 }) {
   const {
+    gateway,
     whyApi,
     componentTree,
     scanComponentTree,
@@ -401,6 +405,14 @@ export function NodeTab(props: {
                   );
                 })()}
               </div>
+                {(() => {
+                  const interactionId = nodeDiagnostics.recentEvents.find(
+                    (event) => typeof event.interactionId === 'string' && event.interactionId.length > 0,
+                  )?.interactionId;
+                  return gateway && interactionId ? (
+                    <GatewayFailureAttribution gateway={gateway} interactionId={interactionId} />
+                  ) : null;
+                })()}
                 {nodeDiagnostics.recentEvents.map((event) => {
                   const expanded = expandedId === event.id;
                   const detailId = `ndbg-node-event-detail-${event.id}`;

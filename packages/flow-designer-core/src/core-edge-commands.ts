@@ -1,11 +1,10 @@
 import type { GraphDocument, GraphEdge, NormalizedDesignerConfig, DesignerEvent } from './types.js';
 import { generateId } from './core/clone.js';
 import {
-  countIncomingEdges,
-  countOutgoingEdges,
   EDGE_MISSING_NODE_ERROR,
   EDGE_SELF_LOOP_ERROR,
   validateEdgeConnection,
+  validateEdgeDegreeConstraints,
 } from './core/constraints.js';
 import {
   addEdgeToDocument,
@@ -41,31 +40,6 @@ export function addEdgeCommand(
   sourcePort?: string,
   targetPort?: string,
 ): GraphEdge | null {
-  const sourceNode = ctx.doc.nodes.find((n) => n.id === source);
-  const targetNode = ctx.doc.nodes.find((n) => n.id === target);
-
-  if (sourceNode) {
-    const sourceType = ctx.normalizedConfig.nodeTypes.get(sourceNode.type);
-    if (sourceType?.constraints?.allowOutgoing === false) {
-      return null;
-    }
-    const maxOut = sourceType?.constraints?.maxOutgoing;
-    if (maxOut !== undefined && countOutgoingEdges(ctx.doc, source) >= maxOut) {
-      return null;
-    }
-  }
-
-  if (targetNode) {
-    const targetType = ctx.normalizedConfig.nodeTypes.get(targetNode.type);
-    if (targetType?.constraints?.allowIncoming === false) {
-      return null;
-    }
-    const maxIn = targetType?.constraints?.maxIncoming;
-    if (maxIn !== undefined && countIncomingEdges(ctx.doc, target) >= maxIn) {
-      return null;
-    }
-  }
-
   if (ctx.normalizedConfig.hooks?.beforeConnect) {
     try {
       const result = ctx.normalizedConfig.hooks.beforeConnect({
@@ -98,6 +72,16 @@ export function addEdgeCommand(
     targetPort,
   );
   if (validationError) {
+    return null;
+  }
+
+  const degreeError = validateEdgeDegreeConstraints(
+    ctx.doc,
+    ctx.normalizedConfig,
+    source,
+    target,
+  );
+  if (degreeError) {
     return null;
   }
 
@@ -153,6 +137,21 @@ export function reconnectEdgeCommand(
           : validationError === EDGE_SELF_LOOP_ERROR
             ? 'self-loop'
             : 'duplicate-edge',
+    };
+  }
+
+  const degreeError = validateEdgeDegreeConstraints(
+    ctx.doc,
+    ctx.normalizedConfig,
+    source,
+    target,
+    edgeId,
+  );
+  if (degreeError) {
+    return {
+      ok: false,
+      error: degreeError,
+      reason: 'constraint',
     };
   }
 

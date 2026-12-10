@@ -132,7 +132,7 @@ export function TableSelectCell(props: {
   return (
     <TableCell
       data-slot="table-select-cell"
-      className={fixedColumnLayout.getSelectionCellProps().className}
+      className={cn('text-center', fixedColumnLayout.getSelectionCellProps().className)}
       style={fixedColumnLayout.getSelectionCellProps().style}
       onClick={(event) => event.stopPropagation()}
       onMouseDown={(event) => {
@@ -145,12 +145,14 @@ export function TableSelectCell(props: {
     >
       {schemaProps.rowSelection?.type === 'radio' ? (
         <RadioGroupItem
+          className="mx-auto"
           value={rowKey}
           disabled={isRowCheckable ? !isRowCheckable(rowKey) : undefined}
           aria-label={t('flux.table.selectRow')}
         />
       ) : (
         <Checkbox
+          className="mx-auto"
           checked={isSelected}
           disabled={rowCheckboxDisabled || undefined}
           onCheckedChange={(checked) => {

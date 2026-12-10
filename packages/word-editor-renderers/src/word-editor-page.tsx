@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+
 import { ArrowLeft, Save, FileText, Database, Columns, Type, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
 import {
@@ -91,14 +91,14 @@ export function WordEditorPage(props: RendererComponentProps<WordEditorPageSchem
   const initialPreviewText = collectDocumentText(recoveredState.document?.data.main ?? initialDocument?.main);
   const visiblePreviewText = savedPreviewText || initialPreviewText;
 
-  const handleAutosave = useCallback((saved: SavedDocumentData) => {
+  const handleAutosave = (saved: SavedDocumentData) => {
     setSavedDocument(saved);
     try {
       persistSavedDocument(saved);
     } catch {
       // Autosave persistence is best-effort; non-critical if localStorage is unavailable.
     }
-  }, [setSavedDocument]);
+  };
 
   const actions = useWordEditorActions({
     bridge,

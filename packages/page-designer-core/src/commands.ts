@@ -27,7 +27,7 @@
 import { isSchema } from '@nop-chaos/flux-core';
 import type { BaseSchema, RendererRegistry, SchemaInput } from '@nop-chaos/flux-core';
 import type { EditorCore } from '@nop-chaos/editor-core';
-import { injectSessionIds, SESSION_ID_KEY } from './round-trip.js';
+import { collectSessionIds, injectSessionIds, SESSION_ID_KEY } from './round-trip.js';
 import type { SidRandom } from './round-trip.js';
 import {
   getContainerKeys,
@@ -55,7 +55,9 @@ function isSchemaInput(value: unknown): value is SchemaInput {
 }
 
 function readRootSid(node: BaseSchema | BaseSchema[]): string | undefined {
-  return Array.isArray(node) ? (node[0] as Record<string, unknown>)[SESSION_ID_KEY] as string : (node as BaseSchema)[SESSION_ID_KEY] as string;
+  return Array.isArray(node)
+    ? ((node[0] as Record<string, unknown> | undefined)?.[SESSION_ID_KEY] as string | undefined)
+    : ((node as BaseSchema)[SESSION_ID_KEY] as string | undefined);
 }
 
 function applyInsertNode(
@@ -70,8 +72,10 @@ function applyInsertNode(
   if (!dropRegions.includes(command.regionKey)) return fail('invalid-region');
   if (getRegionForm(parent, command.regionKey) === 'single') return fail('invalid-target');
   if (!isSchemaInput(command.node)) return fail('invalid-node');
+  if (Array.isArray(command.node) && command.node.length === 0) return fail('invalid-node');
 
-  const injected = injectSessionIds(command.node, ctx.rng) as BaseSchema | BaseSchema[];
+  const existingSids = new Set(collectSessionIds(doc));
+  const injected = injectSessionIds(command.node, ctx.rng, existingSids) as BaseSchema | BaseSchema[];
   const nextDoc = rebuildAtLocation(doc, location, (node) => {
     const base = Array.isArray(node[command.regionKey]) ? [...(node[command.regionKey] as BaseSchema[])] : [];
     const at = command.index === undefined ? base.length : Math.max(0, Math.min(command.index, base.length));
@@ -171,6 +175,15 @@ function applyUpdateProps(
 ): DesignerCommandResult {
   const location = locateNode(doc, command.nodeId, ctx.registry);
   if (!location) return fail('unknown-node');
+  // arm6 P1-MA1.5-008: reserved identity keys are not writable via updateProps
+  // — `xui:sid` corrupts node identity (INV-D) and `type` breaks locateNode /
+  // validate. Whole-node writes (raw JSON panel) may carry them back unchanged;
+  // actual mutation or deletion (`undefined`) is rejected.
+  const record = location.node as unknown as Record<string, unknown>;
+  for (const [key, value] of Object.entries(command.props)) {
+    if (key !== SESSION_ID_KEY && key !== 'type') continue;
+    if (value === undefined || value !== record[key]) return fail('reserved-prop');
+  }
   const node = location.node;
   // S3 面板语义：`undefined` 值 = 移除该键（绑定/动作清空走同一通道，不留
   // undefined 幻影键——与导出投影 JSON.stringify 丢弃 undefined 的形态对齐）。
@@ -204,11 +217,23 @@ function applyReplaceRegion(
       return clone;
     }
     // 新落子树整体重新注入（S4 模板替换/整体替换：复制即新 sid，INV-D）。
-    const injected = injectSessionIds(command.node, ctx.rng) as BaseSchema | BaseSchema[];
+    const existingSids = new Set(collectSessionIds(doc));
+    const injected = injectSessionIds(command.node, ctx.rng, existingSids) as BaseSchema | BaseSchema[];
     return { ...current, [command.regionKey]: injected };
   });
   ctx.core.update(() => nextDoc);
   return { ok: true };
+}
+
+function resolveImportValidationError(errors?: readonly string[]): string {
+  if (!errors || errors.length === 0) {
+    return 'invalid-document';
+  }
+  const first = errors[0];
+  if (first.startsWith('unknown renderer type')) {
+    return 'unknown-type';
+  }
+  return first;
 }
 
 /**
@@ -221,7 +246,7 @@ function applyImportDocument(
   ctx: DesignerCommandContext,
 ): DesignerCommandResult {
   const validation = ctx.core.adapter.validate(command.doc);
-  if (!validation.ok) return fail('unknown-type');
+  if (!validation.ok) return fail(resolveImportValidationError(validation.errors));
   const injected = injectSessionIds(command.doc, ctx.rng);
   ctx.core.update(() => injected);
   return { ok: true };

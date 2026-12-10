@@ -162,6 +162,9 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
   );
 
   useEffect(() => {
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSaving(false);
     draftRecordRef.current = { ...record };
     savedRecordRef.current = { ...record };
     draftScopeStore.publish(['$slot.record']);
@@ -170,6 +173,13 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
     // value and the save button stays lit for an already-clean row.
     setDraftVersion((v) => v + 1);
   }, [draftScopeStore, record]);
+
+  useEffect(() => {
+    return () => {
+      saveGenerationRef.current += 1;
+      savingRef.current = false;
+    };
+  }, []);
 
   const getFieldValue = useCallback((field: string): string => {
     return toDraftValue(draftRecordRef.current, field);
@@ -199,8 +209,18 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
   }, [draftVersion]);
 
   const cancelEditing = useCallback(() => {
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSaving(false);
+    const previous = draftRecordRef.current;
     draftRecordRef.current = { ...savedRecordRef.current };
-    draftScopeStore.publish(['$slot.record']);
+    // V5 cancel rollback: field-level subscribers (the quickEdit body editors)
+    // listen on their own paths — publish every reverted field, not just
+    // `$slot.record`, or the editor keeps showing the canceled draft value.
+    const changedPaths = Object.keys(previous).filter(
+      (key) => !Object.is(previous[key], draftRecordRef.current[key]),
+    );
+    draftScopeStore.publish([...changedPaths, '$slot.record']);
     setDraftVersion((v) => v + 1);
   }, [draftScopeStore]);
 
@@ -225,6 +245,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
       savedRecordRef.current = { ...committedRecord };
       draftRecordRef.current = { ...committedRecord };
       draftScopeStore.publish(['$slot.record']);
+      setDraftVersion((v) => v + 1);
     } catch (error) {
       if (saveGenerationRef.current !== generation) return;
       onSaveError?.(error);

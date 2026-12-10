@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import type { Edge, Node } from '@xyflow/react';
 import { useXyflowInteractions } from './use-xyflow-interactions.js';
+import { useXyflowSync } from './use-xyflow-sync.js';
+import { normalizePositionSignature } from './xyflow-utils.js';
 
 // P1-MA4.3-002 sibling / P1-MA4.4-002 regression guard: xyflow remove-change
 // -> delete translation. canvas-adapters.md:139-153 names the delete
@@ -65,27 +68,26 @@ describe('xyflow remove-change -> delete translation (P1-MA4.4-002)', () => {
   });
 });
 
-// P1-MA5.1-002 (plan 738 R3.1 fix-002 discriminator): Escape must roll an
-// active drag back to the pre-drag committed positions and clear the active
-// multi-selection. Suite totals alone never exercised handleEscape — this is
-// the discriminative unit evidence the 738 closure audit required.
-describe('xyflow Escape cancels drag and clears selection (P1-MA5.1-002)', () => {
-  it('rolls back dragged nodes to pre-drag positions and deselects on Escape', () => {
+// P1-MA5.1-002 / P1-MA1.5-004: Escape must roll an active drag back to the
+// pre-drag committed positions (using the canonical colon signature / synced
+// committed positions), clear the active multi-selection, and NOT roll back
+// already-completed drags.
+describe('xyflow Escape cancels drag and clears selection (P1-MA5.1-002 / P1-MA1.5-004)', () => {
+  it('rolls back actively dragged nodes to pre-drag positions and deselects on Escape', () => {
     const params = createParams();
-    params.lastCommittedPositionsRef.current.set('node-1', '100,200');
-    params.lastCommittedPositionsRef.current.set('node-2', '40,60');
+    params.lastCommittedPositionsRef.current.set('node-1', normalizePositionSignature({ x: 100, y: 200 }));
+    params.lastCommittedPositionsRef.current.set('node-2', normalizePositionSignature({ x: 40, y: 60 }));
     const { result } = renderHook(() => useXyflowInteractions(params));
 
     act(() => {
       result.current.handleNodesChange([
         { id: 'node-1', type: 'select', selected: true },
         { id: 'node-2', type: 'select', selected: true },
-        // drag begins: pre-drag positions are captured from the committed map
-        { id: 'node-1', type: 'position', dragging: true, position: { x: 100, y: 200 } },
-        { id: 'node-2', type: 'position', dragging: true, position: { x: 40, y: 60 } },
-        // drag ends elsewhere: the drag commit lands
-        { id: 'node-1', type: 'position', dragging: false, position: { x: 300, y: 400 } },
-        { id: 'node-2', type: 'position', dragging: false, position: { x: 500, y: 600 } },
+        // drag begins and moves mid-flight (still dragging: true, not yet committed)
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 150, y: 250 } },
+        { id: 'node-2', type: 'position', dragging: true, position: { x: 90, y: 110 } },
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 300, y: 400 } },
+        { id: 'node-2', type: 'position', dragging: true, position: { x: 500, y: 600 } },
       ] as never);
     });
 
@@ -109,6 +111,34 @@ describe('xyflow Escape cancels drag and clears selection (P1-MA5.1-002)', () =>
     expect(deselects.every((c) => c.selected === false)).toBe(true);
   });
 
+  it('does NOT revert a completed drag when Escape is pressed afterwards', () => {
+    const params = createParams();
+    params.lastCommittedPositionsRef.current.set('node-1', normalizePositionSignature({ x: 100, y: 200 }));
+    const { result } = renderHook(() => useXyflowInteractions(params));
+
+    act(() => {
+      result.current.handleNodesChange([
+        { id: 'node-1', type: 'select', selected: true },
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 150, y: 250 } },
+        { id: 'node-1', type: 'position', dragging: false, position: { x: 300, y: 400 } },
+      ] as never);
+    });
+
+    params.onNodesChangeInternal.mockClear();
+    params.onMoveNode.mockClear();
+
+    act(() => {
+      result.current.handleEscape();
+    });
+
+    expect(params.onMoveNode).not.toHaveBeenCalled();
+    const changes = params.onNodesChangeInternal.mock.calls
+      .map((call) => call[0])
+      .flat() as Array<{ id: string; type: string }>;
+    expect(changes.filter((c) => c.type === 'position')).toHaveLength(0);
+    expect(changes.filter((c) => c.type === 'select')).toHaveLength(1);
+  });
+
   it('Escape with no active drag and no selection issues no changes', () => {
     const params = createParams();
     const { result } = renderHook(() => useXyflowInteractions(params));
@@ -120,24 +150,22 @@ describe('xyflow Escape cancels drag and clears selection (P1-MA5.1-002)', () =>
     expect(params.onNodesChangeInternal).not.toHaveBeenCalled();
   });
 
-  // P1-MA1.4-001: the rollback must travel the core document channel
+  // P1-MA1.4-001 / P1-MA1.5-004: the rollback must travel the core document channel
   // (onMoveNode + committed-signature update), not just the local RF setter —
   // otherwise the next snapshot sync (adoptSnapshotPosition) swallows the
   // restored positions back to the drag-committed document values.
-  it('routes drag rollback through the core move channel and refreshes committed signatures', () => {
+  it('routes active drag rollback through the core move channel and refreshes committed signatures', () => {
     const params = createParams();
-    params.lastCommittedPositionsRef.current.set('node-1', '100,200');
-    params.lastCommittedPositionsRef.current.set('node-2', '40,60');
+    params.lastCommittedPositionsRef.current.set('node-1', normalizePositionSignature({ x: 100, y: 200 }));
+    params.lastCommittedPositionsRef.current.set('node-2', normalizePositionSignature({ x: 40, y: 60 }));
     const { result } = renderHook(() => useXyflowInteractions(params));
 
     act(() => {
       result.current.handleNodesChange([
         { id: 'node-1', type: 'select', selected: true },
         { id: 'node-2', type: 'select', selected: true },
-        { id: 'node-1', type: 'position', dragging: true, position: { x: 100, y: 200 } },
-        { id: 'node-2', type: 'position', dragging: true, position: { x: 40, y: 60 } },
-        { id: 'node-1', type: 'position', dragging: false, position: { x: 300, y: 400 } },
-        { id: 'node-2', type: 'position', dragging: false, position: { x: 500, y: 600 } },
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 300, y: 400 } },
+        { id: 'node-2', type: 'position', dragging: true, position: { x: 500, y: 600 } },
       ] as never);
     });
 
@@ -160,6 +188,97 @@ describe('xyflow Escape cancels drag and clears selection (P1-MA5.1-002)', () =>
       .flat() as Array<{ id: string; type: string; position?: { x: number; y: number } }>;
     const node1Rollback = rollbacks.find((c) => c.id === 'node-1' && c.type === 'position');
     expect(node1Rollback?.position).toEqual({ x: 100, y: 200 });
+  });
+
+  // Integrated useXyflowSync + useXyflowInteractions regression (P1-MA1.5-004):
+  // without any manual seeding of lastCommittedPositionsRef, Escape during an
+  // active drag rolls back both on the first drag and after a committed drag
+  // whose lastCommittedPositionsRef entry was cleared by snapshot sync.
+  it('rolls back via real useXyflowSync + useXyflowInteractions without manual ref seeding', () => {
+    const onMoveNode = vi.fn();
+    const onSelectionToggles = vi.fn();
+    const initialNodes: Node[] = [
+      { id: 'node-1', type: 'designerNode', position: { x: 120, y: 240 }, data: { label: 'A' } },
+    ];
+    const emptyEdges: Edge[] = [];
+
+    const { result, rerender } = renderHook(
+      ({ snapshotNodes }: { snapshotNodes: Node[] }) => {
+        const sync = useXyflowSync({
+          snapshotNodes,
+          snapshotEdges: emptyEdges,
+          hoveredEdgeId: null,
+        });
+        const interactions = useXyflowInteractions({
+          viewport: { x: 0, y: 0, zoom: 1 },
+          onNodesChangeInternal: sync.onNodesChangeInternal,
+          onEdgesChangeInternal: sync.onEdgesChangeInternal,
+          lastCommittedPositionsRef: sync.lastCommittedPositionsRef,
+          committedPositionsRef: sync.committedPositionsRef,
+          onDeleteNode: vi.fn(),
+          onMoveNode,
+          onDeleteEdge: vi.fn(),
+          onStartConnection: vi.fn(),
+          onCompleteConnection: vi.fn(),
+          onStartReconnect: vi.fn(),
+          onCompleteReconnect: vi.fn(),
+          onViewportChange: vi.fn(),
+          onSelectionToggles,
+        });
+        return { sync, interactions };
+      },
+      { initialProps: { snapshotNodes: initialNodes } },
+    );
+
+    // 1. First drag right after mount (lastCommittedPositionsRef is empty) -> Escape rolls back to (120, 240)
+    act(() => {
+      result.current.interactions.handleNodesChange([
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 260, y: 380 } },
+      ] as never);
+    });
+    expect(result.current.sync.localNodes[0]?.position).toEqual({ x: 260, y: 380 });
+
+    act(() => {
+      result.current.interactions.handleEscape();
+    });
+    expect(onMoveNode).toHaveBeenCalledWith('node-1', undefined, { x: 120, y: 240 });
+    expect(result.current.sync.localNodes[0]?.position).toEqual({ x: 120, y: 240 });
+
+    // 2. Complete a real drag to (300, 420) and let snapshot sync acknowledge (clearing lastCommittedPositionsRef)
+    onMoveNode.mockClear();
+    act(() => {
+      result.current.interactions.handleNodesChange([
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 200, y: 300 } },
+        { id: 'node-1', type: 'position', dragging: false, position: { x: 300, y: 420 } },
+      ] as never);
+    });
+    expect(onMoveNode).toHaveBeenCalledWith('node-1', undefined, { x: 300, y: 420 });
+
+    rerender({
+      snapshotNodes: [
+        { id: 'node-1', type: 'designerNode', position: { x: 300, y: 420 }, data: { label: 'A' } },
+      ],
+    });
+    expect(result.current.sync.lastCommittedPositionsRef.current.size).toBe(0);
+
+    // Escape after completed drag must NOT revert the committed (300, 420) position
+    onMoveNode.mockClear();
+    act(() => {
+      result.current.interactions.handleEscape();
+    });
+    expect(onMoveNode).not.toHaveBeenCalled();
+
+    // 3. Second drag after snapshot ack -> Escape rolls back to newly committed (300, 420)
+    act(() => {
+      result.current.interactions.handleNodesChange([
+        { id: 'node-1', type: 'position', dragging: true, position: { x: 600, y: 700 } },
+      ] as never);
+    });
+    act(() => {
+      result.current.interactions.handleEscape();
+    });
+    expect(onMoveNode).toHaveBeenCalledWith('node-1', undefined, { x: 300, y: 420 });
+    expect(result.current.sync.localNodes[0]?.position).toEqual({ x: 300, y: 420 });
   });
 
   // P1-MA1.4-001: selection clearing must be reported through the selection

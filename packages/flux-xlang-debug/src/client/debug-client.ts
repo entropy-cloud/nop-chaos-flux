@@ -57,11 +57,21 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>;
 };
 
+export type DebugConnectionState = 'disconnected' | 'connecting' | 'connected';
+
+export interface DebugConnectionStateInfo {
+  error?: string;
+  reconnectAttempt?: number;
+}
+
 export interface DebugClient {
   connect(): Promise<void>;
   dispose(): void;
   sessionId(): string | null;
-  connectionState(): 'disconnected' | 'connecting' | 'connected';
+  connectionState(): DebugConnectionState;
+  onConnectionStateChange(
+    cb: (state: DebugConnectionState, info?: DebugConnectionStateInfo) => void,
+  ): () => void;
   query<T>(method: string, params: Record<string, unknown>): Promise<T>;
   onLog(cb: (entry: XlangLogEntry) => void): () => void;
   onCompleted(cb: (result: XlangCompleted) => void): () => void;
@@ -77,7 +87,7 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
 
   let connection: WebSocketConnection | null = null;
   let currentSessionId: string | null = null;
-  let state: 'disconnected' | 'connecting' | 'connected' = 'disconnected';
+  let state: DebugConnectionState = 'disconnected';
   let disposed = false;
   let nextId = 0;
   const pending = new Map<string, Pending>();
@@ -86,11 +96,22 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
   let renewBackoff = 1;
   const logSubscribers = new Set<(entry: XlangLogEntry) => void>();
   const completedSubscribers = new Set<(result: XlangCompleted) => void>();
+  const stateSubscribers = new Set<
+    (nextState: DebugConnectionState, info?: DebugConnectionStateInfo) => void
+  >();
   let reconnectAttempt = 0;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;
 
-  function connectionState(): 'disconnected' | 'connecting' | 'connected' {
+  function setState(next: DebugConnectionState, info?: DebugConnectionStateInfo): void {
+    if (state === next && !info?.error) {
+      return;
+    }
+    state = next;
+    stateSubscribers.forEach((cb) => cb(next, info));
+  }
+
+  function connectionState(): DebugConnectionState {
     return state;
   }
 
@@ -325,6 +346,8 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
 
   // ===== 重连（F1/F4/F5）=====
 
+  const MAX_INITIAL_RECONNECT_ATTEMPTS = 3;
+
   function scheduleReconnect(): void {
     if (stopped || disposed) {
       return;
@@ -332,6 +355,9 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
     // plan 650 F-1：去重守卫——evt.sessionClosed(conn.close 触发 onclose) 与 socket
     // 1006 的天然双触发只编排一次重连（双定时器 = 双连接 = 双会话）
     if (reconnectTimer != null) {
+      return;
+    }
+    if (currentSessionId == null && reconnectAttempt >= MAX_INITIAL_RECONNECT_ATTEMPTS) {
       return;
     }
     reconnectAttempt += 1;
@@ -410,7 +436,7 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
       // 终态（userClosed；protocolError 为 BE 前向兼容死分支）：本地撕卸 + stopped 闩锁
       //（onclose 因 stopped 早退），socket 照关
       connection = null;
-      state = 'disconnected';
+      setState('disconnected', { error: reason });
       store.getState().setTransport(null);
       stopped = true;
       try {
@@ -457,7 +483,7 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
     if (stopped) {
       return;
     }
-    state = 'connecting';
+    setState('connecting', { reconnectAttempt });
     const token = getToken();
     // plan 621 审计 B4：空 token 不拼参数——宿主注入点（如 demo 页的 openSocket
     // 包装）追加 nopDebugToken 时避免同键双参（servlet 首值语义取空 → 4401）
@@ -471,11 +497,12 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
     } catch (error) {
       // plan 621 审计 B6：opener 同步抛错（如相对 URL SyntaxError）→ 终态呈现，
       // 不进重连矩阵（必然复抛的重连风暴），不走未处理拒绝
-      state = 'disconnected';
+      const detail = `openSocket failed: ${(error as Error | undefined)?.message ?? String(error)}`;
+      setState('disconnected', { error: detail });
       stopped = true;
       onSessionClosed?.({
         reason: 'closed',
-        detail: `openSocket failed: ${(error as Error | undefined)?.message ?? String(error)}`,
+        detail,
       });
       return;
     }
@@ -489,8 +516,8 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
             if (!open?.sessionId) {
               throw new Error('session.open returned no sessionId');
             }
-            state = 'connected';
             reconnectAttempt = 0;
+            setState('connected');
             currentRenewIntervalMs = open.lease?.renewIntervalMs ?? 10_000;
             store.getState().setTransport(transport); // F7：上行通路注册
 
@@ -511,7 +538,7 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
                     // plan 650 F-4 path B：先关存活连接再重连（防双 socket + 服务端过渡会话泄漏）
                     const staleConn = connection;
                     connection = null;
-                    state = 'disconnected';
+                    setState('disconnected');
                     try {
                       staleConn?.close(1000, 'rebind rejected');
                     } catch {
@@ -541,7 +568,11 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
     conn.onclose = (event) => {
       if (connection !== conn) return; // plan 650 F-4：晚到 onclose 不践踏新连接（StrictMode 双挂载）
       connection = null;
-      state = 'disconnected';
+      const closeError =
+        !disposed && !stopped && (event.code === 1006 || event.code >= 4000)
+          ? event.reason || `WebSocket connection failed (code ${event.code})`
+          : undefined;
+      setState('disconnected', { error: closeError, reconnectAttempt: reconnectAttempt + 1 });
       stopRenewHeartbeat();
       if (disposed || stopped) {
         return;
@@ -598,7 +629,7 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
       reconnectTimer = null;
     }
     store.getState().setTransport(null); // F7
-    state = 'disconnected';
+    setState('disconnected');
     try {
       connection?.close(1000, 'client dispose');
     } catch {
@@ -612,6 +643,12 @@ export function createDebugClient(options: CreateDebugClientOptions): DebugClien
     dispose,
     sessionId,
     connectionState,
+    onConnectionStateChange(
+      cb: (nextState: DebugConnectionState, info?: DebugConnectionStateInfo) => void,
+    ): () => void {
+      stateSubscribers.add(cb);
+      return () => stateSubscribers.delete(cb);
+    },
     /** 公共 request 出口（plan 620 F8 兑现）：面板按 D1 §3.3 直查 getStackInfo/getFrameVariables/expandExprValue/getExprValue。 */
     query<T>(method: string, params: Record<string, unknown>): Promise<T> {
       return sendRequest(method, params) as Promise<T>;

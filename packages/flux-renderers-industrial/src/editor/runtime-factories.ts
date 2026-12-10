@@ -359,10 +359,11 @@ export function createRuntimeCore(
     undoRedo.beginTransaction('transform-move', session.workingConfig);
   };
   const handleTransformEnd = () => {
+    const wasInTransaction = undoRedo.isInTransaction;
     // plan 531 S2 Phase 3：提交前吸附修正（仅纯位移事务）——对齐优先、网格兜底（阈值吸收连线吸附 8 惯例）。
     // 修正写 working copy → syncWorkingCopy → engine.applyDiff 写回 leafer（拖拽手势已终止，无反馈环）；
     // 修正后 commitTransaction：一拖拽仍 = 一 diff（修正并入同一 undo entry，HCA 事务语义不变）。
-    if (!transformResized) {
+    if (wasInTransaction && !transformResized) {
       for (const movedId of transformMovedIds) {
         const rect = nodeSnapRect(movedId);
         if (!rect) continue;
@@ -377,9 +378,20 @@ export function createRuntimeCore(
     transformMovedIds = new Set();
     transformResized = false;
     latest.current.onMoveGuides?.(null);
+    if (!wasInTransaction) return;
     syncWorkingCopy();
     undoRedo.commitTransaction(session.workingConfig);
     notifySession();
+  };
+  const handleTransformCancel = () => {
+    transformStartRects = new Map();
+    transformMovedIds = new Set();
+    transformResized = false;
+    latest.current.onMoveGuides?.(null);
+    if (undoRedo.isInTransaction) {
+      undoRedo.abortTransaction();
+      notifySession();
+    }
   };
   // plan 2026-08-08-0900-1 Phase 2 / P2 #18：装配段 try/catch——adapter 装配或上游步骤抛错时不静默半初始化，
   // 经 onError 派发 editor-mount-failed + 返回 null（调用方据 null 销毁 engine + 退出 mount）。
@@ -390,6 +402,7 @@ export function createRuntimeCore(
       onGeometryChange: handleGeometryChange,
       onTransformStart: handleTransformStart,
       onTransformEnd: handleTransformEnd,
+      onTransformCancel: handleTransformCancel,
       onError: (code, message) => latest.current.onError?.(code, message),
     });
     return { ctx, detachAdapter };

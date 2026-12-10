@@ -258,6 +258,38 @@ describe('PivotTableRenderer - 空态与降级', () => {
       errorSpy.mockRestore();
     }
   });
+
+  it('initError 恢复路径可达：错误占位下 containerRef 保持挂载，更新合法 option 后成功重建且 pivot-error 消失（P1-MA1.2-014）', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockThrowOnConstruct = true;
+    let utils: ReturnType<typeof render>;
+    try {
+      await act(async () => {
+        utils = render(<PivotTableRenderer {...makeProps()} />);
+      });
+      expect(document.querySelector('[data-slot="pivot-error"]')).toBeTruthy();
+      // 容器必须仍挂载（隐藏 overlay 形态），否则恢复路径 containerRef.current === null 永久死锁
+      const hiddenCanvas = document.querySelector('[data-slot="pivot-canvas"]') as HTMLElement;
+      expect(hiddenCanvas).toBeTruthy();
+      expect(hiddenCanvas.style.visibility).toBe('hidden');
+    } finally {
+      mockThrowOnConstruct = false;
+      errorSpy.mockRestore();
+    }
+
+    await act(async () => {
+      utils!.rerender(
+        <PivotTableRenderer {...makeProps({ props: { rowDimensions: ['region', 'quarter'] } })} />,
+      );
+    });
+
+    expect(document.querySelector('[data-slot="pivot-error"]')).toBeNull();
+    expect(pivotMockInstances).toHaveLength(1);
+    const canvas = document.querySelector('[data-slot="pivot-canvas"]') as HTMLElement;
+    expect(canvas).toBeTruthy();
+    expect(canvas.style.visibility).toBe('');
+    expect(exposedInstance()).toBe(pivotMockInstances[0]);
+  });
 });
 
 describe('PivotTableRenderer - loading 态', () => {

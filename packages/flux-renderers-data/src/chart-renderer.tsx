@@ -74,9 +74,18 @@ export function ChartRenderer(props: RendererComponentProps<ChartSchema>) {
   // Callback ref so the observer re-attaches when the async canvas mounts (the
   // canvas is only rendered once data arrives, so a plain ref + empty-deps effect
   // would bail on the first empty render and never observe the late-mounted node).
+  // Measures synchronously at attach: ResizeObserver delivery depends on rendered
+  // frames, so hosts without frame callbacks (occluded webviews, background tabs)
+  // would otherwise keep recharts frozen at a stale width.
   const setChartRef = useCallback((node: HTMLDivElement | null) => {
     chartRef.current = node;
     setChartNode(node);
+    if (node) {
+      const width = node.getBoundingClientRect().width;
+      if (Number.isFinite(width) && width > 0) {
+        setContainerWidth(width);
+      }
+    }
   }, []);
 
   const measureContainerWidth = useCallback(() => {
@@ -104,6 +113,16 @@ export function ChartRenderer(props: RendererComponentProps<ChartSchema>) {
     observer.observe(chartNode);
     return () => observer.disconnect();
   }, [chartNode]);
+
+  // Resize events fire without rendered frames, complementing the observer
+  // (whose callbacks never deliver in frame-less hosts).
+  useEffect(() => {
+    if (!chartNode) {
+      return;
+    }
+    window.addEventListener('resize', measureContainerWidth);
+    return () => window.removeEventListener('resize', measureContainerWidth);
+  }, [chartNode, measureContainerWidth]);
 
   const chartType = isChartType(props.props.chartType) ? props.props.chartType : 'bar';
   const titleContent = resolveRendererSlotContent(props, 'title');
@@ -631,7 +650,12 @@ export function ChartRenderer(props: RendererComponentProps<ChartSchema>) {
               <span>{t('flux.common.loading')}</span>
             </div>
           ) : (
-            <ChartContainer config={chartConfig} style={{ height: '100%' }}>
+            <ChartContainer
+              config={chartConfig}
+              style={{ height: '100%' }}
+              containerWidth={containerWidth ?? undefined}
+              containerHeight={typeof effectiveHeight === 'number' ? effectiveHeight : undefined}
+            >
               {renderChart()}
             </ChartContainer>
           )}

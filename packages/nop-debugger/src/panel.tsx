@@ -472,6 +472,7 @@ export function NopDebuggerPanel(props: { controller: NopDebuggerController }) {
 
         <TabsContent value="node">
           <NodeTab
+            gateway={props.controller.gateway}
             whyApi={props.controller.automation.why ? {
               why: props.controller.automation.why,
               suggestSelector: props.controller.automation.suggestSelector!,

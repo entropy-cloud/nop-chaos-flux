@@ -16,12 +16,12 @@
     {
       "type": "container",
       "testid": "linear-board-main",
-      "className": "min-h-screen",
+      "className": "min-h-screen ln-adaptive-main",
       "body": [
         {
           "type": "container",
           "testid": "linear-board-sidebar",
-          "className": "w-60 shrink-0 border-r flex flex-col py-3",
+          "className": "w-60 shrink-0 border-r flex flex-col py-3 ln-adaptive-side",
           "body": [
             {
               "type": "container",

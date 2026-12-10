@@ -62,19 +62,20 @@ export class IndustrialAdapter {
       }
       return;
     }
-    const socket = env.openSocket(cfg.url);
     const reconnection = new ReconnectionManager({
       maxRetries: 10,
       baseDelay: 500,
       maxDelay: 30000,
       onReconnect: () => {
-        if (this.connections.get(cfg.id)?.closing) return;
-        this.connect(cfg);
+        const current = this.connections.get(cfg.id);
+        if (!current || current !== state || current.closing) return;
+        this.openSocketConnection(current);
       },
       onGiveUp: (code, message) => {
         this.options.onError?.(code, message);
       },
     });
+    const socket = env.openSocket(cfg.url);
     const state: ConnectionState = {
       socket,
       reconnection,
@@ -84,8 +85,26 @@ export class IndustrialAdapter {
       cfg,
     };
     this.connections.set(cfg.id, state);
+    this.bindSocketHandlers(state, socket);
+  }
+
+  private openSocketConnection(state: ConnectionState): void {
+    const { env } = this.options;
+    if (typeof env.openSocket !== 'function' || state.closing) return;
+    state.socket.onclose = null;
+    state.socket.onerror = null;
+    state.socket.onmessage = null;
+    state.socket.onopen = null;
+    const socket = env.openSocket(state.cfg.url);
+    state.socket = socket;
+    this.bindSocketHandlers(state, socket);
+  }
+
+  private bindSocketHandlers(state: ConnectionState, socket: ConnectionState['socket']): void {
+    const { cfg, reconnection } = state;
 
     socket.onopen = () => {
+      if (state.closing || state.socket !== socket) return;
       reconnection.reset();
       socket.send(
         JSON.stringify({
@@ -97,6 +116,7 @@ export class IndustrialAdapter {
     };
 
     socket.onmessage = (event) => {
+      if (state.closing || state.socket !== socket) return;
       let parsed: unknown;
       try {
         parsed = JSON.parse(typeof event.data === 'string' ? event.data : String(event.data));
@@ -116,7 +136,7 @@ export class IndustrialAdapter {
     };
 
     socket.onclose = () => {
-      if (state.closing) return;
+      if (state.closing || state.socket !== socket) return;
       this.options.onError?.(
         'socket-connect-failed',
         `Connection '${cfg.id}' closed; reconnect scheduled`,
@@ -125,7 +145,7 @@ export class IndustrialAdapter {
     };
 
     socket.onerror = (event) => {
-      if (state.closing) return;
+      if (state.closing || state.socket !== socket) return;
       this.reportOnce('socket-error', 'Socket error', event);
       reconnection.scheduleReconnect(); // pending 幂等：onerror+onclose 双触发只调度一次
     };

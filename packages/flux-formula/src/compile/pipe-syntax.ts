@@ -14,8 +14,11 @@ function isPipeBoundary(source: string, index: number): boolean {
   return true;
 }
 
-function splitFilterArgs(source: string): string[] {
-  const args: string[] = [];
+function splitTopLevel(
+  source: string,
+  isBoundary: (source: string, index: number) => boolean,
+): string[] {
+  const parts: string[] = [];
   let start = 0;
   let depth = 0;
   let quote: string | undefined;
@@ -49,14 +52,20 @@ function splitFilterArgs(source: string): string[] {
       continue;
     }
 
-    if (current === ':' && depth === 0) {
-      args.push(source.slice(start, index).trim());
+    if (depth === 0 && isBoundary(source, index)) {
+      parts.push(source.slice(start, index).trim());
       start = index + 1;
     }
   }
 
-  args.push(source.slice(start).trim());
-  return args.filter((item) => item.length > 0);
+  parts.push(source.slice(start).trim());
+  return parts;
+}
+
+function splitFilterArgs(source: string): string[] {
+  return splitTopLevel(source, (input, index) => input[index] === ':').filter(
+    (item) => item.length > 0,
+  );
 }
 
 function isFilterIdentifier(value: string): boolean {
@@ -64,52 +73,8 @@ function isFilterIdentifier(value: string): boolean {
 }
 
 function parseTopLevelFilterSegments(source: string): string[] | null {
-  const segments: string[] = [];
-  let start = 0;
-  let quote: string | undefined;
-  let depth = 0;
-
-  for (let index = 0; index < source.length; index += 1) {
-    const current = source[index];
-
-    if (quote) {
-      if (current === '\\') {
-        index += 1;
-        continue;
-      }
-      if (current === quote) {
-        quote = undefined;
-      }
-      continue;
-    }
-
-    if (current === '"' || current === "'") {
-      quote = current;
-      continue;
-    }
-
-    if (current === '(' || current === '[' || current === '{') {
-      depth += 1;
-      continue;
-    }
-
-    if (current === ')' || current === ']' || current === '}') {
-      depth -= 1;
-      continue;
-    }
-
-    if (depth === 0 && isPipeBoundary(source, index)) {
-      segments.push(source.slice(start, index).trim());
-      start = index + 1;
-    }
-  }
-
-  if (segments.length === 0) {
-    return null;
-  }
-
-  segments.push(source.slice(start).trim());
-  return segments;
+  const segments = splitTopLevel(source, isPipeBoundary);
+  return segments.length > 1 ? segments : null;
 }
 
 function rewriteFilterPipeSyntax(source: string): string {

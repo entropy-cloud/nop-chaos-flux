@@ -11,7 +11,7 @@ import {
   clampPosition,
 } from './core/node-operations.js';
 import {
-  removeNodeFromSelection,
+  pruneSelectionForDocument,
   getSelectionSummary,
   type DesignerSelectionState,
 } from './core/selection.js';
@@ -157,7 +157,7 @@ export function deleteNodeCommand(ctx: NodeCommandContext, nodeId: string): void
   }
 
   ctx.setDocument(removeNodeFromDocument(ctx.doc, nodeId));
-  ctx.setSelectionState(removeNodeFromSelection(ctx.selectionState, nodeId));
+  ctx.setSelectionState(pruneSelectionForDocument(ctx.selectionState, ctx.doc));
 
   if (ctx.transactionStack.length === 0) ctx.pushHistory();
   ctx.emitMutation({ type: 'nodeDeleted', nodeId });

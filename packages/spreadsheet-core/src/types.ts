@@ -56,6 +56,7 @@ export interface WorksheetDocument {
   protectionOptions?: SheetProtectionOptions;
   defaultRowHeight?: number;
   defaultColumnWidth?: number;
+  raw?: Record<string, unknown>;
 }
 
 export interface SheetProtectionOptions {
@@ -172,6 +173,8 @@ export interface SpreadsheetSelection {
   sheetId?: string;
   anchor?: SpreadsheetCellRef;
   range?: SpreadsheetRange;
+  /** Non-contiguous ranges (Ctrl/Cmd+click). `range` mirrors the last entry. */
+  ranges?: SpreadsheetRange[];
   rows?: number[];
   columns?: number[];
 }

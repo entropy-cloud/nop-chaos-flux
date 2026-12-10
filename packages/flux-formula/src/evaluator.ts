@@ -7,7 +7,7 @@ const defaultRegistry = createFormulaRegistry();
 installBuiltins(defaultRegistry);
 
 const MAX_EVAL_DEPTH = 256;
-const DANGEROUS_MEMBER_KEYS = new Set([
+export const DANGEROUS_MEMBER_KEYS = new Set([
   '__proto__', 'constructor', 'prototype',
   'toString', 'valueOf', 'hasOwnProperty',
   'isPrototypeOf', 'propertyIsEnumerable',
@@ -337,11 +337,13 @@ function buildAstEvaluator(): AstBoundEvaluator {
           if (params.length === 1) {
             const paramName = params[0].name;
             return (...args: unknown[]) => {
-              return evaluateNode(state, node.body, { values: { [paramName]: args[0] }, parent: frame });
+              const values: Record<string, unknown> = Object.create(null);
+              values[paramName] = args[0];
+              return evaluateNode(state, node.body, { values, parent: frame });
             };
           }
           return (...args: unknown[]) => {
-            const values: Record<string, unknown> = {};
+            const values: Record<string, unknown> = Object.create(null);
             for (let i = 0; i < params.length; i++) {
               values[params[i].name] = args[i];
             }
@@ -363,14 +365,16 @@ function buildAstEvaluator(): AstBoundEvaluator {
     const registry = state.registry;
 
     if (node.binding === 'namespace') {
-      return registry.namespaces[node.name];
+      return Object.hasOwn(registry.namespaces, node.name)
+        ? registry.namespaces[node.name]
+        : undefined;
     }
 
     if (node.binding === undefined) {
-      if (node.name in registry.namespaces) {
+      if (Object.hasOwn(registry.namespaces, node.name)) {
         return registry.namespaces[node.name];
       }
-      if (node.name in registry.functions) {
+      if (Object.hasOwn(registry.functions, node.name)) {
         return registry.functions[node.name];
       }
     }
@@ -467,8 +471,15 @@ function buildAstEvaluator(): AstBoundEvaluator {
     frame?: LambdaFrame,
   ): unknown => {
     const callable = resolveCallable(state, node.callee, frame);
-    const invokeMode = callable.name
-      ? (state.registry.functionMeta[callable.name]?.invoke ?? 'eager')
+    const isUnshadowedBuiltin =
+      node.callee.type === 'Identifier' &&
+      callable.receiver === undefined &&
+      callable.name !== undefined &&
+      lookupFrame(frame, callable.name) === FRAME_NOT_FOUND &&
+      Object.hasOwn(state.registry.functions, callable.name) &&
+      callable.fn === state.registry.functions[callable.name];
+    const invokeMode = isUnshadowedBuiltin
+      ? (state.registry.functionMeta[callable.name!]?.invoke ?? 'eager')
       : 'eager';
     const args =
       invokeMode === 'lazy'

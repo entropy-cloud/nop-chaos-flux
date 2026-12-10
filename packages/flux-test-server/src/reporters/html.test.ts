@@ -142,6 +142,28 @@ describe('html reporter (TR4)', () => {
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('escapes HTML metacharacters in report.runId inside <title> (P1-MA1.3-001)', () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'flux-p1-title-xss-'));
+    try {
+      const reportDir = path.join(tmp, 'flux-report');
+      const maliciousRunId = `run-1</title><script>alert("xss&'1'")</script>`;
+      const summary: RunSummary = {
+        ...fixtureSummary([resultWith({ spec: 'alpha.flux-spec.ts', status: 'passed', durationMs: 5 })]),
+        runId: maliciousRunId,
+      };
+      createHtmlReporter({ dir: reportDir }).report(summary);
+      const html = readFileSync(path.join(reportDir, 'index.html'), 'utf8');
+      const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/);
+      expect(titleMatch).not.toBeNull();
+      expect(titleMatch![1]).toBe(
+        'Flux Test Report — run-1&lt;/title&gt;&lt;script&gt;alert(&quot;xss&amp;&#39;1&#39;&quot;)&lt;/script&gt;',
+      );
+      expect(html).not.toContain('</title><script>alert(');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('TR4 performance budgets', () => {

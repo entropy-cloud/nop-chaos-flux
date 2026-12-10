@@ -374,6 +374,7 @@ interface CrudStatusSummary {
   - 表达式求值失败按 Flux 现行 `when` 语义处理：视为 falsy（disabled）。
   - radio 单选模式同样消费 `checkableWhen`（不可勾选行 radio disabled）。
 - **`maxKeepSelectionLength`** — **不采纳（删字段）**。仅与 `keepOnPageChange: true` 联用才有意义，超限策略（阻止新选 / LRU / FIFO）属 feature 级设计，超出契约漂移修复范围。如未来需要，应由 E1d 连同 `selectionRetentionStrategy` 一起设计。
+- **控制列对齐**：选择列表头（全选 checkbox）与行内选择 cell 水平居中（cell `text-center` + Checkbox/Radio `mx-auto`），宽度固定 40px；序号列（`type:'index'`）表头与 body 均默认居中（显式 `headerAlign` 优先）。契约细节见 `docs/components/table/design.md`。
 
 ## 8. AMIS 迁移映射
 

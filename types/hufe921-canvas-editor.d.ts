@@ -4,6 +4,7 @@ export type ListTypeValue = 'ul' | 'ol';
 export type ListStyleValue = string;
 export type PageModeValue = 'paging' | 'continuity';
 export type PaperDirectionValue = 'vertical' | 'horizontal';
+export type EditorModeValue = 'edit' | 'clean' | 'readonly' | 'form' | 'print' | 'design';
 
 export type EditorZone = 'header' | 'main' | 'footer';
 
@@ -13,8 +14,18 @@ export declare const EditorZone: {
   readonly FOOTER: EditorZone;
 };
 
+export declare const EditorMode: {
+  readonly EDIT: EditorModeValue;
+  readonly CLEAN: EditorModeValue;
+  readonly READONLY: EditorModeValue;
+  readonly FORM: EditorModeValue;
+  readonly PRINT: EditorModeValue;
+  readonly DESIGN: EditorModeValue;
+};
+
 export interface IEditorOption {
   locale?: string;
+  mode?: EditorModeValue;
   [key: string]: unknown;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectLogBatch, toAssertResultPayload, type KernelEventView } from './kernel.js';
+import { buildGatewayUrl, collectLogBatch, toAssertResultPayload, type KernelEventView } from './kernel.js';
 
 function events(range: Array<[number, string]>): KernelEventView[] {
   return range.map(([seq, kind]) => ({ seq, kind, summary: `${kind}#${seq}` }));
@@ -65,5 +65,23 @@ describe('toAssertResultPayload semantic passthrough (TR6)', () => {
     const payload = toAssertResultPayload({ passed: true, kind: 'visible', actual: true, expected: true });
     expect('semantic' in payload).toBe(false);
     expect(Object.keys(payload).sort()).toEqual(['actual', 'assertion', 'channel', 'expected', 'passed']);
+  });
+});
+
+describe('buildGatewayUrl (P1-MA2.1R2-01 handshake credential)', () => {
+  it('appends the gateway token to the handshake query when present', () => {
+    expect(buildGatewayUrl(4100, 'target-1', 'tok-abc')).toBe(
+      'ws://127.0.0.1:4100/gateway?targetId=target-1&token=tok-abc',
+    );
+  });
+
+  it('omits the token parameter when the runner injected none (legacy gateways)', () => {
+    expect(buildGatewayUrl(4100, 'target-1')).toBe('ws://127.0.0.1:4100/gateway?targetId=target-1');
+  });
+
+  it('URL-encodes the targetId and token values', () => {
+    expect(buildGatewayUrl(4100, 'tar get', 'tok&=')).toBe(
+      'ws://127.0.0.1:4100/gateway?targetId=tar+get&token=tok%26%3D',
+    );
   });
 });

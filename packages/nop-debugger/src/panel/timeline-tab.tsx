@@ -126,6 +126,8 @@ export function TimelineTab(props: {
   };
   const virtualListRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
+  // FT1.2（plan 2608）：span 行点击 → 高亮宿主事件（互跳）
+  const [spanHighlightedEventId, setSpanHighlightedEventId] = useState<number | null>(null);
   const [viewportHeight, setViewportHeight] = useState(360);
   const virtualizationEnabled =
     !errorsOnly && expandedId == null && activeTimelineEvents.length > VIRTUALIZE_AFTER;
@@ -185,7 +187,11 @@ export function TimelineTab(props: {
     const detailId = `ndbg-timeline-detail-${event.id}`;
 
     return (
-      <article key={event.id} className="ndbg-entry">
+      <article
+        key={event.id}
+        className={spanHighlightedEventId === event.id ? 'ndbg-entry ring-1 ring-sky-400/60' : 'ndbg-entry'}
+        data-testid="ndbg-timeline-event"
+      >
         <DisclosureTrigger
           expanded={expanded}
           controlsId={detailId}
@@ -222,7 +228,13 @@ export function TimelineTab(props: {
                 <JsonViewer data={event.exportedData} defaultExpanded={2} />
               </div>
             ) : null}
-            {gateway && event.interactionId ? <GatewaySpanLanes gateway={gateway} interactionId={event.interactionId} /> : null}
+            {gateway && event.interactionId ? (
+              <GatewaySpanLanes
+                gateway={gateway}
+                interactionId={event.interactionId}
+                onSpanClick={() => setSpanHighlightedEventId(event.id)}
+              />
+            ) : null}
             {!event.detail && !event.network && event.exportedData == null ? (
               <span className="ndbg-empty">{t('flux.debugger.noDetailedData')}</span>
             ) : null}

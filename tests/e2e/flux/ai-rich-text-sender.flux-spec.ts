@@ -1,6 +1,26 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).visible();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic visible gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+async function waitSemanticallyHidden(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const check = await ft.expect.cid(cid).hidden();
+    if (check.passed) return;
+    if (Date.now() > deadline) throw new Error(`semantic hidden gate failed for ${cid}: ${check.because}`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
 /**
  * AI Rich Text Sender — P6 (A6) end-to-end: Tiptap editor surface (not the
  * Textarea fallback), template bar inserts text, @-mention popup selection,
@@ -24,11 +44,20 @@ async function openRichTextDemo(ft: FtGlobal): Promise<void> {
   // bounce through '/#/' so the demo remounts (goto to the SAME url is a no-op)
   await ft.goto('/#/');
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
-  await ft.expectWeb(ft.getByTestId('ai-rich-text-chat')).not.toBeVisible();
+  await waitSemanticallyHidden(ft, 'ai-rich-text-chat', 10_000);
   await ft.goto('/#/ai-rich-text');
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 15_000 });
-  await ft.expectWeb(ft.getByTestId('ai-rich-text-chat')).toBeVisible({ timeoutMs: 15_000 });
+  await waitSemanticallyVisible(ft, 'ai-rich-text-chat', 15_000);
 }
+
+/**
+ * E5 T4 Wave 10 semantic rewrite: the ai-rich-text-chat (cid 2) hidden/visible
+ * arrival gates travel the kernel semantic face (cid hidden/visible retry —
+ * live probe 2026-11-27, selfCid non-null). Adjudicated residuals with no
+ * kernel semantic equivalent (Phase 3 terminal adjudication): the data-slot
+ * sender/bubble handles, content reads, and the real-input sends stay locator-
+ * or probe-based.
+ */
 
 export default async function aiRichTextSender(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);

@@ -41,7 +41,11 @@ export function useNodeLifecycleActions(input: {
     };
   }, []);
 
-  const resolveUnmount = (key: unknown, epoch: number, lifecycleActions: NodeLifecycleActions) => {
+  const resolveUnmount = (
+    key: unknown,
+    epoch: number,
+    lifecycleActions: NodeLifecycleActions | undefined,
+  ) => {
     // Epoch counter read is the point of the deferred check (may have advanced
     // past `epoch` if the same node re-armed); the read happens at microtask
     // time, not during render.
@@ -53,7 +57,7 @@ export function useNodeLifecycleActions(input: {
     }
     realUnmountRef.current = true;
     lastInitKeyRef.current = undefined;
-    if (!lifecycleActions.onUnmount) {
+    if (!lifecycleActions?.onUnmount) {
       return;
     }
     warnIfPreventionRequestedOnLifecycle(lifecycleActions.onUnmount, 'onUnmount');
@@ -86,11 +90,6 @@ export function useNodeLifecycleActions(input: {
 
     return () => {
       const currentLifecycleActions = latestLifecycleActionsRef.current;
-
-      if (!currentLifecycleActions?.onUnmount) {
-        lastInitKeyRef.current = undefined;
-        return;
-      }
 
       queueMicrotask(() => {
         resolveUnmount(key, epoch, currentLifecycleActions);

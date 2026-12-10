@@ -293,6 +293,12 @@ function sanitizeInlineBundle(bundle: string): string {
   return bundle.replace(/<\/script/gi, '<\\/script');
 }
 
+const HTML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => HTML_ENTITIES[ch]!);
+}
+
 function renderIndexHtml(report: ViewerReport, assets: { bundle: string; css: string }): string {
   const markup = renderViewerMarkup(report);
   const json = sanitizeEmbeddedJson(JSON.stringify(report));
@@ -301,7 +307,7 @@ function renderIndexHtml(report: ViewerReport, assets: { bundle: string; css: st
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flux Test Report${report.runId ? ` — ${report.runId}` : ''}</title>
+<title>Flux Test Report${report.runId ? ` — ${escapeHtml(report.runId)}` : ''}</title>
 <style>${assets.css}</style>
 </head>
 <body>

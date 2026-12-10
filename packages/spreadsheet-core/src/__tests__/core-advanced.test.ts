@@ -171,6 +171,121 @@ describe('transactions', () => {
 
     expect(core.getSnapshot().editing).toBeUndefined();
   });
+
+  it('does not push no-op undo entry or wipe redo on empty transaction commit (arm5 P1-MA1.5-010)', async () => {
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A1', row: 0, col: 0 },
+      value: 'v1',
+    });
+    await core.dispatch({ type: 'spreadsheet:undo' });
+    expect(core.getSnapshot().history).toEqual({
+      canUndo: false,
+      canRedo: true,
+      undoDepth: 0,
+      redoDepth: 1,
+    });
+
+    await core.dispatch({ type: 'spreadsheet:beginTransaction' });
+    await core.dispatch({ type: 'spreadsheet:commitTransaction' });
+
+    expect(core.getSnapshot().history).toEqual({
+      canUndo: false,
+      canRedo: true,
+      undoDepth: 0,
+      redoDepth: 1,
+    });
+  });
+
+  it('preserves redo, restores clean dirty flag, and reports changed:false on empty rollback (arm5 P1-MA1.5-010)', async () => {
+    const noopRollback = await core.dispatch({ type: 'spreadsheet:rollbackTransaction' });
+    expect(noopRollback).toEqual({ ok: true, changed: false });
+
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A1', row: 0, col: 0 },
+      value: 'v1',
+    });
+    await core.dispatch({ type: 'spreadsheet:undo' });
+    core.acceptCurrentDocumentAsSaved();
+    expect(core.getSnapshot().dirty).toBe(false);
+    expect(core.getSnapshot().history.redoDepth).toBe(1);
+
+    await core.dispatch({ type: 'spreadsheet:beginTransaction' });
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'B1', row: 0, col: 1 },
+      value: 'aborted',
+    });
+    const rollback = await core.dispatch({ type: 'spreadsheet:rollbackTransaction' });
+    expect(rollback).toEqual({ ok: true, changed: true });
+    expect(core.getSnapshot().dirty).toBe(false);
+    expect(core.getSnapshot().history.redoDepth).toBe(1);
+    expect(core.getSnapshot().document.workbook.sheets[0].cells?.['B1']).toBeUndefined();
+  });
+
+  it('clamps activeSheetId on undo, redo, and rollbackTransaction when active sheet disappears (arm5 P1-MA1.5-010)', async () => {
+    await core.dispatch({ type: 'spreadsheet:addSheet', name: 'Sheet2' });
+    const sheet2Id = core.getSnapshot().document.workbook.sheets[1].id;
+    await core.dispatch({ type: 'spreadsheet:setActiveSheet', sheetId: sheet2Id });
+    expect(core.getSnapshot().activeSheetId).toBe(sheet2Id);
+
+    // Undo removing Sheet2 must clamp activeSheetId back to Sheet1
+    await core.dispatch({ type: 'spreadsheet:undo' });
+    expect(core.getSnapshot().activeSheetId).toBe(sheetId);
+
+    // Redo brings Sheet2 back, then remove Sheet2 and undo/redo check
+    await core.dispatch({ type: 'spreadsheet:redo' });
+    const restoredSheet2Id = core.getSnapshot().document.workbook.sheets[1].id;
+    await core.dispatch({ type: 'spreadsheet:setActiveSheet', sheetId: restoredSheet2Id });
+    await core.dispatch({ type: 'spreadsheet:removeSheet', sheetId: restoredSheet2Id });
+    await core.dispatch({ type: 'spreadsheet:undo' });
+    await core.dispatch({ type: 'spreadsheet:setActiveSheet', sheetId: restoredSheet2Id });
+    await core.dispatch({ type: 'spreadsheet:redo' });
+    expect(core.getSnapshot().activeSheetId).toBe(sheetId);
+
+    // Rollback of addSheet inside transaction must also clamp activeSheetId
+    await core.dispatch({ type: 'spreadsheet:beginTransaction' });
+    await core.dispatch({ type: 'spreadsheet:addSheet', name: 'TempSheet' });
+    const tempSheetId = core.getSnapshot().document.workbook.sheets[1].id;
+    await core.dispatch({ type: 'spreadsheet:setActiveSheet', sheetId: tempSheetId });
+    await core.dispatch({ type: 'spreadsheet:rollbackTransaction' });
+    expect(core.getSnapshot().activeSheetId).toBe(sheetId);
+  });
+
+  it('closes superseded open transaction on mid-tx undo so commitTransaction does not invert stack (arm5 P1-MA1.5-010 / MA2.2-003)', async () => {
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A1', row: 0, col: 0 },
+      value: 'committed',
+    });
+    await core.dispatch({ type: 'spreadsheet:beginTransaction' });
+    await core.dispatch({
+      type: 'spreadsheet:setCellValue',
+      cell: { sheetId, address: 'A2', row: 1, col: 0 },
+      value: 'drifted',
+    });
+    await core.dispatch({ type: 'spreadsheet:undo' });
+    expect(core.getSnapshot().history).toEqual({
+      canUndo: false,
+      canRedo: true,
+      undoDepth: 0,
+      redoDepth: 1,
+    });
+
+    // Subsequent commitTransaction must NOT push an inverted undo entry or wipe redo
+    await core.dispatch({ type: 'spreadsheet:commitTransaction' });
+    expect(core.getSnapshot().history).toEqual({
+      canUndo: false,
+      canRedo: true,
+      undoDepth: 0,
+      redoDepth: 1,
+    });
+
+    await core.dispatch({ type: 'spreadsheet:redo' });
+    expect(core.getSnapshot().document.workbook.sheets[0].cells?.['A1']?.value).toBe('committed');
+    expect(core.getSnapshot().document.workbook.sheets[0].cells?.['A2']?.value).toBe('drifted');
+  });
 });
 
 describe('readonly mode', () => {
@@ -290,6 +405,27 @@ describe('replaceDocument/exportDocument', () => {
     expect(core.getSnapshot().document.workbook.sheets[0].cells?.['A1']?.value).toBe('saved');
     expect(core.getSnapshot().selection.kind).toBe('cell');
     expect(core.getSnapshot().history.canUndo).toBe(true);
+  });
+
+  it('recalculates formulas and clears stale editDraft on replaceDocument (arm5 P1-MA1.5-010)', () => {
+    const doc1 = createEmptyDocument('doc1');
+    const sheet1Id = doc1.workbook.sheets[0].id;
+    const core = createSpreadsheetCore({ document: doc1 });
+    core.startEditing({ sheetId: sheet1Id, address: 'A1', row: 0, col: 0 }, 'stale-draft');
+    core.updateEditValue('edited-draft');
+    expect(core.getEditValue()).toBe('edited-draft');
+
+    const doc2 = createEmptyDocument('doc2');
+    doc2.workbook.sheets[0].cells = {
+      A1: { address: 'A1', row: 0, col: 0, value: 12 },
+      A2: { address: 'A2', row: 1, col: 0, value: 30 },
+      B1: { address: 'B1', row: 0, col: 1, value: 0, formula: '=SUM(A1:A2)' },
+    };
+    core.replaceDocument(doc2);
+
+    expect(core.getEditValue()).toBe('');
+    expect(core.getSnapshot().editing).toBeUndefined();
+    expect(core.getSnapshot().document.workbook.sheets[0].cells?.['B1']?.value).toBe(42);
   });
 });
 

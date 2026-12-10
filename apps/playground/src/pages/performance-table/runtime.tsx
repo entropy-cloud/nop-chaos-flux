@@ -339,9 +339,13 @@ export function readDebuggerSessionSummary(input: {
   const runtimeId = inspected
     ? (controller.getComponentTree()[0]?.path ?? 'performance-table-runtime')
     : undefined;
+  // buildInspectByElement already guards physical membership via
+  // isWithinRuntimeRoot, so coverage = a successful inspect of the probe node
+  // plus the expected probe key. (The previous path-contains-/instancePath
+  // clause only held for repeated-template probes; static probes have an
+  // empty instancePath and a `$.body[...]` path.)
   const covered =
     Boolean(inspected?.rendererType) &&
-    Boolean(inspected?.path?.includes('performance-table') || inspected?.instancePath?.length) &&
     Boolean(probeElement?.getAttribute('data-probe-key') === input.expectedProbeKey);
 
   return {
@@ -390,6 +394,8 @@ export function buildPerformanceData(input: {
         pageSize: 50,
       },
       lastAction: '',
+      dialogOpen: false,
+      dialogDraft: '',
     },
     lineItems: input.lineItems,
     initialLineItems: input.initialLineItems,

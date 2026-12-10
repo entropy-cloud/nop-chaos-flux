@@ -344,6 +344,23 @@ describe('editor-core transaction commit semantics (policy auto)', () => {
     core.update((doc) => ({ ...doc, title: 'two' }));
     expect(core.getState().dirty).toBe(false);
   });
+
+  it('revert clears an active transaction so undo works afterwards (arm4 P1-MA1.3-001)', () => {
+    const core = createEditorCore<TestDocument, Partial<TestDocument>>(createTestAdapter(), {
+      policy: 'manual',
+    });
+    core.beginTransaction();
+    core.update((doc) => ({ ...doc, title: 'in-tx' }));
+
+    core.revert();
+
+    // An active txStart used to survive revert and block undo/redo.
+    core.update((doc) => ({ ...doc, title: 'after-revert' }));
+    core.undo();
+    expect(core.getState().working.title).toBe('t0');
+    expect(core.undo()).toBe(false);
+    expect(core.getState().working.title).toBe('t0');
+  });
 });
 
 describe('UndoCommandStack.replaceUndoTop (coalesce merge primitive)', () => {

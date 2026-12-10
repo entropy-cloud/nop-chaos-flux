@@ -42,16 +42,27 @@ export function useFillHandle(
     (row: number, col: number): boolean => {
       if (!fillHandleState.isFilling) return false;
       const { startRow, startCol, endRow, endCol, currentRow, currentCol } = fillHandleState;
+      let previewStartRow = startRow;
+      let previewStartCol = startCol;
       let previewEndRow = endRow;
       let previewEndCol = endCol;
       if (currentRow > endRow) {
         previewEndRow = currentRow;
       } else if (currentCol > endCol) {
         previewEndCol = currentCol;
+      } else if (currentRow < startRow) {
+        previewStartRow = currentRow;
+      } else if (currentCol < startCol) {
+        previewStartCol = currentCol;
       } else {
         return false;
       }
-      return row >= startRow && row <= previewEndRow && col >= startCol && col <= previewEndCol;
+      return (
+        row >= previewStartRow &&
+        row <= previewEndRow &&
+        col >= previewStartCol &&
+        col <= previewEndCol
+      );
     },
     [fillHandleState],
   );
@@ -129,6 +140,7 @@ export function useFillHandle(
         endRow: fillEndRow,
         endCol: range.endCol,
       },
+      sourceRange: range,
       direction: 'down',
     });
     addLog(
@@ -163,30 +175,13 @@ export function useFillHandle(
     };
 
     const handleMouseUp = async () => {
+      if (!fillHandleRef.current.isFilling) {
+        return;
+      }
       const { startRow, startCol, endRow, endCol, currentRow, currentCol } = fillHandleRef.current;
 
-      let fillDirection: 'down' | 'right' | null = null;
-      let targetRange: SpreadsheetRange | null = null;
-
-      if (currentRow > endRow) {
-        fillDirection = 'down';
-        targetRange = { sheetId, startRow, startCol, endRow: currentRow, endCol };
-      } else if (currentCol > endCol) {
-        fillDirection = 'right';
-        targetRange = { sheetId, startRow, startCol, endRow, endCol: currentCol };
-      }
-
-      if (fillDirection && targetRange) {
-        await bridge.dispatch({
-          type: 'spreadsheet:fillSeries',
-          range: targetRange,
-          direction: fillDirection,
-        });
-        addLog(
-          `Series fill ${fillDirection}: ${cellAddress(startRow, startCol)}:${cellAddress(targetRange.endRow, targetRange.endCol)}`,
-        );
-      }
-
+      // Reset filling state synchronously BEFORE dispatching so a rejected
+      // dispatch can never trap the pointer listeners or allow duplicate fills (arm6 P1-MA2.2-008).
       const reset: FillHandleState = {
         isFilling: false,
         startRow: 0,
@@ -198,6 +193,41 @@ export function useFillHandle(
       };
       fillHandleRef.current = reset;
       setFillHandleState(reset);
+
+      let fillDirection: 'down' | 'right' | 'up' | 'left' | null = null;
+      let targetRange: SpreadsheetRange | null = null;
+
+      if (currentRow > endRow) {
+        fillDirection = 'down';
+        targetRange = { sheetId, startRow, startCol, endRow: currentRow, endCol };
+      } else if (currentCol > endCol) {
+        fillDirection = 'right';
+        targetRange = { sheetId, startRow, startCol, endRow, endCol: currentCol };
+      } else if (currentRow < startRow) {
+        fillDirection = 'up';
+        targetRange = { sheetId, startRow: currentRow, startCol, endRow, endCol };
+      } else if (currentCol < startCol) {
+        fillDirection = 'left';
+        targetRange = { sheetId, startRow, startCol: currentCol, endRow, endCol };
+      }
+
+      if (fillDirection && targetRange) {
+        try {
+          await bridge.dispatch({
+            type: 'spreadsheet:fillSeries',
+            range: targetRange,
+            sourceRange: { sheetId, startRow, startCol, endRow, endCol },
+            direction: fillDirection,
+          });
+          addLog(
+            `Series fill ${fillDirection}: ${cellAddress(startRow, startCol)}:${cellAddress(targetRange.endRow, targetRange.endCol)}`,
+          );
+        } catch (error) {
+          addLog(
+            `Series fill failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
     };
 
     window.addEventListener('mousemove', handleMouseMove);

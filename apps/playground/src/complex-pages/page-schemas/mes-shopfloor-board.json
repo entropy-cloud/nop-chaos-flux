@@ -67,7 +67,7 @@
           "type": "dashboard",
           "testid": "mes-shopfloor-board-grid",
           "cols": 12,
-          "rowHeight": 44,
+          "rowHeight": 50,
           "panels": "${mesShopfloorBoardPanels}"
         }
       ]

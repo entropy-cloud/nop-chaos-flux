@@ -112,6 +112,42 @@ describe('useKanbanColumnResize', () => {
     expect(onWidthsChange).toHaveBeenCalledWith({ col1: 350 });
   });
 
+  it('preserves dragged width on pointerup in full pointerdown -> pointermove -> pointerup sequence (P0-MA1.2-001)', () => {
+    // Uncontrolled mode
+    const { result } = renderHook(() =>
+      useKanbanColumnResize({ minWidth: 100, maxWidth: 800, defaultWidth: 280 }),
+    );
+    const startEvent = { preventDefault: vi.fn(), clientX: 100, pointerId: 1 } as unknown as React.PointerEvent;
+    act(() => {
+      result.current.handleResizeStart(startEvent, 'col1');
+    });
+    act(() => {
+      document.dispatchEvent(new PointerEvent('pointermove', { clientX: 220 }));
+    });
+    expect(result.current.getWidth('col1')).toBe(400);
+    act(() => {
+      document.dispatchEvent(new PointerEvent('pointerup'));
+    });
+    expect(result.current.isResizing).toBe(false);
+    expect(result.current.getWidth('col1')).toBe(400);
+
+    // Controlled (externalWidths) mode
+    const onWidthsChange = vi.fn();
+    const { result: ctrl } = renderHook(() =>
+      useKanbanColumnResize({ minWidth: 100, maxWidth: 800, defaultWidth: 280, columnWidths: { col1: 300 }, onWidthsChange }),
+    );
+    act(() => {
+      ctrl.current.handleResizeStart(startEvent, 'col1');
+    });
+    act(() => {
+      document.dispatchEvent(new PointerEvent('pointermove', { clientX: 180 }));
+    });
+    act(() => {
+      document.dispatchEvent(new PointerEvent('pointerup'));
+    });
+    expect(onWidthsChange).toHaveBeenLastCalledWith({ col1: 380 });
+  });
+
   it('handleResizeKeyDown ArrowLeft decreases width', () => {
     const { result } = renderHook(() =>
       useKanbanColumnResize({ minWidth: 100, maxWidth: 800, defaultWidth: 280 }),

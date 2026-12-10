@@ -124,7 +124,7 @@ export interface ProbeSnapshotSeeds {
   paths: string[];
 }
 
-export interface ProbeSnapshotEntry {
+interface ProbeSnapshotEntry {
   method: 'reactions' | 'why' | 'dependencyImpact';
   params?: Record<string, unknown>;
   state: 'ok' | 'error';

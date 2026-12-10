@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
 import type { GanttStore } from '../gantt-store.js';
 import { t } from '@nop-chaos/flux-i18n';
+import { escapeCssAttrValue } from '../../shared/css-escape.js';
 
 interface UseGanttKeyboardOptions {
   store: GanttStore;
@@ -30,7 +31,7 @@ export function useGanttKeyboard({
   const updateRowAria = (taskId: string | number, isSelected: boolean) => {
     const container = containerRef.current;
     if (!container) return;
-    const row = container.querySelector(`[data-task-id="${String(taskId)}"]`);
+    const row = container.querySelector(`[data-task-id="${escapeCssAttrValue(String(taskId))}"]`);
     if (row) {
       row.setAttribute('role', 'row');
       row.setAttribute('aria-selected', String(isSelected));
