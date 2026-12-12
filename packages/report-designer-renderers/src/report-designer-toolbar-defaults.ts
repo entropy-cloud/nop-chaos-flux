@@ -48,6 +48,6 @@ export const DEFAULT_TOOLBAR_ITEMS: ToolbarItem[] = [
     type: 'button',
     label: 'flux.reportDesigner.save',
     action: 'report-designer:save',
-    then: [{ action: 'showToast', args: { message: '已保存', level: 'success' } }],
+    then: [{ action: 'showToast', args: { message: 'flux.reportDesigner.saved', level: 'success' } }],
   },
 ];

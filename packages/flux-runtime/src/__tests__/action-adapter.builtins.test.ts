@@ -1,6 +1,7 @@
 import type { ActionContext, BuiltInActionInvocation, ExpressionCompiler, RendererEnv, RendererRuntime } from '@nop-chaos/flux-core';
 import type { ApiRequestExecutor } from '../async-data/request-runtime.js';
 import { describe, expect, it, vi } from 'vitest';
+import { t } from '@nop-chaos/flux-i18n';
 import { createActionRuntimeAdapter, createBuiltInInvocation, createCtx } from './action-adapter.test-support.js';
 import { createScopeRef } from '../scope.js';
 
@@ -190,7 +191,7 @@ describe('createActionRuntimeAdapter direct branches', () => {
       ),
     ).resolves.toEqual({ ok: true, data: { level: 'unknown' } });
     expect(notify).toHaveBeenCalledWith('warning', 'Heads up');
-    expect(notify).toHaveBeenCalledWith('info', 'Action completed');
+    expect(notify).toHaveBeenCalledWith('info', t('flux.action.completed'));
 
     const page = { refresh: vi.fn(), store: { getState: () => ({ refreshTick: 4 }) } };
     await expect(

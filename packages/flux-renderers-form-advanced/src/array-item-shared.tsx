@@ -184,7 +184,7 @@ export function ArrayItemActionButtons(props: {
             size="icon-sm"
             data-slot={`${dataSlot}-move-up`}
             disabled={readOnly || !canMoveUp}
-            aria-label={t('flux.form.moveUp', { defaultValue: `Move up ${noun} ${index + 1}` })}
+            aria-label={t('flux.form.moveUpTarget', { noun, index: index + 1 })}
             onClick={() => canMoveUp && onMoveUp(index)}
           >
             <ChevronUpIcon className="size-4" />
@@ -195,7 +195,7 @@ export function ArrayItemActionButtons(props: {
             size="icon-sm"
             data-slot={`${dataSlot}-move-down`}
             disabled={readOnly || !canMoveDown}
-            aria-label={t('flux.form.moveDown', { defaultValue: `Move down ${noun} ${index + 1}` })}
+            aria-label={t('flux.form.moveDownTarget', { noun, index: index + 1 })}
             onClick={() => canMoveDown && onMoveDown(index)}
           >
             <ChevronDownIcon className="size-4" />
@@ -210,7 +210,7 @@ export function ArrayItemActionButtons(props: {
           data-slot={`${dataSlot}-remove`}
           disabled={readOnly || !canRemoveNow}
           className="hover:text-destructive"
-          aria-label={t('flux.form.remove', { defaultValue: `Remove ${noun} ${index + 1}` })}
+          aria-label={t('flux.form.removeTarget', { noun, index: index + 1 })}
           onClick={() => canRemoveNow && onRemove(index)}
         >
           <Trash2Icon className="size-4" />
