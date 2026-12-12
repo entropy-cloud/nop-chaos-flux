@@ -35,4 +35,23 @@ describe('arm10 R4 — barcode-input capability contract ↔ BARCODE_INPUT_HANDL
   it('the definition references the shared constant, not a re-declared literal', () => {
     expect(definition?.componentCapabilityContracts).toBe(BARCODE_INPUT_CAPABILITY_CONTRACTS);
   });
+
+  // P3-MA1.2-004 (arm11 R6): the alignment pins above derive both faces from
+  // the shared constant, so mutating the constant itself stays green (the R4
+  // report demonstrated this: deleting an entry kept the pins green). This
+  // X1-style literal snapshot locks the capability-face membership itself —
+  // unilaterally deleting an entry from the constant now goes red.
+  it('capability face membership is locked (X1-style literal snapshot)', () => {
+    expect(BARCODE_INPUT_HANDLE_METHODS).toEqual([
+      'clear',
+      'reset',
+      'focus',
+      'scanNow',
+      'stopScan',
+      'resetWasmPromise',
+    ]);
+    expect(BARCODE_INPUT_CAPABILITY_CONTRACTS.map((contract) => contract.id)).toEqual(
+      BARCODE_INPUT_HANDLE_METHODS,
+    );
+  });
 });

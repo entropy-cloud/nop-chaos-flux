@@ -100,7 +100,7 @@ export interface StreamFetchResult<T = unknown> {
 - **自动处理**：URL/body 序列化（复用 fetcher 逻辑）+ chunk 切分（按 `streamProtocol`）+ chunk 解析（按 `streamChunkType`）+ SSE `[DONE]` 自动结束迭代
 - **abort**：通过 `ctx.signal`；触发后 chunks 迭代自然结束
 - **错误模型**：
-  - 连接级错误：`response.status / code / msg / errors`（与 fetcher 一致）
+  - 连接级错误：`response.status / code / msg / errors`，`status` 语义与全局 `ApiResponse` 一致（`api-response-envelope.md`）：**`status === 0` 是唯一成功值**。失败码域：HTTP 非 2xx → `status: <HTTP 码>`（HTTP 错误映射，`code:'http-error'`）；网络错误 → `status: -1, code:'network-error'`；连接期 abort → `status: -1, code:'aborted'`。消费方以 `status !== 0` 判失败（arm11 R1 收口，2026-12-10；不得用 HTTP 200 语义判定）
   - chunk 解析错误：抛 `StreamChunkParseError`（含 `chunkIndex` / `rawChunk` / `cause`），由调用方 `try/catch`
 - **capability check**：使用前必须 `if (env.stream) { ... } else { fallback or error }`
 - **评审来源**：`docs/discussions/2026-07-21-env-stream-and-websocket-extension.md`

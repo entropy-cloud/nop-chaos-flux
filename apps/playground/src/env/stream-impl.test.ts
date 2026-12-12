@@ -231,7 +231,7 @@ describe('createDefaultStream — fetch integration', () => {
       { url: '/api/chat', streamProtocol: 'sse', streamChunkType: 'json' },
       { env, scope: {} as never },
     );
-    expect(result.response.status).toBe(200);
+    expect(result.response.status).toBe(0);
     const out: unknown[] = [];
     for await (const c of result.chunks) out.push(c);
     expect(out).toEqual([{ a: 1 }, { a: 2 }]);
@@ -256,7 +256,7 @@ describe('createDefaultStream — fetch integration', () => {
     expect(out).toEqual([]);
   });
 
-  it('reports network errors via response status:0 + code, no throw', async () => {
+  it('reports network errors via response status:-1 + code (non-zero failure, no throw)', async () => {
     const fetchImpl = vi.fn(async () => {
       throw new TypeError('Failed to fetch');
     }) as unknown as typeof fetch;
@@ -266,7 +266,7 @@ describe('createDefaultStream — fetch integration', () => {
       { url: 'https://down.example', streamProtocol: 'sse' },
       { env, scope: {} as never },
     );
-    expect(result.response.status).toBe(0);
+    expect(result.response.status).toBe(-1);
     expect(result.response.code).toBe('network-error');
     expect(result.response.msg).toContain('Failed to fetch');
   });

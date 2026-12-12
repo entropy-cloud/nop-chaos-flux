@@ -22,4 +22,14 @@ describe('arm10 R4 — picker capability contract ↔ PICKER_HANDLE_METHODS alig
   it('the definition references the shared constant, not a re-declared literal', () => {
     expect(contracts).toBe(PICKER_CAPABILITY_CONTRACTS);
   });
+
+  // P3-MA1.2-004 (arm11 R6): both faces derive from the shared constant, so
+  // mutating the constant itself stays green under the alignment pins. This
+  // X1-style literal snapshot locks the capability-face membership itself.
+  it('capability face membership is locked (X1-style literal snapshot)', () => {
+    expect(PICKER_HANDLE_METHODS).toEqual(['open', 'clear']);
+    expect(PICKER_CAPABILITY_CONTRACTS.map((contract) => contract.id)).toEqual(
+      PICKER_HANDLE_METHODS,
+    );
+  });
 });

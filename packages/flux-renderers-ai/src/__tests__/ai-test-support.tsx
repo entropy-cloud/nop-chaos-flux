@@ -115,7 +115,7 @@ export function mockStreamConnector(chunks: AiConnectorChunk[], delayMs = 0): Ai
     notify: () => undefined,
     stream: async () =>
       ({
-        response: { status: 200, headers: {} },
+        response: { status: 0, headers: {} },
         chunks: (async function* gen() {
           for (const c of chunks) {
             if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
@@ -140,7 +140,7 @@ export function aiMockEnv(): RendererEnv {
     notify: () => undefined,
     stream: async () =>
       ({
-        response: { status: 200, headers: {} },
+        response: { status: 0, headers: {} },
         chunks: (async function* empty() {})(),
       }) as never,
   };

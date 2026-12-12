@@ -23,7 +23,7 @@ const OPENAI_CHUNKS = [
   { model: 'gpt-4', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
 ];
 
-function cannedStream(chunks: unknown[], status = 200): StreamFetcher {
+function cannedStream(chunks: unknown[], status = 0): StreamFetcher {
   const fn = async (): Promise<StreamFetchResult<unknown>> => {
     async function* gen() {
       for (const c of chunks) yield c;
@@ -98,10 +98,10 @@ describe('createStreamBasedAiConnector', () => {
     await expect(connector.stream(baseRequest())).rejects.toThrow(/env\.stream is not available/);
   });
 
-  it('throws on non-200 response status', async () => {
+  it('throws on non-zero response status (global envelope convention)', async () => {
     const env = makeEnv(cannedStream([], 401));
     const connector = createStreamBasedAiConnector({ env, buildRequest: () => buildReq('x', {}) });
-    await expect(connector.stream(baseRequest())).rejects.toThrow(/HTTP 401/);
+    await expect(connector.stream(baseRequest())).rejects.toThrow(/status=401/);
   });
 
   it('forwards the request signal into the stream context', async () => {
@@ -111,7 +111,7 @@ describe('createStreamBasedAiConnector', () => {
       async function* gen() {
         yield { choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] };
       }
-      return { response: { status: 200, headers: {} }, chunks: gen() };
+      return { response: { status: 0, headers: {} }, chunks: gen() };
     };
     const env = makeEnv(fn as unknown as StreamFetcher);
     const connector = createStreamBasedAiConnector({
@@ -131,7 +131,7 @@ describe('createStreamBasedAiConnector', () => {
       async function* gen() {
         throw new StreamChunkParseError({ chunkIndex: 0, rawChunk: 'not-json' });
       }
-      return { response: { status: 200, headers: {} }, chunks: gen() };
+      return { response: { status: 0, headers: {} }, chunks: gen() };
     };
     const env = makeEnv(fn as unknown as StreamFetcher);
     const connector = createStreamBasedAiConnector({ env, buildRequest: () => buildReq('x', {}) });
@@ -154,7 +154,7 @@ describe('createStreamBasedAiConnector', () => {
         await new Promise((r) => setTimeout(r, 5));
         yield { choices: [{ delta: { content: 'c' }, finish_reason: null }] };
       }
-      return { response: { status: 200, headers: {} }, chunks: slow() };
+      return { response: { status: 0, headers: {} }, chunks: slow() };
     };
     const env = makeEnv(fn as unknown as StreamFetcher);
     const connector = createStreamBasedAiConnector({ env, buildRequest: () => buildReq('x', {}) });

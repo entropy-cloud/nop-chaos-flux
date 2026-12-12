@@ -7,6 +7,7 @@ import { registerContentRenderers } from '@nop-chaos/flux-renderers-content';
 import { registerLayoutRenderers } from '@nop-chaos/flux-renderers-layout';
 import { registerAiRenderers } from '@nop-chaos/flux-renderers-ai';
 import { SCHEMA } from './pages/ai-widgets-demo.js';
+import aiComponentHandleExample from './ai/ai-component-handle-example.json';
 
 /**
  * P1-MA1.3-002 (arm10 R3, arm9 MV-LIVE-003) regression pin: the
@@ -38,8 +39,30 @@ describe('P1-MA1.3-002 — ai-widgets-showcase strict compile component targets'
       },
     });
 
-    expect(
-      diagnostics.filter((diagnostic) => diagnostic.code === 'unvalidated-component-target'),
-    ).toEqual([]);
+    // P3-MA1.1-003 (arm11 R2): full-face assertion — any diagnostic, not just
+    // unvalidated-component-target, fails the pin.
+    expect(diagnostics).toEqual([]);
+  });
+
+  it('compiles the ai-component-handle-example json schema with zero strict diagnostics', () => {
+    const registry = createRendererRegistry();
+    registerBasicRenderers(registry);
+    registerContentRenderers(registry);
+    registerLayoutRenderers(registry);
+    registerAiRenderers(registry);
+
+    const diagnostics = validateSchema({
+      schema: aiComponentHandleExample as never,
+      registry,
+      expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
+      options: {
+        validation: {
+          unknownBarePropertyPolicy: 'error',
+          strictMode: true,
+        },
+      },
+    });
+
+    expect(diagnostics).toEqual([]);
   });
 });

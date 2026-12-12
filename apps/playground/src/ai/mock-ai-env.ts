@@ -142,7 +142,7 @@ export function createMockAiStream(delayMs = 15, fixtures = false): StreamFetche
     }
 
     return {
-      response: { status: 200, headers: {} },
+      response: { status: 0, headers: {} },
       chunks: generate(),
     } as StreamFetchResult<unknown>;
   };

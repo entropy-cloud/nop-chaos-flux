@@ -1,9 +1,12 @@
 /**
  * playground 默认 `env.stream` 实现（P-1 落地）。
  *
- * 设计原则（对齐 discussion 第 3 轮最终裁定）：
+ * 设计原则（对齐 discussion 第 3 轮最终裁定 + arm11 R1 envelope 裁决）：
  * - 与 `env.fetcher` 同构的高层次抽象：自动处理 URL/body 序列化、chunk 切分、chunk 解析、SSE `[DONE]` 识别。
- * - HTTP 2xx 视为连接成功；非 2xx 把 status/code/msg 填入 `response`（连接级错误经 response 报告，**不**抛出）。
+ * - envelope `status` 与全局 `ApiResponse` 语义一致（`api-response-envelope.md`）：**`status===0` 才是成功**。
+ *   HTTP 2xx → `status: 0`；非 2xx → `status: <HTTP 码>`（HTTP 错误映射，`code:'http-error'`）；
+ *   连接级网络错误 → `status: -1, code:'network-error'`；连接期 abort → `status: -1, code:'aborted'`。
+ *   连接级错误经 response 字段报告，**不**抛出；消费方以 `status !== 0` 判失败。
  * - `ctx.signal` abort 时关闭底层 reader，chunks 迭代自然结束。
  * - chunk 解析失败（`streamChunkType:'json'`）抛 `StreamChunkParseError`（含 chunkIndex/rawChunk/cause）。
  *
@@ -231,11 +234,12 @@ export function createDefaultStream(options: CreateStreamOptions = {}): NonNulla
     try {
       response = await fetchImpl(url, { ...init, signal: ctx.signal });
     } catch (err) {
-      // 连接级错误：DNS 失败 / 网络错误 → 经 response 字段报告，不抛出
+      // 连接级错误：DNS 失败 / 网络错误 → 经 response 字段报告（全局语义：非 0 = 失败），不抛出
+      const aborted = ctx.signal?.aborted === true || (err as { name?: string })?.name === 'AbortError';
       return {
           response: {
-          status: 0,
-          code: 'network-error',
+          status: -1,
+          code: aborted ? 'aborted' : 'network-error',
           msg: err instanceof Error ? err.message : String(err),
         },
         chunks: (async function* () {
@@ -250,11 +254,11 @@ export function createDefaultStream(options: CreateStreamOptions = {}): NonNulla
     });
 
     if (!response.ok) {
-      // 非 2xx：报告 status/code/msg，chunks 为空迭代
+      // 非 2xx：HTTP 错误映射进 status（任何非 0 = 失败），chunks 为空迭代
       return {
         response: {
           status: response.status,
-          code: String(response.status),
+          code: 'http-error',
           msg: response.statusText,
           headers: responseHeaders,
         },
@@ -268,7 +272,7 @@ export function createDefaultStream(options: CreateStreamOptions = {}): NonNulla
     if (!reader) {
       // 无 body 流（理论上 2xx 但无 body）：返回空迭代
       return {
-        response: { status: response.status, headers: responseHeaders, raw: response },
+        response: { status: 0, headers: responseHeaders, raw: response },
         chunks: (async function* () {
           /* empty iterator */
         })(),
@@ -302,7 +306,7 @@ export function createDefaultStream(options: CreateStreamOptions = {}): NonNulla
     });
 
     return {
-      response: { status: response.status, headers: responseHeaders, raw: response },
+      response: { status: 0, headers: responseHeaders, raw: response },
       chunks,
     };
   };

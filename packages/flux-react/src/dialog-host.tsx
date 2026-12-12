@@ -139,13 +139,11 @@ export function DialogHost() {
     return null;
   }
 
-  let topmostDialogId: string | undefined;
-  for (let i = surfaces.length - 1; i >= 0; i--) {
-    if (surfaces[i].kind === 'dialog') {
-      topmostDialogId = surfaces[i].id;
-      break;
-    }
-  }
+  // AR10-01 / R5: topmost arbitration covers ALL surface kinds. The drawer is
+  // part of the same stack as the dialog: whatever surface was opened last is
+  // the interactional top, and every other surface's outside-press/Esc
+  // detectors must be inert.
+  const topmostSurfaceId = surfaces[surfaces.length - 1]?.id;
 
   return (
     <>
@@ -156,7 +154,7 @@ export function DialogHost() {
             surface={surface}
             surfaceRuntime={surfaceRuntime}
             modalContainer={modalContainer}
-            isTopmost={surface.id === topmostDialogId}
+            isTopmost={surface.id === topmostSurfaceId}
             stackIndex={surfaces.slice(0, surfaceIndex).filter((s) => s.kind === 'dialog').length}
           />
         ) : (
@@ -165,6 +163,7 @@ export function DialogHost() {
             surface={surface}
             surfaceRuntime={surfaceRuntime}
             modalContainer={modalContainer}
+            isTopmost={surface.id === topmostSurfaceId}
           />
         ),
       )}
@@ -396,8 +395,9 @@ function DrawerView(props: {
   surface: SurfaceEntry;
   surfaceRuntime: SurfaceRuntime;
   modalContainer?: string;
+  isTopmost: boolean;
 }) {
-  const { surface, surfaceRuntime } = props;
+  const { surface, surfaceRuntime, isTopmost } = props;
   const isMobile = useIsMobile();
   const {
     handleClose,
@@ -457,6 +457,16 @@ function DrawerView(props: {
       closeOnOutside={closeOnOutside}
       closeOnEsc={closeOnEsc}
       handleClose={handleClose}
+      shouldClose={(reason) => {
+        // Same stack arbitration as DialogView: a drawer that is not the
+        // topmost surface is interactionally inert for outside-press and Esc.
+        // Surface close paths (closeDrawer, close button) still work because
+        // they call surfaceRuntime.close directly.
+        if (!isTopmost && (reason === 'outside-press' || reason === 'escape-key')) {
+          return false;
+        }
+        return true;
+      }}
       confirmButtons={confirmButtons}
     >
       {({ handleOpenChange, handleCaptureCloseClick, content }) => (
@@ -473,6 +483,7 @@ function DrawerView(props: {
                   : 'right'
           }
           containerElement={containerElement}
+          modal={isTopmost}
         >
           <DrawerContent
             className={cn('nop-drawer', surface.meta?.className)}

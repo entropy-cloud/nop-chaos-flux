@@ -53,7 +53,7 @@ function wordsStream(
         yield chunk('', 'stop');
       }
     }
-    return { response: { status: 200, headers: {} }, chunks: generate() } as StreamFetchResult<unknown>;
+    return { response: { status: 0, headers: {} }, chunks: generate() } as StreamFetchResult<unknown>;
   };
   return fn as StreamFetcher;
 }
@@ -72,7 +72,7 @@ function flakyStream(failedOnce: { value: boolean }, delayMs: number): StreamFet
       }
       yield chunk('', 'stop');
     }
-    return { response: { status: 200, headers: {} }, chunks: generate() } as StreamFetchResult<unknown>;
+    return { response: { status: 0, headers: {} }, chunks: generate() } as StreamFetchResult<unknown>;
   };
   return fn as StreamFetcher;
 }

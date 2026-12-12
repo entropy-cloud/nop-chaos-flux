@@ -27,6 +27,7 @@
         },
         {
           "type": "ai-chat",
+          "id": "ai-handle-chat",
           "testid": "ai-handle-chat",
           "componentId": "ai-handle-chat",
           "connector": "${$ai.connectors.mock}",

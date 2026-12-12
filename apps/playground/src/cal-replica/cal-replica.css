@@ -13,7 +13,9 @@
  * the base radius default is 10px, so no radius adjustment is applied.
  * DEVIATION: the brand-black semantic is renamed --cal-brand* → --cal-action*
  * (#111827 family) per the analysis §6.2 rename rule; Cal Sans is replaced by
- * Inter/system stack (visible glyph difference); light-only (no dark tokens).
+ * Inter/system stack (visible glyph difference); light by spec, with a dark
+ * token flip layer (§1b, arm11 R4 / P2-MA3.3-004) so the sheet, text, borders
+ * and the pinned shadcn/calendar tokens follow html[data-mode='dark'].
  * All copy and icons are original replacements (lucide approximations); no
  * Cal.com brand assets are referenced.
  *
@@ -22,7 +24,7 @@
  * layout/spacing in schemas uses Tailwind utilities (dual-track rule).
  */
 
-/* ── 1. Design tokens (light only) ──────────────────────────────────────── */
+/* ── 1. Design tokens (light spec values) ───────────────────────────────── */
 
 /* Declared on .cal-root AND .cal-dialog because dialogs render through a
    portal outside the .cal-root subtree (sundial-replica.css precedent). */
@@ -103,6 +105,76 @@
   --secondary-foreground: 221 39% 11%;
   --border: 220 13% 91%;
   --input: 220 13% 91%;
+}
+
+/* ── 1b. Dark mode token flip (arm11 R4 / P2-MA3.3-004) ───────────────────
+   The Cal sheet is light-by-spec, but in dark mode the renderer-provided
+   host card switches to near-dark tokens and the hardcoded light sheet
+   (white `--cal-bg` drawn on the dark nop-card) became a white sheet on a
+   dark shell. Fix direction follows the sundial §15b precedent: the sheet
+   and the cal-* tokens flip with the theme. The shadcn semantic tokens that
+   arm6 pinned to light inside `.cal-root` (isolation for nop-calendar) are
+   unpinned in dark by overriding the same set, plus `color-scheme`, so the
+   in-page calendar and form controls follow dark as well. Per-token ruling:
+   status text tokens DO flip here (unlike sundial §15b, which left them
+   alone) because cal status text always sits on a token-driven tinted
+   surface (`--cal-bg-attention` / color-mix over `--cal-bg`) that flips with
+   it — flipping both keeps the pair contrast ≥ 4.5:1; radius/spacing dual
+   basis tokens are theme-independent and do not flip. Regression gate:
+   docs/audits/2026-12-10-arm11-R4-cal-dark-tokens-fix.md (computed probes). */
+
+html[data-mode='dark'] .cal-root,
+html[data-mode='dark'] .cal-dialog {
+  color-scheme: dark;
+
+  /* backgrounds (slate family, sheet = host nop-card #0f172a) */
+  --cal-bg: #0f172a;
+  --cal-bg-emphasis: #334155;
+  --cal-bg-subtle: #1e293b;
+  --cal-bg-muted: #172033;
+  --cal-bg-inverted: #e2e8f0;
+  --cal-bg-attention: #451a03;
+
+  /* text */
+  --cal-text-emphasis: #f8fafc;
+  --cal-text: #e2e8f0;
+  --cal-text-subtle: #94a3b8;
+  --cal-text-muted: #64748b;
+  --cal-text-inverted: #0f172a;
+
+  /* action surface flips to light (brand-black → white on dark) */
+  --cal-action: #f8fafc;
+  --cal-action-hover: #cbd5e1;
+  --cal-action-text: #0f172a;
+
+  /* borders */
+  --cal-border: #334155;
+  --cal-border-subtle: #1e293b;
+  --cal-border-emphasis: #f8fafc;
+  --cal-border-error: #b91c1c;
+
+  /* status text: tuned against the flipped tinted surfaces */
+  --cal-text-error: #f87171;
+  --cal-text-success: #34d399;
+  --cal-text-attention: #fbbf24;
+  --cal-text-info: #60a5fa;
+
+  /* unpinned shadcn semantic tokens: dark equivalents so nop-calendar and
+     form field renderers stop resolving light values under the page scope */
+  --background: 222 47% 11%;
+  --foreground: 210 40% 98%;
+  --card: 222 47% 11%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222 47% 11%;
+  --popover-foreground: 210 40% 98%;
+  --muted: 217 33% 17%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 217 33% 17%;
+  --accent-foreground: 210 40% 98%;
+  --secondary: 217 33% 17%;
+  --secondary-foreground: 210 40% 98%;
+  --border: 217 33% 24%;
+  --input: 217 33% 24%;
 }
 
 .cal-root .nop-calendar-toolbar-title,

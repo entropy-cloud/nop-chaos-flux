@@ -19,4 +19,15 @@ describe('arm10 R4 — code-editor capability contract ↔ SUPPORTED_METHODS ali
       codeEditorCapabilityContracts,
     );
   });
+
+  // P3-MA1.2-004 (arm11 R6): X1-style literal snapshot locking the
+  // capability-face membership itself — unilaterally deleting an entry from
+  // SUPPORTED_METHODS or the contract face now goes red even though the two
+  // faces stay mutually aligned.
+  it('capability face membership is locked (X1-style literal snapshot)', () => {
+    expect([...SUPPORTED_METHODS]).toEqual(['clear', 'reset', 'focus', 'getEditorView']);
+    expect(codeEditorCapabilityContracts.map((contract) => contract.id)).toEqual([
+      ...SUPPORTED_METHODS,
+    ]);
+  });
 });

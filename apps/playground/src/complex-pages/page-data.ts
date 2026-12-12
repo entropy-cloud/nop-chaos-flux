@@ -272,7 +272,7 @@ PAGE_DATA['crm-sales-dashboard'] = {
       },
     },
     {
-      id: 'trend',
+      id: 'crm-sales-dashboard-trend',
       type: 'echarts',
       x: 0,
       y: 2,
@@ -461,7 +461,7 @@ PAGE_DATA['mall-distribution'] = {
       },
     },
     {
-      id: 'trend',
+      id: 'mall-distribution-trend',
       type: 'echarts',
       x: 0,
       y: 2,

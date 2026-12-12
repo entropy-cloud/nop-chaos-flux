@@ -82,7 +82,7 @@ export const MES_SHOPFLOOR_BOARD_PAGE_DATA: Record<string, unknown> = {
       },
     },
     {
-      id: 'trend',
+      id: 'mes-shopfloor-board-trend',
       type: 'echarts',
       x: 0,
       y: 2,

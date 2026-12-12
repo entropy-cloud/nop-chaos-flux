@@ -118,6 +118,13 @@ export interface StreamApiRequest {
  * 流式响应：`response` 携带连接级元信息（与 `ApiResponse` 同构，无 `data` 字段——
  * 流式数据通过 `chunks` 提供），`chunks` 是已切分+已解析的异步迭代。
  * 连接关闭或 `ctx.signal` abort 时迭代自然结束（generator return）。
+ *
+ * `response.status` 与全局 `ApiResponse` 语义一致（`docs/architecture/api-response-envelope.md`）：
+ * `status === 0` 是唯一成功值。失败码域：
+ * - HTTP 非 2xx → `status: <HTTP 码>`（HTTP 错误映射），`code: 'http-error'`
+ * - 连接级网络错误 → `status: -1`，`code: 'network-error'`
+ * - 连接期 abort → `status: -1`，`code: 'aborted'`
+ * 消费方一律以 `status !== 0` 判失败；不得用 HTTP 200 语义判定（arm11 R1，MA2.1 F-01）。
  */
 export interface StreamFetchResult<T = unknown> {
   response: Omit<ApiResponse, 'data'>;

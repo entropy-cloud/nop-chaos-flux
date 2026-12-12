@@ -190,3 +190,4 @@ Use `docs/bugs/` for numbered bug histories that should still be understandable 
 - `docs/bugs/173-carrier-recompile-channel-misses-component-targets.md`——carrier 二次编译通道 componentTargets 不可见 → strict `unvalidated-component-target` 误报族（crud 面已修 by arm9 R3；ai setSenderDraft 残留 successor）。
 - `docs/bugs/174-overlay-close-focus-return-body.md`——use-overlay-semantics 弹层关闭焦点归还 body（真机 7/7；单测绿口径差，R2 successor 待诊断）。
 - `docs/bugs/175-action-pipeline-reports-bare-validation-error-array-onactionerror.md`——action pipeline 对失败 action 向 onActionError 上报裸 ValidationError[]，plan-551 静音护栏形状失配从未生效（arm10 R1 en-route；doc-hitl spec Case 6 回归钉；stash 归因实证 HEAD 既有红）。
+- `docs/bugs/176-stream-envelope-status-semantic-collision.md`——stream envelope `status` 与全局 ApiResponse 同名不同义（stream-impl 按 HTTP 语义填 200/0，ai-connector `!==200 && !==0` 恰好放行网络失败）→ 弱网/离线 AI 对话静默空回复（arm11 R1 契约统一 status===0 + 弱网注入回归钉；docs/bugs/100 系列为旧编号系列，本条归现行 176 序）。
