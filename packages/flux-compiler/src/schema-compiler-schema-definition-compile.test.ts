@@ -4,7 +4,7 @@ import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './schema-compiler.js';
 import { classifySchemaDefinitionValue } from './schema-compiler/node-compiler-helpers.js';
 
-import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 const PRESERVE_LITERAL_MARKER = '__nopPreserveLiteral';
 
 /**

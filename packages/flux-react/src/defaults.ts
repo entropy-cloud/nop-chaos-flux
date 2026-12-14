@@ -1,7 +1,7 @@
 import type { ExecutableApiRequest, RendererRegistry, SchemaRendererProps } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { installBindings } from './renderer-binding.js';
-import type { RendererBinding } from './react-contracts.js';
+import { installBindings } from '@nop-chaos/flux-react-bindings';
+import type { RendererBinding } from '@nop-chaos/flux-react-bindings';
 
 export function createDefaultRegistry(bindings: RendererBinding[] = []): RendererRegistry {
   const registry = createRendererRegistry();

@@ -29,6 +29,7 @@
       "@nop-chaos/nop-debugger": ["./packages/nop-debugger/src/index.tsx"],
       "@nop-chaos/nop-debugger/share-evidence": ["./packages/nop-debugger/src/share-evidence.ts"],
       "@nop-chaos/flux-runtime": ["./packages/flux-runtime/src/index.ts"],
+      "@nop-chaos/flux-react-bindings": ["./packages/flux-react-bindings/src/index.ts"],
       "@nop-chaos/flux-react/default-spacing.css": [
         "./packages/flux-react/src/default-spacing.css"
       ],

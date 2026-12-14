@@ -35,8 +35,8 @@ import {
   useValidationNodeState,
 } from './hooks.js';
 import { RenderNodes } from './helpers.js';
-import { bindComponent } from './renderer-binding.js';
-import type { RendererBinding } from './react-contracts.js';
+import { bindComponent } from '@nop-chaos/flux-react-bindings';
+import type { RendererBinding } from '@nop-chaos/flux-react-bindings';
 import { fragmentScopedProbeFormSchema } from './test-support-core.js';
 
 function asReactNode(value: unknown): React.ReactNode {

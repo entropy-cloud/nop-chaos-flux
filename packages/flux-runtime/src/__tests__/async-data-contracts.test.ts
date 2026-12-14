@@ -3,7 +3,7 @@ import { createRendererRegistry, type ApiSchema, type RendererEnv } from '@nop-c
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { compileAction as _compileAction, compileDataSource } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { textRenderer, env } from './test-fixtures.js';
 import { extractScopeData as _extractScopeData, prepareApiData as _prepareApiData } from '../async-data/request-runtime.js';
 import { createDataSourceController } from '../async-data/api-data-source-controller.js';

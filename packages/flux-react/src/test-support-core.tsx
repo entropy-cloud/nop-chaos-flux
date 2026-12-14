@@ -5,8 +5,8 @@ import { Button, Input, Label } from '@nop-chaos/ui';
 import type { RendererComponentProps, RendererEnv } from '@nop-chaos/flux-core';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createDefaultEnv } from './defaults.js';
-import { bindComponent } from './renderer-binding.js';
-import type { RendererBinding } from './react-contracts.js';
+import { bindComponent } from '@nop-chaos/flux-react-bindings';
+import type { RendererBinding } from '@nop-chaos/flux-react-bindings';
 import { FormContext, ScopeContext } from './contexts.js';
 import {
   useCurrentActionScope,

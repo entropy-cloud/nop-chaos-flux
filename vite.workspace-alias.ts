@@ -46,6 +46,9 @@ export const workspacePackageAliases: Record<string, string> = {
   '@nop-chaos/flux-runtime': fileURLToPath(
     new URL('./packages/flux-runtime/src/index.ts', import.meta.url),
   ),
+  '@nop-chaos/flux-react-bindings': fileURLToPath(
+    new URL('./packages/flux-react-bindings/src/index.ts', import.meta.url),
+  ),
   '@nop-chaos/flux-react/default-spacing.css': fileURLToPath(
     new URL('./packages/flux-react/src/default-spacing.css', import.meta.url),
   ),

@@ -6,7 +6,7 @@ import {
   type SlotContractPair,
 } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './index.js';
-import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react-bindings';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
 const tableColumnsContract: SlotContractPair = {

@@ -5,7 +5,7 @@ import {
   type RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { createModuleCache, createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 
 const textRenderer: RendererDefinition = {
   type: 'text',

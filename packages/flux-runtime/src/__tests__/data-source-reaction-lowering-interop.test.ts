@@ -3,7 +3,7 @@ import { createRendererRegistry, type RendererEnv } from '@nop-chaos/flux-core';
 import { compileDataSource, compileReaction } from '@nop-chaos/flux-compiler';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 
 describe('data-source and reaction lowering interop', () => {
   const expressionCompiler = createExpressionCompiler(createFormulaCompiler());

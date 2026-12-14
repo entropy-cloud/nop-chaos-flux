@@ -9,7 +9,7 @@ import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux
 import { compileReaction } from '@nop-chaos/flux-compiler';
 import { createManagedFormRuntime } from '../form-runtime.js';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { env, textRenderer } from './test-fixtures.js';
 
 const expressionCompiler = createExpressionCompiler(createFormulaCompiler());

@@ -3,7 +3,7 @@ import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry, validateRegionParams } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
-import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react-bindings';
 
 describe('schema-compiler regions', () => {
   it('rejects any $-prefixed region param name', () => {

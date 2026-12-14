@@ -10,7 +10,7 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createComponentHandleRegistry, createRendererRuntime } from './index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 
 const defaultResolvedMeta: ResolvedNodeMeta = {
   visible: true,

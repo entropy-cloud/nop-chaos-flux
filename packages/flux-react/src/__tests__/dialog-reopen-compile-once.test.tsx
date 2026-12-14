@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react';
 import React from 'react';
 import { createSchemaRenderer } from '../schema-renderer.js';
-import { toRendererBindings } from '../renderer-binding.js';
+import { toRendererBindings } from '@nop-chaos/flux-react-bindings';
 import type { RendererRuntime } from '@nop-chaos/flux-core';
 import {
   buttonRenderer,

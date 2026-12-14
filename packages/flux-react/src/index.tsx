@@ -7,8 +7,8 @@ export {
   installBindings,
   resolveRendererComponent,
   toRendererBindings,
-} from './renderer-binding.js';
-export type { RendererBindingInput } from './renderer-binding.js';
+} from '@nop-chaos/flux-react-bindings';
+export type { RendererBindingInput } from '@nop-chaos/flux-react-bindings';
 export {
   assertRendererRootAnchors,
   type RendererRootAnchorExpectations,
@@ -39,7 +39,7 @@ export type {
   RendererHelpers,
   SchemaRendererComponent,
   StructuralLoopRenderContext,
-} from './react-contracts.js';
+} from '@nop-chaos/flux-react-bindings';
 export { RenderNodes, resolveRendererSlotContent, hasRendererSlotContent, useSchemaProps } from './render-nodes.js';
 export { DialogHost } from './dialog-host.js';
 export { FieldFrame, toFieldRemarkProps, resolveFieldFrameErrorRefs } from './field-frame.js';

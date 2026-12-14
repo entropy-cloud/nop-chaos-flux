@@ -8,7 +8,7 @@ import {
   schemaPathToJsonPointer,
   appendJsonPointer,
 } from './index.js';
-import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react-bindings';
 
 function makeCompiler(renderers: RendererDefinition[] = []) {
   return createSchemaCompiler({

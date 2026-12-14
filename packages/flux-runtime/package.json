@@ -20,10 +20,10 @@
     "@nop-chaos/flux-i18n": "workspace:*"
   },
   "peerDependencies": {
-    "zustand": "^5.0.12",
-    "@nop-chaos/flux-react": "workspace:*"
+    "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@nop-chaos/flux-react-bindings": "workspace:*",
     "zustand": "^5.0.12"
   },
   "scripts": {

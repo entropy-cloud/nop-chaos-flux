@@ -5,7 +5,7 @@ import {
   type RendererDefinition,
 } from '@nop-chaos/flux-core';
 import { createSchemaCompiler, validateSchema } from './index.js';
-import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react-bindings';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
 describe('schema compiler renderer contract integration', () => {

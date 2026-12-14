@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { validateSchema } from './index.js';
-import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react';
+import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 
 const buttonRenderer: RendererDefinition = {
   unknownPropPolicy: 'closed',

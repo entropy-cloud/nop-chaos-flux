@@ -9,7 +9,7 @@ import type {
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createDefaultEnv, createDefaultRegistry } from '../defaults.js';
 import { createAutoRendererComponent } from '../auto-renderer.js';
-import { installBindings, resolveRendererComponent } from '../renderer-binding.js';
+import { installBindings, resolveRendererComponent } from '@nop-chaos/flux-react-bindings';
 
 describe('defaults and auto renderer', () => {
   it('creates default env and allows input overrides', async () => {

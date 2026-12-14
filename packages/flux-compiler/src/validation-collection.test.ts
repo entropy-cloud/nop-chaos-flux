@@ -7,7 +7,7 @@ import type {
 import { extractCompiledRoots, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaCompiler } from './index.js';
-import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react';
+import { installBindings, toRendererBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { collectValidationModel } from './schema-compiler/validation-collection.js';
 import {
   arrayInputRenderer,

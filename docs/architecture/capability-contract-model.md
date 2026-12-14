@@ -138,7 +138,7 @@ interface RendererDefinition<S extends BaseSchema = BaseSchema> {
 Meaning:
 
 - editor/tooling gets one lookup root per renderer `type`; the definition lives in core and knows nothing about React
-- the React callable is bound separately in `RendererBinding { definition, component }` (`packages/flux-react/src/react-contracts.ts`, installed via `installBindings` in `renderer-binding.ts`) — exactly one layer knows React
+- the React callable is bound separately in `RendererBinding { definition, component }` (`packages/flux-react-bindings/src/react-contracts.ts`, installed via `installBindings` in `renderer-binding.ts`) — exactly one layer knows React
 - per-field prop contracts are declared inline on the slot entries (`Slot` with `contract`) and consumed through the central view `resolveRendererPropContracts(definition)` — the former two-channel prop-contract record was removed by RM-4 (plan 606); declaring a value-shape contract a second time no longer exists as a mechanism
 - instance-targeted component capabilities ride on `componentCapabilityContracts` as the unified `Capability` shape (handle-type: `id` is the handle method name with `method` absent; namespace-type: `id` + `method`), type-level binding enforced by `CapabilityBinding<Methods, Declared>` instead of source-regex honesty checks
 - host-specific contract remains nested in the host contract surfaces

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry, type ApiSchema, type RendererEnv } from '@nop-chaos/flux-core';
 import { compileAction } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 
 describe('createDataSourceController', () => {
   it('stops polling once stopWhen becomes true', async () => {

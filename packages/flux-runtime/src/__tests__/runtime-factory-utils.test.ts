@@ -9,7 +9,7 @@ import {
 import { createScopeRef } from '../scope.js';
 import { createProjectedScopeStore } from '../projected-scope-store.js';
 import { createModuleCache, createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { textRenderer, env } from './test-fixtures.js';
 
 describe('createProjectedScopeStore', () => {

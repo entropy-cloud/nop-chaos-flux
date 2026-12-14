@@ -3,7 +3,7 @@ import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry, resolveRendererAuthoringContract } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './schema-compiler.js';
 
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 /**
  * RM-3 (plan 605) discriminative pins: a renderer that declares its prop
  * contracts INLINE on `fields` entries (`contract`, no `propContracts`) gets
