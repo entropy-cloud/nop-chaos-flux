@@ -5,6 +5,7 @@
  */
 
 import { MES_SHOPFLOOR_BOARD_PAGE_DATA } from './page-data-mes';
+import { DEEPSEEK_HARNESS_CONSOLE_PAGE_DATA } from './page-data-deepseek';
 
 export const PAGE_DATA: Record<string, Record<string, unknown>> = {};
 
@@ -482,3 +483,9 @@ PAGE_DATA['mall-distribution'] = {
     },
   ],
 };
+
+// ── DeepSeek Harness replica (M1-WI1 skeleton + M1-WI2 tool windows) ──
+// Per-page fixture block split into page-data-deepseek.ts (page-data-mes.ts
+// precedent): session list, static message flow, ai-tool-call four-state
+// fixtures, diff/read/search/web/code expansion bodies, turn folding data.
+PAGE_DATA['deepseek-harness-console'] = DEEPSEEK_HARNESS_CONSOLE_PAGE_DATA;

@@ -1,0 +1,438 @@
+/*
+ * DeepSeek Harness replica styles (light baseline).
+ *
+ * Replicates the deepseek-harness (v0.3.0-rc.1) conversation console via CSS
+ * tokens + schema marker classes, following the sundial-replica pattern:
+ * layout marker classes in the page schema carry no visual styles — all
+ * visuals live here under the `--dsh-repl-*` token layer mapped from the
+ * harness design tokens (`ui-theme/src/styles/design-platform.css`).
+ * See docs/components/deepseek-harness-replica/design.md §4.
+ *
+ * Referenced by complex-pages/page-schemas/deepseek-harness-console.json.
+ */
+
+/* ── 1. --dsh-repl-* token layer (harness design token mapping, light) ── */
+
+.dsh-root {
+  /* brand */
+  --dsh-repl-brand-blue: rgb(65, 118, 230);
+  --dsh-repl-brand-blue-hover: rgb(53, 104, 212);
+
+  /* status */
+  --dsh-repl-status-green: rgb(34, 197, 94);
+  --dsh-repl-status-red: rgb(242, 90, 90);
+
+  /* bluish-neutral gray ramp */
+  --dsh-repl-gray-0: #ffffff;
+  --dsh-repl-gray-50: #f7f8fa;
+  --dsh-repl-gray-100: #f1f3f7;
+  --dsh-repl-gray-200: #e4e8ef;
+  --dsh-repl-gray-400: #b4bcc9;
+  --dsh-repl-gray-600: #6b7686;
+  --dsh-repl-gray-900: #1c2430;
+
+  /* hairline (0.5px) */
+  --dsh-repl-hairline: 0.5px solid var(--dsh-repl-gray-200);
+
+  /* surfaces */
+  --dsh-repl-bg: var(--dsh-repl-gray-50);
+  --dsh-repl-panel: var(--dsh-repl-gray-0);
+  --dsh-repl-bubble-user-bg: var(--dsh-repl-brand-blue);
+  --dsh-repl-bubble-user-fg: #ffffff;
+  --dsh-repl-bubble-assistant-bg: var(--dsh-repl-gray-100);
+
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  color: var(--dsh-repl-gray-900);
+  background: var(--dsh-repl-bg);
+  font-size: 14px;
+}
+
+.dsh-root,
+.dsh-root * {
+  box-sizing: border-box;
+}
+
+/* ── 2. Frame: three columns ───────────────────────────────────────────── */
+
+.dsh-frame {
+  border-top: var(--dsh-repl-hairline);
+}
+
+.dsh-sidebar {
+  width: 264px;
+  background: var(--dsh-repl-panel);
+  border-right: var(--dsh-repl-hairline);
+  padding: 8px;
+}
+
+.dsh-main {
+  background: var(--dsh-repl-bg);
+}
+
+.dsh-rightpanel {
+  width: 320px;
+  background: var(--dsh-repl-panel);
+  border-left: var(--dsh-repl-hairline);
+  padding: 8px;
+}
+
+/* ── 3. Header ─────────────────────────────────────────────────────────── */
+
+.dsh-header {
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--dsh-repl-panel);
+  border-bottom: var(--dsh-repl-hairline);
+}
+
+.dsh-header-title {
+  color: var(--dsh-repl-gray-900);
+  font-weight: 600;
+}
+
+.dsh-header-hint {
+  color: var(--dsh-repl-gray-600);
+  font-size: 12px;
+}
+
+/* ── 4. Message flow ───────────────────────────────────────────────────── */
+
+.dsh-flow {
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.dsh-reasoning .dsh-reasoning-body {
+  border-left: 2px solid var(--dsh-repl-gray-200);
+}
+
+.dsh-reasoning-text {
+  color: var(--dsh-repl-gray-600);
+  font-size: 13px;
+}
+
+.dsh-bubble-user [data-slot='ai-bubble-content'] {
+  background: var(--dsh-repl-bubble-user-bg);
+  color: var(--dsh-repl-bubble-user-fg);
+  border-radius: 12px;
+}
+
+.dsh-bubble-assistant [data-slot='ai-bubble-content'] {
+  background: var(--dsh-repl-bubble-assistant-bg);
+  border-radius: 12px;
+}
+
+/* ── 5. Composer ───────────────────────────────────────────────────────── */
+
+.dsh-composer {
+  padding: 12px 16px;
+  background: var(--dsh-repl-panel);
+  border-top: var(--dsh-repl-hairline);
+}
+
+/* ── 6. Right panel ────────────────────────────────────────────────────── */
+
+.dsh-panel-terminal .dsh-terminal-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--dsh-repl-gray-900);
+  background: var(--dsh-repl-gray-100);
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+.dsh-panel-diff .dsh-diff-text,
+.dsh-panel-doc .dsh-doc-text {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+  white-space: pre-wrap;
+}
+
+/* ── 7. Tool rows (M1-WI2): four states + six expansion bodies ─────────── */
+
+.dsh-tool-row {
+  border: var(--dsh-repl-hairline);
+  border-radius: 8px;
+  background: var(--dsh-repl-panel);
+  padding: 4px 8px;
+}
+
+/* preparing maps to the ai-tool-call P2-5 disabled gate: the toggle is
+   disabled by the renderer; page CSS renders the row as non-expandable. */
+.dsh-tool-preparing[data-tool-status] {
+  opacity: 0.6;
+}
+
+.dsh-tool-preparing [data-slot='ai-tool-call-toggle'][disabled] {
+  cursor: not-allowed;
+  color: var(--dsh-repl-gray-400);
+}
+
+.dsh-tool-running[data-tool-status='running'] {
+  border-color: var(--dsh-repl-gray-200);
+}
+
+.dsh-tool-call[data-tool-status='success'] {
+  border-color: var(--dsh-repl-status-green);
+}
+
+.dsh-tool-call[data-tool-status='failed'] {
+  border-color: var(--dsh-repl-status-red);
+}
+
+.dsh-tool-panel .dsh-terminal-body {
+  gap: 6px;
+}
+
+.dsh-terminal-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--dsh-repl-gray-900);
+  background: var(--dsh-repl-gray-100);
+  border-radius: 6px;
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+.dsh-terminal-block-error {
+  color: var(--dsh-repl-status-red);
+}
+
+.dsh-exit-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.dsh-diff-view {
+  font-size: 12px;
+  border: var(--dsh-repl-hairline);
+  border-radius: 6px;
+}
+
+.dsh-read-block,
+.dsh-search-block,
+.dsh-web-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+  background: var(--dsh-repl-gray-50);
+  border-left: 2px solid var(--dsh-repl-gray-200);
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+.dsh-code-block pre {
+  font-size: 12px;
+  background: var(--dsh-repl-gray-100);
+  border-radius: 6px;
+}
+
+/* ── 8. Message-kind rows (M1-WI2 Phase 2) ─────────────────────────────── */
+
+.dsh-history-row {
+  gap: 8px;
+}
+
+.dsh-history-text {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-400);
+}
+
+.dsh-history-row::before,
+.dsh-history-row::after {
+  content: '';
+  flex: 1;
+  border-top: var(--dsh-repl-hairline);
+}
+
+.dsh-turn-process {
+  border: var(--dsh-repl-hairline);
+  border-radius: 8px;
+  background: var(--dsh-repl-panel);
+}
+
+.dsh-turn-1-body {
+  gap: 8px;
+}
+
+.dsh-usage-pills {
+  gap: 6px;
+}
+
+.dsh-usage-pill {
+  font-size: 11px;
+}
+
+.dsh-bubble-steering {
+  opacity: 0.85;
+}
+
+/* steering pending mark: local echo awaiting the durable steering node */
+.dsh-bubble-steering::after {
+  content: '待插队';
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--dsh-repl-brand-blue);
+}
+
+.dsh-retry-row {
+  border: var(--dsh-repl-hairline);
+  border-radius: 8px;
+}
+
+.dsh-retry-text {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+}
+
+.dsh-state-row {
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+.dsh-state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.dsh-state-dot-error {
+  background: var(--dsh-repl-status-red);
+}
+
+.dsh-state-dot-warning {
+  background: var(--dsh-repl-brand-blue);
+}
+
+.dsh-state-chip {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dsh-state-text {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+}
+
+.dsh-context-row {
+  border: var(--dsh-repl-hairline);
+  border-radius: 8px;
+}
+
+.dsh-context-text {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+}
+
+.dsh-command-card {
+  border: var(--dsh-repl-hairline);
+  border-radius: 8px;
+}
+
+.dsh-command-text {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+}
+
+/* ── 9. Composer surface + HITL takeover (M1-WI3) ─────────────────────── */
+
+.dsh-composer-root {
+  border-top: var(--dsh-repl-hairline);
+  background: var(--dsh-repl-panel);
+}
+
+.dsh-hitl-triggers {
+  gap: 6px;
+  padding: 6px 16px 0;
+}
+
+.dsh-composer-area {
+  padding: 8px 16px 12px;
+}
+
+.dsh-composer-toolbar {
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.dsh-model-select {
+  min-width: 180px;
+}
+
+.dsh-context-meter {
+  flex: 1;
+  max-width: 220px;
+  margin-left: auto;
+}
+
+.dsh-command-menu {
+  padding-bottom: 6px;
+}
+
+.dsh-attachments {
+  padding-bottom: 6px;
+}
+
+.dsh-composer-overlays {
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+/* echo loop rows (data-driven send path) */
+.dsh-echo-loop {
+  gap: 12px;
+}
+
+.dsh-state-dot-stopped {
+  background: var(--dsh-repl-gray-400);
+}
+
+/* takeover replaces the composer region (design.md §3 rule 5) */
+.dsh-takeover {
+  gap: 8px;
+  padding: 10px 16px 12px;
+  background: var(--dsh-repl-gray-50);
+}
+
+.dsh-takeover-hint {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+}
+
+.dsh-hitl-card {
+  background: var(--dsh-repl-panel);
+}
+
+.dsh-question-body {
+  gap: 8px;
+}
+
+.dsh-question-text {
+  font-size: 13px;
+  color: var(--dsh-repl-gray-900);
+}
+
+/* answered phase: aria-busy strip (html renderer, trusted static content) */
+.dsh-answered-busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+  background: var(--dsh-repl-gray-100);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.dsh-answered-busy::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--dsh-repl-status-green);
+}

@@ -364,6 +364,14 @@ export const COMPLEX_PAGE_ENTRIES: ComplexPageEntry[] = [
     features: ['复刻样式', 'designer-page 画布', 'region 覆写', '节点参数面板', '调试抽屉'],
   },
   {
+    id: 'deepseek-harness-console',
+    title: 'DeepSeek Harness 会话控制台',
+    category: 'app-replica',
+    description:
+      '复刻 deepseek-harness（v0.3.0-rc.1）桌面会话界面骨架（M1-WI1）：三栏框架（左 ai-conversations 会话列表 / 中静态消息流 / 右 tabs 工具面板）+ ai-welcome EmptyHero 空态 + ai-bubble user 气泡 ×2 与 assistant 正文 ×2 + collapse reasoning 折叠行 + ai-sender composer。样式经 --dsh-repl-* token 层对齐 harness design token（品牌蓝 rgb(65,118,230)、状态绿/红、bluish-neutral 灰阶、0.5px hairline），静态 mock 数据经 PAGE_DATA 注入。',
+    features: ['复刻样式', 'ai-conversations', 'ai-bubble 静态消息流', 'collapse reasoning 折叠', 'ai-welcome EmptyHero', '--dsh-repl-* token 层'],
+  },
+  {
     id: 'wms-pda-receiving',
     title: 'WMS PDA 收货/上架作业页',
     category: 'business-replication',

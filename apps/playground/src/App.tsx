@@ -302,7 +302,9 @@ export function App() {
       {/* Host-channels contract (plan 512 L3.4): the app shell owns the ONLY
          persistent <Toaster/> — route swaps must not kill in-flight toasts.
          Page/host components must not mount their own. */}
-      <Toaster />
+      <div data-testid="dsh-toast-container">
+        <Toaster />
+      </div>
     </div>
   );
 }

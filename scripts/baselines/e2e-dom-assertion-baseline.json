@@ -1,16 +1,17 @@
 {
   "_header": {
     "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/references/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
-    "lastUpdated": "2026-12-09"
+    "lastUpdated": "2026-12-13"
   },
   "categories": {
-    "visual": 19,
+    "visual": 21,
     "axe": 5,
     "realInput": 688,
     "crossTab": 0,
-    "evaluate": 1760
+    "evaluate": 1779
   },
   "reRegistrationNotes": [
+    "2026-12-13 deepseek-harness M1-WI4 visual acceptance：visual 19 -> 21 (+2 ft.screenshot)、evaluate 1760 -> 1779 (+19 ft.evaluate)，全部来自新增 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts。screenshot 为 kernel ft.screenshot 诊断通道 fire-and-forget 人审佐证（shoot helper 内 1 处调用 + 1 处转发，12 区域 tag，不落盘 artifacts）；evaluate 为工具行 data-tool-status/disabled 门、echo/stopped/interrupted 行计数、HITL approval footer 按钮/aria-busy/readback、composer 控件计数与 radio 启用态等跨节点状态/属性读取（无 DOM 断言语义等价物的白名单探针面，同 2026-12-09 sundial-overlay-dark 先例）。",
     "2026-12-09 arm10 MV WIP 瞬态再注册：evaluate 1758 -> 1760 (+2)、归因在飞 WIP tests/e2e/flux/performance-table-locality.flux-spec.ts（dialog-edit-locality 并行会话增量取证站点；同 MR0.1 WIP 瞬态口径，不立项不治红，WIP 落地会话须随其交付自行归并注记）。arm10 自有注册见上一条 2026-12-09 注记。",
     "2026-12-09 arm10 R1 续（focus ①/交互⑤ 点击稳健化）：evaluate 1756 -> 1758 (+2 ft.evaluate scrollIntoView)。replication-mall-distribution.flux-spec.ts focus ① 与交互⑤ 两处 audit-open .first() 点击前补 scrollIntoView——固定右列首个审核按钮在 1280x800 位于首屏下方（实测 y=865），driver locator click 不自动滚动，点击落在页内主题切换 select 上（DIAG elementFromPoint 实证）。属既有 spec 站点稳健化预注册（同 2026-12-05 master-detail 先例的滚动稳定化形态）。",
     "2026-12-09 arm10 R1/R2：realInput 687 -> 688 (+1 ft.keyboard)、evaluate 1747 -> 1756 (+9 ft.evaluate)。来源三处：(1) tests/e2e/flux/sundial-overlay-dark.flux-spec.ts 新文件（R2 回归门，file 内 ft.keyboard ×1 + ft.evaluate ×4：弹层面板/header/input computed 读数与 Esc 关闭）；(2) replication-doc-hitl-inbox.flux-spec.ts +4 ft.evaluate（R1 parity：批量/HITL 后行状态翻转 pollUntil、批量条消失、hash-route remount 持久性读取）；(3) replication-mall-distribution.flux-spec.ts +1 ft.evaluate（R1 parity：结算后行状态+批量条读取）。均为无 DOM 断言语义等价物的跨节点状态/样式读取白名单探针面（同 2026-12-05 master-detail-add-row 先例）。",

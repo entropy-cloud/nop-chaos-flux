@@ -45,7 +45,7 @@ When you produce side artifacts during testing/debugging — e2e screenshots/CDP
 
 ### Generated Visual Regression Artifacts
 
-The `*-visual.flux-spec.ts` files under `tests/e2e/flux/` (e.g. `airtable-replica-visual`, `notion-replica-visual`, `sundial-replica-visual`, etc.) write reproducible PNG snapshots into `tests/e2e/artifacts/<replica-name>/*.png` via the flux-test runner screenshot/artifacts channel (`packages/flux-test-server/src/artifacts.ts`). **These snapshots are generated artifacts, not source — they MUST NEVER be committed.**
+The `*-visual.flux-spec.ts` files under `tests/e2e/flux/` (e.g. `airtable-replica-visual`, `notion-replica-visual`, `sundial-replica-visual`, etc.) do NOT write PNG snapshots to disk: visual specs capture screenshots through the kernel `ft.screenshot` diagnostic channel (tagged into the run trace, fire-and-forget), and the only files the runner ever lands under `tests/e2e/artifacts/` are failure captures (`*.failed.png`, `packages/flux-test-server/src/artifacts.ts`). **Anything that does land there is a generated artifact, not source — it MUST NEVER be committed.**
 
 Rationale:
 
