@@ -26,8 +26,16 @@ describe('kanban drag placeholder CSS (K-D4)', () => {
     expect(rule).toContain('visibility: hidden');
   });
 
-  it('keeps a 2px drop indicator line', () => {
+  it('keeps the placeholder slot with striped texture (stripe background present)', () => {
+    const rule = ruleFor(".nop-kanban-card[data-dragging='true'] {");
+    expect(rule).toContain('repeating-linear-gradient');
+    expect(rule).toContain('background-color');
+  });
+
+  it('keeps a 3px pill drop indicator line with soft halo', () => {
     const rule = ruleFor('.nop-kanban-drop-indicator {');
-    expect(rule).toContain('height: 2px');
+    expect(rule).toContain('height: 3px');
+    expect(rule).toContain('border-radius: 9999px');
+    expect(rule).toContain('box-shadow');
   });
 });

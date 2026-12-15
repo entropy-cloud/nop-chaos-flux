@@ -48,6 +48,11 @@ export function useKanbanDnd({ boardData, onBoardChange, onCardMove, wipOverLimi
     stateRef.current = { boardData, onBoardChange, onCardMove, wipOverLimitColumns, setDropState, dragState, dropState };
   }, [boardData, onBoardChange, onCardMove, wipOverLimitColumns, setDropState, dragState, dropState]);
 
+  // onDrop 读取的最近 hover 边缘——直接在 onDrag/onDragEnter 里同步写入 ref，
+  // 不经 effect 镜像 stateRef，避免最后一次 pointermove 的 setState 尚未
+  // flush 时 onDrop 读到过期 edge（插入位置与指示线错位的另一种来源）。
+  const liveEdgeRef = useRef<'before' | 'after' | null>(null);
+
   useEffect(() => {
     return monitorForElements({
       canMonitor({ source }) {
@@ -59,6 +64,8 @@ export function useKanbanDnd({ boardData, onBoardChange, onCardMove, wipOverLimi
         setDragState({ isDragging: true, draggingCardId: cardId, sourceColumnId: columnId });
       },
       onDrop({ source, location }) {
+        const liveEdge = liveEdgeRef.current;
+        liveEdgeRef.current = null;
         setDragState({ isDragging: false, draggingCardId: null, sourceColumnId: null });
         setDropState({ targetColumnId: null, targetCardIndex: null, closestEdge: null });
 
@@ -84,7 +91,7 @@ export function useKanbanDnd({ boardData, onBoardChange, onCardMove, wipOverLimi
           targetType: targetData.type as string | undefined,
           cardIndex: targetData.cardIndex as number | undefined,
           dropIndex,
-          edge: stateRef.current.dropState.closestEdge,
+          edge: liveEdge ?? stateRef.current.dropState.closestEdge,
           fromColumnId,
           toColumnId,
           sourceIndex: typeof sourceIndex === 'number' ? sourceIndex : -1,
@@ -145,6 +152,7 @@ export function useKanbanDnd({ boardData, onBoardChange, onCardMove, wipOverLimi
           const clientY = location.current.input.clientY;
           const midY = rect.top + rect.height / 2;
           const edge = clientY < midY ? 'before' : 'after';
+          liveEdgeRef.current = edge;
           setDropState((prev) => {
             if (prev.targetColumnId === columnId && prev.targetCardIndex === index && prev.closestEdge === edge) return prev;
             return { targetColumnId: columnId, targetCardIndex: index, closestEdge: edge };
@@ -180,6 +188,7 @@ export function useKanbanDnd({ boardData, onBoardChange, onCardMove, wipOverLimi
       onDragEnter() {
         // K-D3: 列级落点也要给出位置反馈（插到列尾），否则空列/列空白区只有
         // 高亮而无落点指示。cardCount 为真实 children 长度（调用方传入）。
+        liveEdgeRef.current = 'after';
         setDropState({
           targetColumnId: columnId,
           targetCardIndex: cardCount,

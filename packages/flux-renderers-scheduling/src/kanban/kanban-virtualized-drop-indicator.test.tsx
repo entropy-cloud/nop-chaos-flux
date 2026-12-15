@@ -16,6 +16,16 @@ vi.mock('./hooks/use-kanban-virtualizer.js', () => ({
       { index: 1, start: 40, size: 40, key: 1 },
     ],
     totalSize: 80,
+    measureElement: (node: Element | null) => {
+      // tanstack dynamic measurement contract: data-index 必须在挂到元素上之前
+      // 就绪，否则 measureElement 无法解析槽位（静默回退估算值，槽位与真实
+      // 卡高错位——CRM 看板 97px 卡 vs 88px 估算槽回归）。null 为卸载清理调用。
+      if (!node) return undefined;
+      if (!node.getAttribute('data-index')) {
+        throw new Error('virtual wrapper is missing data-index for measureElement');
+      }
+      return 40;
+    },
   }),
 }));
 
