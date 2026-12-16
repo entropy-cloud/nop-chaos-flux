@@ -172,80 +172,81 @@
                               "placeholder": "填写审批意见（可选）"
                             }
                           ]
+                        }
+                      ],
+                      "actions": [
+                        {
+                          "type": "button",
+                          "label": "驳回",
+                          "variant": "destructive",
+                          "testid": "btn-reject",
+                          "visible": "${status === \"pending\"}",
+                          "onClick": {
+                            "action": "ajax",
+                            "args": {
+                              "url": "/r/ApprovalTask__reject",
+                              "method": "post",
+                              "data": {
+                                "id": "${id}",
+                                "comment": "${comment ?? \"\"}"
+                              }
+                            },
+                            "confirmText": "确认驳回该申请？",
+                            "messages": {
+                              "success": "已驳回"
+                            },
+                            "then": [
+                              {
+                                "action": "refreshNearest",
+                                "args": {
+                                  "targetType": "crud",
+                                  "notFound": "error"
+                                }
+                              },
+                              {
+                                "action": "closeSurface"
+                              }
+                            ]
+                          }
                         },
                         {
-                          "type": "container",
-                          "direction": "row",
-                          "gap": "sm",
-                          "body": [
-                            {
-                              "type": "button",
-                              "label": "驳回",
-                              "variant": "destructive",
-                              "testid": "btn-reject",
-                              "visible": "${status === \"pending\"}",
-                              "onClick": {
-                                "action": "ajax",
-                                "args": {
-                                  "url": "/r/ApprovalTask__reject",
-                                  "method": "post",
-                                  "data": {
-                                    "id": "${id}",
-                                    "comment": "${comment ?? \"\"}"
-                                  }
-                                },
-                                "confirmText": "确认驳回该申请？",
-                                "messages": {
-                                  "success": "已驳回"
-                                },
-                                "then": [
-                                  {
-                                    "action": "refreshNearest",
-                                    "args": { "targetType": "crud", "notFound": "error" }
-                                  },
-                                  {
-                                    "action": "closeSurface"
-                                  }
-                                ]
+                          "type": "button",
+                          "label": "通过",
+                          "variant": "primary",
+                          "testid": "btn-approve",
+                          "visible": "${status === \"pending\"}",
+                          "onClick": {
+                            "action": "ajax",
+                            "args": {
+                              "url": "/r/ApprovalTask__approve",
+                              "method": "post",
+                              "data": {
+                                "id": "${id}",
+                                "comment": "${comment ?? \"\"}"
                               }
                             },
-                            {
-                              "type": "button",
-                              "label": "通过",
-                              "variant": "primary",
-                              "testid": "btn-approve",
-                              "visible": "${status === \"pending\"}",
-                              "onClick": {
-                                "action": "ajax",
-                                "args": {
-                                  "url": "/r/ApprovalTask__approve",
-                                  "method": "post",
-                                  "data": {
-                                    "id": "${id}",
-                                    "comment": "${comment ?? \"\"}"
-                                  }
-                                },
-                                "messages": {
-                                  "success": "已通过"
-                                },
-                                "then": [
-                                  {
-                                    "action": "refreshNearest",
-                                    "args": { "targetType": "crud", "notFound": "error" }
-                                  },
-                                  {
-                                    "action": "closeSurface"
-                                  }
-                                ]
-                              }
+                            "messages": {
+                              "success": "已通过"
                             },
-                            {
-                              "type": "text",
-                              "text": "该任务已处理",
-                              "className": "text-sm text-muted-foreground self-center",
-                              "visible": "${status !== \"pending\"}"
-                            }
-                          ]
+                            "then": [
+                              {
+                                "action": "refreshNearest",
+                                "args": {
+                                  "targetType": "crud",
+                                  "notFound": "error"
+                                }
+                              },
+                              {
+                                "action": "closeSurface"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "该任务已处理",
+                          "className": "text-sm text-muted-foreground self-center",
+                          "visible": "${status !== \"pending\"}"
                         }
                       ]
                     }

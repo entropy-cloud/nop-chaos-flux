@@ -23,6 +23,37 @@
       "className": "repl-wms-shell",
       "body": [
         {
+          "type": "flex",
+          "direction": "row",
+          "gap": 8,
+          "testid": "wms-pda-receiving-appbar",
+          "className": "repl-wms-appbar",
+          "body": [
+            {
+              "type": "flex",
+              "direction": "column",
+              "gap": 2,
+              "body": [
+                {
+                  "type": "text",
+                  "text": "PDA 收货/上架",
+                  "className": "repl-wms-appbar-title"
+                },
+                {
+                  "type": "text",
+                  "text": "一号仓 · 收货区 A · 现场作业终端",
+                  "className": "repl-wms-appbar-sub"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "WMS",
+              "className": "repl-wms-appbar-badge"
+            }
+          ]
+        },
+        {
           "type": "notice-bar",
           "testid": "wms-pda-receiving-offline-bar",
           "text": "网络不可用，扫码已进入离线队列，恢复后自动补传",
@@ -71,7 +102,8 @@
                 }
               }
             }
-          ]
+          ],
+          "className": "repl-wms-demo-row"
         },
         {
           "type": "pull-refresh",
@@ -676,71 +708,73 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "className": "repl-wms-group"
                 }
               ]
-            }
-          ]
-        },
-        {
-          "type": "infinite-scroll",
-          "testid": "wms-pda-receiving-records",
-          "hasMore": "${taskRecords?.hasMore ? true : false}",
-          "immediateCheck": false,
-          "finishedText": "没有更多作业记录",
-          "body": [
+            },
             {
-              "type": "loop",
-              "testid": "wms-pda-receiving-records-loop",
-              "items": "${taskRecords?.items ?? []}",
+              "type": "infinite-scroll",
+              "testid": "wms-pda-receiving-records",
+              "hasMore": "${taskRecords?.hasMore ? true : false}",
+              "immediateCheck": false,
+              "finishedText": "没有更多作业记录",
               "body": [
                 {
-                  "type": "swipe-cell",
-                  "testid": "wms-pda-receiving-record-cell",
-                  "direction": "both",
-                  "threshold": 30,
+                  "type": "loop",
+                  "testid": "wms-pda-receiving-records-loop",
+                  "items": "${taskRecords?.items ?? []}",
                   "body": [
                     {
-                      "type": "flex",
-                      "direction": "row",
-                      "gap": 8,
-                      "className": "repl-record-row",
+                      "type": "swipe-cell",
+                      "testid": "wms-pda-receiving-record-cell",
+                      "direction": "both",
+                      "threshold": 30,
                       "body": [
                         {
-                          "type": "text",
-                          "text": "${$slot.item.time}",
-                          "className": "text-xs text-muted-foreground whitespace-nowrap"
-                        },
+                          "type": "flex",
+                          "direction": "row",
+                          "gap": 8,
+                          "className": "repl-wms-record",
+                          "body": [
+                            {
+                              "type": "text",
+                              "text": "${$slot.item.time}",
+                              "className": "text-xs text-muted-foreground whitespace-nowrap"
+                            },
+                            {
+                              "type": "text",
+                              "testid": "wms-pda-receiving-record-row",
+                              "text": "${$slot.item.type} · ${$slot.item.skuName} ×${$slot.item.qty} · ${$slot.item.asnNo} · ${$slot.item.locationCode}",
+                              "className": "text-sm truncate"
+                            }
+                          ]
+                        }
+                      ],
+                      "right": [
                         {
-                          "type": "text",
-                          "testid": "wms-pda-receiving-record-row",
-                          "text": "${$slot.item.type} · ${$slot.item.skuName} ×${$slot.item.qty} · ${$slot.item.asnNo} · ${$slot.item.locationCode}",
-                          "className": "text-sm truncate"
+                          "type": "button",
+                          "label": "撤销",
+                          "variant": "destructive",
+                          "testid": "wms-pda-receiving-record-undo"
+                        }
+                      ],
+                      "onAction": [
+                        {
+                          "action": "showToast",
+                          "args": {
+                            "level": "warning",
+                            "message": "已触发记录快捷操作（演示）"
+                          }
                         }
                       ]
                     }
-                  ],
-                  "right": [
-                    {
-                      "type": "button",
-                      "label": "撤销",
-                      "variant": "destructive",
-                      "testid": "wms-pda-receiving-record-undo"
-                    }
-                  ],
-                  "onAction": [
-                    {
-                      "action": "showToast",
-                      "args": {
-                        "level": "warning",
-                        "message": "已触发记录快捷操作（演示）"
-                      }
-                    }
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "className": "repl-wms-scroll"
         },
         {
           "type": "floating-bubble",
