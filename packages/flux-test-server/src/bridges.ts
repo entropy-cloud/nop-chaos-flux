@@ -10,6 +10,10 @@ import { buildAxeRunExpression, resolveAxeSource, type AxeRunOptions } from './a
 import { buildClipboardGrantSource, hasClipboardPermission } from './clipboard-shim.js';
 import { buildClockRestoreSource, buildClockShimSource } from './clock-shim.js';
 import { createDownloadRouter, type DownloadRouter } from './download-router.js';
+import {
+  handleVisualExpect,
+  type VisualRunConfig,
+} from './visual-snapshot.js';
 
 /** Playwright permission names → CDP Browser.grantPermissions names. */
 const PERMISSION_MAP: Record<string, string> = {
@@ -20,8 +24,31 @@ const PERMISSION_MAP: Record<string, string> = {
 /** Per-spec mutable bridge context owned by SpecExecutionContext. */
 export interface BridgeSpecContext {
   axeInjected: boolean;
+  specName: string;
   downloadDir?: string;
   uploadBatchDirs?: string[];
+  captureDir?: string;
+  exportScreenshots?: boolean;
+  /** Opt-in visual snapshot config (mode none/absent = zero visual IO). */
+  visual?: VisualRunConfig;
+  /** Failure-boundary registration for visual compare artifacts (actual/diff PNGs). */
+  registerVisualArtifact?: (name: string) => void;
+}
+
+function sanitizeTagSegment(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .trim()
+    .replace(/[^a-zA-Z0-9._-]+/g, '_')
+    .replace(/^\.+/, '');
+}
+
+function resolveScreenshotFilename(tag: unknown, fallbackId: unknown): string {
+  const fromTag = sanitizeTagSegment(tag);
+  if (fromTag) return fromTag;
+  const fromId = sanitizeTagSegment(fallbackId);
+  if (fromId) return fromId;
+  return `screenshot-${Date.now()}`;
 }
 
 export interface BridgeState {
@@ -190,6 +217,35 @@ export async function handleBridgeRequest(
     }
     case 'bridge.clockRestore': {
       return (await page.evaluate(buildClockRestoreSource())) as Record<string, unknown>;
+    }
+    case 'bridge.visualExpect': {
+      return handleVisualExpect(page, params as Parameters<typeof handleVisualExpect>[1], {
+        specName: specContext?.specName ?? 'unknown-spec',
+        ...(specContext?.captureDir ? { captureDir: specContext.captureDir } : {}),
+        ...(specContext?.visual ? { visual: specContext.visual } : {}),
+        ...(specContext?.registerVisualArtifact
+          ? { registerVisualArtifact: specContext.registerVisualArtifact }
+          : {}),
+      });
+    }
+    case 'bridge.saveScreenshot': {
+      if (!specContext?.exportScreenshots) {
+        return { ok: true, skipped: true };
+      }
+      const captureDir = specContext.captureDir;
+      if (!captureDir) {
+        throw new FluxTestError(
+          'bridge-invalid-params',
+          'bridge.saveScreenshot requires captureDir on specContext',
+        );
+      }
+      const tag = resolveScreenshotFilename(params.tag, params.id);
+      const fullPage = params.fullPage === true;
+      const bytes = await page.screenshot({ fullPage });
+      await mkdir(captureDir, { recursive: true });
+      const filePath = path.join(captureDir, `${tag}.png`);
+      await writeFile(filePath, bytes);
+      return { ok: true, path: filePath, tag, bytes: bytes.length };
     }
     default:
       throw new FluxTestError('bridge-unknown', `unknown bridge method ${method}`);

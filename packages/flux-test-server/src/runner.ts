@@ -42,6 +42,7 @@ import {
   type BundledSpec,
 } from './spec-loader.js';
 import { armSpecRecording, collectSpecShare } from './spec-replay.js';
+import type { VisualRunConfig } from './visual-snapshot.js';
 import { closeSpecWindow } from './spec-window.js';
 import {
   applyShardAndOrder,
@@ -95,6 +96,9 @@ export interface RunnerOptions {
    */
   driverBundlePath?: string;
   screenshot?: ScreenshotMode;
+  exportScreenshots?: boolean;
+  /** Opt-in visual snapshot config (mode none/absent keeps the run unchanged). */
+  visual?: VisualRunConfig;
   video?: boolean;
   artifactsDir?: string;
   runsDir?: string;
@@ -309,6 +313,8 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
         capture,
         window,
         screenshotMode,
+        ...(options.exportScreenshots ? { exportScreenshots: true } : {}),
+        ...(options.visual && options.visual.mode !== 'none' ? { visual: options.visual } : {}),
         video,
         unattributed,
         ...(options.consoleBaseUrl ? { consoleBaseUrl: options.consoleBaseUrl } : {}),
@@ -370,7 +376,8 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
       capture.artifacts.session ||
       capture.artifacts.frames ||
       capture.artifacts.domSnapshots ||
-      capture.artifacts.probe
+      capture.artifacts.probe ||
+      capture.artifacts.visualDiff
     ) {
       result.artifacts = capture.artifacts;
     }
@@ -473,6 +480,8 @@ interface SingleSpecOptions {
   capture: SpecCapture;
   window: ReturnType<typeof createSpecEventWindow>;
   screenshotMode: ScreenshotMode;
+  exportScreenshots?: boolean;
+  visual?: VisualRunConfig;
   video: boolean;
   unattributed: UnattributedException[];
   consoleBaseUrl?: string;
@@ -495,6 +504,8 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     capture: options.capture,
     bridgeState: slot.bridgeState,
     window: options.window,
+    exportScreenshots: options.exportScreenshots === true,
+    ...(options.visual ? { visual: options.visual } : {}),
   });
   ctxMap.set(page.targetId, ctx);
   slot.bridgeState.downloadRouter.registerPage(page);
@@ -550,6 +561,13 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
   let succeeded = false;
   let armed = false;
   let specTimer: NodeJS.Timeout | undefined;
+  const visualGlobals =
+    options.visual && options.visual.mode !== 'none'
+      ? ` window.__FLUX_TEST_VISUAL__ = ${JSON.stringify({
+          mode: options.visual.mode,
+          threshold: options.visual.threshold,
+        })};`
+      : '';
   try {
     await Promise.race([
       page.evaluate(
@@ -557,7 +575,7 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
           options.gatewayToken
             ? ` window.__FLUX_TEST_GATEWAY_TOKEN__ = ${JSON.stringify(options.gatewayToken)};`
             : ''
-        } true`,
+        } window.__FLUX_TEST_EXPORT_SCREENSHOTS__ = ${options.exportScreenshots === true ? 'true' : 'false'};${visualGlobals} true`,
       ),
       abortPromise,
     ]);

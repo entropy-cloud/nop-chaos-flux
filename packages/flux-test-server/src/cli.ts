@@ -18,6 +18,11 @@ import {
   formatFlakeSummary,
 } from './flake-stats.js';
 import type { ScreenshotMode } from './artifacts.js';
+import {
+  resolveVisualConfig,
+  VISUAL_MODES,
+  type VisualMode,
+} from './visual-snapshot.js';
 import { parseShardOption, resolveWorkerPlan, type ShardOptions } from './worker-plan.js';
 import { queryDaemonStatus, runViaDaemon, stopDaemon } from './daemon-client.js';
 import { startDaemonServer } from './daemon-server.js';
@@ -42,6 +47,9 @@ export interface CliArgs {
   watch?: boolean;
   malformed?: boolean;
   screenshot: ScreenshotMode;
+  visual?: VisualMode;
+  visualThreshold?: number;
+  visualBaselineDir?: string;
   artifactsDir?: string;
   video?: boolean;
   captureDomSnapshots?: boolean;
@@ -166,6 +174,26 @@ export function parseArgs(argv: string[]): CliArgs {
         args.screenshot = value;
       }
     } else if (arg === '--no-screenshot') args.screenshot = 'off';
+    else if (arg === '--visual') {
+      const value = argv[++i] as VisualMode | undefined;
+      if (!value || !VISUAL_MODES.includes(value)) {
+        console.error('flux-test: --visual requires one of none|write|compare');
+        args.malformed = true;
+      } else {
+        args.visual = value;
+      }
+    }
+    else if (arg === '--visual-threshold') {
+      const raw = argv[++i];
+      const parsed = raw && !raw.startsWith('--') ? Number(raw) : NaN;
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        console.error('flux-test: --visual-threshold requires a non-negative number');
+        args.malformed = true;
+      } else {
+        args.visualThreshold = parsed;
+      }
+    }
+    else if (arg === '--visual-baseline-dir') args.visualBaselineDir = argv[++i];
     else if (arg === '--artifacts-dir') args.artifactsDir = argv[++i];
     else if (arg === '--video') args.video = true;
     else if (arg === '--capture-dom-snapshots') args.captureDomSnapshots = true;
@@ -210,8 +238,7 @@ export function parseArgs(argv: string[]): CliArgs {
       } else {
         args.driverBundle = value;
       }
-    }
-    else if (arg === '--workers') {
+    } else if (arg === '--workers') {
       const raw = argv[++i];
       const parsed = raw && !raw.startsWith('--') ? Number(raw) : NaN;
       if (!Number.isInteger(parsed) || parsed < 1) {
@@ -273,6 +300,12 @@ function htmlReporterDir(reporterSpec?: string): string | undefined {
 }
 
 export function sharedRunOptions(args: CliArgs) {
+  const visual = resolveVisualConfig({
+    ...(args.visual ? { flag: args.visual } : {}),
+    ...(args.visualThreshold !== undefined ? { thresholdFlag: args.visualThreshold } : {}),
+    ...(args.visualBaselineDir ? { baselineDirFlag: args.visualBaselineDir } : {}),
+    env: process.env,
+  });
   return {
     // unified reporting: no unconditional default file — a report file exists
     // only when `--report`/`--reporter json=path` names one (the runner's
@@ -288,6 +321,8 @@ export function sharedRunOptions(args: CliArgs) {
           return bundle ? path.resolve(bundle) : undefined;
         })(),
     screenshot: args.screenshot,
+    ...(process.env.FTS_EXPORT_SCREENSHOTS === '1' ? { exportScreenshots: true } : {}),
+    ...(visual.mode !== 'none' ? { visual } : {}),
     video: args.video,
     artifactsDir: args.artifactsDir,
     ...(args.captureDomSnapshots ? { captureDomSnapshots: true } : {}),
@@ -428,6 +463,7 @@ export async function runCli(argv: string[]): Promise<number> {
     // E3 batch 7: multi-turn streamed-chat / multi-session editor budgets.
     if (name === 'ai-widgets-demo.flux-spec.ts') specTimeouts[name] = 180_000;
     if (name === 'ai-widgets-fixture.flux-spec.ts') specTimeouts[name] = 240_000;
+    if (name === 'ai-capability-m2.flux-spec.ts') specTimeouts[name] = 240_000;
     if (name === 'table-interaction-maturity.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'word-editor.flux-spec.ts') specTimeouts[name] = 180_000;
     // E3 batch 8: multi-case remounting gantt / lab / debugger budgets.
@@ -457,6 +493,7 @@ export async function runCli(argv: string[]): Promise<number> {
     // dialog open/edit/close) exceed the 30s default solo (was ~15.5s with two
     // sessions, 2026-11-28 evidence run).
     if (name === 'performance-table.flux-spec.ts') specTimeouts[name] = 120_000;
+    if (name === 'performance-table-locality.flux-spec.ts') specTimeouts[name] = 120_000;
     // E3 wave 10 batch B: spreadsheet / report-designer families (13 + 4 + 9 +
     // 5 + 4 cases, each remounting a cold-started designer host via '/#/' bounce).
     if (name === 'spreadsheet-demo.flux-spec.ts') specTimeouts[name] = 300_000;

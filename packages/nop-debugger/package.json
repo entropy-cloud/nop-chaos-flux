@@ -14,6 +14,10 @@
     "./share-evidence": {
       "types": "./dist/share-evidence.d.ts",
       "default": "./dist/share-evidence.js"
+    },
+    "./visual-diff": {
+      "types": "./dist/capture/visual-diff.d.ts",
+      "default": "./dist/capture/visual-diff.js"
     }
   },
   "dependencies": {

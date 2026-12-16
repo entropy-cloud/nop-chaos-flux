@@ -369,8 +369,8 @@ describe('Proof ⑪: concurrent bridges isolation (upload nonce, per-context axe
       },
     } as unknown as PageHandle;
 
-    const ctxA = { axeInjected: false };
-    const ctxB = { axeInjected: false };
+    const ctxA = { axeInjected: false, specName: 'bridges.test.ts' };
+    const ctxB = { axeInjected: false, specName: 'bridges.test.ts' };
 
     await handleBridgeRequest(state, pageA, 'bridge.axeRun', {}, ctxA);
     expect(ctxA.axeInjected).toBe(true);

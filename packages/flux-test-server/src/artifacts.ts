@@ -60,6 +60,8 @@ export interface SpecArtifacts {
   forcedFrames?: string[];
   /** WT11: read-only probe snapshot json (reactions + failing-seed why/dependencyImpact). */
   probe?: string;
+  /** Visual compare failure artifacts (actual/diff PNGs, failure-boundary only). */
+  visualDiff?: string[];
 }
 
 export interface SpecCapture {
@@ -172,7 +174,7 @@ const VIDEO_EVERY_NTH_FRAME = 4;
  * stall the failure path. */
 const SCREENSHOT_TIMEOUT_MS = 2_500;
 
-function sanitizeSpecBase(specName: string): string {
+export function sanitizeSpecBase(specName: string): string {
   return (specName.replace(/\.flux-spec\.ts$/, '') || 'spec').replace(/[^A-Za-z0-9._-]+/g, '-');
 }
 

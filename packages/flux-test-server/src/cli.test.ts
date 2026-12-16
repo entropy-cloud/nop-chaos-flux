@@ -82,6 +82,103 @@ describe('parseArgs P3 daemon subcommands & --no-reuse-browser bypass', () => {
   });
 });
 
+describe('sharedRunOptions FTS_EXPORT_SCREENSHOTS flag chain (M2-WI5)', () => {
+  it('sets exportScreenshots=true only when FTS_EXPORT_SCREENSHOTS==="1"', () => {
+    const prev = process.env.FTS_EXPORT_SCREENSHOTS;
+    try {
+      delete process.env.FTS_EXPORT_SCREENSHOTS;
+      expect(sharedRunOptions(parseArgs([])).exportScreenshots).toBeUndefined();
+
+      process.env.FTS_EXPORT_SCREENSHOTS = '0';
+      expect(sharedRunOptions(parseArgs([])).exportScreenshots).toBeUndefined();
+
+      process.env.FTS_EXPORT_SCREENSHOTS = '1';
+      expect(sharedRunOptions(parseArgs([])).exportScreenshots).toBe(true);
+    } finally {
+      if (prev === undefined) delete process.env.FTS_EXPORT_SCREENSHOTS;
+      else process.env.FTS_EXPORT_SCREENSHOTS = prev;
+    }
+  });
+});
+
+describe('parseArgs --visual three-state flags', () => {
+  it('defaults to no visual config (mode none)', () => {
+    const parsed = parseArgs([]);
+    expect(parsed.visual).toBeUndefined();
+    expect(parsed.visualThreshold).toBeUndefined();
+    expect(parsed.visualBaselineDir).toBeUndefined();
+  });
+
+  it('parses --visual none|write|compare', () => {
+    expect(parseArgs(['--visual', 'none']).visual).toBe('none');
+    expect(parseArgs(['--visual', 'write']).visual).toBe('write');
+    expect(parseArgs(['--visual', 'compare']).visual).toBe('compare');
+  });
+
+  it('rejects invalid --visual values as malformed', () => {
+    expect(parseArgs(['--visual', 'record']).malformed).toBe(true);
+    expect(parseArgs(['--visual']).malformed).toBe(true);
+  });
+
+  it('parses --visual-threshold and rejects invalid values', () => {
+    expect(parseArgs(['--visual-threshold', '0.3']).visualThreshold).toBe(0.3);
+    expect(parseArgs(['--visual-threshold', '0']).visualThreshold).toBe(0);
+    expect(parseArgs(['--visual-threshold', '-1']).malformed).toBe(true);
+    expect(parseArgs(['--visual-threshold', 'abc']).malformed).toBe(true);
+    expect(parseArgs(['--visual-threshold']).malformed).toBe(true);
+  });
+
+  it('parses --visual-baseline-dir', () => {
+    expect(parseArgs(['--visual-baseline-dir', '/tmp/bases']).visualBaselineDir).toBe('/tmp/bases');
+  });
+});
+
+describe('sharedRunOptions visual flag chain (FTS_VISUAL env + flags)', () => {
+  function withEnv(env: Record<string, string | undefined>, fn: () => void): void {
+    const keys = ['FTS_VISUAL', 'FTS_VISUAL_THRESHOLD', 'FTS_VISUAL_BASELINE_DIR'];
+    const prev = keys.map((k) => process.env[k]);
+    try {
+      for (const k of keys) delete process.env[k];
+      for (const [k, v] of Object.entries(env)) process.env[k] = v;
+      fn();
+    } finally {
+      keys.forEach((k, i) => {
+        if (prev[i] === undefined) delete process.env[k];
+        else process.env[k] = prev[i]!;
+      });
+    }
+  }
+
+  it('default mode none emits no visual key', () => {
+    withEnv({}, () => {
+      expect(sharedRunOptions(parseArgs([])).visual).toBeUndefined();
+    });
+  });
+
+  it('FTS_VISUAL env mirrors the --visual flag chain', () => {
+    withEnv({ FTS_VISUAL: 'compare', FTS_VISUAL_THRESHOLD: '0.2', FTS_VISUAL_BASELINE_DIR: '/tmp/vb' }, () => {
+      expect(sharedRunOptions(parseArgs([])).visual).toMatchObject({
+        mode: 'compare',
+        threshold: 0.2,
+        baselineDir: expect.stringContaining('/tmp/vb'),
+      });
+    });
+  });
+
+  it('--visual flag wins over FTS_VISUAL env', () => {
+    withEnv({ FTS_VISUAL: 'write' }, () => {
+      expect(sharedRunOptions(parseArgs(['--visual', 'compare'])).visual).toMatchObject({ mode: 'compare' });
+      expect(sharedRunOptions(parseArgs(['--visual', 'none'])).visual).toBeUndefined();
+    });
+  });
+
+  it('invalid FTS_VISUAL env falls back to none', () => {
+    withEnv({ FTS_VISUAL: 'sideways' }, () => {
+      expect(sharedRunOptions(parseArgs([])).visual).toBeUndefined();
+    });
+  });
+});
+
 describe('driver entry resolution (--driver-entry / FLUX_TEST_DRIVER_ENTRY)', () => {
   it('parses --driver-entry and rejects a missing value', () => {
     const parsed = parseArgs(['--driver-entry', '/opt/flux/driver/src/index.ts']);

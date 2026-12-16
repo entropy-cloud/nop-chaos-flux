@@ -33,7 +33,13 @@ tests/**/artifacts/
 # Screenshot baselines are never committed (AGENTS.md 2026-08-28 snapshot policy).
 # toHaveScreenshot/toMatchSnapshot baselines live here locally only; ad-hoc
 # manual baselines go under _tmp/baselines/.
-tests/e2e/__snapshots__/
+# Sole exception (2026-12-16 e2e visual snapshot plan): tests/e2e/__snapshots__/visual/
+# holds the opt-in --visual compare baselines and IS committed. The parent dir is
+# ignored with `/*` (not the dir itself) so the child can be re-included — a
+# fully-ignored parent directory cannot have its children re-included by `!`.
+tests/e2e/__snapshots__/*
+!tests/e2e/__snapshots__/visual/
+!tests/e2e/__snapshots__/visual/**
 
 # Prevent TypeScript build artifacts from leaking into src/ directories.
 # All compiled output must go to dist/ via tsconfig.build.json (outDir: "dist").
