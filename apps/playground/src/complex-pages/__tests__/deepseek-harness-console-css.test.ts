@@ -134,12 +134,59 @@ describe('deepseek-replica.css --dsh-repl-* token contract', () => {
     expect(css).toMatch(/\.dsh-composer \[data-slot='ai-sender-cancel'\]\s*\{[^}]*background:\s*var\(--dsh-repl-brand-blue\);/);
   });
 
-  it('A-3: context ring is a conic-gradient donut (62% arc) with the panel below the card', () => {
+  it('A-3 (M2-WI1): context ring is an expression-driven SVG donut + floating 264px breakdown panel', () => {
     const ring = css.match(/\.dsh-context-ring\s*\{[^}]*\}/)?.[0] ?? '';
-    expect(ring).toMatch(/conic-gradient\(/);
-    expect(ring).toMatch(/223\.2deg/);
-    expect(ring).toMatch(/mask:\s*radial-gradient/);
-    expect(css).toMatch(/\.dsh-context-panel\s*\{[^}]*border:\s*var\(--dsh-repl-hairline\);/);
+    expect(ring).toMatch(/width:\s*14px;/);
+    expect(ring).toMatch(/height:\s*14px;/);
+    // the hardcoded conic-gradient donut is gone (arc is now expression-driven)
+    expect(css).not.toMatch(/conic-gradient\(/);
+    expect(css).toMatch(/\.dsh-context-ring-svg\s*\{[^}]*display:\s*block;/);
+    // floating panel above-right of the composer card: menu surface + elevation
+    const panel = css.match(/\.dsh-context-panel\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(panel).toMatch(/position:\s*absolute;/);
+    expect(panel).toMatch(/width:\s*264px;/);
+    expect(panel).toMatch(/bottom:\s*calc\(100% \+ 8px\);/);
+    expect(panel).toMatch(/background:\s*var\(--dsh-repl-panel\);/);
+    expect(panel).toMatch(/box-shadow:/);
+    expect(panel).toMatch(/border-radius:\s*12px;/);
+    // 4px three-segment bar with expression-computed segment widths
+    expect(css).toMatch(/\.dsh-context-bar\s*\{[^}]*height:\s*4px;/);
+    expect(css).toMatch(/\.dsh-context-seg-system\s*\{[^}]*background:\s*var\(--dsh-repl-brand-blue\);/);
+    expect(css).toMatch(/\.dsh-context-seg-tools\s*\{[^}]*background:\s*var\(--dsh-repl-kind-amber\);/);
+    expect(css).toMatch(/\.dsh-context-seg-messages\s*\{[^}]*background:\s*var\(--dsh-repl-status-green\);/);
+    // 8×8 legend swatches
+    expect(css).toMatch(/\.dsh-context-swatch\s*\{[^}]*width:\s*8px;/);
+    expect(css).toMatch(/\.dsh-context-swatch\s*\{[^}]*height:\s*8px;/);
+  });
+
+  it('M2-WI1: trajectory view — sticky turn headers, 84px event column, kind tone tokens', () => {
+    expect(css).toMatch(/--dsh-repl-kind-violet:\s*rgb\(139,\s*92,\s*246\)/);
+    expect(css).toMatch(/--dsh-repl-kind-amber:\s*rgb\(245,\s*158,\s*11\)/);
+    const header = css.match(/\.dsh-traj-turn-header\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(header).toMatch(/position:\s*sticky;/);
+    expect(header).toMatch(/border-bottom:\s*var\(--dsh-repl-hairline\);/);
+    const chip = css.match(/\.dsh-traj-chip\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(chip).toMatch(/width:\s*84px;/);
+    expect(css).toMatch(/\.dsh-traj-chip-user\s*\{[^}]*color:\s*var\(--dsh-repl-brand-blue\);/);
+    expect(css).toMatch(/\.dsh-traj-chip-context\s*\{[^}]*color:\s*var\(--dsh-repl-status-green\);/);
+    expect(css).toMatch(/\.dsh-traj-chip-tool,\s*\n\.dsh-traj-chip-subtool\s*\{[^}]*color:\s*var\(--dsh-repl-kind-amber-fg\);/);
+    expect(css).toMatch(/\.dsh-traj-chip-message\s*\{[^}]*color:\s*var\(--dsh-repl-kind-violet\);/);
+    expect(css).toMatch(/\.dsh-traj-record-result::before\s*\{[^}]*content:\s*'→ '/);
+    expect(css).toMatch(/\.dsh-traj-record-time\s*\{[^}]*font-variant-numeric:\s*tabular-nums;/);
+  });
+
+  it('M2-WI1: goal bar — 36px strip card, 28×28 round icon buttons, /goal command chip', () => {
+    const bar = css.match(/\.dsh-goal-bar\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(bar).toMatch(/min-height:\s*36px;/);
+    expect(bar).toMatch(/border:\s*var\(--dsh-repl-hairline\);/);
+    expect(css).toMatch(/\.dsh-goal-phase\s*\{[^}]*font-size:\s*13px;/);
+    expect(css).toMatch(/\.dsh-goal-phase\s*\{[^}]*line-height:\s*24px;/);
+    expect(css).toMatch(/\.dsh-goal-objective\s*\{[^}]*text-overflow:\s*ellipsis;/);
+    const roundBtn = css.match(/\.dsh-goal-bar \[data-testid='dsh-btn-goal-edit'\],\s*\n[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(roundBtn).toMatch(/width:\s*28px;/);
+    expect(roundBtn).toMatch(/height:\s*28px;/);
+    expect(roundBtn).toMatch(/border-radius:\s*9999px;/);
+    expect(css).toMatch(/\.dsh-goal-command-chip\s*\{[^}]*ui-monospace/);
   });
 
   it('A-5: approval warning strip + warn-bordered card + 15px/500 title + 13px code block', () => {
@@ -162,7 +209,9 @@ describe('deepseek-replica.css --dsh-repl-* token contract', () => {
     expect(css).toMatch(/\.dsh-question-card \[data-testid='dsh-question-options'\]\s*\{[^}]*counter-reset:\s*dsh-question-option;/);
     expect(css).toMatch(/\.dsh-question-card \[data-slot='radio-group-item'\]::before\s*\{[^}]*content:\s*counter\(dsh-question-option\);/);
     expect(css).toMatch(/\.dsh-question-card \[data-slot='radio-group-item'\]\[data-state='checked'\],/);
-    const toast = css.match(/\[data-testid='dsh-toast-container'\] \[data-sonner-toaster\]\[data-y-position='top'\] \[data-sonner-toast\]\s*\{[^}]*\}/)?.[0] ?? '';
+    const toast = css.match(
+      /\[data-testid='dsh-toast-container'\]\s*\[data-sonner-toaster\]\[data-y-position='top'\]\s*\[data-sonner-toast\]\s*\{[^}]*\}/,
+    )?.[0] ?? '';
     expect(toast).toMatch(/background:\s*rgb\(53, 54, 56\);/);
     expect(toast).toMatch(/color:\s*rgb\(255, 255, 255\);/);
   });

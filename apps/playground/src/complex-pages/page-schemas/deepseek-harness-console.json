@@ -17,7 +17,10 @@
           "activeId": "${activeConversationId}",
           "onItemClick": {
             "action": "setValue",
-            "args": { "path": "activeConversationId", "value": "${id}" }
+            "args": {
+              "path": "activeConversationId",
+              "value": "${id}"
+            }
           }
         },
         {
@@ -68,585 +71,765 @@
                   "key": "chat",
                   "title": "对话",
                   "body": {
-                    "type": "text",
-                    "testid": "dsh-view-tabs-chat-body",
-                    "text": "",
-                    "className": "dsh-view-tabs-text"
+                    "type": "container",
+                    "testid": "dsh-flow",
+                    "className": "dsh-flow flex-1 min-h-0 flex flex-col",
+                    "body": [
+                      {
+                        "type": "ai-welcome",
+                        "testid": "dsh-welcome",
+                        "title": "今天想构建点什么？",
+                        "description": "DeepSeek Harness 复刻骨架 — 会话、消息流、reasoning 折叠与右侧工具面板。",
+                        "icon": "sparkles",
+                        "align": "center"
+                      },
+                      {
+                        "type": "flex",
+                        "direction": "row",
+                        "testid": "dsh-row-history",
+                        "className": "dsh-history-row items-center",
+                        "body": [
+                          {
+                            "type": "text",
+                            "text": "从父会话 dsh-parent-42 继承 12 条历史（fork）",
+                            "className": "dsh-history-text"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-turn-1-process",
+                        "className": "dsh-turn-process",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "turn-1",
+                            "title": "已完成 · 用时 12.8s",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "container",
+                              "testid": "dsh-turn-1-body",
+                              "className": "dsh-turn-1-body flex flex-col",
+                              "body": [
+                                {
+                                  "type": "text",
+                                  "testid": "dsh-turn-1-reasoning",
+                                  "text": "${dshTurn1Reasoning}",
+                                  "className": "dsh-reasoning-text"
+                                },
+                                {
+                                  "type": "collapse",
+                                  "testid": "dsh-turn-1-tools",
+                                  "className": "dsh-turn-1-tools",
+                                  "multiple": true,
+                                  "items": [
+                                    {
+                                      "key": "turn-1-terminal",
+                                      "title": "run_command · flux build + typecheck",
+                                      "tone": "success",
+                                      "body": {
+                                        "type": "container",
+                                        "testid": "dsh-turn-1-terminal-body",
+                                        "className": "dsh-terminal-body flex flex-col",
+                                        "body": [
+                                          {
+                                            "type": "text",
+                                            "text": "${dshTurn1TerminalOut}",
+                                            "className": "dsh-terminal-block"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "turn-1-diff",
+                                      "title": "edit_file · design.md +2 −0",
+                                      "tone": "success",
+                                      "body": {
+                                        "type": "diff-view",
+                                        "testid": "dsh-turn-1-diff-view",
+                                        "className": "dsh-diff-view",
+                                        "viewType": "unified",
+                                        "showLineNumbers": true,
+                                        "files": "${dshDiffFilesTurn1}"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "flex",
+                        "direction": "row",
+                        "testid": "dsh-turn-1-usage",
+                        "className": "dsh-usage-pills items-center",
+                        "body": [
+                          {
+                            "type": "badge",
+                            "text": "consumed 4.3k tokens",
+                            "level": "info",
+                            "className": "dsh-usage-pill"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "ai-bubble",
+                        "testid": "dsh-msg-user-1",
+                        "className": "dsh-bubble-user",
+                        "message": "${dshMsgUser1}",
+                        "placement": "end",
+                        "shape": "rounded"
+                      },
+                      {
+                        "type": "ai-bubble",
+                        "testid": "dsh-msg-assistant-1",
+                        "className": "dsh-bubble-assistant",
+                        "message": "${dshMsgAssistant1}",
+                        "placement": "start",
+                        "shape": "corner",
+                        "showAvatar": false
+                      },
+                      {
+                        "type": "ai-bubble",
+                        "testid": "dsh-msg-user-2",
+                        "className": "dsh-bubble-user",
+                        "message": "${dshMsgUser2}",
+                        "placement": "end",
+                        "shape": "rounded"
+                      },
+                      {
+                        "type": "ai-bubble",
+                        "testid": "dsh-msg-assistant-2",
+                        "className": "dsh-bubble-assistant",
+                        "message": "${dshMsgAssistant2}",
+                        "placement": "start",
+                        "shape": "corner",
+                        "showAvatar": false
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-reasoning",
+                        "className": "dsh-reasoning",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "thinking",
+                            "title": "思考 · 工具行四态与六类展开体",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "container",
+                              "testid": "dsh-reasoning-body",
+                              "className": "dsh-reasoning-body flex flex-col",
+                              "body": [
+                                {
+                                  "type": "text",
+                                  "text": "工具行四态需要覆盖 preparing/running/ok/error，六类展开体逐类落一个实例。",
+                                  "className": "dsh-reasoning-text"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "ai-tool-call",
+                        "testid": "dsh-tool-preparing",
+                        "className": "dsh-tool-row dsh-tool-preparing",
+                        "toolCall": "${dshToolPreparing}",
+                        "state": "${dshToolPreparingState}",
+                        "disabled": true
+                      },
+                      {
+                        "type": "ai-tool-call",
+                        "testid": "dsh-tool-running",
+                        "className": "dsh-tool-row dsh-tool-running",
+                        "toolCall": "${dshToolRunning}",
+                        "state": "${dshToolRunningState}"
+                      },
+                      {
+                        "type": "container",
+                        "testid": "dsh-tool-terminal-ok",
+                        "className": "dsh-tool-row flex flex-col",
+                        "body": [
+                          {
+                            "type": "ai-tool-call",
+                            "testid": "dsh-tool-terminal-ok-call",
+                            "className": "dsh-tool-call",
+                            "toolCall": "${dshToolTerminalOk}",
+                            "state": "${dshToolTerminalOkState}"
+                          },
+                          {
+                            "type": "container",
+                            "testid": "dsh-tool-terminal-ok-panel",
+                            "className": "dsh-tool-panel flex flex-col",
+                            "body": {
+                              "type": "container",
+                              "testid": "dsh-terminal-ok-body",
+                              "className": "dsh-terminal-body flex flex-col",
+                              "body": [
+                                {
+                                  "type": "text",
+                                  "text": "$ pnpm build && pnpm typecheck\n✓ 42 modules transformed in 1.8s\n✓ typecheck passed (18 projects)",
+                                  "className": "dsh-terminal-block"
+                                },
+                                {
+                                  "type": "flex",
+                                  "direction": "row",
+                                  "className": "dsh-terminal-meta items-center",
+                                  "body": [
+                                    {
+                                      "type": "badge",
+                                      "testid": "dsh-terminal-exit-ok",
+                                      "text": "exit 0",
+                                      "level": "success",
+                                      "className": "dsh-exit-badge"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "container",
+                        "testid": "dsh-tool-terminal-error",
+                        "className": "dsh-tool-row flex flex-col",
+                        "body": [
+                          {
+                            "type": "ai-tool-call",
+                            "testid": "dsh-tool-terminal-error-call",
+                            "className": "dsh-tool-call",
+                            "toolCall": "${dshToolTerminalError}",
+                            "state": "${dshToolTerminalErrorState}"
+                          },
+                          {
+                            "type": "container",
+                            "testid": "dsh-tool-terminal-error-panel",
+                            "className": "dsh-tool-panel flex flex-col",
+                            "body": {
+                              "type": "container",
+                              "testid": "dsh-terminal-error-body",
+                              "className": "dsh-terminal-body flex flex-col",
+                              "body": [
+                                {
+                                  "type": "text",
+                                  "text": "$ node scripts/deploy.mjs --dry-run\nnode: cannot find module 'scripts/deploy.mjs'",
+                                  "className": "dsh-terminal-block dsh-terminal-block-error"
+                                },
+                                {
+                                  "type": "flex",
+                                  "direction": "row",
+                                  "className": "dsh-terminal-meta items-center",
+                                  "body": [
+                                    {
+                                      "type": "badge",
+                                      "testid": "dsh-terminal-exit-error",
+                                      "text": "exit 127",
+                                      "level": "danger",
+                                      "className": "dsh-exit-badge"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-tool-diff",
+                        "className": "dsh-tool-row",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "diff",
+                            "title": "edit_file · deepseek-replica.css +2 −1 · page-data-deepseek.ts +3 −0",
+                            "tone": "success",
+                            "body": {
+                              "type": "diff-view",
+                              "testid": "dsh-tool-diff-view",
+                              "className": "dsh-diff-view",
+                              "viewType": "unified",
+                              "showLineNumbers": true,
+                              "files": "${dshDiffFiles}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-tool-read",
+                        "className": "dsh-tool-row",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "read",
+                            "title": "read_file · page-data-deepseek.ts L1–L5",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "text",
+                              "testid": "dsh-tool-read-body",
+                              "text": "${dshReadLines}",
+                              "className": "dsh-read-block"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-tool-search",
+                        "className": "dsh-tool-row",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "search",
+                            "title": "grep · --dsh-repl-brand-blue · 3 matches",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "text",
+                              "testid": "dsh-tool-search-body",
+                              "text": "${dshSearchMatches}",
+                              "className": "dsh-search-block"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-tool-web",
+                        "className": "dsh-tool-row",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "web",
+                            "title": "fetch · https://example.com/docs/flux-renderers · 200",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "text",
+                              "testid": "dsh-tool-web-body",
+                              "text": "${dshWebExcerpt}",
+                              "className": "dsh-web-block"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-tool-code",
+                        "className": "dsh-tool-row",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "code",
+                            "title": "code · typescript · resolveSubmitMode",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "markdown",
+                              "testid": "dsh-tool-code-view",
+                              "content": "${dshCodeMarkdown}",
+                              "className": "dsh-code-block"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "ai-bubble",
+                        "testid": "dsh-msg-steering",
+                        "className": "dsh-bubble-user dsh-bubble-steering",
+                        "message": "${dshMsgSteering}",
+                        "placement": "end",
+                        "shape": "rounded"
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-row-retry",
+                        "className": "dsh-retry-row",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "retry",
+                            "title": "模型重试 · 3s 后自动重试（第 2 次）",
+                            "tone": "warning",
+                            "body": {
+                              "type": "container",
+                              "testid": "dsh-row-retry-body",
+                              "className": "dsh-retry-body flex flex-col",
+                              "body": [
+                                {
+                                  "type": "text",
+                                  "text": "上游 429 限流，按指数退避重试；重试成功后继续当前回合。",
+                                  "className": "dsh-retry-text"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "flex",
+                        "direction": "row",
+                        "testid": "dsh-row-turn-error",
+                        "className": "dsh-state-row items-center",
+                        "body": [
+                          {
+                            "type": "text",
+                            "text": "",
+                            "className": "dsh-state-dot dsh-state-dot-error"
+                          },
+                          {
+                            "type": "badge",
+                            "text": "TurnError",
+                            "level": "danger",
+                            "className": "dsh-state-chip"
+                          },
+                          {
+                            "type": "text",
+                            "text": "上游连接中断（ECONNRESET）",
+                            "className": "dsh-state-text"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "flex",
+                        "direction": "row",
+                        "testid": "dsh-row-max-tokens",
+                        "className": "dsh-state-row items-center",
+                        "body": [
+                          {
+                            "type": "text",
+                            "text": "",
+                            "className": "dsh-state-dot dsh-state-dot-warning"
+                          },
+                          {
+                            "type": "badge",
+                            "text": "MaxTokens",
+                            "level": "warning",
+                            "className": "dsh-state-chip"
+                          },
+                          {
+                            "type": "text",
+                            "text": "达到 max_tokens 上限，输出被截断",
+                            "className": "dsh-state-text"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "collapse",
+                        "testid": "dsh-row-context",
+                        "className": "dsh-context-row",
+                        "multiple": false,
+                        "items": [
+                          {
+                            "key": "instructions",
+                            "title": "上下文 · 指令",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "text",
+                              "testid": "dsh-context-instructions",
+                              "text": "${dshContextInstructions}",
+                              "className": "dsh-context-text"
+                            }
+                          },
+                          {
+                            "key": "notice",
+                            "title": "上下文 · 通知",
+                            "tone": "neutral",
+                            "body": {
+                              "type": "text",
+                              "testid": "dsh-context-notice",
+                              "text": "${dshContextNotice}",
+                              "className": "dsh-context-text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "card",
+                        "testid": "dsh-row-command",
+                        "className": "dsh-command-card",
+                        "title": "/compact 压缩上下文",
+                        "body": {
+                          "type": "text",
+                          "testid": "dsh-command-body",
+                          "text": "斜杠命令卡：将当前会话历史压缩为检查点摘要，后续回合从检查点继续。",
+                          "className": "dsh-command-text"
+                        },
+                        "actions": {
+                          "type": "badge",
+                          "testid": "dsh-command-status",
+                          "text": "已完成",
+                          "level": "success",
+                          "className": "dsh-command-status"
+                        }
+                      },
+                      {
+                        "type": "loop",
+                        "testid": "dsh-echo-loop",
+                        "className": "dsh-echo-loop flex flex-col",
+                        "items": "${dshEchoMessages}",
+                        "body": [
+                          {
+                            "type": "ai-bubble",
+                            "testid": "dsh-echo-user",
+                            "className": "dsh-bubble-user",
+                            "message": "${$slot.item.message}",
+                            "placement": "end",
+                            "shape": "rounded",
+                            "visible": "${$slot.item.kind === 'user'}"
+                          },
+                          {
+                            "type": "ai-bubble",
+                            "testid": "dsh-echo-steering",
+                            "className": "dsh-bubble-user dsh-bubble-steering",
+                            "message": "${$slot.item.message}",
+                            "placement": "end",
+                            "shape": "rounded",
+                            "visible": "${$slot.item.kind === 'steering'}"
+                          },
+                          {
+                            "type": "flex",
+                            "direction": "row",
+                            "testid": "dsh-echo-stopped",
+                            "className": "dsh-state-row items-center",
+                            "visible": "${$slot.item.kind === 'stopped'}",
+                            "body": [
+                              {
+                                "type": "text",
+                                "text": "",
+                                "className": "dsh-state-dot dsh-state-dot-stopped"
+                              },
+                              {
+                                "type": "text",
+                                "text": "${$slot.item.message.content}",
+                                "className": "dsh-state-text"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "flex",
+                            "direction": "row",
+                            "testid": "dsh-echo-interrupted",
+                            "className": "dsh-state-row items-center",
+                            "visible": "${$slot.item.kind === 'interrupted'}",
+                            "body": [
+                              {
+                                "type": "badge",
+                                "text": "${$slot.item.code}",
+                                "level": "danger",
+                                "className": "dsh-state-chip"
+                              },
+                              {
+                                "type": "text",
+                                "text": "${$slot.item.text}",
+                                "className": "dsh-state-text"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "flex",
+                            "direction": "row",
+                            "testid": "dsh-echo-goal-command",
+                            "className": "dsh-echo-goal-command items-center justify-end",
+                            "visible": "${$slot.item.kind === 'goal-command'}",
+                            "body": [
+                              {
+                                "type": "html",
+                                "testid": "dsh-echo-goal-chip",
+                                "content": "<span class=\"dsh-goal-command-chip\">/goal</span>",
+                                "sanitize": false
+                              },
+                              {
+                                "type": "ai-bubble",
+                                "testid": "dsh-echo-goal-bubble",
+                                "className": "dsh-bubble-user dsh-bubble-goal",
+                                "message": "${$slot.item.message}",
+                                "placement": "end",
+                                "shape": "rounded"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
                 },
                 {
                   "key": "trace",
                   "title": "轨迹",
                   "body": {
-                    "type": "text",
-                    "testid": "dsh-view-tabs-trace-body",
-                    "text": "",
-                    "className": "dsh-view-tabs-text"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "container",
-              "testid": "dsh-flow",
-              "className": "dsh-flow flex-1 min-h-0 flex flex-col",
-              "body": [
-                {
-                  "type": "ai-welcome",
-                  "testid": "dsh-welcome",
-                  "title": "今天想构建点什么？",
-                  "description": "DeepSeek Harness 复刻骨架 — 会话、消息流、reasoning 折叠与右侧工具面板。",
-                  "icon": "sparkles",
-                  "align": "center"
-                },
-                {
-                  "type": "flex",
-                  "direction": "row",
-                  "testid": "dsh-row-history",
-                  "className": "dsh-history-row items-center",
-                  "body": [
-                    {
-                      "type": "text",
-                      "text": "从父会话 dsh-parent-42 继承 12 条历史（fork）",
-                      "className": "dsh-history-text"
-                    }
-                  ]
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-turn-1-process",
-                  "className": "dsh-turn-process",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "turn-1",
-                      "title": "已完成 · 用时 12.8s",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "container",
-                        "testid": "dsh-turn-1-body",
-                        "className": "dsh-turn-1-body flex flex-col",
+                    "type": "container",
+                    "testid": "dsh-traj-view",
+                    "className": "dsh-traj-view flex flex-col",
+                    "body": [
+                      {
+                        "type": "flex",
+                        "direction": "row",
+                        "testid": "dsh-traj-toolbar",
+                        "className": "dsh-traj-toolbar items-center",
                         "body": [
                           {
-                            "type": "text",
-                            "testid": "dsh-turn-1-reasoning",
-                            "text": "${dshTurn1Reasoning}",
-                            "className": "dsh-reasoning-text"
+                            "type": "button",
+                            "label": "${dshTrajDurationMode === 'duration' ? '时长' : '实际时间'}",
+                            "variant": "outline",
+                            "size": "xs",
+                            "testid": "dsh-traj-duration-toggle",
+                            "tooltip": "切换时长 / 实际时间",
+                            "tooltipPlacement": {
+                              "side": "bottom"
+                            },
+                            "onClick": {
+                              "action": "setValue",
+                              "args": {
+                                "path": "dshTrajDurationMode",
+                                "value": "${dshTrajDurationMode === 'duration' ? 'wall' : 'duration'}"
+                              }
+                            }
                           },
                           {
-                            "type": "collapse",
-                            "testid": "dsh-turn-1-tools",
-                            "className": "dsh-turn-1-tools",
-                            "multiple": true,
-                            "items": [
+                            "type": "button",
+                            "label": "轮次",
+                            "variant": "ghost",
+                            "size": "xs",
+                            "testid": "dsh-traj-collapse-turns",
+                            "active": "${dshTrajCollapseTurns}",
+                            "onClick": {
+                              "action": "setValue",
+                              "args": {
+                                "path": "dshTrajCollapseTurns",
+                                "value": "${!dshTrajCollapseTurns}"
+                              }
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "label": "调用",
+                            "variant": "ghost",
+                            "size": "xs",
+                            "testid": "dsh-traj-collapse-calls",
+                            "active": "${dshTrajCollapseCalls}",
+                            "onClick": {
+                              "action": "setValue",
+                              "args": {
+                                "path": "dshTrajCollapseCalls",
+                                "value": "${!dshTrajCollapseCalls}"
+                              }
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "label": "子调用",
+                            "variant": "ghost",
+                            "size": "xs",
+                            "testid": "dsh-traj-collapse-subtools",
+                            "active": "${dshTrajCollapseSubtools}",
+                            "onClick": {
+                              "action": "setValue",
+                              "args": {
+                                "path": "dshTrajCollapseSubtools",
+                                "value": "${!dshTrajCollapseSubtools}"
+                              }
+                            }
+                          },
+                          {
+                            "type": "input-text",
+                            "name": "dshTrajSearch",
+                            "testid": "dsh-traj-search",
+                            "placeholder": "搜索",
+                            "clearable": true,
+                            "className": "dsh-traj-search"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "loop",
+                        "testid": "dsh-traj-turns-loop",
+                        "className": "dsh-traj-turns flex flex-col",
+                        "items": "${dshTrajectoryTurns}",
+                        "body": [
+                          {
+                            "type": "container",
+                            "testid": "dsh-traj-turn",
+                            "className": "dsh-traj-turn flex flex-col",
+                            "body": [
                               {
-                                "key": "turn-1-terminal",
-                                "title": "run_command · flux build + typecheck",
-                                "tone": "success",
-                                "body": {
-                                  "type": "container",
-                                  "testid": "dsh-turn-1-terminal-body",
-                                  "className": "dsh-terminal-body flex flex-col",
-                                  "body": [
-                                    {
-                                      "type": "text",
-                                      "text": "${dshTurn1TerminalOut}",
-                                      "className": "dsh-terminal-block"
-                                    }
-                                  ]
-                                }
+                                "type": "flex",
+                                "direction": "row",
+                                "testid": "dsh-traj-turn-header",
+                                "className": "dsh-traj-turn-header items-center",
+                                "body": [
+                                  {
+                                    "type": "text",
+                                    "testid": "dsh-traj-turn-title",
+                                    "text": "第 ${$slot.item.index} 轮",
+                                    "className": "dsh-traj-turn-title"
+                                  },
+                                  {
+                                    "type": "text",
+                                    "testid": "dsh-traj-turn-legend",
+                                    "text": "输入 / 输出 / 思考 / 时间",
+                                    "className": "dsh-traj-turn-legend"
+                                  }
+                                ]
                               },
                               {
-                                "key": "turn-1-diff",
-                                "title": "edit_file · design.md +2 −0",
-                                "tone": "success",
-                                "body": {
-                                  "type": "diff-view",
-                                  "testid": "dsh-turn-1-diff-view",
-                                  "className": "dsh-diff-view",
-                                  "viewType": "unified",
-                                  "showLineNumbers": true,
-                                  "files": "${dshDiffFilesTurn1}"
-                                }
+                                "type": "loop",
+                                "testid": "dsh-traj-records-loop",
+                                "className": "dsh-traj-records flex flex-col",
+                                "items": "${$slot.item.records}",
+                                "body": [
+                                  {
+                                    "type": "flex",
+                                    "direction": "row",
+                                    "testid": "dsh-traj-record",
+                                    "className": "dsh-traj-record items-start",
+                                    "visible": "${(ISEMPTY(dshTrajSearch) || CONTAINS($slot.item.text, dshTrajSearch) || CONTAINS($slot.item.label, dshTrajSearch)) && !dshTrajCollapseTurns && !(dshTrajCollapseCalls && ($slot.item.kind === 'tool' || $slot.item.kind === 'subtool')) && !(dshTrajCollapseSubtools && $slot.item.kind === 'subtool')}",
+                                    "body": [
+                                      {
+                                        "type": "badge",
+                                        "testid": "dsh-traj-record-chip",
+                                        "text": "${$slot.item.label}",
+                                        "level": "${$slot.item.kind === 'user' ? 'info' : $slot.item.kind === 'context' ? 'success' : ($slot.item.kind === 'tool' || $slot.item.kind === 'subtool') ? 'warning' : 'info'}",
+                                        "className": "${'dsh-traj-chip dsh-traj-chip-' + $slot.item.kind}"
+                                      },
+                                      {
+                                        "type": "text",
+                                        "testid": "dsh-traj-record-text",
+                                        "text": "${$slot.item.text}",
+                                        "className": "dsh-traj-record-text"
+                                      },
+                                      {
+                                        "type": "text",
+                                        "testid": "dsh-traj-record-result",
+                                        "text": "${$slot.item.resultText}",
+                                        "className": "dsh-traj-record-result",
+                                        "visible": "${!ISEMPTY($slot.item.resultText)}"
+                                      },
+                                      {
+                                        "type": "text",
+                                        "testid": "dsh-traj-record-time",
+                                        "text": "${$slot.item.time}",
+                                        "className": "dsh-traj-record-time"
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
                             ]
                           }
                         ]
                       }
-                    }
-                  ]
-                },
-                {
-                  "type": "flex",
-                  "direction": "row",
-                  "testid": "dsh-turn-1-usage",
-                  "className": "dsh-usage-pills items-center",
-                  "body": [
-                    {
-                      "type": "badge",
-                      "text": "consumed 4.3k tokens",
-                      "level": "info",
-                      "className": "dsh-usage-pill"
-                    }
-                  ]
-                },
-                {
-                  "type": "ai-bubble",
-                  "testid": "dsh-msg-user-1",
-                  "className": "dsh-bubble-user",
-                  "message": "${dshMsgUser1}",
-                  "placement": "end",
-                  "shape": "rounded"
-                },
-                {
-                  "type": "ai-bubble",
-                  "testid": "dsh-msg-assistant-1",
-                  "className": "dsh-bubble-assistant",
-                  "message": "${dshMsgAssistant1}",
-                  "placement": "start",
-                  "shape": "corner",
-                  "showAvatar": false
-                },
-                {
-                  "type": "ai-bubble",
-                  "testid": "dsh-msg-user-2",
-                  "className": "dsh-bubble-user",
-                  "message": "${dshMsgUser2}",
-                  "placement": "end",
-                  "shape": "rounded"
-                },
-                {
-                  "type": "ai-bubble",
-                  "testid": "dsh-msg-assistant-2",
-                  "className": "dsh-bubble-assistant",
-                  "message": "${dshMsgAssistant2}",
-                  "placement": "start",
-                  "shape": "corner",
-                  "showAvatar": false
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-reasoning",
-                  "className": "dsh-reasoning",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "thinking",
-                      "title": "思考 · 工具行四态与六类展开体",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "container",
-                        "testid": "dsh-reasoning-body",
-                        "className": "dsh-reasoning-body flex flex-col",
-                        "body": [
-                          {
-                            "type": "text",
-                            "text": "工具行四态需要覆盖 preparing/running/ok/error，六类展开体逐类落一个实例。",
-                            "className": "dsh-reasoning-text"
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "ai-tool-call",
-                  "testid": "dsh-tool-preparing",
-                  "className": "dsh-tool-row dsh-tool-preparing",
-                  "toolCall": "${dshToolPreparing}",
-                  "state": "${dshToolPreparingState}",
-                  "disabled": true
-                },
-                {
-                  "type": "ai-tool-call",
-                  "testid": "dsh-tool-running",
-                  "className": "dsh-tool-row dsh-tool-running",
-                  "toolCall": "${dshToolRunning}",
-                  "state": "${dshToolRunningState}"
-                },
-                {
-                  "type": "container",
-                  "testid": "dsh-tool-terminal-ok",
-                  "className": "dsh-tool-row flex flex-col",
-                  "body": [
-                    {
-                      "type": "ai-tool-call",
-                      "testid": "dsh-tool-terminal-ok-call",
-                      "className": "dsh-tool-call",
-                      "toolCall": "${dshToolTerminalOk}",
-                      "state": "${dshToolTerminalOkState}"
-                    },
-                    {
-                      "type": "container",
-                      "testid": "dsh-tool-terminal-ok-panel",
-                      "className": "dsh-tool-panel flex flex-col",
-                      "body": {
-                        "type": "container",
-                        "testid": "dsh-terminal-ok-body",
-                        "className": "dsh-terminal-body flex flex-col",
-                        "body": [
-                          {
-                            "type": "text",
-                            "text": "$ pnpm build && pnpm typecheck\n✓ 42 modules transformed in 1.8s\n✓ typecheck passed (18 projects)",
-                            "className": "dsh-terminal-block"
-                          },
-                          {
-                            "type": "flex",
-                            "direction": "row",
-                            "className": "dsh-terminal-meta items-center",
-                            "body": [
-                              {
-                                "type": "badge",
-                                "testid": "dsh-terminal-exit-ok",
-                                "text": "exit 0",
-                                "level": "success",
-                                "className": "dsh-exit-badge"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "container",
-                  "testid": "dsh-tool-terminal-error",
-                  "className": "dsh-tool-row flex flex-col",
-                  "body": [
-                    {
-                      "type": "ai-tool-call",
-                      "testid": "dsh-tool-terminal-error-call",
-                      "className": "dsh-tool-call",
-                      "toolCall": "${dshToolTerminalError}",
-                      "state": "${dshToolTerminalErrorState}"
-                    },
-                    {
-                      "type": "container",
-                      "testid": "dsh-tool-terminal-error-panel",
-                      "className": "dsh-tool-panel flex flex-col",
-                      "body": {
-                        "type": "container",
-                        "testid": "dsh-terminal-error-body",
-                        "className": "dsh-terminal-body flex flex-col",
-                        "body": [
-                          {
-                            "type": "text",
-                            "text": "$ node scripts/deploy.mjs --dry-run\nnode: cannot find module 'scripts/deploy.mjs'",
-                            "className": "dsh-terminal-block dsh-terminal-block-error"
-                          },
-                          {
-                            "type": "flex",
-                            "direction": "row",
-                            "className": "dsh-terminal-meta items-center",
-                            "body": [
-                              {
-                                "type": "badge",
-                                "testid": "dsh-terminal-exit-error",
-                                "text": "exit 127",
-                                "level": "danger",
-                                "className": "dsh-exit-badge"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-tool-diff",
-                  "className": "dsh-tool-row",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "diff",
-                      "title": "edit_file · deepseek-replica.css +2 −1 · page-data-deepseek.ts +3 −0",
-                      "tone": "success",
-                      "body": {
-                        "type": "diff-view",
-                        "testid": "dsh-tool-diff-view",
-                        "className": "dsh-diff-view",
-                        "viewType": "unified",
-                        "showLineNumbers": true,
-                        "files": "${dshDiffFiles}"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-tool-read",
-                  "className": "dsh-tool-row",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "read",
-                      "title": "read_file · page-data-deepseek.ts L1–L5",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "text",
-                        "testid": "dsh-tool-read-body",
-                        "text": "${dshReadLines}",
-                        "className": "dsh-read-block"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-tool-search",
-                  "className": "dsh-tool-row",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "search",
-                      "title": "grep · --dsh-repl-brand-blue · 3 matches",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "text",
-                        "testid": "dsh-tool-search-body",
-                        "text": "${dshSearchMatches}",
-                        "className": "dsh-search-block"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-tool-web",
-                  "className": "dsh-tool-row",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "web",
-                      "title": "fetch · https://example.com/docs/flux-renderers · 200",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "text",
-                        "testid": "dsh-tool-web-body",
-                        "text": "${dshWebExcerpt}",
-                        "className": "dsh-web-block"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-tool-code",
-                  "className": "dsh-tool-row",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "code",
-                      "title": "code · typescript · resolveSubmitMode",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "markdown",
-                        "testid": "dsh-tool-code-view",
-                        "content": "${dshCodeMarkdown}",
-                        "className": "dsh-code-block"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "ai-bubble",
-                  "testid": "dsh-msg-steering",
-                  "className": "dsh-bubble-user dsh-bubble-steering",
-                  "message": "${dshMsgSteering}",
-                  "placement": "end",
-                  "shape": "rounded"
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-row-retry",
-                  "className": "dsh-retry-row",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "retry",
-                      "title": "模型重试 · 3s 后自动重试（第 2 次）",
-                      "tone": "warning",
-                      "body": {
-                        "type": "container",
-                        "testid": "dsh-row-retry-body",
-                        "className": "dsh-retry-body flex flex-col",
-                        "body": [
-                          {
-                            "type": "text",
-                            "text": "上游 429 限流，按指数退避重试；重试成功后继续当前回合。",
-                            "className": "dsh-retry-text"
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "flex",
-                  "direction": "row",
-                  "testid": "dsh-row-turn-error",
-                  "className": "dsh-state-row items-center",
-                  "body": [
-                    {
-                      "type": "text",
-                      "text": "",
-                      "className": "dsh-state-dot dsh-state-dot-error"
-                    },
-                    {
-                      "type": "badge",
-                      "text": "TurnError",
-                      "level": "danger",
-                      "className": "dsh-state-chip"
-                    },
-                    {
-                      "type": "text",
-                      "text": "上游连接中断（ECONNRESET）",
-                      "className": "dsh-state-text"
-                    }
-                  ]
-                },
-                {
-                  "type": "flex",
-                  "direction": "row",
-                  "testid": "dsh-row-max-tokens",
-                  "className": "dsh-state-row items-center",
-                  "body": [
-                    {
-                      "type": "text",
-                      "text": "",
-                      "className": "dsh-state-dot dsh-state-dot-warning"
-                    },
-                    {
-                      "type": "badge",
-                      "text": "MaxTokens",
-                      "level": "warning",
-                      "className": "dsh-state-chip"
-                    },
-                    {
-                      "type": "text",
-                      "text": "达到 max_tokens 上限，输出被截断",
-                      "className": "dsh-state-text"
-                    }
-                  ]
-                },
-                {
-                  "type": "collapse",
-                  "testid": "dsh-row-context",
-                  "className": "dsh-context-row",
-                  "multiple": false,
-                  "items": [
-                    {
-                      "key": "instructions",
-                      "title": "上下文 · 指令",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "text",
-                        "testid": "dsh-context-instructions",
-                        "text": "${dshContextInstructions}",
-                        "className": "dsh-context-text"
-                      }
-                    },
-                    {
-                      "key": "notice",
-                      "title": "上下文 · 通知",
-                      "tone": "neutral",
-                      "body": {
-                        "type": "text",
-                        "testid": "dsh-context-notice",
-                        "text": "${dshContextNotice}",
-                        "className": "dsh-context-text"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "card",
-                  "testid": "dsh-row-command",
-                  "className": "dsh-command-card",
-                  "title": "/compact 压缩上下文",
-                  "body": {
-                    "type": "text",
-                    "testid": "dsh-command-body",
-                    "text": "斜杠命令卡：将当前会话历史压缩为检查点摘要，后续回合从检查点继续。",
-                    "className": "dsh-command-text"
-                  },
-                  "actions": {
-                    "type": "badge",
-                    "testid": "dsh-command-status",
-                    "text": "已完成",
-                    "level": "success",
-                    "className": "dsh-command-status"
+                    ]
                   }
-                },
-                {
-                  "type": "loop",
-                  "testid": "dsh-echo-loop",
-                  "className": "dsh-echo-loop flex flex-col",
-                  "items": "${dshEchoMessages}",
-                  "body": [
-                    {
-                      "type": "ai-bubble",
-                      "testid": "dsh-echo-user",
-                      "className": "dsh-bubble-user",
-                      "message": "${$slot.item.message}",
-                      "placement": "end",
-                      "shape": "rounded",
-                      "visible": "${$slot.item.kind === 'user'}"
-                    },
-                    {
-                      "type": "ai-bubble",
-                      "testid": "dsh-echo-steering",
-                      "className": "dsh-bubble-user dsh-bubble-steering",
-                      "message": "${$slot.item.message}",
-                      "placement": "end",
-                      "shape": "rounded",
-                      "visible": "${$slot.item.kind === 'steering'}"
-                    },
-                    {
-                      "type": "flex",
-                      "direction": "row",
-                      "testid": "dsh-echo-stopped",
-                      "className": "dsh-state-row items-center",
-                      "visible": "${$slot.item.kind === 'stopped'}",
-                      "body": [
-                        {
-                          "type": "text",
-                          "text": "",
-                          "className": "dsh-state-dot dsh-state-dot-stopped"
-                        },
-                        {
-                          "type": "text",
-                          "text": "${$slot.item.message.content}",
-                          "className": "dsh-state-text"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "flex",
-                      "direction": "row",
-                      "testid": "dsh-echo-interrupted",
-                      "className": "dsh-state-row items-center",
-                      "visible": "${$slot.item.kind === 'interrupted'}",
-                      "body": [
-                        {
-                          "type": "badge",
-                          "text": "${$slot.item.code}",
-                          "level": "danger",
-                          "className": "dsh-state-chip"
-                        },
-                        {
-                          "type": "text",
-                          "text": "${$slot.item.text}",
-                          "className": "dsh-state-text"
-                        }
-                      ]
-                    }
-                  ]
                 }
-              ]
+              ],
+              "valueOwnership": "scope",
+              "valueStatePath": "dshActiveView",
+              "mountOnEnter": true,
+              "unmountOnExit": true,
+              "contentClassName": "dsh-view-panel"
             },
             {
               "type": "container",
@@ -668,15 +851,24 @@
                       "onClick": [
                         {
                           "action": "setValue",
-                          "args": { "path": "dshRequestKey", "value": "${dshRequestKey + 1}" }
+                          "args": {
+                            "path": "dshRequestKey",
+                            "value": "${dshRequestKey + 1}"
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshApprovalDecision", "value": "" }
+                          "args": {
+                            "path": "dshApprovalDecision",
+                            "value": ""
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshQuestionAnswer", "value": "" }
+                          "args": {
+                            "path": "dshQuestionAnswer",
+                            "value": ""
+                          }
                         },
                         {
                           "action": "setValue",
@@ -722,23 +914,38 @@
                       "onClick": [
                         {
                           "action": "setValue",
-                          "args": { "path": "dshTakeover", "value": "question" }
+                          "args": {
+                            "path": "dshTakeover",
+                            "value": "question"
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshRequestKey", "value": "${dshRequestKey + 1}" }
+                          "args": {
+                            "path": "dshRequestKey",
+                            "value": "${dshRequestKey + 1}"
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshQuestionAnswer", "value": "" }
+                          "args": {
+                            "path": "dshQuestionAnswer",
+                            "value": ""
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshQuestionReplied", "value": "" }
+                          "args": {
+                            "path": "dshQuestionReplied",
+                            "value": ""
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshApprovalDecision", "value": "" }
+                          "args": {
+                            "path": "dshApprovalDecision",
+                            "value": ""
+                          }
                         }
                       ]
                     },
@@ -755,6 +962,149 @@
                           "message": "promptError：上游模型连接中断（mock ECONNRESET）"
                         }
                       }
+                    }
+                  ]
+                },
+                {
+                  "type": "container",
+                  "testid": "dsh-goal-bar",
+                  "className": "dsh-goal-bar items-center",
+                  "visible": "${dshGoal && dshGoal.phase !== 'complete'}",
+                  "body": [
+                    {
+                      "type": "flex",
+                      "direction": "row",
+                      "testid": "dsh-goal-view",
+                      "className": "dsh-goal-view items-center",
+                      "visible": "${!dshGoalEditing}",
+                      "body": [
+                        {
+                          "type": "icon",
+                          "testid": "dsh-goal-icon",
+                          "icon": "target",
+                          "size": 14,
+                          "className": "dsh-goal-icon"
+                        },
+                        {
+                          "type": "text",
+                          "testid": "dsh-goal-phase",
+                          "text": "${dshGoal.phase === 'active' ? '进行中的目标' : dshGoal.phase === 'paused' ? '已暂停的目标' : dshGoal.phase === 'blocked' ? '受阻的目标' : '待继续的目标'}",
+                          "className": "dsh-goal-phase"
+                        },
+                        {
+                          "type": "text",
+                          "testid": "dsh-goal-objective",
+                          "text": "${dshGoal.objective}",
+                          "className": "dsh-goal-objective"
+                        },
+                        {
+                          "type": "button",
+                          "label": "✎",
+                          "variant": "ghost",
+                          "size": "icon-xs",
+                          "testid": "dsh-btn-goal-edit",
+                          "tooltip": "编辑目标",
+                          "tooltipPlacement": {
+                            "side": "bottom"
+                          },
+                          "onClick": {
+                            "action": "setValue",
+                            "args": {
+                              "path": "dshGoalEditing",
+                              "value": true
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "label": "✕",
+                          "variant": "ghost",
+                          "size": "icon-xs",
+                          "testid": "dsh-btn-goal-clear",
+                          "tooltip": "清除目标",
+                          "tooltipPlacement": {
+                            "side": "bottom"
+                          },
+                          "onClick": {
+                            "action": "setValue",
+                            "args": {
+                              "path": "dshGoal.phase",
+                              "value": "complete"
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "label": "${dshGoal.phase === 'paused' ? '▶' : '⏸'}",
+                          "variant": "ghost",
+                          "size": "icon-xs",
+                          "testid": "dsh-btn-goal-pause",
+                          "tooltip": "${dshGoal.phase === 'paused' ? '继续目标' : '暂停目标'}",
+                          "tooltipPlacement": {
+                            "side": "bottom"
+                          },
+                          "onClick": {
+                            "action": "setValue",
+                            "args": {
+                              "path": "dshGoal.phase",
+                              "value": "${dshGoal.phase === 'paused' ? 'active' : 'paused'}"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "flex",
+                      "direction": "row",
+                      "testid": "dsh-goal-edit",
+                      "className": "dsh-goal-edit items-center",
+                      "visible": "${dshGoalEditing}",
+                      "body": [
+                        {
+                          "type": "input-text",
+                          "name": "dshGoalDraft",
+                          "testid": "dsh-goal-input",
+                          "placeholder": "描述当前目标…",
+                          "className": "dsh-goal-input"
+                        },
+                        {
+                          "type": "button",
+                          "label": "保存",
+                          "variant": "primary",
+                          "size": "xs",
+                          "testid": "dsh-btn-goal-save",
+                          "onClick": [
+                            {
+                              "action": "setValue",
+                              "args": {
+                                "path": "dshGoal.objective",
+                                "value": "${dshGoalDraft}"
+                              }
+                            },
+                            {
+                              "action": "setValue",
+                              "args": {
+                                "path": "dshGoalEditing",
+                                "value": false
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "button",
+                          "label": "取消",
+                          "variant": "ghost",
+                          "size": "xs",
+                          "testid": "dsh-btn-goal-cancel",
+                          "onClick": {
+                            "action": "setValue",
+                            "args": {
+                              "path": "dshGoalEditing",
+                              "value": false
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -777,7 +1127,9 @@
                           "size": "icon-xs",
                           "testid": "dsh-btn-plus",
                           "tooltip": "斜杠命令与附件",
-                          "tooltipPlacement": { "side": "top" },
+                          "tooltipPlacement": {
+                            "side": "top"
+                          },
                           "onClick": {
                             "action": "setValue",
                             "args": {
@@ -792,9 +1144,18 @@
                           "testid": "dsh-model-select",
                           "clearable": false,
                           "options": [
-                            { "label": "deepseek-v4-pro", "value": "deepseek-v4-pro" },
-                            { "label": "deepseek-v4-flash", "value": "deepseek-v4-flash" },
-                            { "label": "deepseek-v4-lite", "value": "deepseek-v4-lite" }
+                            {
+                              "label": "deepseek-v4-pro",
+                              "value": "deepseek-v4-pro"
+                            },
+                            {
+                              "label": "deepseek-v4-flash",
+                              "value": "deepseek-v4-flash"
+                            },
+                            {
+                              "label": "deepseek-v4-lite",
+                              "value": "deepseek-v4-lite"
+                            }
                           ]
                         },
                         {
@@ -809,7 +1170,9 @@
                           "size": "icon-xs",
                           "testid": "dsh-plan-toggle-tip",
                           "tooltip": "计划模式：开启后下一回合先产出计划再执行",
-                          "tooltipPlacement": { "side": "top" }
+                          "tooltipPlacement": {
+                            "side": "top"
+                          }
                         },
                         {
                           "type": "flex",
@@ -818,10 +1181,11 @@
                           "className": "dsh-context-meter items-center",
                           "body": [
                             {
-                              "type": "text",
+                              "type": "html",
                               "testid": "dsh-context-ring",
-                              "text": "",
-                              "className": "dsh-context-ring"
+                              "className": "dsh-context-ring",
+                              "sanitize": false,
+                              "content": "<svg class=\"dsh-context-ring-svg\" viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\" fill=\"none\" stroke=\"var(--dsh-repl-gray-200)\" stroke-width=\"2\"></circle><circle cx=\"8\" cy=\"8\" r=\"6.5\" fill=\"none\" stroke=\"var(--dsh-repl-brand-blue)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"${ROUND(40.84 * dshContextUsed / 100, 2)} 40.84\" transform=\"rotate(-90 8 8)\"></circle></svg>"
                             },
                             {
                               "type": "button",
@@ -835,6 +1199,10 @@
                                   "path": "dshContextPanelOpen",
                                   "value": "${!dshContextPanelOpen}"
                                 }
+                              },
+                              "tooltip": "上下文已用 ${dshContextUsed}%",
+                              "tooltipPlacement": {
+                                "side": "top"
                               }
                             }
                           ]
@@ -849,14 +1217,88 @@
                       "size": "sm",
                       "visible": "${dshCommandMenuOpen || CONTAINS(dshDraft, '/')}",
                       "items": [
-                        { "label": "/compact 压缩上下文", "badge": "命令" },
-                        { "label": "/plan 进入计划模式", "badge": "命令" },
-                        { "label": "/fork 创建子会话", "badge": "命令" }
+                        {
+                          "label": "/compact 压缩上下文",
+                          "badge": "命令"
+                        },
+                        {
+                          "label": "/plan 进入计划模式",
+                          "badge": "命令"
+                        },
+                        {
+                          "label": "/fork 创建子会话",
+                          "badge": "命令"
+                        },
+                        {
+                          "label": "/goal 创建目标",
+                          "badge": "命令"
+                        }
                       ],
-                      "onSelect": {
-                        "action": "showToast",
-                        "args": { "level": "info", "message": "命令已选择：${item.label}" }
-                      }
+                      "onSelect": [
+                        {
+                          "action": "setValue",
+                          "when": "${item.label === '/goal 创建目标'}",
+                          "args": {
+                            "path": "dshEchoSeq",
+                            "value": "${dshEchoSeq + 1}"
+                          }
+                        },
+                        {
+                          "action": "setValue",
+                          "when": "${item.label === '/goal 创建目标'}",
+                          "args": {
+                            "path": "dshEchoStaging",
+                            "value": {
+                              "id": "dsh-echo-${dshEchoSeq}",
+                              "kind": "goal-command",
+                              "text": "创建目标",
+                              "message": {
+                                "id": "dsh-echo-msg-${dshEchoSeq}",
+                                "role": "user",
+                                "content": "创建目标：复刻 DeepSeek Harness 会话界面并对齐 55 项 parity 清单",
+                                "metadata": {
+                                  "createdAt": "${1765500000000 + dshEchoSeq}"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "action": "setValue",
+                          "when": "${item.label === '/goal 创建目标'}",
+                          "args": {
+                            "path": "dshEchoMessages",
+                            "value": "${CONCAT(dshEchoMessages, dshEchoStaging)}"
+                          }
+                        },
+                        {
+                          "action": "setValue",
+                          "when": "${item.label === '/goal 创建目标'}",
+                          "args": {
+                            "path": "dshGoal",
+                            "value": {
+                              "objective": "复刻 DeepSeek Harness 会话界面并对齐 55 项 parity 清单",
+                              "phase": "active"
+                            }
+                          }
+                        },
+                        {
+                          "action": "setValue",
+                          "when": "${item.label === '/goal 创建目标'}",
+                          "args": {
+                            "path": "dshCommandMenuOpen",
+                            "value": false
+                          }
+                        },
+                        {
+                          "action": "showToast",
+                          "when": "${item.label !== '/goal 创建目标'}",
+                          "args": {
+                            "level": "info",
+                            "message": "命令已选择：${item.label}"
+                          }
+                        }
+                      ]
                     },
                     {
                       "type": "ai-attachments",
@@ -885,7 +1327,10 @@
                           "onClick": [
                             {
                               "action": "setValue",
-                              "args": { "path": "dshEchoSeq", "value": "${dshEchoSeq + 1}" }
+                              "args": {
+                                "path": "dshEchoSeq",
+                                "value": "${dshEchoSeq + 1}"
+                              }
                             },
                             {
                               "action": "setValue",
@@ -898,7 +1343,9 @@
                                     "id": "dsh-echo-msg-${dshEchoSeq}",
                                     "role": "user",
                                     "content": "${dshDraft}${dshSteerNote}",
-                                    "metadata": { "createdAt": "${1765500000000 + dshEchoSeq}" }
+                                    "metadata": {
+                                      "createdAt": "${1765500000000 + dshEchoSeq}"
+                                    }
                                   }
                                 }
                               }
@@ -912,7 +1359,10 @@
                             },
                             {
                               "action": "setValue",
-                              "args": { "path": "dshDraft", "value": "" }
+                              "args": {
+                                "path": "dshDraft",
+                                "value": ""
+                              }
                             }
                           ]
                         },
@@ -926,11 +1376,17 @@
                           "onClick": [
                             {
                               "action": "setValue",
-                              "args": { "path": "dshRunState", "value": "idle" }
+                              "args": {
+                                "path": "dshRunState",
+                                "value": "idle"
+                              }
                             },
                             {
                               "action": "showToast",
-                              "args": { "level": "success", "message": "已恢复可发送（Continue）" }
+                              "args": {
+                                "level": "success",
+                                "message": "已恢复可发送（Continue）"
+                              }
                             }
                           ]
                         }
@@ -945,12 +1401,18 @@
                       "loading": "${dshRunState === 'running'}",
                       "onChange": {
                         "action": "setValue",
-                        "args": { "path": "dshDraft", "value": "${text}" }
+                        "args": {
+                          "path": "dshDraft",
+                          "value": "${text}"
+                        }
                       },
                       "onSubmit": [
                         {
                           "action": "setValue",
-                          "args": { "path": "dshEchoSeq", "value": "${dshEchoSeq + 1}" }
+                          "args": {
+                            "path": "dshEchoSeq",
+                            "value": "${dshEchoSeq + 1}"
+                          }
                         },
                         {
                           "action": "setValue",
@@ -963,7 +1425,9 @@
                                 "id": "dsh-echo-msg-${dshEchoSeq}",
                                 "role": "user",
                                 "content": "${text}",
-                                "metadata": { "createdAt": "${1765500000000 + dshEchoSeq}" }
+                                "metadata": {
+                                  "createdAt": "${1765500000000 + dshEchoSeq}"
+                                }
                               }
                             }
                           }
@@ -977,21 +1441,33 @@
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshRunState", "value": "running" }
+                          "args": {
+                            "path": "dshRunState",
+                            "value": "running"
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshDraft", "value": "" }
+                          "args": {
+                            "path": "dshDraft",
+                            "value": ""
+                          }
                         }
                       ],
                       "onCancel": [
                         {
                           "action": "setValue",
-                          "args": { "path": "dshRunState", "value": "recoverable" }
+                          "args": {
+                            "path": "dshRunState",
+                            "value": "recoverable"
+                          }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshEchoSeq", "value": "${dshEchoSeq + 1}" }
+                          "args": {
+                            "path": "dshEchoSeq",
+                            "value": "${dshEchoSeq + 1}"
+                          }
                         },
                         {
                           "action": "setValue",
@@ -1005,7 +1481,9 @@
                                   "id": "dsh-echo-msg-${dshEchoSeq}",
                                   "role": "assistant",
                                   "content": "已停止生成（stopped）",
-                                  "metadata": { "createdAt": "${1765500000000 + dshEchoSeq}" }
+                                  "metadata": {
+                                    "createdAt": "${1765500000000 + dshEchoSeq}"
+                                  }
                                 }
                               },
                               {
@@ -1025,20 +1503,116 @@
                           }
                         }
                       ]
-                    }
-                  ]
-                },
-                {
-                  "type": "container",
-                  "testid": "dsh-context-panel",
-                  "className": "dsh-context-panel flex flex-col",
-                  "visible": "${dshContextPanelOpen}",
-                  "body": [
+                    },
                     {
-                      "type": "text",
-                      "testid": "dsh-context-panel-summary",
-                      "text": "上下文占用 ${dshContextUsed}% · 对话 18.4k / 指令与通知 2.1k / 128k 总量",
-                      "className": "dsh-context-panel-text"
+                      "type": "container",
+                      "testid": "dsh-context-panel",
+                      "className": "dsh-context-panel flex flex-col",
+                      "visible": "${dshContextPanelOpen}",
+                      "body": [
+                        {
+                          "type": "flex",
+                          "direction": "row",
+                          "testid": "dsh-context-panel-head",
+                          "className": "dsh-context-panel-head items-center",
+                          "body": [
+                            {
+                              "type": "text",
+                              "testid": "dsh-context-panel-title",
+                              "text": "上下文已用",
+                              "className": "dsh-context-panel-title"
+                            },
+                            {
+                              "type": "text",
+                              "testid": "dsh-context-panel-percent",
+                              "text": "${dshContextUsed}%",
+                              "className": "dsh-context-panel-percent"
+                            },
+                            {
+                              "type": "text",
+                              "testid": "dsh-context-panel-window",
+                              "text": "~${ROUND(dshContextBreakdown.usedTokens / 1000, 1)}k / ${ROUND(dshContextBreakdown.contextWindow / 1000, 0)}k",
+                              "className": "dsh-context-panel-window"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "html",
+                          "testid": "dsh-context-panel-bar",
+                          "className": "dsh-context-panel-bar",
+                          "sanitize": false,
+                          "content": "<div class=\"dsh-context-bar\"><i class=\"dsh-context-seg dsh-context-seg-system\" style=\"width:${ROUND(dshContextBreakdown.systemTokens * 100 / dshContextBreakdown.contextWindow, 2)}%\"></i><i class=\"dsh-context-seg dsh-context-seg-tools\" style=\"width:${ROUND(dshContextBreakdown.toolsTokens * 100 / dshContextBreakdown.contextWindow, 2)}%\"></i><i class=\"dsh-context-seg dsh-context-seg-messages\" style=\"width:${ROUND(dshContextBreakdown.messageTokens * 100 / dshContextBreakdown.contextWindow, 2)}%\"></i><i class=\"dsh-context-seg dsh-context-seg-rest\"></i></div>"
+                        },
+                        {
+                          "type": "flex",
+                          "direction": "row",
+                          "testid": "dsh-context-legend-system",
+                          "className": "dsh-context-legend-row items-center",
+                          "body": [
+                            {
+                              "type": "text",
+                              "text": "",
+                              "className": "dsh-context-swatch dsh-context-swatch-system"
+                            },
+                            {
+                              "type": "text",
+                              "text": "系统提示词",
+                              "className": "dsh-context-legend-label"
+                            },
+                            {
+                              "type": "text",
+                              "text": "~${ROUND(dshContextBreakdown.systemTokens / 1000, 1)}k",
+                              "className": "dsh-context-legend-value"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "flex",
+                          "direction": "row",
+                          "testid": "dsh-context-legend-tools",
+                          "className": "dsh-context-legend-row items-center",
+                          "body": [
+                            {
+                              "type": "text",
+                              "text": "",
+                              "className": "dsh-context-swatch dsh-context-swatch-tools"
+                            },
+                            {
+                              "type": "text",
+                              "text": "工具定义",
+                              "className": "dsh-context-legend-label"
+                            },
+                            {
+                              "type": "text",
+                              "text": "~${ROUND(dshContextBreakdown.toolsTokens / 1000, 0)}k",
+                              "className": "dsh-context-legend-value"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "flex",
+                          "direction": "row",
+                          "testid": "dsh-context-legend-messages",
+                          "className": "dsh-context-legend-row items-center",
+                          "body": [
+                            {
+                              "type": "text",
+                              "text": "",
+                              "className": "dsh-context-swatch dsh-context-swatch-messages"
+                            },
+                            {
+                              "type": "text",
+                              "text": "对话消息",
+                              "className": "dsh-context-legend-label"
+                            },
+                            {
+                              "type": "text",
+                              "text": "~${ROUND(dshContextBreakdown.messageTokens / 1000, 1)}k",
+                              "className": "dsh-context-legend-value"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -1092,7 +1666,10 @@
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshApprovalDecision", "value": "${action}" }
+                          "args": {
+                            "path": "dshApprovalDecision",
+                            "value": "${action}"
+                          }
                         },
                         {
                           "action": "setValue",
@@ -1103,7 +1680,10 @@
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshTakeover", "value": "answered" }
+                          "args": {
+                            "path": "dshTakeover",
+                            "value": "answered"
+                          }
                         }
                       ]
                     },
@@ -1156,7 +1736,9 @@
                                     "size": "icon-xs",
                                     "testid": "dsh-btn-question-minimize",
                                     "tooltip": "最小化",
-                                    "tooltipPlacement": { "side": "top" },
+                                    "tooltipPlacement": {
+                                      "side": "top"
+                                    },
                                     "onClick": {
                                       "action": "setValue",
                                       "args": {
@@ -1172,10 +1754,15 @@
                                     "size": "icon-xs",
                                     "testid": "dsh-btn-question-close",
                                     "tooltip": "关闭",
-                                    "tooltipPlacement": { "side": "top" },
+                                    "tooltipPlacement": {
+                                      "side": "top"
+                                    },
                                     "onClick": {
                                       "action": "setValue",
-                                      "args": { "path": "dshTakeover", "value": "none" }
+                                      "args": {
+                                        "path": "dshTakeover",
+                                        "value": "none"
+                                      }
                                     }
                                   }
                                 ]
@@ -1194,9 +1781,18 @@
                                 "label": "选项回复",
                                 "testid": "dsh-question-options",
                                 "options": [
-                                  { "label": "今晚 22:00–23:00（低峰）", "value": "night" },
-                                  { "label": "周六 06:00–08:00（维护窗）", "value": "weekend" },
-                                  { "label": "暂缓，先补充回滚方案", "value": "defer" }
+                                  {
+                                    "label": "今晚 22:00–23:00（低峰）",
+                                    "value": "night"
+                                  },
+                                  {
+                                    "label": "周六 06:00–08:00（维护窗）",
+                                    "value": "weekend"
+                                  },
+                                  {
+                                    "label": "暂缓，先补充回滚方案",
+                                    "value": "defer"
+                                  }
                                 ]
                               },
                               {
@@ -1244,11 +1840,17 @@
                                     "onClick": [
                                       {
                                         "action": "setValue",
-                                        "args": { "path": "dshQuestionReplied", "value": "skipped" }
+                                        "args": {
+                                          "path": "dshQuestionReplied",
+                                          "value": "skipped"
+                                        }
                                       },
                                       {
                                         "action": "setValue",
-                                        "args": { "path": "dshTakeover", "value": "answered" }
+                                        "args": {
+                                          "path": "dshTakeover",
+                                          "value": "answered"
+                                        }
                                       }
                                     ]
                                   },
@@ -1301,7 +1903,10 @@
                                       },
                                       {
                                         "action": "setValue",
-                                        "args": { "path": "dshTakeover", "value": "answered" }
+                                        "args": {
+                                          "path": "dshTakeover",
+                                          "value": "answered"
+                                        }
                                       }
                                     ]
                                   }
@@ -1342,13 +1947,19 @@
                       "onFinish": [
                         {
                           "action": "setValue",
-                          "args": { "path": "dshTakeover", "value": "none" }
+                          "args": {
+                            "path": "dshTakeover",
+                            "value": "none"
+                          }
                         },
                         {
                           "action": "setValue",
                           "args": {
                             "path": "dshApprovalToolCallState",
-                            "value": { "status": "success", "approval": "" }
+                            "value": {
+                              "status": "success",
+                              "approval": ""
+                            }
                           }
                         }
                       ]
@@ -1368,12 +1979,18 @@
                           "action": "setValue",
                           "args": {
                             "path": "dshApprovalToolCallState",
-                            "value": { "status": "running", "approval": "approved" }
+                            "value": {
+                              "status": "running",
+                              "approval": "approved"
+                            }
                           }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshApprovalDecision", "value": "approve" }
+                          "args": {
+                            "path": "dshApprovalDecision",
+                            "value": "approve"
+                          }
                         },
                         {
                           "action": "setValue",
@@ -1384,7 +2001,10 @@
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshTakeover", "value": "answered" }
+                          "args": {
+                            "path": "dshTakeover",
+                            "value": "answered"
+                          }
                         }
                       ]
                     },
@@ -1397,12 +2017,18 @@
                           "action": "setValue",
                           "args": {
                             "path": "dshApprovalToolCallState",
-                            "value": { "status": "running", "approval": "rejected" }
+                            "value": {
+                              "status": "running",
+                              "approval": "rejected"
+                            }
                           }
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshApprovalDecision", "value": "reject" }
+                          "args": {
+                            "path": "dshApprovalDecision",
+                            "value": "reject"
+                          }
                         },
                         {
                           "action": "setValue",
@@ -1413,7 +2039,10 @@
                         },
                         {
                           "action": "setValue",
-                          "args": { "path": "dshTakeover", "value": "answered" }
+                          "args": {
+                            "path": "dshTakeover",
+                            "value": "answered"
+                          }
                         }
                       ]
                     }

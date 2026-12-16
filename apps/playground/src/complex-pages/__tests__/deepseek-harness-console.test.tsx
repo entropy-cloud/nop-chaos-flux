@@ -93,4 +93,87 @@ describe('deepseek-harness-console replica', () => {
     expect(screen.getByTestId('dsh-panel-diff').textContent).toMatch(/ai-bubble\/index.tsx/);
     expect(screen.getByTestId('dsh-panel-doc').textContent).toMatch(/M1-WI1/);
   });
+
+  // ── M2-WI1: controlled view tabs (chat | trace) ──
+
+  it('M2-WI1: renders the chat view by default with the message flow mounted exclusively', () => {
+    render(<SchemaPage pageId="deepseek-harness-console" env={env} />);
+
+    // default view = chat: message flow mounted, trajectory body not mounted
+    expect(screen.getByTestId('dsh-flow')).toBeTruthy();
+    expect(screen.getByTestId('dsh-msg-user-1')).toBeTruthy();
+    expect(screen.queryByTestId('dsh-traj-view')).toBeNull();
+  });
+
+  it('M2-WI1: switches to the trajectory view and renders turn headers with kind chips', () => {
+    render(<SchemaPage pageId="deepseek-harness-console" env={env} />);
+
+    fireEvent.click(
+      screen.getByTestId('dsh-view-tabs').querySelector('[data-tab-value="trace"]') as Element,
+    );
+    // exclusive mount: chat flow unmounted, trajectory view rendered
+    expect(screen.getByTestId('dsh-traj-view')).toBeTruthy();
+    expect(screen.queryByTestId('dsh-flow')).toBeNull();
+    expect(screen.getAllByTestId('dsh-traj-turn-header')[0].textContent).toMatch(/第 1 轮/);
+    expect(screen.getAllByTestId('dsh-traj-turn-legend')[0].textContent).toMatch(
+      /输入 \/ 输出 \/ 思考 \/ 时间/,
+    );
+    // kind chips carry per-kind tone classes
+    expect(screen.queryAllByTestId('dsh-traj-record-chip').length).toBeGreaterThan(0);
+    expect(document.querySelector('.dsh-traj-chip-user')).toBeTruthy();
+    expect(document.querySelector('.dsh-traj-chip-context')).toBeTruthy();
+    expect(document.querySelector('.dsh-traj-chip-tool')).toBeTruthy();
+    expect(document.querySelector('.dsh-traj-chip-goal')).toBeTruthy();
+    // tool rows inline `→ resultText`
+    const results = screen.getAllByTestId('dsh-traj-record-result');
+    expect(results.some((n) => /exit 0 · 42 modules transformed/.test(n.textContent ?? ''))).toBe(
+      true,
+    );
+    // goal source row label 目标
+    expect(
+      screen
+        .getAllByTestId('dsh-traj-record-chip')
+        .some((n) => n.textContent === '目标'),
+    ).toBe(true);
+    // switching back restores the chat flow
+    fireEvent.click(
+      screen.getByTestId('dsh-view-tabs').querySelector('[data-tab-value="chat"]') as Element,
+    );
+    expect(screen.getByTestId('dsh-flow')).toBeTruthy();
+    expect(screen.queryByTestId('dsh-traj-view')).toBeNull();
+  });
+
+  it('M2-WI1: trajectory search filters rows via CONTAINS and collapse buttons hide groups', () => {
+    render(<SchemaPage pageId="deepseek-harness-console" env={env} />);
+
+    fireEvent.click(
+      screen.getByTestId('dsh-view-tabs').querySelector('[data-tab-value="trace"]') as Element,
+    );
+    const recordCount = screen.getAllByTestId('dsh-traj-record').length;
+
+    // 轮次 collapse hides every record row (headers stay)
+    fireEvent.click(screen.getByTestId('dsh-traj-collapse-turns'));
+    expect(screen.queryAllByTestId('dsh-traj-record').length).toBe(0);
+    fireEvent.click(screen.getByTestId('dsh-traj-collapse-turns'));
+    expect(screen.getAllByTestId('dsh-traj-record').length).toBe(recordCount);
+
+    // 调用 collapse hides tool + subtool rows only
+    fireEvent.click(screen.getByTestId('dsh-traj-collapse-calls'));
+    const remaining = screen.getAllByTestId('dsh-traj-record');
+    expect(remaining.length).toBeLessThan(recordCount);
+    expect(
+      remaining.some((n) => n.querySelector('.dsh-traj-chip-tool')),
+    ).toBe(false);
+    fireEvent.click(screen.getByTestId('dsh-traj-collapse-calls'));
+
+    // search filters via CONTAINS on text/label
+    const search = screen
+      .getByTestId('dsh-traj-search')
+      .querySelector('input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'grep' } });
+    const filtered = screen.getAllByTestId('dsh-traj-record');
+    expect(filtered.length).toBeLessThan(recordCount);
+    expect(screen.queryByText(/帮我梳理三栏 harness 骨架/)).toBeNull();
+    expect(screen.queryByText(/--dsh-repl-brand-blue/)).toBeTruthy();
+  });
 });

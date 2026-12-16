@@ -21,6 +21,10 @@
   /* status */
   --dsh-repl-status-green: rgb(34, 197, 94);
   --dsh-repl-status-red: rgb(242, 90, 90);
+  /* trajectory kind tones (M2-WI1): assistant violet / tool amber */
+  --dsh-repl-kind-violet: rgb(139, 92, 246);
+  --dsh-repl-kind-amber: rgb(245, 158, 11);
+  --dsh-repl-kind-amber-fg: rgb(180, 83, 9);
 
   /* bluish-neutral gray ramp */
   --dsh-repl-gray-0: #ffffff;
@@ -193,7 +197,17 @@
   text-overflow: ellipsis;
 }
 
-/* B-9: view tabs row (对话 / 轨迹) — line variant, left-aligned. */
+/* B-9: view tabs row (对话 / 轨迹) — line variant, left-aligned. The tabs
+   host the two exclusive views (M2-WI1): mountOnEnter+unmountOnExit keeps
+   only the active tab body mounted; the height chain flexes through the
+   tabs root/content so the relocated .dsh-flow keeps its scroll container. */
+.dsh-view-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .dsh-view-tabs [data-slot='tabs-list'] {
   background: transparent;
   border-radius: 0;
@@ -201,6 +215,135 @@
 
 .dsh-view-tabs [data-slot='tabs-trigger'] {
   padding-left: 0;
+}
+
+.dsh-view-tabs [data-slot='tabs-root'] {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dsh-view-tabs [data-slot='tabs-content'] {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Trajectory view (M2-WI1): toolbar + per-turn sticky headers + dual-column
+   event records — visuals map the DSH ui-trajectory tones via tokens. */
+.dsh-traj-view {
+  height: 100%;
+  gap: 12px;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.dsh-traj-toolbar {
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: var(--dsh-repl-hairline);
+}
+
+.dsh-traj-search {
+  margin-left: auto;
+  width: 180px;
+}
+
+.dsh-traj-turns {
+  gap: 12px;
+}
+
+.dsh-traj-turn-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  gap: 12px;
+  padding: 6px 0;
+  background: var(--dsh-repl-panel);
+  border-bottom: var(--dsh-repl-hairline);
+}
+
+.dsh-traj-turn-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dsh-repl-gray-900);
+}
+
+.dsh-traj-turn-legend {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+}
+
+.dsh-traj-records {
+  gap: 2px;
+}
+
+.dsh-traj-record {
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 13px;
+}
+
+.dsh-traj-chip {
+  flex: none;
+  width: 84px;
+  justify-content: flex-start;
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+  background: var(--dsh-repl-gray-100);
+  font-size: 11px;
+}
+
+.dsh-traj-chip-user {
+  color: var(--dsh-repl-brand-blue);
+  background: var(--dsh-repl-bubble-user-bg);
+}
+
+.dsh-traj-chip-context {
+  color: var(--dsh-repl-status-green);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.dsh-traj-chip-tool,
+.dsh-traj-chip-subtool {
+  color: var(--dsh-repl-kind-amber-fg);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.dsh-traj-chip-message {
+  color: var(--dsh-repl-kind-violet);
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.dsh-traj-chip-system,
+.dsh-traj-chip-goal {
+  color: var(--dsh-repl-gray-600);
+  background: var(--dsh-repl-gray-100);
+}
+
+.dsh-traj-record-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--dsh-repl-gray-900);
+}
+
+.dsh-traj-record-result {
+  flex: none;
+  color: var(--dsh-repl-gray-600);
+  font-size: 12px;
+}
+
+.dsh-traj-record-result::before {
+  content: '→ ';
+}
+
+.dsh-traj-record-time {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  color: var(--dsh-repl-gray-400);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── 4. Message flow (M3-WI1 de-bubble) ────────────────────────────────── */
@@ -616,22 +759,17 @@
   gap: 2px;
 }
 
+/* A-3 (M2-WI1): the ring is an inline-SVG donut (html renderer) — the arc
+   length is expression-driven by dshContextUsed; only geometry lives here. */
 .dsh-context-ring {
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
+  width: 14px;
+  height: 14px;
   flex: none;
-  background: conic-gradient(
-    from -90deg,
-    var(--dsh-repl-brand-blue) 0 223.2deg,
-    var(--dsh-repl-gray-200) 223.2deg 360deg
-  );
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 2.5px),
-    #000 calc(100% - 2.5px)
-  );
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+  display: block;
+}
+
+.dsh-context-ring-svg {
+  display: block;
 }
 
 .dsh-context-meter-trigger {
@@ -639,18 +777,195 @@
   color: var(--dsh-repl-gray-600);
 }
 
-/* A-3: the click-open breakdown panel below the capsule card. */
+/* A-3 (M2-WI1): the click-open breakdown panel floats above-right of the
+   composer capsule card (menu surface + elevation), 264px wide. */
 .dsh-context-panel {
-  margin: -8px 32px 10px;
-  padding: 10px 12px;
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  width: 264px;
+  padding: 12px;
+  gap: 8px;
+  border: var(--dsh-repl-hairline);
+  border-radius: 12px;
+  background: var(--dsh-repl-panel);
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
+}
+
+.dsh-context-panel-head {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dsh-context-panel-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsh-repl-gray-900);
+}
+
+.dsh-context-panel-percent {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dsh-repl-brand-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-context-panel-window {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dsh-repl-gray-600);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4px three-segment occupancy bar — segment widths are expression-computed
+   from dshContextBreakdown proportions × the used percent; the rest track
+   flexes to the remaining window. */
+.dsh-context-bar {
+  display: flex;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--dsh-repl-gray-200);
+}
+
+.dsh-context-seg {
+  display: block;
+  height: 100%;
+  flex: none;
+}
+
+.dsh-context-seg-rest {
+  flex: 1;
+}
+
+.dsh-context-seg-system {
+  background: var(--dsh-repl-brand-blue);
+}
+
+.dsh-context-seg-tools {
+  background: var(--dsh-repl-kind-amber);
+}
+
+.dsh-context-seg-messages {
+  background: var(--dsh-repl-status-green);
+}
+
+.dsh-context-legend-row {
+  gap: 8px;
+}
+
+.dsh-context-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.dsh-context-swatch-system {
+  background: var(--dsh-repl-brand-blue);
+}
+
+.dsh-context-swatch-tools {
+  background: var(--dsh-repl-kind-amber);
+}
+
+.dsh-context-swatch-messages {
+  background: var(--dsh-repl-status-green);
+}
+
+.dsh-context-legend-label {
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+}
+
+.dsh-context-legend-value {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--dsh-repl-gray-600);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 12. GoalBar (M2-WI1) ──────────────────────────────────────────────── */
+
+/* 36px strip card above the composer capsule — goal icon + phase label +
+   truncated objective + three 28×28 round icon buttons. */
+.dsh-goal-bar {
+  min-height: 36px;
+  margin: 8px 16px 0;
+  padding: 4px 10px;
   border: var(--dsh-repl-hairline);
   border-radius: 12px;
   background: var(--dsh-repl-gray-50);
 }
 
-.dsh-context-panel-text {
+.dsh-goal-view,
+.dsh-goal-edit {
+  width: 100%;
+  gap: 8px;
+}
+
+.dsh-goal-icon {
+  color: var(--dsh-repl-gray-600);
+  flex: none;
+}
+
+.dsh-goal-phase {
+  flex: none;
+  font-size: 13px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--dsh-repl-gray-900);
+}
+
+.dsh-goal-objective {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--dsh-repl-gray-600);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dsh-goal-bar [data-testid='dsh-btn-goal-edit'],
+.dsh-goal-bar [data-testid='dsh-btn-goal-clear'],
+.dsh-goal-bar [data-testid='dsh-btn-goal-pause'] {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+  border-radius: 9999px;
+  color: var(--dsh-repl-gray-600);
+  flex: none;
+}
+
+.dsh-goal-bar [data-testid='dsh-btn-goal-edit']:hover,
+.dsh-goal-bar [data-testid='dsh-btn-goal-clear']:hover,
+.dsh-goal-bar [data-testid='dsh-btn-goal-pause']:hover {
+  background: var(--dsh-repl-gray-200);
+}
+
+.dsh-goal-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* /goal command echo — right-aligned bubble with a /goal command-chip prefix */
+.dsh-echo-goal-command {
+  gap: 8px;
+}
+
+.dsh-goal-command-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--dsh-repl-gray-100);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  line-height: 20px;
   color: var(--dsh-repl-gray-600);
 }
 

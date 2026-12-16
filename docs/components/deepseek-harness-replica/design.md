@@ -139,6 +139,13 @@ Harness 前端位于 `packages/client/ui-*`（React 19 + CSS Modules + design to
 
 样式对齐策略：页面 CSS 定义 `--dsh-repl-*` 变量，值取自 harness `ui-theme/src/styles/design-platform.css`（品牌蓝 `rgb(65,118,230)`、绿 `rgb(34,197,94)`、红 `rgb(242,90,90)`、bluish-neutral 灰阶、0.5px hairline、`data-state`/`data-streaming`/`data-tool` 属性化状态约定）。遵守本项目 Renderer Styling Contract：布局标记类不内联视觉样式，页面样式集中在 replica 页面 CSS。
 
+## 4a. M2-WI1 落地要素（视图切换 / 轨迹视图 / ContextMeter / GoalBar）
+
+- **视图切换**：`dsh-view-tabs` 受控绑定 page 变量 `dshActiveView`（`valueOwnership: 'scope'` + `valueStatePath`，沿用 notion-database/pih-workspace 的既定 tabs 受控模式）；`mountOnEnter + unmountOnExit` 保证 chat/轨迹互斥挂载（不双挂载）。消息流 `dsh-flow` 整体移入 chat tab body（testid/class 不变，`.dsh-flow > *` shrink 修复随容器迁移），轨迹 tab body 为 `dsh-traj-view`。高度链经 `.dsh-view-tabs [data-slot='tabs-root']/[data-slot='tabs-content']` flex 下传。
+- **轨迹视图**（`dsh-traj-view`）：工具栏 = 时长/实际时间 toggle（`dshTrajDurationMode`）+ 轮次/调用/子调用三个 collapse 钮（各自布尔，`active` 态）+ 搜索输入（`dshTrajSearch`，input-text）；turn loop 渲染 `dshTrajectoryTurns`——每轮 sticky 头「第 N 轮」+ 输入/输出/思考/时间 legend，记录行 = 事件列（84px kind chip badge：user 蓝 / context 绿 / tool·subtool 琥珀 / assistant(message) 紫 / system·goal 灰）+ 内容列 text + tool 行内联 `→ resultText` + 右对齐 tabular 时间；行 `visible` 支持 CONTAINS 搜索过滤与折叠开关；goal 来源行 label「目标」。
+- **ContextMeter**：trigger 环为 `html` 渲染器内联 SVG donut（`stroke-dasharray` 由 `${dshContextUsed}` 驱动，周长 40.84），替代原 conic-gradient 硬编码；点击弹 264px 浮层（绝对定位于 composer 卡上方偏右，menu 浮面底 + shadow + radius-lg）：标题行「上下文已用 + toned 百分比 + `~used / window` 右对齐」→ 4px 三段条（system/tools/messages 段宽 = breakdown/window 表达式计算，余量灰 track）→ 3 行 8×8 色块图例（系统提示词/工具定义/对话消息 + `~tokens`）。数据 `dshContextBreakdown` 与 62% 自洽（18.4k + 21k + 39.96k = 79.36k / 128k）。
+- **GoalBar**（`dsh-goal-bar`）：composer 胶囊卡上方 36px 条卡，`visible: dshGoal && phase !== 'complete'`；goal icon 14px + 阶段 label（active→进行中的目标 / paused→已暂停的目标 / blocked→受阻的目标，其余→待继续的目标）+ objective 截断 ellipsis + 三个 28×28 圆形图标钮（edit→同条内联输入条 save/cancel 写回 objective；clear→phase complete 整条卸载；pause⇄resume 切 phase）。`/goal 创建目标` 入 `dsh-command-menu`，onSelect 分支：回显 kind `goal-command` 气泡（右对齐 + `/goal` command-chip 前缀，经 `dshEchoMessages` loop）并置 `dshGoal`；其余命令保持 toast 分支。
+
 ## 5. 非目标
 
 - 不接入真实 LLM provider；不实现 Lexical 富编辑器（用 `ai-sender` 既有输入能力 + 命令 chip mock）。

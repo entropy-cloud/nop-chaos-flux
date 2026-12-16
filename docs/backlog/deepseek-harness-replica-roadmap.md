@@ -1,6 +1,6 @@
 # DeepSeek Harness Replica Roadmap
 
-Last updated: 2026-12-13（M1 全部 done）
+Last updated: 2026-12-16（M1 全部 done；M2-WI1 closure audit accepted，交付 commit 待 worktree check 基线归位 + visual 复跑）
 Source docs: `docs/components/deepseek-harness-replica/design.md`（要素/操作/状态转换的唯一 owner doc）· 源 UI 基线 `~/ai/deepseek-harness` @ `bb6cdc3826`（v0.3.0-rc.1）
 
 ## Purpose
@@ -9,12 +9,13 @@ Source docs: `docs/components/deepseek-harness-replica/design.md`（要素/操�
 
 ## Phase Status
 
-| Work Item                           | Status | Owner Doc          | Dependencies | Reuse                                                                              | Plan                                                                   |
-| ----------------------------------- | ------ | ------------------ | ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| M1-WI1 页面骨架与静态消息流         | done   | design.md §1–2, §4 | —            | `complex-pages` registry/schema-page 模式、`ai-chat`/`ai-bubble`/`ai-message-list` | `docs/plans/deepseek-harness-replica-m1-wi1-skeleton-plan.md`          |
-| M1-WI2 嵌入式工具窗口与全消息类型   | done   | design.md §2.1–2.2 | M1-WI1       | `ai-tool-call`、`collapse`、代码块/富文本、`flux-renderers-ai` message engine      | `docs/plans/deepseek-harness-replica-m1-wi2-tool-windows-plan.md`      |
-| M1-WI3 Composer 操作面与 HITL 交互  | done   | design.md §2.3, §3 | M1-WI2       | `ai-sender`/`ai-prompts`/`ai-tool-call`（HITL footer）、`ai-conversations`         | `docs/plans/deepseek-harness-replica-m1-wi3-composer-hitl-plan.md`     |
-| M1-WI4 独立界面验收任务（截图检查） | done   | design.md §6       | M1-WI3       | flux-test-server kernel ft.screenshot 诊断通道、`*-visual.flux-spec.ts` 模式       | `docs/plans/deepseek-harness-replica-m1-wi4-visual-acceptance-plan.md` |
+| Work Item                                          | Status                                                                                                       | Owner Doc                                  | Dependencies | Reuse                                                                              | Plan                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| M1-WI1 页面骨架与静态消息流                        | done                                                                                                         | design.md §1–2, §4                         | —            | `complex-pages` registry/schema-page 模式、`ai-chat`/`ai-bubble`/`ai-message-list` | `docs/plans/deepseek-harness-replica-m1-wi1-skeleton-plan.md`           |
+| M1-WI2 嵌入式工具窗口与全消息类型                  | done                                                                                                         | design.md §2.1–2.2                         | M1-WI1       | `ai-tool-call`、`collapse`、代码块/富文本、`flux-renderers-ai` message engine      | `docs/plans/deepseek-harness-replica-m1-wi2-tool-windows-plan.md`       |
+| M1-WI3 Composer 操作面与 HITL 交互                 | done                                                                                                         | design.md §2.3, §3                         | M1-WI2       | `ai-sender`/`ai-prompts`/`ai-tool-call`（HITL footer）、`ai-conversations`         | `docs/plans/deepseek-harness-replica-m1-wi3-composer-hitl-plan.md`      |
+| M1-WI4 独立界面验收任务（截图检查）                | done                                                                                                         | design.md §6                               | M1-WI3       | flux-test-server kernel ft.screenshot 诊断通道、`*-visual.flux-spec.ts` 模式       | `docs/plans/deepseek-harness-replica-m1-wi4-visual-acceptance-plan.md`  |
+| M2-WI1 视图切换/轨迹 + ContextMeter + GoalBar 对齐 | done（2026-12-16 closure audit accepted；交付 commit 待 worktree `check` 基线归位 + visual spec 复跑后执行） | design.md §2–3/§4a + DSH 源码 ground truth | M1-WI4       | 现有 `tabs`/`loop`/`icon`/`badge`/`html` renderer + `dsh-repl` token 层            | `docs/plans/deepseek-harness-replica-m2-wi1-views-context-goal-plan.md` |
 
 ## Framework / Platform Reuse
 

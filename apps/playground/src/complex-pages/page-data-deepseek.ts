@@ -18,6 +18,9 @@ const DSH_TS = 1_765_500_000_000;
 
 export const DEEPSEEK_HARNESS_CONSOLE_PAGE_DATA = {
   activeConversationId: 'dsh-conv-1',
+  // M2-WI1: controlled view-tabs axis (chat | trace) — tabs bind via
+  // valueOwnership:'scope' + valueStatePath.
+  dshActiveView: 'chat',
   dshConversations: [
     {
       id: 'dsh-conv-1',
@@ -249,4 +252,82 @@ export const DEEPSEEK_HARNESS_CONSOLE_PAGE_DATA = {
   dshApprovalToolCallState: { status: 'running', approval: 'pending' },
   dshQuestionAnswer: '',
   dshQuestionReplied: '',
+
+  // ── M2-WI1: trajectory view (trace tab) fixture — ≥2 turns, records derive
+  // from the mock messages/tool rows of the chat flow ──
+  dshTrajDurationMode: 'duration',
+  dshTrajCollapseTurns: false,
+  dshTrajCollapseCalls: false,
+  dshTrajCollapseSubtools: false,
+  dshTrajSearch: '',
+  dshTrajectoryTurns: [
+    {
+      index: 1,
+      time: '12.8s',
+      records: [
+        { kind: 'system', label: '系统', text: '会话初始化 · 继承父会话 dsh-parent-42 上下文', time: '00:00.1' },
+        { kind: 'user', label: '输入', text: '帮我梳理三栏 harness 骨架的实现顺序。', time: '00:00.3' },
+        { kind: 'context', label: '上下文', text: '指令与通知 2.1k tokens 注入', time: '00:00.5' },
+        {
+          kind: 'message',
+          label: '输出',
+          text: '建议按 左栏会话列表 → 中间消息流 → 右侧工具面板 的顺序推进。',
+          time: '00:04.2',
+        },
+        {
+          kind: 'tool',
+          label: 'run_command',
+          text: 'pnpm build && pnpm typecheck',
+          resultText: 'exit 0 · 42 modules transformed in 1.8s',
+          time: '00:06.0',
+        },
+        { kind: 'goal', label: '目标', text: '复刻 DeepSeek Harness 会话界面 · 来源 Round 1', time: '00:12.8' },
+      ],
+    },
+    {
+      index: 2,
+      time: '9.4s',
+      records: [
+        { kind: 'user', label: '输入', text: 'reasoning 折叠行放在哪一层？', time: '00:00.2' },
+        {
+          kind: 'message',
+          label: '输出',
+          text: '放在消息流顶部、第一条 user 气泡之前，用 collapse 渲染为独立 disclosure。',
+          time: '00:03.1',
+        },
+        { kind: 'tool', label: 'grep', text: '--dsh-repl-brand-blue', resultText: '3 matches in 2 files', time: '00:05.4' },
+        {
+          kind: 'tool',
+          label: 'edit_file',
+          text: 'deepseek-replica.css',
+          resultText: '+2 −1 · design tokens applied',
+          time: '00:07.8',
+        },
+        {
+          kind: 'subtool',
+          label: '子调用',
+          text: 'read_file page-data-deepseek.ts L1–L5',
+          resultText: '5 lines',
+          time: '00:08.2',
+        },
+      ],
+    },
+  ],
+
+  // ── M2-WI1: ContextMeter breakdown (sums to 62% of the 128k window) ──
+  dshContextBreakdown: {
+    systemTokens: 18_400,
+    toolsTokens: 21_000,
+    messageTokens: 39_960,
+    usedTokens: 79_360,
+    contextWindow: 128_000,
+  },
+
+  // ── M2-WI1: GoalBar state (/goal command / edit / pause / clear) ──
+  dshGoal: {
+    objective: '复刻 DeepSeek Harness 会话界面并对齐 55 项 parity 清单',
+    phase: 'active',
+  },
+  dshGoalEditing: false,
+  dshGoalDraft: '',
 };
