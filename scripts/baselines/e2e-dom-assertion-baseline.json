@@ -1,16 +1,19 @@
 {
   "_header": {
     "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/references/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
-    "lastUpdated": "2026-12-13"
+    "lastUpdated": "2026-12-16"
   },
   "categories": {
-    "visual": 21,
+    "visual": 23,
     "axe": 5,
     "realInput": 688,
     "crossTab": 0,
-    "evaluate": 1779
+    "evaluate": 1790
   },
   "reRegistrationNotes": [
+    "2026-12-15 flux-ai M3-WI2 composer capsule：evaluate 1789 -> 1788 (-1 ft.evaluate)，来自 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts region 08——斜杠命令菜单非驻留化（A-2）后，原『3 个 ai-prompts-item 计数』ft.evaluate 查询改为 pollVisible + textOf（复用既有 helper 站点）+ 三条 waitForText 语义断言，菜单驻留计数站点随之删除；棘轮收紧登记（只减不增契约下的基线对齐，同 2026-11-27 先例）。",
+    "2026-12-14 WI5 Deferred P2×3 修复：evaluate 1787 -> 1789 (+2 ft.evaluate)，来自 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts——scrollRegionIntoView helper（regions 03-08 截图前 scrollIntoView：截图通道拍视口而区域在内层滚动容器下方，01-08 PNG 与首屏 EmptyHero 不可分辨）+ region 08 flow scrollTop=0 取景分流（composer 已在 07 的 max-scroll 取景中可见，居中滚动 0px 产生字节级相同 PNG；scrollIntoView/取景属白名单探针面，同 2026-12-09 mall-distribution scrollIntoView 点击稳健化先例）。",
+    "2026-12-14 flux-ai M2-WI5 e2e 保证套件：visual 21 -> 23 (+2)、evaluate 1779 -> 1787 (+8)，全部来自新增 tests/e2e/flux/ai-capability-m2.flux-spec.ts（M2 能力回归网：stopped 冻结 / tool 行 preparing→running→success / turn-error / max-tokens / questionCard+requestKey / host body region / data-inherited-history）。visual 为 7 个区域 tag 中带 ft.screenshot 调用的 2 个 shoot 辅助站点（诊断通道 fire-and-forget 人审佐证，FTS_EXPORT_SCREENSHOTS=1 时经 bridge.saveScreenshot 落盘 run dir，不落 artifacts）；evaluate 为跨节点状态/属性读取白名单探针面（data-tool-status/resultSummary kind 计数、questionCard requestKey 文本回读、stopped 徽标 noun、chat data-state 轮询等，无 DOM 断言语义等价物，同 2026-12-13 deepseek-harness-visual 先例）。",
     "2026-12-13 deepseek-harness M1-WI4 visual acceptance：visual 19 -> 21 (+2 ft.screenshot)、evaluate 1760 -> 1779 (+19 ft.evaluate)，全部来自新增 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts。screenshot 为 kernel ft.screenshot 诊断通道 fire-and-forget 人审佐证（shoot helper 内 1 处调用 + 1 处转发，12 区域 tag，不落盘 artifacts）；evaluate 为工具行 data-tool-status/disabled 门、echo/stopped/interrupted 行计数、HITL approval footer 按钮/aria-busy/readback、composer 控件计数与 radio 启用态等跨节点状态/属性读取（无 DOM 断言语义等价物的白名单探针面，同 2026-12-09 sundial-overlay-dark 先例）。",
     "2026-12-09 arm10 MV WIP 瞬态再注册：evaluate 1758 -> 1760 (+2)、归因在飞 WIP tests/e2e/flux/performance-table-locality.flux-spec.ts（dialog-edit-locality 并行会话增量取证站点；同 MR0.1 WIP 瞬态口径，不立项不治红，WIP 落地会话须随其交付自行归并注记）。arm10 自有注册见上一条 2026-12-09 注记。",
     "2026-12-09 arm10 R1 续（focus ①/交互⑤ 点击稳健化）：evaluate 1756 -> 1758 (+2 ft.evaluate scrollIntoView)。replication-mall-distribution.flux-spec.ts focus ① 与交互⑤ 两处 audit-open .first() 点击前补 scrollIntoView——固定右列首个审核按钮在 1280x800 位于首屏下方（实测 y=865），driver locator click 不自动滚动，点击落在页内主题切换 select 上（DIAG elementFromPoint 实证）。属既有 spec 站点稳健化预注册（同 2026-12-05 master-detail 先例的滚动稳定化形态）。",
@@ -20,6 +23,7 @@
     "2026-12-01 flux-delivery-hardening 联合验收：evaluate 1734 -> 1743 (+9)，全部来自新增 tests/e2e/flux/mes-delivery-hardening.flux-spec.ts（文件内 ft.evaluate 计数 9）：读取宿主侧已加载的 @nop-chaos/flux 与 @nop-chaos/ui 制品摘要、schemaRevision、strict 标志与 mock 后端状态，均属白名单探针面（无法用 DOM 断言等价表达；同 handbook §4 永久通道裁定）。附：同轮修正 gate 入口守卫——`import.meta.url === \\`file://${process.argv[1]}\\`` 在 Windows 永不相等，使该 gate 在非 CI 环境成为静默 no-op（本次修正后才暴露上述 +9）；改为 pathToFileURL 比较，gate 恢复实判。",
     "2026-11-27（mmr M3 收口轮 en-route 修复）：evaluate 1736 -> 1734 对齐 live 实数。Wave 5 注释改述已将 live 降至 1734 但基线未同步（gate 只增判红不触发、equality 单测自 Wave 5 起常红），本轮按只减不增契约同步注册值，equality 单测转绿。",
     "2026-12-07 visible-toggle + field-edit 局部刷新固化：evaluate 1749 -> 1751 (+2 ft.evaluate)，来自 tests/e2e/flux/performance-table.flux-spec.ts 新增 Case 8（visible-toggle-locality：条件可见性 hide/hidden 写入/reshow 全链路 probe 取证）与 Case 9（field-edit-page-locality：真实键入路径订阅/sibling probe 取证）：在 Case 7 形态上各追加一个 debugger automation 取证 evaluate 块（inspectByElement + queryEvents/getRecentFailures + DOM 存在性检查），属白名单探针面（同 Case 5/6/7 先例；无 DOM 断言语义等价物）。",
-    "2026-12-07 performance-table spec 拆分（oversized 硬门禁）：evaluate 1751 -> 1747（-4）， READ_LATEST_SESSION_JS/取证 evaluate 站点随共享 helpers 迁入 performance-table-shared.ts 去重（双 spec 复用单一站点）；五个 locality gate 语义不变（cases 语义编号见新 spec 文件）。门禁棘轮只减不增，本行为棘轮收紧登记。"
+    "2026-12-07 performance-table spec 拆分（oversized 硬门禁）：evaluate 1751 -> 1747（-4）， READ_LATEST_SESSION_JS/取证 evaluate 站点随共享 helpers 迁入 performance-table-shared.ts 去重（双 spec 复用单一站点）；五个 locality gate 语义不变（cases 语义编号见新 spec 文件）。门禁棘轮只减不增，本行为棘轮收紧登记。",
+    "2026-12-15 flux-ai M3-WI3 目检后续（同 plan，coordinator 修复 pass）：evaluate 1788 -> 1790 (+2)，来自 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts openCollapse 重写——坐标点击在 runner 环境不可靠（de-carded 触发行位于滚动流内，CDP 坐标点击可落空到相邻行，spec 三连跑稳定红），改为 DOM-level ft.evaluate click ×2（主路径 + 单次重试）。换取 region ⑤ 六个 collapse 全部可靠展开；其它类目零变化。"
   ]
 }

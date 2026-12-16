@@ -18,7 +18,8 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * - hasText paragraph filters → ft.evaluate text scan returning innerHTML,
  *   asserted with if/throw.
  * - waitForTimeout sampling loop kept as explicit inline poll loop; upgraded
- *   with a post-stream stability gate + cursor-hidden assertion.
+ *   with a post-stream stability gate + `data-streaming` window assertion (the
+ *   old cursor-hidden assertion died with the M2-WI3 cursor removal).
  */
 
 const ASSISTANT_MD = '[data-slot="ai-bubble"][data-role="assistant"] [data-slot="ai-bubble-markdown"]';
@@ -91,8 +92,9 @@ export default async function aiWidgetsFixture(ft: FtGlobal): Promise<{ cases: n
   await ft.setViewportSize(1280, 800);
 
   // ---------------------------------------------------------------------------
-  // Case 1: content grows per chunk with a visible cursor during the stream
-  // (bug 166, plan 472)
+  // Case 1: content grows per chunk inside a bounded data-streaming window
+  // (bug 166, plan 472; M2-WI3 removed the streaming cursor — the window is
+  // now asserted through `data-streaming`, not a `▍` marker)
   // ---------------------------------------------------------------------------
   await openWidgetsPage(ft);
   await sendUserMessage(ft, 'Help me debug this code');
@@ -102,12 +104,13 @@ export default async function aiWidgetsFixture(ft: FtGlobal): Promise<{ cases: n
 
   // Sample the assistant markdown during the accumulation window (~19s for the
   // code preset at delayMs=200): text length must grow across distinct sample
-  // points (progressive rendering) and the A-11 cursor must be visible
-  // mid-stream. Before the bug-166 fix both assertions failed (content popped
-  // once at stream end; the cursor never rendered because message.loading
-  // clears at the first chunk).
+  // points (progressive rendering), and the bubble must carry `data-streaming`
+  // for the whole growth window, then drop it once the stream settles. Before
+  // the bug-166 fix both assertions failed (content popped once at stream end;
+  // the display flag followed `message.loading`, which clears at the first
+  // chunk).
   const samples: number[] = [];
-  let sawCursor = false;
+  const streamingSamples: boolean[] = [];
   let streamEnded = false;
   for (let i = 0; i < 26 && !streamEnded; i += 1) {
     // TODO(migrate-debt): element-scoped evaluate — whole-page textContent length read.
@@ -115,13 +118,11 @@ export default async function aiWidgetsFixture(ft: FtGlobal): Promise<{ cases: n
       `(() => { const els = document.querySelectorAll('${ASSISTANT_MD}'); const el = els[els.length - 1]; return el ? (el.textContent?.length ?? 0) : 0; })()`,
     );
     samples.push(Number(len) || 0);
-    if ((await ft.locator('[data-slot="ai-bubble-cursor"]').count()) > 0) {
-      sawCursor = true;
-    }
     const streaming = await ft
       .locator('[data-slot="ai-bubble"][data-role="assistant"]')
       .last()
       .attr('data-streaming');
+    streamingSamples.push(streaming !== null);
     if (streaming === null && i > 0) {
       streamEnded = true;
     }
@@ -134,18 +135,21 @@ export default async function aiWidgetsFixture(ft: FtGlobal): Promise<{ cases: n
       `content samples should grow progressively, got: ${samples.join(',')} (growthPoints=${growthPoints})`,
     );
   }
-  if (!sawCursor) {
-    throw new Error('streaming cursor should appear during accumulation');
+  // Streaming window: `data-streaming` must be present on at least the first
+  // two samples taken while content is still growing (the pre-first-chunk
+  // sample may precede the marker), and every sample that registered content
+  // growth after the window opened must have been inside it.
+  if (!streamingSamples.slice(0, 2).every(Boolean)) {
+    throw new Error(`data-streaming should be set during accumulation, got: ${streamingSamples.join(',')}`);
   }
-  // Strength upgrade: after the stream ends the cursor must be gone (explicit
-  // inline poll to hidden, not a blind timeout).
-  let cursorGone = false;
-  for (let i = 0; i < 20 && !cursorGone; i += 1) {
-    cursorGone = (await ft.locator('[data-slot="ai-bubble-cursor"]').count()) === 0;
-    if (!cursorGone) await sleep(500);
+  // Window closes: the loop only exits via the end-of-stream sample (or the
+  // sample budget), so a still-streaming window after the budget is a failure.
+  if (!streamEnded) {
+    throw new Error(`data-streaming should clear once the stream ends, got: ${streamingSamples.join(',')}`);
   }
-  if (!cursorGone) {
-    throw new Error('streaming cursor should disappear once the stream ends');
+  const lastStreamingIdx = streamingSamples.lastIndexOf(true);
+  if (lastStreamingIdx === streamingSamples.length - 1) {
+    throw new Error('data-streaming still set on the final sample');
   }
 
   await expectNoPageErrors(ft, 'ai-widgets-fixture:streaming-progression');

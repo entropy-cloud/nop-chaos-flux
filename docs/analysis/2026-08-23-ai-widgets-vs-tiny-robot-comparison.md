@@ -23,7 +23,7 @@
 | **气泡头像**          | `<div data-slot="ai-bubble-avatar" />` —— **空 div**，无图片无图标无样式                                                                                       | 可注入头像组件（`Bubble` 支持 `avatar` prop，背景圆/方可控）                        | P1     |
 | **所有交互按钮**      | `ai-prompts` / `ai-feedback` / `ai-suggestions` / `ai-voice-input` 的所有点击 **唯一副作用**：`showToast` —— 见 `mock-ai-env.ts:88-94`                         | 推荐点直接填入 Sender / 自动发送 / 反馈进入 store / 建议触发命令                    | P0     |
 | **示例对话内容**      | mock connector 只回 `Echo: <user> Hello from the mock AI connector! Streaming works.` 8 个词，纯文本，没有任何 markdown 标记                                   | 示例对话富文本：代码块、表格、列表、Reasoning、Tool 卡片混排                        | P1     |
-| **流式光标**          | 已实现 `[data-slot="ai-bubble-cursor"]` 闪烁 `▍`（`styles.css:5-10`），技术正确但**示例中看不见**（mock 流速 15ms/词，光标只存在 120ms）                       | 通常配合真实流式 LLM 演示                                                           | P2     |
+| **流式光标**          | **已撤除**（M2-WI3，2026-12-14）：`▍` 及 `flux-ai-cursor-blink` 动画随 DSH 实测（上游无流式光标）一并删除；流式观感改由 rAF 合并发布 + shimmer 承担            | 通常配合真实流式 LLM 演示                                                           | P2     |
 | **Welcome / 欢迎页**  | `ai-welcome` 极简：图标 + 标题 + 描述（42 行，纯 flex 布局，无插画/背景）                                                                                      | Welcome 支持 footer slot + 主题插画                                                 | P2     |
 | **Token 用量环**      | `ai-token-usage` 有 SVG ring + 进度条，技术实现完整，但因样例固定 320/180/500/0.0012 显得"假"                                                                  | Token 用量通常配合真实运行数据                                                      | P2     |
 | **整体视觉精致度**    | 默认主题色 + 系统字体 + Tailwind 默认间距；无品牌色 / 无插画 / 无 glassmorphism / 无动画过渡                                                                   | OpenTiny Design 完整设计语言、动画、配色、品牌插画                                  | P2     |
@@ -178,17 +178,11 @@ AiBubbleView (index.tsx)
 
 → 用户看到 ` ```python\nprint("hi")\n``` ` 就是黑底白字（或浏览器默认），没有关键字/字符串颜色。这跟 AI Elements、Agent Elements、VLLNT UI、tiny-robot 都有 shiki/Prism 相比是 P1 级别的差距。
 
-### 2.6 P2：流式光标技术正确但示例看不见
+### 2.6 P2：流式光标技术正确但示例看不见（已随 M2-WI3 撤除）
 
-```css
-/* packages/flux-renderers-ai/src/styles.css:5-10 */
-[data-slot='ai-bubble-cursor'] {
-  display: inline-block;
-  animation: flux-ai-cursor-blink 1s steps(2, start) infinite;
-}
-```
+> 2026-12-14 更新：流式光标已在 M2-WI3 按 DSH 实测口径移除（DSH 无流式光标，见 `docs/components/flux-ai-design/design.md` §5 判定表）。以下为历史记录，CSS 代码块已失效。
 
-技术实现 OK，但因为 mock connector **15ms/词**且示例只 8 个词，整个流式过程不到 200ms，闪烁光标用户根本来不及看。
+原实现为 `styles.css` 中 `[data-slot='ai-bubble-cursor']` 的 `flux-ai-cursor-blink` 动画；技术 OK，但因为 mock connector **15ms/词**且示例只 8 个词，整个流式过程不到 200ms，闪烁光标用户根本来不及看。
 
 ### 2.7 其他次要但影响视觉精致度的项
 

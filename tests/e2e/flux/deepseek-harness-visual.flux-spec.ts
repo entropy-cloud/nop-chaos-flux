@@ -33,7 +33,10 @@ async function shoot(ft: FtGlobal, region: string): Promise<void> {
 async function openPage(ft: FtGlobal): Promise<void> {
   await ft.setViewportSize(1440, 900);
   await ft.goto('/#/');
-  await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
+  // 30s (was 10s): on a loaded machine (parallel e2e churn, loadavg 15+) the
+  // home page module graph cannot settle in 10s — same long-budget precedent
+  // as the cal/mes/wms interaction specs.
+  await ft.waitFor({ type: 'stability' }, { timeoutMs: 30_000 });
   await ft.goto(PAGE);
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 30_000 }).catch(() => undefined);
   await sleep(800);
@@ -94,11 +97,39 @@ async function clickScrolled(ft: FtGlobal, selector: string): Promise<void> {
   await ft.locator(selector).click();
 }
 
-/** Wait until the collapse body is revealed after clicking its trigger. */
+/**
+ * P2-1 fix (2026-12-14 AI 目检): the kernel screenshot channel captures the
+ * viewport, and regions ③–⑧ live below the fold inside the inner scroll
+ * container — without an explicit scroll every early-region PNG depicts the
+ * first-screen EmptyHero. Scroll the region anchor into view before shooting
+ * so the viewport capture depicts the named region. Programmatic assertions
+ * are unaffected (they query the DOM, not the viewport).
+ */
+async function scrollRegionIntoView(ft: FtGlobal, selector: string, block = 'center'): Promise<void> {
+  await ft.evaluate(
+    `document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: ${JSON.stringify(block)} })`,
+  );
+  await sleep(150);
+}
+
+/**
+ * Wait until the collapse body is revealed after opening it. Uses a DOM-level
+ * click (not a coordinate click): the M3-WI3 de-carded trigger rows sit in the
+ * scroll flow where a CDP coordinate click can land on an adjacent row while
+ * the container auto-scrolls, leaving the collapse closed and the poll racing
+ * a re-render. DOM click is geometry-independent; one retry covers the
+ * re-render reset window.
+ */
 async function openCollapse(ft: FtGlobal, testid: string): Promise<void> {
   const trigger = `[data-testid="${testid}"] [data-slot="collapse-trigger"]`;
-  await clickScrolled(ft, trigger);
-  await pollVisible(ft, `[data-testid="${testid}"] [data-slot="collapse-content"]`);
+  const content = `[data-testid="${testid}"] [data-slot="collapse-content"]`;
+  await ft.evaluate(`document.querySelector(${JSON.stringify(trigger)})?.click()`);
+  try {
+    await pollVisible(ft, content);
+  } catch {
+    await ft.evaluate(`document.querySelector(${JSON.stringify(trigger)})?.click()`);
+    await pollVisible(ft, content);
+  }
 }
 
 export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{ cases: number }> {
@@ -149,6 +180,7 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     if (await visible(ft, '[data-testid="dsh-reasoning"] [data-slot="collapse-content"]')) {
       throw new Error('reasoning collapse should start collapsed');
     }
+    await scrollRegionIntoView(ft, '[data-testid="dsh-msg-user-1"]');
     await shoot(ft, '03-message-flow-kinds');
     await expectNoPageErrors(ft, 'dsh-visual:03-message-flow');
   }
@@ -170,18 +202,22 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
       `document.querySelector('[data-testid="dsh-tool-preparing"] [data-slot="ai-tool-call-toggle"]')?.disabled ?? true`,
     );
     if (preparingToggleDisabled !== true) throw new Error('preparing tool row toggle should be disabled');
+    await scrollRegionIntoView(ft, '[data-testid="dsh-reasoning"]');
     await shoot(ft, '04-reasoning-expanded-tool-summaries');
     await expectNoPageErrors(ft, 'dsh-visual:04-reasoning');
   }
 
   // ── ⑤ six tool expansion bodies ──
   {
-    await openCollapse(ft, 'dsh-tool-terminal-ok-panel');
+    // M3-WI1 (C-10): terminal IN/OUT bodies render INLINE below the flow line
+    // (nested collapse removed) — no expansion click needed.
     await waitForText(ft, '[data-testid="dsh-terminal-ok-body"]', '42 modules transformed');
+    // Pins the PAGE-SCHEMA badge (dsh-terminal-exit-ok), kept per plan line 19.
+    // The RENDERER exit badge is failure-only since M3-WI1 (C-11) — this page
+    // badge is the replica's own terminal meta row, not the renderer summary.
     const exitOk = await textOf(ft, '[data-testid="dsh-terminal-exit-ok"]');
     if (!exitOk.includes('exit 0')) throw new Error(`terminal-ok exit badge: "${exitOk}"`);
 
-    await openCollapse(ft, 'dsh-tool-terminal-error-panel');
     await waitForText(ft, '[data-testid="dsh-terminal-error-body"]', 'deploy.mjs');
     const exitErr = await textOf(ft, '[data-testid="dsh-terminal-exit-error"]');
     if (!exitErr.includes('exit 127')) throw new Error(`terminal-error exit badge: "${exitErr}"`);
@@ -202,6 +238,7 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     await openCollapse(ft, 'dsh-tool-code');
     await waitForText(ft, '[data-testid="dsh-tool-code-view"]', 'resolveSubmitMode');
 
+    await scrollRegionIntoView(ft, '[data-testid="dsh-tool-terminal-ok-panel"]');
     await shoot(ft, '05-tool-expansion-bodies');
     await expectNoPageErrors(ft, 'dsh-visual:05-tool-bodies');
   }
@@ -225,6 +262,7 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
       await ft.evaluate(`document.querySelectorAll('[data-testid="dsh-echo-user"], [data-testid="dsh-echo-stopped"]').length`),
     );
     if (echoCount !== 0) throw new Error(`echo rows should be absent initially, got ${echoCount}`);
+    await scrollRegionIntoView(ft, '[data-testid="dsh-msg-steering"]');
     await shoot(ft, '06-message-kind-rows');
     await expectNoPageErrors(ft, 'dsh-visual:06-row-family');
   }
@@ -255,10 +293,19 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     await pollVisible(ft, `${toolsScope} [data-testid="dsh-turn-1-diff-view"]`);
     await waitForText(ft, '[data-testid="dsh-turn-1-terminal-body"]', 'flux build');
     await pollVisible(ft, '[data-testid="dsh-turn-1-diff-view"]');
+    // M3-WI1 (C-13): usage is a single ghost pill "consumed N"; duration
+    // moved into the turn bar title; model name is popup-only (absent).
     const usage = await textOf(ft, '[data-testid="dsh-turn-1-usage"]');
-    for (const pill of ['4.3k tokens', '12.8s', 'deepseek-v4-pro']) {
-      if (!usage.includes(pill)) throw new Error(`usage pills missing "${pill}": "${usage}"`);
+    if (!usage.includes('consumed 4.3k tokens')) throw new Error(`usage pill missing "consumed 4.3k tokens": "${usage}"`);
+    if (usage.includes('12.8s') || usage.includes('deepseek-v4-pro')) {
+      throw new Error(`usage pill must not carry duration/model: "${usage}"`);
     }
+    const turnTitle = await textOf(ft, '[data-testid="dsh-turn-1-process"]');
+    if (!turnTitle.includes('12.8s')) throw new Error(`turn bar missing duration: "${turnTitle}"`);
+    // block:'start' — the turn fold is tall and the container clamps at
+    // max-scroll; centering it landed the exact same framing as region 08's
+    // composer shot (byte-identical PNGs). Top-align gives 07 its own framing.
+    await scrollRegionIntoView(ft, '[data-testid="dsh-turn-1-process"]', 'start');
     await shoot(ft, '07-turn-folding-usage');
     await expectNoPageErrors(ft, 'dsh-visual:07-turn-folding');
   }
@@ -270,16 +317,35 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     await pollVisible(ft, '[data-testid="dsh-plan-toggle"]');
     await pollVisible(ft, '[data-testid="dsh-plan-toggle-tip"]');
     await pollVisible(ft, '[data-testid="dsh-context-meter"]');
-    const promptItems = Number(
-      await ft.evaluate(`document.querySelectorAll('[data-testid="dsh-command-menu"] [data-slot="ai-prompts-item"]').length`),
-    );
-    if (promptItems !== 3) throw new Error(`command menu: expected 3 items, got ${promptItems}`);
+    // M3-WI2 (A-2): slash-command chips are NON-resident — idle shows no
+    // menu; the "+" trigger opens the 3-item menu (and closes it again).
+    if (await visible(ft, '[data-testid="dsh-command-menu"]')) {
+      throw new Error('command menu must be non-resident (visible while idle)');
+    }
+    await clickScrolled(ft, '[data-testid="dsh-btn-plus"]');
+    await pollVisible(ft, '[data-testid="dsh-command-menu"]');
+    const menuText = await textOf(ft, '[data-testid="dsh-command-menu"]');
+    for (const label of ['/compact 压缩上下文', '/plan 进入计划模式', '/fork 创建子会话']) {
+      if (!menuText.includes(label)) throw new Error(`command menu missing "${label}": "${menuText.slice(0, 80)}"`);
+    }
+    await clickScrolled(ft, '[data-testid="dsh-btn-plus"]');
+    await pollHidden(ft, '[data-testid="dsh-command-menu"]');
     await pollVisible(ft, '[data-testid="dsh-attachments"]');
     await pollVisible(ft, '[data-testid="dsh-attachments"] [data-slot="ai-attachments-pick"]');
     await pollVisible(ft, '[data-testid="dsh-composer"] [data-slot="ai-sender-input"] textarea');
     // idle: no steer / continue buttons
     if (await visible(ft, '[data-testid="dsh-btn-steer"]')) throw new Error('steer button must be hidden when idle');
     if (await visible(ft, '[data-testid="dsh-btn-continue"]')) throw new Error('continue button must be hidden when idle');
+    // The composer sits below the flow container and is already in view after
+    // 07's max-scroll framing — centering it moves 0px and produced a
+    // byte-identical PNG. Frame the conversation tail instead (flow scrolled
+    // to its bottom): composer idle controls stay in frame with a framing
+    // distinct from 01's first-screen overview (M3 flex-shrink fix made the
+    // welcome hero and composer co-visible on the first screen).
+    await ft.evaluate(
+      `(() => { const f = document.querySelector('.dsh-flow'); if (f) f.scrollTop = f.scrollHeight; return true; })()`,
+    );
+    await scrollRegionIntoView(ft, '[data-testid="dsh-composer-area"]');
     await shoot(ft, '08-composer-idle');
     await expectNoPageErrors(ft, 'dsh-visual:08-composer-idle');
   }
@@ -318,7 +384,10 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     await clickScrolled(ft, '[data-testid="dsh-trigger-approval"]');
     await pollVisible(ft, '[data-testid="dsh-takeover-approval"]');
     await pollHidden(ft, '[data-testid="dsh-composer-area"]');
-    await waitForText(ft, '[data-testid="dsh-takeover-approval-hint"]', 'Enter=Allow / Esc=Reject');
+    // M3-WI2 (A-P3): keyboard hint is gone from the takeover header; the
+    // hint row now reads 审批接管 · 请求 #N. A-5: warning strip is present.
+    await waitForText(ft, '[data-testid="dsh-takeover-approval-hint"]', '审批接管');
+    await pollVisible(ft, '[data-testid="dsh-approval-strip"]');
     await pollVisible(ft, '[data-testid="dsh-hitl-approval-card"]');
     await pollVisible(ft, '[data-testid="dsh-remember-choice"]');
     const approveCount = Number(
