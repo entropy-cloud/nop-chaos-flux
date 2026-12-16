@@ -1199,7 +1199,7 @@
                       "type": "flex",
                       "direction": "row",
                       "gap": 6,
-                      "className": "items-center ln-btn ln-btn-primary h-7 px-3 text-xs",
+                      "className": "items-center ln-btn ln-btn-primary ln-btn-sm",
                       "testid": "linear-issues-create",
                       "onClick": {
                         "action": "openDialog",
@@ -1361,7 +1361,7 @@
                       "type": "flex",
                       "direction": "row",
                       "gap": 6,
-                      "className": "items-center ln-btn ln-btn-primary h-7 px-3 text-xs",
+                      "className": "items-center ln-btn ln-btn-primary ln-btn-sm",
                       "testid": "linear-issues-cmdk-button",
                       "onClick": {
                         "action": "openDialog",
@@ -2009,7 +2009,7 @@
                   "cell": {
                     "type": "button",
                     "label": "打开",
-                    "className": "ln-btn ln-btn-ghost h-6 px-2 text-xs",
+                    "className": "ln-btn ln-btn-ghost ln-btn-xs",
                     "testid": "linear-issues-peek-trigger",
                     "onClick": {
                       "action": "openDialog",
@@ -2088,7 +2088,7 @@
                                       {
                                         "type": "button",
                                         "label": "复制链接",
-                                        "className": "ln-btn ln-btn-ghost h-7 px-3 text-xs self-start",
+                                        "className": "ln-btn ln-btn-ghost ln-btn-sm self-start",
                                         "testid": "linear-issues-peek-copy",
                                         "onClick": [
                                           {
@@ -2242,7 +2242,7 @@
                     {
                       "type": "button",
                       "label": "状态",
-                      "className": "ln-btn ln-btn-quiet h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-quiet ln-btn-sm",
                       "testid": "linear-issues-bulk-status",
                       "disabled": "${!issueSelection || issueSelection.length === 0}",
                       "onClick": {
@@ -2339,7 +2339,7 @@
                     {
                       "type": "button",
                       "label": "优先级",
-                      "className": "ln-btn ln-btn-quiet h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-quiet ln-btn-sm",
                       "testid": "linear-issues-bulk-priority",
                       "disabled": "${!issueSelection || issueSelection.length === 0}",
                       "onClick": {
@@ -2436,7 +2436,7 @@
                     {
                       "type": "button",
                       "label": "指派",
-                      "className": "ln-btn ln-btn-quiet h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-quiet ln-btn-sm",
                       "testid": "linear-issues-bulk-assignee",
                       "disabled": "${!issueSelection || issueSelection.length === 0}",
                       "onClick": {
@@ -2533,7 +2533,7 @@
                     {
                       "type": "button",
                       "label": "标签",
-                      "className": "ln-btn ln-btn-quiet h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-quiet ln-btn-sm",
                       "testid": "linear-issues-bulk-label",
                       "disabled": "${!issueSelection || issueSelection.length === 0}",
                       "onClick": {
@@ -2635,7 +2635,7 @@
                     {
                       "type": "button",
                       "label": "取消选择",
-                      "className": "ln-btn ln-btn-ghost h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-ghost ln-btn-sm",
                       "testid": "linear-issues-bulk-clear",
                       "onClick": {
                         "action": "component:setSelection",

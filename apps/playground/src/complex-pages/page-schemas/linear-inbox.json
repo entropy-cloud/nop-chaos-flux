@@ -227,7 +227,7 @@
                     {
                       "type": "button",
                       "label": "全部标为已读",
-                      "className": "ln-btn ln-btn-quiet h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-quiet ln-btn-sm",
                       "testid": "linear-inbox-bulk-read",
                       "onClick": {
                         "action": "ajax",
@@ -252,7 +252,7 @@
                     {
                       "type": "button",
                       "label": "全部归档",
-                      "className": "ln-btn ln-btn-ghost h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-ghost ln-btn-sm",
                       "testid": "linear-inbox-bulk-archive",
                       "onClick": {
                         "action": "ajax",
@@ -389,7 +389,7 @@
                                     {
                                       "type": "button",
                                       "label": "已读归档",
-                                      "className": "ln-btn ln-btn-ghost h-6 px-2 text-xs",
+                                      "className": "ln-btn ln-btn-ghost ln-btn-xs",
                                       "testid": "linear-inbox-item-archive",
                                       "onClick": {
                                         "action": "ajax",

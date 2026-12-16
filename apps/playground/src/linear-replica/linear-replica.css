@@ -76,6 +76,19 @@
 
   /* overlay backdrop */
   --ln-backdrop: rgba(0, 0, 0, 0.5);
+
+  /* micro-interaction timing (linear.md §2.4: 100–150ms micro, easeOutQuad,
+     no bounce) */
+  --ln-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* focus double ring (indigo layered) */
+  --ln-focus-ring: 0 0 0 2px rgba(94, 106, 210, 0.4), 0 0 0 4px rgba(94, 106, 210, 0.2);
+
+  /* composite float shadows (linear.md §2.1: 浮层多层复合投影) */
+  --ln-shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --ln-shadow-float:
+    0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 16px rgba(0, 0, 0, 0.36),
+    0 16px 40px rgba(0, 0, 0, 0.44);
 }
 
 .ln-root {
@@ -85,6 +98,9 @@
   color: var(--ln-text-2);
   background: var(--ln-bg);
   min-height: 100%;
+  /* linear.md §2.2: OpenType cv01（单层 a）+ ss03（几何字形）全局强制 */
+  font-feature-settings: 'cv01', 'ss03';
+  text-rendering: optimizeLegibility;
   /* ux-r12b：共享 nop-table 的浅色表头 token 在深色 replica 内反转不可读
      （白底带 + 浅灰字）——token 级覆盖为面板底色，表头融入深色表格 */
   --table-header-bg: var(--ln-bg-panel, #0f1011);
@@ -106,13 +122,13 @@
 }
 
 .ln-root *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 .ln-root *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
 }
 
 .ln-root *::-webkit-scrollbar-track {
@@ -126,16 +142,78 @@
   color: var(--ln-text-3, #d0d6e0);
 }
 
-/* Surface-level dark theming for dialogs/drawers carrying .ln-dialog. */
+/* Surface-level dark theming for dialogs/drawers carrying .ln-dialog.
+   linear.md §2.4: 进场 opacity 200ms easeOutQuad（浮层多层复合投影；
+   抽屉/弹窗共用作用域，故只做淡入不做位移/缩放）。 */
 .ln-dialog {
   background: var(--ln-bg-float);
   color: var(--ln-text-2);
   border: 1px solid var(--ln-border-3);
+  border-radius: var(--ln-radius-xl);
+  box-shadow: var(--ln-shadow-float);
+  animation: ln-dialog-in 200ms var(--ln-ease);
+}
+
+@keyframes ln-dialog-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .ln-mono {
   font-family: var(--ln-font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* ── 1b. Interactive feel (linear.md §2.4: 120ms easeOutQuad 微交互、
+   active scale(0.98)、focus 双层靛紫环) ─────────────────────────────────── */
+
+.ln-workspace,
+.ln-side-item,
+.ln-tab,
+.ln-topbar-btn,
+.ln-search-bar,
+.ln-row,
+.ln-issues-table [data-slot='table-row'],
+.ln-notif-row,
+.ln-card-hover,
+.ln-board-card,
+.ln-sub-issue-row,
+.ln-cmd-item,
+.ln-label-pill {
+  transition:
+    background-color 120ms var(--ln-ease),
+    color 120ms var(--ln-ease),
+    border-color 120ms var(--ln-ease),
+    box-shadow 120ms var(--ln-ease);
+}
+
+.ln-btn,
+.ln-tab,
+.ln-topbar-btn,
+.ln-side-item,
+.ln-cmd-item {
+  transition:
+    background-color 120ms var(--ln-ease),
+    color 120ms var(--ln-ease),
+    border-color 120ms var(--ln-ease),
+    box-shadow 120ms var(--ln-ease),
+    transform 100ms var(--ln-ease);
+}
+
+.ln-btn:active,
+.ln-tab:active,
+.ln-topbar-btn:active {
+  transform: scale(0.98);
+}
+
+.ln-tab:focus-visible,
+.ln-topbar-btn:focus-visible,
+.ln-side-item:focus-visible,
+.ln-cmd-item:focus-visible,
+.ln-search-bar:focus-visible {
+  outline: none;
+  box-shadow: var(--ln-focus-ring);
 }
 
 /* ── 2. Sidebar navigation (workspace switcher + nav/favorite groups) ───── */
@@ -243,6 +321,7 @@
   color: var(--ln-text-4);
   font-size: 13px;
   cursor: pointer;
+  box-shadow: var(--ln-shadow-pop);
 }
 
 .ln-search-bar:hover {
@@ -458,6 +537,7 @@
   color: var(--ln-text-4);
   font-size: 12px;
   font-weight: 500;
+  letter-spacing: 0.02em;
   background: var(--ln-bg);
   border-bottom: 1px solid var(--ln-border-2);
 }
@@ -551,11 +631,19 @@
   gap: 10px;
   padding: 8px 12px;
   border: 1px solid var(--ln-border-3);
-  border-radius: var(--ln-radius-lg);
+  border-radius: var(--ln-radius-xl);
   background: var(--ln-bg-float);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--ln-shadow-float);
+  animation: ln-bulk-in 150ms var(--ln-ease);
   z-index: 20;
   white-space: nowrap;
+}
+
+@keyframes ln-bulk-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
 }
 
 .ln-bulk-count {
@@ -579,9 +667,24 @@
   font-weight: 500;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    border-color 120ms ease;
+    background-color 120ms var(--ln-ease),
+    color 120ms var(--ln-ease),
+    border-color 120ms var(--ln-ease),
+    box-shadow 120ms var(--ln-ease),
+    transform 100ms var(--ln-ease);
+}
+
+/* size variants (schema Tailwind size hacks consolidated, 2026-12-16) */
+.ln-btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.ln-btn-xs {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
 }
 
 .ln-btn-primary {
@@ -591,6 +694,7 @@
 
 .ln-btn-primary:hover {
   background: var(--ln-brand-hover);
+  box-shadow: 0 2px 8px rgba(94, 106, 210, 0.35);
 }
 
 .ln-btn-quiet {
@@ -627,9 +731,7 @@
 /* focus ring: layered indigo (100–150ms micro-interaction window) */
 .ln-btn:focus-visible {
   outline: none;
-  box-shadow:
-    0 0 0 2px rgba(94, 106, 210, 0.4),
-    0 0 0 4px rgba(94, 106, 210, 0.2);
+  box-shadow: var(--ln-focus-ring);
 }
 
 /* ── 11. Command shell (⌘K dialog, filter + execution wired in P4b) ─────── */
@@ -705,8 +807,8 @@
 
 .ln-card-hover {
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color 120ms var(--ln-ease),
+    border-color 120ms var(--ln-ease);
 }
 
 .ln-card-hover:hover {
@@ -786,11 +888,18 @@
   border: 1px solid var(--ln-border-2);
   border-radius: var(--ln-radius-lg);
   padding: 10px 12px;
+  transition:
+    background-color 120ms var(--ln-ease),
+    border-color 120ms var(--ln-ease),
+    box-shadow 120ms var(--ln-ease),
+    transform 100ms var(--ln-ease);
 }
 
 .ln-board .nop-kanban-card:hover {
   background: var(--ln-bg-secondary);
   border-color: var(--ln-border-3);
+  transform: translateY(-1px);
+  box-shadow: var(--ln-shadow-pop);
 }
 
 .ln-board .nop-kanban-card .nop-kanban-card-content {
@@ -851,11 +960,23 @@
 
 .ln-notif-row {
   display: flex;
+  /* ux-r12 同款：nop-container bare 基线注入 flex-direction:column，把头像/
+     正文/时间列压成竖排堆叠（收件箱行散架根因）——显式回排 */
+  flex-direction: row;
   align-items: flex-start;
   gap: 10px;
   position: relative;
   padding: 10px 16px;
   border-bottom: 1px solid var(--ln-border-2);
+}
+
+.ln-notif-row > [data-slot='container-body'] {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
 }
 
 .ln-notif-row:hover {
@@ -892,7 +1013,8 @@
 .ln-detail-title {
   color: var(--ln-text-1);
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.4;
 }
 
@@ -967,10 +1089,14 @@
   color: var(--ln-text-1);
   font-size: 13px;
   outline: none;
+  transition:
+    border-color 120ms var(--ln-ease),
+    box-shadow 120ms var(--ln-ease);
 }
 
 .ln-input:focus {
   border-color: var(--ln-brand);
+  box-shadow: var(--ln-focus-ring);
 }
 
 .ln-input::placeholder {
@@ -1008,6 +1134,13 @@
 
 .ln-dialog-backdrop {
   background: var(--ln-backdrop);
+  animation: ln-backdrop-in 200ms var(--ln-ease);
+}
+
+@keyframes ln-backdrop-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ── 19. Control theming within the dark scopes ─────────────────────────── */
