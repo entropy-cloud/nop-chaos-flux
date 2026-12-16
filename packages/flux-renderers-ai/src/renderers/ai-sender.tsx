@@ -6,6 +6,7 @@ import { t } from '@nop-chaos/flux-i18n';
 import { useAiChatContext } from '../adapters/ai-chat-context.js';
 import type { ScopeRef } from '@nop-chaos/flux-core';
 import { buildDispatchCtx } from './dispatch-ctx.js';
+import { isImeComposingKeyEvent } from './keymap-guard.js';
 import type { AiSenderExtensionProps, AiSenderSchema } from '../schemas.js';
 
 /**
@@ -62,8 +63,8 @@ export interface AiSenderViewProps {
 function shouldSubmit(event: KeyboardEvent<HTMLTextAreaElement>, mode: 'enter' | 'ctrlEnter' | 'shiftEnter'): boolean {
   // IME composition guard (O-3): while a CJK/Japanese/Korean input method is
   // composing, Enter confirms the candidate — it must NOT submit the message.
-  // `keyCode === 229` is the legacy composition marker some browsers emit.
-  if (event.nativeEvent.isComposing || event.keyCode === 229) return false;
+  // M2-WI4: shared keymap guard (isComposing + legacy keyCode 229 marker).
+  if (isImeComposingKeyEvent(event)) return false;
   if (event.key !== 'Enter') return false;
   if (mode === 'enter') return !event.shiftKey;
   if (mode === 'ctrlEnter') return event.ctrlKey || event.metaKey;
@@ -166,19 +167,25 @@ export function AiSenderView(props: AiSenderViewProps): React.ReactElement | nul
   // plan 529 Phase 1：发送/停止同位切换——loading 时同一位置渲染 lucide Square
   // 停止钮（slot 语义保持 ai-sender-cancel，abortRequest 链路沿用）；空闲为
   // lucide SendHorizontal 图标发送钮。
+  // M3-WI2（DSH 视觉对齐 A-4/A-P3，纯呈现分支）：running 态发送位改为蓝色
+  // 圆形（非 destructive 红方块）；草稿非空时 seat 语义切换为 steer
+  // （title/tooltip 换 streamingHint，data-send-seat="steer"）。事件流、
+  // slot 命名与 abort 链路零改动。
   const actions = (
     <div data-slot="ai-sender-actions" className="flex items-center justify-end gap-2">
       {loading ? (
         <Button
           data-slot="ai-sender-cancel"
           size="icon"
-          variant="destructive"
+          variant="default"
+          className="aspect-square rounded-full"
+          data-send-seat={trimmedLength > 0 ? 'steer' : 'stop'}
           aria-label={t('flux.ai.stop')}
-          title={t('flux.ai.stop')}
+          title={trimmedLength > 0 ? t('flux.ai.streamingHint') : t('flux.ai.stop')}
           onClick={handleCancel}
           disabled={disabled}
         >
-          <Square className="h-4 w-4" aria-hidden="true" />
+          <Square className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
       ) : (
         <Button
@@ -254,7 +261,14 @@ export function AiSenderView(props: AiSenderViewProps): React.ReactElement | nul
             props.onChange?.(value);
           }}
           onKeyDown={handleKeyDown}
-          className="max-h-48 min-h-[40px] resize-none overflow-y-auto"
+          className={
+            // M3-WI2（A-P3）：运行期去除 ui textarea 基类的 focus-visible
+            // 焦点环（蓝色 caret 保留为信号）——twMerge 使后置类覆盖基类
+            // ring-3/border-ring。空闲态保持基类焦点环不变。
+            loading
+              ? 'max-h-48 min-h-[40px] resize-none overflow-y-auto focus-visible:ring-0 focus-visible:border-input'
+              : 'max-h-48 min-h-[40px] resize-none overflow-y-auto'
+          }
         />
         {props.showWordLimit && typeof maxLength === 'number' ? (
           <WordLimitCounter id={senderCountId} count={draft.length} maxLength={maxLength} overLimit={overLimit} />

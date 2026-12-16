@@ -75,6 +75,22 @@ export interface AiChatSchema extends BaseSchema {
   beforeMessages?: SchemaInput;
   afterMessages?: SchemaInput;
   emptyState?: SchemaInput;
+  /**
+   * M2-WI4 (design.md §6): question-card region rendered between afterMessages
+   * and the footer. ACTIVATION CONTRACT (binding): when the region is present
+   * AND renders non-null it REPLACES `AiSenderView` (takeover composer slot);
+   * when absent or rendering null the built-in sender falls back (a host
+   * rendering empty must never strip the composer). `requestKey` is a
+   * host-content parameter projected into the region scope — it is NOT
+   * engine-driven.
+   */
+  questionCard?: SchemaInput;
+  /**
+   * M2-WI4: host-owned `requestKey` for the `questionCard` region (DSH §6
+   * semantics — a key change re-arms the card). Projected into the region
+   * scope so templates read `${requestKey}`; never engine-driven.
+   */
+  requestKey?: SchemaValue;
 
   onResponseComplete?: ActionSchema | ActionSchema[];
   onError?: ActionSchema | ActionSchema[];
@@ -100,6 +116,14 @@ export interface AiChatSchema extends BaseSchema {
    * (mirrors the `onBranchChange` chain).
    */
   onApproval?: ActionSchema | ActionSchema[];
+
+  /**
+   * A-6 per-tool card registry (M2-WI2 closure re-audit B1): host objects
+   * resolving to `BubbleToolRendererMatch[]`, threaded schema → context →
+   * ai-message-list → bubble so custom tool cards reach the block path inside
+   * a chat. Omitted → generic fallback card.
+   */
+  toolRenderers?: SchemaValue;
 }
 
 /**
@@ -154,6 +178,14 @@ export interface AiBubbleSchema extends BaseSchema {
    * equivalent.
    */
   onApproval?: ActionSchema | ActionSchema[];
+
+  /**
+   * A-6 per-tool card registry (M2-WI2 closure re-audit B1): host objects
+   * resolving to `BubbleToolRendererMatch[]`. Threaded to
+   * `AiBubbleView.toolRenderers` so schema/message-list hosts can override the
+   * generic tool card on the block path. Omitted → fallback card.
+   */
+  toolRenderers?: SchemaValue;
 }
 
 export interface AiSenderSchema extends BaseSchema {
@@ -306,6 +338,13 @@ export interface AiToolCallSchema extends BaseSchema {
   state?: SchemaValue;
   /** Whether the args panel is open by default. */
   defaultOpen?: boolean;
+  /**
+   * M2-WI4 (design.md §3): host-rendered expanded BODY for the tool card. When
+   * present it replaces the built-in args + result `<pre>` expansion while the
+   * row frame (status icon / tool name / collapsed summary / approval footer)
+   * persists. Absent ⇒ zero-regression fallback expansion.
+   */
+  body?: SchemaInput;
   /**
    * P3 HITL (A-14): fired when the user clicks approve/reject. Payload is
    * `{ action: 'approve'|'reject', toolCall, toolCallId }`. The engine only

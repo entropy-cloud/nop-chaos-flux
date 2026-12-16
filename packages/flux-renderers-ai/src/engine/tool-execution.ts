@@ -53,6 +53,32 @@ export async function executeToolCalls(
   adapter.mutate('requestState', (draft) => {
     draft.processingState = 'calling-tools';
   });
+  // M2-WI1 (design.md §3): execution is starting — flip every 'preparing'
+  // entry on the owning assistant to 'running'. The per-call fallback below
+  // (no prior entry) stays 'running' (execution already started).
+  if (deps.ownerMessageId !== undefined) {
+    const ownerId = deps.ownerMessageId;
+    adapter.mutate('messages', (draft) => {
+      const idx = resolveMessageIndexById(draft.messages, ownerId, draft.messages.length - 1);
+      if (idx < 0) return;
+      const current = draft.messages[idx];
+      const prev = current.state?.toolCall;
+      if (!prev) return;
+      let changed = false;
+      const next: Record<string, ChatToolCallUIState> = {};
+      for (const [key, entry] of Object.entries(prev)) {
+        if (entry.status === 'preparing') {
+          next[key] = { ...entry, status: 'running' };
+          changed = true;
+        } else {
+          next[key] = entry;
+        }
+      }
+      if (changed) {
+        draft.messages[idx] = { ...current, state: { ...current.state, toolCall: next } };
+      }
+    });
+  }
   const initialMessages = adapter.getState().messages;
   let ownerIndex = initialMessages.length - 1;
   const ownerId = deps.ownerMessageId ?? initialMessages[ownerIndex]?.id;
@@ -61,6 +87,10 @@ export async function executeToolCalls(
     const key = call.id ?? `idx-${call.index}`;
     let resultText = '';
     let status: 'success' | 'failed' = 'success';
+    // M2-WI4 (design.md §3 折叠摘要契约): structured summary attached by the
+    // executor (or the error path) — written next to `result` so the row
+    // frame's collapsed line can render exit-code / diff-totals / text kinds.
+    let summary: ToolExecutionResult['summary'] | undefined;
     // P2 error fidelity: preserves the original Error (cause/stack/custom
     // fields) when the executor throws. Written to the tool message's
     // `metadata.toolError` so hosts can structurally log tool failures
@@ -76,6 +106,7 @@ export async function executeToolCalls(
         resultText = normalized.error ?? '';
         status = 'failed';
       }
+      summary = normalized.summary;
     } catch (err) {
       // P2 error fidelity (FP `tool-error-flattened`): keep `resultText` as
       // the human-readable message (it ships as the `role:'tool'` message
@@ -117,6 +148,7 @@ export async function executeToolCalls(
             ...(prevToolCall[key] ?? { status: 'running' }),
             status,
             result: resultText,
+            ...(summary ? { resultSummary: summary } : {}),
           },
         };
         draft.messages[idx] = {

@@ -1,26 +1,5 @@
 /* flux-renderers-ai marker styles. */
 
-/* A-11: streaming cursor — appended to assistant markdown while loading.
-   AI-29: keyed off [data-slot] (marker purity) instead of a bare class. */
-[data-slot='ai-bubble-cursor'] {
-  display: inline-block;
-  margin-left: 1px;
-  line-height: 1;
-  animation: flux-ai-cursor-blink 1s steps(2, start) infinite;
-}
-
-@keyframes flux-ai-cursor-blink {
-  to {
-    visibility: hidden;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-slot='ai-bubble-cursor'] {
-    animation: none;
-  }
-}
-
 /* AI-29: waveform animation keyed off [data-slot] (marker purity). */
 [data-slot='ai-voice-input-wave'] > span {
   display: inline-block;
@@ -866,4 +845,138 @@
 [data-mode='dark'] [data-slot='ai-citation-trigger'],
 [data-mode='dark'] a[data-slot='ai-citation-url'] {
   color: hsl(var(--primary-light, 217 89% 73%));
+}
+
+/* M2-WI3 shimmer (design.md §5, upstream `TextShimmer.module.css` geometry):
+   the real text stays static (and AT-readable) on the base layer; a
+   decorative `aria-hidden inert` copy is drawn in an overflow-clipped overlay.
+   Inside it a band (105deg mask, translateX -100%..100%) and the copy
+   (translateX +100%..-100%) counter-translate so every glyph stays aligned
+   while the mask band sweeps across it — 1.5s / steps(48, end), travel
+   completing at 66.6667% so the band is off-screen for the last third.
+   `prefers-reduced-motion` hides the decoration and stops both animations.
+   Marker purity (AI-29): `data-slot` markers only; every selector is scoped to
+   an owning renderer root (`nop-ai-bubble` bubble path, `nop-ai-tool-call`
+   schema-driven standalone card — the DSH approval takeover renders the frame
+   without a bubble ancestor) so the bare-slot rule keeps its
+   "no package/component scoping selector" contract. */
+.nop-ai-bubble [data-slot='ai-text-shimmer'],
+.nop-ai-tool-call [data-slot='ai-text-shimmer'] {
+  position: relative;
+  display: inline-grid;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: top;
+  color: inherit;
+}
+
+.nop-ai-bubble [data-slot='ai-text-shimmer'] > [data-slot='ai-text-shimmer-base'],
+.nop-ai-tool-call [data-slot='ai-text-shimmer'] > [data-slot='ai-text-shimmer-base'] {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.nop-ai-bubble [data-slot='ai-text-shimmer'] > [data-slot='ai-text-shimmer-overlay'],
+.nop-ai-tool-call [data-slot='ai-text-shimmer'] > [data-slot='ai-text-shimmer-overlay'] {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The band: carries the highlight tint (the copy text itself stays
+   transparent) and translates left → right.
+   M3-WI2 (D-3): the chat bubble scope carries the DSH ChatView deep-diving
+   blue tint (design-platform.css :255 light = deepseek-500 30% into
+   blue-950, :410 dark = blue-300 65% into deepseek-400). */
+.nop-ai-bubble [data-slot='ai-text-shimmer-copy'] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, rgb(65, 118, 230) 30%, rgb(23, 37, 84));
+  -webkit-mask-image: linear-gradient(105deg, transparent 0%, #000 40%, #000 60%, transparent 100%);
+  mask-image: linear-gradient(105deg, transparent 0%, #000 40%, #000 60%, transparent 100%);
+  transform: translateX(-100%);
+  animation-name: flux-ai-shimmer-sweep;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) .nop-ai-bubble [data-slot='ai-text-shimmer-copy'] {
+    color: color-mix(in srgb, rgb(147, 197, 253) 65%, rgb(122, 170, 255));
+  }
+}
+
+/* M3-WI2 (D-1): standalone (non-chat-scope) shimmer keeps the neutral
+   label-shimmer tint — light = 30% foreground mix, dark = 45% white mix
+   (design-platform.css :264/:419). */
+.nop-ai-tool-call [data-slot='ai-text-shimmer-copy'] {
+  color: color-mix(in srgb, hsl(var(--foreground, 222 47% 11%)) 30%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) .nop-ai-tool-call [data-slot='ai-text-shimmer-copy'] {
+    color: color-mix(in srgb, hsl(var(--background, 0 0% 100%)) 45%, transparent);
+  }
+}
+
+/* The copy: paints the glyphs in the band's (inherited) tint and
+   counter-translates, so the visible glyphs stay aligned with the base text
+   while only the band's position moves the highlight across them. */
+.nop-ai-bubble [data-slot='ai-text-shimmer-copy-text'] {
+  display: block;
+  transform: translateX(100%);
+  animation-name: flux-ai-shimmer-highlight;
+}
+
+.nop-ai-bubble [data-slot='ai-text-shimmer-copy'],
+.nop-ai-bubble [data-slot='ai-text-shimmer-copy-text'] {
+  animation-duration: 1.5s;
+  animation-delay: 0.3s;
+  animation-timing-function: steps(48, end);
+  animation-iteration-count: infinite;
+}
+
+@keyframes flux-ai-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  66.6667%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes flux-ai-shimmer-highlight {
+  0% {
+    transform: translateX(100%);
+  }
+  66.6667%,
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nop-ai-bubble [data-slot='ai-text-shimmer-overlay'],
+  .nop-ai-tool-call [data-slot='ai-text-shimmer-overlay'] {
+    display: none;
+  }
+
+  .nop-ai-bubble [data-slot='ai-text-shimmer-copy'],
+  .nop-ai-bubble [data-slot='ai-text-shimmer-copy-text'] {
+    animation: none;
+  }
+}
+
+/* M2-WI3 (design.md §5): static right-edge fade on the collapsed reasoning
+   summary (settled state). The summary cell clips with a static mask fade so
+   a truncated line reads as continuing. Static (no animation) — computed
+   maskImage is deliberately not asserted (happy-dom). Carried by an explicit
+   utility class on the cell (internal region, so no `nop-ai-` marker). */
+.flux-ai-reasoning-summary-fade {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 82%, transparent 100%);
 }

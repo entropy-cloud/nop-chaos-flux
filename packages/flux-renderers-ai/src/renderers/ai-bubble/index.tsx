@@ -1,18 +1,22 @@
 import type { RendererComponentProps, RendererRenderOutput, ScopeRef } from '@nop-chaos/flux-core';
 import { isValidElement } from 'react';
-import { Button, cn } from '@nop-chaos/ui';
+import { Button, Badge, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { buildDispatchCtx } from '../dispatch-ctx.js';
 import { Bot, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import type { ChatMessage, MessageEngine } from '../../engine/types.js';
+import { projectAssistantBlocks, toolCallKey, type AssistantBlock } from '../../engine/blocks.js';
 import type { AiBranch, AiBubbleSchema } from '../../schemas.js';
 import { useAiChatContext } from '../../adapters/ai-chat-context.js';
 import {
   BubbleRendererMatchPriority,
   resolveContentSlices,
   type BubbleContentRendererMatch,
+  type BubbleToolRendererMatch,
 } from './types.js';
 import { defaultBubbleContentRenderers } from './renderers/default-renderers.js';
+import { ReasoningContentRenderer, reasoningMatcher } from './renderers/reasoning.js';
+import { ToolCallCard, toolsMatcher } from './renderers/tools.js';
 import { TimestampContentRenderer } from './renderers/timestamp.js';
 import { UserMessageActions } from './user-edit.js';
 import { AssistantActions } from './assistant-actions.js';
@@ -24,6 +28,12 @@ export interface AiBubbleViewProps {
   showAvatar?: boolean;
   showTimestamp?: boolean;
   contentRenderers?: BubbleContentRendererMatch[];
+  /**
+   * A-6 per-tool card registry (M2-WI2 closure audit M2): previously reachable
+   * only through the message-level `ToolsContentRenderer`; threaded here so
+   * the block path resolves host cards too. Omitted → fallback card.
+   */
+  toolRenderers?: BubbleToolRendererMatch[];
   /**
    * A-5 error wiring: when true, the bubble marks this message as the error
    * carrier (sets `data-error` + `message.metadata.isError` projection so the
@@ -105,6 +115,7 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
     showAvatar = false,
     showTimestamp = false,
     contentRenderers,
+    toolRenderers,
   } = props;
   const renderers = contentRenderers ?? defaultBubbleContentRenderers;
   const effectivePlacement = resolvePlacement(message, placement);
@@ -126,6 +137,22 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
       : message;
   const slices = resolveContentSlices(renderMessage);
 
+  // M2-WI2 block projection (design.md §1, 边界校准): settled assistant
+  // messages render from `projectAssistantBlocks` — reasoning / text / tool
+  // cards / data-* parts render INLINE in the honest block order
+  // `[reasoning?] → [text] → [tool-call×N]` + data parts by array order,
+  // replacing the message-level tools/reasoning pass for this path. The
+  // slice/message-level two-pass machinery is retained (coexist) for the
+  // loading placeholder, user and role:'tool' messages, and host-registered
+  // content renderers on those paths. Message-level renderers kept in
+  // parallel with the block pass: error carrier + image grid (whole-message
+  // inspectors); tools/reasoning are excluded here because the block pass
+  // owns them (matched by the shipped matcher identities — a host replacing
+  // the shipped tools/reasoning renderers with custom messageLevel entries
+  // keeps the old two-pass path by targeting non-assistant roles).
+  const useBlockProjection = renderMessage.role === 'assistant' && !isLoading;
+  const blocks = useBlockProjection ? projectAssistantBlocks(renderMessage) : [];
+
   // P1-9 (plan 2026-08-10-1301-2): split the registry into message-level
   // renderers (tools / reasoning / error — matchers inspect message-level
   // fields, run once per message) and slice-level renderers (markdown / image
@@ -134,7 +161,11 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
   // longer shadow tools / reasoning / image / error on mixed messages. While
   // the message is still loading (first chunk pending) the message-level pass
   // is skipped so the LOADING placeholder wins alone (unchanged behavior).
-  const messageLevelRenderers = renderers.filter((r) => r.messageLevel === true);
+  const messageLevelRenderers = renderers.filter(
+    (r) =>
+      r.messageLevel === true &&
+      (!useBlockProjection || (r.find !== toolsMatcher && r.find !== reasoningMatcher)),
+  );
   const sliceLevelRenderers = renderers.filter((r) => r.messageLevel !== true);
 
   // §4.7 message editing: user messages get an inline edit affordance; while
@@ -144,6 +175,11 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
   // virtual recycling of this row restores the editor + draft on remount.
   const isUser = renderMessage.role === 'user';
   const isEditing = renderMessage.state?.editing?.active === true;
+  // M2-WI3 (design.md §2 呈现半): the engine stamps `metadata.finishReason =
+  // 'stopped'` on a retained partial when the turn is aborted (M2-WI1). The
+  // bubble surfaces it as a frozen-state badge; the list-level AbortedNote is
+  // then suppressed (ai-message-list) so the state renders once.
+  const isStopped = !isUser && renderMessage.metadata?.finishReason === 'stopped';
 
   // A-16 message branches: prefer explicit props, fall back to ai-chat context.
   const ctx = useAiChatContext();
@@ -168,6 +204,7 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
       data-streaming={isStreaming ? '' : undefined}
       data-error={isError ? '' : undefined}
       data-editing={isUser && isEditing ? '' : undefined}
+      data-stopped={isStopped ? '' : undefined}
       data-cid={props.cid || undefined}
       data-testid={props.testid || undefined}
     >
@@ -179,37 +216,64 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
       ) : null}
       <div data-slot="ai-bubble-content" className="flex flex-col gap-2">
         {!(isUser && isEditing) ? (
-          <>
-            {!isLoading
-              ? messageLevelRenderers.map((match) => {
-                  if (!tryMatch(match, renderMessage, '', -1)) return null;
-                  const Renderer = match.renderer;
-                  return (
-                    <Renderer
-                      key={match.renderer.name}
-                      message={renderMessage}
-                      content=""
-                      contentIndex={-1}
-                      onApproval={onApproval}
-                    />
-                  );
-                })
-              : null}
-            {slices.map((slice) => {
-              const match = pickRenderer(sliceLevelRenderers, renderMessage, slice.content, slice.index);
-              if (!match) return null;
-              const Renderer = match.renderer;
-              return (
-                <Renderer
-                  key={slice.index}
-                  message={renderMessage}
-                  content={slice.content}
-                  contentIndex={slice.index}
-                  streaming={isStreaming}
-                />
-              );
-            })}
-          </>
+          useBlockProjection ? (
+            <>
+              {messageLevelRenderers.map((match) => {
+                if (!tryMatch(match, renderMessage, '', -1)) return null;
+                const Renderer = match.renderer;
+                return (
+                  <Renderer
+                    key={match.renderer.name}
+                    message={renderMessage}
+                    content=""
+                    contentIndex={-1}
+                    onApproval={onApproval}
+                    streaming={isStreaming}
+                  />
+                );
+              })}
+              <AssistantBlockList
+                blocks={blocks}
+                message={renderMessage}
+                streaming={isStreaming}
+                onApproval={onApproval}
+                sliceRenderers={sliceLevelRenderers}
+                toolRenderers={toolRenderers}
+              />
+            </>
+          ) : (
+            <>
+              {!isLoading
+                ? messageLevelRenderers.map((match) => {
+                    if (!tryMatch(match, renderMessage, '', -1)) return null;
+                    const Renderer = match.renderer;
+                    return (
+                      <Renderer
+                        key={match.renderer.name}
+                        message={renderMessage}
+                        content=""
+                        contentIndex={-1}
+                        onApproval={onApproval}
+                      />
+                    );
+                  })
+                : null}
+              {slices.map((slice) => {
+                const match = pickRenderer(sliceLevelRenderers, renderMessage, slice.content, slice.index);
+                if (!match) return null;
+                const Renderer = match.renderer;
+                return (
+                  <Renderer
+                    key={slice.index}
+                    message={renderMessage}
+                    content={slice.content}
+                    contentIndex={slice.index}
+                    streaming={isStreaming}
+                  />
+                );
+              })}
+            </>
+          )
         ) : null}
         {!(isUser && isEditing) && showTimestamp ? (
           <TimestampContentRenderer message={renderMessage} content="" contentIndex={-1} />
@@ -221,6 +285,13 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
             onBranchChange={onBranchChange}
           />
         ) : null}
+        {isStopped ? (
+          <span data-slot="ai-bubble-stopped" className="inline-flex">
+            <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
+              {t('flux.ai.stoppedBadge')}
+            </Badge>
+          </span>
+        ) : null}
         {isUser ? <UserMessageActions message={renderMessage} /> : null}
         {/* plan 529 Phase 2：role:'tool' 尾随消息不渲染操作栏——copy 语义错位
             （retry 本就因无 engine 未挂载），tool 结果非可重试会话内容。 */}
@@ -230,6 +301,92 @@ export function AiBubbleView(props: AiBubbleViewProps): React.ReactElement | nul
       </div>
     </article>
   );
+}
+
+/**
+ * M2-WI2: render projected assistant blocks inline in block order. Text
+ * segments go through the existing markdown renderer (A-11 cursor + streaming
+ * throttle threaded via `streaming`), reasoning through the existing
+ * collapsible panel, `data-*` parts straight through the host extension seam
+ * renderer, and consecutive `tool-call` blocks group into one
+ * `ai-bubble-tools` wrapper so the settled-DOM shape matches the previous
+ * message-level tools pass. Keys are block-structure-derived (kind + per-kind
+ * ordinal / callId), never array indices.
+ */
+function AssistantBlockList({
+  blocks,
+  message,
+  streaming,
+  onApproval,
+  sliceRenderers,
+  toolRenderers,
+}: {
+  blocks: AssistantBlock[];
+  message: ChatMessage;
+  streaming: boolean;
+  onApproval?: (action: 'approve' | 'reject') => void;
+  /** Slice-level registry — text/data block payloads resolve through it so host `contentRenderers` overrides keep working. */
+  sliceRenderers: BubbleContentRendererMatch[];
+  /** A-6 per-tool card registry, forwarded so host cards render on the block path. */
+  toolRenderers?: BubbleToolRendererMatch[];
+}): React.ReactElement {
+  const nodes: React.ReactNode[] = [];
+  let i = 0;
+  let textOrdinal = 0;
+  let reasoningOrdinal = 0;
+  let dataOrdinal = 0;
+  let toolGroupOrdinal = 0;
+  while (i < blocks.length) {
+    const block = blocks[i];
+    if (block.kind === 'tool-call') {
+      const callIds: string[] = [];
+      while (i < blocks.length && blocks[i].kind === 'tool-call') {
+        const entry = blocks[i];
+        if (entry.kind === 'tool-call') callIds.push(entry.callId);
+        i += 1;
+      }
+      const firstKey = callIds[0] ?? `group-${toolGroupOrdinal}`;
+      nodes.push(
+        <div key={`tools-${firstKey}`} data-slot="ai-bubble-tools" className="flex flex-col gap-1">
+          {callIds.map((callId) => {
+            const call = message.tool_calls?.find((c) => toolCallKey(c) === callId);
+            if (!call) return null;
+            return (
+              <ToolCallCard
+                key={callId}
+                message={message}
+                toolCall={call}
+                onApproval={onApproval}
+                streaming={streaming}
+                toolRenderers={toolRenderers}
+              />
+            );
+          })}
+        </div>,
+      );
+      toolGroupOrdinal += 1;
+      continue;
+    }
+    const key = `${block.kind}-${block.kind === 'text' ? textOrdinal++ : block.kind === 'reasoning' ? reasoningOrdinal++ : dataOrdinal++}`;
+    if (block.kind === 'reasoning') {
+      nodes.push(
+        <ReasoningContentRenderer key={key} message={message} content={block.text} contentIndex={-1} streaming={streaming} />,
+      );
+    } else {
+      // Text and data payloads resolve through the slice-level registry so
+      // host-registered content renderers keep their override seam; the
+      // shipped defaults land on MarkdownContentRenderer / the text fallback
+      // / DataPartContentRenderer exactly as the old slice pass did.
+      const payload = block.kind === 'text' ? block.text : block.part;
+      const match = pickRenderer(sliceRenderers, message, payload, -1);
+      if (match) {
+        const Renderer = match.renderer;
+        nodes.push(<Renderer key={key} message={message} content={payload} contentIndex={-1} streaming={streaming} />);
+      }
+    }
+    i += 1;
+  }
+  return <>{nodes}</>;
 }
 
 /**
@@ -374,6 +531,11 @@ export function AiBubbleRenderer(props: RendererComponentProps<AiBubbleSchema>):
               const payload = { type: 'ai:tool-call-approval', action };
               void props.events.onApproval?.(payload, buildDispatchCtx(payload, props.node.scope as ScopeRef | undefined));
             }
+          : undefined
+      }
+      toolRenderers={
+        Array.isArray(resolved.toolRenderers)
+          ? (resolved.toolRenderers as unknown as BubbleToolRendererMatch[])
           : undefined
       }
       className={props.meta.className}

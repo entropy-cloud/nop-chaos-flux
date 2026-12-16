@@ -65,20 +65,21 @@ describe('deepseek-harness tool rows and message kinds (M1-WI2)', () => {
     ).toBe('failed');
   });
 
-  it('expands the terminal ok body with ANSI-style output and an exit-0 badge', () => {
+  it('renders the terminal ok body inline (C-10) with the page-schema exit-0 badge', () => {
     renderPage();
 
-    expect(screen.queryByTestId('dsh-terminal-ok-body')).toBeFalsy();
-    expandCollapse(screen.getByTestId('dsh-tool-terminal-ok'), /终端输出/);
+    // M3-WI1: the terminal IN/OUT body renders inline below the flow line —
+    // no nested collapse, no expansion needed.
     const body = screen.getByTestId('dsh-terminal-ok-body');
     expect(body.textContent).toMatch(/pnpm build && pnpm typecheck/);
+    // Page-schema badge (dsh-terminal-exit-ok) is deliberately kept per plan
+    // line 19; the RENDERER exit badge is failure-only since M3-WI1 (C-11).
     expect(screen.getByTestId('dsh-terminal-exit-ok').textContent).toMatch(/exit 0/);
   });
 
-  it('shows the failed terminal body with a non-zero exit code badge', () => {
+  it('shows the failed terminal body inline with a non-zero exit code badge', () => {
     renderPage();
 
-    expandCollapse(screen.getByTestId('dsh-tool-terminal-error'), /终端输出（失败）/);
     expect(screen.getByTestId('dsh-terminal-error-body').textContent).toMatch(/cannot find module/);
     expect(screen.getByTestId('dsh-terminal-exit-error').textContent).toMatch(/exit 127/);
   });
@@ -185,38 +186,42 @@ describe('deepseek-harness tool rows and message kinds (M1-WI2)', () => {
 
   // ── Phase 2: turn folding + usage pills ──
 
-  it('folds the completed turn-1 into a process disclosure and re-reveals it', () => {
+  it('folds the completed turn-1 into a duration row disclosure and re-reveals it', () => {
     renderPage();
 
+    // C-12: the turn bar title is the left-aligned duration row.
+    const turnTitle = screen.getByTestId('dsh-turn-1-process').textContent ?? '';
+    expect(turnTitle).toMatch(/已完成 · 用时 12\.8s/);
     // starts folded
     expect(screen.queryByTestId('dsh-turn-1-body')).toBeFalsy();
-    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已折叠回合 · thinking \+ 2 个工具调用/);
+    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已完成 · 用时/);
     const body = screen.getByTestId('dsh-turn-1-body');
     expect(screen.getByTestId('dsh-turn-1-reasoning').textContent).toMatch(/三栏骨架与静态消息类型/);
     expect(body.textContent).toMatch(/flux build/);
 
     // re-collapse then re-reveal
-    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已折叠回合/);
+    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已完成 · 用时/);
     expect(screen.queryByTestId('dsh-turn-1-body')).toBeFalsy();
-    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已折叠回合/);
+    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已完成 · 用时/);
     expect(screen.getByTestId('dsh-turn-1-body')).toBeTruthy();
   });
 
   it('renders the folded turn-1 diff tool via diff-view on demand', () => {
     renderPage();
 
-    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已折叠回合/);
+    expandCollapse(screen.getByTestId('dsh-turn-1-process'), /已完成 · 用时/);
     expandCollapse(screen.getByTestId('dsh-turn-1-tools'), /edit_file · design\.md \+2 −0/);
     const view = screen.getByTestId('dsh-turn-1-diff-view');
     expect(view.textContent).toMatch(/Flux 复刻映射/);
   });
 
-  it('renders the turn usage pills statically', () => {
+  it('renders the turn usage as a ghost pill; duration moved to the turn row (C-13)', () => {
     renderPage();
 
     const pills = screen.getByTestId('dsh-turn-1-usage');
-    expect(pills.textContent).toMatch(/4\.3k tokens/);
-    expect(pills.textContent).toMatch(/12\.8s/);
-    expect(pills.textContent).toMatch(/deepseek-v4-pro/);
+    expect(pills.textContent).toMatch(/consumed 4\.3k tokens/);
+    // duration lives in the turn bar title; model name is popup-only (absent)
+    expect(pills.textContent).not.toMatch(/12\.8s/);
+    expect(pills.textContent).not.toMatch(/deepseek-v4-pro/);
   });
 });

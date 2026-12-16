@@ -24,18 +24,26 @@ export const DEEPSEEK_HARNESS_CONSOLE_PAGE_DATA = {
       title: '重构消息流骨架',
       createdAt: DSH_TS,
       updatedAt: DSH_TS + 1200,
+      group: 'nop-chaos-flux-master',
+      status: 'idle',
+      updatedLabel: '刚刚',
     },
     {
       id: 'dsh-conv-2',
       title: '排查工具行三态回归',
       createdAt: DSH_TS - 86_400_000,
       updatedAt: DSH_TS - 86_400_000 + 3000,
+      group: 'nop-chaos-flux-master',
+      status: 'unread',
+      updatedLabel: '1 分钟',
     },
     {
       id: 'dsh-conv-3',
       title: '新会话',
       createdAt: DSH_TS - 2 * 86_400_000,
       updatedAt: DSH_TS - 2 * 86_400_000,
+      group: 'nop-chaos-flux-master',
+      updatedLabel: '1 个月',
     },
   ],
   dshMsgUser1: {
@@ -205,6 +213,13 @@ export const DEEPSEEK_HARNESS_CONSOLE_PAGE_DATA = {
   dshModelId: 'deepseek-v4-pro',
   dshPlanMode: false,
   dshContextUsed: 62,
+  // M3-WI2: composer capsule presentation state — slash-command menu is
+  // NON-RESIDENT (opened by the "+" round button or a "/" in the draft),
+  // the context ring panel toggles below the capsule card, and the question
+  // card supports minimize.
+  dshCommandMenuOpen: false,
+  dshContextPanelOpen: false,
+  dshQuestionMinimized: false,
   // idle → running (mock turn after send) → recoverable (Stop) → idle (Continue)
   dshRunState: 'idle',
   dshEchoSeq: 0,

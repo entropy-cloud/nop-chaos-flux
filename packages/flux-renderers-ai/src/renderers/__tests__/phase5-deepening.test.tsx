@@ -306,19 +306,26 @@ describe('P1-8 reasoning panel — expand/disabled behavior on the thinking-plug
   });
 });
 
-// ============ A-11: streaming cursor ============
+// ==== A-11 streaming cursor REMOVED (M2-WI3, design.md §5) ====
 
-describe('A-11 streaming cursor', () => {
-  it('appends the cursor when the message is streaming', () => {
+// Upstream (DSH) has no streaming cursor; the `▍` marker was a flux-only
+// addition and was removed together with its keyframe + reduced-motion block.
+// These two pins are the explicit behavior change: streaming state must NOT
+// resurrect it.
+
+describe('A-11 streaming cursor removal (M2-WI3)', () => {
+  it('does not render the cursor while the message is streaming', () => {
     const message: ChatMessage = { id: 'm', role: 'assistant', content: 'hello', loading: true };
     const { container } = render(<MarkdownContentRenderer message={message} content="hello" contentIndex={0} />);
-    expect(container.querySelector('[data-slot="ai-bubble-cursor"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="ai-bubble-cursor"]')).toBeNull();
+    expect(container.textContent).not.toContain('▍');
   });
 
-  it('omits the cursor once loading completes', () => {
+  it('does not render the cursor once loading completes', () => {
     const message: ChatMessage = { id: 'm', role: 'assistant', content: 'hello', loading: false };
     const { container } = render(<MarkdownContentRenderer message={message} content="hello" contentIndex={0} />);
     expect(container.querySelector('[data-slot="ai-bubble-cursor"]')).toBeNull();
+    expect(container.textContent).not.toContain('▍');
   });
 });
 

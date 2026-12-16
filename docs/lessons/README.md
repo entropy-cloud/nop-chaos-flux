@@ -135,4 +135,8 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [30 共享取证环境下 P1 级 UI/UX 发现必须独占环境复现 ≥2 次](30-shared-env-p1-findings-need-isolated-repro.md)——HMR 重载/transition-colors 滞留帧/gateway 远程驱动三类噪声伪造崩坏读数；对比度结论需静置+回读+双源一致；验证命令失败先做并发伪红归因（2026-12-09）
 - [31 删除手动 memo 前必须核实 React Compiler 对该组件真实编译成功](31-verify-compiler-coverage-before-stripping-manual-memo.md)——"无 'use no memo'"≠"Compiler 已覆盖"：String.raw 标签模板被动 bail 静默使组件回到未记忆化基线（IS-w2b 日选全灭复活，arm11 R7 恢复 4+1 memo 位点并登记 bail 宿主必要例外；react-compiler-bail-ledger 门禁只测显式指令的缺口已登记）（2026-12-12）
 - [32 Schema action 链异步解析：页面测试的点击后断言必须包 waitFor](32-schema-action-chains-resolve-async-wrap-assertions-in-waitfor.md)——首个 action 同步落地、后续跨 microtask；同步断言观察到链中态（WI3 composer/HITL 13 用例全数中招，waitFor 后全绿）（2026-12-13）
+- [33 移植设计前先验证上游 API 能力，不要照搬参照实现的算法形状](33-verify-upstream-api-before-porting-algorithm-shape.md)——`props.regions` 存在≠有通路、`state.result` 的 stringify 分支是死代码、metadata 开放索引让任意 key 零校验通过；没有生产者就不扩字段（2026-12-14）
+- [34 coexist 迁移必须逐缝验平，宿主注册 prop 要钉在最外层入口](34-coexist-migration-needs-per-seam-parity-and-outermost-entry-pins.md)——"churn 测试全绿"不是缝合的证据；叶子钉通过≠根已接线，每条宿主 plug-in 点各要一枚变异可红的入口钉（2026-12-14）
+- [35 携带 live messages 数组的引擎快照会让 setState 触发 React bail-out](35-live-snapshot-array-bailout.md)——最后一次 setState 因引用不变被静默吞掉；fixture 断言目标永不出现且无报错，克隆行对象可解（2026-12-14）
+- [37 滚动容器兼 flex 列必须显式 flex-shrink:0](37-scroll-container-flex-column-shrink.md)——容器被挤压后子项压缩成叠压而非滚动溢出；可见性断言检测不到，目检须覆盖滚动挤压态（2026-12-16）
 - [36 Schema JSON 类名不在 Tailwind 编译保证内：视觉意图必须 computed-style 探针守卫](36-schema-json-class-names-need-probe-or-scoped-css.md)——schema `className` 是运行时字符串不参与类名收集，`sr-only` 实测 128×4px 未生效；视觉意图走 `repl-*` scoped 手写 CSS 或落地后 getComputedStyle 探针（2026-12-16）

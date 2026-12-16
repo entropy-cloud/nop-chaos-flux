@@ -119,7 +119,62 @@ Programmatic visual assertion toolchain (plan 470, visual-quality roadmap V0). P
 - Smoke proof / usage examples: `tests/e2e/flux/visual-assert-helpers.flux-spec.ts`.
 - R2-5 additions (plan 501): `sampleLocatorContrast` / `expectLocatorContrast` / `decodePng` + `wcagRatio`（原 helpers/visual-contrast.ts — PNG pixel-sampling contrast；**已随 E3 Wave 11 删除**：唯一消费者 visual-helpers-smoke Playwright spec 迁移后，flux 侧以解析 computed 色的 WCAG 比值通道同语义覆盖，逻辑内联于 `tests/e2e/flux/visual-helpers-smoke.flux-spec.ts`——oklab()/gradient 背景的像素级证明通道归 Wave 12+ shotAssert 能力）, `setTheme` / `expectTheme` (原 helpers/visual-theme.ts（**已随 E3 Wave 11 删除**，flux 侧内联） — explicit `data-mode` switch, never emulateMedia), `assertFormActionsAlignment` / `assertDialogFooterAlignment` / `collectAlignmentSnapshot` (原 helpers/form-actions-alignment.ts + overlay-actions-alignment.ts（**已随 E3 Wave 11 删除**，收集/契约求值内联于 tests/e2e/flux/visual-helpers-smoke.flux-spec.ts） — plan 499 alignment contract, selector-parameterized incl. open overlays). Smoke: `tests/e2e/flux/visual-helpers-smoke.flux-spec.ts`; unit tests: `tests/e2e/*.test.ts` (collected by the Playwright runner).
 - Domain-by-domain visual assertion gap inventory: `docs/analysis/visual-quality/V0-visual-regression-infra.md` §2.
-- Screenshot baselines are never committed: `tests/e2e/__snapshots__/` and `tests/e2e/artifacts/` are gitignored; ad-hoc manual baselines go under `_tmp/baselines/`.
+- Screenshot baselines are never committed: `tests/e2e/__snapshots__/` and `tests/e2e/artifacts/` are gitignored; ad-hoc manual baselines go under `_tmp/baselines/`. Sole exception: `tests/e2e/__snapshots__/visual/` (see next section).
+
+## Visual Snapshot Compare (`--visual`, 2026-12-16 plan)
+
+Opt-in pixel-level snapshot assertions that DO participate in pass/fail — closes the gap where a low-level style/token change silently shifts many widgets while all programmatic assertions stay green. Baselines live in `tests/e2e/__snapshots__/visual/<specBase>/<tag>.png` and are committed to git (the sole gitignore exception; see AGENTS.md "Generated Visual Regression Artifacts").
+
+### Three-state CLI switch
+
+```bash
+# record baselines (explicit; writes <baseline-dir>/<spec>/<tag>.png)
+pnpm --filter @nop-chaos/flux-test-server exec flux-test run --spec tests/e2e/flux/<spec>.flux-spec.ts --visual write
+
+# compare against baselines (part of pass/fail)
+pnpm --filter @nop-chaos/flux-test-server exec flux-test run --spec ... --visual compare
+
+# default / explicit off: zero capture IO, spec behavior identical
+flux-test run --spec ...
+```
+
+- `--visual none|write|compare` (default `none`); env equivalents `FTS_VISUAL`, `FTS_VISUAL_THRESHOLD`, `FTS_VISUAL_BASELINE_DIR` follow the same flag→runner→page chain as `FTS_EXPORT_SCREENSHOTS` (flag wins over env).
+- `--visual-threshold <number>` (default `0.1`): per-pixel YIQ delta threshold forwarded to `yiqPixelDiffWithSize` (nop-debugger visual-diff engine). Larger = more tolerant of sub-perceptual pixel noise.
+- `--visual-baseline-dir <path>` (default `tests/e2e/__snapshots__/visual`).
+- Captures are REAL compositor pixels (CDP `Page.captureScreenshot`, format png) taken runner-side — not the kernel `ft.screenshot` foreign-object rasterization, which does not resolve document stylesheets and cannot detect class/token-driven style changes.
+
+### Spec-side assertion API
+
+```ts
+await ft.expectVisualSnapshot('case01-grid'); // whole initial screen
+await ft.expectVisualSnapshot('record-modal'); // overlay family
+await ft.expectVisualSnapshot('grid', {
+  threshold: 0.2, // per-pixel YIQ threshold override
+  maxDiffRatio: 0.001, // accept up to 0.1% differing pixels (default 0)
+  ignoreRegions: [{ x: 0, y: 0, width: 200, height: 40 }], // image-coordinate ignore rects
+  fullPage: true, // captureBeyondViewport
+});
+```
+
+- `mode=none`: no-op — returns a skipped AssertCheck, zero capture IO.
+- `mode=write`: runner captures and writes the baseline file.
+- `mode=compare`: runner decodes baseline+current to RGBA in-page and diffs with `yiqPixelDiffWithSize`; exceeding `maxDiffRatio` fails the spec through the normal failure path and records an `expectVisualSnapshot` AssertCheck. Missing baseline = explicit failure pointing at `--visual write` (never auto-writes).
+- On mismatch the runner writes `<spec>.visual-<tag>.actual.png` / `.diff.png` (red mask overlay) into the artifact dir — failure-boundary artifacts, never commit them.
+
+### When to record/update baselines
+
+- Record after landing a rendering change on purpose, and commit the new PNGs with that change.
+- Compare against a historical version: `git checkout <version>` → `--visual write` → back to your branch → `--visual compare`. A baseline is a snapshot of one source version.
+- Update the baseline whenever a diff is an intentional change; do not "fix" a red compare by loosening thresholds unless you can name the flake source.
+
+### Jitter control
+
+Visual compare is deterministic only if the two runs render identically:
+
+- Freeze time-dependent UI: `ft.clock.setFixedTime(...)` before the snapshot; mock dates, avoid live clocks/carets (blur inputs first).
+- Disable/await animations: snapshot after `ft.waitFor({ type: 'stability' })` + a settle sleep; avoid hover-revealed rows unless the hover state itself is the baseline subject (do the identical interaction in every run).
+- Fix the viewport (`ft.setViewportSize`) before navigation — size mismatch between write and compare is an explicit failure.
+- Prefer network-mock data over live fetches so image/content timing cannot shift pixels; for genuinely nondeterministic regions use `ignoreRegions` rects (cid→rect auto-aggregation is a deferred enhancement, see the plan's Deferred But Adjudicated).
 
 ## Flake Attribution And Closure Protocol
 

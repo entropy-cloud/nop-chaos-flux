@@ -10,6 +10,7 @@ import { useEngineContentTick } from '../adapters/use-engine-view.js';
 import type { ChatMessage } from '../engine/types.js';
 import { AiBubbleView } from './ai-bubble/index.js';
 import { ListErrorBanner } from './ai-bubble/renderers/error.js';
+import { MaxTokensRow, TurnErrorRow } from './ai-status-rows.js';
 import type { AiMessageListSchema } from '../schemas.js';
 
 export interface AiMessageListViewProps {
@@ -101,6 +102,14 @@ export function AiMessageListView(props: AiMessageListViewProps): React.ReactEle
   const markerCarrier = carrierIdx >= 0 ? messages[carrierIdx] : undefined;
   const loopLimitReached =
     markerCarrier?.role === 'assistant' && markerCarrier.metadata?.toolLoopMaxReached === true;
+  // M2-WI3 (design.md §2 呈现半): mutual exclusion with the bubble-level
+  // stopped badge. The engine stamps `finishReason='stopped'` on a retained
+  // partial; the bubble then renders its own badge, so the list note (still
+  // `flux.ai.requestAborted`) is only the FALLBACK for aborted turns whose
+  // residue was dropped (zero-chunk → no assistant tail to carry the badge).
+  const stoppedOnBubble =
+    lastMessage?.role === 'assistant' && lastMessage.metadata?.finishReason === 'stopped';
+  const showAbortedNote = inAborted && !stoppedOnBubble;
   // FIND-03 (A-5): a failed turn whose assistant residue was dropped (invariant
   // ⑩ — zero-chunk / auth / pre-first-byte / onBeforeRequest failures) leaves
   // the user message as the tail; the bubble-level error renderer (bound to a
@@ -108,6 +117,16 @@ export function AiMessageListView(props: AiMessageListViewProps): React.ReactEle
   // over as the A-5 error carrier.
   const showListErrorBanner =
     inError && messages.length > 0 && lastMessage?.role !== 'assistant';
+  // M2-WI4 (design.md §4): compact turn-error status row — driven by the
+  // normalized `ctx.lastError` projection (engine clears it at the start of
+  // the next turn, so the row clears). Suppressed where the list banner is
+  // already the error carrier (zero-residue failed turn) to avoid duplicates.
+  const turnError = inError ? ctx?.lastError : undefined;
+  const showTurnErrorRow = turnError != null && !showListErrorBanner;
+  // M2-WI4 (design.md §4): max-tokens row — OpenAI-compatible 'length'
+  // finishReason on the last assistant (provider caveat lives on the row).
+  const maxTokensReached =
+    lastMessage?.role === 'assistant' && lastMessage.metadata?.finishReason === 'length';
   const trigger = `${messages.length}:${lastMessage ? measureMessageTextLength(lastMessage) : 0}:${loopLimitReached ? 1 : 0}`;
   const { containerRef, onScroll, scrollToBottom, pinned } = useAutoScroll(autoScrollEnabled ? trigger : null);
 
@@ -143,6 +162,7 @@ export function AiMessageListView(props: AiMessageListViewProps): React.ReactEle
       activeBranchId={ctx?.activeBranchId}
       onBranchChange={ctx?.onBranchChange}
       onApproval={ctx?.onApproval}
+      toolRenderers={ctx?.toolRenderers}
     />
   );
 
@@ -204,14 +224,18 @@ export function AiMessageListView(props: AiMessageListViewProps): React.ReactEle
             })}
           </div>
           {loopLimitReached ? <LoopLimitNote /> : null}
-          {inAborted ? <AbortedNote /> : null}
+          {showAbortedNote ? <AbortedNote /> : null}
+          {showTurnErrorRow && turnError ? <TurnErrorRow error={turnError} /> : null}
+          {maxTokensReached ? <MaxTokensRow /> : null}
           {showListErrorBanner ? <ListErrorBanner messages={messages} engine={ctx?.engine} /> : null}
         </>
       ) : (
         <>
           {messages.map((message, idx) => renderBubble(message, idx))}
           {loopLimitReached ? <LoopLimitNote /> : null}
-          {inAborted ? <AbortedNote /> : null}
+          {showAbortedNote ? <AbortedNote /> : null}
+          {showTurnErrorRow && turnError ? <TurnErrorRow error={turnError} /> : null}
+          {maxTokensReached ? <MaxTokensRow /> : null}
           {showListErrorBanner ? <ListErrorBanner messages={messages} engine={ctx?.engine} /> : null}
         </>
       )}

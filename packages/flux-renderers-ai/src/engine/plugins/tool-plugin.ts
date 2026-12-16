@@ -8,10 +8,12 @@ import type {
 /**
  * toolPlugin — observes streamed `tool_calls` on the assistant message and
  * projects per-call UI state onto `message.state.toolCall[id]` (status /
- * result). Streaming sets `status:'running'`; the engine's tool-execution loop
- * (`create-engine.ts` `executeToolCalls`) then overwrites it with
- * `success`/`failed` based on the host executor outcome. This plugin no longer
- * unconditionally marks calls `success` on `onAfterRequest`.
+ * result). The FIRST NAMED delta creates the entry as `preparing` (M2-WI1,
+ * design.md §3 DSH parity — unnamed leading deltas are skipped); the engine's
+ * tool-execution loop (`executeToolCalls`) flips `preparing→running` at entry
+ * and overwrites it with `success`/`failed` based on the host executor
+ * outcome. This plugin no longer unconditionally marks calls `success` on
+ * `onAfterRequest`.
  *
  * P1-7 (2026-08-10 multi-audit): the plugin never writes `open` — the expand
  * state stays undefined-absent so the renderer's local expand state
@@ -43,11 +45,15 @@ export function createToolPlugin(options: CreateToolPluginOptions = {}): Message
       if (!assistantMessage.state) assistantMessage.state = {};
       const toolCallState = assistantMessage.state.toolCall ?? {};
       for (const call of calls) {
+        // M2-WI1 (design.md §3 DSH parity): only a NAMED delta creates the
+        // call entry — an unnamed leading delta (args streaming before
+        // id/name arrive) is skipped entirely. The first named delta lands as
+        // 'preparing' (args still streaming); `executeToolCalls` flips it to
+        // 'running' when execution starts.
+        if (!call.function.name) continue;
         const key = resolveToolCallKey(call);
         if (!toolCallState[key]) {
-          toolCallState[key] = { status: 'running' };
-        } else if (toolCallState[key].status === 'running') {
-          // keep running while streaming; do not flip to success here
+          toolCallState[key] = { status: 'preparing' };
         }
       }
       assistantMessage.state.toolCall = toolCallState;
@@ -62,8 +68,11 @@ export function createToolPlugin(options: CreateToolPluginOptions = {}): Message
       if (!assistantMessage.state) assistantMessage.state = {};
       const toolCallState = assistantMessage.state.toolCall ?? {};
       for (const call of calls) {
+        // Same NAMED-only rule as streaming (M2-WI1): an unnamed call never
+        // becomes a UI-state entry. Only ensure the entry exists; do not
+        // override engine-written status.
+        if (!call.function.name) continue;
         const key = resolveToolCallKey(call);
-        // Only ensure the entry exists; do not override engine-written status.
         if (!toolCallState[key]) {
           toolCallState[key] = { status: 'running' };
         }

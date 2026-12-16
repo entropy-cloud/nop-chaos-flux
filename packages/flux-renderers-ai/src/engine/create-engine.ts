@@ -153,6 +153,22 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
     pendingBranchId = undefined;
   }
 
+  /** M2-WI1: text payload of a queued send — joined text parts of user messages. */
+  function extractQueuedText(messages: ChatMessage[]): string {
+    const parts: string[] = [];
+    for (const message of messages) {
+      if (message.role !== 'user') continue;
+      if (typeof message.content === 'string') {
+        parts.push(message.content);
+      } else if (Array.isArray(message.content)) {
+        for (const part of message.content) {
+          if (part.type === 'text') parts.push(part.text);
+        }
+      }
+    }
+    return parts.join('\n');
+  }
+
   function runTurn(incomingMessages: ChatMessage[]): Promise<void> {
     return runWithExitResets(() => runTurnBody(incomingMessages), [clearPendingBranchStamp]);
   }
@@ -164,6 +180,15 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
     // silently — the host treats the second call as an ignored cancellation
     // (mirrors the `submit()` guard in `docs/bugs/07-...`).
     if (adapter.getState().isProcessing) {
+      // M2-WI1 (design.md §4): a send during an in-flight turn is queued as an
+      // EVENT, not a message — fire `onQueuedSubmit` once per queued send so
+      // the host can decide durable handling. The queued text never enters the
+      // message stream; with no consumer this stays the silent-ignore baseline.
+      const queuedText = extractQueuedText(incomingMessages);
+      for (const plugin of plugins) {
+        if (!plugin.onQueuedSubmit) continue;
+        void Promise.resolve(plugin.onQueuedSubmit(queuedText)).catch(() => undefined);
+      }
       return;
     }
     const connector = adapterStateConnector();
@@ -470,6 +495,14 @@ export function createMessageEngine(options: CreateMessageEngineOptions = {}): M
 
     function finalizeAbortedRound(): { kind: 'aborted' } {
       assistant.loading = false;
+      // M2-WI1 (design.md §2): the abort path stamps the retained partial
+      // assistant with finishReason='stopped' BEFORE the commit/drop decision.
+      // Only a retained (non-vacuous) partial gets the stamp — stamping a
+      // vacuous round would resurrect an empty message that the residue policy
+      // drops. Normal completions keep their connector finishReason.
+      if (!isVacuousAssistantResidue(assistant)) {
+        assistant.metadata = { ...assistant.metadata, finishReason: 'stopped' };
+      }
       commitOrDropResidue();
       // P1-2 (⑩, surface 1 of 3): the round ended with
       // finishReason='tool_calls' but no tool response exists — drop the

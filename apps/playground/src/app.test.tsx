@@ -187,6 +187,7 @@ vi.mock('./pages/word-editor-page', () => ({
 
 import { FluxBasicPage } from './pages/flux-basic-page';
 import { App } from './App';
+import { toast } from '@nop-chaos/ui';
 
 describe('FluxBasicPage', () => {
   beforeEach(() => {
@@ -279,6 +280,51 @@ describe('App performance-table routing', () => {
       expect(screen.getByRole('button', { name: 'Run Single Row Locality Diagnostic' })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Run Array Item Locality Diagnostic' })).toBeTruthy();
       expect(screen.getByText(/Diagnostics mode is active through/)).toBeTruthy();
+    });
+  });
+});
+
+// M3-WI2 (DSH parity audit A-7): the App shell owns the single persistent
+// <Toaster/> — the toast POSITION is route-scoped: only the deepseek-harness
+// console route passes `position="top-center"` (dark banner anchored to the
+// composer column); every other route keeps the sonner default bottom-right.
+// sonner renders the resolved position as data-y-position / data-x-position
+// on the [data-sonner-toaster] section.
+describe('App route-scoped toast position (M3-WI2 A-7)', () => {
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState({}, '', '/#/');
+  });
+
+  it('passes top-center ONLY on the deepseek-harness-console route', async () => {
+    window.history.replaceState({}, '', '/#/complex-pages/deepseek-harness-console');
+
+    render(<App />);
+
+    // sonner mounts its positioned <ol> only once a toast exists
+    toast('M3-WI2 route-scoped position probe');
+
+    await waitFor(() => {
+      const toaster = document.querySelector(
+        '[data-testid="dsh-toast-container"] [data-sonner-toaster]',
+      );
+      expect(toaster?.getAttribute('data-y-position')).toBe('top');
+      expect(toaster?.getAttribute('data-x-position')).toBe('center');
+    });
+  });
+
+  it('keeps the default bottom position on other routes', async () => {
+    window.history.replaceState({}, '', '/#/performance-table');
+
+    render(<App />);
+
+    toast('M3-WI2 default position probe');
+
+    await waitFor(() => {
+      const toaster = document.querySelector(
+        '[data-testid="dsh-toast-container"] [data-sonner-toaster]',
+      );
+      expect(toaster?.getAttribute('data-y-position')).toBe('bottom');
     });
   });
 });

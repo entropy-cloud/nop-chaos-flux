@@ -56,6 +56,17 @@ export { AiMessageListView } from './renderers/ai-message-list.js';
 export { AiBubbleView } from './renderers/ai-bubble/index.js';
 export { AiSenderView } from './renderers/ai-sender.js';
 export { AiToolCallView } from './renderers/ai-tool-call.js';
+export { ToolCallRowFrame } from './renderers/ai-tool-call-frame.js';
+export { TurnErrorRow, MaxTokensRow } from './renderers/ai-status-rows.js';
+export {
+  isImeComposingKeyEvent,
+  hasModifierKeys,
+  isEditableKeyTarget,
+  isActivatingKeyTarget,
+  isEnterSubmitGuardBlocked,
+  type KeymapEventLike,
+  type KeymapTargetLike,
+} from './renderers/keymap-guard.js';
 export { AiCitationsView } from './renderers/ai-citations.js';
 export { AiTokenUsageView } from './renderers/ai-token-usage.js';
 export { AiSuggestionsView } from './renderers/ai-suggestions.js';
@@ -85,9 +96,11 @@ export type {
   RequestProcessingState,
   ToolExecutor,
   ToolExecutionResult,
+  ToolResultSummary,
 } from './engine/types.js';
 
 export { createMessageEngine, type CreateMessageEngineOptions } from './engine/create-engine.js';
+export { projectAssistantBlocks, toolCallKey, type AssistantBlock } from './engine/blocks.js';
 export { createThinkingPlugin } from './engine/plugins/thinking-plugin.js';
 export { createToolPlugin } from './engine/plugins/tool-plugin.js';
 export { createLengthPlugin } from './engine/plugins/length-plugin.js';

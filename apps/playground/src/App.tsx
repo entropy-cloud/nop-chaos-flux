@@ -289,6 +289,15 @@ export function App() {
   // must reset on ANY navigation, including same-kind id switches like
   // #/lab/form → #/lab/button.
   const routeKey = JSON.stringify(route);
+  // M3-WI2 (DSH parity A-7): toast position is route-scoped — the DSH console
+  // anchors its dark banner top-center (composer column), every other route
+  // keeps the sonner default bottom-right. The persistent single-mount
+  // contract is untouched: this only varies a display prop on the SAME
+  // long-lived <Toaster/> instance.
+  const toasterPosition =
+    route.kind === 'showcase-page' && route.pageId === 'deepseek-harness-console'
+      ? ('top-center' as const)
+      : undefined;
 
   return (
     <div className="nop-theme-root">
@@ -303,7 +312,7 @@ export function App() {
          persistent <Toaster/> — route swaps must not kill in-flight toasts.
          Page/host components must not mount their own. */}
       <div data-testid="dsh-toast-container">
-        <Toaster />
+        <Toaster position={toasterPosition} />
       </div>
     </div>
   );

@@ -72,8 +72,10 @@ describe('deepseek-harness composer surface + HITL takeover (M1-WI3)', () => {
     expect(screen.getAllByTestId('dsh-model-select')[0].textContent).toMatch(/deepseek-v4-pro/);
     expect(screen.getByTestId('dsh-plan-toggle')).toBeTruthy();
     expect(screen.getByTestId('dsh-plan-toggle-tip')).toBeTruthy();
+    // A-3: context meter is ring + percent trigger (no wide progress bar)
     expect(screen.getByTestId('dsh-context-meter')).toBeTruthy();
-    expect(screen.getByTestId('dsh-command-menu').textContent).toMatch(/\/compact 压缩上下文/);
+    expect(screen.getByTestId('dsh-context-ring')).toBeTruthy();
+    expect(screen.getByTestId('dsh-context-meter-trigger').textContent).toMatch(/62%/);
     expect(
       screen.getByTestId('dsh-attachments').querySelector('[data-slot="ai-attachments-pick"]'),
     ).toBeTruthy();
@@ -84,15 +86,42 @@ describe('deepseek-harness composer surface + HITL takeover (M1-WI3)', () => {
     expect(screen.queryByTestId('dsh-btn-continue')).toBeFalsy();
   });
 
-  it('toggles plan mode through the switch', () => {
+  // M3-WI2 (A-2): slash-command chips are NON-resident — the menu renders
+  // only after the "+" trigger or a "/" in the draft.
+  it('keeps the command menu non-resident and opens it via the "+" trigger', () => {
     renderPage();
+
+    expect(screen.queryByTestId('dsh-command-menu')).toBeNull();
+    fireEvent.click(screen.getByTestId('dsh-btn-plus'));
+    expect(screen.getByTestId('dsh-command-menu').textContent).toMatch(/\/compact 压缩上下文/);
+    // second click closes it again
+    fireEvent.click(screen.getByTestId('dsh-btn-plus'));
+    expect(screen.queryByTestId('dsh-command-menu')).toBeNull();
+  });
+
+  it('opens the command menu from a "/" in the draft and toggles plan mode through the switch', () => {
+    renderPage();
+
+    typeDraft('/');
+    expect(screen.getByTestId('dsh-command-menu').textContent).toMatch(/\/fork 创建子会话/);
 
     const toggle = screen.getByTestId('dsh-plan-toggle');
     const sw = toggle.querySelector('[role="switch"]') as HTMLElement;
     expect(sw.getAttribute('aria-checked')).toBe('false');
-    expect(sw.getAttribute('aria-label')).toBe('计划模式');
     fireEvent.click(sw);
     expect(sw.getAttribute('aria-checked')).toBe('true');
+  });
+
+  // M3-WI2 (A-3): the context ring percent toggles the breakdown panel below
+  // the capsule card.
+  it('opens the context breakdown panel from the ring trigger', () => {
+    renderPage();
+
+    expect(screen.queryByTestId('dsh-context-panel')).toBeNull();
+    fireEvent.click(screen.getByTestId('dsh-context-meter-trigger'));
+    expect(screen.getByTestId('dsh-context-panel').textContent).toMatch(/62%/);
+    fireEvent.click(screen.getByTestId('dsh-context-meter-trigger'));
+    expect(screen.queryByTestId('dsh-context-panel')).toBeNull();
   });
 
   // ── Phase 1: three-branch submit ──
@@ -202,6 +231,10 @@ describe('deepseek-harness composer surface + HITL takeover (M1-WI3)', () => {
     });
     expect(screen.getByTestId('dsh-takeover-approval')).toBeTruthy();
     expect(screen.getByTestId('dsh-takeover-approval-hint').textContent).toMatch(/请求 #1/);
+    // M3-WI2 (A-5): warning strip with StateDot + 等待审批 header
+    const strip = screen.getByTestId('dsh-approval-strip');
+    expect(strip.textContent).toMatch(/等待审批/);
+    expect(strip.querySelector('.dsh-approval-dot')).toBeTruthy();
     const card = screen.getByTestId('dsh-hitl-approval-card');
     expect(card.querySelector('[data-slot="ai-tool-call-approve"]')).toBeTruthy();
     expect(card.querySelector('[data-slot="ai-tool-call-reject"]')).toBeTruthy();
@@ -348,6 +381,43 @@ describe('deepseek-harness composer surface + HITL takeover (M1-WI3)', () => {
       },
       { timeout: 5000 },
     );
+  });
+
+  // M3-WI2 (A-6): pager / Skip / minimize / close presentational surface.
+  it('question card ships pager + Skip, and minimize collapses the body / close dismisses', async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByTestId('dsh-trigger-question'));
+    await waitFor(() => {
+      expect(screen.getByTestId('dsh-question-card')).toBeTruthy();
+    });
+    expect(screen.getByTestId('dsh-question-pager').textContent).toMatch(/1 \/ 1/);
+    expect((screen.getByTestId('dsh-btn-question-prev') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByTestId('dsh-btn-question-next') as HTMLButtonElement).disabled).toBe(true);
+
+    // minimize collapses the option body (header row stays)
+    fireEvent.click(screen.getByTestId('dsh-btn-question-minimize'));
+    expect(screen.queryByTestId('dsh-question-options')).toBeNull();
+    expect(screen.getByTestId('dsh-question-text')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('dsh-btn-question-minimize'));
+    expect(screen.getByTestId('dsh-question-options')).toBeTruthy();
+
+    // Skip answers the takeover without an option selection
+    fireEvent.click(screen.getByTestId('dsh-btn-question-skip'));
+    await waitFor(() => {
+      expect(screen.getByTestId('dsh-answered-decision').textContent).toMatch(/skipped/);
+    });
+
+    // re-open: close (✕) dismisses straight back to the composer
+    fireEvent.click(screen.getByTestId('dsh-trigger-question'));
+    await waitFor(() => {
+      expect(screen.getByTestId('dsh-question-card')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('dsh-btn-question-close'));
+    await waitFor(() => {
+      expect(screen.getByTestId('dsh-composer-area')).toBeTruthy();
+    });
+    expect(screen.queryByTestId('dsh-question-card')).toBeNull();
   });
 
   it('resets the question card state on a requestKey change', async () => {

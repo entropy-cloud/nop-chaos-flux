@@ -30,6 +30,12 @@ export const registryRendererBindings: RendererBinding[] = [
           kind: 'prop',
           ...booleanContract('Default Open'),
         },
+        body: {
+          key: 'body',
+          kind: 'region',
+          regionKey: 'body',
+          valueFallback: true,
+        },
         onApproval: {
           key: 'onApproval',
           kind: 'event',

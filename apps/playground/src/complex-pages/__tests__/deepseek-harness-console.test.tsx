@@ -34,6 +34,27 @@ describe('deepseek-harness-console replica', () => {
     expect(sidebar.textContent).toMatch(/新会话/);
   });
 
+  it('M3-WI3: breadcrumb chain, view tabs row and workspace group headers render (B-4/8/9)', () => {
+    render(<SchemaPage pageId="deepseek-harness-console" env={env} />);
+
+    // B-8: breadcrumb chain in the header
+    expect(screen.getByTestId('dsh-breadcrumb').textContent).toMatch(
+      /工作区 \/ nop-chaos-flux-master \/ 重构消息流骨架/,
+    );
+    // B-9: view tabs row with 对话 selected by default
+    expect(screen.getByTestId('dsh-view-tabs')).toBeTruthy();
+    expect(screen.getByTestId('dsh-view-tabs').textContent).toMatch(/对话/);
+    expect(screen.getByTestId('dsh-view-tabs').textContent).toMatch(/轨迹/);
+    // B-4: workspace group headers from the enriched conversation data
+    const sidebar = screen.getByTestId('dsh-conversations');
+    const headers = sidebar.querySelectorAll('[data-slot="ai-conversations-group-header"]');
+    expect(headers.length).toBe(1);
+    expect(headers[0].textContent).toBe('nop-chaos-flux-master');
+    // B-3: leading status dots + relative-time labels on enriched rows
+    expect(sidebar.querySelector('[data-slot="ai-conversations-status-dot"]')).toBeTruthy();
+    expect(sidebar.querySelector('[data-slot="ai-conversations-updated"]')?.textContent).toBe('刚刚');
+  });
+
   it('renders all message kinds of the static flow', () => {
     render(<SchemaPage pageId="deepseek-harness-console" env={env} />);
 

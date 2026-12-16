@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { ChatMessageContentPart } from '../engine/types.js';
+import type { BubbleToolRendererMatch } from '../renderers/ai-bubble/types.js';
 import type { ChatMessage, MessageEngine, RequestProcessingState, RequestState } from '../engine/types.js';
 import type { AiBranch } from '../schemas.js';
 
@@ -104,6 +105,20 @@ export interface AiChatContextValue {
    */
   onApproval?: (action: 'approve' | 'reject') => void;
   /**
+   * A-6 per-tool card registry (M2-WI2 closure re-audit B1): projected from the
+   * `ai-chat` schema so bubbles rendered inside a chat resolve host tool cards
+   * on the block path. Omitted → the generic fallback card.
+   */
+  toolRenderers?: BubbleToolRendererMatch[];
+  /**
+   * M2-WI4: normalized engine `lastError` projection (`{ message, code? }`).
+   * `undefined` while no error is outstanding (the engine clears `lastError`
+   * at the start of each turn, so consumers re-render the turn-error status
+   * row away on the next turn). Additive optional — standalone consumers that
+   * hand-build a context value omit it.
+   */
+  lastError?: AiChatTurnError;
+  /**
    * V12e 族1 (G5-R4-视角3-01): the chat-level `meta.disabled` gate. `ai-chat`
    * projects it here so every interaction surface inside the chat — including
    * the user-message edit affordance, which is NOT the embedded sender — can
@@ -111,6 +126,41 @@ export interface AiChatContextValue {
    * their own disabled contract (undefined → not gated).
    */
   chatDisabled?: boolean;
+}
+
+export interface AiChatTurnError {
+  message: string;
+  code?: string;
+}
+
+/**
+ * M2-WI4: normalize the engine's `lastError` (unknown — Error / string /
+ * object) into the `{ message, code? }` shape the turn-error status row
+ * consumes. `undefined`/null → no error. Known HTTP-ish `code` fields (or an
+ * Error `code` property) are surfaced when they are strings.
+ */
+export function normalizeAiChatTurnError(lastError: unknown): AiChatTurnError | undefined {
+  if (lastError == null) return undefined;
+  if (lastError instanceof Error) {
+    const code = typeof (lastError as Error & { code?: unknown }).code === 'string' ? (lastError as Error & { code: string }).code : undefined;
+    return code ? { message: lastError.message, code } : { message: lastError.message };
+  }
+  if (typeof lastError === 'string') {
+    return lastError.length > 0 ? { message: lastError } : undefined;
+  }
+  if (typeof lastError === 'object') {
+    const record = lastError as { message?: unknown; code?: unknown; status?: unknown };
+    const message =
+      typeof record.message === 'string' && record.message.length > 0
+        ? record.message
+        : typeof record.status === 'string' || typeof record.status === 'number'
+          ? String(record.status)
+          : undefined;
+    if (!message) return undefined;
+    const code = typeof record.code === 'string' ? record.code : undefined;
+    return code ? { message, code } : { message };
+  }
+  return { message: String(lastError) };
 }
 
 const AiChatContext = createContext<AiChatContextValue | null>(null);
