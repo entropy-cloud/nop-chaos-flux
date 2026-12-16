@@ -23,6 +23,7 @@ import {
   buildPerformanceData,
   performanceEnv,
   useLocalityDiagnosticsRunners,
+  useStructuralLocalityDiagnosticsRunners,
 } from './performance-table/index.js';
 import { createPerformanceSchema } from './performance-table/schema.js';
 import { useConvergenceProfiler } from './performance-table/convergence-profile-install.js';
@@ -238,6 +239,13 @@ export function PerformanceTablePage({
       lastValidationPath,
       setLastValidationPath,
     });
+  const { runVisibleToggleLocalityDiagnostic, runFieldEditLocalityDiagnostic } =
+    useStructuralLocalityDiagnosticsRunners({
+      debuggerController,
+      mode,
+      diagnosticsStoreRef,
+      metricsRef,
+    });
 
   const modeDescription = getModeDescription(mode);
 
@@ -317,6 +325,20 @@ export function PerformanceTablePage({
                     onClick={() => void runDialogEditLocalityDiagnostic()}
                   >
                     Run Dialog Edit Locality Diagnostic
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void runVisibleToggleLocalityDiagnostic()}
+                  >
+                    Run Visible Toggle Locality Diagnostic
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void runFieldEditLocalityDiagnostic()}
+                  >
+                    Run Field Edit Locality Diagnostic
                   </Button>
                 </>
               ) : null}

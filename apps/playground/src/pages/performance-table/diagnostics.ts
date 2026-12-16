@@ -68,10 +68,31 @@ export type PerformanceDialogFieldWriteCheck = {
   after?: string;
 };
 
+export type PerformanceVisibleLifecycleCheck = {
+  hidden: boolean;
+  reshown: boolean;
+};
+
+export type PerformanceVisibleFieldWriteCheck = {
+  path: string;
+  before?: string;
+  after?: string;
+  writtenWhileHidden: boolean;
+};
+
+export type PerformanceFieldEditWriteCheck = {
+  path: string;
+  before?: string;
+  after?: string;
+  viaUserInput: boolean;
+};
+
 export type PerformanceDiagnosticScenario =
   | 'table-single-row-locality'
   | 'array-item-locality'
-  | 'dialog-edit-locality';
+  | 'dialog-edit-locality'
+  | 'visible-toggle-locality'
+  | 'field-edit-page-locality';
 
 export type PerformanceDiagnosticStatus = 'running' | 'completed' | 'failed';
 
@@ -105,6 +126,14 @@ export type PerformanceDiagnosticSession = {
   dialogPageSiblingProbeDelta?: PerfProbeDelta;
   dialogLifecycleCheck?: PerformanceDialogLifecycleCheck;
   dialogFieldWriteCheck?: PerformanceDialogFieldWriteCheck;
+  visibleTargetProbeDelta?: PerfProbeDelta;
+  visibleSubscriberProbeDelta?: PerfProbeDelta;
+  visibleSiblingProbeDelta?: PerfProbeDelta;
+  visibleLifecycleCheck?: PerformanceVisibleLifecycleCheck;
+  visibleFieldWriteCheck?: PerformanceVisibleFieldWriteCheck;
+  fieldEditSubscriberProbeDelta?: PerfProbeDelta;
+  fieldEditSiblingProbeDelta?: PerfProbeDelta;
+  fieldEditWriteCheck?: PerformanceFieldEditWriteCheck;
   error?: string;
 };
 

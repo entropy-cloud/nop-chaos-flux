@@ -206,6 +206,94 @@ describe('PerformanceTablePage', () => {
       // Chrome e2e (tests/e2e/flux/performance-table.flux-spec.ts Case 7).
     }, { timeout: 30000 });
   }, 35000);
+
+  it('records a completed visible toggle locality session across hide, hidden write, and reshow', async () => {
+    render(
+      <PerformanceTablePage
+        diagnosticsEnabled
+        debuggerController={createMockDebuggerController()}
+        onBack={() => undefined}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Run Visible Toggle Locality Diagnostic' })).toBeTruthy();
+    }, { timeout: 30000 });
+    await waitFor(() => {
+      expect(document.querySelector('[data-testid="visible-target-probe"]')).toBeTruthy();
+      expect(document.querySelector('[data-testid="visible-subscriber-probe"]')).toBeTruthy();
+      expect(document.querySelector('[data-testid="visible-sibling-probe"]')).toBeTruthy();
+    }, { timeout: 30000 });
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run Visible Toggle Locality Diagnostic' }));
+
+    await waitFor(() => {
+      const session = window.__NOP_PERF_DIAGNOSTICS__?.getLatestSession();
+      const sessionDebug = JSON.stringify(session, null, 2);
+      expect(session?.scenario).toBe('visible-toggle-locality');
+      expect(session?.status, sessionDebug).toBe('completed');
+      expect(session?.visibleLifecycleCheck, sessionDebug).toEqual({ hidden: true, reshown: true });
+      expect(session?.visibleTargetProbeDelta?.unmount, sessionDebug).toBeGreaterThanOrEqual(1);
+      expect(session?.visibleTargetProbeDelta?.mount, sessionDebug).toBeGreaterThanOrEqual(1);
+      expect(session?.visibleTargetProbeDelta?.render, sessionDebug).toBeGreaterThan(0);
+      expect(session?.visibleFieldWriteCheck?.path, sessionDebug).toBe('perfState.visibleDraft');
+      expect(session?.visibleFieldWriteCheck?.before, sessionDebug).not.toBe(
+        session?.visibleFieldWriteCheck?.after,
+      );
+      expect(session?.visibleFieldWriteCheck?.writtenWhileHidden, sessionDebug).toBe(true);
+      expect(session?.debuggerSummary.covered, sessionDebug).toBe(true);
+      // NOT asserted here by design (same discipline as the dialog case): the
+      // strict subscriber/sibling locality numbers. happy-dom probe trackedValue
+      // resolution timing leaks renders into the deltas; the authoritative
+      // strict lock lives in the real Chrome e2e Case 8.
+    }, { timeout: 30000 });
+  }, 35000);
+
+  it('records a completed field edit page locality session through a real input keystroke', async () => {
+    render(
+      <PerformanceTablePage
+        diagnosticsEnabled
+        debuggerController={createMockDebuggerController()}
+        onBack={() => undefined}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Run Field Edit Locality Diagnostic' })).toBeTruthy();
+    }, { timeout: 30000 });
+    await waitFor(() => {
+      expect(document.querySelector('[data-testid="field-edit-subscriber-probe"]')).toBeTruthy();
+      expect(document.querySelector('[data-testid="field-edit-sibling-probe"]')).toBeTruthy();
+    }, { timeout: 30000 });
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run Field Edit Locality Diagnostic' }));
+
+    await waitFor(() => {
+      const session = window.__NOP_PERF_DIAGNOSTICS__?.getLatestSession();
+      const sessionDebug = JSON.stringify(session, null, 2);
+      expect(session?.scenario).toBe('field-edit-page-locality');
+      expect(session?.status, sessionDebug).toBe('completed');
+      expect(session?.fieldEditWriteCheck?.path, sessionDebug).toBe('perfState.fieldEditDraft');
+      expect(session?.fieldEditWriteCheck?.viaUserInput, sessionDebug).toBe(true);
+      expect(session?.fieldEditWriteCheck?.before, sessionDebug).not.toBe(
+        session?.fieldEditWriteCheck?.after,
+      );
+      expect(session?.fieldEditSubscriberProbeDelta?.render, sessionDebug).toBeGreaterThan(0);
+      expect(session?.debuggerSummary.covered, sessionDebug).toBe(true);
+      // Strict sibling-zero lock lives in the real Chrome e2e Case 9 (same
+      // happy-dom resolution-timing discipline as the dialog case).
+    }, { timeout: 30000 });
+  }, 35000);
 });
 
 describe('PerformanceTablePage virtualized mode (perf P15 harness)', () => {
