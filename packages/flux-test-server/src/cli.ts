@@ -34,6 +34,10 @@ export interface CliArgs {
   reporter?: string;
   expectedFailures: string[];
   noDriver?: boolean;
+  /** Explicit flux-test-driver source entry (TS or JS); overrides the upstream dev-repo layout. Env: FLUX_TEST_DRIVER_ENTRY. */
+  driverEntry?: string;
+  /** Prebuilt driver IIFE bundle to inject as-is (skips driver esbuild). Env: FLUX_TEST_DRIVER_BUNDLE. */
+  driverBundle?: string;
   open?: boolean;
   watch?: boolean;
   malformed?: boolean;
@@ -66,6 +70,20 @@ export interface CliArgs {
 export { collectSpecFiles } from './spec-discovery.js';
 
 const SCREENSHOT_MODES: ScreenshotMode[] = ['off', 'viewport', 'fullPage'];
+
+/**
+ * Resolve the flux-test-driver source entry used to bundle the injected driver
+ * (and the spec-import alias): explicit `--driver-entry` / FLUX_TEST_DRIVER_ENTRY
+ * wins; otherwise the upstream dev-repo layout
+ * packages/flux-test-server/dist/cli.js → packages/flux-test-driver/src/index.ts.
+ */
+export function resolveDriverEntryPath(explicit?: string): string {
+  if (explicit) return path.resolve(explicit);
+  return path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../flux-test-driver/src/index.ts',
+  );
+}
 
 export function deriveRunMode(args: Pick<CliArgs, 'spec' | 'dir'>): RunHistoryMode {
   if (args.spec) return 'spec';
@@ -176,6 +194,23 @@ export function parseArgs(argv: string[]): CliArgs {
         args.expectedFailures.push(value);
       }
     } else if (arg === '--no-driver') args.noDriver = true;
+    else if (arg === '--driver-entry') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) {
+        console.error('flux-test: --driver-entry requires a path argument');
+        args.malformed = true;
+      } else {
+        args.driverEntry = value;
+      }
+    } else if (arg === '--driver-bundle') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) {
+        console.error('flux-test: --driver-bundle requires a path argument');
+        args.malformed = true;
+      } else {
+        args.driverBundle = value;
+      }
+    }
     else if (arg === '--workers') {
       const raw = argv[++i];
       const parsed = raw && !raw.startsWith('--') ? Number(raw) : NaN;
@@ -245,10 +280,13 @@ export function sharedRunOptions(args: CliArgs) {
     reportPath: args.report,
     driverEntryPath: args.noDriver
       ? undefined
-      : path.resolve(
-          path.dirname(fileURLToPath(import.meta.url)),
-          '../../flux-test-driver/src/index.ts',
-        ),
+      : resolveDriverEntryPath(args.driverEntry ?? process.env.FLUX_TEST_DRIVER_ENTRY),
+    driverBundlePath: args.noDriver
+      ? undefined
+      : (() => {
+          const bundle = args.driverBundle ?? process.env.FLUX_TEST_DRIVER_BUNDLE;
+          return bundle ? path.resolve(bundle) : undefined;
+        })(),
     screenshot: args.screenshot,
     video: args.video,
     artifactsDir: args.artifactsDir,

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   createSpecCapture,
@@ -87,6 +88,12 @@ export interface RunnerOptions {
   onResult?: (result: SpecResult) => void;
   onShareEvidence?: (serialized: string) => void;
   driverEntryPath?: string;
+  /**
+   * Prebuilt driver IIFE bundle (globalName `flux_test_driver`), injected as-is
+   * instead of bundling `driverEntryPath` with esbuild. The packaged JAR ships
+   * this so a run does zero driver compilation (specs are still bundled).
+   */
+  driverBundlePath?: string;
   screenshot?: ScreenshotMode;
   video?: boolean;
   artifactsDir?: string;
@@ -171,16 +178,23 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const orderedResults = new Array<SpecResult | undefined>(shardedPlan.inputOrder.length);
 
   const bundleCache = options.overrides?.bundleCache;
+  const driverEntryPath = options.driverEntryPath;
   const bundleFn =
     options.overrides?.bundleSpec ??
-    (bundleCache ? (specPath: string) => bundleCache.bundleSpec(specPath) : bundleSpec);
+    (bundleCache
+      ? (specPath: string) => bundleCache.bundleSpec(specPath, driverEntryPath)
+      : driverEntryPath
+        ? (specPath: string) => bundleSpec(specPath, driverEntryPath)
+        : bundleSpec);
   const standaloneFn = bundleCache
     ? (entryPath: string, globalName: string) => bundleCache.bundleStandalone(entryPath, globalName)
     : bundleStandalone;
   const [driverCode, preBundled] = await Promise.all([
-    options.driverEntryPath
-      ? standaloneFn(options.driverEntryPath, 'flux_test_driver').then((b) => b.code)
-      : Promise.resolve(undefined),
+    options.driverBundlePath
+      ? readFile(options.driverBundlePath, 'utf8')
+      : options.driverEntryPath
+        ? standaloneFn(options.driverEntryPath, 'flux_test_driver').then((b) => b.code)
+        : Promise.resolve(undefined),
     preBundleSpecs(dispatchEntries, effectiveWorkers, bundleFn),
   ]);
 

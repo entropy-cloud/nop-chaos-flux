@@ -1,9 +1,62 @@
-import { build } from 'esbuild';
-import { statSync } from 'node:fs';
+import { statSync, existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { FluxTestError } from './errors.js';
+
+interface EsbuildLike {
+  build: (options: Record<string, unknown>) => Promise<unknown>;
+}
+
+let esbuildPromise: Promise<EsbuildLike> | undefined;
+
+/**
+ * Lazy esbuild loader. The runner may live inside a packaged tree (JAR
+ * resources extracted on disk) where `node_modules` is not next to the CLI
+ * file — so beyond the static/normal import we also retry from the CWD
+ * (where the user's e2e project carries esbuild) and an explicit
+ * `FLUX_TEST_ESBUILD` path (absolute path to the esbuild package dir or its
+ * entry file).
+ */
+async function loadEsbuild(): Promise<EsbuildLike> {
+  if (!esbuildPromise) {
+    esbuildPromise = (async () => {
+      const candidates: Array<() => Promise<EsbuildLike>> = [
+        () => import('esbuild') as Promise<EsbuildLike>,
+        () => {
+          const resolved = createRequire(path.join(process.cwd(), 'package.json')).resolve('esbuild');
+          return import(`file://${resolved}`) as Promise<EsbuildLike>;
+        },
+        () => {
+          let entry = process.env.FLUX_TEST_ESBUILD;
+          if (!entry) throw new Error('FLUX_TEST_ESBUILD is not set');
+          if (!existsSync(entry)) throw new Error(`FLUX_TEST_ESBUILD not found: ${entry}`);
+          try {
+            entry = createRequire(entry).resolve('esbuild');
+          } catch {
+            // entry is already an entry file path
+          }
+          return import(`file://${entry}`) as Promise<EsbuildLike>;
+        },
+      ];
+      let lastError: unknown;
+      for (const candidate of candidates) {
+        try {
+          return await candidate();
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw new FluxTestError(
+        'cdp-request-failed',
+        `esbuild is required to bundle flux-test specs but could not be resolved from the CLI, ` +
+          `the current directory, or FLUX_TEST_ESBUILD: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
+      );
+    })();
+  }
+  return esbuildPromise;
+}
 
 export interface BundledSpec {
   code: string;
@@ -15,9 +68,10 @@ interface BuildResultWithMetafile {
 }
 
 async function buildWithMetafile(
-  options: Parameters<typeof build>[0],
+  options: Parameters<typeof import('esbuild').build>[0],
 ): Promise<BuildResultWithMetafile> {
-  return (await build({ ...options, metafile: true })) as BuildResultWithMetafile;
+  const esbuild = await loadEsbuild();
+  return (await esbuild.build({ ...options, metafile: true })) as BuildResultWithMetafile;
 }
 
 function statStamp(filePath: string): string {
@@ -81,12 +135,37 @@ async function buildStandaloneBundle(entryPath: string, globalName: string) {
   return { code: extractBundleCode(result, entryPath), metafile: result.metafile };
 }
 
-async function buildSpecBundle(specPath: string, resolveDir: string) {
-  const entry = await readFile(specPath, 'utf8');
-  const driverEntry = path.resolve(
+/**
+ * Default driver source entry: the upstream dev-repo layout
+ * (packages/flux-test-server/dist/cli.js → packages/flux-test-driver/src/index.ts).
+ * Hosts that package the runner into another tree (JARs, dist bundles) can
+ * override via `driverEntry` / `setDefaultDriverEntry()`.
+ */
+export function defaultDriverEntry(): string {
+  return path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '../../flux-test-driver/src/index.ts',
   );
+}
+
+let defaultDriverEntryOverride: string | undefined;
+
+/**
+ * Process-wide default driver source entry. Used when a call site does not
+ * pass an explicit `driverEntry` (CLI `--driver-entry` / env
+ * `FLUX_TEST_DRIVER_ENTRY` also flow through the explicit parameter).
+ */
+export function setDefaultDriverEntry(entry: string | undefined): void {
+  defaultDriverEntryOverride = entry ? path.resolve(entry) : undefined;
+}
+
+function resolveDriverEntry(driverEntry?: string): string {
+  return driverEntry ? path.resolve(driverEntry) : (defaultDriverEntryOverride ?? defaultDriverEntry());
+}
+
+async function buildSpecBundle(specPath: string, resolveDir: string, driverEntry?: string) {
+  const entry = await readFile(specPath, 'utf8');
+  const resolvedDriver = resolveDriverEntry(driverEntry);
   const result = await buildWithMetafile({
     logLevel: 'silent',
     stdin: {
@@ -96,7 +175,7 @@ async function buildSpecBundle(specPath: string, resolveDir: string) {
       loader: 'ts',
     },
     alias: {
-      '@nop-chaos/flux-test-driver': driverEntry,
+      '@nop-chaos/flux-test-driver': resolvedDriver,
     },
     bundle: true,
     write: false,
@@ -120,8 +199,12 @@ export async function bundleStandalone(
   return { code };
 }
 
-export async function bundleSpec(specPath: string): Promise<BundledSpec> {
-  const { code } = await buildSpecBundle(specPath, specPath.replace(/[/\\][^/\\]+$/, ''));
+export async function bundleSpec(specPath: string, driverEntry?: string): Promise<BundledSpec> {
+  const { code } = await buildSpecBundle(
+    specPath,
+    specPath.replace(/[/\\][^/\\]+$/, ''),
+    driverEntry,
+  );
   return { code };
 }
 
@@ -157,7 +240,7 @@ export interface BundleCacheStats {
 }
 
 export interface BundleCache {
-  bundleSpec(specPath: string): Promise<BundledSpec>;
+  bundleSpec(specPath: string, driverEntry?: string): Promise<BundledSpec>;
   bundleStandalone(entryPath: string, globalName: string): Promise<BundledSpec>;
   stats(): BundleCacheStats;
 }
@@ -178,16 +261,21 @@ export function createBundleCache(): BundleCache {
   const statsCounter = { hits: 0, misses: 0 };
 
   return {
-    async bundleSpec(specPath: string): Promise<BundledSpec> {
+    async bundleSpec(specPath: string, driverEntry?: string): Promise<BundledSpec> {
       const absSpec = path.resolve(specPath);
-      const cached = specCache.get(absSpec);
+      const cacheKey = driverEntry ? `${absSpec}::${path.resolve(driverEntry)}` : absSpec;
+      const cached = specCache.get(cacheKey);
       if (cached && isCacheEntryValid(cached)) {
         statsCounter.hits += 1;
         return { code: cached.code };
       }
       statsCounter.misses += 1;
-      const { code, metafile } = await buildSpecBundle(absSpec, path.dirname(absSpec));
-      specCache.set(absSpec, {
+      const { code, metafile } = await buildSpecBundle(
+        absSpec,
+        path.dirname(absSpec),
+        driverEntry,
+      );
+      specCache.set(cacheKey, {
         code,
         fingerprints: fingerprintInputs(metafile?.inputs, [absSpec]),
       });
