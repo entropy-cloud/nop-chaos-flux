@@ -1748,6 +1748,9 @@ export const zhCN: Resource = {
       actionSheet: {
         cancel: '取消',
       },
+      floatingBubble: {
+        label: '快捷动作',
+      },
       wheelPicker: {
         confirm: '确认',
         cancel: '取消',

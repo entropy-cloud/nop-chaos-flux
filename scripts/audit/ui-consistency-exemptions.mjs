@@ -31,6 +31,12 @@ export const EXEMPTIONS = [
     source: 'docs/analysis/replication-ux/u6-family-remediation.md §2 A-3 裁决；improvement-analysis 2026-11-04 plan 846 U1 条目销单（渲染器侧 fallback 落地）',
   },
   {
+    path: 'packages/flux-renderers-mobile/src/floating-bubble.tsx',
+    rule: 'hardcoded-literal-color',
+    reason: 'plan 2026-12-16-andon-uiux-remediation Phase 1（bug 179）：inline `var(--nop-floating-bubble-bg, #3b82f6)` / `var(--nop-floating-bubble-fg, #ffffff)` 的 hex 为 CSS var 防御性 fallback 值（token 全仓未定义时兜底，非样式直值；与 floating-panel.tsx 豁免同型同理由）',
+    source: 'docs/analysis/2026-12-16-uiux-audit/summary.md andon-B5-01 + docs/bugs/179；closure audit round 1 整改登记',
+  },
+  {
     path: 'packages/flux-renderers-form/src/renderers/signature-renderer.tsx',
     rule: 'hardcoded-literal-color',
     reason: 'plan 507 input-signature 笔色/画布底色的功能性默认值（penColor/backgroundColor 是组件的值域 prop，字面色即契约本身，无 token 替代）',

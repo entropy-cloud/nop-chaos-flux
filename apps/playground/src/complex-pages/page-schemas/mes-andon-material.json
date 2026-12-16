@@ -10,6 +10,37 @@
       "className": "repl-andon-shell",
       "body": [
         {
+          "type": "flex",
+          "direction": "row",
+          "gap": 8,
+          "testid": "mes-andon-material-appbar",
+          "className": "repl-andon-appbar",
+          "body": [
+            {
+              "type": "flex",
+              "direction": "column",
+              "gap": 2,
+              "body": [
+                {
+                  "type": "text",
+                  "text": "异常与叫料",
+                  "className": "repl-andon-appbar-title"
+                },
+                {
+                  "type": "text",
+                  "text": "SMT 车间 · A 班 · 现场任务实时看板",
+                  "className": "repl-andon-appbar-sub"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "${COUNT(ARRAYFILTER(andonItems ?? [], r => r?.status !== 'CLOSED'))}",
+              "className": "repl-andon-appbar-count"
+            }
+          ]
+        },
+        {
           "type": "notice-bar",
           "testid": "mes-andon-material-broadcast",
           "text": "未关闭任务 ${COUNT(ARRAYFILTER(andonItems ?? [], r => r?.status !== 'CLOSED'))} 条 · 异常 ${COUNT(ARRAYFILTER(andonItems ?? [], r => r?.type === 'ANDON' && r?.status !== 'CLOSED'))} · 叫料 ${COUNT(ARRAYFILTER(andonItems ?? [], r => r?.type === 'MATERIAL' && r?.status !== 'CLOSED'))}",
@@ -112,19 +143,42 @@
                           "direction": "column",
                           "gap": 4,
                           "testid": "mes-andon-material-row-body",
-                          "className": "repl-record-row ${$slot.item.expired ? 'text-rose-600 font-medium' : ''}",
+                          "className": "repl-andon-card repl-andon-type-${$slot.item.type} ${$slot.item.expired ? 'repl-andon-card-expired' : ''}",
                           "body": [
                             {
-                              "type": "text",
+                              "type": "flex",
+                              "direction": "row",
+                              "gap": 6,
                               "testid": "mes-andon-material-row-title",
-                              "text": "${$slot.item.typeLabel} · ${$slot.item.station} · L${$slot.item.escalationLevel} · ${$slot.item.statusLabel}",
-                              "className": "text-sm font-medium"
+                              "className": "repl-andon-head ${$slot.item.expired ? 'repl-andon-head-expired' : ''}",
+                              "body": [
+                                {
+                                  "type": "text",
+                                  "text": "${$slot.item.typeLabel}",
+                                  "className": "repl-andon-chip repl-andon-chip-${$slot.item.type}"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "${$slot.item.station}",
+                                  "className": "repl-andon-station"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "L${$slot.item.escalationLevel}",
+                                  "className": "repl-andon-level ${$slot.item.escalationLevel > 0 ? 'repl-andon-level-hot' : ''}"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "${$slot.item.statusLabel}",
+                                  "className": "repl-andon-status"
+                                }
+                              ]
                             },
                             {
                               "type": "text",
                               "testid": "mes-andon-material-row-desc",
                               "text": "${$slot.item.description}",
-                              "className": "text-xs text-muted-foreground"
+                              "className": "repl-andon-desc"
                             },
                             {
                               "type": "countdown",
@@ -140,13 +194,14 @@
                                     "message": "响应超时"
                                   }
                                 }
-                              ]
+                              ],
+                              "className": "${$slot.item.expired ? 'repl-andon-countdown repl-andon-countdown-expired' : 'repl-andon-countdown'}"
                             },
                             {
                               "type": "text",
                               "testid": "mes-andon-material-issue-docno",
                               "text": "领料单 ${$slot.item.materialIssue?.docNo ?? '-'}（已领 ${$slot.item.materialIssue?.lines[0]?.issuedQty ?? 0}/${$slot.item.materialIssue?.lines[0]?.requiredQty ?? 0}）",
-                              "className": "text-xs",
+                              "className": "repl-andon-doc",
                               "visible": "${$slot.item.type === 'MATERIAL'}"
                             }
                           ]
@@ -179,6 +234,7 @@
                           "testid": "mes-andon-material-close",
                           "onClick": {
                             "action": "ajax",
+                            "confirmText": "确认关闭该任务？关闭后需重新发起。",
                             "args": {
                               "url": "/r/ReplMes__materialIssueUpdate",
                               "method": "post",
@@ -203,7 +259,7 @@
         {
           "type": "floating-panel",
           "testid": "mes-andon-material-panel",
-          "anchors": [220, 480],
+          "anchors": [150, 480],
           "onChange": [
             {
               "action": "setValues",
@@ -218,13 +274,77 @@
             {
               "type": "text",
               "testid": "mes-andon-material-panel-caption",
-              "text": "当前锚点：${panelAnchor ?? 0}",
-              "className": "text-xs text-muted-foreground pr-32 pb-1"
+              "text": "拖拽切换快捷面板 · 当前锚点：${panelAnchor ?? 0}",
+              "className": "repl-sr-only text-xs text-muted-foreground pr-32 pb-1"
+            },
+            {
+              "type": "flex",
+              "direction": "row",
+              "gap": 8,
+              "testid": "mes-andon-material-panel-stats",
+              "className": "repl-andon-stats",
+              "body": [
+                {
+                  "type": "flex",
+                  "direction": "column",
+                  "gap": 2,
+                  "className": "repl-andon-stat",
+                  "body": [
+                    {
+                      "type": "text",
+                      "text": "${COUNT(ARRAYFILTER(andonItems ?? [], r => r?.type === 'ANDON' && r?.status !== 'CLOSED'))}",
+                      "className": "repl-andon-stat-value repl-andon-stat-andon"
+                    },
+                    {
+                      "type": "text",
+                      "text": "异常",
+                      "className": "repl-andon-stat-label"
+                    }
+                  ]
+                },
+                {
+                  "type": "flex",
+                  "direction": "column",
+                  "gap": 2,
+                  "className": "repl-andon-stat",
+                  "body": [
+                    {
+                      "type": "text",
+                      "text": "${COUNT(ARRAYFILTER(andonItems ?? [], r => r?.type === 'MATERIAL' && r?.status !== 'CLOSED'))}",
+                      "className": "repl-andon-stat-value repl-andon-stat-material"
+                    },
+                    {
+                      "type": "text",
+                      "text": "叫料",
+                      "className": "repl-andon-stat-label"
+                    }
+                  ]
+                },
+                {
+                  "type": "flex",
+                  "direction": "column",
+                  "gap": 2,
+                  "className": "repl-andon-stat",
+                  "body": [
+                    {
+                      "type": "text",
+                      "text": "${COUNT(ARRAYFILTER(andonItems ?? [], r => r?.expired && r?.status !== 'CLOSED'))}",
+                      "className": "repl-andon-stat-value repl-andon-stat-expired"
+                    },
+                    {
+                      "type": "text",
+                      "text": "已超时",
+                      "className": "repl-andon-stat-label"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "button",
               "label": "发起异常/叫料",
               "variant": "primary",
+              "className": "h-10 w-full",
               "testid": "mes-andon-material-open-form",
               "onClick": {
                 "action": "openDialog",
@@ -241,12 +361,6 @@
                         "docNo": ""
                       },
                       "body": [
-                        {
-                          "type": "text",
-                          "testid": "mes-andon-material-form-caption",
-                          "text": "发起异常/叫料",
-                          "className": "text-xs text-muted-foreground"
-                        },
                         {
                           "type": "wheel-picker",
                           "name": "type",
@@ -336,7 +450,7 @@
                               "type": "text",
                               "testid": "mes-andon-material-viewer-index",
                               "text": "查看位置：${viewerIndex ?? 0}",
-                              "className": "text-xs text-muted-foreground self-center"
+                              "className": "repl-sr-only text-xs text-muted-foreground self-center"
                             }
                           ]
                         },
@@ -440,7 +554,7 @@
                           "type": "text",
                           "testid": "mes-andon-material-quick-qty-display",
                           "text": "已录快捷数量：${quickQty ?? ''}",
-                          "className": "text-xs text-muted-foreground"
+                          "className": "repl-sr-only text-xs text-muted-foreground"
                         },
                         {
                           "type": "number-keyboard",
@@ -542,7 +656,8 @@
                 }
               }
             }
-          ]
+          ],
+          "className": "repl-andon-panel"
         },
         {
           "type": "floating-bubble",

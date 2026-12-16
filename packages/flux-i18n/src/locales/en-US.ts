@@ -1753,6 +1753,9 @@ export const enUS: Resource = {
       actionSheet: {
         cancel: 'Cancel',
       },
+      floatingBubble: {
+        label: 'Quick actions',
+      },
       wheelPicker: {
         confirm: 'Confirm',
         cancel: 'Cancel',

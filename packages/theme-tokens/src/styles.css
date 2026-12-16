@@ -139,7 +139,10 @@
   --primary-dark: 217 89% 45%;
   --primary-light: 217 89% 63%;
   --primary-bg: 217 89% 96%;
-  --secondary: 255 92% 90%;
+  /* secondary is a low-emphasis surface: light mode is a neutral gray chip,
+   * not brand lavender (audit 2026-12-16 andon-B5-02; purple read as noise
+   * across every secondary-consumer page). */
+  --secondary: 220 14% 93%;
   --secondary-surface: 217 89% 96%;
   --secondary-surface-hover: 217 89% 93%;
   --secondary-foreground: 222 72% 24%;
@@ -203,10 +206,13 @@
   --primary-dark: 217 89% 55%;
   --primary-light: 217 89% 73%;
   --primary-bg: 217 89% 20%;
-  --secondary: 255 92% 86%;
+  /* secondary is a low-emphasis surface token: dark mode must read as a
+   * subtle surface with light text, not an inverted light lavender (audit
+   * 2026-12-16 andon-B5-02). Aligned with --secondary-surface below. */
+  --secondary: 217 30% 24%;
   --secondary-surface: 217 30% 20%;
-  --secondary-surface-hover: 217 30% 24%;
-  --secondary-foreground: 217 89% 26%;
+  --secondary-surface-hover: 217 30% 28%;
+  --secondary-foreground: 217 89% 82%;
   --info: 199 89% 60%;
   --info-foreground: 0 0% 9%;
   --success: 160 70% 50%;
@@ -272,7 +278,9 @@
   --primary-dark: 172 76% 30%;
   --primary-light: 172 76% 60%;
   --primary-bg: 172 76% 96%;
-  --secondary: 256 92% 90%;
+  /* same neutral-surface discipline as classic light, teal-tinted for the
+   * glass identity (andon-B5-02) */
+  --secondary: 170 15% 92%;
   --secondary-surface: 172 76% 96%;
   --secondary-surface-hover: 172 76% 92%;
   --secondary-foreground: 172 76% 20%;
@@ -336,10 +344,12 @@
   --primary-dark: 172 76% 40%;
   --primary-light: 172 76% 60%;
   --primary-bg: 172 30% 20%;
-  --secondary: 256 92% 79%;
+  /* Same low-emphasis surface discipline as classic dark (andon-B5-02),
+   * keeping the glass teal identity via the surface hue. */
+  --secondary: 172 30% 22%;
   --secondary-surface: 172 30% 20%;
-  --secondary-surface-hover: 172 30% 24%;
-  --secondary-foreground: 172 76% 12%;
+  --secondary-surface-hover: 172 30% 26%;
+  --secondary-foreground: 172 76% 82%;
   --info: 199 89% 60%;
   --info-foreground: 0 0% 9%;
   --success: 160 70% 50%;

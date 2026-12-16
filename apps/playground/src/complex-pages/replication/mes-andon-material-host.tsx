@@ -10,9 +10,10 @@ import mesAndonMaterialSchema from '../page-schemas/mes-andon-material.json';
  * 的扫描对象与 F1「移动端页 viewport 适配验证」的验收对象。
  *
  * Panel caption note: the schema previously rendered a dev-facing caption
- * "异常/叫料快捷面板（拖拽切换锚点）· 当前锚点：N". The panel description was
- * removed as playground debug copy; the dynamic "当前锚点：N" tail is kept
- * because e2e (replication-mes-andon-material.spec.ts 交互⑦) asserts it via
+ * "当前锚点：N". The 2026-12-16 UI/UX audit (andon-O-G-01) reclassified the
+ * state dump as debug copy; the caption is now `sr-only` with a task-facing
+ * lead ("拖拽切换快捷面板") and keeps the dynamic "当前锚点：N" tail because
+ * e2e (replication-mes-andon-material.spec.ts 交互⑦) asserts it via
  * testid `mes-andon-material-panel-caption`.
  *
  * Host seeds the page-scope variables the schema expressions read before the

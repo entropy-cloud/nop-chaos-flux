@@ -105,6 +105,16 @@ export const extendedAuxRendererBindings: RendererBinding[] = [
               'Dispatched when the bubble is tapped (movement under the 6px threshold). Payload: { type: "click" }.',
           },
         },
+        ariaLabel: {
+          key: 'ariaLabel',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: {
+            displayName: 'Aria Label',
+            description:
+              'Accessible name used when onClick is bound (the bubble then renders role="button"). Defaults to the localized "Quick actions".',
+          },
+        },
       } satisfies Record<SlotKey<FloatingBubbleSchema>, Slot>,
       genericSlots: {
         disabled: {

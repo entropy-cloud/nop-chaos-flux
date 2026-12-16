@@ -178,6 +178,8 @@ export function ComplexPagesShowcase({
                     {COMPLEX_PAGE_CATEGORY_META[activeEntry.category].label}
                   </Badge>
                   {activeEntry.features.map((f) => (
+                    // secondary is safe again now that `--secondary` is a
+                    // neutral surface in both modes (andon-B5-02 round 2).
                     <Badge key={f} variant="secondary" className="text-[10px]">
                       {f}
                     </Badge>

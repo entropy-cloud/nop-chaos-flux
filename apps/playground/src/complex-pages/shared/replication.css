@@ -172,9 +172,23 @@
  */
 .repl-andon-scroll {
   overflow-y: auto;
-  /* 常驻快捷面板（fixed 220px）覆盖滚动区下部——列表末行须能滚到面板上方
-   * 才可触达（上游底部抽屉形态的列表可达性惯例；plan 846 U1 交互④ 处置）。 */
-  padding-bottom: 224px;
+  /* 常驻快捷面板（fixed 150px：把手 + 任务统计 + 主按钮）覆盖滚动区下部——
+   * 列表末行须能滚到面板上方才可触达（上游底部抽屉形态的列表可达性惯例；
+   * plan 846 U1 交互④ 处置；2026-12-16 面板改版随锚点同步）。 */
+  padding-bottom: 166px;
+  /* 移动画布内不出现桌面式滚动条（移动端形态：内容滚动无常驻滚动轨）。 */
+  scrollbar-width: none;
+}
+.repl-andon-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.repl-andon-panel [data-slot='floating-panel-content'] {
+  scrollbar-width: none;
+}
+.repl-andon-panel [data-slot='floating-panel-content']::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 /*
@@ -542,4 +556,294 @@
  * 内容自带横向内边距，与标题卡/吸底栏的 12px 内容边对齐。 */
 .repl-mall-panel-lift [data-slot='floating-panel-content'] {
   padding: 0 12px 12px;
+}
+
+/*
+ * Visually-hidden state readouts (2026-12-16 audit andon-O-G-01): the schema
+ * debug captions keep their e2e assertion text but leave the visible channel.
+ * A dedicated class instead of Tailwind `sr-only` because schema-JSON class
+ * names are not guaranteed to reach the compiled utility set (P-1 guard).
+ */
+.repl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * M3 mes-andon-material mobile visual language (2026-12-16 redesign round,
+ * user review "作为手机应用太简陋"): task cards with type accent + status
+ * chips + countdown pills + in-canvas app bar + action-bar panel. All
+ * selectors scoped under repl-andon-* / the andon testids; layout renderers
+ * stay marker-only (styling contract) — colors are page-level tokens here.
+ */
+.repl-andon-shell {
+  --andon-accent: hsl(0 72% 51%);
+  --andon-material: hsl(217 89% 50%);
+  --andon-card-radius: 12px;
+}
+
+.repl-andon-shell .nop-page {
+  background: hsl(220 16% 96%);
+}
+[data-mode='dark'] .repl-andon-shell .nop-page {
+  background: hsl(222 30% 10%);
+}
+
+/* ── in-canvas app bar ── */
+.repl-andon-appbar {
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 10px;
+  background: linear-gradient(180deg, hsl(217 89% 50% / 0.1), transparent);
+}
+.repl-andon-appbar-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: hsl(var(--foreground, 222 47% 11%));
+}
+.repl-andon-appbar-sub {
+  font-size: 11px;
+  color: hsl(var(--muted-foreground, 220 9% 46%));
+}
+.repl-andon-appbar-count {
+  min-width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: hsl(0 72% 51%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+[data-mode='dark'] .repl-andon-appbar-title {
+  color: hsl(210 40% 96%);
+}
+[data-mode='dark'] .repl-andon-appbar-sub {
+  color: hsl(215 15% 62%);
+}
+
+/* ── task card ── */
+.repl-andon-card {
+  position: relative;
+  background: hsl(var(--card, 0 0% 100%));
+  border: 1px solid hsl(var(--border, 220 13% 91%));
+  border-radius: var(--andon-card-radius);
+  padding: 10px 12px 10px 15px;
+  box-shadow: 0 1px 2px hsl(220 40% 20% / 0.06);
+  overflow: hidden;
+  gap: 6px !important;
+}
+.repl-andon-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--andon-material);
+}
+.repl-andon-card[class*='repl-andon-type-ANDON']::before,
+.repl-andon-card[class*='ANDON']::before {
+  background: var(--andon-accent);
+}
+[data-mode='dark'] .repl-andon-card {
+  background: hsl(222 25% 14%);
+  border-color: hsl(217 20% 22%);
+  box-shadow: none;
+}
+.repl-andon-card-expired {
+  border-color: hsl(0 70% 60% / 0.45);
+}
+
+/* ── card header: type chip + station + level/status ── */
+.repl-andon-head {
+  align-items: center;
+  gap: 6px !important;
+}
+.repl-andon-head-expired .repl-andon-station {
+  color: hsl(0 74% 46%);
+}
+.repl-andon-chip {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  background: hsl(217 89% 50% / 0.12);
+  color: hsl(217 89% 40%);
+}
+.repl-andon-chip-ANDON {
+  background: hsl(0 72% 51% / 0.12);
+  color: hsl(0 74% 44%);
+}
+[data-mode='dark'] .repl-andon-chip {
+  color: hsl(217 89% 76%);
+}
+[data-mode='dark'] .repl-andon-chip-ANDON {
+  color: hsl(0 90% 76%);
+}
+.repl-andon-station {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground, 222 47% 11%));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-mode='dark'] .repl-andon-station {
+  color: hsl(210 40% 94%);
+}
+.repl-andon-head .repl-andon-level,
+.repl-andon-head .repl-andon-status {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  color: hsl(var(--muted-foreground, 220 9% 46%));
+}
+.repl-andon-head .repl-andon-status {
+  margin-left: 0;
+}
+.repl-andon-level-hot {
+  color: hsl(27 90% 45%) !important;
+  font-weight: 700;
+}
+[data-mode='dark'] .repl-andon-head .repl-andon-level,
+[data-mode='dark'] .repl-andon-head .repl-andon-status {
+  color: hsl(215 15% 62%);
+}
+[data-mode='dark'] .repl-andon-level-hot {
+  color: hsl(27 95% 62%) !important;
+}
+
+/* ── description + doc line ── */
+.repl-andon-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground, 220 9% 46%));
+}
+[data-mode='dark'] .repl-andon-desc {
+  color: hsl(215 12% 58%);
+}
+.repl-andon-doc {
+  font-size: 11px;
+  color: hsl(var(--muted-foreground, 220 9% 46%));
+  padding-top: 6px;
+  border-top: 1px dashed hsl(var(--border, 220 13% 91%));
+}
+[data-mode='dark'] .repl-andon-doc {
+  color: hsl(215 12% 58%);
+  border-color: hsl(217 18% 24%);
+}
+
+/* ── countdown pill ── */
+.repl-andon-countdown {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: hsl(217 89% 50% / 0.1);
+  color: hsl(217 89% 42%);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+[data-mode='dark'] .repl-andon-countdown {
+  background: hsl(217 80% 55% / 0.16);
+  color: hsl(217 89% 78%);
+}
+.repl-andon-countdown-expired,
+.repl-andon-countdown[data-finished='true'] {
+  background: hsl(0 72% 51% / 0.12);
+  color: hsl(0 74% 44%);
+}
+[data-mode='dark'] .repl-andon-countdown-expired,
+[data-mode='dark'] .repl-andon-countdown[data-finished='true'] {
+  background: hsl(0 70% 45% / 0.18);
+  color: hsl(0 95% 76%);
+}
+
+/* ── bottom action panel ── */
+.repl-andon-panel {
+  box-shadow: 0 -6px 20px hsl(220 40% 20% / 0.14);
+  border-top: 1px solid hsl(var(--border, 220 13% 91%));
+}
+[data-mode='dark'] .repl-andon-panel {
+  border-top-color: hsl(217 20% 24%);
+  box-shadow: 0 -6px 20px hsl(0 0% 0% / 0.45);
+}
+.repl-andon-panel .floating-panel-handle-bar {
+  width: 40px;
+}
+.repl-andon-panel [data-testid='mes-andon-material-open-form'] {
+  height: 42px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+/* ── panel stats (fills the anchor-120 action bar with live task counts) ── */
+.repl-andon-stats {
+  align-items: stretch;
+  gap: 8px !important;
+  padding: 2px 2px 6px;
+}
+.repl-andon-stat {
+  flex: 1 1 0;
+  align-items: center;
+  gap: 1px !important;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: hsl(var(--muted, 220 14% 96%));
+}
+[data-mode='dark'] .repl-andon-stat {
+  background: hsl(217 20% 18%);
+}
+.repl-andon-stat-value {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground, 222 47% 11%));
+}
+.repl-andon-stat-andon {
+  color: hsl(0 74% 46%) !important;
+}
+.repl-andon-stat-material {
+  color: hsl(217 89% 46%) !important;
+}
+.repl-andon-stat-expired {
+  color: hsl(27 90% 45%) !important;
+}
+[data-mode='dark'] .repl-andon-stat-value {
+  color: hsl(210 40% 94%);
+}
+[data-mode='dark'] .repl-andon-stat-andon {
+  color: hsl(0 95% 74%) !important;
+}
+[data-mode='dark'] .repl-andon-stat-material {
+  color: hsl(217 89% 76%) !important;
+}
+[data-mode='dark'] .repl-andon-stat-expired {
+  color: hsl(27 95% 64%) !important;
+}
+.repl-andon-stat-label {
+  font-size: 11px;
+  color: hsl(var(--muted-foreground, 220 9% 46%));
+}
+[data-mode='dark'] .repl-andon-stat-label {
+  color: hsl(215 12% 58%);
 }
