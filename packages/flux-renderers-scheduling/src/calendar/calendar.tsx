@@ -24,6 +24,7 @@ import { useCalendarDragCreate } from './hooks/use-calendar-drag-create.js';
 import { CalendarHeader } from './components/calendar-header.js';
 import { CalendarMonthView } from './components/calendar-month-view.js';
 import { CalendarGridView } from './components/calendar-grid-view.js';
+import { CalendarWeekGridView } from './components/calendar-week-grid-view.js';
 import { CalendarWeekView } from './components/calendar-week-view.js';
 import { CalendarDayView } from './components/calendar-day-view.js';
 import { CalendarConfirmDialog } from './components/calendar-confirm-dialog.js';
@@ -498,8 +499,16 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
   }
 
   // L4.2: monthShape 'grid' is a pure date-selection surface — it renders with zero events/resources.
-  const monthShape = resolved.monthShape === 'grid' ? 'grid' : 'resource';
-  if (!resolved.loading && monthShape !== 'grid' && eventsData.length === 0 && !resourcesData.length) {
+  // 2026-12-16: monthShape 'week-grid' is the standard month calendar (7 cols × 6 week
+  // rows via getSixWeekGrid) WITH events rendered inside day cells — the shape users
+  // expect from Google Calendar / react-big-calendar / schedule-x. 'resource' stays the
+  // scheduling matrix (resource rows × 31 day columns).
+  const monthShape = resolved.monthShape === 'grid'
+    ? 'grid'
+    : resolved.monthShape === 'week-grid'
+      ? 'week-grid'
+      : 'resource';
+  if (!resolved.loading && monthShape === 'resource' && eventsData.length === 0 && !resourcesData.length) {
     const emptyRegion = regions.empty;
     if (emptyRegion) {
       return <div data-slot="calendar" data-testid={meta.testid || undefined} data-cid={meta.cid || undefined} className={cn(meta.className, resolved.emptyClassName as string | undefined)}>{emptyRegion.render() as React.ReactNode}</div>;
@@ -548,7 +557,7 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
       inert={meta.disabled === true || undefined}
       aria-disabled={meta.disabled === true || undefined}
       data-disabled={meta.disabled === true ? 'true' : undefined}
-      className={cn('nop-calendar flex flex-col', meta.className, resolved.emptyClassName as string | undefined)}
+      className={cn('nop-calendar flex flex-col h-full min-h-0', meta.className, resolved.emptyClassName as string | undefined)}
       data-view={activeView}
       data-date={currentDate.toISOString().split('T')[0]}
       data-testid={meta.testid || undefined}
@@ -573,7 +582,7 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
       {/* plan 546 seed-5 (E): persistent discoverability hint for the
           long-press drag-create gesture + its keyboard equivalent. Resource
           shape only — monthShape 'grid' hosts are pure date pickers. */}
-      {monthShape !== 'grid' && (
+      {monthShape === 'resource' && (
         <div data-slot="calendar-drag-create-hint" className="px-3 py-1 text-xs text-muted-foreground">
           {t('scheduling.calendar.dragCreateHint')}
         </div>
@@ -586,8 +595,24 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
         />
       )}
 
-      {activeView === 'month' && monthShape !== 'grid' && (
-        <div ref={scrollRef} className="overflow-auto flex-1">
+      {activeView === 'month' && monthShape === 'week-grid' && (
+        <div className="shrink-0">
+          <CalendarWeekGridView
+            events={eventsData} resources={displayResources} currentDate={currentDate}
+            firstDayOfWeek={firstDayOfWeek} showWeekends={showWeekends}
+            maxConcurrent={maxConcurrent} eventTemplate={regions.eventTemplate ?? undefined}
+            onEventClick={onEventClick} onDragStart={dragSwap.startDrag}
+            onCellDragStart={dragCreate.startCellDrag}
+            onCellKeyboardCreate={dragCreate.startKeyboardCreate}
+            dragCreatePreview={dragCreatePreview}
+            onEventKeyDown={handleEventKeyDown}
+            eventClassName={resolved.eventClassName as string | undefined} locale={locale}
+          />
+        </div>
+      )}
+
+      {activeView === 'month' && monthShape === 'resource' && (
+        <div ref={scrollRef} className="overflow-auto flex-1 min-h-0">
           <CalendarMonthView
             events={eventsData} resources={displayResources} currentDate={currentDate}
             dateRange={dateRange} firstDayOfWeek={firstDayOfWeek} showWeekends={showWeekends}
