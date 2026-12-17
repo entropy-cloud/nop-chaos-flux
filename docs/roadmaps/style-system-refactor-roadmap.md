@@ -14,7 +14,7 @@ audit-rounds: 0
 ### M1 — 冻结基线与安全网
 
 - [x] WI1 样式面清单与重构前视觉基线（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`; Deliverable: 全量样式面/覆盖矩阵、按重构前提交固定的视觉基线及对比操作说明; reuse: `flux-test --visual write/compare`、现有截图/录屏诊断通道、`tests/e2e/__snapshots__/visual/` 基线策略）
-- [ ] WI2 样式回退护栏与迁移度量（Owner: `docs/architecture/styling-system.md`; Deliverable: 未分层 CSS、`!important`、任意值/字面色、重复 token 来源的基线计数与 ratchet/检查入口; deps: WI1）
+- [x] WI2 样式回退护栏与迁移度量（Owner: `docs/architecture/styling-system.md`; Deliverable: 未分层 CSS、`!important`、任意值/字面色、重复 token 来源的基线计数与 ratchet/检查入口; deps: WI1）
 
 ### M2 — 先固定契约
 
