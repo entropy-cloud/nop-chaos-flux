@@ -121,6 +121,9 @@ export const workspacePackageAliases: Record<string, string> = {
   '@nop-chaos/theme-tokens/styles.css': fileURLToPath(
     new URL('./packages/theme-tokens/src/styles.css', import.meta.url),
   ),
+  '@nop-chaos/theme-tokens/layers.css': fileURLToPath(
+    new URL('./packages/theme-tokens/src/layers.css', import.meta.url),
+  ),
   '@nop-chaos/theme-tokens': fileURLToPath(
     new URL('./packages/theme-tokens/src/index.ts', import.meta.url),
   ),

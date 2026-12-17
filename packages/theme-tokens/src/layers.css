@@ -1,0 +1,3 @@
+/* M1-WI3 canonical cascade layer order (single authored source).
+   properties is Tailwind v4's internal fallback layer and must stay first. */
+@layer properties, theme, base, components, skin, utilities;

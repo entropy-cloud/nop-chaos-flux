@@ -1,3 +1,4 @@
+import '@nop-chaos/theme-tokens/layers.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { initFluxI18n } from '@nop-chaos/flux-i18n';

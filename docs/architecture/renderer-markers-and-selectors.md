@@ -344,6 +344,17 @@ Conventions converged by the cq-5 round (live baseline: tree/list/chart/crud/ech
 - **Loading feedback**: `Spinner` (ui) for operation/inline feedback (it carries `role="status"`); `Skeleton` for structural placeholders of unmounted canvases (kanban/gantt/calendar surfaces). For purely decorative inline glyphs, pass `aria-hidden="true"` to `Spinner` — AT suppression wins over the built-in `role="status"` and matches a bare icon's prior behavior; never hand-roll `Loader2 + animate-spin` (it silently drops the spinner contract).
 - **Inline text-level affordances**: bare `<button type="button" data-slot="…">` is allowed for text-level inline affordances inside authored content (the `tabs.tsx` nested-button ARIA constraint is the precedent); control-level interactive chrome uses the ui `Button`. When deviating, leave a comment stating the constraint (see `flux-renderers-basic/src/tabs.tsx`).
 
+## Cascade Layers And Marker Selectors (M1-WI3)
+
+Canonical layer order, live owners and the `!important` policy are owned by [Cascade Layer Contract (M1-WI3)](./styling-system.md#cascade-layer-contract-m1-wi3) in `docs/architecture/styling-system.md`.
+
+- `data-slot`, component-owned `data-*`/`data-variant`/`data-size`/`data-state`, `aria-*`, and root markers are the stable hooks across layers; selectors anchor on those documented markers instead of recreating internal structure.
+- `@layer components` is reserved for shared UI component defaults via `packages/ui/src/styles/components.css`; its selectors use the component's own slot/state hooks.
+- `@layer base` carries global element/layout defaults and package-owned renderer/designer shipped defaults anchored under package roots/markers.
+- `@layer skin` is app/host only and scopes overrides or token values to a page root/scope/theme attributes; it must not invent private component internals or use `!important`.
+- `@layer utilities` is the highest layer for schema-node explicit `className`/`classAliases`; utilities are the author override surface.
+- unlayered selectors are legacy migration debt, not a new hook surface; new selectors belong in the owning layer.
+
 ## Test Placement Convention
 
 Per-package single convention, resolved as (cq-5 Phase 6):

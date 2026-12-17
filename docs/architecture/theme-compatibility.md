@@ -171,7 +171,7 @@ Dark mode is attribute-driven with a **single trigger: the `data-mode` attribute
 
 ### Host integration
 
-1. Import `@nop-chaos/theme-tokens/styles.css` once.
+1. Import `@nop-chaos/theme-tokens/layers.css` first (before Tailwind, UI, or `@nop-chaos/theme-tokens/styles.css` CSS) to pin the canonical cascade layer order; `@nop-chaos/flux/style.css` already embeds this import. Then import `@nop-chaos/theme-tokens/styles.css` once.
 2. Set `document.documentElement.setAttribute('data-theme', …)` and `setAttribute('data-mode', …)` before first render (bare-host fallbacks: unset attributes still resolve light fallbacks for the semantic status colors).
 3. Optional: a runtime switcher mutates the two attributes and persists them (playground reference implementation: `apps/playground/src/theme.ts` + `theme-switcher.tsx`, storage key `flux.theme`).
 
