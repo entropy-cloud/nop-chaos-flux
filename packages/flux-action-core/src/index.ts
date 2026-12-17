@@ -20,10 +20,10 @@ export {
   shouldRunActionWhen,
   shouldPreventDefault,
   shouldStopPropagation,
-  isAbortError,
   type ActionResultClass,
   type ActionEvaluator,
 } from './action-core.js';
+export { isAbortError } from '@nop-chaos/flux-core';
 
 export {
   createAbortScope,

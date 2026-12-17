@@ -136,7 +136,7 @@ describe('DiffViewRenderer', () => {
     const onLineClick = vi.fn();
     render(<DiffViewRenderer {...createMockProps()} events={{ onLineClick }} />);
     const newPane = document.querySelector('.nop-diff-split-new');
-    const addedLine = newPane?.querySelector('[data-diff-type="add"].nop-diff-line-clickable');
+    const addedLine = newPane?.querySelector('[data-diff-type="add"][data-clickable="true"]');
     expect(addedLine).toBeTruthy();
     fireEvent.click(addedLine as HTMLElement);
     // newContent line 2 is "change" (old char-level diff shattered "line1\n" into 2 lines and misreported line 3).
@@ -151,7 +151,7 @@ describe('DiffViewRenderer', () => {
     const onLineClick = vi.fn();
     render(<DiffViewRenderer {...createMockProps()} events={{ onLineClick }} />);
     const newPane = document.querySelector('.nop-diff-split-new');
-    const addedLine = newPane?.querySelector('[data-diff-type="add"].nop-diff-line-clickable');
+    const addedLine = newPane?.querySelector('[data-diff-type="add"][data-clickable="true"]');
     fireEvent.click(addedLine as HTMLElement);
     const [, ctx] = onLineClick.mock.calls[0] as [unknown, unknown];
     const eventCtx = ctx as { event: unknown; evaluationBindings: unknown };

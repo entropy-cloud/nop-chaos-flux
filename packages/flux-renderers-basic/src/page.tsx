@@ -146,11 +146,7 @@ export function PageRenderer(props: RendererComponentProps<PageSchema>) {
   const hasSemanticHeader = crumbs.length > 0 || hasExtra;
   const remarkNode = remark ? (
     <Tooltip>
-      <TooltipTrigger
-        data-slot="page-remark"
-        aria-label={t('flux.page.remark')}
-        className="inline-flex size-4 items-center justify-center align-middle text-muted-foreground hover:text-foreground"
-      >
+      <TooltipTrigger data-slot="page-remark" aria-label={t('flux.page.remark')}>
         {InfoIcon ? (
           <InfoIcon size={14} strokeWidth={1.8} aria-hidden="true" focusable="false" />
         ) : null}
@@ -241,10 +237,7 @@ export function PageRenderer(props: RendererComponentProps<PageSchema>) {
           role="separator"
           aria-orientation="vertical"
           aria-label={t('flux.page.asideResize')}
-          className={cn(
-            'absolute top-0 bottom-0 w-1 cursor-col-resize bg-transparent hover:bg-border transition-colors',
-            asidePosition === 'right' ? 'left-0 -ml-1' : 'right-0 -mr-1',
-          )}
+          data-aside-position={asidePosition}
           style={{ touchAction: 'none' }}
           onPointerDown={handleResizePointerDown}
           onPointerMove={handleResizePointerMove}

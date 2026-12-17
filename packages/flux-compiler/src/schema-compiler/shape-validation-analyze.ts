@@ -20,6 +20,7 @@ import {
   findSchemaDefinitionShape,
   type SchemaDefinitionShapeMatch,
 } from './node-compiler-helpers.js';
+import { XUI_IMPORTS_KEY, readXuiActionsRecord } from './xui-schema-keys.js';
 import {
   applyWrapComponentPlugins,
 } from './shape-validation-utils.js';
@@ -344,8 +345,8 @@ export function analyzeSchemaInput(
   const wrappedPropContracts = resolveRendererPropContracts(wrappedRenderer);
 
   const schema = inputValue as BaseSchema;
-  const nodeImports = Array.isArray(schema['xui:imports'])
-    ? schema['xui:imports'].filter(isImportSpecCandidate)
+  const nodeImports = Array.isArray(schema[XUI_IMPORTS_KEY])
+    ? schema[XUI_IMPORTS_KEY].filter(isImportSpecCandidate)
     : undefined;
   const schemaUrl = diagnostics.schemaUrl;
   const baseSymbolTable = traversalState.symbolTable ?? createBaseCompileSymbolTable();
@@ -358,12 +359,7 @@ export function analyzeSchemaInput(
         `${path}:imports`,
       )
     : pushImportSymbols(baseSymbolTable, nodeImports, `${path}:imports`);
-  const rawXuiActions =
-    typeof schema['xui:actions'] === 'object' &&
-    schema['xui:actions'] !== null &&
-    !Array.isArray(schema['xui:actions'])
-      ? (schema['xui:actions'] as Record<string, unknown>)
-      : undefined;
+  const rawXuiActions = readXuiActionsRecord(schema);
   if (rawXuiActions && Object.keys(rawXuiActions).length > 0) {
     nextSymbolTable = pushNamedActionSymbols(
       nextSymbolTable,

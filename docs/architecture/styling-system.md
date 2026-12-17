@@ -153,6 +153,8 @@ The authoritative list is `packages/ui/src/index.ts`. Current core components:
 - Field, ButtonGroup, Empty, Item, JsonViewer
 - Toaster + toast (from sonner)
 - Toolbar components (UndoRedoControls, ClipboardControls, etc.)
+- ColorPicker, Rating, Direction, DirtyCloseGuard, ScrollMask
+- `@nop-chaos/ui/chart` subpath (recharts isolated from the main barrel)
 
 ### Shared Token Ownership Baseline
 

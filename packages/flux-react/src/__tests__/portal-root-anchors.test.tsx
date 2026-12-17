@@ -59,7 +59,7 @@ vi.mock('@nop-chaos/ui', () => ({
 }));
 
 import { DialogHost } from '../dialog-host.js';
-import { assertRendererRootAnchors } from '../dom-structure-testing.js';
+import { assertRendererRootAnchors } from '../test-support/dom-structure-anchors.js';
 
 function makeScope() {
   return {

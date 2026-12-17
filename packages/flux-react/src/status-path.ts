@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ScopeRef } from '@nop-chaos/flux-core';
+import { shallowEqualRecords } from '@nop-chaos/flux-core';
 import { publishOwnerStatus } from '@nop-chaos/flux-runtime';
 
 interface PublishedStatusTarget {
@@ -12,20 +13,12 @@ function shallowEqualSummary(a: unknown, b: unknown): boolean {
     return true;
   }
 
+  // first-call ref is undefined; guard before the unguarded core record walk
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') {
     return false;
   }
 
-  const aRecord = a as Record<string, unknown>;
-  const bRecord = b as Record<string, unknown>;
-  const aKeys = Object.keys(aRecord);
-  const bKeys = Object.keys(bRecord);
-
-  if (aKeys.length !== bKeys.length) {
-    return false;
-  }
-
-  return aKeys.every((key) => Object.is(aRecord[key], bRecord[key]));
+  return shallowEqualRecords(a as Record<string, unknown>, b as Record<string, unknown>);
 }
 
 function samePublishedTarget(

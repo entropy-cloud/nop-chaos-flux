@@ -409,5 +409,3 @@ export function shouldStopPropagation(
     return false;
   }
 }
-
-export { isAbortError } from '@nop-chaos/flux-core';

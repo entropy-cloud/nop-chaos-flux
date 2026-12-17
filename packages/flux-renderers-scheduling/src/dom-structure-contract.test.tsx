@@ -2,7 +2,8 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { createSchemaRenderer, assertRendererRootAnchors, toRendererBindings } from '@nop-chaos/flux-react';
+import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
+import { assertRendererRootAnchors } from '@nop-chaos/flux-react/test-support';
 import { schedulingRendererBindings } from './scheduling-renderer-definitions.js';
 
 afterEach(cleanup);

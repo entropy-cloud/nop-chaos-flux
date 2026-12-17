@@ -5,7 +5,7 @@ import type {
   RuntimeFieldRegistration,
 } from '@nop-chaos/flux-core';
 import { getCompiledValidationField, setIn } from '@nop-chaos/flux-core';
-import { isAbortError } from './error-utils.js';
+import { isAbortError } from '@nop-chaos/flux-core';
 import { patchFieldStateInMap } from './form-field-state-patch.js';
 import { findRuntimeRegistration } from './form-runtime-registration.js';
 import type { ManagedFormRuntimeSharedState } from './form-runtime-types.js';

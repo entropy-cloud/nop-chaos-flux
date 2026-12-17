@@ -13,7 +13,7 @@ import {
   type ScopeDependencySet,
   type ScopeRef,
 } from '@nop-chaos/flux-core';
-import { isAbortError } from '../error-utils.js';
+import { isAbortError } from '@nop-chaos/flux-core';
 
 const MAX_GLOBAL_CASCADE_DEPTH = 200;
 import { createCascadeGuard, type CascadeGuard } from './cascade-guard.js';

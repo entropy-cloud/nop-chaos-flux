@@ -101,4 +101,36 @@ describe('ScopeDebugRenderer', () => {
       );
     });
   });
+
+  it('projects only the declared dataPaths into the serialized output', async () => {
+    const SchemaRenderer = createSchemaRenderer(basicRendererBindings);
+
+    render(
+      <SchemaRenderer
+        schemaUrl="test://basic/scope-debug-datapaths"
+        schema={{
+          type: 'page',
+          body: [
+            {
+              type: 'scope-debug',
+              title: 'Projected Probe',
+              defaultExpand: true,
+              dataPaths: ['user.name', 'count'],
+            },
+          ],
+        }}
+        data={{ count: 2, user: { name: 'amy', email: 'amy@example.com' }, secret: 'hidden' }}
+        env={env}
+        formulaCompiler={createFormulaCompiler()}
+      />,
+    );
+
+    // Only the projected paths render — the rest of the scope (user.email,
+    // secret) stays out of the serialized output.
+    await waitFor(() => {
+      expect(document.querySelector('[data-slot="scope-debug-json"]')?.textContent).toBe(
+        '{\n  "user.name": "amy",\n  "count": 2\n}',
+      );
+    });
+  });
 });

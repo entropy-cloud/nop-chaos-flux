@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { assertRendererRootAnchors } from '@nop-chaos/flux-react';
+import { assertRendererRootAnchors } from '@nop-chaos/flux-react/test-support';
 import { resizableRendererBinding } from './resizable-renderer-definition.js';
 import { createLayoutSchemaRenderer, env } from './test-support.js';
 

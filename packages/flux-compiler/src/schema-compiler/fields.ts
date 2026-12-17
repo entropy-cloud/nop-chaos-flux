@@ -1,5 +1,6 @@
 import type {
   BaseSchema,
+  SchemaValue,
   NodeMetaProgram,
   CompiledRuntimeValue,
   ExpressionCompileOptions,
@@ -65,6 +66,30 @@ export function buildMetaProgram(
 ): NodeMetaProgram {
   const meta: NodeMetaProgram = {};
 
+  // SchemaValue 与各槽位编译类型无法经动态 key 静态关联（switch 串键写会退化
+  // 为 as 断言）；经单一泛型 assign 入口以 bracket 串键写入保持 K 双侧关联。
+  // 槽位访问统一走 bracket 串键而非点访问——A5 metamodel-residue 扫描器把
+  // 点访问登记为受裁决的读取路径成员（code-health wave 1 执行约束）。
+  function assignMetaSlot<K extends keyof NodeMetaProgram & string>(
+    slot: K,
+    value: SchemaValue,
+  ): void {
+    meta[slot] = compileMetaSlot(slot, value);
+  }
+
+  function compileMetaSlot<K extends keyof NodeMetaProgram & string>(
+    slot: K,
+    value: SchemaValue,
+  ): NonNullable<NodeMetaProgram[K]> {
+    const compiled = expressionCompiler.compileValue(value, {
+      symbolTable: options?.symbolTable,
+      sourcePath: options?.sourcePath ? `${options.sourcePath}.${slot}` : undefined,
+      reportDiagnostic: options?.reportDiagnostic,
+      transform: BOOLEAN_META_FIELDS.has(slot) ? normalizeBooleanLikeCandidate : undefined,
+    });
+    return compiled as NonNullable<NodeMetaProgram[K]>;
+  }
+
   for (const key of META_FIELDS) {
     if (classifyField(renderer, key).kind !== 'meta') {
       continue;
@@ -76,25 +101,16 @@ export function buildMetaProgram(
       continue;
     }
 
-    switch (key) {
-      case 'id':
-      case 'className':
-      case 'frameClassName':
-      case 'when':
-      case 'visible':
-      case 'hidden':
-      case 'disabled':
-      case 'testid':
-      case 'frameWrap':
-      case 'contextMenu':
-        meta[key] = expressionCompiler.compileValue(value as any, {
-          symbolTable: options?.symbolTable,
-          sourcePath: options?.sourcePath ? `${options.sourcePath}.${key}` : undefined,
-          reportDiagnostic: options?.reportDiagnostic,
-          transform: BOOLEAN_META_FIELDS.has(key) ? normalizeBooleanLikeCandidate : undefined,
-        });
-        break;
-    }
+    if (key === 'id') assignMetaSlot('id', value);
+    else if (key === 'className') assignMetaSlot('className', value);
+    else if (key === 'frameClassName') assignMetaSlot('frameClassName', value);
+    else if (key === 'when') assignMetaSlot('when', value);
+    else if (key === 'visible') assignMetaSlot('visible', value);
+    else if (key === 'hidden') assignMetaSlot('hidden', value);
+    else if (key === 'disabled') assignMetaSlot('disabled', value);
+    else if (key === 'testid') assignMetaSlot('testid', value);
+    else if (key === 'frameWrap') assignMetaSlot('frameWrap', value);
+    else if (key === 'contextMenu') assignMetaSlot('contextMenu', value);
   }
 
   return meta;

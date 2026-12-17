@@ -1,4 +1,4 @@
-import type { RendererPlugin, SchemaInput } from '@nop-chaos/flux-core';
+import { isRecord, type RendererPlugin, type SchemaInput } from '@nop-chaos/flux-core';
 
 const ROLES_KEY = 'xui:roles';
 
@@ -18,10 +18,6 @@ function normalizeRoles(value: unknown): string[] {
   }
 
   return [];
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /**
@@ -47,7 +43,7 @@ function filterNode(node: unknown, hasRole: (role: string) => boolean): FilterRe
     return filtered;
   }
 
-  if (!isPlainObject(node)) {
+  if (!isRecord(node)) {
     return node;
   }
 

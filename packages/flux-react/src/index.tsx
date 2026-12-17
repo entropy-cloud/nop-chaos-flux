@@ -1,7 +1,6 @@
 export { asReactNode } from './as-react-node.js';
 export { createDefaultEnv, createDefaultRegistry } from './defaults.js';
 export { createSchemaRenderer } from './schema-renderer.js';
-export { createAutoRendererComponent } from './auto-renderer.js';
 export {
   bindComponent,
   installBindings,
@@ -9,10 +8,6 @@ export {
   toRendererBindings,
 } from '@nop-chaos/flux-react-bindings';
 export type { RendererBindingInput } from '@nop-chaos/flux-react-bindings';
-export {
-  assertRendererRootAnchors,
-  type RendererRootAnchorExpectations,
-} from './dom-structure-testing.js';
 export { createLazyRendererComponent } from './lazy-renderer-component.js';
 export type { LazyRendererOptions } from './lazy-renderer-component.js';
 export {

@@ -23,3 +23,7 @@ export {
   createTestRuntime,
   createTestScope,
 } from './test-support/runtime.js';
+export {
+  assertRendererRootAnchors,
+  type RendererRootAnchorExpectations,
+} from './test-support/dom-structure-anchors.js';

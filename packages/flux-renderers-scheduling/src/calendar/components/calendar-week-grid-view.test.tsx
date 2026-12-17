@@ -1,8 +1,24 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { CalendarWeekGridView } from './calendar-week-grid-view.js';
 import type { CalendarEvent } from '../../schemas.js';
+
+// isToday() derives from the real clock; pin system time so the data-today
+// assertions below stay deterministic across days (was hardcoded to 2026-12-16
+// and started failing on 2026-12-17 — code-health wave 1 full-suite run
+// attribution, minimal maintenance fix to the delivering session's spec).
+beforeAll(() => {
+  vi.setSystemTime(new Date('2026-12-16T12:00:00'));
+});
+
+afterEach(() => {
+  vi.setSystemTime(new Date('2026-12-16T12:00:00'));
+});
+
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 const events: CalendarEvent[] = [
   { id: 'e1', title: '客户现场回访', start: '2026-12-14T09:30', end: '2026-12-14T11:00', type: 'appointment' },

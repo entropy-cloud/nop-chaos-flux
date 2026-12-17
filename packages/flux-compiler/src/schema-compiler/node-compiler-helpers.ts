@@ -159,10 +159,6 @@ function applyAtPath(
   return { ...record, [head]: next };
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return isPlainObject(value);
-}
-
 /**
  * Copy-on-write along a dotted key path so authored schema objects are never
  * mutated at compile time. Returns the innermost object that owns the leaf.
@@ -173,7 +169,7 @@ function writeAlongPath(record: Record<string, unknown>, keyPath: string, value:
   for (let i = 0; i < segments.length - 1; i += 1) {
     const seg = segments[i];
     const next = cursor[seg];
-    const copy: Record<string, unknown> = isPlainRecord(next) ? { ...next } : {};
+    const copy: Record<string, unknown> = isPlainObject(next) ? { ...next } : {};
     cursor[seg] = copy;
     cursor = copy;
   }
@@ -242,7 +238,7 @@ function extractSchemaDefinitionRegion(input: {
   let sourceLeaf: unknown;
   let nestedSource = false;
 
-  if (!isSchemaInput(fieldValue) && spec.sourceKey && isPlainRecord(fieldValue)) {
+  if (!isSchemaInput(fieldValue) && spec.sourceKey && isPlainObject(fieldValue)) {
     sourceLeaf = fieldValue[spec.sourceKey];
     if (isSchemaInput(sourceLeaf)) {
       fieldValue = sourceLeaf;
@@ -284,7 +280,7 @@ function extractSchemaDefinitionRegion(input: {
     item[fieldKey] = regionKey;
   }
 
-  if (nestedSource && isPlainRecord(item[fieldKey])) {
+  if (nestedSource && isPlainObject(item[fieldKey])) {
     const copy = { ...(item[fieldKey] as Record<string, unknown>) };
     delete copy[spec.sourceKey as string];
     item[fieldKey] = copy;
@@ -368,7 +364,7 @@ function classifySchemaDefinitionItem(input: {
       // Replaces the legacy booleanKeys/normalize `__nopPreserveLiteral`
       // wrapping (wizard/collapse/tabs `disabled`, variant `match.when`).
       case 'literal': {
-        if (rule.sourceKey && isPlainRecord(fieldValue)) {
+        if (rule.sourceKey && isPlainObject(fieldValue)) {
           if (fieldValue[rule.sourceKey] !== undefined) {
             const copy = { ...fieldValue };
             copy[rule.sourceKey] = {

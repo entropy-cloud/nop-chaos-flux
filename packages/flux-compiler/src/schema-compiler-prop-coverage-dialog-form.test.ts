@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
-import {
-  compileNode,
-  createCompiler,
-  dialogRenderer,
-  drawerRenderer,
-  formRenderer,
-} from './schema-compiler-prop-coverage.test-support.js';
+import { compileNode, createCompiler, dialogRenderer, drawerRenderer } from './__tests__/schema-compiler-prop-coverage.test-support.js';
+import { formRenderer } from './__tests__/schema-compiler-prop-coverage-definitions.test-support.js';
 
 describe('schema property coverage - dialog', () => {
   const textRenderer: RendererDefinition = {

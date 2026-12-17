@@ -157,7 +157,7 @@
 }
 
 /* steps: indicator button */
-.nop-steps .nop-steps-indicator {
+.nop-steps [data-slot='steps-indicator'] {
   position: relative;
   z-index: 10;
   height: auto;
@@ -166,7 +166,7 @@
   padding-block: 0;
 }
 
-.nop-steps[data-orientation='horizontal'] .nop-steps-indicator {
+.nop-steps[data-orientation='horizontal'] [data-slot='steps-indicator'] {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -175,7 +175,7 @@
   text-align: center;
 }
 
-.nop-steps[data-orientation='vertical'] .nop-steps-indicator {
+.nop-steps[data-orientation='vertical'] [data-slot='steps-indicator'] {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -184,7 +184,7 @@
   text-align: left;
 }
 
-.nop-steps .nop-steps-indicator:disabled {
+.nop-steps [data-slot='steps-indicator']:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -286,4 +286,74 @@
 .nop-wizard [data-slot='wizard-step-nav']:not([data-mode]) ol {
   flex-wrap: wrap;
   align-items: center;
+}
+
+.nop-wizard [data-slot='wizard-step-nav-description'] {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* --- collapse visual chrome migrated from tsx (code-health wave 1, plan
+   2026-12-16-code-health-wave-1-plan Phase 2; tsx stays marker-only, guarded
+   by src/__tests__/no-tailwind-utility-ratchet.test.ts) --- */
+
+.nop-collapse [data-slot='collapse-trigger'] {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius, 0.5rem);
+  border: 1px solid hsl(var(--border));
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  transition-property: color, background-color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.nop-collapse [data-slot='collapse-trigger']:hover {
+  background: hsl(var(--muted));
+}
+
+/* Base UI emits aria-disabled (no native disabled attr): dim the item and
+   drop pointer events so the enabled-only hover feedback cannot fire on a
+   locked trigger. [G1-R2-视角3-01] */
+.nop-collapse [data-slot='collapse-trigger'][aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.nop-collapse [data-slot='collapse-item'][data-open] [data-slot='collapse-trigger'] {
+  background: hsl(var(--muted));
+}
+
+.nop-collapse [data-slot='collapse-tone-bar'] {
+  width: 2px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.nop-collapse [data-slot='collapse-trigger-icon'] {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground));
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.nop-collapse [data-slot='collapse-item'][data-open] [data-slot='collapse-trigger-icon'] {
+  transform: rotate(180deg);
+}
+
+.nop-collapse [data-slot='collapse-content'] {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }

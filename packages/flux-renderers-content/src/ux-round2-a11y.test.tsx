@@ -80,7 +80,7 @@ describe('diff-view dark tokens and focus rules (plan 2026-09-29-5 Phase 3)', ()
   });
 
   it('declares :focus-visible outlines for clickable lines and file rows', () => {
-    expect(css).toContain('.nop-diff-line-clickable:focus-visible');
+    expect(css).toContain(".nop-diff-line[data-clickable='true']:focus-visible");
     expect(css).toContain("[role='button']:focus-visible");
     expect(css).toContain('outline: 2px solid var(--nop-diff-accent)');
   });

@@ -32,11 +32,6 @@ const ignoredPathParts = new Set([
 // exit code. Review the cited decision before adding or removing an entry.
 const OVERSIZED_EXEMPTIONS = [
   {
-    path: 'packages/flux-runtime/src/form-runtime-owner.ts',
-    reason:
-      'Single `buildFormOwnerRuntime` orchestrator. Documented decision (AUDIT-01 / Plan 2026-06-27-0850-1 Phase 1): the orchestrator closure shares substantial mutable state (sharedState, lifecycle, validation pipeline) already partially extracted to sibling files (`form-runtime-owner-{external-errors,field-states,lifecycle,validation,values}.ts`); further splitting fragments the orchestration coherence without improving maintainability. GV-4a renewal (2026-12-06, plan docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md): exempt-renewed. Reopen when the orchestrator shared mutable state (sharedState/lifecycle/validation pipeline) is first decomposed into an explicit runtime-context object, or when a GV-4b wave plan targets this file.',
-  },
-  {
     path: 'packages/flux-i18n/src/locales/en-US.ts',
     reason:
       'Pure data declaration body (`Resource` type, 45 self-contained `flux.*` namespaces with zero logic). Adjudicated Plan 2026-08-07-1053-1 Phase 1/Phase 2: the repo-wide `check:i18n-keys` gate parses the full object literal inline from exactly these two file paths (scripts/check-i18n-keys.mjs, `export const <name>: Resource = {...}` regex); physical splitting requires spread aggregation that defeats the gate parser or a second-gate surgery that is out of scope ("不改变门禁规则本身"). i18next consumes the bundle atomically; per-namespace modules add no cohesion value. GV-4a renewal (2026-12-06, plan docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md): exempt-renewed. Reopen when the check:i18n-keys gate parser is rewritten to resolve per-namespace module re-exports instead of the inline object literal.',

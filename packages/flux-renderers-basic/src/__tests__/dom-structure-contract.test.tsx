@@ -8,7 +8,7 @@ import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { BaseSchema } from '@nop-chaos/flux-core';
-import { assertRendererRootAnchors } from '@nop-chaos/flux-react';
+import { assertRendererRootAnchors } from '@nop-chaos/flux-react/test-support';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 
 afterEach(cleanup);

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { getIn } from '@nop-chaos/flux-core';
 import { useScopeSelector } from '@nop-chaos/flux-react';
 import { Button, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
@@ -84,6 +85,20 @@ function stringifyDebugValue(value: unknown) {
   return JSON.stringify(sanitized, null, 2);
 }
 
+// dataPaths narrows both the subscription AND the serialized projection —
+// without projection every snapshot tick stringified the entire visible scope.
+function projectDebugScope(scopeData: unknown, dataPaths: readonly string[] | undefined): unknown {
+  if (!dataPaths || dataPaths.length === 0) {
+    return scopeData;
+  }
+  const record = (scopeData ?? {}) as Record<string, unknown>;
+  const projected: Record<string, unknown> = {};
+  for (const path of dataPaths) {
+    projected[path] = getIn(record, path);
+  }
+  return projected;
+}
+
 export function ScopeDebugRenderer(props: RendererComponentProps<ScopeDebugSchema>) {
   const [expanded, setExpanded] = React.useState(props.props.defaultExpand === true);
   const title =
@@ -94,11 +109,15 @@ export function ScopeDebugRenderer(props: RendererComponentProps<ScopeDebugSchem
     ? props.props.dataPaths.filter((path): path is string => typeof path === 'string' && path.length > 0)
     : undefined;
   const shouldSubscribe = expanded;
-  const scopeText = useScopeSelector((scopeData) => stringifyDebugValue(scopeData), Object.is, {
-    enabled: shouldSubscribe,
-    fallback: t('flux.scopeDebug.expandHint'),
-    paths: dataPaths,
-  });
+  const scopeText = useScopeSelector(
+    (scopeData) => stringifyDebugValue(projectDebugScope(scopeData, dataPaths)),
+    Object.is,
+    {
+      enabled: shouldSubscribe,
+      fallback: t('flux.scopeDebug.expandHint'),
+      paths: dataPaths,
+    },
+  );
 
   return (
     <section

@@ -56,7 +56,7 @@ export function WizardStepBody(props: WizardStepBodyProps) {
 
   return (
     <div
-      className="nop-wizard__step-body"
+      className="nop-wizard-step-body"
       data-slot="wizard-step-body"
       data-step-index={index}
       data-active={isActive || undefined}

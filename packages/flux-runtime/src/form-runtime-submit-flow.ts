@@ -7,7 +7,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { buildSubmitTouchedState, classifySubmitResult } from './form-runtime-submit.js';
 import { getCompiledValidationField } from '@nop-chaos/flux-core';
-import { isAbortError } from './error-utils.js';
+import { isAbortError } from '@nop-chaos/flux-core';
 import type { ManagedFormRuntimeSharedState } from './form-runtime-types.js';
 
 export interface FormOwnerRuntimeForSubmit {

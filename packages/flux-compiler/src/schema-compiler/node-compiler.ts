@@ -30,6 +30,7 @@ import {
 import { buildWrapProvidersClosure, computeStaticAnalysis } from './static-analysis.js';
 import { compileRuntimeValueTree } from './runtime-value-compilation.js';
 import { isImportSpecCandidate } from './node-compiler-helpers.js';
+import { XUI_ACTIONS_KEY, XUI_IMPORTS_KEY, readXuiActionsRecord } from './xui-schema-keys.js';
 import type {
   CompileSingleNodeFn,
   CompileSchemaToTemplateNodesFn,
@@ -74,8 +75,8 @@ export function createCompileSingleNode(
     });
     const reportDiagnostic = diagnostics.enabled ? diagnostics.emit : undefined;
     const rawLifecycleActions = extractLifecycleActions(schema);
-    const nodeImports = Array.isArray(fieldInspection.extensions?.['xui:imports'])
-      ? (fieldInspection.extensions?.['xui:imports'] as unknown[]).filter(isImportSpecCandidate)
+    const nodeImports = Array.isArray(fieldInspection.extensions?.[XUI_IMPORTS_KEY])
+      ? (fieldInspection.extensions?.[XUI_IMPORTS_KEY] as unknown[]).filter(isImportSpecCandidate)
       : undefined;
 
     let symbolTable = pushInjectedLocalSymbols(
@@ -93,12 +94,7 @@ export function createCompileSingleNode(
         )
       : pushImportSymbols(symbolTable, nodeImports, `${path}:imports`);
 
-    const rawXuiActions =
-      typeof schema['xui:actions'] === 'object' &&
-      schema['xui:actions'] !== null &&
-      !Array.isArray(schema['xui:actions'])
-        ? (schema['xui:actions'] as Record<string, ActionSchema>)
-        : undefined;
+    const rawXuiActions = readXuiActionsRecord(schema) as Record<string, ActionSchema> | undefined;
     const xuiActionNames = rawXuiActions ? Object.keys(rawXuiActions) : [];
     if (xuiActionNames.length > 0) {
       symbolTable = pushNamedActionSymbols(symbolTable, xuiActionNames, `${path}:xui-actions`);
@@ -124,7 +120,7 @@ export function createCompileSingleNode(
     );
     if (rawXuiActions) {
       for (const name of xuiActionNames) {
-        const defPointer = `${joinNodePointer('xui:actions')}/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`;
+        const defPointer = `${joinNodePointer(XUI_ACTIONS_KEY)}/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`;
         const pos = options.sourcePositions?.get(defPointer);
         namedActionOrigins.set(name, {
           ...(options.schemaUrl !== undefined ? { assetId: options.schemaUrl } : {}),
@@ -132,7 +128,7 @@ export function createCompileSingleNode(
             ? { schemaRevision: options.schemaRevision }
             : { missingRevisionReason: 'unprovided' as const }),
           authorPointer: defPointer,
-          compiledPath: `${path}.xui:actions.${name}`,
+          compiledPath: `${path}.${XUI_ACTIONS_KEY}.${name}`,
           ...(pos !== undefined ? { position: pos } : {}),
         });
       }
@@ -336,7 +332,7 @@ export function createCompileSingleNode(
             if (typeof actionSchema !== 'object' || actionSchema === null) {
               diagnostics.emit({
                 code: 'invalid-namespace-property' as import('@nop-chaos/flux-core').SchemaDiagnosticCode,
-                path: `${path}.xui:actions.${name}`,
+                path: `${path}.${XUI_ACTIONS_KEY}.${name}`,
                 message: `xui:actions entry "${name}" must be an ActionSchema object.`,
                 severity: 'error',
               });
@@ -347,7 +343,7 @@ export function createCompileSingleNode(
               compileActions(actionSchema, expressionCompiler, {
                 ...compileOptions,
                 ...actionOriginOptions,
-                basePath: `${path}.xui:actions.${name}`,
+                basePath: `${path}.${XUI_ACTIONS_KEY}.${name}`,
                 authorPointer: `${joinNodePointer('xui:actions')}/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`,
               }),
             ];

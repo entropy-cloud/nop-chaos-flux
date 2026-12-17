@@ -5,6 +5,8 @@ import type {
   XuiImportSpec,
 } from '@nop-chaos/flux-core';
 
+import { XUI_IMPORTS_KEY } from './xui-schema-keys.js';
+
 function isImportSpecCandidate(value: unknown): value is XuiImportSpec {
   return value !== null && typeof value === 'object';
 }
@@ -68,7 +70,7 @@ export function collectSchemaImportSpecs(input: SchemaInput, schemaUrl: string):
     }
 
     const record = value as Record<string, unknown>;
-    const imports = record['xui:imports'];
+    const imports = record[XUI_IMPORTS_KEY];
     if (Array.isArray(imports)) {
       for (const entry of imports) {
         if (!entry || typeof entry !== 'object') {

@@ -1,4 +1,4 @@
-import type { ComponentHandle, FormRuntime } from '@nop-chaos/flux-core';
+import { isRecord, type ComponentHandle, type FormRuntime } from '@nop-chaos/flux-core';
 
 function toPayloadRecord(payload: Record<string, unknown> | undefined): Record<string, unknown> {
   return payload ?? {};
@@ -6,10 +6,6 @@ function toPayloadRecord(payload: Record<string, unknown> | undefined): Record<s
 
 function fail(error: string) {
   return { ok: false as const, error: new Error(error) };
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
 export function createFormComponentHandle(form: FormRuntime): ComponentHandle {
@@ -55,7 +51,7 @@ export function createFormComponentHandle(form: FormRuntime): ComponentHandle {
             await form.refresh();
             return { ok: true };
           case 'reset':
-            if (input.values !== undefined && !isPlainRecord(input.values)) {
+            if (input.values !== undefined && !isRecord(input.values)) {
               return fail('reset values must be an object when provided');
             }
             form.reset(input.values as object | undefined);
@@ -67,7 +63,7 @@ export function createFormComponentHandle(form: FormRuntime): ComponentHandle {
             form.setValue(input.name, input.value);
             return { ok: true, data: input.value };
           case 'setValues':
-            if (!isPlainRecord(input.values)) {
+            if (!isRecord(input.values)) {
               return fail('setValues requires an object values payload');
             }
             form.setValues(input.values);

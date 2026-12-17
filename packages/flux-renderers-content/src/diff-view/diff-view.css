@@ -237,11 +237,11 @@
   transition: background-color 120ms ease;
 }
 
-.nop-diff-line-clickable {
+[data-diff-type][data-clickable='true'] {
   cursor: pointer;
 }
 
-.nop-diff-line-clickable:hover {
+[data-diff-type][data-clickable='true']:hover {
   outline: none;
 }
 
@@ -791,7 +791,7 @@
 /* Keyboard focus visibility for the clickable diff lines and file rows
    (plan 2026-09-29-5 R2-U3; WCAG 2.4.7 — the only previous outline rule
    removed focus on hover). */
-.nop-diff-line-clickable:focus-visible,
+.nop-diff-line[data-clickable='true']:focus-visible,
 .nop-diff-view [data-slot='diff-file-list'] [role='button']:focus-visible {
   outline: 2px solid var(--nop-diff-accent);
   outline-offset: -2px;

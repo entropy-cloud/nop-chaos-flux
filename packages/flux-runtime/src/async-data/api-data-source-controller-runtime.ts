@@ -21,7 +21,7 @@ import {
   settleControllerRunIfNeeded,
   updateControllerState,
 } from './api-data-source-controller-state.js';
-import { isAbortError } from '../error-utils.js';
+import { isAbortError } from '@nop-chaos/flux-core';
 import { prepareApiRequestForExecution } from './request-runtime.js';
 import type {
   ApiDataSourceControllerMutableState,

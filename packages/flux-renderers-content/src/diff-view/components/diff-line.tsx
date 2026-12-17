@@ -60,7 +60,8 @@ export function DiffLineComponent({
     return (
       <div
         data-diff-type={line.type}
-        className={`nop-diff-line nop-diff-line-${line.type} nop-diff-line-clickable`}
+        data-clickable="true"
+        className="nop-diff-line"
         role="button"
         tabIndex={0}
         onClick={handleClick}
@@ -77,10 +78,7 @@ export function DiffLineComponent({
   }
 
   return (
-    <div
-      data-diff-type={line.type}
-      className={`nop-diff-line nop-diff-line-${line.type}`}
-    >
+    <div data-diff-type={line.type} className="nop-diff-line">
       {lineContent}
     </div>
   );

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
 import { fileURLToPath, URL } from 'node:url';
 import { workspacePackageAliases } from '../../vite.workspace-alias';
 
@@ -33,7 +34,14 @@ export default defineConfig({
       })),
     ],
   },
-  plugins: [react()],
+  plugins: [
+    react(),
+    // 对齐 playground（apps/playground/vite.config.ts）：分发产物同样走 React
+    // Compiler 自动 memo 化——renderer 行级/项级 memo 保护此前只存在于
+    // playground 构建链，npm 消费面（perf 文档 locality 门禁的依赖面）缺失。
+    // bail 由 react-compiler-bail-ledger 登记（'use no memo' 4 处）。
+    babel({ presets: [reactCompilerPreset({ target: '19' })] }),
+  ],
   build: {
     target: 'es2022',
     sourcemap: true,
@@ -53,6 +61,14 @@ export default defineConfig({
         // import 内联回单文件，重库相对主 chunk 变静态依赖，宿主侧失去
         // 按需加载边界。
         codeSplitting: true,
+        manualChunks(id) {
+          // scheduling 族实现（gantt grid / kanban board / barcode-input 等）
+          // 经 registerDefaultFluxRenderers 静态注册，此前全部落进主 chunk；
+          // 切出独立 chunk 为主 chunk 减负（静态导入关系不变，零行为）。
+          if (/[\\/]packages[\\/]flux-renderers-scheduling[\\/]/.test(id)) {
+            return 'scheduling';
+          }
+        },
       },
     },
   },

@@ -68,13 +68,13 @@
     ]
   },
   "scanners": {
-    "find-styling-suspects": 250,
-    "discover-audit-suspects": 1060,
+    "find-styling-suspects": 248,
+    "discover-audit-suspects": 1062,
     "find-test-global-leaks": 120,
     "find-todo-exitless": 0,
-    "find-as-any-casts": 31,
-    "find-async-without-failure-path": 513,
-    "find-react19-optimization-candidates": 624,
+    "find-as-any-casts": 30,
+    "find-async-without-failure-path": 515,
+    "find-react19-optimization-candidates": 618,
     "find-canvas-wrapper-a11y-gaps": 0,
     "find-hardcoded-type-dispatch": 0,
     "find-missing-renderer-markers": 8,
@@ -95,5 +95,9 @@
     "2026-11-23 mmr M1a 收口（plan 2026-11-22-mmr-m1a-metamodel-core-plan，4→2 类型拆分 + install 通道 + kind 12→7 收口全仓迁移）: discover-audit-suspects 925 -> 942 / find-async-without-failure-path 408 -> 413 / find-performance-suspects 97 -> 109 / find-non-retained-renderer-references 161 -> 162。新增命中为 M1a 全仓 bindings 迁移引入的测试装配形态（测试内 bindComponent/toRendererBindings 包装、定义数组导出、installBindings 装配）与既有 spec 面的机械迁移重写，无产品行为回归（typecheck/build/lint/test/check 全链复验绿）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
     "2026-11-26 417→420（mmr M1b 交付轮 mmrm1b-final-2 代登记，归因：+5 净增全部为 flux-test-driver/src/expect.ts——E5 Phase 1 提交 d8319296d 的 ft.expect.cid().visible()/hidden() 族空 catch 形态；HEAD worktree 三点分解 502eee5c8=415→d8319296d=420→ba916e822=420，site 级 +6/−1 comm 实证；suspect 文件集 ∩ M1b payload = 空集；登记义务本归 E5 轨道，代执行披露如上，E5 会话复核后可按其台账口径改注）",
     "2026-12-16 bug 178 week-grid(同日并行会话 calendar WIP,docs/logs/2026/12-16.md): find-react19-optimization-candidates 622 -> 624 (+2: packages/flux-renderers-scheduling/src/calendar/calendar.tsx week-grid 形态接入新增的 useMemo(getSixWeekGrid/positionedMap) + 2 useEffect——合法派生记忆化,非反模式;归因实证:HEAD worktree 对照 1249 行 vs 现场 1257 行,新增仅 calendar WIP 条目)。复开条件:calendar.tsx 下一片重构(oversized 豁免同点)时重审。"
+  ],
+  "reRegistrationNotes": [
+    "AMENDMENT (same day, execution adjudication): find-react19-optimization-candidates register 597 -> 618. The initial -27 strip (picker 14 / gantt 7 / quick-edit 6) was partially reverted by live evidence: gantt's 7 callbacks feed useImperativeHandle/useEffect deps (lint exhaustive-deps, restored); picker's residual 8 stripped callbacks + 2 derived memos OOM'd the form-advanced vitest suite even after the lint-visible chain was restored (control experiment: strip stashed -> 1118 green / 0 OOM; strip applied -> FATAL OOM) — the popup-panel callback family is load-bearing beyond lint-visible surface (GV-3 maintain-class extension), file restored to HEAD. Net shrink: use-row-quick-edit-draft 6 sites (-6, verified in data suite 1206 green after restoring the store-creator useMemo — see below). Also amended: quick-edit's draftScopeStore useMemo restored (store identity is load-bearing; its strip caused per-render store recreation and suite OOM in the no-compiler vitest transform — the data OOM was diagnosed and fixed by restore). Codemod-selected strips must treat this triple (deps-chain lint, context/JSX identity, store-creator identity) as the restored-class checklist; hand-edited per 09ed6e5b6 precedent.",
+    "2026-12-16 code-health wave 1 (plan docs/plans/2026-12-16-code-health-wave-1-plan.md): SHRINKS — find-react19-optimization-candidates 624 -> 618 (-6 net; the initially-coded -27 strip (picker 14 / gantt 7 / quick-edit 6) was restored in execution — see the AMENDMENT entry below): picker-renderer 14 / gantt 7 / use-row-quick-edit-draft 6 sites stripped via the GV-3 TS-compiler codemod discipline; bail-ledger files, kanban dnd, FW-plan targets and the GV-3 maintain roster excluded; form-advanced 1118 / scheduling 1147 / data 1206 test nets green), find-as-any-casts 31 -> 30 (flux-compiler fields.ts buildMetaProgram meta-slot cast — switch-union write cannot correlate slot types, so the loop became per-literal-slot calls through one generic compileMetaSlot helper), find-styling-suspects 250 -> 248 (collapse/steps/wizard/page-remark+resize-handle/diff-line visual chrome migrated to package styles.css keyed [data-slot]; layout no-tailwind ratchet baselines lowered collapse 5->0, wizard-step-nav 14->13). RE-REGISTRATIONS (cross-session, andon round-2 HEAD-attribution precedent) — discover-audit-suspects 1060 -> 1062 and find-async-without-failure-path 513 -> 515: the +2/+2 live in packages/flux-test-server (cli.ts:432/653 async + console/app.tsx family), landed unregistered by the flux-test driver delivery (03014e298, committed HEAD surface; the deepseek M2-WI1 and e2e-visual-snapshot sessions both observed and deferred them per in-flight discipline — now committed, re-registered here with that attribution). Hand-edited per 09ed6e5b6 precedent; no --update-baselines."
   ]
 }
