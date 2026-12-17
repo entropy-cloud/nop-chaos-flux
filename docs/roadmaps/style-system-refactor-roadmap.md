@@ -19,7 +19,7 @@ audit-rounds: 0
 ### M2 — 先固定契约
 
 - [x] WI3 级联层与样式所有权契约（Owner: `docs/architecture/styling-system.md`, `docs/architecture/renderer-markers-and-selectors.md`; Deliverable: base/components/skin/utilities 的层职责、组件默认皮肤承载方式、覆盖与 `!important` 规则及契约测试; deps: WI1, WI2）
-- [ ] WI4 主题 token 单一来源与扩展契约（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; Deliverable: token 分类/命名/颜色格式、圆角等唯一来源、host/page skin 扩展映射与 preset 合并约定; deps: WI3）
+- [x] WI4 主题 token 单一来源与扩展契约（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; Deliverable: token 分类/命名/颜色格式、圆角等唯一来源、host/page skin 扩展映射与 preset 合并约定; deps: WI3）
 - [ ] WI5 控件尺寸、密度与字段排版最小契约（Owner: `docs/architecture/styling-system.md`, `docs/architecture/container-spacing-design.md`; Deliverable: 现有控件尺寸/内边距/字号/行高/边框语义的兼容映射，不复制 Tailwind 基础标尺; deps: WI4）
 - [ ] WI6 局部主题作用域与 Portal 继承能力（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/renderer-runtime.md`; Deliverable: 页面/皮肤 scope 的 token、字体和状态进入弹层 Portal，页面不再复制根节点与对话框两套声明; deps: WI3, WI4）
 

@@ -161,8 +161,15 @@ The authoritative list is `packages/ui/src/index.ts`. Current core components:
 - Repo-level shared UI token defaults belong to `@nop-chaos/theme-tokens`, not to `apps/playground` or other host-private stylesheets.
 - When `@nop-chaos/ui` components consume stable utility families exposed through `@nop-chaos/tailwind-preset`, the backing CSS variables must exist in the public `theme-tokens` stylesheet on the supported path.
 - Current explicit baseline: shared sidebar utilities such as `bg-sidebar`, `text-sidebar-foreground`, and sidebar border/ring mappings depend on `--sidebar*` defaults provided by `packages/theme-tokens/src/styles.css`.
-- Current explicit baseline: `--sidebar*` defaults are published as raw HSL fragments (`var(--card)`, `var(--foreground)`, `var(--border)`, etc.), and utility mappings in `@nop-chaos/tailwind-preset` are responsible for wrapping them with `hsl(var(...))` when emitting public color utilities.
+- Current explicit baseline: `--sidebar*` defaults are published as raw HSL fragments (`var(--card)`, `var(--foreground)`, `var(--border)`, etc.), and the canonical 39-key `@theme` color mapping in `packages/theme-tokens/src/styles.css` wraps them with `hsl(var(...))` when emitting public color utilities. `@nop-chaos/tailwind-preset` no longer owns semantic color or sidebar mappings; it keeps only backgroundColor surfaces, boxShadow, borderRadius formulas, fontFamily, animation, keyframes, darkMode and plugins.
 - Playground or host apps may override these variables for product-specific theming, but those overrides are not the owner of the default cross-package contract.
+
+### Theme Token Ownership And Extension Contract (M1-WI4)
+
+- Single source: shared token values plus the canonical 39-key `@theme` semantic color mapping live only in `packages/theme-tokens/src/styles.css`; radius/geometry tokens are owned there too, while Tailwind radius utilities come from the preset's `calc(var(--radius) ± …)` formulas. The preset no longer owns `colors`/`sidebar` mappings and exports `RESERVED_SEMANTIC_COLOR_KEYS` to reject extensions that try to replace them.
+- Color format: HSL-channel tokens are consumed only as `hsl(var(--token))`; full-color surface/overlay tokens are consumed as `var(--token)` and must not be wrapped in `hsl()` again. Host and page skin extensions use `--host-*` / page-prefixed names inside their own scope, never new global shared-token roots.
+- Extension merge: `createNopTailwindPreset(extension)` deep-adds new namespaces only (base-leaf or reserved-key conflicts throw a path-bearing error, no input mutation).
+- Host Tailwind pipeline: import `@nop-chaos/theme-tokens/styles.css` in the Tailwind input; full contract, legacy WI15 debt and handoff are in [theme-compatibility.md](theme-compatibility.md#theme-token-single-source-and-extension-contract-m1-wi4) and the [WI4 audit snapshot](../audits/style-system-refactor/wi4-theme-token-contract.md).
 
 ### How to add a new shadcn/ui component
 
@@ -181,7 +188,7 @@ These constraints prevent silent styling regressions in monorepo and renderer in
 - Tailwind class generation must be treated as a runtime dependency, not an assumption. In monorepo apps, `@source` coverage and path correctness are required.
 - `@source` and `@config` paths must be validated relative to the CSS file location, especially after directory moves.
 - Semantic marker classes (for testing and host integration) are architecture contracts and should not be removed during visual refactors.
-- **STY2 (LOCK)**: Flux utility classNames（如 `text-destructive`）经 Tailwind v4 生成，**仅默认 stylesheet bundle 即生效，不需要独立 helper.css 或 `.amis-scope` scope-prefix**。Tailwind v4 经 `apps/playground/src/styles.css` 的 `@source "../../../packages"` 扫描全 packages 源，配合 `@theme inline` 颜色映射（如 `--color-destructive: hsl(var(--destructive))`）生成；Flux 全仓**不引入平行 helper.css，也无 `.amis-scope` 选择器**。重新引入 helper.css 或 scope-prefix 属于回归（对应 doc-14 §I NOT-ADOPTED #1807/#5553/#5502；见 `docs/bugs/14-tailwind-v4-monorepo-content-scan-canvas-invisible-fix.md`）。该保证由 repo-structure guard 锁定：`packages/ui/src/__tests__/styling-no-helper-css.test.ts`。
+- **STY2 (LOCK)**: Flux utility classNames（如 `text-destructive`）经 Tailwind v4 生成，**仅默认 stylesheet bundle 即生效，不需要独立 helper.css 或 `.amis-scope` scope-prefix**。Tailwind v4 经 `apps/playground/src/styles.css` 的 `@source "../../../packages"` 扫描全 packages 源，配合 `@nop-chaos/theme-tokens/styles.css` 的 canonical 39-key `@theme` 颜色映射（如 `--color-destructive: hsl(var(--destructive))`）生成；Flux 全仓**不引入平行 helper.css，也无 `.amis-scope` 选择器**。重新引入 helper.css 或 scope-prefix 属于回归（对应 doc-14 §I NOT-ADOPTED #1807/#5553/#5502；见 `docs/bugs/14-tailwind-v4-monorepo-content-scan-canvas-invisible-fix.md`）。该保证由 repo-structure guard 锁定：`packages/ui/src/__tests__/styling-no-helper-css.test.ts`。
 
 Use `docs/references/architecture-guardrails-from-bugs.md` for practical diagnostics and regression checks.
 

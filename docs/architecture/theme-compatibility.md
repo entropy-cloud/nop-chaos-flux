@@ -157,6 +157,50 @@ Example host-authored alias pattern:
 }
 ```
 
+## Theme Token Single Source And Extension Contract (M1-WI4)
+
+> Evidence snapshot: `docs/audits/style-system-refactor/wi4-theme-token-contract.md`. This section is the owner contract for shared token values, semantic color mapping, and host/page extensions.
+
+### Token classes and color format
+
+| Token class                     | Examples                                                                                                              | Value format                                                                                                          | Consumption                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| HSL-channel color               | `--background`, `--primary`, `--secondary*`, `--warning-bg`, `--danger*`, `--destructive*`, `--sidebar*`, `--chart-*` | bare `H S% L%` channel triplet after merging bare `:root` + the four theme blocks and resolving `var(--token)` chains | `hsl(var(--token))` only; never use the bare channel as a color |
+| Full-color surface/overlay      | `--surface-*`, `--card-surface`, `--border-surface`, `--dialog-overlay-bg`, `--table-header-bg`, `--table-hover-bg`   | complete CSS color (for example `rgba(...)`, `hsl(...)`, `color-mix(...)`)                                            | `var(--token)` only; never wrap it in a second `hsl()`          |
+| Geometry, shadow and typography | `--radius`, `--radius-*`, `--shadow-*`, `--space-*`, `--table-*`, `--overlay-*`, `--icon-*`, `--transition-*`         | dimension/CSS value                                                                                                   | direct `var(--token)`                                           |
+
+`--color-*` entries are Tailwind theme mappings, not token values. Every semantic mapping is the direct form `hsl(var(--token))` with no nested or fallback value. `danger-foreground` keeps the live value `hsl(var(--danger-foreground))` (not `primary-foreground`). Surface/overlay extensions are complete colors and are mapped with `var(--...)` without adding `hsl()`.
+
+### Single sources
+
+- **Token values:** `packages/theme-tokens/src/styles.css` is the only owner of shared global token values: the bare `:root` block, the four `:root[data-theme='classic'|'glass'][data-mode='light'|'dark']` blocks, and no app duplicate `:root` block. `apps/playground/src/styles.css` and `styles-theme-utilities.css` no longer declare shared token roots, palette blocks, radius or sidebar tokens.
+- **Semantic color mapping:** the canonical 39-key `@theme` color mapping lives in `packages/theme-tokens/src/styles.css` (`@theme static inline`, after the token definitions). It is the union of the 29 previously app-owned keys and the 10 preset-only keys (`danger`, `secondary`, `sidebar`, `sidebar-foreground`, `sidebar-primary`, `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring`). `static` keeps all 39 `--color-*` variables emitted for raw CSS; `inline` keeps utility declarations inlined. No `--radius-*` keys belong in `@theme`.
+- **Radius/geometry:** radius values are defined only by theme-tokens (`--radius: var(--radius-md)` resolves to 12px). Tailwind radius utilities are mapped by `packages/tailwind-preset` with the visual-equivalent formulas `sm: calc(var(--radius) - 4px)`, `md: calc(var(--radius) - 2px)`, `lg: var(--radius)`, `xl: calc(var(--radius) + 4px)`; the preset does not duplicate radius tokens.
+- **Tailwind preset ownership:** the preset owns `backgroundColor.surface*`, `boxShadow`, `borderRadius` formulas, `fontFamily`, `animation`, `keyframes`, `darkMode` and `plugins`. It does **not** own semantic colors; `createNopTailwindPreset(extension)` rejects any extension that supplies a `RESERVED_SEMANTIC_COLOR_KEYS` key (39 keys, exactly the CSS `--color-*` key set) at the top level or below it (for example `colors.primary` or `colors.sidebar.foreground`).
+- **Light popover preservation:** classic-light and glass-light declare `--popover: 30 20% 98%` and `--popover-foreground: 25 15% 35%` (the values the removed playground root used to supply). Dark blocks keep `--popover: var(--card)` / `--popover-foreground: var(--card-foreground)`. `--info-bg` was removed with no consumers.
+- **Sidebar validity repair:** app-level `--sidebar*: hsl(var(--card))` full-color overrides were removed. The remaining theme-tokens channel tokens make `hsl(var(--sidebar*))` a valid color again (previously `hsl(hsl(...))`); this is an approved syntax repair, not a visual redesign.
+
+### Host/page skin naming and scope
+
+- New host skin tokens use the `--host-*` namespace and are declared inside a host scope. Use `HostTokenExtension` / `defineHostTokenExtension` to declare the token CSS file and `tailwindThemeExtension`, then pass it through `createNopTailwindPreset(extension)`. Map full-color tokens as `var(--host-accent)` and channel tokens as `hsl(var(--host-accent))`.
+- New page/skin tokens use a page namespace prefix (`--at-*`, `--nt-*`, `--sd-*`, `--repl-*`, `--page-*`) and are declared only inside a page scope (for example `.at-root` / `.at-dialog`), never in a new global `:root` block.
+- New extensions must not redefine shared theme-tokens-owned names (`--background`, `--primary`, `--radius`, `--sidebar*`, ...). The live contract test scans only global `:root`/`@theme` blocks for theme-tokens-owned names.
+- **Legacy debt (WI15):** existing page-scope overrides of shared names in replica CSS (airtable/notion/bisheng/cal/pih/stripe/linear/deepseek `.at-root, .at-dialog { --background… }`) and global `:root` page tokens in `replication.css` (`--repl-*`) are recorded legacy debt and are not migrated in WI4. `flux-guide/14-theming.md`/README ownership wording is deferred until the concurrently edited `flux-guide/**` tree is clean.
+
+### Preset extension merge
+
+`deepAdditiveMerge(base, extension, { reservedColorKeys })` is a pure deep additive merge: plain objects merge recursively; arrays and primitives may only set new keys; an extension that conflicts with an existing base leaf throws an error containing the JSON path (for example `backgroundColor.surface`); any reserved semantic color key at the top of `colors` or under it throws before merging; neither base nor extension is mutated. New namespaces (for example `colors.host.primary`, `colors.host.primary.foreground`, `backgroundColor.surface-brand`) are allowed. `createNopTailwindPreset(extension)` returns `darkMode` + the merged `theme.extend` + `plugins`.
+
+### Host Tailwind pipeline requirement
+
+Hosts that compile Tailwind must import `@nop-chaos/theme-tokens/styles.css` in the Tailwind CSS input (the playground imports it after `tailwindcss` and `@config`). The JS preset no longer provides semantic color mappings, so omitting the theme-tokens stylesheet drops both the `--color-*` variables and the semantic color utilities. `@nop-chaos/flux/style.css` embeds only the `layers.css` cascade order, not the theme-tokens main styles: hosts still import `@nop-chaos/theme-tokens/styles.css` explicitly. Hosts that do not compile Tailwind can consume the bare CSS token values directly.
+
+### Handoff
+
+- WI5/WI6 (control sizing and portal theme inheritance) add tokens through this contract.
+- WI7+ component/renderer migrations keep consuming semantic utilities; they must not reintroduce a second color mapping or global token root.
+- WI15 owns the legacy page-scope and `--repl-*` cleanup.
+
 ## Dark Mode Contract (plan 471 / visual-quality V1)
 
 Dark mode is attribute-driven with a **single trigger: the `data-mode` attribute** on `document.documentElement`.
@@ -171,7 +215,7 @@ Dark mode is attribute-driven with a **single trigger: the `data-mode` attribute
 
 ### Host integration
 
-1. Import `@nop-chaos/theme-tokens/layers.css` first (before Tailwind, UI, or `@nop-chaos/theme-tokens/styles.css` CSS) to pin the canonical cascade layer order; `@nop-chaos/flux/style.css` already embeds this import. Then import `@nop-chaos/theme-tokens/styles.css` once.
+1. Import `@nop-chaos/theme-tokens/layers.css` first (before Tailwind, UI, or `@nop-chaos/theme-tokens/styles.css` CSS) to pin the canonical cascade layer order; `@nop-chaos/flux/style.css` already embeds this import. Then import `@nop-chaos/theme-tokens/styles.css` once. When Tailwind compiles the host stylesheet, this import must be inside the Tailwind CSS input so the canonical 39-key `@theme` color mapping is processed (the JS preset no longer owns semantic colors); see “Theme Token Single Source And Extension Contract (M1-WI4)”.
 2. Set `document.documentElement.setAttribute('data-theme', …)` and `setAttribute('data-mode', …)` before first render (bare-host fallbacks: unset attributes still resolve light fallbacks for the semantic status colors).
 3. Optional: a runtime switcher mutates the two attributes and persists them (playground reference implementation: `apps/playground/src/theme.ts` + `theme-switcher.tsx`, storage key `flux.theme`).
 
@@ -289,7 +333,7 @@ Current live baseline for in-scope workbench packages:
 - `@nop-chaos/flow-designer-renderers` publishes the `--fd-*` token family on the `.nop-designer` scope (plan 475 Phase 3 — see the `.fd-theme-root` section above for the full contract): mode-dependent tokens re-declare under `[data-mode='dark']`, node accent identity colors ride `--fd-node-accent-*` instead of hardcoded `nodeType.id -> hex` tables, and consumption sites keep `var(--fd-x, fallback)` reads so bare-host mounts still resolve
 - `@nop-chaos/flux-code-editor` default chrome now derives from shared semantic theme tokens rather than light-only package-local rgba/hex defaults, so the editor follows host theme variables even when `editorTheme` stays on its default path
 - `@nop-chaos/nop-debugger` runtime CSS no longer writes debugger defaults onto `.nop-theme-root`; debugger and launcher surfaces read `var(--nop-debugger-*, fallback)` locally, and internal `.ndbg-*` selectors stay anchored under debugger-owned roots
-- shared sidebar defaults now publish raw HSL fragments in `@nop-chaos/theme-tokens`, while `@nop-chaos/tailwind-preset` maps sidebar utilities back through `hsl(var(--sidebar...))` color functions so default-theme roots stay valid without host-only theme attributes
+- shared sidebar defaults publish raw HSL fragments in `@nop-chaos/theme-tokens`; the canonical 39-key `@theme static inline` mapping in `packages/theme-tokens/src/styles.css` maps sidebar utilities and `--color-sidebar*` variables through `hsl(var(--sidebar...))` so default-theme roots stay valid without host-only theme attributes. `@nop-chaos/tailwind-preset` no longer carries semantic color mappings (only surface/boxShadow/borderRadius/font/animation extensions plus additive merge)
 - `report-field-panel` package-owned styling now lives in `packages/report-designer-renderers/src/report-field-panel.css` via stable `data-slot="report-field-panel-*"` markers instead of playground-only `.field-*` classes
 
 ## Migration Rules

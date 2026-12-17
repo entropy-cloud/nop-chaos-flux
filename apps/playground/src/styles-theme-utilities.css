@@ -187,26 +187,3 @@
     }
   }
 }
-
-:root {
-  --radius: 0.75rem;
-  --sidebar: hsl(var(--card));
-  --sidebar-foreground: hsl(var(--foreground));
-  --sidebar-primary: hsl(var(--primary));
-  --sidebar-primary-foreground: hsl(var(--primary-foreground));
-  --sidebar-accent: hsl(var(--accent));
-  --sidebar-accent-foreground: hsl(var(--accent-foreground));
-  --sidebar-border: hsl(var(--border));
-  --sidebar-ring: hsl(var(--ring));
-}
-
-.dark {
-  --sidebar: hsl(var(--card));
-  --sidebar-foreground: hsl(var(--foreground));
-  --sidebar-primary: hsl(var(--primary));
-  --sidebar-primary-foreground: hsl(var(--primary-foreground));
-  --sidebar-accent: hsl(var(--accent));
-  --sidebar-accent-foreground: hsl(var(--accent-foreground));
-  --sidebar-border: hsl(var(--border));
-  --sidebar-ring: hsl(var(--ring));
-}

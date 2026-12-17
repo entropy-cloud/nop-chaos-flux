@@ -5,115 +5,20 @@
     "lastUpdated": "2026-12-17",
     "scope": "packages/** + apps/** excluding node_modules/dist/.turbo/coverage/temp/test-results/.git and test paths (shared isTestFile substring match: .test., .spec., __tests__, test-support); duplicate-token scan excludes packages/flux-test-server/**.",
     "reRegistrationNotes": [
-      "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed."
+      "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
+      "2026-12-18 WI4: theme-tokens single source; duplicateGlobalTokenNames 43->0 / duplicateGlobalTokenExtraDefinitions 44->0; removed app root/theme duplicate blocks; unlayeredCssRules 2468->2465 (minus :root/.dark removed), other metrics unchanged 46/93/2375/2602"
     ]
   },
-  "measuredAt": "2026-12-17T17:10:29.338Z",
-  "sourceCommit": "837fac3df127136b2de3d34ec76d82a2954c46b5",
+  "measuredAt": "2026-12-17T20:02:24.720Z",
+  "sourceCommit": "3e65f7721b5916bcc4db2c0609e53142f19af378",
   "metrics": {
-    "unlayeredCssRules": 2468,
+    "unlayeredCssRules": 2465,
     "unlayeredCssFiles": 46,
     "importantDeclarations": 93,
     "arbitraryUtilityTokens": 2375,
     "literalColorTokens": 2602,
-    "duplicateGlobalTokenNames": 43,
-    "duplicateGlobalTokenExtraDefinitions": 44
+    "duplicateGlobalTokenNames": 0,
+    "duplicateGlobalTokenExtraDefinitions": 0
   },
-  "duplicateGlobalTokens": {
-    "--accent": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--accent-foreground": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--background": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--border": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--card": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--card-foreground": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--chart-1": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--chart-2": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--chart-3": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--chart-4": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--chart-5": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--destructive": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--destructive-foreground": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--foreground": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--info": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--input": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--muted": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--muted-foreground": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--popover": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--popover-foreground": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--primary": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--primary-foreground": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--radius": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--radius-lg": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--radius-md": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--radius-sm": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--radius-xl": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--ring": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--secondary-foreground": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--secondary-surface": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--secondary-surface-hover": [
-      "apps/playground/src/styles.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar-accent": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar-accent-foreground": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar-border": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar-foreground": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar-primary": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar-primary-foreground": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--sidebar-ring": [
-      "apps/playground/src/styles-theme-utilities.css",
-      "packages/theme-tokens/src/styles.css"
-    ],
-    "--success": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--success-bg": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--warning": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"],
-    "--warning-bg": ["apps/playground/src/styles.css", "packages/theme-tokens/src/styles.css"]
-  }
+  "duplicateGlobalTokens": {}
 }
