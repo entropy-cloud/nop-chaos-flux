@@ -29,7 +29,8 @@
         "tests/e2e/flux/master-detail-add-row-real-save.flux-spec.ts",
         "tests/e2e/flux/sundial-overlay-dark.flux-spec.ts",
         "tests/e2e/flux/deepseek-harness-visual.flux-spec.ts",
-        "tests/e2e/flux/ai-capability-m2.flux-spec.ts"
+        "tests/e2e/flux/ai-capability-m2.flux-spec.ts",
+        "tests/e2e/flux/style-system-baseline.flux-spec.ts"
       ]
     },
     "apps/playground": {

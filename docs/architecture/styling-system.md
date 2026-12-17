@@ -859,6 +859,12 @@ Packages that copy-assemble `.css` files to `dist/` via `copy-build-assets.mjs` 
 
 If a package does need Tailwind-processed CSS, add a PostCSS build step with `tailwindcss` as a devDependency rather than using `copy-build-assets.mjs`. Currently no package does this; `calendar.css`, `kanban.css`, and `gantt.css` in `flux-renderers-scheduling` have all been resolved to standard CSS (audited 2026-07-23 — zero `@apply` across the entire monorepo).
 
+## Style Surface Inventory And Pre-Refactor Baseline (M1-WI1)
+
+- Inventory, coverage matrix and version-pinned baseline manifest: `docs/audits/style-system-refactor/wi1-style-surface-matrix.md` (source commit `c1cde0c8cf07f499bc6bf54ca82487e002190006`; 51 CSS files / 20,240 lines, non-CSS style sources, 33-tag `style-system-baseline` plus the 3 refreshed `airtable-replica-visual` PNGs).
+- This is the entry point for the WI2 style-regression ratchet and for every later WI's baseline extension: WI2 counts unlayered CSS / `!important` / arbitrary values / literal colors / duplicated token sources; later WIs must add or cite a baseline tag for their surface family before changing it (gaps and successors are listed per family in matrix §4).
+- M1-WI1 establishes the pre-refactor baseline only: no production styles, tokens, cascade layers or component contracts were changed. The `--visual write|compare|none` runbook and the `--timeout 180000` requirement live in `docs/references/e2e-test-diagnostic-guide.md` §Style-system baseline suite (M1-WI1).
+
 ## Non-Goals
 
 - NOT a CSS-in-JS solution - aliases resolve to plain Tailwind classes

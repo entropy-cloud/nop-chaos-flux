@@ -10,8 +10,9 @@ A roadmap is a milestone index and a work-item status surface — the planning l
 
 ## Current Roadmaps
 
-| Roadmap | Scope |
-| --- | --- |
-| `onboarding-roadmap.md` | first-session orientation work items |
+| Roadmap                            | Scope                                                                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onboarding-roadmap.md`            | first-session orientation work items                                                                                                                 |
+| `style-system-refactor-roadmap.md` | whole-project style-system refactor: visual baselines, cascade/token contracts, existing UI/renderers/designers, and JSON+CSS replica simplification |
 
 When adding a roadmap, create `docs/plans/<slug>/` in the same change and add the row here.

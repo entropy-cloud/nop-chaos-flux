@@ -127,15 +127,17 @@ Opt-in pixel-level snapshot assertions that DO participate in pass/fail — clos
 
 ### Three-state CLI switch
 
+Runner entry: build the runner when its dist is out of date (`pnpm --filter @nop-chaos/flux-test-server build`), then run the built CLI from the repo root. The `pnpm --filter @nop-chaos/flux-test-server exec flux-test ...` form does not resolve a bin in this worktree; use the root-level invocation below. Long suites (for example the 33-route `style-system-baseline`, 32–41 s) need `--timeout 180000` because the runner default is 30 s.
+
 ```bash
 # record baselines (explicit; writes <baseline-dir>/<spec>/<tag>.png)
-pnpm --filter @nop-chaos/flux-test-server exec flux-test run --spec tests/e2e/flux/<spec>.flux-spec.ts --visual write
+node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/<spec>.flux-spec.ts --timeout 180000 --visual write
 
 # compare against baselines (part of pass/fail)
-pnpm --filter @nop-chaos/flux-test-server exec flux-test run --spec ... --visual compare
+node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/<spec>.flux-spec.ts --timeout 180000 --visual compare
 
 # default / explicit off: zero capture IO, spec behavior identical
-flux-test run --spec ...
+node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/<spec>.flux-spec.ts --timeout 180000
 ```
 
 - `--visual none|write|compare` (default `none`); env equivalents `FTS_VISUAL`, `FTS_VISUAL_THRESHOLD`, `FTS_VISUAL_BASELINE_DIR` follow the same flag→runner→page chain as `FTS_EXPORT_SCREENSHOTS` (flag wins over env).
@@ -175,6 +177,28 @@ Visual compare is deterministic only if the two runs render identically:
 - Disable/await animations: snapshot after `ft.waitFor({ type: 'stability' })` + a settle sleep; avoid hover-revealed rows unless the hover state itself is the baseline subject (do the identical interaction in every run).
 - Fix the viewport (`ft.setViewportSize`) before navigation — size mismatch between write and compare is an explicit failure.
 - Prefer network-mock data over live fetches so image/content timing cannot shift pixels; for genuinely nondeterministic regions use `ignoreRegions` rects (cid→rect auto-aggregation is a deferred enhancement, see the plan's Deferred But Adjudicated).
+
+### Style-system baseline suite (M1-WI1)
+
+- **Suite / coverage**: `tests/e2e/flux/style-system-baseline.flux-spec.ts` records 33 route tags across lab controls (`ui-button`, `ui-input-text`, `ui-select`, `ui-checkbox`, `ui-tabs`, `ui-badge`, `content-card`, `data-table`, `form-default`, `ai-bubble`, `form-advanced-array-editor`, `form-advanced-tag-list`, `scheduling-kanban`, `scheduling-calendar`), complex pages (`complex-standard-crud`, `mobile-pda`), domain renderers / designers (`scheduling-gantt`, `dashboard-demo`, `map-demo`, `graph-demo`, `pivot-table-demo`, `scada-demo`, `designer-flow`, `designer-page`, `designer-report`, `spreadsheet`, `word-editor`) and replica pages (`replica-notion`, `replica-sundial`, `replica-linear`, `replica-antdpro`, `replica-cal`, `replica-deepseek`). Baselines live in `tests/e2e/__snapshots__/visual/style-system-baseline/` (33 PNG, 1440×900, classic/light). Full inventory, per-family coverage matrix and manifest: [wi1-style-surface-matrix.md](../audits/style-system-refactor/wi1-style-surface-matrix.md).
+- **Fixed clock**: after the opening `ft.goto('/#/')` and before the route loop, one `ft.clock.setFixedTime(Date.parse('2026-06-30T00:00:00Z'))` freezes `new Date()/Date.now()` driven content (gantt, lab calendar, scada). It is the only `ft.clock` call and is re-registered as `realInput` 688→689 in `scripts/baselines/e2e-dom-assertion-baseline.json` with the 2026-12-17 note; do not add per-route probe calls.
+- **Commands** (repo root, always `--timeout 180000`):
+
+```bash
+# write (explicit baseline record)
+node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/style-system-baseline.flux-spec.ts --timeout 180000 --visual write
+
+# compare (run twice; both must be exit 0)
+node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/style-system-baseline.flux-spec.ts --timeout 180000 --visual compare
+
+# default (zero capture IO)
+node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/style-system-baseline.flux-spec.ts --timeout 180000
+```
+
+- **Meaning of two consecutive compares**: the recorded PNGs must be deterministic for the fixed viewport + clock. Two consecutive `--visual compare` runs on the same baselines exit 0 is the WI1 acceptance evidence; one pass is not enough. A first `--visual write` on a cold page can catch a transient frame (hover/fade transition): if compare then shows only a tiny transition-frame delta, re-record and verify two clean compares; never raise `maxDiffRatio` (0.0001) or `--visual-threshold` to hide it.
+- **Failure / refresh flow**: a compare mismatch records `.actual.png` / `.diff.png` under `_tmp/flux-runs/<runId>/` and fails the spec; missing baselines fail with a pointer to `--visual write` and are never auto-written. Before touching a baseline, classify the diff: equivalent (noise/antialias) → no change; approved improvement → record the approval source + evidence in the matrix/manifest, then `--visual write`; regression → fix code. A stale refresh needs a written reason (the 3 airtable baselines refreshed 2026-12-17 classify `case05-record-modal` as 已批准提升: sticky form-actions H5-01, `6d3241c2b`).
+- **vs diagnostic `ft.screenshot`**: this gate uses real Chrome compositor pixels (CDP `Page.captureScreenshot`) and participates in pass/fail; `ft.screenshot` is the fire-and-forget diagnostic channel for human review and is never pass/fail proof.
+- **Artifact boundary**: `tests/e2e/__snapshots__/visual/**` is the sole committed PNG exception. Failure captures in `tests/e2e/artifacts/`, run artifacts under `_tmp/flux-runs/` and `_tmp/` baseline copies must not be committed.
 
 ## Flake Attribution And Closure Protocol
 

@@ -1,16 +1,17 @@
 {
   "_header": {
     "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/references/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
-    "lastUpdated": "2026-12-16"
+    "lastUpdated": "2026-12-17"
   },
   "categories": {
     "visual": 23,
     "axe": 5,
-    "realInput": 688,
+    "realInput": 689,
     "crossTab": 0,
     "evaluate": 1790
   },
   "reRegistrationNotes": [
+    "2026-12-17 style-system M1-WI1 重构前视觉基线套件：realInput 688 -> 689 (+1 ft.clock.setFixedTime)，来自新增 tests/e2e/flux/style-system-baseline.flux-spec.ts（33 路由样式面基线）。唯一例外站点在首次 ft.goto('/#/') 载入后、路由循环前固定时钟为 2026-06-30T00:00:00Z，冻结 gantt / lab/calendar / scada-demo 等由 new Date()/Date.now() 驱动的内容，避免跨日/秒级像素漂移；其余全部使用 goto / setViewportSize / waitFor / expectWeb / expectVisualSnapshot 等不计数 driver API（无 ft.evaluate / ft.screenshot / ft.mouse / ft.keyboard 站点）。其它类目不变（visual 23 / axe 5 / crossTab 0 / evaluate 1790）。",
     "2026-12-15 flux-ai M3-WI2 composer capsule：evaluate 1789 -> 1788 (-1 ft.evaluate)，来自 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts region 08——斜杠命令菜单非驻留化（A-2）后，原『3 个 ai-prompts-item 计数』ft.evaluate 查询改为 pollVisible + textOf（复用既有 helper 站点）+ 三条 waitForText 语义断言，菜单驻留计数站点随之删除；棘轮收紧登记（只减不增契约下的基线对齐，同 2026-11-27 先例）。",
     "2026-12-14 WI5 Deferred P2×3 修复：evaluate 1787 -> 1789 (+2 ft.evaluate)，来自 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts——scrollRegionIntoView helper（regions 03-08 截图前 scrollIntoView：截图通道拍视口而区域在内层滚动容器下方，01-08 PNG 与首屏 EmptyHero 不可分辨）+ region 08 flow scrollTop=0 取景分流（composer 已在 07 的 max-scroll 取景中可见，居中滚动 0px 产生字节级相同 PNG；scrollIntoView/取景属白名单探针面，同 2026-12-09 mall-distribution scrollIntoView 点击稳健化先例）。",
     "2026-12-14 flux-ai M2-WI5 e2e 保证套件：visual 21 -> 23 (+2)、evaluate 1779 -> 1787 (+8)，全部来自新增 tests/e2e/flux/ai-capability-m2.flux-spec.ts（M2 能力回归网：stopped 冻结 / tool 行 preparing→running→success / turn-error / max-tokens / questionCard+requestKey / host body region / data-inherited-history）。visual 为 7 个区域 tag 中带 ft.screenshot 调用的 2 个 shoot 辅助站点（诊断通道 fire-and-forget 人审佐证，FTS_EXPORT_SCREENSHOTS=1 时经 bridge.saveScreenshot 落盘 run dir，不落 artifacts）；evaluate 为跨节点状态/属性读取白名单探针面（data-tool-status/resultSummary kind 计数、questionCard requestKey 文本回读、stopped 徽标 noun、chat data-state 轮询等，无 DOM 断言语义等价物，同 2026-12-13 deepseek-harness-visual 先例）。",
