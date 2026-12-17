@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RendererComponentProps, RendererRenderOutput } from '@nop-chaos/flux-core';
+import type { BubbleToolRendererMatch } from './ai-bubble/types.js';
 import { cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import { buildDispatchCtx } from './dispatch-ctx.js';
@@ -9,8 +10,9 @@ import {
   useHostScope,
   useNamespaceRegistration,
 } from '@nop-chaos/flux-react';
-import { AiChatProvider, createAiSenderDraftStore } from '../adapters/ai-chat-context.js';
+import { AiChatProvider, createAiSenderDraftStore, normalizeAiChatTurnError } from '../adapters/ai-chat-context.js';
 import { useMessage } from '../adapters/use-message.js';
+import { createToolPlugin } from '../engine/plugins/tool-plugin.js';
 import { createAiActionProvider } from '../adapters/ai-action-provider.js';
 import { createAiComponentHandle } from '../adapters/ai-component-handle.js';
 import type { AiConversationController } from '../adapters/ai-conversation-controller.js';
@@ -19,6 +21,7 @@ import type { AiToolSchema } from '../engine/types.js';
 import type { AiBranch, AiSenderExtensionProps } from '../schemas.js';
 import { AiMessageListView } from './ai-message-list.js';
 import { AiSenderView } from './ai-sender.js';
+import { AiChatQuestionCardSlot } from './ai-question-card-slot.js';
 import type { AiChatSchema } from '../schemas.js';
 
 /**
@@ -147,6 +150,8 @@ function streamFingerprint(messages: ChatMessage[]): string {
  * when no ActionScope is provided the registration is silently skipped
  * (Failure Path `ai-action-no-scope`).
  */
+const DEFAULT_CHAT_PLUGINS = [createToolPlugin()];
+
 export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): RendererRenderOutput {
   const resolved = props.props;
   const connector = resolved.connector as AiConnector | undefined;
@@ -193,13 +198,14 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
 
     engine: externalEngine,
     connector: connector ?? null,
+    plugins: DEFAULT_CHAT_PLUGINS,
     systemPrompt,
     initialMessages,
     tools,
     toolExecutor,
     maxToolRounds,
   });
-  const { messages, requestState, processingState, isProcessing, sendMessage, abortRequest, engine } = view;
+  const { messages, requestState, processingState, isProcessing, sendMessage, abortRequest, engine, snapshot } = view;
 
   // AI-12/AI-31 (latest-ref): the runtime builds a fresh `props.events`
   // object every render. Read it through a ref so callbacks/effects that need
@@ -305,6 +311,9 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   // A-16: host-managed branch set + active id, projected into context so each
   // bubble can render a prev/next picker for branch-point messages.
   const branches = Array.isArray(resolved.branches) ? (resolved.branches as unknown as AiBranch[]) : undefined;
+  const toolRenderers = Array.isArray(resolved.toolRenderers)
+    ? (resolved.toolRenderers as unknown as BubbleToolRendererMatch[])
+    : undefined;
   const activeBranchId = typeof resolved.activeBranchId === 'string' ? resolved.activeBranchId : undefined;
   // AI-31: stable identity for the context value. Reads the latest handler via
   // eventsRef so the callback (and thus the context value) is not rebuilt every
@@ -426,6 +435,9 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
       isProcessing,
       messages: projectedMessages,
       activeConversationId,
+      // M2-WI4: host-content parameter for the questionCard region (NOT
+      // engine-driven) — templates inside the region read `${requestKey}`.
+      requestKey: resolved.requestKey,
     });
   const hostScope = useHostScope(hostScopeData, props.path, 'ai');
 
@@ -492,6 +504,10 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   const afterNode = props.regions.afterMessages ? (props.regions.afterMessages.render({ scope: hostScope }) as React.ReactNode) : null;
   const footerNode = props.regions.footer ? (props.regions.footer.render({ scope: hostScope }) as React.ReactNode) : null;
   const emptyNode = props.regions.emptyState ? (props.regions.emptyState.render({ scope: hostScope }) as React.ReactNode) : undefined;
+  // M2-WI4 (design.md §6): questionCard region render. Activation contract:
+  // present AND non-null ⇒ REPLACE the sender; absent or null ⇒ fall back to
+  // AiSenderView (a host rendering empty must never strip the composer).
+  const questionNode = props.regions.questionCard ? (props.regions.questionCard.render({ scope: hostScope }) as React.ReactNode) : null;
 
   // AI-31 (context value stability): the AiChatProvider value crosses a
   // Provider boundary, so React Compiler cannot memoize the inline object
@@ -507,7 +523,7 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
   // reference → skipped recompute), which is exactly the bug-166 freeze it is
   // meant to break. Inside the callback it re-runs per chunk and AI-31's
   // between-chunks stability guarantee is unchanged.
-  const chatContextValue = ({ engine, messages, streamSignature: streamFingerprint(messages), requestState, processingState, isProcessing, sendMessage, abortRequest, senderDraft: senderDraftStore, branches, activeBranchId, onBranchChange, onApproval, chatDisabled: props.meta.disabled === true });
+  const chatContextValue = ({ engine, messages, streamSignature: streamFingerprint(messages), requestState, processingState, isProcessing, sendMessage, abortRequest, senderDraft: senderDraftStore, branches, activeBranchId, onBranchChange, onApproval, toolRenderers, chatDisabled: props.meta.disabled === true, lastError: normalizeAiChatTurnError(snapshot.lastError) });
 
   // engine-null-switch: the host injected `null` (activeEngine is null during
   // a conversation switch / before the first selection). Render the emptyState
@@ -572,16 +588,42 @@ export function AiChatRenderer(props: RendererComponentProps<AiChatSchema>): Ren
           showAvatar={resolved.showAvatar === true}
         />
         {afterNode ? <div data-slot="ai-chat-after">{afterNode}</div> : null}
-        <AiSenderView
-          placeholder={resolved.placeholder}
-          submitType={resolved.submitType}
-          maxLength={resolved.maxLength}
-          showWordLimit={resolved.showWordLimit}
-          disabled={props.meta.disabled === true}
-          extensionComponent={
-            (resolved.senderExtensions as React.ComponentType<AiSenderExtensionProps> | undefined | null) ?? null
-          }
-        />
+        {questionNode != null && questionNode !== false ? (
+          // M2-WI4 (design.md §6): activation contract lives in the slot —
+          // non-null region render ⇒ replaces the sender; null/empty ⇒ the
+          // built-in AiSenderView fallback.
+          <AiChatQuestionCardSlot
+            key={
+              resolved.requestKey === undefined || resolved.requestKey === null
+                ? '__none__'
+                : String(resolved.requestKey)
+            }
+            node={questionNode}
+            fallback={
+              <AiSenderView
+                placeholder={resolved.placeholder}
+                submitType={resolved.submitType}
+                maxLength={resolved.maxLength}
+                showWordLimit={resolved.showWordLimit}
+                disabled={props.meta.disabled === true}
+                extensionComponent={
+                  (resolved.senderExtensions as React.ComponentType<AiSenderExtensionProps> | undefined | null) ?? null
+                }
+              />
+            }
+          />
+        ) : (
+          <AiSenderView
+            placeholder={resolved.placeholder}
+            submitType={resolved.submitType}
+            maxLength={resolved.maxLength}
+            showWordLimit={resolved.showWordLimit}
+            disabled={props.meta.disabled === true}
+            extensionComponent={
+              (resolved.senderExtensions as React.ComponentType<AiSenderExtensionProps> | undefined | null) ?? null
+            }
+          />
+        )}
         {footerNode ? <footer data-slot="ai-chat-footer">{footerNode}</footer> : null}
       </section>
     </AiChatProvider>

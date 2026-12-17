@@ -17,7 +17,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { createNamedActionProvider, XUI_ACTIONS_NAMESPACE } from '@nop-chaos/flux-core';
 import { NodeErrorBoundary } from './node-error-boundary.js';
-import type { RenderOutput } from './react-contracts.js';
+import type { RenderOutput } from '@nop-chaos/flux-react-bindings';
 import {
   useCurrentImportFrame,
 } from './context-hooks.js';

@@ -23,7 +23,7 @@ function asyncGen<T>(items: T[]): AsyncGenerator<T> {
 }
 
 function makeStreamResult<T>(items: T[]): StreamFetchResult<T> {
-  return { response: { status: 200 }, chunks: asyncGen(items) };
+  return { response: { status: 0 }, chunks: asyncGen(items) };
 }
 
 describe('StreamChunkParseError', () => {
@@ -207,7 +207,7 @@ describe('StreamApiRequest / StreamFetchResult type ergonomics', () => {
     const result: StreamFetchResult<{ n: number }> = makeStreamResult([{ n: 1 }, { n: 2 }]);
     const out: number[] = [];
     for await (const chunk of result.chunks) out.push(chunk.n);
-    expect(result.response.status).toBe(200);
+    expect(result.response.status).toBe(0);
     expect(out).toEqual([1, 2]);
   });
 });

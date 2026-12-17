@@ -8,7 +8,7 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { env } from './test-fixtures.js';
 
 // plan 2026-09-28-6 Phase 1 — P13 baseline: today ANY dynamic structural

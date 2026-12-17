@@ -4,7 +4,7 @@ import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { validateSchema } from './schema-compiler.js';
 
-import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 const arrayEditorRenderer: RendererDefinition = {
   type: 'array-editor',
 };

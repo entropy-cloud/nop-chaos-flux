@@ -51,21 +51,27 @@ function maskElement(element: HTMLElement): void {
   element.appendChild(text);
 }
 
-/** Lightweight structural signature: tag + cid + class + text length, ignores pure styling. */
+/** Lightweight structural signature: tag + cid + class + text-content hash, ignores pure styling. */
 export function computeDomSignature(root: Element): string {
   const parts: string[] = [];
   const walk = (element: Element) => {
     const cid = element.getAttribute('data-cid') ?? '';
     const classes = element.getAttribute('class') ?? '';
-    let textLength = 0;
+    let ownText = '';
     for (const child of element.childNodes) {
-      if (child.nodeType === 3) textLength += (child.textContent ?? '').trim().length;
+      if (child.nodeType === 3) ownText += (child.textContent ?? '').trim();
     }
-    parts.push(`${element.tagName}.${cid}.${classes}#${textLength}`);
+    parts.push(`${element.tagName}.${cid}.${classes}#${hashString(ownText)}`);
     if (element.children.length > 0) Array.from(element.children).forEach(walk);
   };
   walk(root);
   return parts.join('|');
+}
+
+function hashString(text: string): string {
+  let hash = 5381;
+  for (let i = 0; i < text.length; i += 1) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
+  return `${hash.toString(36)}:${text.length}`;
 }
 
 async function digestHash(bytes: Uint8Array): Promise<string> {
@@ -217,7 +223,8 @@ export function createIncrementalCapturer() {
   return {
     state,
     async capture(input: CaptureScreenshotInput): Promise<{ result: ScreenshotResultWire; reused: boolean }> {
-      const signature = computeDomSignature(input.root);
+      const captureOptionsSignature = `${input.scale ?? ''}.${input.format ?? ''}.${input.refs?.epoch ?? ''}`;
+      const signature = `${computeDomSignature(input.root)}@${captureOptionsSignature}`;
       if (state.lastSignature === signature && state.lastResult) {
         return { result: state.lastResult, reused: true };
       }

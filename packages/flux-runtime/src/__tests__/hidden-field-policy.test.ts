@@ -7,7 +7,7 @@ import {
   resolveHiddenFieldPolicy,
 } from '@nop-chaos/flux-core';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createManagedFormRuntime } from '../form-runtime.js';
 import { createFormStore } from '../form-store.js';

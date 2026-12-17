@@ -6,7 +6,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { validateSchema } from './index.js';
-import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react-bindings';
 
 const automaticHostManifest: HostCapabilityProjectionManifest = {
   family: 'designer',

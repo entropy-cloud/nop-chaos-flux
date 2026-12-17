@@ -93,8 +93,8 @@ For AI-proposed schema patches the same boundary rule applies: the debugger vali
 
 Current enablement baseline:
 
-- `enabled: false` means the debugger controller remains a bounded no-op surface for automation/query APIs, but it must not enable component-registry debug capture or append debugger events.
-- performance-oriented render capture may be controlled separately from general debugger enablement through an explicit host gate such as `capturePerformance`; hosts that only want launcher/panel availability do not need to pay render-event collection cost.
+- `enabled: false` means the debugger controller remains a bounded no-op surface for automation/query APIs, but it must not enable component-registry debug capture or append debugger events. This zero-append contract is pinned by `packages/nop-debugger/src/controller-enablement.test.ts` (env identity passthrough + zero events across plugin/action-error integration points + automation APIs still answering).
+- performance-oriented render capture may be controlled separately from general debugger enablement through an explicit host gate such as `capturePerformance`; hosts that only want launcher/panel availability do not need to pay render-event collection cost. **Current code fact (2026-12-07):** the old `env.monitor` render hooks were removed on 2026-07-28 and the unified monitor implements only the `error` variant, so no producer currently emits `render:start`/`render:end`; `capturePerformance` is accepted but unused, and overview churn hints derived from render events are structurally zero until a render-lifecycle producer is (re)wired. See `performance-diagnostics-and-e2e-design.md` §Render Events Are Currently Hints.
 
 Current panel baseline:
 

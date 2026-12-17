@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { cleanup, render, act } from '@testing-library/react';
+import { cleanup, render, act, waitFor } from '@testing-library/react';
 import React, { useEffect, useRef } from 'react';
 import {
   aiFormulaCompiler,
@@ -178,5 +178,86 @@ describe('ai-chat streaming context (bug 166, plan 472) — turn-boundary contra
     for (const signature of signatures) {
       expect(signature ?? '').not.toBe('');
     }
+  });
+
+  it('tool-calls-only stream updates useEngineContentTick and AiChatRenderer self-built engine emits preparing status (M2-WI5 P2)', async () => {
+    let releaseSecondDelta: () => void = () => undefined;
+    const secondDeltaGate = new Promise<void>((r) => {
+      releaseSecondDelta = r;
+    });
+    const toolOnlyConnector: AiConnector = {
+      async stream(req: AiConnectorRequest) {
+        const hasTool = req.messages.some((m) => m.role === 'tool');
+        async function* gen(): AsyncGenerator<AiConnectorChunk> {
+          if (hasTool) {
+            yield { delta: { content: 'done' } };
+            yield { finishReason: 'stop' };
+            return;
+          }
+          yield {
+            delta: {
+              tool_calls: [
+                {
+                  index: 0,
+                  id: 'call_prep_1',
+                  type: 'function',
+                  function: { name: 'run_build', arguments: '{"t":1}' },
+                },
+              ],
+            },
+          };
+          await secondDeltaGate;
+          yield { finishReason: 'tool_calls' };
+        }
+        return gen();
+      },
+    };
+
+    const SchemaRenderer = createAiSchemaRenderer();
+    render(
+      <SchemaRenderer
+        schemaUrl="test://ai/tool-preparing-e2e"
+        schema={{
+          type: 'page',
+          body: [
+            {
+              type: 'ai-chat',
+              testid: 'chat-tool-prep',
+              connector: toolOnlyConnector as never,
+              toolExecutor: (async () => ({ ok: true, result: 'ok', summary: { kind: 'exit-code', code: 0 } })) as never,
+            },
+          ],
+        }}
+        env={aiMockEnv()}
+        formulaCompiler={aiFormulaCompiler}
+      />,
+    );
+
+    const textarea = await waitFor(() => {
+      const el = document.querySelector('[data-testid="chat-tool-prep"] textarea') as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const submit = document.querySelector('[data-testid="chat-tool-prep"] [data-slot="ai-sender-submit"]') as HTMLButtonElement;
+
+    const nativeSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+    await act(async () => {
+      nativeSetter?.call(textarea, 'build');
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      submit.click();
+    });
+
+    await waitFor(() => {
+      const row = document.querySelector('[data-testid="chat-tool-prep"] [data-tool-status="preparing"]');
+      expect(row).not.toBeNull();
+    });
+
+    releaseSecondDelta();
+    await waitFor(() => {
+      const row = document.querySelector('[data-testid="chat-tool-prep"] [data-tool-status="success"]');
+      expect(row).not.toBeNull();
+    });
   });
 });

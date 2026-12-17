@@ -96,7 +96,7 @@ export const schedulingAuxRendererBindings: RendererBinding[] = [
           kind: 'prop',
           shape: {
             kind: 'union',
-            anyOf: ['resource', 'grid'].map((v) => ({ kind: 'literal', value: v })),
+            anyOf: ['resource', 'grid', 'week-grid'].map((v) => ({ kind: 'literal', value: v })),
           },
           authoring: {
             displayName: 'Month Shape',

@@ -84,6 +84,26 @@ describe('capture screenshot pipeline (M2)', () => {
     expect(getRasterizationCount()).toBe(2);
   });
 
+  it('signature collision guard: equal-length different text and changed capture options invalidate reuse (arm12 R4/G1)', async () => {
+    const capturer = createIncrementalCapturer();
+    const bytes = new Uint8Array([9, 8, 7]);
+    const root = buildFixture();
+    const first = await capturer.capture({ root, width: 100, height: 50, rasterizer: fakeRasterizer(bytes) });
+    expect(first.reused).toBe(false);
+
+    const paragraph = root.querySelector('p')!;
+    const original = paragraph.textContent ?? '';
+    paragraph.textContent = original.replace(/./g, (ch, i) => (i % 2 === 0 ? 'x' : ch));
+    const sameLengthDifferentText = await capturer.capture({ root, width: 100, height: 50, rasterizer: fakeRasterizer(bytes) });
+    expect(sameLengthDifferentText.reused).toBe(false);
+    expect(getRasterizationCount()).toBe(2);
+
+    paragraph.textContent = original;
+    const differentScale = await capturer.capture({ root, width: 100, height: 50, scale: 2, rasterizer: fakeRasterizer(bytes) });
+    expect(differentScale.reused).toBe(false);
+    expect(getRasterizationCount()).toBe(3);
+  });
+
   it('cross-origin images without CORS are replaced and the result is marked degraded', async () => {
     const root = buildFixture();
     const img = document.createElement('img');

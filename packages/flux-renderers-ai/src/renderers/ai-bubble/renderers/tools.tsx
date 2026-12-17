@@ -1,4 +1,5 @@
 import type { ChatMessage, ChatToolCall, ChatToolCallUIState } from '../../../engine/types.js';
+import { toolCallKey } from '../../../engine/blocks.js';
 import type { BubbleContentRendererProps } from '../types.js';
 import { resolveToolRenderer, type BubbleToolRendererMatch } from '../types.js';
 import { FallbackToolCallCard } from '../../ai-tool-call.js';
@@ -21,43 +22,63 @@ export function ToolsContentRenderer(props: ToolsContentRendererProps): React.Re
   const { message } = props;
   const calls = message.tool_calls;
   if (!calls || calls.length === 0) return null;
-  const registrations = props.toolRenderers;
-  // P2-4 (2026-08-10 multi-audit): HITL approval threaded from the bubble/
-  // context chain — forwarded to BOTH host-registered cards and the generic
-  // `*` fallback so a pending call can approve/reject on the default bubble
-  // path.
-  const onApproval = props.onApproval;
   return (
     <div data-slot="ai-bubble-tools" className="flex flex-col gap-1">
-      {calls.map((call) => {
-        const key = call.id ?? `idx-${call.index}`;
-        const state = resolveToolState(message, key);
-        const match = resolveToolRenderer(registrations, call);
-        if (match) {
-          const Renderer = match.renderer;
-          return (
-            <Renderer
-              key={key}
-              message={message}
-              toolCall={call}
-              state={state}
-              toolCallKey={key}
-              onApproval={onApproval}
-            />
-          );
-        }
-        return (
-          <FallbackToolCallCard
-            key={key}
-            message={message}
-            toolCall={call}
-            state={state}
-            toolCallKey={key}
-            onApproval={onApproval}
-          />
-        );
-      })}
+      {calls.map((call) => (
+        <ToolCallCard
+          key={toolCallKey(call)}
+          message={message}
+          toolCall={call}
+          toolRenderers={props.toolRenderers}
+          onApproval={props.onApproval}
+          streaming={props.streaming}
+        />
+      ))}
     </div>
+  );
+}
+
+/**
+ * One tool card, resolved through the A-6 registry (host-registered card wins,
+ * `*` fallback → `FallbackToolCallCard`). M2-WI2: extracted from
+ * `ToolsContentRenderer` so the block-projection path
+ * (`projectAssistantBlocks` + `AiBubbleView`) can render a single `tool-call`
+ * block inline at its block position, with the same HITL `onApproval`
+ * threading.
+ */
+export function ToolCallCard(props: {
+  message: ChatMessage;
+  toolCall: ChatToolCall;
+  toolRenderers?: BubbleToolRendererMatch[];
+  onApproval?: (action: 'approve' | 'reject') => void;
+  streaming?: boolean;
+}): React.ReactElement {
+  const { message, toolCall } = props;
+  const key = toolCallKey(toolCall);
+  const state = resolveToolState(message, key);
+  const match = resolveToolRenderer(props.toolRenderers, toolCall);
+  if (match) {
+    const Renderer = match.renderer;
+    return (
+      <Renderer
+        message={message}
+        toolCall={toolCall}
+        state={state}
+        toolCallKey={key}
+        onApproval={props.onApproval}
+        streaming={props.streaming}
+      />
+    );
+  }
+  return (
+    <FallbackToolCallCard
+      message={message}
+      toolCall={toolCall}
+      state={state}
+      toolCallKey={key}
+      onApproval={props.onApproval}
+      streaming={props.streaming}
+    />
   );
 }
 

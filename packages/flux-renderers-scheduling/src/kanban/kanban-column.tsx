@@ -167,7 +167,7 @@ function KanbanColumnInner({
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const { virtualItems, totalSize } = useKanbanVirtualizer({
+  const { virtualItems, measureElement, totalSize } = useKanbanVirtualizer({
     cardCount: displayCards.length,
     overscan: 5,
     estimatedCardHeight: 80,
@@ -307,7 +307,10 @@ function KanbanColumnInner({
                 return (
                   <div
                     key={card.id}
+                    ref={measureElement}
                     role="none"
+                    data-index={virtualItem.index}
+                    data-virtual-item-index={virtualItem.index}
                     style={{
                       position: 'absolute',
                       top: 0,

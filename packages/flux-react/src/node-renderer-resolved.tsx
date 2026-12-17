@@ -16,7 +16,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { mergeClassAliases, resolveClassAliases } from '@nop-chaos/flux-core';
 import { scopeChangeHitsDependencies } from '@nop-chaos/flux-runtime';
-import type { RenderOutput } from './react-contracts.js';
+import type { RenderOutput } from '@nop-chaos/flux-react-bindings';
 import { ClassAliasesContext, ValidationContext } from './contexts.js';
 import { useCurrentPickerRuntime, usePageAmbientContexts, useRenderInstancePath } from './context-hooks.js';
 import {
@@ -24,7 +24,7 @@ import {
   useCurrentForm,
 } from './hooks/use-form-hooks.js';
 import { NodeFrameWrapper } from './node-frame-wrapper.js';
-import { resolveRendererComponent } from './renderer-binding.js';
+import { resolveRendererComponent } from '@nop-chaos/flux-react-bindings';
 import { createNodeInstance, createTemplateNodeRuntimeState } from './node-instance.js';
 import { useNodeDebugData } from './use-node-debug-data.js';
 import { useNodeSourceProps } from './use-node-source-props.js';

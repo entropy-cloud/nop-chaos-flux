@@ -153,7 +153,7 @@
                     {
                       "type": "button",
                       "label": "复制链接",
-                      "className": "ln-btn ln-btn-quiet h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-quiet ln-btn-sm",
                       "testid": "linear-detail-copy",
                       "onClick": [
                         {
@@ -175,7 +175,7 @@
                     {
                       "type": "button",
                       "label": "归档",
-                      "className": "ln-btn ln-btn-quiet h-7 px-3 text-xs",
+                      "className": "ln-btn ln-btn-quiet ln-btn-sm",
                       "testid": "linear-detail-archive",
                       "onClick": [
                         {
@@ -527,7 +527,7 @@
                             {
                               "type": "button",
                               "label": "应用",
-                              "className": "ln-btn ln-btn-quiet h-6 px-2 text-xs",
+                              "className": "ln-btn ln-btn-quiet ln-btn-xs",
                               "testid": "linear-detail-status-apply",
                               "disabled": "${status == detail?.status}",
                               "onClick": {

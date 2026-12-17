@@ -14,6 +14,7 @@ import { CONSOLE_PEER_ID, type GatewayPageEvent, type TestGateway } from './gate
 import type { BrowserHandle, PageHandle } from './launcher.js';
 import { handleProbeRequest, type ProbeSnapshotSeeds } from './probe.js';
 import type { KernelEventCounts } from './spec-replay.js';
+import type { VisualRunConfig } from './visual-snapshot.js';
 import {
   buildCommandTree,
   toAssertionRecord,
@@ -30,6 +31,7 @@ export interface SpecExecutionContext {
   capture: SpecCapture;
   bridgeState: BridgeState;
   bridgeContext: BridgeSpecContext;
+  exportScreenshots: boolean;
   wt9Ref: { current?: DomCaptureHandle };
   lastMouse: { x: number; y: number } | null;
   createdAt: number;
@@ -44,6 +46,8 @@ interface CreateSpecContextOptions {
   capture: SpecCapture;
   bridgeState: BridgeState;
   window?: SpecEventWindow;
+  exportScreenshots?: boolean;
+  visual?: VisualRunConfig;
 }
 
 interface RoutedGatewayEvent {
@@ -104,6 +108,13 @@ export function createSpecContext(options: CreateSpecContextOptions): SpecExecut
     dropped: window.dropped,
   });
 
+  const exportScreenshots = options.exportScreenshots === true;
+  const visual = options.visual && options.visual.mode !== 'none' ? options.visual : undefined;
+  const registerVisualArtifact = (name: string): void => {
+    const list = options.capture.artifacts.visualDiff ?? (options.capture.artifacts.visualDiff = []);
+    if (!list.includes(name)) list.push(name);
+  };
+
   return {
     targetId: options.page.targetId,
     specName: options.specName,
@@ -111,7 +122,15 @@ export function createSpecContext(options: CreateSpecContextOptions): SpecExecut
     window,
     capture: options.capture,
     bridgeState: options.bridgeState,
-    bridgeContext: { axeInjected: false },
+    exportScreenshots,
+    bridgeContext: {
+      axeInjected: false,
+      specName: options.specName,
+      captureDir: options.capture.dir,
+      exportScreenshots,
+      ...(visual ? { visual } : {}),
+      registerVisualArtifact,
+    },
     wt9Ref: {},
     lastMouse: null,
     createdAt: Date.now(),

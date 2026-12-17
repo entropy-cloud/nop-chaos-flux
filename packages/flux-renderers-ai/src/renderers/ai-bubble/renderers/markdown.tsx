@@ -13,6 +13,7 @@ import type { Components } from 'react-markdown';
 import type { BubbleContentRendererProps } from '../types.js';
 import { safeMarkdownSlice } from '../markdown-buffer.js';
 import { preprocessMathDelimiters } from '../math-delimiter-preprocess.js';
+import { scheduleCoalescedFlush } from '../flush-scheduler.js';
 import { clipboardAdapter, useCopiedFlag } from '../../clipboard.js';
 import { extractTextContent } from '../../message-text.js';
 
@@ -41,54 +42,46 @@ import { extractTextContent } from '../../message-text.js';
  *   `\[...\]` delimiters to `$`/`$$` so mainstream LLM formula forms render
  *   as math (design.md §10.4 delimiter semantic table).
  */
-// Streaming throttle: the full slice → sanitize → mdast/hast → highlight
-// pipeline runs per parse; per-chunk re-parses of a growing answer cost O(n²)
-// in total (plan 2026-09-29-2 R2-P1). Gate the pipeline to ~80ms time slices
-// while streaming; non-streaming updates flush immediately. Compiler-safe:
-// state/scheduler driven — no render-phase ref gating, no 'use no memo'.
-const STREAM_PARSE_THROTTLE_MS = 80;
-
+// Streaming publish cadence (M2-WI3, design.md §5): the full slice →
+// sanitize → mdast/hast → highlight pipeline runs per publish, so publishes
+// are coalesced onto the triple-rAF window (`scheduleCoalescedFlush`) instead
+// of one parse per chunk. This is the SINGLE scheduling layer — the previous
+// 80ms time-slice throttle is gone, the two windows never stack.
+// Compiler-safe: state/scheduler driven — no render-phase ref gating.
 function useThrottledMarkdownSource(raw: string, streaming: boolean): string {
   const [displayed, setDisplayed] = useState(raw);
   const latestRawRef = useRef(raw);
-  const parseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Shrink or non-prefix switch (message swap / truncation) must never wait
-  // for the timer — render-time adjust (repo's adjust-state-during-render
-  // pattern) snaps displayed back onto the new source immediately.
+  // for the coalesced window — render-time adjust (repo's
+  // adjust-state-during-render pattern) snaps displayed back onto the new
+  // source immediately.
   if (raw !== displayed && (raw.length < displayed.length || !raw.startsWith(displayed))) {
     setDisplayed(raw);
   }
 
   useEffect(() => {
     latestRawRef.current = raw;
-    if (!streaming || raw === displayed) return;
-    if (parseTimerRef.current != null) return;
-    parseTimerRef.current = setTimeout(() => {
-      parseTimerRef.current = null;
-      setDisplayed(latestRawRef.current);
-    }, STREAM_PARSE_THROTTLE_MS);
-  }, [raw, displayed, streaming]);
+  }, [raw]);
 
   useEffect(() => {
-    return () => {
-      if (parseTimerRef.current != null) {
-        clearTimeout(parseTimerRef.current);
-        parseTimerRef.current = null;
-      }
-    };
-  }, []);
+    if (!streaming || raw === displayed) return;
+    // One scheduler per mount: a mid-window unmount cancels the pending frame
+    // chain, so no flush lands on an unmounted component.
+    const scheduler = scheduleCoalescedFlush(() => setDisplayed(latestRawRef.current));
+    scheduler.request();
+    return scheduler.cancel;
+  }, [raw, displayed, streaming]);
 
-  // Non-streaming renders consume the source directly — the throttle only
-  // exists to bound re-parse frequency during the accumulation window, so no
-  // flush effect is needed when streaming ends.
+  // Non-streaming renders consume the source directly — coalescing only
+  // exists to bound publish frequency during the accumulation window, so no
+  // flush is needed when streaming ends.
   return streaming ? displayed : raw;
 }
 
 export function MarkdownContentRenderer({ message, content, streaming: streamingProp }: BubbleContentRendererProps) {
   const raw = extractTextContent(content);
 
-  // A-11: append a blinking cursor while the assistant message is streaming.
   // bug 166 (plan 472 V2): prefer the chat-level streaming signal threaded by
   // `AiBubbleView` — the engine clears `message.loading` at the first chunk,
   // so the loading flag alone never covers the accumulation window.
@@ -97,10 +90,6 @@ export function MarkdownContentRenderer({ message, content, streaming: streaming
   const source = preprocessMathDelimiters(safeMarkdownSlice(throttledRaw));
   if (source.length === 0) return null;
 
-  // A-11: append a blinking cursor while the assistant message is streaming.
-  // bug 166 (plan 472 V2): prefer the chat-level streaming signal threaded by
-  // `AiBubbleView` — the engine clears `message.loading` at the first chunk,
-  // so the loading flag alone never covers the accumulation window.
   // Security gate: sanitize first, then let rehype-raw render the safe subset.
   const safe = sanitizeHtml(source);
   return (
@@ -112,7 +101,6 @@ export function MarkdownContentRenderer({ message, content, streaming: streaming
       >
         {safe}
       </ReactMarkdown>
-      {streaming ? <span data-slot="ai-bubble-cursor" aria-hidden="true">▍</span> : null}
     </div>
   );
 }

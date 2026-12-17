@@ -51,9 +51,17 @@ export function createStreamBasedAiConnector(
 
       const { response, chunks } = await env.stream<OpenAIChatCompletionChunk>(api, ctx);
 
-      if (response.status !== 200 && response.status !== 0) {
+      // Global ApiResponse convention (`api-response-envelope.md`): `status === 0` is the
+      // ONLY success value. Network failure (`code:'network-error'`), connection abort
+      // (`code:'aborted'`) and HTTP errors (status mapped to the HTTP code) are all
+      // non-zero failures and must surface here — a silent empty generator would end the
+      // turn as `kind:'ok'` with a vacuous assistant message (MA2.1 F-01 / arm11 R1).
+      if (response.status !== 0) {
         const detail = response.msg ? ` ${response.msg}` : '';
-        throw new Error(`AI stream request failed: HTTP ${response.status}${detail}`);
+        const code = response.code ? ` [${response.code}]` : '';
+        throw new Error(
+          `AI stream request failed: status=${response.status}${code}${detail}`,
+        );
       }
 
       async function* generate(): AsyncGenerator<AiConnectorChunk> {

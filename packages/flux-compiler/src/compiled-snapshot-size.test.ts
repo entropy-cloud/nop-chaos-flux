@@ -3,7 +3,7 @@ import type { SchemaDefinitionShape, RendererDefinition } from '@nop-chaos/flux-
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from './schema-compiler.js';
 
-import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 /**
  * §5.3 / Cross-Cutting 2 machine gate (RM-14, plan 619): the per-node compiled
  * snapshot must not grow. A representative multi-node fixture is compiled and

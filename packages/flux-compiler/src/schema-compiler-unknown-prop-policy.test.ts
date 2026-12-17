@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
-import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react-bindings';
 import { createSchemaCompiler } from './schema-compiler.js';
 
 /**

@@ -34,6 +34,13 @@ export interface ChatToolCall {
   id: string;
   type: 'function';
   function: ChatToolCallFunction;
+  /**
+   * M2-WI1: optional parent association for nested/sub tool calls. Type
+   * surface + delta pass-through ONLY — no producer exists in the flux engine
+   * yet (`executeToolCalls` is a single flat layer); synthesis and depth
+   * truncation are Deferred (plan flux-ai-m2-wi1, "Deferred But Adjudicated").
+   */
+  parentToolCallId?: string;
 }
 
 export interface ChatMessageMetadata {
@@ -44,8 +51,24 @@ export interface ChatMessageMetadata {
   [key: string]: unknown;
 }
 
+/**
+ * M2-WI4 (design.md §3): structured collapsed-summary kinds for a tool call.
+ * DSH 对齐：ExitCodeBadge / diff 统计 / textPrefix 截取——flux 以显式 union
+ * 表达，渲染按 kind 分派（未知 kind 回退 `result` 截断）。
+ */
+export type ToolResultSummary =
+  | { kind: 'exit-code'; code: number }
+  | { kind: 'diff-totals'; added: number; removed: number }
+  | { kind: 'text'; line: string };
+
 export interface ChatToolCallUIState {
-  status: 'running' | 'success' | 'failed' | 'cancelled';
+  /**
+   * M2-WI1: `'preparing'` marks a call whose FIRST NAMED tool delta arrived
+   * (args still streaming, executor not started). The engine flips it to
+   * `'running'` at `executeToolCalls` entry. Unnamed leading deltas create no
+   * entry at all (design.md §3 DSH parity).
+   */
+  status: 'preparing' | 'running' | 'success' | 'failed' | 'cancelled';
   /**
    * Expand state. P1-7 (2026-08-10 multi-audit): OPTIONAL and never written
    * by the engine plugins (undefined-absent) — the renderer's local expand
@@ -55,6 +78,14 @@ export interface ChatToolCallUIState {
    */
   open?: boolean;
   result?: string;
+  /**
+   * M2-WI4 (design.md §3 折叠摘要契约): structured collapsed-summary payload,
+   * ADDITIVE sibling of `result` (the string stays untouched so existing
+   * string consumers keep their contract). Rendered by the tool-call row
+   * frame's collapsed line by kind; an unknown kind falls back to the
+   * `result` first-line truncation.
+   */
+  resultSummary?: ToolResultSummary;
   /** P3 HITL approval state. Engine only holds the field; host handles workflow. */
   approval?: 'pending' | 'approved' | 'rejected';
 }
@@ -110,6 +141,20 @@ export interface AiConversationInfo {
   createdAt: number;
   updatedAt: number;
   metadata?: Record<string, unknown>;
+  /**
+   * M3-WI3 (DSH parity B-3/B-4, additive): optional presentation hints the
+   * host may project. All three are undefined-absent — when no conversation
+   * carries them the list renders exactly as before (dual-path contract,
+   * pinned by ai-conversations-groups.test.tsx).
+   * - `status`: leading status dot text (e.g. 'unread' / 'idle')
+   * - `group`: workspace folder name; presence of any group switches the
+   *   list to grouped rendering with sticky group headers
+   * - `updatedLabel`: preformatted relative time shown at the row trailing
+   *   edge in a 10px muted label
+   */
+  status?: string;
+  group?: string;
+  updatedLabel?: string;
 }
 
 // ============================================
@@ -167,6 +212,12 @@ export interface ToolExecutionResult {
   result?: string;
   /** Error description when `ok:false`. */
   error?: string;
+  /**
+   * M2-WI4: structured collapsed-summary payload, passed through
+   * `normalizeToolResult` into `ChatToolCallUIState.resultSummary`. Optional —
+   * attaches only when the executor (or the error path) provides one.
+   */
+  summary?: ToolResultSummary;
 }
 
 /**
@@ -201,6 +252,8 @@ export interface AiConnectorDeltaToolCall {
   id?: string;
   type?: 'function';
   function?: Partial<ChatToolCallFunction>;
+  /** M2-WI1: optional parent association, merged through like `ChatToolCall`. */
+  parentToolCallId?: string;
 }
 
 export interface AiConnectorRequest {
@@ -308,6 +361,13 @@ export interface MessageEnginePlugin {
   onAfterRequest?(context: MessageEngineContext, assistantMessage: ChatMessage): void | Promise<void>;
   onTurnEnd?(context: MessageEngineContext): void | Promise<void>;
   onError?(context: MessageEngineContext, error: unknown): void;
+  /**
+   * M2-WI1: fired ONCE per `sendMessage`/`send` call that arrives while a turn
+   * is already in-flight (previously a silent ignore, design.md §4). The
+   * queued text never enters the message stream — the host decides durable
+   * handling. No consumer → behavior identical to the silent-ignore baseline.
+   */
+  onQueuedSubmit?(text: string): void | Promise<void>;
 }
 
 // ============================================

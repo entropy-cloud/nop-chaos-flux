@@ -37,4 +37,15 @@ describe('arm10 R4 — surface family capability contract ↔ SURFACE_HANDLE_MET
       expect(definition.componentCapabilityContracts, type).toBe(SURFACE_CAPABILITY_CONTRACTS);
     }
   });
+
+  // P3-MA1.2-004 (arm11 R6): every surface face derives from the shared
+  // constant, so mutating the constant itself stays green under the alignment
+  // pins. This X1-style literal snapshot locks the capability-face membership
+  // itself (dialog/drawer/command-palette share one handle family).
+  it('capability face membership is locked (X1-style literal snapshot)', () => {
+    expect(SURFACE_HANDLE_METHODS).toEqual(['open', 'close', 'toggle']);
+    expect(SURFACE_CAPABILITY_CONTRACTS.map((contract) => contract.id)).toEqual(
+      SURFACE_HANDLE_METHODS,
+    );
+  });
 });

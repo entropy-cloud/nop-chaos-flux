@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { createScopeRef } from '../scope.js';
 import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 

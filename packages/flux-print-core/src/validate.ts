@@ -13,6 +13,8 @@ export interface PrintDiagnostic {
   code: string;
   message: string;
   elementId?: string;
+  /** i18n interpolation params for the matching `flux.print.diagnostic.<code>` key. */
+  params?: Record<string, string | number>;
 }
 
 const EPSILON = 0.01;
@@ -36,12 +38,17 @@ export function validatePrintTemplate(template: PrintTemplateSchema): PrintDiagn
     code: string,
     message: string,
     elementId?: string,
+    params?: Record<string, string | number>,
   ): void => {
-    diagnostics.push(elementId ? { level, code, message, elementId } : { level, code, message });
+    diagnostics.push(
+      elementId || params
+        ? { level, code, message, ...(elementId ? { elementId } : {}), ...(params ? { params } : {}) }
+        : { level, code, message },
+    );
   };
 
   if (template.kind !== 'print-template') {
-    push('error', 'PRINT_KIND_INVALID', `模板 kind 必须为 'print-template'，实际为 ${String(template.kind)}`);
+    push('error', 'PRINT_KIND_INVALID', `模板 kind 必须为 'print-template'，实际为 ${String(template.kind)}`, undefined, { actual: String(template.kind) });
   }
 
   const page: PrintPageSchema | undefined = template.page;
@@ -51,7 +58,7 @@ export function validatePrintTemplate(template: PrintTemplateSchema): PrintDiagn
   }
 
   if (page.paperName && page.paperName !== 'custom' && !PAPER_SIZE_PRESETS[page.paperName]) {
-    push('warning', 'PRINT_PAPER_UNKNOWN', `未知纸张预设：${page.paperName}`);
+    push('warning', 'PRINT_PAPER_UNKNOWN', `未知纸张预设：${page.paperName}`, undefined, { name: page.paperName });
   }
 
   if (!Array.isArray(template.elements)) {
@@ -64,31 +71,31 @@ export function validatePrintTemplate(template: PrintTemplateSchema): PrintDiagn
     if (!element.id) {
       push('error', 'PRINT_ID_REQUIRED', '元素缺少 id');
     } else if (seenIds.has(element.id)) {
-      push('error', 'PRINT_ID_DUPLICATE', `元素 id 重复：${element.id}`, element.id);
+      push('error', 'PRINT_ID_DUPLICATE', `元素 id 重复：${element.id}`, element.id, { id: element.id });
     } else {
       seenIds.add(element.id);
     }
 
     if (!PRINT_ELEMENT_TYPES.includes(element.type)) {
-      push('error', 'PRINT_TYPE_UNKNOWN', `未知元素类型：${String(element.type)}`, element.id || undefined);
+      push('error', 'PRINT_TYPE_UNKNOWN', `未知元素类型：${String(element.type)}`, element.id || undefined, { type: String(element.type) });
       continue;
     }
 
     if (element.type === 'image' && !element.fit) {
-      push('error', 'PRINT_FIELD_REQUIRED', 'image 元素缺少必填字段 fit', element.id);
+      push('error', 'PRINT_FIELD_REQUIRED', 'image 元素缺少必填字段 fit', element.id, { detail: 'fit' });
     }
     if (element.type === 'barcode') {
       if (!element.barcodeType) {
-        push('error', 'PRINT_FIELD_REQUIRED', 'barcode 元素缺少必填字段 barcodeType', element.id);
+        push('error', 'PRINT_FIELD_REQUIRED', 'barcode 元素缺少必填字段 barcodeType', element.id, { detail: 'barcodeType' });
       } else if (!BARCODE_TYPES.has(element.barcodeType)) {
-        push('error', 'PRINT_FIELD_INVALID', `不支持的条码格式：${element.barcodeType}`, element.id);
+        push('error', 'PRINT_FIELD_INVALID', `不支持的条码格式：${element.barcodeType}`, element.id, { value: element.barcodeType });
       }
     }
     if (element.type === 'qrcode') {
       if (!element.level) {
-        push('error', 'PRINT_FIELD_REQUIRED', 'qrcode 元素缺少必填字段 level', element.id);
+        push('error', 'PRINT_FIELD_REQUIRED', 'qrcode 元素缺少必填字段 level', element.id, { detail: 'level' });
       } else if (!QRCODE_LEVELS.has(element.level)) {
-        push('error', 'PRINT_FIELD_INVALID', `不支持的二维码纠错级：${element.level}`, element.id);
+        push('error', 'PRINT_FIELD_INVALID', `不支持的二维码纠错级：${element.level}`, element.id, { value: element.level });
       }
     }
     if (element.type === 'table' && (!element.source || typeof element.source !== 'string')) {
@@ -106,7 +113,7 @@ export function validatePrintTemplate(template: PrintTemplateSchema): PrintDiagn
       element.left + element.width > rect.width + EPSILON ||
       element.top + element.height > rect.height + EPSILON
     ) {
-      push('warning', 'PRINT_REGION_OVERFLOW', `元素超出 ${element.region} 区域边界`, element.id);
+      push('warning', 'PRINT_REGION_OVERFLOW', `元素超出 ${element.region} 区域边界`, element.id, { region: element.region });
     }
   }
 

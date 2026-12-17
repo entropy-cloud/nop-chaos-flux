@@ -74,7 +74,7 @@ export function createMockToolStream(delayMs = 10): StreamFetcher {
     }
 
     return {
-      response: { status: 200, headers: {} },
+      response: { status: 0, headers: {} },
       chunks: generate(),
     } as StreamFetchResult<unknown>;
   };

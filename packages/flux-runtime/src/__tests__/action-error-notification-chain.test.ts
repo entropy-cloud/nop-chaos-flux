@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { textRenderer, env as baseEnv } from './test-fixtures.js';
 
 describe('action error notification chain propagation', () => {

@@ -264,4 +264,138 @@ describe('capability bridges (E3 wave 14): setInputFiles / setTimezone / touchsc
     await ft.clock.restore();
     expect(calls).toEqual([{ method: 'bridge.clockRestore', params: {} }]);
   });
+
+  it('screenshot export: flag off skips bridge round-trip; flag on with tag relays bridge.saveScreenshot', async () => {
+    const g = globalThis as { __FLUX_TEST_EXPORT_SCREENSHOTS__?: boolean };
+    const prevFlag = g.__FLUX_TEST_EXPORT_SCREENSHOTS__;
+    try {
+      const api = makeApi({
+        screenshot: async () => ({ id: 'cap-99', contentHash: 'abc' }),
+      });
+      const ft = buildFtGlobal(() => api);
+      const { calls } = installBridge(async () => ({ ok: true, path: '/tmp/x.png' }));
+
+      delete g.__FLUX_TEST_EXPORT_SCREENSHOTS__;
+      await ft.screenshot({ tag: 'ai-capability-m2:01-stopped' });
+      expect(calls).toHaveLength(0);
+
+      g.__FLUX_TEST_EXPORT_SCREENSHOTS__ = false;
+      await ft.screenshot({ tag: 'ai-capability-m2:01-stopped' });
+      expect(calls).toHaveLength(0);
+
+      g.__FLUX_TEST_EXPORT_SCREENSHOTS__ = true;
+      await ft.screenshot();
+      expect(calls).toHaveLength(0);
+
+      await ft.screenshot({ tag: 'deepseek-harness-visual:01-frame' });
+      expect(calls).toEqual([
+        {
+          method: 'bridge.saveScreenshot',
+          params: { tag: 'deepseek-harness-visual:01-frame', id: 'cap-99' },
+        },
+      ]);
+
+      await ft.screenshot({ tag: '...', fullPage: true });
+      expect(calls[1]).toEqual({
+        method: 'bridge.saveScreenshot',
+        params: { tag: '...', id: 'cap-99', fullPage: true },
+      });
+    } finally {
+      removeBridge();
+      if (prevFlag === undefined) delete g.__FLUX_TEST_EXPORT_SCREENSHOTS__;
+      else g.__FLUX_TEST_EXPORT_SCREENSHOTS__ = prevFlag;
+    }
+  });
+});
+
+describe('expectVisualSnapshot (visual three-state)', () => {
+  type BridgeFn = (method: string, params: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  function installBridge(fn: BridgeFn): { calls: Array<{ method: string; params: Record<string, unknown> }> } {
+    const calls: Array<{ method: string; params: Record<string, unknown> }> = [];
+    (globalThis as { __fluxTestRealInput?: BridgeFn }).__fluxTestRealInput = async (method, params) => {
+      calls.push({ method, params });
+      return fn(method, params);
+    };
+    return { calls };
+  }
+  function removeBridge(): void {
+    delete (globalThis as { __fluxTestRealInput?: BridgeFn }).__fluxTestRealInput;
+  }
+  function setVisual(mode: string | undefined): void {
+    const g = globalThis as { __FLUX_TEST_VISUAL__?: { mode?: string; threshold?: number } };
+    if (mode === undefined) delete g.__FLUX_TEST_VISUAL__;
+    else g.__FLUX_TEST_VISUAL__ = { mode, threshold: 0.1 };
+  }
+
+  afterEach(() => {
+    removeBridge();
+    setVisual(undefined);
+  });
+
+  it('mode none: no-op skipped AssertCheck, zero bridge IO', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true }));
+    const notified: unknown[] = [];
+    (globalThis as { __fluxTestNotifyAssert?: (r: unknown) => void }).__fluxTestNotifyAssert = (r) =>
+      notified.push(r);
+    try {
+      setVisual(undefined);
+      const check = await ft.expectVisualSnapshot('case01-grid');
+      expect(check).toMatchObject({ passed: true, kind: 'expectVisualSnapshot', actual: 'skipped', expected: 'case01-grid' });
+      setVisual('none');
+      const check2 = await ft.expectVisualSnapshot('case01-grid');
+      expect(check2.actual).toBe('skipped');
+      expect(calls).toHaveLength(0);
+      expect(notified).toHaveLength(2);
+    } finally {
+      delete (globalThis as { __fluxTestNotifyAssert?: unknown }).__fluxTestNotifyAssert;
+    }
+  });
+
+  it('mode write/compare relays bridge.visualExpect with options and reports pass', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    const { calls } = installBridge(async () => ({ ok: true, mode: 'compare', pass: true, diffRatio: 0 }));
+    setVisual('compare');
+    const check = await ft.expectVisualSnapshot('grid', {
+      threshold: 0.2,
+      maxDiffRatio: 0.01,
+      fullPage: true,
+      ignoreRegions: [{ x: 0, y: 0, width: 10, height: 10 }],
+    });
+    expect(check.passed).toBe(true);
+    expect(check.actual).toContain('diffRatio=0');
+    expect(calls).toEqual([
+      {
+        method: 'bridge.visualExpect',
+        params: {
+          tag: 'grid',
+          fullPage: true,
+          threshold: 0.2,
+          maxDiffRatio: 0.01,
+          ignoreRegions: [{ x: 0, y: 0, width: 10, height: 10 }],
+        },
+      },
+    ]);
+  });
+
+  it('compare failure: failed AssertCheck recorded, then throws with bridge message', async () => {
+    const ft = buildFtGlobal(() => makeApi());
+    installBridge(async () => {
+      throw new Error('visual-diff-exceeded: diffRatio=0.4');
+    });
+    setVisual('write');
+    const notified: Array<{ passed: boolean; kind: string; because?: string }> = [];
+    (globalThis as { __fluxTestNotifyAssert?: (r: { passed: boolean; kind: string; because?: string }) => void }).__fluxTestNotifyAssert =
+      (r) => notified.push(r);
+    try {
+      await expect(ft.expectVisualSnapshot('grid', { fullPage: true })).rejects.toThrow(
+        /expectVisualSnapshot\(grid\) failed: visual-diff-exceeded/,
+      );
+      expect(notified).toHaveLength(1);
+      expect(notified[0]).toMatchObject({ passed: false, kind: 'expectVisualSnapshot' });
+      expect(notified[0]!.because).toContain('visual-diff-exceeded');
+    } finally {
+      delete (globalThis as { __fluxTestNotifyAssert?: unknown }).__fluxTestNotifyAssert;
+    }
+  });
 });

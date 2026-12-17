@@ -25,4 +25,14 @@ describe('arm10 R4 — cron-editor capability contract ↔ CRON_EDITOR_HANDLE_ME
   it('the definition references the shared constant, not a re-declared literal', () => {
     expect(contracts).toBe(CRON_EDITOR_CAPABILITY_CONTRACTS);
   });
+
+  // P3-MA1.2-004 (arm11 R6): both faces derive from the shared constant, so
+  // mutating the constant itself stays green under the alignment pins. This
+  // X1-style literal snapshot locks the capability-face membership itself.
+  it('capability face membership is locked (X1-style literal snapshot)', () => {
+    expect(CRON_EDITOR_HANDLE_METHODS).toEqual(['clear', 'reset', 'focus']);
+    expect(CRON_EDITOR_CAPABILITY_CONTRACTS.map((contract) => contract.id)).toEqual(
+      CRON_EDITOR_HANDLE_METHODS,
+    );
+  });
 });

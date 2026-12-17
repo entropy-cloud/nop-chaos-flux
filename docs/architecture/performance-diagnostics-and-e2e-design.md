@@ -115,6 +115,11 @@ The page is designed for same-environment comparison. A valid manual workflow to
 - the covered tag-list interaction does not surface a global validation error
 - supported table single-row locality diagnostics gate
 - supported array item visible locality diagnostics gate
+- supported dialog edit locality diagnostics gate（open/edit/close 全链路：弹窗内部 probe 卸载/重挂、页面级订阅 probe 刷新、无关页面 sibling 零扰动）
+- supported visible toggle locality diagnostics gate（条件可见性局部刷新：hide 卸载 / hidden 窗口写入 / reshow 重挂读取新值；订阅 probe 中途重渲但终值复原；无关 sibling 零扰动）
+- supported field edit page locality diagnostics gate（真实键入路径：页面级 input onChange 写入只刷新字段本地订阅 probe，无关 sibling 零扰动）
+
+The locality truth source is the sibling spec `tests/e2e/flux/performance-table-locality.flux-spec.ts`（2026-12-07 自 performance-table.flux-spec.ts 拆分以满足 oversized 硬门禁；五个诊断 case 自包含、独立重进诊断模式，共享 helpers 在 `tests/e2e/flux/performance-table-shared.ts`）covering five supported gates: `table-single-row-locality`, `array-item-locality`, `dialog-edit-locality`, `visible-toggle-locality`, and `field-edit-page-locality`. The visible-toggle runner performs one throwaway hide/reshow warm cycle before snapshotting its baseline so a click landing in the "rendered but passive effects not flushed" window cannot turn the hide-phase unmount into a lost phantom cycle. Page-level probe runners are split across `use-locality-diagnostics.ts`（table/array/dialog）与 `use-structural-locality-diagnostics.ts`（visible-toggle/field-edit），共享 probe 助手在 `locality-probe-helpers.ts`。
 
 tests/e2e/exploratory/performance-table-deep-state.spec.ts（已随 E4 Playwright 退出删除，2026-11-26；路径留档不作 anchor）曾额外检查 scope-owned selection、pagination、sorting、row action behavior、以及 debugger failure cleanliness。supported locality gates 已经迁入 `tests/e2e/flux/performance-table.flux-spec.ts`——该 flux spec 现为 locality 真相来源（exploratory 补充面随旧引擎退出，deep-state 覆盖以 flux spec 既有断言面为准）。
 
@@ -163,7 +168,9 @@ This is already enough to answer many “这个节点当前为什么是这个值
 
 ### Render Events Are Currently Hints
 
-`nop-debugger` can append `render:start` and `render:end` when `capturePerformance` is enabled. The events come from `RendererEnv.monitor`, and the React side calls the monitor from `useRenderMonitor()`.
+> **Correction (2026-12-07, code-verified):** `render:start` / `render:end` currently have **no producer** in the workspace. The old `env.monitor` mechanism (with `onRenderStart`/`onRenderEnd` hooks) was removed on 2026-07-28 (commit `5ba737830`, unified monitor prop design); the unified monitor implements only the `error` variant today (`packages/flux-core/src/types/monitor.ts`), and the render-lifecycle variant remains a registered gap there. `capturePerformance` is accepted by `createNopDebugger` and threaded into `decorateDebuggerEnv`, but no code path consults it. The `render:*` event kinds stay in the event model (and in `getOverview()` churn-hint derivations), so those hint counters are structurally zero until a producer is (re)wired. Everything below is retained as the historical/target contract for that future re-wiring; locality gates must not rely on debugger render events today — they use page-local probes (`perf-render-probe`) as the authoritative surface.
+
+`nop-debugger` can append `render:start` and `render:end` when `capturePerformance` is enabled. The events were designed to come from `RendererEnv.monitor`, with the React side calling the monitor from `useRenderMonitor()`.
 
 Important limitation:
 

@@ -110,13 +110,27 @@ describe('toolPlugin — toolCall UI state write surface', () => {
     function: { name: 'get_weather', arguments: '{}' },
   };
 
-  it('onCompletionChunk writes status running without pinning open (P1-7 undefined-absent)', () => {
+  it('onCompletionChunk writes status preparing for the first NAMED delta without pinning open (P1-7 undefined-absent; M2-WI1 DSH parity)', () => {
     const plugin = createToolPlugin();
     const msg: ChatMessage = { id: 't', role: 'assistant', content: '', tool_calls: [call] };
     plugin.onCompletionChunk!(fakeCtx(), {}, msg);
     expect(msg.state?.toolCall?.call_1).toBeDefined();
-    expect(msg.state!.toolCall!.call_1.status).toBe('running');
+    expect(msg.state!.toolCall!.call_1.status).toBe('preparing');
     expect(msg.state!.toolCall!.call_1.open).toBeUndefined();
+  });
+
+  it('onCompletionChunk skips unnamed leading deltas (no entry created, M2-WI1)', () => {
+    const plugin = createToolPlugin();
+    const unnamed: ChatToolCall = {
+      index: 0,
+      id: 'call_9',
+      type: 'function',
+      function: { arguments: '{"a"' } as ChatToolCall['function'],
+    };
+    const msg: ChatMessage = { id: 't', role: 'assistant', content: '', tool_calls: [unnamed] };
+    plugin.onCompletionChunk!(fakeCtx(), {}, msg);
+    expect(msg.state?.toolCall?.call_9).toBeUndefined();
+    expect(msg.state?.toolCall?.['idx-0']).toBeUndefined();
   });
 
   it('onAfterRequest ensures the entry exists without pinning open', () => {

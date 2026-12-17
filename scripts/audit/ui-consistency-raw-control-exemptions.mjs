@@ -236,6 +236,13 @@ export const RAW_CONTROL_EXEMPTIONS = [
     source: 'plan 864 G9 豁免登记（设计器/调试工具域，执行期裁决）',
   },
   {
+    path: 'packages/flux-renderers-scheduling/src/calendar/components/calendar-week-grid-view.tsx',
+    rule: 'raw-control-element',
+    count: 3,
+    reason: 'bug 178 week-grid 月视图：展开态事件行按钮（truncate 文本行）、+N more / 收起 disclosure 文本钮——10px 密集日历格行内语义，ui Button 定高 variant 契约与格内密度冲突（与 month-view/grid-view gridcell 豁免同族口径）',
+    source: 'bug 178（docs/logs/2026/12-16.md，week-grid 形态接入）；2026-12-16 andon-uiux 会话全仓 check 收口时补登记',
+  },
+  {
     path: 'packages/flux-test-server/src/reporters/viewer/network-panel.tsx',
     rule: 'raw-control-element',
     count: 2,

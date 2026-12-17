@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { RendererComponentProps, RendererRenderOutput } from '@nop-chaos/flux-core';
 import {
   AlertDialog,
@@ -51,6 +51,13 @@ export function AiConversationsRenderer(
     return conversations.filter((conv) => (conv.title ?? '').toLowerCase().includes(needle));
   })();
   const isFiltering = query.trim().length > 0;
+  // M3-WI3 (DSH parity B-3/B-4, additive): grouped/status/relative-time
+  // branches engage only when the host data carries the optional fields —
+  // with plain `{id,title,createdAt,updatedAt}` rows the markup below is
+  // exactly the pre-WI3 flat list (dual-path contract).
+  const hasGroups = filteredConversations.some(
+    (conv) => typeof conv.group === 'string' && conv.group.length > 0,
+  );
 
   function commitRename() {
     if (disabled) return;
@@ -100,11 +107,26 @@ export function AiConversationsRenderer(
         </p>
       ) : null}
       <ul data-slot="ai-conversations-list" className="flex flex-col gap-1">
-        {filteredConversations.map((conv) => {
+        {filteredConversations.map((conv, index) => {
           const isActive = conv.id === activeId;
           const isRenaming = renamingId === conv.id;
           const displayTitle = conv.title?.trim() || t('flux.ai.emptyConversationTitle');
+          // B-4: group header row before the first item of each workspace
+          // group (order-preserving; empty/absent group labels are skipped).
+          const groupHeader =
+            hasGroups && typeof conv.group === 'string' && conv.group.length > 0
+              ? index === 0 || filteredConversations[index - 1]?.group !== conv.group
+              : false;
           return (
+            <Fragment key={conv.id}>
+              {groupHeader ? (
+                <li
+                  data-slot="ai-conversations-group-header"
+                  className="px-1 pb-0.5 pt-2 text-xs font-medium text-muted-foreground"
+                >
+                  {conv.group}
+                </li>
+              ) : null}
             <li
               key={conv.id}
               data-slot="ai-conversations-item"
@@ -138,19 +160,37 @@ export function AiConversationsRenderer(
                   }}
                 />
               ) : (
-                <Button
-                  variant="ghost"
-                  data-slot="ai-conversations-item-button"
-                  title={displayTitle}
-                  className="min-w-0 flex-1 justify-start overflow-hidden text-left"
-                  disabled={disabled}
-                  onClick={() => {
-                    const payload = { type: 'ai:conversation-click', id: conv.id, conversation: conv };
-                    void props.events.onItemClick?.(payload, buildDispatchCtx(payload, props.node.scope as ScopeRef | undefined));
-                  }}
-                >
-                  <span className="truncate">{displayTitle}</span>
-                </Button>
+                <>
+                  {typeof conv.status === 'string' && conv.status.length > 0 ? (
+                    <span
+                      data-slot="ai-conversations-status-dot"
+                      data-status={conv.status}
+                      aria-hidden="true"
+                      className="size-1.5 shrink-0 rounded-full bg-muted-foreground/70"
+                    />
+                  ) : null}
+                  <Button
+                    variant="ghost"
+                    data-slot="ai-conversations-item-button"
+                    title={displayTitle}
+                    className="min-w-0 flex-1 justify-start overflow-hidden text-left"
+                    disabled={disabled}
+                    onClick={() => {
+                      const payload = { type: 'ai:conversation-click', id: conv.id, conversation: conv };
+                      void props.events.onItemClick?.(payload, buildDispatchCtx(payload, props.node.scope as ScopeRef | undefined));
+                    }}
+                  >
+                    <span className="truncate">{displayTitle}</span>
+                  </Button>
+                  {typeof conv.updatedLabel === 'string' && conv.updatedLabel.length > 0 ? (
+                    <span
+                      data-slot="ai-conversations-updated"
+                      className="shrink-0 text-[10px] leading-none text-muted-foreground"
+                    >
+                      {conv.updatedLabel}
+                    </span>
+                  ) : null}
+                </>
               )}
 
               {showRenameControls && !isRenaming ? (
@@ -185,6 +225,7 @@ export function AiConversationsRenderer(
                 </>
               ) : null}
             </li>
+            </Fragment>
           );
         })}
       </ul>

@@ -56,6 +56,22 @@ See `docs/guides/plan-authoring-and-execution.md` → **Closure Audit Rule** (9-
 - It must spot-check that key behavior was actually implemented, not just that types/methods exist.
 - If closure finds only-partial landing, the plan becomes `partially completed` or `in progress`, never `completed`.
 
+### Interaction Coverage Gap Question (fixed checkpoint, added 2026-12-15)
+
+Origin: the CRM kanban drag-placeholder bug (`docs/bugs/177-kanban-virtual-slot-overlap-drag-indicator-fix.md`) shipped through audits as "all green" because every automated layer exercised a _substitute_ path (keyboard drag instead of pointer drag) that never touched the failing code (pointer drop targets, virtual slot geometry). "All green" was green on an empty coverage set.
+
+Every closure audit and UI/UX walkthrough MUST answer this question explicitly in the audit record:
+
+> **该功能的每条用户交互路径（pointer / keyboard / 受控态 / 触屏等），各由哪一条自动化测试代表？哪条路径零覆盖、由什么替代路径伪装成绿？**
+
+Rules:
+
+1. Enumerate the feature's interaction paths first (from the design doc), then map each to a named test/spec file. A path with no representative test is a **Major** finding if it is the primary user path (e.g. pointer drag on a draggable board), a **Minor** otherwise.
+2. A substitute path (keyboard-for-pointer, unit-mocked geometry, CSS-source contract) may only close the gap if the substitution is argued to exercise the same code — name the shared functions. If the substitute bypasses the suspect layer (e.g. keyboard drag bypasses drop-target registration), it does NOT count as coverage.
+3. "Tests pass" is not evidence of coverage; it is evidence that the _covered set_ passes. The auditor's job is to attack the set itself.
+
+Scope honesty note (draft review): when a plan's Test Strategy declares a tier for an interaction feature, the plan must state which path each test drives. Declaring "should have tests" with only substitute-path tests is a draft-review Major per rule 2.
+
 ## Document Audit (periodic)
 
 Use `docs/skills/doc-evaluation.md`, `docs/skills/design-doc-audit-prompt.md` (if adopted), or `docs/skills/open-ended-adversarial-review-prompt.md`. Checks:

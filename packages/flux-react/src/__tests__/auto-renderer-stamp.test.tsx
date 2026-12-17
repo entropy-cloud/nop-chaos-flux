@@ -12,7 +12,7 @@ import {
   resolveRendererComponent,
   toRendererBindings,
   type RendererBindingInput,
-} from '../renderer-binding.js';
+} from '@nop-chaos/flux-react-bindings';
 
 afterEach(cleanup);
 

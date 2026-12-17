@@ -9,7 +9,8 @@ import type {
  * Independent factory (M1a Phase 2): bridges a plain React component into the
  * renderer-component contract by forwarding resolved props, wired events, and
  * the anchor/debug props. Definition/component pairing and root stamping live
- * in `renderer-binding.ts` — this factory only builds the bridging component.
+ * in `@nop-chaos/flux-react-bindings` (`renderer-binding.ts`) — this factory
+ * only builds the bridging component.
  */
 export function createAutoRendererComponent<
   S extends BaseSchema = BaseSchema,

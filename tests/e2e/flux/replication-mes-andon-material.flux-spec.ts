@@ -298,7 +298,11 @@ export default async function replicationMesAndonMaterial(ft: FtGlobal): Promise
     if (box?.height !== 667) throw new Error(`screen height should be 667, got ${box?.height}`);
 
     // ladder page 1: 10 rows; row #1 MATERIAL · AOI-02 检测站 · L1 · 待响应.
-    await ft.expectWeb(ft.locator(ROW_TITLE).nth(0)).toContainText('缺料叫料 · AOI-02 检测站 · L1 · 待响应');
+    await ft.expectWeb(ft.locator(ROW_TITLE).nth(0)).toContainText('AOI-02 检测站');
+    // 2026-12-16 redesign: the title split into chip/station/level/status —
+    // assert the composed faces instead of the single joined string.
+    await ft.expectWeb(ft.locator(ROW_TITLE).nth(0)).toContainText('待响应');
+    await ft.expectWeb(ft.locator(ROW_TITLE).nth(0)).toContainText('缺料叫料');
 
     // notice-bar 现算播报（ARRAYFILTER over the loaded page-1 window）.
     await ft.expectWeb(ft.getByTestId('mes-andon-material-broadcast')).toContainText('未关闭任务 9 条 · 异常 5 · 叫料 4');
@@ -393,6 +397,14 @@ export default async function replicationMesAndonMaterial(ft: FtGlobal): Promise
     await ft.expectWeb(close).toBeVisible({ timeoutMs: 10_000 });
     await close.click();
 
+    // confirmText gate (2026-12-16 audit andon-F6-01): the destructive close
+    // now prompts before the ajax fires — confirm, then expect the toast.
+    // Locator idiom follows complex-pages-interaction-state.flux-spec.ts:117.
+    await waitForBodyText(ft, '确认关闭该任务');
+    const confirmDialog = ft.locator('[role="alertdialog"]');
+    await ft.expectWeb(confirmDialog).toBeVisible({ timeoutMs: 10_000 });
+    await ft.expectWeb(ft.getByRole('button', { name: '确认' }).first()).toBeVisible({ timeoutMs: 10_000 });
+    await ft.getByRole('button', { name: '确认' }).first().click();
     await waitForBodyText(ft, '任务已关闭');
     const before = await callCount(ft, 'ReplMes__materialIssueUpdate');
     await expectEndpointCall(ft, 'ReplMes__materialIssueUpdate', Math.max(before, 1));
@@ -441,7 +453,7 @@ export default async function replicationMesAndonMaterial(ft: FtGlobal): Promise
       const body = cells[${idx}]?.querySelector('[data-testid="mes-andon-material-row-body"]');
       return body?.getAttribute('class') ?? '';
     })()`);
-    if (!rowBodyClass.includes('text-rose-600')) throw new Error(`expired row body should carry text-rose-600, got ${rowBodyClass}`);
+    if (!rowBodyClass.includes('repl-andon-card-expired')) throw new Error(`expired row body should carry repl-andon-card-expired, got ${rowBodyClass}`);
     const rowColor = await ft.evaluate<string>(`(() => {
       const cells = document.querySelectorAll(${JSON.stringify(CELL)});
       const title = cells[${idx}]?.querySelector('[data-testid="mes-andon-material-row-title"]');

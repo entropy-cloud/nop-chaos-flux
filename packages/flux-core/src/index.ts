@@ -189,6 +189,15 @@ export type {
 export { isAbortError, buildScopeChain } from './runtime-inspection.js';
 
 export {
+  isImeComposingKeyEvent,
+  hasModifierKeys,
+  isEditableKeyTarget,
+  isActivatingKeyTarget,
+  isEnterSubmitGuardBlocked,
+} from './keymap-guard.js';
+export type { KeymapEventLike, KeymapTargetLike } from './keymap-guard.js';
+
+export {
   findUnreferencedContracts,
   isRendererEventKeyReferenced,
   buildPerRendererSourceResolver,

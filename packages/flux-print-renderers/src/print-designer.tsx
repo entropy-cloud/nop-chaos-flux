@@ -221,7 +221,13 @@ export function PrintDesigner({ template, onTemplateChange, className }: PrintDe
                       ? t('flux.print.diagnostics.error')
                       : t('flux.print.diagnostics.warning')}
                   </span>
-                  <span className="truncate">{diagnostic.message}</span>
+                  <span className="truncate">
+                    {(() => {
+                      const key = `flux.print.diagnostic.${diagnostic.code}`;
+                      const translated = t(key, diagnostic.params as Record<string, unknown> | undefined);
+                      return translated === key ? diagnostic.message : translated;
+                    })()}
+                  </span>
                 </button>
               </li>
             ))}

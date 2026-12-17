@@ -6,7 +6,7 @@ import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerContentRenderers } from '@nop-chaos/flux-renderers-content';
 import { registerLayoutRenderers } from '@nop-chaos/flux-renderers-layout';
 import { registerAiRenderers } from '@nop-chaos/flux-renderers-ai';
-import { createCoverageConnectors } from '../ai/coverage-connectors.js';
+import { createCoverageConnectors, M2_TOOLS, m2ToolExecutor } from '../ai/coverage-connectors.js';
 import { COVERAGE_SCHEMA } from '../ai/ai-coverage-example.js';
 
 interface Props {
@@ -40,6 +40,7 @@ const PROBE_SEEDS = {
   convClickProbe: '',
   covActiveId: 'cc1',
   voiceResultProbe: '',
+  m2QuestionKey: 'm2-req-1',
 };
 
 /**
@@ -60,7 +61,13 @@ export function AiCoverageDemoPage({ onBack }: Props) {
   // level `xui:imports` — the import overlay currently detaches schema-event
   // scope writes on this page (see docs/bugs/15 for the runtime defect).
   const pageData = useMemo(
-    () => ({ ...PROBE_SEEDS, connectors, engines: { nullEngine: null } }),
+    () => ({
+      ...PROBE_SEEDS,
+      connectors,
+      engines: { nullEngine: null },
+      m2Tools: M2_TOOLS,
+      m2ToolExecutor,
+    }),
     [connectors],
   );
 

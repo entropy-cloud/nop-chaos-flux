@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry, type RendererPlugin } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createActionScope, createComponentHandleRegistry, createFormComponentHandle, createRendererRuntime } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { textRenderer, env } from './test-fixtures.js';
 
 describe('createRendererRuntime', () => {

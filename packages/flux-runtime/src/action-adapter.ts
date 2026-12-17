@@ -341,8 +341,8 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
               : 'info';
           const message =
             typeof invocation.args?.message === 'string'
-              ? invocation.args.message
-              : 'Action completed';
+              ? t(invocation.args.message)
+              : t('flux.action.completed');
           ctx.runtime.env.notify(level, message);
           return { ok: true, data: invocation.args };
         }
@@ -351,10 +351,10 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
           const env = getEnv();
           const message =
             typeof invocation.args?.message === 'string'
-              ? invocation.args.message
-              : 'Are you sure?';
+              ? t(invocation.args.message)
+              : t('flux.action.confirmPrompt');
           const title =
-            typeof invocation.args?.title === 'string' ? invocation.args.title : undefined;
+            typeof invocation.args?.title === 'string' ? t(invocation.args.title) : undefined;
           if (!env.confirm) {
             return {
               ok: false,
@@ -368,9 +368,9 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
         case 'alert': {
           const env = getEnv();
           const message =
-            typeof invocation.args?.message === 'string' ? invocation.args.message : '';
+            typeof invocation.args?.message === 'string' ? t(invocation.args.message) : '';
           const title =
-            typeof invocation.args?.title === 'string' ? invocation.args.title : undefined;
+            typeof invocation.args?.title === 'string' ? t(invocation.args.title) : undefined;
           if (env.alert) {
             env.alert(message, title);
           } else {

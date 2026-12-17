@@ -1,4 +1,5 @@
 import { cn } from '@nop-chaos/ui';
+import { t } from '@nop-chaos/flux-i18n';
 import type { BubbleContentRendererProps } from '../types.js';
 
 /**
@@ -15,6 +16,26 @@ export function DataPartContentRenderer({ content }: BubbleContentRendererProps)
   if (typeof content !== 'object' || content === null) return null;
   const part = content as { type?: string; id?: string; data?: unknown };
   if (typeof part.type !== 'string' || !part.type.startsWith('data-')) return null;
+
+  // M2-WI4 (design.md §4): `data-inherited-history` is the honest carrier for
+  // inherited conversation history — rendered as a divider row instead of the
+  // JSON preview. NOTE: parts render for ALL roles (the role!=='assistant'
+  // slice path resolves through this same registry, ai-bubble/index.tsx), so
+  // the divider works on user/system inherited messages too — not only the
+  // assistant block-projection path.
+  if (part.type === 'data-inherited-history') {
+    return (
+      <div
+        data-slot="ai-bubble-inherited-history"
+        role="separator"
+        className="my-1 flex items-center gap-2 text-[11px] text-muted-foreground"
+      >
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        <span>{t('flux.ai.inheritedHistory')}</span>
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+      </div>
+    );
+  }
 
   const kind = part.type.slice('data-'.length);
   return (

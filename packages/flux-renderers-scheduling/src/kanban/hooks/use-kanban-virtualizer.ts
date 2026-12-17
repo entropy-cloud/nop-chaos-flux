@@ -1,5 +1,13 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 
+// 槽位 = 实测卡高 + gap（与 estimateSize 同构）。实测缺失时所有卡片共用
+// 估算值，真实卡高一旦超过估算（如卡片模板多一行徽章），相邻槽位互相
+// 重叠，拖拽命中测试与落点指示线随之错位——CRM 看板实况 97px 卡 vs 88px
+// 估算槽，相邻卡片重叠 9px。
+export function measureCardSlot(element: HTMLElement, gap: number): number {
+  return element.getBoundingClientRect().height + gap;
+}
+
 export interface UseKanbanVirtualizerOptions {
   cardCount: number;
   overscan: number;
@@ -23,7 +31,7 @@ export function useKanbanVirtualizer({
     getScrollElement: () => scrollContainerRef.current,
     estimateSize: () => estimatedCardHeight + gap,
     overscan,
-    measureElement: (element) => element.getBoundingClientRect().height,
+    measureElement: (element) => measureCardSlot(element as HTMLElement, gap),
   });
 
   const scrollToIndex = (index: number) => {
@@ -32,6 +40,7 @@ export function useKanbanVirtualizer({
 
   return {
     virtualizer,
+    measureElement: virtualizer.measureElement,
     totalSize: virtualizer.getTotalSize(),
     virtualItems: virtualizer.getVirtualItems(),
     scrollToIndex,

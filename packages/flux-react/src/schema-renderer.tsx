@@ -9,8 +9,8 @@ import {
 } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, sanitizeSnapshot } from '@nop-chaos/flux-runtime';
-import { installBindings } from './renderer-binding.js';
-import type { RendererBinding } from './react-contracts.js';
+import { installBindings } from '@nop-chaos/flux-react-bindings';
+import type { RendererBinding } from '@nop-chaos/flux-react-bindings';
 import { createDefaultSchemaDiagnosticReporter } from './schema-diagnostics-reporter.js';
 import {
   ActionScopeContext,

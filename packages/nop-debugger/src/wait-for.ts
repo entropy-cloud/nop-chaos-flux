@@ -102,6 +102,9 @@ function evaluateOnce(predicate: WaitForPredicate, deps: WaitForDeps): { ok: boo
 }
 
 function logRetry(deps: WaitForDeps, attempts: number, label: string, detail: string): void {
+  // Sampled: a 4s waitFor at ~32ms poll would otherwise emit ~125 warning events and
+  // evict real errors from the pinned-error buffers (arm12 MA2.2 D1).
+  if (attempts !== 1 && attempts % 8 !== 0) return;
   deps.log.append({
     kind: 'assertion',
     group: 'assertion',

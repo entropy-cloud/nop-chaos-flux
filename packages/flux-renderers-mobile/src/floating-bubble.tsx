@@ -1,5 +1,6 @@
 import React from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { t } from '@nop-chaos/flux-i18n';
 import { cn } from '@nop-chaos/ui';
 import type { FloatingBubbleSchema } from './schemas.js';
 import { MomentumAnimator } from './hooks/momentum-animator.js';
@@ -147,12 +148,7 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
     if (disabled || !gesture) return;
     if (!gesture.moved) {
       // click branch: sub-threshold tap
-      const payload = { type: 'click' };
-      void props.events.onClick?.(payload, {
-        event: payload,
-        evaluationBindings: payload,
-        scope: props.node.scope,
-      });
+      dispatchClick();
       return;
     }
     settleGesture(gesture);
@@ -169,7 +165,32 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
     settleGesture(gesture);
   }
 
+  // Inline fallbacks are load-bearing: neither `--nop-floating-bubble-bg`
+  // nor `--nop-floating-bubble-fg` is defined by any theme block, and an
+  // undefined var() with no fallback makes the declaration invalid at
+  // computed-value time — the bubble rendered fully transparent (audit
+  // 2026-12-16 andon-B5-01).
+  const hasClick = Boolean(props.events.onClick);
+  const ariaLabel =
+    slotProps.ariaLabel ?? t('flux.mobile.floatingBubble.label', { defaultValue: '快捷动作' });
+
+  function dispatchClick() {
+    const payload = { type: 'click' };
+    void props.events.onClick?.(payload, {
+      event: payload,
+      evaluationBindings: payload,
+      scope: props.node.scope,
+    });
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    dispatchClick();
+  }
+
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- role="button"/tabIndex/onKeyDown are attached via the hasClick spread below; the rule cannot see conditional spreads (same pattern as notice-bar.tsx interactiveProps)
     <div
       ref={bubbleRef}
       className={cn('nop-floating-bubble', props.meta.className)}
@@ -188,11 +209,13 @@ export function FloatingBubbleRenderer(props: RendererComponentProps<FloatingBub
         alignItems: 'center',
         justifyContent: 'center',
         transform: `translate(${pos.x}px, ${pos.y}px)`,
-        background: 'var(--nop-floating-bubble-bg)',
-        color: 'var(--nop-floating-bubble-fg)',
+        background: 'var(--nop-floating-bubble-bg, #3b82f6)',
+        color: 'var(--nop-floating-bubble-fg, #ffffff)',
         touchAction: 'none',
         zIndex: 900,
       }}
+      {...(hasClick ? { role: 'button' as const, tabIndex: 0 as const, 'aria-label': ariaLabel } : {})}
+      onKeyDown={hasClick ? onKeyDown : undefined}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}

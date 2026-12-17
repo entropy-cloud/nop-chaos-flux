@@ -45,7 +45,7 @@ When you produce side artifacts during testing/debugging — e2e screenshots/CDP
 
 ### Generated Visual Regression Artifacts
 
-The `*-visual.flux-spec.ts` files under `tests/e2e/flux/` (e.g. `airtable-replica-visual`, `notion-replica-visual`, `sundial-replica-visual`, etc.) write reproducible PNG snapshots into `tests/e2e/artifacts/<replica-name>/*.png` via the flux-test runner screenshot/artifacts channel (`packages/flux-test-server/src/artifacts.ts`). **These snapshots are generated artifacts, not source — they MUST NEVER be committed.**
+The `*-visual.flux-spec.ts` files under `tests/e2e/flux/` (e.g. `airtable-replica-visual`, `notion-replica-visual`, `sundial-replica-visual`, etc.) do NOT write PNG snapshots to disk: visual specs capture screenshots through the kernel `ft.screenshot` diagnostic channel (tagged into the run trace, fire-and-forget), and the only files the runner ever lands under `tests/e2e/artifacts/` are failure captures (`*.failed.png`, `packages/flux-test-server/src/artifacts.ts`). **Anything that does land there is a generated artifact, not source — it MUST NEVER be committed.**
 
 Rationale:
 
@@ -57,6 +57,11 @@ Required behavior:
 
 1. `tests/e2e/artifacts/` is `.gitignore`d (top-level `.gitignore`). Treat any attempt to `git add` files inside that directory as a mistake — abort the add, do not bypass with `git add -f`.
 2. If a spec legitimately needs a baseline image for `toHaveScreenshot()` / `toMatchSnapshot()` style comparison, put the baseline under `tests/e2e/__snapshots__/` (which itself stays in `.gitignore`) or under `_tmp/baselines/` for ad-hoc local work, and configure the visual spec to regenerate baselines on demand.
+   **Sole exception — opt-in visual snapshot baselines (2026-12-16 e2e visual snapshot plan)**: `tests/e2e/__snapshots__/visual/` IS committed to git (`.gitignore` re-includes it). These baselines are the "snapshot of a source-code version" consumed by `flux-test --visual compare` via `ft.expectVisualSnapshot(tag)`:
+   - Baselines are updated only by explicitly re-recording: run `flux-test --visual write --spec <spec>` (or `FTS_VISUAL=write`), then commit the regenerated PNGs together with the code change that justifies them. `compare` never auto-writes a missing baseline — it fails and points at `--visual write`.
+   - "Compare against a historical source version" = `git checkout <target-version>` → run the spec with `--visual write` to (re)record the baseline → return to your branch → run with `--visual compare`. A baseline is therefore version-pinned evidence, not a moving target.
+   - Per-call `--visual-threshold` (YIQ per-pixel delta, default 0.1) and per-assertion `maxDiffRatio` / `ignoreRegions` (see `docs/references/e2e-test-diagnostic-guide.md` § Visual Snapshot Compare) control flake tolerance.
+   - The failure boundary is unchanged: on a compare mismatch the runner writes `<spec>.visual-<tag>.actual.png` / `.diff.png` into `tests/e2e/artifacts/` — those stay generated artifacts and remain banned from commits.
 3. If a screenshot needs to be shared with a reviewer or a downstream consumer, upload it to the team object store / OSS bucket and reference the URL in the PR description — do not paste binary files into the commit.
 4. Pre-commit hygiene: before `git commit`, run `git status -s tests/e2e/artifacts/` and confirm there are no `A` / `M` entries. If there are, either delete the local file (preferred) or move it under `_tmp/`.
 5. If you discover historically committed PNGs under `tests/e2e/artifacts/` (e.g. from a previous session that bypassed `.gitignore`), untrack them with `git rm -r --cached tests/e2e/artifacts/` AND delete the files from disk (`rm -rf tests/e2e/artifacts/`) — the visual specs will regenerate the PNGs on their next run, so leaving them on disk serves no purpose. Commit the untrack + deletion as a forward-only commit. Do **not** rewrite history with `git filter-repo` / BFG / interactive rebase unless the affected commits are still local-only (i.e., never pushed to `origin`), and even then prefer the forward-only untrack approach to avoid disrupting other contributors who may already have those commits locally.

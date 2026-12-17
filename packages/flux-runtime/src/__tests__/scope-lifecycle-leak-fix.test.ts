@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, createModuleCache } from '../index.js';
-import { toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 import { createScopeRef } from '../scope.js';
 import { createScopeStore } from '../scope.js';
 import { createHostProjectionScope } from '../runtime-host-projection-scope.js';

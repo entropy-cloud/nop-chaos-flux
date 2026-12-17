@@ -643,7 +643,7 @@ export function UploadFieldRenderer(
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={t('flux.form.cancel', { defaultValue: `Cancel ${entry.name}` })}
+                      aria-label={t('flux.form.cancelUploadNamed', { name: entry.name })}
                       data-testid={`${options.marker}-cancel-${entry.id}`}
                       data-slot="upload-cancel"
                       disabled={!interactive}

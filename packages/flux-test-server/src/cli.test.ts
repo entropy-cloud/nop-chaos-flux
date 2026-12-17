@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseArgs } from './cli.js';
+import path from 'node:path';
+import { parseArgs, resolveDriverEntryPath, sharedRunOptions } from './cli.js';
 
 describe('parseArgs P1 batch-executor flags', () => {
   it('parses all 7 new flags with valid values', () => {
@@ -78,5 +79,183 @@ describe('parseArgs P3 daemon subcommands & --no-reuse-browser bypass', () => {
   it('⑦ --no-reuse-browser resolves reuseBrowser=false (zero-daemon bypass)', () => {
     const parsed = parseArgs(['--spec', 'foo.flux-spec.ts', '--no-reuse-browser']);
     expect(parsed.reuseBrowser).toBe(false);
+  });
+});
+
+describe('sharedRunOptions FTS_EXPORT_SCREENSHOTS flag chain (M2-WI5)', () => {
+  it('sets exportScreenshots=true only when FTS_EXPORT_SCREENSHOTS==="1"', () => {
+    const prev = process.env.FTS_EXPORT_SCREENSHOTS;
+    try {
+      delete process.env.FTS_EXPORT_SCREENSHOTS;
+      expect(sharedRunOptions(parseArgs([])).exportScreenshots).toBeUndefined();
+
+      process.env.FTS_EXPORT_SCREENSHOTS = '0';
+      expect(sharedRunOptions(parseArgs([])).exportScreenshots).toBeUndefined();
+
+      process.env.FTS_EXPORT_SCREENSHOTS = '1';
+      expect(sharedRunOptions(parseArgs([])).exportScreenshots).toBe(true);
+    } finally {
+      if (prev === undefined) delete process.env.FTS_EXPORT_SCREENSHOTS;
+      else process.env.FTS_EXPORT_SCREENSHOTS = prev;
+    }
+  });
+});
+
+describe('parseArgs --visual three-state flags', () => {
+  it('defaults to no visual config (mode none)', () => {
+    const parsed = parseArgs([]);
+    expect(parsed.visual).toBeUndefined();
+    expect(parsed.visualThreshold).toBeUndefined();
+    expect(parsed.visualBaselineDir).toBeUndefined();
+  });
+
+  it('parses --visual none|write|compare', () => {
+    expect(parseArgs(['--visual', 'none']).visual).toBe('none');
+    expect(parseArgs(['--visual', 'write']).visual).toBe('write');
+    expect(parseArgs(['--visual', 'compare']).visual).toBe('compare');
+  });
+
+  it('rejects invalid --visual values as malformed', () => {
+    expect(parseArgs(['--visual', 'record']).malformed).toBe(true);
+    expect(parseArgs(['--visual']).malformed).toBe(true);
+  });
+
+  it('parses --visual-threshold and rejects invalid values', () => {
+    expect(parseArgs(['--visual-threshold', '0.3']).visualThreshold).toBe(0.3);
+    expect(parseArgs(['--visual-threshold', '0']).visualThreshold).toBe(0);
+    expect(parseArgs(['--visual-threshold', '-1']).malformed).toBe(true);
+    expect(parseArgs(['--visual-threshold', 'abc']).malformed).toBe(true);
+    expect(parseArgs(['--visual-threshold']).malformed).toBe(true);
+  });
+
+  it('parses --visual-baseline-dir', () => {
+    expect(parseArgs(['--visual-baseline-dir', '/tmp/bases']).visualBaselineDir).toBe('/tmp/bases');
+  });
+});
+
+describe('sharedRunOptions visual flag chain (FTS_VISUAL env + flags)', () => {
+  function withEnv(env: Record<string, string | undefined>, fn: () => void): void {
+    const keys = ['FTS_VISUAL', 'FTS_VISUAL_THRESHOLD', 'FTS_VISUAL_BASELINE_DIR'];
+    const prev = keys.map((k) => process.env[k]);
+    try {
+      for (const k of keys) delete process.env[k];
+      for (const [k, v] of Object.entries(env)) process.env[k] = v;
+      fn();
+    } finally {
+      keys.forEach((k, i) => {
+        if (prev[i] === undefined) delete process.env[k];
+        else process.env[k] = prev[i]!;
+      });
+    }
+  }
+
+  it('default mode none emits no visual key', () => {
+    withEnv({}, () => {
+      expect(sharedRunOptions(parseArgs([])).visual).toBeUndefined();
+    });
+  });
+
+  it('FTS_VISUAL env mirrors the --visual flag chain', () => {
+    withEnv({ FTS_VISUAL: 'compare', FTS_VISUAL_THRESHOLD: '0.2', FTS_VISUAL_BASELINE_DIR: '/tmp/vb' }, () => {
+      expect(sharedRunOptions(parseArgs([])).visual).toMatchObject({
+        mode: 'compare',
+        threshold: 0.2,
+        baselineDir: expect.stringContaining('/tmp/vb'),
+      });
+    });
+  });
+
+  it('--visual flag wins over FTS_VISUAL env', () => {
+    withEnv({ FTS_VISUAL: 'write' }, () => {
+      expect(sharedRunOptions(parseArgs(['--visual', 'compare'])).visual).toMatchObject({ mode: 'compare' });
+      expect(sharedRunOptions(parseArgs(['--visual', 'none'])).visual).toBeUndefined();
+    });
+  });
+
+  it('invalid FTS_VISUAL env falls back to none', () => {
+    withEnv({ FTS_VISUAL: 'sideways' }, () => {
+      expect(sharedRunOptions(parseArgs([])).visual).toBeUndefined();
+    });
+  });
+});
+
+describe('driver entry resolution (--driver-entry / FLUX_TEST_DRIVER_ENTRY)', () => {
+  it('parses --driver-entry and rejects a missing value', () => {
+    const parsed = parseArgs(['--driver-entry', '/opt/flux/driver/src/index.ts']);
+    expect(parsed.malformed).toBeUndefined();
+    expect(parsed.driverEntry).toBe('/opt/flux/driver/src/index.ts');
+    expect(parseArgs(['--driver-entry']).malformed).toBe(true);
+    expect(parseArgs(['--driver-entry', '--serial']).malformed).toBe(true);
+  });
+
+  it('--driver-entry flows into sharedRunOptions.driverEntryPath (resolved absolute)', () => {
+    const opts = sharedRunOptions(parseArgs(['--driver-entry', 'rel/driver/index.ts']));
+    expect(opts.driverEntryPath).toBe(path.resolve('rel/driver/index.ts'));
+  });
+
+  it('FLUX_TEST_DRIVER_ENTRY env is the fallback when the flag is absent', () => {
+    const prev = process.env.FLUX_TEST_DRIVER_ENTRY;
+    try {
+      process.env.FLUX_TEST_DRIVER_ENTRY = '/env-driver/index.ts';
+      expect(sharedRunOptions(parseArgs([])).driverEntryPath).toBe('/env-driver/index.ts');
+      // explicit flag wins over env
+      const opts = sharedRunOptions(parseArgs(['--driver-entry', '/flag-driver/index.ts']));
+      expect(opts.driverEntryPath).toBe('/flag-driver/index.ts');
+    } finally {
+      if (prev === undefined) delete process.env.FLUX_TEST_DRIVER_ENTRY;
+      else process.env.FLUX_TEST_DRIVER_ENTRY = prev;
+    }
+  });
+
+  it('--no-driver disables driver injection regardless of --driver-entry', () => {
+    const opts = sharedRunOptions(
+      parseArgs(['--no-driver', '--driver-entry', '/x/index.ts']),
+    );
+    expect(opts.driverEntryPath).toBeUndefined();
+  });
+
+  it('without --driver-entry/env, falls back to the upstream dev-repo layout', () => {
+    const prev = process.env.FLUX_TEST_DRIVER_ENTRY;
+    try {
+      delete process.env.FLUX_TEST_DRIVER_ENTRY;
+      const resolved = resolveDriverEntryPath();
+      expect(resolved).toMatch(/flux-test-driver[\\/]src[\\/]index\.ts$/);
+    } finally {
+      if (prev !== undefined) process.env.FLUX_TEST_DRIVER_ENTRY = prev;
+    }
+  });
+});
+
+describe('driver bundle (--driver-bundle / FLUX_TEST_DRIVER_BUNDLE)', () => {
+  it('parses --driver-bundle and rejects a missing value', () => {
+    const parsed = parseArgs(['--driver-bundle', '/pkg/flux-test-driver.iife.js']);
+    expect(parsed.malformed).toBeUndefined();
+    expect(parsed.driverBundle).toBe('/pkg/flux-test-driver.iife.js');
+    expect(parseArgs(['--driver-bundle']).malformed).toBe(true);
+    expect(parseArgs(['--driver-bundle', '--serial']).malformed).toBe(true);
+  });
+
+  it('--driver-bundle flows into sharedRunOptions.driverBundlePath (resolved absolute)', () => {
+    const opts = sharedRunOptions(parseArgs(['--driver-bundle', 'rel/driver.iife.js']));
+    expect(opts.driverBundlePath).toBe(path.resolve('rel/driver.iife.js'));
+  });
+
+  it('FLUX_TEST_DRIVER_BUNDLE env is the fallback; the flag wins', () => {
+    const prev = process.env.FLUX_TEST_DRIVER_BUNDLE;
+    try {
+      process.env.FLUX_TEST_DRIVER_BUNDLE = '/env/driver.iife.js';
+      expect(sharedRunOptions(parseArgs([])).driverBundlePath).toBe('/env/driver.iife.js');
+      expect(
+        sharedRunOptions(parseArgs(['--driver-bundle', '/flag/driver.iife.js'])).driverBundlePath,
+      ).toBe('/flag/driver.iife.js');
+    } finally {
+      if (prev === undefined) delete process.env.FLUX_TEST_DRIVER_BUNDLE;
+      else process.env.FLUX_TEST_DRIVER_BUNDLE = prev;
+    }
+  });
+
+  it('--no-driver disables driverBundlePath too', () => {
+    const opts = sharedRunOptions(parseArgs(['--no-driver', '--driver-bundle', '/x.iife.js']));
+    expect(opts.driverBundlePath).toBeUndefined();
   });
 });

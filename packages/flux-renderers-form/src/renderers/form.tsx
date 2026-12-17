@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
-import { reportRuntimeHostIssue } from '@nop-chaos/flux-core';
+import { reportRuntimeHostIssue, isImeComposingKeyEvent } from '@nop-chaos/flux-core';
 import type { ScopeRef } from '@nop-chaos/flux-core';
 import {
   FormContext,
@@ -546,7 +546,9 @@ export function FormRenderer(props: RendererComponentProps<FormSchema>) {
     // Enter used to confirm an IME candidate (Chinese/Japanese/Korean input)
     // must not submit the form. `keyCode === 229` covers browsers that do not
     // set `isComposing` on the keydown that ends composition.
-    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+    // M2-WI4: shared keymap guard (flux-core) replaces the inline check —
+    // behavior-preserving.
+    if (isImeComposingKeyEvent(event.nativeEvent)) {
       return;
     }
     if (preventEnterSubmit) {

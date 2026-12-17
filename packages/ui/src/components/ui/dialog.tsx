@@ -328,6 +328,10 @@ function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot="dialog-body"
       className={cn(
         'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--overlay-anatomy-body-padding-x)] py-4',
+        // Form actions inside a scrollable dialog body stick to the visible
+        // bottom edge (plan 490 anatomy language, audit 2026-12-16 andon-H5-01):
+        // long forms keep the primary action reachable without scrolling.
+        '[&_[data-slot=form-actions]]:sticky [&_[data-slot=form-actions]]:bottom-0 [&_[data-slot=form-actions]]:z-10 [&_[data-slot=form-actions]]:-mx-[var(--overlay-anatomy-body-padding-x)] [&_[data-slot=form-actions]]:-mb-4 [&_[data-slot=form-actions]]:px-[var(--overlay-anatomy-body-padding-x)] [&_[data-slot=form-actions]]:pt-3 [&_[data-slot=form-actions]]:pb-4 [&_[data-slot=form-actions]]:bg-background [&_[data-slot=form-actions]]:border-t',
         className,
       )}
       {...props}

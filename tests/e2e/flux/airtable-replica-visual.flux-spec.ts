@@ -203,6 +203,7 @@ export default async function airtableReplicaVisual(ft: FtGlobal): Promise<{ cas
       const replicaText = await ft.getByTestId('airtable-page').text();
       if (replicaText.includes('Airtable')) throw new Error('replica subtree must not contain the "Airtable" brand name');
     }
+    await ft.expectVisualSnapshot('case01-grid-initial', { maxDiffRatio: 0.0001 });
     await shoot(ft, '01-grid');
     await expectNoPageErrors(ft, 'airtable-visual:01-grid');
   }
@@ -243,6 +244,7 @@ export default async function airtableReplicaVisual(ft: FtGlobal): Promise<{ cas
         throw new Error(`density ${tier} row height should be ${px}±2px, got ${height}`);
       }
     }
+    await ft.expectVisualSnapshot('case02-group-density', { maxDiffRatio: 0.0001 });
     await shoot(ft, '02-group-density');
     await expectNoPageErrors(ft, 'airtable-visual:02-group-density');
   }
@@ -327,6 +329,7 @@ export default async function airtableReplicaVisual(ft: FtGlobal): Promise<{ cas
     await ft.expectWeb(ft.getByTestId('airtable-record-kbd-note')).toContainText('G-B2');
     await ft.expectWeb(ft.getByTestId('airtable-record-prev')).toContainText('上一条');
     await ft.expectWeb(ft.getByTestId('airtable-record-next')).toContainText('下一条');
+    await ft.expectVisualSnapshot('case05-record-modal', { maxDiffRatio: 0.0001 });
     await ft.keyboard.press('Escape');
     await ft.expectWeb(modal).toBeHidden();
     await shoot(ft, '05-record-modal');

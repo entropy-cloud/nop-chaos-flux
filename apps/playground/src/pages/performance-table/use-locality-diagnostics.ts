@@ -1,7 +1,7 @@
 import { startTransition, useCallback } from 'react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { NopDebuggerController } from '@nop-chaos/nop-debugger';
-import type { DiagnosticsProbeSlots } from './schema.js';
+import type { DiagnosticsProbeSlots } from './diagnostics-schema.js';
 import {
   computeProbeDeltas,
   diffChangedItemKeys,
@@ -18,32 +18,15 @@ import {
   getVisibleRowProfile,
   hasDiagnosticsProbe,
   readDebuggerSessionSummary,
-  readDiagnosticsProbe,
 } from './runtime.js';
+import {
+  markRunnerStart,
+  readProbeTrackedValue,
+  waitForProbeMaterialized,
+  waitForProbeTrackedValue,
+  waitForProbeUnmounted,
+} from './locality-probe-helpers.js';
 import type { PerfLineItem, PerfRow, PerformanceMode, RenderMetrics } from './types.js';
-
-// Runner-start stamp lives OUTSIDE the diagnostics store on purpose: the
-// window store binding is re-created on every diagnostics remount, so a
-// session that landed in a superseded store instance stays visible here for
-// the e2e failure dumps (distinguishes "click never invoked the runner" from
-// "runner wrote into a store the spec cannot see").
-export type PerfRunnerStartStamp = {
-  sessionId: string;
-  scenario: string;
-  at: number;
-};
-
-declare global {
-  interface Window {
-    __NOP_PERF_LAST_RUN__?: PerfRunnerStartStamp;
-  }
-}
-
-function markRunnerStart(stamp: PerfRunnerStartStamp) {
-  if (typeof window !== 'undefined') {
-    window.__NOP_PERF_LAST_RUN__ = stamp;
-  }
-}
 
 export interface LocalityDiagnosticsRunnersInput {
   debuggerController?: NopDebuggerController;
@@ -56,64 +39,6 @@ export interface LocalityDiagnosticsRunnersInput {
   setPerfRows: Dispatch<SetStateAction<PerfRow[]>>;
   lastValidationPath: string;
   setLastValidationPath: Dispatch<SetStateAction<string>>;
-}
-
-function readProbeTrackedValue(testId: string): string | undefined {
-  return readDiagnosticsProbe(`[data-testid="${testId}"]`)?.getAttribute('data-tracked-value') ?? undefined;
-}
-
-async function waitForProbeTrackedValue(
-  testId: string,
-  expectedValue: string,
-  timeoutMs = 2000,
-): Promise<boolean> {
-  const startedAt = performance.now();
-
-  while (performance.now() - startedAt < timeoutMs) {
-    if (readProbeTrackedValue(testId) === expectedValue) {
-      return true;
-    }
-
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve());
-    });
-  }
-
-  return readProbeTrackedValue(testId) === expectedValue;
-}
-
-async function waitForProbeMaterialized(testId: string, timeoutMs = 2000): Promise<boolean> {
-  const selector = `[data-testid="${testId}"]`;
-  const startedAt = performance.now();
-
-  while (performance.now() - startedAt < timeoutMs) {
-    if (hasDiagnosticsProbe(selector)) {
-      return true;
-    }
-
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve());
-    });
-  }
-
-  return hasDiagnosticsProbe(selector);
-}
-
-async function waitForProbeUnmounted(testId: string, timeoutMs = 2000): Promise<boolean> {
-  const selector = `[data-testid="${testId}"]`;
-  const startedAt = performance.now();
-
-  while (performance.now() - startedAt < timeoutMs) {
-    if (!hasDiagnosticsProbe(selector)) {
-      return true;
-    }
-
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve());
-    });
-  }
-
-  return !hasDiagnosticsProbe(selector);
 }
 
 export function useLocalityDiagnosticsRunners(input: LocalityDiagnosticsRunnersInput) {
@@ -538,7 +463,6 @@ export function useLocalityDiagnosticsRunners(input: LocalityDiagnosticsRunnersI
       },
     });
   }, [debuggerController, diagnosticsStoreRef, metricsRef, mode]);
-
   return {
     runSingleRowDiagnostic,
     runArrayItemDiagnostic,

@@ -550,9 +550,10 @@ importers:
       '@nop-chaos/flux-formula':
         specifier: workspace:*
         version: link:../flux-formula
-      '@nop-chaos/flux-react':
+    devDependencies:
+      '@nop-chaos/flux-react-bindings':
         specifier: workspace:*
-        version: link:../flux-react
+        version: link:../flux-react-bindings
 
   packages/flux-core: {}
 
@@ -658,12 +659,25 @@ importers:
       '@nop-chaos/flux-compiler':
         specifier: workspace:*
         version: link:../flux-compiler
+      '@nop-chaos/flux-react-bindings':
+        specifier: workspace:*
+        version: link:../flux-react-bindings
       '@testing-library/react':
         specifier: ^16.3.0
         version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       lucide-react:
         specifier: ^1.17.0
         version: 1.17.0(react@19.2.4)
+      react:
+        specifier: ^19.0.0
+        version: 19.2.4
+
+  packages/flux-react-bindings:
+    dependencies:
+      '@nop-chaos/flux-core':
+        specifier: workspace:*
+        version: link:../flux-core
+    devDependencies:
       react:
         specifier: ^19.0.0
         version: 19.2.4
@@ -1342,10 +1356,10 @@ importers:
       '@nop-chaos/flux-i18n':
         specifier: workspace:*
         version: link:../flux-i18n
-      '@nop-chaos/flux-react':
-        specifier: workspace:*
-        version: link:../flux-react
     devDependencies:
+      '@nop-chaos/flux-react-bindings':
+        specifier: workspace:*
+        version: link:../flux-react-bindings
       zustand:
         specifier: ^5.0.12
         version: 5.0.12(@types/react@19.3.0)(immer@11.1.4)(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))

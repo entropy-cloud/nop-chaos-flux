@@ -210,6 +210,12 @@ export const p0RendererBindings: RendererBinding[] = [
           regionKey: 'afterMessages',
           valueFallback: true,
         },
+        questionCard: {
+          key: 'questionCard',
+          kind: 'region',
+          regionKey: 'questionCard',
+          valueFallback: true,
+        },
         emptyState: {
           key: 'emptyState',
           kind: 'region',
@@ -255,6 +261,16 @@ export const p0RendererBindings: RendererBinding[] = [
         onApproval: {
           key: 'onApproval',
           kind: 'event',
+        },
+        toolRenderers: {
+          key: 'toolRenderers',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        requestKey: {
+          key: 'requestKey',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
       } satisfies Record<SlotKey<AiChatSchema>, Slot>,
     },
@@ -366,6 +382,11 @@ export const p0RendererBindings: RendererBinding[] = [
         onApproval: {
           key: 'onApproval',
           kind: 'event',
+        },
+        toolRenderers: {
+          key: 'toolRenderers',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
         },
       } satisfies Record<SlotKey<AiBubbleSchema>, Slot>,
     },

@@ -53,6 +53,15 @@ describe('waitFor (M3)', () => {
     expect(failed?.summary).toContain('failed after');
   });
 
+  it('samples retry warnings instead of emitting one event per poll (arm12 R4/D1)', async () => {
+    const deps = makeDeps({ getScopeData: () => ({ count: 0 }) });
+    const result = await waitFor({ type: 'scope-path', path: 'count', op: 'eq', value: 1 }, deps, { timeoutMs: 160, intervalMs: 20 });
+    expect(result.ok).toBe(false);
+    const retryWarnings = deps.log.getSnapshot().events.filter((event) => event.kind === 'assertion' && event.level === 'warning');
+    expect(retryWarnings.length).toBeGreaterThan(0);
+    expect(retryWarnings.length).toBeLessThanOrEqual(4);
+  });
+
   it('succeeds once the predicate becomes true (retry-ability)', async () => {
     let count = 0;
     const deps = makeDeps({

@@ -73,6 +73,72 @@ describe('performance diagnostics store', () => {
     });
   });
 
+  it('carries visible toggle locality session fields through completion', () => {
+    const store = createPerformanceDiagnosticsStore();
+
+    store.startSession({ id: 'session-visible', scenario: 'visible-toggle-locality' });
+    store.completeSession('session-visible', {
+      visibleTargetProbeDelta: { render: 4, mount: 1, unmount: 1 },
+      visibleSubscriberProbeDelta: { render: 2, mount: 0, unmount: 0 },
+      visibleSiblingProbeDelta: { render: 0, mount: 0, unmount: 0 },
+      visibleLifecycleCheck: { hidden: true, reshown: true },
+      visibleFieldWriteCheck: {
+        path: 'perfState.visibleDraft',
+        before: '',
+        after: 'visible-toggle-diag',
+        writtenWhileHidden: true,
+      },
+      debuggerSummary: { covered: true, failureCount: 0, errorCount: 0 },
+    });
+
+    expect(store.getLatestSession()).toMatchObject({
+      id: 'session-visible',
+      scenario: 'visible-toggle-locality',
+      status: 'completed',
+      visibleTargetProbeDelta: { render: 4, mount: 1, unmount: 1 },
+      visibleSubscriberProbeDelta: { render: 2, mount: 0, unmount: 0 },
+      visibleSiblingProbeDelta: { render: 0, mount: 0, unmount: 0 },
+      visibleLifecycleCheck: { hidden: true, reshown: true },
+      visibleFieldWriteCheck: {
+        path: 'perfState.visibleDraft',
+        before: '',
+        after: 'visible-toggle-diag',
+        writtenWhileHidden: true,
+      },
+    });
+  });
+
+  it('carries field edit page locality session fields through completion', () => {
+    const store = createPerformanceDiagnosticsStore();
+
+    store.startSession({ id: 'session-field-edit', scenario: 'field-edit-page-locality' });
+    store.completeSession('session-field-edit', {
+      fieldEditSubscriberProbeDelta: { render: 2, mount: 0, unmount: 0 },
+      fieldEditSiblingProbeDelta: { render: 0, mount: 0, unmount: 0 },
+      fieldEditWriteCheck: {
+        path: 'perfState.fieldEditDraft',
+        before: '',
+        after: 'field-edit-diag',
+        viaUserInput: true,
+      },
+      debuggerSummary: { covered: true, failureCount: 0, errorCount: 0 },
+    });
+
+    expect(store.getLatestSession()).toMatchObject({
+      id: 'session-field-edit',
+      scenario: 'field-edit-page-locality',
+      status: 'completed',
+      fieldEditSubscriberProbeDelta: { render: 2, mount: 0, unmount: 0 },
+      fieldEditSiblingProbeDelta: { render: 0, mount: 0, unmount: 0 },
+      fieldEditWriteCheck: {
+        path: 'perfState.fieldEditDraft',
+        before: '',
+        after: 'field-edit-diag',
+        viaUserInput: true,
+      },
+    });
+  });
+
   it('computes probe and data deltas deterministically', () => {
     expect(
       computeProbeDeltas({

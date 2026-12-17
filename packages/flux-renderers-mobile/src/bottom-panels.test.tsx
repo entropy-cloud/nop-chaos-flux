@@ -153,6 +153,53 @@ describe('FloatingBubbleRenderer (plan 666 Phase 2)', () => {
     return view.container.querySelector('[data-slot="floating-bubble"]') as HTMLElement;
   }
 
+  // 2026-12-16 audit andon-B5-01: the inline style previously read
+  // `var(--nop-floating-bubble-bg)` with no fallback and the token is defined
+  // by no theme block, so the declaration was invalid at computed-value time
+  // and the bubble rendered transparent in both themes. jsdom drops var()
+  // declarations from its CSSOM (they never reach the style attribute), so
+  // the guard is source-level; the runtime computed value is asserted by the
+  // real-browser recheck probes (analysis 2026-12-16-uiux-audit).
+  it('carries resolved color fallbacks in the inline style (P-1 guard)', () => {
+    const source = readFileSync(join(import.meta.dirname, 'floating-bubble.tsx'), 'utf8');
+    expect(source).toContain("'var(--nop-floating-bubble-bg, #3b82f6)'");
+    expect(source).toContain("'var(--nop-floating-bubble-fg, #ffffff)'");
+  });
+
+  it('exposes button semantics with an accessible label when onClick is bound', () => {
+    const { view, onClick } = renderBubble();
+    const bubble = bubbleOf(view);
+    expect(bubble.getAttribute('role')).toBe('button');
+    expect(bubble.getAttribute('tabindex')).toBe('0');
+    expect(bubble.getAttribute('aria-label')).toBe('快捷动作');
+    fireEvent.keyDown(bubble, { key: 'Enter' });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(bubble, { key: 'Escape' });
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('honors a schema ariaLabel over the i18n default and stays inert without onClick', () => {
+    const props = createMockRendererProps<FloatingBubbleSchema>({
+      schema: { type: 'floating-bubble' },
+      props: { initialX: 900, initialY: 700, testid: 'fb', ariaLabel: '发起快捷动作' },
+      events: { onClick: vi.fn() as never },
+    });
+    const view = render(<FloatingBubbleRenderer {...props} />);
+    const bubble = bubbleOf(view);
+    expect(bubble.getAttribute('aria-label')).toBe('发起快捷动作');
+  });
+
+  it('renders no button semantics without a bound onClick', () => {
+    const props = createMockRendererProps<FloatingBubbleSchema>({
+      schema: { type: 'floating-bubble' },
+      props: { initialX: 900, initialY: 700, testid: 'fb' },
+    });
+    const view = render(<FloatingBubbleRenderer {...props} />);
+    const bubble = bubbleOf(view);
+    expect(bubble.getAttribute('role')).toBeNull();
+    expect(bubble.getAttribute('tabindex')).toBeNull();
+  });
+
   it('sub-threshold tap dispatches click without a magnet animation', () => {
     const { view, onClick } = renderBubble({ initialX: 900, initialY: 700 });
     const bubble = bubbleOf(view);

@@ -109,9 +109,12 @@ export interface CalendarSchema extends BaseSchema {
    * Month-view shape (L4.2). 'resource' (default) = the resource-row ×
    * date-column scheduling matrix. 'grid' = Booker-style six-week vertical
    * date-selection grid (pure date-select surface — no events/resources
-   * rendered; bypasses the empty-state gate). Ignored outside view=month.
+   * rendered; bypasses the empty-state gate). 'week-grid' = standard month
+   * calendar: 7 columns × 6 week rows (getSixWeekGrid) with events rendered
+   * inside day cells (+N more overflow); the shape users expect from Google
+   * Calendar / react-big-calendar / schedule-x. Ignored outside view=month.
    */
-  monthShape?: 'resource' | 'grid';
+  monthShape?: 'resource' | 'grid' | 'week-grid';
   date?: string;
   events?: CalendarEvent[];
   resources?: CalendarResource[];

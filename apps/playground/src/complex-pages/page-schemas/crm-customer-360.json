@@ -20,6 +20,7 @@
       "type": "flex",
       "direction": "column",
       "gap": 8,
+      "className": "flex-1 min-h-0",
       "testid": "crm-customer-360-root",
       "body": [
         {
@@ -445,6 +446,7 @@
                   "type": "calendar",
                   "testid": "crm-customer-360-calendar",
                   "view": "month",
+                  "monthShape": "week-grid",
                   "events": "${activityCalendar?.events ?? []}",
                   "onEventClick": [
                     {

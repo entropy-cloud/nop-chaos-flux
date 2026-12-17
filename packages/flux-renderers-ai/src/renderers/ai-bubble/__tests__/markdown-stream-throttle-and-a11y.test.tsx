@@ -28,15 +28,46 @@ afterEach(() => {
   cleanup();
   sanitizeProbe.calls.length = 0;
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
+
+/**
+ * Manual frame pump for the rAF-coalesced publish (M2-WI3): the parse
+ * pipeline is driven by the coalescer's triple-rAF window, so the test drives
+ * frames by invoking the captured callbacks — NOT `advanceTimersByTime`.
+ * `pumpWindow()` runs a full window (three chained frames).
+ */
+function installFramePump() {
+  let queue: FrameRequestCallback[] = [];
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {
+    queue.push(cb);
+    return queue.length;
+  });
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+  return {
+    pumpWindow(): void {
+      for (let frame = 0; frame < 3; frame++) {
+        const run = queue;
+        queue = [];
+        act(() => {
+          for (const cb of run) cb(0);
+        });
+      }
+    },
+    /** Frames are requested but nothing has been pumped yet. */
+    get pendingFrames(): number {
+      return queue.length;
+    },
+  };
+}
 
 function msg(content: unknown): ChatMessage {
   return { id: 'm1', role: 'assistant', content } as unknown as ChatMessage;
 }
 
-describe('streaming markdown parse throttle (plan 2026-09-29-2 Phase 1)', () => {
-  it('parses growing content at most once per time slice, not once per chunk', () => {
-    vi.useFakeTimers();
+describe('streaming markdown publish cadence (M2-WI3 rAF coalescing)', () => {
+  it('parses growing content at most once per coalesced window, not once per chunk', () => {
+    const pump = installFramePump();
     const props = { message: msg(''), content: '' as unknown, contentIndex: 0, streaming: true };
     const { rerender, container } = render(<MarkdownContentRenderer {...props} />);
 
@@ -44,49 +75,48 @@ describe('streaming markdown parse throttle (plan 2026-09-29-2 Phase 1)', () => 
     rerender(<MarkdownContentRenderer {...props} content={text as unknown} />);
     const distinctAfterBurst = () => new Set(sanitizeProbe.calls).size;
 
-    // 30 chunks landing inside one throttle window
+    // 30 chunks landing inside one coalesced window
     for (let i = 0; i < 30; i++) {
       text += `chunk ${i} `;
       rerender(<MarkdownContentRenderer {...props} content={text as unknown} />);
     }
+    // Contract (unweakened from the former 80ms-throttle pin): a 30-chunk
+    // burst reaches the parse pipeline at most twice — one pending-frame
+    // guard coalesces every request made inside the window.
     const burst = distinctAfterBurst();
     expect(burst).toBeLessThanOrEqual(2);
 
-    // one flush per slice: advancing the timer processes the accumulated tail
-    act(() => {
-      vi.advanceTimersByTime(90);
-    });
+    // one flush per window: pumping processes the accumulated tail
+    pump.pumpWindow();
     const afterFlush = distinctAfterBurst();
     expect(afterFlush).toBeGreaterThan(burst);
     expect(container.textContent).toContain('chunk 29');
 
-    // idle window: no timers, no extra parses
+    // idle: no pending frame, no extra parses on re-render with same content
+    expect(pump.pendingFrames).toBe(0);
     const beforeIdle = distinctAfterBurst();
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
     rerender(<MarkdownContentRenderer {...props} content={text as unknown} />);
+    expect(pump.pendingFrames).toBe(0);
     expect(distinctAfterBurst()).toBe(beforeIdle);
   });
 
-  it('streaming end renders the final content without waiting for a timer', () => {
-    vi.useFakeTimers();
+  it('streaming end renders the final content without waiting for a frame', () => {
+    const pump = installFramePump();
     const props = { message: msg(''), content: 'start ' as unknown, contentIndex: 0, streaming: true };
     const { rerender, container } = render(<MarkdownContentRenderer {...props} />);
     rerender(<MarkdownContentRenderer {...props} content={'start middle tail' as unknown} />);
-    act(() => {
-      vi.advanceTimersByTime(90);
-    });
+    pump.pumpWindow();
     expect(container.textContent).toContain('tail');
 
     // stream ends: the non-streaming path consumes raw directly — the newest
-    // content is visible without any further timer advance
+    // content is visible without pumping another frame
     rerender(<MarkdownContentRenderer {...props} content={'start middle tail END' as unknown} streaming={false} />);
     expect(container.textContent).toContain('END');
+    expect(pump.pendingFrames).toBe(0);
   });
 
   it('message switch (non-prefix source) snaps immediately instead of streaming stale content', () => {
-    vi.useFakeTimers();
+    installFramePump();
     const props = { message: msg(''), content: 'first answer body' as unknown, contentIndex: 0, streaming: true };
     const { rerender, container } = render(<MarkdownContentRenderer {...props} />);
     rerender(<MarkdownContentRenderer {...props} content={'second answer completely different' as unknown} />);

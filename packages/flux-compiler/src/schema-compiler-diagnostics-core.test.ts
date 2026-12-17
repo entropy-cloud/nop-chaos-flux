@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { extractCompiledRoots, createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createBaseCompileSymbolTable, validateSchema } from './index.js';
-import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react';
+import { installBindings, bindComponent, toRendererBindings } from '@nop-chaos/flux-react-bindings';
 import {
   createCompiler,
   strictTextRenderer,

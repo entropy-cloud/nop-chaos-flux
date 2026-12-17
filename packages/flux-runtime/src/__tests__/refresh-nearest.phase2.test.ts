@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry, type ComponentHandle, type ScopeRef } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, createComponentHandleRegistry } from '../index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { pageRenderer, textRenderer, env } from './test-fixtures.js';
 import { findNearestRefreshable } from '../refresh-nearest.js';
 

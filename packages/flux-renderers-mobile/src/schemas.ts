@@ -221,6 +221,8 @@ export interface FloatingBubbleSchema extends BaseSchema {
   disabled?: boolean;
   /** 位移 <6px 视为点击。payload: { type: 'click' } */
   onClick?: ActionSchema | ActionSchema[];
+  /** 可访问名称（绑定 onClick 时以 role=button 呈现，默认走 i18n「快捷动作」） */
+  ariaLabel?: string;
 }
 
 export interface ActionSheetItem {

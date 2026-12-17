@@ -21,6 +21,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { AiSenderExtensionProps } from '../schemas.js';
+import { isImeComposingKeyEvent } from '../renderers/keymap-guard.js';
 import type {
   TiptapSenderOptions,
 } from './types.js';
@@ -247,7 +248,10 @@ export function TiptapSender(props: TiptapSenderComponentProps): React.ReactElem
           // IME composition guard (O-3): hand the key back to the input method
           // (candidate navigation / confirm) instead of moving/confirming the
           // popup. Covers Enter-confirm and Arrow-key candidate navigation.
-          if (event.isComposing || event.keyCode === 229) return false;
+          // M2-WI4: shared keymap guard. NOTE: only the IME guard is adopted
+          // here — the ArrowUp/Down popup navigation below is intentionally
+          // OUT of the keymap-guard scope and keeps working unchanged.
+          if (isImeComposingKeyEvent(event)) return false;
           const ctrl = popupControlsRef.current;
           if (event.key === 'ArrowDown') {
             ctrl.move(1);

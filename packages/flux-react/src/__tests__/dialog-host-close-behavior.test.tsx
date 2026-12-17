@@ -188,6 +188,87 @@ describe('DialogHost stacked dialogs (E2f regression: nested dialog must not clo
   });
 });
 
+// AR10-01 / R5: the stack arbitration (topmost + shouldClose) must cover ALL
+// surface kinds, not just `kind === 'dialog'`. A drawer opened on top of a
+// dialog participates in the same stack: Esc / outside-press must only close
+// the topmost surface, whatever its kind.
+describe('DialogHost mixed Dialog×Drawer stack arbitration (AR10-01 / R5)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.useCurrentPage.mockReturnValue({ modalContainer: 'page-modal' });
+  });
+
+  afterEach(() => cleanup());
+
+  it('treats the drawer as topmost when it is the latest surface (esc closes drawer, not the dialog under it)', () => {
+    const surfaceRuntime = makeSurfaceRuntime([
+      { id: 'dialog-1', kind: 'dialog', scope: makeScope(), surface: { body: 'dialog-body' } },
+      { id: 'drawer-1', kind: 'drawer', scope: makeScope(), surface: { body: 'drawer-body' } },
+    ]);
+    mocks.useCurrentSurfaceRuntime.mockReturnValue(surfaceRuntime);
+
+    render(<DialogHost />);
+
+    // Esc fires on every surface whose close-on-esc is enabled; only the
+    // topmost (drawer) may actually close.
+    fireEvent.click(screen.getAllByTestId('drawer-escape-key')[0]);
+    expect(surfaceRuntime.close).toHaveBeenCalledWith('drawer-1');
+    expect(surfaceRuntime.close).not.toHaveBeenCalledWith('dialog-1');
+
+    fireEvent.click(screen.getAllByTestId('dialog-escape-key')[0]);
+    expect(surfaceRuntime.close).not.toHaveBeenCalledWith('dialog-1');
+    expect(surfaceRuntime.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('treats the dialog as topmost when it is opened after the drawer (esc closes dialog, not the drawer under it)', () => {
+    const surfaceRuntime = makeSurfaceRuntime([
+      { id: 'drawer-1', kind: 'drawer', scope: makeScope(), surface: { body: 'drawer-body' } },
+      { id: 'dialog-1', kind: 'dialog', scope: makeScope(), surface: { body: 'dialog-body' } },
+    ]);
+    mocks.useCurrentSurfaceRuntime.mockReturnValue(surfaceRuntime);
+
+    render(<DialogHost />);
+
+    fireEvent.click(screen.getAllByTestId('dialog-escape-key')[0]);
+    expect(surfaceRuntime.close).toHaveBeenCalledWith('dialog-1');
+    expect(surfaceRuntime.close).not.toHaveBeenCalledWith('drawer-1');
+
+    fireEvent.click(screen.getAllByTestId('drawer-escape-key')[0]);
+    expect(surfaceRuntime.close).not.toHaveBeenCalledWith('drawer-1');
+    expect(surfaceRuntime.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('does NOT close a non-topmost dialog on outside-press when a drawer sits on top', () => {
+    const surfaceRuntime = makeSurfaceRuntime([
+      { id: 'dialog-1', kind: 'dialog', scope: makeScope(), surface: { body: 'dialog-body' } },
+      { id: 'drawer-1', kind: 'drawer', scope: makeScope(), surface: { body: 'drawer-body' } },
+    ]);
+    mocks.useCurrentSurfaceRuntime.mockReturnValue(surfaceRuntime);
+
+    render(<DialogHost />);
+
+    fireEvent.click(screen.getAllByTestId('dialog-outside-press')[0]);
+    expect(surfaceRuntime.close).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getAllByTestId('drawer-outside-press')[0]);
+    expect(surfaceRuntime.close).toHaveBeenCalledWith('drawer-1');
+    expect(surfaceRuntime.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('still allows explicit close-press on a non-topmost surface (surface close paths bypass arbitration)', () => {
+    const surfaceRuntime = makeSurfaceRuntime([
+      { id: 'dialog-1', kind: 'dialog', scope: makeScope(), surface: { body: 'dialog-body' } },
+      { id: 'drawer-1', kind: 'drawer', scope: makeScope(), surface: { body: 'drawer-body' } },
+    ]);
+    mocks.useCurrentSurfaceRuntime.mockReturnValue(surfaceRuntime);
+
+    render(<DialogHost />);
+
+    fireEvent.click(screen.getAllByTestId('dialog-close-press')[0]);
+    expect(surfaceRuntime.close).toHaveBeenCalledWith('dialog-1');
+  });
+});
+
 describe('DialogHost closeOnOutside / closeOnEsc reason inspection (E2f)', () => {
   beforeEach(() => {
     vi.clearAllMocks();

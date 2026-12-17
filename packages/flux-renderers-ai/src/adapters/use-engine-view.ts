@@ -135,8 +135,16 @@ export function useEngineContentTick(engine?: MessageEngine): number {
     const state = engine.getState();
     const last = state.messages[state.messages.length - 1];
     if (!last) return 0;
-    if (typeof last.content === 'string') return last.content.length;
-    return last.content.reduce((sum, part) => sum + (part.type === 'text' ? part.text.length : 0), 0);
+    const contentLen =
+      typeof last.content === 'string'
+        ? last.content.length
+        : last.content.reduce((sum, part) => sum + (part.type === 'text' ? part.text.length : 0), 0);
+    const reasoningLen = last.reasoning_content?.length ?? 0;
+    const toolLen = (last.tool_calls ?? []).reduce(
+      (sum, call) => sum + 1 + call.function.name.length + call.function.arguments.length,
+      0,
+    );
+    return contentLen + reasoningLen + toolLen + (last.loading ? 0 : 1);
   };
   const subscribe =
     engine && typeof engine.subscribe === 'function' ? engine.subscribe : noopSubscribe;

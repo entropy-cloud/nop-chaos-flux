@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRendererRegistry, type RendererDefinition } from '@nop-chaos/flux-core';
 import { textRenderer } from './schema-compiler-registry-fixtures.js';
 
-import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react';
+import { bindComponent, toRendererBindings, installBindings } from '@nop-chaos/flux-react-bindings';
 describe('createSchemaCompiler', () => {
   it('fails fast on duplicate initial renderer definitions', () => {
     expect(() => installBindings(createRendererRegistry(), toRendererBindings([bindComponent(textRenderer, () => null), bindComponent({ ...textRenderer }, () => null)]))).toThrow(

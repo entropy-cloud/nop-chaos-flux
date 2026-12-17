@@ -184,7 +184,7 @@ describe('PrintDesigner diagnostics and keyboard selection', () => {
     fireEvent.click(screen.getByLabelText('校验'));
 
     const panel = screen.getByTestId('print-diagnostics');
-    expect(panel.textContent).toContain('image 元素缺少必填字段 fit');
+    expect(panel.textContent).toContain('缺少必填字段：fit');
     const item = screen.getByTestId('print-diagnostic-item');
     expect(item.getAttribute('data-diagnostic-level')).toBe('error');
 

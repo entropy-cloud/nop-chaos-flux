@@ -163,6 +163,7 @@
         },
         {
           "type": "echarts",
+          "id": "iot-telemetry-device-trend-chart",
           "testid": "iot-telemetry-device-trend-chart",
           "componentId": "iot-telemetry-device-trend-chart",
           "height": 260,

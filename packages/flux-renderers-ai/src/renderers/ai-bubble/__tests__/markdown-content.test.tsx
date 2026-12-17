@@ -299,6 +299,32 @@ describe('MarkdownContentRenderer — rehype-raw XSS regression', () => {
 // ============================================================================
 const stylesCss = readFileSync('src/styles.css', 'utf8');
 
+// M3-WI2 (DSH parity audit D-1/D-3) shimmer tint pins — CSS-source contract
+// (text-shimmer.tsx carries no color values; jsdom does not load the sheet).
+// D-1: neutral tint = light 30% foreground mix, dark 45% white mix.
+// D-3: chat scope carries the deep-diving blue mix (light + dark override).
+describe('shimmer tint colors (M3-WI2 D-1/D-3 CSS-source contract)', () => {
+  it('chat-scope copy band carries the deep-diving blue mix, dark override guarded', () => {
+    expect(stylesCss).toMatch(
+      /\.nop-ai-bubble \[data-slot='ai-text-shimmer-copy'\]\s*\{[^}]*color:\s*color-mix\(in srgb, rgb\(65, 118, 230\) 30%, rgb\(23, 37, 84\)\);/,
+    );
+    expect(stylesCss).toMatch(
+      /:root:not\(\[data-mode='light'\]\) \.nop-ai-bubble \[data-slot='ai-text-shimmer-copy'\]\s*\{[^}]*color:\s*color-mix\(in srgb, rgb\(147, 197, 253\) 65%, rgb\(122, 170, 255\)\);/,
+    );
+  });
+
+  it('standalone scope keeps the neutral 30%/45% mix with a guarded dark override', () => {
+    expect(stylesCss).toMatch(
+      /\.nop-ai-tool-call \[data-slot='ai-text-shimmer-copy'\]\s*\{[^}]*color:\s*color-mix\(in srgb, hsl\(var\(--foreground, 222 47% 11%\)\) 30%, transparent\);/,
+    );
+    expect(stylesCss).toMatch(
+      /:root:not\(\[data-mode='light'\]\) \.nop-ai-tool-call \[data-slot='ai-text-shimmer-copy'\]\s*\{[^}]*color:\s*color-mix\(in srgb, hsl\(var\(--background, 0 0% 100%\)\) 45%, transparent\);/,
+    );
+    // D-1 baseline gone: the old 0.9 near-black tint must not remain.
+    expect(stylesCss).not.toMatch(/ai-text-shimmer-copy[^}]*\/ 0\.9\)/);
+  });
+});
+
 /** Count non-overlapping substring occurrences in a haystack. */
 function occurrences(haystack: string, needle: string): number {
   let count = 0;
@@ -395,15 +421,16 @@ describe('MarkdownContentRenderer — D2 typography contract (G2)', () => {
     // avatar / welcome-icon (D2 baseline) + bubble surface / scroll-to-bottom
     // / assistant actions (plan 472 V2) + tiptap sender content (plan 480 A6)
     // + tool-call tokens / chat empty+error / feedback+citation (P1-MA3.2-004/007)
-    // = 10 media tracks, 16 guards total.
+    // + shimmer chat-blue + shimmer neutral dark (M3-WI2 D-1/D-3)
+    // = 12 media tracks, 18 guards total.
     const blocks = darkPrefersColorSchemeBlocks(stylesCss);
-    expect(blocks.length).toBe(10);
+    expect(blocks.length).toBe(12);
     for (const [index, block] of blocks.entries()) {
       const ruleCount = occurrences(block, '{');
       const guardCount = occurrences(block, ":root:not([data-mode='light'])");
       expect(guardCount, `dark media block #${index + 1} must guard every inner selector`).toBe(ruleCount);
     }
-    expect(occurrences(stylesCss, ":root:not([data-mode='light'])")).toBe(16);
+    expect(occurrences(stylesCss, ":root:not([data-mode='light'])")).toBe(18);
   });
 
   it('(c2) dark path — [data-mode] attribute trigger', () => {

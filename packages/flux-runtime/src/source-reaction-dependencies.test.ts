@@ -7,7 +7,7 @@ import {
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { compileDataSource, compileReaction } from '@nop-chaos/flux-compiler';
 import { createRendererRuntime } from './index.js';
-import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react';
+import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 
 const textRenderer: RendererDefinition = {
   type: 'text',

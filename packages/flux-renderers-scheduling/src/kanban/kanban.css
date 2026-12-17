@@ -137,12 +137,17 @@
 }
 
 /* K-D4：拖拽源保留为占位空槽（占位效果），而非只是缩小半透明。
-   卡片盒子保持原尺寸，内容隐藏，虚线轮廓标出可落位空槽。 */
+   卡片盒子保持原尺寸，内容隐藏，斜纹底 + 圆角虚线轮廓标出可落位空槽。 */
 .nop-kanban-card[data-dragging='true'] {
   opacity: 1;
   transform: none;
-  background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
-  outline: 2px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    color-mix(in srgb, var(--color-primary) 10%, transparent) 7px 12px
+  );
+  background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  outline: 2px dashed color-mix(in srgb, var(--color-primary) 45%, transparent);
   outline-offset: -2px;
   box-shadow: none;
 }
@@ -156,11 +161,12 @@
 }
 
 .nop-kanban-drop-indicator {
-  height: 2px;
+  height: 3px;
   background-color: var(--color-primary);
-  border-radius: 1px;
-  margin: 4px 0;
+  border-radius: 9999px;
+  margin: 2px 0;
   flex-shrink: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 
 .nop-kanban-skeleton {
