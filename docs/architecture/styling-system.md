@@ -902,6 +902,112 @@ Canonical order is single-sourced in `packages/theme-tokens/src/layers.css`: `@l
 - Unlayered rules are not an owned layer: they are migration debt (WI10–WI15). New unlayered styles are prohibited; migration must preserve layer semantics and re-verify the WI1 baselines.
 - Migration ownership: WI4 owns token single-source cleanup without changing layer ownership; WI7–WI9 own shared UI default skins via `components.css` and marker hooks; WI10–WI13 own renderer/designer shipped defaults in package `@layer base`; WI14–WI15 own host/page `@layer skin` and `!important` debt cleanup (allowlist shrinks only, WI2 metrics flat or lower); WI17 closes residual debt. Every migration updates fixtures when an ownership boundary intentionally changes, re-runs the WI1 `style-system-baseline`/relevant replica visual compare green, and keeps exact live owners and the `!important` allowlist current in the WI3 audit snapshot.
 
+## Control Size, Density And Field Typography Contract (M1-WI5)
+
+> Evidence snapshot: [WI5 audit snapshot](../audits/style-system-refactor/wi5-control-density-contract.md). Token values live only in the bare `:root` of `packages/theme-tokens/src/styles.css`; the source-contract test is `packages/theme-tokens/src/control-size-contract.test.ts`; the field CSS mapping is owned with `docs/architecture/container-spacing-design.md` §Field Typography Tokens (M1-WI5). This work item freezes the minimum semantic token set and compatibility map: **no component class table, `default-spacing.css`, theme block, or visual value is migrated here.**
+
+### Two independent axes
+
+- **Geometry size** covers height, horizontal padding, icon, gap and radius. It uses the `--control-height-*`, `--control-padding-x*`, `--control-icon-size-*`, `--control-gap-*` and `--control-radius*` families.
+- **Typography size** covers font-size, unitless line-height ratio and font weight. It uses the `--control-font-size-*`, `--control-line-height-*` and `--control-font-weight` families; field typography has its own `--field-*` / `--fieldset-legend-*` family.
+- `sm` intentionally means different things on the two axes today (Button/Toggle sm geometry is `h-7` with compact 0.8rem type; Input/Select/NativeSelect sm uses `text-sm`). The contract keeps the axes separate so WI7–WI9 can migrate them without silently unifying the drift. Never infer typography from a geometry token name.
+
+### Token registry
+
+All values are ordinary CSS custom properties (no `!important`, no `@layer` change, no `@theme` entry). The only `var()` references are `var(--radius)` and `var(--radius-md)`; no `--spacing-*`/`--text-*`/`--font-*` scale reference and no numeric scale copy (`--padding-4`, `--gap-4`, `--text-14`, ...).
+
+| Token                                | Value                         |
+| ------------------------------------ | ----------------------------- |
+| `--control-height-xs`                | `1.5rem`                      |
+| `--control-height-sm`                | `1.75rem`                     |
+| `--control-height-md`                | `2rem`                        |
+| `--control-height-lg`                | `2.25rem`                     |
+| `--field-textarea-min-height`        | `4rem`                        |
+| `--control-padding-x`                | `0.625rem`                    |
+| `--control-padding-x-compact`        | `0.5rem`                      |
+| `--field-padding-x`                  | `0.75rem`                     |
+| `--control-icon-size-xs`             | `0.75rem`                     |
+| `--control-icon-size-sm`             | `0.875rem`                    |
+| `--control-icon-size-md`             | `1rem`                        |
+| `--control-gap-xs`                   | `0.25rem`                     |
+| `--control-gap-md`                   | `0.375rem`                    |
+| `--control-font-size-xs`             | `0.75rem`                     |
+| `--control-font-size-sm`             | `0.875rem`                    |
+| `--control-font-size-base`           | `1rem`                        |
+| `--control-font-size-compact`        | `0.8rem`                      |
+| `--control-line-height-xs`           | `calc(1 / 0.75)`              |
+| `--control-line-height-sm`           | `calc(1.25 / 0.875)`          |
+| `--control-line-height-base`         | `calc(1.5 / 1)`               |
+| `--control-font-weight`              | `500`                         |
+| `--field-label-font-size`            | `13px`                        |
+| `--field-label-line-height`          | `1.4`                         |
+| `--field-label-font-weight`          | `500`                         |
+| `--field-label-padding-top`          | `6px`                         |
+| `--field-message-font-size`          | `12px`                        |
+| `--field-message-line-height`        | `1.4`                         |
+| `--field-remark-font-size`           | `11px`                        |
+| `--fieldset-legend-font-size`        | `0.875rem`                    |
+| `--fieldset-legend-font-weight`      | `500`                         |
+| `--control-border-width`             | `1px`                         |
+| `--control-ring-width`               | `3px`                         |
+| `--control-disabled-opacity`         | `0.5`                         |
+| `--control-radius`                   | `var(--radius)`               |
+| `--control-radius-compact`           | `min(var(--radius-md), 10px)` |
+| `--selection-control-size`           | `1rem`                        |
+| `--selection-control-radius`         | `4px`                         |
+| `--selection-control-indicator-size` | `0.875rem`                    |
+| `--radio-indicator-size`             | `0.5rem`                      |
+| `--switch-width-sm`                  | `24px`                        |
+| `--switch-height-sm`                 | `14px`                        |
+| `--switch-width-md`                  | `32px`                        |
+| `--switch-height-md`                 | `18.4px`                      |
+| `--switch-thumb-size-sm`             | `0.75rem`                     |
+| `--switch-thumb-size-md`             | `1rem`                        |
+
+The three `--control-line-height-{xs,sm,base}` values are Tailwind v4 **unitless ratios** (`calc(1 / 0.75)`, `calc(1.25 / 0.875)`, `calc(1.5 / 1)`), not rem lengths, so overriding a single font-size still scales line-height. `text-[0.8rem]` has no explicit line-height today: there is deliberately no `--control-line-height-compact`. `--switch-thumb-size-*` is rem (`size-3`/`size-4`), while switch track width/height are the current px literals. `--control-border-width` is reused by selection controls; there is no duplicate `--selection-control-border-width`.
+
+### Current component compatibility matrix (frozen, no visual change)
+
+| Component                 | Size / state           | Height                                                                                                                                | Horizontal padding                                              | Typography                                                            | Icon / gap                                                        | Radius                                                                  |
+| ------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Button                    | xs / sm / default / lg | `h-6` = xs, `h-7` = sm, `h-8` = md, `h-9` = lg; icon-only `icon-xs`/`icon-sm`/`icon`/`icon-lg` use `size-6/7/8/9` as derived geometry | `px-2` xs = compact, `px-2.5` otherwise = `--control-padding-x` | `text-xs` xs, `text-[0.8rem]` sm, `text-sm` default/lg; `font-medium` | `size-3`/`size-3.5`/`size-4`; `gap-1` xs/sm, `gap-1.5` default/lg | `rounded-lg`; xs compact (10px); sm 12px exception                      |
+| Input                     | sm / default           | `h-7` sm, `h-8` default; `file:h-6` derived                                                                                           | `px-2` sm = compact, `px-3` default = `--field-padding-x`       | `text-sm` sm, `text-base` then `md:text-sm` default                   | `ring-3`, `opacity-50`                                            | `rounded-lg` (no sm radius difference)                                  |
+| Textarea                  | default                | `min-h-16` = `--field-textarea-min-height`                                                                                            | `px-2.5` = `--control-padding-x`                                | `text-base` then `md:text-sm`                                         | `ring-3`, `opacity-50`                                            | `rounded-lg`                                                            |
+| Select (SelectTrigger)    | xs / sm / default      | `h-7` xs/sm, `h-8` default                                                                                                            | `pl-2.5` = `--control-padding-x`; `pr-2` private                | `text-sm` at every size                                               | `gap-1.5`; icon `size-4`                                          | `rounded-lg`; sm compact (10px)                                         |
+| NativeSelect              | xs / sm / default      | `h-8` default, `h-7` sm/xs                                                                                                            | `pl-2.5` = `--control-padding-x`; `pr-8` private                | `text-sm` default/sm, `text-xs` xs                                    | icon `size-4`                                                     | `rounded-lg` default; sm compact; xs `rounded-md` formula               |
+| Toggle                    | sm / default / lg      | `h-7`/`h-8`/`h-9`; `min-w-7/8/9` derived                                                                                              | `px-2.5` = `--control-padding-x`                                | `text-sm` default/lg, `text-[0.8rem]` sm; `font-medium`               | `size-3.5` sm, `size-4` fallback; `gap-1`                         | `rounded-lg`; sm 12px exception                                         |
+| Tabs                      | list / trigger         | list `h-8`                                                                                                                            | trigger `px-1.5` private                                        | trigger `text-sm`, `font-medium`                                      | trigger `gap-1.5`, icon `size-4`                                  | list `rounded-lg`; trigger `rounded-md` formula                         |
+| Checkbox / RadioGroupItem | default                | `size-4` = `--selection-control-size`                                                                                                 | —                                                               | —                                                                     | checkbox indicator `size-3.5`; radio dot `size-2`; border 1px     | checkbox square `rounded-[4px]`; checkbox circle / radio `rounded-full` |
+| Switch                    | sm / default           | track `w-[24px] h-[14px]` / `w-[32px] h-[18.4px]`                                                                                     | —                                                               | —                                                                     | thumb `size-3` sm / `size-4` default                              | `rounded-full`                                                          |
+
+### Drift / outlier register (explicitly frozen, not unified here)
+
+- `Button/Toggle sm 0.8rem`: Button/Toggle sm uses `text-[0.8rem]` (`--control-font-size-compact`, inherits line-height) while `Input/Select/NativeSelect sm text-sm` uses the 0.875rem token pair. Unification belongs to WI8/WI9.
+- `Input sm 8px vs Button/Toggle/Select sm 10px`: Input sm `px-2` maps to `--control-padding-x-compact`; Button/Toggle/Select sm use 10px `--control-padding-x`.
+- `Input default 12px vs Button/Toggle/Select default 10px`: Input default `px-3` maps to `--field-padding-x`; Button/Toggle/Select default use 10px.
+- `Select xs text-sm vs NativeSelect xs text-xs`: Select xs keeps `text-sm`; NativeSelect xs uses `text-xs`.
+- `Button xs 10px`: compact radius is `min(var(--radius-md), 10px)`; `Button sm / Toggle sm 12px`: `rounded-[min(var(--radius-md),12px)]` is an independent exception. `NativeSelect xs / TabsTrigger` use `rounded-md calc(var(--radius) - 2px)` (10px) and must never be aliased to `--control-radius-compact`.
+- `Input/Textarea mobile text-base vs md:text-sm`: below the `md` breakpoint they use base typography then sm; Select is always `text-sm`.
+- `vertical padding` is not tokenized: Input `py-1`, Textarea `py-2`, Select `py-2`, NativeSelect `py-1`/`py-0.5`/`py-0`, and TabsTrigger `py-0.5` stay component-private for WI7/WI8.
+- `compact and remark line-height inherit`: no `--control-line-height-compact` fake value; `text-[0.8rem]` has no explicit line-height, and the remark rule (`field-remark` / `field-label-remark`) sets no line-height. Both inherit by design.
+- `component-private`: end/icon-inline paddings (`has-data-[icon=inline-end]:pr-2` / `pr-1.5`, `has-data-[icon=inline-start]:pl-2` / `pl-1.5`), Select/NativeSelect `pr-2` / `pr-8`, TabsTrigger `pl-1` / `pr-1`, Toggle `min-w-7/8/9`, Button `icon-only size-6/7/8/9`, Input `file:h-6`, and all vertical padding remain out of the token family and are handed to WI7/WI8; `--control-padding-x` does not claim to cover every padding.
+- `out-of-M1-WI5-contract`: Badge geometry (WI8 successor) — `h-5` (20px), `rounded-4xl`, `px-2`, `gap-1`, `text-xs`, icon `size-3`, `ring-[3px]`; `focus-visible:ring-[3px]` is the same 3px focus value as `--control-ring-width` but Badge adoption is WI8.
+- `out-of-M1-WI5-contract`: UI `Label`/`Field` typography (WI8/WI10 successor) — `Label text-sm leading-none font-medium`; `FieldLabel leading-snug`; `FieldTitle text-sm leading-snug font-medium`; `FieldLegend legend text-base / label text-sm / font-medium`; `FieldDescription text-sm leading-normal font-normal`. This is a separate UI label system, not the Flux renderer field token family.
+
+### Density scope contract and non-goals
+
+- Host/page may tune density by overriding `--control-*`, `--field-*`, `--fieldset-legend-*`, `--selection-*` and `--switch-*` in a **non-global host/page scope** (for example `.nop-theme-root`, a page root class such as `.at-root`, or an embedded widget root). The sanctioned carve-out is recorded in `docs/architecture/theme-compatibility.md` §Theme Token Single Source And Extension Contract (M1-WI4); global `:root` overrides remain forbidden, and shared base/radius/sidebar names remain forbidden. Do not duplicate values in theme blocks and do not use `!important`.
+- There is no `data-density` attribute selector, runtime density switch, React prop, or schema field in this work item; density is CSS-variable scope only.
+- `--space-*` keeps its exact 11-token layout-spacing role (including `--space-block-gap`). Field typography tokens are separate from spacing. Ordinary local padding/gap stays Tailwind utilities (no `--padding-4`/`--gap-4` scale copies, no `--spacing-*`/`--text-*` references, no new `--space-*`).
+- This work item does not migrate Button/Input/Select/Toggle/Checkbox/Radio/Switch/Tabs/Badge class tables and does not touch `packages/flux-react/src/default-spacing.css`.
+
+### Handoff
+
+- **WI7–WI9:** replace the component class-table literals with these semantic tokens (in `@layer components` / marker hooks per the WI3 cascade contract), preserving the exact compat matrix and every drift listed above; use `--control-radius-compact` only for Button xs / Select sm / NativeSelect sm, never for the 12px or `rounded-md` exceptions.
+- **WI10:** replace `default-spacing.css` field literals with `var(--field-*)` / `var(--fieldset-legend-*)`, preserving selector scope and inherited line-height; re-run the WI1 baselines. The exact mapping lives in `docs/architecture/container-spacing-design.md` §Field Typography Tokens (M1-WI5).
+- **WI8:** adopt Badge geometry and the UI `Label`/`Field` typography outliers if their design needs them; do not silently widen the WI5 token set.
+- **WI17:** final debt/vocabulary closure. Until WI7–WI10 land, the tokens have no live consumers and visual behavior is unchanged (captured by the WI1 `style-system-baseline` and `airtable-replica-visual` compare in the audit snapshot).
+
 ## Non-Goals
 
 - NOT a CSS-in-JS solution - aliases resolve to plain Tailwind classes

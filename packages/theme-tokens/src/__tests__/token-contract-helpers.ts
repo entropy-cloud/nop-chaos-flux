@@ -216,6 +216,9 @@ export const SHARED_GEOMETRY =
 
 const HOST_TOKEN = /^--host-[a-z0-9-]+$/;
 const PAGE_TOKEN = /^--(?:at|nt|sd|repl|page)-[a-z0-9-]+$/;
+// M1-WI5 sanctioned control-semantic tokens (geometry, density, typography).
+// They may be overridden by a non-global host/page scope but never on :root.
+const CONTROL_TOKEN = /^--(?:control|field|fieldset|selection|switch)-[a-z0-9-]+$/;
 const SHARED_FIXTURE_NAMES = new Set([
   '--background',
   '--foreground',
@@ -264,6 +267,13 @@ export function validatePageSkinDeclaration(
   for (const name of Object.keys(declarations)) {
     if (SHARED_FIXTURE_NAMES.has(name)) {
       issues.push(`${name} is a shared theme-tokens-owned token; page scopes may not redefine it`);
+      continue;
+    }
+    if (CONTROL_TOKEN.test(name)) {
+      if (global)
+        issues.push(
+          `control token ${name} must be scoped to a non-global host/page container; global :root overrides are forbidden`,
+        );
       continue;
     }
     if (PAGE_TOKEN.test(name)) {

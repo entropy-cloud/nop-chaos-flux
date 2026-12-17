@@ -347,6 +347,36 @@ describe('@nop-chaos/theme-tokens host/page skin naming contract (synthetic fixt
     ).toMatch(/must use a page namespace prefix/);
   });
 
+  it('allows sanctioned control-token scope overrides but rejects global :root and shared names', () => {
+    for (const name of [
+      '--control-height-md',
+      '--field-label-font-size',
+      '--fieldset-legend-font-size',
+      '--selection-control-size',
+      '--switch-width-md',
+    ]) {
+      expect(validatePageSkinDeclaration('.at-root', { [name]: '1rem' }), name).toEqual([]);
+      expect(validatePageSkinDeclaration(`.nop-theme-root`, { [name]: '1rem' }), name).toEqual([]);
+    }
+    expect(
+      validatePageSkinDeclaration(':root', { '--control-height-md': '1.75rem' }).join('\n'),
+    ).toMatch(/must be scoped to a non-global host\/page container/);
+    expect(
+      validatePageSkinDeclaration(':root', { '--field-label-font-size': '12px' }).join('\n'),
+    ).toMatch(/must be scoped to a non-global host\/page container/);
+    expect(validatePageSkinDeclaration('.at-root', { '--control-height-md': '1.75rem' })).toEqual(
+      [],
+    );
+    for (const sharedName of ['--background', '--radius']) {
+      expect(
+        validatePageSkinDeclaration('.at-root', { [sharedName]: '0 0% 50%' }).join('\n'),
+      ).toMatch(/shared theme-tokens-owned token/);
+    }
+    expect(validatePageSkinDeclaration('.at-root', { '--host-accent': 'var(--primary)' })).toEqual(
+      [],
+    );
+  });
+
   it('does not flag existing legacy page-scope shared-token overrides in the live scan', () => {
     const airtable = readFileSync(
       join(ROOT, 'apps/playground/src/airtable-replica/airtable-replica.css'),

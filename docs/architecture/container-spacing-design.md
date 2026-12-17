@@ -29,6 +29,7 @@ Defined in `packages/theme-tokens/src/styles.css` `:root` block:
 | ------------------------------ | ------- | ----------------------------------------- |
 | `--space-page-body`            | 16px    | Page body padding                         |
 | `--space-section-gap`          | 24px    | Gap between page sections                 |
+| `--space-block-gap`            | 12px    | Gap inside block sections                 |
 | `--space-form-item-gap`        | 16px    | Gap between form body items               |
 | `--space-fieldset-body-gap`    | 16px    | Gap between fieldset body items           |
 | `--space-form-actions-gap`     | 12px    | Gap between form action buttons           |
@@ -50,6 +51,30 @@ Themes override these tokens in their theme blocks:
 **Why concrete pixel values**: `theme-tokens` is standalone CSS loaded before Tailwind. Using `var(--spacing-4)` would create a load-order dependency. Concrete values keep `theme-tokens` self-contained.
 
 **Why no scale tokens (`--space-1` through `--space-12`)**: Tailwind already provides `--spacing-1` through `--spacing-12`. Duplicating creates two sources of truth. Schema authors use Tailwind's `gap-4` directly; `--space-*` tokens are only for theme-level semantic overrides.
+
+## Field Typography Tokens (M1-WI5)
+
+`packages/theme-tokens/src/styles.css` also owns the field typography tokens. They freeze the current literals in `packages/flux-react/src/default-spacing.css` so WI10 can migrate that CSS without changing the rendered field typography. This work item does not consume them yet and does not change spacing rules, default rhythm, or any visual.
+
+| Token                           | Default    | Current default-spacing.css literal | CSS selector / property                              |
+| ------------------------------- | ---------- | ----------------------------------- | ---------------------------------------------------- |
+| `--field-label-font-size`       | `13px`     | `font-size: 13px`                   | `.nop-field [data-slot='field-label']`               |
+| `--field-label-line-height`     | `1.4`      | `line-height: 1.4`                  | `.nop-field [data-slot='field-label']`               |
+| `--field-label-font-weight`     | `500`      | `font-weight: 500`                  | `.nop-field [data-slot='field-label']`               |
+| `--field-label-padding-top`     | `6px`      | `padding-top: 6px`                  | label-left / label-right `[data-slot='field-label']` |
+| `--field-message-font-size`     | `12px`     | `font-size: 12px`                   | error / hint / description selectors                 |
+| `--field-message-line-height`   | `1.4`      | `line-height: 1.4`                  | error / hint / description selectors                 |
+| `--field-remark-font-size`      | `11px`     | `font-size: 11px`                   | field-remark / field-label-remark                    |
+| `--fieldset-legend-font-size`   | `0.875rem` | `font-size: 0.875rem`               | `.nop-fieldset legend`                               |
+| `--fieldset-legend-font-weight` | `500`      | `font-weight: 500`                  | `.nop-fieldset legend`                               |
+
+`--field-remark-font-size` has no line-height token and `--field-message-*` plus `--field-label-line-height` use unitless ratios. The two typography details are intentional compatibility values; do not add `--field-remark-line-height` or a fake line-height compact token. The remark rule currently sets no `line-height`, so it inherits, and the gate records that explicitly.
+
+**Boundary:** `--space-*` (the 11 layout tokens in the Spacing Tokens table above) owns layout rhythm only. Field typography tokens are a separate family and do not replace `--space-field-internal`, `--space-field-label-gap`, or `--space-field-label-h-gap`. Ordinary local padding and gaps stay Tailwind utilities; do not mint numeric scale copies such as `--padding-4`, `--gap-4`, or `--text-14`, and do not reference `--spacing-*`/`--text-*` from these tokens.
+
+**Density override boundary:** host/page scopes may override the `--field-*`/`--fieldset-legend-*` tokens in a non-global scope (for example `.nop-theme-root` or `.at-root`); global `:root` redeclaration is forbidden by the WI4 contract, and shared base/radius/sidebar names remain forbidden. See `docs/architecture/theme-compatibility.md` §Theme Token Single Source And Extension Contract (M1-WI4) and the full evidence in `docs/audits/style-system-refactor/wi5-control-density-contract.md`.
+
+**WI10 handoff:** replace each literal above with `var(--field-*)` while preserving the selector scope and inheritance behavior, then re-run the WI1 visual baselines. Do not move spacing rules or add new spacing tokens in that migration.
 
 ## CSS Layer Strategy
 
