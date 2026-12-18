@@ -350,3 +350,17 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 | airtable-replica-visual | case01-grid-initial.png  | `a09592bd44b62902` | `b26d7da39435e202` |
 | airtable-replica-visual | case02-group-density.png | `a09592bd44b62902` | `b26d7da39435e202` |
 | airtable-replica-visual | case05-record-modal.png  | `c9244eddcfcfd9e7` | `376f11676e46b4cf` |
+
+## 2026-12-19 增补（M1-WI12：领域 renderer CSS 分层后的受控视觉重基线）
+
+- **分类**：2 项“已批准提升”（层契约使调用方 utility / 共享控件默认 skin 首次胜过领域 renderer 默认；approval source: roadmap M1-WI12 deliverable + WI3 层契约）。阈值（maxDiffRatio 0.0001 / visual threshold 0.1）未改；无 AA 等价刷新。
+- **逐 tag 旧/新 sha256 与 diffRatio**：
+
+| suite                 | tag                   | before sha256(64)                                                  | after sha256(64)                                                   | diffRatio | 分类       |
+| --------------------- | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- | ---------- |
+| style-system-baseline | ai-bubble.png         | `49f83b5fe87064c82a4a2631d5389193d9e872ec0f48c1f45ae916a42aa7b810` | `5417f0e68c6bb261317cfb43c1db1f9f37576a3a09992e07be88049dc19f8d29` | 0.014841  | 已批准提升 |
+| style-system-baseline | scheduling-kanban.png | `36dc040de41ad959f61433617b955b02f5005a8c1a2c77b994ad53e4adc8de36` | `da91d92bc19a73e9b86e0952257af51fa19cb483a11e02d0724aff9377da67c1` | 0.015483  | 已批准提升 |
+
+- **根因证据**（page-level computed dump before/after，见 `docs/audits/style-system-refactor/wi12-domain-renderer-css.md` §4）：ai-bubble = AI 动作按钮 28px/圆角 8px/0 边框被共享 UI Button 默认 skin（`@layer components`）与调用方 utility 覆盖为 24px/10px/1px transparent，气泡内容整体上移 4px；scheduling-kanban = 调用方 `rounded-xl`/`text-xs` 首次胜过 kanban renderer 默认（圆角 8→12px、卡片正文 14→12px、行高 20→16px）。
+- **未变**：其余 31 个 style tag 与 3 个 airtable tag 逐字节未变。
+- **重基线后 compare exit 0**：style `2026-12-18T21-10-34-973Z-style-system-baseline`、`2026-12-18T21-11-28-115Z-style-system-baseline`（连续两次）；airtable `2026-12-18T21-12-19-659Z-airtable-replica-visual`。

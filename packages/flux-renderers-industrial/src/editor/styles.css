@@ -1,274 +1,277 @@
-/* scada-editor-canvas 完整样式（E5.1，design-renderer.md §10）。
+/* M1-WI12: shipped defaults live in @layer base (WI3 contract). */
+@layer base {
+  /* scada-editor-canvas 完整样式（E5.1，design-renderer.md §10）。
  * 8 个 marker + data-slot；root 容器填满；canvas 绝对定位填满 root。
  * regions 使用既有 @nop-chaos/ui 样式系统（无新 token 命名空间）。
  */
 
-/* plan 530 S1：--ind-* 交互令牌 light 块（值与 src/styles.css 的 .nop-scada-canvas 块同值双写，
+  /* plan 530 S1：--ind-* 交互令牌 light 块（值与 src/styles.css 的 .nop-scada-canvas 块同值双写，
  * 两表可被宿主独立加载，改值必须两处同步）。消费点：engine/interaction-tokens.ts（覆盖物解析，
  * 缺失回退同名内置常量）+ --ind-node-selected-ring（D-530-2 EditBox ring）。
  * dark 触发器与 designer-theme 惯例一致（[data-mode='dark']）。 */
-.nop-scada-editor-canvas {
-  --ind-interaction-hover: #2f6fed;
-  --ind-interaction-hover-fill: rgba(47, 111, 237, 0.08);
-  --ind-interaction-press: #1e4fbd;
-  --ind-interaction-press-fill: rgba(30, 79, 189, 0.1);
-  --ind-interaction-selected: #ff7f2a;
-  --ind-interaction-selected-fill: rgba(255, 127, 42, 0.12);
-  --ind-interaction-selected-shadow: 0 4px 16px rgba(255, 127, 42, 0.35);
-  --ind-interaction-disabled: #9ca3af;
-  --ind-node-selected-ring: #ff7f2a;
-  --ind-connection-drag: #22c55e;
-}
+  .nop-scada-editor-canvas {
+    --ind-interaction-hover: #2f6fed;
+    --ind-interaction-hover-fill: rgba(47, 111, 237, 0.08);
+    --ind-interaction-press: #1e4fbd;
+    --ind-interaction-press-fill: rgba(30, 79, 189, 0.1);
+    --ind-interaction-selected: #ff7f2a;
+    --ind-interaction-selected-fill: rgba(255, 127, 42, 0.12);
+    --ind-interaction-selected-shadow: 0 4px 16px rgba(255, 127, 42, 0.35);
+    --ind-interaction-disabled: #9ca3af;
+    --ind-node-selected-ring: #ff7f2a;
+    --ind-connection-drag: #22c55e;
+  }
 
-[data-mode='dark'] .nop-scada-editor-canvas {
-  --ind-interaction-hover: #5b8ff5;
-  --ind-interaction-hover-fill: rgba(91, 143, 245, 0.16);
-  --ind-interaction-press: #4a76d8;
-  --ind-interaction-press-fill: rgba(74, 118, 216, 0.18);
-  --ind-interaction-selected: #ffa04d;
-  --ind-interaction-selected-fill: rgba(255, 160, 77, 0.18);
-  --ind-interaction-selected-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-  --ind-interaction-disabled: #6b7280;
-  --ind-node-selected-ring: #ffa04d;
-  --ind-connection-drag: #34d399;
-}
+  [data-mode='dark'] .nop-scada-editor-canvas {
+    --ind-interaction-hover: #5b8ff5;
+    --ind-interaction-hover-fill: rgba(91, 143, 245, 0.16);
+    --ind-interaction-press: #4a76d8;
+    --ind-interaction-press-fill: rgba(74, 118, 216, 0.18);
+    --ind-interaction-selected: #ffa04d;
+    --ind-interaction-selected-fill: rgba(255, 160, 77, 0.18);
+    --ind-interaction-selected-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    --ind-interaction-disabled: #6b7280;
+    --ind-node-selected-ring: #ffa04d;
+    --ind-connection-drag: #34d399;
+  }
 
-/* plan 530 S1：DOM 反馈过渡——外观属性限定 120ms；几何属性（width/height/transform/top/left/
+  /* plan 530 S1：DOM 反馈过渡——外观属性限定 120ms；几何属性（width/height/transform/top/left/
  * inset）不得入 transition（527 PD_OVERLAY_TRANSITION 同纪律，page-designer-tokens.ts:19）。 */
-.nop-scada-editor-palette-item,
-.nop-scada-editor-toolbox-group,
-.nop-scada-editor-status-bar {
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    outline-color 120ms ease,
-    opacity 120ms ease,
-    box-shadow 120ms ease;
-}
+  .nop-scada-editor-palette-item,
+  .nop-scada-editor-toolbox-group,
+  .nop-scada-editor-status-bar {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      outline-color 120ms ease,
+      opacity 120ms ease,
+      box-shadow 120ms ease;
+  }
 
-/* plan 531 S2 Phase 1：palette 检索空态（令牌链，与 toolbox-status 同款口径）。 */
-.nop-scada-editor-palette-empty {
-  padding: 8px 0;
-  font-size: 12px;
-  color: var(--nop-body-copy, hsl(var(--muted-foreground)));
-}
+  /* plan 531 S2 Phase 1：palette 检索空态（令牌链，与 toolbox-status 同款口径）。 */
+  .nop-scada-editor-palette-empty {
+    padding: 8px 0;
+    font-size: 12px;
+    color: var(--nop-body-copy, hsl(var(--muted-foreground)));
+  }
 
-/* plan 531 S2 Phase 3：拖拽对齐辅助线（526 fd-alignment-guide 同形态；1px 线 + pointer-events none）。 */
-.nop-scada-editor-alignment-guide {
-  position: absolute;
-  pointer-events: none;
-  background: hsl(var(--primary) / 0.7);
-  z-index: 5;
-}
+  /* plan 531 S2 Phase 3：拖拽对齐辅助线（526 fd-alignment-guide 同形态；1px 线 + pointer-events none）。 */
+  .nop-scada-editor-alignment-guide {
+    position: absolute;
+    pointer-events: none;
+    background: hsl(var(--primary) / 0.7);
+    z-index: 5;
+  }
 
-.nop-scada-editor-alignment-guide-vertical {
-  top: 0;
-  bottom: 0;
-  width: 1px;
-}
+  .nop-scada-editor-alignment-guide-vertical {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
 
-.nop-scada-editor-alignment-guide-horizontal {
-  left: 0;
-  right: 0;
-  height: 1px;
-}
+  .nop-scada-editor-alignment-guide-horizontal {
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
 
-/* 根容器（design-renderer.md §10：data-slot="scada-editor-canvas"）。 */
-.nop-scada-editor-canvas {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  transition: outline-color 120ms ease;
-}
+  /* 根容器（design-renderer.md §10：data-slot="scada-editor-canvas"）。 */
+  .nop-scada-editor-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    transition: outline-color 120ms ease;
+  }
 
-/* canvas 画布（leafer App 在容器内创建 <canvas>）。 */
-.nop-scada-editor-canvas-canvas {
-  position: absolute;
-  inset: 0;
-}
+  /* canvas 画布（leafer App 在容器内创建 <canvas>）。 */
+  .nop-scada-editor-canvas-canvas {
+    position: absolute;
+    inset: 0;
+  }
 
-/* 图元库面板（E5.2）。 */
-.nop-scada-editor-palette {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  overflow-y: auto;
-  background: var(--nop-surface, #ffffff);
-  border-right: 1px solid var(--nop-border, #e2e8f0);
-}
+  /* 图元库面板（E5.2）。 */
+  .nop-scada-editor-palette {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    overflow-y: auto;
+    background: var(--nop-surface, #ffffff);
+    border-right: 1px solid var(--nop-border, #e2e8f0);
+  }
 
-/* 属性面板（E5.3）。 */
-.nop-scada-editor-inspector {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  overflow-y: auto;
-  background: var(--nop-surface, #ffffff);
-  border-left: 1px solid var(--nop-border, #e2e8f0);
-}
+  /* 属性面板（E5.3）。 */
+  .nop-scada-editor-inspector {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    overflow-y: auto;
+    background: var(--nop-surface, #ffffff);
+    border-left: 1px solid var(--nop-border, #e2e8f0);
+  }
 
-/* 工具箱（E9.1）。[G5-R3-视角8-01] flex-wrap：窄容器下按钮组换行而非被祖先
+  /* 工具箱（E9.1）。[G5-R3-视角8-01] flex-wrap：窄容器下按钮组换行而非被祖先
    overflow:hidden 裁剪（此前 7 组约 28 按钮单行排布，尾部按钮不可达）。 */
-.nop-scada-editor-toolbox {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  background: var(--nop-surface, #ffffff);
-  border-bottom: 1px solid var(--nop-border, #e2e8f0);
-}
+  .nop-scada-editor-toolbox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: var(--nop-surface, #ffffff);
+    border-bottom: 1px solid var(--nop-border, #e2e8f0);
+  }
 
-/* [G5-R3-视角8-01] 极窄容器下组内按钮亦可换行（ButtonGroup 默认单行 inline-flex）。 */
-.nop-scada-editor-toolbox [data-slot='button-group'] {
-  flex-wrap: wrap;
-}
+  /* [G5-R3-视角8-01] 极窄容器下组内按钮亦可换行（ButtonGroup 默认单行 inline-flex）。 */
+  .nop-scada-editor-toolbox [data-slot='button-group'] {
+    flex-wrap: wrap;
+  }
 
-/* ux-r10 SC-1 分组容器化：每组建一个有界容器（描边圆角盒），换行发生在组间而非组内
+  /* ux-r10 SC-1 分组容器化：每组建一个有界容器（描边圆角盒），换行发生在组间而非组内
    散落——视觉层级与 ButtonGroup 语义对齐。flex-wrap 契约规则（上方两条）保持不变。 */
-.nop-scada-editor-toolbox-group {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--nop-border, #e2e8f0);
-  border-radius: 6px;
-  background: var(--nop-surface, #ffffff);
-  padding: 1px 2px;
-}
+  .nop-scada-editor-toolbox-group {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--nop-border, #e2e8f0);
+    border-radius: 6px;
+    background: var(--nop-surface, #ffffff);
+    padding: 1px 2px;
+  }
 
-/* 图标工具栏组间分隔（ux-r10 复审：Separator 视觉分层）。 */
-.nop-scada-editor-toolbox-separator {
-  height: 18px;
-  margin: 0 2px;
-}
+  /* 图标工具栏组间分隔（ux-r10 复审：Separator 视觉分层）。 */
+  .nop-scada-editor-toolbox-separator {
+    height: 18px;
+    margin: 0 2px;
+  }
 
-/* 状态栏（含 undo/redo 边界提示，M1 占位）。 */
-.nop-scada-editor-status-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 8px;
-  font-size: 11px;
-  color: var(--nop-body-copy, #64748b);
-  background: var(--nop-surface, #ffffff);
-  border-top: 1px solid var(--nop-border, #e2e8f0);
-}
+  /* 状态栏（含 undo/redo 边界提示，M1 占位）。 */
+  .nop-scada-editor-status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--nop-body-copy, #64748b);
+    background: var(--nop-surface, #ffffff);
+    border-top: 1px solid var(--nop-border, #e2e8f0);
+  }
 
-/* 加载占位（design-renderer.md §10：data-slot="scada-editor-loading"）。 */
-.nop-scada-editor-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--nop-body-copy, #64748b);
-  font-size: 13px;
-}
+  /* 加载占位（design-renderer.md §10：data-slot="scada-editor-loading"）。 */
+  .nop-scada-editor-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--nop-body-copy, #64748b);
+    font-size: 13px;
+  }
 
-/* 错误提示（design-renderer.md §10：data-slot="scada-editor-error"）。 */
-.nop-scada-editor-error {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  color: var(--nop-danger, #dc2626);
-  font-size: 13px;
-  text-align: center;
-}
+  /* 错误提示（design-renderer.md §10：data-slot="scada-editor-error"）。 */
+  .nop-scada-editor-error {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    color: var(--nop-danger, #dc2626);
+    font-size: 13px;
+    text-align: center;
+  }
 
-/* 编辑器布局骨架（P2.2，plan 550）：三栏收敛 WorkbenchShell 槽位——header=toolbox /
+  /* 编辑器布局骨架（P2.2，plan 550）：三栏收敛 WorkbenchShell 槽位——header=toolbox /
    leftPanel=palette / canvas=leafer 画布 / rightPanel=inspector / footer=statusBar；
    行列模型由 shell grid 接管，本文件只保留 canvas containment 与面板内部样式。 */
-.nop-scada-editor-layout {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
+  .nop-scada-editor-layout {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
 
-.nop-scada-editor-layout-canvas {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  /* plan 2026-08-08-0900-1 Phase 4 / P2 #40：canvas containment——leafer <canvas>（absolute inset:0）
+  .nop-scada-editor-layout-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    /* plan 2026-08-08-0900-1 Phase 4 / P2 #40：canvas containment——leafer <canvas>（absolute inset:0）
      在此 div 内填充，clip 防溢出到 palette/inspector 兄弟区。 */
-  overflow: hidden;
-}
+    overflow: hidden;
+  }
 
-/* 空场景提示（plan 2026-08-08-0900-1 Phase 3 / P2 #12：ready 但无图元时 canvas 区 overlay）。 */
-.nop-scada-editor-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--nop-body-copy, #64748b);
-  font-size: 13px;
-  pointer-events: none;
-}
+  /* 空场景提示（plan 2026-08-08-0900-1 Phase 3 / P2 #12：ready 但无图元时 canvas 区 overlay）。 */
+  .nop-scada-editor-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--nop-body-copy, #64748b);
+    font-size: 13px;
+    pointer-events: none;
+  }
 
-.nop-scada-editor-palette-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: grab;
-  border-radius: 4px;
-  user-select: none;
-}
+  .nop-scada-editor-palette-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: grab;
+    border-radius: 4px;
+    user-select: none;
+  }
 
-.nop-scada-editor-palette-item:hover {
-  background: var(--nop-hover, #f1f5f9);
-}
+  .nop-scada-editor-palette-item:hover {
+    background: var(--nop-hover, #f1f5f9);
+  }
 
-.nop-scada-editor-palette-item[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+  .nop-scada-editor-palette-item[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
-/* ux-r10 SC-2：形状级缩略图——固定占位盒避免不同图元名称长度导致图标列错位。 */
-.nop-scada-editor-palette-thumb {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--nop-body-copy, #64748b);
-}
+  /* ux-r10 SC-2：形状级缩略图——固定占位盒避免不同图元名称长度导致图标列错位。 */
+  .nop-scada-editor-palette-thumb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--nop-body-copy, #64748b);
+  }
 
-.nop-scada-editor-field-error {
-  color: var(--nop-danger, #dc2626);
-  font-size: 11px;
-  margin-top: 2px;
-}
+  .nop-scada-editor-field-error {
+    color: var(--nop-danger, #dc2626);
+    font-size: 11px;
+    margin-top: 2px;
+  }
 
-.nop-scada-editor-group-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--nop-body-copy, #64748b);
-  margin-top: 8px;
-  margin-bottom: 2px;
-}
+  .nop-scada-editor-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--nop-body-copy, #64748b);
+    margin-top: 8px;
+    margin-bottom: 2px;
+  }
 
-/* V12e 族2 (G5-R2-视角3-02)：toolbox 状态回显 span 的样式消费（此前零规则）。
+  /* V12e 族2 (G5-R2-视角3-02)：toolbox 状态回显 span 的样式消费（此前零规则）。
    令牌驱动，沿用状态栏的字号/颜色口径；role="status" 由组件侧发射。 */
-.nop-scada-editor-toolbox-status {
-  font-size: 11px;
-  color: var(--nop-body-copy, hsl(var(--muted-foreground)));
-  white-space: nowrap;
-}
+  .nop-scada-editor-toolbox-status {
+    font-size: 11px;
+    color: var(--nop-body-copy, hsl(var(--muted-foreground)));
+    white-space: nowrap;
+  }
 
-/* V12e 族2 (G5-R2-视角3-03)：preview 态样式消费——data-mode=preview 时编辑面
+  /* V12e 族2 (G5-R2-视角3-03)：preview 态样式消费——data-mode=preview 时编辑面
    恢复中性光标并以令牌描边提示非编辑态（此前属性零消费，状态不可见）。 */
-.nop-scada-editor-canvas[data-mode='preview'] {
-  cursor: default;
-  outline: 1px dashed var(--nop-border, hsl(var(--border)));
-  outline-offset: -1px;
+  .nop-scada-editor-canvas[data-mode='preview'] {
+    cursor: default;
+    outline: 1px dashed var(--nop-border, hsl(var(--border)));
+    outline-offset: -1px;
+  }
 }

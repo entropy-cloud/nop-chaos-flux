@@ -239,6 +239,19 @@ describe('layer ownership and carrier contract', () => {
         'packages/flux-renderers-form-advanced/src/styles.css:base',
         'packages/flux-renderers-form/src/styles.css:base',
         'packages/flux-renderers-layout/src/styles.css:base',
+        // M1-WI12: domain renderer shipped defaults (11 wrapped files; the
+        // graph block already existed and only absorbed its 10 unlayered rules).
+        'packages/flux-renderers-ai/src/styles.css:base',
+        'packages/flux-renderers-dashboard/src/styles.css:base',
+        'packages/flux-renderers-industrial/src/editor/styles.css:base',
+        'packages/flux-renderers-industrial/src/styles.css:base',
+        'packages/flux-renderers-map/src/styles.css:base',
+        'packages/flux-renderers-mobile/src/styles.css:base',
+        'packages/flux-renderers-pivot/src/styles.css:base',
+        'packages/flux-renderers-scheduling/src/barcode-input/barcode-input.css:base',
+        'packages/flux-renderers-scheduling/src/calendar/calendar.css:base',
+        'packages/flux-renderers-scheduling/src/gantt/gantt.css:base',
+        'packages/flux-renderers-scheduling/src/kanban/kanban.css:base',
       ].sort(),
     );
   });

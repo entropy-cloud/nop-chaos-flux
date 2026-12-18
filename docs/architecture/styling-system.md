@@ -953,6 +953,18 @@ Inert/dead utilities deleted and registered: `data-[state=delayed-open]` (toolti
 - **Playground overlay overrides are not removable now**: `apps/playground/src/styles.css` `[data-slot='dialog-overlay'] { background-color: var(--dialog-overlay-bg) }` and `[data-slot='drawer-overlay'] { background-color: rgba(0,0,0,0.6) }` are unlayered rules that deliberately change the overlay color (computed 0.7 black / 0.6 black vs `--surface-overlay` 0.4). Deleting them would change computed values, so they are assigned to **WI14/WI15** page-migration cleanup; `--dialog-overlay-bg` keeps this single consumer until then.
 - WI16 still owns the final whole-project visual rebaseline.
 
+## Domain Renderer CSS Normalization (M1-WI12)
+
+WI12 extends the renderer-default normalization to the domain renderer packages (`ai`, `mobile`, `scheduling`, `industrial`, `map`, `graph`, `pivot`, `dashboard`):
+
+- **Wrapped into `@layer base` (11 files, one block each, `M1-WI12` header)**: `flux-renderers-ai/src/styles.css`, `flux-renderers-mobile/src/styles.css`, `flux-renderers-scheduling/src/{calendar/calendar,gantt/gantt,kanban/kanban,barcode-input/barcode-input}.css`, `flux-renderers-industrial/src/{styles,editor/styles}.css`, `flux-renderers-map/src/styles.css`, `flux-renderers-pivot/src/styles.css`, `flux-renderers-dashboard/src/styles.css`. Selectors, declaration values and order are preserved; files are prettier-formatted and the multi-line custom-property values (`--ai-sender-mono`, `--ai-md-mono`) are verified in the computed probe.
+- **Graph**: `flux-renderers-graph/src/styles.css` already had one `@layer base` block; its 10 top-level unlayered rules were merged into that block in original order (no second block).
+- **Exceptions**: `flux-renderers-scheduling/src/styles.css` stays an import-only manifest (`@import` inside a layer is dropped by browsers, so it must not be wrapped); `flux-renderers-scheduling/src/calendar/utils/calendar-print.css` stays unlayered as `keep-unlayered-registered` (owner: scheduling print; reason: moving its 14 print `!important` into `base` would invert important cascade order, print cannot be probe-proven and there is no host override path; count=14). `flux-renderers-3d` has no CSS (`checked-none`, canvas-drawn).
+- **Consequence**: schema/consumer utilities and page skin now override these domain defaults per the cascade contract. Utility-competing probe subjects show the intended wins; a host-imported unlayered third-party sheet (`katex/dist/katex.min.css` for AI markdown math margins) now wins where it previously lost, which is the same cascade contract outcome and is recorded in the WI12 audit.
+- **Contract**: `packages/ui/src/__tests__/domain-renderer-css-layering-contract.test.ts` pins the hardcoded 14-file discovery set, the single base block per wrapped file, the graph single block, the import-only manifest, the calendar-print unlayered 14-important budget, the WI3 allowlist identity, and negative fixtures (unlayered, media-nested unlayered, overreaching layer, multi-name statement, important increment, graph drift).
+- **Handoff**: page compensation styles remain inventory-only for WI14/WI15; the print designer CSS belongs to WI13.
+- **Evidence**: audit `docs/audits/style-system-refactor/wi12-domain-renderer-css.md`; ratchet tightened from `2221/39/93/1862/2602/0/0` to `1865/27/93/1862/2602/0/0` (only unlayered rules/files drop; calendar-print's 12 unlayered rules and the import manifest remain unlayered).
+
 ## Renderer CSS Layering Normalization (M1-WI11)
 
 WI11 moved package-owned renderer defaults out of the unlayered origin into the cascade contract:

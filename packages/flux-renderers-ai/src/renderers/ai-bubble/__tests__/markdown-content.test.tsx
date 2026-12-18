@@ -399,9 +399,11 @@ describe('MarkdownContentRenderer — D2 typography contract (G2)', () => {
       expect(stylesCss, `missing scoped rule for ${name}`).toMatch(re);
     }
     // The scoped rules must consume theme variables via the package-level
-    // custom properties (colors must not be hardcoded-only).
-    expect(stylesCss).toContain(`[data-slot='ai-bubble-markdown'] {
-  --ai-md-fg: hsl(var(--foreground, 222 84% 5%));`);
+    // custom properties (colors must not be hardcoded-only). Whitespace-tolerant:
+    // M1-WI12 wraps the file in @layer base, so the declaration is indented.
+    expect(stylesCss).toMatch(
+      /\[data-slot='ai-bubble-markdown'\]\s*\{\s*--ai-md-fg: hsl\(var\(--foreground, 222 84% 5%\)\);/,
+    );
   });
 
   it('(c1) dark path — prefers-color-scheme media query with literal dark fallbacks', () => {

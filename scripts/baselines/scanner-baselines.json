@@ -1,7 +1,7 @@
 {
   "_header": {
     "description": "Numeric baselines for the high-risk advisory scanners listed in BASELINED_SCANNERS (check-scanner-baselines.mjs). A count above the baseline fails check:scanner-baselines (new suspects must be fixed or the baseline consciously re-registered).",
-    "lastUpdated": "2026-12-16",
+    "lastUpdated": "2026-12-19",
     "reRegistrationNotes": [
       "2026-12-15 flux-ai M3-WI3 (docs/plans/flux-ai-m3-wi3-session-list-tokens-plan.md): find-react19-optimization-candidates 621 -> 622 (+1: packages/flux-renderers-ai/src/renderers/ai-bubble/renderers/loading.tsx:19 setInterval-in-effect —— loading 时长时钟「用时 N 秒」的 1s tick IS the render contract of the DSH 深度求索中 elapsed display（无 store 可同步，随 loading 卸载即停；sanctioned external-sync family，同 2026-10-28 seckill-countdown / plan-774 number-keyboard 注册先例）；fake-timer 回归钉 ai-bubble/__tests__/loading-elapsed-clock.test.tsx）。Hand-edited single value per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-12-14 flux-ai M2-WI5 截图导出通道 + e2e 保证套件：find-react19-optimization-candidates 620 -> 621 (+1) / find-performance-suspects 135 -> 136 (+1)。归因：①react19 +1 = packages/flux-renderers-ai/src/renderers/ai-question-card-slot.tsx:21 —— questionCard 激活契约的 post-commit DOM 测量 effect（region 渲染恒 truthy，「渲染非 null」只能在 DOM 上度量；effect 内 queueMicrotask 测量后 setActive 是外部同步语义本体，非可 render 派生，同 plan-774 number-keyboard 受控 effect 注册家族）；②perf +1 = packages/flux-test-server/src/runner.ts:548 —— gateway 全局注入 evaluate 模板串新增 __FLUX_TEST_EXPORT_SCREENSHOTS__ 布尔段后的行位位移重计（既有 JSON.stringify 注入行，测试基建注入面，非热路径 change detection）。另 ai-coverage-demo.tsx pageData useMemo 行号漂移（52/54/62 -> 53/55/63）计数不变。Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
@@ -68,8 +68,8 @@
     ]
   },
   "scanners": {
-    "find-styling-suspects": 248,
-    "discover-audit-suspects": 1062,
+    "find-styling-suspects": 246,
+    "discover-audit-suspects": 1060,
     "find-test-global-leaks": 120,
     "find-todo-exitless": 0,
     "find-as-any-casts": 30,
@@ -84,6 +84,7 @@
     "find-non-retained-renderer-references": 165
   },
   "notes": [
+    "2026-12-19 WI12: find-styling-suspects 248 -> 246 / discover-audit-suspects 1062 -> 1060 (-2 each). Scanner fix in scripts/audit/rules.mjs scanBareDataSlotSelectors: track unquoted parenthesis depth across lines so multi-line functional pseudo-class arguments (:is(, :where(, :not(, :has() are not read as bare top-level [data-slot] selectors. The two cleared entries are the pre-existing multi-line :is([data-slot='ai-feedback-like'], [data-slot='ai-feedback-dislike']) argument lines in packages/flux-renderers-ai/src/styles.css; M1-WI12 prettier wrapping of the same file created two more of the same false positives before the fix (gate read 250 with the wrapped file). No new actual styling suspect; regression test scripts/__tests__/styling-audit-rules.test.ts. Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
     "2026-12-12 arm11 MV 治红: discover-audit-suspects 1057 -> 1059 (+2) / find-test-global-leaks 118 -> 120 (+2)，同源同族：全部为 arm11 R2 新增的机械对账钉 tests 文件 apps/playground/src/componentid-node-id-pairing-sweep.test.ts（73 值 componentId↔节点 id 对账，docs/audits/2026-12-10-arm11-R2-json-componentid-sweep-fix.md）的测试基建形态命中——discover 2 处（对账内 JSON.stringify 序列化断言）、test-global-leaks 2 处（模块级 let 对账容器，与 plan-727/R2.5 测试 harness 注册家族同型）。HEAD worktree 对称 diff 归因（2026-12-12，/tmp/arm11-head-compare @677ed3692，comm 双向 diff 实证）：added=本测试文件 2+2、removed=零；stream-impl.ts（R1 改造面）零净增（:236 catch 形态 HEAD 同行已命中）、其余 +6/-6 为并行 WIP performance-table spec 拆分的同族行位漂移且已含在基线 transient 值内（arm10 MV 2026-12-09 注记口径）。纯测试 harness 面，零产品代码新增 suspect。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array。",
     "2026-12-09 arm10 MV 治红: discover-audit-suspects 1055 -> 1057 (+4) / find-performance-suspects 133 -> 135 (+2)。HEAD worktree 对照法归因（git worktree @HEAD，comm 双向 diff，2026-12-09 实证）：arm10 R1-R4 自有增量（crud-renderer.tsx +8、crud-renderer-state.ts +26、crud-definition/contracts.ts setSelection 契约、crud-renderer-state.unit.test.tsx setSelection 用例、data-renderer-contracts/contract-honesty 基线 +1）命中数为零——crud-renderer.tsx:498 仅为既有 catch-without-structured-failure-path 命中的行号漂移（HEAD 为 :491），R1 新增面无任何 suspect。净增全部来自并行在飞 WIP 文件（2026-12-07 日志登记的在飞面，本注册不触碰）：①performance-table WIP 重构——performance-table.flux-spec.ts 6→0 命中（Case 7 于 2026-12-06 注册的 +2/+2 随 spec 拆分消解），新增 performance-table-locality.flux-spec.ts +4（:56/:110 各两路——READ_LATEST_SESSION_JS 内联 evaluate 字符串的 JSON.stringify 会话断言，与 2026-11-20 批次 7 / 2026-12-06 Case 7 注册的既有 e2e 断言家族同型）与 performance-table-shared.ts +2（:68 catch 家族、:132 JSON.stringify 会话断言）；②replication-mall-distribution.flux-spec.ts 在飞 +56 行新增 Cases：discover +2（:520/:438 会话断言面）、perf +2（:438 gotOrderNos 与 :630 lastPayoutAuditBody 的 JSON.stringify 请求体比对——断言比对用途，非热路径 change detection，scanner 固有误报模式）。全部为测试支撑/e2e 断言良性形态，无产品代码回归。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",
     "2026-12-06 dialog 局部刷新固化: discover-audit-suspects 1053 -> 1055 (+2) / find-performance-suspects 131 -> 133 (+2)，全部来自 tests/e2e/flux/performance-table.flux-spec.ts 新增 Case 7（dialog-edit-locality 会话断言）——READ_LATEST_SESSION_JS 内联 evaluate 字符串（discover 扫描命中，既有 helper 改造）与会话等待轮询环（perf-suspects 计时/采样环家族）。同 spec 既有 Case 5/6 同型命中已登记（2026-11-20 批次 7 先例）；新模块 use-locality-diagnostics.ts 零命中（实测核对）。Hand-edited per 09ed6e5b6 precedent; --update-baselines preserves this notes array.",

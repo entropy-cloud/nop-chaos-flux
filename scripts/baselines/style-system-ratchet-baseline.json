@@ -7,17 +7,18 @@
     "reRegistrationNotes": [
       "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
       "2026-12-18 WI4: theme-tokens single source; duplicateGlobalTokenNames 43->0 / duplicateGlobalTokenExtraDefinitions 44->0; removed app root/theme duplicate blocks; unlayeredCssRules 2468->2465 (minus :root/.dark removed), other metrics unchanged 46/93/2375/2602",
-      "2026-12-18 WI7: control default skins migrated to components.css carrier; arbitraryUtilityTokens 2375->2235 (button/input/select/toggle class tables moved out of TSX), unlayeredCssRules 2465->2464 (select-content motion folded into @layer components); other metrics unchanged 46/93/2602/0/0; 32 visual baseline PNGs were refreshed as approved improvements (see WI7 audit \u00a76), not unchanged",
-      "2026-12-18 WI8: selection/content/menu chrome migrated to components.css carrier; arbitraryUtilityTokens 2235->2083 (checkbox/radio/switch/tabs/badge/card/dropdown/context/menubar/command class tables moved out of TSX); other metrics unchanged 2464/46/93/2602/0/0; 23 style + 3 airtable visual baseline PNGs were refreshed as approved improvements (Badge consumer text-size / Card consumer padding; see WI8 audit \u00a78), not unchanged",
+      "2026-12-18 WI7: control default skins migrated to components.css carrier; arbitraryUtilityTokens 2375->2235 (button/input/select/toggle class tables moved out of TSX), unlayeredCssRules 2465->2464 (select-content motion folded into @layer components); other metrics unchanged 46/93/2602/0/0; 32 visual baseline PNGs were refreshed as approved improvements (see WI7 audit §6), not unchanged",
+      "2026-12-18 WI8: selection/content/menu chrome migrated to components.css carrier; arbitraryUtilityTokens 2235->2083 (checkbox/radio/switch/tabs/badge/card/dropdown/context/menubar/command class tables moved out of TSX); other metrics unchanged 2464/46/93/2602/0/0; 23 style + 3 airtable visual baseline PNGs were refreshed as approved improvements (Badge consumer text-size / Card consumer padding; see WI8 audit §8), not unchanged",
       "2026-12-18 WI9: overlay family default skins moved from TSX class tables into the components carrier; arbitraryUtilityTokens 2083 -> 1862 (no metric grew).",
-      "2026-12-19 WI11: renderer/UI shipped defaults layered (7 files: renderer defaults -> @layer base, UI table/mobile -> @layer components); unlayeredCssRules 2464->2221, unlayeredCssFiles 46->39; other metrics unchanged (93/1862/2602/0/0); no !important or literal-color changes. 6 visual baseline PNGs refreshed (5 approved improvements + 1 AA-equivalent) (component-lab/nav precedence effects classified as approved improvements, airtable case05 AA-equivalent max channel delta 6); thresholds unchanged."
+      "2026-12-19 WI11: renderer/UI shipped defaults layered (7 files: renderer defaults -> @layer base, UI table/mobile -> @layer components); unlayeredCssRules 2464->2221, unlayeredCssFiles 46->39; other metrics unchanged (93/1862/2602/0/0); no !important or literal-color changes. 6 visual baseline PNGs refreshed (5 approved improvements + 1 AA-equivalent) (component-lab/nav precedence effects classified as approved improvements, airtable case05 AA-equivalent max channel delta 6); thresholds unchanged.",
+      "2026-12-19 WI12: domain renderer CSS layered (11 files wrapped into @layer base; graph's 10 top-level unlayered rules merged into its existing single base block). Only unlayered metrics changed: unlayeredCssRules 2221->1865, unlayeredCssFiles 39->27; importantDeclarations 93, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged. calendar-print.css (12 unlayered rules, 14 print !important) and the scheduling import-only manifest remain unlayered. 2 style-system visual baseline PNGs refreshed as approved improvements (ai-bubble, scheduling-kanban; utility/component defaults now win per WI3 contract)."
     ]
   },
-  "measuredAt": "2026-12-18T18:48:59.845Z",
-  "sourceCommit": "bfb427219ee83281414900a305fd982f3832ef6d",
+  "measuredAt": "2026-12-18T21:13:18.341Z",
+  "sourceCommit": "af49f84541960c690540ffa59b0ce0c665310a1d",
   "metrics": {
-    "unlayeredCssRules": 2221,
-    "unlayeredCssFiles": 39,
+    "unlayeredCssRules": 1865,
+    "unlayeredCssFiles": 27,
     "importantDeclarations": 93,
     "arbitraryUtilityTokens": 1862,
     "literalColorTokens": 2602,

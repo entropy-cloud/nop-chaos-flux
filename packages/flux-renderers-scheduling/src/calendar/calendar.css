@@ -1,453 +1,456 @@
-.nop-calendar {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
+/* M1-WI12: shipped defaults live in @layer base (WI3 contract). */
+@layer base {
+  .nop-calendar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
 
-.nop-calendar [data-event-type='shift'] {
-  background-color: var(--color-success);
-  color: var(--color-primary-foreground);
-}
+  .nop-calendar [data-event-type='shift'] {
+    background-color: var(--color-success);
+    color: var(--color-primary-foreground);
+  }
 
-.nop-calendar [data-event-type='leave'] {
-  background-color: var(--color-destructive);
-  color: var(--color-primary-foreground);
-}
+  .nop-calendar [data-event-type='leave'] {
+    background-color: var(--color-destructive);
+    color: var(--color-primary-foreground);
+  }
 
-.nop-calendar [data-event-type='appointment'] {
-  background-color: var(--color-primary);
-  color: var(--color-primary-foreground);
-}
+  .nop-calendar [data-event-type='appointment'] {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
 
-.nop-calendar [data-event-type='maintenance'] {
-  background-color: var(--color-warning);
-  color: var(--color-primary-foreground);
-}
+  .nop-calendar [data-event-type='maintenance'] {
+    background-color: var(--color-warning);
+    color: var(--color-primary-foreground);
+  }
 
-/* N2/R2 双轨消解：无类型事件的默认底色落点（此前为 inline fallback）。 */
-.nop-calendar [data-slot='calendar-event']:not([data-event-type]) {
-  background-color: var(--color-muted-foreground);
-  color: var(--color-primary-foreground);
-}
+  /* N2/R2 双轨消解：无类型事件的默认底色落点（此前为 inline fallback）。 */
+  .nop-calendar [data-slot='calendar-event']:not([data-event-type]) {
+    background-color: var(--color-muted-foreground);
+    color: var(--color-primary-foreground);
+  }
 
-/* 事件块边框（原白色 20% 半透明描边），随主题翻转。 */
-.nop-calendar [data-slot='calendar-event'] {
-  border-color: color-mix(in srgb, var(--color-background) 20%, transparent);
-}
+  /* 事件块边框（原白色 20% 半透明描边），随主题翻转。 */
+  .nop-calendar [data-slot='calendar-event'] {
+    border-color: color-mix(in srgb, var(--color-background) 20%, transparent);
+  }
 
-.nop-calendar [data-slot='calendar-event']:hover {
-  outline: 2px solid color-mix(in srgb, var(--color-background) 80%, transparent);
-  outline-offset: -2px;
-  filter: brightness(1.1);
-  cursor: pointer;
-}
+  .nop-calendar [data-slot='calendar-event']:hover {
+    outline: 2px solid color-mix(in srgb, var(--color-background) 80%, transparent);
+    outline-offset: -2px;
+    filter: brightness(1.1);
+    cursor: pointer;
+  }
 
-.nop-calendar [data-slot='calendar-cell'] {
-  /* plan 546 seed-5 (E): signal that cells participate in the long-press
+  .nop-calendar [data-slot='calendar-cell'] {
+    /* plan 546 seed-5 (E): signal that cells participate in the long-press
      drag-create gesture (pre-fix: cursor auto, gesture undiscoverable). */
-  cursor: cell;
-}
+    cursor: cell;
+  }
 
-.nop-calendar [data-slot='calendar-cell']:hover {
-  background-color: var(--color-muted);
-}
+  .nop-calendar [data-slot='calendar-cell']:hover {
+    background-color: var(--color-muted);
+  }
 
-.nop-calendar [data-slot='calendar-cell'][data-drag-preview='true'] {
-  background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
-  outline: 1px dashed var(--color-primary);
-  outline-offset: -1px;
-}
+  .nop-calendar [data-slot='calendar-cell'][data-drag-preview='true'] {
+    background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    outline: 1px dashed var(--color-primary);
+    outline-offset: -1px;
+  }
 
-.nop-calendar [data-slot='calendar-header'] button:hover {
-  background-color: var(--color-muted);
-}
+  .nop-calendar [data-slot='calendar-header'] button:hover {
+    background-color: var(--color-muted);
+  }
 
-.nop-calendar [data-slot='calendar-event'][data-overlap='true'] {
-  box-shadow: 0 0 0 2px var(--color-destructive);
-}
+  .nop-calendar [data-slot='calendar-event'][data-overlap='true'] {
+    box-shadow: 0 0 0 2px var(--color-destructive);
+  }
 
-.nop-calendar [data-slot='calendar-event'].is-split {
-  border-left-width: 2px;
-  border-left-color: color-mix(in srgb, var(--color-background) 40%, transparent);
-}
+  .nop-calendar [data-slot='calendar-event'].is-split {
+    border-left-width: 2px;
+    border-left-color: color-mix(in srgb, var(--color-background) 40%, transparent);
+  }
 
-.nop-calendar [data-slot='calendar-cell'][data-empty='true'] {
-  color: var(--color-border);
-}
+  .nop-calendar [data-slot='calendar-cell'][data-empty='true'] {
+    color: var(--color-border);
+  }
 
-.nop-calendar [data-slot='calendar-cell'][data-weekend='true'] {
-  background-color: var(--color-muted);
-}
+  .nop-calendar [data-slot='calendar-cell'][data-weekend='true'] {
+    background-color: var(--color-muted);
+  }
 
-/* N1/R1：拖拽悬停目标格视觉（kanban.css data-drop-target 同法，token 驱动）。 */
-.nop-calendar [data-slot='calendar-cell'][data-drop-target='true'] {
-  box-shadow: 0 0 0 2px var(--color-primary);
-}
+  /* N1/R1：拖拽悬停目标格视觉（kanban.css data-drop-target 同法，token 驱动）。 */
+  .nop-calendar [data-slot='calendar-cell'][data-drop-target='true'] {
+    box-shadow: 0 0 0 2px var(--color-primary);
+  }
 
-.nop-calendar [data-slot='calendar-cell'].drag-ok {
-  box-shadow: 0 0 0 2px var(--color-success);
-  background-color: color-mix(in srgb, var(--color-success) 12%, transparent);
-}
+  .nop-calendar [data-slot='calendar-cell'].drag-ok {
+    box-shadow: 0 0 0 2px var(--color-success);
+    background-color: color-mix(in srgb, var(--color-success) 12%, transparent);
+  }
 
-.nop-calendar [data-slot='calendar-cell'].drag-conflict {
-  box-shadow: 0 0 0 2px var(--color-destructive);
-  background-color: color-mix(in srgb, var(--color-destructive) 12%, transparent);
-}
+  .nop-calendar [data-slot='calendar-cell'].drag-conflict {
+    box-shadow: 0 0 0 2px var(--color-destructive);
+    background-color: color-mix(in srgb, var(--color-destructive) 12%, transparent);
+  }
 
-/* R7-calendar：今日格 primary 系（month/week/day 三视图共用 data-today 标记）。 */
-.nop-calendar [data-slot='calendar-cell'][data-today='true'] {
-  background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  box-shadow: inset 0 0 0 2px var(--color-primary);
-}
+  /* R7-calendar：今日格 primary 系（month/week/day 三视图共用 data-today 标记）。 */
+  .nop-calendar [data-slot='calendar-cell'][data-today='true'] {
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    box-shadow: inset 0 0 0 2px var(--color-primary);
+  }
 
-.nop-calendar-drag-ghost {
-  opacity: 0.85;
-  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.15));
-  border-radius: 4px;
-  pointer-events: none;
-  z-index: 1000;
-  background-color: var(--color-primary);
-  color: var(--color-primary-foreground);
-  padding: 4px 8px;
-  font-size: 12px;
-  width: 120px;
-  height: 40px;
-}
+  .nop-calendar-drag-ghost {
+    opacity: 0.85;
+    box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.15));
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 1000;
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    padding: 4px 8px;
+    font-size: 12px;
+    width: 120px;
+    height: 40px;
+  }
 
-.nop-calendar [data-slot='calendar-matrix'] {
-  transition:
-    opacity 250ms ease,
-    transform 250ms ease;
-}
+  .nop-calendar [data-slot='calendar-matrix'] {
+    transition:
+      opacity 250ms ease,
+      transform 250ms ease;
+  }
 
-.nop-calendar-cross-day-lines path {
-  fill: none;
-  stroke: var(--color-muted-foreground);
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0.4;
-  transition: opacity 150ms ease;
-}
+  .nop-calendar-cross-day-lines path {
+    fill: none;
+    stroke: var(--color-muted-foreground);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.4;
+    transition: opacity 150ms ease;
+  }
 
-.nop-calendar-cross-day-lines path:hover {
-  opacity: 0.8;
-  stroke-width: 3;
-}
+  .nop-calendar-cross-day-lines path:hover {
+    opacity: 0.8;
+    stroke-width: 3;
+  }
 
-.nop-calendar [data-slot='calendar-timezone-option']:hover {
-  background-color: var(--color-muted);
-}
+  .nop-calendar [data-slot='calendar-timezone-option']:hover {
+    background-color: var(--color-muted);
+  }
 
-.nop-calendar-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: var(--surface-overlay, rgba(0, 0, 0, 0.3));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-}
+  .nop-calendar-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--surface-overlay, rgba(0, 0, 0, 0.3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
 
-.nop-calendar-type-selector {
-  background-color: var(--color-card);
-  border-radius: 8px;
-  padding: 16px;
-  min-width: 200px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
+  .nop-calendar-type-selector {
+    background-color: var(--color-card);
+    border-radius: 8px;
+    padding: 16px;
+    min-width: 200px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
 
-.nop-calendar-type-selector-title {
-  font-weight: 600;
-  margin-bottom: 12px;
-  font-size: 14px;
-  color: var(--color-card-foreground);
-}
+  .nop-calendar-type-selector-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--color-card-foreground);
+  }
 
-.nop-calendar-type-selector-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+  .nop-calendar-type-selector-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
 
-.nop-calendar-type-selector-btn {
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-weight: 500;
-}
+  .nop-calendar-type-selector-btn {
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: 500;
+  }
 
-.nop-calendar-type-selector-cancel {
-  margin-top: 12px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  width: 100%;
-  padding: 8px;
-  font-size: 13px;
-  color: var(--color-muted-foreground);
-}
+  .nop-calendar-type-selector-cancel {
+    margin-top: 12px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    width: 100%;
+    padding: 8px;
+    font-size: 13px;
+    color: var(--color-muted-foreground);
+  }
 
-.nop-calendar-confirm-dialog {
-  background-color: var(--color-card);
-  border-radius: 8px;
-  padding: 16px;
-  min-width: 280px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
+  .nop-calendar-confirm-dialog {
+    background-color: var(--color-card);
+    border-radius: 8px;
+    padding: 16px;
+    min-width: 280px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
 
-.nop-calendar-confirm-title {
-  font-weight: 600;
-  margin-bottom: 12px;
-  font-size: 14px;
-  color: var(--color-card-foreground);
-}
+  .nop-calendar-confirm-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--color-card-foreground);
+  }
 
-.nop-calendar-confirm-body {
-  font-size: 13px;
-  margin-bottom: 16px;
-  color: var(--color-foreground);
-}
+  .nop-calendar-confirm-body {
+    font-size: 13px;
+    margin-bottom: 16px;
+    color: var(--color-foreground);
+  }
 
-.nop-calendar-confirm-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
+  .nop-calendar-confirm-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
 
-.nop-batch-scheduler-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: var(--surface-overlay, rgba(0, 0, 0, 0.3));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-}
+  .nop-batch-scheduler-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--surface-overlay, rgba(0, 0, 0, 0.3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
 
-.nop-batch-scheduler {
-  background-color: var(--color-card);
-  border-radius: 8px;
-  padding: 20px;
-  min-width: 400px;
-  max-width: 600px;
-  max-height: 80vh;
-  overflow: auto;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
+  .nop-batch-scheduler {
+    background-color: var(--color-card);
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 400px;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
 
-.nop-batch-scheduler-title {
-  margin: 0 0 16px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-card-foreground);
-}
+  .nop-batch-scheduler-title {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-card-foreground);
+  }
 
-.nop-batch-scheduler-section {
-  margin-bottom: 12px;
-}
+  .nop-batch-scheduler-section {
+    margin-bottom: 12px;
+  }
 
-.nop-batch-scheduler-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 4px;
-  color: var(--color-foreground);
-}
+  .nop-batch-scheduler-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--color-foreground);
+  }
 
-.nop-batch-scheduler-date-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
+  .nop-batch-scheduler-date-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
 
-.nop-batch-scheduler-date-sep {
-  font-size: 13px;
-  color: var(--color-muted-foreground);
-}
+  .nop-batch-scheduler-date-sep {
+    font-size: 13px;
+    color: var(--color-muted-foreground);
+  }
 
-.nop-batch-scheduler-resource-list {
-  max-height: 150px;
-  overflow: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  padding: 4px;
-}
+  .nop-batch-scheduler-resource-list {
+    max-height: 150px;
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 4px;
+  }
 
-.nop-batch-scheduler-resource-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  font-size: 13px;
-  cursor: pointer;
-  color: var(--color-foreground);
-}
+  .nop-batch-scheduler-resource-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--color-foreground);
+  }
 
-.nop-batch-scheduler-resource-item:hover {
-  background-color: var(--color-muted);
-}
+  .nop-batch-scheduler-resource-item:hover {
+    background-color: var(--color-muted);
+  }
 
-.nop-batch-scheduler-shift-grid {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+  .nop-batch-scheduler-shift-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
 
-.nop-batch-scheduler-shift-chip {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-  background-color: var(--color-muted);
-  border: 1px solid var(--color-border);
-  color: var(--color-foreground);
-}
+  .nop-batch-scheduler-shift-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    background-color: var(--color-muted);
+    border: 1px solid var(--color-border);
+    color: var(--color-foreground);
+  }
 
-.nop-batch-scheduler-shift-chip.selected {
-  border-width: 2px;
-}
+  .nop-batch-scheduler-shift-chip.selected {
+    border-width: 2px;
+  }
 
-.nop-batch-scheduler-shift-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-}
+  .nop-batch-scheduler-shift-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
 
-.nop-batch-scheduler-preview-section {
-  margin-bottom: 12px;
-}
+  .nop-batch-scheduler-preview-section {
+    margin-bottom: 12px;
+  }
 
-.nop-batch-scheduler-preview-title {
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 4px;
-  color: var(--color-foreground);
-}
+  .nop-batch-scheduler-preview-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--color-foreground);
+  }
 
-.nop-batch-scheduler-preview-grid {
-  display: grid;
-  gap: 1px;
-  background-color: var(--color-border);
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  overflow: auto;
-  max-height: 200px;
-  font-size: 11px;
-}
+  .nop-batch-scheduler-preview-grid {
+    display: grid;
+    gap: 1px;
+    background-color: var(--color-border);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    overflow: auto;
+    max-height: 200px;
+    font-size: 11px;
+  }
 
-.nop-batch-scheduler-preview-header {
-  background-color: var(--color-card);
-  padding: 4px;
-  font-weight: 500;
-  color: var(--color-card-foreground);
-}
+  .nop-batch-scheduler-preview-header {
+    background-color: var(--color-card);
+    padding: 4px;
+    font-weight: 500;
+    color: var(--color-card-foreground);
+  }
 
-.nop-batch-scheduler-preview-cell {
-  background-color: var(--color-card);
-  padding: 4px;
-  text-align: center;
-  color: var(--color-card-foreground);
-}
+  .nop-batch-scheduler-preview-cell {
+    background-color: var(--color-card);
+    padding: 4px;
+    text-align: center;
+    color: var(--color-card-foreground);
+  }
 
-.nop-batch-scheduler-preview-cell.conflict {
-  background-color: color-mix(in srgb, var(--color-destructive) 10%, var(--color-background));
-  color: var(--color-destructive);
-}
+  .nop-batch-scheduler-preview-cell.conflict {
+    background-color: color-mix(in srgb, var(--color-destructive) 10%, var(--color-background));
+    color: var(--color-destructive);
+  }
 
-.nop-batch-scheduler-preview-cell.ok {
-  color: var(--color-primary-foreground);
-}
+  .nop-batch-scheduler-preview-cell.ok {
+    color: var(--color-primary-foreground);
+  }
 
-.nop-batch-scheduler-preview-resource {
-  background-color: var(--color-card);
-  padding: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--color-card-foreground);
-}
+  .nop-batch-scheduler-preview-resource {
+    background-color: var(--color-card);
+    padding: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-card-foreground);
+  }
 
-.nop-batch-scheduler-error {
-  color: var(--color-destructive);
-  font-size: 12px;
-  margin-bottom: 8px;
-}
+  .nop-batch-scheduler-error {
+    color: var(--color-destructive);
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
 
-.nop-batch-scheduler-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
+  .nop-batch-scheduler-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
 
-.nop-timezone-selector {
-  position: relative;
-  display: inline-block;
-}
+  .nop-timezone-selector {
+    position: relative;
+    display: inline-block;
+  }
 
-.nop-timezone-toggle {
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: pointer;
-  background-color: var(--color-card);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-card-foreground);
-}
+  .nop-timezone-toggle {
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    background-color: var(--color-card);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-card-foreground);
+  }
 
-.nop-timezone-toggle:hover {
-  background-color: var(--color-muted);
-}
+  .nop-timezone-toggle:hover {
+    background-color: var(--color-muted);
+  }
 
-.nop-timezone-dropdown {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 4px;
-  background-color: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  z-index: 100;
-  max-height: 240px;
-  overflow: auto;
-  min-width: 220px;
-}
+  .nop-timezone-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    max-height: 240px;
+    overflow: auto;
+    min-width: 220px;
+  }
 
-.nop-timezone-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 6px 12px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-size: 13px;
-  text-align: left;
-  color: var(--color-foreground);
-}
+  .nop-timezone-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    text-align: left;
+    color: var(--color-foreground);
+  }
 
-.nop-timezone-option:hover {
-  background-color: var(--color-muted);
-}
+  .nop-timezone-option:hover {
+    background-color: var(--color-muted);
+  }
 
-.nop-timezone-option.selected {
-  background-color: color-mix(in srgb, var(--color-primary) 10%, var(--color-background));
-  color: var(--color-primary);
-}
+  .nop-timezone-option.selected {
+    background-color: color-mix(in srgb, var(--color-primary) 10%, var(--color-background));
+    color: var(--color-primary);
+  }
 
-.nop-timezone-offset {
-  font-size: 11px;
-  color: var(--color-muted-foreground);
-  margin-left: 8px;
+  .nop-timezone-offset {
+    font-size: 11px;
+    color: var(--color-muted-foreground);
+    margin-left: 8px;
+  }
 }

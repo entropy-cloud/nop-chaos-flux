@@ -306,27 +306,53 @@ function scanJsonStringifyChangeDetection({ rule, relativePath, content }) {
 function scanBareDataSlotSelectors({ rule, relativePath, content }) {
   const results = [];
   const lines = content.split(/\r?\n/);
+  let parenDepth = 0;
 
   for (let index = 0; index < lines.length; index += 1) {
     const lineText = lines[index] ?? '';
     const codeText = getCodeTextForLine(content, index + 1);
     const trimmed = codeText.trim();
+    // A line continuing a functional pseudo-class argument list (`:is(`,
+    // `:where(`, `:not(`, `:has(`) is scoped by the selector that opened it;
+    // the line-based heuristic must not read it as a bare top-level selector.
+    const continuesArgumentList = parenDepth > 0;
 
-    if (!trimmed.includes('[data-slot')) {
-      continue;
+    if (trimmed.includes('[data-slot') && !continuesArgumentList) {
+      if (
+        /^(?:>|\+|~|,)?\s*\[data-slot/.test(trimmed) &&
+        !/^\[data-slot[^\]]+\]\.[A-Za-z_-]/.test(trimmed)
+      ) {
+        results.push(
+          createResult(rule, relativePath, index + 1, lineText, 'bare [data-slot] selector'),
+        );
+      }
     }
 
-    if (
-      /^(?:>|\+|~|,)?\s*\[data-slot/.test(trimmed) &&
-      !/^\[data-slot[^\]]+\]\.[A-Za-z_-]/.test(trimmed)
-    ) {
-      results.push(
-        createResult(rule, relativePath, index + 1, lineText, 'bare [data-slot] selector'),
-      );
-    }
+    parenDepth += countUnquotedParens(codeText);
   }
 
   return results;
+}
+
+/** Net `(` − `)` count outside quoted strings (CSS attribute values may hold parens). */
+function countUnquotedParens(text) {
+  let depth = 0;
+  let quote = '';
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quote) {
+      if (char === '\\') index += 1;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      quote = char;
+      continue;
+    }
+    if (char === '(') depth += 1;
+    else if (char === ')') depth -= 1;
+  }
+  return depth;
 }
 
 export const reactiveRenderReadRules = [
