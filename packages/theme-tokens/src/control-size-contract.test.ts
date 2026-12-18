@@ -9,7 +9,7 @@ import {
   CONTROL_TOKEN_FAMILY,
   EXPECTED_CONTROL_TOKENS,
   chromeCompatibilityIssues,
-  hasCssLiteralOrToken,
+  hasCssToken,
   heightCompatibilityIssues,
   listTokenDeclarations,
   paddingCompatibilityIssues,
@@ -359,99 +359,62 @@ describe('@nop-chaos/theme-tokens M1-WI5 typography compatibility', () => {
   });
 });
 
-describe('@nop-chaos/theme-tokens M1-WI5 field CSS compatibility', () => {
-  it('matches default-spacing.css literal or token values for label/message/remark/legend', () => {
+describe('@nop-chaos/theme-tokens M1-WI10 field CSS token consumption', () => {
+  it('requires default-spacing.css to consume the exact field tokens for label/message/remark/legend', () => {
     const fieldLabel = cssBlock(".nop-field [data-slot='field-label']");
-    expect(
-      hasCssLiteralOrToken(fieldLabel.maskedBody, 'font-size', '13px', '--field-label-font-size'),
-    ).toBe(true);
-    expect(
-      hasCssLiteralOrToken(
-        fieldLabel.maskedBody,
-        'line-height',
-        '1.4',
-        '--field-label-line-height',
-      ),
-    ).toBe(true);
-    expect(
-      hasCssLiteralOrToken(
-        fieldLabel.maskedBody,
-        'font-weight',
-        '500',
-        '--field-label-font-weight',
-      ),
-    ).toBe(true);
+    expect(hasCssToken(fieldLabel.maskedBody, 'font-size', '--field-label-font-size')).toBe(true);
+    expect(hasCssToken(fieldLabel.maskedBody, 'line-height', '--field-label-line-height')).toBe(
+      true,
+    );
+    expect(hasCssToken(fieldLabel.maskedBody, 'font-weight', '--field-label-font-weight')).toBe(
+      true,
+    );
+    // Negative: a wrong token (or the frozen literal) is not accepted.
+    expect(hasCssToken(fieldLabel.maskedBody, 'font-size', '--field-message-font-size')).toBe(
+      false,
+    );
+    expect(fieldLabel.maskedBody).not.toContain('13px');
+    expect(fieldLabel.maskedBody).not.toMatch(/line-height\s*:\s*1\.4\b/);
 
     const fieldLabelLeft = cssBlock(
       "[data-label-align='left'] [data-slot='field-label']",
       'padding-top',
     );
     expect(
-      hasCssLiteralOrToken(
-        fieldLabelLeft.maskedBody,
-        'padding-top',
-        '6px',
-        '--field-label-padding-top',
-      ),
+      hasCssToken(fieldLabelLeft.maskedBody, 'padding-top', '--field-label-padding-top'),
     ).toBe(true);
+    expect(fieldLabelLeft.maskedBody).not.toContain('padding-top: 6px');
 
     const fieldError = cssBlock(".nop-field [data-slot='field-error']");
-    expect(
-      hasCssLiteralOrToken(fieldError.maskedBody, 'font-size', '12px', '--field-message-font-size'),
-    ).toBe(true);
-    expect(
-      hasCssLiteralOrToken(
-        fieldError.maskedBody,
-        'line-height',
-        '1.4',
-        '--field-message-line-height',
-      ),
-    ).toBe(true);
+    expect(hasCssToken(fieldError.maskedBody, 'font-size', '--field-message-font-size')).toBe(true);
+    expect(hasCssToken(fieldError.maskedBody, 'line-height', '--field-message-line-height')).toBe(
+      true,
+    );
+    expect(fieldError.maskedBody).not.toContain('12px');
 
     const fieldMessages = cssBlock("[data-slot='field-hint'],");
     expect(fieldMessages.prelude).toContain("[data-slot='field-hint']");
     expect(fieldMessages.prelude).toContain("[data-slot='field-description']");
     expect(
-      hasCssLiteralOrToken(
-        fieldMessages.maskedBody,
-        'font-size',
-        '12px',
-        '--field-message-font-size',
-      ),
+      hasCssToken(fieldMessages.maskedBody, 'font-size', '--field-message-font-size'),
     ).toBe(true);
     expect(
-      hasCssLiteralOrToken(
-        fieldMessages.maskedBody,
-        'line-height',
-        '1.4',
-        '--field-message-line-height',
-      ),
+      hasCssToken(fieldMessages.maskedBody, 'line-height', '--field-message-line-height'),
     ).toBe(true);
+    expect(fieldMessages.maskedBody).not.toContain('12px');
 
     const remark = cssBlock("[data-slot='field-remark']");
     expect(remark.prelude).toContain("[data-slot='field-label-remark']");
-    expect(
-      hasCssLiteralOrToken(remark.maskedBody, 'font-size', '11px', '--field-remark-font-size'),
-    ).toBe(true);
+    expect(hasCssToken(remark.maskedBody, 'font-size', '--field-remark-font-size')).toBe(true);
+    expect(remark.maskedBody).not.toContain('11px');
     expect(remark.maskedBody).not.toMatch(/line-height\s*:/);
 
     const legend = cssBlock('.nop-fieldset legend');
-    expect(
-      hasCssLiteralOrToken(
-        legend.maskedBody,
-        'font-size',
-        '0.875rem',
-        '--fieldset-legend-font-size',
-      ),
-    ).toBe(true);
-    expect(
-      hasCssLiteralOrToken(
-        legend.maskedBody,
-        'font-weight',
-        '500',
-        '--fieldset-legend-font-weight',
-      ),
-    ).toBe(true);
+    expect(hasCssToken(legend.maskedBody, 'font-size', '--fieldset-legend-font-size')).toBe(true);
+    expect(hasCssToken(legend.maskedBody, 'font-weight', '--fieldset-legend-font-weight')).toBe(
+      true,
+    );
+    expect(legend.maskedBody).not.toContain('0.875rem');
 
     expect(EXPECTED_CONTROL_TOKENS['--field-label-font-size']).toBe('13px');
     expect(EXPECTED_CONTROL_TOKENS['--field-label-line-height']).toBe('1.4');

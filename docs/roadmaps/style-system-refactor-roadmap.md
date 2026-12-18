@@ -31,7 +31,7 @@ audit-rounds: 0
 
 ### M4 — 收敛 Flux 渲染器与设计器样式
 
-- [ ] WI10 布局、表单默认值与字段排版迁移（Owner: `docs/architecture/container-spacing-design.md`, `docs/architecture/styling-system.md`; scope: `default-spacing.css`、布局/表单渲染器、field label/hint/error/remark; Deliverable: 变量驱动的默认节奏与排版，保留现有间距语义; deps: WI3, WI4, WI5）
+- [x] WI10 布局、表单默认值与字段排版迁移（Owner: `docs/architecture/container-spacing-design.md`, `docs/architecture/styling-system.md`; scope: `default-spacing.css`、布局/表单渲染器、field label/hint/error/remark; Deliverable: 变量驱动的默认节奏与排版，保留现有间距语义; deps: WI3, WI4, WI5）
 - [ ] WI11 基础控件、数据与内容渲染器样式归一（Owner: `docs/architecture/styling-system.md`, `docs/architecture/renderer-runtime.md`; scope: UI table/mobile CSS、basic/form/content/data 等渲染器私有 CSS 与公共默认; Deliverable: 一致分层、可覆盖默认值、无页面级补丁才能工作的规则; deps: WI3, WI4, WI5）
 - [ ] WI12 领域渲染器样式归一（Owner: `docs/architecture/styling-system.md`, `docs/architecture/theme-compatibility.md`; scope: AI、mobile、scheduling、industrial、map/graph/3D、pivot/dashboard 等渲染器; Deliverable: 层/主题/skin 契约落地，画布与像素绘制逻辑不改; deps: WI3, WI4, WI5）
 - [ ] WI13 设计器与编辑器界面样式归一（Owner: `docs/architecture/flow-designer/design.md`, `docs/architecture/report-designer/design.md`, `docs/architecture/styling-system.md`; scope: flow/page/report/spreadsheet/word editor 的 CSS chrome，不含画布绘制内核; Deliverable: 使用统一主题、控件与覆盖层，保留专用设计器布局; deps: WI3, WI4, WI5）

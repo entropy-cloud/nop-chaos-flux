@@ -158,15 +158,15 @@ function hasLiteralOrTypography(
   );
 }
 
-export function hasCssLiteralOrToken(
-  maskedBody: string,
-  property: string,
-  literal: string,
-  token: string,
-): boolean {
+/**
+ * M1-WI10: the live field CSS consumes the WI5 token by exact name. Literal
+ * tolerance is gone on purpose — the migration is only done when the
+ * declaration reads `var(--token)`, not when it still repeats the frozen value.
+ */
+export function hasCssToken(maskedBody: string, property: string, token: string): boolean {
   const match = new RegExp(`(?:^|[;\\s])${property}\\s*:\\s*([^;]+);`).exec(maskedBody);
   const value = match?.[1]?.trim();
-  return value === literal || value === `var(${token})`;
+  return value === `var(${token})`;
 }
 
 type ControlSourceKey =

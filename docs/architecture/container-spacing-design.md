@@ -54,27 +54,27 @@ Themes override these tokens in their theme blocks:
 
 ## Field Typography Tokens (M1-WI5)
 
-`packages/theme-tokens/src/styles.css` also owns the field typography tokens. They freeze the current literals in `packages/flux-react/src/default-spacing.css` so WI10 can migrate that CSS without changing the rendered field typography. This work item does not consume them yet and does not change spacing rules, default rhythm, or any visual.
+`packages/theme-tokens/src/styles.css` also owns the field typography tokens. They froze the pre-migration literals in `packages/flux-react/src/default-spacing.css`; **M1-WI10 migrated that CSS to consume them** (`var(--field-*)` / `var(--fieldset-legend-*)`) without changing the rendered field typography, spacing rules, default rhythm, or any visual. The table below remains the single mapping record; the third column shows the exact declaration form now live.
 
-| Token                           | Default    | Current default-spacing.css literal | CSS selector / property                              |
-| ------------------------------- | ---------- | ----------------------------------- | ---------------------------------------------------- |
-| `--field-label-font-size`       | `13px`     | `font-size: 13px`                   | `.nop-field [data-slot='field-label']`               |
-| `--field-label-line-height`     | `1.4`      | `line-height: 1.4`                  | `.nop-field [data-slot='field-label']`               |
-| `--field-label-font-weight`     | `500`      | `font-weight: 500`                  | `.nop-field [data-slot='field-label']`               |
-| `--field-label-padding-top`     | `6px`      | `padding-top: 6px`                  | label-left / label-right `[data-slot='field-label']` |
-| `--field-message-font-size`     | `12px`     | `font-size: 12px`                   | error / hint / description selectors                 |
-| `--field-message-line-height`   | `1.4`      | `line-height: 1.4`                  | error / hint / description selectors                 |
-| `--field-remark-font-size`      | `11px`     | `font-size: 11px`                   | field-remark / field-label-remark                    |
-| `--fieldset-legend-font-size`   | `0.875rem` | `font-size: 0.875rem`               | `.nop-fieldset legend`                               |
-| `--fieldset-legend-font-weight` | `500`      | `font-weight: 500`                  | `.nop-fieldset legend`                               |
+| Token                           | Default    | WI10 consumer in default-spacing.css | CSS selector / property                              |
+| ------------------------------- | ---------- | ------------------------------------ | ---------------------------------------------------- |
+| `--field-label-font-size`       | `13px`     | `var(--field-label-font-size)`       | `.nop-field [data-slot='field-label']`               |
+| `--field-label-line-height`     | `1.4`      | `var(--field-label-line-height)`     | `.nop-field [data-slot='field-label']`               |
+| `--field-label-font-weight`     | `500`      | `var(--field-label-font-weight)`     | `.nop-field [data-slot='field-label']`               |
+| `--field-label-padding-top`     | `6px`      | `var(--field-label-padding-top)`     | label-left / label-right `[data-slot='field-label']` |
+| `--field-message-font-size`     | `12px`     | `var(--field-message-font-size)`     | error / hint / description selectors                 |
+| `--field-message-line-height`   | `1.4`      | `var(--field-message-line-height)`   | error / hint / description selectors                 |
+| `--field-remark-font-size`      | `11px`     | `var(--field-remark-font-size)`      | field-remark / field-label-remark                    |
+| `--fieldset-legend-font-size`   | `0.875rem` | `var(--fieldset-legend-font-size)`   | `.nop-fieldset legend`                               |
+| `--fieldset-legend-font-weight` | `500`      | `var(--fieldset-legend-font-weight)` | `.nop-fieldset legend`                               |
 
-`--field-remark-font-size` has no line-height token and `--field-message-*` plus `--field-label-line-height` use unitless ratios. The two typography details are intentional compatibility values; do not add `--field-remark-line-height` or a fake line-height compact token. The remark rule currently sets no `line-height`, so it inherits, and the gate records that explicitly.
+`--field-remark-font-size` has no line-height token and `--field-message-*` plus `--field-label-line-height` use unitless ratios. The two typography details are intentional compatibility values; do not add `--field-remark-line-height` or a fake line-height compact token. The remark rule sets no `line-height`, so it inherits, and the gate records that explicitly.
 
 **Boundary:** `--space-*` (the 11 layout tokens in the Spacing Tokens table above) owns layout rhythm only. Field typography tokens are a separate family and do not replace `--space-field-internal`, `--space-field-label-gap`, or `--space-field-label-h-gap`. Ordinary local padding and gaps stay Tailwind utilities; do not mint numeric scale copies such as `--padding-4`, `--gap-4`, or `--text-14`, and do not reference `--spacing-*`/`--text-*` from these tokens.
 
 **Density override boundary:** host/page scopes may override the `--field-*`/`--fieldset-legend-*` tokens in a non-global scope (for example `.nop-theme-root` or `.at-root`); global `:root` redeclaration is forbidden by the WI4 contract, and shared base/radius/sidebar names remain forbidden. See `docs/architecture/theme-compatibility.md` §Theme Token Single Source And Extension Contract (M1-WI4) and the full evidence in `docs/audits/style-system-refactor/wi5-control-density-contract.md`.
 
-**WI10 handoff:** replace each literal above with `var(--field-*)` while preserving the selector scope and inheritance behavior, then re-run the WI1 visual baselines. Do not move spacing rules or add new spacing tokens in that migration.
+**WI10 status (migrated):** every literal above is now `var(--field-*)` / `var(--fieldset-legend-*)`; selector scope and inheritance behavior are preserved (no spacing rule moved and no token was added). The computed before/after probe recorded zero differences and the WI1 `style-system-baseline` plus `airtable-replica-visual` compares stayed green without rebaselining (evidence: `docs/audits/style-system-refactor/wi10-field-typography-migration.md`). Residual literals in the same file are registered, not migrated: legend `padding: 4px`, `field-required` `margin-left: 2px`, `.nop-node-error`/retry typography, colors, and the `--field-label-width` `auto` fallback.
 
 ## CSS Layer Strategy
 

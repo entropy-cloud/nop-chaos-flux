@@ -1075,7 +1075,7 @@ The three `--control-line-height-{xs,sm,base}` values are Tailwind v4 **unitless
 ### Handoff
 
 - **WI7–WI9:** replace the component class-table literals with these semantic tokens (in `@layer components` / marker hooks per the WI3 cascade contract), preserving the exact compat matrix and every drift listed above; use `--control-radius-compact` only for Button xs / Select sm / NativeSelect sm, never for the 12px or `rounded-md` exceptions.
-- **WI10:** replace `default-spacing.css` field literals with `var(--field-*)` / `var(--fieldset-legend-*)`, preserving selector scope and inherited line-height; re-run the WI1 baselines. The exact mapping lives in `docs/architecture/container-spacing-design.md` §Field Typography Tokens (M1-WI5).
+- **WI10 (done):** `default-spacing.css` field literals are replaced with `var(--field-*)` / `var(--fieldset-legend-*)`, preserving selector scope and inherited line-height; the WI1 baselines were re-compared green without rebaselining. The exact mapping lives in `docs/architecture/container-spacing-design.md` §Field Typography Tokens (M1-WI5); evidence is in `docs/audits/style-system-refactor/wi10-field-typography-migration.md`.
 - **WI8:** adopt Badge geometry and the UI `Label`/`Field` typography outliers if their design needs them; do not silently widen the WI5 token set.
 - **WI17:** final debt/vocabulary closure. Until WI7–WI10 land, the tokens have no live consumers and visual behavior is unchanged (captured by the WI1 `style-system-baseline` and `airtable-replica-visual` compare in the audit snapshot).
 
