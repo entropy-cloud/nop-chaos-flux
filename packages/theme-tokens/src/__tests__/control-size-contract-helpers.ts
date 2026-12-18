@@ -292,7 +292,9 @@ export function paddingCompatibilityIssues(sources: ControlSources): string[] {
     requireLiteral(issues, sources, 'toggle', fragment);
   }
   requireLiteral(issues, sources, 'select', 'pr-2');
-  requireLiteral(issues, sources, 'select', 'pl-2.5');
+  // M1-WI7: the shared 10px start padding moved to the token form in the
+  // components layer (same 0.625rem value as the old pl-2.5 literal).
+  requireLiteralOrToken(issues, sources, 'select', 'pl-2.5', '--control-padding-x');
   requireLiteral(issues, sources, 'nativeSelect', 'pr-8');
   requireLiteral(issues, sources, 'tabs', 'pr-1');
   requireLiteral(issues, sources, 'tabs', 'pl-1');
@@ -308,6 +310,12 @@ export function chromeCompatibilityIssues(sources: ControlSources): string[] {
     ['size-4', '--control-icon-size-md'],
   ]) {
     requireLiteralOrToken(issues, sources, 'button', literal!, token!);
+  }
+  // Toggle has no xs icon tier (default/sm/lg only): sm is 3.5, base is 4.
+  for (const [literal, token] of [
+    ['size-3.5', '--control-icon-size-sm'],
+    ['size-4', '--control-icon-size-md'],
+  ]) {
     requireLiteralOrToken(issues, sources, 'toggle', literal!, token!);
   }
   requireLiteralOrToken(issues, sources, 'button', 'gap-1', '--control-gap-xs');
@@ -380,7 +388,16 @@ export function radiusCompatibilityIssues(sources: ControlSources): string[] {
   }
   requireLiteral(issues, sources, 'button', 'rounded-[min(var(--radius-md),12px)]');
   requireLiteral(issues, sources, 'toggle', 'rounded-[min(var(--radius-md),12px)]');
-  requireLiteral(issues, sources, 'nativeSelect', 'data-[size=xs]:rounded-md');
+  // M1-WI7: the NativeSelect xs tier keeps the rounded-md preset formula
+  // (calc(var(--radius) - 2px) = 10px) as a literal inside the carrier CSS;
+  // the old utility spelling data-[size=xs]:rounded-md is the same value.
+  const nativeSelectXs =
+    sources.nativeSelect.includes('data-[size=xs]:rounded-md') ||
+    (sources.nativeSelect.includes('rounded-[calc(var(--radius)-2px)]') &&
+      sources.nativeSelect.includes("[data-size='xs']"));
+  if (!nativeSelectXs) {
+    issues.push('nativeSelect: expected literal "data-[size=xs]:rounded-md"');
+  }
   requireLiteral(issues, sources, 'tabs', 'rounded-md');
   return issues;
 }

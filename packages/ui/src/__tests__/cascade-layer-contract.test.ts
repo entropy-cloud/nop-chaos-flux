@@ -173,18 +173,32 @@ describe('canonical cascade layer order is single-sourced', () => {
   });
 });
 
+// Shared with the M1-WI7 carrier contract below.
+const slashCommentRe = /\/\*[\s\S]*?\*\//g;
+
 describe('layer ownership and carrier contract', () => {
-  it('ships an empty @layer components carrier imported by the UI styles index', () => {
+  it('ships the single @layer components carrier imported by the UI styles index (M1-WI7)', () => {
     const css = cssAt(COMPONENTS_CSS_PATH);
     const events = scanLayerAtRules(css);
     expect(events).toHaveLength(1);
     expect(events[0].kind).toBe('block');
     expect(events[0].names).toEqual(['components']);
+    // M1-WI7: the carrier hosts the migrated control default skins, so the
+    // stripped body must be non-empty while staying the only @layer block.
     const stripped = css
-      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(slashCommentRe, '')
       .replace(/\s+/g, ' ')
       .trim();
-    expect(stripped).toBe('@layer components { }');
+    // The file opens with the Tailwind v4 @reference/@custom-variant headers
+    // before the single @layer components block.
+    expect(stripped.startsWith('@reference "tailwindcss";')).toBe(true);
+    expect(stripped).toContain('@layer components {');
+    expect(stripped).toContain('.nop-button {');
+    expect(stripped.length).toBeGreaterThan('@layer components {}'.length * 20);
+    expect(css).not.toMatch(/!\s*important/);
+    expect(css).toContain('@reference "tailwindcss"');
+    expect(css).toContain('@reference "../../../theme-tokens/src/styles.css"');
+    expect(css).toContain('@custom-variant dark');
 
     const index = readWorkspace('packages/ui/src/styles/index.css');
     expect(index).toContain("@import './components.css';");

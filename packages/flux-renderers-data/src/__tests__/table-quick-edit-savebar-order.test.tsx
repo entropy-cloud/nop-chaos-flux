@@ -37,10 +37,16 @@ describe('RowQuickEditSaveBar button order (G3-视角2-02, plan 486 Phase 2 proo
     const buttons = bar!.querySelectorAll('button');
     expect(buttons).toHaveLength(2);
     // [secondary, primary] contract: Cancel (outline) first, Save (primary) last.
+    // M1-WI7: variant weights ride the stable markers + data attributes; the
+    // colored rules live in the components layer (skin contract test pins them).
     expect(buttons[0].textContent).toBe('Cancel');
-    expect(buttons[0].className).toContain('bg-background');
+    expect(buttons[0].getAttribute('data-variant')).toBe('outline');
+    expect(buttons[0].className).toContain('nop-button-variant-outline');
     expect(buttons[1].textContent).toBe('Save');
-    expect(buttons[1].className).toContain('bg-primary');
+    // The Save button uses the default variant, whose fill IS the primary
+    // weight (nop-button-variant-default = bg-primary) — same visual as before.
+    expect(buttons[1].getAttribute('data-variant')).toBe('default');
+    expect(buttons[1].className).toContain('nop-button-variant-default');
   });
 
   it('keeps the saving state on a Spinner status (no order surface)', () => {

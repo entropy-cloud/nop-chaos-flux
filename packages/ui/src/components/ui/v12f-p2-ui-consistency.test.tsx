@@ -46,8 +46,14 @@ describe('V12f P2 — [G6-视角3-01] InputGroupAddon visible focus state', () =
     );
     const addon = container.querySelector<HTMLElement>('[data-slot="input-group-addon"]')!;
     expect(addon.tabIndex).toBe(0);
-    expect(addon.className).toContain('focus-visible:ring-3');
-    expect(addon.className).toContain('focus-visible:outline-1');
+    expect(addon.className).toContain('nop-input-group-addon');
+    // M1-WI7: the visible focus state lives in the components layer now.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const addonRule = css.match(/\.nop-input-group-addon \{[^}]*\}/);
+    expect(addonRule).toBeTruthy();
+    expect(addonRule![0]).toContain('focus-visible:outline-1');
+    expect(addonRule![0]).toContain('focus-visible:outline-ring');
+    expect(addonRule![0]).toContain('focus-visible:ring-[length:var(--control-ring-width)]');
   });
 });
 
@@ -114,13 +120,25 @@ describe('V12f P2 — [G6-视角3-03] Drawer resize handle keyboard semantics', 
 describe('V12f P2 — [G6-视角4-01] Input unified 32px default height', () => {
   it('default size rides the h-8 track (Select/Button/InputGroup parity)', () => {
     const markup = renderToStaticMarkup(<Input />);
-    expect(markup).toContain('data-[size=default]:h-8');
-    expect(markup).not.toContain('data-[size=default]:h-9');
+    expect(markup).toContain('data-size="default"');
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const defaultRule = css.match(/\.nop-input\[data-size='default'\][^}]*}/);
+    expect(defaultRule).toBeTruthy();
+    expect(defaultRule![0]).toContain('--control-height-md');
+    expect(defaultRule![0]).not.toContain('--control-height-lg');
+    // Select parity: the SelectTrigger default tier rides the same track token.
+    const triggerRule = css.match(/\.nop-select-trigger\[data-size='default'\][^}]*}/);
+    expect(triggerRule).toBeTruthy();
+    expect(triggerRule![0]).toContain('--control-height-md');
   });
 
   it('sm tier mirrors the Select sm scale (h-7)', () => {
     const markup = renderToStaticMarkup(<Input size="sm" />);
-    expect(markup).toContain('data-[size=sm]:h-7');
+    expect(markup).toContain('data-size="sm"');
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const smRule = css.match(/\.nop-input\[data-size='sm'\][^}]*}/);
+    expect(smRule).toBeTruthy();
+    expect(smRule![0]).toContain('--control-height-sm');
   });
 });
 
@@ -280,9 +298,18 @@ describe('V12f P2 — [G6-R5-视角6-01] explicit bidirectional orientation rule
       </ToggleGroup>,
     );
     expect(groupMarkup).toContain('data-orientation="vertical"');
-    expect(groupMarkup).toContain('data-[orientation=vertical]:flex-col');
-    expect(groupMarkup).toContain('group-data-[orientation=horizontal]/toggle-group');
+    expect(groupMarkup).toContain('nop-toggle-group');
+    expect(groupMarkup).toContain('nop-toggle-group-item');
     DEAD_VARIANTS.forEach((dead) => expect(groupMarkup).not.toContain(dead));
+    // M1-WI7: the group orientation/spacing rules live in the components layer.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const groupOrientationRule = css.match(/\.nop-toggle-group \{[^}]*\}/);
+    expect(groupOrientationRule).toBeTruthy();
+    expect(groupOrientationRule![0]).toContain('data-[orientation=vertical]:flex-col');
+    const groupRule = css.match(/\.nop-toggle-group-item \{[^}]*\}/);
+    expect(groupRule).toBeTruthy();
+    expect(groupRule![0]).toContain('group-data-[orientation=horizontal]/toggle-group');
+    expect(groupRule![0]).toContain('group-data-[spacing=0]/toggle-group');
   });
 
   it('ButtonGroupSeparator uses explicit data-[orientation] rules', () => {
@@ -291,7 +318,13 @@ describe('V12f P2 — [G6-R5-视角6-01] explicit bidirectional orientation rule
         <ButtonGroupSeparator />
       </ButtonGroup>,
     );
-    expect(markup).toContain('data-[orientation=horizontal]:mx-px');
+    expect(markup).toContain('nop-button-group-separator');
     DEAD_VARIANTS.forEach((dead) => expect(markup).not.toContain(dead));
+    // M1-WI7: the separator orientation rules live in the components layer.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const separatorRule = css.match(/\.nop-button-group-separator \{[^}]*\}/);
+    expect(separatorRule).toBeTruthy();
+    expect(separatorRule![0]).toContain('data-[orientation=horizontal]:mx-px');
+    expect(separatorRule![0]).toContain('data-[orientation=vertical]:my-px');
   });
 });

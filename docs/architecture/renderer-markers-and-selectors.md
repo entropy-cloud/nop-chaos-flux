@@ -349,6 +349,7 @@ Conventions converged by the cq-5 round (live baseline: tree/list/chart/crud/ech
 Canonical layer order, live owners and the `!important` policy are owned by [Cascade Layer Contract (M1-WI3)](./styling-system.md#cascade-layer-contract-m1-wi3) in `docs/architecture/styling-system.md`.
 
 - `data-slot`, component-owned `data-*`/`data-variant`/`data-size`/`data-state`, `aria-*`, and root markers are the stable hooks across layers; selectors anchor on those documented markers instead of recreating internal structure.
+- Since M1-WI7, shared control default skins anchor on stable `nop-*` marker classes (`nop-button`, `nop-button-variant-*`, `nop-button-size-*`, `nop-input`, `nop-textarea`, `nop-toggle*`, `nop-select-*`, `nop-native-select*`, `nop-input-group*`, `nop-button-group*`) in `@layer components`, because callers may override `data-slot`. Semantic `data-variant`/`data-size`/orientation attributes remain on the elements for state styling and tests; consumer/schema utilities (utilities layer) still override component defaults.
 - `@layer components` is reserved for shared UI component defaults via `packages/ui/src/styles/components.css`; its selectors use the component's own slot/state hooks.
 - `@layer base` carries global element/layout defaults and package-owned renderer/designer shipped defaults anchored under package roots/markers.
 - `@layer skin` is app/host only and scopes overrides or token values to a page root/scope/theme attributes; it must not invent private component internals or use `!important`.

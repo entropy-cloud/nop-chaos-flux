@@ -1,5 +1,6 @@
 import React from 'react';
 import { cleanup, render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Badge, badgeVariants } from './badge.js';
@@ -57,8 +58,8 @@ describe('V12c P1 — [G6-视角8-01] Sheet built-in close button joins the 8px 
 describe('V12c P1 — [G6-视角4-02] NativeSelect xs joins the SelectTrigger 28px track', () => {
   it('xs renders h-7 like SelectTrigger xs, never the 24px h-6 track', () => {
     const select = renderToStaticMarkup(<NativeSelect size="xs" aria-label="Size" />);
-    expect(select).toContain('data-[size=xs]:h-7');
-    expect(select).not.toContain('data-[size=xs]:h-6');
+    expect(select).toContain('data-size="xs"');
+    expect(select).toContain('nop-native-select-control');
 
     const { container } = render(
       <Select defaultValue="a">
@@ -66,7 +67,21 @@ describe('V12c P1 — [G6-视角4-02] NativeSelect xs joins the SelectTrigger 28
       </Select>,
     );
     const trigger = container.querySelector('[data-slot="select-trigger"]');
-    expect(trigger?.className).toContain('data-[size=xs]:h-7');
+    expect(trigger?.getAttribute('data-size')).toBe('xs');
+    expect(trigger?.className).toContain('nop-select-trigger');
+
+    // M1-WI7: the 28px xs track is pinned in the components layer — both the
+    // NativeSelect xs and SelectTrigger xs tiers ride --control-height-sm
+    // (never the 24px --control-height-xs track).
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const xsRule = css.match(/\.nop-native-select-control\[data-size='xs'\][^}]*}/);
+    expect(xsRule).toBeTruthy();
+    expect(xsRule![0]).toContain('--control-height-sm');
+    expect(xsRule![0]).not.toContain('--control-height-xs');
+    const triggerXsRule = css.match(/\.nop-select-trigger\[data-size='xs'\][^}]*}/);
+    expect(triggerXsRule).toBeTruthy();
+    expect(triggerXsRule![0]).toContain('--control-height-sm');
+    expect(triggerXsRule![0]).not.toContain('--control-height-xs');
   });
 });
 

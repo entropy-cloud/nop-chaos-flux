@@ -55,17 +55,17 @@ describe('AlignmentControls (characterization)', () => {
     const buttons = screen.getAllByRole('button');
     // Verbatim handwritten pressed treatment — ghost variant table must not
     // substitute for it in this batch (plan 587 m3).
-    expect(buttons[2]!.className).toContain('bg-accent text-accent-foreground');
-    expect(buttons[0]!.className).not.toContain('bg-accent');
-    expect(buttons[0]!.className).not.toContain('text-accent-foreground');
+    expect(buttons[2]!.className).toContain('aria-pressed:bg-muted aria-pressed:text-foreground');
+    expect(buttons[0]!.className).not.toContain('aria-pressed:bg-muted');
+    expect(buttons[0]!.className).not.toContain('aria-pressed:text-foreground');
   });
 
   it('uses the ghost/icon-xs button shape for every control', () => {
     render(<AlignmentControls onAlign={() => {}} />);
 
     for (const button of screen.getAllByRole('button')) {
-      expect(button.className).toContain('hover:bg-muted');
-      expect(button.className).toContain('size-6');
+      expect(button.className).toContain('nop-button-variant-ghost');
+      expect(button.className).toContain('nop-button-size-icon-xs');
     }
   });
 

@@ -27,10 +27,12 @@ function renderButton(schema: BaseSchema) {
 afterEach(() => cleanup());
 
 describe('[G1-视角2-01][G7-视角2-01] variant:"primary" renders with primary weight', () => {
-  it('ui buttonVariants resolves the primary key to primary visual weight', () => {
+  it('ui buttonVariants resolves the primary key to primary visual weight (M1-WI7 markers)', () => {
     const cls = buttonVariants({ variant: 'primary' as never });
-    expect(cls).toContain('bg-primary');
-    expect(cls).toContain('text-primary-foreground');
+    expect(cls).toContain('nop-button');
+    expect(cls).toContain('nop-button-variant-primary');
+    // The colored weight rules live in the components layer and are pinned in
+    // packages/ui/src/__tests__/control-default-skin-contract.test.ts.
   });
 
   it('primary is a legal button variant in the renderer prop contract', () => {
@@ -45,13 +47,15 @@ describe('[G1-视角2-01][G7-视角2-01] variant:"primary" renders with primary 
   it('a primary schema button renders with primary weight (no compile-time strip)', () => {
     renderButton({ type: 'button', label: 'Save', variant: 'primary', testid: 'save-btn' });
     const button = screen.getByRole('button', { name: 'Save' });
-    expect(button.className).toContain('bg-primary');
-    expect(button.className).toContain('text-primary-foreground');
+    expect(button.getAttribute('data-variant')).toBe('primary');
+    expect(button.className).toContain('nop-button-variant-primary');
   });
 
   it('default variant is unchanged (no regression)', () => {
     renderButton({ type: 'button', label: 'Plain', testid: 'plain-btn' });
-    expect(screen.getByRole('button', { name: 'Plain' }).className).toContain('bg-primary');
+    const plain = screen.getByRole('button', { name: 'Plain' });
+    expect(plain.getAttribute('data-variant')).toBe('default');
+    expect(plain.className).toContain('nop-button-variant-default');
   });
 });
 

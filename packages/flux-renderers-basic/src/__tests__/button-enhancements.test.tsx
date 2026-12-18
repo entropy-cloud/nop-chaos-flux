@@ -182,7 +182,9 @@ describe('button enhancements (E2e)', () => {
       renderButton({ type: 'button', label: 'Baseline', variant: 'outline', size: 'lg' });
       const button = screen.getByRole('button', { name: 'Baseline' });
       expect(button).toBeTruthy();
-      expect(button.className).toContain('border');
+      // M1-WI7: outline keeps its visible border via the components layer
+      // (border-width/border-color rules); the className carries the marker.
+      expect(button.className).toContain('nop-button-variant-outline');
     });
 
     it('fires onClick when not disabled and not loading', () => {

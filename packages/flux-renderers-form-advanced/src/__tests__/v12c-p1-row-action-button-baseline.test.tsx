@@ -39,12 +39,12 @@ function renderSchema(body: Record<string, unknown>[], data: Record<string, unkn
 
 function expectFamilyBaseline(button: HTMLElement) {
   const className = button.className;
-  // icon-sm square footprint (combo family), not the sm text-button footprint
-  expect(className).toContain('size-7');
-  expect(className).not.toContain('px-2.5');
-  expect(className).not.toContain('text-[0.8rem]');
-  // ghost variant signature
-  expect(className).toContain('hover:bg-muted');
+  // M1-WI7: the icon-sm footprint/ghost signature live in the components
+  // layer; the className carries the stable markers (combo family baseline),
+  // never the sm text-button footprint (no px-2.5/text-[0.8rem] markers).
+  expect(className).toContain('nop-button-size-icon-sm');
+  expect(className).not.toContain('nop-button-size-sm');
+  expect(className).toContain('nop-button-variant-ghost');
   // size-4 icon, matching combo's ChevronUp/Down + Trash2 row icons
   const icon = button.querySelector('svg');
   expect(icon).toBeTruthy();

@@ -2,20 +2,21 @@
   "schemaVersion": 1,
   "_header": {
     "description": "Style-system regression ratchet (M1-WI2): unlayered CSS rules/files, !important declarations, arbitrary-value utility tokens, literal color tokens, and duplicate global custom-property sources. Any growth fails check:style-system-ratchet; shrink the baseline consciously via --update-baselines.",
-    "lastUpdated": "2026-12-17",
+    "lastUpdated": "2026-12-18",
     "scope": "packages/** + apps/** excluding node_modules/dist/.turbo/coverage/temp/test-results/.git and test paths (shared isTestFile substring match: .test., .spec., __tests__, test-support); duplicate-token scan excludes packages/flux-test-server/**.",
     "reRegistrationNotes": [
       "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
-      "2026-12-18 WI4: theme-tokens single source; duplicateGlobalTokenNames 43->0 / duplicateGlobalTokenExtraDefinitions 44->0; removed app root/theme duplicate blocks; unlayeredCssRules 2468->2465 (minus :root/.dark removed), other metrics unchanged 46/93/2375/2602"
+      "2026-12-18 WI4: theme-tokens single source; duplicateGlobalTokenNames 43->0 / duplicateGlobalTokenExtraDefinitions 44->0; removed app root/theme duplicate blocks; unlayeredCssRules 2468->2465 (minus :root/.dark removed), other metrics unchanged 46/93/2375/2602",
+      "2026-12-18 WI7: control default skins migrated to components.css carrier; arbitraryUtilityTokens 2375->2235 (button/input/select/toggle class tables moved out of TSX), unlayeredCssRules 2465->2464 (select-content motion folded into @layer components); other metrics unchanged 46/93/2602/0/0; 32 visual baseline PNGs were refreshed as approved improvements (see WI7 audit \u00a76), not unchanged"
     ]
   },
-  "measuredAt": "2026-12-17T20:02:24.720Z",
-  "sourceCommit": "3e65f7721b5916bcc4db2c0609e53142f19af378",
+  "measuredAt": "2026-12-18T07:10:28.172Z",
+  "sourceCommit": "fd9427890a81a86887271aefed92bdf1ecda8719",
   "metrics": {
-    "unlayeredCssRules": 2465,
+    "unlayeredCssRules": 2464,
     "unlayeredCssFiles": 46,
     "importantDeclarations": 93,
-    "arbitraryUtilityTokens": 2375,
+    "arbitraryUtilityTokens": 2235,
     "literalColorTokens": 2602,
     "duplicateGlobalTokenNames": 0,
     "duplicateGlobalTokenExtraDefinitions": 0

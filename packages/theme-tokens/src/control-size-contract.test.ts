@@ -52,12 +52,53 @@ const rootDeclarations = listTokenDeclarations(
   blocks.find((block) => block.maskedPrelude.trim() === ':root')?.maskedBody ?? '',
 );
 
-const button = readSource('packages/ui/src/components/ui/button.tsx');
-const input = readSource('packages/ui/src/components/ui/input.tsx');
-const textarea = readSource('packages/ui/src/components/ui/textarea.tsx');
-const select = readSource('packages/ui/src/components/ui/select.tsx');
-const nativeSelect = readSource('packages/ui/src/components/ui/native-select.tsx');
-const toggle = readSource('packages/ui/src/components/ui/toggle.tsx');
+// M1-WI7: Button/Input/Textarea/Select/NativeSelect/Toggle default skins moved
+// into the components layer. Compatibility is checked against the carrier CSS
+// with the @apply `-(--token)` shorthand normalized to the explicit
+// `var(--token)` form the compatibility checkers match on.
+const componentsCss = readSource('packages/ui/src/styles/components.css').replace(
+  /-\((--(?:control|field|fieldset|selection|switch|radio)[a-z0-9-]+)\)/g,
+  ' var($1) ',
+);
+// M1-WI7: slice the carrier per component family so one control's rule cannot
+// satisfy another control's compatibility check.
+function carrierFamilyRules(prefixes: string[]): string {
+  // Strip comments so a leading comment cannot hide the selector token.
+  const css = componentsCss.replace(/\/\*[\s\S]*?\*\//g, ' ');
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector]) =>
+      selector
+        .split(',')
+        .map((part) => part.trim())
+        .some((part) =>
+          prefixes.some(
+            (prefix) =>
+              part === prefix ||
+              part.startsWith(`${prefix}[`) ||
+              part.startsWith(`${prefix}:`) ||
+              part.startsWith(`${prefix}.`) ||
+              part.startsWith(`${prefix} `) ||
+              part.startsWith(`${prefix}-`),
+          ),
+        ),
+    )
+    .map(([block]) => block)
+    .join('\n');
+}
+
+const button =
+  readSource('packages/ui/src/components/ui/button.tsx') + carrierFamilyRules(['.nop-button']);
+const input =
+  readSource('packages/ui/src/components/ui/input.tsx') + carrierFamilyRules(['.nop-input']);
+const textarea =
+  readSource('packages/ui/src/components/ui/textarea.tsx') + carrierFamilyRules(['.nop-textarea']);
+const select =
+  readSource('packages/ui/src/components/ui/select.tsx') + carrierFamilyRules(['.nop-select']);
+const nativeSelect =
+  readSource('packages/ui/src/components/ui/native-select.tsx') +
+  carrierFamilyRules(['.nop-native-select']);
+const toggle =
+  readSource('packages/ui/src/components/ui/toggle.tsx') + carrierFamilyRules(['.nop-toggle']);
 const tabs = readSource('packages/ui/src/components/ui/tabs.tsx');
 const checkbox = readSource('packages/ui/src/components/ui/checkbox.tsx');
 const radioGroup = readSource('packages/ui/src/components/ui/radio-group.tsx');
@@ -245,12 +286,14 @@ describe('@nop-chaos/theme-tokens M1-WI5 geometry compatibility', () => {
   it('maps the height ladder, derived geometry and component-private paddings/platform notes', () => {
     expect(heightCompatibilityIssues(sources)).toEqual([]);
     expect(paddingCompatibilityIssues(sources)).toEqual([]);
+    // M1-WI7: migrated controls keep their component-private vertical paddings
+    // as literals inside the carrier CSS (tabs stays in TSX — WI8 scope).
     expect(input).toContain('py-1');
     expect(textarea).toContain('py-2');
     expect(select).toContain('py-2');
     expect(nativeSelect).toContain('py-1');
-    expect(nativeSelect).toContain('data-[size=sm]:py-0.5');
-    expect(nativeSelect).toContain('data-[size=xs]:py-0');
+    expect(nativeSelect).toMatch(/\[data-size='sm'\] \{[^}]*py-0\.5/);
+    expect(nativeSelect).toMatch(/\[data-size='xs'\] \{[^}]*py-0/);
     expect(tabs).toContain('py-0.5');
     expect(heightCompatibilityIssues({ ...sources, button: '' }).length).toBeGreaterThan(0);
     expect(paddingCompatibilityIssues({ ...sources, input: '' }).length).toBeGreaterThan(0);

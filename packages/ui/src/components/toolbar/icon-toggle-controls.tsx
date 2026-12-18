@@ -43,12 +43,11 @@ function IconToggleControls<K extends string>({
             disabled={disabled}
             aria-label={label}
             aria-pressed={active}
-            // plan 587 m3: this handwritten pressed treatment is kept verbatim.
-            // The ghost variant table already carries `aria-pressed:bg-muted`
-            // with higher specificity — suspicion that it shadows this class is
-            // unobservable in happy-dom (CSS cascade); swapping to the variant
-            // table needs real-browser evidence (registered follow-up).
-            className={cn(active && 'bg-accent text-accent-foreground')}
+            // plan 587 m3 + M1-WI7 computed-style evidence: the ghost variant's
+            // aria-pressed treatment (components layer) is now weaker than a
+            // plain utility, so the active override must be state-scoped to
+            // keep the historical muted/foreground pressed appearance.
+            className={cn(active && 'aria-pressed:bg-muted aria-pressed:text-foreground')}
             onClick={() => onToggle(key)}
           >
             <Icon />

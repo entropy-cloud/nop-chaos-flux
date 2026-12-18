@@ -195,7 +195,7 @@ Example host-authored alias pattern:
 
 ### Host Tailwind pipeline requirement
 
-Hosts that compile Tailwind must import `@nop-chaos/theme-tokens/styles.css` in the Tailwind CSS input (the playground imports it after `tailwindcss` and `@config`). The JS preset no longer provides semantic color mappings, so omitting the theme-tokens stylesheet drops both the `--color-*` variables and the semantic color utilities. `@nop-chaos/flux/style.css` embeds only the `layers.css` cascade order, not the theme-tokens main styles: hosts still import `@nop-chaos/theme-tokens/styles.css` explicitly. Hosts that do not compile Tailwind can consume the bare CSS token values directly.
+Hosts that compile Tailwind must import `@nop-chaos/theme-tokens/styles.css` in the Tailwind CSS input (the playground imports it after `tailwindcss` and `@config`). The JS preset no longer provides semantic color mappings, so omitting the theme-tokens stylesheet drops both the `--color-*` variables and the semantic color utilities. `@nop-chaos/flux/style.css` embeds only the `layers.css` cascade order, not the theme-tokens main styles: hosts still import `@nop-chaos/theme-tokens/styles.css` explicitly. Hosts that do not compile Tailwind can consume the bare CSS token values directly. Since M1-WI7, `@nop-chaos/ui/styles.css` additionally contains Tailwind v4 `@reference`/`@apply`/`@custom-variant` directives (the `@layer components` default-skin carrier in `packages/ui/src/styles/components.css`), so it must be part of the Tailwind v4 compilation input as well — non-Tailwind hosts consume the prebuilt `dist/styles/*` output or the `@nop-chaos/flux` facade bundle instead of importing the source stylesheet directly.
 
 ### Handoff
 

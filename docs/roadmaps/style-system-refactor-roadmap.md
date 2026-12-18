@@ -25,7 +25,7 @@ audit-rounds: 0
 
 ### M3 — 迁移公共 UI 控件
 
-- [ ] WI7 输入与动作控件样式迁移（Owner: `docs/architecture/styling-system.md`; scope: Button、Input、Textarea、Select/NativeSelect、Toggle/ButtonGroup 等现有控件; Deliverable: 采用 WI3–WI5 契约且无未批准视觉变化; deps: WI3, WI4, WI5）
+- [x] WI7 输入与动作控件样式迁移（Owner: `docs/architecture/styling-system.md`; scope: Button、Input、Textarea、Select/NativeSelect、Toggle/ButtonGroup 等现有控件; Deliverable: 采用 WI3–WI5 契约且无未批准视觉变化; deps: WI3, WI4, WI5）
 - [ ] WI8 选择与内容 chrome 控件样式迁移（Owner: `docs/architecture/styling-system.md`; scope: Checkbox、RadioGroup、Switch、Tabs、Badge、Card、Menu 类现有控件; Deliverable: 采用统一尺寸/颜色/层契约，保留既有外观; deps: WI3, WI4, WI5）
 - [ ] WI9 弹层家族样式收敛（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: Dialog、Sheet、Drawer、AlertDialog 及现有浮动层; Deliverable: 统一 anatomy token、层和 portal 主题继承，删去无需重复的页面覆盖点; deps: WI3, WI4, WI5, WI6）
 

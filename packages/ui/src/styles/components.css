@@ -1,4 +1,467 @@
+@reference "tailwindcss";
+@reference "../../../theme-tokens/src/styles.css";
+@custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
+
 @layer components {
   /* M1-WI3 canonical carrier for shared UI component default skins.
-     WI7-WI9 migrate the default skin tables here; no rules yet. */
+     M1-WI7 migrates Button/ButtonGroup/Input/Textarea/InputGroup/Select/
+     NativeSelect/Toggle/ToggleGroup here. Selectors use stable nop-* marker
+     classes plus component data attributes; data-slot is caller-overridable
+     and is only used as an additional context hook where explicitly noted.
+     WI5 geometry/typography/radius/ring/opacity/weight tokens are consumed
+     below; documented private literals (vertical paddings, end/icon-inline
+     paddings, min-width, icon-only sizes, file:h-6, 12px and rounded-md
+     exceptions, compact line-height inheritance) stay literal. */
+
+  /* ------------------------------------------------------------------ */
+  /* Button                                                              */
+  /* ------------------------------------------------------------------ */
+
+  .nop-button {
+    @apply inline-flex shrink-0 items-center justify-center rounded-(--control-radius) border border-transparent bg-clip-padding whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-(--control-disabled-opacity) aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--control-icon-size-md);
+    border-width: var(--control-border-width);
+    font-size: var(--control-font-size-sm);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+    font-weight: var(--control-font-weight);
+  }
+
+  .nop-button-variant-default {
+    @apply bg-primary text-primary-foreground [a]:hover:bg-primary/80 aria-pressed:bg-primary/85 data-active:bg-primary/85;
+  }
+
+  .nop-button-variant-primary {
+    @apply bg-primary text-primary-foreground [a]:hover:bg-primary/80 aria-pressed:bg-primary/85 data-active:bg-primary/85;
+  }
+
+  .nop-button-variant-outline {
+    @apply border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground data-active:bg-muted data-active:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50;
+  }
+
+  .nop-button-variant-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground aria-pressed:bg-secondary/80 data-active:bg-secondary/80;
+  }
+
+  .nop-button-variant-ghost {
+    @apply hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground data-active:bg-muted data-active:text-foreground dark:hover:bg-muted/50;
+  }
+
+  .nop-button-variant-destructive {
+    @apply bg-destructive/10 text-destructive hover:bg-destructive/20 aria-pressed:bg-destructive/20 data-active:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:aria-pressed:bg-destructive/30 dark:data-active:bg-destructive/30 dark:focus-visible:ring-destructive/40;
+  }
+
+  .nop-button-variant-link {
+    @apply text-primary underline-offset-4 hover:underline aria-pressed:opacity-70 data-active:opacity-70;
+  }
+
+  .nop-button-variant-info {
+    @apply bg-info text-info-foreground [a]:hover:bg-info/80 aria-pressed:bg-info/80 data-active:bg-info/80;
+  }
+
+  .nop-button-variant-success {
+    @apply bg-success text-success-foreground [a]:hover:bg-success/80 aria-pressed:bg-success/80 data-active:bg-success/80;
+  }
+
+  .nop-button-variant-warning {
+    @apply bg-warning text-warning-foreground [a]:hover:bg-warning/80 aria-pressed:bg-warning/80 data-active:bg-warning/80;
+  }
+
+  .nop-button-variant-danger {
+    @apply bg-danger text-danger-foreground [a]:hover:bg-danger/80 aria-pressed:bg-danger/80 data-active:bg-danger/80;
+  }
+
+  .nop-button-variant-light {
+    @apply bg-muted text-foreground hover:bg-muted/80 aria-pressed:bg-muted/80 data-active:bg-muted/80;
+  }
+
+  .nop-button-variant-dark {
+    @apply bg-foreground text-background hover:bg-foreground/80 aria-pressed:bg-foreground/80 data-active:bg-foreground/80;
+  }
+
+  .nop-button-size-default {
+    @apply h-(--control-height-md) gap-(--control-gap-md) px-(--control-padding-x) has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2;
+    line-height: var(--control-line-height-sm);
+  }
+
+  .nop-button-size-xs {
+    @apply h-(--control-height-xs) gap-(--control-gap-xs) rounded-(--control-radius-compact) px-(--control-padding-x-compact) text-[length:var(--control-font-size-xs)] in-data-[slot=button-group]:rounded-(--control-radius) has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-(--control-icon-size-xs);
+    line-height: var(--control-line-height-xs);
+  }
+
+  .nop-button-size-sm {
+    @apply h-(--control-height-sm) gap-(--control-gap-xs) rounded-[min(var(--radius-md),12px)] px-(--control-padding-x) text-[length:var(--control-font-size-compact)] in-data-[slot=button-group]:rounded-(--control-radius) has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-(--control-icon-size-sm);
+    line-height: inherit;
+  }
+
+  .nop-button-size-lg {
+    @apply h-(--control-height-lg) gap-(--control-gap-md) px-(--control-padding-x) has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2;
+    line-height: var(--control-line-height-sm);
+  }
+
+  .nop-button-size-icon {
+    @apply size-8;
+    line-height: var(--control-line-height-sm);
+  }
+
+  .nop-button-size-icon-xs {
+    @apply size-6 rounded-(--control-radius-compact) in-data-[slot=button-group]:rounded-(--control-radius) [&_svg:not([class*='size-'])]:size-(--control-icon-size-xs);
+    line-height: var(--control-line-height-sm);
+  }
+
+  .nop-button-size-icon-sm {
+    @apply size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-(--control-radius);
+    line-height: var(--control-line-height-sm);
+  }
+
+  .nop-button-size-icon-lg {
+    @apply size-9;
+    line-height: var(--control-line-height-sm);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* ButtonGroup                                                         */
+  /* ------------------------------------------------------------------ */
+
+  .nop-button-group {
+    @apply flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-[var(--control-radius)] [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1;
+  }
+
+  .nop-button-group[data-orientation='horizontal'],
+  .nop-button-group-orientation-horizontal {
+    @apply *:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-[var(--control-radius)] [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0;
+  }
+
+  .nop-button-group[data-orientation='vertical'],
+  .nop-button-group-orientation-vertical {
+    @apply flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-[var(--control-radius)] [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0;
+  }
+
+  .nop-button-group-text {
+    @apply flex items-center gap-2 rounded-(--control-radius) border bg-muted px-(--control-padding-x) text-[length:var(--control-font-size-sm)] font-[weight:var(--control-font-weight)] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--control-icon-size-md);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-button-group-separator {
+    @apply relative self-stretch bg-input data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Toggle / ToggleGroup                                                */
+  /* ------------------------------------------------------------------ */
+
+  .nop-toggle {
+    @apply inline-flex items-center justify-center gap-(--control-gap-xs) rounded-(--control-radius) whitespace-nowrap transition-all outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-(--control-disabled-opacity) aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-muted data-[state=on]:bg-muted dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--control-icon-size-md);
+    font-size: var(--control-font-size-sm);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+    font-weight: var(--control-font-weight);
+  }
+
+  .nop-toggle-variant-default {
+    @apply bg-transparent;
+  }
+
+  .nop-toggle-variant-outline {
+    @apply border border-input bg-transparent hover:bg-muted;
+    border-width: var(--control-border-width);
+  }
+
+  .nop-toggle-size-default {
+    @apply h-(--control-height-md) min-w-8 px-(--control-padding-x) has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2;
+    line-height: var(--control-line-height-sm);
+  }
+
+  .nop-toggle-size-sm {
+    @apply h-(--control-height-sm) min-w-7 rounded-[min(var(--radius-md),12px)] px-(--control-padding-x) text-[length:var(--control-font-size-compact)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-(--control-icon-size-sm);
+    line-height: inherit;
+  }
+
+  .nop-toggle-size-lg {
+    @apply h-(--control-height-lg) min-w-9 px-(--control-padding-x) has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2;
+    line-height: var(--control-line-height-sm);
+  }
+
+  .nop-toggle-group {
+    @apply flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-(--control-radius) data-[size=sm]:rounded-(--control-radius-compact) data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch;
+  }
+
+  .nop-toggle-group-item {
+    @apply shrink-0 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-1.5 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:first:rounded-l-[var(--control-radius)] group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:first:rounded-t-[var(--control-radius)] group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last:rounded-r-[var(--control-radius)] group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last:rounded-b-[var(--control-radius)] group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Input / Textarea                                                    */
+  /* ------------------------------------------------------------------ */
+
+  .nop-input {
+    @apply w-full min-w-0 rounded-(--control-radius) border border-input bg-transparent py-1 transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-(--control-disabled-opacity) aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40;
+  }
+
+  .nop-input::file-selector-button {
+    font-size: var(--control-font-size-sm);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+    font-weight: var(--control-font-weight);
+  }
+
+  .nop-input[data-size='default'] {
+    @apply h-(--control-height-md) px-(--field-padding-x);
+  }
+
+  .nop-input[data-size='sm'] {
+    @apply h-(--control-height-sm) px-(--control-padding-x-compact);
+    font-size: var(--control-font-size-sm);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-textarea {
+    @apply flex min-h-(--field-textarea-min-height) w-full rounded-(--control-radius) border border-input bg-transparent px-(--control-padding-x) py-2 transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-(--control-disabled-opacity) aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40;
+  }
+
+  .nop-input,
+  .nop-textarea {
+    border-width: var(--control-border-width);
+    font-size: var(--control-font-size-base);
+    line-height: calc(var(--control-line-height-base) * var(--control-font-size-base));
+  }
+
+  @media (width >= 48rem) {
+    .nop-input {
+      font-size: var(--control-font-size-sm);
+      line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+    }
+
+    .nop-textarea {
+      font-size: var(--control-font-size-sm);
+      line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+    }
+  }
+
+  .nop-input[data-slot='input-group-control'] {
+    @apply flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent;
+  }
+
+  .nop-textarea[data-slot='input-group-control'] {
+    @apply flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* InputGroup                                                          */
+  /* ------------------------------------------------------------------ */
+
+  .nop-input-group {
+    @apply relative flex h-(--control-height-md) w-full min-w-0 items-center rounded-(--control-radius) border border-input transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-[length:var(--control-ring-width)] has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-[length:var(--control-ring-width)] has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5;
+    border-width: var(--control-border-width);
+  }
+
+  .nop-input-group-addon {
+    @apply flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-[length:var(--control-font-size-sm)] font-[weight:var(--control-font-weight)] text-muted-foreground outline-none select-none focus-visible:outline-1 focus-visible:outline-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-(--control-icon-size-md);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-input-group-addon[data-align='inline-start'] {
+    @apply order-first pl-(--control-padding-x-compact) has-[>button]:ml-[-0.3rem] has-[>kbd]:ml-[-0.15rem];
+  }
+
+  .nop-input-group-addon[data-align='inline-end'] {
+    @apply order-last pr-(--control-padding-x-compact) has-[>button]:mr-[-0.3rem] has-[>kbd]:mr-[-0.15rem];
+  }
+
+  .nop-input-group-addon[data-align='block-start'] {
+    @apply order-first w-full justify-start px-(--control-padding-x) pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2;
+  }
+
+  .nop-input-group-addon[data-align='block-end'] {
+    @apply order-last w-full justify-start px-(--control-padding-x) pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2;
+  }
+
+  .nop-button[data-input-group-size] {
+    @apply flex items-center gap-2 text-[length:var(--control-font-size-sm)] shadow-none;
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-button[data-input-group-size='xs'] {
+    @apply h-(--control-height-xs) gap-(--control-gap-xs) rounded-[calc(var(--radius)-3px)] px-1.5 [&>svg:not([class*='size-'])]:size-(--control-icon-size-sm);
+  }
+
+  .nop-button[data-input-group-size='icon-xs'] {
+    @apply size-6 rounded-[calc(var(--radius)-3px)] p-0 has-[>svg]:p-0;
+  }
+
+  .nop-button[data-input-group-size='icon-sm'] {
+    @apply size-8 p-0 has-[>svg]:p-0;
+  }
+
+  .nop-input-group-text {
+    @apply flex items-center gap-2 text-[length:var(--control-font-size-sm)] text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--control-icon-size-md);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Select                                                              */
+  /* ------------------------------------------------------------------ */
+
+  .nop-select-trigger {
+    @apply flex w-fit items-center justify-between gap-(--control-gap-md) rounded-(--control-radius) border border-input bg-transparent py-2 pr-2 pl-(--control-padding-x) whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-(--control-disabled-opacity) aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-(--control-gap-md) dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--control-icon-size-md);
+    border-width: var(--control-border-width);
+    font-size: var(--control-font-size-sm);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-select-trigger[data-size='default'] {
+    @apply h-(--control-height-md);
+  }
+
+  .nop-select-trigger[data-size='sm'] {
+    @apply h-(--control-height-sm) rounded-(--control-radius-compact);
+  }
+
+  .nop-select-trigger[data-size='xs'] {
+    @apply h-(--control-height-sm);
+  }
+
+  .nop-select-trigger-icon {
+    @apply pointer-events-none size-(--control-icon-size-md) text-muted-foreground;
+  }
+
+  .nop-select-content {
+    @apply relative isolate max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-(--control-radius) bg-popover text-popover-foreground shadow-[var(--shadow-md)] ring-1 ring-foreground/10 duration-100;
+  }
+
+  .nop-select-content[data-closed] {
+    --tw-exit-opacity: 0;
+    --tw-exit-scale: 0.95;
+    --tw-exit-rotate: initial;
+    --tw-exit-translate-x: initial;
+    --tw-exit-translate-y: initial;
+    animation-name: exit;
+    animation-duration: 0.15s;
+  }
+
+  .nop-select-content[data-open] {
+    --tw-enter-opacity: 0;
+    --tw-enter-scale: 0.95;
+    --tw-enter-rotate: initial;
+    --tw-enter-translate-x: initial;
+    --tw-enter-translate-y: initial;
+    animation-name: enter;
+    animation-duration: 0.15s;
+  }
+
+  .nop-select-content[data-align-trigger='true'] {
+    animation: none;
+  }
+
+  .nop-select-content[data-side='bottom'] {
+    --tw-enter-translate-y: -0.5rem;
+  }
+
+  .nop-select-content[data-side='inline-end'],
+  .nop-select-content[data-side='left'] {
+    --tw-enter-translate-x: -0.5rem;
+  }
+
+  .nop-select-content[data-side='inline-start'],
+  .nop-select-content[data-side='right'] {
+    --tw-enter-translate-x: 0.5rem;
+  }
+
+  .nop-select-content[data-side='top'] {
+    --tw-enter-translate-y: 0.5rem;
+  }
+
+  .nop-select-group {
+    @apply scroll-my-1 p-1;
+  }
+
+  .nop-select-value {
+    @apply flex flex-1 text-left;
+  }
+
+  .nop-select-label {
+    @apply px-1.5 py-1 text-muted-foreground;
+    font-size: var(--control-font-size-xs);
+    line-height: calc(var(--control-line-height-xs) * var(--control-font-size-xs));
+  }
+
+  .nop-select-item {
+    @apply relative flex w-full cursor-default items-center gap-(--control-gap-md) rounded-[calc(var(--radius)-2px)] py-1 pr-8 pl-1.5 outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--control-icon-size-md) *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2;
+    font-size: var(--control-font-size-sm);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-select-item-text {
+    @apply flex flex-1 shrink-0 gap-2 whitespace-nowrap;
+  }
+
+  .nop-select-item-indicator {
+    @apply pointer-events-none absolute right-2 flex size-(--control-icon-size-md) items-center justify-center;
+  }
+
+  .nop-select-item-indicator-icon {
+    @apply pointer-events-none;
+  }
+
+  .nop-select-separator {
+    @apply pointer-events-none -mx-1 my-1 h-px bg-border;
+  }
+
+  .nop-select-scroll-up-button {
+    @apply top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1;
+  }
+
+  .nop-select-scroll-up-button svg,
+  .nop-select-scroll-down-button svg {
+    @apply size-(--control-icon-size-md);
+  }
+
+  .nop-select-scroll-down-button {
+    @apply bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* NativeSelect                                                        */
+  /* ------------------------------------------------------------------ */
+
+  .nop-native-select {
+    @apply relative w-fit has-[select:disabled]:opacity-50;
+  }
+
+  .nop-native-select-control {
+    @apply h-(--control-height-md) w-full min-w-0 appearance-none rounded-(--control-radius) border border-input bg-transparent py-1 pr-8 pl-(--control-padding-x) transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40;
+    border-width: var(--control-border-width);
+    font-size: var(--control-font-size-sm);
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-native-select-control[data-size='sm'] {
+    @apply h-(--control-height-sm) rounded-(--control-radius-compact) py-0.5;
+  }
+
+  .nop-native-select-control[data-size='xs'] {
+    @apply h-(--control-height-sm) rounded-[calc(var(--radius)-2px)] py-0 text-[length:var(--control-font-size-xs)];
+    line-height: calc(var(--control-line-height-xs) * var(--control-font-size-xs));
+  }
+
+  .nop-native-select-icon {
+    @apply pointer-events-none absolute top-1/2 right-2.5 size-(--control-icon-size-md) -translate-y-1/2 text-muted-foreground select-none;
+  }
+
+  /* Enter/exit keyframes for SelectContent's explicit open/closed motion
+     (replaces the tailwindcss-animate @plugin utilities). Kept inside the
+     single components layer so the built output has no unlayered rules. */
+  @keyframes enter {
+    0% {
+      opacity: var(--tw-enter-opacity, 1);
+      transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
+        scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1))
+        rotate(var(--tw-enter-rotate, 0));
+    }
+  }
+
+  @keyframes exit {
+    to {
+      opacity: var(--tw-exit-opacity, 1);
+      transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0)
+        scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1))
+        rotate(var(--tw-exit-rotate, 0));
+    }
+  }
 }
