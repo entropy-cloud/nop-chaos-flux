@@ -1,6 +1,7 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   Dialog,
   DialogBody,
@@ -11,6 +12,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from './dialog.js';
+
+const carrierCss = readFileSync('src/styles/components.css', 'utf8');
+
+function carrierRuleContaining(marker: string): string {
+  for (const match of carrierCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (match[1]!.includes(marker)) return match[2]!;
+  }
+  return '';
+}
 
 afterEach(() => {
   cleanup();
@@ -84,9 +94,13 @@ describe('Dialog', () => {
     );
 
     const overlay = document.body.querySelector('[data-slot="dialog-overlay"]');
-    expect(overlay?.className).toContain('bg-surface-overlay');
+    expect(overlay?.className).toContain('nop-ui-dialog-overlay');
     expect(overlay?.className).not.toContain('bg-[var(--dialog-overlay-bg)]');
     expect(overlay?.className).not.toContain('bg-black/10');
+    expect(overlay?.getAttribute('data-contained')).toBeNull();
+    expect(carrierRuleContaining('.nop-ui-dialog-overlay')).toContain(
+      'background-color: var(--surface-overlay)',
+    );
   });
 
   it('maps every size tier to its --overlay-size-* token width and emits data-size (plan 490)', () => {
@@ -128,9 +142,12 @@ describe('Dialog', () => {
 
     const popup = document.querySelector('[data-slot="dialog-content"]') as HTMLDivElement | null;
     expect(popup).toBeTruthy();
-    expect(popup!.className).toContain('top-[var(--dialog-top-offset)]');
+    expect(popup!.getAttribute('data-top-anchored')).toBe('');
     expect(popup!.className).not.toContain('-translate-y-1/2');
     expect(popup!.style.transform).toBe('translate(-50%, 0)');
+    expect(carrierRuleContaining('.nop-ui-dialog-content[data-top-anchored]')).toContain(
+      'top: var(--dialog-top-offset)',
+    );
   });
 
   it('wraps Tab focus from the last focusable back to the first inside the popup', () => {

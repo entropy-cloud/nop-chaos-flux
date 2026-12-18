@@ -96,15 +96,16 @@ Do not use root marker classes as a license for renderer component code to injec
 
 Example: `FieldFrame` may emit `nop-field`, `data-slot="field-label"`, and `data-field-invalid`, but renderer component code must not rely on `nop-field` to inject implicit `grid`, `gap-*`, padding, or color styling. Package-owned base CSS may still key default themeable rules off `nop-field` together with slot selectors.
 
-### UI-only marker namespace (`nop-ui-*`, M1-WI8)
+### UI-only marker namespace (`nop-ui-*`, M1-WI8/WI9)
 
 The shared UI component library (`packages/ui`) emits its own default-skin hooks in a UI-only namespace, separate from renderer markers:
 
-- `nop-ui-*` markers (`nop-ui-checkbox*`, `nop-ui-radio-group*`, `nop-ui-switch*`, `nop-ui-tabs*`, `nop-ui-badge*`, `nop-ui-card*`, `nop-ui-dropdown-menu-*`, `nop-ui-context-menu-*`, `nop-ui-menubar-*`, `nop-ui-command-*`) are owned by `packages/ui/src/styles/components.css` (`@layer components`). Renderer, designer or app CSS must not target them.
+- `nop-ui-*` markers (`nop-ui-checkbox*`, `nop-ui-radio-group*`, `nop-ui-switch*`, `nop-ui-tabs*`, `nop-ui-badge*`, `nop-ui-card*`, `nop-ui-dropdown-menu-*`, `nop-ui-context-menu-*`, `nop-ui-menubar-*`, `nop-ui-command-*`; M1-WI9 adds `nop-ui-dialog-*`, `nop-ui-sheet-*`, `nop-ui-drawer-*`, `nop-ui-alert-dialog-*`, `nop-ui-popover-*`, `nop-ui-hover-card-*`, `nop-ui-tooltip-*`, `nop-ui-navigation-menu-*`) are owned by `packages/ui/src/styles/components.css` (`@layer components`). Renderer, designer or app CSS must not target them.
 - Existing renderer-facing markers stay unchanged and keep their meaning: `nop-checkbox`, `nop-switch`, `nop-radio-group`, `nop-tabs`, `nop-card`, `nop-command`, `nop-menubar`, `nop-context-menu`, `nop-dropdown-menu`. The UI carrier never repurposes those names, because renderer wrappers (for example `input-choice-renderers.tsx`, `tabs.tsx`, `card.tsx`) already emit them on their own roots.
 - Naming: `nop-ui-<component>[-<part>][-<variant|size|state>]`. A marker identifies one element on the ancestor chain; the same marker literal appears at most once per UI source file (`check:ui-family-nesting`).
 - `data-slot` remains the structural identity (shadcn/Base UI convention) and is caller-overridable; `nop-ui-*` markers are the skin hooks that survive caller overrides. Keep both and keep existing `data-slot` values (including `CommandInput data-slot="input-group-control"`).
 - Precedence is unchanged: consumer/schema utilities (`@layer utilities`) override component defaults (`@layer components`); `nop-ui-*` is not a renderer root-marker contract and carries no host-selector guarantees.
+- Overlay family (M1-WI9) data contract: `data-contained` (dialog/drawer geometry), `data-top-anchored`, `data-no-center`, `data-draggable` (dialog content/header), `data-full` (dialog), `data-resizable` (drawer resize handle) join the Base UI state attributes (`data-open`/`data-closed`/`data-starting-style`/`data-ending-style`/`data-side`/`data-size`/`data-swipe-direction`/`data-direction`). `data-slot` values are unchanged (`drawer-popup` carries the visual skin, `drawer-content` stays the inner flex wrapper). Group markers (`group/alert-dialog-content`, `group/drawer-content`, `group/navigation-menu`, `group/navigation-menu-trigger`) remain in TSX.
 
 ### Field selector contract attributes (stable, host-visible)
 

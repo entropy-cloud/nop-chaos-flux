@@ -36,10 +36,7 @@ function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdr
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
-      className={cn(
-        'fixed inset-0 isolate bg-surface-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:pointer-events-none data-closed:animate-out data-closed:fade-out-0',
-        className,
-      )}
+      className={cn('nop-ui-alert-dialog-overlay', className)}
       style={zIndex === undefined ? undefined : { zIndex }}
       {...props}
     />
@@ -81,10 +78,7 @@ function AlertDialogContent({
           ref={setSurfacePopup}
           data-slot={dataSlot ?? 'alert-dialog-content'}
           data-size={tier}
-          className={cn(
-            'group/alert-dialog-content fixed top-1/2 left-1/2 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover py-4 px-[var(--overlay-anatomy-body-padding-x)] text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=sm]:max-w-[var(--overlay-size-sm)] data-[size=xs]:max-w-[var(--overlay-size-xs)] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
-            className,
-          )}
+          className={cn('group/alert-dialog-content nop-ui-alert-dialog-content', className)}
           style={{ zIndex }}
           {...props}
           onKeyDown={(event) => {
@@ -101,10 +95,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>)
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn(
-        'grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=sm]/alert-dialog-content:place-items-start sm:group-data-[size=sm]/alert-dialog-content:text-left sm:group-data-[size=sm]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]',
-        className,
-      )}
+      className={cn('nop-ui-alert-dialog-header', className)}
       {...props}
     />
   );
@@ -114,10 +105,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>)
   return (
     <div
       data-slot="alert-dialog-footer"
-      className={cn(
-        '-mx-[var(--overlay-anatomy-body-padding-x)] -mb-4 flex flex-col-reverse gap-[var(--overlay-anatomy-footer-gap)] rounded-b-[var(--overlay-anatomy-content-border-radius)] border-t bg-muted/50 py-4 px-[var(--overlay-anatomy-body-padding-x)] [&_button]:min-w-[var(--overlay-anatomy-footer-button-min-width)] group-data-[size=xs]/alert-dialog-content:grid group-data-[size=xs]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
-        className,
-      )}
+      className={cn('nop-ui-alert-dialog-footer', className)}
       {...props}
     />
   );
@@ -127,10 +115,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) 
   return (
     <div
       data-slot="alert-dialog-media"
-      className={cn(
-        "mb-2 inline-flex size-10 items-center justify-center rounded-md bg-muted sm:group-data-[size=sm]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-6",
-        className,
-      )}
+      className={cn('nop-ui-alert-dialog-media', className)}
       {...props}
     />
   );
@@ -143,10 +128,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn(
-        'font-heading text-[length:var(--overlay-anatomy-title-font-size)] font-medium sm:group-data-[size=sm]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
-        className,
-      )}
+      className={cn('nop-ui-alert-dialog-title font-heading', className)}
       {...props}
     />
   );
@@ -159,10 +141,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn(
-        'text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
-        className,
-      )}
+      className={cn('nop-ui-alert-dialog-description', className)}
       {...props}
     />
   );

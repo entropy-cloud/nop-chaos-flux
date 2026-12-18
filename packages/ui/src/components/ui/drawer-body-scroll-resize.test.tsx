@@ -1,6 +1,8 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 import {
   Drawer,
   DrawerBody,
@@ -40,9 +42,11 @@ describe('[G6-R2-视角6-01] DrawerBody scroll contract', () => {
   it('DrawerBody carries the flex/scroll body contract', () => {
     openDrawer();
     const body = document.querySelector('[data-slot="drawer-body"]')!;
-    expect(body.className).toContain('overflow-y-auto');
-    expect(body.className).toContain('min-h-0');
-    expect(body.className).toContain('flex-1');
+    const carrierCss = readFileSync('src/styles/components.css', 'utf8');
+    expect(body.className).toContain('nop-ui-drawer-body');
+    expect(familyHas(carrierCss, '.nop-ui-drawer-body', 'overflow-y-auto')).toBe(true);
+    expect(familyHas(carrierCss, '.nop-ui-drawer-body', 'min-h-0')).toBe(true);
+    expect(familyHas(carrierCss, '.nop-ui-drawer-body', 'flex-1')).toBe(true);
   });
 });
 

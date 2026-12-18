@@ -3,6 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 import { Badge, badgeVariants } from './badge.js';
 import { Command, CommandItem, CommandList } from './command.js';
 import { NativeSelect } from './native-select.js';
@@ -56,10 +57,12 @@ describe('V12c P1 — [G6-视角8-01] Sheet built-in close button joins the 8px 
 
     const close = document.body.querySelector('[data-slot="sheet-close"]');
     expect(close).toBeTruthy();
-    expect(close?.className).toContain('top-2');
-    expect(close?.className).toContain('right-2');
+    expect(close?.className).toContain('nop-ui-sheet-close');
     expect(close?.className).not.toContain('top-3');
     expect(close?.className).not.toContain('right-3');
+    const carrierCss = readFileSync('src/styles/components.css', 'utf8');
+    expect(familyHas(carrierCss, '.nop-ui-sheet-close', 'top-2')).toBe(true);
+    expect(familyHas(carrierCss, '.nop-ui-sheet-close', 'right-2')).toBe(true);
   });
 });
 

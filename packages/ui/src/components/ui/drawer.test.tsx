@@ -1,5 +1,7 @@
 import React from 'react';
 import { cleanup, render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 import { describe, expect, it } from 'vitest';
 import { Drawer, DrawerContent, DrawerHeader } from './drawer.js';
 
@@ -79,13 +81,21 @@ describe('Drawer', () => {
     const popup = container.querySelector('[data-slot="drawer-popup"]');
     const viewport = popup?.parentElement;
 
+    const carrierCss = readFileSync('src/styles/components.css', 'utf8');
     expect(containedRoot?.className).toContain('relative');
-    expect(overlay?.className).toContain('absolute inset-0');
-    expect(overlay?.className).not.toContain('fixed inset-0');
-    expect(viewport?.className).toContain('absolute');
+    expect(overlay?.getAttribute('data-contained')).toBe('');
+    expect(overlay?.className).not.toContain('fixed');
+    expect(viewport?.getAttribute('data-contained')).toBe('');
     expect(viewport?.className).not.toContain('fixed');
-    expect(popup?.className).toContain('absolute');
+    expect(popup?.getAttribute('data-contained')).toBe('');
     expect(popup?.className).not.toContain('fixed');
+    for (const marker of [
+      '.nop-ui-drawer-overlay[data-contained]',
+      '.nop-ui-drawer-viewport[data-contained]',
+      '.nop-ui-drawer-popup[data-contained]',
+    ]) {
+      expect(familyHas(carrierCss, marker, 'absolute'), marker).toBe(true);
+    }
     expect(container.textContent).toContain('Contained body');
 
     unmount();
@@ -105,7 +115,10 @@ describe('Drawer', () => {
     );
 
     const overlay = document.body.querySelector('[data-slot="drawer-overlay"]');
-    expect(overlay?.className).toContain('bg-surface-overlay');
+    expect(overlay?.className).toContain('nop-ui-drawer-overlay');
+    expect(overlay?.className).not.toContain('bg-surface-overlay');
     expect(overlay?.className).not.toContain('bg-black/10');
+    const carrierCss = readFileSync('src/styles/components.css', 'utf8');
+    expect(familyHas(carrierCss, '.nop-ui-drawer-overlay', 'background-color: var(--surface-overlay)')).toBe(true);
   });
 });

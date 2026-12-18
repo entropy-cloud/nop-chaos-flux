@@ -1,10 +1,14 @@
 import React from 'react';
 import { cleanup, render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 import { Dialog, DialogContent } from './dialog.js';
 import { Drawer, DrawerContent } from './drawer.js';
 import { Sheet, SheetContent } from './sheet.js';
 import { AlertDialog, AlertDialogContent } from './alert-dialog.js';
+
+const carrierCss = readFileSync('src/styles/components.css', 'utf8');
 
 // plan 490 Phase 2: the four overlay components share one size vocabulary —
 // the `--overlay-size-*` ladder (xs/sm/base/md/lg/xl) selected through the
@@ -58,8 +62,11 @@ describe('Sheet ladder binding (plan 490)', () => {
 
     const content = document.querySelector('[data-slot="sheet-content"]');
     expect(content?.getAttribute('data-size')).toBe('sm');
-    expect(content?.className).toContain('sm:max-w-[var(--overlay-size-sm)]');
+    expect(content?.className).toContain('nop-ui-sheet-content');
     expect(content?.className).not.toContain('sm:max-w-sm');
+    expect(
+      familyHas(carrierCss, ".nop-ui-sheet-content[data-size='sm']", 'sm:max-w-[var(--overlay-size-sm)]'),
+    ).toBe(true);
   });
 
   it('maps an explicit size tier onto its ladder cap', () => {
@@ -73,7 +80,9 @@ describe('Sheet ladder binding (plan 490)', () => {
 
     const content = document.querySelector('[data-slot="sheet-content"]');
     expect(content?.getAttribute('data-size')).toBe('lg');
-    expect(content?.className).toContain('sm:max-w-[var(--overlay-size-lg)]');
+    expect(
+      familyHas(carrierCss, ".nop-ui-sheet-content[data-size='lg']", 'sm:max-w-[var(--overlay-size-lg)]'),
+    ).toBe(true);
   });
 });
 
@@ -89,8 +98,11 @@ describe('Drawer ladder binding (plan 490)', () => {
 
     const popup = document.querySelector('[data-slot="drawer-popup"]');
     expect(popup?.getAttribute('data-size')).toBe('sm');
-    expect(popup?.className).toContain('sm:max-w-[var(--overlay-size-sm)]');
+    expect(popup?.className).toContain('nop-ui-drawer-popup');
     expect(popup?.className).not.toContain('sm:max-w-sm');
+    expect(
+      familyHas(carrierCss, ".nop-ui-drawer-popup[data-size='sm']", 'sm:max-w-[var(--overlay-size-sm)]'),
+    ).toBe(true);
   });
 
   it('maps an explicit size tier onto its ladder cap', () => {
@@ -104,7 +116,9 @@ describe('Drawer ladder binding (plan 490)', () => {
 
     const popup = document.querySelector('[data-slot="drawer-popup"]');
     expect(popup?.getAttribute('data-size')).toBe('base');
-    expect(popup?.className).toContain('sm:max-w-[var(--overlay-size-base)]');
+    expect(
+      familyHas(carrierCss, ".nop-ui-drawer-popup[data-size='base']", 'sm:max-w-[var(--overlay-size-base)]'),
+    ).toBe(true);
   });
 });
 
@@ -119,7 +133,9 @@ describe('AlertDialog ladder remap (plan 490)', () => {
     );
     const defaultContent = document.querySelector('[data-slot="alert-dialog-content"]');
     expect(defaultContent?.getAttribute('data-size')).toBe('sm');
-    expect(defaultContent?.className).toContain('max-w-[var(--overlay-size-sm)]');
+    expect(
+      familyHas(carrierCss, ".nop-ui-alert-dialog-content[data-size='sm']", 'max-width: var(--overlay-size-sm)'),
+    ).toBe(true);
     unmountDefault();
 
     const unmountSm = mountWithCleanup(
@@ -131,7 +147,9 @@ describe('AlertDialog ladder remap (plan 490)', () => {
     );
     const smContent = document.querySelector('[data-slot="alert-dialog-content"]');
     expect(smContent?.getAttribute('data-size')).toBe('xs');
-    expect(smContent?.className).toContain('max-w-[var(--overlay-size-xs)]');
+    expect(
+      familyHas(carrierCss, ".nop-ui-alert-dialog-content[data-size='xs']", 'max-width: var(--overlay-size-xs)'),
+    ).toBe(true);
     unmountSm();
   });
 
@@ -145,5 +163,6 @@ describe('AlertDialog ladder remap (plan 490)', () => {
     );
     const content = document.querySelector('[data-slot="alert-dialog-content"]');
     expect(content?.className).not.toMatch(/max-w-(?:xs|sm)\b/);
+    expect(content?.className).not.toContain('max-w-');
   });
 });

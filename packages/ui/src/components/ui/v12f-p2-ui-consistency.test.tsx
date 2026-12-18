@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 import { Card } from './card.js';
 import {
   AlertDialog,
@@ -95,7 +96,14 @@ describe('V12f P2 — [G6-视角3-03] Drawer resize handle keyboard semantics', 
     expect(handle).toBeTruthy();
     expect(handle.getAttribute('role')).toBe('separator');
     expect(handle.getAttribute('tabindex')).toBe('0');
-    expect(handle.className).toContain('focus-visible:outline-1');
+    expect(handle.className).toContain('nop-ui-drawer-resize-handle');
+    expect(
+      familyHas(
+        readFileSync('src/styles/components.css', 'utf8'),
+        '.nop-ui-drawer-resize-handle',
+        'focus-visible:outline-1',
+      ),
+    ).toBe(true);
 
     const popup = host.querySelector<HTMLElement>('[data-slot="drawer-popup"]')!;
     expect(popup.style.getPropertyValue('--drawer-resize-size')).toBe('');
@@ -211,7 +219,15 @@ describe('V12f P2 — [G6-R2-视角3-01] DialogHeader visible focus state', () =
     );
     const header = document.body.querySelector('[data-slot="dialog-header"]')!;
     expect(header.getAttribute('tabindex')).toBe('0');
-    expect(header.className).toContain('focus-visible:outline-1');
+    expect(header.getAttribute('data-draggable')).toBe('');
+    expect(header.className).toContain('nop-ui-dialog-header');
+    expect(
+      familyHas(
+        readFileSync('src/styles/components.css', 'utf8'),
+        '.nop-ui-dialog-header[data-draggable]',
+        'focus-visible:outline-1',
+      ),
+    ).toBe(true);
   });
 });
 

@@ -51,6 +51,10 @@ function useDocumentThemeMode(): 'light' | 'dark' {
   return mode;
 }
 
+// Concluded WI9 boundary: sonner's ToasterProps has no `container` prop (only
+// `containerAriaLabel`), so the toaster's internal portal target cannot join the
+// WI6 portal-container contract. Its surface stays sonner-owned; the shell
+// keeps the single persistent `nop-toaster` mount and theme follows data-mode.
 const Toaster = ({ ...props }: ToasterProps) => {
   const documentMode = useDocumentThemeMode();
   return (

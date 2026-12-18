@@ -41,7 +41,7 @@ function CommandDialog({
         // Cross-component consumer override of the WI9 DialogContent skin
         // (registered in the WI8 audit): the palette owns its own inset/radius.
         className={cn(
-          'top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0',
+          'top-1/3 translate-y-0 overflow-hidden rounded-xl p-0',
           className,
         )}
         showCloseButton={showCloseButton}
@@ -152,7 +152,7 @@ function CommandItem({
       // In-dialog radius override is a cross-component consumer override of the
       // command item skin (registered in the WI8 audit), kept in TSX.
       className={cn(
-        'nop-ui-command-item group/command-item in-data-[slot=dialog-content]:rounded-lg!',
+        'nop-ui-command-item group/command-item in-data-[slot=dialog-content]:rounded-lg',
         className,
       )}
       {...props}

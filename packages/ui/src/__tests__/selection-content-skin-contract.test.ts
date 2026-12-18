@@ -54,7 +54,9 @@ const sourceOf = (name: string): string =>
  * - `font-heading`: inert app utility, kept in TSX per plan.
  * - command overrides: cross-component consumer overrides kept in TSX and
  *   registered in the WI8 audit (CommandDialog→DialogContent,
- *   CommandInput→InputGroup, CommandItem→dialog content).
+ *   CommandInput→InputGroup, CommandItem→dialog content). WI9 dropped the two
+ *   `!` modifiers on the DialogContent-targeted overrides (utilities layer
+ *   already wins over the components carrier).
  * - `no-scrollbar`: inert app utility.
  * - `sr-only`: DialogHeader a11y class owned by WI9.
  */
@@ -69,11 +71,11 @@ const ALLOWED_TSX: Record<string, string[]> = {
     'bg-input/30',
     'shadow-none!',
     '*:data-[slot=input-group-addon]:pl-2!',
-    'in-data-[slot=dialog-content]:rounded-lg!',
+    'in-data-[slot=dialog-content]:rounded-lg',
     'top-1/3',
     'translate-y-0',
     'overflow-hidden',
-    'rounded-xl!',
+    'rounded-xl',
     'p-0',
     'no-scrollbar',
     'sr-only',

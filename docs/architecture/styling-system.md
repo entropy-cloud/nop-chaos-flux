@@ -907,6 +907,52 @@ M1-WI8 extends the same single `@layer components` carrier with the selection co
 - **Menu ownership**: one grouped marker selector carries the shared content/item/label/separator/shortcut/indicator/sub-trigger skin; dropdown/context/menubar differences follow as separate rules, and `DropdownMenuPopup`/`Positioner` plus sub-content markers are included. `jscpd` stays at the 572-clone baseline.
 - **Evidence**: audit snapshot `docs/audits/style-system-refactor/wi8-selection-content-chrome.md` (migration matrix, real-browser computed probe before/after, layer order, visual classification, ratchet); contract test `packages/ui/src/__tests__/selection-content-skin-contract.test.ts`.
 
+## Overlay Family Convergence (M1-WI9)
+
+M1-WI9 extends the same single `@layer components` carrier to the overlay family (`dialog`, `sheet`, `drawer`, `alert-dialog`, `popover`, `hover-card`, `tooltip`, `navigation-menu` in `packages/ui/src/components/ui/`). The plan is `docs/plans/style-system-refactor/m1-wi9-overlay-family-convergence-plan.md`; the evidence snapshot is `docs/audits/style-system-refactor/wi9-overlay-family-convergence.md`.
+
+- **Carrier headers unchanged**: exactly two `@reference` lines (`tailwindcss`, theme-tokens) plus the dark `@custom-variant`; no `@plugin`, no `!important`, one `@layer components` block. Motion is explicit CSS keyframes/variables (the existing `enter`/`exit` keyframes), never the app's `tailwindcss-animate` plugin.
+- **UI-only markers**: every overlay hook is `nop-ui-*`. Renderer/app markers (`nop-dialog`, `nop-drawer`, `nop-hover-card`, `nop-tooltip`, `nop-navigation-menu`, `nop-toaster`) are kept and never repurposed. `navigationMenuTriggerStyle` stays a `cva()` shell that emits the marker (so `VariantProps` keeps working).
+
+| Family         | Carrier markers                                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dialog         | `nop-ui-dialog-overlay`, `-content`, `-header`, `-body`, `-footer`, `-title`, `-description`, `-close`                                         |
+| Sheet          | `nop-ui-sheet-overlay`, `-content`, `-header`, `-footer`, `-title`, `-description`, `-close`                                                   |
+| Drawer         | `nop-ui-drawer-overlay`, `-viewport`, `-popup`, `-handle`, `-header`, `-body`, `-footer`, `-title`, `-description`, `-close`, `-resize-handle` |
+| AlertDialog    | `nop-ui-alert-dialog-overlay`, `-content`, `-header`, `-footer`, `-media`, `-title`, `-description`                                            |
+| Popover        | `nop-ui-popover-positioner`, `-content`, `-header`, `-title`, `-description`                                                                   |
+| HoverCard      | `nop-ui-hover-card-positioner`, `-content`                                                                                                     |
+| Tooltip        | `nop-ui-tooltip-positioner`, `-content`, `-arrow`                                                                                              |
+| NavigationMenu | `nop-ui-navigation-menu-root`, `-trigger`, `-positioner`, `-popup`, `-content`, `-viewport`, `-list`, `-item`, `-link`, `-indicator`, `-arrow` |
+
+- **Data attributes**: `data-contained` (dialog/drawer geometry), `data-top-anchored`, `data-no-center`, `data-draggable` (dialog content/header), `data-full` (dialog), `data-resizable` (drawer, already present). Existing `data-size`/`data-side`/`data-open`/`data-closed`/`data-starting-style`/`data-ending-style`/`data-swipe-direction`/`data-direction` stay. Group markers (`group/alert-dialog-content`, `group/drawer-content`, `group/navigation-menu`, `group/navigation-menu-trigger`, `group/command-item`) stay in TSX.
+- **Drawer has two faces**: the visual skin targets `[data-slot="drawer-popup"]` (`nop-ui-drawer-popup`); the inner `[data-slot="drawer-content"]` keeps only the `group/drawer-content flex h-full flex-col` structural wrapper (explicit TSX allowlist). Same for the contained root `relative block size-full`.
+- **Preset-only utilities**: `bg-surface-overlay` → `background-color: var(--surface-overlay)`; `rounded-lg/md/sm/xl/*-t/r/l/b-xl` → explicit `var(--radius)` / `calc(var(--radius) ± Npx)`; `shadow-md/lg` → `shadow-[var(--shadow-md|lg)]` (so `--tw-shadow` composition with `ring-*` is preserved). The navigation popup's bare `shadow` is Tailwind's default scale value (no project token): it stays in TSX as a registered exception (writing it in the carrier would add literal colors or a preset-dependent `shadow-sm`).
+- **Anatomy tokens**: the five existing `--overlay-anatomy-*` tokens are consumed unchanged. No new anatomy token was added: every candidate (`header-padding-y` 16px/0px, `footer-padding-y` 16px, `close-inset` 8px, `description-font-size` 14px) is either a Tailwind scale value or not equal across the consuming families, so it stays a family literal (registered in the WI9 audit).
+- **Shared selectors** carry only properties whose computed value is identical across the grouped families (backdrop inset/background/blur; the popover surface color pair; `isolate` on backdrops and floating positioners). Tooltip inversion (`bg-foreground`/`text-background`), no ring/shadow, radius and every shadow/anatomy difference stay family-specific.
+
+### Animation mapping
+
+Old app-plugin utilities are reimplemented per family as explicit rules with `--tw-enter-*`/`--tw-exit-*` resets, `animation-name: enter|exit`, `animation-duration` and side translate variables:
+
+- fade/zoom open-close: dialog overlay/content, drawer overlay/popup, alert-dialog overlay/content, popover, hover-card, tooltip (dialog content adds `zoom-in-95` only when not draggable and not `noCenter`);
+- starting/ending-style motion: sheet overlay/content (side translate), drawer popup (per-swipe-direction translate), navigation popup (scale 90/opacity) and content (activation-direction translate);
+- `duration-*`/`ease-*` keep both their transition and their old plugin animation side effects (`animation-duration`/`animation-timing-function` are written explicitly where the plugin used to set them).
+
+Inert/dead utilities deleted and registered: `data-[state=delayed-open]` (tooltip), `data-[motion^=from-]`, `data-[state=hidden|visible]` (navigation indicator), `group-data-[viewport=false]` (navigation content), `xs:w-(--popup-width)`, `easing-[ease]`. `font-heading` stays in TSX (inert app utility, allowlisted).
+
+### `!important` disposition
+
+- Tooltip arrow `top-1/2!` ×4 (left/right/inline-start/inline-end) are **retained**: Base UI writes an inline `top` from the arrow middleware, and the important declaration is the only way to center the arrow (`top-1/2` + `-translate-y-1/2`). Computed evidence is in the WI9 audit. Carrier has zero `!important`.
+- CommandDialog→DialogContent `rounded-xl!` and CommandItem→dialog-content `rounded-lg!` were **shrunk to non-important** (`rounded-xl`, `in-data-[slot=dialog-content]:rounded-lg`): the utilities layer already wins over the components carrier, computed value unchanged (16px / 12px). Remaining CommandInput→InputGroup `!` overrides stay WI7/WI8-owned and registered there.
+
+### Scope decisions and handoffs
+
+- **Combobox is deferred**: it is a 16-part composite input (InputGroup + chips) whose floating layer has no anatomy/size-ladder participation, and WI7's InputGroup skin is its actual carrier; it keeps its current TSX skin and `nop-combobox` marker. Successor: WI11 (renderer/basic control normalization) with WI14 as fallback owner; recorded in the WI9 audit.
+- **Toaster boundary concluded**: Sonner's `ToasterProps` has no `container` (only `containerAriaLabel`), so the toaster's internal portal cannot join the WI6 portal-container contract. Toaster stays sonner-owned and unchanged.
+- **Playground overlay overrides are not removable now**: `apps/playground/src/styles.css` `[data-slot='dialog-overlay'] { background-color: var(--dialog-overlay-bg) }` and `[data-slot='drawer-overlay'] { background-color: rgba(0,0,0,0.6) }` are unlayered rules that deliberately change the overlay color (computed 0.7 black / 0.6 black vs `--surface-overlay` 0.4). Deleting them would change computed values, so they are assigned to **WI14/WI15** page-migration cleanup; `--dialog-overlay-bg` keeps this single consumer until then.
+- WI16 still owns the final whole-project visual rebaseline.
+
 ## Cascade Layer Contract (M1-WI3)
 
 Canonical order is single-sourced in `packages/theme-tokens/src/layers.css`: `@layer properties, theme, base, components, skin, utilities;` — `properties < theme < base < components < skin < utilities`. `properties` is Tailwind v4's internal fallback layer (generated `@property` fallback rules); it has no source-authored rules and may only appear in that order statement. Every other source `@layer ...;` order statement (single- or multi-name) is forbidden; only named `@layer <name> { ... }` blocks are legal. Entry points import `@nop-chaos/theme-tokens/layers.css` before Tailwind/UI/app CSS: `apps/playground/src/main.tsx` does so as its first import and `packages/flux-bundle/src/style.css` includes it before its other imports. External hosts follow the same order rule (see `docs/architecture/theme-compatibility.md`). Evidence snapshot: `docs/audits/style-system-refactor/wi3-cascade-layer-contract.md`; contract test: `packages/ui/src/__tests__/cascade-layer-contract.test.ts`.

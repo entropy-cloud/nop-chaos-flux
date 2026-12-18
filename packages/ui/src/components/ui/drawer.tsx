@@ -45,15 +45,6 @@ const { ZIndexContext: DrawerZIndexContext, useOverlayZIndex: useDrawerOverlayZI
 // user resize keeps overriding via inline width/maxWidth (mechanism below).
 type DrawerSize = 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl';
 
-const DRAWER_SIDE_SIZE_CAPS: Record<DrawerSize, string> = {
-  xs: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-xs)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-xs)]',
-  sm: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-sm)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-sm)]',
-  base: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-base)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-base)]',
-  md: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-md)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-md)]',
-  lg: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-lg)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-lg)]',
-  xl: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-xl)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-xl)]',
-};
-
 function Drawer({
   direction = 'bottom',
   containerElement,
@@ -122,11 +113,8 @@ function DrawerOverlay({
   return (
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
-      className={cn(
-        'bg-surface-overlay supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-        isContained ? 'absolute inset-0' : 'fixed inset-0',
-        className,
-      )}
+      data-contained={isContained ? '' : undefined}
+      className={cn('nop-ui-drawer-overlay', className)}
       style={zIndex === undefined ? undefined : { zIndex }}
       {...props}
     />
@@ -157,15 +145,9 @@ function DrawerContent({
   const popupRef = React.useRef<HTMLDivElement | null>(null);
   const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupRef);
 
-  const handleClassName = cn(
-    // [G6-视角3-03] keyboard-reachable separator: visible focus state rides on
-    // the same handle element that carries the pointer + arrow-key resize.
-    'pointer-events-auto absolute z-20 flex items-center justify-center bg-transparent transition-colors hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:outline-1 focus-visible:outline-ring',
-    direction === 'left' && 'right-0 top-0 h-full w-1 cursor-ew-resize',
-    direction === 'right' && 'left-0 top-0 h-full w-1 cursor-ew-resize',
-    direction === 'top' && 'bottom-0 left-0 w-full h-1 cursor-ns-resize',
-    direction === 'bottom' && 'top-0 left-0 w-full h-1 cursor-ns-resize',
-  );
+  // [G6-视角3-03] keyboard-reachable separator: visible focus state rides on
+  // the same handle element that carries the pointer + arrow-key resize.
+  const handleClassName = 'nop-ui-drawer-resize-handle';
 
   // R3-U25: Base UI resolves function-style className/style against component
   // state on Content — forward those forms verbatim instead of dropping them.
@@ -191,7 +173,8 @@ function DrawerContent({
     <DrawerZIndexContext value={zIndex}>
       {showMask && <DrawerOverlay />}
       <DrawerPrimitive.Viewport
-        className={cn('inset-0 pointer-events-none', isContained ? 'absolute' : 'fixed')}
+        data-contained={isContained ? '' : undefined}
+        className="nop-ui-drawer-viewport"
         style={{ zIndex }}
       >
         <DrawerPrimitive.Popup
@@ -199,16 +182,8 @@ function DrawerContent({
           data-slot="drawer-popup"
           data-size={size}
           onKeyDown={handleSurfaceKeyDown}
-          className={cn(
-            'pointer-events-auto flex h-auto flex-col bg-popover text-sm text-popover-foreground outline-none',
-            isContained ? 'absolute' : 'fixed',
-            'data-[swipe-direction=down]:inset-x-0 data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:mt-24 data-[swipe-direction=down]:max-h-[80vh] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=down]:translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))] data-[swipe-direction=down]:data-starting-style:translate-y-full data-[swipe-direction=down]:data-ending-style:translate-y-full',
-            'data-[swipe-direction=up]:inset-x-0 data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:mb-24 data-[swipe-direction=up]:max-h-[80vh] data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b data-[swipe-direction=up]:-translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))] data-[swipe-direction=up]:data-starting-style:-translate-y-full data-[swipe-direction=up]:data-ending-style:-translate-y-full',
-            'data-[swipe-direction=left]:inset-x-0 data-[swipe-direction=left]:left-0 data-[swipe-direction=left]:w-3/4 data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=left]:border-r data-[swipe-direction=left]:-translate-x-[var(--drawer-swipe-movement-x,0px)] data-[swipe-direction=left]:data-starting-style:-translate-x-full data-[swipe-direction=left]:data-ending-style:-translate-x-full',
-            'data-[swipe-direction=right]:inset-y-0 data-[swipe-direction=right]:right-0 data-[swipe-direction=right]:w-3/4 data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=right]:border-l data-[swipe-direction=right]:translate-x-[var(--drawer-swipe-movement-x,0px)] data-[swipe-direction=right]:data-starting-style:translate-x-full data-[swipe-direction=right]:data-ending-style:translate-x-full',
-            DRAWER_SIDE_SIZE_CAPS[size],
-            'duration-300 data-open:animate-in data-closed:animate-out',
-          )}
+          data-contained={isContained ? '' : undefined}
+          className="nop-ui-drawer-popup"
           style={{ ['--drawer-direction' as string]: direction, ...popupResizeStyle }}
         >
           <DrawerPrimitive.Content
@@ -219,7 +194,7 @@ function DrawerContent({
             style={style}
             {...props}
           >
-            <div className="mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[direction=bottom]/drawer-content:block" />
+            <div className="nop-ui-drawer-handle" />
             {resizable && (
               <div
                 data-slot="drawer-resize-handle"
@@ -240,7 +215,7 @@ function DrawerContent({
               <DrawerPrimitive.Close
                 data-slot="drawer-close"
                 render={
-                  <Button variant="ghost" size="icon-sm" className="absolute top-2 right-2 z-30" />
+                  <Button variant="ghost" size="icon-sm" className="nop-ui-drawer-close" />
                 }
               >
                 <XIcon />
@@ -445,11 +420,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="drawer-header"
       data-direction={direction}
-      className={cn(
-        'flex flex-col gap-0.5 py-4 pb-0 px-[var(--overlay-anatomy-body-padding-x)] md:gap-0.5 md:text-left',
-        'data-[direction=bottom]:text-center data-[direction=top]:text-center',
-        className,
-      )}
+      className={cn('nop-ui-drawer-header', className)}
       {...props}
     />
   );
@@ -459,10 +430,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn(
-        'mt-auto flex flex-col gap-[var(--overlay-anatomy-footer-gap)] py-4 pt-0 px-[var(--overlay-anatomy-body-padding-x)]',
-        className,
-      )}
+      className={cn('nop-ui-drawer-footer', className)}
       {...props}
     />
   );
@@ -475,10 +443,7 @@ function DrawerBody({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="drawer-body"
-      className={cn(
-        'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto py-4 px-[var(--overlay-anatomy-body-padding-x)]',
-        className,
-      )}
+      className={cn('nop-ui-drawer-body', className)}
       {...props}
     />
   );
@@ -488,10 +453,7 @@ function DrawerTitle({ className, ...props }: React.ComponentProps<typeof Drawer
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn(
-        'font-heading text-[length:var(--overlay-anatomy-title-font-size)] font-medium text-foreground',
-        className,
-      )}
+      className={cn('nop-ui-drawer-title font-heading', className)}
       {...props}
     />
   );
@@ -504,7 +466,7 @@ function DrawerDescription({
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn('nop-ui-drawer-description', className)}
       {...props}
     />
   );

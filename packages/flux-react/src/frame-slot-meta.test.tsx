@@ -362,7 +362,10 @@ describe('reactive meta and draggable dialogs', () => {
     const titleEl = await screen.findByText('Draggable title');
     const header = titleEl.closest('[data-slot="dialog-header"]');
     expect(header).toBeTruthy();
-    expect(header!.className).toContain('cursor-grab');
+    // M1-WI9: the header keeps the drag-surface data contract; `cursor-grab`
+    // moved to the carrier rule `.nop-ui-dialog-header[data-draggable]`.
+    expect(header!.getAttribute('data-draggable')).toBe('');
+    expect(header!.className).toContain('nop-ui-dialog-header');
   });
 
   it('applies inline transform for draggable dialogs instead of Tailwind centering', async () => {

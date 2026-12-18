@@ -1,5 +1,7 @@
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './sheet.js';
 
@@ -45,9 +47,11 @@ describe('Sheet close button placement', () => {
 
     const close = document.querySelector('[data-slot="sheet-close"]');
     expect(close).toBeTruthy();
-    expect(close?.className).toContain('top-2');
-    expect(close?.className).toContain('right-2');
+    expect(close?.className).toContain('nop-ui-sheet-close');
     expect(close?.className).not.toContain('top-3');
     expect(close?.className).not.toContain('right-3');
+    const carrierCss = readFileSync('src/styles/components.css', 'utf8');
+    expect(familyHas(carrierCss, '.nop-ui-sheet-close', 'top-2')).toBe(true);
+    expect(familyHas(carrierCss, '.nop-ui-sheet-close', 'right-2')).toBe(true);
   });
 });

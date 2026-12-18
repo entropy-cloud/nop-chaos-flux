@@ -61,6 +61,15 @@ const CONTROL_CARRIER_MARKERS = {
   'context-menu.tsx': ['.nop-ui-context-menu-item'],
   'menubar.tsx': ['.nop-ui-menubar-trigger'],
   'command.tsx': ['.nop-ui-command-input'],
+  // M1-WI9: overlay family focus-visible hooks now live in the carrier.
+  'dialog.tsx': ['.nop-ui-dialog-header'],
+  'sheet.tsx': ['.nop-ui-sheet-content'],
+  'drawer.tsx': ['.nop-ui-drawer-resize-handle'],
+  'alert-dialog.tsx': ['.nop-ui-alert-dialog-content'],
+  'popover.tsx': ['.nop-ui-popover-content'],
+  'hover-card.tsx': ['.nop-ui-hover-card-content'],
+  'tooltip.tsx': ['.nop-ui-tooltip-content'],
+  'navigation-menu.tsx': ['.nop-ui-navigation-menu-trigger'],
 };
 
 function carrierHasFocusVisible(carrierCss, markers) {

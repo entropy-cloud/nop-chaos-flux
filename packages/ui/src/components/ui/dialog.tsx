@@ -106,13 +106,12 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
+      data-contained={isContained ? '' : undefined}
       className={cn(
-        'nop-dialog ',
         // [G6-视角7-02] single overlay token track: Sheet/Drawer/AlertDialog all
         // consume --surface-overlay; Dialog now does too (was the lone
         // --dialog-overlay-bg consumer with a 70% black mask).
-        'isolate bg-surface-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-        isContained ? 'absolute inset-0' : 'fixed inset-0',
+        'nop-dialog nop-ui-dialog-overlay',
         className,
       )}
       style={zIndex === undefined ? undefined : { zIndex }}
@@ -196,27 +195,16 @@ function DialogContent({
           ref={setPopupElement}
           data-slot="dialog-content"
           data-size={size}
+          data-contained={isContained ? '' : undefined}
+          data-top-anchored={topAnchored ? '' : undefined}
+          data-no-center={noCenter ? '' : undefined}
+          data-draggable={draggable ? '' : undefined}
+          data-full={size === 'full' ? '' : undefined}
           className={cn(
-            'nop-dialog ',
             // Plan 552 / IS-lab-dialog-001: `full` is a full-bleed size (the
             // host sets width/height 100vw/100vh inline); the shared 1rem-edge
             // max-width clamp must not shrink it back to 100%-2rem.
-            size === 'full'
-              ? 'flex w-full max-w-none flex-col'
-              : 'flex w-full max-w-[calc(100%-2rem)] flex-col',
-            'rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-            size === 'full' ? 'max-h-none' : 'max-h-[calc(100dvh-2rem)]',
-            isContained ? 'absolute' : 'fixed',
-            noCenter
-              ? ''
-              : topAnchored
-                ? 'top-[var(--dialog-top-offset)] left-[50%]'
-                : 'top-[50%] left-[50%]',
-            !draggable &&
-              !noCenter &&
-              (topAnchored
-                ? '-translate-x-1/2 data-open:zoom-in-95 data-closed:zoom-out-95'
-                : '-translate-x-1/2 -translate-y-1/2 data-open:zoom-in-95 data-closed:zoom-out-95'),
+            'nop-dialog nop-ui-dialog-content',
             className,
           )}
           {...props}
@@ -247,7 +235,7 @@ function DialogContent({
           {showCloseButton && (
             <DialogPrimitive.Close
               data-slot="dialog-close"
-              render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+              render={<Button variant="ghost" className="nop-ui-dialog-close" size="icon-sm" />}
             >
               <XIcon />
               <span className="sr-only">{t('flux.dialog.close')}</span>
@@ -304,14 +292,14 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the header doubles as the drag surface (AMIS parity: handle=`.Modal-header` on a plain div); it is not a button — clicks pass through to children, only focus+arrows reposition.
     <div
       data-slot="dialog-header"
+      data-draggable={draggable ? '' : undefined}
       className={cn(
-        'relative flex shrink-0 flex-col gap-2 p-4 pb-0',
+        'nop-ui-dialog-header',
         // AMIS parity: the whole header is the drag surface (no dedicated
         // grip icon — a floating icon collides with the title in narrow
         // dialogs); `cursor-grab` is the only drag affordance. Keyboard moves
         // (arrows/Home) stay available when the header itself is focused.
         // [G6-R2-视角3-01] a focusable (tabIndex=0) surface must show focus.
-        draggable && 'cursor-grab select-none focus-visible:outline-1 focus-visible:outline-ring',
         className,
       )}
       role={dragContext.enabled ? 'toolbar' : undefined}
@@ -335,11 +323,10 @@ function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="dialog-body"
       className={cn(
-        'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--overlay-anatomy-body-padding-x)] py-4',
+        'nop-ui-dialog-body',
         // Form actions inside a scrollable dialog body stick to the visible
         // bottom edge (plan 490 anatomy language, audit 2026-12-16 andon-H5-01):
         // long forms keep the primary action reachable without scrolling.
-        '[&_[data-slot=form-actions]]:sticky [&_[data-slot=form-actions]]:bottom-0 [&_[data-slot=form-actions]]:z-10 [&_[data-slot=form-actions]]:-mx-[var(--overlay-anatomy-body-padding-x)] [&_[data-slot=form-actions]]:-mb-4 [&_[data-slot=form-actions]]:px-[var(--overlay-anatomy-body-padding-x)] [&_[data-slot=form-actions]]:pt-3 [&_[data-slot=form-actions]]:pb-4 [&_[data-slot=form-actions]]:bg-background [&_[data-slot=form-actions]]:border-t',
         className,
       )}
       {...props}
@@ -359,7 +346,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'mt-auto flex shrink-0 flex-col-reverse gap-[var(--overlay-anatomy-footer-gap)] p-4 [&_button]:min-w-[var(--overlay-anatomy-footer-button-min-width)] sm:flex-row sm:justify-end',
+        'nop-ui-dialog-footer',
         className,
       )}
       {...props}
@@ -379,7 +366,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        'font-heading text-[length:var(--overlay-anatomy-title-font-size)] leading-none font-medium',
+        'nop-ui-dialog-title font-heading',
         className,
       )}
       {...props}
@@ -392,7 +379,7 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        'text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
+        'nop-ui-dialog-description',
         className,
       )}
       {...props}
