@@ -282,7 +282,7 @@ describe('run history persistence', () => {
     expect(resolveBranch(undefined, { GITHUB_HEAD_REF: '  ', GITHUB_REF_NAME: 'main' })).toBe('main');
     expect(resolveBranch(undefined, {})).toBeUndefined();
 
-    expect(deriveRunMode({ spec: 'a.flux-spec.ts' })).toBe('spec');
+    expect(deriveRunMode({ specs: ['a.flux-spec.ts'] })).toBe('spec');
     expect(deriveRunMode({ dir: 'tests/e2e/flux' })).toBe('dir');
     expect(deriveRunMode({})).toBe('full');
 

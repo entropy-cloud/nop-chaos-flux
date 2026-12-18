@@ -243,6 +243,8 @@ export interface BundleCache {
   bundleSpec(specPath: string, driverEntry?: string): Promise<BundledSpec>;
   bundleStandalone(entryPath: string, globalName: string): Promise<BundledSpec>;
   stats(): BundleCacheStats;
+  /** Drop all cached bundles (debug aid; normal paths rely on metafile invalidation). */
+  clear(): void;
 }
 
 interface CacheEntry {
@@ -301,6 +303,13 @@ export function createBundleCache(): BundleCache {
 
     stats() {
       return { ...statsCounter };
+    },
+
+    clear() {
+      specCache.clear();
+      standaloneCache.clear();
+      statsCounter.hits = 0;
+      statsCounter.misses = 0;
     },
   };
 }

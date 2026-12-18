@@ -31,7 +31,8 @@ import { discoverBrowserExecutable } from './launcher.js';
 import { createShareRunOutput } from './run-share.js';
 
 export interface CliArgs {
-  spec?: string;
+  /** Repeatable --spec; empty/undefined in --dir / full modes. */
+  specs?: string[];
   dir?: string;
   baseUrl: string;
   timeoutMs: number;
@@ -93,8 +94,8 @@ export function resolveDriverEntryPath(explicit?: string): string {
   );
 }
 
-export function deriveRunMode(args: Pick<CliArgs, 'spec' | 'dir'>): RunHistoryMode {
-  if (args.spec) return 'spec';
+export function deriveRunMode(args: Pick<CliArgs, 'specs' | 'dir'>): RunHistoryMode {
+  if (args.specs && args.specs.length > 0) return 'spec';
   if (args.dir) return 'dir';
   return 'full';
 }
@@ -110,6 +111,7 @@ function parseNonNegativeOption(raw: string | undefined, integerOnly: boolean): 
 
 export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = {
+    specs: [],
     baseUrl: 'http://127.0.0.1:4175',
     timeoutMs: 30_000,
     expectedFailures: [],
@@ -117,7 +119,15 @@ export function parseArgs(argv: string[]): CliArgs {
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
-    if (arg === '--spec') args.spec = argv[++i];
+    if (arg === '--spec') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) {
+        console.error('flux-test: --spec requires a spec path argument');
+        args.malformed = true;
+      } else {
+        (args.specs ??= []).push(value);
+      }
+    }
     else if (arg === '--dir') args.dir = argv[++i];
     else if (arg === '--base-url') args.baseUrl = argv[++i]!;
     else if (arg === '--timeout') args.timeoutMs = Number(argv[++i]);
