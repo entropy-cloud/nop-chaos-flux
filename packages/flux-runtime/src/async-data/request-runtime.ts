@@ -190,6 +190,7 @@ function createRequestKey(
     api.url,
     stableStringify(api.data),
     stableStringify(api.headers),
+    api.explicitDataKeys?.join(',') ?? '',
   ].join(':');
 }
 
@@ -297,10 +298,19 @@ function canonicalizeUrlWithParams(
 export function prepareApiData(
   api: ApiSchema,
   scope: ScopeRef,
-): { data: SchemaValue | undefined; params: Record<string, unknown> | undefined } {
+): {
+  data: SchemaValue | undefined;
+  params: Record<string, unknown> | undefined;
+  explicitDataKeys: string[] | undefined;
+} {
   const extractedData = extractScopeData(scope, api.includeScope);
 
   const explicitData = api.data;
+  const explicitDataKeys = isPlainObject(explicitData)
+    ? Object.keys(explicitData as Record<string, unknown>)
+    : explicitData === undefined
+      ? []
+      : undefined;
 
   let mergedData: SchemaValue | undefined;
   if (isPlainObject(explicitData)) {
@@ -313,10 +323,13 @@ export function prepareApiData(
 
   const params = normalizeParams(api.params);
 
-  return { data: mergedData, params };
+  return { data: mergedData, params, explicitDataKeys };
 }
 
-export function finalizeApiRequest(api: ApiSchema): PreparedApiRequest {
+export function finalizeApiRequest(
+  api: ApiSchema,
+  explicitDataKeys?: string[],
+): PreparedApiRequest {
   const params = normalizeParams(api.params);
   const finalUrl = canonicalizeUrlWithParams(api.url, params);
   const rest = {
@@ -327,6 +340,7 @@ export function finalizeApiRequest(api: ApiSchema): PreparedApiRequest {
     selection: api.selection,
     responseType: api.responseType,
     downloadFileName: api.downloadFileName,
+    ...(explicitDataKeys !== undefined ? { explicitDataKeys } : {}),
   };
 
   return {
@@ -338,6 +352,7 @@ export function finalizeApiRequest(api: ApiSchema): PreparedApiRequest {
     data: api.data,
     params,
     finalUrl,
+    ...(explicitDataKeys !== undefined ? { explicitDataKeys } : {}),
   };
 }
 
@@ -358,18 +373,30 @@ export function materializeApiRequest(api: ApiSchema, scope: ScopeRef): Prepared
       ...rest,
       url: finalUrl,
       data: prepared.data,
+      ...(prepared.explicitDataKeys !== undefined
+        ? { explicitDataKeys: prepared.explicitDataKeys }
+        : {}),
     },
     data: prepared.data,
     params: prepared.params,
     finalUrl,
+    ...(prepared.explicitDataKeys !== undefined
+      ? { explicitDataKeys: prepared.explicitDataKeys }
+      : {}),
   };
 }
 
-export function finalizeMaterializedApiRequest(api: ApiSchema): PreparedApiRequest {
-  return finalizeApiRequest({
-    ...api,
-    params: api.params as SchemaValue | undefined,
-  });
+export function finalizeMaterializedApiRequest(
+  api: ApiSchema,
+  explicitDataKeys?: string[],
+): PreparedApiRequest {
+  return finalizeApiRequest(
+    {
+      ...api,
+      params: api.params as SchemaValue | undefined,
+    },
+    explicitDataKeys,
+  );
 }
 
 export function prepareApiRequestForExecution(
@@ -390,7 +417,7 @@ export function prepareApiRequestForExecution(
     scope,
     env,
   );
-  return finalizeMaterializedApiRequest(adaptedApi);
+  return finalizeMaterializedApiRequest(adaptedApi, materializedRequest.explicitDataKeys);
 }
 
 export async function executeApiSchema(
@@ -498,6 +525,14 @@ export async function executeApiSchema(
   };
 }
 
+function readExplicitDataKeys(
+  api: ApiSchema | ExecutableApiRequest,
+): string[] | undefined {
+  const candidate: unknown = 'explicitDataKeys' in api ? api.explicitDataKeys : undefined;
+  if (!Array.isArray(candidate)) return undefined;
+  return candidate.filter((key): key is string => typeof key === 'string');
+}
+
 // Errors routed through state machine — request orchestration errors handled by request state machine
 export function createApiRequestExecutor(getEnv: () => RendererEnv): ApiRequestExecutor {
   const activeControllers = new Map<string, AbortController>();
@@ -529,7 +564,8 @@ export function createApiRequestExecutor(getEnv: () => RendererEnv): ApiRequestE
       control?: OperationControlConfig;
     },
   ) {
-    const executableApi = finalizeApiRequest(api as ApiSchema).request;
+    const explicitDataKeys = readExplicitDataKeys(api);
+    const executableApi = finalizeApiRequest(api as ApiSchema, explicitDataKeys).request;
     const requestKey = createRequestKey(actionType, executableApi, scope, form);
     const dedupStrategy = resolveRequestDedup(options?.control);
     clearStaleActiveRequest(requestKey);

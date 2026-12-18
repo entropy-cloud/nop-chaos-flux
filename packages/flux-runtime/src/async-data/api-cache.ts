@@ -248,8 +248,10 @@ export function generateCacheKey(api: ExecutableApiRequest): string {
 
   const dataStr = api.data !== undefined ? stableStringifyForIdentity(api.data) : '';
   const headersStr = api.headers !== undefined ? stableStringifyForIdentity(api.headers) : '';
+  const explicitStr =
+    api.explicitDataKeys !== undefined ? `:${api.explicitDataKeys.join(',')}` : '';
 
-  return `${method}:${url}:${headersStr}:${dataStr}`;
+  return `${method}:${url}:${headersStr}:${dataStr}${explicitStr}`;
 }
 
 export function resolveCacheKey(

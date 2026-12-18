@@ -58,6 +58,14 @@ export interface ExecutableApiRequest extends SchemaObject {
   headers?: Record<string, string>;
   selection?: string;
   params?: never;
+  /**
+   * Keys of `data` that came from the author's explicit `api.data` object
+   * (as opposed to `includeScope` extraction). Host fetchers use this to keep
+   * explicitly authored form fields while excluding dispatched scope fields.
+   * `[]` = no explicit data; `undefined` = explicit data was a non-object
+   * expression whose keys cannot be known statically.
+   */
+  explicitDataKeys?: string[];
   includeScope?: never;
   responseAdaptor?: never;
   requestAdaptor?: never;
@@ -72,6 +80,8 @@ export interface PreparedApiRequest {
   data: SchemaValue | undefined;
   params: Record<string, unknown> | undefined;
   finalUrl: string;
+  /** Materialize-time key marks copied onto `request` by finalize. */
+  explicitDataKeys?: string[];
 }
 
 export interface XuiImportSpec extends SchemaObject {
