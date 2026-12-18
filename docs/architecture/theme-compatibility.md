@@ -203,6 +203,35 @@ Hosts that compile Tailwind must import `@nop-chaos/theme-tokens/styles.css` in 
 - WI7+ component/renderer migrations keep consuming semantic utilities; they must not reintroduce a second color mapping or global token root.
 - WI15 owns the legacy page-scope and `--repl-*` cleanup.
 
+## Portal Theme Scope Inheritance (M1-WI6)
+
+> Evidence snapshot: `docs/audits/style-system-refactor/wi6-portal-theme-scope.md`. Owner contract for `ThemeScope`, portal container selection and explicit container precedence.
+
+### Problem
+
+Base UI React portals (`*Primitive.Portal`, `FloatingPortal`) inject popup nodes into `document.body` by default. CSS variables, font/color, and state attributes set on a page/skin scope root are therefore not inherited by dialogs, popovers, menus, tooltips and other portal surfaces. Replica pages previously duplicated token declarations onto `.xx-dialog` selectors; M1-WI6 lets page-local scope roots own portal containers instead.
+
+### Public API (`@nop-chaos/ui`)
+
+- `ThemeScope` renders `[data-slot="theme-scope"]` (props may override `data-slot`) with `as?: 'div' | 'section'` (default `div`) and `portalScopeRoot?: boolean` (default `false`). It forwards ordinary div props, `className`, `style`, `id`, `role`, `data-*` and the React 19 ref-as-prop to the root. Inside the root it renders the portal host `[data-slot="theme-scope-portal-host"]` with inline `position: fixed; top: 0; left: 0; width: 0; height: 0; overflow: visible; z-index: 1999` (`GLOBAL_Z_INDEX_BASELINE_VALUE - 1`). The host is **not** `display: contents`; it is a fixed, zero-size out-of-flow node so it does not participate in flex/grid/flow and acts as the `(0, 0)` viewport origin for absolute positioners. The scope root must **not** create a containing block with `transform`, `filter`, `perspective`, `contain`, `will-change` or equivalent properties: a transformed/filtered root changes what the fixed host is relative to.
+- `PortalContainerProvider` explicitly supplies a container (`HTMLElement | ShadowRoot | null | undefined`) to its subtree; the closest provider wins. `usePortalContainer()` returns `undefined` outside any provider (legacy `document.body` fallback), `null` while a container is pending (wait, do **not** fall back to body), or the element/host.
+- `PortalScopeBridge` takes `children` and `portal` slots and wires page-local scope registration to the sibling `DialogHost`. It keeps a `Map<owner, host>` keyed by a stable per-`ThemeScope` owner symbol; only a `ThemeScope` with `portalScopeRoot` inside the bridge registration context (the context wraps only `children`, never the `portal` slot) registers. Selection is **outermost** by DOM containment of `host.parentElement` scope roots (an outer root that contains an inner root wins; otherwise stable first-registered order). Unregistering is identity-checked by owner token. The bridge container starts as `null` (pending) and its mount effect falls back to `undefined` only if nothing registered; registrations are cleared back to `undefined` after a registration existed. Nested `ThemeScope`/`PageRenderer` instances inside dialog content (portal slot) cannot register and cannot steal the outer host.
+- `PageRenderer` renders its root as `<ThemeScope as="section" portalScopeRoot className="nop-page …">`, so every JSON page schema (including `.at-root` / `.nt-root` pages) automatically owns a scope host and `.xx-dialog` token duplication is no longer required. `SchemaRenderer` wraps `<RenderNodes>` and `<DialogHost>` in `<PortalScopeBridge portal={<DialogHost />}>` inside its existing providers; runtime/schema/actions APIs do not change and the existing `DialogHost` remains a sibling context.
+
+### Explicit stacking contract
+
+The host creates an overlay-band stacking context at z-index **1999** (`GLOBAL_Z_INDEX_BASELINE_VALUE - 1`): above legacy app chrome at `z-50` and below Sonner `Toaster` (10000). Overlays inside the host continue to reserve `useGlobalZIndex` values (>= 2000), preserving open-order stacking within one page scope. Across independent/nested `ThemeScope` hosts the level is the host stack level (equal 1999 → DOM order); cross-host ordering is a recorded boundary handed to WI9. An **ancestor stacking context** that is higher or independent still constrains what the host can compete with — 1999 is not a guarantee of being globally topmost across such ancestors.
+
+### Portal contract and precedence
+
+- All 12 direct Base UI portal call-site files plus `Menubar` (through `DropdownMenuPortal`) call `usePortalContainer()`: `dialog`, `sheet`, `alert-dialog`, `drawer`, `popover`, `hover-card`, `select`, `combobox`, `dropdown-menu`, `context-menu`, `tooltip`, `navigation-menu`. Each Portal receives a `container` expression: `container !== undefined ? container : scopeContainer`.
+- Explicit `container` / `containerElement` props win: explicit element injects there, explicit `null` waits (never body), `undefined` falls back to scope. `DialogContent` passes `containerElement ?? undefined` and `DialogPortal` falls back to scope only for `undefined`; `DrawerPortal` uses `container !== undefined ? container : (containerElement ?? scopeContainer)`. `Dialog`/`Drawer` contained geometry (`isContained` classes) is decided only by an explicit `containerElement`, not by the scope host. Content wrappers without a previous container prop (Popover, HoverCard, Select, Combobox, DropdownMenu, ContextMenu, Tooltip, NavigationMenu; Menubar through DropdownMenuContent) accept an optional `container` prop typed from Base UI Portal props so a scope subtree can explicitly fall back to `document.body` or a custom element.
+- Without a scope (no provider, bridge fallback `undefined`) every portal keeps its old `document.body` behavior. Pending `null` from a `ThemeScope` host or provider renders nothing until the host exists.
+- Custom React portals must use `usePortalContainer()` and pass `portalContainer ?? document.body` to `createPortal`; `packages/flux-renderers-scheduling/src/barcode-input/barcode-scanner-overlay.tsx` is the only remaining product `createPortal` and waits for a pending scope (`null`) instead of falling back. Its focus trap must be activated only after the portal container is ready (`useFocusTrap` takes `scopeKey` so a host-identity change re-initializes the trap).
+- `Toaster`/Sonner still manages its own internal portal and `ToasterProps` exposes no `container` — residual handed to **WI9** (Toaster stays unchanged and existing toast behavior is kept).
+- Deleting the replica `.at-dialog` duplicate declarations (`.at-root, .at-dialog`) is **WI14** cleanup; this work item only makes real pages obtain the scope automatically.
+- Relationship to WI3/WI4/WI5: the portal host inherits the normal cascade/token context (WI3 layer order, WI4 single token source, WI5 sanctioned control-token scope overrides); no token value, layer or visual class is changed here.
+
 ## Dark Mode Contract (plan 471 / visual-quality V1)
 
 Dark mode is attribute-driven with a **single trigger: the `data-mode` attribute** on `document.documentElement`.

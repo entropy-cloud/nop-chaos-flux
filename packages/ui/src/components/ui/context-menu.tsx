@@ -6,13 +6,21 @@ import { ContextMenu as ContextMenuPrimitive } from '@base-ui/react/context-menu
 import { cn } from '../../lib/utils.js';
 import { ChevronRightIcon, CheckIcon } from 'lucide-react';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
+import { usePortalContainer } from './theme-scope.js';
 
 function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;
 }
 
-function ContextMenuPortal({ ...props }: ContextMenuPrimitive.Portal.Props) {
-  return <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />;
+function ContextMenuPortal({ container, ...props }: ContextMenuPrimitive.Portal.Props) {
+  const scopeContainer = usePortalContainer();
+  return (
+    <ContextMenuPrimitive.Portal
+      data-slot="context-menu-portal"
+      container={container !== undefined ? container : scopeContainer}
+      {...props}
+    />
+  );
 }
 
 function ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props) {
@@ -31,12 +39,16 @@ function ContextMenuContent({
   alignOffset = 4,
   side = 'right',
   sideOffset = 0,
+  container,
   ...props
 }: ContextMenuPrimitive.Popup.Props &
-  Pick<ContextMenuPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'>) {
+  Pick<ContextMenuPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'> & {
+    container?: ContextMenuPrimitive.Portal.Props['container'];
+  }) {
   const zIndex = useGlobalZIndex();
+  const scopeContainer = usePortalContainer();
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <ContextMenuPrimitive.Positioner
         className="isolate outline-none"
         style={{ zIndex }}

@@ -3,6 +3,7 @@ import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 
 import { cn } from '../../lib/utils.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
+import { usePortalContainer } from './theme-scope.js';
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
@@ -19,16 +20,22 @@ function PopoverContent({
   side = 'bottom',
   sideOffset = 4,
   style,
+  container,
   ...props
 }: PopoverPrimitive.Popup.Props &
-  Pick<PopoverPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'>) {
+  Pick<PopoverPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'> & {
+    container?: PopoverPrimitive.Portal.Props['container'];
+  }) {
   const zIndex = useGlobalZIndex();
+  const scopeContainer = usePortalContainer();
   // C4 (plan 593): explicit data-slot override — consumer may replace the
   // default slot (e.g. dirty-close-guard pattern); Base UI types don't
   // declare data-* keys so we read it off props at runtime.
   const dataSlot = (props as Record<string, unknown>)['data-slot'] as string | undefined;
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal
+      container={container !== undefined ? container : scopeContainer}
+    >
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

@@ -9,6 +9,7 @@ import { Button } from './button.js';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './input-group.js';
 import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
+import { usePortalContainer } from './theme-scope.js';
 
 const Combobox = ComboboxPrimitive.Root;
 
@@ -89,15 +90,19 @@ function ComboboxContent({
   align = 'start',
   alignOffset = 0,
   anchor,
+  container,
   ...props
 }: ComboboxPrimitive.Popup.Props &
   Pick<
     ComboboxPrimitive.Positioner.Props,
     'side' | 'align' | 'sideOffset' | 'alignOffset' | 'anchor'
-  >) {
+  > & {
+    container?: ComboboxPrimitive.Portal.Props['container'];
+  }) {
   const zIndex = useGlobalZIndex();
+  const scopeContainer = usePortalContainer();
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

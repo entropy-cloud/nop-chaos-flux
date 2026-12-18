@@ -10,6 +10,7 @@ import { t } from '../../lib/i18n.js';
 import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
 import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
+import { usePortalContainer } from './theme-scope.js';
 
 type DrawerDirection = 'top' | 'bottom' | 'left' | 'right';
 
@@ -95,11 +96,12 @@ function DrawerPortal({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Portal>) {
   const { containerElement } = React.useContext(DrawerContext);
+  const scopeContainer = usePortalContainer();
 
   return (
     <DrawerPrimitive.Portal
       data-slot="drawer-portal"
-      container={container ?? containerElement ?? undefined}
+      container={container !== undefined ? container : (containerElement ?? scopeContainer)}
       {...props}
     />
   );

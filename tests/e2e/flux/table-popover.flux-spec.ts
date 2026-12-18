@@ -59,6 +59,49 @@ export default async function tablePopover(ft: FtGlobal): Promise<{ cases: numbe
   // Cell value text appears inside the rendered region.
   await ft.expectWeb(content).toContainText('Alice');
 
+  // The popup lives in the page portal host, staying anchored to its trigger
+  // inside the viewport (the fixed zero-size host must not break positioning).
+  const scopedContent = ft.locator(
+    '[data-slot="theme-scope"] [data-slot="theme-scope-portal-host"] [data-slot="table-cell-popover-content"]',
+  );
+  await ft.expectWeb(scopedContent).toBeVisible({ timeoutMs: 5_000 });
+  const triggerBox = await trigger.boundingBox();
+  const contentBox = await content.boundingBox();
+  if (!triggerBox || !contentBox) throw new Error('popover trigger/content boundingBox missing');
+  if (contentBox.width <= 0 || contentBox.height <= 0) {
+    throw new Error(`popover content has an empty bounding box: ${JSON.stringify(contentBox)}`);
+  }
+  if (
+    contentBox.x < 0 ||
+    contentBox.y < 0 ||
+    contentBox.x + contentBox.width > 1280 ||
+    contentBox.y + contentBox.height > 800
+  ) {
+    throw new Error(
+      `popover content escapes the 1280x800 viewport: ${JSON.stringify(contentBox)}`,
+    );
+  }
+  if (contentBox.x === 0 && contentBox.y === 0) {
+    throw new Error('popover content is anchored at the viewport origin (0, 0)');
+  }
+  const horizontalGap =
+    contentBox.x > triggerBox.x + triggerBox.width
+      ? contentBox.x - (triggerBox.x + triggerBox.width)
+      : triggerBox.x > contentBox.x + contentBox.width
+        ? triggerBox.x - (contentBox.x + contentBox.width)
+        : 0;
+  const verticalGap =
+    contentBox.y > triggerBox.y + triggerBox.height
+      ? contentBox.y - (triggerBox.y + triggerBox.height)
+      : triggerBox.y > contentBox.y + contentBox.height
+        ? triggerBox.y - (contentBox.y + contentBox.height)
+        : 0;
+  if (horizontalGap > 200 || verticalGap > 200) {
+    throw new Error(
+      `popover content is not anchored near its trigger: trigger=${JSON.stringify(triggerBox)} content=${JSON.stringify(contentBox)}`,
+    );
+  }
+
   // Esc closes the popover (Base UI escape handling).
   await ft.keyboard.press('Escape');
   await ft.expectWeb(content).toBeHidden({ timeoutMs: 5_000 });

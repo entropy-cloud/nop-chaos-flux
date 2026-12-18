@@ -73,6 +73,7 @@
 | table | non-interactive | non-interactive |
 | tabs | base-ui | base-ui, focus-visible |
 | textarea | focus-visible | focus-visible |
+| theme-scope | non-interactive | non-interactive |
 | toggle-group | base-ui | base-ui, focus-visible |
 | toggle | base-ui | base-ui, focus-visible |
 | tooltip | base-ui | base-ui |
