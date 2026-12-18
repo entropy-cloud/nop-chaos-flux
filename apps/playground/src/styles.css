@@ -567,12 +567,8 @@ body {
   color: var(--chart-3, #f9e2af);
 }
 
-/* [SYS-A2-001] (arm7 R4): shell-level keyboard focus fallback — every
- * interactive element in the playground shell shows a visible focus ring when
- * :focus-visible applies, including primitives that don't consume the ui
- * Button ring (native select, list rows, custom nav items). :where(...) keeps
- * specificity 0 so component-level ring/outline utilities always win. */
-:where(body) :focus-visible {
-  outline: 2px solid hsl(var(--ring, 217 91% 60%));
-  outline-offset: 2px;
-}
+/* Focus rings are owned by the ui component ring/outline utilities. A previous
+ * shell-level `:where(body) :focus-visible { outline: 2px solid ... }` fallback
+ * stacked a second blue outline on every focused text input (Chrome matches
+ * :focus-visible for text inputs even on mouse click), producing a heavy double
+ * "big blue box". Removed so component-level focus styles render as designed. */
