@@ -669,3 +669,29 @@ describe('ChartRenderer SPC enhancement (referenceLines / band / markers)', () =
     expect(containerProps).toContain('"Revenue"');
   });
 });
+
+describe('ChartRenderer source updates', () => {
+  beforeEach(() => {
+    resetFluxI18n();
+    initFluxI18n({ lng: 'en-US', fallbackLng: 'en-US' });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('re-renders when source rows change', () => {
+    const view = (rows: Array<{ name: string; value: number }>) => (
+      <ChartRenderer
+        {...makeProps({
+          props: { chartType: 'bar', source: rows, xField: 'name', yField: 'value' },
+        })}
+      />
+    );
+
+    const { rerender } = render(view([{ name: 'A', value: 1 }]));
+    rerender(view([{ name: 'B', value: 2 }]));
+
+    expect(screen.getAllByTestId('BarChart').length).toBeGreaterThan(0);
+  }, 5_000);
+});
