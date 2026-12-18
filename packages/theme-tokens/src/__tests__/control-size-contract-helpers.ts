@@ -398,7 +398,12 @@ export function radiusCompatibilityIssues(sources: ControlSources): string[] {
   if (!nativeSelectXs) {
     issues.push('nativeSelect: expected literal "data-[size=xs]:rounded-md"');
   }
-  requireLiteral(issues, sources, 'tabs', 'rounded-md');
+  // M1-WI8: TabsTrigger's `rounded-md` moved into the carrier as the explicit
+  // preset formula (calc(var(--radius) - 2px)); the bare utility is no longer
+  // an acceptable expectation.
+  if (!sources.tabs.includes('rounded-[calc(var(--radius)-2px)]')) {
+    issues.push('tabs: expected explicit "rounded-[calc(var(--radius)-2px)]"');
+  }
   return issues;
 }
 

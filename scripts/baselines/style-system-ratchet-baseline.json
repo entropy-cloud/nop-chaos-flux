@@ -7,16 +7,17 @@
     "reRegistrationNotes": [
       "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
       "2026-12-18 WI4: theme-tokens single source; duplicateGlobalTokenNames 43->0 / duplicateGlobalTokenExtraDefinitions 44->0; removed app root/theme duplicate blocks; unlayeredCssRules 2468->2465 (minus :root/.dark removed), other metrics unchanged 46/93/2375/2602",
-      "2026-12-18 WI7: control default skins migrated to components.css carrier; arbitraryUtilityTokens 2375->2235 (button/input/select/toggle class tables moved out of TSX), unlayeredCssRules 2465->2464 (select-content motion folded into @layer components); other metrics unchanged 46/93/2602/0/0; 32 visual baseline PNGs were refreshed as approved improvements (see WI7 audit \u00a76), not unchanged"
+      "2026-12-18 WI7: control default skins migrated to components.css carrier; arbitraryUtilityTokens 2375->2235 (button/input/select/toggle class tables moved out of TSX), unlayeredCssRules 2465->2464 (select-content motion folded into @layer components); other metrics unchanged 46/93/2602/0/0; 32 visual baseline PNGs were refreshed as approved improvements (see WI7 audit §6), not unchanged",
+      "2026-12-18 WI8: selection/content/menu chrome migrated to components.css carrier; arbitraryUtilityTokens 2235->2083 (checkbox/radio/switch/tabs/badge/card/dropdown/context/menubar/command class tables moved out of TSX); other metrics unchanged 2464/46/93/2602/0/0; 23 style + 3 airtable visual baseline PNGs were refreshed as approved improvements (Badge consumer text-size / Card consumer padding; see WI8 audit §8), not unchanged"
     ]
   },
-  "measuredAt": "2026-12-18T07:10:28.172Z",
-  "sourceCommit": "fd9427890a81a86887271aefed92bdf1ecda8719",
+  "measuredAt": "2026-12-18T10:40:37.316Z",
+  "sourceCommit": "ffcb2fedf48ecd468f09336a5c8bbd41bad82721",
   "metrics": {
     "unlayeredCssRules": 2464,
     "unlayeredCssFiles": 46,
     "importantDeclarations": 93,
-    "arbitraryUtilityTokens": 2235,
+    "arbitraryUtilityTokens": 2083,
     "literalColorTokens": 2602,
     "duplicateGlobalTokenNames": 0,
     "duplicateGlobalTokenExtraDefinitions": 0

@@ -63,10 +63,14 @@ describe('basic renderer coverage gaps', () => {
       />,
     );
 
-    expect(screen.getByText('Info').className).toContain('bg-secondary');
-    expect(screen.getByText('Success').className).toContain('bg-success');
-    expect(screen.getByText('Warning').className).toContain('bg-warning');
-    expect(screen.getByTestId('danger-badge').className).toContain('bg-destructive');
+    // M1-WI8: Badge skin lives in the UI components carrier; the renderer
+    // contract is the stable variant marker.
+    expect(screen.getByText('Info').className).toContain('nop-ui-badge-variant-secondary');
+    expect(screen.getByText('Success').className).toContain('nop-ui-badge-variant-success');
+    expect(screen.getByText('Warning').className).toContain('nop-ui-badge-variant-warning');
+    expect(screen.getByTestId('danger-badge').className).toContain(
+      'nop-ui-badge-variant-destructive',
+    );
     expect(screen.getByTestId('empty-badge').textContent).toBe('');
 
     cleanup();
@@ -94,11 +98,11 @@ describe('basic renderer coverage gaps', () => {
 
     const correctBadge = screen.getByTestId('badge-correct');
     expect(correctBadge.textContent).toBe('Correct');
-    expect(correctBadge.className).toContain('bg-success');
+    expect(correctBadge.className).toContain('nop-ui-badge-variant-success');
 
     const wrongBadge = screen.getByTestId('badge-wrong');
     expect(wrongBadge.textContent).toBe('');
-    expect(wrongBadge.className).not.toContain('bg-success');
+    expect(wrongBadge.className).not.toContain('nop-ui-badge-variant-success');
 
     cleanup();
   });

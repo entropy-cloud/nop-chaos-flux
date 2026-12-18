@@ -96,6 +96,16 @@ Do not use root marker classes as a license for renderer component code to injec
 
 Example: `FieldFrame` may emit `nop-field`, `data-slot="field-label"`, and `data-field-invalid`, but renderer component code must not rely on `nop-field` to inject implicit `grid`, `gap-*`, padding, or color styling. Package-owned base CSS may still key default themeable rules off `nop-field` together with slot selectors.
 
+### UI-only marker namespace (`nop-ui-*`, M1-WI8)
+
+The shared UI component library (`packages/ui`) emits its own default-skin hooks in a UI-only namespace, separate from renderer markers:
+
+- `nop-ui-*` markers (`nop-ui-checkbox*`, `nop-ui-radio-group*`, `nop-ui-switch*`, `nop-ui-tabs*`, `nop-ui-badge*`, `nop-ui-card*`, `nop-ui-dropdown-menu-*`, `nop-ui-context-menu-*`, `nop-ui-menubar-*`, `nop-ui-command-*`) are owned by `packages/ui/src/styles/components.css` (`@layer components`). Renderer, designer or app CSS must not target them.
+- Existing renderer-facing markers stay unchanged and keep their meaning: `nop-checkbox`, `nop-switch`, `nop-radio-group`, `nop-tabs`, `nop-card`, `nop-command`, `nop-menubar`, `nop-context-menu`, `nop-dropdown-menu`. The UI carrier never repurposes those names, because renderer wrappers (for example `input-choice-renderers.tsx`, `tabs.tsx`, `card.tsx`) already emit them on their own roots.
+- Naming: `nop-ui-<component>[-<part>][-<variant|size|state>]`. A marker identifies one element on the ancestor chain; the same marker literal appears at most once per UI source file (`check:ui-family-nesting`).
+- `data-slot` remains the structural identity (shadcn/Base UI convention) and is caller-overridable; `nop-ui-*` markers are the skin hooks that survive caller overrides. Keep both and keep existing `data-slot` values (including `CommandInput data-slot="input-group-control"`).
+- Precedence is unchanged: consumer/schema utilities (`@layer utilities`) override component defaults (`@layer components`); `nop-ui-*` is not a renderer root-marker contract and carries no host-selector guarantees.
+
 ### Field selector contract attributes (stable, host-visible)
 
 Beyond structural `data-slot`, FieldFrame exposes stable, host-visible attributes so downstream consumers (e2e adapters, host integration, AI inspection) can locate a field by name and know its control type without reverse-engineering id/slot/role:
@@ -349,7 +359,7 @@ Conventions converged by the cq-5 round (live baseline: tree/list/chart/crud/ech
 Canonical layer order, live owners and the `!important` policy are owned by [Cascade Layer Contract (M1-WI3)](./styling-system.md#cascade-layer-contract-m1-wi3) in `docs/architecture/styling-system.md`.
 
 - `data-slot`, component-owned `data-*`/`data-variant`/`data-size`/`data-state`, `aria-*`, and root markers are the stable hooks across layers; selectors anchor on those documented markers instead of recreating internal structure.
-- Since M1-WI7, shared control default skins anchor on stable `nop-*` marker classes (`nop-button`, `nop-button-variant-*`, `nop-button-size-*`, `nop-input`, `nop-textarea`, `nop-toggle*`, `nop-select-*`, `nop-native-select*`, `nop-input-group*`, `nop-button-group*`) in `@layer components`, because callers may override `data-slot`. Semantic `data-variant`/`data-size`/orientation attributes remain on the elements for state styling and tests; consumer/schema utilities (utilities layer) still override component defaults.
+- Since M1-WI7, shared control default skins anchor on stable `nop-*` marker classes (`nop-button`, `nop-button-variant-*`, `nop-button-size-*`, `nop-input`, `nop-textarea`, `nop-toggle*`, `nop-select-*`, `nop-native-select*`, `nop-input-group*`, `nop-button-group*`) in `@layer components`, because callers may override `data-slot`. Since M1-WI8, the selection/content/menu families use the UI-only `nop-ui-*` namespace (see “UI-only marker namespace” above) for the same reason. Semantic `data-variant`/`data-size`/orientation attributes remain on the elements for state styling and tests; consumer/schema utilities (utilities layer) still override component defaults.
 - `@layer components` is reserved for shared UI component defaults via `packages/ui/src/styles/components.css`; its selectors use the component's own slot/state hooks.
 - `@layer base` carries global element/layout defaults and package-owned renderer/designer shipped defaults anchored under package roots/markers.
 - `@layer skin` is app/host only and scopes overrides or token values to a page root/scope/theme attributes; it must not invent private component internals or use `!important`.

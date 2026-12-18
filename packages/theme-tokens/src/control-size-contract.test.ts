@@ -99,11 +99,22 @@ const nativeSelect =
   carrierFamilyRules(['.nop-native-select']);
 const toggle =
   readSource('packages/ui/src/components/ui/toggle.tsx') + carrierFamilyRules(['.nop-toggle']);
-const tabs = readSource('packages/ui/src/components/ui/tabs.tsx');
-const checkbox = readSource('packages/ui/src/components/ui/checkbox.tsx');
-const radioGroup = readSource('packages/ui/src/components/ui/radio-group.tsx');
-const switchSource = readSource('packages/ui/src/components/ui/switch.tsx');
-const badge = readSource('packages/ui/src/components/ui/badge.tsx');
+// M1-WI8: Checkbox/RadioGroup/Switch/Tabs/Badge default skins moved into the
+// components layer too; each family is sliced so one control's rule cannot
+// satisfy another control's compatibility check.
+const tabs =
+  readSource('packages/ui/src/components/ui/tabs.tsx') + carrierFamilyRules(['.nop-ui-tabs']);
+const checkbox =
+  readSource('packages/ui/src/components/ui/checkbox.tsx') +
+  carrierFamilyRules(['.nop-ui-checkbox']);
+const radioGroup =
+  readSource('packages/ui/src/components/ui/radio-group.tsx') +
+  carrierFamilyRules(['.nop-ui-radio-group']);
+const switchSource =
+  readSource('packages/ui/src/components/ui/switch.tsx') +
+  carrierFamilyRules(['.nop-ui-switch']);
+const badge =
+  readSource('packages/ui/src/components/ui/badge.tsx') + carrierFamilyRules(['.nop-ui-badge']);
 const label = readSource('packages/ui/src/components/ui/label.tsx');
 const field = readSource('packages/ui/src/components/ui/field.tsx');
 const sources = {

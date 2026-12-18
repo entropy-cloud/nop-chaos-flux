@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
@@ -152,7 +153,9 @@ describe('basicRendererDefinitions page and layout structure', () => {
           body: [
             {
               type: 'tabs',
-              items: [{ key: 'first', title: 'First', body: [{ type: 'text', text: 'First body' }] }],
+              items: [
+                { key: 'first', title: 'First', body: [{ type: 'text', text: 'First body' }] },
+              ],
             },
           ],
         }}
@@ -161,10 +164,13 @@ describe('basicRendererDefinitions page and layout structure', () => {
       />,
     );
 
-    expect(document.querySelector('[data-slot="tabs-root"]')?.getAttribute('data-orientation')).toBe(
-      'horizontal',
-    );
-    expect(document.querySelector('[data-slot="tabs-root"]')?.className).toContain('flex-col');
+    expect(
+      document.querySelector('[data-slot="tabs-root"]')?.getAttribute('data-orientation'),
+    ).toBe('horizontal');
+    // M1-WI8: orientation layout lives in the UI components carrier.
+    // vitest cwd = packages/flux-renderers-basic; the UI carrier is a sibling.
+    const tabsCarrier = readFileSync('../ui/src/styles/components.css', 'utf8');
+    expect(tabsCarrier).toMatch(/\.nop-ui-tabs\[data-orientation='horizontal'\] \{[^}]*flex-col/);
 
     rerender(
       <SchemaRenderer
@@ -175,7 +181,9 @@ describe('basicRendererDefinitions page and layout structure', () => {
             {
               type: 'tabs',
               tabsMode: 'vertical',
-              items: [{ key: 'first', title: 'First', body: [{ type: 'text', text: 'First body' }] }],
+              items: [
+                { key: 'first', title: 'First', body: [{ type: 'text', text: 'First body' }] },
+              ],
             },
           ],
         }}
@@ -185,10 +193,10 @@ describe('basicRendererDefinitions page and layout structure', () => {
     );
 
     await waitFor(() =>
-      expect(document.querySelector('[data-slot="tabs-root"]')?.getAttribute('data-orientation')).toBe(
-        'vertical',
-      ),
+      expect(
+        document.querySelector('[data-slot="tabs-root"]')?.getAttribute('data-orientation'),
+      ).toBe('vertical'),
     );
-    expect(document.querySelector('[data-slot="tabs-root"]')?.className).toContain('flex');
+    expect(tabsCarrier).toMatch(/\.nop-ui-tabs\[data-orientation='vertical'\] \{[^}]*@apply flex /);
   });
 });

@@ -36,9 +36,11 @@ function parseArgs(argv) {
   };
 }
 
-// M1-WI7: control default skins (including focus-visible states) moved from
-// the TSX class tables into the components carrier. The ledger stays honest by
-// scanning the carrier for the migrated component's marker family too.
+// M1-WI7/WI8: control default skins (including focus-visible states) moved
+// from the TSX class tables into the components carrier. The ledger stays
+// honest by scanning the carrier for the migrated component's marker family
+// too. WI8 uses the UI-only `nop-ui-*` namespace so renderer markers keep
+// their own meaning.
 const CONTROL_CARRIER_MARKERS = {
   'button.tsx': ['.nop-button'],
   'button-group.tsx': ['.nop-button-group'],
@@ -49,6 +51,16 @@ const CONTROL_CARRIER_MARKERS = {
   'native-select.tsx': ['.nop-native-select'],
   'toggle.tsx': ['.nop-toggle'],
   'toggle-group.tsx': ['.nop-toggle-group-item'],
+  'checkbox.tsx': ['.nop-ui-checkbox'],
+  'radio-group.tsx': ['.nop-ui-radio-group-item'],
+  'switch.tsx': ['.nop-ui-switch'],
+  'tabs.tsx': ['.nop-ui-tabs-trigger'],
+  'badge.tsx': ['.nop-ui-badge'],
+  'card.tsx': ['.nop-ui-card'],
+  'dropdown-menu.tsx': ['.nop-ui-dropdown-menu-item'],
+  'context-menu.tsx': ['.nop-ui-context-menu-item'],
+  'menubar.tsx': ['.nop-ui-menubar-trigger'],
+  'command.tsx': ['.nop-ui-command-input'],
 };
 
 function carrierHasFocusVisible(carrierCss, markers) {

@@ -11,11 +11,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   return (
     <CommandPrimitive
       data-slot="command"
-      className={cn(
-        'nop-command ',
-        'flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground',
-        className,
-      )}
+      className={cn('nop-command nop-ui-command', className)}
       {...props}
     />
   );
@@ -42,6 +38,8 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
+        // Cross-component consumer override of the WI9 DialogContent skin
+        // (registered in the WI8 audit): the palette owns its own inset/radius.
         className={cn(
           'top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0',
           className,
@@ -59,22 +57,25 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!">
+    <div data-slot="command-input-wrapper" className="nop-ui-command-input-wrapper">
+      <InputGroup
+        // Cross-component consumer override of the WI7 InputGroup skin
+        // (registered in the WI8 audit): compact palette search field.
+        className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!"
+      >
         <CommandPrimitive.Input
           // [G6-R4-视角3-01] slot fix: the group-level focus ring matches
           // [data-slot=input-group-control]:focus-visible — the previous
           // "command-input" marker never matched, so keyboard focus was
-          // invisible inside the ⌘K palette.
+          // invisible inside the ⌘K palette. The nop-ui-command-input marker
+          // carries only the input's own default text/disabled skin; it must
+          // never carry the WI7 nop-input marker.
           data-slot="input-group-control"
-          className={cn(
-            'w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
-            className,
-          )}
+          className={cn('nop-ui-command-input', className)}
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
+          <SearchIcon className="nop-ui-command-search-icon" />
         </InputGroupAddon>
       </InputGroup>
     </div>
@@ -85,10 +86,9 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
   return (
     <CommandPrimitive.List
       data-slot="command-list"
-      className={cn(
-        'no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none',
-        className,
-      )}
+      // no-scrollbar is an app-level inert utility (not compiled by the carrier
+      // reference set); registered in the WI8 contract allowlist.
+      className={cn('nop-ui-command-list no-scrollbar', className)}
       {...props}
     />
   );
@@ -102,7 +102,7 @@ function CommandEmpty({
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn('py-6 text-center text-sm', className)}
+      className={cn('nop-ui-command-empty', className)}
       {...props}
     >
       {/* cmdk hardcodes role="presentation" after its props spread, so the live
@@ -122,10 +122,7 @@ function CommandGroup({
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
-      className={cn(
-        'overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground',
-        className,
-      )}
+      className={cn('nop-ui-command-group', className)}
       {...props}
     />
   );
@@ -138,7 +135,7 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
-      className={cn('-mx-1 h-px bg-border', className)}
+      className={cn('nop-ui-command-separator', className)}
       {...props}
     />
   );
@@ -152,14 +149,16 @@ function CommandItem({
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
+      // In-dialog radius override is a cross-component consumer override of the
+      // command item skin (registered in the WI8 audit), kept in TSX.
       className={cn(
-        "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-accent data-selected:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-selected:*:[svg]:text-accent-foreground",
+        'nop-ui-command-item group/command-item in-data-[slot=dialog-content]:rounded-lg!',
         className,
       )}
       {...props}
     >
       {children}
-      <CheckIcon className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
+      <CheckIcon className="nop-ui-command-item-indicator" />
     </CommandPrimitive.Item>
   );
 }
@@ -168,10 +167,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<'span'>) 
   return (
     <span
       data-slot="command-shortcut"
-      className={cn(
-        'ml-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground',
-        className,
-      )}
+      className={cn('nop-ui-command-shortcut', className)}
       {...props}
     />
   );

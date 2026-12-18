@@ -1,4 +1,5 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Checkbox } from './checkbox.js';
@@ -23,6 +24,8 @@ describe('Checkbox', () => {
     render(<Checkbox shape="circle" />);
     const el = screen.getByRole('checkbox');
     expect(el.getAttribute('data-shape')).toBe('circle');
-    expect(el.className).toContain('rounded-full');
+    // M1-WI8: the shape skin lives in the components carrier.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    expect(css).toMatch(/\.nop-ui-checkbox\[data-shape='circle'\] \{[^}]*rounded-full/);
   });
 });

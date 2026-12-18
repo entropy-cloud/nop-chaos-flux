@@ -61,14 +61,21 @@ describe('V12f P2 — [G6-视角3-02] clickable Card focus-visible ring', () => 
   it('interactive card carries focus-visible ring classes', () => {
     const { container } = render(<Card onClick={() => undefined}>Clickable</Card>);
     const card = container.querySelector('[data-slot="card"]')!;
-    expect(card.className).toContain('focus-visible:ring-2');
-    expect(card.className).toContain('focus-visible:ring-ring');
+    expect(card.getAttribute('data-interactive')).toBe('true');
+    // M1-WI8: the interactive focus ring lives in the components carrier.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const rule = css.match(/\.nop-ui-card\[data-interactive\] \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('focus-visible:ring-2');
+    expect(rule).toContain('focus-visible:ring-ring');
   });
 
   it('plain card stays without the interactive focus contract', () => {
     const { container } = render(<Card>Plain</Card>);
     const card = container.querySelector('[data-slot="card"]')!;
-    expect(card.className).not.toContain('focus-visible:ring-2');
+    expect(card.getAttribute('data-interactive')).toBeNull();
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const base = css.match(/\.nop-ui-card \{[^}]*\}/)?.[0] ?? '';
+    expect(base).not.toContain('focus-visible:ring-2');
   });
 });
 
@@ -168,10 +175,15 @@ describe('V12f P2 — [G6-视角10-01] Menubar check indicator joins the trailin
         <MenubarCheckboxItem checked>A</MenubarCheckboxItem>
       </MenuPrimitive.Root>,
     );
-    expect(checkboxMarkup).toContain('pr-8');
-    expect(checkboxMarkup).toContain('pl-1.5');
-    expect(checkboxMarkup).toContain('right-2');
-    expect(checkboxMarkup).not.toContain('left-1.5');
+    // M1-WI8: marker in markup, indicator geometry in the carrier.
+    expect(checkboxMarkup).toContain('nop-ui-menubar-checkbox-item-indicator');
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const itemRule = css.match(/\.nop-ui-menubar-checkbox-item \{[^}]*\}/)?.[0] ?? '';
+    expect(css).toMatch(/data-inset:pl-7/);
+    expect(css).toMatch(/pr-8/);
+    expect(css).toMatch(/right-2/);
+    expect(itemRule).not.toContain('left-1.5');
+    expect(css).not.toMatch(/left-1\.5/);
 
     const radioMarkup = renderToStaticMarkup(
       <MenuPrimitive.Root>
@@ -180,8 +192,9 @@ describe('V12f P2 — [G6-视角10-01] Menubar check indicator joins the trailin
         </MenuPrimitive.RadioGroup>
       </MenuPrimitive.Root>,
     );
-    expect(radioMarkup).toContain('pr-8');
-    expect(radioMarkup).toContain('right-2');
+    expect(radioMarkup).toContain('nop-ui-menubar-radio-item-indicator');
+    expect(css).toMatch(/pr-8/);
+    expect(css).toMatch(/right-2/);
   });
 });
 
@@ -209,8 +222,12 @@ describe('V12f P2 — [G6-R2-视角3-02] MenubarTrigger focus-visible', () => {
         <MenubarTrigger>File</MenubarTrigger>
       </MenuPrimitive.Root>,
     );
-    expect(markup).toContain('focus-visible:bg-muted');
-    expect(markup).toContain('focus-visible:outline-1');
+    expect(markup).toContain('nop-ui-menubar-trigger');
+    // M1-WI8: the focus-visible replacement lives in the components carrier.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const rule = css.match(/\.nop-ui-menubar-trigger \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('focus-visible:bg-muted');
+    expect(rule).toContain('focus-visible:outline-1');
   });
 });
 
@@ -244,7 +261,15 @@ describe('V12f P2 — [G6-R4-视角3-01] CommandInput joins the input-group-cont
     );
     const input = container.querySelector('input[data-slot="input-group-control"]');
     expect(input).toBeTruthy();
-    expect(input?.className).toContain('outline-hidden');
+    expect(input?.className).toContain('nop-ui-command-input');
+    expect(input?.className).not.toContain('nop-input');
+    // M1-WI8: the input's own skin is in the carrier, and the InputGroup focus
+    // ring still keys off the retained data-slot.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const inputRule = css.match(/\.nop-ui-command-input \{[^}]*\}/)?.[0] ?? '';
+    expect(inputRule).toContain('outline-hidden');
+    const groupRule = css.match(/\.nop-input-group \{[^}]*\}/)?.[0] ?? '';
+    expect(groupRule).toContain('has-[[data-slot=input-group-control]:focus-visible]:border-ring');
   });
 });
 

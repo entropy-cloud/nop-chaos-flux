@@ -21,15 +21,23 @@ describe('V12c P1 — [G6-视角7-01] Badge success/warning ride the design toke
     const success = renderToStaticMarkup(<Badge variant="success">ok</Badge>);
     const warning = renderToStaticMarkup(<Badge variant="warning">warn</Badge>);
 
-    expect(success).toContain('bg-success/15');
-    expect(success).toContain('text-success');
-    expect(success).toContain('dark:bg-success/20');
+    // M1-WI8: marker in markup, token skin in the components carrier.
+    expect(success).toContain('nop-ui-badge-variant-success');
+    expect(warning).toContain('nop-ui-badge-variant-warning');
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const successRule = css.match(/\.nop-ui-badge-variant-success \{[^}]*\}/)?.[0] ?? '';
+    const warningRule = css.match(/\.nop-ui-badge-variant-warning \{[^}]*\}/)?.[0] ?? '';
+    expect(successRule).toContain('bg-success/15');
+    expect(successRule).toContain('text-success');
+    expect(successRule).toContain('dark:bg-success/20');
     expect(success).not.toMatch(/emerald/);
+    expect(successRule).not.toMatch(/emerald/);
 
-    expect(warning).toContain('bg-warning/15');
-    expect(warning).toContain('text-warning');
-    expect(warning).toContain('dark:bg-warning/20');
+    expect(warningRule).toContain('bg-warning/15');
+    expect(warningRule).toContain('text-warning');
+    expect(warningRule).toContain('dark:bg-warning/20');
     expect(warning).not.toMatch(/amber/);
+    expect(warningRule).not.toMatch(/amber/);
 
     expect(badgeVariants({ variant: 'success' })).not.toMatch(/emerald|amber/);
     expect(badgeVariants({ variant: 'warning' })).not.toMatch(/emerald|amber/);
@@ -97,9 +105,13 @@ describe('V12c P1 — [G6-R2-视角10-01] CommandItem selected state joins the a
 
     const item = document.body.querySelector('[data-slot="command-item"]');
     expect(item).toBeTruthy();
-    expect(item?.className).toContain('data-selected:bg-accent');
-    expect(item?.className).toContain('data-selected:text-accent-foreground');
-    expect(item?.className).not.toContain('data-selected:bg-muted');
-    expect(item?.className).not.toContain('data-selected:text-foreground');
+    expect(item?.className).toContain('nop-ui-command-item');
+    // M1-WI8: the selected-state skin lives in the components carrier.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const rule = css.match(/\.nop-ui-command-item \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('data-selected:bg-accent');
+    expect(rule).toContain('data-selected:text-accent-foreground');
+    expect(rule).not.toContain('data-selected:bg-muted');
+    expect(rule).not.toContain('data-selected:text-foreground');
   });
 });

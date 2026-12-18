@@ -325,3 +325,13 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - **分类：已批准提升**（approval source: roadmap M1-WI7 deliverable + WI3 层所有权契约）。WI7 把共享控件默认 skin 从 TSX class 表迁入 `@layer components` carrier 后，调用方声明的 utility 不再被组件默认 utility 压制：component-lab 过滤输入框恢复 `h-7 pl-7 text-xs`（32→28px / 14→12px / left 12→28px）、导航组头恢复声明色、word-editor 工具栏第二行 4px 变矮且右栏滚动条消失。逐 tag 证据与旧/新 sha256 见 `docs/audits/style-system-refactor/wi7-control-skin-migration.md` §6。
 - **范围**：`style-system-baseline` 29/33 tag + `airtable-replica-visual` 3/3 tag 更新；其余 4 style tag 逐字节未变；阈值未改。重基线后 compare 全绿（style `2026-12-18T06-37-32-386Z-style-system-baseline`、airtable `2026-12-18T06-38-15-043Z-airtable-replica-visual`）。
 - WI16 仍负责全项目最终视觉验收与重基线；本条目只登记 WI7 触达面。
+
+## 2026-12-18 增补（M1-WI8：选择/内容/menu chrome 迁移后的受控视觉重基线）
+
+- **分类：已批准提升**（approval source: WI3 层契约 utilities > components；coordinator 2026-12-18 批准，与 WI7 同类）。根因两类：① Badge 消费者 utility（如 `text-[10px]`）现在生效，迁移前被 `cn()` 与组件自身 `text-xs` 合并去重、line-height 走继承，迁移后 carrier `text-xs` 生效（font-size 本已 10px，line-height 15px→13.33px）；② Card 消费者 `p-4` 现在完整生效（carrier `py-4`/`has-data-footer:pb-0` 不再压制）→ deepseek 页 padding-bottom 0→16px 并级联 −16px 高度（该 tag 5.55% 的主因）。
+- **控制证据**：把全部 WI8 迁移改动 stash 回 pre-WI8 源码后，同一 visual scan exit 0、0 个 tag 差异；恢复迁移后 26 个 tag（23 style + 3 airtable）差异。执行者此前“24 style + 3 airtable”为计数笔误，实测集合为 23 + 3 = 26，未写任何无差异 tag。
+- **范围**：`style-system-baseline` 23/33 tag + `airtable-replica-visual` 3/3 tag；其余 10 style tag 逐字节未变；阈值（maxDiffRatio 0.0001 / visual threshold 0.1）未改，页面 CSS 与组件源码未为迎合基线而改。
+- **特别说明**：`replica-deepseek` diffRatio=0.055502（Card padding 级联为主）；3 个 airtable tag 的 diff 区域均为页头 Badge。
+- **逐 tag 旧/新 sha256、diffRatio 与根因表**：`docs/audits/style-system-refactor/wi8-selection-content-chrome.md` §8。
+- **重基线后 compare 连续两次 exit 0**：style `2026-12-18T10-34-45-065Z-style-system-baseline` / `2026-12-18T10-35-32-914Z-style-system-baseline`；airtable `2026-12-18T10-36-44-786Z-airtable-replica-visual` / `2026-12-18T10-36-58-335Z-airtable-replica-visual`。
+- WI16 仍负责全项目最终视觉验收与重基线；本条目只登记 WI8 触达面。

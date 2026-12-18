@@ -5,13 +5,17 @@
 @layer components {
   /* M1-WI3 canonical carrier for shared UI component default skins.
      M1-WI7 migrates Button/ButtonGroup/Input/Textarea/InputGroup/Select/
-     NativeSelect/Toggle/ToggleGroup here. Selectors use stable nop-* marker
-     classes plus component data attributes; data-slot is caller-overridable
-     and is only used as an additional context hook where explicitly noted.
-     WI5 geometry/typography/radius/ring/opacity/weight tokens are consumed
-     below; documented private literals (vertical paddings, end/icon-inline
-     paddings, min-width, icon-only sizes, file:h-6, 12px and rounded-md
-     exceptions, compact line-height inheritance) stay literal. */
+     NativeSelect/Toggle/ToggleGroup here; M1-WI8 adds Checkbox/RadioGroup/
+     Switch/Tabs/Badge/Card and the Dropdown/Context/Menubar/Command chrome.
+     Selectors use stable nop-* marker classes plus component data attributes;
+     data-slot is caller-overridable and is only used as an additional context
+     hook where explicitly noted. WI5 geometry/typography/radius/ring/opacity/
+     weight tokens are consumed below; documented private literals (vertical
+     paddings, end/icon-inline paddings, min-width, icon-only sizes, file:h-6,
+     12px and rounded-md exceptions, compact line-height inheritance) stay
+     literal. Preset-overridden radius/shadow utilities are written as explicit
+     var(--radius*) / var(--shadow-*) values because this file references only
+     tailwindcss + theme-tokens, not the app preset. */
 
   /* ------------------------------------------------------------------ */
   /* Button                                                              */
@@ -442,6 +446,524 @@
 
   .nop-native-select-icon {
     @apply pointer-events-none absolute top-1/2 right-2.5 size-(--control-icon-size-md) -translate-y-1/2 text-muted-foreground select-none;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Checkbox / RadioGroup / Switch (M1-WI8)                             */
+  /* ------------------------------------------------------------------ */
+
+  .nop-ui-checkbox {
+    @apply relative flex size-(--selection-control-size) shrink-0 items-center justify-center border border-input transition-colors outline-none group-has-disabled/field:opacity-(--control-disabled-opacity) after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-(--control-disabled-opacity) aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary;
+    border-width: var(--control-border-width);
+  }
+
+  .nop-ui-checkbox[data-shape='square'] {
+    @apply rounded-[var(--selection-control-radius)];
+  }
+
+  .nop-ui-checkbox[data-shape='circle'] {
+    @apply rounded-full;
+  }
+
+  .nop-ui-checkbox-indicator {
+    @apply grid place-content-center text-current transition-none [&>svg]:size-(--selection-control-indicator-size);
+  }
+
+  .nop-ui-checkbox-indicator [data-indeterminate-icon] {
+    @apply hidden;
+  }
+
+  .nop-ui-checkbox-indicator[data-indeterminate] [data-indeterminate-icon] {
+    @apply block;
+  }
+
+  .nop-ui-checkbox-indicator[data-indeterminate] [data-check-icon] {
+    @apply hidden;
+  }
+
+  .nop-ui-checkbox-dot {
+    @apply block size-(--radio-indicator-size) rounded-full bg-current;
+  }
+
+  .nop-ui-radio-group[data-layout='default'] {
+    @apply grid w-full gap-2;
+  }
+
+  .nop-ui-radio-group-item {
+    @apply relative flex aspect-square size-(--selection-control-size) shrink-0 rounded-full border border-input outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-(--control-disabled-opacity) aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary;
+    border-width: var(--control-border-width);
+  }
+
+  .nop-ui-radio-group-indicator {
+    @apply flex size-(--selection-control-size) items-center justify-center;
+  }
+
+  .nop-ui-radio-group-dot {
+    @apply absolute top-1/2 left-1/2 size-(--radio-indicator-size) -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground;
+  }
+
+  .nop-ui-switch {
+    @apply relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-[length:var(--control-ring-width)] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-(--control-disabled-opacity);
+  }
+
+  .nop-ui-switch[data-size='default'] {
+    @apply h-(--switch-height-md) w-(--switch-width-md);
+  }
+
+  .nop-ui-switch[data-size='sm'] {
+    @apply h-(--switch-height-sm) w-(--switch-width-sm);
+  }
+
+  .nop-ui-switch-thumb {
+    @apply pointer-events-none block rounded-full bg-background ring-0 transition-transform dark:data-checked:bg-primary-foreground dark:data-unchecked:bg-foreground;
+  }
+
+  .nop-ui-switch[data-size='default'] .nop-ui-switch-thumb {
+    @apply size-(--switch-thumb-size-md);
+  }
+
+  .nop-ui-switch[data-size='sm'] .nop-ui-switch-thumb {
+    @apply size-(--switch-thumb-size-sm);
+  }
+
+  .nop-ui-switch-thumb[data-checked] {
+    @apply translate-x-[calc(100%-2px)];
+  }
+
+  .nop-ui-switch-thumb[data-unchecked] {
+    @apply translate-x-0;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tabs / Badge / Card (M1-WI8)                                        */
+  /* ------------------------------------------------------------------ */
+
+  .nop-ui-tabs[data-orientation='horizontal'] {
+    @apply flex flex-col gap-2;
+  }
+
+  .nop-ui-tabs[data-orientation='vertical'] {
+    @apply flex gap-2;
+  }
+
+  .nop-ui-tabs-list {
+    @apply inline-flex w-fit min-w-0 max-w-full items-center justify-center rounded-(--control-radius) p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col;
+  }
+
+  .nop-ui-tabs-list[data-variant='default'] {
+    @apply bg-muted;
+  }
+
+  .nop-ui-tabs-list[data-variant='line'] {
+    @apply gap-1 rounded-none bg-transparent;
+  }
+
+  .nop-ui-tabs-trigger {
+    @apply relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-(--control-gap-md) rounded-[calc(var(--radius)-2px)] border border-transparent px-1.5 py-0.5 text-[length:var(--control-font-size-sm)] font-[weight:var(--control-font-weight)] whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[length:var(--control-ring-width)] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-(--control-disabled-opacity) has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-(--control-disabled-opacity) dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--control-icon-size-md) after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5;
+    line-height: calc(var(--control-line-height-sm) * var(--control-font-size-sm));
+  }
+
+  .nop-ui-tabs-trigger[data-active] {
+    @apply bg-background text-foreground dark:border-input dark:bg-input/30 dark:text-foreground;
+  }
+
+  .nop-ui-tabs-list[data-variant='default'] .nop-ui-tabs-trigger[data-active] {
+    @apply shadow-[var(--shadow-sm)];
+  }
+
+  .nop-ui-tabs-list[data-variant='line'] .nop-ui-tabs-trigger {
+    @apply bg-transparent;
+  }
+
+  .nop-ui-tabs-list[data-variant='line'] .nop-ui-tabs-trigger[data-active] {
+    @apply bg-transparent shadow-none dark:border-transparent dark:bg-transparent;
+  }
+
+  .nop-ui-tabs-list[data-variant='line'] .nop-ui-tabs-trigger[data-active]::after {
+    @apply opacity-100;
+  }
+
+  .nop-ui-tabs-content {
+    @apply min-h-0 flex-1 text-sm outline-none;
+  }
+
+  .nop-ui-badge {
+    @apply inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3;
+  }
+
+  .nop-ui-badge-variant-default {
+    @apply bg-primary text-primary-foreground [a]:hover:bg-primary/80;
+  }
+
+  .nop-ui-badge-variant-secondary {
+    @apply bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80;
+  }
+
+  .nop-ui-badge-variant-destructive {
+    @apply bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20;
+  }
+
+  .nop-ui-badge-variant-outline {
+    @apply border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground;
+  }
+
+  .nop-ui-badge-variant-ghost {
+    @apply hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50;
+  }
+
+  .nop-ui-badge-variant-link {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+
+  .nop-ui-badge-variant-success {
+    @apply bg-success/15 text-success dark:bg-success/20;
+  }
+
+  .nop-ui-badge-variant-warning {
+    @apply bg-warning/15 text-warning dark:bg-warning/20;
+  }
+
+  .nop-ui-card {
+    @apply flex flex-col gap-4 overflow-hidden rounded-[calc(var(--radius)+4px)] bg-card py-4 text-sm text-card-foreground ring-1 ring-foreground/10 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-[calc(var(--radius)+4px)] *:[img:last-child]:rounded-b-[calc(var(--radius)+4px)];
+  }
+
+  .nop-ui-card[data-size='sm'] {
+    @apply gap-3 py-3 has-data-[slot=card-footer]:pb-0;
+  }
+
+  .nop-ui-card[data-interactive] {
+    @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none;
+  }
+
+  .nop-ui-card-header {
+    @apply grid auto-rows-min items-start gap-1 rounded-t-[calc(var(--radius)+4px)] px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4;
+  }
+
+  .nop-ui-card[data-size='sm'] .nop-ui-card-header {
+    @apply px-3 [.border-b]:pb-3;
+  }
+
+  .nop-ui-card-title {
+    @apply text-base leading-snug font-medium;
+  }
+
+  .nop-ui-card[data-size='sm'] .nop-ui-card-title {
+    @apply text-sm;
+  }
+
+  .nop-ui-card-description {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .nop-ui-card-action {
+    @apply col-start-2 row-span-2 row-start-1 self-start justify-self-end;
+  }
+
+  .nop-ui-card-content {
+    @apply px-4;
+  }
+
+  .nop-ui-card[data-size='sm'] .nop-ui-card-content {
+    @apply px-3;
+  }
+
+  .nop-ui-card-footer {
+    @apply flex items-center rounded-b-[calc(var(--radius)+4px)] border-t bg-muted/50 p-4;
+  }
+
+  .nop-ui-card[data-size='sm'] .nop-ui-card-footer {
+    @apply p-3;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* DropdownMenu / ContextMenu / Menubar (M1-WI8)                      */
+  /* ------------------------------------------------------------------ */
+
+  :is(
+    .nop-ui-dropdown-menu-positioner,
+    .nop-ui-dropdown-menu-content-positioner,
+    .nop-ui-context-menu-content-positioner
+  ) {
+    @apply isolate outline-none;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content,
+    .nop-ui-dropdown-menu-sub-content
+  ) {
+    @apply max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[var(--radius)] bg-popover p-1 text-popover-foreground shadow-[var(--shadow-md)] ring-1 ring-foreground/10 duration-100 outline-none;
+  }
+
+  .nop-ui-dropdown-menu-content {
+    @apply w-(--anchor-width) min-w-32;
+  }
+
+  :is(.nop-ui-context-menu-content, .nop-ui-menubar-content) {
+    @apply min-w-36;
+  }
+
+  .nop-ui-dropdown-menu-sub-content {
+    @apply w-auto min-w-[96px] shadow-[var(--shadow-lg)];
+  }
+
+  .nop-ui-context-menu-sub-content {
+    @apply shadow-[var(--shadow-lg)];
+  }
+
+  .nop-ui-dropdown-menu-popup {
+    @apply rounded-[var(--radius)] bg-popover p-1 text-popover-foreground shadow-[var(--shadow-md)] ring-1 ring-foreground/10 outline-none;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content,
+    .nop-ui-dropdown-menu-sub-content
+  )[data-open] {
+    --tw-enter-opacity: 0;
+    --tw-enter-scale: 0.95;
+    --tw-enter-rotate: initial;
+    --tw-enter-translate-x: initial;
+    --tw-enter-translate-y: initial;
+    animation-name: enter;
+    animation-duration: 0.15s;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-dropdown-menu-sub-content
+  )[data-closed] {
+    --tw-exit-opacity: 0;
+    --tw-exit-scale: 0.95;
+    --tw-exit-rotate: initial;
+    --tw-exit-translate-x: initial;
+    --tw-exit-translate-y: initial;
+    animation-name: exit;
+    animation-duration: 0.15s;
+  }
+
+  .nop-ui-dropdown-menu-content[data-closed] {
+    @apply overflow-hidden;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content,
+    .nop-ui-dropdown-menu-sub-content
+  )[data-side='bottom'] {
+    --tw-enter-translate-y: -0.5rem;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content,
+    .nop-ui-dropdown-menu-sub-content
+  )[data-side='top'] {
+    --tw-enter-translate-y: 0.5rem;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content,
+    .nop-ui-dropdown-menu-sub-content
+  )[data-side='left'] {
+    --tw-enter-translate-x: 0.5rem;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content,
+    .nop-ui-dropdown-menu-sub-content
+  )[data-side='right'] {
+    --tw-enter-translate-x: -0.5rem;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content
+  )[data-side='inline-start'] {
+    --tw-enter-translate-x: 0.5rem;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-content,
+    .nop-ui-context-menu-content,
+    .nop-ui-menubar-content
+  )[data-side='inline-end'] {
+    --tw-enter-translate-x: -0.5rem;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-item,
+    .nop-ui-context-menu-item,
+    .nop-ui-menubar-item,
+    .nop-ui-dropdown-menu-checkbox-item,
+    .nop-ui-context-menu-checkbox-item,
+    .nop-ui-menubar-checkbox-item,
+    .nop-ui-dropdown-menu-radio-item,
+    .nop-ui-context-menu-radio-item,
+    .nop-ui-menubar-radio-item
+  ) {
+    @apply relative flex cursor-default items-center gap-(--control-gap-md) rounded-[calc(var(--radius)-2px)] px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-(--control-disabled-opacity) [&_svg:not([class*='size-'])]:size-(--control-icon-size-md);
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-item,
+    .nop-ui-context-menu-item,
+    .nop-ui-dropdown-menu-checkbox-item,
+    .nop-ui-context-menu-checkbox-item,
+    .nop-ui-dropdown-menu-radio-item,
+    .nop-ui-context-menu-radio-item,
+    .nop-ui-menubar-radio-item
+  ) {
+    @apply [&_svg]:pointer-events-none [&_svg]:shrink-0;
+  }
+
+  :is(.nop-ui-dropdown-menu-item, .nop-ui-menubar-item) {
+    @apply not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive;
+  }
+
+  .nop-ui-context-menu-item {
+    @apply focus:*:[svg]:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-checkbox-item,
+    .nop-ui-context-menu-checkbox-item,
+    .nop-ui-menubar-checkbox-item,
+    .nop-ui-dropdown-menu-radio-item,
+    .nop-ui-context-menu-radio-item,
+    .nop-ui-menubar-radio-item
+  ) {
+    @apply pr-8 pl-1.5 focus:**:text-accent-foreground;
+  }
+
+  .nop-ui-menubar-checkbox-item {
+    @apply data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-checkbox-item-indicator,
+    .nop-ui-dropdown-menu-radio-item-indicator,
+    .nop-ui-menubar-checkbox-item-indicator,
+    .nop-ui-menubar-radio-item-indicator,
+    .nop-ui-context-menu-checkbox-item-indicator,
+    .nop-ui-context-menu-radio-item-indicator
+  ) {
+    @apply pointer-events-none absolute right-2;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-checkbox-item-indicator,
+    .nop-ui-dropdown-menu-radio-item-indicator,
+    .nop-ui-menubar-checkbox-item-indicator,
+    .nop-ui-menubar-radio-item-indicator
+  ) {
+    @apply flex items-center justify-center;
+  }
+
+  :is(.nop-ui-menubar-checkbox-item-indicator, .nop-ui-menubar-radio-item-indicator) {
+    @apply [&_svg:not([class*='size-'])]:size-(--control-icon-size-md);
+  }
+
+  :is(.nop-ui-dropdown-menu-label, .nop-ui-context-menu-label, .nop-ui-menubar-label) {
+    @apply px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7;
+  }
+
+  .nop-ui-menubar-label {
+    @apply text-sm;
+  }
+
+  :is(.nop-ui-dropdown-menu-separator, .nop-ui-context-menu-separator, .nop-ui-menubar-separator) {
+    @apply -mx-1 my-1 h-px bg-border;
+  }
+
+  :is(.nop-ui-dropdown-menu-shortcut, .nop-ui-context-menu-shortcut, .nop-ui-menubar-shortcut) {
+    @apply ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-focus/context-menu-item:text-accent-foreground group-focus/menubar-item:text-accent-foreground;
+  }
+
+  :is(
+    .nop-ui-dropdown-menu-sub-trigger,
+    .nop-ui-context-menu-sub-trigger,
+    .nop-ui-menubar-sub-trigger
+  ) {
+    @apply flex cursor-default items-center gap-(--control-gap-md) rounded-[calc(var(--radius)-2px)] px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--control-icon-size-md) [&>svg:last-child]:ml-auto;
+  }
+
+  .nop-ui-dropdown-menu-sub-trigger {
+    @apply not-data-[variant=destructive]:focus:**:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground;
+  }
+
+  :is(.nop-ui-context-menu-sub-trigger, .nop-ui-menubar-sub-trigger) {
+    @apply data-open:bg-accent data-open:text-accent-foreground;
+  }
+
+  .nop-ui-context-menu-trigger {
+    @apply select-none;
+  }
+
+  .nop-ui-menubar {
+    @apply flex h-8 items-center gap-0.5 rounded-[var(--radius)] border p-[3px];
+  }
+
+  .nop-ui-menubar-trigger {
+    @apply flex items-center rounded-[calc(var(--radius)-4px)] px-1.5 py-[2px] text-sm font-medium outline-hidden select-none hover:bg-muted aria-expanded:bg-muted focus-visible:bg-muted focus-visible:outline-1 focus-visible:outline-ring;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Command (M1-WI8)                                                    */
+  /* ------------------------------------------------------------------ */
+
+  .nop-ui-command {
+    @apply flex size-full flex-col overflow-hidden rounded-[calc(var(--radius)+4px)] bg-popover p-1 text-popover-foreground;
+  }
+
+  .nop-ui-command-input-wrapper {
+    @apply p-1 pb-0;
+  }
+
+  .nop-ui-command-input {
+    @apply w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-(--control-disabled-opacity);
+  }
+
+  .nop-ui-command-search-icon {
+    @apply size-4 shrink-0 opacity-50;
+  }
+
+  .nop-ui-command-list {
+    @apply max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none;
+  }
+
+  .nop-ui-command-empty {
+    @apply py-6 text-center text-sm;
+  }
+
+  .nop-ui-command-group {
+    @apply overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground;
+  }
+
+  .nop-ui-command-separator {
+    @apply -mx-1 h-px bg-border;
+  }
+
+  .nop-ui-command-item {
+    @apply relative flex cursor-default items-center gap-2 rounded-[calc(var(--radius)-4px)] px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-(--control-disabled-opacity) data-selected:bg-accent data-selected:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--control-icon-size-md) data-selected:*:[svg]:text-accent-foreground;
+  }
+
+  .nop-ui-command-item-indicator {
+    @apply ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100;
+  }
+
+  .nop-ui-command-shortcut {
+    @apply ml-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground;
   }
 
   /* Enter/exit keyframes for SelectContent's explicit open/closed motion
