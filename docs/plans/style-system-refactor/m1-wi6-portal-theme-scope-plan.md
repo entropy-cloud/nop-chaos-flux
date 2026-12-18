@@ -169,15 +169,16 @@ Exit Criteria:
 
 ## Verification
 
-- pass plan-status wi6-exec-20261218-plan-status exit=0
-- pass typecheck wi6-exec-20261218-typecheck exit=0
-- pass build wi6-exec-20261218-build exit=0
-- pass lint wi6-exec-20261218-lint exit=0
-- pass test wi6-exec-20261218-test exit=0
-- pass check wi6-coord-20261218-check exit=0
-- pass style-ratchet wi6-exec-20261218-style-ratchet exit=0
-- pass baseline-compare wi6-exec-20261218-baseline-compare exit=0
-- pass portal-e2e wi6-exec-20261218-portal-e2e exit=0
+- payload 18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f base=e4b9172a51b3ebc94cad380009111bdd8d1d26dd paths=["docs/architecture/renderer-runtime.md","docs/architecture/theme-compatibility.md","docs/audits/style-system-refactor/wi6-portal-theme-scope.md","docs/logs/2026/12-18.md","docs/plans/style-system-refactor/m1-wi6-portal-theme-scope-plan.md","docs/roadmaps/style-system-refactor-roadmap.md","docs/testing/e2e-baseline-ledger.md","docs/testing/focus-management-ledger.md","packages/flux-react/src/__tests__/schema-renderer-portal-scope.test.tsx","packages/flux-react/src/schema-renderer.tsx","packages/flux-renderers-basic/src/__tests__/page-portal-scope.test.tsx","packages/flux-renderers-basic/src/page.tsx","packages/flux-renderers-scheduling/src/barcode-input/barcode-scanner-overlay-scope.test.tsx","packages/flux-renderers-scheduling/src/barcode-input/barcode-scanner-overlay.tsx","packages/flux-renderers-scheduling/src/shared/hooks/use-focus-trap.ts","packages/flux-test-server/src/cli.ts","packages/ui/src/components/ui/alert-dialog.tsx","packages/ui/src/components/ui/combobox.tsx","packages/ui/src/components/ui/context-menu.tsx","packages/ui/src/components/ui/dialog.tsx","packages/ui/src/components/ui/drawer.tsx","packages/ui/src/components/ui/dropdown-menu.tsx","packages/ui/src/components/ui/hover-card.tsx","packages/ui/src/components/ui/navigation-menu.tsx","packages/ui/src/components/ui/popover.tsx","packages/ui/src/components/ui/portal-scope-contract.test.ts","packages/ui/src/components/ui/portal-scope-matrix.test.tsx","packages/ui/src/components/ui/select.tsx","packages/ui/src/components/ui/sheet.tsx","packages/ui/src/components/ui/theme-scope.test.tsx","packages/ui/src/components/ui/theme-scope.tsx","packages/ui/src/components/ui/tooltip.tsx","packages/ui/src/index.ts","tests/e2e/__snapshots__/visual/airtable-replica-visual/case05-record-modal.png","tests/e2e/__snapshots__/visual/style-system-baseline/mobile-pda.png","tests/e2e/flux/airtable-replica-interactions.flux-spec.ts","tests/e2e/flux/table-popover.flux-spec.ts"]
+- pass plan-status wi6-exec-20261218-plan-status exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass typecheck wi6-exec-20261218-typecheck exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass build wi6-exec-20261218-build exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass lint wi6-exec-20261218-lint exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass test wi6-exec-20261218-test exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass check wi6-coord-20261218-check exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass style-ratchet wi6-exec-20261218-style-ratchet exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass baseline-compare wi6-exec-20261218-baseline-compare exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
+- pass portal-e2e wi6-exec-20261218-portal-e2e exit=0 payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f
 - 运行证据：`pnpm typecheck` exit 0（49/49 tasks）；`pnpm build` exit 0（49/49）；`pnpm lint` exit 0（49/49）；`pnpm test` exit 0（93/93 tasks；2181 passed files + 2 skipped files = 2183；18731 passed tests + 4 skipped = 18735）；`pnpm check` 初次在 concurrent commit `e4b9172a5` 后 exit 1（仅 flux-share-staging 4 failures，见下），coordinator 外部前置 hotfix 后 exit 0（运行 `wi6-coord-20261218-check`）；`node scripts/check-style-system-ratchet.mjs` 与 `--json` exit 0，指标 `2465/46/93/2375/2602/0/0`（无 baseline 修改、无 CSS 改动）。
 - `check` 修复记录：concurrent commit `e4b9172a5`（2026-12-18 08:09）在 `packages/flux-test-server/src/cli.ts` 产 `args.specs` 而 `collectSpecFiles` 读 `args.spec`，重建 dist 后仅 `scripts/__tests__/flux-share-staging.test.ts` 4 tests 失败；coordinator 应用一行外部前置 hotfix `collectSpecFiles({ spec: args.specs, dir: args.dir })`（仅该文件，其余 flux-test-server source/dist 不改），`pnpm --filter @nop-chaos/flux-test-server typecheck/build/test` exit 0，随后 `pnpm check` exit 0（run `wi6-coord-20261218-check`，49 files/369 tests passed + 2 skipped）。
 - 定向测试：`theme-scope.test.tsx` 14 + `portal-scope-matrix.test.tsx` 28 + `portal-scope-contract.test.ts` 8 = 50；`page-portal-scope.test.tsx` 3；`schema-renderer-portal-scope.test.tsx` 5；`barcode-scanner-overlay.test.tsx` 19 + `barcode-scanner-overlay-scope.test.tsx` 3 = 22（全部 exit 0）。
@@ -195,6 +196,13 @@ Exit Criteria:
 - e2e 测试稳定性（测试文件内，保留全部断言、DOM gate site 数不变）：`airtable-replica-interactions` 既有唯一 `openFirstRowModal` evaluate 在 modal 未可见时把被滚动裁切的 `airtable-row-expand` `scrollIntoView` 后再重试（clean HEAD 同样因 clipped button 失败、真实 click 未到按钮）；后续补 `ignoreConsoleErrors` 仅放行 updateMiss 预期 `[showcase] action error ... Request failed (status=1)`，并在 fill/modal 后加小 sleep 保证 React 提交。原 spec 既有 `expectNoPageErrors` 全部保留。环境/CLI 备注见 Verification。
 - check 备注：外部 concurrent commit `e4b9172a5` 的 `flux-test-server` `specs`/`spec` 字段失配由 coordinator 在 `packages/flux-test-server/src/cli.ts` 做一行前置 hotfix 修复并纳入交付；该文件不属 WI6 功能面、不改变 portal 行为，修复后 typecheck/build/test/`pnpm check` 全绿；其余 worktree 并发改动未纳入 payload。
 - record-note 评估：无需 `docs/bugs/`（无新产品缺陷，baseline 为 stale artifact + 已批准提升）；无需 `docs/lessons/`（`--spec` 与 `--dir` 的 HEAD CLI 回归已在本计划/审计记录）。
+
+## Closure
+
+- dispatch audit #audit-20261218-m1-wi6-portal-theme-scope-plan-1-9f3c7a41 to wi6-closure-auditor
+- rejected #audit-20261218-m1-wi6-portal-theme-scope-plan-1-9f3c7a41: blocking mechanics — plan was missing the empty pre-snapshot `## Closure` section/dispatch line (first snapshot 74e2ce2f… had no Closure heading; appending receipt would change hashed payloadText). Substantive code/evidence/tests/visual evidence passed; nits: contract test count 9→8 and contentFamilies 12→9 corrected. Add Closure + dispatch/rejected, fix audit/log counts, re-snapshot/rebind all pass payloads, re-audit.
+- dispatch audit #audit-20261218-m1-wi6-portal-theme-scope-plan-2-5d2f8a73 to wi6-closure-auditor
+- accepted #audit-20261218-m1-wi6-portal-theme-scope-plan-2-5d2f8a73: independent closure audit accepted (re-audit) payload=18af4153a8ad9d0ed73a70603f6fe451be5821d17a796f1752d15700d428305f ownership=whole-files
 
 ## Deferred But Adjudicated
 
