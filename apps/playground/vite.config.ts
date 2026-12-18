@@ -19,6 +19,11 @@ export default defineConfig(({ mode }) => ({
   // 见 e2e-legacy-xlang-debug.harness.test.ts；无 mock 服务器时仅这两个路径不可用，
   // 其余 dev 功能不受影响）
   server: {
+    // Long-running dev servers lose FSEvents notifications on macOS in this
+    // large worktree (observed on 4175 after ~2 days: file edits stopped
+    // reaching Vite, so CSS/JS were served from a stale compile cache and HMR
+    // went silent). Polling is reliable here at a small CPU/latency cost.
+    watch: { usePolling: true },
     proxy: {
       '/ws/xlang-debugger': {
         target: 'ws://127.0.0.1:4180',
