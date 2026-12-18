@@ -24,11 +24,26 @@ export const REGISTER_PACKAGES = [
 ];
 
 /**
+ * Renderer packages registered by host applications rather than the default
+ * set. `flux-guide` validate + generate-types include them so guide examples
+ * and generated types cover every registered type.
+ */
+export const GUIDE_EXTRA_PACKAGES = [
+  { pkg: 'flux-renderers-3d', fn: 'registerThreeRenderers' },
+  { pkg: 'flux-renderers-dashboard', fn: 'registerDashboardRenderers' },
+  { pkg: 'flux-renderers-graph', fn: 'registerGraphRenderers' },
+  { pkg: 'flux-renderers-map', fn: 'registerMapRenderers' },
+  { pkg: 'flux-renderers-pivot', fn: 'registerPivotRenderers' },
+  { pkg: 'report-designer-renderers', fn: 'registerReportDesignerRenderers' },
+  { pkg: 'spreadsheet-renderers', fn: 'registerSpreadsheetRenderers' },
+  { pkg: 'word-editor-renderers', fn: 'registerWordEditorRenderers' },
+];
+
+/**
  * Load renderer definitions from the *registered in-memory* registry (built
- * `dist/`). This executes each package's registration code, so helper-function
- * prop contracts (`booleanPropContract(...)`), spreads (`...formFieldRules`),
- * and `.concat(...)` field lists are all fully resolved — no source-text
- * parsing. This is the authoritative source for type generation.
+ * `dist/`). This executes each package's registration code, so shared slot
+ * spreads (`...formFieldSlots`) are fully resolved — no source-text parsing.
+ * This is the authoritative source for type generation and validation.
  *
  * Requires `pnpm build` (or per-package build) so `dist/` exists.
  *
@@ -44,9 +59,7 @@ export async function buildRegistry(packages = REGISTER_PACKAGES) {
     try {
       mod = await import(`${REPO_ROOT}/packages/${pkg}/dist/index.js`);
     } catch (e) {
-      throw new Error(
-        `Failed to import ${pkg}/dist — run \`pnpm build\` first. (${e.message})`,
-      );
+      throw new Error(`Failed to import ${pkg}/dist — run \`pnpm build\` first. (${e.message})`);
     }
     if (typeof mod[fn] !== 'function') {
       throw new Error(`${pkg} does not export ${fn}`);
@@ -57,6 +70,7 @@ export async function buildRegistry(packages = REGISTER_PACKAGES) {
   return registry;
 }
 
+/** Default registry (REGISTER_PACKAGES only) — validate-pages builds on this. */
 export function buildFullRegistry() {
   return buildRegistry();
 }
@@ -65,8 +79,9 @@ export async function loadFluxCore() {
   return import(`${REPO_ROOT}/packages/flux-core/dist/index.js`);
 }
 
+/** Definitions for every flux-guide-covered type (default + host-app packages). */
 export async function loadRegisteredDefinitions() {
-  const registry = await buildFullRegistry();
+  const registry = await buildRegistry([...REGISTER_PACKAGES, ...GUIDE_EXTRA_PACKAGES]);
   return registry.list();
 }
 
@@ -75,16 +90,26 @@ export async function loadRegisteredDefinitions() {
  */
 export function shapeToTS(shape) {
   switch (shape.kind) {
-    case 'string': return 'string';
-    case 'number': return 'number';
-    case 'boolean': return 'boolean';
-    case 'null': return 'null';
-    case 'unknown': return 'unknown';
-    case 'literal': return JSON.stringify(shape.value);
-    case 'array': return `${shapeToTS(shape.item)}[]`;
-    case 'record': return `Record<string, ${shapeToTS(shape.value)}>`;
+    case 'string':
+      return 'string';
+    case 'number':
+      return 'number';
+    case 'boolean':
+      return 'boolean';
+    case 'null':
+      return 'null';
+    case 'unknown':
+      return 'unknown';
+    case 'literal':
+      return JSON.stringify(shape.value);
+    case 'schema-definition':
+      return 'Record<string, unknown>';
+    case 'array':
+      return `(${shapeToTS(shape.item)})[]`;
+    case 'record':
+      return `Record<string, ${shapeToTS(shape.value)}>`;
     case 'union': {
-      const parts = shape.anyOf.map(s => shapeToTS(s));
+      const parts = shape.anyOf.map((s) => shapeToTS(s));
       return parts.join(' | ');
     }
     case 'object': {
@@ -93,71 +118,19 @@ export function shapeToTS(shape) {
       const optSet = new Set(shape.optional || []);
       const lines = entries.map(([k, v]) => {
         const opt = optSet.has(k) ? '?' : '';
-        return `    ${k}${opt}: ${shapeToTS(v)};`;
+        return `    ${/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)}${opt}: ${shapeToTS(v)};`;
       });
       return `{\n${lines.join('\n')}\n  }`;
     }
-    default: return 'unknown';
+    default:
+      return 'unknown';
   }
-}
-
-/**
- * Convert a prop contract shape + optional valueType hint to a field type.
- */
-export function contractToFieldType(shape, valueType) {
-  if (valueType === 'boolean') return 'boolean';
-  if (valueType === 'string') return 'string';
-
-  switch (shape.kind) {
-    case 'boolean': return 'boolean';
-    case 'string': return 'string';
-    case 'number': return 'number';
-    default: return shapeToTS(shape);
-  }
-}
-
-/**
- * Determine the TypeScript type for a schema field given its kind and contracts.
- * `propContracts` is the resolved prop-contract view (RM-4: built from the
- * `fields` inline `contract` entries via `resolveRendererPropContracts`).
- */
-export function resolveFieldType(field, propContracts, eventContracts) {
-  const kind = field.kind;
-  const key = field.key;
-
-  if (kind === 'meta') {
-    return field.valueType === 'boolean' ? 'boolean' : 'string';
-  }
-
-  if (kind === 'region') {
-    return 'SchemaInput';
-  }
-
-  if (kind === 'value-or-region') {
-    return 'SchemaValue | SchemaInput';
-  }
-
-  if (kind === 'event') {
-    return 'ActionSchema | ActionSchema[]';
-  }
-
-  if (kind === 'prop') {
-    const contract = propContracts?.[key];
-    if (contract?.shape) {
-      return contractToFieldType(contract.shape, field.valueType);
-    }
-    if (field.valueType === 'boolean') return 'boolean';
-    if (field.valueType === 'string') return 'string';
-    return 'SchemaValue';
-  }
-
-  return 'SchemaValue';
 }
 
 export function toPascalCase(str) {
   return str
     .replace(/[-:](.)/g, (_, c) => c.toUpperCase())
-    .replace(/^(\w)/, c => c.toUpperCase())
+    .replace(/^(\w)/, (c) => c.toUpperCase())
     .replace(/^(\d+)/, '') // strip leading digits
     .replace(/[^a-zA-Z0-9]/g, '');
 }

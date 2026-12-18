@@ -1,47 +1,75 @@
-# 设计模式 Cookbook
+# 组件参考与配方（design-patterns/）
 
-常见业务场景的标准解法。每个模式是一个自包含的完整 JSON，可直接参考。
+> 每个文件是一个组件或组件族的参考页，统一按 **最小示例 → Props → 事件 → 插槽 → 组件方法 → 进阶** 组织。已知 `type` 要找文档，用顶层 [组件索引](../README.md#4-组件索引)；本页按文件浏览。
 
-| #   | 模式                            | 场景                                                                                                                                                      |
-| --- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `crud.md`                       | 标准 CRUD + 搜索 + 新增/编辑/删除                                                                                                                         |
-| 2   | `form.md`                       | 表单提交 + 校验 + 嵌套表单                                                                                                                                |
-| 3   | `data-source.md`                | 命名数据源 + 轮询 + 公式派生                                                                                                                              |
-| 4   | `conditional.md`                | 显隐 + 条件激活 + loop 集合展开                                                                                                                           |
-| 5   | `custom.md`                     | 自定义渲染器 / 自定义表单项 / 自定义动作                                                                                                                  |
-| 6   | `tabs.md`                       | Tab 导航布局 + 受控/非受控切换                                                                                                                            |
-| 7   | `cascading-select.md`           | 远程选项联动（省市区级联）                                                                                                                                |
-| 8   | `file-upload.md`                | 文件/图片上传                                                                                                                                             |
-| 9   | `cards.md`                      | 卡片列表展示                                                                                                                                              |
-| 10  | `layout.md`                     | 布局容器选型（container/flex/grid）+ responsive 结构断点                                                                                                  |
-| 11  | `wizard.md`                     | Wizard 多步骤向导                                                                                                                                         |
-| 12  | `chart.md`                      | Chart 图表（bar/line/pie/area）                                                                                                                           |
-| 13  | `dynamic-renderer.md`           | DynamicRenderer 动态加载 schema                                                                                                                           |
-| 14  | `tree.md`                       | Tree & TreeSelect 树形组件                                                                                                                                |
-| 15  | `collapse.md`                   | Collapse 折叠面板                                                                                                                                         |
-| 16  | `content-display.md`            | Card / Alert / Status / Mapping 内容展示                                                                                                                  |
-| 17  | `combo-input-table.md`          | Combo & InputTable 可编辑集合                                                                                                                             |
-| 18  | `button-group.md`               | ButtonGroup & DropdownButton 按钮组合                                                                                                                     |
-| 19  | `steps-timeline.md`             | Steps & Timeline 过程展示                                                                                                                                 |
-| 20  | `picker-transfer.md`            | Picker & Transfer 选择类控件                                                                                                                              |
-| 21  | `form-advanced-fields.md`       | TagList / KeyValue / ArrayEditor / InputTree / ConditionBuilder                                                                                           |
-| 22  | `composite-fields.md`           | ObjectField / VariantField / DetailField / DetailView 复合字段                                                                                            |
-| 23  | `table.md`                      | Table 数据表格（列配置/排序/筛选/行选择/虚拟滚动）                                                                                                        |
-| 24  | `list.md`                       | List 列表展示（卡片式/选择/分页/无限滚动）                                                                                                                |
-| 25  | `form-basic-fields.md`          | Textarea / Checkbox / Switch / RadioGroup / CheckboxGroup / InputNumber / InputDate / Fieldset                                                            |
-| 26  | `date-fields.md`                | InputDate / InputDatetime / InputTime / InputMonth / InputQuarter / InputYear / DateRange                                                                 |
-| 27  | `page-dialog-drawer.md`         | Page / Dialog / Drawer 容器组件                                                                                                                           |
-| 28  | `pagination-separator.md`       | Pagination 分页 / Separator 分隔线                                                                                                                        |
-| 29  | `content-display-components.md` | Icon / Badge / Link / Image / HTML / JSON View / Markdown / Statistics / Empty / Spinner / Progress                                                       |
-| 30  | `media.md`                      | Audio / Video / Carousel 媒体组件                                                                                                                         |
-| 31  | `qrcode.md`                     | QR Code 二维码                                                                                                                                            |
-| 32  | `diff-view.md`                  | Diff View 差异对比（单文件/多文件 split/unified）                                                                                                         |
-| 33  | `gantt.md`                      | Gantt 甘特图（任务层级/依赖链接/基线/可拖拽）                                                                                                             |
-| 34  | `kanban.md`                     | Kanban 看板（拖拽列与卡片/过滤）                                                                                                                          |
-| 35  | `calendar.md`                   | Calendar 日历（月/周/日视图/资源分组/事件编辑）                                                                                                           |
-| 36  | `barcode-input.md`              | Barcode Input 条码输入（摄像头扫码/连续扫码/批量队列/静态校验）                                                                                           |
-| 37  | `ai.md`                         | AI 组件家族（ai-chat 中枢 + 13 卫星组件 + MessageEngine + 宿主接线）                                                                                      |
-| 38  | `remaining-components.md`       | Transfer / Picker / DropdownButton / ScopeDebug / TreeSelect / InputTree / TagList / KeyValue / ArrayEditor / ConditionBuilder / DetailField / DetailView |
-| 39  | `scada.md`                      | Scada Canvas 组态画布（组态 JSON/点表三源/事件联动/性能红线/测试句柄）                                                                                    |
-| 40  | `scada-editor.md`               | Scada Editor Canvas 组态编辑器（双态隔离/工具箱/save-load/undo-redo/编辑态测试句柄）                                                                      |
-| 41  | `page-templates.md`             | 页面模板层语义件（page 面包屑+extra 页头 / query-filter 查询区 / result 终态页）                                                                          |
+## 页面与布局
+
+| 文件                                           | 覆盖                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [layout.md](layout.md)                         | 布局选型决策树；`page` `container` `flex` `grid` `responsive` `fragment` 的 Props 速查 |
+| [page-dialog-drawer.md](page-dialog-drawer.md) | `page` 骨架与插槽、`dialog`、`drawer`、`command-palette`                               |
+| [page-templates.md](page-templates.md)         | 页面模板件：页头与面包屑、`query-filter` 查询区、`result` 结果页                       |
+| [tabs.md](tabs.md)                             | `tabs`（状态归属见 [08-tabs-state.md](../08-tabs-state.md)）                           |
+| [wizard.md](wizard.md)                         | `wizard` 分步向导                                                                      |
+| [steps-timeline.md](steps-timeline.md)         | `steps`、`timeline`                                                                    |
+| [collapse.md](collapse.md)                     | `collapse` 折叠面板                                                                    |
+| [button-group.md](button-group.md)             | `button`、`button-group`、`dropdown-button`                                            |
+| [dynamic-renderer.md](dynamic-renderer.md)     | `dynamic-renderer` 动态加载 schema                                                     |
+| [conditional.md](conditional.md)               | 条件显隐、条件必填、`loop` 集合展开的配方                                              |
+| [custom.md](custom.md)                         | 自定义渲染器 / 表单项 / 动作                                                           |
+
+## 表单
+
+| 文件                                               | 覆盖                                                                                                                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [form.md](form.md)                                 | `form` 容器（提交、初始化、布局、状态发布）、`fieldset`                                                                                                           |
+| [form-basic-fields.md](form-basic-fields.md)       | `input-text` `input-email` `input-password` `textarea` `input-number` `select` `checkbox` `switch` `radio-group` `checkbox-group`                                 |
+| [date-fields.md](date-fields.md)                   | `input-date` `input-datetime` `input-time` `date-range` `input-month` `input-quarter` `input-year`                                                                |
+| [form-extra-fields.md](form-extra-fields.md)       | `hidden` `button-group-select` `slider` `rating` `input-color` `user-select` `department-select` `input-city` `input-signature` `verification-code` `cron-editor` |
+| [form-advanced-fields.md](form-advanced-fields.md) | `input-tree` `tree-select` `tag-list` `key-value` `array-editor` `condition-builder` `icon-picker`                                                                |
+| [composite-fields.md](composite-fields.md)         | `object-field` `array-field` `variant-field` `detail-field` `detail-view`                                                                                         |
+| [combo-input-table.md](combo-input-table.md)       | `combo`、`input-table` 可编辑集合                                                                                                                                 |
+| [picker-transfer.md](picker-transfer.md)           | `picker`、`transfer` 选择类控件                                                                                                                                   |
+| [editors.md](editors.md)                           | `editor` 富文本、`markdown-editor`、`code-editor`                                                                                                                 |
+| [file-upload.md](file-upload.md)                   | `input-file`、`input-image`                                                                                                                                       |
+| [cascading-select.md](cascading-select.md)         | 远程选项、级联联动、远程搜索的配方                                                                                                                                |
+
+## 数据
+
+| 文件                                               | 覆盖                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------ |
+| [data-source.md](data-source.md)                   | `data-source` 用法与配方（契约见 [05-data-flow.md](../05-data-flow.md)） |
+| [crud.md](crud.md)                                 | `crud` 列表页、`batch-bar` 批量操作条                                    |
+| [table.md](table.md)                               | `table` 数据表格                                                         |
+| [list.md](list.md)                                 | `list` 列表                                                              |
+| [cards.md](cards.md)                               | `cards` 卡片列表                                                         |
+| [tree.md](tree.md)                                 | `tree`，以及 `tree-select` / `input-tree` 的共享语义                     |
+| [pagination-separator.md](pagination-separator.md) | `pagination`、`separator`                                                |
+| [chart.md](chart.md)                               | `chart` 声明式图表                                                       |
+| [echarts.md](echarts.md)                           | `echarts` option 透传                                                    |
+| [statistics.md](statistics.md)                     | `statistics`、`stat-tile`、`sparkline`                                   |
+| [dashboard.md](dashboard.md)                       | `dashboard`、`dashboard-editor`                                          |
+| [graph.md](graph.md)                               | `graph` 关系图                                                           |
+| [map.md](map.md)                                   | `map` 地图                                                               |
+| [pivot-table.md](pivot-table.md)                   | `pivot-table` 透视表                                                     |
+
+## 内容展示
+
+| 文件                                                           | 覆盖                                                                                                                              |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [content-display.md](content-display.md)                       | `card`、`alert`、`status`、`mapping`                                                                                              |
+| [content-display-components.md](content-display-components.md) | `text` `icon` `badge` `link` `image` `image-compare` `html` `json-view` `markdown` `amount-in-words` `progress` `spinner` `empty` |
+| [media.md](media.md)                                           | `audio`、`video`、`carousel`                                                                                                      |
+| [qrcode.md](qrcode.md)                                         | `qrcode`                                                                                                                          |
+| [diff-view.md](diff-view.md)                                   | `diff-view`                                                                                                                       |
+
+## 专业领域
+
+| 文件                                                                                                              | 覆盖                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [ai.md](ai.md)                                                                                                    | 14 个 `ai-*` 对话组件与宿主接线                                                                   |
+| [gantt.md](gantt.md) · [kanban.md](kanban.md) · [calendar.md](calendar.md) · [barcode-input.md](barcode-input.md) | 排程类组件                                                                                        |
+| [scada.md](scada.md) · [scada-editor.md](scada-editor.md)                                                         | `scada-canvas` 与组态编辑器（概念见 [19-scada.md](../19-scada.md)）                               |
+| [designer-pages.md](designer-pages.md)                                                                            | 宿主内嵌的设计器 / 编辑器页面（`designer-*`、`report-*`、`spreadsheet-page`、`word-editor-page`） |
+
+移动端组件见 [mobile/](../mobile/README.md)，3D 见 [20-three-canvas.md](../20-three-canvas.md)。

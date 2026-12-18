@@ -1,8 +1,10 @@
-# Scada Canvas 组态画布
+# Scada Canvas 组态画布（`scada-canvas`）
 
-工业 HMI/SCADA 组态画布组件：设备图元 + 管道/仪表 + 点表绑定 + 事件联动 + 画布浏览交互（leafer 引擎，`@nop-chaos/flux-renderers-industrial`）。
+> 运行态工业 HMI/SCADA 画布：设备图元 + 管道/仪表 + 点表绑定 + 事件联动（leafer 引擎，
+> `@nop-chaos/flux-renderers-industrial`）。组态 JSON 的点表/绑定/状态机/动画/内置图元等
+> 数据面概念见 `../19-scada.md`；编辑态组件见 `scada-editor.md`。
 
-## 基础用法
+## 最小示例
 
 ```json
 {
@@ -29,121 +31,72 @@
     ]
   },
   "loading": { "type": "text", "text": "场景加载中…" },
-  "empty": { "type": "text", "text": "场景构建失败（config 非法）" }
+  "empty": { "type": "text", "text": "场景构建失败" }
 }
 ```
 
-> `config` 是**组态 JSON 单一字段**（可内嵌对象或 JSON 文本、可挂表达式/数据源）；`version` 恒为 1；`symbols[].type` 必须是已注册图元类型（内置 24 种：8 基础形状 + image/video 占位 + group + 设备/仪表/传感控制 4 族 12 个 + pipe-junction）。
+> `config` 是组态 JSON 单一字段（可内嵌对象或 JSON 文本、可挂表达式，source-enabled）；
+> `version` 恒为 1。`config` 缺省或非法时 renderer 兜底空场景/错误态，不会永久 loading。
 
-## 点表三源
+## Props
 
-| 声明形态                     | 数据来源                                                               | 示例                                                                         |
-| ---------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `source: 'static'` + `value` | 组态内自包含；`component:setPointValue` 句柄写入                       | `{ "id": "motorState", "source": "static", "value": 1 }`                     |
-| `source: 'flux'` + `flux`    | 页面 scope 数据经桥接轨注入（`useScopeSelector` + 公式求值，合帧刷新） | `{ "id": "tankLevel", "source": "flux", "flux": "$tankLevel" }`              |
-| `source: 'expression'`       | 表达式求值                                                             | `{ "id": "level2", "source": "expression", "expression": "$tankLevel * 2" }` |
+| 属性       | 类型                                              | 默认值     | 说明                                                                           |
+| ---------- | ------------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| `config`   | `string \| object`（支持表达式）                  | 空场景     | 组态 JSON 单一字段（`version`/`variables`/`symbols`，结构见 `../19-scada.md`） |
+| `width`    | `number`                                          | 容器自适应 | 画布宽度 px                                                                    |
+| `height`   | `number`                                          | 容器自适应 | 画布高度 px                                                                    |
+| `viewport` | `{ fit?: 'contain' \| 'fill'; center?: boolean }` | -          | 初始视口策略（fit/center，仅挂载时应用一次）                                   |
+| `events`   | `ScadaCanvasEvents`（整体 prop）                  | -          | 画布级事件钩子，见下表                                                         |
 
-```json
-{
-  "type": "scada-canvas",
-  "config": {
-    "version": 1,
-    "variables": [
-      { "id": "tankLevel", "source": "flux", "flux": "$tankLevel" },
-      { "id": "motorState", "source": "static", "value": 1 }
-    ],
-    "symbols": [
-      {
-        "id": "motor-1",
-        "type": "scada-device-motor",
-        "x": 40,
-        "y": 40,
-        "bindings": { "fill": { "point": "motorState" } },
-        "states": { "states": {}, "valueMap": { "1": "run", "0": "stop", "2": "fault" } }
-      }
-    ]
-  }
-}
-```
+通用属性见 `../README.md#5-跨组件共性`。
 
-> 绑定属性集（`BINDABLE_PROPERTIES`）：`fill`/`height`/`width`/`rotation`/`text`/`opacity` 等；绑定支持 `point`/`expression`/`map`/`scale`（量程换算 `k`/`b`）/`format`；状态声明 `valueMap` 把点值映射到状态（run=绿/stop=灰/fault=红惯例色，`when: {state:'run'}` 动画）。
+## 插槽
 
-## 事件联动
+| 插槽      | 作用域参数                     | 说明                                                   |
+| --------- | ------------------------------ | ------------------------------------------------------ |
+| `loading` | -                              | 加载态模板（缺省轻量占位）                             |
+| `empty`   | `${error}`（`code`/`message`） | 空态/错误态模板；config 校验失败与引擎创建失败走此区域 |
 
-图元事件声明（组态内，声明优先）+ schema 级 `events`（兜底钩子）：
+## 事件
 
-```json
-{
-  "type": "scada-canvas",
-  "id": "scada-demo-canvas",
-  "config": {
-    "version": 1,
-    "symbols": [
-      {
-        "id": "motor-1",
-        "type": "scada-device-motor",
-        "x": 40,
-        "y": 40,
-        "events": [
-          {
-            "on": "click",
-            "action": {
-              "action": "openDialog",
-              "args": {
-                "title": "电机 M-101 详情",
-                "body": [{ "type": "text", "text": "运行状态由 static 点 motorState 驱动。" }]
-              }
-            }
-          },
-          {
-            "on": "dblclick",
-            "action": { "action": "navigate", "args": { "url": "#/flux-basic" } }
-          }
-        ]
-      }
-    ]
-  },
-  "events": {
-    "onReady": { "action": "showToast", "args": { "message": "场景就绪" } },
-    "onError": { "action": "showToast", "args": { "level": "error", "message": "配置无效" } }
-  }
-}
-```
+| 事件               | payload                                                     | 说明                                       |
+| ------------------ | ----------------------------------------------------------- | ------------------------------------------ |
+| `onSymbolClick`    | `{ symbolId, symbolType, pointValues?, world?, viewport? }` | 点击图元（图元级 `events` 声明优先）       |
+| `onSymbolDblClick` | 同上                                                        | 双击图元                                   |
+| `onSymbolHover`    | 同上                                                        | 指针进入图元（sky 层高亮覆盖物反馈）       |
+| `onReady`          | -                                                           | 场景构建完成；空 diff 重跑不重复触发       |
+| `onError`          | `{ code, message }`                                         | config 校验/构建失败；运行态数据错误不升级 |
 
-- 事件 `on` 枚举：`click` / `dblclick` / `hover`；载荷经 `createNormalizedActionEvent` 规范化（`symbolId`/`symbolType`/`pointValues`/`world`/`viewport`）。
-- schema 级 `events` 整体为 prop（flux-compiler 无点号字段支持，D-1 裁定）：`onSymbolClick`/`onSymbolDblClick`/`onSymbolHover`/`onReady`/`onError`。
-- hover 反馈：sky 层高亮覆盖物（线/多边形按 points 包围盒兜底，0 尺寸退化最小框）。
+图元级事件声明（组态内 `events: [{ on: 'click'|'dblclick'|'hover', action }]`）声明优先，
+画布级 `events` 作兜底；`on` 枚举与载荷语义见 `../19-scada.md`（「图元事件」节）。
 
-## 画布浏览与视口
+## 组件方法（`component:<id>`）
 
-- 滚轮缩放 / 指针拖动平移（wheel/pinch/drag，`move: { drag: 'auto', dragEmpty: true }`）；缩放钳制 [0.1, 20]。
-- 初始视口 `viewport: { fit: 'contain' | 'fill', center }`；组件句柄 `component:fit` / `component:center` 命令式复位。
-- 视口状态经测试句柄 `engine.getViewport()` / `engine.getViewportPoint(world)` 程序化断言。
+| 方法            | 参数                 | 返回                     | 说明                                 |
+| --------------- | -------------------- | ------------------------ | ------------------------------------ |
+| `fit`           | -                    | -                        | 视口适配场景边界                     |
+| `center`        | -                    | -                        | 当前缩放比下居中场景                 |
+| `getSymbols`    | -                    | `{ id, type }[]`         | 场景树只读快照                       |
+| `getSymbol`     | `{ id }`             | 单图元解析后 props       | 按 id 读图元                         |
+| `exportConfig`  | -                    | 序列化 config            | 当前场景导出                         |
+| `importConfig`  | `{ config }`         | -                        | 解析 + 校验 + 应用（整场景重建）     |
+| `setPointValue` | `{ pointId, value }` | -                        | 写点值（走点表 + 刷新流水线）        |
+| `getPointTable` | -                    | `Record<pointId, value>` | 点表快照（全部声明点当前值）         |
+| `destroy`       | -                    | -                        | 命令式销毁引擎（画布/事件/测试句柄） |
 
-## 性能注意
+## 进阶
 
-- 点表高频刷新走**刷新流水线合帧**（1 万点批量注入渲染增量 = 1）；不逐点 setState 直刷 React（性能红线）。
-- 10 万图元首屏 <2s / 拖动 ≥45fps / 内存 ≤320MB（`docs/analysis/industrial-hmi/benchmark-report.md` 固化口径）。
-- 图元事件命中经 `selector.getByPoint` O(候选) 预检；hover 事件经 App 视图面 `pointer.move` 驱动（真实 leafer 空白区 tree 面不派发，I15.1 修复）。
-
-## 测试句柄（e2e 程序化断言）
-
-`window.__flux_scada_<cid>`（恒开，生产裁剪属 host 配置）：
-
-- `engine`：`getSymbols()` / `getSymbol(id)` / `getSymbolProps(id)`（**`ScadaSymbolProps` schema 键名**，与 `setSymbolProps` 对称，如 text 节点 `textSize`）/ `getViewport()` / `getViewportPoint(world)` / `setViewport` / `fit` / `center` / `reset`
-- `tree`：`on('render')`（帧事件/性能测量）
-- `app`：`app.sky`（hover 覆盖物 rect 断言）
-- `getPointValue(pointId)` / `setPointValues(values)`（dev/test 批量注入通道）
-
-## 字段参考
-
-| 字段             | 类型                                            | 说明                                                                                        |
-| ---------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `config`         | `string \| object`（source-enabled）            | 组态 JSON 单一字段（version/variables/symbols）                                             |
-| `width`/`height` | `number`                                        | 画布尺寸（缺省容器自适应）                                                                  |
-| `viewport`       | `{ fit?: 'contain'\|'fill'; center?: boolean }` | 初始视口策略                                                                                |
-| `events`         | `ScadaCanvasEvents`（整体 prop）                | `onSymbolClick`/`onSymbolDblClick`/`onSymbolHover`/`onReady`/`onError`                      |
-| `loading`        | region                                          | 加载态模板（缺省轻量占位）                                                                  |
-| `empty`          | region                                          | 空态/错误态模板（params `[{ error }]`，缺省错误文案经 i18n `industrial.scada.canvasError`） |
-
-> 组态 JSON 内部结构（`variables`/`symbols`/`bindings`/`states`/`animations`/`custom`）由 `config` 整体承载，不进 renderer-definitions 字段（design-renderer.md §5）。
+- **事件接线**：图元事件与画布级钩子均接标准动作系统（`ajax`/`openDialog`/链式
+  `then`…），payload 经 `event.symbolId` / `event.pointValues` 等模板变量读取。
+- **画布浏览**：滚轮缩放/指针拖动平移（缩放钳制 [0.1, 20]）；初始视口用 `viewport`，
+  运行中复位用 `component:fit` / `component:center`。
+- **数据注入**：宿主高频写点用 `component:setPointValue`（或 e2e 用测试句柄批量
+  `setPointValues`），桥接层自动合帧刷新——不要绕过点表直接改 React state。
+- **测试句柄（e2e 程序化断言）**：`window.__flux_scada_<cid>`（恒开，生产裁剪属 host
+  配置）：`engine.getSymbols()` / `engine.getSymbol(id)` / `engine.getSymbolProps(id)`
+  （`ScadaSymbolProps` schema 键名，如 text 节点 `textSize`）/ `engine.getViewport()` /
+  `engine.setViewport` / `engine.getViewportPoint(world)` / `engine.fit` / `center` /
+  `reset`；`getPointValue(pointId)` / `setPointValues(values)` 批量注入；
+  `tree.on('render')` 帧事件；`app.sky` hover 覆盖物断言。
+- **性能口径**：1 万点批量注入渲染增量 = 1（刷新流水线合帧）；10 万图元首屏 <2s /
+  拖动 ≥45fps / 内存 ≤320MB（`docs/analysis/industrial-hmi/benchmark-report.md`）。

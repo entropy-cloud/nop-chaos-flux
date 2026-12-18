@@ -1,51 +1,10 @@
-# SwipeCell 左滑操作
+# 滑动单元格（`swipe-cell`）
 
-> `swipe-cell` 是容器型 renderer，为移动端列表项提供左滑显示操作按钮的能力。
+> 容器型手势组件：列表项左右滑出操作区，点击操作区按钮派发 `onAction` 后自动回弹。方向 `direction` 描述**手指滑动方向**（`left` = 手指左滑，露出 `right` 操作区），不是露出的操作区。
 
----
+## 最小示例
 
-## Schema
-
-```typescript
-interface SwipeCellSchema extends BaseSchema {
-  type: 'swipe-cell';
-  /** 主体内容 region */
-  body?: SchemaInput;
-  /** 左滑露出的操作区 region */
-  left?: SchemaInput;
-  /** 右滑露出的操作区 region */
-  right?: SchemaInput;
-  /** 滑动触发阈值（px），默认 30 */
-  threshold?: number;
-  /** 限制滑动方向，默认 'both' */
-  direction?: 'left' | 'right' | 'both';
-  /** 禁用滑动交互 */
-  disabled?: boolean;
-  /** 点击外部区域自动关闭，默认 true */
-  closeOnOutside?: boolean;
-}
-```
-
-### Events
-
-```typescript
-interface SwipeCellEvents {
-  /** 执行操作时触发 */
-  onAction?: ActionSchema;
-  /** 打开时触发 */
-  onOpen?: ActionSchema;
-  /** 关闭时触发 */
-  onClose?: ActionSchema;
-}
-```
-
----
-
-## 使用示例
-
-### 基础用法 - 右滑删除
-
-```json
+```jsonc
 {
   "type": "swipe-cell",
   "right": [
@@ -53,123 +12,49 @@ interface SwipeCellEvents {
       "type": "button",
       "label": "删除",
       "variant": "destructive",
-      "onClick": { "action": "ajax", "args": { "url": "/api/delete/${id}", "method": "delete" } }
+      "onClick": {
+        "action": "ajax",
+        "args": { "url": "/api/item/${item.id}", "method": "delete" },
+      },
     },
-    {
-      "type": "button",
-      "label": "收藏",
-      "onClick": { "action": "ajax", "args": { "url": "/api/favorite/${id}" } }
-    }
   ],
-  "body": [
-    {
-      "type": "container",
-      "body": [
-        { "type": "text", "text": "${item.title}" },
-        { "type": "text", "text": "${item.description}" }
-      ]
-    }
-  ]
+  "body": [{ "type": "text", "text": "${item.title}" }],
 }
 ```
 
-### 双向滑动
+## Props
 
-```json
-{
-  "type": "swipe-cell",
-  "left": [
-    {
-      "type": "button",
-      "label": "置顶",
-      "variant": "default",
-      "onClick": { "action": "setValue", "args": { "path": "item.pinned", "value": true } }
-    }
-  ],
-  "right": [
-    {
-      "type": "button",
-      "label": "删除",
-      "variant": "destructive",
-      "onClick": { "action": "ajax", "args": { "url": "/api/delete/${id}", "method": "delete" } }
-    }
-  ],
-  "body": [{ "type": "text", "text": "${item.title}" }]
-}
-```
+| 属性             | 类型                          | 默认值  | 说明                                                                   |
+| ---------------- | ----------------------------- | ------- | ---------------------------------------------------------------------- |
+| `threshold`      | number                        | `30`    | 滑动判定阈值（px）                                                     |
+| `direction`      | `"left" \| "right" \| "both"` | `both`  | 允许的手指方向：`left` 左滑露出 `right` 区，`right` 右滑露出 `left` 区 |
+| `closeOnOutside` | boolean                       | `true`  | 点击单元格外部区域自动关闭                                             |
+| `disabled`       | boolean                       | `false` | 禁用后不绑定触摸处理                                                   |
 
-### 限制滑动方向
+通用属性见 `../README.md#5-跨组件共性`。
 
-```json
-{
-  "type": "swipe-cell",
-  "direction": "right",
-  "right": [{ "type": "button", "label": "删除", "variant": "destructive" }],
-  "body": [{ "type": "text", "text": "仅支持右滑" }]
-}
-```
+## 事件
 
-### 在 Loop 中使用
+| 事件       | payload          | 说明                                                                                                                         |
+| ---------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `onAction` | `{ type, side }` | 点击已露出操作区内的可交互控件（button/a/input/select/textarea）时派发，随后自动回弹关闭；payload 注入动作 args（`${side}`） |
+| `onOpen`   | `{ type, side }` | 滑动落定为打开时派发                                                                                                         |
+| `onClose`  | `{ type, side }` | 关闭时派发（外部点击 / 操作点击 / 未达阈值回弹），`side` 为关闭前打开的一侧                                                  |
 
-```json
-{
-  "type": "loop",
-  "items": "${list}",
-  "itemName": "item",
-  "body": [
-    {
-      "type": "swipe-cell",
-      "right": [
-        {
-          "type": "button",
-          "label": "删除",
-          "variant": "destructive",
-          "onClick": {
-            "action": "ajax",
-            "args": { "url": "/api/delete/${item.id}", "method": "delete" }
-          }
-        }
-      ],
-      "body": [{ "type": "text", "text": "${item.name}" }]
-    }
-  ]
-}
-```
+`side` 取值：`"open-left"`（`left` 操作区露出）/ `"open-right"`（`right` 操作区露出）。
 
-### 自定义阈值
+## 插槽
 
-```json
-{
-  "type": "swipe-cell",
-  "threshold": 50,
-  "right": [{ "type": "button", "label": "操作" }],
-  "body": [{ "type": "text", "text": "需要滑动 50px 才露出操作区" }]
-}
-```
+| 插槽    | 说明                     |
+| ------- | ------------------------ |
+| `body`  | 主体内容（跟随手势平移） |
+| `left`  | 手指右滑露出的操作区     |
+| `right` | 手指左滑露出的操作区     |
 
----
+## 进阶
 
-## 边界情况
-
-| 场景                | 行为                             |
-| ------------------- | -------------------------------- |
-| disabled=true       | 完全不响应滑动                   |
-| direction='left'    | 仅支持左滑（露出 left 操作区）   |
-| direction='right'   | 仅支持右滑（露出 right 操作区）  |
-| direction='both'    | 支持双向滑动（默认）             |
-| 快速滑动            | 不触发操作，自动回弹             |
-| 点击操作按钮        | 执行对应 action                  |
-| 多个 SwipeCell      | 各自独立，互不影响               |
-| closeOnOutside=true | 点击外部区域自动关闭             |
-| threshold=30        | 滑动 30px 后才露出操作区（默认） |
-| 触摸目标            | 操作按钮需满足 44×44px 最小尺寸  |
-
----
-
-## 包归属
-
-| 文件          | 包                                             |
-| ------------- | ---------------------------------------------- |
-| 组件实现      | `flux-renderers-mobile`                        |
-| schema        | `flux-renderers-mobile/src/schemas.ts`         |
-| useTouch Hook | `flux-renderers-mobile/src/hooks/use-touch.ts` |
+- **快速滑动也触发**：释放判定 = 静态位移过阈值 OR 甩动（flick/速度投掷）；超过操作区宽度的过滑动（overswipe）直接触发该区第一个可交互控件的点击（即 onAction + 回弹），区内没有可交互控件时退化为仅打开。
+- **循环列表项**：配合 `loop` 使用，操作区按钮的 onClick 里可直接读行作用域变量（`${item.id}`）。
+- **a11y**：未露出的操作区带 `inert`，不进 Tab 序与可访问性树；拖拽超过 6px 后抑制"幽灵点击"，避免松手误触 body 内容。
+- **系统取消**：`touchcancel`（滚动接管、多指、来电）不视为松手——静默回弹到拖拽前状态，不派发 onOpen/onClose。
+- 未配置 `left` / `right` 任何一个区域时，组件退化为纯静态容器，不启用手势。

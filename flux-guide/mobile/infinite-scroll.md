@@ -1,163 +1,60 @@
-# InfiniteScroll 触底加载
+# 触底加载（`infinite-scroll`）
 
-> `infinite-scroll` 是容器型 renderer，为移动端列表提供滚动触底自动加载更多数据的能力。
+> 容器型手势组件：哨兵元素进入视口（或贴近视口）时自动触发 `onLoadMore` 加载下一页。下拉刷新用 [`pull-refresh`](pull-refresh.md)，两者可嵌套互补。
 
----
+## 最小示例
 
-## Schema
-
-```typescript
-interface InfiniteScrollSchema extends BaseSchema {
-  type: 'infinite-scroll';
-  /** 列表内容 region */
-  body?: SchemaInput;
-  /** 加载更多触发距离（px），默认 200px */
-  distance?: number;
-  /** 是否禁用滚动加载 */
-  disabled?: boolean;
-  /** 加载中提示文本 */
-  loadingText?: string;
-  /** 加载完成文本（所有数据已加载） */
-  finishedText?: string;
-  /** 加载出错文本 */
-  errorText?: string;
-  /** 是否立即检查加载，默认 true */
-  immediateCheck?: boolean;
-}
-```
-
-### Events
-
-```typescript
-interface InfiniteScrollEvents {
-  /** 触底时触发，由 action/data-source 处理分页加载 */
-  onLoadMore?: ActionSchema;
-}
-```
-
-### 运行时 Props (由数据层驱动)
-
-```typescript
-interface InfiniteScrollRuntimeProps {
-  /** 是否还有更多数据 */
-  hasMore?: boolean;
-  /** 是否正在加载 */
-  loading?: boolean;
-}
-```
-
----
-
-## 状态
-
-```
-normal → loading → finished / error
-```
-
-| 状态       | 触发                         | 表现                     |
-| ---------- | ---------------------------- | ------------------------ |
-| `normal`   | 初始 / 有更多数据            | 不显示                   |
-| `loading`  | sentinel 进入视口 && hasMore | 显示加载 spinner         |
-| `finished` | !hasMore                     | 显示"没有更多了"         |
-| `error`    | onLoadMore 失败              | 显示"加载失败，点击重试" |
-
----
-
-## 使用示例
-
-### 基础用法
-
-```json
-{
-  "type": "infinite-scroll",
-  "onLoadMore": {
-    "action": "ajax",
-    "args": { "url": "/api/list?page=${page}" },
-    "then": {
-      "action": "setValue",
-      "args": { "path": "list", "value": "${list.concat(result.items)}" }
-    }
-  },
-  "body": [{ "type": "list", "items": "${list}" }]
-}
-```
-
-### 与 CRUD 集成
-
-```json
+```jsonc
 {
   "type": "page",
   "body": [
     {
       "type": "infinite-scroll",
-      "hasMore": "${crud.hasMore}",
-      "loading": "${crud.loading}",
+      "hasMore": "${pageState.hasMore}",
+      "loading": "${pageState.loading}",
+      "error": "${pageState.error}",
       "onLoadMore": {
-        "action": "component:loadMore",
-        "componentId": "crud1"
+        "action": "ajax",
+        "args": { "url": "/api/list?page=${pageState.next}" },
+        "then": { "action": "setValue", "args": { "path": "pageState.loading", "value": false } },
       },
-      "body": [
-        { "type": "data-source", "name": "pagedUsers", "action": "ajax", "args": { "url": "/api/users" } },
-        { "type": "crud", "id": "crud1", "source": "${pagedUsers}" }
-      ]
-    }
-  ]
+      "body": [{ "type": "text", "text": "${pageState.items}" }],
+    },
+  ],
 }
 ```
 
-### 错误重试
+## Props
 
-```json
-{
-  "type": "infinite-scroll",
-  "errorText": "加载失败，点击重试",
-  "onLoadMore": {
-    "action": "ajax",
-    "args": { "url": "/api/more" },
-    "onError": {
-      "action": "showToast",
-      "args": { "level": "error", "message": "${error.message}" }
-    }
-  },
-  "body": [{ "type": "list", "items": "${items}" }]
-}
-```
+| 属性             | 类型              | 默认值                     | 说明                                                                            |
+| ---------------- | ----------------- | -------------------------- | ------------------------------------------------------------------------------- |
+| `distance`       | number            | `200`                      | 触发加载的提前量（px），作为 IntersectionObserver 的 bottom rootMargin          |
+| `immediateCheck` | boolean           | `true`                     | 挂载时若内容不足一屏（哨兵贴近视口）立即触发一次加载                            |
+| `hasMore`        | boolean           | —                          | 宿主受控：`false` 表示已全部加载（finished 态）；`true`/未设置 继续可加载       |
+| `loading`        | boolean           | —                          | 宿主受控：`true` 时显示加载中并暂停自动触发                                     |
+| `error`          | boolean \| string | —                          | 宿主受控：`true`/字符串进入 error 态并暂停自动加载；字符串覆盖 `errorText` 显示 |
+| `loadingText`    | string            | i18n「加载中...」          | 加载中文案                                                                      |
+| `finishedText`   | string            | i18n「没有更多了」         | 完成文案                                                                        |
+| `errorText`      | string            | i18n「加载失败，点击重试」 | 错误文案（`error` 为字符串时被覆盖）                                            |
+| `disabled`       | boolean           | `false`                    | 禁用滚动加载                                                                    |
 
----
+通用属性见 `../README.md#5-跨组件共性`。
 
-## 与 PullRefresh 的关系
+## 事件
 
-```
-pull-refresh (外层容器)
-  └── infinite-scroll (内层容器)
-      └── list / table / cards (内容)
-```
+| 事件         | payload                        | 说明                                                                                                                                                    |
+| ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onLoadMore` | `{ type: "loadmore", source }` | `source` 区分触发路径：`intersection`（哨兵进入视口）/ `immediate`（挂载时不足一屏）/ `retry`（点击错误重试按钮）；payload 注入动作 args（`${source}`） |
 
-| 组件              | 手势 | 方向     | 触发         |
-| ----------------- | ---- | -------- | ------------ |
-| `pull-refresh`    | 下拉 | 垂直向下 | 刷新当前数据 |
-| `infinite-scroll` | 上滑 | 垂直向上 | 加载更多数据 |
+## 插槽
 
-两者互补，不互斥。
+| 插槽   | 说明                                     |
+| ------ | ---------------------------------------- |
+| `body` | 列表内容；组件内部在其后追加哨兵与状态条 |
 
----
+## 进阶
 
-## 边界情况
-
-| 场景                         | 行为                                     |
-| ---------------------------- | ---------------------------------------- |
-| 内容不足一屏                 | `immediateCheck=true` 时自动触发首次加载 |
-| 快速滚动到底部               | 只触发一次 onLoadMore，避免重复调用      |
-| 组件卸载                     | IntersectionObserver 断开连接            |
-| data-source 正在 loading     | 不重复触发 onLoadMore                    |
-| host 清 error 但不动 loading | 释放 in-flight guard，后续重试可触发     |
-| onLoadMore reject            | 渲染器不崩，DEV 构建打印诊断日志         |
-
----
-
-## 包归属
-
-| 文件     | 包                                            |
-| -------- | --------------------------------------------- |
-| 组件实现 | `flux-renderers-mobile`                       |
-| 导出     | 独立 renderer + 内部组件供 CRUD/List 按需组合 |
+- **受控三态**：`hasMore` / `loading` / `error` 是宿主驱动的 schema props（可绑表达式）。状态判定顺序：`error` → error；`hasMore === false` → finished；`loading` → loading。组件自身不发请求，结果由宿主写回这些 props。
+- **错误只能手动重试**：`error` 态完全暂停自动加载（观察器与 `immediateCheck` 都被拦），仅错误条上的重试按钮可恢复；宿主清除 `error`（即使不动 `loading`）也会解除组件内部的 in-flight 保护。
+- **嵌套内滚列表可用**：哨兵会向上找第一个 `overflow-y: auto/scroll` 祖先作为观察 root，找不到才退回视口——页面头部 + 内滚列表 + 底栏的布局也能正常触底。
+- **动作失败不崩**：`onLoadMore` reject / 同步抛错由组件吞掉（DEV 构建打印诊断），失败应通过 `error` prop 呈现给用户。

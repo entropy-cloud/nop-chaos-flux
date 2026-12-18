@@ -36,8 +36,15 @@ export interface ApiSchema extends SchemaObject {
   headers?: Record<string, string>;
   includeScope?: '*' | string[];
   selection?: string;
+  /** 适配器是 Flux 表达式（非 JS 代码），见 03-api-config.md */
   responseAdaptor?: string;
   requestAdaptor?: string;
+  /** 响应体类型，默认 'json'；下载用 'blob' */
+  responseType?: 'json' | 'blob' | 'text';
+  /** blob 下载文件名 */
+  downloadFileName?: string;
+  /** 请求体编码，默认 'json' */
+  dataType?: 'json' | 'form-data' | 'form';
 }
 
 /** 选项配置 */
@@ -252,6 +259,29 @@ export interface NavigateActionSchema extends ActionShapeFields {
   args: { url?: SchemaValue; replace?: SchemaValue; back?: SchemaValue };
 }
 
+/** 打印动作：把当前视图送入宿主打印管线（需宿主提供 env.print） */
+export interface PrintActionSchema extends ActionShapeFields {
+  action: 'print';
+}
+
+/** 复制到剪贴板（需宿主提供 env.clipboard） */
+export interface CopyActionSchema extends ActionShapeFields {
+  action: 'copy';
+  args: { content: string; successMessage?: string };
+}
+
+/** 下载：args.api 对象走 blob 请求；或 args.url（data: URL 直接保存 / 接口返回 { url, filename }） */
+export interface DownloadActionSchema extends ActionShapeFields {
+  action: 'download';
+  args: { api?: Record<string, SchemaValue>; url?: string; filename?: string };
+}
+
+/** picker 弹层内容里的无 id 选择提交；跨作用域回写由宿主 picker 完成 */
+export interface PickActionSchema extends ActionShapeFields {
+  action: 'pick';
+  args: { value?: SchemaValue; rows?: SchemaValue };
+}
+
 /** 组件实例方法动作 */
 export interface ComponentActionSchema extends ActionShapeFields {
   action: `component:${string}`;
@@ -303,6 +333,11 @@ export interface BoundFieldSchemaBase extends BaseSchema {
   description?: string;
   remark?: FieldRemarkSchema;
   labelRemark?: FieldRemarkSchema;
+  labelClassName?: string;
+  inputClassName?: string;
+  descriptionClassName?: string;
+  /** 值格式校验 */
+  format?: 'email' | 'url' | 'integer';
 }
 
 /** 表单项 Schema (兼容旧名) */

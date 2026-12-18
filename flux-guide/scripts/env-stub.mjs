@@ -59,6 +59,11 @@ if (typeof globalThis.document === 'undefined') {
     createTextNode: () => dummyElement,
     getElementsByTagName: () => [dummyElement],
     getElementById: () => null,
+    // flux-renderers-form registers document-level capture listeners at module
+    // scope (field-utils/native-engagement.ts); they never fire here.
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
   };
 }
 if (typeof globalThis.Image === 'undefined') {

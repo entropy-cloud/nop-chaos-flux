@@ -6,8 +6,8 @@
  *   1. flux-guide/flux-types/schema.d.ts  — TypeScript type definitions
  *   2. flux-guide/flux-types/index.ts      — exports + FluxSchema union & map
  *
- * Uses the executed registry (not source-text parsing), so helper-function
- * prop contracts, spreads, and .concat field lists are fully resolved.
+ * Uses the executed registry (not source-text parsing), so every slot
+ * (`slots` keyed record: shape + authoring) is fully resolved.
  *
  * Prerequisite: `pnpm build` so each package's dist/ exists.
  * Usage: node --experimental-loader ./scripts/css-stub.mjs scripts/generate-types.mjs
@@ -17,13 +17,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  loadFluxCore,
-  loadRegisteredDefinitions,
-  resolveFieldType,
-  shapeToTS,
-  toPascalCase,
-} from './shared.mjs';
+import { loadFluxCore, loadRegisteredDefinitions, shapeToTS, toPascalCase } from './shared.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../..');
@@ -42,23 +36,64 @@ const PACKAGE_CATEGORY = {
   'flux-renderers-mobile': 'mobile',
   'flux-code-editor': 'code-editor',
   'flux-renderers-scheduling': 'scheduling',
+  'flux-renderers-3d': '3d',
   'flux-renderers-ai': 'ai',
   'flux-renderers-industrial': 'industrial',
+  'flux-renderers-dashboard': 'dashboard',
+  'flux-renderers-graph': 'graph',
+  'flux-renderers-map': 'map',
+  'flux-renderers-pivot': 'pivot',
+  'report-designer-renderers': 'report-designer',
+  'spreadsheet-renderers': 'spreadsheet',
+  'word-editor-renderers': 'word-editor',
+  'flow-designer-renderers': 'flow-designer',
 };
 
 const CATEGORY_COMMENTS = {
-  'basic': 'Basic — structural/display, flux-renderers-basic',
-  'layout': 'Layout — flux-renderers-layout',
-  'form': 'Form — flux-renderers-form',
+  basic: 'Basic — structural/display, flux-renderers-basic',
+  layout: 'Layout — flux-renderers-layout',
+  form: 'Form — flux-renderers-form',
   'form-advanced': 'Form Advanced — flux-renderers-form-advanced',
-  'data': 'Data — flux-renderers-data',
-  'content': 'Content/Display — flux-renderers-content',
-  'mobile': 'Mobile — flux-renderers-mobile',
+  data: 'Data — flux-renderers-data',
+  content: 'Content/Display — flux-renderers-content',
+  mobile: 'Mobile — flux-renderers-mobile',
   'code-editor': 'Code Editor — flux-code-editor (lazy-loaded CodeMirror)',
-  'scheduling': 'Scheduling — flux-renderers-scheduling',
-  'ai': 'AI — flux-renderers-ai',
-  'industrial': 'Industrial — flux-renderers-industrial',
+  scheduling: 'Scheduling — flux-renderers-scheduling',
+  '3d': '3D — flux-renderers-3d (lazy-loaded three.js)',
+  ai: 'AI — flux-renderers-ai',
+  industrial: 'Industrial — flux-renderers-industrial',
+  dashboard: 'Dashboard — flux-renderers-dashboard',
+  graph: 'Graph — flux-renderers-graph',
+  map: 'Map — flux-renderers-map',
+  pivot: 'Pivot — flux-renderers-pivot',
+  'report-designer': 'Report Designer — report-designer-renderers',
+  spreadsheet: 'Spreadsheet — spreadsheet-renderers',
+  'word-editor': 'Word Editor — word-editor-renderers',
+  'flow-designer': 'Flow Designer — flow-designer-renderers',
 };
+
+const CATEGORY_ORDER = [
+  'basic',
+  'layout',
+  'form',
+  'form-advanced',
+  'data',
+  'content',
+  'mobile',
+  'code-editor',
+  'scheduling',
+  '3d',
+  'ai',
+  'industrial',
+  'dashboard',
+  'graph',
+  'map',
+  'pivot',
+  'report-designer',
+  'spreadsheet',
+  'word-editor',
+  'flow-designer',
+];
 
 // ─── Name overrides for TS interface names ──────────────────────────────────
 
@@ -81,7 +116,7 @@ const NAME_OVERRIDES = {
   'data-source': 'DataSourceSchema',
   'markdown-editor': 'MarkdownEditorSchema',
   'dynamic-renderer': 'DynamicRendererSchema',
-  'input': 'InputSchema',
+  input: 'InputSchema',
   'pull-refresh': 'PullRefreshSchema',
   'infinite-scroll': 'InfiniteScrollSchema',
   'swipe-cell': 'SwipeCellSchema',
@@ -95,7 +130,7 @@ const NAME_OVERRIDES = {
   'button-group': 'ButtonGroupSchema',
   'dropdown-button': 'DropdownButtonSchema',
   'json-view': 'JsonViewSchema',
-  'qrcode': 'QrCodeSchema',
+  qrcode: 'QrCodeSchema',
   'date-range': 'DateRangeSchema',
   'condition-builder': 'ConditionBuilderSchema',
   'input-period': 'InputPeriodSchema',
@@ -114,56 +149,91 @@ function toTSKey(key) {
 // ─── Build the base fields common to all schemas ────────────────────────────
 
 const BASE_TYPE_FIELDS = new Set([
-  'type', 'id', 'name', 'label', 'title', 'className', 'frameClassName',
-  'classAliases', 'when', 'visible', 'hidden', 'disabled', 'testid',
-  'frameWrap', 'validateOn', 'showErrorOn', 'onMount', 'onUnmount',
-  'xui:imports', 'data',
+  'type',
+  'id',
+  'name',
+  'label',
+  'title',
+  'className',
+  'frameClassName',
+  'classAliases',
+  'when',
+  'visible',
+  'hidden',
+  'disabled',
+  'testid',
+  'frameWrap',
+  'validateOn',
+  'showErrorOn',
+  'onMount',
+  'onUnmount',
+  'xui:imports',
 ]);
 
 const BOUND_FIELD_EXTRA = new Set([
-  'readOnly', 'required', 'mode', 'labelAlign', 'labelWidth',
-  'hint', 'description', 'remark', 'labelRemark',
+  'readOnly',
+  'required',
+  'mode',
+  'labelAlign',
+  'labelWidth',
+  'hint',
+  'description',
+  'remark',
+  'labelRemark',
+  'labelClassName',
+  'inputClassName',
+  'descriptionClassName',
+  'format',
 ]);
+
+// ─── Slot → TypeScript type ─────────────────────────────────────────────────
+
+function slotToTS(slot) {
+  switch (slot.kind) {
+    case 'region':
+      return slot.valueFallback ? 'SchemaValue | SchemaInput' : 'SchemaInput';
+    case 'event':
+      return 'ActionSchema | ActionSchema[]';
+    case 'reaction':
+      return 'ActionSchema';
+    case 'prop':
+    case 'schema-def':
+    case 'raw': {
+      if (!slot.shape) return 'SchemaValue';
+      const ts = shapeToTS(slot.shape);
+      return ts === 'unknown' ? 'SchemaValue' : ts;
+    }
+    default:
+      return 'SchemaValue';
+  }
+}
 
 // ─── Generate schema interface for one definition ───────────────────────────
 
-function generateInterface(def, resolvePropContracts, resolveEventContracts) {
+function generateInterface(def) {
   const typeName = getInterfaceName(def.type);
-  const fields = def.fields || [];
-  // RM-4 (plan 606): the `propContracts` record is gone — the prop-contract
-  // view is resolved from the `fields` inline `contract` entries.
-  const propContracts = resolvePropContracts(def);
-  // RM-5 (plan 607): the `eventContracts` record is gone — the event-contract
-  // view is resolved from the `fields` kind:'event' inline `contract` entries.
-  const eventContracts = resolveEventContracts(def);
-
-  // Determine base class
   const isFormField = def.category === 'form' || def.sourcePackage?.includes('flux-renderers-form');
   const baseClass = isFormField ? 'BoundFieldSchemaBase' : 'BaseSchema';
 
   const lines = [];
-
-  // Preamble
   lines.push(`export interface ${typeName} extends ${baseClass} {`);
   lines.push(`  type: '${def.type}';`);
 
+  // Generic (BaseSchema-face) keys keep their base types; `genericSlots` only
+  // overrides how the compiler classifies them.
   const seenKeys = new Set(BASE_TYPE_FIELDS);
   if (isFormField) for (const k of BOUND_FIELD_EXTRA) seenKeys.add(k);
 
-  // Process from `fields` array (order matters)
-  for (const field of fields) {
-    if (seenKeys.has(field.key)) continue;
-    seenKeys.add(field.key);
-
-    let tsType = resolveFieldType(field, propContracts, eventContracts);
-    lines.push(`  ${toTSKey(field.key)}?: ${tsType};`);
+  for (const [key, slot] of Object.entries(def.slots || {})) {
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    const optional = slot.required && slot.kind === 'prop' ? '' : '?';
+    lines.push(`  ${toTSKey(key)}${optional}: ${slotToTS(slot)};`);
   }
 
   lines.push('}');
   return { typeName, lines: lines.join('\n') };
 }
-
-// ─── Group definitions by package category ──────────────────────────────────
 
 function categorizeDef(def) {
   const pkg = def.sourcePackage || '';
@@ -175,10 +245,27 @@ function categorizeDef(def) {
   if (def.type === 'service' || def.type === 'pagination') return 'data';
   if (def.type === 'dialog' || def.type === 'drawer') return 'basic';
   if (['wizard', 'grid', 'collapse'].includes(def.type)) return 'layout';
-  if (['input-text', 'input-password', 'input-number', 'textarea',
-       'select', 'checkbox', 'switch', 'radio-group', 'form',
-       'fieldset', 'input-date', 'input-datetime', 'input-time',
-       'date-range', 'input-file', 'input-image'].includes(def.type)) return 'form';
+  if (
+    [
+      'input-text',
+      'input-password',
+      'input-number',
+      'textarea',
+      'select',
+      'checkbox',
+      'switch',
+      'radio-group',
+      'form',
+      'fieldset',
+      'input-date',
+      'input-datetime',
+      'input-time',
+      'date-range',
+      'input-file',
+      'input-image',
+    ].includes(def.type)
+  )
+    return 'form';
   return 'basic';
 }
 
@@ -187,20 +274,13 @@ function categorizeDef(def) {
 async function main() {
   console.log('Loading registered renderer definitions from dist...');
   const core = await loadFluxCore();
-  const resolvePropContracts = core.resolveRendererPropContracts;
-  const resolveEventContracts = core.resolveRendererEventContracts;
+  if (typeof core.resolveRendererPropContracts !== 'function') {
+    throw new Error(
+      'flux-core no longer exports resolveRendererPropContracts — update generate-types.mjs',
+    );
+  }
   const defs = await loadRegisteredDefinitions();
   console.log(`  Loaded ${defs.length} definition(s)`);
-
-  // Generate interfaces
-  const interfaces = [];
-  const typeNameMap = {}; // type -> interface name
-
-  for (const def of defs) {
-    const result = generateInterface(def, resolvePropContracts, resolveEventContracts);
-    interfaces.push(result);
-    typeNameMap[def.type] = result.typeName;
-  }
 
   // Group by category
   const grouped = {};
@@ -215,25 +295,23 @@ async function main() {
   lines.push('/* eslint-disable max-lines */');
   lines.push('/**');
   lines.push(' * AUTO-GENERATED by flux-guide/scripts/generate-types.mjs');
-  lines.push(' * Do not edit manually. Regenerate with: node flux-guide/scripts/generate-types.mjs');
+  lines.push(' * Do not edit manually. Regenerate with: pnpm --dir flux-guide generate-types');
   lines.push(' *');
-  lines.push(' * Based on the RendererDefinition `fields` inline `contract` entries');
-  lines.push(' * (prop-contract view via `resolveRendererPropContracts`, event-contract');
-  lines.push(' * view via `resolveRendererEventContracts`) from source packages.');
+  lines.push(' * Based on the registered RendererDefinition `slots` (shape + authoring)');
+  lines.push(' * executed from each renderer package dist/.');
   lines.push(' */');
   lines.push('');
   lines.push('import type {');
   lines.push('  BaseSchema,');
   lines.push('  BoundFieldSchemaBase,');
   lines.push('  SchemaInput,');
-  lines.push('  SchemaValue,');
   lines.push('  ActionSchema,');
-  lines.push('} from \'./common\';');
+  lines.push("} from './common';");
   lines.push('');
 
-  const catOrder = ['basic', 'layout', 'form', 'form-advanced', 'data', 'content', 'mobile', 'code-editor', 'scheduling', 'ai', 'industrial'];
+  const typeNameMap = {};
 
-  for (const cat of catOrder) {
+  for (const cat of CATEGORY_ORDER) {
     const catDefs = grouped[cat];
     if (!catDefs || catDefs.length === 0) continue;
 
@@ -243,11 +321,17 @@ async function main() {
     lines.push('');
 
     for (const def of catDefs) {
-      const result = generateInterface(def, resolvePropContracts, resolveEventContracts);
+      const result = generateInterface(def);
+      typeNameMap[def.type] = result.typeName;
       lines.push(result.lines);
       lines.push('');
     }
   }
+
+  // Definitions in categories outside CATEGORY_ORDER would be dropped silently.
+  const ungrouped = Object.keys(grouped).filter((cat) => !CATEGORY_ORDER.includes(cat));
+  if (ungrouped.length)
+    throw new Error(`Uncategorized renderer definitions: ${ungrouped.join(', ')}`);
 
   const output = lines.join('\n');
   writeFileSync(SCHEMA_DTS_PATH, output, 'utf-8');
@@ -262,14 +346,14 @@ function generateIndex(defs, typeNameMap) {
     .filter((v, i, a) => a.indexOf(v) === i)
     .sort();
 
-  const fluxSchemaTypes = defs.map(d => `  | ${typeNameMap[d.type]}`);
-  const fluxSchemaByTypeEntries = defs.map(d => `  '${d.type}': ${typeNameMap[d.type]};`);
+  const fluxSchemaTypes = defs.map((d) => `  | ${typeNameMap[d.type]}`);
+  const fluxSchemaByTypeEntries = defs.map((d) => `  '${d.type}': ${typeNameMap[d.type]};`);
 
   const content = `// ── AUTO-GENERATED by flux-guide/scripts/generate-types.mjs ──
-// Do not edit manually. Regenerate with: node flux-guide/scripts/generate-types.mjs
+// Do not edit manually. Regenerate with: pnpm --dir flux-guide generate-types
 
 import type {
-${schemaTypeNames.map(n => `  ${n},`).join('\n')}
+${schemaTypeNames.map((n) => `  ${n},`).join('\n')}
 } from './schema';
 
 export type FluxSchema =
@@ -280,7 +364,7 @@ ${fluxSchemaByTypeEntries.join('\n')}
 }
 
 export type {
-${schemaTypeNames.map(n => `  ${n},`).join('\n')}
+${schemaTypeNames.map((n) => `  ${n},`).join('\n')}
 } from './schema';
 `;
 

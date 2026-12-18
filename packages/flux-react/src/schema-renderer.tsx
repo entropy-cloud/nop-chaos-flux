@@ -10,6 +10,7 @@ import {
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, sanitizeSnapshot } from '@nop-chaos/flux-runtime';
 import { installBindings } from '@nop-chaos/flux-react-bindings';
+import { PortalScopeBridge } from '@nop-chaos/ui';
 import type { RendererBinding } from '@nop-chaos/flux-react-bindings';
 import { createDefaultSchemaDiagnosticReporter } from './schema-diagnostics-reporter.js';
 import {
@@ -213,15 +214,16 @@ function CompiledSchemaTree(props: {
                     page={props.page}
                     surfaceRuntime={props.surfaceRuntime}
                   >
-                    <RenderNodes
-                      input={compiledRoot}
-                      options={{
-                        scope: props.renderScope,
-                        actionScope: props.rootActionScope,
-                        componentRegistry: props.rootComponentRegistry,
-                      }}
-                    />
-                    <DialogHost />
+                    <PortalScopeBridge portal={<DialogHost />}>
+                      <RenderNodes
+                        input={compiledRoot}
+                        options={{
+                          scope: props.renderScope,
+                          actionScope: props.rootActionScope,
+                          componentRegistry: props.rootComponentRegistry,
+                        }}
+                      />
+                    </PortalScopeBridge>
                   </PageAmbientProvider>
                 </SurfaceContext>
               </ValidationContext>

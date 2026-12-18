@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '../../lib/utils.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
+import { usePortalContainer } from './theme-scope.js';
 
 // The tooltip provider part of base-ui is a plain component (not a React
 // context); the local alias keeps the same component identity while replacing
@@ -31,12 +32,16 @@ function TooltipContent({
   alignOffset = 0,
   children,
   style,
+  container,
   ...props
 }: TooltipPrimitive.Popup.Props &
-  Pick<TooltipPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'>) {
+  Pick<TooltipPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'> & {
+    container?: TooltipPrimitive.Portal.Props['container'];
+  }) {
   const zIndex = useGlobalZIndex();
+  const scopeContainer = usePortalContainer();
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

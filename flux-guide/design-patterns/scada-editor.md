@@ -1,8 +1,10 @@
-# Scada Editor Canvas 组态编辑器
+# Scada Editor Canvas 组态编辑器（`scada-editor-canvas`）
 
-工业 HMI/SCADA **编辑态**画布组件：基于 leafer-editor 的双态编辑器（`scada-editor-canvas`，`@nop-chaos/flux-renderers-industrial/editor`）。在运行态 `scada-canvas` 之上叠加图元库面板 + 属性面板 + 工具箱 + undo/redo + 连线编辑，**与运行态严格双态隔离**（编辑操作不派发 `symbol:*` 运行事件）。
+> 工业组态**编辑态**画布（leafer-editor，`@nop-chaos/flux-renderers-industrial/editor`）：
+> 图元库面板 + 属性面板 + 工具箱 + undo/redo + 连线编辑。组态 JSON 数据面见
+> `../19-scada.md`；运行态组件见 `scada-editor.md`（同一 config 结构双态通用）。
 
-## 基础用法
+## 最小示例
 
 ```json
 {
@@ -30,49 +32,102 @@
     "onReady": { "action": "console.log", "args": { "msg": "editor ready" } },
     "onSessionChange": {
       "action": "console.log",
-      "args": { "msg": "${event.canUndo}/${event.selection}" }
+      "args": { "msg": "${canUndo}/${selection}" }
     }
   }
 }
 ```
 
-> `config` 是组态 JSON 单一字段（与 `scada-canvas` 同构）；`mode: 'edit'` 装配 leafer Editor（手柄/选区/transform），`mode: 'preview'` 退化为运行态浏览。palette/inspector/toolbox/statusBar 为 **region**（缺省内置面板，host 可经 region override 注入自定义 UI）。
+## Props
 
-## 双态隔离（R5）
+| 属性              | 类型                                              | 默认值     | 说明                                                                                                                        |
+| ----------------- | ------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `config`          | `string \| object`                                | 空场景     | 初始组态 JSON（与 `scada-canvas` 同构）；运行时 `parseScadaConfig`/`validateScadaConfig` 校验                               |
+| `width`/`height`  | `number`                                          | 容器自适应 | 画布尺寸 px                                                                                                                 |
+| `mode`            | `'edit' \| 'preview'`                             | `'edit'`   | `edit` 装配 leafer Editor（手柄/选区/transform）；`preview` 退化为运行态浏览                                                |
+| `commitPolicy`    | `'manual' \| 'auto'`                              | `'manual'` | 提交策略，见「提交语义」                                                                                                    |
+| `viewport`        | `{ fit?: 'contain' \| 'fill'; center?: boolean }` | -          | 初始视口策略（仅挂载时应用一次）                                                                                            |
+| `statusPath`      | `string`                                          | -          | 宿主运行时状态发布路径：`{ kind, dirty, busy, error, canUndo, canRedo, selectionCount, mode, status }`                      |
+| `templateStorage` | 表达式 → `ScadaTemplateStorage`                   | -          | 宿主注入模板存储回调（`listTemplates`/`saveTemplate`/`deleteTemplate`）；缺省模板弹窗显示未接线提示                         |
+| `stationStorage`  | 表达式 → `ScadaStationStorage`                    | -          | 宿主注入站点/画面存储回调（`loadStation`/`saveStation`/`loadScreen`/`saveScreen`/`deleteScreen`；画面即序列化 config 文档） |
+| `previewMock`     | `true \| { intervalMs }`                          | -          | preview 模式内建 mock 点源：进入 preview 自动开始随机游走注入，离开停止并还原场景                                           |
+| `events`          | `ScadaEditorCanvasEvents`（整体 prop）            | -          | 编辑器事件钩子，见下表                                                                                                      |
 
-编辑态与运行态共享 leafer 引擎但**事件通道隔离**：
+通用属性见 `../README.md#5-跨组件共性`。
 
-- **编辑态适配层**（editor-adapter）抽纯 payload + nodeId，只更新 working copy 几何 + session.selection，**不派发 `symbol:click`/`symbol:hover` 运行事件**。
-- 测试句柄命名空间隔离：编辑态 `window.__flux_scada_editor_<cid>`，运行态 `window.__flux_scada_<cid>`，互不覆盖。
-- 工具箱操作（对齐/分布/层级/复制粘贴/导入导出）经编辑器扩展句柄 + undo 栈，**不派发 `symbol:*` action**。
+## 插槽
 
-## 工具箱（E9.1）
+| 插槽        | 说明                                                         |
+| ----------- | ------------------------------------------------------------ |
+| `palette`   | 图元库面板（缺省内置面板按 category 分组，host 可 override） |
+| `inspector` | 属性面板（缺省内置）                                         |
+| `toolbox`   | 工具箱面板（缺省内置，见「工具箱」）                         |
+| `statusBar` | 状态栏（缺省内置）                                           |
+| `loading`   | 加载态模板                                                   |
+| `empty`     | 空态模板                                                     |
+| `error`     | 错误态模板                                                   |
 
-工具箱面板（`toolbox` region 缺省内容，`EditorToolboxPanel`）编排五项工具，全部复用 runtime 引擎命令面 / 序列化面 / 图元注册表（**不重复实现**）：
+## 事件
 
-| 工具组     | 能力                                                                         | 复用面                                                                            |
-| ---------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| 视图       | fit / center / reset / zoom（+ wheel）                                       | `engine.fit/center/setViewport/zoomAt/getViewport`                                |
-| 对齐/分布  | 左/右/水平居中/顶/底/垂直居中 + 水平/垂直等距（selection ≥2 对齐 / ≥3 分布） | 编辑器适配层算法（基于 selection 包围盒）+ undo 栈                                |
-| 层级       | toTop/toBottom/moveUp/moveDown                                               | working copy `symbols` 数组重排（**不调 leafer Editor toTop**，与序列化往返一致） |
-| 复制粘贴   | copy/cut/paste（编辑器内 clipboard，不接 OS）                                | 编辑器内 clipboard + 新 id 分配（防冲突）                                         |
-| 导入导出   | export/import config                                                         | runtime 序列化 `serializeScadaConfig`/`parseScadaConfig`/`validateScadaConfig`    |
-| 图元库浏览 | 24 内置图元只读                                                              | runtime `listScadaSymbols()`（只读，禁止写入）                                    |
+| 事件                | payload                                                         | 说明                                              |
+| ------------------- | --------------------------------------------------------------- | ------------------------------------------------- |
+| `onReady`           | -                                                               | 编辑器挂载且初始 config 装载完成                  |
+| `onError`           | `{ code, message }`                                             | config 校验/构建失败                              |
+| `onSelectionChange` | `{ listNodeIds }`                                               | 选区变化                                          |
+| `onModeChange`      | `{ mode: 'edit' \| 'preview' }`                                 | edit/preview 切换                                 |
+| `onSessionChange`   | `{ canUndo, canRedo, selection, mode }`                         | 任意 working-copy 变更（属性编辑/移动/undo/redo） |
+| `onSave`            | `{ serialized }`（`serializedConfig` 为兼容别名，同值，将移除） | 手动保存；`auto` 策略下每次 session 变更自动触发  |
+| `onLoad`            | `{ config }`（解析后对象）                                      | `component:load` 装入外部 config                  |
 
-导入弹**确认对话框**（提示「导入将清空当前编辑历史」，默认取消）→ 校验 → 替换 working copy + 重置 undo/redo 栈。
+## 组件方法（`component:<id>`）
 
-## 提交语义（save/load）
+运行态同名 9 句柄（编辑态语义差异标注）+ 编辑器扩展 11 句柄：
 
-- **manual 提交**（缺省）：编辑态 working copy 与运行态不自动同步；`component:save` 序列化 working copy 返回 config 字符串（并提升 committedBaseline）+ 派发 `scada-editor:save`（payload=serializedConfig，host `events.onSave` 接收）；`component:load(config)` 装入外部 config 替换 working copy + 重置 session + 派发 `scada-editor:load`（payload=parsed config，host `events.onLoad` 接收）。
-- **auto 提交**（`commitPolicy:'auto'`）：每次 session 变更（编辑/undo/redo/load）自动触发 save + `onSave`（编辑即持久化；transform 拖拽逐帧跳过，事务终止兜底，防逐帧序列化）。
-- **runtime 9 句柄**（与运行态 `scada-canvas` 同名集）：`component:fit` / `center` / `getSymbols` / `getSymbol` / `setPointValue`（编辑态返回 not-supported）/ `getPointTable`（返回空）/ `exportConfig` / `importConfig` / `destroy`（置 `data-status="destroyed"`）。
-- 编辑器扩展句柄：`component:addSymbol` / `removeSymbol` / `updateSymbol` / `save` / `load` / `group` / `ungroup` / `undo` / `redo`（均入 undo 栈）。
-- **controlled 推回**：host 改 `config` prop → runtime.load(next)；改 `mode` prop → runtime.switchMode(next)（方案 A，effect watcher；初次 mount 跳过避免循环）。
-- **默认 UI affordance + 键盘层**：默认 toolbox 补 Delete/Group/Ungroup 按钮；canvas 容器接键盘——Delete/Backspace 删除、Ctrl+Z/Y 撤销/重做、Ctrl+G/Ctrl+Shift+G 成组/解组、方向键微调（Shift=10px）。palette drop 落指针处（非固定坐标）。
+| 方法             | 参数                            | 说明                                                                  |
+| ---------------- | ------------------------------- | --------------------------------------------------------------------- |
+| `fit` / `center` | -                               | 视口适配/居中                                                         |
+| `getSymbols`     | -                               | working copy 场景树快照（`{ id, type }[]`）                           |
+| `getSymbol`      | `{ id }`                        | 读单个图元解析 props                                                  |
+| `exportConfig`   | -                               | 序列化 working copy                                                   |
+| `importConfig`   | `{ config }`                    | 校验 + 替换 working copy + 重置 undo/redo                             |
+| `setPointValue`  | `{ pointId, value }`            | 编辑态不可用（显式 not-supported 错误）                               |
+| `getPointTable`  | -                               | 编辑态返回空表                                                        |
+| `addSymbol`      | `{ node }`                      | 向 working copy 追加图元（入 undo 栈）                                |
+| `removeSymbol`   | `{ nodeId }`                    | 删除图元（入 undo 栈）                                                |
+| `updateSymbol`   | `{ nodeId, patch }`             | 补丁更新图元（入 undo 栈）                                            |
+| `save`           | -                               | 提交 working copy，返回序列化 config 字符串并派发 `scada-editor:save` |
+| `load`           | `{ config }`                    | 装入外部 config 替换 working copy + 重置 session                      |
+| `group`          | `{ nodeIds }`                   | 选区成组为 `scada-group`（入 undo 栈）                                |
+| `ungroup`        | `{ groupId }`                   | 解散分组（入 undo 栈）                                                |
+| `undo` / `redo`  | -                               | 撤销/重做                                                             |
+| `previewInject`  | `{ values }`（pointId → value） | preview 模式注入点值                                                  |
+| `previewClear`   | -                               | 清除注入的 preview 点值                                               |
+
+**提交语义**：`manual`（缺省）下编辑态 working copy 与运行态不自动同步，宿主经
+`component:save` 显式提交（payload 见 `onSave`）；`auto` 下每次 session 变更（编辑/undo/
+redo/load）自动 save + `onSave`（transform 拖拽逐帧跳过，事务终止兜底，防逐帧序列化）。
+宿主改 `config` prop → 运行时重新 load；改 `mode` prop → 运行时切模式（初次挂载跳过防循环）。
+
+**双态隔离**：编辑态与运行态共享 leafer 引擎但事件通道隔离——编辑操作只更新 working
+copy 几何 + selection，不派发 `symbol:*` 运行事件；测试句柄命名空间隔离（编辑态
+`window.__flux_scada_editor_<cid>` / 运行态 `window.__flux_scada_<cid>`）。
 
 ## Undo/Redo
 
-diff 命令栈（forward + inverse 增量，**无全量快照**，R4 内存约束）：transform 族经事务语义节流（一拖拽 = 一 undo 步，防逐帧入栈）；连续同方向对齐/分布/层级在合并窗口内合并为 1 步；undo/redo 往返一致。
+diff 命令栈（forward + inverse 增量，无全量快照）：transform 族一拖拽 = 一 undo 步；
+连续同方向对齐/分布/层级在合并窗口内合并为 1 步；undo/redo 往返一致。
+
+## 工具箱
+
+工具箱面板（`toolbox` region 缺省内容）编排：视图（fit/center/reset/zoom）、对齐/分布
+（selection ≥2 对齐 / ≥3 分布）、层级（置顶/置底/上移/下移，working copy 数组重排）、
+复制粘贴（编辑器内 clipboard，不接 OS）、导入导出（导出复用运行态序列化面；导入弹确认
+对话框→校验→替换 working copy + 重置 undo 栈）、图元库浏览（内置图元只读清单）、连线
+管理（列出/断开 connections）。
+
+**默认 UI + 键盘层**：Delete/Backspace 删除选区、Ctrl+Z / Ctrl+Y（或 Ctrl+Shift+Z）
+撤销/重做、Ctrl+C/X/V 编辑器内剪贴板、Ctrl+G / Ctrl+Shift+G 成组/解组、方向键微调
+（Shift=10px）；输入控件聚焦时不劫持。palette 拖拽落点在指针处。
 
 ## 测试句柄（e2e 程序化断言）
 
@@ -80,21 +135,11 @@ diff 命令栈（forward + inverse 增量，**无全量快照**，R4 内存约�
 
 - `session`：`workingConfig` / `committedBaseline` / `canUndo` / `canRedo` / `selection` / `mode`
 - `engine` / `editor` / `app`：leafer 实例
-- 操作：`switchMode` / `setSelection` / `clearSelection` / `save` / `load` / `addSymbol` / `removeSymbol` / `updateSymbol` / `group` / `ungroup` / `undo` / `redo`
+- 操作：`switchMode` / `setSelection` / `clearSelection` / `save` / `load` / `addSymbol` /
+  `removeSymbol` / `updateSymbol` / `group` / `ungroup` / `undo` / `redo`
 - `connection`：`connect` / `disconnect` / `listConnections`（连线编辑）
 - `undoRedo`：`undo` / `redo` / `getStackState` / `pushUndo`
-- `toolbox`（plan 2026-08-08-0900-2 Phase 3 / #37 补齐到 18 方法全集）：`fit` / `center` / `zoomAt` / `resetView` / `getViewport` / `align` / `distribute` / `toTop` / `toBottom` / `moveUp` / `moveDown` / `copy` / `cut` / `paste` / `getClipboard` / `exportConfig` / `importConfig` / `listSymbolLibrary`
-
-## 字段参考
-
-| 字段                                        | 类型                                            | 说明                                                                                       |
-| ------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `config`                                    | `string \| object`                              | 组态 JSON（version/variables/symbols），与 `scada-canvas` 同构                             |
-| `width`/`height`                            | `number`                                        | 画布尺寸（缺省容器自适应）                                                                 |
-| `mode`                                      | `'edit' \| 'preview'`                           | 编辑模式（缺省 `edit`）                                                                    |
-| `commitPolicy`                              | `'manual' \| 'auto'`                            | 提交策略（缺省 `manual`）                                                                  |
-| `viewport`                                  | `{ fit?: 'contain'\|'fill'; center?: boolean }` | 视口策略                                                                                   |
-| `palette`/`inspector`/`toolbox`/`statusBar` | region                                          | 面板 region（缺省内置，host 可 override）                                                  |
-| `events`                                    | `ScadaEditorCanvasEvents`（整体 prop）          | `onReady`/`onError`/`onSelectionChange`/`onModeChange`/`onSessionChange`/`onSave`/`onLoad` |
-
-> 编辑器文档基线：`docs/components/industrial-hmi-editor/design-*.md`（6 份设计文档）+ `docs/analysis/industrial-hmi-editor/editing-envelope-2026-08-06.md`（编辑态包络裁定建议值）。编辑态拖拽包络 ≥30fps @ 选区 ≤1k（primary，R7 待人工最终确认）。
+- `toolbox`：`fit` / `center` / `zoomAt` / `resetView` / `getViewport` / `align` /
+  `distribute` / `toTop` / `toBottom` / `moveUp` / `moveDown` / `copy` / `cut` / `paste` /
+  `getClipboard` / `exportConfig` / `importConfig` / `listSymbolLibrary` /
+  `listConnections` / `disconnectConnection`

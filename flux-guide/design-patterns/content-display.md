@@ -1,107 +1,146 @@
 # 内容展示组件（Card / Alert / Status / Mapping）
 
-## Card
+> 本页覆盖状态/容器类展示组件：`card`（卡片容器）、`alert`（反馈提示条）、`status`（业务状态徽标）、`mapping`（值→展示映射）。图文/信息类（`text` / `icon` / `image` 等）见 `content-display-components.md`；操作终态页 `result` 见 `page-templates.md`。
+>
+> 通用属性见 `../README.md#5-跨组件共性`；动作写法见 `04-action-system.md`。
 
-```json
+---
+
+## Card 卡片（`card`）
+
+> 通用卡片容器：可选头部/标题/主体/底部/操作区，可带顶部图片。纯布局分栏用 `container`/`flex`。
+
+### 最小示例
+
+```jsonc
 {
   "type": "card",
   "variant": "default",
-  "header": [{ "type": "text", "text": "用户信息" }],
+  "title": "用户信息",
   "body": [
     { "type": "text", "text": "姓名：张三" },
-    { "type": "text", "text": "角色：管理员" }
+    { "type": "text", "text": "角色：管理员" },
   ],
   "footer": [
     {
       "type": "button",
       "label": "编辑",
-      "onClick": { "action": "showToast", "args": { "message": "编辑" } }
-    }
-  ]
+      "onClick": { "action": "showToast", "args": { "message": "编辑" } },
+    },
+  ],
 }
 ```
 
-### Card 小尺寸
+### Props
 
-```json
-{
-  "type": "card",
-  "variant": "sm",
-  "header": [{ "type": "text", "text": "统计摘要" }],
-  "body": [{ "type": "text", "text": "本月新增用户 128 人" }]
-}
-```
+| 属性             | 类型                | 默认值      | 说明                                                 |
+| ---------------- | ------------------- | ----------- | ---------------------------------------------------- |
+| `variant`        | `'default' \| 'sm'` | `'default'` | 卡片尺寸；非法值回退 default                         |
+| `image`          | `string`            |             | 顶部图片 URL（`aspect-video` 裁切，无图不渲染）      |
+| `imageClassName` | `string`            |             | 图片附加 className（经 `cn()` 合并，可覆盖默认几何） |
 
-### Card 带图片
+### 插槽
 
-```json
-{
-  "type": "card",
-  "image": "https://example.com/cover.jpg",
-  "imageClassName": "h-48 w-full object-cover",
-  "title": [{ "type": "text", "text": "文章标题" }],
-  "body": [{ "type": "text", "text": "文章内容..." }]
-}
-```
+| 插槽      | 作用域参数（`$slot.xxx`） | 说明                                                               |
+| --------- | ------------------------- | ------------------------------------------------------------------ |
+| `title`   | 无                        | 标题，value-or-region；渲染在 CardHeader 内                        |
+| `header`  | 无                        | 头部附加区（与 title 并存时排在 title 下方）                       |
+| `body`    | 无                        | 主体内容，value-or-region                                          |
+| `footer`  | 无                        | 底部区                                                             |
+| `actions` | 无                        | 操作区，渲染到 footer 行右侧；footer/actions 任一存在才渲染 footer |
 
-## Alert
+### 事件
 
-```json
-{
-  "type": "alert",
-  "level": "info",
-  "title": "提示",
-  "body": "当前处于只读模式",
-  "closable": true
-}
-```
+| 事件      | payload      | 说明                                        |
+| --------- | ------------ | ------------------------------------------- |
+| `onClick` | 原生点击事件 | 点击卡片根节点；仅在绑定了 onClick 时挂监听 |
 
-### Alert 级别
+### 进阶
 
-```json
-{
-  "type": "alert",
-  "level": "success",
-  "title": "操作成功",
-  "body": "数据已保存"
-}
-```
+- `variant: "sm"` 渲染小尺寸卡片，适合摘要/统计小块。
+- header/body/footer/actions 均为可选 region：全空时只渲染图片。
 
-```json
+---
+
+## Alert 提示（`alert`）
+
+> 反馈提示条：级别色 + 默认图标，可关闭、可挂操作按钮。操作流程终态页用 `result`（见 `page-templates.md`）。
+
+### 最小示例
+
+```jsonc
 {
   "type": "alert",
   "level": "warning",
   "title": "注意",
-  "body": "此操作不可撤销"
-}
-```
-
-```json
-{
-  "type": "alert",
-  "level": "error",
-  "title": "错误",
-  "body": "保存失败，请重试",
+  "body": "此操作不可撤销",
   "closable": true,
-  "actions": [{ "type": "button", "label": "重试" }]
+  "actions": [{ "type": "button", "label": "重试" }],
+  "onClose": { "action": "showToast", "args": { "message": "提示已关闭" } },
 }
 ```
 
-## Status
+### Props
 
-```json
+| 属性       | 类型                                          | 默认值   | 说明                                                  |
+| ---------- | --------------------------------------------- | -------- | ----------------------------------------------------- |
+| `level`    | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` | 反馈级别，决定配色与默认图标；非法值回退 info         |
+| `icon`     | `string`                                      |          | Lucide 图标名，覆盖级别默认图标；无法解析时不渲染图标 |
+| `closable` | `boolean`                                     | `false`  | 显示关闭按钮；点击后隐藏整个提示并触发 `onClose`      |
+
+### 插槽
+
+| 插槽      | 作用域参数（`$slot.xxx`） | 说明                           |
+| --------- | ------------------------- | ------------------------------ |
+| `title`   | 无                        | 标题，value-or-region          |
+| `body`    | 无                        | 主要内容，value-or-region      |
+| `actions` | 无                        | 操作区（渲染在 body 下方一排） |
+
+### 事件
+
+| 事件      | payload     | 说明                                                    |
+| --------- | ----------- | ------------------------------------------------------- |
+| `onClose` | `{ level }` | 点击关闭按钮（需 `closable: true`）时派发；随后提示隐藏 |
+
+### 进阶
+
+- 各级别默认图标：info→info、success→check-circle、warning→triangle-alert、error→circle-alert。
+
+---
+
+## Status 状态（`status`）
+
+> 业务状态值 → 带图标、语义色 Badge。命中以 `labelMap` 为准：值不在 `labelMap` 即视为未命中。
+
+### 最小示例
+
+```jsonc
 {
   "type": "status",
   "value": "${order.status}",
-  "labelMap": { "0": "待处理", "1": "处理中", "2": "已完成", "3": "已取消" },
-  "levelMap": { "0": "pending", "1": "processing", "2": "success", "3": "inactive" },
-  "iconMap": { "0": "clock", "1": "loader", "2": "check-circle", "3": "x-circle" }
+  "labelMap": { "0": "待付款", "1": "已付款", "2": "已完成" },
+  "levelMap": { "0": "warning", "1": "processing", "2": "success" },
+  "iconMap": { "0": "clock", "2": "circle-check" },
 }
 ```
 
+### Props
+
+| 属性          | 类型                      | 默认值 | 说明                                                         |
+| ------------- | ------------------------- | ------ | ------------------------------------------------------------ |
+| `value`       | `unknown`                 |        | 业务状态值（键按字符串形式查表）                             |
+| `labelMap`    | `Record<string, unknown>` |        | 值→显示标签；命中依据。label 非字符串时显示原始值            |
+| `levelMap`    | `Record<string, unknown>` |        | 值→语义级别，投影到 Badge 颜色；未命中按 `default`（中性灰） |
+| `iconMap`     | `Record<string, unknown>` |        | 值→Lucide 图标名；缺省无图标                                 |
+| `placeholder` | `string`                  |        | 值为空或未命中 labelMap 时的占位文本                         |
+
+### 进阶
+
+- `levelMap` 合法级别（大小写不敏感）及颜色：`success`→绿、`warning`→黄、`error`/`fail`/`danger`/`destructive`→红、`pending`/`inactive`→描边、`info`/`default`/`neutral`/`processing`→中性灰。
+
 ### Status 在 CRUD 列中使用
 
-```json
+```jsonc
 {
   "type": "crud",
   "columns": [
@@ -111,82 +150,58 @@
       "type": "status",
       "value": "${item.status}",
       "labelMap": { "0": "待付款", "1": "已付款", "2": "已完成" },
-      "levelMap": { "0": "warning", "1": "processing", "2": "success" }
-    }
-  ]
+      "levelMap": { "0": "warning", "1": "processing", "2": "success" },
+    },
+  ],
 }
 ```
 
-## Mapping
+> 列显式声明 `type` 后按完整渲染器语义编译，容器（crud）的列内联 fieldRules 不再适用（显式 type 优先）——编译期出现的 `conflicting-field-definition` 警告属预期提示，不是错误。参照 `packages/flux-compiler/src/schema-compiler/node-compiler-helpers.ts` 的 `classifySchemaDefinitionItem`。
 
-```json
+---
+
+## Mapping 映射（`mapping`）
+
+> 任意值 → 展示结果的查找表。与 `status` 的差异：`status` 固定渲染为语义色 Badge，`mapping` 输出纯文本或自定义模板。
+
+### 最小示例
+
+```jsonc
 {
   "type": "mapping",
-  "value": "${item.status}",
-  "map": { "1": "启用", "0": "禁用", "-1": "已删除" },
+  "value": "${task.status}",
+  "map": { "todo": "待办", "doing": "进行中", "done": "已完成" },
   "defaultLabel": "未知",
-  "placeholder": "-"
+  "placeholder": "-",
 }
 ```
 
-### Mapping 自定义模板
+### Props
 
-```json
+| 属性           | 类型                      | 默认值 | 说明                                                                                                                    |
+| -------------- | ------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `value`        | `unknown`                 |        | 待映射的输入值                                                                                                          |
+| `map`          | `Record<string, unknown>` |        | 查找表：键为值的字符串形式。值为 string/number/boolean 时直接转文本；对象值会被 JSON 序列化为文本（**不会**渲染成组件） |
+| `defaultLabel` | `string`                  |        | 值存在但未命中 map 时显示，优先于 placeholder                                                                           |
+| `placeholder`  | `string`                  |        | 值为空（`null`/`undefined`/`''`）时显示，优先于 defaultLabel                                                            |
+| `source`       | `unknown`                 |        | 动态 map（表达式解析为对象），与静态 `map` 合并；同键时 source 覆盖                                                     |
+
+### 插槽
+
+| 插槽   | 作用域参数（`$slot.xxx`） | 说明                                                                                           |
+| ------ | ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `item` | 无                        | 命中时的统一自定义模板（对任何命中键生效），替代 map 文本；表达式取外层 scope，无 `$slot` 参数 |
+
+### 进阶
+
+- 展示优先级：值为空 → `placeholder` > `defaultLabel` > 空；未命中 → `defaultLabel` > `placeholder` > 空；命中 → `item` 模板 > map 文本。
+- 富渲染示例（命中时渲染 badge 而非文本）：
+
+```jsonc
 {
   "type": "mapping",
-  "value": "${item.level}",
-  "map": {
-    "high": { "type": "text", "text": "高风险", "className": "text-red-500" },
-    "medium": { "type": "text", "text": "中风险", "className": "text-yellow-500" },
-    "low": { "type": "text", "text": "低风险", "className": "text-green-500" }
-  }
+  "value": "${task.priority}",
+  "map": { "high": "P0", "medium": "P1", "low": "P2" },
+  "item": [{ "type": "badge", "text": "${task.priority}", "level": "danger" }],
 }
 ```
-
-## 字段参考
-
-### Card
-
-| 字段             | 类型                | 说明                    |
-| ---------------- | ------------------- | ----------------------- |
-| `variant`        | `'default' \| 'sm'` | 卡片尺寸                |
-| `image`          | `string`            | 顶部图片 URL            |
-| `imageClassName` | `string`            | 图片样式                |
-| `header`         | `SchemaInput`       | 顶部区域                |
-| `title`          | `SchemaInput`       | 标题（value-or-region） |
-| `body`           | `SchemaInput`       | 主体区域                |
-| `footer`         | `SchemaInput`       | 底部区域                |
-| `actions`        | `SchemaInput`       | 操作区                  |
-| `onClick`        | `ActionSchema`      | 点击事件                |
-
-### Alert
-
-| 字段       | 类型                                          | 说明                        |
-| ---------- | --------------------------------------------- | --------------------------- |
-| `level`    | `'info' \| 'success' \| 'warning' \| 'error'` | 语义级别                    |
-| `icon`     | `string`                                      | 覆盖默认图标（Lucide 名称） |
-| `title`    | `SchemaInput`                                 | 标题                        |
-| `body`     | `SchemaInput`                                 | 主要内容                    |
-| `actions`  | `SchemaInput`                                 | 操作区                      |
-| `closable` | `boolean`                                     | 显示关闭按钮                |
-| `onClose`  | `ActionSchema`                                | 关闭事件                    |
-
-### Status
-
-| 字段          | 类型                          | 说明           |
-| ------------- | ----------------------------- | -------------- |
-| `value`       | `SchemaValue`                 | 业务状态值     |
-| `labelMap`    | `Record<string, SchemaValue>` | 值→显示标签    |
-| `levelMap`    | `Record<string, SchemaValue>` | 值→语义级别    |
-| `iconMap`     | `Record<string, SchemaValue>` | 值→Lucide 图标 |
-| `placeholder` | `string`                      | 空/未命中回退  |
-
-### Mapping
-
-| 字段           | 类型                          | 说明                   |
-| -------------- | ----------------------------- | ---------------------- |
-| `value`        | `SchemaValue`                 | 要映射的值             |
-| `map`          | `Record<string, SchemaValue>` | 查找表                 |
-| `defaultLabel` | `string`                      | 值存在但无匹配时的回退 |
-| `placeholder`  | `string`                      | 值为空/缺失时的回退    |
-| `item`         | `SchemaInput`                 | 命中项的自定义模板     |

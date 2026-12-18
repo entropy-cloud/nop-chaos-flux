@@ -1,156 +1,85 @@
 # Monitor：运行时遥测
 
-> ⚠️ **P1-MA8.1-002 (plan 747): `<SchemaRenderer monitor>` is an intent-only design that has NOT been implemented.** The `SchemaRendererProps` type has no `monitor` field, and `applyMonitor` has zero references in the codebase. Following the testing guide's monitor-based error-capture instructions will silently produce zero events. For actual error capture, use `env.notify` (spies in tests) or `env.reportSchemaDiagnostics`. The design document at `../docs/architecture/flux-monitor.md` is intent-only and may be implemented in the future.
+> `<SchemaRenderer monitor>` 是一个**独立于 env 的遥测 prop**（类型 `RendererMonitor`，`packages/flux-core/src/types/monitor.ts`）。当前实现是最小通道：**只发 `error` 变体事件**（render boundary + compile 占位 + action 诊断兜底），不捕获 notify/fetcher，也没有动作生命周期 / API / 渲染生命周期事件族。不传则完全不启用，不影响任何运行时行为。
 
 ---
 
-## Monitor 独立于 env
+## Prop 与 payload
 
-Monitor 是 `<SchemaRenderer>` 的独立 prop，不属于 `RendererEnv`：
-
-```typescript
-<SchemaRenderer
-  schema={schema}
-  env={env}
-  monitor={(event) => {
-    if (event.type === 'error') console.error('[flux]', event.phase, event.error)
-  }}
-/>
-```
-
-不传则默认不启用，不影响任何运行时行为。
-
----
-
-## 事件类型
-
-| 事件                           | 说明                                                     |
-| ------------------------------ | -------------------------------------------------------- |
-| `notify`                       | `env.notify(level, message)` 被调用时。由装饰器自动捕获  |
-| `action:start` / `action:end`  | Action 执行前后。含 `actionType`、`durationMs`、`result` |
-| `api:request` / `api:response` | `env.fetcher` 调用时。自动捕获，失败也 emit response     |
-| `error`                        | 运行时错误（action/expression/API adaptor throw）        |
-| `render:start` / `render:end`  | React 组件挂载/卸载时                                    |
-
----
-
-## 自动捕获：env 装饰
-
-传了 `monitor` 后，`env.notify` 和 `env.fetcher` 会被自动装饰，`notify`、`api:request`、`api:response` 事件自动 emit，无需额外配置。
-
----
-
-## 宿主集成
-
-```typescript
-// 最小实现：打印错误
-<SchemaRenderer
-  schema={schema}
-  env={env}
-  monitor={(event) => {
-    if (event.type === 'error') {
-      console.error('[flux]', event.phase, event.error)
-    }
-  }}
-/>
-
-// APM 集成
-<SchemaRenderer
-  schema={schema}
-  env={env}
-  monitor={(event) => {
-    if (event.type === 'action:start') apm.startSpan(`action:${event.actionType}`)
-    if (event.type === 'action:end') apm.endSpan(`action:${event.actionType}`, event.durationMs)
-    if (event.type === 'error') apm.recordError(event.error, { phase: event.phase })
-  }}
-/>
-```
-
----
-
-## E2E 测试：为什么必须用 monitor，为什么 page.error 不够
-
-### 常见陷阱：前台报错但测试没发现
-
-Flux 运行时遇到错误（API 返回 `status: -1`、action throw 等）时，默认行为是调用 `env.notify('error', message)` 显示 toast。这个 toast 是**业务错误**，不是 JS 异常。
-
-`page.on('pageerror')` 只能捕获**未处理的 JS 异常**（`TypeError`、React crash 等），**无法捕获业务错误 toast**。如果宿主的 `notify` 实现只调 `toast.error()` 而不 `console.error()`，则现有的 `errorMonitor` fixture（监听 `console.error` + `pageerror`）也捕获不到。
-
-### 后果
-
-```
-后端返回 保存失败 (status: -1)
-  → Flux runtime 调 env.notify('error', '保存失败')
-  → 宿主显示 toast（用户看到报错）
-  → 测试通过 ✅（pageerror 未触发，console.error 未触发）
-  → 前台报错了，但 E2E 测试没发现 ❌
-```
-
-### 解决方案
-
-使用 monitor 监听 `type: 'notify'` + `level: 'error'` 事件，能捕获所有业务错误 toast。
-
-### 测试写法
-
-Step 1：宿主在 test harness 中把 monitor 事件写入 `window.__fluxEvents`：
-
-```typescript
-// 测试模式下的 SchemaRenderer 调用
-const fluxEvents: MonitorEvent[] = []
-if (import.meta.env.DEV || process.env.VITEST) {
-  ;(window as any).__fluxEvents = fluxEvents
+```ts
+// packages/flux-core/src/types/monitor.ts
+interface RendererMonitorErrorEvent {
+  type: 'error';
+  phase: 'compile' | 'render' | 'action' | 'expression' | 'api';
+  error: unknown;
+  nodeId?: string;
+  path?: string;
+  details?: Record<string, unknown>;
 }
-
-<SchemaRenderer
-  schema={schema}
-  env={env}
-  monitor={(e) => { fluxEvents.push(e) }}
-/>
+type RendererMonitor = (event: RendererMonitorErrorEvent) => void;
 ```
 
-Step 2：Playwright 测试中断言零错误：
-
-```typescript
-// 在页面操作后检查是否有错误 toast
-const notifyErrors = await page.evaluate(
-  () =>
-    (window as any).__fluxEvents?.filter((e: any) => e.type === 'notify' && e.level === 'error') ??
-    [],
-);
-expect(notifyErrors, `Unexpected error toasts: ${JSON.stringify(notifyErrors)}`).toHaveLength(0);
-
-// 也检查运行时错误（action throw、expression 求值失败等）
-const runtimeErrors = await page.evaluate(
-  () => (window as any).__fluxEvents?.filter((e: any) => e.type === 'error') ?? [],
-);
-expect(runtimeErrors, `Unexpected runtime errors: ${JSON.stringify(runtimeErrors)}`).toHaveLength(
-  0,
-);
-
-// 同时保留 page.on('pageerror') 捕获 JS 异常（已有的 errorMonitor fixture）
-// 两者互补，覆盖所有错误类型
-```
-
-### 覆盖矩阵
-
-| 错误类型                      | page.on('pageerror') | monitor('error')        | monitor('notify', 'error') |
-| ----------------------------- | -------------------- | ----------------------- | -------------------------- |
-| JS 异常（TypeError 等）       | ✅                   | ❌（除非 action throw） | ❌                         |
-| React crash（Error Boundary） | ✅                   | ❌                      | ❌                         |
-| API 业务失败（status: -1）    | ❌                   | ❌（需要 action throw） | ✅ 由 env.notify 自动捕获  |
-| action throw 未处理           | ❌                   | ✅ 由 error 事件捕获    | ❌                         |
-| 验证错误                      | ❌                   | ❌                      | ❌（形式校验不走 notify）  |
-
-**最佳实践**：三者同时使用，互补覆盖。`page.on('pageerror')` + monitor 的 `error` + monitor 的 `notify` 三者结合，才能覆盖全部错误类型。
+- `SchemaRendererProps.monitor?: RendererMonitor`（`packages/flux-core/src/types/renderer-hooks.ts`）；类型同 `11-host-integration.md` 的 `RendererEnv` 表之外的独立入口。
+- monitor **不属于 `RendererEnv`**：prop 换引用不会重建 runtime（SchemaRenderer 内部走 ref 委托，`packages/flux-react/src/schema-renderer.tsx:261-265`）。
 
 ---
 
-## 与旧 env.monitor 的区别
+## 触发时机（当前全部 emit 点）
 
-| 旧机制（已移除）           | 新机制                    |
-| -------------------------- | ------------------------- |
-| 6 个钩子方法               | 1 个 `onEvent` 函数       |
-| 新增事件需加新方法         | 新增事件只需加 union 变体 |
-| `notify` 在 monitor 范围外 | 自动捕获                  |
-| 无 `api:response`          | 自动捕获（含 throw 路径） |
-| 作为 `env.monitor`         | 独立 prop                 |
+| phase        | 触发时机                                                                                                                    | payload 要点                                                                                   | 源码                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `render`     | 节点 `NodeErrorBoundary.componentDidCatch`                                                                                  | `{ error, nodeId }`                                                                            | `packages/flux-react/src/node-error-boundary.tsx:150-154`                     |
+| `render`     | 根 `SchemaRootErrorBoundary.componentDidCatch`                                                                              | `{ error }`                                                                                    | `packages/flux-react/src/node-error-boundary.tsx:109-112`                     |
+| `render`     | runtime/page/surface **创建失败**（`creation` memo 落失败分支，effect 中补发）                                              | `{ error, details: { source: 'runtime-creation' } }`                                           | `packages/flux-react/src/schema-renderer.tsx:319-335`                         |
+| `compile`    | error 编译节点以占位降级渲染时，`CompileErrorPlaceholder` 挂载 effect 每节点发一次                                          | `{ error: Error('Schema compile failed at <path>: <codes>'), path, details: { diagnostics } }` | `packages/flux-react/src/compile-error-placeholder.tsx`                       |
+| `action`     | `onActionError` 诊断回调**自身 throw** 的兜底（fire-and-forget）                                                            | `{ error, details: { source: 'onActionError-hook' } }`                                         | `packages/flux-action-core/src/action-dispatcher/action-diagnostics.ts:26-38` |
+| `expression` | 类型联合中的保留位；**当前无 emit 点**                                                                                      | —                                                                                              | `types/monitor.ts` 注释标明为已知缺口                                         |
+| `api`        | 类型联合中的保留位；**当前无 emit 点**（runtime 宿主问题报告 `reportRuntimeHostIssue` 只走 `env.notify`，不再转发 monitor） | —                                                                                              | `packages/flux-core/src/utils/runtime-host-reporting.ts`                      |
+
+传递链路：prop → `monitorRef` 稳定包装 → 两路分发——① `createRendererRuntime({ monitor })` → action dispatcher ctx（`packages/flux-runtime/src/runtime-factory.ts:624`）；② `<MonitorContext value={props.monitor}>` 包住编译树（`schema-renderer.tsx:574`）→ boundary / 占位组件消费。
+
+emit 语义：fire-and-forget。monitor 回调自身 throw 被吞掉并 `console.warn('[flux] monitor threw:', ...)`，绝不影响主流程（`packages/flux-react/src/monitor-emit.ts`）。
+
+---
+
+## 宿主接法
+
+```tsx
+import type { RendererMonitor } from '@nop-chaos/flux-core';
+
+const monitor: RendererMonitor = (event) => {
+  if (event.type === 'error') {
+    apm.recordError(event.error, {
+      phase: event.phase,
+      nodeId: event.nodeId,
+      path: event.path,
+      details: event.details,
+    });
+  }
+};
+
+<SchemaRenderer
+  schemaUrl="app://main"
+  schema={schema}
+  env={env}
+  formulaCompiler={compiler}
+  monitor={monitor}
+/>;
+```
+
+典型用途：
+
+- **渲染健康监控**：`phase: 'render'` 事件 ≈ 用户看到过 fallback Alert（节点级降级或整页失败）。
+- **编译问题可见性**：生产 strict 关闭时编译失败不 throw，`phase: 'compile'` 事件 + `details.diagnostics` 是唯一的结构化信号（配合 `data-flux-compile-error` DOM 锚点）。
+- **诊断钩子自愈追踪**：`phase: 'action'` 事件说明宿主自己的 `onActionError` 抛了异常。
+
+---
+
+## 当前未覆盖的范围（已知缺口）
+
+以下均以源码为准（`types/monitor.ts` 头注释）：
+
+- 只有 `error` 变体；无 `action:start/end`、`api:request/response`、`render:start/end`、`notify` 等事件族。
+- **不自动捕获 `env.notify` / `env.fetcher`**——业务错误 toast（`env.notify('error', msg)`）不产生 monitor 事件；宿主要捕获需在自己的 env 实现里埋点。
+- 表达式求值错误监控走 `ExpressionExecutionEnv.monitor.onError`（`RendererEnv` 上的可选字段，`packages/flux-core/src/types/expression-env-types.ts`），与 `<SchemaRenderer monitor>` 是两条通道，尚未打通。
+- E2E 捕获业务错误 toast 也不能依赖 monitor（无 notify 变体）：用宿主 notify 实现埋点，或依赖 flux-test runner 的默认浏览器错误门（console.error / pageerror / unhandled rejection，见 `13-testing.md`）。

@@ -1,155 +1,42 @@
-# Countdown 倒计时
+# 倒计时（`countdown`）
 
-> `countdown` 是展示型 renderer，提供倒计时显示能力。
+> 展示型组件：以 `time`（时长）或 `targetTime`（目标时间戳）驱动倒计时文本，走墙钟推导，后台节流不漂移。纯展示，无表单/请求语义。
 
----
+## 最小示例
 
-## Schema
-
-```typescript
-interface CountdownSchema extends BaseSchema {
-  type: 'countdown';
-  /** 倒计时总时长（毫秒） */
-  time?: number;
-  /** 目标时间戳（毫秒），与 time 二选一 */
-  targetTime?: number;
-  /** 显示格式，默认 'HH:mm:ss'。支持占位符：DD HH mm ss SSS；其它字符按字面输出 */
-  format?: string;
-  /** 是否显示毫秒 */
-  millisecond?: boolean;
-  /** 是否暂停 */
-  paused?: boolean;
-  /** 是否自动开始，默认 true */
-  autoStart?: boolean;
-  /** 前缀文本 */
-  prefix?: string;
-  /** 后缀文本 */
-  suffix?: string;
-}
-```
-
-### Events
-
-```typescript
-interface CountdownEvents {
-  /** 倒计时结束时触发 */
-  onFinish?: ActionSchema;
-}
-```
-
----
-
-## 格式说明
-
-| 占位符 | 说明         | 示例     |
-| ------ | ------------ | -------- |
-| `DD`   | 天数（补零） | 01, 31   |
-| `HH`   | 小时（补零） | 01, 12   |
-| `mm`   | 分钟（补零） | 00, 59   |
-| `ss`   | 秒（补零）   | 01, 30   |
-| `SSS`  | 毫秒（补零） | 001, 999 |
-
-> 注意：不支持 `H`/`m`/`s`（不补零）占位符，只支持补零版本。
-
----
-
-## 使用示例
-
-### 基础倒计时（毫秒）
-
-```json
-{
-  "type": "countdown",
-  "time": 60000,
-  "format": "mm:ss"
-}
-```
-
-### 目标时间倒计时
-
-```json
-{
-  "type": "countdown",
-  "targetTime": 1735689600000,
-  "format": "HH:mm:ss"
-}
-```
-
-### 格式化显示
-
-```json
-{
-  "type": "countdown",
-  "time": 3661000,
-  "format": "HH:mm:ss"
-}
-```
-
-### 带毫秒
-
-```json
-{
-  "type": "countdown",
-  "time": 10000,
-  "format": "ss.SSS",
-  "millisecond": true
-}
-```
-
-### 倒计时结束回调
-
-```json
-{
-  "type": "countdown",
-  "time": 300000,
-  "format": "mm:ss",
-  "onFinish": {
-    "action": "showToast",
-    "args": { "level": "info", "message": "倒计时结束" }
-  }
-}
-```
-
-### 暂停/恢复控制
-
-```json
+```jsonc
 {
   "type": "countdown",
   "time": 60000,
   "format": "mm:ss",
-  "paused": "${isPaused}"
+  "onFinish": { "action": "showToast", "args": { "level": "info", "message": "倒计时结束" } },
 }
 ```
 
-### 带前缀/后缀
+## Props
 
-```json
-{
-  "type": "countdown",
-  "time": 60000,
-  "format": "mm:ss",
-  "prefix": "剩余 ",
-  "suffix": " 秒"
-}
-```
+| 属性          | 类型    | 默认值     | 说明                                                                 |
+| ------------- | ------- | ---------- | -------------------------------------------------------------------- |
+| `time`        | number  | —          | 倒计时总时长（ms）；与 `targetTime` 同时设置时 `targetTime` 优先     |
+| `targetTime`  | number  | —          | 目标时间戳（ms），剩余 = `targetTime - Date.now()`，已过期为 0       |
+| `format`      | string  | `HH:mm:ss` | 格式模板；占位符 `DD` `HH` `mm` `ss` `SSS`（补零），其它字符字面输出 |
+| `millisecond` | boolean | `false`    | 显示毫秒（`SSS`）；tick 间隔从 1000ms 变为 30ms                      |
+| `paused`      | boolean | `false`    | 暂停；恢复时从暂停值继续（墙钟重锚定）                               |
+| `autoStart`   | boolean | `true`     | `false` 时挂载后不自动开始                                           |
+| `prefix`      | string  | —          | 值前缀文本                                                           |
+| `suffix`      | string  | —          | 值后缀文本                                                           |
 
----
+通用属性见 `../README.md#5-跨组件共性`（注意：本组件不支持 `disabled`，closed 策略下写了会编译报错）。
 
-## 边界情况
+## 事件
 
-| 场景                        | 行为                   |
-| --------------------------- | ---------------------- |
-| time 和 targetTime 都未设置 | 不渲染倒计时           |
-| time <= 0                   | 立即触发 onFinish      |
-| paused=true                 | 倒计时暂停，显示当前值 |
-| autoStart=false             | 倒计时不自动开始       |
-| 组件卸载时倒计时未结束      | 自动清理定时器         |
+| 事件       | payload              | 说明                                                                |
+| ---------- | -------------------- | ------------------------------------------------------------------- |
+| `onFinish` | `{ type: "finish" }` | 倒计时归零时恰好派发一次（需已开始且未暂停）；payload 注入动作 args |
 
----
+## 进阶
 
-## 包归属
-
-| 文件     | 包                                     |
-| -------- | -------------------------------------- |
-| 组件实现 | `flux-renderers-mobile`                |
-| schema   | `flux-renderers-mobile/src/schemas.ts` |
+- **未配置不空白**：`time` 与 `targetTime` 都缺省时渲染占位提示「未配置倒计时时间」（`data-missing-config="true"`），不是空壳。
+- **立即结束**：`time <= 0` 或 `targetTime` 已过期时挂载即处于 finished 态，并触发一次 `onFinish`。
+- **配置变更即重置**：运行时改变 `time` / `targetTime` 会重置剩余值并清除 finish 标记（重新开始）；仅切 `autoStart` 只影响启停，不重置进度。
+- **不漂移**：每个 tick 由 `Date.now()` 差值推导剩余（而非累减），`setInterval` 被后台节流也不会拉长总时长；`paused` 期间的时间不计数。

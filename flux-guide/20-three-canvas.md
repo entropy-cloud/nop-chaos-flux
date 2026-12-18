@@ -6,7 +6,19 @@
 
 three-canvas 是 three.js 的**薄桥接渲染器**:three 原生资产(SceneJSON、GLTF/GLB、
 AnimationClip、OrbitControls)直接进,flux 负责「数据源 → 表达式 → 命名对象属性」注入
-与事件回传。schema 支持两种场景形态(二选一,`json` 优先):
+与事件回传。
+
+## Props
+
+| 属性          | 类型                               | 默认值    | 说明                                                                                                            |
+| ------------- | ---------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------- |
+| `scene`       | `ThreeSceneConfig`(source-enabled) | -         | 场景配置(camera/lights/environment/models 或 json),见「场景双形态」                                             |
+| `bindings`    | `DataBinding[]`                    | -         | scope 表达式 → 模型属性的纯数据映射,见「绑定」                                                                  |
+| `dataSources` | `IndustrialTagConfig[]`            | -         | 声明式工业数据源(id/url/tags/polling),经 `IndustrialAdapter` 接 `env.openSocket`;静态配置面,不支持 `${}` 表达式 |
+| `events`      | `ThreeCanvasEvents`(整体 prop)     | -         | `onObjectClick`/`onObjectHover`/`onReady`/`onError`,见「事件」                                                  |
+| `height`      | `string`(CSS 值)                   | `'400px'` | 容器高度(纯容器样式,不参与场景语义)                                                                             |
+
+插槽:`loading`(装配中占位)、`empty`(场景为空占位)。通用属性见 `../README.md#5-跨组件共性`。
 
 ## 场景双形态
 
@@ -40,12 +52,14 @@ AnimationClip、OrbitControls)直接进,flux 负责「数据源 → 表达式 �
 }
 ```
 
+二选一,`json` 存在时优先:
+
 - **`models[]` 声明式图元**(兼容形态):`primitive: { geometry, material }` 或 `url`(GLTF/GLB),
   互斥双源时 primitive 优先。
 - **`{ json: <SceneJSON> }` 原生形态**(薄桥接):three.js `Object3D.toJSON()` / three 编辑器
   导出的 SceneJSON 经 `THREE.ObjectLoader` 直接装配;场景内带 `name` 的对象自动注册为绑定
   目标(首名注册,重名诊断 `scene-json-duplicate-name`);`interactiveObjects: [name…]` 点名
-  开启射线拾取;解析失败诊断 `scene-json-invalid` 并走错误 UI。
+  开启射线拾取(models 形态忽略);解析失败诊断 `scene-json-invalid` 并走错误 UI。
 - 空态判别:`json` 存在即非空;models 形态按数组长度判。
 
 ## 图元与材质(8 种几何 × 4 类材质)
@@ -58,9 +72,12 @@ material(standard 缺省):`color` / `opacity` / `transparent` / `wireframe` / `f
 PBR 通道 `metalness` / `roughness`(standard)/ 自发光 `emissive` + `emissiveIntensity`
 (standard/lambert/phong;告警变色通道)。basic 材质无 PBR/emissive 字段,写入被安全忽略。
 
-模型级字段:`interactive`(射线拾取,缺省 false)、`label`(CanvasTexture Sprite 标注,
-缺省锚定包围盒上方,`labelOffset` 显式定位)、`castShadow` / `receiveShadow`、
-`initialAnimation`(GLTF clip 按名自动播放)。
+模型级字段(`ModelConfig`):`interactive`(射线拾取,缺省 false)、`label`(CanvasTexture
+Sprite 标注,缺省锚定包围盒上方,`labelOffset: [x,y,z]` 显式定位)、`castShadow` /
+`receiveShadow`、`initialAnimation`(GLTF clip 名,加载后自动播放)。
+
+灯光 `lights[]`:`ambient` / `directional`(含 `target`)/ `point` / `spot` / `hemisphere`
+(`groundColor` 为地面色)。
 
 ## 绑定(纯数据映射)
 
@@ -83,29 +100,38 @@ PBR 通道 `metalness` / `roughness`(standard)/ 自发光 `emissive` + `emissive
 }
 ```
 
-- `target.path` 为点分路径(`position` / `rotation.y` / `material.color` /
-  `material.emissiveIntensity` / `visible`…),`modelId` 在 models 形态是模型 id、
-  在 json 形态是对象 name;
-- `transform.range` 线性映射(clamp)、`convert` flux 表达式(注入 `value`)、
-  `condition` 真值二选一——三者皆**即时写**(纯数据映射,无过渡插值);
-- **时间线/插值动画不在此层**:自研 tween/关键帧 clip 已删除(559 后记,2026-10-10 用户裁定),
-  动画统一走 three 原生体系——GLTF clip(`initialAnimation` 自动播放)、SceneJSON 自带动画资产;
-  「数据变化触发场景反应」用绑定表达(告警变色、液位联动、随帧旋转)。
+- `id`:绑定标识;`target.modelId` 在 models 形态是模型 id、在 json 形态是对象 `name`;
+  `target.path` 为点分路径(`position` / `rotation.y` / `scale` / `visible` /
+  `material.color` / `material.emissiveIntensity`…);`target.type` ∈
+  `position` / `rotation` / `scale` / `material` / `visible` / `custom`。
+- `source.expression`:唯一入口,`${expr}` 平台语法(scope 变量或
+  `dataSources.<tagName>` 标签值)。
+- `transform`:`range` 线性映射(input/output,clamp)、`convert` flux 表达式(注入
+  `value` 变量);`condition`(`{ expression, trueValue, falseValue }`)真值二选一。
+  三者皆**即时写**(纯数据映射,无过渡插值)。
+- **时间线/插值动画不在此层**:绑定只做数据映射,动画统一走 three 原生体系——GLTF
+  clip(`initialAnimation` 按名自动播放)与 SceneJSON 自带动画资产。「数据变化触发场景
+  反应」用绑定表达(告警变色、液位联动、随值旋转)。
 
 ## 数据源接入(数字孪生)
 
-`IndustrialAdapter` 消费 `RendererEnv.openSocket`(订阅帧 + `{address: value}` 数据帧,
-bool/int16/float32 解码,断线指数退避重连),写入 scope `dataSources.<tagName>`;
-页面把标签值镜像进组件 state 后,经 `data` prop 注入即成为绑定表达式变量——
-完整链路见 playground `#/three-gallery` 的「数字孪生泵站」示例
-(`three-gallery-demo.tsx`:合成 socket → IndustrialAdapter → 镜像 → flux 绑定 →
-泵旋转/罐液位/信标告警发光)。
+`dataSources[]` 每条对应一次 `IndustrialAdapter.connect(cfg)`:
+`{ id, url, tags: [{ name, address, type: 'bool'|'int16'|'float32' }], polling? }`。
+adapter 经 `env.openSocket` 订阅帧 + `{address: value}` 数据帧(解码后 NaN 丢弃,
+断线指数退避重连),把每个标签值写入 scope 的 `dataSources.<tagName>`——绑定表达式直接
+引用 `${dataSources.<tagName>}` 即成数字孪生链路。数据源诊断(socket-unavailable /
+socket-connect-failed / reconnect-give-up 等)经 `events.onError` 上报
+(`type: 'datasource:error'`),不翻转画布错误态。完整链路示例见 playground
+`#/three-gallery` 的「数字孪生泵站」。
 
 ## 事件
 
-`events.onObjectClick / onObjectHover / onReady / onError`(payload 见
-`docs/components/threejs-integration/design-renderer.md`);hover 自带 emissive 高亮与
-pointer cursor。
+| 事件            | payload                                                        | 说明                                                |
+| --------------- | -------------------------------------------------------------- | --------------------------------------------------- |
+| `onObjectClick` | `{ type: 'object:click', modelId, point: {x,y,z} }`            | 点击 `interactive`/`interactiveObjects` 对象        |
+| `onObjectHover` | `{ type: 'object:hover', modelId, hovered }`                   | 悬停进出(hover 自带 emissive 高亮 + pointer cursor) |
+| `onReady`       | `{ type: 'scene:ready' }`                                      | 场景就绪(每 engine 生命周期至多一次)                |
+| `onError`       | `{ type: 'scene:error' \| 'datasource:error', code, message }` | 场景错误与数据源诊断                                |
 
 ## 错误与诊断
 
@@ -113,8 +139,8 @@ pointer cursor。
 | ---------------------------------------------------- | -------------------------------------- |
 | `webgl-unavailable`                                  | WebGL 上下文创建失败(错误 UI 无 Retry) |
 | `model-load-failed`                                  | GLB url 加载失败(错误 UI + Retry)      |
-| `scene-json-invalid`                                 | SceneJSON 解析失败(559)                |
-| `scene-json-duplicate-name`                          | 场景 JSON 内重名对象,首名注册(559)     |
+| `scene-json-invalid`                                 | SceneJSON 解析失败                     |
+| `scene-json-duplicate-name`                          | 场景 JSON 内重名对象,首名注册          |
 | `primitive-invalid-config` / `primitive-dual-source` | 图元配置缺源/双源                      |
 
 ## 示例画廊导览(playground `#/three-gallery`)

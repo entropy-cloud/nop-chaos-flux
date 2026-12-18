@@ -1,8 +1,8 @@
-# 文件上传
+# 文件/图片上传（`input-file` / `input-image`）
 
-> `input-file`/`input-image` 没有 `maxSize` 字段；数量上限用 `maxFiles`。实际文件上传靠字段上的 `uploadAction`（host 上传动作），表单 `submitAction` 只提交上传后的字段值（文件引用）。
+> 上传字段自己不发请求：选中文件后逐个派发字段上的 `uploadAction`（宿主动作，请求下沉到 action），把动作结果桥接为字段值；form 的 `submitAction` 只提交上传后的字段值（文件引用）。数量上限 `maxFiles`，单文件大小上限 `maxSize`（字节，客户端预检）。
 
-## 基础文件上传
+## 最小示例
 
 ```json
 {
@@ -15,7 +15,51 @@
 }
 ```
 
-## 图片上传
+## Props
+
+`input-file` 与 `input-image` 共享同一套属性（`previewMode` 仅 `input-image`）：
+
+| 属性           | 类型                               | 默认值                            | 说明                                                                                                                                                        |
+| -------------- | ---------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `uploadAction` | ActionSchema \| ActionSchema[]     | -                                 | 实际上传动作（逐文件派发）。派发 scope 注入 `__uploadFile: { name, size, type }` 与 `__uploadFileRef`（原始 File）；动作结果 `data` 即 `UploadResultItem`。 |
+| `deleteAction` | ActionSchema \| ActionSchema[]     | -                                 | 服务端删除动作；派发 scope 注入 `__deleteFile: { name, url, size }`。失败时文件仍从字段值移除。                                                             |
+| `multiple`     | `boolean`                          | `false`                           | 多文件；input 原生多选。                                                                                                                                    |
+| `accept`       | `string`                           | -                                 | 原生文件类型过滤（如 `".pdf,image/*"`）。                                                                                                                   |
+| `maxFiles`     | `number`                           | -                                 | 数量上限（多选下超出的文件被拒绝并触发 `onReject`；上传完成时二次复核）。                                                                                   |
+| `maxSize`      | `number`                           | -                                 | 单文件字节上限（客户端预检，超限触发 `onReject`，不上传）。                                                                                                 |
+| `valueMode`    | `"url"` \| `"object"` \| `"array"` | `multiple` 时 `array`，否则 `url` | 字段值形态：每文件贡献 `url` 字符串或完整结果对象。                                                                                                         |
+| `buttonText`   | `string`                           | 内置文案（单文件/多文件）         | 上传按钮文本。                                                                                                                                              |
+| `placeholder`  | `string`                           | -                                 | 无文件时按钮下方的提示文本。                                                                                                                                |
+| `previewMode`  | `"thumbnail"` \| `"fill"`          | `thumbnail`                       | （input-image）缩略图尺寸：小方图 / 通栏。                                                                                                                  |
+| `crop`         | `object`                           | -                                 | 预留的裁剪工作台扩展点（当前版本仅声明，无实现）。                                                                                                          |
+
+**值语义**（`UploadResultItem = { url, name?, size?, type?, ... }`，由 `uploadAction` 的结果 `data` 决定）：
+
+- 单选 + `url`（默认）：值为上传结果 `url` 字符串；空为 `undefined`。
+- 单选 + `object`：值为完整结果对象。
+- `multiple`（默认 `valueMode: array`）或 `valueMode: array`：值为数组，元素是完整结果对象；多选 + `valueMode: url` 得 `url[]`。
+
+## 事件
+
+| 事件              | payload（`${event.xxx}` / 模板绑定可用）                 | 说明                                                             |
+| ----------------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `onUploadSuccess` | `file: { name, size, type }`、`item`（UploadResultItem） | 单个文件上传成功。                                               |
+| `onUploadError`   | `file`、`error`（字符串）                                | 单个文件上传失败（含被取消外的错误）。                           |
+| `onReject`        | `file`、`reason`（字符串）                               | 文件被拒（超 `maxSize` / 超 `maxFiles`）。界面同时显示拒绝提示。 |
+| `onDelete`        | `file: { name?, url?, size? }`                           | 用户移除已上传文件时（先于服务端删除）。                         |
+| `onDeleteSuccess` | `file`                                                   | `deleteAction` 成功。                                            |
+| `onDeleteFail`    | `file`、`error`                                          | `deleteAction` 失败（文件仍会从字段值移除）。                    |
+
+## 组件方法
+
+| `component:<id>` | 参数 | 返回 | 说明               |
+| ---------------- | ---- | ---- | ------------------ |
+| `clear`          | -    | -    | 清空全部已上传值。 |
+| `focus`          | -    | -    | 聚焦上传按钮。     |
+
+## 常见配方
+
+图片上传（缩略图预览）：
 
 ```json
 {
@@ -28,7 +72,7 @@
 }
 ```
 
-## 多文件上传
+多文件上传：
 
 ```json
 {
@@ -38,11 +82,12 @@
   "multiple": true,
   "accept": ".pdf,.doc,.docx,.xls,.xlsx",
   "maxFiles": 10,
+  "maxSize": 10485760,
   "uploadAction": { "action": "ajax", "args": { "url": "/api/upload", "method": "post" } }
 }
 ```
 
-## 带表单提交
+带表单提交（上传先行，表单提交文件引用）：
 
 ```json
 {
@@ -68,18 +113,8 @@
 }
 ```
 
-## 多图片上传
+## 进阶
 
-```json
-{
-  "type": "input-image",
-  "name": "images",
-  "label": "图片集",
-  "multiple": true,
-  "accept": "image/*",
-  "maxFiles": 9,
-  "uploadAction": { "action": "ajax", "args": { "url": "/api/upload", "method": "post" } }
-}
-```
-
-**关键点**：`uploadAction` 是字段级的实际上传入口（请求下沉到 action）。`valueMode`（`url`/`object`/`array`）决定字段值形态；`multiple` 为真或 `valueMode:'array'` 时值为数组。
+- **未配置 `uploadAction`** 时选择文件直接在本行报错提示（不产生请求、不写值）。
+- 上传可取消：等待期间取消或字段卸载会中止请求并丢弃该条目；字段在上传完成瞬间变为只读/禁用时结果也会被丢弃。
+- 并发上传按已提交值累加（每个文件独立派发 `uploadAction`），完成时的 `maxFiles` 复核防止选 burst 超限。

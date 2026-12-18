@@ -20,6 +20,7 @@ import {
   Sheet,
   SheetContent,
   t,
+  ThemeScope,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -249,7 +250,9 @@ export function PageRenderer(props: RendererComponentProps<PageSchema>) {
   ) : null;
 
   return (
-    <section
+    <ThemeScope
+      as="section"
+      portalScopeRoot
       className={cn('nop-page', props.meta.className)}
       data-testid={props.meta.testid || undefined}
       data-cid={props.meta.cid || undefined}
@@ -312,7 +315,7 @@ export function PageRenderer(props: RendererComponentProps<PageSchema>) {
           {footerContent}
         </footer>
       ) : null}
-    </section>
+    </ThemeScope>
   );
 }
 

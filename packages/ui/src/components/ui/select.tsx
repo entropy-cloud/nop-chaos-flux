@@ -6,6 +6,7 @@ import { Select as SelectPrimitive } from '@base-ui/react/select';
 import { cn } from '../../lib/utils.js';
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
+import { usePortalContainer } from './theme-scope.js';
 
 const Select = SelectPrimitive.Root;
 
@@ -63,15 +64,19 @@ function SelectContent({
   align = 'center',
   alignOffset = 0,
   alignItemWithTrigger = true,
+  container,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
     SelectPrimitive.Positioner.Props,
     'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'
-  >) {
+  > & {
+    container?: SelectPrimitive.Portal.Props['container'];
+  }) {
   const zIndex = useGlobalZIndex();
+  const scopeContainer = usePortalContainer();
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

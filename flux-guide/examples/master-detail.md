@@ -125,12 +125,12 @@
 
 ## 为什么这样接
 
-| 关键点               | 说明                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| `valuesPath`         | 把 radio 选择收拢成 `mdFilter = { orderId }`，避免污染父 scope；下游统一监听这一个路径。            |
-| `dependsOn`+`sendOn` | `dependsOn` 决定"何时重跑"，`sendOn` 决定"何时才真发请求"——避免选中前/空值时打无效请求。            |
-| 多数据源同依赖       | 详情/日志/地址都 `dependsOn: ["mdFilter"]`，会并行重跑，互不阻塞。                                  |
-| `$slot.record.*`     | 只读 `table` 操作列的行按钮用 `$slot.record` 显式取当前行（与 `crud.md` §5 的 `$slot.item` 对应）。 |
-| `?? "-"` 兜底        | 详情字段在首次未取/取空时显示占位，避免渲染 `undefined`。                                           |
+| 关键点               | 说明                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `valuesPath`         | 把 radio 选择收拢成 `mdFilter = { orderId }`，避免污染父 scope；下游统一监听这一个路径。                    |
+| `dependsOn`+`sendOn` | `dependsOn` 决定"何时重跑"，`sendOn` 决定"何时才真发请求"——避免选中前/空值时打无效请求。                    |
+| 多数据源同依赖       | 详情/日志/地址都 `dependsOn: ["mdFilter"]`，会并行重跑，互不阻塞。                                          |
+| `$slot.record.*`     | 只读 `table` 操作列的行按钮用 `$slot.record` 显式取当前行（与 `crud.md` §行渲染载体的 `$slot.item` 对应）。 |
+| `?? "-"` 兜底        | 详情字段在首次未取/取空时显示占位，避免渲染 `undefined`。                                                   |
 
 > 真实完整版（含可编辑子表 CRUD、addresses 子表、tabs 分组）见 `apps/playground/src/complex-pages/page-schemas/master-detail.json`。

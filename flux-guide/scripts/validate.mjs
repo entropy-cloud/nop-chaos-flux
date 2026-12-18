@@ -11,37 +11,30 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildRegistry } from './shared.mjs';
+import { buildRegistry, REGISTER_PACKAGES, GUIDE_EXTRA_PACKAGES } from './shared.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../..');
 
 // ─── Real Flux registry (from dist) ─────────────────────────────────────────
-// Canonical renderer registry, aligned with shared.mjs REGISTER_PACKAGES (the
-// same set validate-pages.mjs and the playground gate use), plus
-// flux-renderers-dashboard. The historical 9-package subset produced
-// `unknown-renderer-type` false positives for real renderers (ai, scheduling,
-// dashboard) — same class of gap plan 595 Phase 1 fixed for validate-pages.mjs.
+// shared.mjs REGISTER_PACKAGES (the set validate-pages.mjs and the playground
+// gate use) + host-app renderer packages (3d / dashboard / graph / map / pivot
+// / designers), so guide examples never hit `unknown-renderer-type` false
+// positives for real renderers.
 
-const VALIDATE_PACKAGES = [
-  { pkg: 'flux-renderers-basic', fn: 'registerBasicRenderers' },
-  { pkg: 'flux-renderers-layout', fn: 'registerLayoutRenderers' },
-  { pkg: 'flux-renderers-form', fn: 'registerFormRenderers' },
-  { pkg: 'flux-renderers-form-advanced', fn: 'registerFormAdvancedRenderers' },
-  { pkg: 'flux-renderers-data', fn: 'registerDataRenderers' },
-  { pkg: 'flux-renderers-content', fn: 'registerContentRenderers' },
-  { pkg: 'flux-renderers-mobile', fn: 'registerMobileRenderers' },
-  { pkg: 'flux-code-editor', fn: 'registerCodeEditorRenderers' },
-  { pkg: 'flux-renderers-scheduling', fn: 'registerSchedulingRenderers' },
-  { pkg: 'flow-designer-renderers', fn: 'registerFlowDesignerRenderers' },
-  { pkg: 'flux-renderers-ai', fn: 'registerAiRenderers' },
-  { pkg: 'flux-renderers-industrial', fn: 'registerScadaRenderers' },
-  { pkg: 'flux-renderers-dashboard', fn: 'registerDashboardRenderers' },
-];
+// --guide-only  validate flux-guide markdown only (skip docs/components)
+// --strict      additionally (1) fail on `unknown-property` warnings in
+//               flux-guide and (2) turn on the compiler's strict mode, which
+//               is the only way `open` renderers (unknownPropPolicy not
+//               'closed') get unknown-property diagnostics at all.
+const GUIDE_ONLY = process.argv.includes('--guide-only');
+const STRICT = process.argv.includes('--strict');
+const COMPILE_OPTIONS = STRICT ? { validation: { strictMode: true } } : undefined;
 
-const registry = await buildRegistry(VALIDATE_PACKAGES);
-const { validateSchema } = await import(
-  resolve(REPO_ROOT, 'packages/flux-compiler/dist/index.js')
+const registry = await buildRegistry([...REGISTER_PACKAGES, ...GUIDE_EXTRA_PACKAGES]);
+const { validateSchema } = await import(resolve(REPO_ROOT, 'packages/flux-compiler/dist/index.js'));
+const { BUILT_IN_ACTION_NAMES } = await import(
+  resolve(REPO_ROOT, 'packages/flux-core/dist/index.js')
 );
 
 // ─── JSONC → JSON (comments, single quotes, trailing commas, unquoted keys) ─
@@ -53,7 +46,8 @@ function jsoncToJSON(raw) {
   let i = 0;
 
   while (i < chars.length) {
-    const c = chars[i], n = chars[i + 1];
+    const c = chars[i],
+      n = chars[i + 1];
 
     if (!inString && c === '/' && n === '/') {
       while (i < chars.length && chars[i] !== '\n') i++;
@@ -66,23 +60,50 @@ function jsoncToJSON(raw) {
       continue;
     }
     if (c === '"' || c === "'") {
-      if (!inString) { inString = c; out.push('"'); i++; continue; }
-      if (c === inString) { inString = null; out.push('"'); i++; continue; }
-      out.push(c); i++; continue;
-    }
-    if (c === '\\' && inString) {
+      if (!inString) {
+        inString = c;
+        out.push('"');
+        i++;
+        continue;
+      }
+      if (c === inString) {
+        inString = null;
+        out.push('"');
+        i++;
+        continue;
+      }
       out.push(c);
-      if (i + 1 < chars.length) { out.push(chars[i + 1]); i++; }
       i++;
       continue;
     }
-    // Trailing comma before } or ] (with whitespace between)
+    if (c === '\\' && inString) {
+      out.push(c);
+      if (i + 1 < chars.length) {
+        out.push(chars[i + 1]);
+        i++;
+      }
+      i++;
+      continue;
+    }
+    // Trailing comma before } or ] (whitespace and comments may sit between)
     if (!inString && c === ',') {
       let j = i + 1;
-      while (j < chars.length && /\s/.test(chars[j])) j++;
+      for (;;) {
+        while (j < chars.length && /\s/.test(chars[j])) j++;
+        if (chars[j] === '/' && chars[j + 1] === '/') {
+          while (j < chars.length && chars[j] !== '\n') j++;
+          continue;
+        }
+        if (chars[j] === '/' && chars[j + 1] === '*') {
+          j += 2;
+          while (j < chars.length && !(chars[j] === '*' && chars[j + 1] === '/')) j++;
+          j += 2;
+          continue;
+        }
+        break;
+      }
       if (j < chars.length && (chars[j] === '}' || chars[j] === ']')) {
-        i = j - 1;
-        i++;
+        i = j;
         continue;
       }
     }
@@ -111,15 +132,24 @@ function jsoncToJSON(raw) {
 
 function splitValues(cleaned) {
   const results = [];
-  let depth = 0, bDepth = 0, inStr = false, start = 0;
+  let depth = 0,
+    bDepth = 0,
+    inStr = false,
+    start = 0;
   for (let i = 0; i < cleaned.length; i++) {
     const c = cleaned[i];
     if (inStr) {
-      if (c === '\\') { i++; continue; }
+      if (c === '\\') {
+        i++;
+        continue;
+      }
       if (c === '"') inStr = false;
       continue;
     }
-    if (c === '"') { inStr = true; continue; }
+    if (c === '"') {
+      inStr = true;
+      continue;
+    }
     if (c === '{') depth++;
     if (c === '}') depth--;
     if (c === '[') bDepth++;
@@ -179,14 +209,96 @@ function extractMdBlocks(filePath) {
   return blocks;
 }
 
+// ─── Action-object shape lint ───────────────────────────────────────────────
+// Built-in executors only read `args` (flux-compiler action-compiler.ts
+// compilePayload). Any other top-level key on an action object is silently
+// dropped at run time while validateSchema accepts it, so guide examples must
+// never show flat parameters (`{ action: 'setValue', path, value }`).
+// Exceptions follow the registry: `kind: 'reaction'` slots (e.g. crud
+// loadAction) take `dependsOn` / `ignoreWritesTo` on the action itself.
+
+const ACTION_TOP_LEVEL_KEYS = new Set([
+  'action',
+  '_targetCid',
+  '_targetTemplateId',
+  'targetId',
+  'componentId',
+  'dialogId',
+  'surfaceId',
+  'args',
+  'control',
+  'timeout',
+  'retry',
+  'debounce',
+  'when',
+  'preventDefault',
+  'stopPropagation',
+  'parallel',
+  'continueOnError',
+  'then',
+  'onError',
+  'onSettled',
+  'messages',
+  'confirmText',
+]);
+const REACTION_ONLY_KEYS = new Set(['dependsOn', 'ignoreWritesTo']);
+const ACTION_SHAPE_HINT_KEYS = ['args', 'then', 'onError', 'onSettled', 'parallel', 'when'];
+const BUILT_IN_ACTIONS = new Set(BUILT_IN_ACTION_NAMES);
+
+function slotKind(def, key) {
+  const slot = def?.slots?.[key];
+  return slot ? (typeof slot === 'string' ? slot : slot.kind) : undefined;
+}
+
+function lintActionObjects(node, path, label, errs, reactionSlot = false, sourceAction = false) {
+  if (Array.isArray(node)) {
+    node.forEach((item, i) => lintActionObjects(item, `${path}/${i}`, label, errs, reactionSlot));
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+
+  if (typeof node.action === 'string' && !('type' in node)) {
+    const looksLikeAction =
+      BUILT_IN_ACTIONS.has(node.action) ||
+      node.action.startsWith('component:') ||
+      ACTION_SHAPE_HINT_KEYS.some((k) => k in node);
+    if (looksLikeAction) {
+      const extra = Object.keys(node).filter((k) => {
+        if (ACTION_TOP_LEVEL_KEYS.has(k)) return false;
+        if (reactionSlot && REACTION_ONLY_KEYS.has(k)) return false;
+        if (sourceAction && k === 'formula') return false;
+        return true;
+      });
+      if (extra.length) {
+        console.log(
+          `  ERR: ${label} ${path} action "${node.action}" — top-level ${extra.map((k) => `"${k}"`).join(', ')} ${extra.length > 1 ? 'are' : 'is'} not read at run time; put parameters inside "args"`,
+        );
+        errs.n++;
+      }
+    }
+  }
+
+  const def = typeof node.type === 'string' ? registry.get(node.type) : undefined;
+  for (const [k, v] of Object.entries(node)) {
+    // Branch children and renderer subtrees are plain actions again.
+    const childReaction = !('action' in node) && slotKind(def, k) === 'reaction';
+    const childSource = node.type === 'data-source' && k === 'action';
+    lintActionObjects(v, `${path}/${k}`, label, errs, childReaction, childSource);
+  }
+}
+
 // ─── Validate one parsed JSON value ─────────────────────────────────────────
 
 function validateParsed(parsed, label, errs, warns) {
-  const toValidate = Array.isArray(parsed) && parsed.length > 1
-    ? { type: 'page', body: parsed }
-    : (Array.isArray(parsed) ? parsed
-      : (parsed && typeof parsed === 'object' && typeof parsed.type === 'string') ? parsed
-      : null);
+  if (label.startsWith('flux-guide/')) lintActionObjects(parsed, '', label, errs);
+  const toValidate =
+    Array.isArray(parsed) && parsed.length > 1
+      ? { type: 'page', body: parsed }
+      : Array.isArray(parsed)
+        ? parsed
+        : parsed && typeof parsed === 'object' && typeof parsed.type === 'string'
+          ? parsed
+          : null;
   if (!toValidate) return;
 
   // Skip roots whose type is not a known renderer (e.g. condition-builder field configs)
@@ -203,10 +315,19 @@ function validateParsed(parsed, label, errs, warns) {
   if (JSON.stringify(toValidate).includes('xui:roles')) return;
 
   try {
-    const diags = validateSchema({ schema: toValidate, registry });
+    const diags = validateSchema({ schema: toValidate, registry, options: COMPILE_OPTIONS });
     for (const d of diags) {
-      const tag = d.severity === 'error' ? 'ERR' : d.severity === 'warning' ? 'WARN' : 'INFO';
-      if (d.severity === 'error') errs.n++;
+      const unknownProp = d.code === 'unknown-property' || /^Unknown property/.test(d.message);
+      // Snippets often show only the caller of a `component:<method>` action;
+      // without the target node in the same block the compiler cannot resolve
+      // the method contract. The selector family itself is already validated,
+      // so this stays a warning even under --strict.
+      const unverifiable = d.code === 'unvalidated-component-target';
+      const isError =
+        !unverifiable &&
+        (d.severity === 'error' || (STRICT && unknownProp && label.startsWith('flux-guide/')));
+      const tag = isError ? 'ERR' : d.severity === 'warning' ? 'WARN' : 'INFO';
+      if (isError) errs.n++;
       else if (d.severity === 'warning') warns.n++;
       console.log(`  ${tag}: ${label} ${d.path || '/'} ${d.message}`);
     }
@@ -221,8 +342,10 @@ function validateParsed(parsed, label, errs, warns) {
 function main() {
   console.log(`Registry: ${registry.list().length} renderer types`);
 
-  let blocks = 0, nodes = 0;
-  const errs = { n: 0 }, warns = { n: 0 };
+  let blocks = 0,
+    nodes = 0;
+  const errs = { n: 0 },
+    warns = { n: 0 };
 
   // ── flux-guide markdown blocks ──
   for (const fp of findMdFiles('flux-guide')) {
@@ -234,8 +357,9 @@ function main() {
 
       for (const seg of splitValues(cleaned)) {
         let parsed;
-        try { parsed = JSON.parse(seg); }
-        catch (e) {
+        try {
+          parsed = JSON.parse(seg);
+        } catch (e) {
           console.log(`  PARSE ERROR: ${rel}:${block.line} ${e.message}`);
           errs.n++;
           continue;
@@ -246,14 +370,24 @@ function main() {
     }
   }
 
+  if (GUIDE_ONLY) return report(blocks, nodes, errs, warns);
+
   // ── docs/components/*/example.json ──
   // Skip packages whose renderers aren't registered in this script
   const skipPackages = new Set([
-    'designer-canvas', 'designer-edge-row', 'designer-field',
-    'designer-node-card', 'designer-page', 'designer-palette',
-    'report-designer-page', 'report-field-panel', 'report-inspector',
-    'report-inspector-shell', 'report-toolbar',
-    'spreadsheet-page', 'word-editor-page',
+    'designer-canvas',
+    'designer-edge-row',
+    'designer-field',
+    'designer-node-card',
+    'designer-page',
+    'designer-palette',
+    'report-designer-page',
+    'report-field-panel',
+    'report-inspector',
+    'report-inspector-shell',
+    'report-toolbar',
+    'spreadsheet-page',
+    'word-editor-page',
     'code-editor',
   ]);
 
@@ -266,8 +400,9 @@ function main() {
     }
 
     let parsed;
-    try { parsed = JSON.parse(readFileSync(fp, 'utf-8')); }
-    catch (e) {
+    try {
+      parsed = JSON.parse(readFileSync(fp, 'utf-8'));
+    } catch (e) {
       console.log(`  PARSE ERROR: ${rel} ${e.message}`);
       errs.n++;
       continue;
@@ -289,8 +424,9 @@ function main() {
 
       for (const seg of splitValues(cleaned)) {
         let parsed;
-        try { parsed = JSON.parse(seg); }
-        catch (e) {
+        try {
+          parsed = JSON.parse(seg);
+        } catch (e) {
           console.log(`  PARSE ERROR: ${rel}:${block.line} ${e.message}`);
           errs.n++;
           continue;
@@ -301,7 +437,13 @@ function main() {
     }
   }
 
-  console.log(`\nResults:  blocks=${blocks}  nodes=${nodes}  errors=${errs.n}  warnings=${warns.n}`);
+  report(blocks, nodes, errs, warns);
+}
+
+function report(blocks, nodes, errs, warns) {
+  console.log(
+    `\nResults:  blocks=${blocks}  nodes=${nodes}  errors=${errs.n}  warnings=${warns.n}${STRICT ? '  (strict: guide unknown-property = error)' : ''}`,
+  );
   if (errs.n > 0) process.exit(1);
 }
 

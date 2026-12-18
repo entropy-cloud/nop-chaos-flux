@@ -1,6 +1,8 @@
 # Wizard 多步骤向导
 
-## 基本用法
+> 多步提交流程：线性导航 + 每步提交生命周期（commit/validate/complete）。轻量进度展示（无提交生命周期）用 `steps`（见 `steps-timeline.md`）；Tab 面板切换用 `tabs`（见 `tabs.md`）。
+
+## 最小示例
 
 ```json
 {
@@ -27,17 +29,76 @@
 }
 ```
 
-## 线性导航 + 步骤校验
+## Props
+
+| 属性                                                        | 类型                         | 默认值         | 说明                                                                                                 |
+| ----------------------------------------------------------- | ---------------------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| `steps`                                                     | `WizardStepSchema[]`         | —              | 必填。声明顺序 = 导航顺序                                                                            |
+| `value` / `defaultValue`                                    | `string \| number`           | —              | 初始步骤 key 或索引（种子）。数字先按 key 匹配，无命中按 0-based 索引 clamp；运行时改 `value` 不响应 |
+| `statusPath`                                                | string                       | —              | 发布只读状态摘要，见下节                                                                             |
+| `mode`                                                      | `'vertical' \| 'horizontal'` | `'horizontal'` | 步骤指示器方向                                                                                       |
+| `linear`                                                    | `boolean`                    | `true`         | 线性模式：未提交的步不可跳过（除非 `allowStepJump`）                                                 |
+| `allowStepJump`                                             | `boolean`                    | `false`        | linear=true 时仍允许非线性跳转                                                                       |
+| `mountOnEnter`                                              | `boolean`                    | `true`         | 首次进入时挂载步骤 body（之后保持挂载——上一步不丢值）                                                |
+| `unmountOnExit`                                             | `boolean`                    | `false`        | 步骤离开时卸载 body                                                                                  |
+| `actionFinishLabel` / `actionNextLabel` / `actionPrevLabel` | string                       | i18n           | 完成/下一步/上一步按钮文案                                                                           |
+
+通用属性见 `../README.md#5-跨组件共性`。
+
+## 步骤项字段（steps[]）
+
+| 字段                          | 类型               | 说明                                                                                            |
+| ----------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| `key`                         | `string \| number` | 步骤 key，缺省回退索引                                                                          |
+| `title` / `description`       | value-or-region    | 步骤标题/描述                                                                                   |
+| `body`                        | region             | 步骤内容（仅激活步渲染，受 mountOnEnter/unmountOnExit 影响）                                    |
+| `actions`                     | region             | 替换默认 [上一步][下一步] 页脚                                                                  |
+| `visible`                     | boolean/表达式     | 隐藏步在导航中整步跳过（也不渲染为禁用项）                                                      |
+| `disabled`                    | boolean/表达式     | 禁止进入                                                                                        |
+| `formId`                      | string             | 下一步前先 validate 该 form（解析组件句柄调用 `validate` 能力），失败阻断并落 `validationError` |
+| `beforeEnter` / `beforeLeave` | ActionSchema       | 进入/离开守卫；返回 `{ ok: false }` 或抛错 → 导航中止                                           |
+
+title/body/actions region 的作用域参数：`$slot.step` / `$slot.index` / `$slot.key`。
+
+## 事件
+
+| 事件           | payload                                                | 说明                                                                                     |
+| -------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `onChange`     | `{ currentStepKey, currentStepIndex }`                 | 导航时派发（Next/Prev/步骤点击，交互层）                                                 |
+| `onStepCommit` | `{ currentStepKey, currentStepIndex }`                 | 点击「下一步」时、前进**前**派发（生命周期层）；返回 `{ ok: false }` 阻断前进            |
+| `onComplete`   | `{ currentStepKey, currentStepIndex }`                 | 最后一步提交成功                                                                         |
+| `onStepError`  | `{ currentStepKey, currentStepIndex, reason, error? }` | 步骤提交失败或抛错；`reason`：`'validation-failed' \| 'commit-failed' \| 'commit-threw'` |
+
+## statusPath 状态摘要
+
+`statusPath` 发布只读对象（交互状态与生命周期状态分层）：
+
+| 字段                                                | 说明                                                                               |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `kind`                                              | `'wizard'`                                                                         |
+| `currentStepKey` / `currentStepIndex` / `stepCount` | 当前步与总数                                                                       |
+| `canGoNext` / `canGoPrev`                           | 能否前进/后退                                                                      |
+| `committing` / `validating`                         | 提交中 / 校验中                                                                    |
+| `lastCommitStatus`                                  | `'idle' \| 'success' \| 'error' \| 'cancelled' \| 'timedOut' \| 'validationError'` |
+| `stepError`                                         | 最近一次错误信息（可选）                                                           |
+
+## 线性导航 + 每步校验
 
 ```json
 {
   "type": "wizard",
-  "linear": true,
   "steps": [
     {
       "key": "basic",
       "title": "基本信息",
-      "body": [{ "type": "input-text", "name": "name", "label": "姓名", "required": true }]
+      "formId": "basicForm",
+      "body": [
+        {
+          "type": "form",
+          "id": "basicForm",
+          "body": [{ "type": "input-text", "name": "name", "label": "姓名", "required": true }]
+        }
+      ]
     },
     {
       "key": "verify",
@@ -50,58 +111,10 @@
 }
 ```
 
-## 跳跃导航 + 条件步骤
+## 进阶
 
-```json
-{
-  "type": "wizard",
-  "linear": false,
-  "steps": [
-    {
-      "key": "type",
-      "title": "选择类型",
-      "body": [{ "type": "select", "name": "type", "label": "类型", "options": ["个人", "企业"] }]
-    },
-    {
-      "key": "company",
-      "title": "企业信息",
-      "visible": "${type === '企业'}",
-      "body": [{ "type": "input-text", "name": "companyName", "label": "企业名称" }]
-    },
-    { "key": "done", "title": "完成", "body": [{ "type": "text", "text": "请确认信息" }] }
-  ]
-}
-```
-
-## 作用域状态
-
-```json
-{
-  "type": "wizard",
-  "statusPath": "wizardStatus",
-  "steps": [
-    { "key": "s1", "title": "步骤 1", "body": [{ "type": "input-text", "name": "field1" }] },
-    { "key": "s2", "title": "步骤 2", "body": [{ "type": "input-text", "name": "field2" }] }
-  ]
-}
-```
-
-通过 `statusPath` 发布只读状态：`${wizardStatus.currentStepKey}`、`${wizardStatus.currentStepIndex}`、`${wizardStatus.stepCount}`、`${wizardStatus.canGoNext}`、`${wizardStatus.canGoPrev}`。
-
-## 字段参考
-
-| 字段                   | 类型                 | 说明                                  |
-| ---------------------- | -------------------- | ------------------------------------- |
-| `steps`                | `WizardStepSchema[]` | 步骤数组                              |
-| `value`/`defaultValue` | `string \| number`   | 当前步骤 key 或 index（1-based 种子） |
-| `linear`               | `boolean`            | 线性导航（默认 true）                 |
-| `allowStepJump`        | `boolean`            | linear=true 时允许跳转                |
-| `mountOnEnter`         | `boolean`            | 进入时挂载步骤主体                    |
-| `unmountOnExit`        | `boolean`            | 退出时卸载步骤主体                    |
-| `statusPath`           | `string`             | 发布只读步骤状态的 scope 路径         |
-| `onChange`             | `ActionSchema`       | 导航时触发                            |
-| `onStepCommit`         | `ActionSchema`       | 点击"下一步"时触发（前进前）          |
-| `onComplete`           | `ActionSchema`       | 最后一步提交成功                      |
-| `onStepError`          | `ActionSchema`       | 步骤提交失败                          |
-
-每步支持：`key`、`title`、`description`、`body`、`actions`、`visible`、`disabled`、`beforeEnter`（`ActionSchema`）、`beforeLeave`（`ActionSchema`）。
+- **提交期间导航锁定**：committing 状态下 Next/Prev/跳转全部失效（按钮禁用 + handler 双保险）。
+- **条件步骤**：step 声明 `visible: "${type === '企业'}"` 隐藏整步；「最后一步」= 最后一个**可见**步，隐藏尾步不会让向导无法完成。
+- **非线性跳转**：linear=true（默认）只允许到达「已到达的最远步」之内；`allowStepJump: true` 解锁任意跳转。
+- 提交失败时错误信息渲染在 `wizard-step-error` 区域（role=alert），`lastCommitStatus` 同步更新。
+- 每步表单值分区/跨步读取见 `../examples/wizard-values-path.md`。

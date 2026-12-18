@@ -1,6 +1,10 @@
 # Steps & Timeline 过程展示
 
+> `steps` 是轻量进度指示器（点击可切换当前步，但不拥有提交流程）；`timeline` 是事件时间线（展示为主，可选受控高亮）。多步提交流程用 `wizard`（见 `wizard.md`）。
+
 ## Steps
+
+### 最小示例
 
 ```json
 {
@@ -14,7 +18,9 @@
 }
 ```
 
-### Steps 带状态
+### 显式状态
+
+`status` 显式声明优先于由当前步派生的 finish/process/wait：
 
 ```json
 {
@@ -28,7 +34,34 @@
 }
 ```
 
+### Props
+
+| 属性             | 类型                                 | 默认值         | 说明                                                                           |
+| ---------------- | ------------------------------------ | -------------- | ------------------------------------------------------------------------------ |
+| `items`          | `StepsItemSchema[]`                  | —              | 必填。纯数据项：`{ value?, key?, title, description?, status?, disabled? }`    |
+| `value`          | `string \| number`                   | —              | 当前步 key/value；无 key 命中的数字按索引（clamp）                             |
+| `defaultValue`   | `string \| number`                   | —              | `value` 未提供时的初始值                                                       |
+| `valueOwnership` | `'local' \| 'controlled' \| 'scope'` | `'local'`      | 当前步值归属；`scope` 需配 `valueStatePath`，缺 path 降级 local 并给开发态警告 |
+| `valueStatePath` | string                               | —              | scope 模式读写路径                                                             |
+| `orientation`    | `'horizontal' \| 'vertical'`         | `'horizontal'` |                                                                                |
+
+通用属性见 `../README.md#5-跨组件共性`。
+
+### 事件
+
+| 事件       | payload                         | 说明                                                              |
+| ---------- | ------------------------------- | ----------------------------------------------------------------- |
+| `onChange` | `{ value, stepIndex, stepKey }` | 点击步骤派发（整步为点击热区；disabled 步与根 `disabled` 不派发） |
+
+### 进阶
+
+- 当前步解析链：`value` 按 `item.value ?? item.key` 匹配 → 数字（含数字字符串）按索引 clamp → `defaultValue` → **0（回退首项）**。
+- `status` 取值 `'wait' | 'process' | 'finish' | 'error'`；finish/error 指示器为图标，未完成步显示序号。
+- `statusPath` 不属于 `steps`（属 `wizard`）；steps 的当前步状态由 `value` 派生。
+
 ## Timeline
+
+### 最小示例
 
 ```json
 {
@@ -48,40 +81,17 @@
 }
 ```
 
-### Timeline 水平布局
+### 水平 / 倒序 / 受控高亮
 
-```json
-{
-  "type": "timeline",
-  "orientation": "horizontal",
-  "mode": "alternate",
-  "items": [
-    { "time": "Q1", "title": "需求评审", "level": "default" },
-    { "time": "Q2", "title": "开发阶段", "level": "primary" },
-    { "time": "Q3", "title": "测试阶段", "level": "warning" },
-    { "time": "Q4", "title": "上线发布", "level": "success" }
-  ]
-}
+```jsonc
+// 水平交替布局
+{ "type": "timeline", "orientation": "horizontal", "mode": "alternate", "items": [{ "time": "Q1", "title": "需求评审" }] }
+
+// 倒序（最新在上）
+{ "type": "timeline", "reverse": true, "items": [{ "time": "2024-06-01", "title": "最新事件" }] }
 ```
 
-### Timeline 倒序
-
-```json
-{
-  "type": "timeline",
-  "reverse": true,
-  "items": [
-    { "time": "2024-06-01", "title": "最新事件", "level": "success" },
-    { "time": "2024-05-15", "title": "之前的事件", "level": "default" }
-  ]
-}
-```
-
-### Timeline 受控当前事件（v2：播放/巡检联动）
-
-> v2 已实现（plan `docs/plans/2026-08-04-2030-2-timeline-v2-controlled-current-event-plan.md`）：下列字段已落地于 timeline 受控扩展（`value`/`valueOwnership`/`valueStatePath`/`onChange`）；未声明 v2 字段时保持纯展示契约。
-
-`value` 驱动当前事件高亮，点击事件项 seek（`onChange` 声明后事件项可点）：
+`value` 驱动当前事件高亮，点击事件项 seek（声明 `onChange` 后条目才可点）：
 
 ```json
 {
@@ -94,48 +104,34 @@
     "args": { "path": "playback.currentStep", "value": "${event.value}" }
   },
   "items": [
-    { "value": "turn-1", "time": "09:00", "title": "用户发起请求", "level": "default" },
+    { "value": "turn-1", "time": "09:00", "title": "用户发起请求" },
     { "value": "turn-2", "time": "09:01", "title": "策略拦截", "level": "error" },
     { "value": "turn-3", "time": "09:02", "title": "重试成功", "level": "success" }
   ]
 }
 ```
 
-- `value` 按 `item.value` key 匹配，未匹配数字值按索引（clamp）；`value` 未命中时回退 `defaultValue`，再未命中则无高亮（不回退首项，与 steps 的 →0 兜底不同，见 `docs/components/timeline/design.md` §2.1-1）。
-- `valueOwnership`：`local`（默认，内部状态）/ `controlled`（只读 `value`，点击只派发）/ `scope`（读写 `valueStatePath`）。
-- 点击 seek 仅当声明 `onChange` 时事件项可点（`data-clickable` + tabindex + Enter/Space）；payload `{ value, index, item }`。
-- 播放/暂停计时器不内置：由宿主 `xui:imports` 连接器 + `setValue` 递增 `valueStatePath`，进度展示用 `progress`。
+### Props
 
-## 字段参考
+| 属性             | 类型                                 | 默认值       | 说明                                                                                              |
+| ---------------- | ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------- |
+| `items`          | `TimelineItemSchema[]`               | —            | 必填。纯数据项：`{ value?, time?, title?, detail?, icon?, level? }`；字段缺失逐项降级，不中断渲染 |
+| `value`          | `string \| number`                   | —            | 当前事件 key/value（数字/数字串按索引 clamp），驱动高亮                                           |
+| `defaultValue`   | `string \| number`                   | —            | `value` 未命中时的回退值（每次渲染都参与解析链，非 seed-only）                                    |
+| `valueOwnership` | `'local' \| 'controlled' \| 'scope'` | `'local'`    | 同 steps                                                                                          |
+| `valueStatePath` | string                               | —            | scope 模式读写路径                                                                                |
+| `mode`           | `'left' \| 'right' \| 'alternate'`   | `'left'`     | 内容相对轴的位置                                                                                  |
+| `orientation`    | `'horizontal' \| 'vertical'`         | `'vertical'` |                                                                                                   |
+| `reverse`        | `boolean`                            | `false`      | 倒序渲染                                                                                          |
 
-### Steps
+### 事件
 
-| 字段             | 类型                                 | 说明                                                    |
-| ---------------- | ------------------------------------ | ------------------------------------------------------- |
-| `items`          | `StepItemSchema[]`                   | 步骤项数组                                              |
-| `value`          | `string \| number`                   | 当前步骤 key（未匹配数字值按索引 clamp）                |
-| `defaultValue`   | `string \| number`                   | 未提供 value 时的初始值                                 |
-| `valueOwnership` | `'local' \| 'controlled' \| 'scope'` | 当前步骤值归属（默认 local）                            |
-| `valueStatePath` | `string`                             | scope 模式读写路径                                      |
-| `orientation`    | `'horizontal' \| 'vertical'`         | 布局方向（默认 horizontal）                             |
-| `onChange`       | `ActionSchema`                       | 点击步骤派发（payload `{ value, stepIndex, stepKey }`） |
+| 事件       | payload                  | 说明                                                                                                                                               |
+| ---------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onChange` | `{ value, index, item }` | 点击事件项 seek。声明后才可点（`data-clickable` + Enter/Space）；`value` 为 item key（无 key 用索引），`index` 为逻辑序索引，`item` 为完整条目数据 |
 
-每项：`key`（别名 `value`）、`title`、`description`、`status`（`'wait' \| 'process' \| 'finish' \| 'error'`）、`disabled`。
+### 进阶
 
-> 注：`statusPath` 不属于 steps（归属 `wizard`）；steps 当前步骤状态由 `value` 派生，不单独走 statusPath。
-
-### Timeline
-
-| 字段             | 类型                                 | 说明                                                         |
-| ---------------- | ------------------------------------ | ------------------------------------------------------------ |
-| `items`          | `TimelineItemSchema[]`               | 事件项数组                                                   |
-| `mode`           | `'left' \| 'right' \| 'alternate'`   | 内容对齐方式                                                 |
-| `orientation`    | `'horizontal' \| 'vertical'`         | 布局方向（默认 vertical）                                    |
-| `reverse`        | `boolean`                            | 倒序显示                                                     |
-| `value`          | `string \| number`                   | 当前事件（v2：key 匹配/索引，高亮）                          |
-| `defaultValue`   | `string \| number`                   | value 未命中时的回退值（v2；逐渲染参与解析链，非 seed-only） |
-| `valueOwnership` | `'local' \| 'controlled' \| 'scope'` | 当前事件值归属（v2，默认 local）                             |
-| `valueStatePath` | `string`                             | scope 模式读写路径（v2）                                     |
-| `onChange`       | `ActionSchema`                       | 点击 seek 事件（v2，payload `{ value, index, item }`）       |
-
-每项：`value`（key，可选，缺省按索引；v2）、`time`（时间戳）、`title`（标题）、`detail`（详情）、`icon`（Lucide 图标）、`level`（`'default' \| 'primary' \| 'success' \| 'warning' \| 'error' \| 'info'`）。
+- 当前事件解析链：`value` 按 `item.value` 匹配 → 数字按索引 clamp → `defaultValue` → **无高亮**（不回退首项，与 steps 的 →0 兜底不同，见 `docs/components/timeline/design.md`）。
+- `level` 取值 `'default' | 'primary' | 'success' | 'warning' | 'error' | 'info'`，非法值回退 `'primary'`。
+- 播放/暂停计时器不内置：宿主用 `setValue` 递增 `valueStatePath` 驱动（timeline 不拥有 playback）；进度条展示配 `progress`。

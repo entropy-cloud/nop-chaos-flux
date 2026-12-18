@@ -1,128 +1,62 @@
-# PullRefresh 下拉刷新
+# 下拉刷新（`pull-refresh`）
 
-> `pull-refresh` 是容器型 renderer，为移动端内容区域提供下拉刷新能力。
+> 容器型手势组件：下拉内容区域超过阈值后松手，触发 `onRefresh` 动作刷新数据。方向锁定为 `down`——上拉加载更多用 [`infinite-scroll`](infinite-scroll.md)。
 
----
+## 最小示例
 
-## Schema
-
-```typescript
-interface PullRefreshSchema extends BaseSchema {
-  type: 'pull-refresh';
-  /** 子内容 region */
-  body?: SchemaInput;
-  /** 刷新方向，仅 'down' (OA-14) */
-  direction?: 'down';
-  /** 触发刷新的下拉距离阈值，默认 60px */
-  threshold?: number;
-  /** 加载中提示文本 */
-  loadingText?: string;
-  /** 下拉提示文本 */
-  pullingText?: string;
-  /** 到达释放阈值时提示文本 */
-  loosingText?: string;
-  /** 成功提示文本，默认 '刷新成功' */
-  successText?: string;
-  /** 成功提示持续时间 ms，默认 500 */
-  successDuration?: number;
-  /** 动画持续时间 ms，默认 300 */
-  animationDuration?: number;
-  /** 禁用下拉刷新 */
-  disabled?: boolean;
-}
-```
-
-### Events
-
-```typescript
-interface PullRefreshEvents {
-  /** 触发刷新，由 action/data-source 处理 */
-  onRefresh?: ActionSchema;
-}
-```
-
----
-
-## 状态机
-
-```
-normal → pulling → loosing → loading → success → normal
-```
-
-| 状态      | 触发                             | 表现                               |
-| --------- | -------------------------------- | ---------------------------------- |
-| `normal`  | 初始 / 刷新完成                  | 无提示                             |
-| `pulling` | touchmove 且 deltaY < threshold  | 提示"下拉刷新"                     |
-| `loosing` | touchmove 且 deltaY >= threshold | 提示"释放刷新"                     |
-| `loading` | touchend 且 deltaY >= threshold  | 显示加载 spinner，执行 `onRefresh` |
-| `success` | onRefresh 完成                   | 短暂提示，自动回到 normal          |
-
----
-
-## 使用示例
-
-### 基础用法
-
-```json
+```jsonc
 {
   "type": "page",
   "body": [
-    { "type": "data-source", "name": "listData", "action": "ajax", "args": { "url": "/api/list" } },
+    {
+      "type": "data-source",
+      "id": "src",
+      "name": "listData",
+      "action": "ajax",
+      "args": { "url": "/api/list" },
+    },
     {
       "type": "pull-refresh",
       "onRefresh": { "action": "refreshSource", "targetId": "listData" },
-      "body": [{ "type": "list", "items": "${listData}", "item": [{ "type": "text", "text": "${$slot.item.name}" }] }]
-    }
-  ]
+      "body": [{ "type": "text", "text": "${listData}" }],
+    },
+  ],
 }
 ```
 
-### 与 Page 集成
+## Props
 
-```json
-{
-  "type": "page",
-  "pullRefresh": true,
-  "body": [
-    {
-      "type": "infinite-scroll",
-      "body": [{ "type": "list", "items": [{ "type": "text", "text": "item" }] }]
-    }
-  ]
-}
-```
+| 属性                | 类型     | 默认值            | 说明                                       |
+| ------------------- | -------- | ----------------- | ------------------------------------------ |
+| `direction`         | `"down"` | `"down"`          | 锁定为下拉；上拉加载属于 `infinite-scroll` |
+| `threshold`         | number   | `60`              | 触发刷新的下拉距离（px）                   |
+| `pullingText`       | string   | i18n「下拉刷新」  | 未达阈值时的提示                           |
+| `loosingText`       | string   | i18n「释放刷新」  | 达到阈值后的提示                           |
+| `loadingText`       | string   | i18n「加载中...」 | 加载中的提示（伴随 spinner）               |
+| `successText`       | string   | i18n「刷新成功」  | 成功提示                                   |
+| `successDuration`   | number   | `500`             | 成功/失败提示的停留时长（ms）              |
+| `animationDuration` | number   | `300`             | 松手回弹动画时长（ms）                     |
+| `disabled`          | boolean  | `false`           | 禁用后不绑定任何触摸处理                   |
 
-### 禁用状态
+通用属性见 `../README.md#5-跨组件共性`。
 
-```json
-{
-  "type": "pull-refresh",
-  "disabled": "${isLoading}",
-  "onRefresh": { "action": "refreshSource", "targetId": "data" },
-  "body": [{ "type": "text", "text": "${data}" }]
-}
-```
+## 事件
 
----
+| 事件        | payload                          | 说明                                                                                                               |
+| ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `onRefresh` | `{ type, direction, threshold }` | 完成下拉（松手时位移 ≥ `threshold`）后派发；`direction` 恒为 `"down"`，payload 同时注入动作 args（`${threshold}`） |
 
-## 边界情况
+状态机：`normal → pulling → loosing → loading → success | error → normal`。`pulling` / `loosing` 是拖拽过程中的瞬时态；`onRefresh` 完成后进入 `success`，reject 进入 `error`（显示「刷新失败」，无 spinner），两者停留 `successDuration` 后自动回到 `normal`。
 
-| 场景                   | 行为                                              |
-| ---------------------- | ------------------------------------------------- |
-| 页面内容不足一屏       | PullRefresh 仍可拖拽                              |
-| 与 InfiniteScroll 共存 | 上拉加载用 InfiniteScroll，下拉刷新用 PullRefresh |
-| disabled=true          | 完全不响应触摸事件                                |
-| loading 状态再次拖拽   | 忽略，不重复触发                                  |
-| touchcancel            | 恢复到 normal，不触发 onRefresh                   |
-| onRefresh reject       | status 回到 normal，用户可再次下拉重试            |
+## 插槽
 
----
+| 插槽   | 说明                     |
+| ------ | ------------------------ |
+| `body` | 被下拉手势覆盖的内容区域 |
 
-## 包归属
+## 进阶
 
-| 文件                | 包                                             |
-| ------------------- | ---------------------------------------------- |
-| renderer definition | `flux-renderers-mobile`                        |
-| 运行时组件          | `flux-renderers-mobile/src/pull-refresh.tsx`   |
-| schema              | `flux-renderers-mobile/src/schemas.ts`         |
-| useTouch Hook       | `flux-renderers-mobile/src/hooks/use-touch.ts` |
+- **失败可见**：`onRefresh` reject 不是静默复位——进入 `error` 态显示「刷新失败」（该文案无对应 prop，走固定 i18n），停留 `successDuration` 后可再次下拉重试。
+- **阻尼曲线**：下拉超过 `threshold` 后按 rubberband 双曲曲线做视觉阻尼（渐近饱和于 2×threshold）；释放判定始终读原始位移，阻尼只影响视觉。
+- **不重复触发**：`loading` / `success` 期间的再次下拉被忽略；系统 `touchcancel`（多指、来电、滚动接管）不视为松手，直接回弹且不派发 `onRefresh`。
+- **指示器不占布局**：提示条为 `position: absolute` 外溢元素，body 的屏幕位移与手指 1:1；body 内容不足一屏仍可拖拽。

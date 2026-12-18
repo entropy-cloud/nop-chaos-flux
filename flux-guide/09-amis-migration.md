@@ -2,23 +2,23 @@
 
 | 特性     | AMIS                                                                 | Flux                                                                                                                                                                                                                                                            |
 | -------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 动作系统 | `actionType` + `onEvent`                                             | Action Algebra (`onClick` + `action`)                                                                                                                                                                                                                           |
+| 动作系统 | `actionType` + `onEvent`                                             | Action Algebra (`onClick` + `action`，内置动作 20 个 + `component:<method>` + 命名空间动作)                                                                                                                                                                     |
 | 数据源   | 组件级 `api`/`source`；`service` 组合容器 + `schemaApi` 动态页面加载 | `data-source` 负责请求取数 + action 链编排；`dynamic-renderer` 替代 `schemaApi` 动态加载页面 schema。**Flux 无 `service` 组件**——其"基于数据态切换 body/empty/error/loading 渲染"的能力可由 `data-source formula` + `container`/`dynamic-renderer` 组合等价替代 |
 | 表单提交 | `api` 直接配置                                                       | `submitAction` + `onSubmitSuccess/onSubmitError`                                                                                                                                                                                                                |
 | 弹窗     | `actionType:'dialog'`                                                | `openDialog` action                                                                                                                                                                                                                                             |
-| 类型系统 | `type` 字段                                                          | `type` 字段 + 编译期校验                                                                                                                                                                                                                                        |
+| 类型系统 | `type` 字段                                                          | `type` 字段 + 编译期校验（未知 type / 未知属性可报错）                                                                                                                                                                                                          |
 | 样式     | className + CSS                                                      | Tailwind + `cn()` + `data-slot`                                                                                                                                                                                                                                 |
 | 移动端   | 无专门支持                                                           | `flux-renderers-mobile` 包                                                                                                                                                                                                                                      |
 | 表达式   | `${expr}`                                                            | `${expr}` (编译期预编译)                                                                                                                                                                                                                                        |
 | 状态管理 | MobX store                                                           | Zustand + ScopeRef                                                                                                                                                                                                                                              |
-| 校验     | 组件级 validations                                                   | 字段级属性 + 表单级 rules                                                                                                                                                                                                                                       |
+| 校验     | 组件级 `validations`                                                 | 字段级属性（`required`/`minLength`/`maxLength`/`min`/`max`/`pattern`/`format`/`validate`）+ 表单级 `rules`                                                                                                                                                      |
 | 结构节点 | 无                                                                   | fragment / loop / recurse / reaction                                                                                                                                                                                                                            |
 
 ---
 
 ## 属性映射总览
 
-从 AMIS 迁移时，属性需要在转换层（`flux-web.xlib`）中处理。以下按组件类别列出所有映射。
+从 AMIS 迁移时，属性在转换层（`flux-web.xlib`）处理。以下按组件类别列出映射；右列所有 Flux 属性/动作名均以当前源码为准。
 
 ### 全局属性（所有组件适用）
 
@@ -28,125 +28,124 @@
 | `hiddenOn`       | `hidden`         | 条件隐藏表达式                                                               |
 | `disabledOn`     | `disabled`       | 条件禁用表达式                                                               |
 | `className`      | `className`      | 直接对应                                                                     |
-| `labelClassName` | `labelClassName` | 直接对应                                                                     |
+| `labelClassName` | `labelClassName` | 表单字段级属性（`BoundFieldSchemaBase`），非表单字段无此属性                 |
 
 ### Button / DropdownButton
 
-| AMIS 属性                 | Flux 属性  | 说明                                              |
-| ------------------------- | ---------- | ------------------------------------------------- |
-| `level`                   | `variant`  | AMIS `level="primary"` → Flux `variant="primary"` |
-| `icon`                    | `icon`     | 直接对应                                          |
-| `label`                   | `label`    | 直接对应                                          |
-| `disabled`                | `disabled` | 直接对应                                          |
-| `tooltip`                 | `tooltip`  | 直接对应                                          |
-| `iconOnly`                | （删除）   | 由转换层根据 `icon` + `label` 自动推断            |
-| `visibleOn`               | `visible`  | 条件显示表达式                                    |
-| `level`（dropdown-group） | `variant`  | 同 button                                         |
+| AMIS 属性                 | Flux 属性  | 说明                                             |
+| ------------------------- | ---------- | ------------------------------------------------ |
+| `level`                   | `variant`  | 取值映射见下文「button.variant 取值」            |
+| `icon`                    | `icon`     | 直接对应                                         |
+| `label`                   | `label`    | 直接对应                                         |
+| `disabled`                | `disabled` | 直接对应                                         |
+| `tooltip`                 | `tooltip`  | 直接对应                                         |
+| `iconOnly`                | （删除）   | 无对应属性；图标按钮用 `size: "icon"` 族         |
+| `visibleOn`               | `visible`  | 条件显示表达式                                   |
+| `level`（dropdown-group） | `variant`  | 同 button（dropdown-button 另有 `items` 菜单项） |
 
 ### actionType → action 转换
 
 AMIS 的 `actionType` + `api`/`dialog`/`drawer` 组合在 Flux 中被转换为具体的 action 类型：
 
-| AMIS actionType      | Flux action                                        | 说明           |
-| -------------------- | -------------------------------------------------- | -------------- |
-| `ajax`（或有 `api`） | `{action: 'ajax', args: {url, method, data, ...}}` | API 调用       |
-| `dialog`             | `{action: 'openDialog', args: {...}}`              | 打开弹窗       |
-| `drawer`             | `{action: 'openDrawer', args: {...}}`              | 打开抽屉       |
-| `reload`             | `{action: 'refreshNearest'}`                       | 刷新最近数据源 |
-| `close` / `cancel`   | `{action: 'closeSurface'}`                         | 关闭弹窗/抽屉  |
-| `copy`               | `{action: 'setValue', args: {path, value}}`        | 复制到剪贴板   |
-| `toast`              | `{action: 'showToast', args: {message, level}}`    | 显示通知       |
-| `link`               | `{action: 'navigate', args: {url}}`                | 页面跳转       |
-| `url`                | `{action: 'navigate', args: {url, replace}}`       | URL 跳转       |
-| `submit`             | `{action: 'submitForm'}`                           | 提交表单       |
-| `custom`             | （保留 `onClick`）                                 | 自定义动作     |
+| AMIS actionType      | Flux action                                                                 | 说明                                       |
+| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------ |
+| `ajax`（或有 `api`） | `{action: 'ajax', args: {url, method, data, ...}}`                          | API 调用                                   |
+| `dialog`             | `{action: 'openDialog', args: {...}}`                                       | 打开弹窗                                   |
+| `drawer`             | `{action: 'openDrawer', args: {...}}`                                       | 打开抽屉                                   |
+| `reload`             | `{action: 'refreshNearest'}`                                                | 刷新最近数据源                             |
+| `close` / `cancel`   | `{action: 'closeSurface'}`（弹窗/抽屉内也可 `closeDialog` / `closeDrawer`） | 关闭弹层                                   |
+| `copy`               | `{action: 'copy', args: {content}}`                                         | 复制到剪贴板（需宿主提供 `env.clipboard`） |
+| `toast`              | `{action: 'showToast', args: {message, level}}`                             | 显示通知                                   |
+| `link`               | `{action: 'navigate', args: {url}}`                                         | 页面跳转                                   |
+| `url`                | `{action: 'navigate', args: {url, replace}}`                                | URL 跳转                                   |
+| `submit`             | `{action: 'submitForm'}`（别名 `submit`）                                   | 提交表单                                   |
+| `custom`             | （保留 `onClick`）                                                          | 自定义动作                                 |
 
 ### AMIS action 中被删除的属性
 
-以下 AMIS action 属性在 Flux 中不存在，直接删除：
+以下 AMIS action 属性在 Flux 中不存在或换形：
 
-| AMIS 属性     | 说明                                           |
-| ------------- | ---------------------------------------------- |
-| `actionType`  | 转换为 `action` 类型                           |
-| `type`        | 重复的类型标识                                 |
-| `actions`     | 子动作列表（Flux 用 `parallel`）               |
-| `api`         | 转换为 `ajax` action 的 `args.url`             |
-| `dialog`      | 转换为 `openDialog` action                     |
-| `drawer`      | 转换为 `openDrawer` action                     |
-| `feedback`    | Flux 无此概念                                  |
-| `confirmText` | 保留在 `ajax` action 中                        |
-| `messages`    | 保留在 `ajax` action 中                        |
-| `initApi`     | Flux 无此概念                                  |
-| `onEvent`     | Flux 用 reaction 系统                          |
-| `content`     | 转换为 action args                             |
-| `link`        | 转换为 `navigate` action                       |
-| `url`         | 转换为 `navigate` action                       |
-| `blank`       | 转换为 `navigate` action 的 `replace` 参数     |
-| `copyFormat`  | 转换为 `setValue` action                       |
-| `target`      | Flux 用 `targetId`                             |
-| `batch`       | Flux 无此概念（批量操作用 checkbox selection） |
-| `source`      | 转换为 `loadAction`                            |
+| AMIS 属性     | 说明                                                     |
+| ------------- | -------------------------------------------------------- |
+| `actionType`  | 转换为 `action` 类型                                     |
+| `type`        | 重复的类型标识                                           |
+| `actions`     | 子动作列表（Flux 用 `parallel`）                         |
+| `api`         | 转换为 `ajax` action 的 `args`（url/method/data）        |
+| `dialog`      | 转换为 `openDialog` action                               |
+| `drawer`      | 转换为 `openDrawer` action                               |
+| `feedback`    | Flux 无此概念                                            |
+| `confirmText` | 保留为 action 顶层字段 `confirmText`（ajax 等通用）      |
+| `messages`    | 保留为 action 顶层字段 `messages`（`{success, failed}`） |
+| `initApi`     | Flux 无此概念                                            |
+| `onEvent`     | Flux 用 reaction 系统                                    |
+| `content`     | 转换为 action args                                       |
+| `link`        | 转换为 `navigate` action                                 |
+| `url`         | 转换为 `navigate` action                                 |
+| `blank`       | 转换为 `navigate` action 的 `replace` 参数               |
+| `copyFormat`  | Flux `copy` action 无格式参数                            |
+| `target`      | Flux 用 `targetId` / `componentId`                       |
+| `batch`       | Flux 无此概念（批量操作用 checkbox selection）           |
+| `source`      | 转换为容器/表格类的 `loadAction`                         |
 
 ### Grid Column
 
-| AMIS 属性         | Flux 属性        | 说明                                        |
-| ----------------- | ---------------- | ------------------------------------------- |
-| `id`              | `name`           | 列字段名                                    |
-| `label`           | `label`          | 列标题（支持 i18n）                         |
-| `width`           | `width`          | 直接对应                                    |
-| `sortable`        | `sortable`       | 直接对应                                    |
-| `align`           | `align`          | 直接对应                                    |
-| `fixed`           | `fixed`          | 直接对应                                    |
-| `toggled`         | `toggled`        | 列是否默认显示                              |
-| `visibleOn`       | `visible`        | 条件显示表达式                              |
-| `disabledOn`      | `disabled`       | 条件禁用表达式                              |
-| `className`       | `className`      | 直接对应                                    |
-| `labelClassName`  | `labelClassName` | 直接对应                                    |
-| `classNameExpr`   | `className`      | Flux 所有属性支持表达式，直接用 `className` |
-| `headerAlign`     | `headerAlign`    | Flux 支持                                   |
-| `vAlign`          | `vAlign`         | Flux 支持                                   |
-| `minWidth`        | `minWidth`       | Flux 支持                                   |
-| `maxWidth`        | `maxWidth`       | Flux 支持                                   |
-| `resizable`       | `resizable`      | Flux 支持                                   |
-| `copyable`        | `copyable`       | Flux 支持                                   |
-| `searchable`      | `searchable`     | 直接对应                                    |
-| `filterable`      | `filterable`     | 直接对应                                    |
-| `quickEdit`       | `quickEdit`      | 直接对应                                    |
-| `editable`        | `editable`       | 直接对应                                    |
-| `popOver`         | `popOver`        | 直接对应                                    |
-| `breakpoint`      | （删除）         | AMIS 响应式列配置，Flux 不支持              |
-| `backgroundScale` | （删除）         | AMIS 特有，Flux 不支持                      |
-| `groupName`       | （删除）         | AMIS 分组列配置，Flux 不支持                |
+| AMIS 属性         | Flux 属性       | 说明                                                |
+| ----------------- | --------------- | --------------------------------------------------- |
+| `name`            | `name`          | 列字段名                                            |
+| `label`           | `label`         | 列标题（支持 i18n）                                 |
+| `width`           | `width`         | 直接对应                                            |
+| `sortable`        | `sortable`      | 直接对应                                            |
+| `align`           | `align`         | 直接对应                                            |
+| `fixed`           | `fixed`         | 直接对应（`'left' \| 'right'`）                     |
+| `toggled`         | `toggled`       | 列是否默认显示                                      |
+| `visibleOn`       | `visible`       | 条件显示表达式                                      |
+| `disabledOn`      | `disabled`      | 条件禁用表达式                                      |
+| `className`       | `className`     | 直接对应                                            |
+| `classNameExpr`   | `classNameExpr` | Flux 列级原生支持单元格条件 className 表达式        |
+| `headerAlign`     | `headerAlign`   | 直接对应                                            |
+| `vAlign`          | `vAlign`        | 直接对应                                            |
+| `minWidth`        | `minWidth`      | 直接对应                                            |
+| `maxWidth`        | `maxWidth`      | 直接对应                                            |
+| `resizable`       | `resizable`     | 直接对应                                            |
+| `copyable`        | `copyable`      | 直接对应                                            |
+| `searchable`      | `searchable`    | 直接对应                                            |
+| `filterable`      | `filterable`    | 直接对应                                            |
+| `quickEdit`       | `quickEdit`     | 直接对应                                            |
+| `editable`        | `editable`      | 直接对应（单元格级原地编辑，优先于 quickEdit）      |
+| `popOver`         | `popOver`       | 直接对应                                            |
+| `labelClassName`  | （无列级对应）  | Flux 表格列不声明 labelClassName                    |
+| `breakpoint`      | （删除）        | AMIS 响应式列配置，Flux 不支持                      |
+| `backgroundScale` | （删除）        | AMIS 特有，Flux 不支持                              |
+| `groupName`       | （删除）        | AMIS 分组列配置，Flux 不支持（列分组用 `children`） |
 
 ### Picker
 
 AMIS picker 弹出一个 CRUD 表格页面供用户选择。`pickerSchema` 定义了弹出页面的 CRUD schema。
 
-**v3.3/v3.4 落地状态（2026-09-02 计划完成，2026-09-03 收尾）**：Flux picker 已完成职责分离重写。picker 不再重复实现 CRUD 多选/分页保留等机制（已下放给 CRUD 原生 `selection`）。picker 与内容的绑定通道有且仅有两条：①scope 发布通道（内容控件经自己的 `selectionStatePath`/`dataStatePath` 发布到弹层固定名 `$_picker.selection`/`$_picker.rows`，picker Confirm 读固定名）；②`pick` builtin action 通道（按钮驱动内容经 `{action:'pick', args:{value,rows}}` 提交，adapter 委托 ambient `ctx.picker` 回调）。
-
-在 Flux v3 中，picker 的结构是：
+Flux picker 的结构：
 
 ```jsonc
 {
   "type": "picker",
-  "pickerPopup": { "type": "dialog", "size": "lg", "title": "选择..." },  // 弹出层配置（替代 pickerDialog）
-  "pickerSchema": {                            // 弹窗内容（任意 BaseSchema）
+  "pickerPopup": { "type": "dialog", "size": "lg", "title": "选择..." }, // 弹出层配置（替代 pickerDialog）
+  "pickerSchema": {
+    // 弹窗内容（任意 BaseSchema）
     "type": "crud",
-    "loadAction": { ... },
-    "columns": [ ... ],
-    "selection": { "type": "checkbox", "keepOnPageChange": true },   // 多选由 CRUD 原生支持
+    "loadAction": { "action": "ajax", "args": { "url": "/api/users" }, "dependsOn": ["query"] },
+    "columns": [{ "name": "name", "label": "姓名" }],
+    "selection": { "type": "checkbox", "keepOnPageChange": true }, // 多选由 CRUD 原生支持
     "selectionOwnership": "scope",
-    "selectionStatePath": "$_picker.selection",  // 发布指向 picker 固定名（转换器/作者接线）
-    "dataStatePath": "$_picker.rows"
+    "selectionStatePath": "$_picker.selection", // 发布指向 picker 固定名（转换器/作者接线）
+    "dataStatePath": "$_picker.rows",
   },
-  "valueField": "id",                          // 值字段
-  "labelField": "name",                        // 标签字段
+  "valueField": "id", // 值字段
+  "labelField": "name", // 标签字段
   "multiple": true,
-  "delimiter": ","
+  "delimiter": ",",
 }
 ```
 
-**v3 转换规则（已落地）**：
+**转换规则**：
 
 | AMIS 属性            | Flux 属性                 | 说明                                                                   |
 | -------------------- | ------------------------- | ---------------------------------------------------------------------- |
@@ -169,28 +168,26 @@ AMIS picker 弹出一个 CRUD 表格页面供用户选择。`pickerSchema` 定�
 | `multiple`           | `multiple`                | 直接对应                                                               |
 | `placeholder`        | `placeholder`             | 直接对应                                                               |
 
-> **标签 UI 未落地（Deferred，successor: picker 标签 UI plan）**：`labelTpl` / `delimiter` / `overflowConfig` / `itemClearable` / `onItemClick` 已进入 PickerSchema 契约（声明保留），但多选标签 UI 尚未实现——当前多选展示为触发按钮上的逗号拼接 label，值为数组通道；`resetValue` 已实现。
-
-**v3 选择提交机制（单一 scope 发布 + builtin pick action）**：
+**选择提交机制（scope 发布 + builtin pick action）**：
 
 1. **scope 发布通道**：内容控件（CRUD 等）通过**自己的** `selectionStatePath` / `dataStatePath` 配置发布到弹层固定名 `$_picker.selection` / `$_picker.rows`（转换器 `grid_crud.xpl` / `flux-control.xlib` 或作者负责指向）
 2. **`pick` builtin action 通道**：内容元素以 `{ action: 'pick', args: { value, rows } }` 触发提交，adapter 经 ambient `ctx.picker` 回调到达 picker
-3. picker Confirm 只读固定变量：single 即提交 / multiple 累积后 Confirm 一次性提交；值经 `valueField`/`labelField` 映射写回表单字段并关窗；空 Confirm 不清值（G1）
+3. picker Confirm 只读固定变量：single 即提交 / multiple 累积后 Confirm 一次性提交；值经 `valueField`/`labelField` 映射写回表单字段并关窗；空 Confirm 不清值
 
 **已移除字段**（破坏性变更）：`valueKey` / `labelKey` / `pickerDialog` / 顶层 `options` / 顶层 `loadAction` / 顶层 `columns` / 顶层 `searchable` / 顶层 `source`。调用方需迁移至 v3 schema。
 
 ### Select
 
-| AMIS 属性     | Flux 属性     | 说明         |
-| ------------- | ------------- | ------------ |
-| `valueField`  | `valueKey`    | 选项值字段   |
-| `labelField`  | `labelKey`    | 选项标签字段 |
-| `source`      | `loadAction`  | 远程数据源   |
-| `multiple`    | `multiple`    | 直接对应     |
-| `searchable`  | `searchable`  | 直接对应     |
-| `clearable`   | `clearable`   | 直接对应     |
-| `options`     | `options`     | 直接对应     |
-| `placeholder` | `placeholder` | 直接对应     |
+| AMIS 属性     | Flux 属性     | 说明                                                                                        |
+| ------------- | ------------- | ------------------------------------------------------------------------------------------- |
+| `options`     | `options`     | 直接对应（选项需归一化为 `{label, value}`，也接受 Source）                                  |
+| `valueField`  | （删除）      | Flux 选项必须已归一化为 `{label, value}`，字段改名由转换层完成                              |
+| `labelField`  | （删除）      | 同上                                                                                        |
+| `source`      | `dict`        | 字典名走 `env.loadDict`；远程搜索用 `searchSource`（`{action}`，作用域含 `${searchQuery}`） |
+| `multiple`    | `multiple`    | 直接对应                                                                                    |
+| `searchable`  | `searchable`  | 直接对应                                                                                    |
+| `clearable`   | `clearable`   | 直接对应                                                                                    |
+| `placeholder` | `placeholder` | 直接对应                                                                                    |
 
 ### Form Field（输入框、选择框等）
 
@@ -198,14 +195,14 @@ AMIS 的 `validations` 对象会被展平为 Flux 的字段级属性：
 
 **AMIS 写法**：
 
-```jsonc
+```text
 {
   "type": "input-text",
   "validations": {
     "isRequired": true,
     "maxLength": 10,
-    "isEmail": true,
-  },
+    "isEmail": true
+  }
 }
 ```
 
@@ -242,7 +239,7 @@ AMIS 的 `validations` 对象会被展平为 Flux 的字段级属性：
 | `label`                  | `label`             | 直接对应                        |
 | `name`                   | `name`              | 直接对应                        |
 | `submitOnChange`         | （删除）            | 表单级属性，不需要在字段上      |
-| `step`                   | （删除）            | AMIS 特有，Flux 不支持          |
+| `step`                   | `step`              | input-number 直接对应           |
 
 ### Form Container
 
@@ -263,23 +260,30 @@ AMIS 的 `validations` 对象会被展平为 Flux 的字段级属性：
 
 Flux 支持以下字段级校验属性（直接在字段上声明）：
 
-| Flux 属性   | 类型                            | 说明               |
-| ----------- | ------------------------------- | ------------------ |
-| `required`  | `boolean`                       | 必填               |
-| `format`    | `'email' \| 'url' \| 'integer'` | 值格式校验         |
-| `minLength` | `number`                        | 最小长度（字符串） |
-| `maxLength` | `number`                        | 最大长度（字符串） |
-| `min`       | `number`                        | 最小值（数字）     |
-| `max`       | `number`                        | 最大值（数字）     |
-| `pattern`   | `string`                        | 正则表达式         |
+| Flux 属性   | 类型                               | 说明                        |
+| ----------- | ---------------------------------- | --------------------------- |
+| `required`  | `boolean \| string`                | 必填                        |
+| `format`    | `'email' \| 'url' \| 'integer'`    | 值格式校验                  |
+| `minLength` | `number`                           | 最小长度（字符串）          |
+| `maxLength` | `number`                           | 最大长度（字符串）          |
+| `min`       | `number`                           | 最小值（input-number）      |
+| `max`       | `number`                           | 最大值（input-number）      |
+| `pattern`   | `string`                           | 正则表达式                  |
+| `validate`  | `{ action?, debounce?, message? }` | 异步校验（action 失焦触发） |
+
+字段间校验（`equalsField` / `notEqualsField` / `requiredWhen` / `requiredUnless`）在 select 等字段上以同名属性声明，形态见 `06-form-validation.md`。
 
 ### 表单级校验规则
 
-Flux 表单支持 `rules` 属性定义跨字段校验规则：
+Flux 表单支持 `rules` 属性定义跨字段校验规则（`FormCrossFieldRule`：`{ rule, field, target, message? }`）：
 
 ```jsonc
 {
   "type": "form",
+  "body": [
+    { "type": "input-password", "name": "password", "label": "密码" },
+    { "type": "input-password", "name": "passwordConfirm", "label": "确认密码" },
+  ],
   "rules": [
     {
       "rule": "equalsField",
@@ -328,20 +332,22 @@ Flux 表单支持 `rules` 属性定义跨字段校验规则：
 
 ## button.variant 取值
 
-AMIS `level` 与 Flux `variant` 的对应关系：
+Flux `button.variant` 的真实取值为 `'default' | 'primary' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'`（`packages/flux-renderers-basic/src/schemas.ts`）。AMIS `level` 与 Flux `variant` 的对应关系：
 
-| AMIS level  | Flux variant | 视觉效果     |
-| ----------- | ------------ | ------------ |
-| `primary`   | `primary`    | 蓝色填充     |
-| `secondary` | `secondary`  | 灰色填充     |
-| `info`      | `info`       | 蓝色信息填充 |
-| `success`   | `success`    | 绿色填充     |
-| `warning`   | `warning`    | 橙色填充     |
-| `danger`    | `danger`     | 红色填充     |
-| `light`     | `light`      | 浅色/透明    |
-| `dark`      | `dark`       | 深色背景     |
-| `default`   | `default`    | 默认填充     |
-| `link`      | `link`       | 链接样式     |
+| AMIS level  | Flux variant   | 说明                         |
+| ----------- | -------------- | ---------------------------- |
+| `primary`   | `primary`      | 直接对应                     |
+| `secondary` | `secondary`    | 直接对应                     |
+| `danger`    | `destructive`  | 改名                         |
+| `default`   | `default`      | 直接对应                     |
+| `link`      | `link`         | 直接对应                     |
+| `info`      | （无直接对应） | 选近似 `primary`/`secondary` |
+| `success`   | （无直接对应） | 选近似 `default`/`outline`   |
+| `warning`   | （无直接对应） | 选近似 `outline`/`secondary` |
+| `light`     | `ghost`        | 近似浅色/透明                |
+| `dark`      | `secondary`    | 近似深色填充                 |
+
+`dropdown-button.variant` 取值为 `'default' | 'outline' | 'secondary' | 'ghost' | 'destructive' | 'link'`（无 `primary`）。
 
 ---
 

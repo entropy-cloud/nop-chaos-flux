@@ -4,13 +4,21 @@ import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { cn } from '../../lib/utils.js';
 import { ChevronRightIcon, CheckIcon } from 'lucide-react';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
+import { usePortalContainer } from './theme-scope.js';
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
-function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
-  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
+function DropdownMenuPortal({ container, ...props }: MenuPrimitive.Portal.Props) {
+  const scopeContainer = usePortalContainer();
+  return (
+    <MenuPrimitive.Portal
+      data-slot="dropdown-menu-portal"
+      container={container !== undefined ? container : scopeContainer}
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
@@ -48,15 +56,19 @@ function DropdownMenuContent({
   side = 'bottom',
   sideOffset = 4,
   className,
+  container,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'>) {
+  Pick<MenuPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'> & {
+    container?: MenuPrimitive.Portal.Props['container'];
+  }) {
   const zIndex = useGlobalZIndex();
+  const scopeContainer = usePortalContainer();
   // C4 (plan 593): explicit data-slot override — Base UI types don't declare
   // data-* keys so we read it off props at runtime.
   const dataSlot = (props as Record<string, unknown>)['data-slot'] as string | undefined;
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <MenuPrimitive.Positioner
         className="isolate outline-none"
         style={{ zIndex }}

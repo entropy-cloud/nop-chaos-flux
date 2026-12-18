@@ -4,13 +4,18 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/utils.js';
 import { ChevronDownIcon } from 'lucide-react';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
+import { usePortalContainer } from './theme-scope.js';
 
 function NavigationMenu({
   align = 'start',
   className,
   children,
+  container,
   ...props
-}: NavigationMenuPrimitive.Root.Props & Pick<NavigationMenuPrimitive.Positioner.Props, 'align'>) {
+}: NavigationMenuPrimitive.Root.Props &
+  Pick<NavigationMenuPrimitive.Positioner.Props, 'align'> & {
+    container?: NavigationMenuPrimitive.Portal.Props['container'];
+  }) {
   return (
     <NavigationMenuPrimitive.Root
       data-slot="navigation-menu"
@@ -22,7 +27,7 @@ function NavigationMenu({
       {...props}
     >
       {children}
-      <NavigationMenuPositioner align={align} />
+      <NavigationMenuPositioner align={align} container={container} />
     </NavigationMenuPrimitive.Root>
   );
 }
@@ -96,11 +101,17 @@ function NavigationMenuPositioner({
   sideOffset = 8,
   align = 'start',
   alignOffset = 0,
+  container,
   ...props
-}: NavigationMenuPrimitive.Positioner.Props) {
+}: NavigationMenuPrimitive.Positioner.Props & {
+  container?: NavigationMenuPrimitive.Portal.Props['container'];
+}) {
   const zIndex = useGlobalZIndex();
+  const scopeContainer = usePortalContainer();
   return (
-    <NavigationMenuPrimitive.Portal>
+    <NavigationMenuPrimitive.Portal
+      container={container !== undefined ? container : scopeContainer}
+    >
       <NavigationMenuPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

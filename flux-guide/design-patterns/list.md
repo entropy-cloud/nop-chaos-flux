@@ -1,12 +1,8 @@
-# List 列表
+# List 列表（`list`）
 
-> `list` 是列表展示容器，适用于移动端/卡片式布局。与 `table` 的区别：`list` 按行渲染自定义模板，适合非结构化展示；`table` 按列渲染，适合结构化数据。
->
-> 所有字段定义见 `flux-types/schema.d.ts` 的 `ListSchema`。
+> `list` 按行渲染自定义模板的集合容器，适合卡片流/非结构化行展示；结构化多列数据用 `table`，卡片网格用 `cards`（见 `cards.md`）。数据字段是 `items`（**没有** `source`），行模板是 `item` region。字段定义见 `flux-types/schema.d.ts` 的 `ListSchema`（源：`packages/flux-renderers-data/src/schemas.ts`）。
 
----
-
-## 1. 基础列表
+## 最小示例
 
 ```jsonc
 {
@@ -20,55 +16,93 @@
     },
     {
       "type": "list",
-      "source": "${users}",
+      "items": "${users}",
       "item": [{ "type": "text", "text": "${$slot.item.name} - ${$slot.item.email}" }],
     },
   ],
 }
 ```
 
----
+`item` region 运行在每行的作用域：`$slot.item` / `$slot.index` 显式取行上下文，行字段也可裸读。
 
-## 2. 卡片式列表
+## Props
+
+通用属性见 `../README.md#5-跨组件共性`。
+
+| 属性                  | 类型                                 | 默认值  | 说明                                                                                                                                                     |
+| --------------------- | ------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`               | `SchemaValue`                        |         | 集合数据（表达式绑定，上游 data-source/scope 准备）                                                                                                      |
+| `item`                | `SchemaInput`                        |         | 每行模板（region，参数 `item`/`index`）                                                                                                                  |
+| `empty`               | `SchemaInput \| string`              |         | 空态（value-or-region）                                                                                                                                  |
+| `selectionMode`       | `'none' \| 'single' \| 'multiple'`   | `none`  | 行选择；选择状态为本地受控 state（`single` 互斥，`multiple` 累积）                                                                                       |
+| `keyField`            | `string`                             | `id`    | 稳定行键字段（选择与 React key；缺字段回退行下标）                                                                                                       |
+| `optionRow`           | `object`                             |         | 选中值绑定 + 状态 marker 输出，见下节                                                                                                                    |
+| `pagination`          | `object`                             | 不启用  | `{ enabled, mode: 'page'\|'infinite', pageSize(10), pageSizeOptions([10,20,50,100]), currentPage, total, hasMore, showSizeChanger }`；`enabled` 是开启门 |
+| `paginationOwnership` | `'local' \| 'controlled' \| 'scope'` | `local` | 分页交互状态归属：`local` 组件自持；`controlled` 纯视图（读 `pagination.currentPage`）；`scope` 读写 `paginationStatePath`                               |
+| `paginationStatePath` | `string`                             |         | `scope` 所有权下持有 `{ currentPage, pageSize }`；路径缺失降级 + dev warn                                                                                |
+| `pageSizeStatePath`   | `string`                             |         | `scope` 所有权下 pageSize 的独立路径（可选）                                                                                                             |
+| `reorderable`         | `boolean`                            | `false` | 拖拽重排开关；门控：稳定显式 key + 非分页 + 非窗口化，违反即整体禁用 + dev warn                                                                          |
+
+## 事件
+
+payload 以 `evaluationBindings` 暴露给 action args；`onItemClick`/`onReorder` 的 action scope 同时是行作用域（`item`/`index` 可裸读）。
+
+| 事件                | payload                                        | 说明                                                                          |
+| ------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `onItemClick`       | `{ item, index, key }`                         | 点击行                                                                        |
+| `onSelectionChange` | `{ selectedKeys, selectionMode }`              | 本地选择集变化                                                                |
+| `onReorder`         | `{ type, items, keys }`                        | 拖拽/键盘重排落定后；宿主负责把 `items` 写回 scope                            |
+| `onPageChange`      | `{ currentPage, pageSize, totalPages, total }` | 解析后的当前页变化（`gotoPage` 或无限加载）；纯被动读 scope/controlled 不派发 |
+| `onLoadMore`        | `{ currentPage, pageSize, total }`             | 无限模式底部哨兵相交                                                          |
+
+## 插槽
+
+| 插槽    | 作用域参数（`$slot.xxx`） | 说明                  |
+| ------- | ------------------------- | --------------------- |
+| `item`  | `item`, `index`           | 每行模板              |
+| `empty` |                           | 空态（valueFallback） |
+
+## 组件方法
+
+| `component:<id>` | 参数       | 返回                                           | 说明                                                        |
+| ---------------- | ---------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| `gotoPage`       | `{ page }` | `{ currentPage, pageSize, totalPages, total }` | 钳位并应用新页码（local/scope 所有权；controlled 下 no-op） |
+| `getPagination`  |            | `{ currentPage, pageSize, totalPages, total }` | 当前分页快照                                                |
+
+## 分页与无限滚动
+
+`list` **从不自己发请求**：翻页/加载更多只派发事件，数据经 动作 → data-source → scope `items` 流回（request-sink 模式）。
 
 ```jsonc
 {
   "type": "list",
-  "source": "${products}",
-  "item": [
-    {
-      "type": "card",
-      "body": [
-        { "type": "image", "src": "${$slot.item.image}", "className": "h-40" },
-        { "type": "text", "text": "${$slot.item.name}", "tag": "h3" },
-        { "type": "text", "text": "¥${$slot.item.price}" },
-      ],
-    },
-  ],
-}
-```
-
----
-
-## 3. 选择模式
-
-```jsonc
-{
-  "type": "list",
-  "source": "${users}",
-  "selectionMode": "checkbox",
-  "itemKey": "id",
+  "items": "${users}",
+  "pagination": { "enabled": true, "mode": "page", "pageSize": 10 },
   "item": [{ "type": "text", "text": "${$slot.item.name}" }],
 }
 ```
 
-**selectionMode**：`checkbox` 多选 / `radio` 单选 / 无（默认）
+`mode: 'page'` 对 `items` 客户端切片；`mode: 'infinite'` 累积渲染并由底部哨兵派发 `onLoadMore`（payload `{ currentPage, pageSize, total }` 经 evaluationBindings 暴露），宿主在动作里取下一页并把数据并回 scope 的 `items`。无限模式行数超过 150（内部阈值）自动启用窗口化虚拟渲染（无需配置；页模式不虚拟化）。
 
----
+## 选择模式与选中态
 
-## 3.1 选中态 schema 表达（optionRow）
+```jsonc
+{
+  "type": "list",
+  "items": "${users}",
+  "selectionMode": "multiple",
+  "keyField": "id",
+  "onSelectionChange": {
+    "action": "showToast",
+    "args": { "message": "已选 ${selectedKeys.length} 项" },
+  },
+  "item": [{ "type": "text", "text": "${$slot.item.name}" }],
+}
+```
 
-`optionRow` 为行提供「选中值绑定 + 状态 marker 输出」通道：选中态不再依赖 visible 双渲染或 CSS `.group:hover` 模拟，而是 schema 声明 + 标准 data-\* 输出（`data-option-row` / `data-state` / `data-selected` / `aria-selected`）。
+### 选中态 schema 表达（optionRow）
+
+`optionRow` 提供选中值绑定 + 标准 marker 输出（`data-option-row` / `data-state` / `data-selected` / `aria-selected`），替代 visible 双渲染或 CSS hover 模拟：
 
 ```jsonc
 {
@@ -76,82 +110,25 @@
   "items": "${rows}",
   "keyField": "id",
   "optionRow": {
-    "value": "${activeId}", // 选中值绑定（owner scope 表达式，数组 = 命中任意一项）
-    "valueField": "id", // 可选：参与比对的 item 字段，默认 keyField
-    "selectedClass": "my-row-on", // 可选：选中行追加的 schema 类（显式样式覆盖通道）
+    "value": "${activeId}",
+    "valueField": "id",
+    "selectedClass": "my-row-on",
   },
   "item": [{ "type": "text", "text": "${$slot.item.name}" }],
 }
 ```
 
-**状态类消费**（host / 复刻页 CSS 层）：
-
-```css
-/* 选中/hover 态走标准 marker + 伪类；hover 自动被 @media (hover: hover) 门控（触摸端 no-op） */
-[data-option-row][data-state~='selected'] {
-  background: var(--accent);
-}
-@media (hover: hover) {
-  [data-option-row]:hover {
-    background: var(--muted);
-  }
-}
-```
-
-**行为要点**：
-
-- `value` 求值失败/为空 → 兜底为无选中态，不中断渲染。
-- 未声明 `value` 时选中态复用 `selectionMode` 内部选择集；`value` 与 `selectionMode` 同时声明时绑定独占视觉标记（dev warn），`onSelectionChange` 事件照常派发。
-- 不声明 `optionRow` 时输出与旧版完全一致。
-
----
-
-## 4. 分页加载
-
-```jsonc
-{
-  "type": "list",
-  "source": "${users}",
-  "pagination": { "mode": "page" },
-  "item": [{ "type": "text", "text": "${$slot.item.name}" }],
-}
-```
-
----
-
-## 5. 无限滚动
-
-```jsonc
-{
-  "type": "list",
-  "source": "${users}",
-  "pagination": { "mode": "infinite" },
-  "onLoadMore": { "action": "refreshSource", "targetId": "users" },
-  "item": [{ "type": "text", "text": "${$slot.item.name}" }],
-}
-```
-
----
-
-## 6. 空状态
-
-```jsonc
-{
-  "type": "list",
-  "source": "${users}",
-  "empty": { "type": "empty", "description": "暂无用户" },
-  "item": [{ "type": "text", "text": "${$slot.item.name}" }],
-}
-```
-
----
+- `value`：选中值绑定（owner scope 表达式，数组 = 命中任意一项）；求值失败/为空兜底为无选中态。
+- `valueField`：比对的 item 字段，默认 `keyField`；`selectedClass`：选中行追加的 schema 类。
+- 未声明 `value` 时选中态复用 `selectionMode` 内部选择集；同时声明时绑定独占视觉标记（dev warn），`onSelectionChange` 照常派发。
+- host CSS 经 `[data-option-row][data-state~='selected']` 消费；hover 走 `[data-option-row]:hover` 且被 `@media (hover: hover)` 门控（触摸端 no-op）。
 
 ## list vs table 选型
 
-| 特性         | list                                       | table                      |
-| ------------ | ------------------------------------------ | -------------------------- |
-| 渲染方式     | 自定义模板（`item` region）                | 按列渲染（`columns`）      |
-| 布局         | 纵向卡片/行                                | 网格表格                   |
-| 适用场景     | 移动端、卡片展示、非结构化数据             | 结构化数据、大数据量       |
-| 虚拟滚动     | 不支持                                     | 支持（`virtualThreshold`） |
-| 与移动端配合 | 常与 `pull-refresh`/`infinite-scroll` 配合 | 较少用于移动端             |
+| 特性     | list                               | table                             |
+| -------- | ---------------------------------- | --------------------------------- |
+| 渲染方式 | 自定义行模板（`item` region）      | 按列渲染（`columns`）             |
+| 数据字段 | `items`                            | `source`                          |
+| 选择     | `selectionMode`（本地受控）        | `rowSelection`（可 scope 持久化） |
+| 分页     | `pagination`（事件驱动，宿主取数） | 内建分页栏 + 客户端切片           |
+| 适用场景 | 卡片流、移动端行展示、非结构化行   | 结构化多列数据                    |

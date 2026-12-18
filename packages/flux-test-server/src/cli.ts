@@ -445,7 +445,7 @@ export async function runCli(argv: string[]): Promise<number> {
       process.on('SIGTERM', shutdown);
     });
   }
-  const specs = collectSpecFiles(args);
+  const specs = collectSpecFiles({ spec: args.specs, dir: args.dir });
   if (specs.length === 0) {
     if (share) return finishShare(2, 0, 0);
     console.error('flux-test: no *.flux-spec.ts found');

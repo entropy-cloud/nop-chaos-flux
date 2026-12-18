@@ -1,30 +1,24 @@
-# CRUD with dialog, search form, and primary submit form
+# 范例：CRUD + 弹窗（内嵌查询表单 + 主提交表单 + submitScope）
 
-> Demonstrates `submitScope: 'surface'` to mark only the primary submit form
-> as the trigger for the surface lifecycle callback. The dialog contains both
-> a search form (local-only) and the main edit form (surface-scoped).
+> 演示 `submitScope: 'surface'` 把弹窗内的**主编辑表单**标记为 surface 生命周期回调的触发者：弹窗同时包含一个内嵌 CRUD 的**查询表单**（只过滤内层列表）和用户记录的**主编辑表单**，只有主表单提交才关弹窗并刷新外层列表。
 >
-> See:
+> 参考：
 >
-> - `docs/architecture/surface-lifecycle-callbacks.md` — design rationale
-> - `flux-guide/design-patterns/page-dialog-drawer.md` §6 — authoring patterns
+> - `docs/architecture/surface-lifecycle-callbacks.md` — 设计依据
+> - `flux-guide/design-patterns/page-dialog-drawer.md` §6 — 编写模式
 
 ---
 
-## Scenario
+## 场景
 
-A page-level CRUD lists users. Clicking "Edit" opens a dialog that contains:
+页面级 CRUD 列出用户。点击"编辑"打开弹窗，弹窗内含：
 
-1. An inner CRUD (loaded with related records) with its own **search form** (filters the inner list)
-2. The **main edit form** for the user record
+1. 内嵌 CRUD（加载该用户的相关记录），带**查询表单**（只过滤内层列表）
+2. 该用户记录的**主编辑表单**
 
-When the user submits the main edit form, the dialog should close and the
-outer page-level CRUD should refresh. When the user submits the search form,
-**nothing** should happen to the outer CRUD — that search is a local
-concern of the inner list.
+主编辑表单提交后：弹窗关闭、外层页面级 CRUD 刷新。查询表单提交时**不**影响外层 CRUD——那是内层列表的局部关注点。
 
-This is enforced by setting `submitScope: 'surface'` only on the main edit
-form. The search form keeps the default `'local'` scope.
+靠只给主编辑表单设 `submitScope: 'surface'` 来实现；查询表单保持默认 `'local'`。
 
 ---
 
@@ -46,18 +40,18 @@ form. The search form keeps the default `'local'` scope.
       },
       "columns": [
         { "name": "id", "label": "ID" },
-        { "name": "name", "label": "Name" },
+        { "name": "name", "label": "姓名" },
         {
           "type": "operation",
-          "label": "Actions",
+          "label": "操作",
           "buttons": [
             {
               "type": "button",
-              "label": "Edit",
+              "label": "编辑",
               "onClick": {
                 "action": "openDialog",
                 "args": {
-                  "title": "Edit user",
+                  "title": "编辑用户",
                   "size": "lg",
                   "data": { "id": "${id}", "name": "${name}" },
                   "body": [
@@ -71,13 +65,11 @@ form. The search form keeps the default `'local'` scope.
                         "args": { "url": "/api/users/${id}/activity", "method": "get" },
                       },
                       "queryForm": {
-                        "body": [
-                          { "type": "input-text", "name": "keyword", "label": "Search activity" },
-                        ],
+                        "body": [{ "type": "input-text", "name": "keyword", "label": "搜索记录" }],
                       },
                       "columns": [
-                        { "name": "ts", "label": "Timestamp" },
-                        { "name": "event", "label": "Event" },
+                        { "name": "ts", "label": "时间" },
+                        { "name": "event", "label": "事件" },
                       ],
                     },
                     {
@@ -91,15 +83,16 @@ form. The search form keeps the default `'local'` scope.
                           "url": "/api/users/${id}",
                           "method": "put",
                         },
-                        "messages": { "success": "Saved" },
+                        "messages": { "success": "已保存" },
                       },
                       "body": [
-                        { "type": "input-text", "name": "name", "label": "Name", "required": true },
+                        { "type": "input-text", "name": "name", "label": "姓名", "required": true },
                       ],
                     },
                   ],
                   "onSubmitSuccess": { "action": "refreshNearest" },
                   "onClose": { "action": "refreshNearest" },
+                  "closeOnSubmit": true,
                 },
               },
             },
@@ -113,36 +106,22 @@ form. The search form keeps the default `'local'` scope.
 
 ---
 
-## Key points
+## 关键点
 
-- **`users-page-list` CRUD (outer)**: loaded via `loadAction`. No `data-source`
-  declaration, so `refreshNearest` will locate it via the component-registry
-  `findFirstInScope` path.
-- **`user-activity-list` CRUD (inner, inside dialog)**: has its own
-  `queryForm`. That form has **no `submitScope`**, so it stays `'local'`
-  — submitting the search does not propagate to the dialog's
-  `onSubmitSuccess` callback.
-- **`edit-user-form` (main)**: explicitly marks `submitScope: 'surface'`. On
-  submit success, it fires the dialog's `onSubmitSuccess` hook in the dialog
-  owner's ctx (the page scope).
-- **`onSubmitSuccess`** runs `refreshNearest` in the **dialog owner's** scope
-  (page scope). `refreshNearest` walks up from page scope and finds the outer
-  `users-page-list` CRUD — not the inner `user-activity-list` (which lives in
-  dialog scope, outside the owner's scope chain).
-- **Dialog is closed** via `closeOnSubmit: true` (AMIS semantic — button click
-  and Enter-key submit both close it, after the `onSubmitSuccess` refresh runs).
-  The submit button itself only triggers `submitForm`; the alternative
-  `submitForm.then: closeSurface` chain works for button clicks but does NOT
-  fire on Enter-key submits (see `design-patterns/page-dialog-drawer.md` §6.2).
-- **`onClose`** also refreshes — covers the case where the user cancels via
-  ESC / mask click without submitting.
+- **外层 `users-page-list`（CRUD）**：经 `loadAction` 取数。页面没有 `data-source` 声明，`refreshNearest` 会沿组件注册表的 `findFirstInScope` 路径找到它。
+- **内层 `user-activity-list`（弹窗内的 CRUD）**：自带 `queryForm`。该查询表单**没有** `submitScope`，保持 `'local'`——提交查询不会触发弹窗的 `onSubmitSuccess` 回调。
+- **`edit-user-form`（主表单）**：显式标记 `submitScope: 'surface'`。提交成功后在弹窗宿主的 ctx（页面 scope）里触发弹窗的 `onSubmitSuccess` 钩子。
+- **`onSubmitSuccess`** 在**弹窗宿主** scope（页面 scope）里执行 `refreshNearest`：从页面 scope 向上找到外层 `users-page-list`——不会命中 `user-activity-list`（它住在 dialog scope，不在宿主 scope 链上）。
+- **弹窗关闭**经 `closeOnSubmit: true`（AMIS 语义——按钮点击与回车提交都会关弹窗，且在 `onSubmitSuccess` 刷新执行之后）。提交按钮本身只触发 `submitForm`；`submitForm.then: closeSurface` 的替代写法只覆盖按钮点击、不覆盖回车提交（见 `design-patterns/page-dialog-drawer.md` §6.2）。
+- **`onClose`** 也做刷新——覆盖用户经 ESC / 点遮罩取消而未提交的情况。
 
-## What happens when the search form is submitted
+## 查询表单提交时发生什么
 
-1. Search form's `submitAction` (an ajax) executes
-2. form-level `onSubmitSuccess` would fire if declared on the search form
-3. **Surface callback is NOT triggered** because `submitScope` is `'local'`
-   (default)
-4. Outer `users-page-list` is untouched
+1. 查询表单的 `submitAction`（ajax）执行
+2. 若查询表单声明了 form 级 `onSubmitSuccess`，它照常触发
+3. **surface 回调不触发**，因为 `submitScope` 是默认的 `'local'`
+4. 外层 `users-page-list` 不受影响
 
-This is exactly the behavior the multi-form scenario requires.
+这正是多 form 场景需要的行为。
+
+> 与本指南其它 crud 范例一致：`loadAction` 是 reaction 契约，`dependsOn` 必填（挂载即取用私有 marker 路径）；`$crud.*` 只在各自 crud 子树内可读。

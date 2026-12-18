@@ -1,6 +1,6 @@
 # 远程选项联动
 
-> `select` 没有 `source` 字段；远程选项用 `data-source` 节点准备，再绑定到 `options`。`data-source` 的 `action` 是字符串，`args` 同级；`refreshSource` 的目标用顶层 `targetId`。
+> `select` 没有 `source` 字段；远程选项用 `data-source` 节点准备，结果经节点 `name` 发布到 scope，再绑定到 `options`。`data-source` 的 `action` 是字符串，`args` 同级；`refreshSource` 的目标用顶层 `targetId`。数据源机制详见 [`data-source.md`](./data-source.md) 与 [`../05-data-flow.md`](../05-data-flow.md)。
 
 ## 省市区级联
 
@@ -73,3 +73,29 @@
 ```
 
 **关键点**：`data-source` 节点通过 `sendOn` 控制是否发送请求；选项数据绑定到 select 的 `options`（非 `source`）；联动刷新上游数据源用 `refreshSource` + 顶层 `targetId`。
+
+## 远程搜索（searchSource）
+
+`searchable` 只开本地过滤；要键入即查远程，需再声明 `searchSource` 动作（300ms 防抖，`${searchQuery}` 在派发时求值）：
+
+```jsonc
+{
+  "type": "select",
+  "name": "owner",
+  "label": "负责人",
+  "searchable": true,
+  "filterOption": false, // 关闭本地过滤，交给远程
+  "searchSource": {
+    "action": "ajax",
+    "args": { "url": "/api/users?q=${searchQuery}" },
+  },
+  "searchMergeMode": "replace", // 远程结果整体替换本地选项（默认 append 追加）
+  "options": [{ "label": "我", "value": "me" }],
+}
+```
+
+- 选中远程结果后，回显标签从远程结果缓存池解析，查询清空后仍能显示。
+- 本地 `options` 可与远程结果共存（`append`）或被替换（`replace`）。
+- 远程加载中 select 显示 loading 并暂停交互；失败在下方渲染错误文本。
+
+> 组织架构类选择（人员/部门/省市区）不要用 select 拼装，直接用 `user-select` / `department-select` / `input-city`，见 [`form-extra-fields.md`](./form-extra-fields.md)。

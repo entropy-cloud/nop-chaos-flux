@@ -1,103 +1,41 @@
 # 移动端原生组件专题
 
-> Flux 通过 `flux-renderers-mobile` 包提供移动端原生交互组件。这些组件专为移动端设计，遵循 M0 基线规范（44×44px 最小触摸目标）。
-
----
+> `@nop-chaos/flux-renderers-mobile` 提供面向移动端的 16 个组件：触摸手势容器、底部弹层、展示类（倒计时/通知栏/滚轮）。所有组件只负责手势检测与 UI 呈现，**没有 `api` 类取数属性**——数据请求一律由事件（`onRefresh` / `onLoadMore` / `onSelect`…）挂动作完成（见 `../04-action-system.md`）。
 
 ## 组件清单
 
-| 组件              | 类型   | 说明           |
-| ----------------- | ------ | -------------- |
-| `pull-refresh`    | 容器型 | 下拉刷新容器   |
-| `infinite-scroll` | 容器型 | 触底加载更多   |
-| `swipe-cell`      | 容器型 | 左滑操作单元格 |
-| `countdown`       | 展示型 | 倒计时组件     |
-| `notice-bar`      | 展示型 | 通知栏组件     |
+| type                | 文件                                     | 定位                                |
+| ------------------- | ---------------------------------------- | ----------------------------------- |
+| `pull-refresh`      | [pull-refresh.md](pull-refresh.md)       | 下拉刷新容器（方向锁定 `down`）     |
+| `infinite-scroll`   | [infinite-scroll.md](infinite-scroll.md) | 触底自动加载更多容器                |
+| `swipe-cell`        | [swipe-cell.md](swipe-cell.md)           | 左右滑出操作区的单元格              |
+| `countdown`         | [countdown.md](countdown.md)             | 倒计时文本                          |
+| `notice-bar`        | [notice-bar.md](notice-bar.md)           | 可滚动 / 可关闭的通知栏             |
+| `floating-panel`    | [floating-panel.md](floating-panel.md)   | 多锚点可拖拽底部面板                |
+| `floating-bubble`   | [floating-panel.md](floating-panel.md)   | 可拖拽磁吸悬浮球                    |
+| `action-sheet`      | [action-sheet.md](action-sheet.md)       | 底部动作面板（触发器 + 弹层）       |
+| `number-keyboard`   | [action-sheet.md](action-sheet.md)       | 受控虚拟数字键盘                    |
+| `index-bar`         | [index-bar.md](index-bar.md)             | 侧边索引条（通讯录式快速定位）      |
+| `image-viewer`      | [image-viewer.md](image-viewer.md)       | 全屏图片预览（捏合缩放 / 横滑翻页） |
+| `picker-view`       | [wheel-picker.md](wheel-picker.md)       | 内联滚轮选择器（无弹层）            |
+| `wheel-picker`      | [wheel-picker.md](wheel-picker.md)       | 滚轮弹层选择（表单字段）            |
+| `wheel-date-picker` | [wheel-picker.md](wheel-picker.md)       | 滚轮日期选择（`YYYY-MM-DD`）        |
+| `wheel-time-picker` | [wheel-picker.md](wheel-picker.md)       | 滚轮时间选择（`HH:mm`）             |
+| `wheel-cascader`    | [wheel-picker.md](wheel-picker.md)       | 滚轮级联选择（父子列联动）          |
 
----
+## 宿主前提
 
-## 核心原则
+以下均可在源码中证实：
 
-### 1. 事件驱动，请求下沉
+- **触摸事件**：`pull-refresh` / `swipe-cell` / `floating-panel` / `floating-bubble` / `index-bar` / `picker-view` / `image-viewer` 只监听 `touchstart` / `touchmove` / `touchend` / `touchcancel`，不监听鼠标事件，鼠标无法驱动；桌面调试需开启浏览器触摸模拟。
+- **滚动检测**：`infinite-scroll` 依赖 `IntersectionObserver`（以最近的可滚动祖先为 root）；`swipe-cell` / `notice-bar` 用 `ResizeObserver` 跟随尺寸变化。
+- **弹层族**：`action-sheet` / `number-keyboard` / wheel 弹层 / `image-viewer` 渲染 `position: fixed` 全屏层——全局 z-index 坐席 + 打开期间锁定页面滚动；前三者底部带 `nop-safe-bottom` 安全区内边距。
+- **内置文案**：走 i18n `flux.mobile.*` 键（代码内置中文 defaultValue），宿主需初始化 i18n（见 `../12-i18n.md`）。
+- **注册**：`registerMobileRenderers(registry)`（`@nop-chaos/flux-renderers-mobile`），注册方式见 `../README.md`。
 
-所有移动端组件**不持有数据请求逻辑**，数据请求统一通过 action/data-source 层处理：
+## 通用约定
 
-```json
-// 错误: 组件直接配置 api
-{"type":"pull-refresh","api":"/api/refresh"}
-
-// 正确: 通过事件驱动 action
-{"type":"pull-refresh","onRefresh":{
-  "action":"refreshSource","targetId":"listData"
-}}
-```
-
-### 2. 与 CRUD/Page 集成
-
-移动端组件通常与其他组件组合使用：
-
-```json
-{
-  "type": "page",
-  "pullRefresh": true,
-  "body": [
-    {
-      "type": "infinite-scroll",
-      "body": [
-        {"type": "list", "items": [...]}
-      ]
-    }
-  ]
-}
-```
-
-### 3. 触摸目标规范
-
-所有可交互元素必须满足 M0 基线规范：
-
-- 最小触摸区域：44×44px
-- 触摸反馈：hover/active 状态
-- 手势所有权：`touch-action` CSS 属性声明
-
----
-
-## 与其他组件的关系
-
-```
-page (pullRefresh: true)
-  └── pull-refresh (容器)
-      └── infinite-scroll (容器)
-          └── list / table / cards (内容)
-```
-
-| 组件                       | 层级 | 职责                  |
-| -------------------------- | ---- | --------------------- |
-| `page.pullRefresh`         | 外层 | 页面级下拉刷新配置    |
-| `pull-refresh`             | 容器 | 下拉刷新手势检测 + UI |
-| `infinite-scroll`          | 容器 | 触底加载手势检测 + UI |
-| `list` / `table` / `cards` | 内容 | 实际数据展示          |
-
----
-
-## 包归属
-
-所有移动端组件统一归属 `flux-renderers-mobile` 包：
-
-```typescript
-// 独立使用
-import { PullRefreshRenderer, InfiniteScrollRenderer } from '@nop-chaos/flux-renderers-mobile';
-
-// 或通过 schema 注册
-import { mobileRendererDefinitions } from '@nop-chaos/flux-renderers-mobile';
-```
-
----
-
-## 设计决策参考
-
-| 决策                      | 采纳     | 不采纳     | 理由                                     |
-| ------------------------- | -------- | ---------- | ---------------------------------------- |
-| 事件驱动刷新/加载         | **采纳** | —          | 请求下沉 data-source + action (X3 §1/§3) |
-| 组件级 api/initFetch      | —        | **不采纳** | 组件级挂载时 auto-fetch 违反请求下沉     |
-| polling/interval 自动刷新 | —        | **不采纳** | 归 data-source `interval` (X4)           |
-| 分页状态管理              | —        | **不采纳** | 分页状态归 crud/data-source              |
+- **事件驱动取数**：事件 payload 会同时作为表达式变量注入动作 args，例如 `pull-refresh` 的 `onRefresh` 里可写 `${threshold}`、`infinite-scroll` 的 `onLoadMore` 里可写 `${source}`。
+- **手势轴向**：手势组件用 `touch-action` 声明轴向所有权（如下拉刷新 `pan-x`、滑动单元格 `pan-y`），避免与页面滚动/浏览器手势抢事件。
+- **触摸目标**：滚轮类触发按钮最小 44px（`min-h-11`），滚轮行高默认 44px；动作面板条目与数字键盘按键 48px。
+- 通用属性（`id` / `className` / `when` / `disabled` / `testid` 等）见 `../README.md#5-跨组件共性`。

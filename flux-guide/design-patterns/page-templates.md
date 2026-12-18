@@ -72,6 +72,22 @@
 }
 ```
 
+Props：
+
+| 属性          | 类型                                                              | 默认值              | 说明                                                                                           |
+| ------------- | ----------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
+| `body`        | `SchemaInput`                                                     |                     | 查询字段（编译降为嵌套 form，经 `filterForm` region 渲染）                                     |
+| `actions`     | `SchemaInput`                                                     | 默认查询/重置按钮对 | 自定义动作区（替换默认按钮）                                                                   |
+| `mode`        | `'normal'\|'horizontal'\|'vertical'\|'inline'`                    |                     | label 位置，转发给嵌套 form（`vertical` 是 `normal` 别名；与 `layout` 同时声明时 `mode` 优先） |
+| `layout`      | `'horizontal'\|'vertical'\|'inline'`                              |                     | `mode` 的别名通道                                                                              |
+| `columnCount` | `number`                                                          |                     | 网格列数（form 内建网格）                                                                      |
+| `gap`         | `number \| string`                                                |                     | 网格间距                                                                                       |
+| `submitLabel` | `string`                                                          | i18n「查询」        | 默认搜索按钮文案                                                                               |
+| `resetLabel`  | `string`                                                          | i18n「重置」        | 默认重置按钮文案                                                                               |
+| `togglable`   | `boolean \| {defaultCollapsed?, collapsedLabel?, expandedLabel?}` |                     | 展开/收起包络                                                                                  |
+| `onSubmit`    | `ActionSchema \| ActionSchema[]`                                  |                     | 查询链：经嵌套 form 的 `submitAction` 管线承载（先校验后提交），声明为 prop 而非事件           |
+| `onReset`     | `ActionSchema \| ActionSchema[]`                                  |                     | 重置链：字段值重置后派发                                                                       |
+
 要点：
 
 - `onSubmit` 经嵌套 form 的 `submitAction` 管线承载（先校验后提交）；
@@ -105,6 +121,15 @@ title/description 支持 value-or-region，`actions` region 承载后续动作�
   ]
 }
 ```
+
+Props：
+
+| 属性     | 类型     | 默认值 | 说明                                                                                                                                      |
+| -------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `status` | `string` | `info` | 终态语义：`success`/`error`/`warning`/`info`，映射默认图标与语义色；未知值渲染时兜底 info + dev 告警（不经 shape 校验，书写错误保持可见） |
+| `icon`   | `string` |        | lucide 图标名，覆盖 status 默认图标                                                                                                       |
+
+插槽：`title`（value-or-region）、`description`（value-or-region）、`actions`（后续动作按钮）。
 
 要点：
 
