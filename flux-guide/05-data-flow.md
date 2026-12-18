@@ -21,7 +21,7 @@ child scope = 父作用域的词法可见性 + 自有数据（同名字段遮蔽
 
 | 节点                | 作用域                                              | 子树里可读到                                                                                                                                 |
 | ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `page`              | 根作用域                                            | `SchemaRenderer` 的 `data` 与 `page.data`                                                                                                    |
+| `page`              | 根作用域（`$page`）                                 | 宿主传入 `SchemaRenderer` 的 `data`；`refresh()` 后 `refreshTick` 递增                                                                       |
 | `form`              | 自有作用域 = 表单值                                 | 字段值、`$form`                                                                                                                              |
 | `dialog` / `drawer` | 默认继承打开它的位置；`isolate: true` 后只读 `data` | —                                                                                                                                            |
 | `table` 行          | 默认隔离                                            | 插槽参数 `$slot.record` / `$slot.index`（见 [design-patterns/table.md](design-patterns/table.md)）                                           |
@@ -47,18 +47,24 @@ child scope = 父作用域的词法可见性 + 自有数据（同名字段遮蔽
 
 运行时对象不直接暴露，而是把**只读摘要**发布到作用域路径，供子树外的表达式读取：
 
-| 发布物     | 配置                     | 内容                                                                                                               |
-| ---------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| 表单状态   | `form.statusPath`        | `submitting` `validating` `dirty` `touched` `visited` `valid` `invalid` `hasErrors` `errorCount`                   |
-| 表单值快照 | `form.valuesPath`        | 当前表单值的只读快照                                                                                               |
-| 数据源状态 | `data-source.statusPath` | `started` `loading` `ready` `stale` `hasData` `hasError` `isInitialLoading` `isRefreshing` `inFlightCount` `error` |
-| 页面状态   | `page.statusPath`        | 页面刷新等状态                                                                                                     |
+| 发布物     | 配置                     | 内容                                                                                                                                                                                                             |
+| ---------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 表单状态   | `form.statusPath`        | `id` `name` `submitting` `validating` `dirty` `touched` `visited` `valid` `invalid` `hasErrors` `errorCount`                                                                                                     |
+| 表单值快照 | `form.valuesPath`        | 当前表单值的只读快照                                                                                                                                                                                             |
+| 数据源状态 | `data-source.statusPath` | `started` `loading` `ready` `stale` `hasData` `hasError` `isInitialLoading` `isRefreshing` `inFlightCount` `dataUpdatedAt` `errorUpdatedAt` `failureCount` `failureReason` `async` `error`（对象，含 `message`） |
+| 页面状态   | `page.statusPath`        | `{ refreshTick }`（页面刷新计数）                                                                                                                                                                                |
 
-另有三个**注入变量**，只在对应组件子树内可用：`$form`（表单状态摘要）、`$crud`（`loading` `refreshing` `itemCount` `total` `hasSelection` `selectionCount` `selectedRowKeys` `query` `pagination` `sort` `filters`）、`$page`。
+另有三个**注入变量**，只在对应组件子树内可用：
+
+- `$form`：表单状态摘要，字段同 `form.statusPath`（`submitting` `validating` `dirty` `touched` `visited` `valid` `invalid` `hasErrors` `errorCount`…）。
+- `$crud`：`loading` `refreshing` `itemCount` `total` `hasSelection` `selectionCount` `selectedRowKeys` `query` `pagination` `sort` `filters` `visibleColumnNames` `rows`；另以 `selectionField` 键（默认 `ids`）注入选中键数组（AMIS `${ids}` 兼容）。
+- `$page`：页面根作用域（见 §1）。
 
 ---
 
 ## 4. `data-source`：命名数据源
+
+> 源码：`packages/flux-renderers-data/src/data-source-renderer.tsx` · 控制器与按名刷新：`packages/flux-runtime/src/async-data/source-registry.ts`
 
 非渲染节点。结果写入 `name` 对应的作用域路径（未写 `name` 时用节点 `id`），兄弟节点用表达式读取。
 
@@ -93,28 +99,29 @@ child scope = 父作用域的词法可见性 + 自有数据（同名字段遮蔽
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                       | 发布路径（作用域中的键名）；也是 `refreshSource` 的 `targetId`                                                                   |
 | `action` / `args`            | 请求形态：动作名 + [API 配置](03-api-config.md)                                                                                  |
-| `formula`                    | 公式形态                                                                                                                         |
-| `sendOn`                     | **裸表达式**门控（不带 `${}`）：结果为假时跳过本次请求，`statusPath` 保持上次状态                                                |
-| `initFetch`                  | 是否挂载后自动请求，默认 `true`；为 `false` 时需 `refreshSource` / `component:refresh` 触发                                      |
-| `dependsOn`                  | 显式声明触发刷新的作用域根路径；不写则自动追踪 `args` 里表达式引用的路径                                                         |
-| `interval`                   | 轮询间隔（ms）                                                                                                                   |
-| `stopWhen`                   | `"${…}"`，为 `true` 时停止轮询                                                                                                   |
-| `initialData`                | 首次结果返回前发布的初始值                                                                                                       |
+| `formula`                    | 公式形态（不发请求，无 `interval` / `sendOn` 等请求行为）                                                                        |
+| `sendOn`                     | **裸表达式**门控（不带 `${}`，仅请求形态）：求值为假**或求值抛错**都跳过本次请求，`statusPath` 保持上次状态                      |
+| `initFetch`                  | 是否挂载后自动请求，默认 `true`；为 `false` 时仍注册，等 `refreshSource` / `component:refresh` 触发；`${}` 字符串为动态门        |
+| `dependsOn`                  | 显式声明触发刷新的作用域根路径；不写则自动追踪 `args` 里表达式引用的路径（归一化到根路径）                                       |
+| `interval`                   | 轮询间隔（ms），或 `{ "base": 3000, "jitter": 500 }`（±jitter 随机抖动）；≤ 0 不轮询                                             |
+| `stopWhen`                   | `"${…}"`，求值真即停；仅设置了 `interval` 时生效                                                                                 |
+| `initialData`                | 首次结果返回前发布的初始值（此时 `hasData` 为真）                                                                                |
 | `resultMapping`              | 结果整形对象，如 `{ "items": "${payload.list}", "total": "${payload.total}" }`；`payload` / `result` / `response` 均指向原始结果 |
 | `mergeToScope`               | `true` 时把结果对象的各键直接并入作用域，而不是挂在一个名字下                                                                    |
 | `mergeStrategy` / `mergeKey` | 写入 `name` 路径时与旧值的合并方式，见下表                                                                                       |
-| `statusPath`                 | 发布状态摘要的作用域路径                                                                                                         |
-| `silent`                     | `true` 时请求失败按 `info` 级提示而非 `error`                                                                                    |
-| `control`                    | `{ dedup, retry, throttle, cacheTTL, cacheKey }`，见 [03-api-config.md](03-api-config.md) §5                                     |
+| `statusPath`                 | 发布状态摘要的作用域路径（字段清单见 §3）                                                                                        |
+| `silent`                     | `true` 时请求失败按 `info` 级上报而非 `error`                                                                                    |
+| `control`                    | `{ dedup, retry, throttle, cacheTTL, cacheKey }`（仅消费这 5 个子字段），见 [03-api-config.md](03-api-config.md) §5              |
+| `retry`                      | 顶层重试；`control.retry` 未写时生效，形状同 `control.retry`                                                                     |
 | `onSuccess`                  | 请求成功后执行的动作，payload `{ data, dataUpdatedAt }`                                                                          |
 | `onError`                    | 请求失败后执行的动作，payload `{ error, failureCount }`                                                                          |
 
-| `mergeStrategy`      | 行为                                     |
-| -------------------- | ---------------------------------------- |
-| `replace`（默认）    | 覆盖旧值                                 |
-| `append` / `prepend` | 数组：新数据接在末尾 / 开头              |
-| `merge`              | 对象：浅合并，新值优先                   |
-| `upsert`             | 数组：按 `mergeKey` 合并同键项，新项追加 |
+| `mergeStrategy`      | 行为                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `replace`（默认）    | 覆盖旧值；新旧数据浅比较相同则不发布（结构共享）                                       |
+| `append` / `prepend` | 数组：新数据接在末尾 / 开头                                                            |
+| `merge`              | 对象：浅合并，新值优先                                                                 |
+| `upsert`             | 数组：按 `mergeKey` 合并同键项（新值优先），新项追加；未写 `mergeKey` 时等同 `replace` |
 
 ### 方法与刷新
 

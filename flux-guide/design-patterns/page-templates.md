@@ -1,11 +1,13 @@
 # 页面模板层语义件（PageHeader 页头 / QueryFilter 查询区 / Result 终态页）
 
-> G-A 语义件族：把 AntD Pro `ProComponents` 式「页面级语义组件化」表达为 schema 能力，
+> 把 AntD Pro `ProComponents` 式「页面级语义组件化」表达为 schema 能力，
 > 消解企业页手拼组合（面包屑 5 个 text 节点拼装 / 非 crud 场景查询区手搭 / 终态页 text+icon 手写）。
 > 契约细节见 `docs/references/renderer-interfaces.md` §Page Header Semantic Fields /
 > §Query Filter Semantic Component / §Result Semantic Component。
 
 ## 1. PageHeader：page 面包屑 + extra 动作区
+
+> 源码：`packages/flux-renderers-basic/src/page.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
 
 `page` 渲染器的语义增强字段（零新 type）。`breadcrumb` 是
 `{ label, href? }` 条目数组（或求值为该数组的表达式），渲染在标题行上方；
@@ -43,6 +45,8 @@
 - 表达式形态：`"breadcrumb": "${crumbs}"`（scope 驱动，如面包屑由路由数据派生）。
 
 ## 2. QueryFilter：非 crud 场景查询区
+
+> 源码：`packages/flux-renderers-data/src/query-filter.tsx` · 契约：`packages/flux-renderers-data/src/query-filter-definition.ts`
 
 `query-filter` 独立渲染器（注册于 `@nop-chaos/flux-renderers-data`）：
 查询/重置按钮内建、展开/收起语义、网格布局。crud 场景继续用
@@ -105,6 +109,8 @@ Props：
 
 ## 3. Result：操作终态页
 
+> 源码：`packages/flux-renderers-content/src/result.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
+
 `result` 渲染器（注册于 `@nop-chaos/flux-renderers-content`，`empty` 兄弟）：
 status 四语义（success/error/warning/info，默认 info）映射默认图标与语义色，
 title/description 支持 value-or-region，`actions` region 承载后续动作按钮。
@@ -133,8 +139,6 @@ Props：
 
 要点：
 
-- `icon` 字段（lucide 图标名）覆盖 status 默认图标。
-- 非法 `status` 值兜底为 info 语义 + dev 告警，不中断渲染。
 - 无事件契约（终态页无交互事件面，按钮事件由 actions 内组件自带）。
 - marker：根 `nop-result` + `data-slot="result"` + `data-status`。
 

@@ -1,6 +1,8 @@
 # 事件与动作 (Action Algebra)
 
 > 任意组件的事件字段（`onClick`、`onChange`、渲染器特有事件）与生命周期字段（`onMount` / `onUnmount`）的值都是动作（`ActionSchema` 或 `ActionSchema[]`）。表达式语法见 `02-expression-syntax.md`；ajax 信封与 `responseAdaptor` 见 `03-api-config.md`；`xui:imports` 宿主配置见 `11-host-integration.md`。
+>
+> 源码：分发 `packages/flux-action-core/src/action-dispatcher/built-in-actions.ts` · 内置动作实现 `packages/flux-runtime/src/action-adapter.ts`
 
 ## 最小示例
 
@@ -27,22 +29,22 @@
 
 ### 控制字段
 
-| 字段              | 类型                                      | 默认           | 说明                                                                                               |
-| ----------------- | ----------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------- |
-| `when`            | `boolean \| string`                       | 无（总是执行） | 执行前守卫；表达式求值为假时本步跳过（`{ ok: true, skipped: true }`），后续 `then` 不因此失败      |
-| `then`            | `ActionSchema \| ActionSchema[]`          | 无             | 本步成功后执行；分支内可用 `result` / `prevResult` / `error` 绑定（见「事件数据流」）              |
-| `onError`         | `ActionSchema \| ActionSchema[]`          | 无             | 本步失败后执行；执行后若分支仍失败，原始失败继续向上传播（`onErrorError` 携带分支错误）            |
-| `onSettled`       | `ActionSchema \| ActionSchema[]`          | 无             | 成功或失败后都执行；分支失败记入 `settledError`，不改变主结果的成功/失败分类                       |
-| `parallel`        | `ActionSchema[]`                          | 无             | 并行执行子动作；聚合结果 `ok = 全部成功`，`data` / `results` 为各分支结果数组，兄弟分支互不取消    |
-| `continueOnError` | `boolean`                                 | `false`        | 本步失败后是否继续执行数组中的下一步（默认失败即中断整个序列）                                     |
-| `timeout`         | `number`                                  | 无             | 单步超时（ms）；超时返回 `{ ok: false, cancelled: true, timedOut: true }`                          |
-| `retry`           | `{ times, delay?, strategy?, maxDelay? }` | 无             | 失败重试；`strategy`: `'fixed'`（默认）\| `'exponential'`                                          |
-| `debounce`        | `number`                                  | 无             | 防抖（ms）；同 key（`节点:动作:目标`）的待执行派发被后到者取代                                     |
-| `control`         | `OperationControlConfig`                  | 无             | 请求型动作的扩展控制：`dedup` / `cacheTTL` / `cacheKey` / `throttle` 等（见 `03-api-config.md`）   |
-| `messages`        | `{ success?, failed? }`                   | 无             | ajax/submit 完成后的自动 toast 文案；独立于 `then`/`onError`，`failed` 提示后抑制默认错误 toast    |
-| `confirmText`     | `string`                                  | 无             | 执行前弹确认（走 `env.confirm`）；取消则动作以 `cancelled` 结束，宿主未配 `env.confirm` 时动作失败 |
-| `preventDefault`  | `boolean \| string`                       | 无（不阻止）   | 命中时在派发前调用 DOM 事件的 `preventDefault()`（支持表达式）                                     |
-| `stopPropagation` | `boolean \| string`                       | 无（不阻止）   | 命中时在派发前调用 DOM 事件的 `stopPropagation()`                                                  |
+| 字段              | 类型                                      | 默认           | 说明                                                                                                                                            |
+| ----------------- | ----------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `when`            | `boolean \| string`                       | 无（总是执行） | 执行前守卫；表达式求值为假时本步跳过（`{ ok: true, skipped: true }`，中性结果：本步 `then` / `onError` / `onSettled` 均不执行，序列继续下一步） |
+| `then`            | `ActionSchema \| ActionSchema[]`          | 无             | 本步成功后执行；分支内可用 `result` / `prevResult` / `error` 绑定（见「事件数据流」）                                                           |
+| `onError`         | `ActionSchema \| ActionSchema[]`          | 无             | 本步失败后执行；执行后若分支仍失败，原始失败继续向上传播（`onErrorError` 携带分支错误）                                                         |
+| `onSettled`       | `ActionSchema \| ActionSchema[]`          | 无             | 成功或失败后都执行；分支失败记入 `settledError`，不改变主结果的成功/失败分类                                                                    |
+| `parallel`        | `ActionSchema[]`                          | 无             | 并行执行子动作；聚合结果 `ok = 全部成功`，`data` / `results` 为各分支结果数组，兄弟分支互不取消                                                 |
+| `continueOnError` | `boolean`                                 | `false`        | 本步失败后是否继续执行数组中的下一步（默认失败即中断整个序列）                                                                                  |
+| `timeout`         | `number`                                  | 无             | 单步超时（ms）；超时返回 `{ ok: false, cancelled: true, timedOut: true }`                                                                       |
+| `retry`           | `{ times, delay?, strategy?, maxDelay? }` | 无             | 失败重试；`strategy`: `'fixed'`（默认）\| `'exponential'`；ajax/submit 的重试走请求层（结果带 `attempts` / `failureCount`）                     |
+| `debounce`        | `number`                                  | 无             | 防抖（ms）；同 key（`owner:action:target`，owner 取节点 id）的待执行派发被后到者取代                                                            |
+| `control`         | `OperationControlConfig`                  | 无             | 请求型动作的扩展控制：`dedup` / `cacheTTL` / `cacheKey` / `throttle` 等（见 `03-api-config.md`）                                                |
+| `messages`        | `{ success?, failed? }`                   | 无             | 仅 ajax：请求成功/失败后的自动 toast 文案；独立于 `then`/`onError`，`failed` 提示后抑制默认错误 toast                                           |
+| `confirmText`     | `string`                                  | 无             | 仅 ajax：请求前弹确认（走 `env.confirm`）；取消则动作以 `cancelled` 结束，宿主未配 `env.confirm` 时动作失败                                     |
+| `preventDefault`  | `boolean \| string`                       | 无（不阻止）   | 命中时在派发前调用 DOM 事件的 `preventDefault()`（支持表达式）                                                                                  |
+| `stopPropagation` | `boolean \| string`                       | 无（不阻止）   | 命中时在派发前调用 DOM 事件的 `stopPropagation()`                                                                                               |
 
 要点：
 
@@ -52,19 +54,19 @@
 
 ### 目标字段
 
-| 字段          | 类型     | 适用动作                           | 说明                                                                                                  |
-| ------------- | -------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `componentId` | `string` | `component:<method>`、`submitForm` | 目标组件句柄 id（先按 handle.id、再按 handle.name 解析）                                              |
-| `_targetCid`  | `number` | `component:<method>`               | 按编译期分配的节点 cid 精确命中（模板/循环实例）                                                      |
-| `targetId`    | `string` | `refreshSource`                    | 目标 data-source 的 `name`（必填，缺失动作失败）                                                      |
-| `dialogId`    | `string` | `closeDialog` / `closeSurface`     | 目标 surface id；缺省时关当前所在 surface，再缺省关栈顶                                               |
-| `surfaceId`   | `string` | `closeSurface`                     | 同 `dialogId`（`closeDialog`/`closeDrawer`/`closeSurface` 三者执行同一 close 语义，只是名字表意不同） |
+| 字段          | 类型     | 适用动作                                       | 说明                                                       |
+| ------------- | -------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| `componentId` | `string` | `component:<method>`、`submitForm`（回落）     | 目标组件句柄 id（先按 handle.id、再按 handle.name 解析）   |
+| `_targetCid`  | `number` | `component:<method>`                           | 按编译期分配的节点 cid 精确命中（模板/循环实例）           |
+| `targetId`    | `string` | `refreshSource`                                | 目标 data-source 的 `name`（必填，缺失动作失败）           |
+| `dialogId`    | `string` | `closeDialog` / `closeDrawer` / `closeSurface` | 目标 surface id；缺省时关当前所在 surface，再缺省关栈顶    |
+| `surfaceId`   | `string` | `closeDialog` / `closeDrawer` / `closeSurface` | 同 `dialogId`（三者执行同一 close 语义，只是名字表意不同） |
 
 > `componentName` 目标定位已移除，写了会编译报错；统一用 `componentId`。
 
 ## 内置动作总表
 
-20 个内置动作（`packages/flux-core/src/constants.ts` 注册表；`submit` 是 `submitForm` 的兼容别名，编译期给 `builtin-action-alias` 警告，统一写 `submitForm`）：
+内置动作共 20 个（注册表 `BUILT_IN_ACTION_REGISTRY`，`packages/flux-core/src/constants.ts`）；导出的 `BUILT_IN_ACTION_NAMES` 在此之上多一个兼容别名 `submit`（= `submitForm`，编译期报 `builtin-action-alias` 诊断，strict 模式升为 error），统一写 `submitForm`：
 
 | 动作                                           | 一句话                                         | 需要宿主能力        |
 | ---------------------------------------------- | ---------------------------------------------- | ------------------- |
@@ -103,7 +105,7 @@
 
 ### submitForm
 
-提交表单：优先当前上下文的 form；不在表单上下文时（如 dialog footer 按钮）按 `componentId` 从组件注册表解析 `type: 'form'` 句柄调 `submit`。无参数。
+提交表单：优先当前上下文的 form；不在表单上下文时（如 dialog footer 按钮）按 `componentId` 从组件注册表解析 `type: 'form'` 句柄调 `submit`；两者都不可得则动作失败。无参数。
 
 ```jsonc
 { "type": "button", "label": "提交", "onClick": { "action": "submitForm" } }
@@ -139,7 +141,7 @@
 | `onSubmitSuccess` | `ActionSchema \| ActionSchema[]` | 无      | surface 表单提交成功后执行（`$formData` / `$result` 可用）                                         |
 | `onSubmitError`   | `ActionSchema \| ActionSchema[]` | 无      | surface 表单提交失败后执行（`$formData` / `$result`=error）；不替代默认错误 toast                  |
 
-返回 `{ ok: true, data: { dialogId | drawerId } }`；surface scope 内写入 `dialogId`（drawer 另写 `drawerId`）。lifecycle callback 的触发顺序与 owner 上下文规则见 `docs/architecture/surface-lifecycle-callbacks.md`；完整配方见 `design-patterns/page-dialog-drawer.md`。
+另接受 `className` / `testid` 直通到 surface 根节点。返回 `{ ok: true, data: { dialogId | drawerId } }`；surface scope 内写入 `dialogId`（drawer 另写 `drawerId`）。lifecycle callback 的触发顺序与 owner 上下文规则见 `docs/architecture/surface-lifecycle-callbacks.md`；完整配方见 `design-patterns/page-dialog-drawer.md`。
 
 ```jsonc
 {
@@ -275,7 +277,7 @@ picker 弹层内容的无 id 选择触发：`args.value` / `args.rows` 交给外
 
 ## 组件方法（`component:<method>`）
 
-`action: "component:<method>"` 调用目标组件实例暴露的方法。目标用顶层 `componentId`（或循环/模板实例的 `_targetCid`），参数放 `args`。方法名与参数以各组件页「组件方法」表为准（编译期无法静态校验目标与方法，写错在运行时返回 `{ ok: false }`）；返回值带 `componentId` / `componentName` / `componentType` 元数据。
+`action: "component:<method>"` 调用目标组件实例暴露的方法。目标用顶层 `componentId`（或循环/模板实例的 `_targetCid`），参数放 `args`。方法名与参数以各组件页「组件方法」表为准（编译期拿到目标绑定元数据时可静态校验方法与 args，否则给 `unvalidated-component-target` 警告；写错在运行时返回 `{ ok: false }`）；返回值带 `componentId` / `componentName` / `componentType` 元数据。
 
 ```jsonc
 [

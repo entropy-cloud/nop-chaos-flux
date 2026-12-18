@@ -2,6 +2,8 @@
 
 > 互斥面板 + 激活指针。用 `items` 数组（非 `tabs`）；激活态用 `value` / `valueOwnership` / `valueStatePath`（非 amis 的 `activeKey*`）。状态归属机制详见 `../08-tabs-state.md`；通用属性见 `../README.md#5-跨组件共性`。
 
+> 源码：`packages/flux-renderers-basic/src/tabs.tsx` · 契约：`packages/flux-renderers-basic/src/tabs-renderer-definition.ts`
+
 ## 最小示例
 
 ```jsonc
@@ -31,7 +33,7 @@
 | `variant`                               | `'default' \| 'line'`                | `'default'`    | 外观档                                                                                                            |
 | `tabsMode`                              | `string`                             | `''`           | amis 兼容档：`line`/`simple`/`strong` 映射 `variant: 'line'`；`vertical`/`sidebar` 映射 `orientation: 'vertical'` |
 | `sidePosition`                          | `'left' \| 'right'`                  | `'left'`       | `tabsMode: 'sidebar'` 时侧靠边                                                                                    |
-| `closable`                              | `boolean`                            | 无             | tab 渲染关闭 ✕（item 级 `closable` 可覆盖；最后一项禁止删除）                                                     |
+| `closable`                              | `boolean`                            | 无             | tab 渲染关闭 ✕（item 级 `closable` 可覆盖；最后一项不渲染 ✕，仅剩一项时 `removeTab` 拒绝）                        |
 | `addable`                               | `boolean`                            | 无             | 列表尾渲染 `+`，点击追加新 tab（不自动激活）                                                                      |
 | `draggable`                             | `boolean`                            | 无             | tab 拖拽重排                                                                                                      |
 | `contentClassName` / `toolbarClassName` | `string`                             | 无             | 内容区 / 工具栏类名                                                                                               |
@@ -59,12 +61,12 @@
 
 ## 插槽
 
-| 插槽           | 作用域参数（`$slot.xxx`） | 说明                            |
-| -------------- | ------------------------- | ------------------------------- |
-| `toolbar`      | —                         | 容器级工具栏（列表右侧）        |
-| item `title`   | `item` / `index` / `key`  | 自定义标题（覆盖 `title` 文本） |
-| item `body`    | `item` / `index` / `key`  | 面板内容                        |
-| item `toolbar` | `item` / `index` / `key`  | 面板级工具栏                    |
+| 插槽           | 作用域参数（`$slot.xxx`） | 说明                                |
+| -------------- | ------------------------- | ----------------------------------- |
+| `toolbar`      | —                         | 容器级工具栏（渲染在 tab 列表上方） |
+| item `title`   | `item` / `index` / `key`  | 自定义标题（覆盖 `title` 文本）     |
+| item `body`    | `item` / `index` / `key`  | 面板内容                            |
+| item `toolbar` | `item` / `index` / `key`  | 面板级工具栏（渲染在面板内容之前）  |
 
 ## 组件方法
 
@@ -108,7 +110,8 @@
 
 ## 进阶
 
-- 条件显隐 / 禁用：item 支持 `visible`（隐藏整个 tab）与 `disabled`（可见不可点），写法见 `conditional.md`。
+- 条件禁用：item 支持 `disabled`（可见不可点，接受布尔表达式）；tab 的条件显隐无内建通道——用 `when` 包裹整个 `tabs` 或经 `itemsOwnership: 'scope'` 增删 items 实现。
 - `mountOnEnter` + `unmountOnExit` 组合可实现「首次进入才加载、切走即释放」的重面板；数据源重拉依赖卸载重挂载。
 - 深层联动读激活态：`statusPath` 发布 `{ activeValue, activeIndex, itemCount }`，比在 `onChange` 里 `setValue` 更适合只读消费。
 - `tabsMode` 是 amis 迁移兼容层，新 schema 直接用 `variant` / `orientation`。
+- 移动端水平 tabs 支持整面板左右滑动切换（阈值 50px；起始于按钮/输入框/横向滚动区内的手势不劫持）。

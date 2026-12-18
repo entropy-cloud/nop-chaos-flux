@@ -111,6 +111,8 @@
 
 ### 6. 弹窗表单（新增后关闭并刷新）
 
+刷新挂在表单的 `onSubmitSuccess` 链上（先 `closeSurface` 再刷新）。不要写在 `openDialog` 的 `then` 里——弹窗打开后 `then` 立即执行，不会等关闭。
+
 ```jsonc
 {
   "type": "button",
@@ -122,11 +124,13 @@
       "body": {
         "type": "form",
         "submitAction": { "action": "ajax", "args": { "url": "/api/users", "method": "POST" } },
-        "onSubmitSuccess": { "action": "closeSurface" },
+        "onSubmitSuccess": {
+          "action": "closeSurface",
+          "then": { "action": "refreshSource", "targetId": "pagedUsers" },
+        },
         "body": [{ "type": "input-text", "name": "name", "label": "姓名", "required": true }],
       },
     },
-    "then": { "action": "refreshSource", "targetId": "pagedUsers" },
   },
 }
 ```

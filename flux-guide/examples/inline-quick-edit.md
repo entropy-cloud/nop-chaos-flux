@@ -2,9 +2,11 @@
 
 > 演示 `quickEdit.body` 声明每列的编辑控件 + `quickSaveItemAction` 决定单行如何保存 + 用挂载 marker 让 CRUD 取一次数。无弹窗、每行独立保存。
 
+> 源码：`packages/flux-renderers-data/src/crud-renderer.tsx` · 行内保存条：`packages/flux-renderers-data/src/table-renderer/use-row-quick-edit-draft.tsx`
+
 ## 场景
 
-季度预算表：Q1–Q4 单元格可直接改，每行末尾"保存"按钮只提交该行。
+季度预算表：Q1–Q4 单元格可直接改，行尾自动出现"保存"条（有未保存脏值时），提交该行整行草稿。
 
 ## Schema
 
@@ -70,12 +72,7 @@
           },
         },
 
-        // 4) 行内保存按钮：CRUD 专用 actionType（裸 spec，与 master-detail 一致）
-        {
-          "type": "operation",
-          "label": "操作",
-          "buttons": [{ "label": "保存", "actionType": "quickSaveItem" }],
-        },
+        { "name": "total", "label": "年度合计", "width": 120 },
       ],
     },
   ],
@@ -84,14 +81,14 @@
 
 ## 为什么这样接
 
-| 关键点                           | 说明                                                                                       |
-| -------------------------------- | ------------------------------------------------------------------------------------------ |
-| `quickEdit.body.name`            | 行 scope 已将记录字段展开到顶层，`name` 直接用 `<字段>` 即可（不用 `record.` 前缀）。      |
-| `frameWrap: false`               | 去掉表单项 label/边框，让控件直接铺进单元格。                                              |
-| `actionType: "quickSaveItem"`    | 行按钮专用动作类型，触发 CRUD 的 `quickSaveItemAction`，自动以当前行 scope 求值。          |
-| `includeScope: "*"`              | 保存时把整行草稿（`record.*`）一起提交，后端按整行 update。                                |
-| `dependsOn: ["__budget_load__"]` | CRUD 自带 `loadAction` 没有"挂载即取"开关；用私有 marker 触发一次（见 `data-source.md`）。 |
+| 关键点                                          | 说明                                                                                                                                                                                                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quickEdit.body.name`                           | 行 scope 已将记录字段展开到顶层，`name` 直接用 `<字段>` 即可（不用 `record.` 前缀）。                                                                                                                                                       |
+| `frameWrap: false`                              | 去掉表单项 label/边框，让控件直接铺进单元格。                                                                                                                                                                                               |
+| 行内保存条（自动）                              | 声明 `quickSaveItemAction`（或 `quickSaveAction`）后，quickEdit inline 列所在行的行尾自动追加 draft 保存条（`data-slot="table-row-save-bar"`：取消/保存 + 保存中 spinner），行内有脏值或保存中才出现——**不要**在 `columns` 里手写保存按钮。 |
+| `includeScope: "*"` + `then: component:refresh` | 保存把整行草稿一起提交（后端按整行 update），成功后回读本 CRUD 拿落库后的整行数据。                                                                                                                                                         |
+| `dependsOn: ["__budget_load__"]`                | CRUD 自带 `loadAction` 没有"挂载即取"开关；用私有 marker 触发一次（见 `design-patterns/data-source.md`）。                                                                                                                                  |
 
-> 易错点：行内保存字段是 **`quickSaveItemAction`**（不是 `quickSaveAction`）；行按钮触发用 **`actionType: "quickSaveItem"`**。
+> 易错点：行内保存字段是 **`quickSaveItemAction`**（单行优先；`quickSaveAction` 为表级兜底）。触发保存的是内建行尾保存条，没有任何 `actionType: "quickSaveItem"` 之类的按钮动作类型。
 >
 > 真实完整版见 `apps/playground/src/complex-pages/page-schemas/inline-edit-table.json`。

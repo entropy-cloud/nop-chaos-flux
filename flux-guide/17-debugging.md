@@ -47,20 +47,20 @@
 
 E2E（flux-test）直接复用这层内核：`ft.byCid` / `ft.evalNode` / `ft.expect.why` / `ft.errors()` 都是 `__NOP_DEBUGGER_API__` 的视图（见 `13-testing.md`）。面板开关：`window.__NOP_DEBUGGER__` 配置（`installNopDebuggerWindowFlag`）。
 
-### 2. `__fluxDebug` 环形缓冲（宿主侧约定）
+### 2. `__fluxDebug` 环形缓冲（宿主应用侧约定）
 
-宿主（nop-chaos-next `apps/main/src/flux/fluxDebug.ts`，**不在本仓库**）在 flux env 外层包了一层记录器：
+部分宿主应用（如 nop-chaos-next 的 `apps/main` 下自行实现的 fluxDebug 模块；**不在本仓库**，路径属宿主应用侧约定）在 flux env 外层包了一层记录器：
 
 - 开关：`window.__FLUX_DEBUG__ = true`（运行时）或 `VITE_FLUX_DEBUG=true`（构建期）
 - 记录：flux env 的所有 ajax 请求/响应、错误、notify 消息，追加到 `window.__fluxDebug`（环形缓冲，最多 200 条）
 - **注意**：必须在页面加载前开启（flux env 在首次渲染时创建）
 - **局限**：只记录 ajax/error/notify 事件，**不记录渲染过程**（某组件没渲染、按钮缺失这类问题没有对应事件——用 debugger 内核的 `why(cid)` / 快照补位）
 
-本仓库内的等价白盒通道：debugger 内核事件 + `ft.errors()`；表达式级错误另有 `ExpressionExecutionEnv.monitor.onError`（`RendererEnv` 可选字段）。
+本仓库内的等价白盒通道：debugger 内核事件 + `ft.errors()`；表达式级错误另有 `ExpressionExecutionEnv.monitor.onError`（`RendererEnv` 可选字段，定义于 `packages/flux-core/src/types/expression-env-types.ts`）。
 
 ### 3. `scope-debug` 组件（schema 内可声明的 scope 检查器）
 
-`flux-renderers-basic` 的调试渲染器（`packages/flux-renderers-basic/src/scope-debug.tsx`，注册于 `aux-renderer-definitions.ts`，category `advanced`）。放在 schema 任意位置，展开即实时显示当前节点 scope 数据的 JSON 投影。
+`flux-renderers-basic` 的调试渲染器（`packages/flux-renderers-basic/src/scope-debug.tsx`，注册于 `packages/flux-renderers-basic/src/aux-renderer-definitions.ts`，category `advanced`）。放在 schema 任意位置，展开即实时显示当前节点 scope 数据的 JSON 投影。
 
 ```jsonc
 {
@@ -83,7 +83,7 @@ Props（`ScopeDebugSchema`，`packages/flux-renderers-basic/src/schemas.ts`）�
 
 - **展开才订阅**（`useScopeSelector` 传 `enabled: expanded`）：收起状态零订阅开销，不会把整页 scope 快照字符串化。
 - 值清洗：`undefined` 在对象中省略、数组中置 `null`；function/symbol/bigint/Error（转 `{name,message,stack}`）/循环引用（`@circular`）都有安全占位，JSON.stringify 永不抛。
-- DOM 锚点：根类 `nop-scope-debug` + `data-slot="scope-debug-header/-title/-toggle/-body/-json"`，`testid` 走通用 meta。
+- DOM 锚点：根类 `nop-scope-debug` + `data-slot="scope-debug-header/-kind/-title/-toggle/-body/-json"`，`testid` 走通用 meta。
 - 仅调试用：生产页面不应保留该节点（无权限过滤，scope 数据全量可见）。
 
 ### 4. monitor 遥测（error 事件）
@@ -142,7 +142,7 @@ const schema = await ft.evaluate(`
 
    → 排除配置层/生成层，问题在**渲染层**。
 
-2. 渲染层：flux CRUD 的操作按钮是**两个独立槽** `toolbar` / `listActions`（`packages/flux-renderers-data/src/crud-schema.ts` 的 `CrudSchema`，经 `crud-renderer-delegate.ts` 的 `resolveCrudSlotContent` 解析）。AMIS 语义把全部按钮混在单一 `toolbar` 数组里；flux 端非批量操作按钮约定放 `listActions` 槽，而后端只生成了 `toolbar` → add-button 无处渲染。
+2. 渲染层：flux CRUD 的操作按钮是**两个独立槽** `toolbar` / `listActions`（`packages/flux-renderers-data/src/crud-schema.ts` 的 `CrudSchema`，经 `packages/flux-renderers-data/src/crud-renderer-delegate.ts` 的 `resolveCrudSlotContent` 解析）。AMIS 语义把全部按钮混在单一 `toolbar` 数组里；flux 端非批量操作按钮约定放 `listActions` 槽，而后端只生成了 `toolbar` → add-button 无处渲染。
 3. **下一步（按本文件规范）**：在 `flux-renderers-data` 写最小渲染测试复现（schema 仅含 `toolbar`、无 `listActions` → 断言按钮可见性），确认后修渲染器兼容或补后端 `listActions` 字段。
 
 教训：**DOM 缺东西 ≠ 配置缺东西**。先抓生成层 JSON 定层，再动手；跨渲染器迁移（AMIS → flux）的语义差异本身就是一类「生成层有、渲染层丢」的缺陷源。

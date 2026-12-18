@@ -4,6 +4,8 @@
 
 ## Steps
 
+> 源码：`packages/flux-renderers-layout/src/steps-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/process-display-definitions.ts`
+
 ### 最小示例
 
 ```json
@@ -61,6 +63,8 @@
 
 ## Timeline
 
+> 源码：`packages/flux-renderers-layout/src/timeline-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/process-display-definitions.ts`
+
 ### 最小示例
 
 ```json
@@ -116,7 +120,7 @@
 | 属性             | 类型                                 | 默认值       | 说明                                                                                              |
 | ---------------- | ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------- |
 | `items`          | `TimelineItemSchema[]`               | —            | 必填。纯数据项：`{ value?, time?, title?, detail?, icon?, level? }`；字段缺失逐项降级，不中断渲染 |
-| `value`          | `string \| number`                   | —            | 当前事件 key/value（数字/数字串按索引 clamp），驱动高亮                                           |
+| `value`          | `string \| number`                   | —            | 当前事件 item `value`（steps 的 key 别名在 timeline 不存在；数字/数字串按索引 clamp），驱动高亮   |
 | `defaultValue`   | `string \| number`                   | —            | `value` 未命中时的回退值（每次渲染都参与解析链，非 seed-only）                                    |
 | `valueOwnership` | `'local' \| 'controlled' \| 'scope'` | `'local'`    | 同 steps                                                                                          |
 | `valueStatePath` | string                               | —            | scope 模式读写路径                                                                                |
@@ -126,9 +130,9 @@
 
 ### 事件
 
-| 事件       | payload                  | 说明                                                                                                                                               |
-| ---------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onChange` | `{ value, index, item }` | 点击事件项 seek。声明后才可点（`data-clickable` + Enter/Space）；`value` 为 item key（无 key 用索引），`index` 为逻辑序索引，`item` 为完整条目数据 |
+| 事件       | payload                  | 说明                                                                                                                                                                           |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onChange` | `{ value, index, item }` | 点击事件项 seek。声明后才可点（`data-clickable` + Enter/Space，根 `disabled` 同样禁点）；`value` 为 item value（无 value 用索引），`index` 为逻辑序索引，`item` 为完整条目数据 |
 
 ### 进阶
 

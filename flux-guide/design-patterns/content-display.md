@@ -10,6 +10,8 @@
 
 > 通用卡片容器：可选头部/标题/主体/底部/操作区，可带顶部图片。纯布局分栏用 `container`/`flex`。
 
+> 源码：`packages/flux-renderers-content/src/card.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -66,6 +68,8 @@
 
 > 反馈提示条：级别色 + 默认图标，可关闭、可挂操作按钮。操作流程终态页用 `result`（见 `page-templates.md`）。
 
+> 源码：`packages/flux-renderers-content/src/alert-renderer.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions-aux.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -98,9 +102,9 @@
 
 ### 事件
 
-| 事件      | payload     | 说明                                                    |
-| --------- | ----------- | ------------------------------------------------------- |
-| `onClose` | `{ level }` | 点击关闭按钮（需 `closable: true`）时派发；随后提示隐藏 |
+| 事件      | payload     | 说明                                                                                                                            |
+| --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `onClose` | `{ level }` | 点击关闭按钮（需 `closable: true`）时派发；随后提示隐藏。payload 另含 `type: "alert:close"`（动作模板里 `${level}` 可直接取值） |
 
 ### 进阶
 
@@ -111,6 +115,8 @@
 ## Status 状态（`status`）
 
 > 业务状态值 → 带图标、语义色 Badge。命中以 `labelMap` 为准：值不在 `labelMap` 即视为未命中。
+
+> 源码：`packages/flux-renderers-content/src/status.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions-aux.ts`
 
 ### 最小示例
 
@@ -126,13 +132,13 @@
 
 ### Props
 
-| 属性          | 类型                      | 默认值 | 说明                                                         |
-| ------------- | ------------------------- | ------ | ------------------------------------------------------------ |
-| `value`       | `unknown`                 |        | 业务状态值（键按字符串形式查表）                             |
-| `labelMap`    | `Record<string, unknown>` |        | 值→显示标签；命中依据。label 非字符串时显示原始值            |
-| `levelMap`    | `Record<string, unknown>` |        | 值→语义级别，投影到 Badge 颜色；未命中按 `default`（中性灰） |
-| `iconMap`     | `Record<string, unknown>` |        | 值→Lucide 图标名；缺省无图标                                 |
-| `placeholder` | `string`                  |        | 值为空或未命中 labelMap 时的占位文本                         |
+| 属性          | 类型                      | 默认值 | 说明                                                                     |
+| ------------- | ------------------------- | ------ | ------------------------------------------------------------------------ |
+| `value`       | `unknown`                 |        | 业务状态值（键按字符串形式查表）                                         |
+| `labelMap`    | `Record<string, unknown>` |        | 值→显示标签；命中依据。命中但 label 非字符串时显示键名（值的字符串形式） |
+| `levelMap`    | `Record<string, unknown>` |        | 值→语义级别，投影到 Badge 颜色；未命中按 `default`（中性灰）             |
+| `iconMap`     | `Record<string, unknown>` |        | 值→Lucide 图标名；缺省无图标                                             |
+| `placeholder` | `string`                  |        | 值为空或未命中 labelMap 时的占位文本                                     |
 
 ### 进阶
 
@@ -140,29 +146,35 @@
 
 ### Status 在 CRUD 列中使用
 
+列项不要直接写 `type: "status"`：列项带已注册渲染器的 `type` 时按该渲染器语义编译，容器的列级 fieldRules（`label`/`cell` 等）全部被忽略并产生 `conflicting-field-definition` 警告（见 `table.md`「不要给列写注册表里的 type」）。自定义单元格走 `cell` region，作用域为当前行，行字段可裸读：
+
 ```jsonc
 {
   "type": "crud",
+  "source": "${orders}",
   "columns": [
-    { "label": "订单号", "name": "orderNo" },
+    { "name": "orderNo", "label": "订单号" },
     {
+      "name": "status",
       "label": "状态",
-      "type": "status",
-      "value": "${item.status}",
-      "labelMap": { "0": "待付款", "1": "已付款", "2": "已完成" },
-      "levelMap": { "0": "warning", "1": "processing", "2": "success" },
+      "cell": {
+        "type": "status",
+        "value": "${status}",
+        "labelMap": { "0": "待付款", "1": "已付款", "2": "已完成" },
+        "levelMap": { "0": "warning", "1": "processing", "2": "success" },
+      },
     },
   ],
 }
 ```
-
-> 列显式声明 `type` 后按完整渲染器语义编译，容器（crud）的列内联 fieldRules 不再适用（显式 type 优先）——编译期出现的 `conflicting-field-definition` 警告属预期提示，不是错误。参照 `packages/flux-compiler/src/schema-compiler/node-compiler-helpers.ts` 的 `classifySchemaDefinitionItem`。
 
 ---
 
 ## Mapping 映射（`mapping`）
 
 > 任意值 → 展示结果的查找表。与 `status` 的差异：`status` 固定渲染为语义色 Badge，`mapping` 输出纯文本或自定义模板。
+
+> 源码：`packages/flux-renderers-content/src/mapping.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions-aux.ts`
 
 ### 最小示例
 
@@ -184,7 +196,7 @@
 | `map`          | `Record<string, unknown>` |        | 查找表：键为值的字符串形式。值为 string/number/boolean 时直接转文本；对象值会被 JSON 序列化为文本（**不会**渲染成组件） |
 | `defaultLabel` | `string`                  |        | 值存在但未命中 map 时显示，优先于 placeholder                                                                           |
 | `placeholder`  | `string`                  |        | 值为空（`null`/`undefined`/`''`）时显示，优先于 defaultLabel                                                            |
-| `source`       | `unknown`                 |        | 动态 map（表达式解析为对象），与静态 `map` 合并；同键时 source 覆盖                                                     |
+| `source`       | `unknown`                 |        | 动态 map（表达式解析为对象时生效，非对象忽略），与静态 `map` 合并；同键时 source 覆盖                                   |
 
 ### 插槽
 

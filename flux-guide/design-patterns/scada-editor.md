@@ -4,6 +4,8 @@
 > 图元库面板 + 属性面板 + 工具箱 + undo/redo + 连线编辑。组态 JSON 数据面见
 > `../19-scada.md`；运行态组件见 `scada-editor.md`（同一 config 结构双态通用）。
 
+> 源码：`packages/flux-renderers-industrial/src/editor/scada-editor-canvas.tsx` · 契约：`packages/flux-renderers-industrial/src/editor/renderer-definitions.ts`
+
 ## 最小示例
 
 ```json
@@ -29,10 +31,10 @@
     ]
   },
   "events": {
-    "onReady": { "action": "console.log", "args": { "msg": "editor ready" } },
+    "onReady": { "action": "showToast", "args": { "level": "info", "message": "编辑器就绪" } },
     "onSessionChange": {
-      "action": "console.log",
-      "args": { "msg": "${canUndo}/${selection}" }
+      "action": "showToast",
+      "args": { "level": "info", "message": "canUndo=${event.canUndo} 选区=${event.selection}" }
     }
   }
 }
@@ -81,7 +83,7 @@
 
 ## 组件方法（`component:<id>`）
 
-运行态同名 9 句柄（编辑态语义差异标注）+ 编辑器扩展 11 句柄：
+运行态同名 8 句柄（编辑态语义差异标注；运行态另有 `destroy`，编辑态句柄不含）+ 编辑器扩展 11 句柄：
 
 | 方法             | 参数                            | 说明                                                                  |
 | ---------------- | ------------------------------- | --------------------------------------------------------------------- |
@@ -134,12 +136,13 @@ diff 命令栈（forward + inverse 增量，无全量快照）：transform 族�
 `window.__flux_scada_editor_<cid>`（恒开，与运行态命名空间隔离）：
 
 - `session`：`workingConfig` / `committedBaseline` / `canUndo` / `canRedo` / `selection` / `mode`
-- `engine` / `editor` / `app`：leafer 实例
+- `engine`（ScadaEditorEngine）/ `editor` / `app`（leafer 实例）
 - 操作：`switchMode` / `setSelection` / `clearSelection` / `save` / `load` / `addSymbol` /
-  `removeSymbol` / `updateSymbol` / `group` / `ungroup` / `undo` / `redo`
+  `removeSymbol`（单删）/ `removeSymbols`（批量单 undo entry）/ `updateSymbol` / `group` /
+  `ungroup` / `undo` / `redo`
+- `preview`：`inject` / `clear` / `mockStart` / `mockStop` / `isMockRunning`
 - `connection`：`connect` / `disconnect` / `listConnections`（连线编辑）
 - `undoRedo`：`undo` / `redo` / `getStackState` / `pushUndo`
 - `toolbox`：`fit` / `center` / `zoomAt` / `resetView` / `getViewport` / `align` /
   `distribute` / `toTop` / `toBottom` / `moveUp` / `moveDown` / `copy` / `cut` / `paste` /
-  `getClipboard` / `exportConfig` / `importConfig` / `listSymbolLibrary` /
-  `listConnections` / `disconnectConnection`
+  `getClipboard` / `exportConfig` / `importConfig` / `listSymbolLibrary`

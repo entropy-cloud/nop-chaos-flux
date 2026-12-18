@@ -8,6 +8,8 @@
 
 ## Combo 可重复表单组
 
+> 源码：`packages/flux-renderers-form-advanced/src/combo-renderer.tsx` · 契约：`packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts`
+
 每行渲染为一个卡片（`items` region），行内控件用相对字段名写回行对象。
 
 ```jsonc
@@ -40,7 +42,7 @@
 | `removeWhen`                       | `string`                         | -      | 删除门控：声明后行**仅当表达式为真**才可移除，否则移除按钮禁用（求值错误按可移除处理） |
 | `onAdd` / `onRemove` / `onReorder` | `ActionSchema \| ActionSchema[]` | -      | 添加/移除/排序后触发                                                                   |
 
-`removeWhen` 为惰性求值属性，参数经 `$slot` 访问：`$slot.record`（整行对象）、`$slot.index`、`$slot.value`。
+`removeWhen` 为惰性求值属性，表达式在行 scope 求值：裸名 `value`（整行对象）与 `index` 可用。
 
 ### 事件
 
@@ -68,11 +70,13 @@
 
 - 行内控件直接写裸字段名（`${qty}`、`${qty * price}`）：行 scope 把 `contacts.0` 的字段展开到顶层，表达式随行数据重算，无需 `record.` 前缀。
 - 值为 `Array<object>`，行值写回父表单字段路径 `contacts.0.name`；行级校验在行 scope 内进行，随表单提交递归。
-- `removeWhen` 表达式经 `$slot` 读行数据，为真才允许删除该行，如 `"${value.locked !== 'true'}"`（`locked` 行允许删，其余禁删）。
+- `removeWhen` 表达式读行数据（裸名 `value`），为真才允许删除该行，如 `"${value.locked !== 'true'}"`（`locked` 行禁删，其余可删）。
 
 ---
 
 ## InputTable 可编辑表格
+
+> 源码：`packages/flux-renderers-form-advanced/src/input-table-renderer.tsx` · 契约：`packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts`
 
 表格化行编辑：`columns` 提供表头，`item` region 提供每行单元格控件（与非 computed 列按位置一一对应）。
 
@@ -86,7 +90,7 @@
     { "label": "数量", "width": 100 },
     { "label": "单价", "width": 100 },
     { "label": "小计", "width": 120, "computed": "qty * price" },
-    { "label": "金额合计", "aggregate": "sum", "name": "amount" },
+    { "label": "数量合计", "aggregate": "sum", "name": "qty" },
   ],
   "item": [
     { "type": "select", "name": "product", "placeholder": "选择产品" },
@@ -95,7 +99,7 @@
   ],
   "addable": true,
   "removable": true,
-  "summaryBinding": { "field": "totalAmount", "column": "amount", "agg": "sum" },
+  "summaryBinding": { "field": "totalQty", "column": "qty", "agg": "sum" },
 }
 ```
 
@@ -108,7 +112,7 @@
 | `itemKey`                               | `string`                         | -       | 行身份字段，同 combo                                                        |
 | `addable` / `removable` / `reorderable` | `boolean`                        | `true`  | 行操作；编辑态在表格右侧追加「行操作」列                                    |
 | `minItems` / `maxItems`                 | `number`                         | `0`/-   | 数量限制；注册为校验规则                                                    |
-| `removeWhen`                            | `string`                         | -       | 删除门控，同 combo（`$slot.record`/`$slot.index`/`$slot.value`）            |
+| `removeWhen`                            | `string`                         | -       | 删除门控，同 combo（行 scope 裸名 `value`/`index`）                         |
 | `footer`                                | `SchemaInput \| string`          | -       | 表格底部插槽（合计行、统计说明）；内容非空才渲染                            |
 | `summaryVisible`                        | `boolean`                        | `false` | 强制渲染合计行（无列声明 `aggregate` 时默认不渲染）                         |
 | `summaryBinding`                        | `{ field, column, agg }`         | -       | 行变化时把列聚合值写入父表单字段 `field`；`agg` ∈ `sum`/`count`/`avg`       |

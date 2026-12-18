@@ -2,6 +2,8 @@
 
 > 容器型手势组件：哨兵元素进入视口（或贴近视口）时自动触发 `onLoadMore` 加载下一页。下拉刷新用 [`pull-refresh`](pull-refresh.md)，两者可嵌套互补。
 
+> 源码：`packages/flux-renderers-mobile/src/infinite-scroll.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions.ts`
+
 ## 最小示例
 
 ```jsonc
@@ -26,17 +28,17 @@
 
 ## Props
 
-| 属性             | 类型              | 默认值                     | 说明                                                                            |
-| ---------------- | ----------------- | -------------------------- | ------------------------------------------------------------------------------- |
-| `distance`       | number            | `200`                      | 触发加载的提前量（px），作为 IntersectionObserver 的 bottom rootMargin          |
-| `immediateCheck` | boolean           | `true`                     | 挂载时若内容不足一屏（哨兵贴近视口）立即触发一次加载                            |
-| `hasMore`        | boolean           | —                          | 宿主受控：`false` 表示已全部加载（finished 态）；`true`/未设置 继续可加载       |
-| `loading`        | boolean           | —                          | 宿主受控：`true` 时显示加载中并暂停自动触发                                     |
-| `error`          | boolean \| string | —                          | 宿主受控：`true`/字符串进入 error 态并暂停自动加载；字符串覆盖 `errorText` 显示 |
-| `loadingText`    | string            | i18n「加载中...」          | 加载中文案                                                                      |
-| `finishedText`   | string            | i18n「没有更多了」         | 完成文案                                                                        |
-| `errorText`      | string            | i18n「加载失败，点击重试」 | 错误文案（`error` 为字符串时被覆盖）                                            |
-| `disabled`       | boolean           | `false`                    | 禁用滚动加载                                                                    |
+| 属性             | 类型              | 默认值                     | 说明                                                                                |
+| ---------------- | ----------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `distance`       | number            | `200`                      | 触发加载的提前量（px），作为 IntersectionObserver 的 bottom rootMargin              |
+| `immediateCheck` | boolean           | `true`                     | 挂载时若内容不足一屏（哨兵贴近视口）立即触发一次加载                                |
+| `hasMore`        | boolean           | —                          | 宿主受控：`false` 表示已全部加载（finished 态）；`true`/未设置 继续可加载           |
+| `loading`        | boolean           | —                          | 宿主受控：`true` 时显示加载中并暂停自动触发                                         |
+| `error`          | boolean \| string | —                          | 宿主受控：`true`/字符串进入 error 态并暂停自动加载；非空字符串覆盖 `errorText` 显示 |
+| `loadingText`    | string            | i18n「加载中...」          | 加载中文案                                                                          |
+| `finishedText`   | string            | i18n「没有更多了」         | 完成文案                                                                            |
+| `errorText`      | string            | i18n「加载失败，点击重试」 | 错误文案（`error` 为非空字符串时被覆盖）                                            |
+| `disabled`       | boolean           | `false`                    | 禁用滚动加载                                                                        |
 
 通用属性见 `../README.md#5-跨组件共性`。
 

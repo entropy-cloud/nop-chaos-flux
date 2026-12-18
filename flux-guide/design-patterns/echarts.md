@@ -2,6 +2,8 @@
 
 > 透传 Apache ECharts 原生 `option` 的图表渲染器：覆盖 `chart`（recharts）不支持的扩展类型（sankey/treemap/tree/gauge/funnel/radar/map/boxplot/candlestick 等全量 22 类 series）、dataset/encode 原生语义与丰富交互。echarts 是 optional peer + 懒 chunk，未挂载本组件的宿主零加载。普通柱/折/饼/散点/面积/热力用 `chart` 更轻，见 `chart.md`。
 
+> 源码：`packages/flux-renderers-data/src/echarts-renderer.tsx` · 契约：`packages/flux-renderers-data/src/echarts-renderer-definition.ts`
+
 ## 最小示例
 
 ```jsonc

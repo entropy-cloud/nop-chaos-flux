@@ -1,6 +1,6 @@
-# 20 - 3D 渲染(three-canvas)
+# 3D 渲染（three-canvas）
 
-> 权威契约:`packages/flux-renderers-3d/src/schemas.ts` + `src/engine/`;
+> 权威契约:`packages/flux-renderers-3d/src/schemas.ts` + `packages/flux-renderers-3d/src/engine/`;
 > 内部设计:`docs/components/threejs-integration/design-renderer.md`;
 > 可跑示例:playground `#/three-gallery`(六示例画廊)、`#/three-canvas-demo`、`#/three-industrial-demo`。
 

@@ -2,6 +2,8 @@
 
 > `form` 是表单容器：负责初始化（`initAction`/`loadAction`）、提交管线（`submitAction` + 成功/失败回调）、布局与状态发布。字段级与跨字段校验规则统一见 [`../06-form-validation.md`](../06-form-validation.md)；动作写法见 [`../04-action-system.md`](../04-action-system.md)。
 
+> 源码：`packages/flux-renderers-form/src/renderers/form.tsx` · 契约：`packages/flux-renderers-form/src/renderers/form-definition.ts`（slots 见 `packages/flux-renderers-form/src/renderers/form-definition-parts/`）
+
 ## 最小示例
 
 ```json
@@ -30,33 +32,33 @@
 }
 ```
 
-> 按钮在 form body 内时，`submitForm` 直接取当前 form 上下文，无需 `componentId`。按钮在 dialog / drawer 内、form 之外（如底部 actions）时，若该弹层内的 form 声明了 `submitScope: 'surface'`，`submitForm` 自动解析到它；其它位置（如 page footer）不在表单上下文也不是弹层，必须用顶层 `componentId` 指定 form。
+> 按钮在 form body / actions 内时，`submitForm` 直接取当前 form 上下文，无需 `componentId`。按钮在 dialog / drawer 内、form 之外（如弹层 footer）时，若该弹层内的 form 声明了 `submitScope: 'surface'`，`submitForm` 自动解析到它；其它位置（如 page footer）不在表单上下文也不是弹层，必须用顶层 `componentId` 指定 form。
 
 ## Props
 
-| 属性                 | 类型                                                               | 默认值   | 说明                                                                                                                                                                      |
-| -------------------- | ------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data`               | `object`                                                           | -        | 挂载时的初始表单值。dialog/drawer 内的 form 未写 `data` 时，继承 surface 打开时的数据作为初始值（AMIS 对齐，剔除 `dialogId`/`drawerId`）。                                |
-| `autoInit`           | `boolean`                                                          | `true`   | 为 true 时挂载后自动执行一次 `initAction`（按激活键去重）。                                                                                                               |
-| `autoLoad`           | `boolean`                                                          | `true`   | 为 true 时挂载后自动执行 `loadAction`，其结果作为表单值。                                                                                                                 |
-| `valuesPath`         | `string`                                                           | -        | 把当前表单值快照发布到父 scope 的命名路径（见下方「子作用域分区」）。                                                                                                     |
-| `statusPath`         | `string`                                                           | -        | 把表单状态摘要（校验/触碰状态）发布到父 scope 的命名路径。                                                                                                                |
-| `mode`               | `"normal"` \| `"horizontal"` \| `"inline"`                         | `normal` | 布局模式；`inline` 下 `columnCount` 网格不生效。                                                                                                                          |
-| `labelAlign`         | `"top"` \| `"left"` \| `"right"`                                   | -        | 下发给字段默认的标签对齐（horizontal 布局下生效）。                                                                                                                       |
-| `labelWidth`         | `string` \| `number`                                               | -        | 标签列宽（如 `"120px"` 或栅格比例数）；仅 horizontal 布局。                                                                                                               |
-| `gap`                | `number` \| `string`                                               | -        | body 字段间距（`stack-*`/`hstack-*` 别名或原始长度）。                                                                                                                    |
-| `columnCount`        | `number`                                                           | -        | body 以 CSS grid 渲染为指定列数；小于 1 时收敛为 1。                                                                                                                      |
-| `bodyClassName`      | `string`                                                           | -        | 附加到 body 区域的 className。                                                                                                                                            |
-| `actionsClassName`   | `string`                                                           | -        | 附加到 actions 区域的 className。                                                                                                                                         |
-| `submitScope`        | `"local"` \| `"surface"`                                           | `local`  | `surface` 时提交成功/失败还触发外层 surface 的 `onSubmitSuccess`/`onSubmitError` 回调。                                                                                   |
-| `submitOnChange`     | `boolean`                                                          | `false`  | 需已配置 `submitAction` 或 `target`；值变化后 300ms 防抖自动提交，挂载时的初始快照不触发。                                                                                |
-| `target`             | `string`                                                           | -        | AMIS 对齐：提交时把表单值投递给指定组件（经组件注册表按 `id`/`name` 解析，典型为 crud；目标的 `querySubmit` 能力收到 `{ values }`）。                                     |
-| `preventEnterSubmit` | `boolean`                                                          | `false`  | 为 true 时 Enter 不触发提交。默认（配置了 `submitAction` 时）Enter 提交。                                                                                                 |
-| `autoFocus`          | `boolean`                                                          | `false`  | 挂载后聚焦 body 内第一个可聚焦控件。                                                                                                                                      |
-| `scrollToFirstError` | `boolean`                                                          | `false`  | 校验失败聚焦第一个错误控件时，额外 `scrollIntoView` 平滑滚动居中。                                                                                                        |
-| `static`             | `boolean` \| `string`                                              | `false`  | 为真值时向所有子字段下发只读呈现快照；actions 区域不隐藏。                                                                                                                |
-| `rules`              | `FormCrossFieldRule[]`                                             | -        | 表单级跨字段校验规则，每条 `{ rule, field, target, message? }`；`rule` 仅支持 `equalsField`/`notEqualsField`。见 [`../06-form-validation.md`](../06-form-validation.md)。 |
-| `hiddenFieldPolicy`  | `{ validateWhenHidden?: boolean; clearValueWhenHidden?: boolean }` | -        | 控制隐藏字段是否参与校验、隐藏时是否清值。                                                                                                                                |
+| 属性                 | 类型                                                               | 默认值   | 说明                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data`               | `object`                                                           | -        | 挂载时的初始表单值。dialog/drawer 内的 form 未写 `data` 时，继承 surface 打开时的数据作为初始值（AMIS 对齐，剔除 `dialogId`/`drawerId`）。                                                                                       |
+| `autoInit`           | `boolean`                                                          | `true`   | 为 true 时挂载后自动执行一次 `initAction`（按激活键去重）。                                                                                                                                                                      |
+| `autoLoad`           | `boolean`                                                          | `true`   | 为 true 时挂载后自动执行 `loadAction`，其结果作为表单值。                                                                                                                                                                        |
+| `valuesPath`         | `string`                                                           | -        | 把当前表单值快照发布到父 scope 的命名路径（见下方「子作用域分区」）。                                                                                                                                                            |
+| `statusPath`         | `string`                                                           | -        | 把表单状态摘要（校验/触碰状态）发布到父 scope 的命名路径。                                                                                                                                                                       |
+| `mode`               | `"normal"` \| `"horizontal"` \| `"inline"`                         | `normal` | 布局模式；`inline` 下 `columnCount` 网格不生效。                                                                                                                                                                                 |
+| `labelAlign`         | `"top"` \| `"left"` \| `"right"`                                   | -        | 下发给字段默认的标签对齐（horizontal 布局下生效）。                                                                                                                                                                              |
+| `labelWidth`         | `string` \| `number`                                               | -        | 标签列宽（如 `"120px"` 或栅格比例数）；仅 horizontal 布局。                                                                                                                                                                      |
+| `gap`                | `number` \| `string`                                               | -        | body 字段间距（`stack-*`/`hstack-*` 别名或原始长度）。                                                                                                                                                                           |
+| `columnCount`        | `number`                                                           | -        | body 以 CSS grid 渲染为指定列数；小于 1 时收敛为 1。                                                                                                                                                                             |
+| `bodyClassName`      | `string`                                                           | -        | 附加到 body 区域的 className。                                                                                                                                                                                                   |
+| `actionsClassName`   | `string`                                                           | -        | 附加到 actions 区域的 className。                                                                                                                                                                                                |
+| `submitScope`        | `"local"` \| `"surface"`                                           | `local`  | `surface` 时提交成功/失败还触发外层 surface 的 `onSubmitSuccess`/`onSubmitError` 回调，并把本 form 注册为弹层的可提交表单（footer 按钮 `submitForm` 的解析目标）。                                                               |
+| `submitOnChange`     | `boolean`                                                          | `false`  | 需已配置 `submitAction` 或 `target`；值变化后 300ms 防抖自动提交，挂载时的初始快照不触发。                                                                                                                                       |
+| `target`             | `string`                                                           | -        | AMIS 对齐：提交成功后把表单值投递给指定组件（组件注册表按 `id`/`name` 解析，典型为 crud；目标的 `querySubmit` 能力收到 `{ values }`）。                                                                                          |
+| `preventEnterSubmit` | `boolean`                                                          | `false`  | 为 true 时 Enter 不触发提交。默认（配置了 `submitAction` 时）Enter 提交。                                                                                                                                                        |
+| `autoFocus`          | `boolean`                                                          | `false`  | 挂载后聚焦 body 内第一个可聚焦控件。                                                                                                                                                                                             |
+| `scrollToFirstError` | `boolean`                                                          | `false`  | 校验失败聚焦第一个错误控件时，额外 `scrollIntoView` 平滑滚动居中。                                                                                                                                                               |
+| `static`             | `boolean` \| `string`                                              | `false`  | 为真值时向所有子字段下发只读呈现快照；actions 区域不隐藏。                                                                                                                                                                       |
+| `rules`              | `FormCrossFieldRule[]`                                             | -        | 表单级跨字段校验规则，每条 `{ rule, field, target, message? }`；`rule` 仅支持 `equalsField`/`notEqualsField`，`field` 是规则落在其上的字段、`target` 是比较对象字段。见 [`../06-form-validation.md`](../06-form-validation.md)。 |
+| `hiddenFieldPolicy`  | `{ validateWhenHidden?: boolean; clearValueWhenHidden?: boolean }` | -        | 控制隐藏字段是否参与校验、隐藏时是否清值。                                                                                                                                                                                       |
 
 其余通用属性（`id`/`label`/`className`/`visible`/`disabled`…）见 [`../README.md#5-跨组件共性`](../README.md#5-跨组件共性)。
 
@@ -111,6 +113,8 @@ form 作用域内（含 body 字段与生命周期动作）可用 `$form`：
 
 ## 嵌套表单 (Fieldset)
 
+> 源码：`packages/flux-renderers-form/src/renderers/fieldset.tsx`（契约同文件内 `fieldsetRendererDefinition`）
+
 `fieldset` 是 form 内的分组容器（非独立表单，字段仍落在同一个 form 的数据里）：
 
 ```json
@@ -156,9 +160,9 @@ form 作用域内（含 body 字段与生命周期动作）可用 `$form`：
 
 折叠体内部出现校验错误（`aria-invalid`）时会自动展开，避免提交阻断被 `display:none` 藏住。
 
-## 弹窗表单（提交后刷新 CRUD）
+## 弹窗表单（提交后刷新上游数据）
 
-> 提交成功后刷新上游数据源用 `refreshSource` + 顶层 `targetId`；或刷新 CRUD 用 `component:refresh` + `componentId`。
+> 提交成功后刷新数据源用 `refreshSource` + 顶层 `targetId`；或刷新 CRUD 用 `component:refresh` + `componentId`。
 
 ```json
 {
@@ -182,7 +186,8 @@ form 作用域内（含 body 字段与生命周期动作）可用 `$form`：
         },
         "body": [
           { "type": "input-text", "name": "name", "label": "姓名", "required": true },
-          { "type": "input-email", "name": "email", "label": "邮箱" }
+          { "type": "input-email", "name": "email", "label": "邮箱" },
+          { "type": "button", "label": "保存", "onClick": { "action": "submitForm" } }
         ]
       }
     }
@@ -190,13 +195,11 @@ form 作用域内（含 body 字段与生命周期动作）可用 `$form`：
 }
 ```
 
-**关键点**：按钮用 `submitForm` action 触发表单提交，提交逻辑（验证→ajax→成功/失败分支）全部由表单节点自己掌管。
-
----
+**关键点**：弹层内的按钮用 `submitForm` 触发提交（在 form body 内可直接取到表单上下文），提交逻辑（校验 → ajax → 成功/失败分支）全部由表单节点自己掌管；`onSubmitSuccess` 里 `then` 串联「关弹层 → 刷数据源」。
 
 ## 子作用域分区 (valuesPath)
 
-表单的 `valuesPath` 把本表单的数据**发布到 scope 的一个命名子路径**下，而不是平铺到父 scope。常用于：
+`valuesPath` 把本表单的数据**发布到 scope 的一个命名子路径**下，而不是平铺到父 scope。常用于：
 
 - 把一组筛选字段收拢成一个对象（供 `data-source` 的 `dependsOn` 监听）；
 - wizard 里每步表单各占一个子路径，最后 `onComplete` 汇总；
@@ -238,8 +241,8 @@ form 作用域内（含 body 字段与生命周期动作）可用 `$form`：
 
 **关键点**：
 
-- `valuesPath` 写的是 scope 相对路径（如 `treeFilter`、`wizardData.step1`、`mdFilter`）；表单内字段值会落到该路径下，父 scope 通过 `${treeFilter.deptId}` 读取。
+- `valuesPath` 写的是 scope 相对路径（如 `treeFilter`、`wizardData.step1`、`mdFilter`）；表单值快照会写到该路径下，父 scope 通过 `${treeFilter.deptId}` 读取。
 - 多个表单用不同 `valuesPath` 即可把数据分区隔离，互不覆盖。
-- 与 `valueStatePath`（状态所有权三档中的 `scope` 档，见 `08-tabs-state.md`）不同：`valuesPath` 管的是**表单数据落点**，`valueStatePath` 管的是**控件受控状态落点**。
+- 与 `valueStatePath`（状态所有权三档中的 `scope` 档，见 [`../08-tabs-state.md`](../08-tabs-state.md)）不同：`valuesPath` 管的是**表单数据落点**，`valueStatePath` 管的是**控件受控状态落点**。
 
-> 完整真实范例：树过滤 `apps/playground/src/complex-pages/page-schemas/tree-crud.json`、wizard 分步 `form-wizard.json`、主从联动 `master-detail.json`。组合示例见 `examples/master-detail.md` 与 `examples/wizard-values-path.md`。
+> 完整真实范例：树过滤 `apps/playground/src/complex-pages/page-schemas/tree-crud.json`、wizard 分步 `form-wizard.json`、主从联动 `master-detail.json`。组合示例见 [`examples/master-detail.md`](../examples/master-detail.md) 与 [`examples/wizard-values-path.md`](../examples/wizard-values-path.md)。

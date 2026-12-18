@@ -6,6 +6,8 @@
 
 ## 0. 字段默认值（value 属性）
 
+> 源码：`packages/flux-renderers-form/src/field-utils/field-handlers.tsx`（`useDefaultValuePush`）
+
 每个表单字段都可以设置 `value` 属性作为默认值。当 form data 中没有该字段时，`value` 自动推入 form state。
 
 ```jsonc
@@ -45,13 +47,15 @@
 }
 ```
 
-表达式由 flux 运行环境解析，控件拿到的始终是具体值。当引用变量（如 `price`）变化时，`total` 自动更新。用户手动编辑后，表达式不再覆盖。
+表达式在渲染期求值，控件拿到的始终是具体值。当引用变量（如 `price`）变化时，`total` 自动更新。用户手动编辑后，表达式不再覆盖。
 
 **优先级**：form `data` 中的值 > `value` 属性 > 空。`select`/`checkbox`/`switch`/`input-number` 还接受 amis 风格的 `defaultValue`，仅在未写 `value` 时生效，走同一条默认值推送通道。
 
 ---
 
 ## 1. Textarea 多行文本
+
+> 源码：`packages/flux-renderers-form/src/renderers/textarea-renderer.tsx`
 
 ```jsonc
 {
@@ -78,6 +82,8 @@
 
 ## 2. Checkbox 单个复选框
 
+> 源码：`packages/flux-renderers-form/src/renderers/input-choice-renderers.tsx` · 契约：`packages/flux-renderers-form/src/renderers/input-renderer-definitions-aux.ts`
+
 ```jsonc
 {
   "type": "form",
@@ -98,16 +104,18 @@
 }
 ```
 
-**值类型**：`boolean`（可用 `trueValue`/`falseValue` 映射为任意值）。
+**值类型**：`boolean`（可用 `trueValue`/`falseValue` 映射为任意值）。无组件方法。
 
 | 属性                       | 类型                     | 默认值           | 说明                                                                  |
 | -------------------------- | ------------------------ | ---------------- | --------------------------------------------------------------------- |
-| `option`                   | `{ label, value? }`      | -                | 复选框旁显示的标签文本。                                              |
+| `option`                   | `{ label, value? }`      | -                | 复选框旁显示的标签文本（渲染只用 `label`）。                          |
 | `trueValue` / `falseValue` | `unknown`                | `true` / `false` | 勾选/未勾选写入表单的值。                                             |
 | `shape`                    | `"square"` \| `"circle"` | `square`         | `circle` 渲染圆形复选框（`data-shape` 输出，适合任务行/列表行勾选）。 |
 | `defaultValue`             | `unknown`                | -                | 未写 `value` 时的初始值。                                             |
 
 ## 3. Switch 开关
+
+> 源码：`packages/flux-renderers-form/src/renderers/input-choice-renderers.tsx` · 契约：`packages/flux-renderers-form/src/renderers/input-renderer-definitions-aux.ts`
 
 ```jsonc
 {
@@ -135,6 +143,8 @@
 
 ## 4. RadioGroup 单选组
 
+> 源码：`packages/flux-renderers-form/src/renderers/input-choice-renderers.tsx` · 契约：`packages/flux-renderers-form/src/renderers/input-renderer-definitions-aux.ts`
+
 ```jsonc
 {
   "type": "form",
@@ -158,11 +168,13 @@
 | -------------------- | ------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------- |
 | `options`            | `{ label, value, disabled?, disabledTip? }[]`（或 `${scopeVar}` / source 绑定） | -            | 选项列表；`disabled` 选项可见不可选。                             |
 | `optionsSourceState` | -                                                                               | -            | `options` 走 source 绑定时的瞬态（loading/error），一般无需手写。 |
-| `direction`          | `"horizontal"` \| `"vertical"`                                                  | `horizontal` | 排列方向；移动端窄屏选项多时自动纵向堆叠。                        |
+| `direction`          | `"horizontal"` \| `"vertical"`                                                  | `horizontal` | 排列方向；移动端选项超过 3 个时自动纵向堆叠。                     |
 
 组件方法：`component:focus`。
 
 ## 5. CheckboxGroup 复选组
+
+> 源码：`packages/flux-renderers-form/src/renderers/checkbox-group-renderer.tsx` · 契约：`packages/flux-renderers-form/src/renderers/input-renderer-definitions-aux.ts`
 
 ```jsonc
 {
@@ -197,6 +209,8 @@
 组件方法：`component:clear`（清回 `[]`）、`component:focus`。
 
 ## 6. InputNumber 数字输入
+
+> 源码：`packages/flux-renderers-form/src/renderers/input-number-renderer.tsx` · 契约：`packages/flux-renderers-form/src/renderers/input-renderer-definitions-aux.ts`
 
 ```jsonc
 {
@@ -240,6 +254,8 @@
 
 ## 7. InputDate 日期选择
 
+> 源码：`packages/flux-renderers-form/src/renderers/input-date-renderer.tsx`
+
 popover 月历选择字段，完整属性表与日期字段族（`input-datetime`/`input-time`/`date-range`/`input-month`/`input-quarter`/`input-year`）见 [`date-fields.md`](./date-fields.md)。
 
 ```jsonc
@@ -253,6 +269,8 @@ popover 月历选择字段，完整属性表与日期字段族（`input-datetime
 ```
 
 ## 8. Fieldset 表单分组
+
+> 源码：`packages/flux-renderers-form/src/renderers/fieldset.tsx`
 
 form 内的分组容器（非独立表单，支持 `collapsible` 折叠与 `columnCount` 网格），完整属性表见 [`form.md`](./form.md#嵌套表单-fieldset)。
 
@@ -274,6 +292,8 @@ form 内的分组容器（非独立表单，支持 `collapsible` 折叠与 `colu
 
 ## Select 下拉选择
 
+> 源码：`packages/flux-renderers-form/src/renderers/input-choice-renderers.tsx` · 契约：`packages/flux-renderers-form/src/renderers/input.tsx`（`SelectRenderer` 绑定）
+
 ```jsonc
 {
   "type": "select",
@@ -290,28 +310,30 @@ form 内的分组容器（非独立表单，支持 `collapsible` 折叠与 `colu
 
 **值类型**：单选为选项的原始 `value`（未选 `undefined`）；`multiple: true` 为 `value[]`（空选 `[]`）。
 
-| 属性                | 类型                                                                        | 默认值                  | 说明                                                                                                                |
-| ------------------- | --------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `options`           | `{ label, value, disabled?, disabledTip? }[]` / `${scopeVar}` / source 绑定 | -                       | 选项列表；移动端渲染为底部弹层。                                                                                    |
-| `groups`            | `{ label, options }[]`                                                      | -                       | 分组选项（渲染分组标题；与 `dict` 互斥）。                                                                          |
-| `dict`              | `string`                                                                    | -                       | 字典名，经宿主 `env.loadDict` 加载选项（同名字典请求跨实例去重复用）。                                              |
-| `multiple`          | `boolean`                                                                   | -                       | 多选（chips 形态，可再搜索）。                                                                                      |
-| `searchable`        | `boolean`                                                                   | -                       | 可输入过滤；默认本地子串过滤，配 `searchSource` 时转远程搜索（见 [`cascading-select.md`](./cascading-select.md)）。 |
-| `clearable`         | `boolean`                                                                   | 非 `required` 时为 true | 已选时显示清除按钮。                                                                                                |
-| `filterOption`      | `boolean` \| `{ ignoreCase? }`                                              | -                       | `false` 关闭本地过滤（配远程搜索用）；`{ ignoreCase: false }` 区分大小写。                                          |
-| `searchPlaceholder` | `string`                                                                    | -                       | 搜索输入占位（缺省用 `placeholder`）。                                                                              |
-| `noResultsText`     | `string`                                                                    | -                       | 无结果文案。                                                                                                        |
-| `noMatchText`       | `string`                                                                    | -                       | 已选值在选项中找不到时的回显文案。                                                                                  |
-| `virtual`           | `boolean`                                                                   | -                       | 选项超过 100 条时切换虚拟滚动。                                                                                     |
-| `searchSource`      | ActionSchema                                                                | -                       | 远程搜索动作；需与 `searchable` 同开，`${searchQuery}` 在派发时求值，300ms 防抖。                                   |
-| `searchMergeMode`   | `"append"` \| `"replace"`                                                   | `append`                | 远程结果与本地选项的合并方式。                                                                                      |
-| `optionTemplate`    | region（`$slot.option` / `$slot.index`）                                    | -                       | 自定义选项渲染。                                                                                                    |
-| `placeholder`       | `string`                                                                    | -                       | 占位文本。                                                                                                          |
-| `defaultValue`      | `unknown`                                                                   | -                       | 未写 `value` 时的初始值。                                                                                           |
+| 属性                | 类型                                                                        | 默认值               | 说明                                                                                                                |
+| ------------------- | --------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `options`           | `{ label, value, disabled?, disabledTip? }[]` / `${scopeVar}` / source 绑定 | -                    | 选项列表；移动端渲染为底部弹层。                                                                                    |
+| `groups`            | `{ label, options }[]`                                                      | -                    | 分组选项（渲染分组标题；与 `dict` 同配时 `dict` 优先）。                                                            |
+| `dict`              | `string`                                                                    | -                    | 字典名，经宿主 `env.loadDict` 加载选项（同名字典请求跨实例去重复用，结果缓存）。                                    |
+| `multiple`          | `boolean`                                                                   | -                    | 多选（chips 形态，可再搜索）。                                                                                      |
+| `searchable`        | `boolean`                                                                   | -                    | 可输入过滤；默认本地子串过滤，配 `searchSource` 时转远程搜索（见 [`cascading-select.md`](./cascading-select.md)）。 |
+| `clearable`         | `boolean`                                                                   | 未写时 = `!required` | 已选时显示清除按钮。                                                                                                |
+| `filterOption`      | `boolean` \| `{ ignoreCase? }`                                              | -                    | `false` 关闭本地过滤（配远程搜索用）；`{ ignoreCase: false }` 区分大小写。                                          |
+| `searchPlaceholder` | `string`                                                                    | -                    | 搜索输入占位（缺省用 `placeholder`）。                                                                              |
+| `noResultsText`     | `string`                                                                    | -                    | 无结果文案（缺省用内置文案）。                                                                                      |
+| `noMatchText`       | `string`                                                                    | -                    | 已选值在选项中找不到时的回显文案。                                                                                  |
+| `virtual`           | `boolean`                                                                   | -                    | `true` 且选项超过 100 条时切换虚拟滚动。                                                                            |
+| `searchSource`      | ActionSchema                                                                | -                    | 远程搜索动作；需与 `searchable` 同开，`${searchQuery}` 在派发时求值，300ms 防抖。                                   |
+| `searchMergeMode`   | `"append"` \| `"replace"`                                                   | `append`             | 远程结果与本地选项的合并方式。                                                                                      |
+| `optionTemplate`    | region（`$slot.option` / `$slot.index`）                                    | -                    | 自定义选项渲染。                                                                                                    |
+| `placeholder`       | `string`                                                                    | -                    | 占位文本。                                                                                                          |
+| `defaultValue`      | `unknown`                                                                   | -                    | 未写 `value` 时的初始值。                                                                                           |
 
 组件方法：`component:clear`（单选 `undefined` / 多选 `[]`）、`component:focus`、`component:open`（打开下拉）。
 
 ## InputText / InputEmail / InputPassword
+
+> 源码：`packages/flux-renderers-form/src/renderers/input.tsx`（实现与契约同文件）
 
 ```jsonc
 {

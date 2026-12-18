@@ -6,6 +6,8 @@
 
 ## Fragment（分组）
 
+> 源码：`packages/flux-renderers-basic/src/fragment.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
+
 无 DOM 容器的分组节点，用于给一段子树统一挂 `when` 等条件字段。
 
 ```jsonc
@@ -16,15 +18,17 @@
 }
 ```
 
-| 属性      | 类型       | 默认值  | 说明                                                     |
-| --------- | ---------- | ------- | -------------------------------------------------------- |
-| `body`    | `Schema[]` | 必备    | 子节点                                                   |
-| `data`    | `object`   | 无      | 注入 body 作用域的额外绑定（`$slot` / `$parent` 键除外） |
-| `isolate` | `boolean`  | `false` | `true` 时 body 子树不继承父 scope 数据                   |
+| 属性      | 类型       | 默认值  | 说明                                   |
+| --------- | ---------- | ------- | -------------------------------------- |
+| `body`    | `Schema[]` | 无      | 子节点（region）                       |
+| `data`    | `object`   | 无      | 注入 body 作用域的额外绑定             |
+| `isolate` | `boolean`  | `false` | `true` 时 body 子树不继承父 scope 数据 |
 
 `when=false` 时子树整体不激活、不参与生命周期。
 
 ## Loop（循环）
+
+> 源码：`packages/flux-renderers-basic/src/loop.tsx` · 循环引擎：`packages/flux-renderers-basic/src/structural-loop.tsx`
 
 集合展开；每项一个子作用域（继承外层 + `item` / `index` / `key` 绑定）。
 
@@ -42,17 +46,19 @@
 | 属性        | 类型          | 默认值       | 说明                                                                                                      |
 | ----------- | ------------- | ------------ | --------------------------------------------------------------------------------------------------------- |
 | `items`     | `SchemaValue` | 无           | 集合表达式；非数组按空集处理                                                                              |
-| `itemName`  | `string`      | `'item'`     | 当前项绑定名                                                                                              |
+| `itemName`  | `string`      | `'item'`     | 当前项绑定名（空串/空白同样回落默认）                                                                     |
 | `indexName` | `string`      | `'index'`    | 当前下标绑定名                                                                                            |
 | `keyName`   | `string`      | 无（不注入） | 实例 key 绑定名                                                                                           |
 | `itemData`  | `object`      | 无           | 每项额外注入的绑定（lazy 求值，参数 `item` / `index` / `key`）                                            |
 | `keyBy`     | `string`      | 无           | 实例 key 取值路径（`'item.id'` 或 `'item'` 本身）；缺省依次取 `item.id` → `item.key` → `item.name` → 下标 |
-| `body`      | `Schema[]`    | 必备         | 每项模板（作用域参数 `item` / `index`）                                                                   |
-| `empty`     | `Schema[]`    | 无           | 空集渲染                                                                                                  |
+| `body`      | `Schema[]`    | 无           | 每项模板（region，作用域参数 `item` / `index`）                                                           |
+| `empty`     | `Schema[]`    | 无           | 空集渲染（region）                                                                                        |
 
 ## Recurse（递归树）
 
-`recurse` 自身没有 `body`：它复用最近 enclosing `loop` 的 `body` 模板，以新的 `items` 再次实例化（词法递归）。props 与 loop 一致，另加 `maxDepth`（达到深度后返回 null，防无限递归）。
+> 源码：`packages/flux-renderers-basic/src/recurse.tsx` · 循环引擎：`packages/flux-renderers-basic/src/structural-loop.tsx`
+
+`recurse` 自身没有 `body`：它复用最近 enclosing `loop` 的 `body` 模板，以新的 `items` 再次实例化（词法递归）。不在 loop 上下文内时渲染 null；未声明的 `itemName` / `indexName` / `keyName` / `keyBy` 继承外层 loop。props 与 loop 一致，另加 `maxDepth`（`number`；达到深度后返回 null，防无限递归）。
 
 ```jsonc
 {
@@ -72,6 +78,8 @@
 
 ## Reaction（响应式监听）
 
+> 源码：`packages/flux-renderers-basic/src/reaction.tsx` · 运行时：`packages/flux-runtime/src/async-data/reaction-runtime.ts`
+
 不可见 logic 节点：监听 scope 值变化 → 触发动作。字段（`watch` / `when` / `actions` / `dependsOn` / `immediate` / `debounce` / `once`）与触发语义统一见 `18-reactions.md`，此处不重复。
 
 ```jsonc
@@ -84,6 +92,8 @@
 ```
 
 ## Keyboard（键盘绑定）
+
+> 源码：`packages/flux-renderers-basic/src/keyboard.tsx` · 匹配引擎：`packages/flux-react/src/keyboard.ts`
 
 不可见 logic 渲染件（与 `reaction` 同族，恒渲染 null）：把键盘序列绑定到动作派发。挂在 page body 即页面级，挂在子树即局部级。
 
@@ -117,24 +127,26 @@
 
 `bindings[]` 字段：
 
-| 字段             | 类型                             | 默认值  | 说明                                                                                                  |
-| ---------------- | -------------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
-| `keys`           | `string`                         | 必备    | 单键位组合 `"mod+shift+s"` 或空格分隔 chord 序列 `"g o"`；每 token 为 `[(mod\|ctrl\|shift\|alt)+]key` |
-| `when`           | `string`                         | 无      | 裸布尔表达式（无 `${}`），按键时对节点 scope 求值，falsy 不触发                                       |
-| `allowInInput`   | `boolean`                        | `false` | 缺省时焦点在 input/textarea/select/contenteditable 内不触发；`true` 豁免                              |
-| `preventDefault` | `boolean`                        | `true`  | 命中后阻止浏览器默认行为                                                                              |
-| `action`         | `ActionSchema \| ActionSchema[]` | 无      | 静态派发轨，命中时派发（payload `{ keys, index, nativeEvent }` 可作 args 模板绑定）                   |
+| 字段             | 类型                             | 默认值  | 说明                                                                                                                                                                             |
+| ---------------- | -------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keys`           | `string`                         | 必备    | 单键位组合 `"mod+shift+s"` 或空格分隔 chord 序列 `"g o"`；每 token 为 `[(mod\|ctrl\|shift\|alt)+]key`；键名别名 `space` / `esc` / `return` / `plus`；`mod` 同时匹配 meta 与 ctrl |
+| `when`           | `string`                         | 无      | 裸布尔表达式（无 `${}`），按键时对节点 scope 求值，falsy 不触发；求值抛错按不触发处理（dev warn）                                                                                |
+| `allowInInput`   | `boolean`                        | `false` | 缺省时焦点在 input/textarea/select/contenteditable 内不触发；`true` 豁免                                                                                                         |
+| `preventDefault` | `boolean`                        | `true`  | 命中后阻止浏览器默认行为                                                                                                                                                         |
+| `action`         | `ActionSchema \| ActionSchema[]` | 无      | 静态派发轨，命中时派发（payload `{ keys, index, nativeEvent }` 可作 args 模板绑定）                                                                                              |
 
 匹配语义：
 
 - **chord 时序**：失配或超时复位，失配键按 idle 重新求值（重叠序列可启动）；短绑定 `g` 与长序列 `g o` 并存时按最长匹配，窗口内续键派发长序列，超时兜底派发短绑定。
 - **输入优先**：焦点在可编辑元素内不触发（`allowInInput: true` 豁免）。
 - **内建优先**：已被更早注册的内建键位消费的按键（`defaultPrevented`）不再触发绑定。
-- **冲突**：同节点内归一化序列重复 → 登记序（数组序）优先 + dev warn。
+- **冲突**：同节点内归一化序列重复 → 登记序（数组序）优先 + dev warn；`keys` 非法（无法解析）该条绑定被忽略 + dev warn。
 - **surface 路由**：dialog/drawer/sheet 打开期间页面级绑定暂停；surface 内声明的绑定保持活跃，栈复位自动恢复。
 - **派发失败**：dev warn，监听不解绑。
 
 ## Dynamic Renderer（动态子树）
+
+> 源码：`packages/flux-renderers-basic/src/dynamic-renderer.tsx` · 契约：`packages/flux-renderers-basic/src/aux-renderer-definitions.ts`
 
 运行时求值 `loadAction` 拿到 schema 再渲染（schema 来自接口/表达式的场景）。
 
@@ -142,19 +154,21 @@
 | ------------ | -------------- | ------ | -------------------------------------------- |
 | `loadAction` | `ActionSchema` | 必备   | 返回 schema 的动作（通常 `ajax`）            |
 | `autoLoad`   | `boolean`      | `true` | `false` 时挂载不加载，等 `component:refresh` |
-| `body`       | `Schema[]`     | 无     | 加载前/失败时的占位子树                      |
+| `body`       | `Schema[]`     | 无     | 加载前/失败时的占位子树（region）            |
 
 组件方法：`component:refresh` 重新求值 `loadAction` 并重载（中止在途请求）。
 
 ## Scope Debug（调试）
 
-不可见调试节点：把当前 scope 数据渲染成可展开的 JSON 树。
+> 源码：`packages/flux-renderers-basic/src/scope-debug.tsx` · 契约：`packages/flux-renderers-basic/src/aux-renderer-definitions.ts`
 
-| 属性            | 类型       | 默认值          | 说明                  |
-| --------------- | ---------- | --------------- | --------------------- |
-| `title`         | `string`   | `'Scope Debug'` | 面板标题              |
-| `defaultExpand` | `boolean`  | `false`         | 默认展开              |
-| `dataPaths`     | `string[]` | 无              | 只展示指定 scope 路径 |
+不可见调试节点：把当前 scope 数据渲染成可展开的 JSON 树。折叠态不订阅 scope（零开销），展开后才订阅并序列化。
+
+| 属性            | 类型       | 默认值          | 说明                                      |
+| --------------- | ---------- | --------------- | ----------------------------------------- |
+| `title`         | `string`   | `'Scope Debug'` | 面板标题（i18n 回落）                     |
+| `defaultExpand` | `boolean`  | `false`         | 默认展开                                  |
+| `dataPaths`     | `string[]` | 无              | 只展示指定 scope 路径（同时收窄订阅路径） |
 
 ---
 
@@ -167,6 +181,8 @@
 ---
 
 ## Resizable（可调分栏）
+
+> 源码：`packages/flux-renderers-layout/src/resizable-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/resizable-renderer-definition.ts`
 
 `flux-renderers-layout` 的面板分栏节点（包装 react-resizable-panels）。拖拽手柄自动渲染在相邻面板间；键盘焦点下方向键可调整。
 

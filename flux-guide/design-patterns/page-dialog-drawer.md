@@ -6,6 +6,8 @@
 
 ## 1. Page 页面根容器
 
+> 源码：`packages/flux-renderers-basic/src/page.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
+
 ```jsonc
 {
   "type": "page",
@@ -68,10 +70,13 @@
   "asideSticky": true,
   "aside": [
     {
-      "type": "tree",
-      "source": "/r/departments",
-      "onSelect": { "action": "loadData", "args": { "deptId": "${event.value.id}" } },
+      "type": "data-source",
+      "name": "departments",
+      "action": "ajax",
+      "args": { "url": "/r/departments" },
     },
+    // tree 只展示（数据走 data）；需要点选节点后过滤表格时改用 tree-select 字段
+    { "type": "tree", "data": "${departments}" },
   ],
   "header": [
     {
@@ -79,11 +84,20 @@
       "label": "新建用户",
       "onClick": {
         "action": "openDialog",
-        "args": { "title": "新建用户", "body": { "type": "form", "body": ["..."] } },
+        "args": {
+          "title": "新建用户",
+          "body": {
+            "type": "form",
+            "body": [{ "type": "input-text", "name": "name", "label": "姓名" }],
+          },
+        },
       },
     },
   ],
-  "body": [{ "type": "table", "source": "/r/users?deptId=${scope.deptId}" }],
+  "body": [
+    { "type": "data-source", "name": "users", "action": "ajax", "args": { "url": "/r/users" } },
+    { "type": "table", "source": "${users}", "columns": [] },
+  ],
 }
 ```
 
@@ -118,6 +132,8 @@
 ---
 
 ## 4. Dialog 弹窗
+
+> 源码：`packages/flux-renderers-basic/src/dialog.tsx`（host 渲染：`packages/flux-react/src/dialog-host.tsx`）· 契约：`packages/flux-renderers-basic/src/surface-renderer-definitions.ts`
 
 ### 声明式 `type: "dialog"`
 
@@ -157,7 +173,7 @@
 | ------------------------------------------------------- | ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `title`                                                 | string \| region                                 | —       | 标题（value-fallback）                                                                                                               |
 | `body` / `actions` / `header` / `footer`                | region                                           | —       | 内容 / 自定义按钮区（声明 `actions` 后 `confirm` 失效）/ 头部 / 底部                                                                 |
-| `size`                                                  | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'full'` | —       | 预设尺寸；`full` = 100vw×100vh                                                                                                       |
+| `size`                                                  | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'full'` | —       | 预设尺寸；`full` = 100vw×100vh；移动端未声明 `size` 时自动 `full`                                                                    |
 | `width` / `height`                                      | `string \| number`                               | —       | 显式尺寸（数字=px），覆盖 size 推导                                                                                                  |
 | `data`                                                  | `object`                                         | —       | 传入弹窗的初始数据（scope 变量 `dialogId` 同名注入）                                                                                 |
 | `isolate`                                               | `boolean`                                        | `false` | 切断父 scope 继承，弹窗只读 own data                                                                                                 |
@@ -217,6 +233,8 @@
 ---
 
 ## 5. Drawer 抽屉
+
+> 源码：`packages/flux-renderers-basic/src/drawer.tsx`（host 渲染：`packages/flux-react/src/dialog-host.tsx`）· 契约：`packages/flux-renderers-basic/src/surface-renderer-definitions.ts`
 
 ### 声明式 `type: "drawer"`
 
@@ -287,7 +305,7 @@
       "type": "form",
       "submitScope": "surface",
       "submitAction": { "action": "ajax", "args": { "url": "/api/users", "method": "post" } },
-      "body": ["..."],
+      "body": [{ "type": "input-text", "name": "name", "label": "姓名" }],
     },
     "onSubmitSuccess": { "action": "refreshNearest" },
     "closeOnSubmit": true,
@@ -312,7 +330,7 @@ dialog/page 的 footer actions 中可用零参数 `submitForm` 触发提交，�
     "type": "form",
     "submitScope": "surface",
     "submitAction": { "action": "ajax", "args": { "url": "/api/users", "method": "post" } },
-    "body": ["..."],
+    "body": [{ "type": "input-text", "name": "name", "label": "姓名" }],
   },
   "footer": [
     { "type": "button", "label": "取消", "onClick": { "action": "closeSurface" } },
@@ -340,13 +358,13 @@ dialog 内有多个 form 时（搜索 form + 编辑 form 等），默认 `submit
       {
         "type": "form",
         "submitAction": { "action": "ajax", "args": { "url": "/api/search" } },
-        "body": ["..."],
+        "body": [{ "type": "input-text", "name": "keyword", "label": "关键字" }],
       },
       {
         "type": "form",
         "submitScope": "surface",
         "submitAction": { "action": "ajax", "args": { "url": "/api/save" } },
-        "body": ["..."],
+        "body": [{ "type": "input-text", "name": "name", "label": "姓名" }],
       },
     ],
     "onSubmitSuccess": { "action": "refreshNearest" },
@@ -371,6 +389,8 @@ dialog 内有多个 form 时（搜索 form + 编辑 form 等），默认 `submit
 ---
 
 ## 8. Command Palette 命令面板（⌘K）
+
+> 源码：`packages/flux-renderers-basic/src/command-palette.tsx` · 契约：`packages/flux-renderers-basic/src/surface-renderer-definitions.ts`
 
 `command-palette` 是键盘优先的命令面板 surface（dialog/drawer 同族）：搜索过滤、分组清单、键盘选择（↑↓/Enter/Esc，cmdk 内建）、命令执行后**面板即关**（先关后派发）。
 
@@ -408,17 +428,18 @@ dialog 内有多个 form 时（搜索 form + 编辑 form 等），默认 `submit
 
 **Props**：
 
-| 属性                                                | 类型                          | 默认值         | 说明                                                                                  |
-| --------------------------------------------------- | ----------------------------- | -------------- | ------------------------------------------------------------------------------------- |
-| `items`                                             | 条目数组或表达式              | —              | 扁平静态条目（按 `group` 首现顺序聚类成组）                                           |
-| `groups`                                            | `{ label, items }[]` 或表达式 | —              | 显式分组段，渲染在扁平 `items` 之前                                                   |
-| `source`                                            | `SourceSchema` 或表达式/数组  | —              | 动态条目轨，就绪条目追加在静态段之后；加载中/失败/为空均落空态                        |
-| `placeholder`                                       | string                        | i18n「搜索」   | 搜索框占位                                                                            |
-| `emptyText`                                         | string                        | i18n「无结果」 | 空态文案                                                                              |
-| `shouldFilter`                                      | `boolean`                     | `true`         | cmdk 内建过滤；外置过滤（表达式自行筛 items）时设 `false`                             |
-| `hotkey`                                            | string                        | —              | 呼出键位（如 `"mod+k"`，`mod` = meta‖ctrl）；受控（`open`）时 no-op；不做键位冲突仲裁 |
-| `open` / `defaultOpen` / `statusPath` / `container` | 同 dialog                     | —              |                                                                                       |
-| `closeOnEsc` / `closeOnOutsideClick` / `showMask`   | `boolean`                     | `true`         |                                                                                       |
+| 属性                                              | 类型                          | 默认值         | 说明                                                                                  |
+| ------------------------------------------------- | ----------------------------- | -------------- | ------------------------------------------------------------------------------------- |
+| `items`                                           | 条目数组或表达式              | —              | 扁平静态条目（按 `group` 首现顺序聚类成组）                                           |
+| `groups`                                          | `{ label, items }[]` 或表达式 | —              | 显式分组段，渲染在扁平 `items` 之前                                                   |
+| `source`                                          | `SourceSchema` 或表达式/数组  | —              | 动态条目轨，就绪条目追加在静态段之后；加载中/失败/为空均落空态                        |
+| `placeholder`                                     | string                        | i18n「搜索」   | 搜索框占位                                                                            |
+| `emptyText`                                       | string                        | i18n「无结果」 | 空态文案                                                                              |
+| `shouldFilter`                                    | `boolean`                     | `true`         | cmdk 内建过滤；外置过滤（表达式自行筛 items）时设 `false`                             |
+| `hotkey`                                          | string                        | —              | 呼出键位（如 `"mod+k"`，`mod` = meta‖ctrl）；受控（`open`）时 no-op；不做键位冲突仲裁 |
+| `open` / `defaultOpen` / `container`              | 同 dialog                     | —              |                                                                                       |
+| `statusPath`                                      | string                        | —              | 发布 `{ id, kind, open }` 摘要（无 dialog 的 `active` 字段）                          |
+| `closeOnEsc` / `closeOnOutsideClick` / `showMask` | `boolean`                     | `true`         |                                                                                       |
 
 **条目形态**：`{ id?, label?, description?, icon?, shortcut?, group?, disabled?, action? }`——`icon` 为 lucide 图标名，`shortcut` 为右侧键位提示；缺 `label` 回退 `id`，缺 `id` 用合成键，条目降级不中断清单。
 

@@ -30,6 +30,21 @@ export const REGISTER_PACKAGES = [
  */
 export const GUIDE_EXTRA_PACKAGES = [
   { pkg: 'flux-renderers-3d', fn: 'registerThreeRenderers' },
+  // Default-registered by @nop-chaos/flux (lazy chunk on first node render).
+  {
+    pkg: 'flux-xlang-debug',
+    fn: 'registerXlangDebugEditorRenderers',
+    // The light registration module only (the package root re-exports the
+    // parser chain, whose extensionless relative imports Node ESM cannot load).
+    dist: 'assembly/renderer.js',
+  },
+  // Host-registered through the `@nop-chaos/flux-renderers-industrial/editor`
+  // subpath. `dist` is the entry file relative to `packages/<pkg>/dist/`.
+  {
+    pkg: 'flux-renderers-industrial',
+    fn: 'registerScadaEditorRenderers',
+    dist: 'editor/index.js',
+  },
   { pkg: 'flux-renderers-dashboard', fn: 'registerDashboardRenderers' },
   { pkg: 'flux-renderers-graph', fn: 'registerGraphRenderers' },
   { pkg: 'flux-renderers-map', fn: 'registerMapRenderers' },
@@ -54,10 +69,11 @@ export async function buildRegistry(packages = REGISTER_PACKAGES) {
   const core = await import(`${REPO_ROOT}/packages/flux-core/dist/index.js`);
   const registry = core.createRendererRegistry();
 
-  for (const { pkg, fn } of packages) {
+  for (const entry of packages) {
+    const { pkg, fn } = entry;
     let mod;
     try {
-      mod = await import(`${REPO_ROOT}/packages/${pkg}/dist/index.js`);
+      mod = await import(`${REPO_ROOT}/packages/${pkg}/dist/${entry.dist ?? 'index.js'}`);
     } catch (e) {
       throw new Error(`Failed to import ${pkg}/dist — run \`pnpm build\` first. (${e.message})`);
     }
@@ -84,6 +100,62 @@ export async function loadRegisteredDefinitions() {
   const registry = await buildRegistry([...REGISTER_PACKAGES, ...GUIDE_EXTRA_PACKAGES]);
   return registry.list();
 }
+
+/**
+ * Generic (BaseSchema-face) keys shared by every node; documented once in
+ * flux-guide/README.md §跨组件共性 instead of on each component page.
+ */
+export const BASE_TYPE_FIELDS = new Set([
+  'type',
+  'id',
+  'name',
+  'label',
+  'title',
+  'className',
+  'frameClassName',
+  'classAliases',
+  'when',
+  'visible',
+  'hidden',
+  'disabled',
+  'testid',
+  'frameWrap',
+  'validateOn',
+  'showErrorOn',
+  'onMount',
+  'onUnmount',
+  'xui:imports',
+]);
+
+/** Extra generic keys shared by bound form fields (`BoundFieldSchemaBase`). */
+export const BOUND_FIELD_EXTRA = new Set([
+  'readOnly',
+  'required',
+  'mode',
+  'labelAlign',
+  'labelWidth',
+  'hint',
+  'description',
+  'remark',
+  'labelRemark',
+  'labelClassName',
+  'inputClassName',
+  'descriptionClassName',
+  'format',
+]);
+
+/**
+ * Registry keys that many renderers declare but that are documented once in a
+ * central chapter (06-form-validation.md / README.md) rather than on every
+ * canonical page. audit.mjs exempts exactly these from the coverage check.
+ */
+export const CENTRALLY_DOCUMENTED_KEYS = new Set([
+  'equalsField',
+  'notEqualsField',
+  'requiredWhen',
+  'requiredUnless',
+  'validate',
+]);
 
 /**
  * Convert a FluxValueShape to a TypeScript type string.

@@ -17,7 +17,14 @@
 import { writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadFluxCore, loadRegisteredDefinitions, shapeToTS, toPascalCase } from './shared.mjs';
+import {
+  BASE_TYPE_FIELDS,
+  BOUND_FIELD_EXTRA,
+  loadFluxCore,
+  loadRegisteredDefinitions,
+  shapeToTS,
+  toPascalCase,
+} from './shared.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../..');
@@ -145,46 +152,6 @@ function getInterfaceName(type) {
 function toTSKey(key) {
   return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key) ? key : JSON.stringify(key);
 }
-
-// ─── Build the base fields common to all schemas ────────────────────────────
-
-const BASE_TYPE_FIELDS = new Set([
-  'type',
-  'id',
-  'name',
-  'label',
-  'title',
-  'className',
-  'frameClassName',
-  'classAliases',
-  'when',
-  'visible',
-  'hidden',
-  'disabled',
-  'testid',
-  'frameWrap',
-  'validateOn',
-  'showErrorOn',
-  'onMount',
-  'onUnmount',
-  'xui:imports',
-]);
-
-const BOUND_FIELD_EXTRA = new Set([
-  'readOnly',
-  'required',
-  'mode',
-  'labelAlign',
-  'labelWidth',
-  'hint',
-  'description',
-  'remark',
-  'labelRemark',
-  'labelClassName',
-  'inputClassName',
-  'descriptionClassName',
-  'format',
-]);
 
 // ─── Slot → TypeScript type ─────────────────────────────────────────────────
 

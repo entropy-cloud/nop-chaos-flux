@@ -2,6 +2,8 @@
 
 > 演示 `submitScope: 'surface'` 把弹窗内的**主编辑表单**标记为 surface 生命周期回调的触发者：弹窗同时包含一个内嵌 CRUD 的**查询表单**（只过滤内层列表）和用户记录的**主编辑表单**，只有主表单提交才关弹窗并刷新外层列表。
 >
+> 源码：`packages/flux-renderers-data/src/crud-renderer.tsx` · surface 回调：`packages/flux-action-core/src/action-dispatcher/built-in-actions.ts`
+>
 > 参考：
 >
 > - `docs/architecture/surface-lifecycle-callbacks.md` — 设计依据

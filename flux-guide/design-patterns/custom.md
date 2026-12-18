@@ -58,15 +58,13 @@ installBindings(registry, myBindings);
 表单项 = 渲染器 + `validation.kind: 'field'`（声明值绑定与校验规则收集）+（可选）`wrap: true`（由框架 FieldFrame 注入 label/描述/错误呈现与 `data-renderer` 锚点）。值读写走表单 Hooks，不直接改 scope：
 
 ```ts
-import { createRendererRegistry, type RendererDefinition, type ValidationRule } from '@nop-chaos/flux-core';
+import { createRendererRegistry, type BaseSchema, type RendererDefinition, type ValidationRule } from '@nop-chaos/flux-core';
 import { bindComponent, installBindings, useCurrentForm, useCurrentFormState } from '@nop-chaos/flux-react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
 
-interface MyInputSchema {
+interface MyInputSchema extends BaseSchema {
   type: 'my-input';
-  name: string;
-  label?: string;
-  required?: boolean | string;
+  required?: boolean | string; // name / label 等通用字段来自 BaseSchema
 }
 
 const myInputDefinition: RendererDefinition<MyInputSchema> = {

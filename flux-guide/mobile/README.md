@@ -4,24 +4,24 @@
 
 ## 组件清单
 
-| type                | 文件                                     | 定位                                |
-| ------------------- | ---------------------------------------- | ----------------------------------- |
-| `pull-refresh`      | [pull-refresh.md](pull-refresh.md)       | 下拉刷新容器（方向锁定 `down`）     |
-| `infinite-scroll`   | [infinite-scroll.md](infinite-scroll.md) | 触底自动加载更多容器                |
-| `swipe-cell`        | [swipe-cell.md](swipe-cell.md)           | 左右滑出操作区的单元格              |
-| `countdown`         | [countdown.md](countdown.md)             | 倒计时文本                          |
-| `notice-bar`        | [notice-bar.md](notice-bar.md)           | 可滚动 / 可关闭的通知栏             |
-| `floating-panel`    | [floating-panel.md](floating-panel.md)   | 多锚点可拖拽底部面板                |
-| `floating-bubble`   | [floating-panel.md](floating-panel.md)   | 可拖拽磁吸悬浮球                    |
-| `action-sheet`      | [action-sheet.md](action-sheet.md)       | 底部动作面板（触发器 + 弹层）       |
-| `number-keyboard`   | [action-sheet.md](action-sheet.md)       | 受控虚拟数字键盘                    |
-| `index-bar`         | [index-bar.md](index-bar.md)             | 侧边索引条（通讯录式快速定位）      |
-| `image-viewer`      | [image-viewer.md](image-viewer.md)       | 全屏图片预览（捏合缩放 / 横滑翻页） |
-| `picker-view`       | [wheel-picker.md](wheel-picker.md)       | 内联滚轮选择器（无弹层）            |
-| `wheel-picker`      | [wheel-picker.md](wheel-picker.md)       | 滚轮弹层选择（表单字段）            |
-| `wheel-date-picker` | [wheel-picker.md](wheel-picker.md)       | 滚轮日期选择（`YYYY-MM-DD`）        |
-| `wheel-time-picker` | [wheel-picker.md](wheel-picker.md)       | 滚轮时间选择（`HH:mm`）             |
-| `wheel-cascader`    | [wheel-picker.md](wheel-picker.md)       | 滚轮级联选择（父子列联动）          |
+| type                | 文件                                     | 定位                                               |
+| ------------------- | ---------------------------------------- | -------------------------------------------------- |
+| `pull-refresh`      | [pull-refresh.md](pull-refresh.md)       | 下拉刷新容器（方向锁定 down）；上拉加载不用它。    |
+| `infinite-scroll`   | [infinite-scroll.md](infinite-scroll.md) | 触底自动加载下一页的容器；刷新首页不用它。         |
+| `swipe-cell`        | [swipe-cell.md](swipe-cell.md)           | 左右滑出操作区的单元格；行内快捷删除 / 归档。      |
+| `countdown`         | [countdown.md](countdown.md)             | 倒计时文本（时长或目标时间戳），纯展示。           |
+| `notice-bar`        | [notice-bar.md](notice-bar.md)           | 单行通知栏：溢出跑马灯、多条轮播、可关闭。         |
+| `floating-panel`    | [floating-panel.md](floating-panel.md)   | 多锚点可拖拽的底部面板；移动端详情 / 筛选抽屉。    |
+| `floating-bubble`   | [floating-panel.md](floating-panel.md)   | 可拖拽磁吸悬浮球，作快捷入口。                     |
+| `action-sheet`      | [action-sheet.md](action-sheet.md)       | 触发按钮 + 底部选项面板（列表 / 宫格）。           |
+| `number-keyboard`   | [action-sheet.md](action-sheet.md)       | 受控虚拟数字键盘；只派发事件，不写表单。           |
+| `index-bar`         | [index-bar.md](index-bar.md)             | 侧边字母索引条，通讯录式长列表快速定位。           |
+| `image-viewer`      | [image-viewer.md](image-viewer.md)       | 全屏图片预览：捏合缩放 / 横滑翻页 / 下滑关闭。     |
+| `picker-view`       | [wheel-picker.md](wheel-picker.md)       | 内联滚轮（无弹层）；表单字段用 wheel-picker。      |
+| `wheel-picker`      | [wheel-picker.md](wheel-picker.md)       | 滚轮弹层选择，确认后写表单；纯内联用 picker-view。 |
+| `wheel-date-picker` | [wheel-picker.md](wheel-picker.md)       | 滚轮日期选择（YYYY-MM-DD）。                       |
+| `wheel-time-picker` | [wheel-picker.md](wheel-picker.md)       | 滚轮时间选择（HH:mm）。                            |
+| `wheel-cascader`    | [wheel-picker.md](wheel-picker.md)       | 滚轮级联选择（父子列联动）。                       |
 
 ## 宿主前提
 

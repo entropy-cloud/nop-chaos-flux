@@ -2,6 +2,8 @@
 
 > 把值渲染成二维码 canvas。value/size/level/颜色任一变化即重绘；生成失败显示错误占位并派发 `onLoadError`。
 >
+> 源码：`packages/flux-renderers-content/src/qrcode.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions-aux.ts`
+>
 > 通用属性见 `../README.md#5-跨组件共性`。
 
 ## 最小示例

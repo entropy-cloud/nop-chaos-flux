@@ -10,6 +10,8 @@
 
 > 输出纯文本（不解析 HTML）；支持 `${}` 模板与 scope 字段绑定。渲染 HTML 用 `html`，渲染 Markdown 用 `markdown`。
 
+> 源码：`packages/flux-renderers-basic/src/text.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/content.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -44,6 +46,8 @@
 
 > 渲染单个 Lucide 图标。按钮内图标用 `button` 的 `icon`/`rightIcon`。
 
+> 源码：`packages/flux-renderers-basic/src/icon.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/content.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -52,15 +56,15 @@
 
 ### Props
 
-| 属性    | 类型                             | 默认值 | 说明                                                                                             |
-| ------- | -------------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
-| `icon`  | `string`                         |        | Lucide kebab-case 图标名；无法解析时回退 circle 占位图标                                         |
-| `size`  | `number \| 'sm' \| 'md' \| 'lg'` | `16`   | 数字为像素（向下取整，最小 1）；token `sm`=12 / `md`=16 / `lg`=20；非法值回退 16 并 console.warn |
-| `color` | `string`                         |        | CSS color 值，写入 inline style `color`（Lucide 走 currentColor）                                |
+| 属性    | 类型                             | 默认值         | 说明                                                                                             |
+| ------- | -------------------------------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| `icon`  | `string`                         |                | Lucide kebab-case 图标名；无法解析时回退 circle 占位图标                                         |
+| `size`  | `number \| 'sm' \| 'md' \| 'lg'` | `'md'`（16px） | 数字为像素（向下取整，最小 1）；token `sm`=12 / `md`=16 / `lg`=20；非法值回退 16 并 console.warn |
+| `color` | `string`                         |                | CSS color 值，写入 inline style `color`（Lucide 走 currentColor）                                |
 
 ### 进阶
 
-- 兼容 Ant Design 图标名：`ant-design:` 前缀与 `-outlined`/`-filled`/`-twotone` 后缀会被剥离并按映射表转成 Lucide 等价图标（约 205 条，见 `packages/ui/src/lib/icon-utils.ts` 的 `ANT_DESIGN_LUCIDE_MAP`）。如 `{ "type": "icon", "icon": "ant-design:setting-outlined" }`。
+- 兼容 Ant Design 图标名：`ant-design:` 前缀与 `-outlined`/`-filled`/`-twotone` 后缀会被剥离并按映射表转成 Lucide 等价图标（104 条，见 `packages/ui/src/lib/icon-utils.ts` 的 `ANT_DESIGN_LUCIDE_MAP`）。如 `{ "type": "icon", "icon": "ant-design:setting-outlined" }`。
 - 未知图标名不报错，渲染占位 circle 图标。
 
 ---
@@ -68,6 +72,8 @@
 ## Badge 徽标（`badge`）
 
 > 单文本语义色徽标。值→徽标映射用 `status`，键→展示映射用 `mapping`。
+
+> 源码：`packages/flux-renderers-basic/src/badge.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/content.ts`
 
 ### 最小示例
 
@@ -97,6 +103,8 @@
 
 > 原生 `<a>` 导航链接，可同时绑定 `onClick` 动作。
 
+> 源码：`packages/flux-renderers-content/src/link.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -110,13 +118,13 @@
 
 ### Props
 
-| 属性       | 类型                                         | 默认值    | 说明                                                                                                                                       |
-| ---------- | -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `href`     | `string`                                     |           | 导航地址，支持 `${}`。`javascript:`/`data:`/`vbscript:` 协议被安全守卫清空（链接不可导航但仍显示文本）；`blob:` 仅在设置 `download` 时放行 |
-| `target`   | `'_self' \| '_blank' \| '_parent' \| '_top'` | `'_self'` | 打开方式；新窗口用 `_blank`（无 `blank` 属性）                                                                                             |
-| `rel`      | `string`                                     |           | 覆盖 rel；缺省且 `target="_blank"` 时自动补 `noopener noreferrer`                                                                          |
-| `download` | `boolean \| string`                          |           | 下载语义。`true` → `download=""`（浏览器生成文件名），字符串为保存文件名。`data:`/`blob:` 导出链接必须设置，否则被浏览器拦截               |
-| `disabled` | `boolean`                                    | `false`   | 通用属性，但 link 语义：禁用后移除 href、拦截点击                                                                                          |
+| 属性       | 类型                                         | 默认值    | 说明                                                                                                                                                                              |
+| ---------- | -------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `href`     | `string`                                     |           | 导航地址，支持 `${}`。协议白名单为 http/https/mailto/tel/data，其余（如 `javascript:`/`vbscript:`）被安全守卫清空（链接不可导航但仍显示文本）；`blob:` 仅在设置 `download` 时放行 |
+| `target`   | `'_self' \| '_blank' \| '_parent' \| '_top'` | `'_self'` | 打开方式；新窗口用 `_blank`（无 `blank` 属性）                                                                                                                                    |
+| `rel`      | `string`                                     |           | 覆盖 rel；缺省且 `target="_blank"` 时自动补 `noopener noreferrer`                                                                                                                 |
+| `download` | `boolean \| string`                          |           | 下载语义。`true` → `download=""`（浏览器生成文件名），字符串为保存文件名。`data:`/`blob:` 导出链接必须设置，否则被浏览器拦截                                                      |
+| `disabled` | `boolean`                                    | `false`   | 通用属性，但 link 语义：禁用后移除 href、拦截点击                                                                                                                                 |
 
 ### 插槽
 
@@ -135,6 +143,8 @@
 ## Image 图片（`image`）
 
 > 单图展示，可选点击放大预览、懒加载与受鉴权 fetcher 加载。
+
+> 源码：`packages/flux-renderers-content/src/image.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
 
 ### 最小示例
 
@@ -163,16 +173,18 @@
 
 ### 事件
 
-| 事件          | payload      | 说明                                                                     |
-| ------------- | ------------ | ------------------------------------------------------------------------ |
-| `onClick`     | 原生点击事件 | 点击图片（`preview` 开启时同时打开预览）                                 |
-| `onLoadError` | 无           | src 加载失败或 fetcher 失败/无有效 URL；显示错误占位。src 变化后自动重试 |
+| 事件          | payload | 说明                                                                     |
+| ------------- | ------- | ------------------------------------------------------------------------ |
+| `onClick`     | 无      | 点击图片（`preview` 开启时同时打开预览）                                 |
+| `onLoadError` | 无      | src 加载失败或 fetcher 失败/无有效 URL；显示错误占位。src 变化后自动重试 |
 
 ---
 
 ## Image Compare 图片对比（`image-compare`）
 
 > 前后图叠加 + 可拖拽分隔线对比（如修图前后、版本对比）。拖动分隔线或用键盘（方向键 / PageUp/PageDown / Home/End）调节。
+
+> 源码：`packages/flux-renderers-content/src/image-compare.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
 
 ### 最小示例
 
@@ -202,6 +214,8 @@
 
 > 渲染受净化（DOMPurify）的原始 HTML 片段。仅用于信任来源的内容；Markdown 文本用 `markdown`。
 
+> 源码：`packages/flux-renderers-content/src/html.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -229,6 +243,8 @@
 ## JSON View（`json-view`）
 
 > 树形查看任意 JSON 数据，可折叠、可复制。
+
+> 源码：`packages/flux-renderers-content/src/json-view.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
 
 ### 最小示例
 
@@ -261,6 +277,8 @@
 
 > 渲染 Markdown（GFM 表格/任务列表等），可选内嵌 HTML 与代码高亮；支持远程 src 拉取。
 
+> 源码：`packages/flux-renderers-content/src/markdown.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -291,6 +309,8 @@
 
 > 只读展示金额的 zh-CN 财务大写（人民币大写），常用于合同/票据金额确认。
 
+> 源码：`packages/flux-renderers-content/src/amount-in-words.tsx` · 转换函数：`packages/flux-core/src/utils/amount-in-words.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -317,6 +337,8 @@
 ## Progress 进度条（`progress`）
 
 > 线性进度条，可选变体色、数值与前置标签。
+
+> 源码：`packages/flux-renderers-content/src/progress.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
 
 ### 最小示例
 
@@ -351,6 +373,8 @@
 
 > 行内加载指示符，可带文案。
 
+> 源码：`packages/flux-renderers-content/src/spinner.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -375,6 +399,8 @@
 ## Empty 空状态（`empty`）
 
 > 列表/区域无数据时的空态占位，可带描述与操作按钮。
+
+> 源码：`packages/flux-renderers-content/src/empty.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions.ts`
 
 ### 最小示例
 
@@ -407,6 +433,8 @@
 
 > 调试工具：展开显示当前组件 scope 的 JSON 快照。仅用于开发排查，勿留在生产 schema。
 
+> 源码：`packages/flux-renderers-basic/src/scope-debug.tsx` · 契约：`packages/flux-renderers-basic/src/aux-renderer-definitions.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -420,8 +448,8 @@
 
 ### Props
 
-| 属性            | 类型       | 默认值          | 说明                                                                |
-| --------------- | ---------- | --------------- | ------------------------------------------------------------------- |
-| `title`         | `string`   | `"Scope Debug"` | 面板标题                                                            |
-| `defaultExpand` | `boolean`  | `false`         | 初始是否展开                                                        |
-| `dataPaths`     | `string[]` |                 | 只订阅并序列化指定 scope 路径（如 `item`、`item.id`），避免整域快照 |
+| 属性            | 类型       | 默认值                           | 说明                                                                |
+| --------------- | ---------- | -------------------------------- | ------------------------------------------------------------------- |
+| `title`         | `string`   | i18n 文案（zh-CN「作用域调试」） | 面板标题                                                            |
+| `defaultExpand` | `boolean`  | `false`                          | 初始是否展开                                                        |
+| `dataPaths`     | `string[]` |                                  | 只订阅并序列化指定 scope 路径（如 `item`、`item.id`），避免整域快照 |

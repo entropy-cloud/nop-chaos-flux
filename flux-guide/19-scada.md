@@ -1,6 +1,7 @@
-# 19 - SCADA 工业组态(scada-canvas / scada-editor-canvas)
+# SCADA 工业组态（scada-canvas / scada-editor-canvas）
 
-> 权威契约:`packages/flux-renderers-industrial/src/serialization/config-types.ts` + `src/symbols/`;
+> 权威契约:`packages/flux-renderers-industrial/src/serialization/config-types.ts` +
+> `packages/flux-renderers-industrial/src/symbols/`;
 > 运行态/编辑态组件页:`design-patterns/scada.md` 与 `design-patterns/scada-editor.md`;
 > 可跑示例:playground `#/scada-gallery`(三行业场景画廊)、`#/scada-demo`、`#/scada-editor-demo`。
 
@@ -20,8 +21,9 @@
 | pipe(4)           | `scada-pipe-junction` / `scada-pipe-elbow` / `scada-pipe-tee` / `scada-pipe-cross`                                                                                                                                              | 连接点 + 弯头/三通/四通管件                 |
 
 设备/电气族惯例状态色(run/closed=绿、stop/open=灰、fault/trip=红+闪烁)内建在默认
-`states` 中,绑定布尔点即得(stateSource 缺省按点值);仪表族的量程换算由绑定声明
-`bindings.height.rotation` 的 `scale: { k, b }` 与 `format` 消费。
+`states` 中,绑定布尔点即得(stateSource 缺省取该图元首个绑定点);仪表族的量程换算由
+`bindings.height`(液位/趋势)与 `bindings.rotation`(表盘)声明的 `scale: { k, b }` 与
+`format` 消费。
 
 部分图元有专属数据通道:
 

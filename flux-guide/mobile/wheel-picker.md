@@ -1,8 +1,10 @@
-# 滚轮选择家族（`picker-view` / `wheel-picker` / `wheel-date-picker` / `wheel-time-picker` / `wheel-cascader`)
+# 滚轮选择家族（`picker-view` / `wheel-picker` / `wheel-date-picker` / `wheel-time-picker` / `wheel-cascader`）
 
-> 五个组件共享同一滚轮内核（拖拽 → 吸附/惯性落定）：`picker-view` 是内联滚轮（无弹层）；`wheel-picker` / `wheel-date-picker` / `wheel-time-picker` / `wheel-cascader` 是触发按钮 + 底部弹层的表单字段，确认时写表单并派发 `onConfirm`。
+> 五个组件共享同一滚轮内核（拖拽 → 吸附/惯性落定，`packages/flux-renderers-mobile/src/wheel-view.tsx`）：`picker-view` 是内联滚轮（无弹层）；`wheel-picker` / `wheel-date-picker` / `wheel-time-picker` / `wheel-cascader` 是触发按钮 + 底部弹层的表单字段，确认时写表单并派发 `onConfirm`。
 
 ## picker-view 最小示例
+
+> 源码：`packages/flux-renderers-mobile/src/picker-view.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions.ts`
 
 ```jsonc
 {
@@ -43,6 +45,8 @@
 
 ## wheel-picker 最小示例
 
+> 源码：`packages/flux-renderers-mobile/src/wheel-picker.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-extended.ts`
+
 ```jsonc
 {
   "type": "form",
@@ -63,13 +67,13 @@
 
 ### wheel-picker Props
 
-| 属性                          | 类型                   | 默认值  | 说明                                                                   |
-| ----------------------------- | ---------------------- | ------- | ---------------------------------------------------------------------- |
-| `columns`                     | `{label, value}[][]`   | —       | 滚轮列配置                                                             |
-| `value`                       | `(string \| number)[]` | —       | 受控选中值（按列）；触发按钮显示对应 label（空格拼接）或 `placeholder` |
-| `placeholder`                 | string                 | —       | 无选中值时的触发按钮文案                                               |
-| `required`                    | boolean                | `false` | FieldFrame 必填标记                                                    |
-| `label` / `name` / `disabled` | —                      | —       | FieldFrame 标签 / 表单字段名 / 禁用（见 `../README.md#5-跨组件共性`）  |
+| 属性                          | 类型                   | 默认值  | 说明                                                                                                |
+| ----------------------------- | ---------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| `columns`                     | `{label, value}[][]`   | —       | 滚轮列配置                                                                                          |
+| `value`                       | `(string \| number)[]` | —       | 受控选中值（按列）；触发按钮显示对应 label（空格拼接）或 `placeholder`；未知值在滚轮内回退到第 0 行 |
+| `placeholder`                 | string                 | —       | 无选中值时的触发按钮文案                                                                            |
+| `required`                    | boolean                | `false` | FieldFrame 必填标记                                                                                 |
+| `label` / `name` / `disabled` | —                      | —       | FieldFrame 标签 / 表单字段名 / 禁用（见 `../README.md#5-跨组件共性`）                               |
 
 ### wheel-picker 事件
 
@@ -80,7 +84,9 @@
 
 ## wheel-date-picker / wheel-time-picker
 
-日期/时间变体：**纯列配置不同，弹层与确认行为同 `wheel-picker`**（含 `label`/`name`/`placeholder`/`required`/`disabled`、`onConfirm`/`onCancel`、确认写表单）。
+> 源码：`packages/flux-renderers-mobile/src/wheel-date-picker.tsx` · `packages/flux-renderers-mobile/src/wheel-time-picker.tsx`（列配置：`packages/flux-renderers-mobile/src/wheel-date-columns.ts`）
+
+日期/时间变体：**纯列配置不同，弹层与确认行为同 `wheel-picker`**（含 `label`/`name`/`placeholder`/`required`/`disabled`、`onConfirm`/`onCancel`、确认写表单）。payload 差异：`onConfirm` 只带 `{ type: "confirm", value }`——`value` 是单个字符串（日期 `YYYY-MM-DD` / 时间 `HH:mm`），没有 `labels` 字段。
 
 | 属性         | 类型   | 默认值       | 说明                                                                |
 | ------------ | ------ | ------------ | ------------------------------------------------------------------- |
@@ -93,6 +99,8 @@
 - `wheel-time-picker`：时/分两列（时 00–23，分按 `minuteStep` 取点）；`value` 分钟会向下取整到步进网格。
 
 ## wheel-cascader 最小示例
+
+> 源码：`packages/flux-renderers-mobile/src/wheel-cascader.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-extended.ts`
 
 ```jsonc
 {

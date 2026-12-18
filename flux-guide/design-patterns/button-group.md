@@ -4,7 +4,9 @@
 
 ## ButtonGroup
 
-`button-group` 的 `items` 是**纯数据项**（`{ key, label, action, variant, disabled }`），不是 button 子 schema——组内按钮由渲染器统一绘制。
+> 源码：`packages/flux-renderers-layout/src/button-group-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/definitions/button-group.ts`
+
+`button-group` 的 `items` 是**纯数据项**（`{ key, label, action, variant, disabled }`），不是 button 子 schema——组内按钮由渲染器统一绘制。组级 `variant` / `size` 的取值集合比 `button` 窄（无 `primary`/`info`/… 与 `icon*`），需要那些取值时直接用独立 `button`。
 
 ### 最小示例
 
@@ -24,14 +26,14 @@
 
 ### Props
 
-| 属性                     | 类型                                                                          | 默认值         | 说明                                                            |
-| ------------------------ | ----------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------- |
-| `items`                  | `ButtonGroupItemSchema[]`                                                     | —              | 必填。纯数据项，见下表；`key` 缺省回退索引                      |
-| `orientation`            | `'horizontal' \| 'vertical'`                                                  | `'horizontal'` | 排列方向                                                        |
-| `variant`                | `'default' \| 'outline' \| 'secondary' \| 'ghost' \| 'destructive' \| 'link'` | `'outline'`    | 组级默认 variant，`item.variant` 可覆盖                         |
-| `size`                   | `'default' \| 'xs' \| 'sm' \| 'lg'`                                           | `'default'`    | 组内按钮尺寸                                                    |
-| `selectionMode`          | `'none' \| 'single' \| 'multiple'`                                            | `'none'`       | `none` = 纯动作按钮；`single`/`multiple` = 本地受控选中态       |
-| `value` / `defaultValue` | `string \| number \| (string \| number)[]`                                    | —              | 初始选中 key（种子）。选中态是本地状态，运行时改 `value` 不响应 |
+| 属性                     | 类型                                                                          | 默认值         | 说明                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- |
+| `items`                  | `ButtonGroupItemSchema[]`                                                     | —              | 必填。纯数据项，见下表；`key` 缺省回退索引                                                        |
+| `orientation`            | `'horizontal' \| 'vertical'`                                                  | `'horizontal'` | 排列方向                                                                                          |
+| `variant`                | `'default' \| 'outline' \| 'secondary' \| 'ghost' \| 'destructive' \| 'link'` | `'outline'`    | 组级默认 variant，`item.variant` 可覆盖；比 `button` 窄（无 `primary`/`info`/`success` 等语义色） |
+| `size`                   | `'default' \| 'xs' \| 'sm' \| 'lg'`                                           | `'default'`    | 组内按钮尺寸；无 `icon*`（图标按钮用 `button`）                                                   |
+| `selectionMode`          | `'none' \| 'single' \| 'multiple'`                                            | `'none'`       | `none` = 纯动作按钮；`single`/`multiple` = 本地受控选中态                                         |
+| `value` / `defaultValue` | `string \| number \| (string \| number)[]`                                    | —              | 初始选中 key（种子）。选中态是本地状态，运行时改 `value` 不响应                                   |
 
 通用属性见 `../README.md#5-跨组件共性`。
 
@@ -44,11 +46,14 @@
 ### 进阶
 
 - `item.action` 派发时注入 `{ item, index }` 绑定，args 模板可读 `${item.label}`；无 `action` 的 item 是静态按钮。
-- 选中样式走 marker：item 输出 `data-selected` / `aria-pressed` / `data-item-key`，视觉由宿主 CSS 消费。
-- ⚠️ item 写显式 `"type": "button"` 时会按完整 button 渲染器编译（容器 fieldRules 被忽略，`action` 字段失效）——与纯数据项语义不同，推荐统一用纯数据项。
+- `selectionMode ≠ none` 时点击一次会同时：更新选中态（派发 `onChange`）**和**派发 `item.action`（若声明）。
+- 选中样式走 marker：item 输出 `data-selected` / `data-item-key`（`aria-pressed` 仅在 `selectionMode ≠ none` 时输出），视觉由宿主 CSS 消费。
+- ⚠️ item 写显式 `"type": "button"` 时会按完整 button 渲染器定义编译（组级纯数据项 fieldRules 被忽略，`action` 不再是事件字段、点击不派发）——与纯数据项语义不同，推荐统一用纯数据项。
 - 选择值要写回表单数据的场景用 `button-group-select`。
 
 ## DropdownButton
+
+> 源码：`packages/flux-renderers-layout/src/dropdown-button-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/definitions/dropdown-button.ts`
 
 ### 最小示例
 
@@ -78,8 +83,8 @@
 | ------------ | ----------------------------------------------------------------------------- | ----------- | ---------------------------------------------------- |
 | `label`      | string \| region                                                              | —           | 主按钮文字（value-or-region）                        |
 | `icon`       | string                                                                        | —           | 主按钮图标（Lucide 名称）                            |
-| `variant`    | `'default' \| 'outline' \| 'secondary' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` |                                                      |
-| `size`       | `'default' \| 'xs' \| 'sm' \| 'lg'`                                           | `'default'` |                                                      |
+| `variant`    | `'default' \| 'outline' \| 'secondary' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 比 `button` 窄（无 `primary`/`info` 等语义色）       |
+| `size`       | `'default' \| 'xs' \| 'sm' \| 'lg'`                                           | `'default'` | 无 `icon*`                                           |
 | `items`      | `DropdownButtonItemSchema[]`                                                  | —           | 菜单项，见下表                                       |
 | `trigger`    | `'click' \| 'hover'`                                                          | `'click'`   |                                                      |
 | `side`       | `'top' \| 'bottom' \| 'left' \| 'right'`                                      | `'bottom'`  | 首选弹出侧，空间不足自动翻转                         |
@@ -114,7 +119,9 @@
 
 ## Button（`button`）
 
-最高频的动作组件。**按钮文字写在 `label`**——`button` 没有 `text` 属性。
+> 源码：`packages/flux-renderers-basic/src/button.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/actions.ts`
+
+最高频的动作组件。**按钮文字写在 `label`**——`button` 没有 `text` 属性。`variant` / `size` 取值集合是三者的超集（含 `primary`/`info`/… 语义色与 `icon*` 方形尺寸），组级组件（`button-group` / `dropdown-button`）只有上文的窄集合。
 
 ### 最小示例
 
@@ -131,24 +138,24 @@
 
 ### Props
 
-| 属性                 | 类型                                                                                                                                                            | 默认值          | 说明                                                                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`              | string                                                                                                                                                          | —               | 按钮文字（通用属性，此处为唯一文字来源）                                                                                                            |
-| `variant`            | `'default' \| 'primary' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'light' \| 'dark'` | `'default'`     |                                                                                                                                                     |
-| `size`               | `'default' \| 'xs' \| 'sm' \| 'lg' \| 'icon' \| 'icon-xs' \| 'icon-sm' \| 'icon-lg'`                                                                            | `'default'`     | `icon*` 为方形图标按钮                                                                                                                              |
-| `icon` / `rightIcon` | string                                                                                                                                                          | —               | Lucide 图标名，渲染在 label 前/后                                                                                                                   |
-| `loading`            | `boolean \| string`                                                                                                                                             | —               | 转圈并强制禁用；支持表达式（收敛 amis `loadingOn`）                                                                                                 |
-| `tooltip`            | string                                                                                                                                                          | —               | 悬停提示（启用时）                                                                                                                                  |
-| `disabledTip`        | string                                                                                                                                                          | —               | 禁用时的提示，优先于 `tooltip`                                                                                                                      |
-| `tooltipPlacement`   | `{ side?: 'top'\|'right'\|'bottom'\|'left', align?: 'start'\|'center'\|'end' }`                                                                                 | `side: 'top'`   |                                                                                                                                                     |
-| `countDown`          | number                                                                                                                                                          | —               | 秒数。onClick 动作**成功后**开始倒数，倒数期间禁用                                                                                                  |
-| `countDownTpl`       | string                                                                                                                                                          | `'{timeLeft}s'` | 倒计时文案模板，`{timeLeft}` 为剩余秒数                                                                                                             |
-| `countDownStorage`   | 宿主适配器（`get/set/remove`）                                                                                                                                  | —               | 倒计时持久化（INV-1：渲染器不直接碰 localStorage）。需显式 `id` 或 `name` 才持久化，键为 `flux-countdown-${pathname}-${id\|name}`；无适配器时会话级 |
-| `href`               | string                                                                                                                                                          | —               | 设置后渲染为 `<a>`（保留 variant/size 视觉）                                                                                                        |
-| `target`             | string                                                                                                                                                          | —               | 配合 `href`；`_blank` 时缺省自动补 `rel="noopener noreferrer"`                                                                                      |
-| `rel`                | string                                                                                                                                                          | —               | 显式 rel 优先于自动补全                                                                                                                             |
-| `block`              | boolean                                                                                                                                                         | —               | 全宽按钮                                                                                                                                            |
-| `active`             | `boolean \| string`                                                                                                                                             | —               | 按压态：`data-active` + `aria-pressed`                                                                                                              |
+| 属性                 | 类型                                                                                                                                                            | 默认值                           | 说明                                                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`              | string                                                                                                                                                          | —                                | 按钮文字（通用属性，此处为唯一文字来源）                                                                                                            |
+| `variant`            | `'default' \| 'primary' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'light' \| 'dark'` | `'default'`                      |                                                                                                                                                     |
+| `size`               | `'default' \| 'xs' \| 'sm' \| 'lg' \| 'icon' \| 'icon-xs' \| 'icon-sm' \| 'icon-lg'`                                                                            | `'default'`                      | `icon*` 为方形图标按钮                                                                                                                              |
+| `icon` / `rightIcon` | string                                                                                                                                                          | —                                | Lucide 图标名，渲染在 label 前/后                                                                                                                   |
+| `loading`            | `boolean \| string`                                                                                                                                             | —                                | 转圈并强制禁用；支持表达式（收敛 amis `loadingOn`）                                                                                                 |
+| `tooltip`            | string                                                                                                                                                          | —                                | 悬停提示（启用时）                                                                                                                                  |
+| `disabledTip`        | string                                                                                                                                                          | —                                | 禁用时的提示，优先于 `tooltip`                                                                                                                      |
+| `tooltipPlacement`   | `{ side?: 'top'\|'right'\|'bottom'\|'left', align?: 'start'\|'center'\|'end' }`                                                                                 | `side: 'top'`, `align: 'center'` |                                                                                                                                                     |
+| `countDown`          | number                                                                                                                                                          | —                                | 秒数。onClick 动作**成功后**开始倒数，倒数期间禁用                                                                                                  |
+| `countDownTpl`       | string                                                                                                                                                          | `'{timeLeft}s'`                  | 倒计时文案模板，`{timeLeft}` 为剩余秒数                                                                                                             |
+| `countDownStorage`   | 宿主适配器（`get/set/remove`）                                                                                                                                  | —                                | 倒计时持久化（INV-1：渲染器不直接碰 localStorage）。需显式 `id` 或 `name` 才持久化，键为 `flux-countdown-${pathname}-${id\|name}`；无适配器时会话级 |
+| `href`               | string                                                                                                                                                          | —                                | 设置后渲染为 `<a>`（保留 variant/size 视觉）                                                                                                        |
+| `target`             | string                                                                                                                                                          | —                                | 配合 `href`；`_blank` 时缺省自动补 `rel="noopener noreferrer"`                                                                                      |
+| `rel`                | string                                                                                                                                                          | —                                | 显式 rel 优先于自动补全                                                                                                                             |
+| `block`              | boolean                                                                                                                                                         | —                                | 全宽按钮                                                                                                                                            |
+| `active`             | `boolean \| string`                                                                                                                                             | —                                | 按压态：`data-active` + `aria-pressed`                                                                                                              |
 
 通用属性见 `../README.md#5-跨组件共性`。
 

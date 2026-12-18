@@ -2,6 +2,8 @@
 
 > **一句话**：Flux 没有组件级 `api` 字段。HTTP 请求一律由 `ajax` 动作（或 `data-source`）发出，API 配置就是它的 `args` 对象（类型 `ApiSchema`）。
 
+> 源码：类型 `packages/flux-core/src/types/schema-base-types.ts`（`ApiSchema` / `OperationControlConfig`）· 请求管线 `packages/flux-runtime/src/async-data/request-runtime.ts`
+
 ---
 
 ## 1. 写法
@@ -31,20 +33,20 @@
 
 ## 2. 字段
 
-| 字段               | 类型                                  | 说明                                                                                      |
-| ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `url`              | `string`（必填）                      | 接口地址                                                                                  |
-| `method`           | `string`                              | HTTP 方法，缺省为 `GET`                                                                   |
-| `data`             | `any`                                 | 请求体。为对象时与 `includeScope` 抽取的字段合并，`data` 优先                             |
-| `params`           | `object`                              | 追加到 URL 查询串：数组逐项重复（`a=1&a=2`），对象 JSON 序列化，`null` / `undefined` 省略 |
-| `headers`          | `Record<string, string>`              | 请求头                                                                                    |
-| `includeScope`     | `'*'` \| `string[]`                   | 从当前作用域取字段并入请求体；`'*'` 取本层作用域自有数据（不含父级）                      |
-| `selection`        | `string`                              | 逗号分隔的字段名，原样随请求透传，由后端按需做字段投影（约定字段）                        |
-| `dataType`         | `'json'` \| `'form-data'` \| `'form'` | 请求体编码，默认 `json`                                                                   |
-| `responseType`     | `'json'` \| `'blob'` \| `'text'`      | 响应体类型，默认 `json`；下载用 `blob`                                                    |
-| `downloadFileName` | `string`                              | `blob` 下载时的文件名                                                                     |
-| `requestAdaptor`   | `string`（表达式）                    | 发送前改写请求配置，见 §4                                                                 |
-| `responseAdaptor`  | `string`（表达式）                    | 转换响应数据，见 §4                                                                       |
+| 字段               | 类型                                  | 说明                                                                                                      |
+| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `url`              | `string`（必填）                      | 接口地址                                                                                                  |
+| `method`           | `string`                              | HTTP 方法，缺省为 `GET`                                                                                   |
+| `data`             | `any`                                 | 请求体。为对象时与 `includeScope` 抽取的字段合并，`data` 优先                                             |
+| `params`           | `object`                              | 追加到 URL 查询串：数组逐项重复（`a=1&a=2`），对象 JSON 序列化，`null` / `undefined` 省略；非对象值被忽略 |
+| `headers`          | `Record<string, string>`              | 请求头                                                                                                    |
+| `includeScope`     | `'*'` \| `string[]`                   | 从当前作用域取字段并入请求体；`'*'` 取本层作用域自有数据（不含父级）                                      |
+| `selection`        | `string`                              | 逗号分隔的字段名，原样随请求透传，由后端按需做字段投影（约定字段）                                        |
+| `dataType`         | `'json'` \| `'form-data'` \| `'form'` | 请求体编码，默认 `json`                                                                                   |
+| `responseType`     | `'json'` \| `'blob'` \| `'text'`      | 响应体类型，默认 `json`；下载用 `blob`                                                                    |
+| `downloadFileName` | `string`                              | `blob` 下载时的文件名                                                                                     |
+| `requestAdaptor`   | `string`（表达式）                    | 发送前改写请求配置，见 §4                                                                                 |
+| `responseAdaptor`  | `string`（表达式）                    | 转换响应数据，见 §4                                                                                       |
 
 ---
 
@@ -57,19 +59,22 @@
 
 `env.fetcher` 必须返回统一信封：
 
-| 字段           | 说明                                                                            |
-| -------------- | ------------------------------------------------------------------------------- |
-| `status`       | `0` 成功，其余一律失败。约定：HTTP 非 2xx → HTTP 状态码；网络错误 / 中止 → `-1` |
-| `data`         | 业务数据（失败时可为 `null`），仅在 `status === 0` 时读取                       |
-| `msg` / `code` | 人类可读错误信息 / 错误码                                                       |
-| `errors`       | 字段级错误：`{ "字段路径": "信息" }`                                            |
+| 字段              | 说明                                                                            |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `status`          | `0` 成功，其余一律失败。约定：HTTP 非 2xx → HTTP 状态码；网络错误 / 中止 → `-1` |
+| `data`            | 业务数据（失败时可为 `null`），仅在 `status === 0` 时读取                       |
+| `msg` / `code`    | 人类可读错误信息 / 错误码                                                       |
+| `errors`          | 字段级错误：`{ "字段路径": "信息" }`                                            |
+| `headers` / `raw` | 可选。响应头（`download` 动作从 `content-disposition` 取文件名）/ 原始响应      |
 
 - 成功：`responseAdaptor` 的结果（未配置则为 `data`）成为动作结果 `{ ok: true, data }`，传给后续 `then`——分支里用 `result.data` 读取。
-- 失败（`status !== 0`）：动作结果为 `{ ok: false, error }`，走 `onError`——分支里用 `error` 读取。错误信息的取法：信封顶层 `msg` → `data.message` / `data.msg` → `Request failed (status=…)`；`error` 上还带 `status`、`code`、`errors`、`responseData`。未处理时由动作系统统一提示错误（见 [04-action-system.md](04-action-system.md)）。`responseAdaptor` 在失败时同样执行，用于整理后端错误信息。
+- 失败（`status !== 0`）：动作结果为 `{ ok: false, error }`，走 `onError`——分支里用 `error` 读取。错误信息的取法：信封顶层 `msg` → `data.message` / `data.msg` → `Request failed (status=…)`（有 `code` 时附 `code=…`）；`error` 上还带 `status`、`code`、`errors`、`responseData`。未处理时由动作系统统一提示错误（见 [04-action-system.md](04-action-system.md)）。`responseAdaptor` 在失败时同样执行，用于整理后端错误信息。
 
 ---
 
 ## 4. 适配器是表达式，不是 JS 代码
+
+> 源码：`packages/flux-runtime/src/async-data/request-runtime-adaptor.ts`
 
 `requestAdaptor` / `responseAdaptor` 用[表达式语法](02-expression-syntax.md)编写并求值（整个字符串就是一个表达式，不加 `${}`）。开头的 `return ` 与结尾的 `;` 会被剥掉，但**不支持赋值语句、不支持展开运算符**。
 
@@ -109,6 +114,8 @@
 
 ## 5. 请求控制
 
+> 源码：`packages/flux-runtime/src/runtime-action-helpers.ts`（ajax 处理器）
+
 写在动作的 `control` 里（`timeout` / `retry` / `debounce` 也可直接写在动作顶层）：
 
 ```jsonc
@@ -123,13 +130,13 @@
 }
 ```
 
-| 字段                                              | 说明                                                                                                                                |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `timeout`                                         | 超时（ms）                                                                                                                          |
-| `retry.times` / `delay` / `strategy` / `maxDelay` | 重试次数、首次间隔（ms）、`fixed` 或 `exponential`（指数退避）、退避上限                                                            |
-| `debounce` / `throttle`                           | 防抖 / 节流（ms）                                                                                                                   |
-| `dedup`                                           | 同一请求（动作 + 配置 + 作用域）的去重策略：`cancel-previous`（默认，取消上一个）/ `parallel`（并行）/ `ignore-new`（复用在途请求） |
-| `cacheTTL` / `cacheKey`                           | 结果缓存（ms）与缓存键；仅对 `GET` / `HEAD` / `OPTIONS` 生效                                                                        |
+| 字段                                              | 说明                                                                                                                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timeout`                                         | 超时（ms）                                                                                                                                                           |
+| `retry.times` / `delay` / `strategy` / `maxDelay` | 重试次数、首次间隔（ms）、`fixed` 或 `exponential`（指数退避）、退避上限                                                                                             |
+| `debounce` / `throttle`                           | 防抖 / 节流（ms）                                                                                                                                                    |
+| `dedup`                                           | 同一请求键（作用域归属 + 动作名 + method + url + data + headers）的去重策略：`cancel-previous`（默认，取消上一个）/ `parallel`（并行）/ `ignore-new`（复用在途请求） |
+| `cacheTTL` / `cacheKey`                           | 结果缓存（ms）与缓存键；仅对 `GET` / `HEAD` / `OPTIONS` 生效                                                                                                         |
 
 通用控制字段（`when`、`then`、`onError`、`parallel`…）见 [04-action-system.md](04-action-system.md)。
 

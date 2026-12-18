@@ -2,6 +2,8 @@
 
 > OpenLayers 双模式地图：`pin`（点位标记 + 内置 cluster 聚合）/ `region`（GeoJSON 区域填色 choropleth），主题色随 flux CSS 变量。包：`@nop-chaos/flux-renderers-map`。不做路线规划/室内图等场景。
 
+> 源码：`packages/flux-renderers-map/src/map-renderer.tsx` · 契约：`packages/flux-renderers-map/src/map-renderer-definitions.ts`
+
 ## 宿主注册
 
 不在默认 bundle 内，宿主需单独注册：
@@ -11,7 +13,7 @@ import { registerMapRenderers } from '@nop-chaos/flux-renderers-map';
 registerMapRenderers(registry); // map
 ```
 
-双重懒加载：`map` renderer 本体走 `createLazyRendererComponent` 异步 chunk；OpenLayers 模块在渲染期按需动态导入（`createLazyLibLoader`），不进初始 bundle。内建边界 JSON（`src/map-data/*.json`）随 lazy chunk 加载。
+双重懒加载：`map` renderer 本体走 `createLazyRendererComponent` 异步 chunk；OpenLayers 模块在渲染期按需动态导入（`createLazyLibLoader`），不进初始 bundle。内建边界 JSON（`packages/flux-renderers-map/src/map-data/*.json`，`china-provinces.json` / `world-countries.json`）随 lazy chunk 加载。
 
 ## 最小示例（pin 模式）
 

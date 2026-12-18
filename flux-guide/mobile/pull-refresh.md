@@ -2,6 +2,8 @@
 
 > 容器型手势组件：下拉内容区域超过阈值后松手，触发 `onRefresh` 动作刷新数据。方向锁定为 `down`——上拉加载更多用 [`infinite-scroll`](infinite-scroll.md)。
 
+> 源码：`packages/flux-renderers-mobile/src/pull-refresh.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions.ts`
+
 ## 最小示例
 
 ```jsonc
@@ -42,9 +44,9 @@
 
 ## 事件
 
-| 事件        | payload                          | 说明                                                                                                               |
-| ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `onRefresh` | `{ type, direction, threshold }` | 完成下拉（松手时位移 ≥ `threshold`）后派发；`direction` 恒为 `"down"`，payload 同时注入动作 args（`${threshold}`） |
+| 事件        | payload                                     | 说明                                                                                                               |
+| ----------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `onRefresh` | `{ type: "refresh", direction, threshold }` | 完成下拉（松手时位移 ≥ `threshold`）后派发；`direction` 恒为 `"down"`，payload 同时注入动作 args（`${threshold}`） |
 
 状态机：`normal → pulling → loosing → loading → success | error → normal`。`pulling` / `loosing` 是拖拽过程中的瞬时态；`onRefresh` 完成后进入 `success`，reject 进入 `error`（显示「刷新失败」，无 spinner），两者停留 `successDuration` 后自动回到 `normal`。
 

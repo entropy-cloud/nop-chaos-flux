@@ -2,6 +2,8 @@
 
 > 只读图/拓扑可视化：节点 + 边 + 自动布局（dagre 分层 / flow 直通），内置缩放、平移、单选、搜索与节点 region 自定义。包：`@nop-chaos/flux-renderers-graph`。可编辑流程画布（连线/拖拽节点）不是本组件能力，用 Flow Designer（`docs/architecture/flow-designer/design.md`）。
 
+> 源码：`packages/flux-renderers-graph/src/graph-renderer.tsx` · 契约：`packages/flux-renderers-graph/src/graph-definitions.ts`
+
 ## 宿主注册
 
 不在默认 bundle 内，宿主需单独注册：

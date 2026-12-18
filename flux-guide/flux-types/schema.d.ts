@@ -327,6 +327,13 @@ export interface ThreeCanvasSchema extends BaseSchema {
   empty?: SchemaInput;
 }
 
+export interface XlangDebugEditorSchema extends BaseSchema {
+  type: 'xlang-debug-editor';
+  sourcePath: string;
+  serverUrl: string;
+  initialSource?: string;
+}
+
 export interface ReportInspectorShellSchema extends BaseSchema {
   type: 'report-inspector-shell';
   noSelectionLabel?: SchemaValue;
@@ -2672,6 +2679,38 @@ export interface ScadaCanvasSchema extends BaseSchema {
   onSymbolHover?: ActionSchema | ActionSchema[];
   onReady?: ActionSchema | ActionSchema[];
   onError?: ActionSchema | ActionSchema[];
+}
+
+export interface ScadaEditorCanvasSchema extends BaseSchema {
+  type: 'scada-editor-canvas';
+  statusPath?: string;
+  config?: SchemaValue;
+  width?: number;
+  height?: number;
+  mode?: "edit" | "preview";
+  commitPolicy?: "manual" | "auto";
+  viewport?: {
+    fit?: "contain" | "fill";
+    center?: boolean;
+  };
+  events?: SchemaValue;
+  templateStorage?: SchemaValue;
+  stationStorage?: SchemaValue;
+  previewMock?: SchemaValue;
+  palette?: SchemaInput;
+  inspector?: SchemaInput;
+  toolbox?: SchemaInput;
+  statusBar?: SchemaInput;
+  loading?: SchemaInput;
+  empty?: SchemaInput;
+  error?: SchemaInput;
+  onReady?: ActionSchema | ActionSchema[];
+  onError?: ActionSchema | ActionSchema[];
+  onSelectionChange?: ActionSchema | ActionSchema[];
+  onModeChange?: ActionSchema | ActionSchema[];
+  onSessionChange?: ActionSchema | ActionSchema[];
+  onSave?: ActionSchema | ActionSchema[];
+  onLoad?: ActionSchema | ActionSchema[];
 }
 
 // ============================================================================

@@ -2,6 +2,8 @@
 
 > 展示型组件：单行公告条，文本溢出时可跑马灯滚动，多条文案可轮播，可关闭。
 
+> 源码：`packages/flux-renderers-mobile/src/notice-bar.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions.ts`
+
 ## 最小示例
 
 ```jsonc

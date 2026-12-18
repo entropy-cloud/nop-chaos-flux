@@ -2,6 +2,8 @@
 
 > 展示型组件：以 `time`（时长）或 `targetTime`（目标时间戳）驱动倒计时文本，走墙钟推导，后台节流不漂移。纯展示，无表单/请求语义。
 
+> 源码：`packages/flux-renderers-mobile/src/countdown.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions.ts`
+
 ## 最小示例
 
 ```jsonc

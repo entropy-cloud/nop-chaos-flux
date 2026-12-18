@@ -4,6 +4,8 @@
 
 ## statistics（总条数）
 
+> 源码：`packages/flux-renderers-data/src/statistics-renderer.tsx` · 契约：`packages/flux-renderers-data/src/w2a-data-composition-definitions.ts`
+
 ```jsonc
 { "type": "statistics", "total": "${pagedUsers.total}" }
 ```
@@ -15,6 +17,8 @@
 典型位置：crud / table 的 `footerToolbar`（见 `crud.md`）；crud 上下文里常用 `$crud.total` 绑定内置总数（该别名由 crud 编译期注入，校验器无法静态验证）。
 
 ## stat-tile（KPI 卡片）
+
+> 源码：`packages/flux-renderers-data/src/stat-tile-renderer.tsx` · 契约：`packages/flux-renderers-data/src/stat-tile-renderer-definition.ts`
 
 ```jsonc
 {
@@ -38,11 +42,13 @@
 | `delta`     | number \| `{ value, label?, direction? }` |                                   | 同比/环比：数字即百分数（`12.5` 显示 `+12.5%`）；对象可自定义 label 与方向；方向缺省按符号推导（正 up / 负 down / 零 neutral） |
 | `sparkline` | number[] \| `${expr}`                     |                                   | 迷你趋势数据；空/非法数据降级为无 sparkline，KPI 数字照常渲染                                                                  |
 | `formatter` | `{ thousands?, decimals? }`               | `thousands: false`、`decimals: 0` | 千分位与小数位（`Intl.NumberFormat`，随宿主 locale）                                                                           |
-| `status`    | `'up' \| 'down' \| 'neutral'`             |                                   | 涨跌色显式声明，覆盖 delta 符号推导：up 正向色 / down 负向色 / neutral 灰                                                      |
+| `status`    | `'up' \| 'down' \| 'neutral'`             |                                   | 涨跌色显式声明，优先于 delta 对象的 `direction` 与符号推导：up 正向色 / down 负向色 / neutral 灰                               |
 
 内置 sparkline 固定 96×32 布局（单点渲染圆点、无渐变/平滑配置）；需要这些能力用独立 `sparkline` 组件组合。
 
 ## sparkline（迷你趋势图）
+
+> 源码：`packages/flux-renderers-data/src/sparkline-renderer.tsx` · 契约：`packages/flux-renderers-data/src/sparkline-renderer-definition.ts`
 
 ```jsonc
 {

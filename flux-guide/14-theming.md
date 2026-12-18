@@ -6,30 +6,31 @@
 
 ## 三层 CSS
 
-| 层                  | 来源                                 | 作用                                                                                                                 |
-| ------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| **基础 tokens**     | `@nop-chaos/theme-tokens/styles.css` | shadcn 风格 CSS 变量（`--primary`、`--background` 等，HSL 三元组）+ 4 个主题变体 + 组件级 token 面                   |
-| **Tailwind preset** | `@nop-chaos/tailwind-preset`         | 把 Tailwind 颜色/圆角/阴影 utility 映射到 `hsl(var(--token))`；含 `tailwindcss-animate`                              |
-| **包内局部变量**    | 各包 `*.css`                         | `--nop-*`（app/playground/notice-bar 等）、`--fd-*`（flow-designer）、`--flux-editor-*`（form-advanced）等 namespace |
+| 层                  | 来源                                 | 作用                                                                                                                                                       |
+| ------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **基础 tokens**     | `@nop-chaos/theme-tokens/styles.css` | shadcn 风格 CSS 变量（`--primary`、`--background` 等，HSL 三元组）+ 4 个主题变体 + 组件级 token 面 + Tailwind v4 `@theme` 颜色映射                         |
+| **Tailwind preset** | `@nop-chaos/tailwind-preset`         | 圆角/阴影/字体/surface 背景 utility、`darkMode: ['selector', '[data-mode="dark"]']`、`tailwindcss-animate` 插件；颜色键由 theme-tokens 独占（39 个语义键） |
+| **包内局部变量**    | 各包 `*.css`                         | `--nop-*`（app/playground/notice-bar 等）、`--fd-*`（flow-designer）、`--flux-editor-*`（form-advanced）等 namespace                                       |
 
 ---
 
 ## CSS 变量
 
-### 通用 `:root`（`packages/theme-tokens/src/styles.css:1-135`）
+### 通用 `:root`（`packages/theme-tokens/src/styles.css:1-185`）
 
 - **颜色（HSL 三元组）**：`--background` / `--foreground` / `--card` / `--card-foreground` / `--popover` / `--popover-foreground` / `--muted` / `--muted-foreground` / `--accent` / `--accent-foreground` / `--border` / `--input` / `--ring` / `--primary` / `--primary-foreground`
 - **侧栏**：`--sidebar` / `--sidebar-foreground` / `--sidebar-primary` / `--sidebar-primary-foreground` / `--sidebar-accent` / `--sidebar-accent-foreground` / `--sidebar-border` / `--sidebar-ring`
 - **危险/语义状态**：`--destructive` / `--destructive-foreground`；另有裸宿主 fallback 集 `--success(-foreground/-bg)` / `--warning(-foreground/-bg)` / `--info(-foreground)` / `--danger(-foreground/-bg)`（值镜像 classic-light；主题块重声明并按特异性胜出）
 - **表面（rgba）**：`--surface-primary` / `--surface-secondary` / `--surface-ghost` / `--surface-highlight` / `--surface-hover` / `--surface-overlay`
 - **尺寸**：`--radius-sm/md/lg/xl`（`--radius` 是 `--radius-md` 别名）、`--shadow-xs/sm/md/lg/xl`、`--shadow-primary-sm/md`、`--icon-sm/md/lg/xl`
+- **控件/字段密度**：`--control-height-*` / `--control-font-size-*` / `--control-gap-*` / `--control-padding-x` / `--field-label-*` / `--field-message-*` / `--fieldset-legend-*` / `--selection-control-*` / `--radio-indicator-size` / `--switch-{width,height,thumb-size}-*`
 - **过渡**：`--transition-fast/base/slow`
 - **间距**：`--space-page-body` / `--space-section-gap` / `--space-block-gap` / `--space-form-item-gap` / `--space-fieldset-body-gap` / `--space-form-actions-gap` / `--space-form-body-to-actions` / `--space-field-internal` / `--space-field-label-gap` / `--space-field-label-h-gap` / `--space-tabs-content-gap`
 - **图表**：`--chart-1` ... `--chart-5`
 
 ### 组件级 token 面
 
-组件视觉基线（Table / Dialog 等弹层 / CRUD 工具栏）的**所有关键数值**经下列变量控制，组件与样式文件内不写死魔法数字。全部定义在 `theme-tokens/styles.css` 的 `:root` 默认块，宿主覆盖同名变量即可整体换调：
+组件视觉基线（Table / Dialog 等弹层 / CRUD 工具栏）的**所有关键数值**经下列变量控制，组件与样式文件内不写死魔法数字。全部定义在 `packages/theme-tokens/src/styles.css` 的 `:root` 默认块，宿主覆盖同名变量即可整体换调：
 
 - **表格**（消费链：`packages/ui/src/styles/table.css` ← `ui Table/TableHead/TableCell` + `flux-renderers-data` table-renderer）：
 
@@ -75,7 +76,7 @@
 }
 ```
 
-### 4 个主题变体（`styles.css:137-409`）
+### 4 个主题变体（`packages/theme-tokens/src/styles.css:187-463`）
 
 每个变体都重新定义基础 token 的扩展超集（额外含 `--primary-dark/light/bg`、`--secondary(+surface/-hover/-foreground)`、`--info`、`--success`、`--danger`、`--warning`、`--gray-50..900`、`--glass-blur`、`--app-topbar-bg`、`--app-sidebar-bg`、`--app-tabs-bg`、`--card-surface`、`--border-surface` 等；classic-light 块还设置整页渐变 `background`）：
 
@@ -144,11 +145,11 @@ Tailwind preset 的 dark 触发器统一为 `darkMode: ['selector', '[data-mode=
 
 ## schema 上的样式字段
 
-| 字段             | 作用位置                                            | 备注                                                                                              |
-| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `className`      | 渲染器根 DOM（与 `nop-<name>` marker 并列）         | 标准 Tailwind 类                                                                                  |
-| `frameClassName` | 外层 `FieldFrame` 包装 `<Tag>`（仅 field 形渲染器） | 当组件 `frameWrap === 'none'` 时跳过（`FrameWrapMode = boolean \| 'label' \| 'group' \| 'none'`） |
-| `classAliases`   | 编译期展开（非运行时）                              | `Record<string, string>`，递归展开；定义见 `packages/flux-core/src/class-aliases.ts`              |
+| 字段             | 作用位置                                            | 备注                                                                                                                                                         |
+| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `className`      | 渲染器根 DOM（与 `nop-<name>` marker 并列）         | 标准 Tailwind 类                                                                                                                                             |
+| `frameClassName` | 外层 `FieldFrame` 包装 `<Tag>`（仅 field 形渲染器） | schema `frameWrap: 'none'`（或 `false`）时跳过（`FrameWrapMode = boolean \| 'label' \| 'group' \| 'none'`，定义于 `packages/flux-core/src/types/schema.ts`） |
+| `classAliases`   | 编译期展开（非运行时）                              | `Record<string, string>`，递归展开；定义见 `packages/flux-core/src/class-aliases.ts`                                                                         |
 
 ### `cn()` 合并工具
 
@@ -189,11 +190,13 @@ import { nopTailwindPreset } from './packages/tailwind-preset/src';
 export default {
   presets: [nopTailwindPreset],
   content: [
-    './apps/*/index.html',
-    './apps/*/src/**/*.{ts,tsx,json}',
+    './apps/playground/index.html',
+    './apps/playground/src/**/*.{ts,tsx,json}',
     './packages/ui/src/**/*.{ts,tsx}',
     './packages/flux-react/src/**/*.{ts,tsx}',
-    './packages/flux-renderers-*/src/**/*.{ts,tsx}',
+    './packages/flux-renderers-basic/src/**/*.{ts,tsx}',
+    './packages/flux-renderers-form/src/**/*.{ts,tsx}',
+    './packages/flux-renderers-data/src/**/*.{ts,tsx}',
     // 未覆盖到的包需要宿主把路径加进 content（Tailwind v4 monorepo 扫描坑见
     // docs/bugs/14-tailwind-v4-monorepo-content-scan-canvas-invisible-fix.md）
   ],

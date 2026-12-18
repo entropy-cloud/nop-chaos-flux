@@ -1,6 +1,6 @@
 # 测试
 
-> Flux 测试栈：**Vitest**（单元/组件）+ **flux-test**（自研 E2E runner：真实 Chrome + 页内内核驱动）。**所有测试默认开启 schema 严格校验**，schema 有 error 级 diagnostic 直接挂测试。仓库已无 Playwright（2026-11 完全移除）。
+> Flux 测试栈：**Vitest**（单元/组件）+ **flux-test**（自研 E2E runner：真实 Chrome + 页内内核驱动）。**所有测试默认开启 schema 严格校验**，schema 有 error 级 diagnostic 直接挂测试。仓库已无 Playwright。
 
 ---
 
@@ -12,7 +12,7 @@
 | 共享配置         | —                                                                          | —                                    | `vitest.shared.ts` `createSharedVitestConfig({ environment, coverage })`                                                                          |
 | 全局 setup       | —                                                                          | —                                    | `test-setup/strict-validation.ts`（注入两个 strict 开关）；happy-dom 另有 `test-setup/dom.ts`（jest-dom matcher + `afterEach(cleanup)` 自动清理） |
 | E2E              | flux-test（`@nop-chaos/flux-test-server` + `@nop-chaos/flux-test-driver`） | 真实 Chrome（裸 CDP）内页运行        | `packages/flux-test-server/`（runner/gateway/CLI）、`packages/flux-test-driver/`（页内 `ft` API）                                                 |
-| 变异测试（可选） | Stryker                                                                    | —                                    | `stryker.runtime.conf.mjs`（仅 mutate `flux-runtime/src/validation`）                                                                             |
+| 变异测试（可选） | Stryker                                                                    | —                                    | `stryker.runtime.conf.mjs`（mutate `packages/flux-runtime/src/validation/`）、`stryker.formula.conf.mjs`（mutate `packages/flux-formula/src/`）   |
 
 顶层脚本（`package.json`）：
 
@@ -26,12 +26,12 @@
 
 ## 文件命名约定
 
-| 命名                              | 位置                                              | 用途              |
-| --------------------------------- | ------------------------------------------------- | ----------------- |
-| `*.test.ts` / `*.test.tsx`        | 与源码同目录 colocated，或集中到 `src/__tests__/` | 单元/组件测试     |
-| `*.flux-spec.ts`                  | 仅 `tests/e2e/flux/`                              | flux-test E2E     |
-| `test-support.{ts,tsx}`           | 包根 `src/`                                       | 顶层 helper       |
-| `<feature>.test-support.{ts,tsx}` | feature 子目录                                    | feature 内 helper |
+| 命名                              | 位置                                                                                                               | 用途              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| `*.test.ts` / `*.test.tsx`        | 与源码同目录 colocated，或集中到包内 src 层的 `__tests__` 目录（如 `packages/flux-renderers-form/src/__tests__/`） | 单元/组件测试     |
+| `*.flux-spec.ts`                  | 仅 `tests/e2e/flux/`                                                                                               | flux-test E2E     |
+| `test-support.{ts,tsx}`           | 包根 src/（如 `packages/flux-renderers-form/src/`）                                                                | 顶层 helper       |
+| `<feature>.test-support.{ts,tsx}` | feature 子目录                                                                                                     | feature 内 helper |
 
 不约定统一的 `index.test.ts` 入口。
 
@@ -65,7 +65,7 @@ render(<MyRenderer {...props} />);
 
 - 默认 `helpers` 是 `strictRendererHelpers`：任何成员被调用即抛出带说明的 Error（测试失败得更响）。
 - `stubRendererHelpers` 是恒等语义（evaluate 原样返回模板表达式），仅显式 opt-in。
-- `flux-renderers-mobile` / `flux-renderers-content` 的 `src/test-support.ts` 只是转发该子路径导出。
+- `packages/flux-renderers-mobile/src/test-support.ts` 与 `packages/flux-renderers-content/src/test-support.ts` 只是转发该子路径导出。
 
 同子路径还导出：`TestRuntimeProvider` / `createTestRuntime(envOverride?)` / `createTestScope(data?)`（直接渲染组件但组件走 runtime hooks 时用）、`assertRendererRootAnchors`（渲染器根 DOM 锚点契约守卫）、`runContractHonestyGuardSuite`。
 
@@ -80,18 +80,18 @@ render(<MyRenderer {...props} />);
 - `makeCompiledProgram(nodes)` — 构造编译好的 action 节点数组
 - `createTestDispatcher(options?)` — 一站式装配 dispatcher + adapter + env + evaluator + runtime
 
-runtime 层 adapter 测试在 `packages/flux-runtime/src/__tests__/action-adapter.*.test.ts`，用 `action-adapter.test-support.ts` 的 `createAdapter()` / `createCtx()` / `createBuiltInInvocation()`。
+runtime 层 adapter 测试在 `packages/flux-runtime/src/__tests__/action-adapter.*.test.ts`，用 `packages/flux-runtime/src/__tests__/action-adapter.test-support.ts` 的 `createAdapter()` / `createCtx()` / `createBuiltInInvocation()`。
 
 ### 各渲染器包的 test-support（每个包一份，包内相对路径 import）
 
-| 包                                                 | 入口                   | 关键导出                                                                                                                                                                        |
-| -------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `flux-renderers-basic`                             | `src/test-support.tsx` | `env`（`createDefaultEnv()`：fetcher 空 200、notify noop）、`formulaCompiler`、`scopeProbeRenderer`、`createBasicSchemaRenderer(extra)`                                         |
-| `flux-renderers-form`                              | `src/test-support.tsx` | `env`（fetcher 把 scope 写入 `submitCalls`，notify 写入 `notifyCalls`）、`buttonRenderer`、`formStateProbeRenderer`、`formTestHarness`、`selectOption`、`sharedFormulaCompiler` |
-| `flux-renderers-data`                              | `src/test-support.tsx` | `env`、`formulaCompiler`、`createDataSchemaRenderer(extra)`、`registerProbeNamespace`、一批 probe 渲染器（`rowScopeIdProbeRenderer` 等）                                        |
-| `flux-renderers-layout`                            | `src/test-support.tsx` | `env`、`formulaCompiler`、`createLayoutSchemaRenderer(extra)`（内联 wizard/grid/collapse 等渲染器）                                                                             |
-| `flux-renderers-form-advanced`                     | `src/test-support.tsx` | `baseEnv`、`formulaCompiler`、`installTestDomPolyfills`、`installFormAdvancedTestHooks`、`selectOption`、`submitCalls` / `notifyCalls`                                          |
-| `flux-renderers-mobile` / `flux-renderers-content` | `src/test-support.ts`  | 转发 `createMockRendererProps`（见上）                                                                                                                                          |
+| 包                                                 | 入口                                                                                                        | 关键导出                                                                                                                                                                        |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flux-renderers-basic`                             | `packages/flux-renderers-basic/src/test-support.tsx`                                                        | `env`（`createDefaultEnv()`：fetcher 固定返回 `{ status: 0, data: null }`、notify noop）、`formulaCompiler`、`scopeProbeRenderer`、`createBasicSchemaRenderer(extra)`           |
+| `flux-renderers-form`                              | `packages/flux-renderers-form/src/test-support.tsx`                                                         | `env`（fetcher 把 scope 写入 `submitCalls`，notify 写入 `notifyCalls`）、`buttonRenderer`、`formStateProbeRenderer`、`formTestHarness`、`selectOption`、`sharedFormulaCompiler` |
+| `flux-renderers-data`                              | `packages/flux-renderers-data/src/test-support.tsx`                                                         | `env`、`formulaCompiler`、`createDataSchemaRenderer(extra)`、`registerProbeNamespace`、一批 probe 渲染器（`rowScopeIdProbeRenderer` 等）                                        |
+| `flux-renderers-layout`                            | `packages/flux-renderers-layout/src/test-support.tsx`                                                       | `env`、`formulaCompiler`、`createLayoutSchemaRenderer(extra)`（内联 wizard/grid/collapse 等渲染器）                                                                             |
+| `flux-renderers-form-advanced`                     | `packages/flux-renderers-form-advanced/src/test-support.tsx`                                                | `baseEnv`、`formulaCompiler`、`installTestDomPolyfills`、`installFormAdvancedTestHooks`、`selectOption`、`submitCalls` / `notifyCalls`                                          |
+| `flux-renderers-mobile` / `flux-renderers-content` | `packages/flux-renderers-mobile/src/test-support.ts`、`packages/flux-renderers-content/src/test-support.ts` | 转发 `createMockRendererProps`（见上）                                                                                                                                          |
 
 DOM polyfills（happy-dom 缺失 API）：`packages/flux-renderers-form/src/test-dom-polyfills.ts` 给 `Element.prototype.scrollIntoView` 和 `globalThis.PointerEvent` 打补丁，import `test-support.tsx` 即自动启用。
 
@@ -124,11 +124,11 @@ function renderSchema(schema, data?, overrides?: { env? }) {
 
 ## Mock `env.fetcher` / `loadDict` / `loadPage`
 
-| 字段           | Mock 方式                                                                                                                                                                             | 范例位置                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `env.fetcher`  | 默认返回 `{ status: 0, data: null }`（`createDefaultEnv()`，`packages/flux-react/src/defaults.ts`）；记录型（fetcher 内把 scope 写 `submitCalls`）；`vi.fn()` 版（`createMockEnv()`） | `flux-renderers-form/src/test-support.tsx`                       |
-| `env.loadDict` | `vi.mock('@nop-chaos/flux-react', ...)` 替换 hook，再 `vi.mocked(useRendererEnv).mockReturnValue({ loadDict: mockLoadDict })`                                                         | `flux-renderers-form/src/__tests__/select-dict-loading.test.tsx` |
-| `env.loadPage` | 无专门 mock 入口；playground 的 `showcase-env.ts` 也未实现 `loadPage`，参考该文件整体 env 结构自行实现                                                                                | —                                                                |
+| 字段           | Mock 方式                                                                                                                                                                             | 范例位置                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `env.fetcher`  | 默认返回 `{ status: 0, data: null }`（`createDefaultEnv()`，`packages/flux-react/src/defaults.ts`）；记录型（fetcher 内把 scope 写 `submitCalls`）；`vi.fn()` 版（`createMockEnv()`） | `packages/flux-renderers-form/src/test-support.tsx`                       |
+| `env.loadDict` | `vi.mock('@nop-chaos/flux-react', ...)` 替换 hook，再 `vi.mocked(useRendererEnv).mockReturnValue({ loadDict: mockLoadDict })`                                                         | `packages/flux-renderers-form/src/__tests__/select-dict-loading.test.tsx` |
+| `env.loadPage` | 无专门 mock 入口；playground 的 `showcase-env.ts` 也未实现 `loadPage`，参考该文件整体 env 结构自行实现                                                                                | —                                                                         |
 
 **整套 mock 后端范例**：`apps/playground/src/complex-pages/shared/showcase-env.ts` + `mock-backend.ts`（`createMockDatabase`、`MOCK_DICTS` 等）。
 
@@ -184,8 +184,10 @@ node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/<spec>.flux
 - **默认浏览器错误门**：spec 结束时页面记录到任何 `console.error` / 未捕获异常 / unhandled rejection 即失败（`installFt` 起记录）。按条目豁免需导出回调，且必须尽量窄：
 
 ```ts
-export const ignoreConsoleErrors = (entry: { type: string; message: string }) =>
-  entry.message.includes('known third-party noise');
+export const ignoreConsoleErrors = (entry: {
+  type: 'console.error' | 'uncaught-error' | 'unhandled-rejection';
+  message: string;
+}) => entry.message.includes('known third-party noise');
 ```
 
 - 常用 CLI flag（`packages/flux-test-server/src/cli.ts`）：`--spec` / `--dir`（默认 `tests/e2e/flux`）/ `--base-url` / `--timeout`（默认 30s；`*-perf.flux-spec.ts` 自动 200s）/ `--workers` / `--serial` / `--retries` / `--shard i/n` / `--fail-fast` / `--expected-fail <spec>` / `--screenshot off|viewport|fullPage` / `--visual none|write|compare`（+ `--visual-threshold`、`--visual-baseline-dir`）/ `--watch` / `--open`。
@@ -282,11 +284,11 @@ Flux 渲染器暴露生产常驻的机器可读 DOM 状态，E2E 直接等契约
 
 ## 推荐参考的 3 个测试范例
 
-| 排序 | 范例                                                                                                                    | 学什么                                                                                                                |
-| ---- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 1    | `packages/flux-renderers-basic/src/__tests__/surface-enhancements.test.tsx`                                             | 最干净的 `renderSchema(schema, data?, { env? })` 全渲染 + DOM 断言模板，覆盖 dialog/drawer 行为                       |
-| 2    | `packages/flux-action-core/src/__tests__/action-dispatcher-routing.test.ts` + 配套 `action-dispatcher-test-support.ts`  | action 动作链测试标准入口；配套 test-support 是 `createMockEnv` / `createMockAdapter` / `createTestDispatcher` 的源头 |
-| 3    | `packages/flux-renderers-form/src/__tests__/markdown-editor.test.tsx` + 配套 `flux-renderers-form/src/test-support.tsx` | 表单类渲染器测试：i18n 初始化、schema 工厂、stub 渲染器避免跨包依赖、通过 `formTestHarness.submitCalls` 断言提交值    |
+| 排序 | 范例                                                                                                                             | 学什么                                                                                                                |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1    | `packages/flux-renderers-basic/src/__tests__/surface-enhancements.test.tsx`                                                      | 最干净的 `renderSchema(schema, data?, { env? })` 全渲染 + DOM 断言模板，覆盖 dialog/drawer 行为                       |
+| 2    | `packages/flux-action-core/src/__tests__/action-dispatcher-routing.test.ts` + 配套 `action-dispatcher-test-support.ts`           | action 动作链测试标准入口；配套 test-support 是 `createMockEnv` / `createMockAdapter` / `createTestDispatcher` 的源头 |
+| 3    | `packages/flux-renderers-form/src/__tests__/markdown-editor.test.tsx` + 配套 `packages/flux-renderers-form/src/test-support.tsx` | 表单类渲染器测试：i18n 初始化、schema 工厂、stub 渲染器避免跨包依赖、通过 `formTestHarness.submitCalls` 断言提交值    |
 
 可选补充：
 
@@ -303,5 +305,5 @@ Flux 渲染器暴露生产常驻的机器可读 DOM 状态，E2E 直接等契约
 | 断言风格        | 偏 marker / data-attribute / data-testid（如 `.nop-markdown-editor`、`.nop-field`、`[data-slot="dialog-surface"]`），**不用快照**（单测全仓无 `toMatchSnapshot`） |
 | 清理            | happy-dom 包由 `test-setup/dom.ts` 自动 `afterEach(cleanup)`；老包手动 `afterEach(() => { cleanup(); vi.restoreAllMocks(); })`                                    |
 | i18n 隔离       | test-support 顶层或 `beforeEach` 调 `resetFluxI18n(); initFluxI18n({ lng:'en-US', fallbackLng:'en-US' })`（`@nop-chaos/flux-i18n`）                               |
-| 表单 scope 记录 | 通过 fetcher 把 scope 写入 `submitCalls` 数组再断言（见 `flux-renderers-form/src/test-support.tsx`）                                                              |
+| 表单 scope 记录 | 通过 fetcher 把 scope 写入 `submitCalls` 数组再断言（见 `packages/flux-renderers-form/src/test-support.tsx`）                                                     |
 | 覆盖度          | 多数包 vitest.config.ts 配 `thresholds: { branches/functions/lines/statements: 80 }`                                                                              |

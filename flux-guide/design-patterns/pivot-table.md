@@ -2,6 +2,8 @@
 
 > 基于 @visactor/vtable 的透视表：行/列维度交叉 + 指标聚合（SUM/AVG/COUNT/MIN/MAX），支持小计总计、排序、过滤与进度条/迷你图单元格。包：`@nop-chaos/flux-renderers-pivot`。明细/列表表格用 [table.md](table.md)，不需要行列聚合的场景不要用本组件。
 
+> 源码：`packages/flux-renderers-pivot/src/pivot-renderer.tsx` · 契约：`packages/flux-renderers-pivot/src/pivot-renderer-definitions.ts`
+
 ## 宿主注册
 
 不在默认 bundle 内，宿主需单独注册：
@@ -101,15 +103,15 @@ registerPivotRenderers(registry); // pivot-table
 
 ## 事件
 
-VTable 实例事件桥接为 schema 事件；payload = `{ type, ...VTable 原始参数, col, row }`（原始参数透传，action 可读 `${col}`/`${row}` 等裸绑定）。
+VTable 实例事件桥接为 schema 事件；payload = `{ type, ...VTable 原始参数, col, row }`（原始参数全量透传，`col`/`row` 顶置；action 经 `${event.col}`/`${event.row}` 或裸 `${col}`/`${row}` 读取）。
 
-| 事件                | payload type             | VTable 事件         | 说明           |
-| ------------------- | ------------------------ | ------------------- | -------------- |
-| `onCellClick`       | `pivot:cell-click`       | `click_cell`        | 单元格点击     |
-| `onSelectionChange` | `pivot:selection-change` | `selected_cell`     | 选中单元格变化 |
-| `onSort`            | `pivot:sort-click`       | `sort_click`        | 点击排序       |
-| `onDrill`           | `pivot:drill-click`      | `drillmenu_click`   | 下钻菜单点击   |
-| `onCellEdit`        | `pivot:cell-edit`        | `change_cell_value` | 单元格编辑提交 |
+| 事件                | payload（注册表声明字段）                                | VTable 事件         | 说明           |
+| ------------------- | -------------------------------------------------------- | ------------------- | -------------- |
+| `onCellClick`       | `{ type: "pivot:cell-click", col: number, row: number }` | `click_cell`        | 单元格点击     |
+| `onSelectionChange` | `{ type: "pivot:selection-change" }`                     | `selected_cell`     | 选中单元格变化 |
+| `onSort`            | `{ type: "pivot:sort-click" }`                           | `sort_click`        | 点击排序       |
+| `onDrill`           | `{ type: "pivot:drill-click" }`                          | `drillmenu_click`   | 下钻菜单点击   |
+| `onCellEdit`        | `{ type: "pivot:cell-edit" }`                            | `change_cell_value` | 单元格编辑提交 |
 
 单个回调抛错被桥接层捕获（console.error），不影响表格与后续事件。
 

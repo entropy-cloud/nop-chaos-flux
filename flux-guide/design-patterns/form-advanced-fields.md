@@ -2,7 +2,7 @@
 
 > 常用表单高级字段：`tag-list`、`key-value`、`array-editor`、`input-tree`、`tree-select`、`condition-builder`、`icon-picker`。对象/多态/详情类复合字段见 `composite-fields.md`；可编辑集合（对象数组）见 `combo-input-table.md`；富文本/代码编辑器见 `editors.md`。
 >
-> 类型定义见 `flux-types/schema.d.ts` 与各包 `schemas.ts`；源码在 `packages/flux-renderers-form-advanced/src/`。
+> 类型定义见 `flux-guide/flux-types/schema.d.ts`（树形/标签/键值/数组字段 schema 在 `packages/flux-renderers-form/src/schemas.ts`，条件/图标字段 schema 在组件实现文件内）。
 
 通用表单项属性见 `../README.md#5-跨组件共性`；动作写法见 `../04-action-system.md`。
 
@@ -11,6 +11,8 @@
 ## 1. TagList：标签选择
 
 轻量字符串标签多选：点击标签切换选中/取消，值是候选标签的子集。
+
+> 源码：`packages/flux-renderers-form-advanced/src/tag-list.tsx`（注册契约同文件）
 
 ```jsonc
 {
@@ -37,6 +39,8 @@
 ## 2. KeyValue：键值对编辑
 
 编辑 HTTP Headers、配置项等键值对列表，每行 key/value 两个输入框 + 上移/下移/删除。
+
+> 源码：`packages/flux-renderers-form-advanced/src/key-value.tsx`（注册契约同文件）
 
 ```jsonc
 {
@@ -71,13 +75,15 @@
 
 - 值结构 `Array<{ id: string, key: string, value: string }>`（`id` 为行身份，缺省时由运行时补配；读取兼容无 `id` 数据）。
 - 行内校验：key 与 value 各自「非整行全空即必填」——某行只填了一半会在对应输入框报必填；整行全空跳过。
-- `unknownPropPolicy: open`：以上专有属性经通用 prop 通道解析。
+- 上述专有属性均为注册表已声明 slots；`unknownPropPolicy` 未声明，slots 之外的属性 strict 模式报 warning。
 
 ---
 
 ## 3. ArrayEditor：简单数组编辑
 
 一维字符串列表编辑器，每项一个文本输入框 + 上移/下移/删除，适合评审人、邮箱列表等。
+
+> 源码：`packages/flux-renderers-form-advanced/src/array-editor.tsx`（注册契约同文件）
 
 ```jsonc
 {
@@ -109,7 +115,7 @@
 ### 进阶
 
 - 值结构 `Array<{ id: string, value: string }>`（`id` 为行身份；读取兼容纯 `string[]`）。
-- 项级必填：空值项在对应输入框报 required（消息含 `itemLabel N`）。
+- 项级必填：空值项在对应输入框报 required（消息含 `itemLabel N`，未配 `itemLabel` 时为 `Item N`）。
 - 与 `array-field`（`itemKind: 'scalar'`，自定义项控件）的选型见文末「与其他字段的选型」。
 
 ---
@@ -117,6 +123,8 @@
 ## 4. InputTree：树形选择
 
 表单内直接展开的树形选择控件（非弹层），单选（`normal`/`radio`）或多选（`checkbox`）。
+
+> 源码：`packages/flux-renderers-form-advanced/src/tree-controls.tsx` · 数据管线：`packages/flux-renderers-form-advanced/src/tree-control-pipeline.tsx`
 
 ```jsonc
 {
@@ -146,24 +154,25 @@
 
 ### Props（与 TreeSelect 共有）
 
-| 属性               | 类型                                    | 默认值     | 说明                                                                                                            |
-| ------------------ | --------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------- |
-| `options`          | 树形选项数组（支持 `${source}` 表达式） | `[]`       | 节点字段：`label`/`value`/`children`（字段名可改，见下）；`deferChildren: true` 声明懒加载节点                  |
-| `childrenKey`      | `string`                                | `children` | 子节点字段名                                                                                                    |
-| `labelField`       | `string`                                | `label`    | 标签字段名                                                                                                      |
-| `valueField`       | `string`                                | `value`    | 值字段名                                                                                                        |
-| `treeMode`         | `'normal' \| 'radio' \| 'checkbox'`     | `normal`   | `checkbox` 为多选（值为数组），其余单选                                                                         |
-| `cascade`          | `boolean`                               | `false`    | 多选级联：勾选父节点联动子节点                                                                                  |
-| `onlyLeaf`         | `boolean`                               | `false`    | 仅叶子节点可选                                                                                                  |
-| `searchable`       | `boolean`                               | `false`    | 显示搜索框；声明 `searchSource` 时走远程搜索，否则本地子串过滤                                                  |
-| `clearable`        | `boolean`                               | `false`    | 已选中时显示清除按钮（单选清为 `undefined`，多选清为 `[]`）                                                     |
-| `showPathLabel`    | `boolean`                               | `false`    | 选项显示完整路径标签（`父/子`）                                                                                 |
-| `enableNodePath`   | `boolean`                               | `false`    | 值写为节点路径（`父值/子值`）而非叶子值                                                                         |
-| `pathSeparator`    | `string`                                | `'/'`      | 路径分隔符（配合 `showPathLabel`/`enableNodePath`）                                                             |
-| `virtualThreshold` | `number`                                | `100`      | 展开节点数超过该值切换虚拟滚动；`0` 关闭                                                                        |
-| `placeholder`      | `string`                                | -          | 占位文字（仅 `tree-select`）                                                                                    |
-| `childrenSource`   | `ActionSchema`                          | -          | 懒加载子节点动作；`args` 可引用 `${expandedNodeValue}`（展开节点 value）                                        |
-| `searchSource`     | `ActionSchema`                          | -          | 远程搜索动作（需 `searchable: true`）；`args` 可引用 `${searchQuery}`（防抖后的关键词），结果整体替换 `options` |
+| 属性                 | 类型                                                                  | 默认值     | 说明                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `options`            | 树形选项数组，支持 `${scopeVar}` 表达式或 `{ "type": "source" }` 绑定 | `[]`       | 节点字段：`label`/`value`/`children`（字段名可改，见下）；`deferChildren: true` 声明懒加载节点                            |
+| `optionsSourceState` | -                                                                     | -          | `options` 走 source 加载时的瞬态通道（`loading`/`error`）：加载中禁用交互并显示 loading，错误显示在控件下方；一般无需手写 |
+| `childrenKey`        | `string`                                                              | `children` | 子节点字段名                                                                                                              |
+| `labelField`         | `string`                                                              | `label`    | 标签字段名                                                                                                                |
+| `valueField`         | `string`                                                              | `value`    | 值字段名                                                                                                                  |
+| `treeMode`           | `'normal' \| 'radio' \| 'checkbox'`                                   | `normal`   | `checkbox` 为多选（值为数组），其余单选                                                                                   |
+| `cascade`            | `boolean`                                                             | `false`    | 多选级联：勾选父节点联动子节点                                                                                            |
+| `onlyLeaf`           | `boolean`                                                             | `false`    | 仅叶子节点可选                                                                                                            |
+| `searchable`         | `boolean`                                                             | `false`    | 显示搜索框；声明 `searchSource` 时走远程搜索，否则本地子串过滤                                                            |
+| `clearable`          | `boolean`                                                             | `false`    | 已选中时显示清除按钮（单选清为 `undefined`，多选清为 `[]`；`tree-select` 触发按钮清除单选时写 `''`）                      |
+| `showPathLabel`      | `boolean`                                                             | `false`    | 选项显示完整路径标签（`父/子`）                                                                                           |
+| `enableNodePath`     | `boolean`                                                             | `false`    | 值写为节点路径（`父值/子值`）而非叶子值                                                                                   |
+| `pathSeparator`      | `string`                                                              | `'/'`      | 路径分隔符（配合 `showPathLabel`/`enableNodePath`）                                                                       |
+| `virtualThreshold`   | `number`                                                              | `100`      | 展开节点数超过该值切换虚拟滚动；`0` 关闭                                                                                  |
+| `placeholder`        | `string`                                                              | -          | 占位文字（仅 `tree-select`）                                                                                              |
+| `childrenSource`     | ActionSchema                                                          | -          | 懒加载子节点动作；`args` 可引用 `${expandedNodeValue}`（展开节点 value）                                                  |
+| `searchSource`       | ActionSchema                                                          | -          | 远程搜索动作（需 `searchable: true`）；`args` 可引用 `${searchQuery}`（防抖后的关键词），结果整体替换 `options`           |
 
 ### 组件方法
 
@@ -180,6 +189,8 @@
 ## TreeSelect：树形下拉选择
 
 与 `input-tree` 共用同一套选项/搜索/懒加载管线（上表 Props 全部适用），区别在交互形态：触发按钮 + **popover 弹层**（移动端自动切换为底部 Sheet + 确认按钮）。
+
+> 源码：`packages/flux-renderers-form-advanced/src/tree-controls.tsx` · 数据管线：`packages/flux-renderers-form-advanced/src/tree-control-pipeline.tsx`
 
 ```jsonc
 {
@@ -214,7 +225,9 @@
 
 ## 5. ConditionBuilder：条件表达式编辑
 
-规则表达式编辑器：条件组（AND/OR、可选 NOT/IF）嵌套条件项（字段-操作符-值三元组），值整体作为一个对象写入字段。`unknownPropPolicy: open`。
+规则表达式编辑器：条件组（AND/OR、可选 NOT/IF）嵌套条件项（字段-操作符-值三元组），值整体作为一个对象写入字段。
+
+> 源码：`packages/flux-renderers-form-advanced/src/condition-builder/condition-builder.tsx`（注册契约同文件） · 类型：`packages/flux-renderers-form-advanced/src/condition-builder/types.ts`
 
 ```jsonc
 {
@@ -285,7 +298,8 @@
 | ------------------------ | ----------------------------------------------------------------------------- |
 | `name`/`label`           | 字段标识与显示名（必填）                                                      |
 | `operators`              | 该字段可用运算符列表（`string` 或 `{ label, value, values? }` 自定义运算符）  |
-| `defaultOp`              | 该字段默认运算符                                                              |
+| `defaultOp`              | 该字段默认运算符（优先级高于 `operators.defaultOpByType` 与内置默认）         |
+| `placeholder`            | 该字段值编辑器的占位文字                                                      |
 | `options`/`multiple`     | 仅 `select`：选项与多选                                                       |
 | `trueLabel`/`falseLabel` | 仅 `boolean`                                                                  |
 | `value`                  | 仅 `custom`：自定义值编辑器 schema（在投影 scope 中渲染，`value` 绑定右侧值） |
@@ -304,6 +318,8 @@
 ## 6. IconPicker：图标选择
 
 弹层图标选择字段：基于 Lucide 图标集（kebab-case 名），弹层内搜索过滤 + 分页加载，触发按钮显示已选图标。
+
+> 源码：`packages/flux-renderers-form-advanced/src/icon-picker.tsx`（注册契约同文件）
 
 ```jsonc
 {

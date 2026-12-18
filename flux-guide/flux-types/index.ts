@@ -136,6 +136,7 @@ import type {
   ResponsiveSchema,
   ResultSchema,
   ScadaCanvasSchema,
+  ScadaEditorCanvasSchema,
   ScopeDebugSchema,
   SelectSchema,
   SeparatorSchema,
@@ -169,6 +170,7 @@ import type {
   WheelTimePickerSchema,
   WizardSchema,
   WordEditorPageSchema,
+  XlangDebugEditorSchema,
 } from './schema';
 
 export type FluxSchema =
@@ -327,6 +329,8 @@ export type FluxSchema =
   | AiSuggestionsSchema
   | ScadaCanvasSchema
   | ThreeCanvasSchema
+  | XlangDebugEditorSchema
+  | ScadaEditorCanvasSchema
   | DashboardSchema
   | DashboardEditorSchema
   | GraphSchema
@@ -496,6 +500,8 @@ export interface FluxSchemaByType {
   'ai-suggestions': AiSuggestionsSchema;
   'scada-canvas': ScadaCanvasSchema;
   'three-canvas': ThreeCanvasSchema;
+  'xlang-debug-editor': XlangDebugEditorSchema;
+  'scada-editor-canvas': ScadaEditorCanvasSchema;
   'dashboard': DashboardSchema;
   'dashboard-editor': DashboardEditorSchema;
   'graph': GraphSchema;
@@ -645,6 +651,7 @@ export type {
   ResponsiveSchema,
   ResultSchema,
   ScadaCanvasSchema,
+  ScadaEditorCanvasSchema,
   ScopeDebugSchema,
   SelectSchema,
   SeparatorSchema,
@@ -678,4 +685,5 @@ export type {
   WheelTimePickerSchema,
   WizardSchema,
   WordEditorPageSchema,
+  XlangDebugEditorSchema,
 } from './schema';

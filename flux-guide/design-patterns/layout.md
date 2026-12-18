@@ -58,13 +58,6 @@
 | **className 挂载** | 外层 `nop-page`                                    | 外层 `nop-container`（bare 模式含 bodyClassName） | 根节点（直接影响布局）                        |
 | **布局控制**       | aside position/sticky/resizable + footerFixed      | direction/wrap/align/gap（作用于 body slot）      | direction/wrap/align/justify/alignContent/gap |
 
-### 选型规则
-
-- 需要页面根节点 → `page`
-- 需要 header/body/footer 壳层 → `container`
-- 需要纯布局控制 → `flex`
-- 需要无 UI 结构分组 → `fragment`
-
 ## 4. Container 的双层 DOM（重要）
 
 有布局语义（`direction`/`wrap`/`align`/`gap`/responsive）或 header/footer 时是双层：
@@ -81,6 +74,7 @@
 - `className` → 外层 `nop-container`，不影响 body 布局
 - `bodyClassName` → 内层 `data-slot="container-body"`
 - semantic props（`direction`/`wrap`/`gap`/`align`/responsive）→ 内层 body div
+- body 基线（`packages/flux-react/src/default-spacing.css`）：container-body 与 bare 根默认 `flex-direction: column` + `gap: var(--space-form-item-gap)`；显式声明 `direction`/`gap` 后以 utilities 层类覆盖
 
 纯 body（无上述任何语义、无 header/footer）时是 **bare 模式**：body 直接铺在根节点（`data-container-bare`），`bodyClassName` 合并到根——外层 className 上的布局类（如 `flex`）能直接作用到内容。
 
@@ -95,9 +89,27 @@
   "asidePosition": "left",
   "asideResizable": true,
   "asideSticky": true,
-  "aside": [{ "type": "tree", "source": "/r/departments" }],
+  "aside": [
+    {
+      "type": "data-source",
+      "name": "departments",
+      "action": "ajax",
+      "args": { "url": "/r/departments" }
+    },
+    { "type": "tree", "data": "${departments}" }
+  ],
   "header": [{ "type": "button", "label": "新建用户" }],
-  "body": [{ "type": "table", "source": "/r/users" }]
+  "body": [
+    { "type": "data-source", "name": "users", "action": "ajax", "args": { "url": "/r/users" } },
+    {
+      "type": "table",
+      "source": "${users}",
+      "columns": [
+        { "name": "name", "label": "姓名" },
+        { "name": "email", "label": "邮箱" }
+      ]
+    }
+  ]
 }
 ```
 
@@ -107,10 +119,16 @@
 {
   "type": "container",
   "header": [{ "type": "text", "text": "用户列表" }],
-  "body": [{ "type": "table", "columns": [...] }],
-  "footer": [{ "type": "flex", "justify": "end", "body": [
-    { "type": "button", "label": "导出" }
-  ]}]
+  "body": [
+    {
+      "type": "table",
+      "columns": [
+        { "name": "name", "label": "姓名" },
+        { "name": "email", "label": "邮箱" }
+      ]
+    }
+  ],
+  "footer": [{ "type": "flex", "justify": "end", "body": [{ "type": "button", "label": "导出" }] }]
 }
 ```
 
@@ -220,9 +238,11 @@
 
 ## 8. 分组件 Props 速查
 
-通用属性（`id`/`className`/`when`/`testid`…）见 `../README.md#5-跨组件共性`，不在下表重复。`gap` 在 container/flex/grid 语义一致：数字 → px；命名 token（`none`/`xs`/`sm`/`md`/`lg`/`xl` → gap-0/1/2/4/6/8）；其它字符串 → 原样 CSS。
+通用属性（`id`/`className`/`when`/`testid`…）见 `../README.md#5-跨组件共性`，不在下表重复。`gap` 在 container/flex/grid 语义一致：数字 → px；命名 token（`none`/`xs`/`sm`/`md`/`lg`/`xl` → gap-0/1/2/4/6/8）；其它字符串 → 原样 CSS。container/flex 的 schema 不注入默认值：未声明的属性不输出对应 Tailwind 类，视觉回落 CSS flex 基线（下表「默认值」列标注「基线」的条目）。
 
 ### page
+
+> 源码：`packages/flux-renderers-basic/src/page.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
 
 Regions：`title`（字符串直写，value-fallback）、`header`（渲染进 `page-toolbar` 条）、`footer`、`aside`、`extra`（标题行右簇）、`body`。注入局部变量 `$page`；`statusPath` 发布 `{ refreshTick }`（页面刷新计数）。
 
@@ -244,17 +264,19 @@ Regions：`title`（字符串直写，value-fallback）、`header`（渲染进 `
 
 ### container
 
+> 源码：`packages/flux-renderers-basic/src/container.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
+
 Regions：`header` / `body` / `footer`。
 
-| 属性                                                    | 类型                                                | 默认值      | 说明                                          |
-| ------------------------------------------------------- | --------------------------------------------------- | ----------- | --------------------------------------------- |
-| `direction`                                             | `'row' \| 'column'`                                 | `'row'`     | `"col"`（amis 简写）编译期拒绝，用 `"column"` |
-| `wrap`                                                  | boolean                                             | —           | 换行                                          |
-| `align`                                                 | `'start' \| 'center' \| 'end' \| 'stretch'`         | `'stretch'` | 作用于 body slot                              |
-| `gap`                                                   | `number \| string`                                  | —           | 见 §8 头部说明                                |
-| `responsiveDirection`                                   | `{ sm?, md?, lg?, xl?, "2xl"?: 'row' \| 'column' }` | —           | 断点覆盖方向                                  |
-| `responsiveWrap`                                        | `{ sm?, md?, lg?, xl?, "2xl"?: boolean }`           | —           | 断点覆盖换行                                  |
-| `bodyClassName` / `headerClassName` / `footerClassName` | string                                              | —           |                                               |
+| 属性                                                    | 类型                                                | 默认值           | 说明                                                                       |
+| ------------------------------------------------------- | --------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
+| `direction`                                             | `'row' \| 'column'`                                 | `column`（基线） | `"col"`（amis 简写）编译期拒绝，用 `"column"`；未声明时 body 基线即 column |
+| `wrap`                                                  | boolean                                             | —                | 换行                                                                       |
+| `align`                                                 | `'start' \| 'center' \| 'end' \| 'stretch'`         | —                | 作用于 body slot；`start`/`center`/`end` 会同时输出同名 `justify-*` 类     |
+| `gap`                                                   | `number \| string`                                  | —                | 见 §8 头部说明                                                             |
+| `responsiveDirection`                                   | `{ sm?, md?, lg?, xl?, "2xl"?: 'row' \| 'column' }` | —                | 断点覆盖方向                                                               |
+| `responsiveWrap`                                        | `{ sm?, md?, lg?, xl?, "2xl"?: boolean }`           | —                | 断点覆盖换行                                                               |
+| `bodyClassName` / `headerClassName` / `footerClassName` | string                                              | —                | bare 模式下 `bodyClassName` 合并到根                                       |
 
 ### 事件（container）
 
@@ -264,17 +286,19 @@ Regions：`header` / `body` / `footer`。
 
 ### flex
 
+> 源码：`packages/flux-renderers-basic/src/flex.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
+
 Regions：`body`（`items` 别名，渲染输出相同）。
 
-| 属性                                     | 类型                                                                             | 默认值      | 说明                                          |
-| ---------------------------------------- | -------------------------------------------------------------------------------- | ----------- | --------------------------------------------- |
-| `direction`                              | `'row' \| 'column' \| 'row-reverse' \| 'column-reverse'`                         | `'row'`     | 非法值运行时静默降级（schema 契约编译期兜底） |
-| `wrap`                                   | boolean                                                                          | —           |                                               |
-| `align`                                  | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'`                        | `'stretch'` |                                               |
-| `justify`                                | `'start' \| 'center' \| 'end' \| 'between' \| 'around' \| 'evenly'`              | `'start'`   |                                               |
-| `alignContent`                           | `'start' \| 'center' \| 'end' \| 'between' \| 'around' \| 'evenly' \| 'stretch'` | `'stretch'` | 多行交叉轴分布                                |
-| `gap`                                    | `number \| string`                                                               | —           |                                               |
-| `responsiveDirection` / `responsiveWrap` | `{ sm?, md?, lg?, xl?, "2xl"? }`                                                 | —           | 断点覆盖方向（flex 四值）/换行                |
+| 属性                                     | 类型                                                                             | 默认值            | 说明                                          |
+| ---------------------------------------- | -------------------------------------------------------------------------------- | ----------------- | --------------------------------------------- |
+| `direction`                              | `'row' \| 'column' \| 'row-reverse' \| 'column-reverse'`                         | `row`（基线）     | 非法值运行时静默降级（schema 契约编译期兜底） |
+| `wrap`                                   | boolean                                                                          | —                 |                                               |
+| `align`                                  | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'`                        | `stretch`（基线） |                                               |
+| `justify`                                | `'start' \| 'center' \| 'end' \| 'between' \| 'around' \| 'evenly'`              | `start`（基线）   |                                               |
+| `alignContent`                           | `'start' \| 'center' \| 'end' \| 'between' \| 'around' \| 'evenly' \| 'stretch'` | `stretch`（基线） | 多行交叉轴分布                                |
+| `gap`                                    | `number \| string`                                                               | —                 |                                               |
+| `responsiveDirection` / `responsiveWrap` | `{ sm?, md?, lg?, xl?, "2xl"? }`                                                 | —                 | 断点覆盖方向（flex 四值）/换行                |
 
 ### 事件（flex）
 
@@ -282,18 +306,22 @@ Regions：`body`（`items` 别名，渲染输出相同）。
 
 ### grid
 
-| 属性                          | 类型                                                            | 默认值 | 说明                                                                                    |
-| ----------------------------- | --------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------- |
-| `items`                       | `{ body, colSpan?, rowSpan? }[]`                                | —      | item 的 `body` 是 region；span 归一化 clamp 到有效范围                                  |
-| `columns`                     | `number \| string`                                              | —      | 数字 → `repeat(N, minmax(0,1fr))`；字符串 → 原样 `grid-template-columns`                |
-| `responsiveColumns`           | `{ sm?, md?, lg? }`                                             | —      | `<768px` → `sm`；`≥768px` → `lg ?? md`；缺省回退 `columns`（运行时 `useIsMobile` 分支） |
-| `gap`                         | `number \| string`                                              | —      |                                                                                         |
-| `autoFlow`                    | `'row' \| 'column' \| 'dense' \| 'row dense' \| 'column dense'` | —      |                                                                                         |
-| `alignItems` / `justifyItems` | `'start' \| 'end' \| 'center' \| 'stretch'`                     | —      |                                                                                         |
+> 源码：`packages/flux-renderers-layout/src/grid-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/definitions/grid.ts`
+
+| 属性                          | 类型                                                            | 默认值 | 说明                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `items`                       | `{ body, colSpan?, rowSpan? }[]`                                | —      | item 的 `body` 是 region；span 归一化 clamp 到有效范围                                                             |
+| `columns`                     | `number \| string`                                              | —      | 数字 → `repeat(N, minmax(0,1fr))`；字符串 → 原样 `grid-template-columns`                                           |
+| `responsiveColumns`           | `{ sm?, md?, lg? }`                                             | —      | `<768px` → `sm`；`≥768px` → `lg ?? md`；缺省回退 `columns`（运行时 `useIsMobile` 分支，hook 来自 `@nop-chaos/ui`） |
+| `gap`                         | `number \| string`                                              | —      |                                                                                                                    |
+| `autoFlow`                    | `'row' \| 'column' \| 'dense' \| 'row dense' \| 'column dense'` | —      | 直写 inline style `gridAutoFlow`                                                                                   |
+| `alignItems` / `justifyItems` | `'start' \| 'end' \| 'center' \| 'stretch'`                     | —      | 直写 inline style                                                                                                  |
 
 无事件。
 
 ### fragment
+
+> 源码：`packages/flux-renderers-basic/src/fragment.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
 
 Regions：`body`。无 UI 输出。
 
@@ -306,8 +334,10 @@ Regions：`body`。无 UI 输出。
 
 ### responsive
 
-| 属性       | 类型                           | 说明                                                                                                          |
-| ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `variants` | `{ key?, min?, max?, body }[]` | 必填。`min`/`max` 为命名断点或 px（min 含、max 不含）；声明顺序取第一个命中者，无命中渲染第一个无 bounds 变体 |
+> 源码：`packages/flux-renderers-layout/src/responsive-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/definitions/responsive.ts`
 
-无事件。根输出 `data-active-variant`。
+| 属性       | 类型                           | 说明                                                                                                                                              |
+| ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variants` | `{ key?, min?, max?, body }[]` | 必填。`min`/`max` 为命名断点或 px（min 含、max 不含）；声明顺序取第一个命中者，无命中渲染第一个无 bounds 变体（不存在无 bounds 变体时渲染第一项） |
+
+无事件。根输出 `data-active-variant`（item 缺 `key` 时为下标）。

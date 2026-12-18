@@ -4,6 +4,8 @@
 
 ## Picker（`picker`）
 
+> 源码：`packages/flux-renderers-form-advanced/src/picker-renderer.tsx` · 契约：`packages/flux-renderers-form-advanced/src/picker-renderer-definition.ts`
+
 弹层选择字段：触发按钮 + 弹层（`pickerPopup`）+ 弹层内容（`pickerSchema`，任意 schema：crud/list/tree/form/自定义容器）。picker 不关心内容是什么，只通过固定 scope 变量与 builtin `pick` action 两条通用通道接收选择（见下文「选择提交机制」）。
 
 ### 最小示例
@@ -44,24 +46,24 @@
 
 `name`/`readOnly`/`required` 等表单通用属性见 `../README.md#5-跨组件共性`；校验值类型为 array。
 
-| 属性                 | 类型                           | 默认值                      | 说明                                                                                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pickerSchema`       | region（任意 BaseSchema）      | —                           | 弹层内容，唯一内容定义；弹层打开或 `embed` 时渲染。空内容且未配 `pickerPopup` 时点击触发按钮仅告警                                                                                   |
-| `pickerPopup`        | `PickerPopupConfig \| boolean` | —                           | 弹层配置；`false`/缺省视为未配置。子键见下表                                                                                                                                         |
-| `valueField`         | `string`                       | `'value'`（映射回退）       | 选中行上作为字段值的字段                                                                                                                                                             |
-| `labelField`         | `string`                       | —                           | 选中行上作为显示标签的字段；缺省显示值字符串（字段值为对象数组时回退取 `name` 字段）                                                                                                 |
-| `multiple`           | `boolean`                      | `false`                     | 多选模式                                                                                                                                                                             |
-| `labelTpl`           | `string \| object`             | —                           | 已选标签复合模板；在 `{ row }` 作用域求值，写 `${row.xxx}`                                                                                                                           |
-| `joinValues`         | `boolean`                      | `false`                     | 多选值拼接为分隔符字符串                                                                                                                                                             |
-| `delimiter`          | `string`                       | `','`                       | `joinValues` 分隔符                                                                                                                                                                  |
-| `extractValue`       | `boolean`                      | `true`                      | `false` 时写回整行对象（单选一个对象，多选对象数组）                                                                                                                                 |
-| `itemClearable`      | `boolean`                      | `true`                      | 单个已选标签可移除                                                                                                                                                                   |
-| `clearable`          | `boolean`                      | —                           | 已声明；当前实现未消费（整体清除按钮恒显示，无选中时禁用）                                                                                                                           |
-| `embed`              | `boolean`                      | `false`                     | 内嵌模式：`pickerSchema` 直接内联渲染，无触发按钮与弹层                                                                                                                              |
-| `overflowConfig`     | `OverflowConfig`               | —                           | 多选标签溢出。`maxTagCount`（number，≥0 生效；缺省不限制）限制可见标签数，超出显示 `+N`；`overflowTagPopover` 已声明未消费                                                           |
-| `autoFill`           | `Record<string, string>`       | —                           | 选中后回填其它表单字段；在 `{ row }` 作用域求值，值写模板如 `"${row.code}"`                                                                                                          |
-| `labelResolveAction` | ActionSchema                   | —                           | 已存值的 label 解析动作；以 `value`（多选为数组）/`values` 注入，响应行数据从 `data` / `data.items` / `data.rows` / `data.records` / `data.list` 提取，`labelField` 取标签，结果缓存 |
-| `resetValue`         | unknown                        | 多选 `[]`，单选 `undefined` | 清除时写入的值                                                                                                                                                                       |
+| 属性                 | 类型                             | 默认值                      | 说明                                                                                                                                                                                 |
+| -------------------- | -------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pickerSchema`       | region（任意 BaseSchema）        | —                           | 弹层内容，唯一内容定义；弹层打开或 `embed` 时渲染。空内容且未配 `pickerPopup` 时点击触发按钮仅告警                                                                                   |
+| `pickerPopup`        | `PickerPopupConfig \| boolean`   | —                           | 弹层配置；`false`/缺省视为未配置。子键见下表                                                                                                                                         |
+| `valueField`         | `string`                         | `'value'`（映射回退）       | 选中行上作为字段值的字段                                                                                                                                                             |
+| `labelField`         | `string`                         | —                           | 选中行上作为显示标签的字段；缺省显示值字符串（字段值为对象数组时回退取 `name` 字段）                                                                                                 |
+| `multiple`           | `boolean`                        | `false`                     | 多选模式                                                                                                                                                                             |
+| `labelTpl`           | `string \| object`               | —                           | 已选标签复合模板；在 `{ row }` 作用域求值，写 `${row.xxx}`                                                                                                                           |
+| `joinValues`         | `boolean`                        | `false`                     | 多选值拼接为分隔符字符串                                                                                                                                                             |
+| `delimiter`          | `string`                         | `','`                       | `joinValues` 分隔符                                                                                                                                                                  |
+| `extractValue`       | `boolean`                        | `true`                      | `false` 时写回整行对象（单选一个对象，多选对象数组）                                                                                                                                 |
+| `itemClearable`      | `boolean`                        | `true`                      | 单个已选标签可移除                                                                                                                                                                   |
+| `clearable`          | `boolean`                        | —                           | 已声明；当前实现未消费（整体清除按钮恒显示，无选中时禁用）                                                                                                                           |
+| `embed`              | `boolean`                        | `false`                     | 内嵌模式：`pickerSchema` 直接内联渲染，无触发按钮与弹层                                                                                                                              |
+| `overflowConfig`     | `OverflowConfig`                 | —                           | 多选标签溢出。`maxTagCount`（number，≥0 生效；缺省不限制）限制可见标签数，超出显示 `+N`；`overflowTagPopover` 已声明未消费                                                           |
+| `autoFill`           | `Record<string, string>`         | —                           | 选中后回填其它表单字段；在 `{ row }` 作用域求值，值写模板如 `"${row.code}"`                                                                                                          |
+| `labelResolveAction` | `ActionSchema \| ActionSchema[]` | —                           | 已存值的 label 解析动作；以 `value`（多选为数组）/`values` 注入，响应行数据从 `data` / `data.items` / `data.rows` / `data.records` / `data.list` 提取，`labelField` 取标签，结果缓存 |
+| `resetValue`         | unknown                          | 多选 `[]`，单选 `undefined` | 清除时写入的值                                                                                                                                                                       |
 
 **`pickerPopup` 子键**（来源 `PickerPopupConfig`，`composite-schemas.ts`）：
 
@@ -219,6 +221,8 @@ picker 与弹层内容之间的绑定通道有且仅有两条，均为通用机�
 `embed: true` 时 `pickerSchema` 直接内联渲染（无触发按钮、无弹层、无确认按钮），内容仍走两条提交通道；适合表单内常驻的筛选式选择。`pickerPopup` 与 `embed` 二选一。
 
 ## Transfer（`transfer`）
+
+> 源码：`packages/flux-renderers-form-advanced/src/transfer-renderer.tsx` · 契约：`packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts`
 
 双栏穿梭字段：左栏候选集、右栏已选集，中间穿梭按钮搬运勾选项。候选项经 `options` 提供，已选值写入表单字段。
 

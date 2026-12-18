@@ -2,6 +2,8 @@
 
 > 运行时拉取一段 Flux schema 并就地渲染（服务端下发表单/区块）。整页级「按路径取 schema」用宿主 `env.loadPage`（见 `../11-host-integration.md`）。
 
+> 源码：`packages/flux-renderers-basic/src/dynamic-renderer.tsx` · 契约：`packages/flux-renderers-basic/src/aux-renderer-definitions.ts`
+
 ## 最小示例
 
 ```json
@@ -51,6 +53,6 @@
 
 ## 进阶
 
-- **自动重载**：`loadAction` 的变化检测键为 `action|api|data`——args 里 url/data 表达式解析结果变化时自动重新加载。
+- **自动重载**：`loadAction` 的变化检测键为 `action|api|data`（`api` 取 `args.api ?? args.url`，`data` 取 `args.data`，均字符串化比较）——解析结果变化时自动重新加载。
 - **请求取消**：每次加载经 AbortController 串联；`refresh` 或组件卸载都会中止前一次在途请求（中止的结果不会覆盖新结果）。
 - **错误态**：加载失败/响应非 schema 时渲染 destructive 错误条（`role="alert"`），不影响页面其余部分；修正后 `refresh` 即恢复。

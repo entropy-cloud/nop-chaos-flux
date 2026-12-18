@@ -4,6 +4,8 @@
 > `@nop-chaos/flux-renderers-industrial`）。组态 JSON 的点表/绑定/状态机/动画/内置图元等
 > 数据面概念见 `../19-scada.md`；编辑态组件见 `scada-editor.md`。
 
+> 源码：`packages/flux-renderers-industrial/src/renderer/scada-canvas.tsx` · 契约：`packages/flux-renderers-industrial/src/renderer-definitions.ts`
+
 ## 最小示例
 
 ```json
@@ -45,7 +47,7 @@
 | `config`   | `string \| object`（支持表达式）                  | 空场景     | 组态 JSON 单一字段（`version`/`variables`/`symbols`，结构见 `../19-scada.md`） |
 | `width`    | `number`                                          | 容器自适应 | 画布宽度 px                                                                    |
 | `height`   | `number`                                          | 容器自适应 | 画布高度 px                                                                    |
-| `viewport` | `{ fit?: 'contain' \| 'fill'; center?: boolean }` | -          | 初始视口策略（fit/center，仅挂载时应用一次）                                   |
+| `viewport` | `{ fit?: 'contain' \| 'fill'; center?: boolean }` | -          | 初始视口策略（挂载时应用；容器尺寸变化时按声明重新适配）                       |
 | `events`   | `ScadaCanvasEvents`（整体 prop）                  | -          | 画布级事件钩子，见下表                                                         |
 
 通用属性见 `../README.md#5-跨组件共性`。
@@ -62,10 +64,13 @@
 | 事件               | payload                                                     | 说明                                       |
 | ------------------ | ----------------------------------------------------------- | ------------------------------------------ |
 | `onSymbolClick`    | `{ symbolId, symbolType, pointValues?, world?, viewport? }` | 点击图元（图元级 `events` 声明优先）       |
-| `onSymbolDblClick` | 同上                                                        | 双击图元                                   |
-| `onSymbolHover`    | 同上                                                        | 指针进入图元（sky 层高亮覆盖物反馈）       |
+| `onSymbolDblClick` | `{ symbolId, symbolType, pointValues?, world?, viewport? }` | 双击图元                                   |
+| `onSymbolHover`    | `{ symbolId, symbolType, pointValues?, world?, viewport? }` | 指针进入图元（sky 层高亮覆盖物反馈）       |
 | `onReady`          | -                                                           | 场景构建完成；空 diff 重跑不重复触发       |
 | `onError`          | `{ code, message }`                                         | config 校验/构建失败；运行态数据错误不升级 |
+
+payload 字段：`symbolId`/`symbolType` 为图元标识；`pointValues` 为该图元绑定点的当前值
+（`Record<pointId, value>`）；`world`/`viewport` 为画布世界坐标与视口坐标 `{ x, y }`。
 
 图元级事件声明（组态内 `events: [{ on: 'click'|'dblclick'|'hover', action }]`）声明优先，
 画布级 `events` 作兜底；`on` 枚举与载荷语义见 `../19-scada.md`（「图元事件」节）。

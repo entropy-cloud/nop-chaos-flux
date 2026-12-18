@@ -4,6 +4,8 @@
 
 ## action-sheet 最小示例
 
+> 源码：`packages/flux-renderers-mobile/src/action-sheet.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-aux.ts`
+
 ```jsonc
 {
   "type": "action-sheet",
@@ -42,6 +44,8 @@
 
 ## number-keyboard 最小示例
 
+> 源码：`packages/flux-renderers-mobile/src/number-keyboard.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-extended.ts`
+
 ```jsonc
 {
   "type": "number-keyboard",
@@ -64,6 +68,7 @@
 | `randomOrder`     | boolean | `false` | 防窥乱序：每次打开对数字键 1–9 Fisher-Yates 重排（键集不变，0 固定末行）          |
 | `confirmDisabled` | boolean | `false` | 确认键禁用态                                                                      |
 | `disabled`        | boolean | `false` | 禁用所有按键与确认                                                                |
+| `title`           | string  | —       | 通用属性；编译器接受但当前实现未渲染                                              |
 
 ### number-keyboard 事件
 

@@ -1,6 +1,8 @@
 # CRUD 标准操作（`crud`）
 
-> `crud` = table + 查询表单 + 工具栏 + 分页 + 选择编排的组合容器。取数**没有** `api` 字段、**没有**顶层 `perPage`；数据格式统一 `{ items: [...], total: N }`。所有字段定义见 `packages/flux-renderers-data/src/crud-schema.ts` 的 `CrudSchema`；列的写法与 `table` 完全一致（普通列 / `index` / `operation` / `cell` region / 多级表头），见 `table.md` §列定义。
+> `crud` = table + 查询表单 + 工具栏 + 分页 + 选择编排的组合容器。取数**没有** `api` 字段、**没有**顶层 `perPage`；行数据接受数组或 `{ items, total }`（兼容 `rows`/`records`/`list` 与 `count`）。列的写法与 `table` 完全一致（普通列 / `index` / `operation` / `cell` region / 多级表头），见 `table.md` §列定义。
+
+> 源码：`packages/flux-renderers-data/src/crud-renderer.tsx` · 契约：`packages/flux-renderers-data/src/crud-definition/`
 
 ## 取数两条路径
 
@@ -9,7 +11,7 @@
 
 `loadAction` 派发时的 `evaluationBindings`（action args 可裸读）：`pagination: {currentPage, pageSize}`、`query`、`sort: {column, direction}`、`filters`、`selection: string[]`、`__autoPagination`（按 `pageField`/`pageSizeField` 键名展开的 `{page, perPage}` 映射，默认 `page`/`perPage`）。后端返回 `{ items, total }`。
 
-翻页/排序/查询变化会写入 scope 的 `paginationStatePath` 等（默认 `$_crud.<id>.pagination`），CRUD 内部据此重新派发 `loadAction`（不依赖 `dependsOn`），因此 **loadAction 不需要显式 `dependsOn` 分页路径**；`dependsOn` 只用于挂载即取或外部输入联动。一次性拉全量、前端分页/过滤加 `loadAllData: true`（仅 `loadAction` 路径生效；`source` 路径的等价物是 `clientMode.loadDataOnce`）。
+翻页/排序/查询变化写入 scope 的 `paginationStatePath` 等路径（默认 `$_crud.<id>.pagination`），CRUD 内部据此重新派发 `loadAction`（不依赖 `dependsOn`），因此 **loadAction 不需要显式 `dependsOn` 分页路径**；`dependsOn` 只用于挂载即取或外部输入联动。一次性拉全量、前端分页/过滤加 `loadAllData: true`（仅 `loadAction` 路径生效；`source` 路径的等价物是 `clientMode.loadDataOnce`）。
 
 ## 最小示例（source 路径）
 
@@ -119,18 +121,18 @@
 关键点：
 
 - 请求在 `data-source` 节点，CRUD 只消费 `${pagedUsers}`；`onRefresh` 指向 `refreshSource` + `targetId`（data-source 的 `name` 或 `id`）。
-- 分页不写任何配置即用内建 `TablePaginationBar`（见下节）；不要把独立 `pagination` renderer 塞进 `footerToolbar`。
-- 弹窗提交后刷新外部 CRUD：declarative dialog 或共享 page scope 时用上例 `closeSurface → refreshSource`；action-style `openDialog` 推荐 `onSubmitSuccess: [{ action: 'closeSurface' }, { action: 'refreshNearest' }]`（lifecycle callback，详见 `page-dialog-drawer.md` §6 与 `docs/architecture/surface-lifecycle-callbacks.md`）。多 form 场景的 `submitScope` 用法见 `../examples/crud-with-dialog-and-search-form.md`。
+- 分页不写任何配置即用内建分页栏（见下节）；不要把独立 `pagination` renderer 塞进 `footerToolbar`。
+- 弹窗提交后刷新外部 CRUD 的 `closeSurface` / `refreshNearest` / `onSubmitSuccess` 写法见 `page-dialog-drawer.md` §6；多 form 场景的 `submitScope` 见 `../examples/crud-with-dialog-and-search-form.md`。
 
 ## 分页：三套机制
 
-| 路径                                            | 配置                               | 翻页联动  | 页码列表         | 统计              | 适用                                                         |
-| ----------------------------------------------- | ---------------------------------- | --------- | ---------------- | ----------------- | ------------------------------------------------------------ |
-| A. `footerToolbar` 放独立 `pagination` renderer | `[{"type":"pagination"}]`          | ❌ 不联动 | 完整             | —                 | **不要用**（自包含受控组件，点击只更新自身 DOM，不驱动刷新） |
-| B. 缺省内建 `TablePaginationBar`                | 不写任何分页配置                   | ✅        | 完整 + 省略号    | `1-10 of 15`      | **推荐**，零配置                                             |
-| C. `toolbarLayout` 拆 blocks                    | `toolbarLayout: { footer: [...] }` | ✅        | 简化 `‹ X / Y ›` | `共 X 条`（i18n） | 自定义布局/中文统计                                          |
+| 路径                                            | 配置                               | 翻页联动  | 页码列表           | 统计              | 适用                                                                                                 |
+| ----------------------------------------------- | ---------------------------------- | --------- | ------------------ | ----------------- | ---------------------------------------------------------------------------------------------------- |
+| A. `footerToolbar` 放独立 `pagination` renderer | `[{"type":"pagination"}]`          | ❌ 不联动 | 完整               | —                 | **不要用**（页码是本地 state，不写 crud 分页 scope，不驱动刷新；还会把内建分页栏隐藏，翻页彻底失灵） |
+| B. 缺省内建分页栏                               | 不写任何分页配置                   | ✅        | 完整 + 省略号      | `1-10 of 15`      | **推荐**，零配置                                                                                     |
+| C. `toolbarLayout` 拆 blocks                    | `toolbarLayout: { footer: [...] }` | ✅        | `第 X 页，共 Y 页` | `共 X 条`（i18n） | 自定义布局/中文统计                                                                                  |
 
-路径 B：`pagination.mode: 'pages'`（默认）且未配置 `toolbarLayout` 时自动渲染（`data-slot="table-pagination"`，左每页条数 / 中页码 / 右统计）。路径 C 显式配置后内建栏被抑制：
+路径 B：`pagination.mode: 'pages'`（默认）且未配置 `toolbarLayout` 时由内建 table 渲染（`data-slot="table-pagination"`，左每页条数 / 中页码 / 右统计）。路径 C 显式配置 pagination/switch-per-page block（或 region 里出现独立 `pagination` renderer）后内建栏被抑制：
 
 ```jsonc
 {
@@ -147,48 +149,49 @@
 }
 ```
 
-- footer block：`statistics`（共 X 条）、`pagination`、`switch-per-page`、`listActions`；`align: 'left' | 'right'` 分组同一行。
-- 分页 block 走 CRUD 的翻页管线（联动正确）。
-- `pagination: { mode: 'infinite' }` 切无限滚动（底部 sentinel 触发下一页）；`alwaysShow: true` 单页时也显示分页栏。
+- header/footer block 可用类型：`statistics`（共 X 条）、`pagination`（第 X 页，共 Y 页）、`switch-per-page`、`listActions`、`polling-toggle`；`align: 'left' | 'right'` 分列同一行左右。
+- `pagination` / `switch-per-page` block 走 CRUD 的翻页管线（写 `paginationStatePath`，联动正确）。
+- `pagination: { mode: 'infinite' }` 切无限滚动（底部 sentinel 触发下一页），翻页/每页条数 block 自动过滤。
 
 ## Props
 
-通用属性见 `../README.md#5-跨组件共性`。选择/分页/排序/过滤四组 `xxxOwnership` 在 CRUD 中恒为 scope 拥有（`$_crud.<id>.slice`，可用 `xxxStatePath` 覆写；`local`/`controlled` 值仅为兼容接受）。
+通用属性见 `../README.md#5-跨组件共性`。选择/分页/排序/过滤四组状态片：CRUD 恒为 scope 拥有（`$_crud.<id>.slice`，派发给内建 table 时硬编码 scope 所有权）；`local`/`controlled` 取值仅为 schema 兼容接受，行为等同 scope。
 
-| 属性                                           | 类型                                                           | 默认值             | 说明                                                                                                                                                                                                  |
-| ---------------------------------------------- | -------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`                                       | `SchemaValue`                                                  |                    | 行数据（上游 scope/data-source 求值结果）                                                                                                                                                             |
-| `loadAction`                                   | `ReactiveActionSchema`                                         |                    | 取数 reaction（**`dependsOn` 必填**），替代 source + onRefresh 模式                                                                                                                                   |
-| `loadAllData`                                  | `boolean`                                                      | `false`            | 首载拉全量，前端分页/排序/过滤（仅 `loadAction` 路径）                                                                                                                                                |
-| `dataStatePath`                                | `string`                                                       |                    | 行数据镜像发布到该 scope 路径                                                                                                                                                                         |
-| `statusPath`                                   | `string`                                                       |                    | 只读摘要发布到 scope（同 `$crud` 内容）                                                                                                                                                               |
-| `columns`                                      | `CrudColumnSchema[]`                                           |                    | 列声明，写法同 table（含 `operation`/`fixed`/`searchable`/`filterable`/`quickEdit` 元数据）                                                                                                           |
-| `itemKey`                                      | `string`                                                       | `id`               | 行稳定键字段                                                                                                                                                                                          |
-| `listMode`                                     | `'table' \| 'cards' \| 'list'`                                 | `table`            | 行渲染载体，见「行渲染载体」                                                                                                                                                                          |
-| `queryForm`                                    | `object`                                                       |                    | 内嵌查询表单：`{ body, actions, mode, layout, columnCount, gap, data, defaultParams, syncLocation, parsePrimitiveQuery }`；`defaultCollapsed` 族已废弃（用 `filterTogglable`，误用有 authoring 告警） |
-| `filterTogglable`                              | `boolean \| {defaultCollapsed, collapsedLabel, expandedLabel}` |                    | 查询区折叠包络（移动端默认折叠）                                                                                                                                                                      |
-| `toolbar` / `listActions` / `footerToolbar`    | `SchemaInput`                                                  |                    | 顶工具栏 / 列表级动作区 / 底工具栏（region）                                                                                                                                                          |
-| `toolbarLayout`                                | `object`                                                       |                    | 结构化工具栏 blocks：`{ header, footer, showPagination, showStatistics, showSwitchPerPage, showListActions }`，见「分页」                                                                             |
-| `selection`                                    | `boolean \| 'single' \| 'multiple' \| object`                  | 不启用             | 选择列开关与配置，见「选择与批量操作」                                                                                                                                                                |
-| `selectionField`                               | `string`                                                       | `ids`              | 选中行键发布到按钮 action scope 的变量名（AMIS `${ids}` 兼容）                                                                                                                                        |
-| `autoClearSelectionOnRefresh`                  | `boolean`                                                      | `true`             | 刷新时清空选择集                                                                                                                                                                                      |
-| `selectionOwnership` / `selectionStatePath` 等 | ownership / `string`                                           | scope              | 四组状态片的所有权（恒 scope 拥有）/ 自定义 scope 路径                                                                                                                                                |
-| `pageField` / `pageSizeField`                  | `string`                                                       | `page` / `perPage` | 请求参数名映射                                                                                                                                                                                        |
-| `totalField`                                   | `string`                                                       | `total`            | 响应 total 字段名                                                                                                                                                                                     |
-| `defaultParams`                                | `object`                                                       |                    | 默认查询参数（并入取数输入）                                                                                                                                                                          |
-| `syncLocation`                                 | `boolean`                                                      | `false`            | filter↔URL 深链同步（需宿主 `env.location`；保留键 page/pageSize/perPage/orderBy/orderDir/tab 不读写）                                                                                                |
-| `pagination`                                   | `{ mode: 'pages'\|'infinite', alwaysShow? }`                   | `pages`            | 分页模式，见「分页」                                                                                                                                                                                  |
-| `quickSaveAction` / `quickSaveItemAction`      | `ActionSchema`                                                 |                    | 行级 draft 保存 action（表级 / 单行），见 `table.md` §quickEdit                                                                                                                                       |
-| `hideQuickSaveBtn`                             | `boolean`                                                      |                    | 全局隐藏行内保存按钮                                                                                                                                                                                  |
-| `autoJumpToTopOnPagerChange`                   | `boolean`                                                      |                    | 翻页后表格容器滚动回顶部                                                                                                                                                                              |
-| `columnSettings`                               | `object`                                                       |                    | 列显隐/排序管理 `{ enabled, overlay, toggledColumnsStatePath, orderedColumnsStatePath }`（拖序未接线）                                                                                                |
-| `responsive`                                   | `object`                                                       |                    | 同 table `responsive`（窄屏 expand detail 行）                                                                                                                                                        |
-| `clientMode`                                   | `object`                                                       |                    | `{ loadDataOnce, fetchOnFilter, filterOnAllColumns, matchFunc }`：一次拉全 + 前端过滤                                                                                                                 |
-| `autoGenerateQueryForm`                        | `boolean \| object`                                            |                    | 预留字段：自动查询表单生成**未实现**，仅为 authoring 兼容保留；请显式写 `queryForm`                                                                                                                   |
-| `polling`                                      | `{ enabled, sourceId? }`                                       |                    | 轮询编排：toggle 上游 data-source 控制器启停；间隔/停止条件配在 data-source 自身                                                                                                                      |
-| `headerClassName` / `bodyClassName`            | `string`                                                       |                    | 工具栏 / 表体容器类                                                                                                                                                                                   |
-| `empty`                                        | `SchemaInput \| string`                                        |                    | 空态（value-or-region）                                                                                                                                                                               |
-| `queryFormRegion` / `card` / `item`            | `SchemaInput`                                                  |                    | 查询区 / cards 行 / list 行模板（region）                                                                                                                                                             |
+| 属性                                                                               | 类型                                                           | 默认值                       | 说明                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`                                                                           | `SchemaValue`                                                  |                              | 行数据（上游 scope/data-source 求值结果）：数组或 `{ items, total }`（兼容 `rows`/`records`/`list` 与 `count`）                                                                                                   |
+| `loadAction`                                                                       | `ReactiveActionSchema`                                         |                              | 取数 reaction（**`dependsOn` 必填**），替代 source + onRefresh 模式                                                                                                                                               |
+| `loadAllData`                                                                      | `boolean`                                                      | `false`                      | 首载拉全量，前端分页/排序/过滤（仅 `loadAction` 路径）                                                                                                                                                            |
+| `dataStatePath`                                                                    | `string`                                                       |                              | 行数据数组镜像发布到该 scope 路径                                                                                                                                                                                 |
+| `statusPath`                                                                       | `string`                                                       |                              | 只读摘要发布到 scope（同 `$crud` 内容）                                                                                                                                                                           |
+| `columns`                                                                          | `CrudColumnSchema[]`                                           |                              | 列声明，写法同 table（含 `operation`/`fixed`/`searchable`/`filterable`/`quickEdit` 元数据）                                                                                                                       |
+| `itemKey`                                                                          | `string`                                                       | `id`                         | 行稳定键字段                                                                                                                                                                                                      |
+| `listMode`                                                                         | `'table' \| 'cards' \| 'list'`                                 | `table`                      | 行渲染载体，见「行渲染载体」                                                                                                                                                                                      |
+| `queryForm`                                                                        | `object`                                                       |                              | 内嵌查询表单：`{ body, actions, mode, layout, columnCount, gap, data, defaultParams, statusPath, syncLocation, parsePrimitiveQuery }`；`defaultCollapsed` 族已废弃（用 `filterTogglable`，误用有 authoring 告警） |
+| `filterTogglable`                                                                  | `boolean \| {defaultCollapsed, collapsedLabel, expandedLabel}` |                              | 查询区折叠包络（移动端默认折叠），折叠态显示激活筛选数摘要                                                                                                                                                        |
+| `toolbar` / `listActions` / `footerToolbar`                                        | `SchemaInput`                                                  |                              | 顶工具栏 / 列表级动作区 / 底工具栏（region）                                                                                                                                                                      |
+| `toolbarLayout`                                                                    | `object`                                                       |                              | 结构化工具栏 blocks：`{ header, footer }`，见「分页」                                                                                                                                                             |
+| `selection`                                                                        | `boolean \| 'single' \| 'multiple' \| object`                  | 不启用                       | 选择列开关与配置，见「选择与批量操作」                                                                                                                                                                            |
+| `selectionField`                                                                   | `string`                                                       | `ids`                        | 选中行键发布到按钮 action scope 的变量名（AMIS `${ids}` 兼容）                                                                                                                                                    |
+| `autoClearSelectionOnRefresh`                                                      | `boolean`                                                      | `true`                       | 刷新 / 无限滚动加载下一页时清空选择集                                                                                                                                                                             |
+| `selectionOwnership` / `paginationOwnership` / `sortOwnership` / `filterOwnership` | `'local' \| 'controlled' \| 'scope'`                           | `local`                      | 四组状态片的所有权声明（恒 scope 拥有，取值仅兼容接受）                                                                                                                                                           |
+| `selectionStatePath` / `paginationStatePath` / `sortStatePath` / `filterStatePath` | `string`                                                       | `$_crud.<id>.selection` 等   | 覆写对应状态片的 scope 路径                                                                                                                                                                                       |
+| `pageField` / `pageSizeField`                                                      | `string`                                                       | `page` / `perPage`           | 请求参数名映射（`__autoPagination` 展开的键名）                                                                                                                                                                   |
+| `totalField`                                                                       | `string`                                                       | 读响应 `total`（或 `count`） | 自定义响应 total 字段名，设置后覆盖内建键                                                                                                                                                                         |
+| `defaultParams`                                                                    | `object`                                                       |                              | 默认查询参数（query 初值；与 `queryForm.defaultParams`/`queryForm.data` 合并）                                                                                                                                    |
+| `syncLocation`                                                                     | `boolean`                                                      | `false`                      | filter↔URL 深链同步（需宿主 `env.location`；保留键 page/pageSize/perPage/orderBy/orderDir/tab 不读写）                                                                                                            |
+| `pagination`                                                                       | `{ mode: 'pages' \| 'infinite' }`                              | `pages`                      | 分页模式，见「分页」                                                                                                                                                                                              |
+| `quickSaveAction` / `quickSaveItemAction`                                          | `ActionSchema`                                                 |                              | 行级 draft 保存 action（表级 / 单行优先），见 `table.md` §quickEdit 与「行内编辑」                                                                                                                                |
+| `autoJumpToTopOnPagerChange`                                                       | `boolean`                                                      |                              | 翻页后表格容器滚动回顶部（跳过首帧）                                                                                                                                                                              |
+| `columnSettings`                                                                   | `object`                                                       |                              | 列显隐/排序管理 `{ enabled, overlay, toggledColumnsStatePath, orderedColumnsStatePath }`（拖序未接线）                                                                                                            |
+| `responsive`                                                                       | `object`                                                       |                              | 同 table `responsive`：`{ mode: 'table' \| 'expand', breakpoint, expandTrigger, defaultExpanded }`（窄屏 expand detail 行）                                                                                       |
+| `clientMode`                                                                       | `object`                                                       |                              | `{ loadDataOnce, fetchOnFilter, filterOnAllColumns, matchFunc }`：一次拉全 + 前端过滤                                                                                                                             |
+| `autoGenerateQueryForm`                                                            | `boolean \| object`                                            |                              | 预留字段：自动查询表单生成**未实现**，仅为 authoring 兼容保留；请显式写 `queryForm`                                                                                                                               |
+| `polling`                                                                          | `{ enabled, sourceId? }`                                       |                              | 轮询编排：toggle 上游 data-source 控制器启停；间隔/停止条件配在 data-source 自身                                                                                                                                  |
+| `hideQuickSaveBtn`                                                                 | `boolean`                                                      |                              | 声明未消费（AMIS 兼容占位），行内保存条暂无全局隐藏开关                                                                                                                                                           |
+| `headerClassName` / `bodyClassName`                                                | `string`                                                       |                              | 声明未消费（AMIS 迁移兼容）；容器类走通用 `className`                                                                                                                                                             |
+| `empty`                                                                            | `SchemaInput \| string`                                        |                              | 空态（value-or-region）                                                                                                                                                                                           |
+| `queryFormRegion` / `card` / `item`                                                | `SchemaInput`                                                  |                              | 查询区 / cards 行 / list 行模板（region）                                                                                                                                                                         |
 
 ## 事件
 
@@ -199,7 +202,7 @@
 | `onRowClick`        | —（行 scope 求值）                                                                       | 激活行                                                       |
 | `onSelectionChange` | `{ selectedRowKeys }`                                                                    | 选择集变化                                                   |
 | `onRefresh`         | `{ type:'refresh', refreshCount, query, selectionCleared, selectedRowKeys }`             | 刷新动作执行                                                 |
-| `onError`           | `{ error }`（evaluationBindings 带 `error`）                                             | `loadAction` 派发失败；未声明时默认错误 toast 并保留当前数据 |
+| `onError`           | `{ type:'load-error', error }`（evaluationBindings 带 `error`）                          | `loadAction` 派发失败；未声明时默认错误 toast 并保留当前数据 |
 
 ## 插槽
 
@@ -236,7 +239,7 @@
 | `visibleColumnNames`                                  | 当前可见列名数组                                                             |
 | `rows`                                                | 行数据通道（cards/list 载体模板未写 `items` 时由载体经 scope selector 消费） |
 
-另有 AMIS 兼容映射：选中行键以 `selectionField`（默认 `ids`）为名发布到按钮 action scope（`${ids}` 直读）；`pageField`/`pageSizeField` 同理映射分页参数。
+另有 AMIS 兼容映射：选中行键以 `selectionField`（默认 `ids`）为名注入按钮 action scope（`${ids}` 直读）；分页参数的键名映射只发生在 `loadAction` 的 `__autoPagination` 绑定，不注入 action scope。
 
 ```jsonc
 {
@@ -254,7 +257,7 @@
 }
 ```
 
-查询表单的提交/重置由 CRUD 自动接管（搜索/重置按钮内建）；自定义链用 `onQuerySubmit` / `onQueryReset`，或对 crud 调 `component:querySubmit` / `component:queryReset`（旁路筛选表单提交用）。
+查询表单的提交/重置由 CRUD 自动接管（未写 `queryForm.actions` 时内建 搜索/重置 按钮，分别指向 `component:querySubmit` / `component:queryReset`）；自定义链用 `onQuerySubmit` / `onQueryReset` 事件。
 
 ## 选择与批量操作
 
@@ -287,11 +290,13 @@
 }
 ```
 
-简写：`true` / `'multiple'` = checkbox 多选；`'single'` = radio；`selection: {}` = 启用多选全默认。配置对象字段：`type`、`keepOnPageChange`、`maxSelectionLength`、`checkableWhen`（行 scope raw 表达式）、`toggleOnRowClick`、`labelTpl`（选中项展示模板）、`selectAllMode`（`'all'` 全量 / `'page'` 当页，透传给内建 table 的 `rowSelection.selectAllMode`，radio 下惰性）。表头全选/修饰键手势的细节见 `table.md` §行选择。
+简写：`true` / `'multiple'` = checkbox 多选；`'single'` = radio；`selection: {}` = 启用多选全默认。配置对象字段：`type`、`keepOnPageChange`、`maxSelectionLength`、`checkableWhen`（行 scope raw 表达式）、`toggleOnRowClick`、`selectAllMode`（`'all'` 全量 / `'page'` 当页，透传给内建 table 的 `rowSelection.selectAllMode`，radio 下惰性）。表头全选/修饰键手势的细节见 `table.md` §行选择。
 
 selection 列 marker：表头 `data-slot="table-select-column"`、行 `data-slot="table-select-cell"`，默认靠左；居中需 host CSS 覆盖（`text-align: center` + checkbox `margin-inline: auto`）。
 
 ## batch-bar 批量操作栏
+
+> 源码：`packages/flux-renderers-data/src/batch-bar.tsx` · 契约：`packages/flux-renderers-data/src/batch-bar-definition.ts`
 
 `batch-bar` 是选择集驱动的批量操作栏包络：计数文案 + 动作区 + 内建清空 + 内建非空可见门控（选择集为空整条不渲染，零占位），替代「文案节点 + 按钮 + visible 门控」手工拼装。crud 宿主把它嵌进 `toolbar` / `listActions` / `footerToolbar` 并绑定 `$crud.selectedRowKeys`：
 
@@ -355,9 +360,9 @@ selection 列 marker：表头 `data-slot="table-select-column"`、行 `data-slot
 
 契约与 table 相同（`quickEdit` inline/dialog、`saveImmediately`、draft 保存条），见 `table.md` §quickEdit。CRUD 特有点：
 
-- CRUD 顶部声明 `quickSaveItemAction` 决定单行如何保存；action 以当前行 scope 求值，`includeScope: "*"` 提交整行草稿。
-- 操作列行内保存按钮用 CRUD 专用 `actionType: "quickSaveItem"`（裸 spec，无需 `type: "button"`）：`{ "label": "保存", "actionType": "quickSaveItem" }`。
-- 保存成功后通常 `then: [{ "action": "component:refresh", "componentId": "<本 crud id>" }]`。
+- CRUD 顶部声明 `quickSaveItemAction` 决定单行如何保存（`quickSaveAction` 为表级兜底）；action 以当前行 scope 求值，`includeScope: "*"` 提交整行草稿。
+- 行内保存 UI 是自动追加在行尾的 draft 保存条（`data-slot="table-row-save-bar"`，取消 / 保存 + 保存中 spinner）：行内有未保存脏值或保存中才出现，**不需要**在 `columns` 里手写保存按钮。
+- 保存成功后通常在 `quickSaveItemAction.then` 里回读：`[{ "action": "component:refresh", "componentId": "<本 crud id>" }]`。
 
 完整真实范例见 `../examples/inline-quick-edit.md`。
 
@@ -370,7 +375,7 @@ selection 列 marker：表头 `data-slot="table-select-column"`、行 `data-slot
 | 响应式展开    | `responsive: { mode: "expand", breakpoint: "sm" }`                                          | 窄屏次要列折进 detail 行                                  |
 | 前端全量      | `clientMode: { loadDataOnce: true }`（source 路径）/ `loadAllData: true`（loadAction 路径） | 一次拉全，分页/过滤前端完成                               |
 | 轮询          | `polling: { enabled: true, sourceId: "pagedUsers" }`                                        | toggle 上游 data-source 启停；间隔/停止条件在 data-source |
-| 折叠查询区    | `filterTogglable: { defaultCollapsed: true }`                                               | 折叠态显示激活筛选摘要                                    |
+| 折叠查询区    | `filterTogglable: { defaultCollapsed: true }`                                               | 折叠态显示激活筛选数摘要                                  |
 | 无限滚动      | `pagination: { mode: "infinite" }`                                                          | sentinel 触发下一页；外部可调 `component:loadMore`        |
-| URL 深链      | `queryForm.syncLocation: true`                                                              | filter↔URL 同步（需宿主 `env.location`）                  |
+| URL 深链      | `syncLocation: true`（顶层）                                                                | filter↔URL 同步（需宿主 `env.location`）                  |
 | 自定义空态    | `empty: { "type": "empty", "description": "暂无数据" }`                                     | value-or-region                                           |

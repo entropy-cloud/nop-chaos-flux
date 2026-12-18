@@ -33,6 +33,8 @@ registerFlowDesignerRenderers(registry);
 
 ### `designer-page`（流程设计器页面）
 
+> 源码：`packages/flow-designer-renderers/src/designer-page.tsx` · 契约：`packages/flow-designer-renderers/src/renderer-definitions.ts`
+
 domain-host-renderer（workbench-shell、builder-facing），graph / tree 双文档模式。
 
 ```jsonc
@@ -66,13 +68,13 @@ domain-host-renderer（workbench-shell、builder-facing），graph / tree 双文
 
 ### 页内构件
 
-| type                 | 定位                                          | 关键 props                                                                       |
-| -------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
-| `designer-canvas`    | 画布表面（xyflow 渲染层）                     | 无专有 props                                                                     |
-| `designer-palette`   | 左侧节点面板（nodeTypes 驱动）                | 无专有 props                                                                     |
-| `designer-node-card` | 画布上的节点卡片                              | `nodeId`                                                                         |
-| `designer-edge-row`  | 连线属性行                                    | `edgeId`                                                                         |
-| `designer-field`     | 属性面板字段行（label 走 title/label region） | `fieldType`（`'text' \| 'number' \| 'select' \| 'textarea'`）、`options`、`name` |
+| type                 | 定位                                          | 关键 props                                                                       | 源码                                                          |
+| -------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `designer-canvas`    | 画布表面（xyflow 渲染层）                     | 无专有 props                                                                     | `packages/flow-designer-renderers/src/designer-canvas.tsx`    |
+| `designer-palette`   | 左侧节点面板（nodeTypes 驱动）                | 无专有 props                                                                     | `packages/flow-designer-renderers/src/designer-palette.tsx`   |
+| `designer-node-card` | 画布上的节点卡片                              | `nodeId`                                                                         | `packages/flow-designer-renderers/src/designer-node-card.tsx` |
+| `designer-edge-row`  | 连线属性行                                    | `edgeId`                                                                         | `packages/flow-designer-renderers/src/designer-edge-row.tsx`  |
+| `designer-field`     | 属性面板字段行（label 走 title/label region） | `fieldType`（`'text' \| 'number' \| 'select' \| 'textarea'`）、`options`、`name` | `packages/flow-designer-renderers/src/designer-field.tsx`     |
 
 构件由 page 的 region 契约自动装配；宿主自定义 shell 时可在 region schema 中显式使用。
 
@@ -83,6 +85,8 @@ domain-host-renderer（workbench-shell、builder-facing），graph / tree 双文
 深入文档：`../../docs/architecture/report-designer/design.md`（配置 `config-schema.md`、检查器 `inspector-design.md`、宿主契约 `contracts.md`、`api.md`）。
 
 ### `report-designer-page`（报表设计器页面）
+
+> 源码：`packages/report-designer-renderers/src/page-renderer.tsx` · 契约：`packages/report-designer-renderers/src/renderers.tsx`
 
 domain-host-renderer（workbench-shell、builder-facing），表格画布 + 字段面板 + 检查器一体。
 
@@ -98,16 +102,18 @@ domain-host-renderer（workbench-shell、builder-facing），表格画布 + 字�
 
 ### 页内构件
 
-| type                     | 定位                              | 关键 props                                                                                                      |
-| ------------------------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `report-field-panel`     | 字段源面板（拖拽插入单元格）      | `fieldSources[]`、`emptyLabel`、`showFieldSourceHeader`、`dragEnabled`、`keyboardInsertEnabled`；`title` region |
-| `report-inspector`       | 选中目标检查器                    | `body` region、`emptyLabel`、`noSelectionLabel`                                                                 |
-| `report-inspector-shell` | 检查器外壳（空态/错误态包装）     | `noSelectionLabel`、`emptyLabel`、`errorLabel`；`title` region                                                  |
-| `report-toolbar`         | 报表工具栏（defaults + 覆盖合并） | `itemsOverride[]`（`{ type, intent: 'neutral'\|'primary'\|'danger'\|'warning'\|'success'\|'info', ... }`）      |
+| type                     | 定位                              | 关键 props                                                                                                      | 源码                                                                   |
+| ------------------------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `report-field-panel`     | 字段源面板（拖拽插入单元格）      | `fieldSources[]`、`emptyLabel`、`showFieldSourceHeader`、`dragEnabled`、`keyboardInsertEnabled`；`title` region | `packages/report-designer-renderers/src/field-panel-renderer.tsx`      |
+| `report-inspector`       | 选中目标检查器                    | `body` region、`emptyLabel`、`noSelectionLabel`                                                                 | `packages/report-designer-renderers/src/report-designer-inspector.tsx` |
+| `report-inspector-shell` | 检查器外壳（空态/错误态包装）     | `noSelectionLabel`、`emptyLabel`、`errorLabel`；`title` region                                                  | `packages/report-designer-renderers/src/inspector-shell-renderer.tsx`  |
+| `report-toolbar`         | 报表工具栏（defaults + 覆盖合并） | `itemsOverride[]`（`{ type, intent: 'neutral'\|'primary'\|'danger'\|'warning'\|'success'\|'info', ... }`）      | `packages/report-designer-renderers/src/report-designer-toolbar.tsx`   |
 
 ---
 
 ## `spreadsheet-page`（电子表格页面）
+
+> 源码：`packages/spreadsheet-renderers/src/page-renderer.tsx` · 契约：`packages/spreadsheet-renderers/src/renderers.tsx`
 
 `@nop-chaos/spreadsheet-renderers`。domain-host-renderer（workbench-shell、builder-facing）。深入文档：`../../docs/architecture/spreadsheet/design.md`。
 
@@ -124,6 +130,8 @@ domain-host-renderer（workbench-shell、builder-facing），表格画布 + 字�
 
 ## `word-editor-page`（文档编辑器页面）
 
+> 源码：`packages/word-editor-renderers/src/word-editor-page.tsx` · 契约：`packages/word-editor-renderers/src/renderers.tsx`
+
 `@nop-chaos/word-editor-renderers`。domain-host-renderer（workbench-shell、builder-facing）。深入文档：`../../docs/architecture/word-editor/design.md`。
 
 | 属性                             | 类型                       | 说明                                                                      |
@@ -132,13 +140,12 @@ domain-host-renderer（workbench-shell、builder-facing），表格画布 + 字�
 | `initialDocument`                | `WordDocument`             | 初始文档数据                                                              |
 | `datasets`                       | `Dataset[]`                | 编辑器可用的数据集定义                                                    |
 | `initialCharts` / `initialCodes` | `DocChart[]` / `DocCode[]` | 兼容保留（当前零消费）                                                    |
-| `readOnly`                       | `boolean`                  | 只读打开                                                                  |
 | `statusPath`                     | `string`                   | 发布文档编辑器宿主摘要                                                    |
 
-| 事件     | payload                                        | 说明         |
-| -------- | ---------------------------------------------- | ------------ |
-| `onBack` | —                                              | 从工作台返回 |
-| `onSave` | `{ serialized, data, paperSettings, savedAt }` | 保存完成     |
+| 事件     | payload                                           | 说明                           |
+| -------- | ------------------------------------------------- | ------------------------------ |
+| `onBack` | `{ type, nativeEvent?, currentTarget?, target? }` | 从工作台返回（规范化动作事件） |
+| `onSave` | `{ serialized, data, paperSettings, savedAt }`    | 保存完成                       |
 
 插槽：`toolbar` / `leftPanel` / `rightPanel`（region）。
 

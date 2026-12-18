@@ -4,6 +4,8 @@
 
 ## Tree（`tree`）
 
+> 源码：`packages/flux-renderers-data/src/tree-renderer.tsx` · 契约：`packages/flux-renderers-data/src/data-renderer-definitions-aux.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -22,7 +24,7 @@
 
 ### Props
 
-`className`/`when`/`testid` 等通用属性见 `../README.md#5-跨组件共性`；`label`/`title` 不渲染可见文本，用作无障碍名称（aria-label，回退 id）。
+`className`/`when`/`testid` 等通用属性见 `../README.md#5-跨组件共性`；`label`/`title` 不渲染可见文本，用作无障碍名称（aria-label，回退 `title` → `id`）。
 
 | 属性                | 类型                | 默认值       | 说明                                                                                                     |
 | ------------------- | ------------------- | ------------ | -------------------------------------------------------------------------------------------------------- |
@@ -37,7 +39,7 @@
 | `iconField`         | `string`            | —            | 图标字段；取 lucide 图标名                                                                               |
 | `showGuideLine`     | `boolean`           | `false`      | 用层级引导线替代缩进表达层级                                                                             |
 | `multiple`          | `boolean`           | `false`      | 多选模式：点击/Enter 切换节点键选中，输出为 `aria-selected` / `data-selected` 状态（无事件、无字段绑定） |
-| `statusPath`        | `string`            | —            | 把树摘要 `{kind:'tree', nodeCount, childrenKey, keyField, labelField}` 发布到 scope 路径                 |
+| `statusPath`        | `string`            | —            | 把树摘要 `{kind:'tree', nodeCount(根节点数), childrenKey, keyField, labelField}` 发布到 scope 路径       |
 
 ### 插槽
 
@@ -45,6 +47,8 @@
 | ------- | ----------------------------------------- | ----------------------------------------------------- |
 | `node`  | `node` `index` `depth` `key` `parentNode` | 自定义节点内容；未声明时渲染 `labelField` 文本 + 图标 |
 | `empty` | —                                         | 数据为空或搜索无结果时的空状态（声明于 `empty` 键）   |
+
+`node` 插槽参数**只经 `$slot.*` 访问**（不展开为顶层裸名）：`${$slot.node.xxx}`、`${$slot.index}`、`${$slot.depth}`、`${$slot.key}`、`${$slot.parentNode.xxx}`。声明 `isolate: false`，外部 scope 数据仍可见。
 
 ```jsonc
 {
@@ -54,7 +58,7 @@
   "iconField": "icon",
   "showGuideLine": true,
   "multiple": true,
-  "node": [{ "type": "text", "text": "${node.label} (${node.count})" }],
+  "node": [{ "type": "text", "text": "${$slot.node.label} (${$slot.node.count})" }],
   "empty": [{ "type": "text", "text": "暂无数据" }],
 }
 ```
@@ -71,7 +75,9 @@
 
 ## tree-select / input-tree 共享语义
 
-`tree-select` 与 `input-tree` 共用同一数据管线（`tree-control-pipeline.tsx`）：`input-tree` 内嵌展示选项面板，`tree-select` 经触发器 + Popover（移动端 Sheet）展示。完整字段表与选型见 `form-advanced-fields.md`；本节只讲两者共享的树数据契约。
+> 源码：`packages/flux-renderers-form-advanced/src/tree-controls.tsx`（数据管线：`packages/flux-renderers-form-advanced/src/tree-control-pipeline.tsx`）
+
+`tree-select` 与 `input-tree` 共用同一数据管线：`input-tree` 内嵌展示选项面板，`tree-select` 经触发器 + Popover（移动端 Sheet）展示。完整字段表与选型见 `form-advanced-fields.md`；本节只讲两者共享的树数据契约。
 
 ### options 数据结构与字段映射
 
@@ -83,7 +89,7 @@
 | `labelField`         | `'label'`    | 显示文本字段                                                                                                |
 | `valueField`         | `'value'`    | 值字段（注意与展示型 `tree` 的 `keyField: 'id'` 不同）                                                      |
 
-节点值缺失时回退 `label:index` 组合串作为键。节点可带 `deferChildren: true` 声明「子节点未加载」（见下）。
+节点值缺失时回退 `label:index` 组合串作为键（label 也缺失时为 `Node <序号>`）。节点可带 `deferChildren: true` 声明「子节点未加载」（见下）。
 
 ### 选择语义
 

@@ -1,6 +1,8 @@
 # Tabs 状态管理
 
 > Tabs 有两条独立的所有权轴：激活指针（`valueOwnership` / `valueStatePath`）与视图集合（`itemsOwnership` / `itemsStatePath`）。组件页与配方见 `design-patterns/tabs.md`。
+>
+> 源码：`packages/flux-renderers-basic/src/tabs.tsx` · 视图集合管理：`packages/flux-renderers-basic/src/tabs-view-management.ts`
 
 ## 非受控 (默认)
 
@@ -32,6 +34,8 @@
 
 ## Ownership 选项（激活轴）
 
+> 所有权原语实现：`packages/flux-react/src/ownership.ts`
+
 | 值           | 说明                                                                                      |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | `local`      | 组件内部 state 管理（默认）；用户切换只改内部状态                                         |
@@ -57,7 +61,7 @@
 { "type": "tabs", "statusPath": "ui.tabsStatus" }
 ```
 
-把 `{ activeValue, activeIndex, itemCount }` 发布到该 scope 路径，供联动表达式读取。
+把 `{ activeValue, activeIndex, itemCount }` 发布到该 scope 路径（实现写入 tabs 节点所在 scope 的**父 scope**），供联动表达式读取。
 
 ## 视图集合状态（items 轴）
 

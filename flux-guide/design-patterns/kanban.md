@@ -2,6 +2,8 @@
 
 > 拖拽式看板：列管理、卡片/列拖拽、键盘重排、过滤、WIP 限制与折叠状态持久化。
 
+> 源码：`packages/flux-renderers-scheduling/src/kanban/kanban-board.tsx` · 契约：`packages/flux-renderers-scheduling/src/definitions/kanban.ts`
+
 ## 最小示例
 
 ```json
@@ -26,21 +28,24 @@
       "type": "card",
       "parentId": "col-1",
       "children": [],
-      "data": { "title": "设计评审", "tags": ["设计"] }
+      "data": { "title": "设计评审", "points": 3 },
+      "meta": { "tags": [{ "id": "design", "text": "设计" }] }
     },
     "card-2": {
       "id": "card-2",
       "type": "card",
       "parentId": "col-1",
       "children": [],
-      "data": { "title": "技术预研", "tags": ["研发"] }
+      "data": { "title": "技术预研", "points": 5 },
+      "meta": { "tags": [{ "id": "dev", "text": "研发" }] }
     },
     "card-3": {
       "id": "card-3",
       "type": "card",
       "parentId": "col-2",
       "children": [],
-      "data": { "title": "实现登录页", "tags": ["研发"] }
+      "data": { "title": "实现登录页", "points": 8 },
+      "meta": { "tags": [{ "id": "dev", "text": "研发" }] }
     }
   },
   "columnsConfig": {
@@ -53,8 +58,10 @@
 ```
 
 > `data` 是 `id → BoardItem` 的扁平图结构（`type: root | column | card | divider`，
-> `children` 为子 id 数组）。列标题、WIP 限制（`cardLimit`/`wipStrict`）取自列节点的
-> `data`。`columnsConfig` 仅用于 controlled 模式下列折叠状态（`collapsed`），其余字段
+> `children` 为子 id 数组）。列标题与 WIP（`data.cardLimit`/`data.wipStrict`）取列节点
+> `data`；卡片标题读 `title`/`data.title`，描述读 `content`/`data.description`，颜色、
+> 标签、成员读 `meta.color`/`meta.tags`（`{ id, text, color? }[]`）/`meta.members`。
+> `columnsConfig` 仅在 `collapsedOwnership: 'controlled'` 时消费 `collapsed`，其余字段
 > 运行时不读取。
 
 ## 过滤卡片
@@ -63,12 +70,13 @@
 {
   "type": "kanban",
   "data": {
-    "col-1": { "type": "column", "children": [], "data": { "title": "任务" } },
+    "col-1": { "type": "column", "children": ["card-1"], "data": { "title": "任务" } },
     "card-1": {
       "type": "card",
       "parentId": "col-1",
       "children": [],
-      "data": { "title": "Task", "tags": ["urgent"] }
+      "data": { "title": "Task" },
+      "meta": { "tags": [{ "id": "urgent", "text": "紧急" }] }
     }
   },
   "filterText": "${searchKeyword}",
@@ -77,8 +85,10 @@
 }
 ```
 
-> `filterCard` 是**表达式**（作用域 `{ card, text }`），如 `"${card.title}"` 或
-> `"${card.data.title}"`——注意它不是属性路径字符串。
+> `filterTags` 是标签 **id** 数组，作为初始选中集（匹配 `meta.tags[].id`）。
+> `filterCard` 是**表达式**（作用域 `{ card, text }`，`card` 为 BoardItem 节点），如
+> `"${card.title}"` 或 `"${card.data.title}"`——注意它不是属性路径字符串；仅当过滤文本
+> 非空时生效，声明后接管默认的 title/description 文本匹配。
 
 ## 列头聚合（columnAggregate）
 
@@ -122,28 +132,28 @@
 
 ## Props
 
-| 属性                    | 类型                                               | 默认值    | 说明                                                                                                  |
-| ----------------------- | -------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------- |
-| `data`                  | `Record<string, BoardItem>`                        | -         | 看板数据（root/column/card/divider 图结构）                                                           |
-| `configMap`             | `Record<string, any>`                              | -         | 额外配置映射                                                                                          |
-| `columnsConfig`         | `Record<string, KanbanColumnConfig>`               | -         | 列配置（仅 controlled 模式 `collapsed` 生效）                                                         |
-| `filterText`            | `string`                                           | -         | 按文本过滤                                                                                            |
-| `filterCard`            | 表达式（作用域 `{card, text}`）                    | -         | 按卡片过滤                                                                                            |
-| `filterTags`            | `string[]`                                         | -         | 按标签过滤                                                                                            |
-| `columnWidth`           | `number \| 'auto' \| 'equal'`                      | `280`     | 列宽（auto 模式缺省 280，可拖拽调宽）                                                                 |
-| `columnDraggable`       | `boolean`                                          | -         | 列可拖拽重排                                                                                          |
-| `draggable`             | `boolean`                                          | -         | 卡片可拖拽                                                                                            |
-| `keyboardReorder`       | `boolean \| { enabled?, keys?: { prev?, next? } }` | -         | 键盘移动卡片；缺省=跟随 `draggable`，`true` 与拖拽解耦，`false` 强制关闭；object 形式可自定义按键组合 |
-| `wipStrict`             | `boolean`                                          | -         | 全局 WIP 严格模式（超限列禁入新卡；列级 `data.wipStrict` 可覆盖）                                     |
-| `columnAggregate`       | `{ fn, field?, label? }`                           | -         | 列头聚合（见上节）                                                                                    |
-| `collapsedOwnership`    | `'local' \| 'controlled' \| 'scope'`               | `'local'` | 折叠状态所有权                                                                                        |
-| `collapsedStatePath`    | `string`                                           | -         | scope 模式折叠状态存储路径                                                                            |
-| `boardOwnership`        | `'local' \| 'controlled' \| 'scope'`               | `'local'` | 整板数据所有权                                                                                        |
-| `boardStatePath`        | `string`                                           | -         | scope 模式整板数据存储路径                                                                            |
-| `statusPath`            | `string`                                           | -         | 业务状态字段路径（已注册，未接线）                                                                    |
-| `columnHeaderClassName` | `string`                                           | -         | 列头类名                                                                                              |
-| `cardClassName`         | `string`                                           | -         | 卡片类名                                                                                              |
-| `columnFooterClassName` | `string`                                           | -         | 列底部类名                                                                                            |
+| 属性                    | 类型                                                   | 默认值    | 说明                                                                                                  |
+| ----------------------- | ------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------- |
+| `data`                  | `Record<string, BoardItem>`                            | -         | 看板数据（root/column/card/divider 图结构，见最小示例注）                                             |
+| `configMap`             | `Record<string, { render, isDraggable?, className? }>` | -         | 按卡片类型（`data.type`）的渲染配置，优先于 `cardTemplate` 插槽                                       |
+| `columnsConfig`         | `Record<string, KanbanColumnConfig>`                   | -         | 列配置（仅 controlled 模式 `collapsed` 生效）                                                         |
+| `filterText`            | `string`                                               | -         | 过滤文本初始值（缺省匹配卡片 title/description）                                                      |
+| `filterCard`            | 表达式（作用域 `{card, text}`）                        | -         | 接管文本过滤判定（见过滤节）                                                                          |
+| `filterTags`            | `string[]`                                             | -         | 标签 id 数组（初始选中集）                                                                            |
+| `columnWidth`           | `number \| 'auto' \| 'equal'`                          | `280`     | 列宽（auto 模式缺省 280，可拖拽调宽）                                                                 |
+| `columnDraggable`       | `boolean`                                              | `true`    | 列可拖拽重排                                                                                          |
+| `draggable`             | `boolean`                                              | `true`    | 卡片可拖拽                                                                                            |
+| `keyboardReorder`       | `boolean \| { enabled?, keys?: { prev?, next? } }`     | -         | 键盘移动卡片；缺省=跟随 `draggable`，`true` 与拖拽解耦，`false` 强制关闭；object 形式可自定义按键组合 |
+| `wipStrict`             | `boolean`                                              | -         | 全局 WIP 严格模式（超限列禁入新卡；列级 `data.wipStrict` 可覆盖）                                     |
+| `columnAggregate`       | `{ fn, field?, label? }`                               | -         | 列头聚合（见上节）                                                                                    |
+| `collapsedOwnership`    | `'local' \| 'controlled' \| 'scope'`                   | `'local'` | 折叠状态所有权                                                                                        |
+| `collapsedStatePath`    | `string`                                               | -         | scope 模式折叠状态存储路径                                                                            |
+| `boardOwnership`        | `'local' \| 'controlled' \| 'scope'`                   | `'local'` | 整板数据所有权                                                                                        |
+| `boardStatePath`        | `string`                                               | -         | scope 模式整板数据存储路径                                                                            |
+| `statusPath`            | `string`                                               | -         | 业务状态字段路径（已注册，未接线）                                                                    |
+| `columnHeaderClassName` | `string`                                               | -         | 列头类名                                                                                              |
+| `cardClassName`         | `string`                                               | -         | 卡片类名                                                                                              |
+| `columnFooterClassName` | `string`                                               | -         | 列底部类名                                                                                            |
 
 通用属性见 `../README.md#5-跨组件共性`。
 

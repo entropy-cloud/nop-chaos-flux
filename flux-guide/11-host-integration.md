@@ -1,6 +1,6 @@
 # 宿主集成（env 与 SchemaRenderer props）
 
-> Schema 只是 JSON 声明；请求、字典、权限、动态页面、命名空间导入等**能力由宿主提供**。本文列出宿主必须/可选提供的接口。类型源看 `packages/flux-core/src/types/renderer-api.ts` 的 `RendererEnv` 与 `renderer-hooks.ts` 的 `SchemaRendererProps`。
+> Schema 只是 JSON 声明；请求、字典、权限、动态页面、命名空间导入等**能力由宿主提供**。本文列出宿主必须/可选提供的接口。类型源看 `packages/flux-core/src/types/renderer-api.ts` 的 `RendererEnv` 与 `packages/flux-core/src/types/renderer-hooks.ts` 的 `SchemaRendererProps`。
 
 ---
 
@@ -85,30 +85,30 @@ function App() {
 
 `RendererEnv`（extends `ExpressionExecutionEnv`）字段全集：
 
-| 字段                           | 签名                                                               | 说明                                                                       |
-| ------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `fetcher` **必填**             | `(api, ctx) => Promise<ApiResponse>`                               | 所有 `ajax` action 走这里                                                  |
-| `notify` **必填**              | `(level: 'info'\|'success'\|'warning'\|'error', message) => void`  | toast 通道（`showToast`、错误提示）                                        |
-| `confirm?`                     | `(message, title?) => Promise<boolean>`                            | `confirm` action 依赖它                                                    |
-| `alert?`                       | `(message, title?) => void`                                        | `alert` action 依赖它                                                      |
-| `navigate?`                    | `(to: string \| number, options?: { replace?: boolean }) => void`  | `navigate` action 依赖它                                                   |
-| `loadDict?`                    | `(name, signal?) => Promise<DictBean>`                             | 控件 `dict` 字段的字典解析                                                 |
-| `loadPage?`                    | `(path, signal?) => Promise<SchemaInput>`                          | 动态加载子页面 schema                                                      |
-| `hasRole?`                     | `(role: string) => boolean`                                        | `xui:roles` 过滤（配合插件；缺省 allow-all）                               |
-| `functions?`                   | `Record<string, (...args) => unknown>`                             | `${MYFUNC(...)}` 表达式函数                                                |
-| `filters?`                     | `Record<string, (input, ...args) => unknown>`                      | `${x \| myFilter}` 过滤器                                                  |
-| `importLoader?`                | `ImportedLibraryLoader`                                            | 加载 `xui:imports` 命名空间库                                              |
-| `resolveImportUrl?`            | `(schemaUrl, from, options?) => string`                            | 解析 import 的 from                                                        |
-| `resolveImportRevision?`       | `(schemaUrl, from, resolvedUrl, options?) => string \| undefined`  | 解析 import 版本                                                           |
-| `reportSchemaDiagnostics?`     | `(diagnostic: SchemaDiagnostic) => void`                           | strict 模式编译诊断出口（缺省 console）                                    |
-| `locale?`                      | `string`                                                           | 声明性字段；可作 loadDict/loadPage 缓存键分段（见 12-i18n.md）             |
-| `stream?`                      | `StreamFetcher`                                                    | 流式响应（SSE/NDJSON/text/raw，自动切分+解析）；用前必须 `if (env.stream)` |
-| `openSocket?`                  | `(url, options?, ctx?) => WebSocketConnection`                     | WebSocket 长连接；用前必须 capability check                                |
-| `print?`                       | `() => void`                                                       | `print` action（缺省返回失败并提示）                                       |
-| `clipboard?`                   | `{ writeText(text): Promise<void> }`                               | `copy` action（缺省返回失败并提示）                                        |
-| `location?`                    | `{ getQuery(): Record<string,string>; setQuery(patch, options?) }` | host router 查询串读写（filter↔URL 深链）                                  |
-| `monitor?`（继承）             | `{ onError?(payload) }`                                            | 表达式错误监控（`ExpressionExecutionEnv`）                                 |
-| `onUndefinedVariable?`（继承） | `(info: UndefinedVariableInfo) => void`                            | 见文末                                                                     |
+| 字段                           | 签名                                                               | 说明                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `fetcher` **必填**             | `(api, ctx) => Promise<ApiResponse>`                               | 所有 `ajax` action 走这里                                                                           |
+| `notify` **必填**              | `(level: 'info'\|'success'\|'warning'\|'error', message) => void`  | toast 通道（`showToast`、错误提示）                                                                 |
+| `confirm?`                     | `(message, title?) => Promise<boolean>`                            | `confirm` action 依赖它                                                                             |
+| `alert?`                       | `(message, title?) => void`                                        | `alert` action 依赖它                                                                               |
+| `navigate?`                    | `(to: string \| number, options?: { replace?: boolean }) => void`  | `navigate` action 依赖它                                                                            |
+| `loadDict?`                    | `(name, signal?) => Promise<DictBean>`                             | 控件 `dict` 字段的字典解析                                                                          |
+| `loadPage?`                    | `(path, signal?) => Promise<SchemaInput>`                          | 动态加载子页面 schema                                                                               |
+| `hasRole?`                     | `(role: string) => boolean`                                        | `xui:roles` 过滤（配合插件；缺省 allow-all）                                                        |
+| `functions?`                   | `Record<string, (...args) => unknown>`                             | `${MYFUNC(...)}` 表达式函数                                                                         |
+| `filters?`                     | `Record<string, (input, ...args) => unknown>`                      | `${x \| myFilter}` 过滤器                                                                           |
+| `importLoader?`                | `ImportedLibraryLoader`                                            | 加载 `xui:imports` 命名空间库                                                                       |
+| `resolveImportUrl?`            | `(schemaUrl, from, options?) => string`                            | 解析 import 的 from                                                                                 |
+| `resolveImportRevision?`       | `(schemaUrl, from, resolvedUrl, options?) => string \| undefined`  | 解析 import 版本                                                                                    |
+| `reportSchemaDiagnostics?`     | `(diagnostic: SchemaDiagnostic) => void`                           | strict 模式编译诊断出口（缺省按 severity 路由：error→`console.error`，warning/info→`console.warn`） |
+| `locale?`                      | `string`                                                           | 声明性字段；可作 loadDict/loadPage 缓存键分段（见 12-i18n.md）                                      |
+| `stream?`                      | `StreamFetcher`                                                    | 流式响应（SSE/NDJSON/text/raw，自动切分+解析）；用前必须 `if (env.stream)`                          |
+| `openSocket?`                  | `(url, options?, ctx?) => WebSocketConnection`                     | WebSocket 长连接；用前必须 capability check                                                         |
+| `print?`                       | `() => void`                                                       | `print` action（缺省返回失败并提示）                                                                |
+| `clipboard?`                   | `{ writeText(text): Promise<void> }`                               | `copy` action（缺省返回失败并提示）                                                                 |
+| `location?`                    | `{ getQuery(): Record<string,string>; setQuery(patch, options?) }` | host router 查询串读写（filter↔URL 深链）                                                           |
+| `monitor?`（继承）             | `{ onError?(payload) }`                                            | 表达式错误监控（`ExpressionExecutionEnv`）                                                          |
+| `onUndefinedVariable?`（继承） | `(info: UndefinedVariableInfo) => void`                            | 见文末                                                                                              |
 
 扩展通道（stream / openSocket / print / clipboard / location）的设计与裁定见 `../docs/architecture/renderer-env.md`。
 
@@ -298,7 +298,10 @@ const env = {
 注册后即可在任意 `${}` 表达式中调用。典型用法是行项目聚合（数量合计、金额合计）：
 
 ```ts
-// 宿主注册（build 时一次性）
+// 宿主注册（build 时一次性），再经 createFormulaCompiler(registry) 传入 SchemaRenderer
+import { createFormulaRegistry } from '@nop-chaos/flux-formula';
+
+const formulaRegistry = createFormulaRegistry();
 formulaRegistry.registerNamespace('$Arr', {
   sum: (vals: number[]) => vals.reduce((a, b) => a + b, 0),
   sumField: (records: any[], field: string) =>

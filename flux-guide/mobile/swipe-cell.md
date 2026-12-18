@@ -2,6 +2,8 @@
 
 > 容器型手势组件：列表项左右滑出操作区，点击操作区按钮派发 `onAction` 后自动回弹。方向 `direction` 描述**手指滑动方向**（`left` = 手指左滑，露出 `right` 操作区），不是露出的操作区。
 
+> 源码：`packages/flux-renderers-mobile/src/swipe-cell.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions.ts`
+
 ## 最小示例
 
 ```jsonc
@@ -35,11 +37,11 @@
 
 ## 事件
 
-| 事件       | payload          | 说明                                                                                                                         |
-| ---------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `onAction` | `{ type, side }` | 点击已露出操作区内的可交互控件（button/a/input/select/textarea）时派发，随后自动回弹关闭；payload 注入动作 args（`${side}`） |
-| `onOpen`   | `{ type, side }` | 滑动落定为打开时派发                                                                                                         |
-| `onClose`  | `{ type, side }` | 关闭时派发（外部点击 / 操作点击 / 未达阈值回弹），`side` 为关闭前打开的一侧                                                  |
+| 事件       | payload          | 说明                                                                                                                                                     |
+| ---------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onAction` | `{ type, side }` | 点击已露出操作区内的可交互控件（`button`/`a`/`[role="button"]`/`input`/`select`/`textarea`）时派发，随后自动回弹关闭；payload 注入动作 args（`${side}`） |
+| `onOpen`   | `{ type, side }` | 滑动落定为打开时派发                                                                                                                                     |
+| `onClose`  | `{ type, side }` | 关闭时派发（外部点击 / 操作点击 / 未达阈值回弹），`side` 为关闭前打开的一侧                                                                              |
 
 `side` 取值：`"open-left"`（`left` 操作区露出）/ `"open-right"`（`right` 操作区露出）。
 

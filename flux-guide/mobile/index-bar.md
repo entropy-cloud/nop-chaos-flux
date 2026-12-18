@@ -2,6 +2,8 @@
 
 > 非弹层组件：贴容器右侧的字母/键索引条（通讯录式），按住拖动定位到键，并可将目标滚动容器内的锚点滚到视口顶部。放在 `position: relative` 的列表容器内使用（自身绝对定位于右侧全高）。
 
+> 源码：`packages/flux-renderers-mobile/src/index-bar.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-extended.ts`
+
 ## 最小示例
 
 ```jsonc

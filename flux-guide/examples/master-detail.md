@@ -2,6 +2,8 @@
 
 > 演示 `valuesPath` 把"当前选中"发布成过滤器 → 多个 `data-source` 用 `dependsOn`+`sendOn` 并行级联重取 → 详情卡 + 只读 `table` 消费。这是 ERP 里最常见的主从布局。
 
+> 关键源码：`packages/flux-renderers-data/src/data-source-renderer.tsx`（契约：`packages/flux-renderers-data/src/definitions/data-source.ts`）· `packages/flux-renderers-data/src/table-renderer.tsx`
+
 ## 场景
 
 左侧 radio 列表选订单 → 右侧详情卡 + 日志/地址两个只读子表同时刷新。
@@ -125,12 +127,12 @@
 
 ## 为什么这样接
 
-| 关键点               | 说明                                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `valuesPath`         | 把 radio 选择收拢成 `mdFilter = { orderId }`，避免污染父 scope；下游统一监听这一个路径。                    |
-| `dependsOn`+`sendOn` | `dependsOn` 决定"何时重跑"，`sendOn` 决定"何时才真发请求"——避免选中前/空值时打无效请求。                    |
-| 多数据源同依赖       | 详情/日志/地址都 `dependsOn: ["mdFilter"]`，会并行重跑，互不阻塞。                                          |
-| `$slot.record.*`     | 只读 `table` 操作列的行按钮用 `$slot.record` 显式取当前行（与 `crud.md` §行渲染载体的 `$slot.item` 对应）。 |
-| `?? "-"` 兜底        | 详情字段在首次未取/取空时显示占位，避免渲染 `undefined`。                                                   |
+| 关键点               | 说明                                                                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `valuesPath`         | 把 radio 选择收拢成 `mdFilter = { orderId }`，避免污染父 scope；下游统一监听这一个路径。                                                                   |
+| `dependsOn`+`sendOn` | `dependsOn` 决定"何时重跑"，`sendOn` 决定"何时才真发请求"——避免选中前/空值时打无效请求。                                                                   |
+| 多数据源同依赖       | 详情/日志/地址都 `dependsOn: ["mdFilter"]`，会并行重跑，互不阻塞。                                                                                         |
+| `$slot.record.*`     | 只读 `table` 操作列的行按钮用 `$slot.record` 显式取当前行（行字段也可裸读：行 scope 把记录字段展开到顶层；与 `crud.md` §行渲染载体的 `$slot.item` 对应）。 |
+| `?? "-"` 兜底        | 详情字段在首次未取/取空时显示占位，避免渲染 `undefined`。                                                                                                  |
 
 > 真实完整版（含可编辑子表 CRUD、addresses 子表、tabs 分组）见 `apps/playground/src/complex-pages/page-schemas/master-detail.json`。

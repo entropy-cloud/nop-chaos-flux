@@ -1,6 +1,8 @@
 # List 列表（`list`）
 
-> `list` 按行渲染自定义模板的集合容器，适合卡片流/非结构化行展示；结构化多列数据用 `table`，卡片网格用 `cards`（见 `cards.md`）。数据字段是 `items`（**没有** `source`），行模板是 `item` region。字段定义见 `flux-types/schema.d.ts` 的 `ListSchema`（源：`packages/flux-renderers-data/src/schemas.ts`）。
+> `list` 按行渲染自定义模板的集合容器，适合卡片流/非结构化行展示；结构化多列数据用 `table`，卡片网格用 `cards`（见 `cards.md`）。数据字段是 `items`（**没有** `source`），行模板是 `item` region。
+
+> 源码：`packages/flux-renderers-data/src/list-renderer.tsx` · 契约：`packages/flux-renderers-data/src/list-renderer-definition.ts`
 
 ## 最小示例
 
@@ -23,37 +25,37 @@
 }
 ```
 
-`item` region 运行在每行的作用域：`$slot.item` / `$slot.index` 显式取行上下文，行字段也可裸读。
+`item` region 运行在每行的 item scope：`${item.xxx}` / `${index}` 是顶层 scope 键可裸读，`$slot.item` / `$slot.index` 显式取行上下文。
 
 ## Props
 
 通用属性见 `../README.md#5-跨组件共性`。
 
-| 属性                  | 类型                                 | 默认值  | 说明                                                                                                                                                     |
-| --------------------- | ------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`               | `SchemaValue`                        |         | 集合数据（表达式绑定，上游 data-source/scope 准备）                                                                                                      |
-| `item`                | `SchemaInput`                        |         | 每行模板（region，参数 `item`/`index`）                                                                                                                  |
-| `empty`               | `SchemaInput \| string`              |         | 空态（value-or-region）                                                                                                                                  |
-| `selectionMode`       | `'none' \| 'single' \| 'multiple'`   | `none`  | 行选择；选择状态为本地受控 state（`single` 互斥，`multiple` 累积）                                                                                       |
-| `keyField`            | `string`                             | `id`    | 稳定行键字段（选择与 React key；缺字段回退行下标）                                                                                                       |
-| `optionRow`           | `object`                             |         | 选中值绑定 + 状态 marker 输出，见下节                                                                                                                    |
-| `pagination`          | `object`                             | 不启用  | `{ enabled, mode: 'page'\|'infinite', pageSize(10), pageSizeOptions([10,20,50,100]), currentPage, total, hasMore, showSizeChanger }`；`enabled` 是开启门 |
-| `paginationOwnership` | `'local' \| 'controlled' \| 'scope'` | `local` | 分页交互状态归属：`local` 组件自持；`controlled` 纯视图（读 `pagination.currentPage`）；`scope` 读写 `paginationStatePath`                               |
-| `paginationStatePath` | `string`                             |         | `scope` 所有权下持有 `{ currentPage, pageSize }`；路径缺失降级 + dev warn                                                                                |
-| `pageSizeStatePath`   | `string`                             |         | `scope` 所有权下 pageSize 的独立路径（可选）                                                                                                             |
-| `reorderable`         | `boolean`                            | `false` | 拖拽重排开关；门控：稳定显式 key + 非分页 + 非窗口化，违反即整体禁用 + dev warn                                                                          |
+| 属性                  | 类型                                 | 默认值  | 说明                                                                                                                                                                                     |
+| --------------------- | ------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`               | `SchemaValue`                        |         | 集合数据（表达式绑定，上游 data-source/scope 准备）                                                                                                                                      |
+| `item`                | `SchemaInput`                        |         | 每行模板（region，参数 `item`/`index`）                                                                                                                                                  |
+| `empty`               | `SchemaInput \| string`              |         | 空态（value-or-region）                                                                                                                                                                  |
+| `selectionMode`       | `'none' \| 'single' \| 'multiple'`   | `none`  | 行选择；选择状态为本地受控 state（`single` 互斥，`multiple` 累积）                                                                                                                       |
+| `keyField`            | `string`                             | `id`    | 稳定行键字段（选择与 React key；缺字段回退行下标）                                                                                                                                       |
+| `optionRow`           | `object`                             |         | 选中值绑定 + 状态 marker 输出，见下节                                                                                                                                                    |
+| `pagination`          | `object`                             | 不启用  | `{ enabled, mode: 'page'\|'infinite'(默认 'page'), pageSize(10), pageSizeOptions([10,20,50,100]), currentPage, total(默认 items.length), hasMore, showSizeChanger }`；`enabled` 是开启门 |
+| `paginationOwnership` | `'local' \| 'controlled' \| 'scope'` | `local` | 分页交互状态归属：`local` 组件自持；`controlled` 纯视图（读 `pagination.currentPage`）；`scope` 读写 `paginationStatePath`                                                               |
+| `paginationStatePath` | `string`                             |         | `scope` 所有权下持有 `{ currentPage, pageSize }`；路径缺失降级 + dev warn                                                                                                                |
+| `pageSizeStatePath`   | `string`                             |         | `scope` 所有权下 pageSize 的独立路径（可选）                                                                                                                                             |
+| `reorderable`         | `boolean`                            | `false` | 拖拽重排开关；门控：稳定显式 key + 非分页 + 非窗口化，违反即整体禁用 + dev warn                                                                                                          |
 
 ## 事件
 
-payload 以 `evaluationBindings` 暴露给 action args；`onItemClick`/`onReorder` 的 action scope 同时是行作用域（`item`/`index` 可裸读）。
+payload 以 `evaluationBindings` 暴露给 action args（payload 键可裸读）；`onItemClick`/`onReorder` 的 dispatch scope 同时是行/item 作用域。
 
-| 事件                | payload                                        | 说明                                                                          |
-| ------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
-| `onItemClick`       | `{ item, index, key }`                         | 点击行                                                                        |
-| `onSelectionChange` | `{ selectedKeys, selectionMode }`              | 本地选择集变化                                                                |
-| `onReorder`         | `{ type, items, keys }`                        | 拖拽/键盘重排落定后；宿主负责把 `items` 写回 scope                            |
-| `onPageChange`      | `{ currentPage, pageSize, totalPages, total }` | 解析后的当前页变化（`gotoPage` 或无限加载）；纯被动读 scope/controlled 不派发 |
-| `onLoadMore`        | `{ currentPage, pageSize, total }`             | 无限模式底部哨兵相交                                                          |
+| 事件                | payload                                                                 | 说明                                                                          |
+| ------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `onItemClick`       | `{ type:'list:item-click', item, index, key }`                          | 点击行                                                                        |
+| `onSelectionChange` | `{ type:'list:selection-change', selectedKeys, selectionMode }`         | 本地选择集变化                                                                |
+| `onReorder`         | `{ type:'list:reorder', items, keys }`                                  | 拖拽/键盘重排落定后；宿主负责把 `items` 写回 scope                            |
+| `onPageChange`      | `{ type:'list:page-change', currentPage, pageSize, totalPages, total }` | 解析后的当前页变化（`gotoPage` 或无限加载）；纯被动读 scope/controlled 不派发 |
+| `onLoadMore`        | `{ type:'list:load-more', currentPage, pageSize, total }`               | 无限模式底部哨兵相交                                                          |
 
 ## 插槽
 
@@ -82,7 +84,7 @@ payload 以 `evaluationBindings` 暴露给 action args；`onItemClick`/`onReorde
 }
 ```
 
-`mode: 'page'` 对 `items` 客户端切片；`mode: 'infinite'` 累积渲染并由底部哨兵派发 `onLoadMore`（payload `{ currentPage, pageSize, total }` 经 evaluationBindings 暴露），宿主在动作里取下一页并把数据并回 scope 的 `items`。无限模式行数超过 150（内部阈值）自动启用窗口化虚拟渲染（无需配置；页模式不虚拟化）。
+`mode: 'page'` 对 `items` 客户端切片；`mode: 'infinite'` 累积渲染并由底部哨兵派发 `onLoadMore`，宿主在动作里取下一页并把数据并回 scope 的 `items`（`hasMore` 为 false 或行集为空时哨兵停用）。无限模式行数超过 150（内部阈值）自动启用窗口化虚拟渲染（无需配置；页模式不虚拟化）。
 
 ## 选择模式与选中态
 

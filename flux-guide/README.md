@@ -1,7 +1,18 @@
 # Flux 开发指南
 
 > Flux 是 nop-chaos-flux 的 JSON → React 低代码框架：写 JSON Schema，引擎编译并渲染成 UI。
-> 本指南面向 AI 与开发者，每个事实都以源码为准并经机器校验。**读法**：先看 §1 建立心智模型，再按 §2「任务路由」或 §4「组件索引」跳到具体文件；组件属性以各组件页的 Props 表为准，字段类型查 `flux-types/`。
+> 本指南面向 AI 与开发者：每个事实以源码为准，全部示例经真实编译器校验。
+
+## 使用约定
+
+- **读的顺序**：先看 §1 建立心智模型，再按 §2「任务路由」或 §4「组件索引」跳到具体页。组件属性以组件页的 Props 表为准，精确类型查 `flux-guide/flux-types/schema.d.ts`。
+- **组件页结构**：一句话定位 → 源码 → 最小示例 → Props → 事件 → 插槽 → 组件方法 → 进阶。
+- **权威层级**：源码 `packages/*/src` > 生成类型 `flux-types/` > 组件页 > 概念章节。文档与源码冲突时以源码为准。
+- **示例**：JSONC（可含 `//` 注释与尾逗号），均过真实编译器的 strict 校验；故意写错的反例放在 text 代码块。
+- **通用属性**：不在组件页重复，统一见 §5。
+- **校验通过 ≠ 语义正确**：编译器只查结构与类型；属性接的是数据还是 URL、payload 有哪些字段、作用域里读得到什么，要看 Props 表的说明。
+- **文档不够用**：打开组件页顶部的「源码」指针，或查 `flux-types/schema.d.ts` 的完整契约。
+- **修改本指南后**：跑 §7 的校验命令。
 
 ---
 
@@ -9,7 +20,7 @@
 
 | 概念   | 一句话                                                                                                         | 详见                                               |
 | ------ | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| 节点   | `{ "type": "xxx", ...属性 }`；共 167 个已注册 `type`                                                           | [§4 组件索引](#4-组件索引)                         |
+| 节点   | `{ "type": "xxx", ...属性 }`；共 169 个已注册 `type`                                                           | [§4 组件索引](#4-组件索引)                         |
 | 插槽   | `body` / `actions` / `columns` / `toolbar` 等属性放子节点；带参插槽里用 `$slot.record`、`$slot.index` 读上下文 | 各组件页「插槽」                                   |
 | 表达式 | 任何字符串都可含 `${…}`；整串是表达式则保留结果类型，否则是模板                                                | [02-expression-syntax.md](02-expression-syntax.md) |
 | 数据   | 作用域词法继承；异步数据由 `data-source` 取回并按 `name` 发布                                                  | [05-data-flow.md](05-data-flow.md)                 |
@@ -17,84 +28,99 @@
 | 校验   | 字段属性即规则（`required` / `pattern` / `validate`…）                                                         | [06-form-validation.md](06-form-validation.md)     |
 | 请求   | 组件没有 `api` 字段；请求配置是 `ajax` 动作或 `data-source` 的 `args`                                          | [03-api-config.md](03-api-config.md)               |
 
-**节点上的键如何被归类**（写错属性名时的判断依据）：
+**节点上的键如何被归类**（写错属性名时的判断依据，按顺序匹配）：
 
-| 顺序 | 键的特征                                                                                                  | 归类                                             |
-| ---- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1    | 该渲染器显式声明的插槽键                                                                                  | 按声明：`prop` / `region` / `event` / `reaction` |
-| 2    | `id` `className` `frameClassName` `when` `visible` `hidden` `disabled` `testid` `frameWrap` `contextMenu` | meta（节点元信息）                               |
-| 3    | `onMount` / `onUnmount`                                                                                   | 生命周期动作                                     |
-| 4    | `onXxx` 且属于通用事件或该渲染器声明的事件                                                                | event                                            |
-| 5    | `body` `actions` `header` `footer` `toolbar`                                                              | region                                           |
-| 6    | 其余                                                                                                      | prop                                             |
+1. 该渲染器显式声明的插槽键 → 按声明：`prop` / `region` / `event` / `reaction`
+2. `id` `className` `frameClassName` `when` `visible` `hidden` `disabled` `testid` `frameWrap` `contextMenu` → meta（节点元信息）
+3. `onMount` / `onUnmount` → 生命周期动作
+4. `onXxx` 且属于通用事件或该渲染器声明的事件 → event
+5. `body` `actions` `header` `footer` `toolbar` → region
+6. 其余 → prop
 
-`unknownPropPolicy: closed` 的渲染器（大多数）对未声明的键报 `unknown-property`；`open` 的渲染器（如 `combo`、`loop`、`tag-list`、`key-value`、`condition-builder`、`array-editor`、`editor` 等）不报，写错属性名会静默失效——这类组件的属性只能查文档与源码。
-
----
+`unknownPropPolicy: closed` 的渲染器（111 个）对未声明的键报 `unknown-property`。其余 56 个未声明该策略（如 `combo`、`loop`、`tree`、`editor`）：普通模式不报，strict 模式（开发模式默认开启）只报 warning——写错属性名不会被发现。所以**任何组件都只写 Props 表里的属性**；`combo`、`editor` 等开放类组件的专有属性不在注册表里，以组件页与源码为准。
 
 ## 2. 任务路由
 
-| 我要…                                  | 读                                                                                                                                                                                                                                                                          |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5 分钟写出第一个页面                   | [01-quickstart.md](01-quickstart.md)                                                                                                                                                                                                                                        |
-| 写表达式 / 管道过滤器 / 日期处理       | [02-expression-syntax.md](02-expression-syntax.md)                                                                                                                                                                                                                          |
-| 发 HTTP 请求、转换响应、重试           | [03-api-config.md](03-api-config.md)                                                                                                                                                                                                                                        |
-| 绑定按钮/事件、动作链、调用组件方法    | [04-action-system.md](04-action-system.md)                                                                                                                                                                                                                                  |
-| 组件间传值、取数、联动刷新             | [05-data-flow.md](05-data-flow.md) · [design-patterns/data-source.md](design-patterns/data-source.md)                                                                                                                                                                       |
-| 表单校验、异步校验、提交               | [06-form-validation.md](06-form-validation.md) · [design-patterns/form.md](design-patterns/form.md)                                                                                                                                                                         |
-| 循环 / 条件 / 递归 / 快捷键            | [07-structural-nodes.md](07-structural-nodes.md)                                                                                                                                                                                                                            |
-| 数据变化触发副作用                     | [18-reactions.md](18-reactions.md)                                                                                                                                                                                                                                          |
-| 增删改查列表页                         | [design-patterns/crud.md](design-patterns/crud.md)                                                                                                                                                                                                                          |
-| 表格列、排序、筛选、行选择             | [design-patterns/table.md](design-patterns/table.md)                                                                                                                                                                                                                        |
-| 弹窗 / 抽屉 / 页面骨架                 | [design-patterns/page-dialog-drawer.md](design-patterns/page-dialog-drawer.md)                                                                                                                                                                                              |
-| 选择布局容器                           | [design-patterns/layout.md](design-patterns/layout.md)                                                                                                                                                                                                                      |
-| 图表 / 仪表盘 / 地图 / 关系图 / 透视表 | [design-patterns/chart.md](design-patterns/chart.md) · [echarts.md](design-patterns/echarts.md) · [dashboard.md](design-patterns/dashboard.md) · [map.md](design-patterns/map.md) · [graph.md](design-patterns/graph.md) · [pivot-table.md](design-patterns/pivot-table.md) |
-| 移动端页面                             | [mobile/README.md](mobile/README.md)                                                                                                                                                                                                                                        |
-| AI 对话界面                            | [design-patterns/ai.md](design-patterns/ai.md)                                                                                                                                                                                                                              |
-| 工业组态 / 3D                          | [19-scada.md](19-scada.md) · [20-three-canvas.md](20-three-canvas.md)                                                                                                                                                                                                       |
-| 看组合了多种技术的完整页面             | [examples/README.md](examples/README.md)                                                                                                                                                                                                                                    |
-| 在 React 应用里接入 Flux               | [11-host-integration.md](11-host-integration.md)                                                                                                                                                                                                                            |
-| 写自定义渲染器                         | [10-react-integration.md](10-react-integration.md) · [design-patterns/custom.md](design-patterns/custom.md)                                                                                                                                                                 |
-| 国际化                                 | [12-i18n.md](12-i18n.md)                                                                                                                                                                                                                                                    |
-| 主题与样式                             | [14-theming.md](14-theming.md)                                                                                                                                                                                                                                              |
-| 错误处理与监控                         | [15-error-handling.md](15-error-handling.md) · [16-monitor.md](16-monitor.md)                                                                                                                                                                                               |
-| 调试 schema                            | [17-debugging.md](17-debugging.md)                                                                                                                                                                                                                                          |
-| 写测试                                 | [13-testing.md](13-testing.md)                                                                                                                                                                                                                                              |
-| 从 AMIS 迁移                           | [09-amis-migration.md](09-amis-migration.md)                                                                                                                                                                                                                                |
-| 查组件的全部属性                       | [§4 组件索引](#4-组件索引) → 组件页；类型定义见 `flux-types/schema.d.ts`                                                                                                                                                                                                    |
+已知 `type` 要找文档：直接查 [§4 组件索引](#4-组件索引)。
+
+- 5 分钟写出第一个页面：[01-quickstart.md](01-quickstart.md)
+- 写表达式 / 管道过滤器 / 日期处理：[02-expression-syntax.md](02-expression-syntax.md)
+- 发 HTTP 请求、转换响应、重试：[03-api-config.md](03-api-config.md)
+- 绑定事件、动作链、调用组件方法：[04-action-system.md](04-action-system.md)
+- 组件间传值、取数、联动刷新：[05-data-flow.md](05-data-flow.md) · [data-source.md](design-patterns/data-source.md)
+- 表单校验、异步校验、提交：[06-form-validation.md](06-form-validation.md) · [form.md](design-patterns/form.md)
+- 循环 / 条件 / 递归 / 快捷键：[07-structural-nodes.md](07-structural-nodes.md)
+- 数据变化触发副作用：[18-reactions.md](18-reactions.md)
+- 增删改查列表页：[crud.md](design-patterns/crud.md)
+- 表格列、排序、筛选、行选择：[table.md](design-patterns/table.md)
+- 列表 / 卡片 / 树形展示：[list.md](design-patterns/list.md) · [tree.md](design-patterns/tree.md)
+- 弹窗 / 抽屉 / 命令面板：[page-dialog-drawer.md](design-patterns/page-dialog-drawer.md)
+- 页面骨架、查询区、结果页：[page-templates.md](design-patterns/page-templates.md)
+- 选择布局容器：[layout.md](design-patterns/layout.md)
+- Tabs 状态归属与用法：[08-tabs-state.md](08-tabs-state.md) · [tabs.md](design-patterns/tabs.md)
+- 折叠面板 / 分步向导 / 步骤条 / 时间线：[collapse.md](design-patterns/collapse.md) · [wizard.md](design-patterns/wizard.md)
+- 按钮、按钮组、下拉按钮：[button-group.md](design-patterns/button-group.md)
+- 基础字段（文本、数字、选择、开关）：[form-basic-fields.md](design-patterns/form-basic-fields.md)
+- 日期 / 时间字段：[date-fields.md](design-patterns/date-fields.md)
+- 滑块、评分、颜色、城市、签名等字段：[form-extra-fields.md](design-patterns/form-extra-fields.md)
+- 树选择、标签、键值、数组、条件构建：[form-advanced-fields.md](design-patterns/form-advanced-fields.md)
+- 对象 / 数组 / 变体 / 详情字段：[composite-fields.md](design-patterns/composite-fields.md)
+- Combo、可编辑表格：[combo-input-table.md](design-patterns/combo-input-table.md)
+- 选择器弹层、穿梭框：[picker-transfer.md](design-patterns/picker-transfer.md)
+- 富文本 / Markdown / 代码编辑器：[editors.md](design-patterns/editors.md)
+- 文件 / 图片上传：[file-upload.md](design-patterns/file-upload.md)
+- 文本、卡片、状态、值映射：[content-display.md](design-patterns/content-display.md)
+- 图标、图片、JSON、Markdown、进度、空状态：[content-display-components.md](design-patterns/content-display-components.md)
+- 音视频、轮播：[media.md](design-patterns/media.md)
+- 二维码 / 差异对比：[qrcode.md](design-patterns/qrcode.md) · [diff-view.md](design-patterns/diff-view.md)
+- 图表 / ECharts / 统计数值：[chart.md](design-patterns/chart.md) · [statistics.md](design-patterns/statistics.md)
+- 仪表盘 / 关系图 / 地图 / 透视表：[dashboard.md](design-patterns/dashboard.md) · [graph.md](design-patterns/graph.md)
+- 甘特 / 看板 / 日历 / 条码输入：[gantt.md](design-patterns/gantt.md) · [calendar.md](design-patterns/calendar.md)
+- AI 对话界面：[ai.md](design-patterns/ai.md)（中枢）· [ai-components.md](design-patterns/ai-components.md)（卫星组件）
+- 工业组态 / 3D：[19-scada.md](19-scada.md) · [20-three-canvas.md](20-three-canvas.md)
+- 移动端页面：[README.md](mobile/README.md)
+- 动态加载 schema / 自定义渲染器：[dynamic-renderer.md](design-patterns/dynamic-renderer.md) · [custom.md](design-patterns/custom.md)
+- 条件显隐、级联等配方：[conditional.md](design-patterns/conditional.md) · [cascading-select.md](design-patterns/cascading-select.md)
+- 看组合了多种技术的完整页面：[README.md](examples/README.md)
+- 在 React 应用里接入 Flux：[11-host-integration.md](11-host-integration.md)
+- 写自定义渲染器（Hooks 与类型）：[10-react-integration.md](10-react-integration.md)
+- 国际化：[12-i18n.md](12-i18n.md)
+- 主题与样式：[14-theming.md](14-theming.md)
+- 错误处理与监控：[15-error-handling.md](15-error-handling.md) · [16-monitor.md](16-monitor.md)
+- 调试 schema：[17-debugging.md](17-debugging.md)
+- 写测试：[13-testing.md](13-testing.md)
+- 从 AMIS 迁移：[09-amis-migration.md](09-amis-migration.md)
 
 ---
 
 ## 3. 概念章节
 
-| 文件                                               | 内容                                                                           |
-| -------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [01-quickstart.md](01-quickstart.md)               | 20 个可直接粘贴的骨架                                                          |
-| [02-expression-syntax.md](02-expression-syntax.md) | 表达式与模板、管道过滤器、33 个内置函数、`$Math` / `$JSON` / `$Date`、条件属性 |
-| [03-api-config.md](03-api-config.md)               | API 配置、响应信封、适配器、请求控制、宿主 fetcher                             |
-| [04-action-system.md](04-action-system.md)         | 20 个内置动作、链式控制、目标定位                                              |
-| [05-data-flow.md](05-data-flow.md)                 | 作用域模型、状态发布、`data-source` 完整契约                                   |
-| [06-form-validation.md](06-form-validation.md)     | 字段属性 → 规则、异步校验、触发与显示、提交流程                                |
-| [07-structural-nodes.md](07-structural-nodes.md)   | fragment / loop / recurse / keyboard / resizable、组件方法                     |
-| [08-tabs-state.md](08-tabs-state.md)               | Tabs 状态归属（local / controlled / scope）                                    |
-| [09-amis-migration.md](09-amis-migration.md)       | 与 AMIS 的写法差异对照                                                         |
-| [10-react-integration.md](10-react-integration.md) | 自定义渲染器的 Hooks 与类型                                                    |
-| [11-host-integration.md](11-host-integration.md)   | 宿主接入、`RendererEnv`、`xui:imports`、插件                                   |
-| [12-i18n.md](12-i18n.md)                           | 国际化                                                                         |
-| [13-testing.md](13-testing.md)                     | 单测与 e2e（flux-test）                                                        |
-| [14-theming.md](14-theming.md)                     | 主题与样式契约                                                                 |
-| [15-error-handling.md](15-error-handling.md)       | 三层错误处理                                                                   |
-| [16-monitor.md](16-monitor.md)                     | 运行时错误监控通道                                                             |
-| [17-debugging.md](17-debugging.md)                 | 调试方法与工具                                                                 |
-| [18-reactions.md](18-reactions.md)                 | 联动与依赖追踪                                                                 |
-| [19-scada.md](19-scada.md)                         | SCADA 工业组态                                                                 |
-| [20-three-canvas.md](20-three-canvas.md)           | 3D 渲染                                                                        |
+- [01-quickstart.md](01-quickstart.md) — 20 个可直接粘贴的骨架
+- [02-expression-syntax.md](02-expression-syntax.md) — 表达式与模板、管道过滤器、33 个内置函数、`$Math` / `$JSON` / `$Date`、条件属性
+- [03-api-config.md](03-api-config.md) — API 配置、响应信封、适配器、请求控制、宿主 fetcher
+- [04-action-system.md](04-action-system.md) — 20 个内置动作、链式控制、目标定位
+- [05-data-flow.md](05-data-flow.md) — 作用域模型、状态发布、`data-source` 完整契约
+- [06-form-validation.md](06-form-validation.md) — 字段属性 → 规则、异步校验、触发与显示、提交流程
+- [07-structural-nodes.md](07-structural-nodes.md) — fragment / loop / recurse / keyboard / resizable、组件方法
+- [08-tabs-state.md](08-tabs-state.md) — Tabs 状态归属（local / controlled / scope）
+- [09-amis-migration.md](09-amis-migration.md) — 与 AMIS 的写法差异对照
+- [10-react-integration.md](10-react-integration.md) — 自定义渲染器的 Hooks 与类型
+- [11-host-integration.md](11-host-integration.md) — 宿主接入、`RendererEnv`、`xui:imports`、插件
+- [12-i18n.md](12-i18n.md) — 国际化
+- [13-testing.md](13-testing.md) — 单测与 e2e（flux-test）
+- [14-theming.md](14-theming.md) — 主题与样式契约
+- [15-error-handling.md](15-error-handling.md) — 三层错误处理
+- [16-monitor.md](16-monitor.md) — 运行时错误监控通道
+- [17-debugging.md](17-debugging.md) — 调试方法与工具
+- [18-reactions.md](18-reactions.md) — 联动与依赖追踪
+- [19-scada.md](19-scada.md) — SCADA 工业组态
+- [20-three-canvas.md](20-three-canvas.md) — 3D 渲染
 
 ---
 
 ## 4. 组件索引
 
-全部 167 个已注册 `type` → 所属文档。组件页统一按「最小示例 → Props → 事件 → 插槽 → 组件方法 → 进阶」组织。
+全部 169 个已注册 `type` → 所属文档（含默认注册的 `xlang-debug-editor` 与宿主按需注册的 `scada-editor-canvas`）。组件页统一按「一句话定位 → 源码 → 最小示例 → Props → 事件 → 插槽 → 组件方法 → 进阶」组织。
 
 ### 基础与结构（flux-renderers-basic）
 
@@ -261,39 +287,41 @@
 
 ### 专业组件
 
-| type               | 名称           | 文档                                                 |
-| ------------------ | -------------- | ---------------------------------------------------- |
-| `code-editor`      | 代码编辑器     | [editors.md](design-patterns/editors.md)             |
-| `gantt`            | 甘特图         | [gantt.md](design-patterns/gantt.md)                 |
-| `kanban`           | 看板           | [kanban.md](design-patterns/kanban.md)               |
-| `calendar`         | 日历           | [calendar.md](design-patterns/calendar.md)           |
-| `barcode-input`    | 条码输入       | [barcode-input.md](design-patterns/barcode-input.md) |
-| `three-canvas`     | 3D 场景        | [20-three-canvas.md](20-three-canvas.md)             |
-| `scada-canvas`     | SCADA 组态画布 | [scada.md](design-patterns/scada.md)                 |
-| `dashboard`        | 仪表盘         | [dashboard.md](design-patterns/dashboard.md)         |
-| `dashboard-editor` | 仪表盘编辑器   | [dashboard.md](design-patterns/dashboard.md)         |
-| `graph`            | 关系图         | [graph.md](design-patterns/graph.md)                 |
-| `map`              | 地图           | [map.md](design-patterns/map.md)                     |
-| `pivot-table`      | 透视表         | [pivot-table.md](design-patterns/pivot-table.md)     |
+| type                  | 名称           | 文档                                                 |
+| --------------------- | -------------- | ---------------------------------------------------- |
+| `code-editor`         | 代码编辑器     | [editors.md](design-patterns/editors.md)             |
+| `xlang-debug-editor`  | xlang 在线调试 | [editors.md](design-patterns/editors.md)             |
+| `gantt`               | 甘特图         | [gantt.md](design-patterns/gantt.md)                 |
+| `kanban`              | 看板           | [kanban.md](design-patterns/kanban.md)               |
+| `calendar`            | 日历           | [calendar.md](design-patterns/calendar.md)           |
+| `barcode-input`       | 条码输入       | [barcode-input.md](design-patterns/barcode-input.md) |
+| `three-canvas`        | 3D 场景        | [20-three-canvas.md](20-three-canvas.md)             |
+| `scada-canvas`        | SCADA 组态画布 | [scada.md](design-patterns/scada.md)                 |
+| `scada-editor-canvas` | 组态编辑器画布 | [scada-editor.md](design-patterns/scada-editor.md)   |
+| `dashboard`           | 仪表盘         | [dashboard.md](design-patterns/dashboard.md)         |
+| `dashboard-editor`    | 仪表盘编辑器   | [dashboard.md](design-patterns/dashboard.md)         |
+| `graph`               | 关系图         | [graph.md](design-patterns/graph.md)                 |
+| `map`                 | 地图           | [map.md](design-patterns/map.md)                     |
+| `pivot-table`         | 透视表         | [pivot-table.md](design-patterns/pivot-table.md)     |
 
 ### AI 对话（flux-renderers-ai）
 
-| type               | 名称       | 文档                           |
-| ------------------ | ---------- | ------------------------------ |
-| `ai-chat`          | AI 对话    | [ai.md](design-patterns/ai.md) |
-| `ai-message-list`  | 消息列表   | [ai.md](design-patterns/ai.md) |
-| `ai-bubble`        | 消息气泡   | [ai.md](design-patterns/ai.md) |
-| `ai-sender`        | 输入区     | [ai.md](design-patterns/ai.md) |
-| `ai-conversations` | 会话列表   | [ai.md](design-patterns/ai.md) |
-| `ai-welcome`       | 欢迎区     | [ai.md](design-patterns/ai.md) |
-| `ai-prompts`       | 提示词     | [ai.md](design-patterns/ai.md) |
-| `ai-feedback`      | 反馈       | [ai.md](design-patterns/ai.md) |
-| `ai-tool-call`     | 工具调用   | [ai.md](design-patterns/ai.md) |
-| `ai-attachments`   | 附件       | [ai.md](design-patterns/ai.md) |
-| `ai-citations`     | 引用       | [ai.md](design-patterns/ai.md) |
-| `ai-voice-input`   | 语音输入   | [ai.md](design-patterns/ai.md) |
-| `ai-token-usage`   | Token 用量 | [ai.md](design-patterns/ai.md) |
-| `ai-suggestions`   | 建议       | [ai.md](design-patterns/ai.md) |
+| type               | 名称       | 文档                                                 |
+| ------------------ | ---------- | ---------------------------------------------------- |
+| `ai-chat`          | AI 对话    | [ai.md](design-patterns/ai.md)                       |
+| `ai-message-list`  | 消息列表   | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-bubble`        | 消息气泡   | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-sender`        | 输入区     | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-conversations` | 会话列表   | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-welcome`       | 欢迎区     | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-prompts`       | 提示词     | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-feedback`      | 反馈       | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-tool-call`     | 工具调用   | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-attachments`   | 附件       | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-citations`     | 引用       | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-voice-input`   | 语音输入   | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-token-usage`   | Token 用量 | [ai-components.md](design-patterns/ai-components.md) |
+| `ai-suggestions`   | 建议       | [ai-components.md](design-patterns/ai-components.md) |
 
 ### 宿主内嵌设计器页面
 
@@ -352,8 +380,6 @@
 
 所有表单值控件都支持：`onChange`、`onBlur`、`onFocus`、`onInput`、`onKeyDown`、`onKeyUp`。
 
----
-
 ## 6. 目录
 
 | 路径                                               | 内容                                                                        |
@@ -366,19 +392,35 @@
 | [flux-types/`schema.d.ts`](flux-types/schema.d.ts) | **自动生成**：每个渲染器的 Schema 接口（属性名 → JSON 键，类型 → 值类型）   |
 | [flux-types/`index.ts`](flux-types/index.ts)       | `FluxSchema` 联合类型与 `FluxSchemaByType` 映射                             |
 
-`schema.d.ts` 由 `pnpm --dir flux-guide generate-types` 从已构建的注册表（各包 `dist/`）生成，先 `pnpm build`。接口只含各渲染器显式声明的插槽键；`open` 策略渲染器的专有属性不在其中，查组件页或该包的 `schemas.ts`。
+`schema.d.ts` 由 `pnpm --dir flux-guide generate-types` 从已构建的注册表（各包的 `dist` 目录）生成，先 `pnpm build`。接口只含各渲染器显式声明的插槽键；开放类渲染器的专有属性不在其中，查组件页或该包的 `schemas.ts`。
 
 ---
 
 ## 7. 接入与工程约定
 
 - **接入**：宿主用 `@nop-chaos/flux` 一行完成注册与渲染，须提供真实的 `env.fetcher`；另需初始化 i18n 与引入主题样式。完整步骤见 [11-host-integration.md](11-host-integration.md)。
-- **示例都是 JSONC**：可带 `//` 注释与尾逗号。故意写错的反例放在 ` ```text ` 块里，不放 `json` / `jsonc` 块。
-- **机器校验**（修改 flux-guide 后必跑）：
+- **源码指针**：每个组件节顶部有一行 `> 源码：…`，指向实现文件与契约声明文件（均为仓库根相对路径）。
 
-  ```bash
-  pnpm build                                   # 校验依赖各包 dist/
-  pnpm --dir flux-guide validate --guide-only --strict   # 所有 json/jsonc 示例过真实编译器
-  pnpm --dir flux-guide audit                  # 组件索引与注册表双向一致、无孤立页面、无坏链接
-  pnpm --dir flux-guide generate-types         # 渲染器契约变更后重生成类型
-  ```
+### 写 schema 检查清单
+
+写完或修改 schema 后逐项核对：
+
+- [ ] 每个节点都有 `type`，且是 [§4 组件索引](#4-组件索引)里的已注册类型。
+- [ ] 只用组件页 Props 表列出的属性；`closed` 渲染器写错属性名会报 `unknown-property`。
+- [ ] 字面量值匹配属性类型：`"visible": "true"` 是编译错误；条件属性写 `"${…}"` 且结果须为布尔（[02 §8](02-expression-syntax.md#8-条件属性)）。
+- [ ] URL 是请求配置，写在 `ajax` 动作或 `data-source` 的 `args` 里；组件的数据属性（如 `table.source`）接的是表达式求值结果。
+- [ ] 动作参数放在 `args` 里，不平铺到动作对象上（[04-action-system.md](04-action-system.md)）。
+- [ ] 表单字段都有 `name`；跨字段校验用 [06-form-validation.md](06-form-validation.md) 的属性。
+- [ ] 带参插槽用 `$slot.xxx` 读上下文，用到的参数在组件页「插槽」表里声明过。
+- [ ] 事件处理里用到的 `event.xxx` 在组件页「事件」表的 payload 里。
+
+### 机器校验（修改 flux-guide 后必跑）
+
+```bash
+pnpm build                                            # 校验依赖各包 dist/
+pnpm --dir flux-guide validate --guide-only --strict  # 所有 json/jsonc 示例过真实编译器
+pnpm --dir flux-guide run audit                       # 索引与注册表一致、注册表属性全覆盖、源码路径可解析、无坏链接
+pnpm --dir flux-guide generate-types                  # 渲染器契约变更后重生成类型
+```
+
+`audit` 必须带 `run`：`pnpm audit` 是 pnpm 内置的安全审计命令，不会执行本指南的脚本。

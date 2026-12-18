@@ -59,6 +59,8 @@
 
 ## Loop 集合展开
 
+> 源码：`packages/flux-renderers-basic/src/loop.tsx` · 契约：`packages/flux-renderers-basic/src/definitions/layout.ts`
+
 ```jsonc
 {
   "type": "loop",
@@ -81,6 +83,8 @@
 每项一个子作用域（`itemName` / `indexName` 绑定，缺省 `item` / `index`）；实例 key 取 `keyBy` → `item.id` → `item.key` → `item.name` → 下标。loop 全部字段见 `../07-structural-nodes.md`。
 
 ## 选项联动（data-source + sendOn）
+
+> 源码：`packages/flux-renderers-data/src/data-source-renderer.tsx` · 契约：`packages/flux-renderers-data/src/definitions/data-source.ts`
 
 ```jsonc
 [

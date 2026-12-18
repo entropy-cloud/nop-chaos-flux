@@ -28,19 +28,21 @@ Schema 中任何 `${expr}` 都是响应式的：编译器静态追踪表达式�
 
 ## 2. `<reaction>` 节点 — 响应式动作触发
 
+> 源码：`packages/flux-renderers-basic/src/reaction.tsx` · 运行时：`packages/flux-runtime/src/async-data/reaction-runtime.ts`
+
 不可见结构节点（渲染 null），监听 scope 值变化并派发动作。
 
 ### 字段
 
-| 字段        | 类型                             | 默认值  | 说明                                                                         |
-| ----------- | -------------------------------- | ------- | ---------------------------------------------------------------------------- |
-| `watch`     | `SchemaValue`                    | 必填    | 监听的表达式；挂载时先求值一次作为初值                                       |
-| `when`      | `string`                         | 无      | 裸表达式守卫，可引用 `value` / `prev` / `changed` / `changedPaths` / `scope` |
-| `actions`   | `ActionSchema \| ActionSchema[]` | 必填    | 触发时派发的动作                                                             |
-| `dependsOn` | `string[]`                       | 无      | 显式声明依赖的 scope 根路径（覆盖从 watch 自动收集的依赖）                   |
-| `immediate` | `boolean`                        | `false` | 挂载时立即强制触发一次                                                       |
-| `debounce`  | `number`                         | 无      | 防抖延迟（ms），窗口内的连续变更合并为一次                                   |
-| `once`      | `boolean`                        | `false` | 成功触发一次后自动销毁                                                       |
+| 字段        | 类型                             | 默认值  | 说明                                                                                                           |
+| ----------- | -------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `watch`     | `SchemaValue`                    | 必填    | 监听的表达式；挂载时先求值一次作为初值。数组写法**只有第一项生效**（编译器取首个模板），多根监听用 `dependsOn` |
+| `when`      | `string`                         | 无      | 裸表达式守卫（整段 `${...}` 包裹亦可），可引用 `value` / `prev` / `changed` / `changedPaths` / `scope`         |
+| `actions`   | `ActionSchema \| ActionSchema[]` | 必填    | 触发时派发的动作                                                                                               |
+| `dependsOn` | `string[]`                       | 无      | 显式声明依赖的 scope 根路径（覆盖从 watch 自动收集的依赖）                                                     |
+| `immediate` | `boolean`                        | `false` | 挂载时立即强制触发一次                                                                                         |
+| `debounce`  | `number`                         | 无      | 防抖延迟（ms），窗口内的连续变更合并为一次                                                                     |
+| `once`      | `boolean`                        | `false` | 成功触发一次后自动销毁                                                                                         |
 
 ### 触发流程
 
@@ -63,17 +65,20 @@ watch 依赖命中 scope 变更后（同一 tick 的多次变更合并）：
 }
 ```
 
-`watch` 可为数组（任一变化即触发）：
+`watch` 只求值单个表达式；要「任一变化即触发」地盯多个根，显式声明 `dependsOn`（任一根变更即走触发流程，再经 watch 值 `Object.is` 比较决定是否派发）：
 
 ```jsonc
 {
   "type": "reaction",
-  "watch": ["${filters.category}", "${filters.status}"],
+  "watch": "${filters.category}",
+  "dependsOn": ["filters"],
   "actions": { "action": "refreshSource", "targetId": "myTable" },
 }
 ```
 
 ## 3. `data-source` 联动 — 依赖驱动的数据加载
+
+> 源码：注册与订阅 `packages/flux-runtime/src/async-data/source-registry.ts` · 请求循环 `packages/flux-runtime/src/async-data/api-data-source-controller-runtime.ts`
 
 `data-source` 挂载即自动请求一次（`initFetch` 默认 `true`）；`dependsOn` 声明的 scope 根路径变化时自动重跑。
 
@@ -91,7 +96,7 @@ watch 依赖命中 scope 变更后（同一 tick 的多次变更合并）：
 | 字段        | 作用                     | 说明                                                                                 |
 | ----------- | ------------------------ | ------------------------------------------------------------------------------------ |
 | `dependsOn` | 声明监听的 scope 根路径  | **覆盖**自动收集：声明后只有列出的根变化才重跑；不声明则从请求模板自动收集引用的变量 |
-| `sendOn`    | 裸布尔表达式（无 `${}`） | 依赖命中后求值，真才真正发请求；求值抛错按假处理                                     |
+| `sendOn`    | 裸布尔表达式（无 `${}`） | 初始请求与每次重跑前都要求值为真，假则跳过；求值抛错按假处理                         |
 | `initFetch` | `boolean`                | 默认 `true`；`false` 时挂载不请求，只等 `component:refresh` / 依赖触发               |
 
 源写入自身名字（`targetPath`）与 `statusPath` 不会自触发（自写抑制）。`data-source` 的完整字段与模式见 `design-patterns/data-source.md`。
@@ -113,6 +118,8 @@ watch 依赖命中 scope 变更后（同一 tick 的多次变更合并）：
 `__init_load__` 永远不会被写入，依赖永不命中，重跑只来自 `component:refresh` 等显式通道。
 
 ### 字段级 `kind: 'reaction'`（crud / form 的 loadAction）
+
+> 源码：`packages/flux-runtime/src/renderer-reaction-handle.ts` · 代理：`packages/flux-react/src/reaction-handle-proxy.ts`
 
 渲染器字段上的响应式动作（如 crud `loadAction`）与 `<reaction>` 节点共用同一 runtime，但契约不同：
 

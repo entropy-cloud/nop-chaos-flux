@@ -2,6 +2,8 @@
 
 > 手风琴/折叠面板组（默认多开）。互斥单面板切换用 `tabs`（见 `tabs.md`）；表单字段分组用 `fieldset`。
 
+> 源码：`packages/flux-renderers-layout/src/collapse-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/definitions/collapse.ts`
+
 ## Props
 
 | 属性                     | 类型                                       | 默认值    | 说明                                                                                                                 |
@@ -17,15 +19,15 @@
 
 ## 面板项字段（items[]）
 
-| 字段       | 类型                                                                   | 说明                            |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------- |
-| `key`      | `string \| number`                                                     | 面板 key，缺省回退索引          |
-| `title`    | value-or-region                                                        | 触发器标题（缺 title 回退 key） |
-| `body`     | region                                                                 | 面板内容                        |
-| `leading`  | region                                                                 | 标题前自定义节点（如图标）      |
-| `count`    | value/表达式                                                           | 尾部等宽计数                    |
-| `tone`     | `'brand' \| 'info' \| 'warning' \| 'danger' \| 'success' \| 'neutral'` | 语义色调条                      |
-| `disabled` | boolean/表达式                                                         | 禁止切换                        |
+| 字段       | 类型                                                                   | 说明                             |
+| ---------- | ---------------------------------------------------------------------- | -------------------------------- |
+| `key`      | `string \| number`                                                     | 面板 key，缺省回退索引           |
+| `title`    | value-or-region                                                        | 触发器标题（缺 title 回退 key）  |
+| `body`     | region                                                                 | 面板内容                         |
+| `leading`  | region                                                                 | 标题前自定义节点（如图标）       |
+| `count`    | value/表达式                                                           | 尾部等宽计数                     |
+| `tone`     | `'brand' \| 'info' \| 'warning' \| 'danger' \| 'success' \| 'neutral'` | 语义色调条（非法值不渲染色调条） |
+| `disabled` | boolean/表达式                                                         | 禁止切换                         |
 
 title/body/leading region 的作用域参数：`$slot.item` / `$slot.index` / `$slot.key`。
 

@@ -2,6 +2,8 @@
 
 > 受控全屏图片预览：双指捏合缩放、双击 1↔2 倍、横滑翻页、下滑关闭。`open` 完全受控——组件只派发关闭事件，卸载由宿主写回 `open=false`。
 
+> 源码：`packages/flux-renderers-mobile/src/image-viewer.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-extended.ts`
+
 ## 最小示例
 
 ```jsonc

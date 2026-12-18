@@ -2,9 +2,11 @@
 
 > 演示 `input-table` 行内逐行公式（金额 = 数量 × 单价）+ 宿主注册的 `$Arr` 命名空间做跨行聚合 + 内置 `$Math` 算折扣/税额。这是采购单/报价单/报销单的典型结构。
 
+> 源码：`packages/flux-renderers-form-advanced/src/input-table-renderer.tsx` · 行作用域与列定义：`packages/flux-renderers-form-advanced/src/composite-field/array-field-runtime.ts`
+
 ## 前置：宿主注册 `$Arr` 命名空间
 
-`$Arr` 不是内置命名空间（内置的只有 `$Math` / `$JSON` / `$Date`），需宿主在构建 formula registry 时注册聚合方法 `sum` / `sumField` / `sumProducts` / `count`；完整注册代码见 `11-host-integration.md`（playground 宿主实现：`apps/playground/src/complex-pages/shared/render-host.tsx`）。内置过滤器 `SUM` 只能对数组求和，无法跨记录按字段取值/乘积聚合，所以需要 `$Arr`。
+`$Arr` 不是内置命名空间（内置的只有 `$Math` / `$JSON` / `$Date`），需宿主在构建 formula registry 时注册聚合方法 `sum` / `sumField` / `sumProducts` / `count`；完整注册代码见 `11-host-integration.md`（playground 宿主实现：`apps/playground/src/complex-pages/shared/render-host.tsx`）。内置函数 `SUM` 只能把数组/数值实参展开求和，无法跨记录按字段取值或做乘积聚合（公式语言没有 `.map()`），所以需要 `$Arr`。
 
 ## Schema
 
@@ -124,12 +126,14 @@
 
 ## 为什么这样接
 
-| 关键点                      | 说明                                                                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 逐行公式 `${qty * price}`   | `input-table.item` 里每个 spec 的 scope 是**当前行**，直接用裸字段名 `qty`/`price`。                                 |
-| `$Arr.sumField/sumProducts` | 跨行聚合需宿主注册的命名空间（见上方前置）；内置过滤器 `SUM` 只能对一个数组求和。                                    |
-| `$Math.round`               | `$Math` 是内置命名空间 = JS `Math` 对象，成员是同名方法（大小写敏感），做金额取整；见 `../02-expression-syntax.md`。 |
-| 表头字段联动明细合计        | `discountRate`/`taxRate` 是表头字段，与 `items` 同表单 scope，合计表达式可直接引用并自动重算。                       |
-| `setValue` 写提交 flag      | ajax 成功后用 `setValue` 把 `orderSaved=true` 写回 scope，文本节点读它显示状态——无需手动刷 UI。                      |
+| 关键点                      | 说明                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 逐行公式 `${qty * price}`   | `input-table.item` 里每个 spec 的 scope 是**当前行**（行 scope 按字段名代理到 `items.<index>`），直接用裸字段名 `qty`/`price`。     |
+| 只读列也可用 `computed`     | 列对象写 `"computed": "qty * price"`（裸表达式，行 scope 求值），该列不占 `item` 模板节点——模板节点按位置对齐到其余非 computed 列。 |
+| `$Arr.sumField/sumProducts` | 跨行聚合需宿主注册的命名空间（见上方前置）；内置函数 `SUM` 只能展开数组/数值实参求和。                                              |
+| `$Math.round`               | `$Math` 是内置命名空间 = JS `Math` 对象，成员是同名方法（大小写敏感），做金额取整；见 `../02-expression-syntax.md`。                |
+| `min` / `max` 不是校验规则  | `input-number` 的 `min`/`max` 是**钳制**（越界值被夹回边界），不产生校验错误；数量/单价留空的兜底用公式里的 `?? 0`。                |
+| 表头字段联动明细合计        | `discountRate`/`taxRate` 是表头字段，与 `items` 同表单 scope，合计表达式可直接引用并自动重算。                                      |
+| `setValue` 写提交 flag      | ajax 成功后用 `setValue` 把 `orderSaved=true` 写回 scope，文本节点读它显示状态——无需手动刷 UI。                                     |
 
 > 真实完整版见 `apps/playground/src/complex-pages/page-schemas/business-document.json`。

@@ -2,6 +2,8 @@
 
 > 多步提交流程：线性导航 + 每步提交生命周期（commit/validate/complete）。轻量进度展示（无提交生命周期）用 `steps`（见 `steps-timeline.md`）；Tab 面板切换用 `tabs`（见 `tabs.md`）。
 
+> 源码：`packages/flux-renderers-layout/src/wizard-renderer.tsx` · 契约：`packages/flux-renderers-layout/src/wizard-renderer-definition.ts`
+
 ## 最小示例
 
 ```json
@@ -50,13 +52,16 @@
 | 字段                          | 类型               | 说明                                                                                            |
 | ----------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
 | `key`                         | `string \| number` | 步骤 key，缺省回退索引                                                                          |
-| `title` / `description`       | value-or-region    | 步骤标题/描述                                                                                   |
+| `title`                       | value-or-region    | 步骤标题（region 优先，字符串回退；缺省回退 key）                                               |
+| `description`                 | string             | 导航项标题下方的描述文字（纯字符串，不走 region）                                               |
 | `body`                        | region             | 步骤内容（仅激活步渲染，受 mountOnEnter/unmountOnExit 影响）                                    |
 | `actions`                     | region             | 替换默认 [上一步][下一步] 页脚                                                                  |
 | `visible`                     | boolean/表达式     | 隐藏步在导航中整步跳过（也不渲染为禁用项）                                                      |
 | `disabled`                    | boolean/表达式     | 禁止进入                                                                                        |
 | `formId`                      | string             | 下一步前先 validate 该 form（解析组件句柄调用 `validate` 能力），失败阻断并落 `validationError` |
 | `beforeEnter` / `beforeLeave` | ActionSchema       | 进入/离开守卫；返回 `{ ok: false }` 或抛错 → 导航中止                                           |
+
+`key` / `description` / `visible` / `formId` 等纯数据字段是 `WizardStepSchema` 的 TS 字段（`packages/flux-renderers-layout/src/schemas.ts`）；注册表只为 region/event 字段声明 fieldRules，这些数据字段随 item 原样传入渲染器。
 
 title/body/actions region 的作用域参数：`$slot.step` / `$slot.index` / `$slot.key`。
 
@@ -73,14 +78,14 @@ title/body/actions region 的作用域参数：`$slot.step` / `$slot.index` / `$
 
 `statusPath` 发布只读对象（交互状态与生命周期状态分层）：
 
-| 字段                                                | 说明                                                                               |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `kind`                                              | `'wizard'`                                                                         |
-| `currentStepKey` / `currentStepIndex` / `stepCount` | 当前步与总数                                                                       |
-| `canGoNext` / `canGoPrev`                           | 能否前进/后退                                                                      |
-| `committing` / `validating`                         | 提交中 / 校验中                                                                    |
-| `lastCommitStatus`                                  | `'idle' \| 'success' \| 'error' \| 'cancelled' \| 'timedOut' \| 'validationError'` |
-| `stepError`                                         | 最近一次错误信息（可选）                                                           |
+| 字段                                                | 说明                                                                                                                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`                                              | `'wizard'`                                                                                                                       |
+| `currentStepKey` / `currentStepIndex` / `stepCount` | 当前步与总数                                                                                                                     |
+| `canGoNext` / `canGoPrev`                           | 能否前进/后退                                                                                                                    |
+| `committing` / `validating`                         | 提交中 / 校验中                                                                                                                  |
+| `lastCommitStatus`                                  | `'idle' \| 'success' \| 'error' \| 'cancelled' \| 'timedOut' \| 'validationError'`（渲染器当前只产生前三种与 `validationError`） |
+| `stepError`                                         | 最近一次错误信息（可选）                                                                                                         |
 
 ## 线性导航 + 每步校验
 
@@ -115,6 +120,7 @@ title/body/actions region 的作用域参数：`$slot.step` / `$slot.index` / `$
 
 - **提交期间导航锁定**：committing 状态下 Next/Prev/跳转全部失效（按钮禁用 + handler 双保险）。
 - **条件步骤**：step 声明 `visible: "${type === '企业'}"` 隐藏整步；「最后一步」= 最后一个**可见**步，隐藏尾步不会让向导无法完成。
-- **非线性跳转**：linear=true（默认）只允许到达「已到达的最远步」之内；`allowStepJump: true` 解锁任意跳转。
+- **非线性跳转**：linear=true（默认）时，已到达的最远步之内可直接点击跳转；最远步的下一步只能经「下一步」提交进入（导航项不可点，防止绕过 formId/onStepCommit 闸门），`allowStepJump: true` 解锁任意跳转。
+- **守卫的注入变量**：`beforeLeave` 可读 `${currentStepKey}` / `${currentStepIndex}` / `${targetStepKey}` / `${targetStepIndex}`；`beforeEnter` 可读 `${targetStepKey}` / `${targetStepIndex}` / `${fromStepKey}` / `${fromStepIndex}`。守卫返回 `{ ok: false }` 或抛错 → 导航中止。
 - 提交失败时错误信息渲染在 `wizard-step-error` 区域（role=alert），`lastCommitStatus` 同步更新。
 - 每步表单值分区/跨步读取见 `../examples/wizard-values-path.md`。

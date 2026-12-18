@@ -26,7 +26,12 @@ const REPO_ROOT = resolve(__dirname, '../..');
 // --strict      additionally (1) fail on `unknown-property` warnings in
 //               flux-guide and (2) turn on the compiler's strict mode, which
 //               is the only way `open` renderers (unknownPropPolicy not
-//               'closed') get unknown-property diagnostics at all.
+//               'closed') get unknown-property diagnostics at all. Under
+//               --strict, blocks that cannot be fully validated out of context
+//               (elisions `...`, `$slot.*`, `$Arr.*`, `xui:roles`) still get a
+//               loose scan that reports `unknown-property` only: that
+//               diagnostic is context independent, so a stale prop cannot hide
+//               in a skipped block.
 const GUIDE_ONLY = process.argv.includes('--guide-only');
 const STRICT = process.argv.includes('--strict');
 const COMPILE_OPTIONS = STRICT ? { validation: { strictMode: true } } : undefined;
@@ -287,10 +292,101 @@ function lintActionObjects(node, path, label, errs, reactionSlot = false, source
   }
 }
 
+// ─── Data-valued prop literal lint ─────────────────────────────────────────
+// Data props are evaluated values, not URLs: `"source": "/r/users"` passes the
+// compiler (no diagnostics even in strict mode) and silently renders a static
+// string. The correct form is a `data-source` plus `"source": "${users}"`.
+// The compiler cannot tell the two apart, so the guide lints it textually.
+const DATA_VALUED_KEYS = new Set([
+  'source',
+  'data',
+  'options',
+  'items',
+  'columns',
+  'value',
+  'defaultValue',
+  'values',
+  'records',
+  'list',
+  'rows',
+  'tableData',
+]);
+const URL_LITERAL = /^(?:https?:)?\/\/\S|^\/[^\s$]*$/;
+// `type.key` pairs whose value legitimately is a URL string.
+const URL_LITERAL_ALLOWED = new Set(['qrcode.value']);
+
+function lintDataValuedUrlLiterals(node, path, label, errs) {
+  if (Array.isArray(node)) {
+    node.forEach((item, i) => lintDataValuedUrlLiterals(item, `${path}/${i}`, label, errs));
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  const type = typeof node.type === 'string' ? node.type : undefined;
+  for (const [key, value] of Object.entries(node)) {
+    if (
+      type &&
+      DATA_VALUED_KEYS.has(key) &&
+      typeof value === 'string' &&
+      !value.includes('${') &&
+      URL_LITERAL.test(value) &&
+      !URL_LITERAL_ALLOWED.has(`${type}.${key}`)
+    ) {
+      console.log(
+        `  ERR: ${label} ${path}/${key} "${key}" of "${type}" receives a URL literal; data props take evaluated values — load with data-source and reference by expression`,
+      );
+      errs.n++;
+    }
+    if (value && typeof value === 'object')
+      lintDataValuedUrlLiterals(value, `${path}/${key}`, label, errs);
+  }
+}
+
+// ─── Loose scan for partially validatable blocks ──────────────────────────
+// Elided snippets (`...`) cannot be parsed as-is; drop the elisions so the
+// remaining nodes can still be checked.
+function normalizeElisions(raw) {
+  return raw
+    .replace(/,\s*\.\.\.[\w.[\]]*\s*(?=[,}\]])/g, '')
+    .replace(/^[\t ]*\.\.\.[\w.[\]]*[\t ]*,?[\t ]*$/gm, '')
+    .replace(/:\s*\.\.\.[\w.[\]]*\s*(?=[,}\]])/g, ': null')
+    .replace(/\[\s*\.\.\.[\w.[\]]*\s*\]/g, '[]');
+}
+
+function scanUnknownProperties(parsed, label, errs) {
+  const node =
+    Array.isArray(parsed) && parsed.length > 1
+      ? { type: 'page', body: parsed }
+      : Array.isArray(parsed)
+        ? parsed[0]
+        : parsed;
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+  if (!registry.get(node.type)) return;
+  let diags;
+  try {
+    diags = validateSchema({ schema: node, registry, options: COMPILE_OPTIONS });
+  } catch {
+    return;
+  }
+  for (const d of diags) {
+    if (d.code !== 'unknown-property') continue;
+    // Same severity policy as the main path: closed models error on their own;
+    // open models only fail for flux-guide under --strict.
+    const isError = d.severity === 'error' || (STRICT && label.startsWith('flux-guide/'));
+    console.log(
+      `  ${isError ? 'ERR' : 'WARN'}: ${label} ${d.path || '/'} ${d.message} (loose scan)`,
+    );
+    if (isError) errs.n++;
+    else warns.n++;
+  }
+}
+
 // ─── Validate one parsed JSON value ─────────────────────────────────────────
 
 function validateParsed(parsed, label, errs, warns) {
-  if (label.startsWith('flux-guide/')) lintActionObjects(parsed, '', label, errs);
+  if (label.startsWith('flux-guide/')) {
+    lintActionObjects(parsed, '', label, errs);
+    lintDataValuedUrlLiterals(parsed, '', label, errs);
+  }
   const toValidate =
     Array.isArray(parsed) && parsed.length > 1
       ? { type: 'page', body: parsed }
@@ -308,11 +404,17 @@ function validateParsed(parsed, label, errs, warns) {
   //  - $slot.* : row/card context, resolved by regions at render time
   //  - $Arr.*  : host-registered aggregation namespace (see 11-host-integration.md)
   const refs = JSON.stringify(toValidate);
-  if (refs.includes('$slot.') || refs.includes('$Arr.')) return;
+  if (refs.includes('$slot.') || refs.includes('$Arr.')) {
+    if (STRICT) scanUnknownProperties(toValidate, label, errs);
+    return;
+  }
 
   // Skip blocks demonstrating plugin-processed convention keys that are not
   // compiler-known renderer properties (e.g. xui:roles handled by a beforeCompile plugin).
-  if (JSON.stringify(toValidate).includes('xui:roles')) return;
+  if (JSON.stringify(toValidate).includes('xui:roles')) {
+    if (STRICT) scanUnknownProperties(toValidate, label, errs);
+    return;
+  }
 
   try {
     const diags = validateSchema({ schema: toValidate, registry, options: COMPILE_OPTIONS });
@@ -353,7 +455,21 @@ function main() {
     for (const block of extractMdBlocks(fp)) {
       blocks++;
       const cleaned = jsoncToJSON(block.raw).trim();
-      if (/\.\.\.\s*[}\]]/.test(cleaned)) continue;
+      if (/\.\.\.\s*[}\]]/.test(cleaned)) {
+        // Elided snippet: not fully validatable, but unknown properties are
+        // still worth catching (strict mode only).
+        if (!STRICT) continue;
+        for (const seg of splitValues(jsoncToJSON(normalizeElisions(block.raw)).trim())) {
+          let parsed;
+          try {
+            parsed = JSON.parse(seg);
+          } catch {
+            continue;
+          }
+          scanUnknownProperties(parsed, `${rel}:${block.line}`, errs);
+        }
+        continue;
+      }
 
       for (const seg of splitValues(cleaned)) {
         let parsed;

@@ -1,8 +1,8 @@
 # Table 数据表格
 
-> `table` 是独立的数据展示组件，与 `crud` 的区别：`table` 只负责展示与行交互，不含查询表单/工具栏编排；需要完整增删改查工作流时用 `crud`（见 `crud.md`）。
->
-> 所有字段定义见 `packages/flux-renderers-data/src/schemas.ts` 的 `TableSchema`；行为细节见 `docs/components/table/design.md`。
+> `table` 是独立的数据展示组件，与 `crud` 的区别：`table` 只负责展示与行交互，不含查询表单/工具栏编排；需要完整增删改查工作流时用 `crud`（见 `crud.md`）。行为细节另见 `docs/components/table/design.md`。
+
+> 源码：`packages/flux-renderers-data/src/table-renderer.tsx` · 契约：`packages/flux-renderers-data/src/definitions/table.ts`
 
 ## 最小示例
 
@@ -29,7 +29,7 @@
 }
 ```
 
-行数据经 `source` 消费上游 scope（`data-source` 节点求值结果）。表格默认开启客户端分页并渲染内建分页栏（行集非空时），见 Props 表 `pagination`。
+`source` 接上游求值后的**行数据**（不是 URL；URL 写在 `data-source` 的 action args 里）。表格默认开启客户端分页并渲染内建分页栏（行集非空时），见 Props 表 `pagination`。
 
 ## 列定义（columns）
 
@@ -55,7 +55,7 @@
 }
 ```
 
-常用列级属性（完整见 `TableColumnSchema`）：
+常用列级属性（完整见 `TableColumnSchema`，`packages/flux-renderers-data/src/schemas.ts`）：
 
 | 属性                               | 类型                                                                               | 说明                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -78,7 +78,7 @@
 这两个 `type` 不是注册表渲染器，是列容器内的保留语义：
 
 - `{ "type": "index", "name": "index", "label": "序号", "width": 50 }`：序号列，不读 record，渲染跨页累计行号 `(currentPage-1)*pageSize + 页内行号 + 1`，自带居中（`data-slot="table-index-cell"`）。
-- `{ "type": "operation", "label": "操作", "buttons": [...] }`：操作列，`buttons` 渲染为 region（作用域 = 当前行，行字段可裸读，`$slot.record`/`$slot.index` 显式取行上下文；`data-slot="table-actions"`）。
+- `{ "type": "operation", "label": "操作", "buttons": [...] }`：操作列，`buttons` 渲染为 region（作用域 = 当前行行 scope，见下方 cell 的作用域说明）。
 
 ```jsonc
 {
@@ -123,14 +123,14 @@
 编译器对 columns 容器的规则（`classifySchemaDefinitionItem`，`packages/flux-compiler/src/schema-compiler/node-compiler-helpers.ts:292`）：
 
 - 列项**不带 `type`**（或 `type` 不是注册表渲染器，如 `operation`/`index`）→ 按列语义编译：`label`/`buttons`/`cell`/`quickEdit`/`popOver`/`searchable` 提取为 region，其余列级属性由 table 消费。
-- 列项**带 `type` 且能命中注册表**（如 `mapping`）→ 编译器发出 `conflicting-field-definition` 警告，列项改按该渲染器的契约编译，**容器的列级 fieldRules 全部忽略**；且 table 渲染路径只有 `index`/`operation` 特判和 `cell` region，其余按纯文本渲染——`map`/`format` 等字段不会生效。
+- 列项**带 `type` 且能命中注册表**（如 `mapping`）→ 编译器发出 `conflicting-field-definition` 警告，列项改按该渲染器的契约编译，**容器的列级 fieldRules 全部忽略**，且 table 渲染路径不消费 `map`/`format` 等字段（不会生效）。
 
 ```text
 // 错误写法（cell 不会按 map 输出，编译告警 conflicting-field-definition）：
 { "name": "status", "label": "状态", "type": "mapping", "map": { "1": "启用" } }
 ```
 
-值转换/自定义单元格的正确通道是 `cell` region（作用域 = 当前行，行字段可裸读）：
+值转换/自定义单元格的正确通道是 `cell` region（作用域见下）：
 
 ```jsonc
 {
@@ -150,6 +150,8 @@
   ],
 }
 ```
+
+**行级 region 的作用域**（`cell` / `buttons` / `popOver.content` 相同，见 `packages/flux-renderers-data/src/table-renderer/use-table-row-scope-cache.ts` 的 `buildRowScopePayload`）：每行 scope = 行记录字段展开到顶层（`${name}`、`${id}` 裸读）+ `$slot` 帧（`$slot.record` 整行对象、`$slot.index` 行下标）。裸写 `${record.id}` 取不到——用字段名或 `$slot.record.id`。
 
 ### 多级表头（children）
 
@@ -179,7 +181,7 @@
 
 | 属性                                               | 类型                                        | 默认值    | 说明                                                                                                                                                                                                                                                        |
 | -------------------------------------------------- | ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`                                           | `SchemaValue`                               |           | 行数据（上游 scope/data-source 求值结果）                                                                                                                                                                                                                   |
+| `source`                                           | `SchemaValue`                               |           | 行数据（上游 scope/data-source 求值结果，不是 URL）                                                                                                                                                                                                         |
 | `itemKey`                                          | `string`                                    |           | 行稳定键字段（选择/树键/React key）                                                                                                                                                                                                                         |
 | `columns`                                          | `TableColumnSchema[]`                       |           | 列定义，见上节                                                                                                                                                                                                                                              |
 | `pagination`                                       | `object`                                    | 分页开启  | `{ enabled, currentPage, pageSize(10), pageSizeOptions, showSizeChanger, mode: 'pages'\|'infinite', serverPaged, total, hideBar }`。默认客户端分片 + 内建分页栏（行集非空即渲染；`hideBar` 只藏 UI；`serverPaged` 跳过客户端分片，翻页只发 `onPageChange`） |
@@ -193,11 +195,11 @@
 | `multiSort`                                        | `boolean`                                   | `false`   | 多列排序（shift-click 累积，sort state 升级为 entry 数组）                                                                                                                                                                                                  |
 | `loading`                                          | `boolean`                                   |           | 加载态遮罩（配 `loadingContent`）                                                                                                                                                                                                                           |
 | `stripe` / `bordered`                              | `boolean`                                   |           | 斑马纹 / 边框                                                                                                                                                                                                                                               |
-| `density`                                          | `'compact'\|'default'\|'relaxed'`           | `default` | 行高 32/40/48px 档位                                                                                                                                                                                                                                        |
-| `virtualThreshold`                                 | `number`                                    |           | 行数超过阈值开启虚拟滚动                                                                                                                                                                                                                                    |
-| `scrollHeight`                                     | `number`                                    |           | 虚拟滚动容器高度（px）                                                                                                                                                                                                                                      |
+| `density`                                          | `'compact'\|'default'\|'relaxed'`           | `default` | 行高 32/40/48px 档位（`packages/theme-tokens/src/styles.css`）                                                                                                                                                                                              |
+| `virtualThreshold`                                 | `number`                                    |           | 行数超过阈值开启虚拟滚动；**仅在 `pagination.enabled: false` 时生效**                                                                                                                                                                                       |
+| `scrollHeight`                                     | `number`                                    |           | 虚拟滚动容器高度（px），配 `virtualThreshold` 使用                                                                                                                                                                                                          |
 | `autoFillHeight`                                   | `boolean \| {height?, maxHeight?}`          |           | 撑满父容器剩余视口高度；与 `affixHeader` 共存（表头在滚动容器内 sticky）                                                                                                                                                                                    |
-| `columnSettings`                                   | `object`                                    |           | 列显隐/排序管理：`{ enabled, overlay(false=内联面板), align, toggledColumnsStatePath, orderedColumnsStatePath }`；`draggable` 未接线                                                                                                                        |
+| `columnSettings`                                   | `object`                                    |           | 列显隐/排序管理：`{ enabled, draggable(面板内拖拽排序), overlay(false=内联面板), align, toggledColumnsStatePath, orderedColumnsStatePath }`                                                                                                                 |
 | `responsive`                                       | `object`                                    |           | `{ mode: 'table'\|'expand', breakpoint, expandTrigger, defaultExpanded }`；`expand` 窄屏把次要列折进可展开 detail 行                                                                                                                                        |
 | `columnResize`                                     | `boolean`                                   |           | 列宽拖拽总开关（缺省按列级 `resizable` 推导）                                                                                                                                                                                                               |
 | `affixHeader`                                      | `boolean`                                   |           | 表头 sticky                                                                                                                                                                                                                                                 |
@@ -221,10 +223,10 @@
 
 | 事件                | payload                                                                           | 说明                                                           |
 | ------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `onRowClick`        | —（行 scope 求值，行字段可裸读）                                                  | 点击数据行（可编辑格/交互控件不冒泡）                          |
-| `onSortChange`      | `{ type:'table:sort-change', column, direction, sort, sortEntries }`              | 排序变化                                                       |
-| `onFilterChange`    | `{ column, filters, keyword, filter }`                                            | 筛选变化                                                       |
-| `onPageChange`      | `{ page, pageSize, pagination:{currentPage,pageSize} }`                           | 翻页/改页大小；`component:refresh` 无 `onRefresh` 时也走此事件 |
+| `onRowClick`        | —（无 payload；dispatch scope = 行 scope，行字段可裸读）                          | 点击数据行（可编辑格/交互控件不冒泡）                          |
+| `onSortChange`      | `{ type:'table:sort-change', column, direction, sort, sortEntries(多列时) }`      | 排序变化                                                       |
+| `onFilterChange`    | `{ type:'table:filter-change', column, filters, keyword, filter }`                | 筛选变化                                                       |
+| `onPageChange`      | `{ type:'table:page-change', page, pageSize, pagination:{currentPage,pageSize} }` | 翻页/改页大小；`component:refresh` 无 `onRefresh` 时也走此事件 |
 | `onSelectionChange` | `{ type:'table:selection-change', selectedRowKeys, selection:{selectedRowKeys} }` | 选择集变化                                                     |
 | `onRefresh`         | —                                                                                 | 刷新（`component:refresh` 触发时优先派发）                     |
 
@@ -236,7 +238,7 @@
 | `empty`             | 空态（value-or-region）                                                     |
 | `loadingContent`    | 加载态内容（value-or-region）                                               |
 
-列级 region（写在列项上）：`label`、`cell`（params `record`/`index`，isolate）、`buttons`（operation 列，params 同上）、`quickEdit`（`body` 简写或对象）、`popOver.content`、`searchable`、`expandable.expandedRow`。
+列级 region（写在列项上）：`label`、`cell`、`buttons`（operation 列）、`quickEdit`（`body` 简写或对象）、`popOver.content`、`searchable`、`expandable.expandedRow`；`cell`/`buttons`/`popOver.content` 的行 scope 见列定义节说明。
 
 ## 组件方法
 
@@ -283,16 +285,16 @@
 }
 ```
 
-| `rowSelection` 字段  | 类型                    | 默认    | 说明                                                                                                                         |
-| -------------------- | ----------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `type`               | `'checkbox' \| 'radio'` |         | 多选 / 单选                                                                                                                  |
-| `keepOnPageChange`   | `boolean`               |         | 翻页保留选择集                                                                                                               |
-| `maxSelectionLength` | `number`                |         | 选择上限（超限截断）                                                                                                         |
-| `checkableWhen`      | `string`                |         | 行可勾选条件（raw 表达式，行 scope 求值）                                                                                    |
-| `toggleOnRowClick`   | `boolean`               |         | 点击行（非交互控件区）切换勾选                                                                                               |
-| `selectAllMode`      | `'all' \| 'page'`       | `'all'` | 表头全选作用域：`all` = 全量行集；`page` = 当前显示页（check/uncheck-all-visible；服务端分页下与 `all` 同源）。radio 下惰性  |
-| `modifierSelect`     | `boolean`               | `false` | 修饰键手势（仅 checkbox）：⇧click 从锚点行加法范围选、meta/ctrl-click 独立切换、⌘/ctrl+A 表内全选。缺省 ⇧click 是普通 toggle |
-| `selectedRowKeys`    | `string[]`              |         | 初始选中行键                                                                                                                 |
+| `rowSelection` 字段  | 类型                    | 默认       | 说明                                                                                                                         |
+| -------------------- | ----------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `type`               | `'checkbox' \| 'radio'` | `checkbox` | 多选 / 单选                                                                                                                  |
+| `keepOnPageChange`   | `boolean`               | `false`    | 翻页保留选择集                                                                                                               |
+| `maxSelectionLength` | `number`                |            | 选择上限（超限截断）                                                                                                         |
+| `checkableWhen`      | `string`                |            | 行可勾选条件（raw 表达式，行 scope 求值，失败按不可勾选处理）                                                                |
+| `toggleOnRowClick`   | `boolean`               | `false`    | 点击行（非交互控件区）切换勾选                                                                                               |
+| `selectAllMode`      | `'all' \| 'page'`       | `'all'`    | 表头全选作用域：`all` = 全量行集；`page` = 当前显示页（check/uncheck-all-visible；服务端分页下与 `all` 同源）。radio 下惰性  |
+| `modifierSelect`     | `boolean`               | `false`    | 修饰键手势（仅 checkbox）：⇧click 从锚点行加法范围选、meta/ctrl-click 独立切换、⌘/ctrl+A 表内全选。缺省 ⇧click 是普通 toggle |
+| `selectedRowKeys`    | `string[]`              |            | 初始选中行键                                                                                                                 |
 
 选择集事件见 `onSelectionChange`；外部改写用 `component:setSelection`。
 
@@ -322,7 +324,7 @@
 
 ## 树形表格
 
-`rowChildrenField` 开启树模式：字段指向每行记录中保存子行数组的属性；展开/折叠开关内嵌在首列单元格；子行 key 取 `__rowKey`，缺省回退 `id`，再缺省按父 key 派生。
+`rowChildrenField` 开启树模式：字段指向每行记录中保存子行数组的属性；展开/折叠开关内嵌在首列单元格；子行 key 依次取 `__rowKey` → `id` → `父key::child:序号` 派生。
 
 ```jsonc
 {
@@ -345,7 +347,7 @@
 
 ## 分组与聚合（group）
 
-在排序/过滤后的行集上做客户端全量分组：组头行整行铺满（折叠按钮 + 组名 + 成员数 + 聚合值），组顺序按数据首现序；聚合按组内全量成员求值（与分页无关）。
+在排序/过滤后的行集上做客户端全量分组：组头行整行铺满（折叠按钮 + 组名 + 成员数 + 聚合值），组顺序按数据首现序，聚合按组内全量成员求值（与分页无关）。
 
 ```jsonc
 {
@@ -371,7 +373,7 @@
 
 ## quickEdit 单元格直编
 
-列级 `quickEdit` 让单元格常驻编辑（inline 常驻输入框 / dialog 点击弹窗编辑），与树形开关同格共存。保存三选一：`saveImmediately` 失焦提交、行级 draft 保存条（配 `quickSaveAction`/`quickSaveItemAction`）、单元格内保存按钮。
+列级 `quickEdit` 让单元格常驻编辑（inline 常驻输入框 / dialog 点击弹窗编辑）。保存三选一：`saveImmediately` 失焦提交、行级 draft 保存条（配 `quickSaveAction`/`quickSaveItemAction`）、单元格内保存按钮。
 
 ```jsonc
 {
@@ -417,7 +419,7 @@
 ```
 
 - 键位：导航态 `Enter`/`F2`/点击进入编辑；编辑态 `Enter` 提交、`Esc` 取消（值回滚）、失焦且值变化时提交。
-- `editor` ∈ `text | number | select | date | checkbox`（`options` 供 select；`required` 拦截空提交）；checkbox「toggle 即提交」；未知 editor 该列回退只读。
+- `editor` ∈ `text | number | select | date | checkbox`（`options` 供 select；`required` 拦截空提交）；checkbox「toggle 即提交」；未知 editor 该列回退只读（dev warn）。
 - 写入通道：`quickSaveItemAction ?? quickSaveAction` 在场时提交即派发保存动作（失败 notify + 编辑态保持）；不在场走纯客户端 scope 写入。
 - 可编辑格的点击/键盘不冒泡到行。
 

@@ -2,6 +2,8 @@
 
 > 单文件或多文件差异对比视图，split（分栏）/ unified（统一）两种视图；提供 `middleContent` 时在 split 模式下渲染三栏（基/旧/新）合并对比。
 >
+> 源码：`packages/flux-renderers-content/src/diff-view/diff-view-renderer.tsx` · 契约：`packages/flux-renderers-content/src/diff-view/diff-view-definition.ts`
+>
 > 通用属性见 `../README.md#5-跨组件共性`。
 
 ## 最小示例（单文件）
@@ -43,7 +45,7 @@
 }
 ```
 
-多文件模式渲染左侧文件列表（按文件名过滤）+ 右侧当前文件 diff，带前后文件导航按钮与 `Ctrl+↑/↓` 快捷键。`files` 与 `oldContent`/`newContent` 互斥：同时提供时 `files` 优先（控制台警告）。
+多文件模式渲染左侧文件列表（可按文件名搜索过滤、按状态页签筛选）+ 右侧当前文件 diff，带前后文件导航按钮与 `Ctrl+↑/↓` 快捷键。`files` 与 `oldContent`/`newContent` 互斥：同时提供时 `files` 优先（控制台警告）。
 
 ## Props
 
@@ -78,12 +80,12 @@
 
 ## 组件方法
 
-| `component:<id>` | 参数           | 返回           | 说明                                                    |
-| ---------------- | -------------- | -------------- | ------------------------------------------------------- |
-| `toggleViewType` | 无             | `{ viewType }` | 在 split/unified 间切换                                 |
-| `setViewType`    | `{ viewType }` | `{ viewType }` | 设置视图模式；参数必须是 `split` 或 `unified`，否则报错 |
-| `expandAll`      | 无             | —              | 展开全部折叠 hunk                                       |
-| `collapseAll`    | 无             | —              | 折叠全部 hunk                                           |
+| `component:<id>` | 参数           | 返回           | 说明                                                        |
+| ---------------- | -------------- | -------------- | ----------------------------------------------------------- |
+| `toggleViewType` | 无             | `{ viewType }` | 在 split/unified 间切换，返回切换后的视图模式               |
+| `setViewType`    | `{ viewType }` | `{ viewType }` | 设置视图模式；参数必须是 `split` 或 `unified`，否则返回错误 |
+| `expandAll`      | 无             | —              | 展开全部折叠 hunk                                           |
+| `collapseAll`    | 无             | —              | 折叠全部 hunk                                               |
 
 ## 进阶
 

@@ -7,11 +7,13 @@
 
 ## 核心类型签名
 
-以下为自定义渲染器最常用的类型（源：`packages/flux-core/src/types/renderer-core.ts`、`resolved-node-types.ts`、`render-fragment-types.ts`）。
+以下为自定义渲染器最常用的类型（源：`packages/flux-core/src/types/renderer-core.ts`、`packages/flux-core/src/types/resolved-node-types.ts`、`packages/flux-core/src/types/render-fragment-types.ts`；React 层签名在 `packages/flux-react-bindings/src/react-contracts.ts`）。
 
 ```ts
 // 渲染器函数签名（React 层契约，@nop-chaos/flux-react-bindings）
-type RendererComponent<S> = (props: RendererComponentProps<S>) => ReactNode;
+type RendererComponent<S extends BaseSchema = BaseSchema> = (
+  props: RendererComponentProps<S>,
+) => RendererRenderOutput; // unknown：React 元素或 null
 
 interface RendererComponentProps<S extends BaseSchema = BaseSchema> {
   id: string;

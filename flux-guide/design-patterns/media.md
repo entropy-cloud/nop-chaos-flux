@@ -1,12 +1,14 @@
 # 媒体组件（Audio / Video / Carousel）
 
-> `audio` / `video` 渲染原生媒体元素（figure 包裹，可带封面与标题），`carousel` 渲染图片轮播。三者共享同一错误契约：src 加载失败或未提供时渲染回退占位并派发 `onLoadError`，src 变化后自动重置重试。
->
+> `audio` / `video` 渲染原生媒体元素（figure 包裹，可带封面与标题），二者共享同一错误契约：未提供 `src` 时渲染空态占位（不派发事件）；`src` 加载失败时渲染破坏色错误占位并派发 `onLoadError`；`src` 变化后自动重置重试。`carousel` 渲染图片轮播，无媒体错误契约。
+
 > 通用属性见 `../README.md#5-跨组件共性`。
 
 ---
 
 ## Audio 音频（`audio`）
+
+> 源码：`packages/flux-renderers-content/src/audio.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions-aux.ts`
 
 ### 最小示例
 
@@ -43,17 +45,19 @@
 
 ### MediaTrackSchema
 
-| 字段      | 类型                                                                      | 说明                        |
-| --------- | ------------------------------------------------------------------------- | --------------------------- |
-| `kind`    | `'captions' \| 'subtitles' \| 'descriptions' \| 'chapters' \| 'metadata'` | track 类型                  |
-| `src`     | `string`                                                                  | track 资源地址（WebVTT 等） |
-| `srcLang` | `string`                                                                  | 语言标签（BCP 47）          |
-| `label`   | `string`                                                                  | 展示标题                    |
-| `default` | `boolean`                                                                 | 默认启用该 track            |
+| 字段      | 类型                                                                      | 必填 | 说明                        |
+| --------- | ------------------------------------------------------------------------- | ---- | --------------------------- |
+| `kind`    | `'captions' \| 'subtitles' \| 'descriptions' \| 'chapters' \| 'metadata'` | 是   | track 类型                  |
+| `src`     | `string`                                                                  | 是   | track 资源地址（WebVTT 等） |
+| `srcLang` | `string`                                                                  |      | 语言标签（BCP 47）          |
+| `label`   | `string`                                                                  |      | 展示标题                    |
+| `default` | `boolean`                                                                 |      | 默认启用该 track            |
 
 ---
 
 ## Video 视频（`video`）
+
+> 源码：`packages/flux-renderers-content/src/video.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions-aux.ts`
 
 ### 最小示例
 
@@ -99,6 +103,8 @@
 
 > 图片轮播（embla 内核）：自动播放、循环、指示点、前后控件；支持 `component:next/prev/setValue` 编程控制。
 
+> 源码：`packages/flux-renderers-content/src/carousel.tsx` · 契约：`packages/flux-renderers-content/src/content-renderer-definitions-aux.ts`
+
 ### 最小示例
 
 ```jsonc
@@ -120,7 +126,7 @@
 | ------------ | ---------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `items`      | `CarouselItemSchema[]` |         | 轮播项集合。每项仅支持 `image`（媒体地址）、`title`（标题）、`caption`（说明）三个字段；无 `image` 时渲染"第 N 张"占位 |
 | `autoPlay`   | `boolean`              | `false` | 自动轮播。悬停/聚焦/离屏时暂停；用户开启减弱动态效果（prefers-reduced-motion）时不启动                                 |
-| `interval`   | `number`               | `5000`  | 自动轮播间隔（ms）；非正数回退默认                                                                                     |
+| `interval`   | `number`               | `5000`  | 自动轮播间隔（ms）；非正数或非数字回退默认                                                                             |
 | `loop`       | `boolean`              | `true`  | 循环（末尾回到开头）                                                                                                   |
 | `controls`   | `boolean`              | `true`  | 显示左右切换控件                                                                                                       |
 | `indicators` | `boolean`              | `true`  | 显示底部指示点（点击跳转到对应页）                                                                                     |
@@ -133,11 +139,11 @@
 
 ### 组件方法
 
-| `component:<id>` | 参数                | 返回        | 说明                                             |
-| ---------------- | ------------------- | ----------- | ------------------------------------------------ |
-| `next`           | 无                  | `{ index }` | 滚动到下一张                                     |
-| `prev`           | 无                  | `{ index }` | 滚动到上一张                                     |
-| `setValue`       | `{ value: number }` | `{ index }` | 跳转到指定索引（钳制到有效范围）；非数字参数报错 |
+| `component:<id>` | 参数                | 返回        | 说明                                                     |
+| ---------------- | ------------------- | ----------- | -------------------------------------------------------- |
+| `next`           | 无                  | `{ index }` | 滚动到下一张                                             |
+| `prev`           | 无                  | `{ index }` | 滚动到上一张                                             |
+| `setValue`       | `{ value: number }` | `{ index }` | 跳转到指定索引（钳制到有效范围）；参数无法转为数字时报错 |
 
 ```jsonc
 // 示例：按钮点击把轮播跳到第 3 张（index 从 0 计）。

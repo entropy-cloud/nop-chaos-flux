@@ -2,6 +2,8 @@
 
 > 演示 wizard 多步表单 + 每步用 `valuesPath` 把数据分区到 `wizardData.stepN` + 确认步跨步读取 + `onComplete` 把各步数据聚成一个 payload 提交。
 
+> 源码：`packages/flux-renderers-layout/src/wizard-renderer.tsx`（步骤提交/校验闸）· `packages/flux-runtime/src/form-runtime.ts`（form `valuesPath` 对外发布）
+
 ## 场景
 
 三步：基本信息 → 详细信息 → 确认提交。前两步各自一个 form，数据互不覆盖；最后一步只读展示并提交。
@@ -123,4 +125,4 @@
 
 > 真实完整版（含 picker 部门选择）见 `apps/playground/src/complex-pages/page-schemas/form-wizard.json`。
 
-> **footgun**：只有显式声明 `mountOnEnter: false` 或 `unmountOnExit: true` 时，离开步骤才卸载该步表单——form 卸载会触发 external publication 清理（`form-runtime.ts` 的 `setupExternalPublication` dispose 路径把 `valuesPath` 写回 `undefined`），该步已发布到 scope 的值会**整体丢失**。用这两个开关时，确认步/提交侧不得依赖离开步骤后的已发布值。
+> **footgun**：只有显式声明 `mountOnEnter: false` 或 `unmountOnExit: true` 时，离开步骤才卸载该步表单——form 卸载会触发 external publication 清理（`packages/flux-runtime/src/form-runtime.ts` 的 `setupExternalPublication` dispose 路径把 `valuesPath` 写回 `undefined`），该步已发布到 scope 的值会**整体丢失**。用这两个开关时，确认步/提交侧不得依赖离开步骤后的已发布值。

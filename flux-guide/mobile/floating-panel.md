@@ -4,6 +4,8 @@
 
 ## floating-panel 最小示例
 
+> 源码：`packages/flux-renderers-mobile/src/floating-panel.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-aux.ts`
+
 ```jsonc
 {
   "type": "floating-panel",
@@ -39,6 +41,8 @@
 | `body` | 面板内容；面板到最高锚点后该区域可滚动 |
 
 ## floating-bubble 最小示例
+
+> 源码：`packages/flux-renderers-mobile/src/floating-bubble.tsx` · 契约：`packages/flux-renderers-mobile/src/mobile-renderer-definitions-aux.ts`
 
 ```jsonc
 {
