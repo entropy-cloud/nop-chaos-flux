@@ -335,3 +335,18 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - **逐 tag 旧/新 sha256、diffRatio 与根因表**：`docs/audits/style-system-refactor/wi8-selection-content-chrome.md` §8。
 - **重基线后 compare 连续两次 exit 0**：style `2026-12-18T10-34-45-065Z-style-system-baseline` / `2026-12-18T10-35-32-914Z-style-system-baseline`；airtable `2026-12-18T10-36-44-786Z-airtable-replica-visual` / `2026-12-18T10-36-58-335Z-airtable-replica-visual`。
 - WI16 仍负责全项目最终视觉验收与重基线；本条目只登记 WI8 触达面。
+
+## 2026-12-19 增补（M1-WI11：renderer/UI CSS 分层后的受控视觉重基线）
+
+- **分类**：5 项“已批准提升”（层契约使调用方 utility 生效；approval source: roadmap M1-WI11 + WI3 层契约）+ 1 项“等价（AA 容差）”（case05：4,330 像素、最大通道差 6、无结构 bbox、两次 repeat 一致；协调者显式批准刷新）。阈值未改。
+- **证据**：style run `2026-12-18T18-41-41-340Z-style-system-baseline` exit 0；airtable run `2026-12-18T18-46-08-875Z-airtable-replica-visual` exit 0。逐 tag 根因与说明见 `docs/audits/style-system-refactor/wi11-renderer-css-layering.md` §7。
+- WI16 仍负责全项目最终视觉验收与重基线。
+
+| suite                   | tag                      | before sha256(16)  | after sha256(16)   |
+| ----------------------- | ------------------------ | ------------------ | ------------------ |
+| style-system-baseline   | replica-antdpro.png      | `b089398f65d55f57` | `6319b2b4659cc85b` |
+| style-system-baseline   | replica-linear.png       | `d44a4ec8122f598e` | `3d6646dac88543b9` |
+| style-system-baseline   | replica-notion.png       | `f710f71b0bd4b47b` | `a0a10ca26611bcc5` |
+| airtable-replica-visual | case01-grid-initial.png  | `a09592bd44b62902` | `b26d7da39435e202` |
+| airtable-replica-visual | case02-group-density.png | `a09592bd44b62902` | `b26d7da39435e202` |
+| airtable-replica-visual | case05-record-modal.png  | `c9244eddcfcfd9e7` | `376f11676e46b4cf` |

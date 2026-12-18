@@ -232,6 +232,13 @@ describe('layer ownership and carrier contract', () => {
         'packages/flux-renderers-graph/src/styles.css:base',
         'packages/ui/src/styles/base.css:base',
         'packages/ui/src/styles/components.css:components',
+        'packages/ui/src/styles/mobile.css:components',
+        'packages/ui/src/styles/table.css:components',
+        'packages/flux-renderers-content/src/diff-view/diff-view.css:base',
+        'packages/flux-renderers-content/src/styles.css:base',
+        'packages/flux-renderers-form-advanced/src/styles.css:base',
+        'packages/flux-renderers-form/src/styles.css:base',
+        'packages/flux-renderers-layout/src/styles.css:base',
       ].sort(),
     );
   });
