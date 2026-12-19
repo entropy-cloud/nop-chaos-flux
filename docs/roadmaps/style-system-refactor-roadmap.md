@@ -8,6 +8,7 @@ audit-rounds: 0
 > 约束：页面复刻只允许使用 JSON schema + CSS（含 `className`、`classAliases`、页面样式表）；不得为某个复刻页新增 React 控件。
 > 依据：`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md`、`docs/architecture/container-spacing-design.md`、`docs/references/e2e-test-diagnostic-guide.md`。
 > 计划命名空间：`docs/plans/style-system-refactor/`；一个 WI 对应一份 2–6 个 phase 的执行计划。
+> 最后更新：2026-12-19（M1 WI1–WI17 全部关闭；新增 M2 残余清零 wave）。
 
 ## Work Item Status
 
@@ -42,6 +43,31 @@ audit-rounds: 0
 - [x] WI15 其余页面、应用壳层与历史补丁清理（Owner: `docs/architecture/styling-system.md`, `docs/architecture/theme-compatibility.md`; scope: 剩余 complex/replica 页面、playground/mall-mobile 壳层、历史 F-token/旧基准覆盖; Deliverable: 局部 token 归入 page scope，残留覆盖有明确原因，不新增 React 控件; deps: WI12, WI13, WI14）
 - [x] WI16 全项目视觉验收与受控重基线（Owner: `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全矩阵对比结论、逐项“无变化/已批准提升/回退修复”清单、仅对批准项更新版本化基线; deps: WI7, WI8, WI9, WI10, WI11, WI12, WI13, WI14, WI15）
 - [x] WI17 护栏清零与契约收口（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`; Deliverable: 临时 ratchet 转为常规门禁或降至批准基线，旧绕过入口退役，所有者文档与示例同步; deps: WI2, WI16）
+
+### M2 — 残余清零与全指标收敛（horizon goal：彻底规范化）
+
+目标终态（硬指标，2026-12-19 ratchet 实测为 `1562/23/34/1862/2565/0/0`）：
+
+- 非"规范认可"的 `!important` = 0；unlayered CSS 规则 = 0（`@media print` 的 scheduling 打印表与 `prefers-reduced-motion` reset 为规范认可保留项，不迁移）。
+- `literalColorTokens` 与 `arbitraryUtilityTokens` 逐家族收敛至 theme-tokens / preset 单一来源，ratchet 阈值随迁移单调下降。
+- WI17 登记的 `page-skin-approved-waiver` 永久例外**全部撤销**：目标页面 unlayered = 0，`@layer skin` 成为唯一标准路径；waiver 机制保留但默认拒绝，任何新登记需独立人类批准。
+
+- [ ] WI18 非页面残余基线裁决与清零（Owner: `docs/architecture/styling-system.md`, `docs/architecture/renderer-markers-and-selectors.md`; scope: `style-system-residual-baseline.json` 中全部非 page-skin 行——test-viewer-theme 95 条、renderer-framework-exception（code-editor 9、theme-tokens 5、flow-designer 3+4imp、spreadsheet 2+2imp、flux-bundle 2、xlang-debug 1）、legacy-utilities 2+2imp、vendor-important 1；print-media 与 reduced-motion 两行改为"规范认可"类别永久退出债务台账; Deliverable: 台账仅剩规范认可行，waiver 类别只含页面 skin; deps: WI17）
+- [ ] WI19 小型页面批次迁移（Owner: `docs/architecture/styling-system.md`, `docs/architecture/theme-compatibility.md`; scope: stripe 78、bisheng 61、cal 59、antdpro 50、playground `styles.css` 31、styles-theme-utilities 2+2imp，共 ~281 条 → `@layer skin` + page-scope token; Deliverable: 对应 waiver 行删除，视觉对比等价或批准; deps: WI18）
+- [ ] WI20 中型页面批次迁移（Owner: 同 WI19; scope: notion 98、landing 120、airtable 119，共 ~337 条; Deliverable: 同 WI19; deps: WI19）
+- [ ] WI21 sundial 与 complex-pages 共享 skin 迁移（Owner: 同 WI19; scope: sundial 121、`complex-pages/replication.css` 145+7imp; Deliverable: 同 WI19，7 条 important 一并清除或给出逐条非它不可证据并转 vendor-important 复核; deps: WI19）
+- [ ] WI22 linear 与 deepseek 页面迁移（Owner: 同 WI19; scope: linear 154、deepseek 168（含未门控 `@media` 段补门控），共 ~322 条; Deliverable: 同 WI19; deps: WI20, WI21）
+- [ ] WI23 pih 页面迁移（Owner: 同 WI19; scope: pih 226（最大单页）+ `styles-theme-utilities` 若 WI19 未清部分; Deliverable: 同 WI19; deps: WI20, WI21）
+- [ ] WI24 字面色 token 单一来源收敛（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: `literalColorTokens` 2565 逐家族收敛至 theme-tokens / page-scope token，页面迁移后残余的字面色优先; Deliverable: ratchet 阈值显著下降并在计划中冻结新阈值; deps: WI20, WI21, WI22, WI23）
+- [ ] WI25 任意值 utility 收敛（Owner: `docs/architecture/styling-system.md`; scope: `arbitraryUtilityTokens` 1862 → `stack-*`/`hstack-*` 别名、语义 token 或包内 `@layer base` 默认; Deliverable: 同 WI24; deps: WI20, WI21, WI22, WI23）
+- [ ] WI26 终局验收与护栏终态改写（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全页面视觉对比走查（含录制关键帧抽查交互态）；ratchet 阈值改写为终态硬门禁 `unlayered=0 / 非规范认可 important=0`；`page-skin-approved-waiver` 类别从契约与基线 schema 中退役；styling-system.md § Cascade Layer Contract 与 renderer-markers-and-selectors.md waiver 文本同步; deps: WI18, WI19, WI20, WI21, WI22, WI23, WI24, WI25）
+
+### M2 裁剪签字（horizon goal 强制记录，2026-12-19 人类批准）
+
+1. **print / reduced-motion 保留**：`@media print`（scheduling 打印表 12 unlayered + 14 important）与 `prefers-reduced-motion` reset（1 unlayered + 4 important）为规范认可保留项，不迁移、不退出台账但改记"规范认可"类别；"彻底"判定为"非规范认可 = 0"而非字面全部为零。
+2. **token 指标纳入**：`literalColorTokens` 与 `arbitraryUtilityTokens` 纳入本 roadmap（WI24/WI25），不降级为后续项目。
+3. **waiver 全部撤销**：页面 skin 永久例外在本 roadmap 内全部迁空，waiver 默认拒绝（WI17 的"永久例外"裁决由本 M2 显式推翻并收口）。
+4. **早期人类验收**：WI20 关闭前须完成一次真实渲染走查（截图 + 交互态对比）作为起草期之外的过程性人类验收输入，不得推迟到 WI26。
 
 ## Framework / Platform Reuse
 
@@ -136,6 +162,30 @@ flowchart LR
   WI15 --> WI16
   WI2 --> WI17
   WI16 --> WI17
+  WI17 --> WI18
+  WI18 --> WI19
+  WI19 --> WI20
+  WI19 --> WI21
+  WI20 --> WI22
+  WI21 --> WI22
+  WI20 --> WI23
+  WI21 --> WI23
+  WI20 --> WI24
+  WI21 --> WI24
+  WI22 --> WI24
+  WI23 --> WI24
+  WI20 --> WI25
+  WI21 --> WI25
+  WI22 --> WI25
+  WI23 --> WI25
+  WI18 --> WI26
+  WI19 --> WI26
+  WI20 --> WI26
+  WI21 --> WI26
+  WI22 --> WI26
+  WI23 --> WI26
+  WI24 --> WI26
+  WI25 --> WI26
 ```
 
 ## Cross-Cutting
@@ -148,6 +198,8 @@ flowchart LR
 - **只向下沉稳定模式**：两个以上页面稳定重复且语义一致的控件模式才进入公共层；品牌特定的网格、图标、动画和视觉主题保留在页面 scope。
 - **可视化证据优先于口头声明**：每个 WI 的关闭审计必须能看到视觉对比结果（未受影响、同等、批准变化或明确回退记录），不能仅以 typecheck/build 代替视觉证明。
 - **变更晋级**：WI2 建立的指标作为 ratchet；WI17 才将阈值转成硬门禁或清零，避免在迁移过程中因历史债务阻塞所有工作。
+- **M2 horizon 自检（每 WI 关闭时）**：本轮是否把"彻底/全部"目标词降级为 ratchet 可通过的代理指标？任何降级（如新登记 waiver、把某行转"规范认可"、放宽阈值）必须在计划与 dev log 中显式记录并回到人类批准，不得由执行侧自行认定。
+- **迁移方法复用**：页面迁移按 WI14/WI15 已验证的"computed probe 证明值不变 → 转普通声明/入层 → waiver 行删除"流程执行；同一批次共享一个结果面时不拆细 WI。
 
 ## Rules
 
