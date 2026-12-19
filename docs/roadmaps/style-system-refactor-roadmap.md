@@ -8,7 +8,7 @@ audit-rounds: 0
 > 约束：页面复刻只允许使用 JSON schema + CSS（含 `className`、`classAliases`、页面样式表）；不得为某个复刻页新增 React 控件。
 > 依据：`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md`、`docs/architecture/container-spacing-design.md`、`docs/references/e2e-test-diagnostic-guide.md`。
 > 计划命名空间：`docs/plans/style-system-refactor/`；一个 WI 对应一份 2–6 个 phase 的执行计划。
-> 最后更新：2026-12-20（M1 WI1–WI17 关闭；M2-WI18/WI19/WI20 关闭；literalColorTokens 现值 2561）。
+> 最后更新：2026-12-20（M1 WI1–WI17 关闭；M2-WI18–WI21 关闭；literalColorTokens 现值 2561；剩余 unlayered 页面 pih/deepseek/linear）。
 
 ## Work Item Status
 
@@ -55,7 +55,7 @@ audit-rounds: 0
 - [x] WI18 非页面残余基线裁决与清零（Owner: `docs/architecture/styling-system.md`, `docs/architecture/renderer-markers-and-selectors.md`; scope: `style-system-residual-baseline.json` 中全部非 page-skin 行——test-viewer-theme 95 条、renderer-framework-exception（code-editor 9、theme-tokens 5、flow-designer 3+4imp、spreadsheet 2+2imp、flux-bundle 2、xlang-debug 1）、legacy-utilities 2+2imp、vendor-important 1；print-media 与 reduced-motion 两行改为"规范认可"类别永久退出债务台账; Deliverable: 台账仅剩规范认可行，waiver 类别只含页面 skin; deps: WI17）
 - [x] WI19 小型页面批次迁移（Owner: `docs/architecture/styling-system.md`, `docs/architecture/theme-compatibility.md`; scope: stripe 78、bisheng 61、cal 59、antdpro 50、playground `styles.css` 31，共 ~279 条（styles-theme-utilities 2+2imp 已由 WI18 清理，移出本项 scope） → `@layer skin` + page-scope token; Deliverable: 对应 waiver 行删除，视觉对比等价或批准; deps: WI18）
 - [x] WI20 中型页面批次迁移（Owner: 同 WI19; scope: notion 98、landing 120、airtable 119，共 ~337 条; Deliverable: 同 WI19; deps: WI19）
-- [ ] WI21 sundial 与 complex-pages 共享 skin 迁移（Owner: 同 WI19; scope: sundial 121、`complex-pages/replication.css` 145+7imp; Deliverable: 同 WI19，7 条 important 一并清除或给出逐条非它不可证据并转 vendor-important 复核; deps: WI19）
+- [x] WI21 sundial 与 complex-pages 共享 skin 迁移（Owner: 同 WI19; scope: sundial 121、`complex-pages/replication.css` 145+7imp; Deliverable: 同 WI19，7 条 important 一并清除或给出逐条非它不可证据并转 vendor-important 复核; deps: WI19）
 - [ ] WI22 linear 与 deepseek 页面迁移（Owner: 同 WI19; scope: linear 154、deepseek 168（含未门控 `@media` 段补门控），共 ~322 条; Deliverable: 同 WI19; deps: WI20, WI21）
 - [ ] WI23 pih 页面迁移（Owner: 同 WI19; scope: pih 226（最大单页）+ `styles-theme-utilities` 若 WI19 未清部分; Deliverable: 同 WI19; deps: WI20, WI21）
 - [ ] WI24 字面色 token 单一来源收敛（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: `literalColorTokens` 2561（WI19 壳层词汇删除后现值）逐家族收敛至 theme-tokens / page-scope token，页面迁移后残余的字面色优先; Deliverable: ratchet 阈值显著下降并在计划中冻结新阈值; deps: WI20, WI21, WI22, WI23）

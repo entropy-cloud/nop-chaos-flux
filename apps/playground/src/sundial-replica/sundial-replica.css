@@ -10,75 +10,848 @@
  * these classes; no renderer internals are modified.
  */
 
-/* ── 1. Design tokens (light mode) ──────────────────────────────────────── */
+/*
+ * M2-WI21: whole file migrated into @layer skin (page-skin waiver settlement).
+ * Selectors/values/order preserved verbatim; body deliberately NOT re-indented
+ * (WI20 §5.3 precedent: re-indentation changes multi-line custom-property
+ * serialized text). See docs/plans/style-system-refactor/
+ * m2-wi21-sundial-replication-skin-migration-plan.md.
+ */
+@layer skin {
+  /* ── 1. Design tokens (light mode) ──────────────────────────────────────── */
 
-/* Tokens are declared on the .sd-root page scope only: since M1-WI6 the page
+  /* Tokens are declared on the .sd-root page scope only: since M1-WI6 the page
    root is a ThemeScope and dialog portals render inside its portal host, so
    sd-* utility classes (e.g. .sd-btn-default { background: var(--sd-brand) })
    resolve inside the dialog subtree through inheritance. The dark-mode block
    below still re-declares the in-dialog values deliberately. */
-.sd-root {
-  --sd-bg: #f2f2f2;
-  --sd-surface: #ffffff;
-  --sd-surface-alt: #f7f7f5;
-  --sd-panel: #e3e3e3;
-  --sd-input-bg: #f5f5f5;
-  --sd-border: #d9d9d9;
-  --sd-border-subtle: #eae7e2;
-  --sd-text-high: #0d0d0d;
-  --sd-text-normal: #333333;
-  --sd-text-low: #636363;
-  --sd-brand: #ea7a2a;
-  --sd-brand-hover: #e79255;
-  --sd-brand-subtle: #fff2e8;
-  --sd-row-hover: #f4f4f2;
-  --sd-error: #d25151;
-  --sd-success: #54b04f;
-  --sd-warning: #db7706;
-  --sd-info: #3c83f6;
-  --sd-list-blue: #0a84ff;
-  --sd-list-red: #ff3b30;
-  --sd-list-orange: #ff9500;
-  --sd-list-yellow: #ffcc00;
-  --sd-list-green: #34c759;
-  --sd-list-teal: #5ac8fa;
-  --sd-list-purple: #af52de;
-}
+  .sd-root {
+    --sd-bg: #f2f2f2;
+    --sd-surface: #ffffff;
+    --sd-surface-alt: #f7f7f5;
+    --sd-panel: #e3e3e3;
+    --sd-input-bg: #f5f5f5;
+    --sd-border: #d9d9d9;
+    --sd-border-subtle: #eae7e2;
+    --sd-text-high: #0d0d0d;
+    --sd-text-normal: #333333;
+    --sd-text-low: #636363;
+    --sd-brand: #ea7a2a;
+    --sd-brand-hover: #e79255;
+    --sd-brand-subtle: #fff2e8;
+    --sd-row-hover: #f4f4f2;
+    --sd-error: #d25151;
+    --sd-success: #54b04f;
+    --sd-warning: #db7706;
+    --sd-info: #3c83f6;
+    --sd-list-blue: #0a84ff;
+    --sd-list-red: #ff3b30;
+    --sd-list-orange: #ff9500;
+    --sd-list-yellow: #ffcc00;
+    --sd-list-green: #34c759;
+    --sd-list-teal: #5ac8fa;
+    --sd-list-purple: #af52de;
+  }
 
-.sd-root {
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
-  color: var(--sd-text-normal);
-  background: var(--sd-bg);
-  font-size: 14px;
-}
+  .sd-root {
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC',
+      'Microsoft YaHei', sans-serif;
+    color: var(--sd-text-normal);
+    background: var(--sd-bg);
+    font-size: 14px;
+  }
 
-.sd-root,
-.sd-root * {
-  box-sizing: border-box;
-}
+  .sd-root,
+  .sd-root * {
+    box-sizing: border-box;
+  }
 
-.sd-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
+  .sd-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 
-/* ── 2. Surfaces / cards ────────────────────────────────────────────────── */
+  /* ── 2. Surfaces / cards ────────────────────────────────────────────────── */
 
-.sd-card {
-  background: var(--sd-surface);
-  border-radius: 8px;
-  border: 1px solid var(--sd-border-subtle);
-}
+  .sd-card {
+    background: var(--sd-surface);
+    border-radius: 8px;
+    border: 1px solid var(--sd-border-subtle);
+  }
 
-/* sundial-detail：待办详情卡在页面卡内限高并内部滚动，底部动作行
+  /* sundial-detail：待办详情卡在页面卡内限高并内部滚动，底部动作行
    （移到列表/移到垃圾箱）sticky 固定 — 动作始终可见，不随内容裁切。 */
-.sd-detail-card {
-  flex: 0 0 auto;
-  max-height: clamp(320px, calc(100vh - 330px), 720px);
-  overflow-y: auto;
-}
+  .sd-detail-card {
+    flex: 0 0 auto;
+    max-height: clamp(320px, calc(100vh - 330px), 720px);
+    overflow-y: auto;
+  }
 
+  /* 滚动内容与 sticky 页脚的过渡：被裁行向上淡出而非硬切。 */
+  .sd-detail-actions::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -22px;
+    height: 22px;
+    background: linear-gradient(to bottom, transparent, var(--sd-surface));
+    pointer-events: none;
+  }
+
+  .sd-card-hover:hover {
+    background: var(--sd-row-hover);
+  }
+
+  /* ── 3. Badges (accent @ 8% bg + accent text, 2px radius, mono 10px) ────── */
+
+  .sd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border-radius: 2px;
+    padding: 2px 6px;
+    font-size: 10px;
+    line-height: 1.2;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+  }
+
+  .sd-badge-brand {
+    background: rgba(234, 122, 42, 0.08);
+    color: var(--sd-brand);
+  }
+
+  .sd-badge-warning {
+    background: rgba(219, 119, 6, 0.08);
+    color: var(--sd-warning);
+  }
+
+  .sd-badge-error {
+    background: rgba(210, 81, 81, 0.08);
+    color: var(--sd-error);
+  }
+
+  .sd-badge-info {
+    background: rgba(60, 131, 246, 0.08);
+    color: var(--sd-info);
+  }
+
+  .sd-badge-success {
+    background: rgba(84, 176, 79, 0.08);
+    color: var(--sd-success);
+  }
+
+  .sd-badge-neutral {
+    background: var(--sd-panel);
+    color: var(--sd-text-low);
+  }
+
+  /* ── 4. Buttons (32px tall, 8px radius, 12px semibold) ──────────────────── */
+
+  .sd-btn[data-slot='button'] {
+    height: 32px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 14px;
+    gap: 4px;
+  }
+
+  .sd-btn-ghost[data-slot='button'] {
+    background: transparent;
+    color: var(--sd-text-normal);
+  }
+
+  .sd-btn-ghost[data-slot='button']:hover:not(:disabled) {
+    background: var(--sd-row-hover);
+    color: var(--sd-text-normal);
+  }
+
+  .sd-btn-default[data-slot='button'] {
+    background: var(--sd-brand);
+    color: #ffffff;
+  }
+
+  .sd-btn-default[data-slot='button']:hover:not(:disabled) {
+    background: var(--sd-brand-hover);
+    color: #ffffff;
+  }
+
+  .sd-btn-default[data-slot='button']:disabled {
+    background: rgba(234, 122, 42, 0.4);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .sd-btn-danger[data-slot='button'] {
+    background: transparent;
+    color: var(--sd-error);
+    border: 1px solid var(--sd-border);
+  }
+
+  .sd-btn-danger[data-slot='button']:hover:not(:disabled) {
+    background: rgba(210, 81, 81, 0.08);
+    color: var(--sd-error);
+  }
+
+  /* ── 5. Circular checkbox ────────────────────────────────────────────────
+   The schema uses shape:"circle" (native ui Checkbox data-shape output);
+   these rules only customize the checked indicator to the Sundial look
+   (brand fill + white checkmark instead of the default white dot). ─────── */
+
+  .sd-checkbox [data-slot='checkbox'] {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: transparent;
+    border: 1.5px solid var(--sd-text-low);
+    box-shadow: none;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .sd-checkbox [data-slot='checkbox']:hover {
+    border-color: var(--sd-text-high);
+  }
+
+  .sd-checkbox [data-slot='checkbox'][data-checked] {
+    background: var(--sd-brand);
+    border-color: var(--sd-brand);
+  }
+
+  .sd-checkbox [data-slot='checkbox-indicator'] {
+    display: none;
+  }
+
+  .sd-checkbox [data-slot='checkbox'][data-checked]::after {
+    content: '';
+    position: absolute;
+    left: 4.5px;
+    top: 1.5px;
+    width: 4px;
+    height: 8px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  /* ── 6. Text inputs (2px radius, inputBg, 1px border, brand focus) ──────── */
+
+  .sd-input input {
+    background: var(--sd-input-bg);
+    border: 1px solid var(--sd-border);
+    border-radius: 2px;
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+
+  .sd-input input:focus {
+    border-color: var(--sd-brand);
+    box-shadow: none;
+  }
+
+  .sd-input-bare input {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px;
+    min-height: auto;
+    color: var(--sd-text-high);
+  }
+
+  /* ── 7. Nav rows (sidebar / settings rail) ──────────────────────────────── */
+
+  .sd-nav-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border-radius: 8px;
+    padding: 9px 10px;
+    color: var(--sd-text-high);
+    cursor: pointer;
+    min-height: 42px;
+  }
+
+  .sd-nav-row:hover {
+    background: var(--sd-row-hover);
+  }
+
+  .sd-nav-row.sd-nav-selected {
+    background: var(--sd-brand-subtle);
+  }
+
+  .sd-nav-secondary {
+    min-height: 36px;
+    padding: 7px 10px;
+  }
+
+  /* ── 8. Task rows ───────────────────────────────────────────────────────── */
+
+  .sd-task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+
+  .sd-task-row:hover {
+    background: var(--sd-row-hover);
+  }
+
+  .sd-task-row.sd-row-selected {
+    background: var(--sd-brand-subtle);
+  }
+
+  /* ── 9. Sundial accordion sections (native markers: data-tone / tone-bar /
+        count — collapse emits semantics, CSS below only styles the markers) ── */
+
+  .sd-section {
+    background: var(--sd-surface);
+    border-radius: 8px;
+    border: 1px solid var(--sd-border-subtle);
+  }
+
+  .sd-section .nop-collapse[data-slot='collapse-root'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sd-section [data-slot='collapse-item'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sd-section [data-slot='collapse-trigger'] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 4px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .sd-section [data-slot='collapse-trigger']:hover {
+    background: transparent;
+  }
+
+  /* Native tone bar marker: 3×18px, radius 2, colored by data-tone. */
+  .sd-section [data-slot='collapse-tone-bar'] {
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--sd-text-low);
+    flex-shrink: 0;
+  }
+
+  .sd-section [data-slot='collapse-trigger'][data-tone='brand'] [data-slot='collapse-tone-bar'] {
+    background: var(--sd-brand);
+  }
+
+  .sd-section [data-slot='collapse-trigger'][data-tone='danger'] [data-slot='collapse-tone-bar'] {
+    background: var(--sd-error);
+  }
+
+  .sd-section [data-slot='collapse-trigger'][data-tone='info'] [data-slot='collapse-tone-bar'] {
+    background: var(--sd-info);
+  }
+
+  .sd-section [data-slot='collapse-trigger'][data-tone='neutral'] [data-slot='collapse-tone-bar'] {
+    background: var(--sd-text-low);
+  }
+
+  .sd-section [data-slot='collapse-trigger'][data-tone='warning'] [data-slot='collapse-tone-bar'] {
+    background: var(--sd-warning);
+  }
+
+  .sd-section [data-slot='collapse-trigger'][data-tone='success'] [data-slot='collapse-tone-bar'] {
+    background: var(--sd-success);
+  }
+
+  /* Title colored by the semantic tone; count stays muted. */
+  .sd-section
+    [data-slot='collapse-trigger'][data-tone='brand']
+    [data-slot='collapse-trigger-label'] {
+    color: var(--sd-brand);
+  }
+
+  .sd-section
+    [data-slot='collapse-trigger'][data-tone='danger']
+    [data-slot='collapse-trigger-label'] {
+    color: var(--sd-error);
+  }
+
+  .sd-section
+    [data-slot='collapse-trigger'][data-tone='info']
+    [data-slot='collapse-trigger-label'] {
+    color: var(--sd-info);
+  }
+
+  .sd-section
+    [data-slot='collapse-trigger'][data-tone='neutral']
+    [data-slot='collapse-trigger-label'] {
+    color: var(--sd-text-low);
+  }
+
+  .sd-section
+    [data-slot='collapse-trigger'][data-tone='warning']
+    [data-slot='collapse-trigger-label'] {
+    color: var(--sd-warning);
+  }
+
+  .sd-section
+    [data-slot='collapse-trigger'][data-tone='success']
+    [data-slot='collapse-trigger-label'] {
+    color: var(--sd-success);
+  }
+
+  .sd-section [data-slot='collapse-trigger-icon'] {
+    order: 1;
+    width: 14px;
+    height: 14px;
+    color: var(--sd-text-low);
+  }
+
+  .sd-section [data-slot='collapse-item'][data-open] [data-slot='collapse-trigger-icon'] {
+    transform: none;
+  }
+
+  .sd-section [data-slot='collapse-trigger-label'] {
+    order: 2;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Native count marker: monospace, pushed right. */
+  .sd-section [data-slot='collapse-count'] {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 400;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--sd-text-low);
+  }
+
+  .sd-section [data-slot='collapse-content'] > div {
+    padding: 0;
+  }
+
+  .sd-section .sd-task-row {
+    border-top: 1px solid var(--sd-border-subtle);
+  }
+
+  .sd-section .sd-task-row:first-of-type {
+    border-top: none;
+  }
+
+  .sd-section [data-slot='collapse-item']:not([data-open]) [data-slot='collapse-trigger-icon'] {
+    transform: rotate(-90deg);
+  }
+
+  /* ── 10. Pressure distribution rail + legend ────────────────────────────── */
+
+  .sd-rail {
+    display: flex;
+    height: 6px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--sd-panel);
+  }
+
+  .sd-rail-seg {
+    height: 100%;
+  }
+
+  .sd-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 10px;
+  }
+
+  .sd-legend-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── 11. Today timeline rail (06:00–24:00) ──────────────────────────────── */
+
+  .sd-timeline-rail {
+    position: relative;
+    height: 34px;
+    margin-top: 14px;
+  }
+
+  .sd-timeline-base {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--sd-border-subtle);
+  }
+
+  .sd-timeline-tick {
+    position: absolute;
+    top: 11px;
+    width: 1px;
+    height: 10px;
+    background: var(--sd-border);
+  }
+
+  .sd-timeline-now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--sd-brand);
+  }
+
+  .sd-timeline-dot {
+    position: absolute;
+    top: 12px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .sd-timeline-dot-next {
+    top: 11px;
+    width: 10px;
+    height: 10px;
+    background: var(--sd-brand);
+  }
+
+  /* ── 12. Field rows (detail / settings option rows) ─────────────────────── */
+
+  .sd-field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .sd-field-row:hover {
+    background: var(--sd-row-hover);
+  }
+
+  .sd-choice-row {
+    border-radius: 8px;
+    border: 1px solid var(--sd-border-subtle);
+    background: var(--sd-surface);
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+
+  .sd-choice-row:hover {
+    background: var(--sd-row-hover);
+  }
+
+  .sd-choice-row[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .sd-choice-row[aria-disabled='true']:hover {
+    background: var(--sd-surface);
+  }
+
+  .sd-choice-row.sd-choice-selected {
+    background: var(--sd-brand-subtle);
+    border-color: rgba(234, 122, 42, 0.35);
+  }
+
+  /* ── 13. Sidebar shell ──────────────────────────────────────────────────── */
+
+  .sd-sidebar {
+    background: var(--sd-surface);
+    border-right: 1px solid var(--sd-border-subtle);
+  }
+
+  .sd-sidebar-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sd-text-low);
+  }
+
+  /* ── 14. List color dots ────────────────────────────────────────────────── */
+
+  .sd-list-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sd-list-dot-blue {
+    background: var(--sd-list-blue);
+  }
+
+  .sd-list-dot-red {
+    background: var(--sd-list-red);
+  }
+
+  .sd-list-dot-orange {
+    background: var(--sd-list-orange);
+  }
+
+  .sd-list-dot-yellow {
+    background: var(--sd-list-yellow);
+  }
+
+  .sd-list-dot-green {
+    background: var(--sd-list-green);
+  }
+
+  .sd-list-dot-teal {
+    background: var(--sd-list-teal);
+  }
+
+  .sd-list-dot-purple {
+    background: var(--sd-list-purple);
+  }
+
+  .sd-list-dot-neutral {
+    background: var(--sd-text-low);
+  }
+
+  /* ── 15. Dialog (360px, 16px radius, #FEFEFE panel) ─────────────────────── */
+
+  .sd-dialog[data-slot='dialog-surface'] {
+    max-width: 360px;
+    width: 360px;
+    border-radius: 16px;
+    background: #fefefe;
+    border: 1px solid var(--sd-border);
+    box-shadow: none;
+    padding: 20px;
+  }
+
+  .sd-dialog [data-slot='dialog-header'] {
+    padding: 0;
+  }
+
+  .sd-dialog [data-slot='dialog-body'] {
+    padding: 0;
+  }
+
+  .sd-dialog [data-slot='dialog-footer'] {
+    padding: 0;
+  }
+
+  /* ── 15b. Dialog dark mode (arm10 R2, P1-MA3.2-002) ───────────────────────
+   The Sundial panel is light-by-spec (#FEFEFE), but in dark mode the
+   renderer-provided header/input text switches to near-white tokens and
+   landed unreadably on the hardcoded light panel. Fix direction: the panel
+   and the in-dialog sd-* tokens flip with the theme, so header/input
+   contrast stays ≥ 4.5 in both modes (regression gate:
+   tests/e2e/flux/sundial-overlay-dark.flux-spec.ts). */
+
+  html[data-mode='dark'] .sd-dialog[data-slot='dialog-surface'] {
+    background: #1c1c1e;
+    border-color: #3a3a3c;
+  }
+
+  html[data-mode='dark'] .sd-dialog {
+    --sd-bg: #1c1c1e;
+    --sd-surface: #1c1c1e;
+    --sd-surface-alt: #232325;
+    --sd-panel: #2c2c2e;
+    /* Opaque dark value on purpose: the overlay contrast probe resolves the
+     computed background-color as rgb() (alpha-insensitive), so a translucent
+     fill would read as white and break the contrast gate. */
+    --sd-input-bg: #2c2c2e;
+    --sd-border: #3a3a3c;
+    --sd-border-subtle: #2c2c2e;
+    --sd-text-high: #f5f5f5;
+    --sd-text-normal: #d4d4d4;
+    --sd-text-low: #8e8e93;
+    --sd-row-hover: rgba(255, 255, 255, 0.06);
+    --sd-brand-subtle: #3a2418;
+  }
+
+  /* Bare text inputs / textareas inside sd dialogs: the field renderers put the
+   schema className (sd-input) ON the <input> element itself (not a wrapper),
+   so the historical `.sd-input input` descendant rule never matched them and
+   the renderer theme tokens leaked through (arm10 R2 / P1-MA3.2-002 root).
+   Pin the Sundial input face directly, scoped to text-like controls so
+   radio/checkbox inputs inside the pickers keep their native look. */
+  .sd-dialog input[type='text'],
+  .sd-dialog input:not([type]),
+  .sd-dialog textarea {
+    background: var(--sd-input-bg);
+    border: 1px solid var(--sd-border);
+    border-radius: 2px;
+    color: var(--sd-text-high);
+  }
+
+  /* sd-* semantic text utilities: the dialog schema uses these instead of
+   literal Tailwind colors so the in-dialog text follows the token flip. */
+  .sd-text-high {
+    color: var(--sd-text-high);
+  }
+
+  .sd-text-normal {
+    color: var(--sd-text-normal);
+  }
+
+  .sd-text-low {
+    color: var(--sd-text-low);
+  }
+
+  /* plan 460 B4: clickable calendar day cells in the detail date dialog.
+   Base classes are inline in the schema; this adds the selected state the
+   data-selected attribute drives (same visual language as sd-nav-selected). */
+  .sd-cal-day[data-selected='true'] {
+    background: var(--sd-brand);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* plan 460 B6: picker dialog choice list (radio rows styled as Sundial
+   option rows) + footer button bar (cancel/confirm, right aligned). */
+  .sd-choice-list[data-slot='radio-group-wrapper'] [data-slot='radio-group-options'] {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sd-choice-list [data-slot='radio-group-item'] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--sd-text-high);
+  }
+
+  .sd-choice-list [data-slot='radio-group-item']:hover {
+    background: var(--sd-row-hover);
+  }
+
+  .sd-choice-list [data-slot='radio-group-item']:has([aria-checked='true']) {
+    background: var(--sd-brand-subtle);
+  }
+
+  .sd-choice-list [data-slot='radio-group-item-label'] {
+    font-size: 14px;
+  }
+
+  /* ── 16. KPI cards (analytics) ──────────────────────────────────────────── */
+
+  .sd-kpi-card {
+    background: var(--sd-surface);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .sd-chart-card {
+    background: var(--sd-surface);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  /* ── 17. Settings rail ──────────────────────────────────────────────────── */
+
+  .sd-settings-rail {
+    background: var(--sd-surface-alt);
+    border-right: 1px solid var(--sd-border-subtle);
+  }
+
+  /* ── 18. Accordion (organize suggestions) ───────────────────────────────── */
+
+  .sd-org-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sd-brand);
+  }
+
+  .sd-org-header .sd-org-count {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 400;
+  }
+
+  /* ── 19. Press feedback (80% foreground alpha) ──────────────────────────── */
+
+  .sd-press {
+    transition: opacity 0.15s ease;
+  }
+
+  .sd-press:active {
+    opacity: 0.8;
+  }
+
+  /* ── Audit fixes: detail inspector value chips + bottom action breathing room ── */
+
+  /* 清除 (clear-date) reads as bare text next to chip values — give it the
+   same neutral chip treatment as the row value badges. */
+  button[data-slot='button'][data-testid='sundial-detail-clear-date'] {
+    background: var(--sd-panel);
+    color: var(--sd-text-low);
+    border-radius: 2px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 10px;
+  }
+
+  button[data-slot='button'][data-testid='sundial-detail-clear-date']:hover:not(:disabled) {
+    background: var(--sd-row-hover);
+    color: var(--sd-text-normal);
+  }
+
+  /* Bottom 移到列表 / 移到垃圾箱 actions render flush against the panel edge —
+   give the panel scroll body a bottom inset. */
+  [data-testid='sundial-detail-panel'] {
+    padding-bottom: 16px;
+  }
+
+  /* ── arm7 P1-MA3.2a-004: sundial-analytics 死滚动区 ──────────────────────────
+   sd-root 在 PageFrame 卡内被限高（flex-basis 0）但 overflow 可见，尾部内容
+   （待办压力/输出结构卡下半部）被外层 overflow-hidden 裁切且无滚动补偿。
+   sd-root-scroll 由 sundial-analytics.json 携带：自身成为滚动容器，高度链
+   flex:1 + min-height:0 与卡片 min-h-0 契约对齐。 */
+  .sd-root.sd-root-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+} /* @layer skin */
+
+/*
+ * ── M2-WI21 utilities-competition adjudication (kept unlayered, plan
+ * Phase 1 disposal 2) ── After-probe (runId wi21-after5) proved the rule
+ * below flips when layered: the `mt-1` utility on the element beats
+ * .sd-detail-actions margin-top (8px -> 4px) from @layer utilities
+ * (skin < utilities); unlayered normal declarations outrank every layered
+ * normal declaration. The settings-save button's `px-10` utility competes the
+ * same way; it is compensated by the unlayered padding declaration in the
+ * save-button rule at EOF (disposal 1, no structural rebuild). Evidence:
+ * docs/audits/style-system-refactor/wi21-sundial-replication-skin-migration.md
+ * §2; registered in scripts/baselines/style-system-residual-baseline.json
+ * (sundial row).
+ */
 .sd-detail-actions {
   position: sticky;
   bottom: -17px;
@@ -90,754 +863,13 @@
   border-radius: 0 0 8px 8px;
 }
 
-/* 滚动内容与 sticky 页脚的过渡：被裁行向上淡出而非硬切。 */
-.sd-detail-actions::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -22px;
-  height: 22px;
-  background: linear-gradient(to bottom, transparent, var(--sd-surface));
-  pointer-events: none;
-}
-
-.sd-card-hover:hover {
-  background: var(--sd-row-hover);
-}
-
-/* ── 3. Badges (accent @ 8% bg + accent text, 2px radius, mono 10px) ────── */
-
-.sd-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  border-radius: 2px;
-  padding: 2px 6px;
-  font-size: 10px;
-  line-height: 1.2;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  white-space: nowrap;
-}
-
-.sd-badge-brand {
-  background: rgba(234, 122, 42, 0.08);
-  color: var(--sd-brand);
-}
-
-.sd-badge-warning {
-  background: rgba(219, 119, 6, 0.08);
-  color: var(--sd-warning);
-}
-
-.sd-badge-error {
-  background: rgba(210, 81, 81, 0.08);
-  color: var(--sd-error);
-}
-
-.sd-badge-info {
-  background: rgba(60, 131, 246, 0.08);
-  color: var(--sd-info);
-}
-
-.sd-badge-success {
-  background: rgba(84, 176, 79, 0.08);
-  color: var(--sd-success);
-}
-
-.sd-badge-neutral {
-  background: var(--sd-panel);
-  color: var(--sd-text-low);
-}
-
-/* ── 4. Buttons (32px tall, 8px radius, 12px semibold) ──────────────────── */
-
-.sd-btn[data-slot='button'] {
-  height: 32px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 0 14px;
-  gap: 4px;
-}
-
-.sd-btn-ghost[data-slot='button'] {
-  background: transparent;
-  color: var(--sd-text-normal);
-}
-
-.sd-btn-ghost[data-slot='button']:hover:not(:disabled) {
-  background: var(--sd-row-hover);
-  color: var(--sd-text-normal);
-}
-
-.sd-btn-default[data-slot='button'] {
-  background: var(--sd-brand);
-  color: #ffffff;
-}
-
-.sd-btn-default[data-slot='button']:hover:not(:disabled) {
-  background: var(--sd-brand-hover);
-  color: #ffffff;
-}
-
-.sd-btn-default[data-slot='button']:disabled {
-  background: rgba(234, 122, 42, 0.4);
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.sd-btn-danger[data-slot='button'] {
-  background: transparent;
-  color: var(--sd-error);
-  border: 1px solid var(--sd-border);
-}
-
-.sd-btn-danger[data-slot='button']:hover:not(:disabled) {
-  background: rgba(210, 81, 81, 0.08);
-  color: var(--sd-error);
-}
-
-/* ── 5. Circular checkbox ────────────────────────────────────────────────
-   The schema uses shape:"circle" (native ui Checkbox data-shape output);
-   these rules only customize the checked indicator to the Sundial look
-   (brand fill + white checkmark instead of the default white dot). ─────── */
-
-.sd-checkbox [data-slot='checkbox'] {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
-  background: transparent;
-  border: 1.5px solid var(--sd-text-low);
-  box-shadow: none;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.sd-checkbox [data-slot='checkbox']:hover {
-  border-color: var(--sd-text-high);
-}
-
-.sd-checkbox [data-slot='checkbox'][data-checked] {
-  background: var(--sd-brand);
-  border-color: var(--sd-brand);
-}
-
-.sd-checkbox [data-slot='checkbox-indicator'] {
-  display: none;
-}
-
-.sd-checkbox [data-slot='checkbox'][data-checked]::after {
-  content: '';
-  position: absolute;
-  left: 4.5px;
-  top: 1.5px;
-  width: 4px;
-  height: 8px;
-  border: solid #ffffff;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-/* ── 6. Text inputs (2px radius, inputBg, 1px border, brand focus) ──────── */
-
-.sd-input input {
-  background: var(--sd-input-bg);
-  border: 1px solid var(--sd-border);
-  border-radius: 2px;
-  padding: 6px 10px;
-  min-height: 34px;
-}
-
-.sd-input input:focus {
-  border-color: var(--sd-brand);
-  box-shadow: none;
-}
-
-.sd-input-bare input {
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 2px;
-  min-height: auto;
-  color: var(--sd-text-high);
-}
-
-/* ── 7. Nav rows (sidebar / settings rail) ──────────────────────────────── */
-
-.sd-nav-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  border-radius: 8px;
-  padding: 9px 10px;
-  color: var(--sd-text-high);
-  cursor: pointer;
-  min-height: 42px;
-}
-
-.sd-nav-row:hover {
-  background: var(--sd-row-hover);
-}
-
-.sd-nav-row.sd-nav-selected {
-  background: var(--sd-brand-subtle);
-}
-
-.sd-nav-secondary {
-  min-height: 36px;
-  padding: 7px 10px;
-}
-
-/* ── 8. Task rows ───────────────────────────────────────────────────────── */
-
-.sd-task-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 7px 10px;
-  cursor: pointer;
-}
-
-.sd-task-row:hover {
-  background: var(--sd-row-hover);
-}
-
-.sd-task-row.sd-row-selected {
-  background: var(--sd-brand-subtle);
-}
-
-/* ── 9. Sundial accordion sections (native markers: data-tone / tone-bar /
-        count — collapse emits semantics, CSS below only styles the markers) ── */
-
-.sd-section {
-  background: var(--sd-surface);
-  border-radius: 8px;
-  border: 1px solid var(--sd-border-subtle);
-}
-
-.sd-section .nop-collapse[data-slot='collapse-root'] {
-  display: flex;
-  flex-direction: column;
-}
-
-.sd-section [data-slot='collapse-item'] {
-  display: flex;
-  flex-direction: column;
-}
-
-.sd-section [data-slot='collapse-trigger'] {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 9px;
-  width: 100%;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 4px;
-  background: transparent;
-  box-shadow: none;
-}
-
-.sd-section [data-slot='collapse-trigger']:hover {
-  background: transparent;
-}
-
-/* Native tone bar marker: 3×18px, radius 2, colored by data-tone. */
-.sd-section [data-slot='collapse-tone-bar'] {
-  width: 3px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--sd-text-low);
-  flex-shrink: 0;
-}
-
-.sd-section [data-slot='collapse-trigger'][data-tone='brand'] [data-slot='collapse-tone-bar'] {
-  background: var(--sd-brand);
-}
-
-.sd-section [data-slot='collapse-trigger'][data-tone='danger'] [data-slot='collapse-tone-bar'] {
-  background: var(--sd-error);
-}
-
-.sd-section [data-slot='collapse-trigger'][data-tone='info'] [data-slot='collapse-tone-bar'] {
-  background: var(--sd-info);
-}
-
-.sd-section [data-slot='collapse-trigger'][data-tone='neutral'] [data-slot='collapse-tone-bar'] {
-  background: var(--sd-text-low);
-}
-
-.sd-section [data-slot='collapse-trigger'][data-tone='warning'] [data-slot='collapse-tone-bar'] {
-  background: var(--sd-warning);
-}
-
-.sd-section [data-slot='collapse-trigger'][data-tone='success'] [data-slot='collapse-tone-bar'] {
-  background: var(--sd-success);
-}
-
-/* Title colored by the semantic tone; count stays muted. */
-.sd-section [data-slot='collapse-trigger'][data-tone='brand'] [data-slot='collapse-trigger-label'] {
-  color: var(--sd-brand);
-}
-
-.sd-section
-  [data-slot='collapse-trigger'][data-tone='danger']
-  [data-slot='collapse-trigger-label'] {
-  color: var(--sd-error);
-}
-
-.sd-section [data-slot='collapse-trigger'][data-tone='info'] [data-slot='collapse-trigger-label'] {
-  color: var(--sd-info);
-}
-
-.sd-section
-  [data-slot='collapse-trigger'][data-tone='neutral']
-  [data-slot='collapse-trigger-label'] {
-  color: var(--sd-text-low);
-}
-
-.sd-section
-  [data-slot='collapse-trigger'][data-tone='warning']
-  [data-slot='collapse-trigger-label'] {
-  color: var(--sd-warning);
-}
-
-.sd-section
-  [data-slot='collapse-trigger'][data-tone='success']
-  [data-slot='collapse-trigger-label'] {
-  color: var(--sd-success);
-}
-
-.sd-section [data-slot='collapse-trigger-icon'] {
-  order: 1;
-  width: 14px;
-  height: 14px;
-  color: var(--sd-text-low);
-}
-
-.sd-section [data-slot='collapse-item'][data-open] [data-slot='collapse-trigger-icon'] {
-  transform: none;
-}
-
-.sd-section [data-slot='collapse-trigger-label'] {
-  order: 2;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* Native count marker: monospace, pushed right. */
-.sd-section [data-slot='collapse-count'] {
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 400;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: var(--sd-text-low);
-}
-
-.sd-section [data-slot='collapse-content'] > div {
-  padding: 0;
-}
-
-.sd-section .sd-task-row {
-  border-top: 1px solid var(--sd-border-subtle);
-}
-
-.sd-section .sd-task-row:first-of-type {
-  border-top: none;
-}
-
-.sd-section [data-slot='collapse-item']:not([data-open]) [data-slot='collapse-trigger-icon'] {
-  transform: rotate(-90deg);
-}
-
-/* ── 10. Pressure distribution rail + legend ────────────────────────────── */
-
-.sd-rail {
-  display: flex;
-  height: 6px;
-  border-radius: 2px;
-  overflow: hidden;
-  background: var(--sd-panel);
-}
-
-.sd-rail-seg {
-  height: 100%;
-}
-
-.sd-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 10px;
-}
-
-.sd-legend-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-
-/* ── 11. Today timeline rail (06:00–24:00) ──────────────────────────────── */
-
-.sd-timeline-rail {
-  position: relative;
-  height: 34px;
-  margin-top: 14px;
-}
-
-.sd-timeline-base {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--sd-border-subtle);
-}
-
-.sd-timeline-tick {
-  position: absolute;
-  top: 11px;
-  width: 1px;
-  height: 10px;
-  background: var(--sd-border);
-}
-
-.sd-timeline-now {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--sd-brand);
-}
-
-.sd-timeline-dot {
-  position: absolute;
-  top: 12px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.sd-timeline-dot-next {
-  top: 11px;
-  width: 10px;
-  height: 10px;
-  background: var(--sd-brand);
-}
-
-/* ── 12. Field rows (detail / settings option rows) ─────────────────────── */
-
-.sd-field-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 8px;
-  cursor: pointer;
-  min-width: 0;
-}
-
-.sd-field-row:hover {
-  background: var(--sd-row-hover);
-}
-
-.sd-choice-row {
-  border-radius: 8px;
-  border: 1px solid var(--sd-border-subtle);
-  background: var(--sd-surface);
-  padding: 10px 12px;
-  cursor: pointer;
-}
-
-.sd-choice-row:hover {
-  background: var(--sd-row-hover);
-}
-
-.sd-choice-row[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.sd-choice-row[aria-disabled='true']:hover {
-  background: var(--sd-surface);
-}
-
-.sd-choice-row.sd-choice-selected {
-  background: var(--sd-brand-subtle);
-  border-color: rgba(234, 122, 42, 0.35);
-}
-
-/* ── 13. Sidebar shell ──────────────────────────────────────────────────── */
-
-.sd-sidebar {
-  background: var(--sd-surface);
-  border-right: 1px solid var(--sd-border-subtle);
-}
-
-.sd-sidebar-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sd-text-low);
-}
-
-/* ── 14. List color dots ────────────────────────────────────────────────── */
-
-.sd-list-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.sd-list-dot-blue {
-  background: var(--sd-list-blue);
-}
-
-.sd-list-dot-red {
-  background: var(--sd-list-red);
-}
-
-.sd-list-dot-orange {
-  background: var(--sd-list-orange);
-}
-
-.sd-list-dot-yellow {
-  background: var(--sd-list-yellow);
-}
-
-.sd-list-dot-green {
-  background: var(--sd-list-green);
-}
-
-.sd-list-dot-teal {
-  background: var(--sd-list-teal);
-}
-
-.sd-list-dot-purple {
-  background: var(--sd-list-purple);
-}
-
-.sd-list-dot-neutral {
-  background: var(--sd-text-low);
-}
-
-/* ── 15. Dialog (360px, 16px radius, #FEFEFE panel) ─────────────────────── */
-
-.sd-dialog[data-slot='dialog-surface'] {
-  max-width: 360px;
-  width: 360px;
-  border-radius: 16px;
-  background: #fefefe;
-  border: 1px solid var(--sd-border);
-  box-shadow: none;
-  padding: 20px;
-}
-
-.sd-dialog [data-slot='dialog-header'] {
-  padding: 0;
-}
-
-.sd-dialog [data-slot='dialog-body'] {
-  padding: 0;
-}
-
-.sd-dialog [data-slot='dialog-footer'] {
-  padding: 0;
-}
-
-/* ── 15b. Dialog dark mode (arm10 R2, P1-MA3.2-002) ───────────────────────
-   The Sundial panel is light-by-spec (#FEFEFE), but in dark mode the
-   renderer-provided header/input text switches to near-white tokens and
-   landed unreadably on the hardcoded light panel. Fix direction: the panel
-   and the in-dialog sd-* tokens flip with the theme, so header/input
-   contrast stays ≥ 4.5 in both modes (regression gate:
-   tests/e2e/flux/sundial-overlay-dark.flux-spec.ts). */
-
-html[data-mode='dark'] .sd-dialog[data-slot='dialog-surface'] {
-  background: #1c1c1e;
-  border-color: #3a3a3c;
-}
-
-html[data-mode='dark'] .sd-dialog {
-  --sd-bg: #1c1c1e;
-  --sd-surface: #1c1c1e;
-  --sd-surface-alt: #232325;
-  --sd-panel: #2c2c2e;
-  /* Opaque dark value on purpose: the overlay contrast probe resolves the
-     computed background-color as rgb() (alpha-insensitive), so a translucent
-     fill would read as white and break the contrast gate. */
-  --sd-input-bg: #2c2c2e;
-  --sd-border: #3a3a3c;
-  --sd-border-subtle: #2c2c2e;
-  --sd-text-high: #f5f5f5;
-  --sd-text-normal: #d4d4d4;
-  --sd-text-low: #8e8e93;
-  --sd-row-hover: rgba(255, 255, 255, 0.06);
-  --sd-brand-subtle: #3a2418;
-}
-
-/* Bare text inputs / textareas inside sd dialogs: the field renderers put the
-   schema className (sd-input) ON the <input> element itself (not a wrapper),
-   so the historical `.sd-input input` descendant rule never matched them and
-   the renderer theme tokens leaked through (arm10 R2 / P1-MA3.2-002 root).
-   Pin the Sundial input face directly, scoped to text-like controls so
-   radio/checkbox inputs inside the pickers keep their native look. */
-.sd-dialog input[type='text'],
-.sd-dialog input:not([type]),
-.sd-dialog textarea {
-  background: var(--sd-input-bg);
-  border: 1px solid var(--sd-border);
-  border-radius: 2px;
-  color: var(--sd-text-high);
-}
-
-/* sd-* semantic text utilities: the dialog schema uses these instead of
-   literal Tailwind colors so the in-dialog text follows the token flip. */
-.sd-text-high {
-  color: var(--sd-text-high);
-}
-
-.sd-text-normal {
-  color: var(--sd-text-normal);
-}
-
-.sd-text-low {
-  color: var(--sd-text-low);
-}
-
-/* plan 460 B4: clickable calendar day cells in the detail date dialog.
-   Base classes are inline in the schema; this adds the selected state the
-   data-selected attribute drives (same visual language as sd-nav-selected). */
-.sd-cal-day[data-selected='true'] {
-  background: var(--sd-brand);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* plan 460 B6: picker dialog choice list (radio rows styled as Sundial
-   option rows) + footer button bar (cancel/confirm, right aligned). */
-.sd-choice-list[data-slot='radio-group-wrapper'] [data-slot='radio-group-options'] {
-  flex-direction: column;
-  gap: 2px;
-}
-
-.sd-choice-list [data-slot='radio-group-item'] {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 8px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--sd-text-high);
-}
-
-.sd-choice-list [data-slot='radio-group-item']:hover {
-  background: var(--sd-row-hover);
-}
-
-.sd-choice-list [data-slot='radio-group-item']:has([aria-checked='true']) {
-  background: var(--sd-brand-subtle);
-}
-
-.sd-choice-list [data-slot='radio-group-item-label'] {
-  font-size: 14px;
-}
-
-/* ── 16. KPI cards (analytics) ──────────────────────────────────────────── */
-
-.sd-kpi-card {
-  background: var(--sd-surface);
-  border-radius: 8px;
-  padding: 14px;
-}
-
-.sd-chart-card {
-  background: var(--sd-surface);
-  border-radius: 8px;
-  padding: 16px;
-}
-
-/* ── 17. Settings rail ──────────────────────────────────────────────────── */
-
-.sd-settings-rail {
-  background: var(--sd-surface-alt);
-  border-right: 1px solid var(--sd-border-subtle);
-}
-
-/* ── 18. Accordion (organize suggestions) ───────────────────────────────── */
-
-.sd-org-header {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sd-brand);
-}
-
-.sd-org-header .sd-org-count {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-weight: 400;
-}
-
-/* ── 19. Press feedback (80% foreground alpha) ──────────────────────────── */
-
-.sd-press {
-  transition: opacity 0.15s ease;
-}
-
-.sd-press:active {
-  opacity: 0.8;
-}
-
-/* ── Audit fixes: detail inspector value chips + bottom action breathing room ── */
-
-/* 清除 (clear-date) reads as bare text next to chip values — give it the
-   same neutral chip treatment as the row value badges. */
-button[data-slot='button'][data-testid='sundial-detail-clear-date'] {
-  background: var(--sd-panel);
-  color: var(--sd-text-low);
-  border-radius: 2px;
-  height: 22px;
-  padding: 0 6px;
-  font-size: 10px;
-}
-
-button[data-slot='button'][data-testid='sundial-detail-clear-date']:hover:not(:disabled) {
-  background: var(--sd-row-hover);
-  color: var(--sd-text-normal);
-}
-
+/* M2-WI21 adjudication: kept unlayered (moved out of @layer skin, selector
+ * budget unchanged). The schema puts the `px-10` utility on this button; from
+ * @layer skin the layered .sd-btn padding loses to it (0 14px -> 0 40px), so
+ * the unlayered padding declaration compensates (disposal 1; min-width and
+ * justify-content were already unlayered before M2-WI21). wi21-after5 probe. */
 button[data-slot='button'][data-testid='sundial-settings-save'] {
   min-width: 96px;
   justify-content: center;
-}
-
-/* Bottom 移到列表 / 移到垃圾箱 actions render flush against the panel edge —
-   give the panel scroll body a bottom inset. */
-[data-testid='sundial-detail-panel'] {
-  padding-bottom: 16px;
-}
-
-/* ── arm7 P1-MA3.2a-004: sundial-analytics 死滚动区 ──────────────────────────
-   sd-root 在 PageFrame 卡内被限高（flex-basis 0）但 overflow 可见，尾部内容
-   （待办压力/输出结构卡下半部）被外层 overflow-hidden 裁切且无滚动补偿。
-   sd-root-scroll 由 sundial-analytics.json 携带：自身成为滚动容器，高度链
-   flex:1 + min-height:0 与卡片 min-h-0 契约对齐。 */
-.sd-root.sd-root-scroll {
-  flex: 1 1 0%;
-  min-height: 0;
-  overflow-y: auto;
+  padding: 0 14px;
 }

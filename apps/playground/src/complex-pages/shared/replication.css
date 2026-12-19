@@ -7,109 +7,889 @@
  * the 240px sidebar + double padding shell would squeeze a 375px page to
  * ~55px of content). The canvas is the F1 viewport-adaptation acceptance
  * object and the axe branch-B scan root.
+ *
+ * M2-WI21: the page-family skin lives in a single @layer skin block (WI3
+ * cascade contract). Selectors/values/order preserved verbatim; the body is
+ * deliberately NOT re-indented (WI20 §5.3 precedent). The global :root /
+ * :root[data-mode='dark'] --repl-* token blocks stay global inside the layer
+ * (registry-pinned documented deviation: shared page-family namespace, no
+ * single page root; custom-property resolution is layer-independent).
+ * Five competition rules keep historical unlayered positions at EOF (see
+ * the M2-WI21 adjudication comments there and
+ * docs/audits/style-system-refactor/wi21-sundial-replication-skin-migration.md
+ * §2/§3).
  */
-
-.repl-mobile-canvas {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex: 1 1 auto;
-  /* [SYS-C2-002] (arm7 R4): the wrapper must be at least screen-height + own
+@layer skin {
+  .repl-mobile-canvas {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex: 1 1 auto;
+    /* [SYS-C2-002] (arm7 R4): the wrapper must be at least screen-height + own
    * padding (667 + 2×16), or the flex-allotted remainder clips the phone
    * frame's lower part (page container scrolls instead — showcase shell). */
-  min-height: 699px;
-  padding: 16px 0;
-  overflow-y: auto;
-}
+    min-height: 699px;
+    padding: 16px 0;
+    overflow-y: auto;
+  }
 
-/* plan 856: tall canvas (375×780) keeps the same +2×16 padding budget. */
-.repl-mobile-canvas[data-canvas='tall'] {
-  min-height: 812px;
-}
+  /* plan 856: tall canvas (375×780) keeps the same +2×16 padding budget. */
+  .repl-mobile-canvas[data-canvas='tall'] {
+    min-height: 812px;
+  }
 
-/*
+  /*
  * S1 mall brand tokens (upstream-mall-mobile-baseline §2.1/§2.3 等价类移植).
  * ux-u6 族 C：令牌上提 :root 共享作用域 — mobile canvas（S1/M3）与 desktop
  * 商城域页（S2 .repl-mall-dist）共用一套，消除两处重复定义块；浅/深双套收敛于此。
  */
-:root {
-  --repl-mall-price: #ff5000;
-  --repl-mall-gradient: linear-gradient(135deg, #ff6034, #ee0a24);
-  --repl-mall-cart-gradient: linear-gradient(90deg, #ffb03a, #ff7a2f);
-  --repl-mall-seckill-bg: linear-gradient(135deg, #ff3d3d, #ff7a2f);
-  --repl-mall-gold: #ffe9b8;
-  /* 白面文字（gradient 上反白，§2.1 --mall-text-inverse 等价令牌）。 */
-  --repl-mall-text-inverse: #ffffff;
-}
+  :root {
+    --repl-mall-price: #ff5000;
+    --repl-mall-gradient: linear-gradient(135deg, #ff6034, #ee0a24);
+    --repl-mall-cart-gradient: linear-gradient(90deg, #ffb03a, #ff7a2f);
+    --repl-mall-seckill-bg: linear-gradient(135deg, #ff3d3d, #ff7a2f);
+    --repl-mall-gold: #ffe9b8;
+    /* 白面文字（gradient 上反白，§2.1 --mall-text-inverse 等价令牌）。 */
+    --repl-mall-text-inverse: #ffffff;
+  }
 
-:root[data-mode='dark'] {
-  --repl-mall-price: #ff7a45;
-}
+  :root[data-mode='dark'] {
+    --repl-mall-price: #ff7a45;
+  }
 
-.repl-mobile-canvas-screen {
-  width: 375px;
-  height: 667px;
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-  /* Containing block for the fixed-position mobile overlays (number-keyboard,
+  .repl-mobile-canvas-screen {
+    width: 375px;
+    height: 667px;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    /* Containing block for the fixed-position mobile overlays (number-keyboard,
    * floating-bubble) so they stay inside the phone frame instead of escaping
    * to the desktop viewport. Portaled dialogs are unaffected. */
-  transform: translateZ(0);
-  background: hsl(var(--background, 0 0% 100%));
-  border: 1px solid hsl(var(--border, 220 13% 91%));
-  border-radius: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  /* floating-panel's inline background reads this token (plan 846 U1 F-S1-3).
+    transform: translateZ(0);
+    background: hsl(var(--background, 0 0% 100%));
+    border: 1px solid hsl(var(--border, 220 13% 91%));
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    /* floating-panel's inline background reads this token (plan 846 U1 F-S1-3).
    * 渲染器侧 fallback（#ffffff）已在 U6 落地；本声明保留为深色面板兜底防御层
    * （裁决记录见 u6-family-remediation.md A-3）。 */
-  --nop-floating-panel-bg: hsl(var(--card, 0 0% 100%));
-}
+    --nop-floating-panel-bg: hsl(var(--card, 0 0% 100%));
+  }
 
-[data-mode='dark'] .repl-mobile-canvas-screen {
-  background: var(--repl-canvas-bg, #111214);
-  border-color: var(--repl-canvas-border, #303237);
-  --nop-floating-panel-bg: #1d1e22;
-  --repl-canvas-bg: #111214;
-  --repl-canvas-border: #303237;
-}
+  [data-mode='dark'] .repl-mobile-canvas-screen {
+    background: var(--repl-canvas-bg, #111214);
+    border-color: var(--repl-canvas-border, #303237);
+    --nop-floating-panel-bg: #1d1e22;
+    --repl-canvas-bg: #111214;
+    --repl-canvas-border: #303237;
+  }
 
-/*
+  /*
  * Mobile shell column (plan 846 U1 F-S1-2/F-M3-1): the canvas screen is a
  * 667px column — the page shell fills it and the pull-refresh scroller takes
  * the remaining height instead of a fixed 300/320px strip (upstream form:
  * full-bleed scroll body + bottom action bar, baseline §3).
  */
-.repl-mall-shell,
-.repl-andon-shell,
-.repl-wms-shell {
-  height: 100%;
-  min-height: 0;
-}
+  .repl-mall-shell,
+  .repl-andon-shell,
+  .repl-wms-shell {
+    height: 100%;
+    min-height: 0;
+  }
 
-/* The screen→shell wrapper chain (nop-page → wrapper div → nop-form →
+  /* The screen→shell wrapper chain (nop-page → wrapper div → nop-form →
  * wrapper div) is a column of auto-height flex boxes; without definite
  * heights the shell's 100% collapses to content height and the canvas (not
  * the shell) becomes the sticky/scroll context (plan 846 U1 F-S1-2). */
-.repl-mobile-canvas-screen > *,
-.repl-mobile-canvas-screen .nop-page,
-.repl-mobile-canvas-screen .nop-page > *,
-.repl-mobile-canvas-screen .nop-form,
-.repl-mobile-canvas-screen .nop-form > * {
-  height: 100%;
-  min-height: 0;
-}
+  .repl-mobile-canvas-screen > *,
+  .repl-mobile-canvas-screen .nop-page,
+  .repl-mobile-canvas-screen .nop-page > *,
+  .repl-mobile-canvas-screen .nop-form,
+  .repl-mobile-canvas-screen .nop-form > * {
+    height: 100%;
+    min-height: 0;
+  }
 
-.repl-mall-scroll,
-.repl-andon-scroll,
-.repl-wms-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto;
-}
+  .repl-mall-scroll,
+  .repl-andon-scroll,
+  .repl-wms-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
 
+  /*
+ * K1 ai-knowledge-chat (plan 806, D3 §2.1): desktop host-override chat page.
+ * The schema page fills the PageFrame card; the conversations sidebar is a
+ * fixed-width rail beside the chat column. Widget renderers (ai-conversations,
+ * ai-chat family) are self-styled — these are marker/layout classes only.
+ */
+
+  .repl-ai-page {
+    min-height: 0;
+  }
+
+  .repl-ai-shell {
+    gap: 12px;
+  }
+
+  .repl-ai-conversations {
+    width: 260px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .repl-ai-chat {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .repl-ai-header {
+    gap: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid hsl(var(--border, 220 13% 91%));
+  }
+
+  .repl-ai-header-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .repl-ai-header-hint {
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+  }
+
+  /*
+ * M3 mes-andon-material (plan 811, D3 §2.6): the pull-refresh surface doubles
+ * as the infinite-scroll's scrollable ancestor — infinite-scroll walks up to
+ * the first `overflow-y: auto/scroll` ancestor and roots its sentinel observer
+ * there (infinite-scroll.tsx findScrollableAncestor); the fixed-size mobile
+ * canvas never scrolls itself, so the list area gets the flex remainder of
+ * the 667px screen (plan 846 U1 F-M3-1: was a fixed 300px strip).
+ */
+  .repl-andon-scroll {
+    overflow-y: auto;
+    /* 常驻快捷面板（fixed 150px：把手 + 任务统计 + 主按钮）覆盖滚动区下部——
+   * 列表末行须能滚到面板上方才可触达（上游底部抽屉形态的列表可达性惯例；
+   * plan 846 U1 交互④ 处置；2026-12-16 面板改版随锚点同步）。 */
+    padding-bottom: 166px;
+    /* 移动画布内不出现桌面式滚动条（移动端形态：内容滚动无常驻滚动轨）。 */
+    scrollbar-width: none;
+  }
+  .repl-andon-scroll::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+  .repl-andon-panel [data-slot='floating-panel-content'] {
+    scrollbar-width: none;
+  }
+  .repl-andon-panel [data-slot='floating-panel-content']::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  /*
+ * S1 mall-sku-picker (plan 812, D4 §2.1 G15 approximations): the price
+ * large/small text face, the sticky footer, and the goods-card visual are
+ * page-level assertion objects (§5 S1 / R2 交互 faces) — repl-* classes only,
+ * no BEM (Renderer Styling Contract).
+ */
+  .repl-banner {
+    padding: 8px 12px 10px;
+    border-radius: 12px;
+    /* upstream seckill floor form (baseline §2.2): red-orange gradient with
+   * white faces instead of the flat pink card (plan 846 U1 F-S1-4). */
+    background: var(--repl-mall-seckill-bg, linear-gradient(135deg, #ff3d3d, #ff7a2f));
+    border: none;
+    color: var(--repl-mall-text-inverse, #ffffff);
+  }
+
+  .repl-banner .repl-price {
+    color: var(--repl-mall-text-inverse, #ffffff);
+  }
+
+  .repl-banner .repl-price-original {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .repl-price {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--repl-mall-price, #ff5000);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .repl-price-original {
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+    text-decoration: line-through;
+  }
+
+  .repl-sticky-footer {
+    position: sticky;
+    bottom: 0;
+    flex: 0 0 auto;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: hsl(var(--background, 0 0% 100%));
+    border-top: 1px solid hsl(var(--border, 220 13% 91%));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+    z-index: 10;
+  }
+
+  /* upstream goods-detail action-bar 双钮形态（baseline §3.1 G5，plan 846 U1；
+ * plan 855：!important 债消除——canvas 作用域前缀提特异性替代）。 */
+  .repl-mobile-canvas-screen .repl-mall-btn-cart {
+    background: var(--repl-mall-cart-gradient, linear-gradient(90deg, #ffb03a, #ff7a2f));
+    border-color: transparent;
+    color: var(--repl-mall-text-inverse, #ffffff);
+    border-radius: 999px;
+    height: 40px;
+  }
+
+  .repl-mobile-canvas-screen .repl-mall-btn-buy {
+    background: var(--repl-mall-gradient, linear-gradient(135deg, #ff6034, #ee0a24));
+    border-color: transparent;
+    color: var(--repl-mall-text-inverse, #ffffff);
+    border-radius: 999px;
+    height: 40px;
+  }
+
+  /* plan 855 商城域 polish：规格芯片（拼多多式圆角芯片，选中品牌描边+浅红底）。 */
+  .repl-mall-chips {
+    gap: 8px;
+  }
+
+  .repl-mall-chips [data-slot='button-group-select-item'] {
+    border: 1px solid hsl(var(--border, 220 13% 91%));
+    border-radius: 8px;
+    background: hsl(var(--card, 0 0% 100%));
+    color: hsl(var(--foreground, 224 71% 4%));
+    font-size: 13px;
+    padding: 6px 14px;
+    height: auto;
+  }
+
+  .repl-mall-chips [data-slot='button-group-select-item'][aria-pressed='true'],
+  .repl-mall-chips [data-slot='button-group-select-item'][data-selected] {
+    border-color: var(--repl-mall-price, #ff5000);
+    color: var(--repl-mall-price, #ff5000);
+    background: rgba(255, 80, 0, 0.06);
+    font-weight: 600;
+  }
+
+  /* plan 855：秒杀横幅内 progress 金色填充 + 半透明白轨道（原默认蓝叠红橙渐变刺眼）。 */
+
+  /* plan 855：场次 pill 品牌化（选中金色描边白底金字，替代默认蓝）。 */
+  .repl-banner [data-slot='button-group-select-item'] {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: transparent;
+    color: #c2410c;
+  }
+
+  .repl-banner [data-slot='button-group-select-item'][aria-pressed='true'] {
+    background: var(--repl-mall-gold, #ffe9b8);
+    color: #9a3412;
+    font-weight: 700;
+  }
+
+  .repl-goods-card {
+    padding: 8px;
+    border: 1px solid hsl(var(--border, 220 13% 91%));
+    border-radius: 10px;
+    background: hsl(var(--card, 0 0% 100%));
+  }
+
+  .repl-goods-card-img {
+    width: 100%;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .repl-mall-scroll {
+    overflow-y: auto;
+  }
+
+  /*
+ * 记录/任务行卡面（plan 846 U1 F-M3-2/F-W1-1）：M3 任务卡与 W1 作业记录行
+ * 此前无背景无边框（纯文本行贴在灰底上）——上游列表密度基线（cart-row/
+ * mall-section 形态：白卡 + 10px 圆角 + 8px 行距）。
+ */
+  .repl-record-row {
+    background: hsl(var(--card, 0 0% 100%));
+    border: 1px solid hsl(var(--border, 220 13% 91%));
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  /* O1 OCR 校正工作台（plan 814）：低置信字段高亮读 CSS 变量（getComputedStyle 可断言）
+   + 置信度三档 badge 文本色。 */
+  :root {
+    --repl-low-confidence-bg: rgb(254, 226, 226);
+    --repl-low-confidence-fg: #b91c1c;
+    --repl-conf-high-fg: #15803d;
+    --repl-conf-mid-fg: #b45309;
+    --repl-conf-low-fg: #b91c1c;
+  }
+
+  /* arm8 R3 P1-MA31a-023：dark 档走语义令牌（success/warning/destructive）——
+   此前低置信面只有固定浅红背景、无前景声明，dark 下继承亮色文字 → cr 1.17。 */
+  :root[data-mode='dark'] {
+    --repl-low-confidence-bg: rgba(127, 29, 29, 0.35);
+    --repl-low-confidence-fg: color-mix(in oklab, hsl(var(--destructive)) 62%, white);
+    --repl-conf-high-fg: hsl(var(--success));
+    --repl-conf-mid-fg: hsl(var(--warning));
+    --repl-conf-low-fg: color-mix(in oklab, hsl(var(--destructive)) 62%, white);
+  }
+
+  .repl-low-confidence {
+    background-color: var(--repl-low-confidence-bg);
+    color: var(--repl-low-confidence-fg);
+    border-radius: 0.375rem;
+  }
+
+  /*
+ * C3 crm-sales-dashboard 漏斗 bar 面板（plan 847 U2 F-C3-1）：ChartContainer
+ * 默认 aspect-video 与 chart 固定 height(270) 叠加 → svg 宽被钉在 270×16/9=480px，
+ * 而面板 w=4 仅 ~339px → 6 根 bar 右侧被面板裁切（浅/深两主题同现）。
+ * 页面级解除纵横比钉扎，让 recharts 响应容器按面板实测宽渲染。
+ */
+  [data-panel-id='funnel-bar'] [data-slot='chart'] {
+    aspect-ratio: auto;
+  }
+
+  .repl-conf-high {
+    color: var(--repl-conf-high-fg);
+  }
+
+  .repl-conf-mid {
+    color: var(--repl-conf-mid-fg);
+  }
+
+  .repl-conf-low {
+    color: var(--repl-conf-low-fg);
+  }
+
+  /*
+ * K2 ai-ticket-console 看板列宽（plan 848 U3 F-K2-1）：flux kanban 列 CSS
+ * 钉 min-width:280px，flex 行内列被 shrink 钳回 280，长状态标题
+ * （处理中（PROCESSING）等，~163px 文本）被 header truncate 裁切。
+ * 页面级把列 min-width 抬到 340（renderer max 360 内），标题完整呈现；
+ * 看板横向滚动能力不受影响。
+ */
+  .repl-k2-kanban [data-slot='kanban-column'] {
+    min-width: 340px;
+  }
+
+  /*
+ * S2 mall-distribution (plan 849 U4)：desktop 商城域页品牌令牌对齐
+ * （upstream-mall-mobile-baseline §2.1/§2.2/§2.3 等价类移植 — desktop 族口径：
+ * 品牌色仅用于 S2；类名沿用 repl- 与 --repl-mall- 前缀，不引入上游 .mall-*）。
+ * ux-u6 族 C：令牌定义已上提 :root 共享作用域（浅/深双套），此处只保留消费面。
+ */
+  /* 金额面 → 价格色（baseline §2.2：价格 16/700 #ff5000 三段式的 desktop 表格/
+ * 弹层等价单色面，tabular-nums 保列对齐）。 */
+  .repl-mall-dist .repl-mall-amount {
+    color: var(--repl-mall-price, #ff5000);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* KPI 卡数值统一价格色（分销 GMV / 佣金总额 / 分销员数 / 待结算笔数）——
+ * 此前仅两张金额卡着色，同排出现“两橙两黑”的不一致观感。 */
+  .repl-mall-dist [data-testid='mall-distribution-kpi-gmv'] [data-slot='stat-tile-value'],
+  .repl-mall-dist [data-testid='mall-distribution-kpi-commission'] [data-slot='stat-tile-value'],
+  .repl-mall-dist [data-testid='mall-distribution-kpi-distributors'] [data-slot='stat-tile-value'],
+  .repl-mall-dist [data-testid='mall-distribution-kpi-pending'] [data-slot='stat-tile-value'] {
+    color: var(--repl-mall-price, #ff5000);
+  }
+
+  /*
+ * 复刻页筛选条横向化（C3 CRM 驾驶舱 / IoT 遥测 / S2 商城分销）：
+ * nop-form 的 form-body 默认 flex-column，筛选字段各占整行、
+ * 动作按钮被推到字段区下一整行——压成 flex-wrap 横排，
+ * 查询/重置按钮回到字段同一行。
+ */
+
+  [data-testid='mall-distribution-filter'] .nop-form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* 主操作 → 品牌渐变（desktop 档位：沿用按钮自身圆角/高度，不套移动胶囊）。 */
+  .repl-mall-dist .repl-mall-btn-buy {
+    background: var(--repl-mall-gradient, linear-gradient(135deg, #ff6034, #ee0a24));
+    border-color: transparent;
+    color: var(--repl-mall-text-inverse, #ffffff);
+  }
+
+  /* 权限区块卡 → mall-section 档位（baseline §2.2：r14 / padding 12）。 */
+  .repl-mall-section {
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  /* plan 856 G2/G4/G5：商品标题卡 + 促销胶囊 + 领券票据条（对照页形态）。 */
+  .repl-mall-titlecard {
+    margin: 6px 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    gap: 4px;
+    background: hsl(var(--card, 0 0% 100%));
+  }
+
+  /* plan 856 G9：首屏密度——标题卡压缩后滚动区须保住画廊(280)+哨兵的首载预算。 */
+
+  .repl-mall-promo-pill {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(224, 46, 36, 0.08);
+    color: #e02e24;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .repl-mall-coupon {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #fff1f0, #ffe3de);
+    border: 1px dashed #ff9d92;
+  }
+
+  .repl-mall-coupon-tag {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #e02e24;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* plan 856 G6：颜色芯片色点（曜石黑/冰川白/霞光紫）。testid 落在外层
+ * field label 上，chips 包装在其内——后代选择器而非同元素复合。 */
+  [data-testid='mall-sku-picker-spec-color']
+    .repl-mall-chips
+    [data-slot='button-group-select-item']::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+    background: var(--chip-dot, #1a1d24);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  [data-testid='mall-sku-picker-spec-color']
+    .repl-mall-chips
+    [data-slot='button-group-select-item']:nth-child(2)::before {
+    background: #e9e9ec;
+  }
+
+  [data-testid='mall-sku-picker-spec-color']
+    .repl-mall-chips
+    [data-slot='button-group-select-item']:nth-child(3)::before {
+    background: #b78fe0;
+  }
+
+  /* plan 856：画廊高度 280（3:4 近似）——首屏哨兵必须留在滚动视口内以触发
+ * infinite-scroll 首载（immediateCheck:false 的观察哨初始回调口径）。 */
+
+  /* plan 856：S1 商城页画布升 375×780（对照页 812 级比例；e2e 断言同步裁决
+ * 667→780，语义不变——固定手机框仍在桌面壳内完整呈现）。 */
+  .repl-mobile-canvas[data-canvas='tall'] .repl-mobile-canvas-screen {
+    height: 780px;
+  }
+
+  /* plan 856 G10：页面 body 全幅（bodyClassName p-0，对照页形态）后，浮层面板
+ * 内容自带横向内边距，与标题卡/吸底栏的 12px 内容边对齐。 */
+  .repl-mall-panel-lift [data-slot='floating-panel-content'] {
+    padding: 0 12px 12px;
+  }
+
+  /*
+ * Visually-hidden state readouts (2026-12-16 audit andon-O-G-01): the schema
+ * debug captions keep their e2e assertion text but leave the visible channel.
+ * A dedicated class instead of Tailwind `sr-only` because schema-JSON class
+ * names are not guaranteed to reach the compiled utility set (P-1 guard).
+ */
+
+  /*
+ * M3 mes-andon-material mobile visual language (2026-12-16 redesign round,
+ * user review "作为手机应用太简陋"): task cards with type accent + status
+ * chips + countdown pills + in-canvas app bar + action-bar panel. All
+ * selectors scoped under repl-andon-* / the andon testids; layout renderers
+ * stay marker-only (styling contract) — colors are page-level tokens here.
+ */
+  .repl-andon-shell {
+    --andon-accent: hsl(0 72% 51%);
+    --andon-material: hsl(217 89% 50%);
+    --andon-card-radius: 12px;
+  }
+
+  .repl-andon-shell .nop-page {
+    background: hsl(220 16% 96%);
+  }
+  [data-mode='dark'] .repl-andon-shell .nop-page {
+    background: hsl(222 30% 10%);
+  }
+
+  /* ── in-canvas app bar ── */
+  .repl-andon-appbar {
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px 10px;
+    background: linear-gradient(180deg, hsl(217 89% 50% / 0.1), transparent);
+  }
+  .repl-andon-appbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: hsl(var(--foreground, 222 47% 11%));
+  }
+  .repl-andon-appbar-sub {
+    font-size: 11px;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+  }
+  .repl-andon-appbar-count {
+    min-width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: hsl(0 72% 51%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-mode='dark'] .repl-andon-appbar-title {
+    color: hsl(210 40% 96%);
+  }
+  [data-mode='dark'] .repl-andon-appbar-sub {
+    color: hsl(215 15% 62%);
+  }
+
+  /* ── task card ── */
+  .repl-andon-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--andon-material);
+  }
+  .repl-andon-card[class*='repl-andon-type-ANDON']::before,
+  .repl-andon-card[class*='ANDON']::before {
+    background: var(--andon-accent);
+  }
+
+  /* ── card header: type chip + station + level/status ── */
+  .repl-andon-head {
+    align-items: center;
+    gap: 6px;
+  }
+  .repl-andon-head-expired .repl-andon-station {
+    color: hsl(0 74% 46%);
+  }
+  .repl-andon-chip {
+    flex: 0 0 auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    background: hsl(217 89% 50% / 0.12);
+    color: hsl(217 89% 40%);
+  }
+  .repl-andon-chip-ANDON {
+    background: hsl(0 72% 51% / 0.12);
+    color: hsl(0 74% 44%);
+  }
+  [data-mode='dark'] .repl-andon-chip {
+    color: hsl(217 89% 76%);
+  }
+  [data-mode='dark'] .repl-andon-chip-ANDON {
+    color: hsl(0 90% 76%);
+  }
+  .repl-andon-station {
+    font-size: 14px;
+    font-weight: 600;
+    color: hsl(var(--foreground, 222 47% 11%));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-mode='dark'] .repl-andon-station {
+    color: hsl(210 40% 94%);
+  }
+  .repl-andon-head .repl-andon-level,
+  .repl-andon-head .repl-andon-status {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-size: 11px;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+  }
+  .repl-andon-head .repl-andon-status {
+    margin-left: 0;
+  }
+  /* M2-WI21 adjudication: flag removed with specificity compensation (disposal 1).
+   Same-file competition: the element always carries both classes (schema
+   mes-andon-material.json; winner `.repl-andon-head .repl-andon-level` 0,2,0
+   above). The doubled-class selector (0,2,0, later source order) keeps the hot
+   color winning inside @layer skin without !important. Counterfactual runIds
+   wi21-cf4 (light) / wi21-cf5 (dark); audit §3. */
+  .repl-andon-level.repl-andon-level-hot {
+    color: hsl(27 90% 45%);
+    font-weight: 700;
+  }
+  [data-mode='dark'] .repl-andon-head .repl-andon-level,
+  [data-mode='dark'] .repl-andon-head .repl-andon-status {
+    color: hsl(215 15% 62%);
+  }
+  [data-mode='dark'] .repl-andon-level.repl-andon-level-hot {
+    color: hsl(27 95% 62%);
+  }
+
+  /* ── description + doc line ── */
+  .repl-andon-desc {
+    font-size: 12px;
+    line-height: 1.5;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+  }
+  [data-mode='dark'] .repl-andon-desc {
+    color: hsl(215 12% 58%);
+  }
+  .repl-andon-doc {
+    font-size: 11px;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+    padding-top: 6px;
+    border-top: 1px dashed hsl(var(--border, 220 13% 91%));
+  }
+  [data-mode='dark'] .repl-andon-doc {
+    color: hsl(215 12% 58%);
+    border-color: hsl(217 18% 24%);
+  }
+
+  /* ── countdown pill ── */
+  .repl-andon-countdown {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 2px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: hsl(217 89% 50% / 0.1);
+    color: hsl(217 89% 42%);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-mode='dark'] .repl-andon-countdown {
+    background: hsl(217 80% 55% / 0.16);
+    color: hsl(217 89% 78%);
+  }
+  .repl-andon-countdown-expired,
+  .repl-andon-countdown[data-finished='true'] {
+    background: hsl(0 72% 51% / 0.12);
+    color: hsl(0 74% 44%);
+  }
+  [data-mode='dark'] .repl-andon-countdown-expired,
+  [data-mode='dark'] .repl-andon-countdown[data-finished='true'] {
+    background: hsl(0 70% 45% / 0.18);
+    color: hsl(0 95% 76%);
+  }
+
+  /* ── bottom action panel ── */
+  .repl-andon-panel {
+    box-shadow: 0 -6px 20px hsl(220 40% 20% / 0.14);
+    border-top: 1px solid hsl(var(--border, 220 13% 91%));
+  }
+  [data-mode='dark'] .repl-andon-panel {
+    border-top-color: hsl(217 20% 24%);
+    box-shadow: 0 -6px 20px hsl(0 0% 0% / 0.45);
+  }
+  .repl-andon-panel .floating-panel-handle-bar {
+    width: 40px;
+  }
+
+  /* ── panel stats (fills the anchor-120 action bar with live task counts) ── */
+  .repl-andon-stats {
+    align-items: stretch;
+    gap: 8px;
+    padding: 2px 2px 6px;
+  }
+  .repl-andon-stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: hsl(var(--foreground, 222 47% 11%));
+  }
+  .repl-andon-stat-andon {
+    color: hsl(0 74% 46%);
+  }
+  .repl-andon-stat-material {
+    color: hsl(217 89% 46%);
+  }
+  .repl-andon-stat-expired {
+    color: hsl(27 90% 45%);
+  }
+  [data-mode='dark'] .repl-andon-stat-value {
+    color: hsl(210 40% 94%);
+  }
+  [data-mode='dark'] .repl-andon-stat-andon {
+    color: hsl(0 95% 74%);
+  }
+  [data-mode='dark'] .repl-andon-stat-material {
+    color: hsl(217 89% 76%);
+  }
+  [data-mode='dark'] .repl-andon-stat-expired {
+    color: hsl(27 95% 64%);
+  }
+  .repl-andon-stat-label {
+    font-size: 11px;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+  }
+  [data-mode='dark'] .repl-andon-stat-label {
+    color: hsl(215 12% 58%);
+  }
+
+  /*
+ * W1 wms-pda-receiving mobile visual language (2026-12-16 redesign round,
+ * same quality bar as the andon pass): grouped scan-flow cards, accent scan
+ * rows, record cards, in-canvas app bar, hidden in-canvas scrollbars.
+ */
+  .repl-wms-shell {
+    --wms-accent: hsl(199 89% 48%);
+  }
+  .repl-wms-shell .nop-page {
+    background: hsl(220 16% 96%);
+  }
+  [data-mode='dark'] .repl-wms-shell .nop-page {
+    background: hsl(222 30% 10%);
+  }
+
+  /* 滚动区（pull-refresh 兼作 infinite-scroll 的滚动祖先，同 andon 形态）：
+ * 底部留出 floating-bubble 覆盖带，保证末条记录可触达。 */
+  .repl-wms-scroll {
+    overflow-y: auto;
+    padding-bottom: 72px;
+  }
+
+  .repl-wms-appbar {
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px 10px;
+    background: linear-gradient(180deg, hsl(199 89% 48% / 0.1), transparent);
+  }
+  .repl-wms-appbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: hsl(var(--foreground, 222 47% 11%));
+  }
+  .repl-wms-appbar-sub {
+    font-size: 11px;
+    color: hsl(var(--muted-foreground, 220 9% 46%));
+  }
+  .repl-wms-appbar-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: hsl(199 89% 48%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  [data-mode='dark'] .repl-wms-appbar-title {
+    color: hsl(210 40% 96%);
+  }
+  [data-mode='dark'] .repl-wms-appbar-sub {
+    color: hsl(215 15% 62%);
+  }
+
+  .repl-wms-demo-row {
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 10px;
+  }
+  [data-mode='dark'] .repl-wms-demo-row > * {
+    background: hsl(217 20% 18%);
+  }
+
+  .repl-wms-group {
+    background: hsl(var(--card, 0 0% 100%));
+    border: 1px solid hsl(var(--border, 220 13% 91%));
+    border-radius: 12px;
+    padding: 10px 12px;
+    gap: 8px;
+    box-shadow: 0 1px 2px hsl(220 40% 20% / 0.05);
+  }
+  [data-mode='dark'] .repl-wms-group {
+    background: hsl(222 25% 14%);
+    border-color: hsl(217 20% 22%);
+    box-shadow: none;
+  }
+  .repl-wms-scan-row {
+    border-left: 3px solid var(--wms-accent);
+  }
+
+  .repl-wms-actions {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 4px 2px;
+  }
+  .repl-wms-actions > * {
+    flex: 1 1 0;
+    height: 40px;
+  }
+  .repl-wms-actions [data-testid='wms-pda-receiving-submit-receive'] {
+    flex: 1.6 1 0;
+    height: 42px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  [data-mode='dark'] .repl-wms-record {
+    background: hsl(222 25% 14%);
+    border-color: hsl(217 20% 22%);
+  }
+
+  /* 画布内滚动隐藏(移动端形态) */
+  .repl-wms-shell [data-testid='wms-pda-receiving-pull-refresh'],
+  .repl-wms-shell [data-testid='wms-pda-receiving-records'] {
+    scrollbar-width: none;
+  }
+  .repl-wms-shell [data-testid='wms-pda-receiving-pull-refresh']::-webkit-scrollbar,
+  .repl-wms-shell [data-testid='wms-pda-receiving-records']::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+} /* @layer skin */
+
+/* ── M2-WI21 adjudications: rules kept at their historical unlayered positions ──
+ * Unlayered normal declarations beat every layered normal declaration, and
+ * stylesheet !important beats renderer inline styles (inline is otherwise
+ * unbeatable). Evidence: counterfactual probes wi21-cf1..cf7 (fresh dev
+ * server per flag) + after-probes; audit
+ * docs/audits/style-system-refactor/wi21-sundial-replication-skin-migration.md §3.
+ * Registered in scripts/baselines/style-system-residual-baseline.json
+ * (replication row keeps 5 rules / 4 !important) and the
+ * replica-remaining-contract-registry IMPORTANT_REGISTRY. */
+
+/* M2-WI21 adjudication (#1, inline winner): renderer (nop-floating-panel)
+ * writes inline `bottom: 0` — only a stylesheet !important wins. Rule keeps
+ * its unlayered position + flag. Counterfactual wi21-cf1: flag removed →
+ * bottom 64px → 0px (live probe). */
 /*
  * S1 SKU panel rests on top of the sticky footer instead of covering it
  * (upstream goods-detail action-bar stays reachable; e2e ④/⑤ click both
@@ -121,325 +901,39 @@
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
 }
 
-/*
- * K1 ai-knowledge-chat (plan 806, D3 §2.1): desktop host-override chat page.
- * The schema page fills the PageFrame card; the conversations sidebar is a
- * fixed-width rail beside the chat column. Widget renderers (ai-conversations,
- * ai-chat family) are self-styled — these are marker/layout classes only.
- */
-
-.repl-ai-page {
-  min-height: 0;
-}
-
-.repl-ai-shell {
-  gap: 12px;
-}
-
-.repl-ai-conversations {
-  width: 260px;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.repl-ai-chat {
-  min-width: 0;
-  gap: 8px;
-}
-
-.repl-ai-header {
-  gap: 10px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid hsl(var(--border, 220 13% 91%));
-}
-
-.repl-ai-header-title {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.repl-ai-header-hint {
-  font-size: 0.75rem;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-}
-
-/*
- * M3 mes-andon-material (plan 811, D3 §2.6): the pull-refresh surface doubles
- * as the infinite-scroll's scrollable ancestor — infinite-scroll walks up to
- * the first `overflow-y: auto/scroll` ancestor and roots its sentinel observer
- * there (infinite-scroll.tsx findScrollableAncestor); the fixed-size mobile
- * canvas never scrolls itself, so the list area gets the flex remainder of
- * the 667px screen (plan 846 U1 F-M3-1: was a fixed 300px strip).
- */
-.repl-andon-scroll {
-  overflow-y: auto;
-  /* 常驻快捷面板（fixed 150px：把手 + 任务统计 + 主按钮）覆盖滚动区下部——
-   * 列表末行须能滚到面板上方才可触达（上游底部抽屉形态的列表可达性惯例；
-   * plan 846 U1 交互④ 处置；2026-12-16 面板改版随锚点同步）。 */
-  padding-bottom: 166px;
-  /* 移动画布内不出现桌面式滚动条（移动端形态：内容滚动无常驻滚动轨）。 */
-  scrollbar-width: none;
-}
-.repl-andon-scroll::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-.repl-andon-panel [data-slot='floating-panel-content'] {
-  scrollbar-width: none;
-}
-.repl-andon-panel [data-slot='floating-panel-content']::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
-/*
- * S1 mall-sku-picker (plan 812, D4 §2.1 G15 approximations): the price
- * large/small text face, the sticky footer, and the goods-card visual are
- * page-level assertion objects (§5 S1 / R2 交互 faces) — repl-* classes only,
- * no BEM (Renderer Styling Contract).
- */
-.repl-banner {
-  padding: 8px 12px 10px;
-  border-radius: 12px;
-  /* upstream seckill floor form (baseline §2.2): red-orange gradient with
-   * white faces instead of the flat pink card (plan 846 U1 F-S1-4). */
-  background: var(--repl-mall-seckill-bg, linear-gradient(135deg, #ff3d3d, #ff7a2f));
-  border: none;
-  color: var(--repl-mall-text-inverse, #ffffff);
-}
-
-.repl-banner .repl-price {
-  color: var(--repl-mall-text-inverse, #ffffff);
-}
-
-.repl-banner .repl-price-original {
-  color: rgba(255, 255, 255, 0.72);
-}
-
 .repl-banner .text-rose-600 {
   color: var(--repl-mall-gold, #ffe9b8);
 }
 
-.repl-price {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--repl-mall-price, #ff5000);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.repl-price-original {
-  font-size: 0.75rem;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-  text-decoration: line-through;
-}
-
-.repl-sticky-footer {
-  position: sticky;
-  bottom: 0;
-  flex: 0 0 auto;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: hsl(var(--background, 0 0% 100%));
-  border-top: 1px solid hsl(var(--border, 220 13% 91%));
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
-  z-index: 10;
-}
-
-/* upstream goods-detail action-bar 双钮形态（baseline §3.1 G5，plan 846 U1；
- * plan 855：!important 债消除——canvas 作用域前缀提特异性替代）。 */
-.repl-mobile-canvas-screen .repl-mall-btn-cart {
-  background: var(--repl-mall-cart-gradient, linear-gradient(90deg, #ffb03a, #ff7a2f));
-  border-color: transparent;
-  color: var(--repl-mall-text-inverse, #ffffff);
-  border-radius: 999px;
-  height: 40px;
-}
-
-.repl-mobile-canvas-screen .repl-mall-btn-buy {
-  background: var(--repl-mall-gradient, linear-gradient(135deg, #ff6034, #ee0a24));
-  border-color: transparent;
-  color: var(--repl-mall-text-inverse, #ffffff);
-  border-radius: 999px;
-  height: 40px;
-}
-
-/* plan 855 商城域 polish：规格芯片（拼多多式圆角芯片，选中品牌描边+浅红底）。 */
-.repl-mall-chips {
-  gap: 8px;
-}
-
-.repl-mall-chips [data-slot='button-group-select-item'] {
-  border: 1px solid hsl(var(--border, 220 13% 91%));
-  border-radius: 8px;
-  background: hsl(var(--card, 0 0% 100%));
-  color: hsl(var(--foreground, 224 71% 4%));
-  font-size: 13px;
-  padding: 6px 14px;
-  height: auto;
-}
-
-.repl-mall-chips [data-slot='button-group-select-item'][aria-pressed='true'],
-.repl-mall-chips [data-slot='button-group-select-item'][data-selected] {
-  border-color: var(--repl-mall-price, #ff5000);
-  color: var(--repl-mall-price, #ff5000);
-  background: rgba(255, 80, 0, 0.06);
-  font-weight: 600;
-}
-
-/* plan 855：秒杀横幅内 progress 金色填充 + 半透明白轨道（原默认蓝叠红橙渐变刺眼）。 */
 .repl-banner [data-slot='progress-track'] {
   background: rgba(255, 255, 255, 0.28);
 }
 
+/* M2-WI21 adjudication (#2, layered-utility competition; flag removed):
+ * the competitor is the progress.tsx bg-primary utility (@layer utilities) —
+ * NOT a Base UI inline style (Base UI only inlines insetInlineStart/height/
+ * width, WI15 reason text corrected). At the keep-unlayered position the
+ * normal declaration already beats the layered utility, so the WI15-era flag
+ * is provably redundant: counterfactual wi21-cf2 (flag removed, unlayered)
+ * → 0 flips; live gold rgb(255,233,184) unchanged. */
 .repl-banner [data-slot='progress-indicator'],
 .repl-banner .nop-progress-indicator {
-  /* !important 压制 base-ui progress 指示器的内联样式（内联无法用特异性覆盖）。 */
-  background: var(--repl-mall-gold, #ffe9b8) !important;
-}
-
-/* plan 855：场次 pill 品牌化（选中金色描边白底金字，替代默认蓝）。 */
-.repl-banner [data-slot='button-group-select-item'] {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: transparent;
-  color: #c2410c;
-}
-
-.repl-banner [data-slot='button-group-select-item'][aria-pressed='true'] {
   background: var(--repl-mall-gold, #ffe9b8);
-  color: #9a3412;
-  font-weight: 700;
 }
 
-.repl-goods-card {
-  padding: 8px;
-  border: 1px solid hsl(var(--border, 220 13% 91%));
-  border-radius: 10px;
-  background: hsl(var(--card, 0 0% 100%));
-}
+/* ── M2-WI21 adjudications, utilities/layer competition (plan Phase 2 disposal 2) ──
+ * After-probe (runId wi21-after5) proved each rule below provably flips when
+ * layered: its Tailwind-utility competitor (text-rose-600 / text-[24px] /
+ * text-[15px] / h-full / bg-muted / gap-2 / justify-end / h-10 / text-xs) or
+ * the kept-unlayered .repl-andon-card / .repl-andon-stat base rules wins from
+ * @layer skin. Original relative order preserved. Audit §2. */
 
-.repl-goods-card-img {
-  width: 100%;
-  height: 96px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.repl-mall-scroll {
-  overflow-y: auto;
-}
-
-/*
- * 记录/任务行卡面（plan 846 U1 F-M3-2/F-W1-1）：M3 任务卡与 W1 作业记录行
- * 此前无背景无边框（纯文本行贴在灰底上）——上游列表密度基线（cart-row/
- * mall-section 形态：白卡 + 10px 圆角 + 8px 行距）。
- */
-.repl-record-row {
-  background: hsl(var(--card, 0 0% 100%));
-  border: 1px solid hsl(var(--border, 220 13% 91%));
-  border-radius: 10px;
-  padding: 8px 10px;
-}
-
-/* O1 OCR 校正工作台（plan 814）：低置信字段高亮读 CSS 变量（getComputedStyle 可断言）
-   + 置信度三档 badge 文本色。 */
-:root {
-  --repl-low-confidence-bg: rgb(254, 226, 226);
-  --repl-low-confidence-fg: #b91c1c;
-  --repl-conf-high-fg: #15803d;
-  --repl-conf-mid-fg: #b45309;
-  --repl-conf-low-fg: #b91c1c;
-}
-
-/* arm8 R3 P1-MA31a-023：dark 档走语义令牌（success/warning/destructive）——
-   此前低置信面只有固定浅红背景、无前景声明，dark 下继承亮色文字 → cr 1.17。 */
-:root[data-mode='dark'] {
-  --repl-low-confidence-bg: rgba(127, 29, 29, 0.35);
-  --repl-low-confidence-fg: color-mix(in oklab, hsl(var(--destructive)) 62%, white);
-  --repl-conf-high-fg: hsl(var(--success));
-  --repl-conf-mid-fg: hsl(var(--warning));
-  --repl-conf-low-fg: color-mix(in oklab, hsl(var(--destructive)) 62%, white);
-}
-
-.repl-low-confidence {
-  background-color: var(--repl-low-confidence-bg);
-  color: var(--repl-low-confidence-fg);
-  border-radius: 0.375rem;
-}
-
-/*
- * C3 crm-sales-dashboard 漏斗 bar 面板（plan 847 U2 F-C3-1）：ChartContainer
- * 默认 aspect-video 与 chart 固定 height(270) 叠加 → svg 宽被钉在 270×16/9=480px，
- * 而面板 w=4 仅 ~339px → 6 根 bar 右侧被面板裁切（浅/深两主题同现）。
- * 页面级解除纵横比钉扎，让 recharts 响应容器按面板实测宽渲染。
- */
-[data-panel-id='funnel-bar'] [data-slot='chart'] {
-  aspect-ratio: auto;
-}
-
-.repl-conf-high {
-  color: var(--repl-conf-high-fg);
-}
-
-.repl-conf-mid {
-  color: var(--repl-conf-mid-fg);
-}
-
-.repl-conf-low {
-  color: var(--repl-conf-low-fg);
-}
-
-/*
- * K2 ai-ticket-console 看板列宽（plan 848 U3 F-K2-1）：flux kanban 列 CSS
- * 钉 min-width:280px，flex 行内列被 shrink 钳回 280，长状态标题
- * （处理中（PROCESSING）等，~163px 文本）被 header truncate 裁切。
- * 页面级把列 min-width 抬到 340（renderer max 360 内），标题完整呈现；
- * 看板横向滚动能力不受影响。
- */
-.repl-k2-kanban [data-slot='kanban-column'] {
-  min-width: 340px;
-}
-
-/*
- * S2 mall-distribution (plan 849 U4)：desktop 商城域页品牌令牌对齐
- * （upstream-mall-mobile-baseline §2.1/§2.2/§2.3 等价类移植 — desktop 族口径：
- * 品牌色仅用于 S2；类名沿用 repl- 与 --repl-mall- 前缀，不引入上游 .mall-*）。
- * ux-u6 族 C：令牌定义已上提 :root 共享作用域（浅/深双套），此处只保留消费面。
- */
-/* 金额面 → 价格色（baseline §2.2：价格 16/700 #ff5000 三段式的 desktop 表格/
- * 弹层等价单色面，tabular-nums 保列对齐）。 */
-.repl-mall-dist .repl-mall-amount {
-  color: var(--repl-mall-price, #ff5000);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-/* KPI 卡数值统一价格色（分销 GMV / 佣金总额 / 分销员数 / 待结算笔数）——
- * 此前仅两张金额卡着色，同排出现“两橙两黑”的不一致观感。 */
-.repl-mall-dist [data-testid='mall-distribution-kpi-gmv'] [data-slot='stat-tile-value'],
-.repl-mall-dist [data-testid='mall-distribution-kpi-commission'] [data-slot='stat-tile-value'],
-.repl-mall-dist [data-testid='mall-distribution-kpi-distributors'] [data-slot='stat-tile-value'],
-.repl-mall-dist [data-testid='mall-distribution-kpi-pending'] [data-slot='stat-tile-value'] {
-  color: var(--repl-mall-price, #ff5000);
-}
-
-/*
- * 复刻页筛选条横向化（C3 CRM 驾驶舱 / IoT 遥测 / S2 商城分销）：
- * nop-form 的 form-body 默认 flex-column，筛选字段各占整行、
- * 动作按钮被推到字段区下一整行——压成 flex-wrap 横排，
- * 查询/重置按钮回到字段同一行。
- */
 [data-testid='crm-sales-dashboard-filter'] > [data-slot='form-body'],
 [data-testid='iot-telemetry-device-filter'] > [data-slot='form-body'] {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
-}
-
-[data-testid='mall-distribution-filter'] .nop-form {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
 }
 
 [data-testid='mall-distribution-filter'] [data-slot='form-body'],
@@ -455,29 +949,6 @@
   margin-top: 0;
 }
 
-/* 主操作 → 品牌渐变（desktop 档位：沿用按钮自身圆角/高度，不套移动胶囊）。 */
-.repl-mall-dist .repl-mall-btn-buy {
-  background: var(--repl-mall-gradient, linear-gradient(135deg, #ff6034, #ee0a24));
-  border-color: transparent;
-  color: var(--repl-mall-text-inverse, #ffffff);
-}
-
-/* 权限区块卡 → mall-section 档位（baseline §2.2：r14 / padding 12）。 */
-.repl-mall-section {
-  border-radius: 14px;
-  padding: 12px;
-}
-
-/* plan 856 G2/G4/G5：商品标题卡 + 促销胶囊 + 领券票据条（对照页形态）。 */
-.repl-mall-titlecard {
-  margin: 6px 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  gap: 4px;
-  background: hsl(var(--card, 0 0% 100%));
-}
-
-/* plan 856 G9：首屏密度——标题卡压缩后滚动区须保住画廊(280)+哨兵的首载预算。 */
 .repl-mall-titlecard .text-\[15px\] {
   font-size: 14px;
 }
@@ -486,85 +957,12 @@
   font-size: 22px;
 }
 
-.repl-mall-promo-pill {
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgba(224, 46, 36, 0.08);
-  color: #e02e24;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.repl-mall-coupon {
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #fff1f0, #ffe3de);
-  border: 1px dashed #ff9d92;
-}
-
-.repl-mall-coupon-tag {
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #e02e24;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-/* plan 856 G6：颜色芯片色点（曜石黑/冰川白/霞光紫）。testid 落在外层
- * field label 上，chips 包装在其内——后代选择器而非同元素复合。 */
-[data-testid='mall-sku-picker-spec-color']
-  .repl-mall-chips
-  [data-slot='button-group-select-item']::before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 5px;
-  background: var(--chip-dot, #1a1d24);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-}
-
-[data-testid='mall-sku-picker-spec-color']
-  .repl-mall-chips
-  [data-slot='button-group-select-item']:nth-child(2)::before {
-  background: #e9e9ec;
-}
-
-[data-testid='mall-sku-picker-spec-color']
-  .repl-mall-chips
-  [data-slot='button-group-select-item']:nth-child(3)::before {
-  background: #b78fe0;
-}
-
-/* plan 856：画廊高度 280（3:4 近似）——首屏哨兵必须留在滚动视口内以触发
- * infinite-scroll 首载（immediateCheck:false 的观察哨初始回调口径）。 */
 .repl-mall-scroll [data-testid='mall-sku-picker-gallery'] img,
 .repl-mall-scroll .nop-carousel img {
   height: 280px;
   object-fit: cover;
 }
 
-/* plan 856：S1 商城页画布升 375×780（对照页 812 级比例；e2e 断言同步裁决
- * 667→780，语义不变——固定手机框仍在桌面壳内完整呈现）。 */
-.repl-mobile-canvas[data-canvas='tall'] .repl-mobile-canvas-screen {
-  height: 780px;
-}
-
-/* plan 856 G10：页面 body 全幅（bodyClassName p-0，对照页形态）后，浮层面板
- * 内容自带横向内边距，与标题卡/吸底栏的 12px 内容边对齐。 */
-.repl-mall-panel-lift [data-slot='floating-panel-content'] {
-  padding: 0 12px 12px;
-}
-
-/*
- * Visually-hidden state readouts (2026-12-16 audit andon-O-G-01): the schema
- * debug captions keep their e2e assertion text but leave the visible channel.
- * A dedicated class instead of Tailwind `sr-only` because schema-JSON class
- * names are not guaranteed to reach the compiled utility set (P-1 guard).
- */
 .repl-sr-only {
   position: absolute;
   width: 1px;
@@ -577,64 +975,16 @@
   border: 0;
 }
 
-/*
- * M3 mes-andon-material mobile visual language (2026-12-16 redesign round,
- * user review "作为手机应用太简陋"): task cards with type accent + status
- * chips + countdown pills + in-canvas app bar + action-bar panel. All
- * selectors scoped under repl-andon-* / the andon testids; layout renderers
- * stay marker-only (styling contract) — colors are page-level tokens here.
- */
-.repl-andon-shell {
-  --andon-accent: hsl(0 72% 51%);
-  --andon-material: hsl(217 89% 50%);
-  --andon-card-radius: 12px;
+[data-mode='dark'] .repl-andon-card {
+  background: hsl(222 25% 14%);
+  border-color: hsl(217 20% 22%);
+  box-shadow: none;
 }
 
-.repl-andon-shell .nop-page {
-  background: hsl(220 16% 96%);
-}
-[data-mode='dark'] .repl-andon-shell .nop-page {
-  background: hsl(222 30% 10%);
-}
-
-/* ── in-canvas app bar ── */
-.repl-andon-appbar {
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 14px 10px;
-  background: linear-gradient(180deg, hsl(217 89% 50% / 0.1), transparent);
-}
-.repl-andon-appbar-title {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: hsl(var(--foreground, 222 47% 11%));
-}
-.repl-andon-appbar-sub {
-  font-size: 11px;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-}
-.repl-andon-appbar-count {
-  min-width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: hsl(0 72% 51%);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-[data-mode='dark'] .repl-andon-appbar-title {
-  color: hsl(210 40% 96%);
-}
-[data-mode='dark'] .repl-andon-appbar-sub {
-  color: hsl(215 15% 62%);
-}
-
-/* ── task card ── */
+/* M2-WI21 adjudication (#3, inline winner): the flex renderer writes inline
+ * `gap` from the schema (`gap.style` in flex.tsx; inline 4px on this element).
+ * Counterfactual wi21-cf3: flag removed → gap 6px → 4px. Flag + unlayered
+ * position kept. */
 .repl-andon-card {
   position: relative;
   background: hsl(var(--card, 0 0% 100%));
@@ -645,164 +995,17 @@
   overflow: hidden;
   gap: 6px !important;
 }
-.repl-andon-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--andon-material);
-}
-.repl-andon-card[class*='repl-andon-type-ANDON']::before,
-.repl-andon-card[class*='ANDON']::before {
-  background: var(--andon-accent);
-}
-[data-mode='dark'] .repl-andon-card {
-  background: hsl(222 25% 14%);
-  border-color: hsl(217 20% 22%);
-  box-shadow: none;
-}
+
 .repl-andon-card-expired {
   border-color: hsl(0 70% 60% / 0.45);
 }
 
-/* ── card header: type chip + station + level/status ── */
-.repl-andon-head {
-  align-items: center;
-  gap: 6px;
-}
-.repl-andon-head-expired .repl-andon-station {
-  color: hsl(0 74% 46%);
-}
-.repl-andon-chip {
-  flex: 0 0 auto;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  background: hsl(217 89% 50% / 0.12);
-  color: hsl(217 89% 40%);
-}
-.repl-andon-chip-ANDON {
-  background: hsl(0 72% 51% / 0.12);
-  color: hsl(0 74% 44%);
-}
-[data-mode='dark'] .repl-andon-chip {
-  color: hsl(217 89% 76%);
-}
-[data-mode='dark'] .repl-andon-chip-ANDON {
-  color: hsl(0 90% 76%);
-}
-.repl-andon-station {
-  font-size: 14px;
-  font-weight: 600;
-  color: hsl(var(--foreground, 222 47% 11%));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-[data-mode='dark'] .repl-andon-station {
-  color: hsl(210 40% 94%);
-}
-.repl-andon-head .repl-andon-level,
-.repl-andon-head .repl-andon-status {
-  flex: 0 0 auto;
-  margin-left: auto;
-  font-size: 11px;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-}
-.repl-andon-head .repl-andon-status {
-  margin-left: 0;
-}
-.repl-andon-level-hot {
-  color: hsl(27 90% 45%) !important;
-  font-weight: 700;
-}
-[data-mode='dark'] .repl-andon-head .repl-andon-level,
-[data-mode='dark'] .repl-andon-head .repl-andon-status {
-  color: hsl(215 15% 62%);
-}
-[data-mode='dark'] .repl-andon-level-hot {
-  color: hsl(27 95% 62%) !important;
+[data-mode='dark'] .repl-andon-stat {
+  background: hsl(217 20% 18%);
 }
 
-/* ── description + doc line ── */
-.repl-andon-desc {
-  font-size: 12px;
-  line-height: 1.5;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-}
-[data-mode='dark'] .repl-andon-desc {
-  color: hsl(215 12% 58%);
-}
-.repl-andon-doc {
-  font-size: 11px;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-  padding-top: 6px;
-  border-top: 1px dashed hsl(var(--border, 220 13% 91%));
-}
-[data-mode='dark'] .repl-andon-doc {
-  color: hsl(215 12% 58%);
-  border-color: hsl(217 18% 24%);
-}
-
-/* ── countdown pill ── */
-.repl-andon-countdown {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 2px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: hsl(217 89% 50% / 0.1);
-  color: hsl(217 89% 42%);
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-[data-mode='dark'] .repl-andon-countdown {
-  background: hsl(217 80% 55% / 0.16);
-  color: hsl(217 89% 78%);
-}
-.repl-andon-countdown-expired,
-.repl-andon-countdown[data-finished='true'] {
-  background: hsl(0 72% 51% / 0.12);
-  color: hsl(0 74% 44%);
-}
-[data-mode='dark'] .repl-andon-countdown-expired,
-[data-mode='dark'] .repl-andon-countdown[data-finished='true'] {
-  background: hsl(0 70% 45% / 0.18);
-  color: hsl(0 95% 76%);
-}
-
-/* ── bottom action panel ── */
-.repl-andon-panel {
-  box-shadow: 0 -6px 20px hsl(220 40% 20% / 0.14);
-  border-top: 1px solid hsl(var(--border, 220 13% 91%));
-}
-[data-mode='dark'] .repl-andon-panel {
-  border-top-color: hsl(217 20% 24%);
-  box-shadow: 0 -6px 20px hsl(0 0% 0% / 0.45);
-}
-.repl-andon-panel .floating-panel-handle-bar {
-  width: 40px;
-}
-.repl-andon-panel [data-testid='mes-andon-material-open-form'] {
-  height: 42px;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 2px;
-}
-
-/* ── panel stats (fills the anchor-120 action bar with live task counts) ── */
-.repl-andon-stats {
-  align-items: stretch;
-  gap: 8px;
-  padding: 2px 2px 6px;
-}
+/* M2-WI21 adjudication (#6, inline winner): schema flex renderer inline
+ * `gap: 2px`. Counterfactual wi21-cf6: flag removed → gap 1px → 2px. */
 .repl-andon-stat {
   flex: 1 1 0;
   align-items: center;
@@ -811,146 +1014,24 @@
   border-radius: 10px;
   background: hsl(var(--muted, 220 14% 96%));
 }
-[data-mode='dark'] .repl-andon-stat {
-  background: hsl(217 20% 18%);
-}
-.repl-andon-stat-value {
-  font-size: 18px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground, 222 47% 11%));
-}
-.repl-andon-stat-andon {
-  color: hsl(0 74% 46%);
-}
-.repl-andon-stat-material {
-  color: hsl(217 89% 46%);
-}
-.repl-andon-stat-expired {
-  color: hsl(27 90% 45%);
-}
-[data-mode='dark'] .repl-andon-stat-value {
-  color: hsl(210 40% 94%);
-}
-[data-mode='dark'] .repl-andon-stat-andon {
-  color: hsl(0 95% 74%);
-}
-[data-mode='dark'] .repl-andon-stat-material {
-  color: hsl(217 89% 76%);
-}
-[data-mode='dark'] .repl-andon-stat-expired {
-  color: hsl(27 95% 64%);
-}
-.repl-andon-stat-label {
-  font-size: 11px;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-}
-[data-mode='dark'] .repl-andon-stat-label {
-  color: hsl(215 12% 58%);
-}
 
-/*
- * W1 wms-pda-receiving mobile visual language (2026-12-16 redesign round,
- * same quality bar as the andon pass): grouped scan-flow cards, accent scan
- * rows, record cards, in-canvas app bar, hidden in-canvas scrollbars.
- */
-.repl-wms-shell {
-  --wms-accent: hsl(199 89% 48%);
-}
-.repl-wms-shell .nop-page {
-  background: hsl(220 16% 96%);
-}
-[data-mode='dark'] .repl-wms-shell .nop-page {
-  background: hsl(222 30% 10%);
-}
-
-/* 滚动区（pull-refresh 兼作 infinite-scroll 的滚动祖先，同 andon 形态）：
- * 底部留出 floating-bubble 覆盖带，保证末条记录可触达。 */
-.repl-wms-scroll {
-  overflow-y: auto;
-  padding-bottom: 72px;
-}
-
-.repl-wms-appbar {
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 14px 10px;
-  background: linear-gradient(180deg, hsl(199 89% 48% / 0.1), transparent);
-}
-.repl-wms-appbar-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: hsl(var(--foreground, 222 47% 11%));
-}
-.repl-wms-appbar-sub {
-  font-size: 11px;
-  color: hsl(var(--muted-foreground, 220 9% 46%));
-}
-.repl-wms-appbar-badge {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: hsl(199 89% 48%);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-[data-mode='dark'] .repl-wms-appbar-title {
-  color: hsl(210 40% 96%);
-}
-[data-mode='dark'] .repl-wms-appbar-sub {
-  color: hsl(215 15% 62%);
-}
-
-.repl-wms-demo-row {
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px 10px;
-}
 .repl-wms-demo-row > * {
   padding: 1px 8px;
   border-radius: 999px;
   background: hsl(var(--muted, 220 14% 96%));
   font-size: 11px;
 }
-[data-mode='dark'] .repl-wms-demo-row > * {
-  background: hsl(217 20% 18%);
-}
 
-.repl-wms-group {
-  background: hsl(var(--card, 0 0% 100%));
-  border: 1px solid hsl(var(--border, 220 13% 91%));
-  border-radius: 12px;
-  padding: 10px 12px;
-  gap: 8px;
-  box-shadow: 0 1px 2px hsl(220 40% 20% / 0.05);
-}
-[data-mode='dark'] .repl-wms-group {
-  background: hsl(222 25% 14%);
-  border-color: hsl(217 20% 22%);
-  box-shadow: none;
-}
-.repl-wms-scan-row {
-  border-left: 3px solid var(--wms-accent);
-}
-
-.repl-wms-actions {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 4px 2px;
-}
-.repl-wms-actions > * {
-  flex: 1 1 0;
-  height: 40px;
-}
-.repl-wms-actions [data-testid='wms-pda-receiving-submit-receive'] {
-  flex: 1.6 1 0;
+.repl-andon-panel [data-testid='mes-andon-material-open-form'] {
   height: 42px;
-  font-weight: 700;
-  letter-spacing: 1px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
 }
 
+/* M2-WI21 adjudication (#7, inline winner): schema flex renderer inline
+ * `gap: 8px`. Counterfactual wi21-cf7: flag removed → gap 6px → 8px. */
 .repl-wms-record {
   background: hsl(var(--card, 0 0% 100%));
   border: 1px solid hsl(var(--border, 220 13% 91%));
@@ -958,19 +1039,4 @@
   padding: 8px 10px;
   gap: 6px !important;
   border-left: 3px solid var(--wms-accent);
-}
-[data-mode='dark'] .repl-wms-record {
-  background: hsl(222 25% 14%);
-  border-color: hsl(217 20% 22%);
-}
-
-/* 画布内滚动隐藏(移动端形态) */
-.repl-wms-shell [data-testid='wms-pda-receiving-pull-refresh'],
-.repl-wms-shell [data-testid='wms-pda-receiving-records'] {
-  scrollbar-width: none;
-}
-.repl-wms-shell [data-testid='wms-pda-receiving-pull-refresh']::-webkit-scrollbar,
-.repl-wms-shell [data-testid='wms-pda-receiving-records']::-webkit-scrollbar {
-  width: 0;
-  height: 0;
 }

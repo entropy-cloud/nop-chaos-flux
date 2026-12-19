@@ -169,19 +169,27 @@ interface ImportantEntry {
 // owner: app shell · reason: unlayered xyflow vendor CSS wins over normal
 // declarations in @layer utilities, so the flag is the only way to keep the
 // controls pinned; computed winner proof recorded in the WI15 audit.
+// owner: complex-pages shared skin · M2-WI21 counterfactual adjudication
+// (fresh dev server per flag, runIds wi21-cf1..cf7): #1/#3/#6/#7 winners are
+// renderer inline styles (nop-floating-panel inline bottom; the flex renderer
+// writes inline `gap` from the schema), so the flags stay; #2 (progress
+// indicator) lost its WI15-era flag because at the keep-unlayered position the
+// normal declaration already beats the bg-primary @layer utilities competitor
+// (Base UI never inlines background — WI15 reason text corrected); #4/#5
+// (level-hot) flags were removed inside @layer skin via doubled-class
+// specificity compensation (same-file competition, branch (b) does not
+// apply). Evidence: docs/audits/style-system-refactor/
+// wi21-sundial-replication-skin-migration.md §3.
 export const IMPORTANT_REGISTRY: ImportantEntry[] = [
   { file: 'styles-theme-utilities.css', selector: '.react-flow__controls', property: 'bottom', value: 'auto', owner: 'app shell', reason: 'unlayered xyflow vendor CSS beats normal @layer utilities declarations' },
   { file: 'styles-theme-utilities.css', selector: '.react-flow__controls', property: 'top', value: '12px', owner: 'app shell', reason: 'unlayered xyflow vendor CSS beats normal @layer utilities declarations' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-mall-panel-lift', property: 'bottom', value: '64px', owner: 'mall sku-picker page skin', reason: 'beats the renderer inline bottom: 0' },
-  { file: 'complex-pages/shared/replication.css', selector: ".repl-banner [data-slot='progress-indicator'],.repl-banner .nop-progress-indicator", property: 'background', value: 'var(--repl-mall-gold, #ffe9b8)', owner: 'mall sku-picker page skin', reason: 'beats Base UI inline indicator style' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-andon-card', property: 'gap', value: '6px', owner: 'mes andon page skin', reason: 'after-probe counterfactual changed 6px->4px: flag required' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-andon-stat', property: 'gap', value: '1px', owner: 'mes andon page skin', reason: 'after-probe counterfactual changed 1px->2px: flag required' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-andon-level-hot', property: 'color', value: 'hsl(27 90% 45%)', owner: 'mes andon page skin', reason: 'after-probe counterfactual lost to .repl-andon-head .repl-andon-level: flag required' },
-  { file: 'complex-pages/shared/replication.css', selector: "[data-mode='dark'] .repl-andon-level-hot", property: 'color', value: 'hsl(27 95% 62%)', owner: 'mes andon page skin', reason: 'dark variant of the same lost counterfactual' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-wms-record', property: 'gap', value: '6px', owner: 'wms pda page skin', reason: 'after-probe counterfactual changed 6px->8px: flag required' },
+  { file: 'complex-pages/shared/replication.css', selector: '.repl-mall-panel-lift', property: 'bottom', value: '64px', owner: 'mall sku-picker page skin', reason: 'beats the nop-floating-panel renderer inline bottom: 0 (WI21 counterfactual wi21-cf1: flag removed -> bottom 64px -> 0px)' },
+  { file: 'complex-pages/shared/replication.css', selector: '.repl-andon-card', property: 'gap', value: '6px', owner: 'mes andon page skin', reason: 'beats the flex renderer inline gap from the schema (inline 4px; WI21 counterfactual wi21-cf3: flag removed -> gap 6px -> 4px); WI15 stylesheet-competitor reason corrected' },
+  { file: 'complex-pages/shared/replication.css', selector: '.repl-andon-stat', property: 'gap', value: '1px', owner: 'mes andon page skin', reason: 'beats the flex renderer inline gap from the schema (inline 2px; WI21 counterfactual wi21-cf6: flag removed -> gap 1px -> 2px); WI15 stylesheet-competitor reason corrected' },
+  { file: 'complex-pages/shared/replication.css', selector: '.repl-wms-record', property: 'gap', value: '6px', owner: 'wms pda page skin', reason: 'beats the flex renderer inline gap from the schema (inline 8px; WI21 counterfactual wi21-cf7: flag removed -> gap 6px -> 8px); WI15 stylesheet-competitor reason corrected' },
 ];
 
-export const IMPORTANT_TOTAL = 9;
+export const IMPORTANT_TOTAL = 6; // 2 xyflow app shell + 4 replication inline-winners (M2-WI21)
 
 interface GlobalRootTokenEntry {
   name: string;
