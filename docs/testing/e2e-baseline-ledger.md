@@ -381,3 +381,102 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - **重基线方式**：仅对 `style-system-baseline` spec 执行受控 `--visual write`，仅保留 3 张变化 PNG（同次 write 产生的 `scheduling-gantt.png` 字节抖动已 `git checkout` 还原，像素差在阈值内）。
 - **重基线后 compare exit 0（连续两次）**：style `2026-12-19T00-52-44-775Z-style-system-baseline`、`2026-12-19T00-53-40-796Z-style-system-baseline`；airtable `2026-12-19T00-54-29-341Z-airtable-replica-visual`、`2026-12-19T00-54-56-048Z-airtable-replica-visual`。
 - WI16 仍负责全项目最终视觉验收与重基线；本 3 项显式标记待 WI16 复核签核。
+
+## 2026-12-19 增补（M1-WI16：全项目视觉验收与受控重基线）
+
+- **矩阵**：机械闭合 A∪B∪C∪D∪E = **63** spec（A2/B24/C22/D5/E14；宇宙 258，补集 195），在干净 sibling worktree `../wi16-base-wt`（HEAD `d1e51fe78`）+ fresh dev server `http://127.0.0.1:4337` 上逐 spec 运行；证据（runId、命令、逐 tag diffRatio、red 登记）见 `docs/audits/style-system-refactor/wi16-visual-acceptance.md`。
+- **分类计数（63）**：无变化 **47** / 已批准提升 **0** / 回退修复 **0** / 既有红 **16** / 并发外因 **0**。
+- **像素**：36 tag 全部阈值内（最大 `scheduling-gantt` 0.00009336；`case05-record-modal` = 0）→ **无重基线**、无 PNG/sha256 改动、阈值未改。绑定 compare 连续两次 exit 0：`2026-12-19T10-56-32-362Z-airtable-replica-visual`、`2026-12-19T10-57-25-861Z-airtable-replica-visual`。
+- **既有红（16，全部第二次运行同签名；无并发外因）**：antdpro/cal/linear/stripe-replica-interactions（计划已列）+ calendar-interaction-state、complex-pages-interaction-state、control-adjacency-baseline、flow-designer-ux-visual、notion-replica-interactions、renderer-lab-interaction-state、scada-ux-visual、stripe-replica-visual、sundial-replica-visual、table-density、visual-helpers-smoke、a11y-axe-baseline（本次新登记）。
+- **no-snapshot 面**：dark mode、overlay family（case05 外）、mobile（`mobile-pda` 外）、flux-test-server viewer/console 仍无像素基线 → WI17 baseline program。
+- **WI17 后继**：16 条既有红的 owner 分派、补集 195 spec 健康度、no-snapshot 面基线、WI15 遗留词汇（7 条零 subject 规则 / `prefers-color-scheme` / overlay keep-registered）。
+- **验证**：typecheck / build / lint / test / check exit 0；style ratchet `1562/23/34/1862/2565/0/0` 未变；DOM gate baseline 未增。
+
+完整矩阵状态（63）：
+
+| spec                                      | exit | class  |
+| ----------------------------------------- | ---: | ------ |
+| `a11y-axe-baseline`                       |    1 | 既有红 |
+| `ai-bubble-visual`                        |    0 | 无变化 |
+| `ai-chat-ux-visual`                       |    0 | 无变化 |
+| `airtable-replica-interactions`           |    0 | 无变化 |
+| `airtable-replica-visual`                 |    0 | 无变化 |
+| `antdpro-replica-interactions`            |    1 | 既有红 |
+| `antdpro-replica-visual`                  |    0 | 无变化 |
+| `cal-replica-interactions`                |    1 | 既有红 |
+| `cal-replica-visual`                      |    0 | 无变化 |
+| `calendar-grid-shape`                     |    0 | 无变化 |
+| `calendar-interaction-state`              |    1 | 既有红 |
+| `complex-pages-interaction-state`         |    1 | 既有红 |
+| `complex-pages-replica-interaction-state` |    0 | 无变化 |
+| `component-lab-crud-interactions`         |    0 | 无变化 |
+| `control-adjacency-baseline`              |    1 | 既有红 |
+| `control-column-centering`                |    0 | 无变化 |
+| `cron-editor-visual`                      |    0 | 无变化 |
+| `data-viz-interaction-state`              |    0 | 无变化 |
+| `deepseek-harness-visual`                 |    0 | 无变化 |
+| `designer-family-visual-fixes`            |    0 | 无变化 |
+| `designer-interaction-state`              |    0 | 无变化 |
+| `designer-toast-hygiene`                  |    0 | 无变化 |
+| `flow-designer-css-diag`                  |    0 | 无变化 |
+| `flow-designer-dark`                      |    0 | 无变化 |
+| `flow-designer-dingtalk-visual`           |    0 | 无变化 |
+| `flow-designer-ux-visual`                 |    1 | 既有红 |
+| `form-ai-mobile-interaction-state`        |    0 | 无变化 |
+| `graph-level-tint`                        |    0 | 无变化 |
+| `interaction-state-flow-designer`         |    0 | 无变化 |
+| `interaction-state-flow-designer-v5`      |    0 | 无变化 |
+| `interaction-state-probe-template`        |    0 | 无变化 |
+| `linear-replica-interactions`             |    1 | 既有红 |
+| `linear-replica-visual`                   |    0 | 无变化 |
+| `m1-responsive`                           |    0 | 无变化 |
+| `map-dark-redraw`                         |    0 | 无变化 |
+| `node-title-subtitle-gap`                 |    0 | 无变化 |
+| `notion-replica-interactions`             |    1 | 既有红 |
+| `notion-replica-visual`                   |    0 | 无变化 |
+| `page-designer-ux-visual`                 |    0 | 无变化 |
+| `renderer-lab-b-interaction-state`        |    0 | 无变化 |
+| `renderer-lab-c-interaction-state`        |    0 | 无变化 |
+| `renderer-lab-interaction-state`          |    1 | 既有红 |
+| `report-designer-ux-visual`               |    0 | 无变化 |
+| `scada-editor-interaction-correctness`    |    0 | 无变化 |
+| `scada-ux-visual`                         |    1 | 既有红 |
+| `scheduling-visual-tokens`                |    0 | 无变化 |
+| `spreadsheet-visual-tokens`               |    0 | 无变化 |
+| `stripe-replica-interactions`             |    1 | 既有红 |
+| `stripe-replica-visual`                   |    1 | 既有红 |
+| `style-system-baseline`                   |    0 | 无变化 |
+| `sundial-overlay-dark`                    |    0 | 无变化 |
+| `sundial-replica-visual`                  |    1 | 既有红 |
+| `table-density`                           |    1 | 既有红 |
+| `table-interaction-maturity`              |    0 | 无变化 |
+| `table-popover`                           |    0 | 无变化 |
+| `tailwind-css-scan`                       |    0 | 无变化 |
+| `taskflow-io-interaction-state`           |    0 | 无变化 |
+| `text-icon-visual-fields`                 |    0 | 无变化 |
+| `theme-switcher`                          |    0 | 无变化 |
+| `three-canvas-visual`                     |    0 | 无变化 |
+| `visual-assert-helpers`                   |    0 | 无变化 |
+| `visual-helpers-smoke`                    |    1 | 既有红 |
+| `word-editor-visual`                      |    0 | 无变化 |
+
+既有红登记（16）：
+
+| spec                              | 失败签名                                                                    | register       | owner / successor |
+| --------------------------------- | --------------------------------------------------------------------------- | -------------- | ----------------- |
+| `a11y-axe-baseline`               | standard-crud `aria-required-attr: 7 (baseline 6)`                          | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `antdpro-replica-interactions`    | retry timeout: body text 任务已提交，即将跳转                               | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `cal-replica-interactions`        | body text 预约提交成功 not visible within 10000ms                           | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `calendar-interaction-state`      | `toBeVisible` failed (caseDragMove)                                         | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `complex-pages-interaction-state` | `toBeHidden` failed                                                         | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `control-adjacency-baseline`      | new control-adjacency issues on #/component-handles (stepper overlap/touch) | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `flow-designer-ux-visual`         | uncaught TypeError: Cannot read properties of null (reading 'document') ×2  | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `linear-replica-interactions`     | `toBeHidden` failed                                                         | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `notion-replica-interactions`     | locator timeout `notion-record-input-title` (case-crumb 3)                  | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `renderer-lab-interaction-state`  | unexpected browser errors (38) — F1/F2 schema corpus                        | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `scada-ux-visual`                 | palette transition props missing background-color: opacity                  | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `stripe-replica-interactions`     | retry timeout `aria-sort=ascending on stripe-sort-amount`                   | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `stripe-replica-visual`           | unexpected browser errors (1) — `unvalidated-component-target`              | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `sundial-replica-visual`          | `toBeVisible` failed                                                        | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `table-density`                   | unexpected browser errors (2) — `unknown-property` table body               | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `visual-helpers-smoke`            | unexpected browser errors (2) — `unknown-property` button level             | 既有红（在册） | 见 WI16 审计 §6.2 |

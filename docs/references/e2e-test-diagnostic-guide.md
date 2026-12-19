@@ -200,6 +200,19 @@ node packages/flux-test-server/dist/cli.js run --spec tests/e2e/flux/style-syste
 - **vs diagnostic `ft.screenshot`**: this gate uses real Chrome compositor pixels (CDP `Page.captureScreenshot`) and participates in pass/fail; `ft.screenshot` is the fire-and-forget diagnostic channel for human review and is never pass/fail proof.
 - **Artifact boundary**: `tests/e2e/__snapshots__/visual/**` is the sole committed PNG exception. Failure captures in `tests/e2e/artifacts/`, run artifacts under `_tmp/flux-runs/` and `_tmp/` baseline copies must not be committed.
 
+### WI16 acceptance flow (full-project visual acceptance)
+
+M1-WI16 reruns the mechanically closed matrix A∪B∪C∪D∪E (63 of the 258 `tests/e2e/flux/*.flux-spec.ts`; complement 195) on a clean sibling worktree plus a fresh dev server, and lands the evidence in `docs/audits/style-system-refactor/wi16-visual-acceptance.md`. Reuse this flow for any later full-project acceptance:
+
+1. **Clean base worktree** (never inside the main checkout): `git worktree add --detach ../wi16-base-wt HEAD`, then `pnpm install --offline --frozen-lockfile`; record the HEAD sha and the install log.
+2. **Build**: `pnpm build` in that worktree (the three filtered builds only work once dependency `dist` types exist); record the runner dist identity as source sha + `dist/cli.js` sha256 (and a sorted-file manifest hash for the whole `dist/`).
+3. **Fresh server**: start the playground dev server on a free port with `--strictPort`; prove freshness with the port being free beforehand, the Vite ready line, HTTP 200, and a HEAD-only content marker (WI16 used the absence of the WI15-removed `.dark .json-viewer` rules in the served `styles.css`).
+4. **Matrix**: compute the sets by command (`ls tests/e2e/flux/*.flux-spec.ts` plus the word-boundary regexes in the WI16 plan), then run each spec separately: `node packages/flux-test-server/dist/cli.js run --base-url <fresh-url> --spec tests/e2e/flux/<spec>.flux-spec.ts --timeout 180000`, adding `--visual compare` only for specs that call `expectVisualSnapshot` (classify by the spec's own behavior, never by its Tier label).
+5. **Record per spec**: spec, `<runId>/<spec>`, exact command, exit, passed/failed, failure signature; pixel specs also record every tag's `diffRatio` from the `expectVisualSnapshot` assertions in `results.json`.
+6. **Classify**: 无变化 / 已批准提升 / 回退修复. Every red goes into the register (既有红（在册） / 并发外因) with HEAD control evidence (a second run with the same signature), owner and successor; a red is never counted as 无变化.
+7. **Rebaseline only** when every governance condition holds (root cause resolved and not a regression, explicit AA criteria for AA-equivalent diffs, named-spec `--visual write` only, sha256 + `git status` verification with revert of unapproved tags, two consecutive compares, per-tag approver/date/source). The default expectation is zero.
+8. **Cleanup**: stop the server and `git worktree remove --force ../wi16-base-wt`.
+
 ## Flake Attribution And Closure Protocol
 
 Registry: `docs/testing/e2e-flake-ledger.md` (plan 775). Gate: `check:e2e-flake-ledger` in `pnpm check` — every `@watch-only` test must be registered; every `CLOSED-fixed` entry must still name an existing test.
