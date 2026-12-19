@@ -213,6 +213,15 @@ M1-WI16 reruns the mechanically closed matrix A∪B∪C∪D∪E (63 of the 258 `
 7. **Rebaseline only** when every governance condition holds (root cause resolved and not a regression, explicit AA criteria for AA-equivalent diffs, named-spec `--visual write` only, sha256 + `git status` verification with revert of unapproved tags, two consecutive compares, per-tag approver/date/source). The default expectation is zero.
 8. **Cleanup**: stop the server and `git worktree remove --force ../wi16-base-wt`.
 
+### Final guardrail state and visual baseline process (M1-WI17)
+
+M1-WI17 settles the style guardrails, so this procedure is now the steady state, not a migration phase:
+
+- **Ratchet is permanent**: `check:style-system-ratchet` stays in `pnpm check`; metrics may not grow above `1562/23/34/1862/2565/0/0`. The residual is registered per file in `scripts/baselines/style-system-residual-baseline.json` and reconciled against the live `byFile` by `scripts/__tests__/check-style-system-ratchet.test.ts`. App page/host skin is an approved permanent waiver; package/viewer/print exceptions keep named successors.
+- **Compare procedure is final**: for acceptance evidence run the bound pixel specs (`style-system-baseline`, `airtable-replica-visual`) against a fresh `--base-url` with `--timeout 180000 --visual compare` **twice consecutively**; both runs must exit 0 and both runIds/base-url are recorded. One pass is not evidence.
+- **Thresholds never move to hide a diff**: `maxDiffRatio` (0.0001) and `--visual-threshold` stay as recorded; a diff is classified as equivalent / approved improvement / regression before any baseline write.
+- **Baseline writes stay governed**: `--visual write` only after the governance conditions in step 7, with the approval source and sha256 evidence recorded; the default expectation is zero rebaselines. Settlement record: `docs/audits/style-system-refactor/wi17-residual-baseline.md`.
+
 ## Flake Attribution And Closure Protocol
 
 Registry: `docs/testing/e2e-flake-ledger.md` (plan 775). Gate: `check:e2e-flake-ledger` in `pnpm check` — every `@watch-only` test must be registered; every `CLOSED-fixed` entry must still name an existing test.

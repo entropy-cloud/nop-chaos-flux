@@ -122,15 +122,12 @@ describe('M1-WI13 designer/editor CSS layering contract', () => {
       ).toEqual([]);
     }
     expect(REGISTERED_EXCEPTIONS.reduce((total, entry) => total + entry.important, 0)).toBe(6);
-    // WI3 allowlist identity is unchanged (10 files, same set).
-    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(10);
+    // WI3 allowlist after the M1-WI17 zero-hit retirement (7 files, 5 historical).
+    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(7);
     expect([...IMPORTANT_ALLOWED_FILES].sort()).toEqual(
       [
-        'apps/playground/src/airtable-replica/airtable-replica.css',
         'apps/playground/src/complex-pages/shared/replication.css',
         'apps/playground/src/styles-theme-utilities.css',
-        'apps/playground/src/styles.css',
-        'apps/playground/src/sundial-replica/sundial-replica.css',
         'packages/flux-renderers-content/src/diff-view/diff-view.css',
         'packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css',
         'packages/flow-designer-renderers/src/designer-theme.css',

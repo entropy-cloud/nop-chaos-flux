@@ -76,21 +76,21 @@ live `@layer` 块恰好 10 个，全部通过 owner 谓词；无 `@layer ...;` �
 
 ## 4. `!important` allowed set 与理由
 
-注释/字符串剥离后按 `!\s*important\b` 统计；live 扫描：所有出现文件均在 allowed set，`@layer components` 与
-`@layer skin` 内 0 处。总计 93 处（与 WI2 baseline 一致；本 WI 不改动任何一处）。
+> M1-WI17 对账（2026-12-19）：allowlist 由 10 个文件退役为 **7** 个（historical 8→5），理由是三处已无 live `!important`（sundial-replica / styles.css / airtable-replica 的 live 计数为 0/0/0）。当前总数 **34**，owner 表与残余登记见 `docs/audits/style-system-refactor/wi17-residual-baseline.md`。
+
+注释/字符串剥离后按 `!\s*important\b` 统计；live 扫描：所有出现文件均在 allowed set，`@layer components` 与 `@layer skin` 内 0 处。总计 34 处（WI17 退役 zero-hit 后的 live 值；退役不改变 important 计数）。
 
 | 文件                                                                       | 数量 | 分类与理由                                                                  |
 | -------------------------------------------------------------------------- | ---: | --------------------------------------------------------------------------- |
 | `packages/ui/src/styles/base.css`                                          |    4 | sanctioned：全部位于 `@media (prefers-reduced-motion: reduce)` 无障碍 reset |
 | `packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css` |   14 | sanctioned：全部位于 `@media print`                                         |
-| `apps/playground/src/sundial-replica/sundial-replica.css`                  |   41 | 登记历史债务（只减不增）                                                    |
-| `apps/playground/src/complex-pages/shared/replication.css`                 |   17 | 登记历史债务（只减不增）                                                    |
-| `apps/playground/src/styles.css`                                           |    7 | 登记历史债务（只减不增）                                                    |
+| `apps/playground/src/complex-pages/shared/replication.css`                 |    7 | 登记历史债务（只减不增）                                                    |
 | `packages/flow-designer-renderers/src/designer-theme.css`                  |    4 | 登记历史债务（只减不增）                                                    |
 | `apps/playground/src/styles-theme-utilities.css`                           |    2 | 登记历史债务（只减不增）                                                    |
 | `packages/spreadsheet-renderers/src/canvas-styles.css`                     |    2 | 登记历史债务（只减不增）                                                    |
-| `apps/playground/src/airtable-replica/airtable-replica.css`                |    1 | 登记历史债务（只减不增）                                                    |
 | `packages/flux-renderers-content/src/diff-view/diff-view.css`              |    1 | 登记历史债务（只减不增）                                                    |
+
+M1-WI17 退役的 zero-hit 条目（live 计数 0/0/0，不再在 allowlist 中）：`apps/playground/src/sundial-replica/sundial-replica.css`、`apps/playground/src/styles.css`、`apps/playground/src/airtable-replica/airtable-replica.css`。契约测试同时断言 historical 条目均有 live 命中，防止 dead entry 回流。
 
 合成 fixture 证明：非 allowed 文件（renderer 或 app 页面）的 `!important`、`@layer components` / `@layer skin`
 中的 `!important` 被拒绝；allowed 文件的 reduced-motion/print 合法；注释/字符串中的 `!important` 不计。
@@ -113,19 +113,19 @@ allowed 历史文件内新增位置不做额外 per-file 位置断言（保留 W
 
 ## 6. WI2 指标保持与相关命令
 
+> M1-WI17 对账（2026-12-19）：本节原记录的 `2468/46/93/2375/2602/43/44` 是 WI3 执行时的历史快照。当前 live baseline 为 `1562/23/34/1862/2565/0/0`（`scripts/baselines/style-system-ratchet-baseline.json`，WI17 重登记、metrics 未变）；历史快照的完整说明见 `docs/audits/style-system-refactor/wi2-style-regression-baseline.md`（已标记 historical superseded），当前残余账本见 `docs/audits/style-system-refactor/wi17-residual-baseline.md`。
+
 `node scripts/check-style-system-ratchet.mjs`（= `pnpm check:style-system-ratchet`）exit 0，实测：
 
 | metric                                 | 实测值 | baseline |
 | -------------------------------------- | -----: | -------: |
-| `unlayeredCssRules`                    |   2468 |     2468 |
-| `unlayeredCssFiles`                    |     46 |       46 |
-| `importantDeclarations`                |     93 |       93 |
-| `arbitraryUtilityTokens`               |   2375 |     2375 |
-| `literalColorTokens`                   |   2602 |     2602 |
-| `duplicateGlobalTokenNames`            |     43 |       43 |
-| `duplicateGlobalTokenExtraDefinitions` |     44 |       44 |
-
-`scripts/baselines/style-system-ratchet-baseline.json` 未修改；新空载体/注释文件不产生规则、颜色或 token 计数变化。
+| `unlayeredCssRules`                    |   1562 |     1562 |
+| `unlayeredCssFiles`                    |     23 |       23 |
+| `importantDeclarations`                |     34 |       34 |
+| `arbitraryUtilityTokens`               |   1862 |     1862 |
+| `literalColorTokens`                   |   2565 |     2565 |
+| `duplicateGlobalTokenNames`            |      0 |        0 |
+| `duplicateGlobalTokenExtraDefinitions` |      0 |        0 |
 
 其他定向命令：`pnpm --filter @nop-chaos/theme-tokens build` exit 0（`cmp src/layers.css dist/layers.css` exit 0）；
 `pnpm --filter @nop-chaos/ui build` exit 0（`dist/styles/components.css` 存在、`dist/styles/index.css` 引入）；

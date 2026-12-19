@@ -116,15 +116,12 @@ describe('M1-WI12 domain renderer CSS layering contract', () => {
     expect(othersWithImportant).toEqual([]);
   });
 
-  it('leaves the WI3 !important allowlist identity unchanged', () => {
-    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(10);
+  it('leaves the WI3 !important allowlist at its M1-WI17 settled size', () => {
+    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(7);
     expect([...IMPORTANT_ALLOWED_FILES].sort()).toEqual(
       [
-        'apps/playground/src/airtable-replica/airtable-replica.css',
         'apps/playground/src/complex-pages/shared/replication.css',
         'apps/playground/src/styles-theme-utilities.css',
-        'apps/playground/src/styles.css',
-        'apps/playground/src/sundial-replica/sundial-replica.css',
         'packages/flux-renderers-content/src/diff-view/diff-view.css',
         'packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css',
         'packages/flow-designer-renderers/src/designer-theme.css',

@@ -21,13 +21,10 @@ export const SANCTIONED_IMPORTANT_FILES = {
 } as const;
 
 export const HISTORICAL_IMPORTANT_FILES = [
-  'apps/playground/src/sundial-replica/sundial-replica.css',
   'apps/playground/src/complex-pages/shared/replication.css',
-  'apps/playground/src/styles.css',
   'packages/flow-designer-renderers/src/designer-theme.css',
   'apps/playground/src/styles-theme-utilities.css',
   'packages/spreadsheet-renderers/src/canvas-styles.css',
-  'apps/playground/src/airtable-replica/airtable-replica.css',
   'packages/flux-renderers-content/src/diff-view/diff-view.css',
 ] as const;
 

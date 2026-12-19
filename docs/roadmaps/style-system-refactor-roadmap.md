@@ -41,7 +41,7 @@ audit-rounds: 0
 - [x] WI14 复刻页试点迁移（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: Airtable、Notion、Sundial 等代表性复刻页; Deliverable: 只用 JSON + CSS 复用公共控件，删除重造的通用按钮/输入/tabs/对话框皮肤、重复 token 和 `!important`，视觉差异逐项批准; deps: WI6, WI7, WI8, WI9, WI10, WI11）
 - [x] WI15 其余页面、应用壳层与历史补丁清理（Owner: `docs/architecture/styling-system.md`, `docs/architecture/theme-compatibility.md`; scope: 剩余 complex/replica 页面、playground/mall-mobile 壳层、历史 F-token/旧基准覆盖; Deliverable: 局部 token 归入 page scope，残留覆盖有明确原因，不新增 React 控件; deps: WI12, WI13, WI14）
 - [x] WI16 全项目视觉验收与受控重基线（Owner: `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全矩阵对比结论、逐项“无变化/已批准提升/回退修复”清单、仅对批准项更新版本化基线; deps: WI7, WI8, WI9, WI10, WI11, WI12, WI13, WI14, WI15）
-- [ ] WI17 护栏清零与契约收口（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`; Deliverable: 临时 ratchet 转为常规门禁或降至批准基线，旧绕过入口退役，所有者文档与示例同步; deps: WI2, WI16）
+- [x] WI17 护栏清零与契约收口（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`; Deliverable: 临时 ratchet 转为常规门禁或降至批准基线，旧绕过入口退役，所有者文档与示例同步; deps: WI2, WI16）
 
 ## Framework / Platform Reuse
 

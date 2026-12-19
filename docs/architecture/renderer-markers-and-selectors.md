@@ -365,7 +365,7 @@ Canonical layer order, live owners and the `!important` policy are owned by [Cas
 - `@layer base` carries global element/layout defaults and package-owned renderer/designer shipped defaults anchored under package roots/markers.
 - `@layer skin` is app/host only and scopes overrides or token values to a page root/scope/theme attributes; it must not invent private component internals or use `!important`.
 - `@layer utilities` is the highest layer for schema-node explicit `className`/`classAliases`; utilities are the author override surface.
-- unlayered selectors are legacy migration debt, not a new hook surface; new selectors belong in the owning layer.
+- unlayered selectors are a registered residual surface, not a new hook surface: after M1-WI17 app page/host skin is an approved permanent waiver and the remaining rows are per-file registered exceptions (`scripts/baselines/style-system-residual-baseline.json`, settlement in `docs/audits/style-system-refactor/wi17-residual-baseline.md`); the ratchet is a permanent no-growth gate, and new selectors belong in the owning layer.
 
 ## Test Placement Convention
 

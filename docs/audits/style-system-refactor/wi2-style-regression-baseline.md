@@ -4,10 +4,14 @@
 > 扫描器：`scripts/check-style-system-ratchet.mjs`（入口；实现拆为 `scripts/style-system-ratchet/{collect,css-scan,source-scan}.mjs` 以满足 oversized-code-files 门禁，入口 re-export `collectStyleMetrics` / `evaluateStyleRatchet` / `formatSummary`）
 > 基线：`scripts/baselines/style-system-ratchet-baseline.json`
 > Owner doc：`docs/architecture/styling-system.md` §Style Regression Guard And Migration Metrics (M1-WI2)
-> 实测元数据：`measuredAt=2026-12-17T17:10:29.338Z`，`sourceCommit=837fac3df127136b2de3d34ec76d82a2954c46b5`，`_header.lastUpdated=2026-12-17`（由 `--update-baselines` 写入，非手工填写）。
+> 实测元数据（历史记录，拍摄于 2026-12-17）：`measuredAt=2026-12-17T17:10:29.338Z`，`sourceCommit=837fac3df127136b2de3d34ec76d82a2954c46b5`，`_header.lastUpdated=2026-12-17`（由 `--update-baselines` 写入，非手工填写）。
 > 本 WI 只建立度量与护栏，不改任何生产 CSS/TSX/JSON schema 运行行为；基准债务留给 WI3+ 收敛。
+>
+> **对账状态（2026-12-19，M1-WI17）：historical superseded。** 本文是 WI2 执行时的度量快照。live baseline 现为 `1562/23/34/1862/2565/0/0`（`scripts/baselines/style-system-ratchet-baseline.json`，WI17 重登记且 metrics 未变），已不再等于下方 §1/§3/§4/§6 的旧值；这些旧值只作历史记录保留，不得再被引用为当前值。当前残余账本与门禁定性见 `docs/audits/style-system-refactor/wi17-residual-baseline.md` 与 `docs/architecture/styling-system.md` §Guardrail Settlement And Residual Baseline (M1-WI17)。
 
-## 1. 实测 metrics（权威值）
+## 1. 历史实测 metrics（2026-12-17 快照；已被 WI17 取代）
+
+> 下表是 WI2 拍摄时的值，**不是当前值**。当前 live baseline：`1562/23/34/1862/2565/0/0`（见 WI17 审计与 `scripts/baselines/style-system-ratchet-baseline.json`）。
 
 命令：`node scripts/check-style-system-ratchet.mjs --json`（与 baseline JSON、本表逐项对账）。
 
@@ -133,7 +137,9 @@
 
 ## 6. 验证与对账
 
-- `pnpm exec vitest run --config vitest.scripts.config.ts scripts/__tests__/check-style-system-ratchet.test.ts`：26 个用例（含 `--json` 收紧提示走 stderr 与 `test-support` 子串排除回归；CSS 词法/层/嵌套/opaque/根 selector 语义、AST 字符串/正则/JSX/JSON/.mjs、任意值与颜色策略、baseline schema/ratchet/+1/−1/--json/--note、live 树）全绿。
-- `node scripts/check-style-system-ratchet.mjs --json` 的 metrics 与 `scripts/baselines/style-system-ratchet-baseline.json` 及本审计 §1 三处相等；live 树默认 check 退出 0。临时 baseline 下逐项 +1 的 fixture 用例退出 1（新重复 token 名/新 owner 文件退出 1），逐项 −1 退出 0 并输出收紧提示。
+> 历史验证快照（2026-12-17/18，当时三处相等）。当前对账：`node scripts/check-style-system-ratchet.mjs --json` = `1562/23/34/1862/2565/0/0`，与 `scripts/baselines/style-system-ratchet-baseline.json` 相等；本文 §1 的旧值不再参与该等式。当前残余逐文件对账由 `scripts/__tests__/check-style-system-ratchet.test.ts` 对 `scripts/baselines/style-system-residual-baseline.json` 执行。
+
+- `pnpm exec vitest run --config vitest.scripts.config.ts scripts/__tests__/check-style-system-ratchet.test.ts`：原 26 个用例（含 `--json` 收紧提示走 stderr 与 `test-support` 子串排除回归；CSS 词法/层/嵌套/opaque/根 selector 语义、AST 字符串/正则/JSX/JSON/.mjs、任意值与颜色策略、baseline schema/ratchet/+1/−1/--json/--note、live 树）全绿；WI17 追加残余 baseline 对账 3 例后共 29 例全绿。
+- `node scripts/check-style-system-ratchet.mjs --json` 的 metrics 与 `scripts/baselines/style-system-ratchet-baseline.json` 相等；live 树默认 check 退出 0。临时 baseline 下逐项 +1 的 fixture 用例退出 1（新重复 token 名/新 owner 文件退出 1），逐项 −1 退出 0 并输出收紧提示。
 - `pnpm check:wiring-coverage` 退出 0（新 `check:style-system-ratchet` 识别为 wired）、`pnpm check:baseline-line-keys` 退出 0（baseline JSON 无 line-keyed current-state salt）。
 - 验证细目与最终 runId / payload 由计划 `## Verification` 与交付协调者维护；本快照不重复抄写大表。

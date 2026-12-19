@@ -322,9 +322,20 @@ describe('layer ownership and carrier contract', () => {
 });
 
 describe('!important policy', () => {
-  it('allows only the sanctioned media contexts and eight registered historical files', () => {
-    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(10);
-    expect(HISTORICAL_IMPORTANT_FILES).toHaveLength(8);
+  it('allows only the sanctioned media contexts and five registered historical files', () => {
+    // M1-WI17: the three zero-hit entries were retired (10 -> 7 files, 8 -> 5 historical).
+    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(7);
+    expect(HISTORICAL_IMPORTANT_FILES).toHaveLength(5);
+    for (const retired of [
+      'apps/playground/src/sundial-replica/sundial-replica.css',
+      'apps/playground/src/styles.css',
+      'apps/playground/src/airtable-replica/airtable-replica.css',
+    ]) {
+      expect(IMPORTANT_ALLOWED_FILES).not.toContain(retired);
+    }
+    for (const relPath of HISTORICAL_IMPORTANT_FILES) {
+      expect(collectImportantOccurrences(cssAt(relPath)).length, relPath).toBeGreaterThan(0);
+    }
 
     const filesWithImportant = sourceCssFiles.filter(
       (relPath) => collectImportantOccurrences(cssAt(relPath)).length > 0,

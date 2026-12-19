@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -12,6 +13,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(here, '..', '..');
 const scriptPath = resolve(rootDir, 'scripts', 'check-style-system-ratchet.mjs');
 const repoBaselinePath = resolve(rootDir, 'scripts', 'baselines', 'style-system-ratchet-baseline.json');
+const residualBaselinePath = resolve(rootDir, 'scripts', 'baselines', 'style-system-residual-baseline.json');
+const wi17AuditPath = resolve(rootDir, 'docs', 'audits', 'style-system-refactor', 'wi17-residual-baseline.md');
 const METRIC_KEYS = [
   'unlayeredCssRules',
   'unlayeredCssFiles',
@@ -445,5 +448,122 @@ describe('check-style-system-ratchet live tree', () => {
     expect(evaluation.ok).toBe(true);
     expect(formatSummary(current.metrics)).toContain('unlayeredCssRules=');
     expect(formatSummary(current.metrics).indexOf('unlayeredCssRules=')).toBeLessThan(formatSummary(current.metrics).indexOf('importantDeclarations='));
+  });
+});
+
+interface ResidualRow {
+  file: string;
+  unlayeredCssRules: number;
+  importantDeclarations: number;
+  category: string;
+  owner: string;
+  reason: string;
+  successor: string;
+}
+
+interface ResidualBaseline {
+  schemaVersion: number;
+  _header: Record<string, unknown>;
+  totals: Record<string, number>;
+  rows: ResidualRow[];
+}
+
+interface ResidualCounts {
+  file: string;
+  unlayeredCssRules: number;
+  importantDeclarations: number;
+}
+
+function liveResidualRows(byFile: ResidualCounts[]): ResidualCounts[] {
+  return byFile
+    .filter((row) => row.unlayeredCssRules > 0 || row.importantDeclarations > 0)
+    .map(({ file, unlayeredCssRules, importantDeclarations }) => ({
+      file,
+      unlayeredCssRules,
+      importantDeclarations,
+    }))
+    .sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+}
+
+/** Full-set equality: same files, same per-file counts, no added/removed row. */
+function residualReconciliationIssues(
+  baselineRows: ResidualCounts[],
+  liveRows: ResidualCounts[],
+): string[] {
+  const issues: string[] = [];
+  const registered = new Map(baselineRows.map((row) => [row.file, row]));
+  const live = new Map(liveRows.map((row) => [row.file, row]));
+  for (const file of [...registered.keys()].sort()) {
+    if (!live.has(file)) issues.push(`missing live residual row: ${file}`);
+  }
+  for (const file of [...live.keys()].sort()) {
+    if (!registered.has(file)) issues.push(`unregistered live residual row: ${file}`);
+  }
+  for (const [file, row] of [...registered.entries()].sort()) {
+    const actual = live.get(file);
+    if (!actual) continue;
+    for (const key of ['unlayeredCssRules', 'importantDeclarations'] as const) {
+      if (row[key] !== actual[key]) {
+        issues.push(`${file}: ${key} baseline ${row[key]} != live ${actual[key]}`);
+      }
+    }
+  }
+  return issues;
+}
+
+describe('check-style-system-ratchet residual baseline (M1-WI17)', () => {
+  it('reconciles the committed residual baseline with the live byFile full set', async () => {
+    const baseline = JSON.parse(await readFile(residualBaselinePath, 'utf8')) as ResidualBaseline;
+    const live = collectStyleMetrics();
+    expect(baseline.schemaVersion).toBe(1);
+    expect(residualReconciliationIssues(baseline.rows, liveResidualRows(live.byFile))).toEqual([]);
+    expect(baseline.rows).toHaveLength(24);
+    for (const row of baseline.rows) {
+      expect(typeof row.unlayeredCssRules, row.file).toBe('number');
+      expect(typeof row.importantDeclarations, row.file).toBe('number');
+      for (const field of ['category', 'owner', 'reason', 'successor'] as const) {
+        expect(row[field].trim(), `${row.file}: ${field}`).not.toBe('');
+      }
+    }
+    expect(baseline.totals).toEqual({
+      files: 24,
+      unlayeredCssFiles: live.metrics.unlayeredCssFiles,
+      unlayeredCssRules: live.metrics.unlayeredCssRules,
+      importantDeclarations: live.metrics.importantDeclarations,
+    });
+  });
+
+  it('fails the reconciliation when one row changes, is added or is removed (negative)', async () => {
+    const baseline = JSON.parse(await readFile(residualBaselinePath, 'utf8')) as ResidualBaseline;
+    const liveRows = liveResidualRows(collectStyleMetrics().byFile);
+    expect(residualReconciliationIssues(baseline.rows, liveRows)).toEqual([]);
+
+    const changed = structuredClone(baseline.rows);
+    changed[0].unlayeredCssRules += 1;
+    expect(residualReconciliationIssues(changed, liveRows)).toContainEqual(
+      expect.stringContaining(`${changed[0].file}: unlayeredCssRules`),
+    );
+
+    const added = [...structuredClone(baseline.rows), { ...baseline.rows[0], file: 'apps/demo/src/added.css' }];
+    expect(residualReconciliationIssues(added, liveRows)).toContainEqual(
+      expect.stringContaining('missing live residual row: apps/demo/src/added.css'),
+    );
+
+    const removed = structuredClone(baseline.rows).slice(1);
+    expect(residualReconciliationIssues(removed, liveRows)).toContainEqual(
+      expect.stringContaining(`unregistered live residual row: ${baseline.rows[0].file}`),
+    );
+  });
+
+  it('keeps the WI17 audit pointer in reRegistrationNotes across regeneration', async () => {
+    const baseline = JSON.parse(await readFile(repoBaselinePath, 'utf8')) as {
+      _header?: { description?: string; reRegistrationNotes?: string[] };
+    };
+    const pointer = 'docs/audits/style-system-refactor/wi17-residual-baseline.md';
+    const notes = baseline._header?.reRegistrationNotes ?? [];
+    expect(notes.some((note) => note.includes(pointer))).toBe(true);
+    expect(existsSync(wi17AuditPath)).toBe(true);
+    // The pointer must survive --update-baselines, which rewrites description.
+    expect(baseline._header?.description ?? '').not.toContain(pointer);
   });
 });
