@@ -517,9 +517,10 @@ describe('check-style-system-ratchet residual baseline (M1-WI17)', () => {
     const live = collectStyleMetrics();
     expect(baseline.schemaVersion).toBe(1);
     expect(residualReconciliationIssues(baseline.rows, liveResidualRows(live.byFile))).toEqual([]);
-    // M2-WI19 final state: 20 rows (12 page-skin waiver + 8 normative-approved);
-    // stripe/bisheng/cal/antdpro keep reduced rows for their adjudicated
-    // competition rules, styles.css row removed (fully layered).
+    // M2-WI20 final state: 20 rows (12 page-skin waiver + 8 normative-approved);
+    // stripe/bisheng/cal/antdpro (WI19) and notion/landing/airtable (WI20) keep
+    // reduced rows for their adjudicated competition rules; no row was removed
+    // because every migrated file keeps at least one registered rule.
     expect(baseline.rows).toHaveLength(20);
     for (const row of baseline.rows) {
       expect(typeof row.unlayeredCssRules, row.file).toBe('number');
