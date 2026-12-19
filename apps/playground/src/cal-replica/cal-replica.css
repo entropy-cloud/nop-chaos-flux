@@ -26,10 +26,9 @@
 
 /* ── 1. Design tokens (light spec values) ───────────────────────────────── */
 
-/* Declared on .cal-root AND .cal-dialog because dialogs render through a
-   portal outside the .cal-root subtree (sundial-replica.css precedent). */
-.cal-root,
-.cal-dialog {
+/* Declared on .cal-root only: since M1-WI6 the page root owns the portal
+   host, so .cal-dialog surfaces inherit these tokens (M1-WI15 merge). */
+.cal-root {
   /* backgrounds */
   --cal-bg: #ffffff;
   --cal-bg-emphasis: #e5e7eb;
@@ -123,8 +122,7 @@
    basis tokens are theme-independent and do not flip. Regression gate:
    docs/audits/2026-12-10-arm11-R4-cal-dark-tokens-fix.md (computed probes). */
 
-html[data-mode='dark'] .cal-root,
-html[data-mode='dark'] .cal-dialog {
+html[data-mode='dark'] .cal-root {
   color-scheme: dark;
 
   /* backgrounds (slate family, sheet = host nop-card #0f172a) */

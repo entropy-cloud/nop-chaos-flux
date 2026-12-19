@@ -26,10 +26,9 @@
 
 /* ── 1. Design tokens (light + dark) ────────────────────────────────────── */
 
-/* Declared on .adp-root AND .adp-dialog because dialogs render through a
-   portal outside the .adp-root subtree (sundial-replica.css precedent). */
-.adp-root,
-.adp-dialog {
+/* Declared on .adp-root only: since M1-WI6 the page root owns the portal
+   host, so .adp-dialog surfaces inherit these tokens (M1-WI15 merge). */
+.adp-root {
   /* brand primary (kept from analysis §2.1) */
   --adp-primary: #1677ff;
   --adp-primary-hover: #4096ff;
@@ -81,8 +80,7 @@
 /* plan 500 R2-4: dark palette follows the AntD dark algorithm seeds.
  * Gates: body/label text ≥4.5:1 on #141414, semantic tag text ≥4.5:1 on
  * their tinted bg, white-on-primary (fill) ≥4.5:1. */
-[data-mode='dark'] .adp-root,
-[data-mode='dark'] .adp-dialog {
+[data-mode='dark'] .adp-root {
   --adp-primary: #1668dc;
   --adp-primary-hover: #3c89e8;
   --adp-primary-active: #1554ad;

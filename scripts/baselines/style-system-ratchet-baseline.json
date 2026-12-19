@@ -13,17 +13,18 @@
       "2026-12-19 WI11: renderer/UI shipped defaults layered (7 files: renderer defaults -> @layer base, UI table/mobile -> @layer components); unlayeredCssRules 2464->2221, unlayeredCssFiles 46->39; other metrics unchanged (93/1862/2602/0/0); no !important or literal-color changes. 6 visual baseline PNGs refreshed (5 approved improvements + 1 AA-equivalent) (component-lab/nav precedence effects classified as approved improvements, airtable case05 AA-equivalent max channel delta 6); thresholds unchanged.",
       "2026-12-19 WI12: domain renderer CSS layered (11 files wrapped into @layer base; graph's 10 top-level unlayered rules merged into its existing single base block). Only unlayered metrics changed: unlayeredCssRules 2221->1865, unlayeredCssFiles 39->27; importantDeclarations 93, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged. calendar-print.css (12 unlayered rules, 14 print !important) and the scheduling import-only manifest remain unlayered. 2 style-system visual baseline PNGs refreshed as approved improvements (ai-bubble, scheduling-kanban; utility/component defaults now win per WI3 contract).",
       "M1-WI13: designer/editor CSS layered (8 files wrapped into one @layer base block each; 15 rule-level keep-unlayered-registered exceptions preserved after the block for unlayered vendor CSS (xyflow/CodeMirror) and inverted-important winners). Only unlayered metrics changed: unlayeredCssRules 1865->1598, unlayeredCssFiles 27->23; importantDeclarations 93, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged.",
-      "M1-WI14: replica pilot scope cleanup; unlayeredCssRules 1598->1597 (removed exact-duplicate sundial collapse-icon rule), importantDeclarations 93->51 (same duplicate, airtable .at-cell-wrap and all 40 sundial overrides converted to normal declarations after the computed probe proved the flag never changed a value); unlayeredCssFiles 23, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged"
+      "M1-WI14: replica pilot scope cleanup; unlayeredCssRules 1598->1597 (removed exact-duplicate sundial collapse-icon rule), importantDeclarations 93->51 (same duplicate, airtable .at-cell-wrap and all 40 sundial overrides converted to normal declarations after the computed probe proved the flag never changed a value); unlayeredCssFiles 23, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged",
+      "M1-WI15: remaining replica pages + app shell cleanup; unlayeredCssRules 1597->1562 (28 zero-consumer shell rules removed + 6 dead .dark .json-viewer rules + 1 byte-identical bisheng .bs-debug-flow duplicate), importantDeclarations 51->34 (17 provably redundant flags converted to normal declarations; 9 remain: 7 replication page-skin overrides of inline/vendor winners + 2 xyflow controls), literalColorTokens 2602->2565 (dead shell/json-viewer literal colors); unlayeredCssFiles 23, arbitraryUtilityTokens 1862, duplicateGlobalTokenNames 0, duplicateGlobalTokenExtraDefinitions 0 unchanged"
     ]
   },
-  "measuredAt": "2026-12-19T04:50:57.367Z",
-  "sourceCommit": "4e11c843ef018b7c139d699e01e76f1c58560c33",
+  "measuredAt": "2026-12-19T08:39:59.097Z",
+  "sourceCommit": "056f65c7fc09c606f37995641d35e5c7939129c4",
   "metrics": {
-    "unlayeredCssRules": 1597,
+    "unlayeredCssRules": 1562,
     "unlayeredCssFiles": 23,
-    "importantDeclarations": 51,
+    "importantDeclarations": 34,
     "arbitraryUtilityTokens": 1862,
-    "literalColorTokens": 2602,
+    "literalColorTokens": 2565,
     "duplicateGlobalTokenNames": 0,
     "duplicateGlobalTokenExtraDefinitions": 0
   },

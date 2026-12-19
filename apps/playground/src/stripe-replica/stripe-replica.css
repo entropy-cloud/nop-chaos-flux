@@ -31,10 +31,9 @@
 
 /* ── 1. Design tokens (light only) ──────────────────────────────────────── */
 
-/* Declared on .st-root AND .st-dialog because dialogs/drawers render through
-   a portal outside the .st-root subtree (sundial-replica.css precedent). */
-.st-root,
-.st-dialog {
+/* Declared on .st-root only: since M1-WI6 the page root owns the portal
+   host, so .st-dialog surfaces inherit these tokens (M1-WI15 merge). */
+.st-root {
   /* surfaces (canvas/border/slate 拟定) */
   --st-canvas: #f6f9fc;
   --st-card: #ffffff;

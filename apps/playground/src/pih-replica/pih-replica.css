@@ -9,9 +9,9 @@
 
 /* ── 1. Design tokens ──────────────────────────────────────────────────── */
 
-/* Declared on .pih-root AND .pih-dialog (portals render outside the root). */
-.pih-root,
-.pih-dialog {
+/* Declared on .pih-root only: since M1-WI6 the page root owns the portal
+   host, so .pih-dialog surfaces inherit these tokens (M1-WI15 merge). */
+.pih-root {
   --pih-bg-window: #f2f2f3;
   --pih-bg-titlebar: #ecedef;
   --pih-bg-sidebar: #ecedef;

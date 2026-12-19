@@ -976,6 +976,17 @@ M1-WI14 closes the pilot replica scope debt left by WI4/WI6 for the three pilot 
 - **Evidence**: computed probe 7 routes × light/dark, recursive rule→subject matrix 100% covered (338 groups before / 337 after, 138 explicit custom properties, 68 dialog surfaces, 90 synthetic fixtures); before `wi14-probe-before-2026-12-19T03-55-41-306Z` / after `wi14-probe-after-2026-12-19T04-50-39-417Z`; 13,584 compared captures with 0 value differences (the 40 removed `.sd-dialog` subject keys are proven equal through subtree root custom properties). Visual compare of `style-system-baseline` + `airtable-replica-visual` exit 0 without rebaseline (thresholds unchanged).
 - **Contract**: `apps/playground/src/complex-pages/__tests__/replica-pilot-contract.test.ts` (21 tests) + helper/registry.
 
+## Remaining Pages And App Shell Cleanup (M1-WI15)
+
+M1-WI15 closes the remaining replica/shell scope debt left by WI4/WI6/WI9/WI13/WI14 (plan `docs/plans/style-system-refactor/m1-wi15-remaining-pages-shell-cleanup-plan.md`, audit `docs/audits/style-system-refactor/wi15-remaining-pages-shell-cleanup.md`).
+
+- **Token-scope convergence**: 7 `.xx-dialog` token blocks merged into their page roots (antdpro light/dark, cal light/dark, linear, pih, stripe); `.xx-dialog` keeps its real visual declarations. One byte-identical bisheng `.bs-debug-flow` duplicate removed.
+- **`!important`**: in-scope 26 declarations -> 9. 17 flags were converted to normal declarations after the computed probe showed no value change; 5 conversions were rolled back because their subject value changed (the flag was doing real work), and 4 stay registered (two xyflow controls vs unlayered vendor CSS, mall panel lift vs renderer inline style, banner progress indicator vs Base UI inline style). Repo `importantDeclarations` 51 -> 34.
+- **Registered exceptions**: global `--repl-*` tokens (11 names / 17 declarations), page-scope shared-token pins (89), overlay overrides (2, owner WI16/WI17), and the 44-name `@layer utilities` vocabulary with a per-class consumer inventory (10 zero-consumer entries kept as vocabulary debt, including the vendor-generated `react-flow__controls`).
+- **Dead shell rules**: 28 zero-subject / zero-consumer rules removed from `styles.css` (old `report-demo-*` slots and legacy field/inspector/log/shortcuts classes; the report demo now uses `WorkbenchShell`). Seven zero-subject rules with same-named consumers were kept and registered.
+- **Evidence**: before probe `wi15-probe-before-2026-12-19T07-55-10-373Z` / after `wi15-probe-after-2026-12-19T08-29-20-048Z`; 53-route surface, recursive closed rule matrix (1354 -> 1312 alternatives), 345 closed-set custom properties, synthetic subject pass with 100% `matches()` assertion, 0 unapproved computed differences. Ratchet tightened from `1597/23/51/1862/2602/0/0` to `1562/23/34/1862/2565/0/0`.
+- **Contract**: `apps/playground/src/complex-pages/__tests__/replica-remaining-contract.test.ts` (12 tests) + helper/registry.
+
 ## Domain Renderer CSS Normalization (M1-WI12)
 
 WI12 extends the renderer-default normalization to the domain renderer packages (`ai`, `mobile`, `scheduling`, `industrial`, `map`, `graph`, `pivot`, `dashboard`):

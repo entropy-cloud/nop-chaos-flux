@@ -28,10 +28,9 @@
 
 /* ── 1. Design tokens (dark only) ───────────────────────────────────────── */
 
-/* Declared on .ln-root AND .ln-dialog because dialogs render through a
-   portal outside the .ln-root subtree (sundial-replica.css precedent). */
-.ln-root,
-.ln-dialog {
+/* Declared on .ln-root only: since M1-WI6 the page root owns the portal
+   host, so .ln-dialog surfaces inherit these tokens (M1-WI15 merge). */
+.ln-root {
   /* elevation backgrounds (brighter = higher layer) */
   --ln-bg: #08090a;
   --ln-bg-panel: #0f1011;
