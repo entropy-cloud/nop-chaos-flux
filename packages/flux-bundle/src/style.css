@@ -7,11 +7,15 @@
 @import '@nop-chaos/flux-renderers-layout/styles.css';
 @import '@nop-chaos/flux-renderers-scheduling/styles.css';
 
-.nop-flux-root {
-  display: contents;
-}
+/* M2-WI18: bundle compat rules live in @layer base (WI3 contract); the wi18
+ * computed probe found no unlayered competitor for either rule. */
+@layer base {
+  .nop-flux-root {
+    display: contents;
+  }
 
-.nop-flux-root .nop-node-error {
-  width: fit-content;
-  max-width: 100%;
+  .nop-flux-root .nop-node-error {
+    width: fit-content;
+    max-width: 100%;
+  }
 }

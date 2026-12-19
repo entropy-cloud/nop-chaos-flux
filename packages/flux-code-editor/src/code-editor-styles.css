@@ -406,15 +406,17 @@
     border: none;
     background: transparent;
   }
-  /* M1-WI13: 9 registered exception rule(s) follow this block (keep-unlayered-registered). */
+  .nop-code-editor:focus-within .cm-editor {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -2px;
+  }
+  /* M2-WI18: 8 registered exception rule(s) follow this block (keep-unlayered-registered,
+   * normative-approved (b)): the computed probe proved the CodeMirror vendor unlayered
+   * winner would win inside @layer base. The focus-within outline rule was re-probed
+   * (wi18 computed probe) and is layered below — no competitor sets outline there. */
 }
 
-/* M1-WI13 registered exceptions (keep-unlayered-registered): the vendor/important winner is preserved; allowlist in designer-editor-css-layering-contract.test.ts. */
-
-.nop-code-editor:focus-within .cm-editor {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: -2px;
-}
+/* M2-WI18 registered exceptions (keep-unlayered-registered, normative-approved (b)): the vendor winner is preserved; allowlist in designer-editor-css-layering-contract.test.ts; computed evidence in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md. */
 
 .nop-code-editor .cm-panels {
   background: var(--nop-code-editor-search-panel-bg);

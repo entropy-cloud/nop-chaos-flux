@@ -41,7 +41,14 @@ const EXPECTED_SPACE_TOKENS = [
   '--space-tabs-content-gap',
 ];
 
-const STYLES = readSource('packages/theme-tokens/src/styles.css');
+const STYLES_RAW = readSource('packages/theme-tokens/src/styles.css');
+// M2-WI18: the token :root blocks live inside the file's single @layer base
+// block (WI3 contract). Unwrap that layer wrapper for the block scanner so the
+// per-block scope semantics stay identical; the layer placement itself is
+// asserted separately in the cascade-layer contract test.
+const LAYER_WRAPPED = STYLES_RAW.match(/[\s\S]*^@layer base \{([\s\S]*)^}\n/m);
+if (!LAYER_WRAPPED) throw new Error('styles.css must carry the M2-WI18 @layer base token wrapper');
+const STYLES = LAYER_WRAPPED![1].replace(/^ {2}/gm, '');
 const blocks = scanCssBlocks(STYLES);
 const declarations: ControlTokenDeclaration[] = blocks.flatMap((block) => {
   const prelude = block.maskedPrelude.trim();

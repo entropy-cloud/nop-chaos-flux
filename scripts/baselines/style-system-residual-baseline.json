@@ -1,25 +1,20 @@
 {
   "schemaVersion": 1,
   "_header": {
-    "description": "M1-WI17 residual style settlement: per-file registration of the unlayered CSS rules and !important declarations that remain after WI2-WI15. Rows are reconciled against the live collectStyleMetrics().byFile by scripts/__tests__/check-style-system-ratchet.test.ts; adding, removing or changing any row fails until this file and the WI17 audit are consciously updated together. The WI2 ratchet remains the growth gate (metrics must stay at 1562/23/34/1862/2565/0/0 or lower).",
+    "description": "M1-WI17 residual style settlement, M2-WI18 final state: per-file registration of the unlayered CSS rules and !important declarations that remain after WI2-WI15 plus the M2-WI18 non-page-skin clearance. Only two categories remain: page-skin-approved-waiver (13 app page-skin rows) and normative-approved (permanent non-debt registration: branch (a) media/accessibility hard constraints, branch (b) computed-probe-evidenced vendor-win residuals; evidence in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md). Rows are reconciled against the live collectStyleMetrics().byFile by scripts/__tests__/check-style-system-ratchet.test.ts; adding, removing or changing any row fails until this file and the WI18 audit are consciously updated together. The WI2 ratchet remains the growth gate (metrics must stay at 1456/19/34/1862/2565/0/0 or lower; normative-approved rows stay inside the counts, removal from counts is WI26 scope).",
     "lastUpdated": "2026-12-19",
-    "scope": "packages/** + apps/** non-test source paths with unlayeredCssRules > 0 or importantDeclarations > 0 (24 rows: 23 files with unlayered rules + diff-view.css which only carries !important). Test paths, dist and the duplicate-token exclusion follow scripts/check-style-system-ratchet.mjs.",
-    "owner": "style-system-refactor mission (M1-WI17); each row names its own owner",
-    "audit": "docs/audits/style-system-refactor/wi17-residual-baseline.md",
+    "scope": "packages/** + apps/** non-test source paths with unlayeredCssRules > 0 or importantDeclarations > 0 (21 rows: 18 files with unlayered rules + 3 important-only files: diff-view.css, ui base.css reduced-motion reset, calendar-print.css). Test paths, dist and the duplicate-token exclusion follow scripts/check-style-system-ratchet.mjs.",
+    "owner": "style-system-refactor mission (M1-WI17 settlement, M2-WI18 clearance); each row names its own owner",
+    "audit": "docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md",
     "categoryLegend": {
       "page-skin-approved-waiver": "App page/host skin in apps/**. Approved permanent waiver: apps are the skin boundary and @layer skin is a discipline for override scope, not a precondition for page skin; the ratchet forbids growth and new page skin should still prefer @layer skin.",
-      "renderer-framework-exception": "Package-owned framework/renderer/designer CSS kept unlayered for vendor (xyflow, CodeMirror) or compatibility reasons; registered per file with a successor.",
-      "test-viewer-theme": "flux-test-server viewer/console theme; independent non-product theme, excluded from duplicate-token scanning.",
-      "print-media": "Print stylesheet; unlayered rules plus the sanctioned @media print !important set.",
-      "reduced-motion": "Sanctioned prefers-reduced-motion accessibility reset.",
-      "vendor-important": "Retained !important that is neither print nor reduced-motion: vendor-driven winners and registered inverted-important exceptions.",
-      "legacy-utilities": "Legacy @layer utilities/base vocabulary with live schema consumers; deletion is metric-bearing and belongs to a successor plan."
+      "normative-approved": "Normative-approved permanent non-debt registration (M2-WI18), two branches: (a) media/accessibility hard constraints kept at their sanctioned cascade position — the @media print calendar-print stylesheet and the prefers-reduced-motion accessibility reset in ui base.css, including their sanctioned !important; (b) per-rule registered vendor-win residuals whose computed probe (real Chrome, WI13/WI18 precedent) proves that layering necessarily regresses the pre-migration winner against unlayered vendor CSS (xyflow, CodeMirror) or layered utilities, each entry carrying an evidence pointer in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md. Category is permanent and may only shrink; rows remain covered by the WI2 ratchet no-growth gate and the residual reconciliation test. Retired in M2-WI18: renderer-framework-exception, test-viewer-theme, print-media, reduced-motion, vendor-important, legacy-utilities."
     }
   },
   "totals": {
-    "files": 24,
-    "unlayeredCssFiles": 23,
-    "unlayeredCssRules": 1562,
+    "files": 21,
+    "unlayeredCssFiles": 19,
+    "unlayeredCssRules": 1456,
     "importantDeclarations": 34
   },
   "rows": [
@@ -96,15 +91,6 @@
       "successor": "none while the waiver holds; if migrated, wrap in @layer skin and shrink the ratchet baseline consciously."
     },
     {
-      "file": "packages/flux-test-server/src/theme/tokens.css",
-      "unlayeredCssRules": 95,
-      "importantDeclarations": 0,
-      "category": "test-viewer-theme",
-      "owner": "flux-test-server viewer/console theme owner",
-      "reason": "Independent viewer/console theme; the duplicate-token scan already excludes packages/flux-test-server/**. Kept registered as decided by WI17.",
-      "successor": "migrate to cascade layers only if the viewer theme is ever refactored; not a product surface."
-    },
-    {
       "file": "apps/playground/src/stripe-replica/stripe-replica.css",
       "unlayeredCssRules": 78,
       "importantDeclarations": 0,
@@ -153,91 +139,73 @@
       "file": "packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css",
       "unlayeredCssRules": 12,
       "importantDeclarations": 14,
-      "category": "print-media",
+      "category": "normative-approved",
       "owner": "scheduling calendar owner (flux-renderers-scheduling)",
-      "reason": "Print stylesheet: all 14 !important declarations are inside @media print (sanctioned).",
-      "successor": "none; print media is a sanctioned permanent exception."
+      "reason": "normative-approved (a): print stylesheet; all 14 !important declarations are inside @media print (sanctioned media/accessibility hard constraint). Zero code change in M2-WI18; category reclassification only.",
+      "successor": "none; print media is a sanctioned permanent exception (normative-approved branch (a))."
     },
     {
       "file": "packages/flux-code-editor/src/code-editor-styles.css",
-      "unlayeredCssRules": 9,
+      "unlayeredCssRules": 8,
       "importantDeclarations": 0,
-      "category": "renderer-framework-exception",
+      "category": "normative-approved",
       "owner": "flux-code-editor owner",
-      "reason": "CodeMirror vendor overrides kept as keep-unlayered-registered rules after the @layer base block (WI13 contract).",
-      "successor": "vendor migration only if the CodeMirror integration is replaced."
-    },
-    {
-      "file": "packages/theme-tokens/src/styles.css",
-      "unlayeredCssRules": 5,
-      "importantDeclarations": 0,
-      "category": "renderer-framework-exception",
-      "owner": "theme-tokens owner",
-      "reason": "Token source stylesheet; 5 unlayered rules remain outside the token blocks.",
-      "successor": "wrap the remaining rules in an owned layer during a future token cleanup (no visual change expected, still metric-bearing)."
+      "reason": "normative-approved (b): 8 CodeMirror vendor override rules kept unlayered; the wi18 computed probe (real Chrome, code-editor route, search panel open) proved that layering them flips panel background/color and panel layout/typography to the unlayered CodeMirror vendor winner. The 9th WI13 exception rule (focus-within outline) was re-probed, found layer-safe, and moved into @layer base in M2-WI18.",
+      "successor": "exit to @layer base only if the CodeMirror integration is replaced or vendor CSS becomes layered."
     },
     {
       "file": "packages/flow-designer-renderers/src/designer-theme.css",
-      "unlayeredCssRules": 3,
+      "unlayeredCssRules": 2,
       "importantDeclarations": 4,
-      "category": "renderer-framework-exception",
+      "category": "normative-approved",
       "owner": "flow-designer-renderers owner",
-      "reason": "Designer theme: xyflow vendor rules stay unlayered and 4 inverted-important winners are registered in the historical allowlist (WI13).",
+      "reason": "normative-approved (b): 2 xyflow handle rules with 4 inverted-important declarations kept unlayered; the wi18 computed probe (real Chrome, flow-designer route, connectingto class toggles on a real handle) proved that layering without !important loses background/border/box-shadow to the unlayered xyflow handle winner. The WI13 minimap exception rule was re-probed, found layer-safe, and moved into @layer base in M2-WI18.",
       "successor": "!important/vendor cleanup once xyflow theming is owned by the layer contract."
     },
     {
       "file": "apps/playground/src/styles-theme-utilities.css",
-      "unlayeredCssRules": 2,
+      "unlayeredCssRules": 0,
       "importantDeclarations": 2,
-      "category": "legacy-utilities",
+      "category": "normative-approved",
       "owner": "playground app shell / legacy utilities owner",
-      "reason": "Legacy @layer utilities + base helpers. nop-gradient-* and nop-glass-card still have 2 schema consumers each (workflow-designer/taskflow schemas); theme-card and nop-glass-card-glow have zero consumers but deleting them changes literalColorTokens. The 2 !important declarations are xyflow controls.",
-      "successor": "delete the zero-consumer vocabulary in a separate metric-bearing plan; keep the consumed utilities until their schemas migrate."
+      "reason": "normative-approved (b): the 2 unlayered Complex Pages page/body fill rules moved into the existing @layer base block in M2-WI18 (wi18 computed probe, zero diff); the 2 !important declarations on .react-flow__controls stay: the wi18 probe proved a non-important layered copy loses the top:12px pin to the unlayered xyflow panel winner.",
+      "successor": "delete the xyflow-controls important only if the xyflow controls positioning moves into an owned layer with a proven winner."
     },
     {
       "file": "packages/spreadsheet-renderers/src/canvas-styles.css",
       "unlayeredCssRules": 2,
       "importantDeclarations": 2,
-      "category": "renderer-framework-exception",
+      "category": "normative-approved",
       "owner": "spreadsheet-renderers owner",
-      "reason": "Spreadsheet canvas vendor overrides with 2 registered !important declarations (WI13).",
-      "successor": "vendor cleanup if the canvas styling moves into an owned layer."
-    },
-    {
-      "file": "packages/flux-bundle/src/style.css",
-      "unlayeredCssRules": 2,
-      "importantDeclarations": 0,
-      "category": "renderer-framework-exception",
-      "owner": "flux-bundle owner",
-      "reason": "Bundle entry stylesheet; 2 unlayered compatibility rules are kept registered after the layers.css import.",
-      "successor": "fold into an owned layer when the bundle compatibility rules are retired."
+      "reason": "normative-approved (b): 2 canvas rules with 2 registered !important declarations kept unlayered (WI13 registered winner flips); the wi18 probe on the spreadsheet route confirmed the drop-target/fill-preview winner cannot be preserved as a layered normal declaration (fill-preview reverts to transparent when layered without the flag).",
+      "successor": "vendor cleanup if the canvas styling moves into an owned layer with a proven winner."
     },
     {
       "file": "packages/ui/src/styles/base.css",
       "unlayeredCssRules": 1,
       "importantDeclarations": 4,
-      "category": "reduced-motion",
+      "category": "normative-approved",
       "owner": "@nop-chaos/ui owner",
-      "reason": "Sanctioned accessibility reset: 4 !important declarations, all inside @media (prefers-reduced-motion: reduce).",
-      "successor": "none; sanctioned permanent exception."
+      "reason": "normative-approved (a): sanctioned prefers-reduced-motion accessibility reset; 4 !important declarations, all inside @media (prefers-reduced-motion: reduce). Zero code change in M2-WI18; category reclassification only.",
+      "successor": "none; sanctioned permanent exception (normative-approved branch (a))."
     },
     {
       "file": "packages/flux-xlang-debug/src/xlang-debug.css",
       "unlayeredCssRules": 1,
       "importantDeclarations": 0,
-      "category": "renderer-framework-exception",
+      "category": "normative-approved",
       "owner": "flux-xlang-debug owner",
-      "reason": "Single registered unlayered rule kept outside the @layer base block (WI13 contract).",
-      "successor": "fold into @layer base if the debug panel CSS is next touched."
+      "reason": "normative-approved (b): single unlayered focus-within outline rule; the wi18 computed probe (real Chrome) proved layering flips the winner to the unlayered CodeMirror focused-outline default (1px dotted).",
+      "successor": "fold into @layer base only if the CodeMirror integration is replaced."
     },
     {
       "file": "packages/flux-renderers-content/src/diff-view/diff-view.css",
       "unlayeredCssRules": 0,
       "importantDeclarations": 1,
-      "category": "vendor-important",
+      "category": "normative-approved",
       "owner": "flux-renderers-content owner",
-      "reason": "One registered !important for grid-template-columns inside @layer base under a <=640px media query, with computed evidence (WI11). The only residual row without unlayered rules.",
-      "successor": "replace with a non-important winner if the narrow-viewport grid can be expressed without the flag."
+      "reason": "normative-approved (b): one registered !important (grid-template-columns, <=640px media) inside @layer base; the wi18 computed probe (real Chrome, 500px viewport) proved removing the flag flips the narrow-viewport winner to the utilities-layer grid-cols-3 (3 tracks instead of 1fr); >640px unchanged. Specificity compensation inside base cannot beat a later layer, and package-authored @layer utilities is contract-forbidden.",
+      "successor": "replace with a non-important winner if the narrow-viewport grid moves into the utilities owner (schema className) or the consumer stops emitting grid-cols-3."
     }
   ]
 }

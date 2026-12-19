@@ -283,19 +283,22 @@
     white-space: nowrap;
     text-overflow: clip;
   }
-  /* M1-WI13: 3 registered exception rule(s) follow this block (keep-unlayered-registered). */
+  .fd-xyflow-minimap.react-flow__minimap {
+    /* minimap 面板底色由 CSS 兜底：MiniMap 的 bgColor var() 属性在部分主题下不生效，
+     * 节点色块会呈现为画布右下角的“灰色像素块”（无面板语境的裸方块群）。 */
+    background: var(--fd-minimap-bg, rgba(219, 234, 254, 0.5));
+    border-radius: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+  }
+  /* M2-WI18: 2 registered exception rule(s) follow this block (keep-unlayered-registered,
+   * normative-approved (b)). The minimap rule was re-probed (wi18 computed probe):
+   * no unlayered xyflow competitor matches its properties, so it is layered above;
+   * the two connectingto handle rules lose background/border/box-shadow to the
+   * unlayered xyflow handle winner when layered without !important. */
 }
 
-/* M1-WI13 registered exceptions (keep-unlayered-registered): the vendor/important winner is preserved; allowlist in designer-editor-css-layering-contract.test.ts. */
-
-/* minimap 面板底色由 CSS 兜底：MiniMap 的 bgColor var() 属性在部分主题下不生效，
-   节点色块会呈现为画布右下角的“灰色像素块”（无面板语境的裸方块群）。 */
-.fd-xyflow-minimap.react-flow__minimap {
-  background: var(--fd-minimap-bg, rgba(219, 234, 254, 0.5));
-  border-radius: 1rem;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
-}
+/* M2-WI18 registered exceptions (keep-unlayered-registered, normative-approved (b)): the vendor/important winner is preserved; allowlist in designer-editor-css-layering-contract.test.ts; computed evidence in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md. */
 
 .nop-designer .react-flow__handle.connectingto.valid {
   cursor: crosshair;

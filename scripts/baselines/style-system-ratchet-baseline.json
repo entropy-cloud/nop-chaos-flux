@@ -15,14 +15,15 @@
       "M1-WI13: designer/editor CSS layered (8 files wrapped into one @layer base block each; 15 rule-level keep-unlayered-registered exceptions preserved after the block for unlayered vendor CSS (xyflow/CodeMirror) and inverted-important winners). Only unlayered metrics changed: unlayeredCssRules 1865->1598, unlayeredCssFiles 27->23; importantDeclarations 93, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged.",
       "M1-WI14: replica pilot scope cleanup; unlayeredCssRules 1598->1597 (removed exact-duplicate sundial collapse-icon rule), importantDeclarations 93->51 (same duplicate, airtable .at-cell-wrap and all 40 sundial overrides converted to normal declarations after the computed probe proved the flag never changed a value); unlayeredCssFiles 23, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged",
       "M1-WI15: remaining replica pages + app shell cleanup; unlayeredCssRules 1597->1562 (28 zero-consumer shell rules removed + 6 dead .dark .json-viewer rules + 1 byte-identical bisheng .bs-debug-flow duplicate), importantDeclarations 51->34 (17 provably redundant flags converted to normal declarations; 9 remain: 7 replication page-skin overrides of inline/vendor winners + 2 xyflow controls), literalColorTokens 2602->2565 (dead shell/json-viewer literal colors); unlayeredCssFiles 23, arbitraryUtilityTokens 1862, duplicateGlobalTokenNames 0, duplicateGlobalTokenExtraDefinitions 0 unchanged",
-      "2026-12-19 WI17 residual-baseline settlement: permanent-gate semantics; zero-hit !important allowlist entries retired (10->7 files, 8->5 historical); residual per-file baseline registered at scripts/baselines/style-system-residual-baseline.json; metrics unchanged 1562/23/34/1862/2565/0/0; settlement record docs/audits/style-system-refactor/wi17-residual-baseline.md"
+      "2026-12-19 WI17 residual-baseline settlement: permanent-gate semantics; zero-hit !important allowlist entries retired (10->7 files, 8->5 historical); residual per-file baseline registered at scripts/baselines/style-system-residual-baseline.json; metrics unchanged 1562/23/34/1862/2565/0/0; settlement record docs/audits/style-system-refactor/wi17-residual-baseline.md",
+      "2026-12-20 M2-WI18 non-page residual clearance: 1562/23/34/1862/2565/0/0 -> 1456/19/34/1862/2565/0/0 (unlayeredCssRules -106 = viewer theme 95 + code-editor focus rule 1 + designer minimap 1 + theme-tokens :root 5 + flux-bundle 2 + theme-utilities page fill 2 + playground no-op; unlayeredCssFiles -4 = viewer theme, theme-tokens, flux-bundle, theme-utilities). Cleared rows moved into owned layers after wi18 computed probes (0 approved diffs); vendor-win rules that cannot be layered were reclassified as residual-baseline normative-approved (b) and keep their unlayered/important counts. importantDeclarations unchanged at 34 (kept rules); arbitrary/literal/duplicate unchanged. Evidence: docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md"
     ]
   },
-  "measuredAt": "2026-12-19T12:20:58.873Z",
-  "sourceCommit": "30e4fe2de7a2004fc0ad4891278aaf093c637ba7",
+  "measuredAt": "2026-12-19T16:38:19.792Z",
+  "sourceCommit": "7771e7d502386d10373c80795a67df00743316b1",
   "metrics": {
-    "unlayeredCssRules": 1562,
-    "unlayeredCssFiles": 23,
+    "unlayeredCssRules": 1456,
+    "unlayeredCssFiles": 19,
     "importantDeclarations": 34,
     "arbitraryUtilityTokens": 1862,
     "literalColorTokens": 2565,

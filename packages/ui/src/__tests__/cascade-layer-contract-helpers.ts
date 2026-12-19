@@ -37,6 +37,12 @@ export const IMPORTANT_ALLOWED_FILES = [
 const UTILITIES_LEGACY_FILES = [
   'apps/playground/src/styles-theme-utilities.css',
   'apps/playground/src/flow-designer-nodes.css',
+  // M2-WI18: the flux-test-server viewer/console theme tokens.css compiles through
+  // its own dual-pipeline Tailwind compile() input (build-console.mjs /
+  // build-report-viewer.mjs); its rules live in @layer utilities as the last
+  // source of that layer so the documented "scoped surface rule outranks the
+  // utility" contracts stay intact (wi18 computed matrix probe evidence).
+  'packages/flux-test-server/src/theme/tokens.css',
 ] as const;
 
 const SOURCE_SKIP_DIRS = new Set([

@@ -62,17 +62,12 @@ interface RegisteredException {
  * outside the file's single `@layer base` block because the computed probe
  * proved the pre-migration winner cannot be preserved inside the layer:
  * unlayered vendor CSS (xyflow / CodeMirror style-mod) or the inverted
- * important cascade. Whole-file exceptions are not used.
+ * important cascade. Whole-file exceptions are not used. M2-WI18 reclassified
+ * these registered exceptions as residual-baseline `normative-approved` branch
+ * (b) rows and re-probed the two WI13 entries that layering CAN preserve
+ * (designer minimap, code-editor focus outline — both moved into `@layer base`).
  */
 export const REGISTERED_EXCEPTIONS: RegisteredException[] = [
-  {
-    file: 'packages/flow-designer-renderers/src/designer-theme.css',
-    selector: '.fd-xyflow-minimap.react-flow__minimap',
-    owner: 'designer/editor shipped defaults',
-    reason: 'unlayered @xyflow/react minimap background would win inside @layer base',
-    count: 1,
-    important: 0,
-  },
   {
     file: 'packages/flow-designer-renderers/src/designer-theme.css',
     selector: '.nop-designer .react-flow__handle.connectingto.valid',
@@ -104,14 +99,6 @@ export const REGISTERED_EXCEPTIONS: RegisteredException[] = [
     reason: 'important winner flips against utilities-layer !important inside @layer base',
     count: 1,
     important: 1,
-  },
-  {
-    file: 'packages/flux-code-editor/src/code-editor-styles.css',
-    selector: '.nop-code-editor:focus-within .cm-editor',
-    owner: 'designer/editor shipped defaults',
-    reason: 'unlayered CodeMirror focused outline would win inside @layer base',
-    count: 1,
-    important: 0,
   },
   {
     file: 'packages/flux-code-editor/src/code-editor-styles.css',

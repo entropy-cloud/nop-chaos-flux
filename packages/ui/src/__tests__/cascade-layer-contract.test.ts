@@ -227,6 +227,11 @@ describe('layer ownership and carrier contract', () => {
         'apps/playground/src/styles-theme-utilities.css:base',
         'apps/playground/src/styles-theme-utilities.css:utilities',
         'apps/playground/src/styles-theme-utilities.css:utilities',
+        // M2-WI18: theme-tokens :root blocks + flux-bundle compat rules in base;
+        // viewer/console tokens.css in the utilities layer (dual pipeline).
+        'packages/flux-bundle/src/style.css:base',
+        'packages/flux-test-server/src/theme/tokens.css:utilities',
+        'packages/theme-tokens/src/styles.css:base',
         'packages/flux-react/src/default-spacing.css:base',
         'packages/flux-renderers-basic/src/styles.css:base',
         'packages/flux-renderers-graph/src/styles.css:base',

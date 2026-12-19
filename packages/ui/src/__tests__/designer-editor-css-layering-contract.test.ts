@@ -61,7 +61,11 @@ describe('M1-WI13 designer/editor CSS layering contract', () => {
   });
 
   it('keeps the registered exception allowlist exact and fully attributed', () => {
-    expect(REGISTERED_EXCEPTIONS).toHaveLength(15);
+    // M2-WI18: 15 -> 13. The designer minimap rule and the code-editor focus-within
+    // outline rule were re-probed and moved into their file's @layer base (the wi18
+    // computed probe found no unlayered competitor for either); the remaining 13
+    // entries are residual-baseline normative-approved branch (b) rows.
+    expect(REGISTERED_EXCEPTIONS).toHaveLength(13);
     expect(REGISTERED_EXCEPTION_FILES.sort()).toEqual(
       [
         'packages/flow-designer-renderers/src/designer-theme.css',
