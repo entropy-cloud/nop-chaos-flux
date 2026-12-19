@@ -30,10 +30,10 @@
 
 /* ── 1. Design tokens (light only) ──────────────────────────────────────── */
 
-/* Declared on .at-root AND .at-dialog because dialogs/drawers render through
-   a portal outside the .at-root subtree (sundial-replica.css precedent). */
-.at-root,
-.at-dialog {
+/* Declared on the .at-root page scope only: since M1-WI6 the page root is a
+   ThemeScope and dialog/drawer portals render inside its portal host, so
+   .at-dialog inherits these tokens instead of redeclaring them. */
+.at-root {
   /* surfaces */
   --at-bg: #ffffff;
   --at-panel: #f7f7f8;
@@ -283,7 +283,7 @@
 }
 
 .at-cell-wrap {
-  white-space: normal !important;
+  white-space: normal;
 }
 
 .at-rownum {

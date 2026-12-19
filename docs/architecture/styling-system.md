@@ -966,6 +966,16 @@ WI13 extends the renderer-default normalization to the designer/editor surfaces:
 - **Computed-only surfaces** (computed-only, no pixel tag): code editor (454 lines), print designer (216), report field panel (99), page tokens (9) and xlang debug (310) are proven by the computed probe only and handed to WI16 for final visual acceptance (DOM gate forbids adding visual sites).
 - **Evidence**: audit `docs/audits/style-system-refactor/wi13-designer-editor-css.md`; ratchet tightened from `1865/27/93/1862/2602/0/0` to `1598/23/93/1862/2602/0/0` (only unlayered rules/files drop, by 267 rules / 4 files after the 15 registered exceptions). Computed probe: 8 files, 282 rules, 346 selector alternatives, 1,539 captures, 1,111,595 compared values, 1,144 contract utility wins + 1,926 prettier-whitespace equivalents + 0 unapproved. Three visual tags were rebaselined as approved improvements (`designer-flow`, `designer-report`, `spreadsheet`; approval source: roadmap M1-WI13 + WI3 layer contract).
 
+## Replica Pilot Page Skin Migration (M1-WI14)
+
+M1-WI14 closes the pilot replica scope debt left by WI4/WI6 for the three pilot pages (airtable, notion, sundial; plan `docs/plans/style-system-refactor/m1-wi14-replica-pilot-migration-plan.md`, audit `docs/audits/style-system-refactor/wi14-replica-pilot-migration.md`).
+
+- **Scope roots own tokens**: `.at-root` / `.nt-root` / `.sd-root` are the only token scopes in the pilot CSS; the `.xx-dialog` token duplicates were merged away (M1-WI6 portal-host inheritance). `.xx-dialog` keeps its real visual declarations and the sundial dark-mode token override.
+- **Registered light-isolation**: airtable and notion each pin 16 shared base tokens (owner/reason/count in the contract registry) because the replicas are light-only; they are not duplicate theme-tokens values in dark mode.
+- **`!important`**: the pilot CSS now has zero `!important` declarations (was 42); the 40 sundial and 1 airtable flags were converted to normal declarations after the computed probe showed no value changed, plus one exact-duplicate rule removed. The repo ratchet tightened from `1598/23/93/1862/2602/0/0` to `1597/23/51/1862/2602/0/0`.
+- **Evidence**: computed probe 7 routes × light/dark, recursive rule→subject matrix 100% covered (338 groups before / 337 after, 138 explicit custom properties, 68 dialog surfaces, 90 synthetic fixtures); before `wi14-probe-before-2026-12-19T03-55-41-306Z` / after `wi14-probe-after-2026-12-19T04-50-39-417Z`; 13,584 compared captures with 0 value differences (the 40 removed `.sd-dialog` subject keys are proven equal through subtree root custom properties). Visual compare of `style-system-baseline` + `airtable-replica-visual` exit 0 without rebaseline (thresholds unchanged).
+- **Contract**: `apps/playground/src/complex-pages/__tests__/replica-pilot-contract.test.ts` (21 tests) + helper/registry.
+
 ## Domain Renderer CSS Normalization (M1-WI12)
 
 WI12 extends the renderer-default normalization to the domain renderer packages (`ai`, `mobile`, `scheduling`, `industrial`, `map`, `graph`, `pivot`, `dashboard`):

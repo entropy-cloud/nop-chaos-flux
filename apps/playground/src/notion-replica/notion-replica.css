@@ -30,10 +30,10 @@
 
 /* ── 1. Design tokens (light only) ──────────────────────────────────────── */
 
-/* Declared on .nt-root AND .nt-dialog because dialogs/drawers render through
-   a portal outside the .nt-root subtree (sundial-replica.css precedent). */
-.nt-root,
-.nt-dialog {
+/* Declared on the .nt-root page scope only: since M1-WI6 the page root is a
+   ThemeScope and dialog/drawer portals render inside its portal host, so
+   .nt-dialog inherits these tokens instead of redeclaring them. */
+.nt-root {
   /* surfaces */
   --nt-bg: #ffffff;
   --nt-sidebar: #fbfbfa;

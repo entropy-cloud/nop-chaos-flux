@@ -12,12 +12,12 @@
 
 /* ── 1. Design tokens (light mode) ──────────────────────────────────────── */
 
-/* Tokens are declared on .sd-root AND .sd-dialog because dialogs are
-   rendered to a portal outside the .sd-root subtree, and sd-* utility
-   classes (e.g. .sd-btn-default { background: var(--sd-brand) }) need
-   the variables to resolve inside the dialog subtree. */
-.sd-root,
-.sd-dialog {
+/* Tokens are declared on the .sd-root page scope only: since M1-WI6 the page
+   root is a ThemeScope and dialog portals render inside its portal host, so
+   sd-* utility classes (e.g. .sd-btn-default { background: var(--sd-brand) })
+   resolve inside the dialog subtree through inheritance. The dark-mode block
+   below still re-declares the in-dialog values deliberately. */
+.sd-root {
   --sd-bg: #f2f2f2;
   --sd-surface: #ffffff;
   --sd-surface-alt: #f7f7f5;
@@ -204,24 +204,24 @@
 
 .sd-checkbox [data-slot='checkbox'] {
   position: relative;
-  width: 16px !important;
-  height: 16px !important;
-  border-radius: 9999px !important;
-  background: transparent !important;
-  border: 1.5px solid var(--sd-text-low) !important;
-  box-shadow: none !important;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1.5px solid var(--sd-text-low);
+  box-shadow: none;
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
 }
 
 .sd-checkbox [data-slot='checkbox']:hover {
-  border-color: var(--sd-text-high) !important;
+  border-color: var(--sd-text-high);
 }
 
 .sd-checkbox [data-slot='checkbox'][data-checked] {
-  background: var(--sd-brand) !important;
-  border-color: var(--sd-brand) !important;
+  background: var(--sd-brand);
+  border-color: var(--sd-brand);
 }
 
 .sd-checkbox [data-slot='checkbox-indicator'] {
@@ -243,25 +243,25 @@
 /* ── 6. Text inputs (2px radius, inputBg, 1px border, brand focus) ──────── */
 
 .sd-input input {
-  background: var(--sd-input-bg) !important;
-  border: 1px solid var(--sd-border) !important;
-  border-radius: 2px !important;
-  padding: 6px 10px !important;
+  background: var(--sd-input-bg);
+  border: 1px solid var(--sd-border);
+  border-radius: 2px;
+  padding: 6px 10px;
   min-height: 34px;
 }
 
 .sd-input input:focus {
-  border-color: var(--sd-brand) !important;
-  box-shadow: none !important;
+  border-color: var(--sd-brand);
+  box-shadow: none;
 }
 
 .sd-input-bare input {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 2px !important;
-  min-height: auto !important;
-  color: var(--sd-text-high) !important;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px;
+  min-height: auto;
+  color: var(--sd-text-high);
 }
 
 /* ── 7. Nav rows (sidebar / settings rail) ──────────────────────────────── */
@@ -329,20 +329,20 @@
 }
 
 .sd-section [data-slot='collapse-trigger'] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 9px !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
   width: 100%;
-  border: none !important;
-  border-radius: 8px !important;
-  padding: 10px 4px !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 4px;
+  background: transparent;
+  box-shadow: none;
 }
 
 .sd-section [data-slot='collapse-trigger']:hover {
-  background: transparent !important;
+  background: transparent;
 }
 
 /* Native tone bar marker: 3×18px, radius 2, colored by data-tone. */
@@ -413,13 +413,13 @@
 
 .sd-section [data-slot='collapse-trigger-icon'] {
   order: 1;
-  width: 14px !important;
-  height: 14px !important;
-  color: var(--sd-text-low) !important;
+  width: 14px;
+  height: 14px;
+  color: var(--sd-text-low);
 }
 
 .sd-section [data-slot='collapse-item'][data-open] [data-slot='collapse-trigger-icon'] {
-  transform: none !important;
+  transform: none;
 }
 
 .sd-section [data-slot='collapse-trigger-label'] {
@@ -443,7 +443,7 @@
 }
 
 .sd-section [data-slot='collapse-content'] > div {
-  padding: 0 !important;
+  padding: 0;
 }
 
 .sd-section .sd-task-row {
@@ -455,11 +455,7 @@
 }
 
 .sd-section [data-slot='collapse-item']:not([data-open]) [data-slot='collapse-trigger-icon'] {
-  transform: rotate(-90deg) !important;
-}
-
-.sd-section [data-slot='collapse-item'][data-open] [data-slot='collapse-trigger-icon'] {
-  transform: none !important;
+  transform: rotate(-90deg);
 }
 
 /* ── 10. Pressure distribution rail + legend ────────────────────────────── */
@@ -699,9 +695,9 @@ html[data-mode='dark'] .sd-dialog {
 .sd-dialog input[type='text'],
 .sd-dialog input:not([type]),
 .sd-dialog textarea {
-  background: var(--sd-input-bg) !important;
-  border: 1px solid var(--sd-border) !important;
-  border-radius: 2px !important;
+  background: var(--sd-input-bg);
+  border: 1px solid var(--sd-border);
+  border-radius: 2px;
   color: var(--sd-text-high);
 }
 
