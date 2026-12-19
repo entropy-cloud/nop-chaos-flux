@@ -29,387 +29,640 @@
  * rule).
  */
 
-/* ── 1. Design tokens (light only) ──────────────────────────────────────── */
+/* M2-WI19: the whole page skin lives in a single @layer skin block (WI3
+   cascade contract; skin < utilities, so schema utility classes now outrank
+   these rules exactly as the layer contract prescribes). Selectors, values
+   and order below are byte-identical to the pre-migration unlayered file;
+   equality evidence: _tmp/wi19 computed probes + wi19 audit snapshot. */
 
-/* Declared on .st-root only: since M1-WI6 the page root owns the portal
+@layer skin {
+  /* ── 1. Design tokens (light only) ──────────────────────────────────────── */
+
+  /* Declared on .st-root only: since M1-WI6 the page root owns the portal
    host, so .st-dialog surfaces inherit these tokens (M1-WI15 merge). */
-.st-root {
-  /* surfaces (canvas/border/slate 拟定) */
-  --st-canvas: #f6f9fc;
-  --st-card: #ffffff;
-  --st-border: #e3e8ee;
-  --st-row-hover: #f6f8fa;
-  --st-active: #edeff2;
+  .st-root {
+    /* surfaces (canvas/border/slate 拟定) */
+    --st-canvas: #f6f9fc;
+    --st-card: #ffffff;
+    --st-border: #e3e8ee;
+    --st-row-hover: #f6f8fa;
+    --st-active: #edeff2;
 
-  /* text */
-  --st-text: #0a2540;
-  --st-text-secondary: #425466;
-  --st-text-tertiary: #6b7c93;
-  --st-text-faint: #8792a2;
+    /* text */
+    --st-text: #0a2540;
+    --st-text-secondary: #425466;
+    --st-text-tertiary: #6b7c93;
+    --st-text-faint: #8792a2;
 
-  /* brand blurple (📊 third-party multi-source; style-reference token) */
-  --st-blue: #635bff;
-  --st-blue-hover: #534ce5;
-  --st-blue-soft: #f0efff;
+    /* brand blurple (📊 third-party multi-source; style-reference token) */
+    --st-blue: #635bff;
+    --st-blue-hover: #534ce5;
+    --st-blue-soft: #f0efff;
 
-  /* status pill ladder pairs — structure 🌐 (bg one shade up, text two up),
+    /* status pill ladder pairs — structure 🌐 (bg one shade up, text two up),
      hex 拟定 per semantics: succeeded / pending / failed / refunded */
-  --st-ok-bg: #d6f5df;
-  --st-ok-text: #0e6245;
-  --st-ok-dot: #1f9d61;
-  --st-pending-bg: #fceecb;
-  --st-pending-text: #7d5c0a;
-  --st-pending-dot: #d9a514;
-  --st-failed-bg: #fcd9d7;
-  --st-failed-text: #9e2c20;
-  --st-failed-dot: #df5245;
-  --st-refunded-bg: #e9edf2;
-  --st-refunded-text: #52606d;
-  --st-refunded-dot: #8792a2;
+    --st-ok-bg: #d6f5df;
+    --st-ok-text: #0e6245;
+    --st-ok-dot: #1f9d61;
+    --st-pending-bg: #fceecb;
+    --st-pending-text: #7d5c0a;
+    --st-pending-dot: #d9a514;
+    --st-failed-bg: #fcd9d7;
+    --st-failed-text: #9e2c20;
+    --st-failed-dot: #df5245;
+    --st-refunded-bg: #e9edf2;
+    --st-refunded-text: #52606d;
+    --st-refunded-dot: #8792a2;
 
-  /* risk chips (拟定, slate ladder + elevated/high warm shift) */
-  --st-risk-normal-bg: #e9edf2;
-  --st-risk-normal-text: #52606d;
-  --st-risk-elevated-bg: #fceecb;
-  --st-risk-elevated-text: #7d5c0a;
-  --st-risk-high-bg: #fcd9d7;
-  --st-risk-high-text: #9e2c20;
+    /* risk chips (拟定, slate ladder + elevated/high warm shift) */
+    --st-risk-normal-bg: #e9edf2;
+    --st-risk-normal-text: #52606d;
+    --st-risk-elevated-bg: #fceecb;
+    --st-risk-elevated-text: #7d5c0a;
+    --st-risk-high-bg: #fcd9d7;
+    --st-risk-high-text: #9e2c20;
 
-  /* radius ladder (拟定: controls 4–6px, cards 8px) */
-  --st-radius: 4px;
-  --st-radius-lg: 6px;
-  --st-radius-xl: 8px;
+    /* radius ladder (拟定: controls 4–6px, cards 8px) */
+    --st-radius: 4px;
+    --st-radius-lg: 6px;
+    --st-radius-xl: 8px;
 
-  /* row-density ladder (拟定, G-E 参照值): compact / default / relaxed */
-  --st-row-compact: 32px;
-  --st-row-default: 40px;
-  --st-row-relaxed: 48px;
+    /* row-density ladder (拟定, G-E 参照值): compact / default / relaxed */
+    --st-row-compact: 32px;
+    --st-row-default: 40px;
+    --st-row-relaxed: 48px;
 
-  /* type — Söhne → Inter stack (declared non-original, §6.2) */
-  --st-font:
-    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', 'Helvetica Neue', sans-serif;
-}
-
-.st-root {
-  font-family: var(--st-font);
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--st-text);
-  background: var(--st-canvas);
-  min-height: 100%;
-  container-type: inline-size;
-
-  /* arm6 P1-MA3.1-002: isolate light-mode shadcn/table tokens inside light-only replica */
-  color-scheme: light;
-  --background: 0 0% 100%;
-  --foreground: 210 73% 15%;
-  --card: 0 0% 100%;
-  --card-foreground: 210 73% 15%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 210 73% 15%;
-  --muted: 210 38% 97%;
-  --muted-foreground: 212 20% 36%;
-  --accent: 244 100% 97%;
-  --accent-foreground: 243 100% 62%;
-  --secondary: 210 25% 94%;
-  --secondary-foreground: 210 73% 15%;
-  --border: 213 28% 91%;
-  --input: 213 28% 91%;
-  --table-header-bg: #ffffff;
-  --table-striped-bg: #f6f8fa;
-}
-
-@media (max-width: 960px) {
-  .st-root [data-testid='stripe-shell'] {
-    flex-direction: column;
+    /* type — Söhne → Inter stack (declared non-original, §6.2) */
+    --st-font:
+      Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+      'Microsoft YaHei', 'Helvetica Neue', sans-serif;
   }
 
-  .st-root .st-nav {
+  .st-root {
+    font-family: var(--st-font);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--st-text);
+    background: var(--st-canvas);
+    min-height: 100%;
+    container-type: inline-size;
+
+    /* arm6 P1-MA3.1-002: isolate light-mode shadcn/table tokens inside light-only replica */
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 210 73% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 73% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 73% 15%;
+    --muted: 210 38% 97%;
+    --muted-foreground: 212 20% 36%;
+    --accent: 244 100% 97%;
+    --accent-foreground: 243 100% 62%;
+    --secondary: 210 25% 94%;
+    --secondary-foreground: 210 73% 15%;
+    --border: 213 28% 91%;
+    --input: 213 28% 91%;
+    --table-header-bg: #ffffff;
+    --table-striped-bg: #f6f8fa;
+  }
+
+  @media (max-width: 960px) {
+    .st-root [data-testid='stripe-shell'] {
+      flex-direction: column;
+    }
+
+    .st-root .st-nav {
+      width: 100%;
+      border-right: 0;
+      border-bottom: 1px solid var(--st-border);
+    }
+
+    .st-root [data-testid='stripe-main'] {
+      min-width: 0;
+      width: 100%;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .st-root [data-testid='stripe-header'],
+    .st-root [data-testid='stripe-toolbar'],
+    .st-root [data-testid='stripe-filterbar'] {
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+
+    .st-root [data-testid='stripe-daterange'] {
+      flex-wrap: wrap;
+      max-width: 100%;
+      margin-left: 0;
+      height: auto;
+    }
+  }
+
+  .st-dialog {
+    background: var(--st-card);
+    color: var(--st-text);
+    border-radius: var(--st-radius-xl);
+  }
+
+  /* 金额等宽排版（金融表格硬约束，§2.2）：tabular figures + 右对齐 */
+  .st-money {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .st-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .st-note {
+    font-size: 12px;
+    color: var(--st-text-tertiary);
+  }
+
+  .st-section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--st-text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── 2. Nav shell (grouped sidebar, static sample) ──────────────────────── */
+
+  .st-nav {
+    width: 240px;
+    background: var(--st-card);
+    border-right: 1px solid var(--st-border);
+    font-size: 13px;
+    color: var(--st-text-secondary);
+  }
+
+  .st-nav-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--st-radius);
+    background: var(--st-blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .st-nav-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--st-text-faint);
+    text-transform: uppercase;
+  }
+
+  .st-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--st-radius);
+    color: var(--st-text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .st-nav-item:hover {
+    background: var(--st-row-hover);
+    color: var(--st-text);
+  }
+
+  /* blurple 选中态样本（静态：仅「交易」项挂此类） */
+  .st-nav-item-active {
+    background: var(--st-blue-soft);
+    color: var(--st-blue);
+    font-weight: 600;
+  }
+
+  .st-nav-item-active:hover {
+    background: var(--st-blue-soft);
+    color: var(--st-blue);
+  }
+
+  /* ── 3. Shared controls (buttons / chips / segments / search) ───────────── */
+
+  .st-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: var(--st-radius);
+    border: 1px solid var(--st-border);
+    background: var(--st-card);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--st-text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .st-btn:hover {
+    background: var(--st-row-hover);
+    color: var(--st-text);
+  }
+
+  .st-btn-primary {
+    border-color: var(--st-blue);
+    background: var(--st-blue);
+    color: #fff;
+  }
+
+  .st-btn-primary:hover {
+    background: var(--st-blue-hover);
+    color: #fff;
+  }
+
+  .st-link {
+    color: var(--st-blue);
+    cursor: pointer;
+  }
+
+  .st-link:hover {
+    text-decoration: underline;
+  }
+
+  /* 筛选 chip 条（手写 chip 形态，原语缺失自研——P7a 静态样本） */
+  .st-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--st-border);
+    background: var(--st-card);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--st-text-secondary);
+    white-space: nowrap;
+  }
+
+  .st-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--st-text-faint);
+    cursor: pointer;
+  }
+
+  .st-chip-remove:hover {
+    background: var(--st-active);
+    color: var(--st-text);
+  }
+
+  .st-chip-risk {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .st-chip-risk-normal {
+    background: var(--st-risk-normal-bg);
+    color: var(--st-risk-normal-text);
+  }
+
+  .st-chip-risk-elevated {
+    background: var(--st-risk-elevated-bg);
+    color: var(--st-risk-elevated-text);
+  }
+
+  .st-chip-risk-high {
+    background: var(--st-risk-high-bg);
+    color: var(--st-risk-high-text);
+  }
+
+  /* 日期范围预设档分段控件形态（上月默认选中样本） */
+  .st-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--st-radius-lg);
+    border: 1px solid var(--st-border);
+    background: var(--st-card);
+  }
+
+  .st-seg-item {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--st-radius);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--st-text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .st-seg-item:hover {
+    background: var(--st-row-hover);
+    color: var(--st-text);
+  }
+
+  .st-seg-item-active {
+    background: var(--st-blue-soft);
+    color: var(--st-blue);
+    font-weight: 600;
+  }
+
+  .st-seg-item-active:hover {
+    background: var(--st-blue-soft);
+    color: var(--st-blue);
+  }
+
+  .st-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--st-radius);
+    border: 1px solid var(--st-border);
+    background: var(--st-card);
+    color: var(--st-text-faint);
+    font-size: 13px;
+  }
+
+  /* ── 4. Payments table (high density + pills + money) ───────────────────── */
+
+  .st-table {
+    background: var(--st-card);
+    border: 1px solid var(--st-border);
+    border-radius: var(--st-radius-xl);
+    font-size: 13px;
+  }
+
+  .st-table table {
     width: 100%;
-    border-right: 0;
+    border-collapse: collapse;
+  }
+
+  .st-table tbody td {
+    height: var(--st-row-default);
+    padding: 0 12px;
     border-bottom: 1px solid var(--st-border);
+    color: var(--st-text);
+    white-space: nowrap;
   }
 
-  .st-root [data-testid='stripe-main'] {
-    min-width: 0;
-    width: 100%;
-    padding-left: 16px;
-    padding-right: 16px;
+  .st-table tbody tr:last-child td {
+    border-bottom: none;
   }
 
-  .st-root [data-testid='stripe-header'],
-  .st-root [data-testid='stripe-toolbar'],
-  .st-root [data-testid='stripe-filterbar'] {
-    flex-wrap: wrap;
-    row-gap: 8px;
+  /* 行 hover 浅灰铺底（§2.4 交互习惯） */
+  .st-table tbody tr:hover td {
+    background: var(--st-row-hover);
   }
 
-  .st-root [data-testid='stripe-daterange'] {
-    flex-wrap: wrap;
-    max-width: 100%;
-    margin-left: 0;
-    height: auto;
+  .st-sort-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--st-text-secondary);
+    cursor: pointer;
   }
-}
 
-.st-dialog {
-  background: var(--st-card);
-  color: var(--st-text);
-  border-radius: var(--st-radius-xl);
-}
+  /* 密度三档样本类（32/40/48px，G-E 参照值实测落点） */
+  .st-density-sample {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--st-card);
+    border: 1px solid var(--st-border);
+    border-radius: var(--st-radius);
+    font-size: 13px;
+    color: var(--st-text-secondary);
+  }
 
-/* 金额等宽排版（金融表格硬约束，§2.2）：tabular figures + 右对齐 */
-.st-money {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
+  .st-density-compact {
+    height: var(--st-row-compact);
+  }
 
-.st-num {
-  font-variant-numeric: tabular-nums;
-}
+  .st-density-default {
+    height: var(--st-row-default);
+  }
 
-.st-note {
-  font-size: 12px;
-  color: var(--st-text-tertiary);
-}
+  .st-density-relaxed {
+    height: var(--st-row-relaxed);
+  }
 
-.st-section-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--st-text-secondary);
-  letter-spacing: 0.02em;
-}
+  /* ── 5. Status pill ladder pairs (four semantics) ───────────────────────── */
 
-/* ── 2. Nav shell (grouped sidebar, static sample) ──────────────────────── */
+  .st-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
 
-.st-nav {
-  width: 240px;
-  background: var(--st-card);
-  border-right: 1px solid var(--st-border);
-  font-size: 13px;
-  color: var(--st-text-secondary);
-}
+  .st-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+  }
 
-.st-nav-brand {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--st-radius);
-  background: var(--st-blue);
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
-}
+  .st-pill-ok {
+    background: var(--st-ok-bg);
+    color: var(--st-ok-text);
+  }
 
-.st-nav-group-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--st-text-faint);
-  text-transform: uppercase;
-}
+  .st-pill-ok .st-pill-dot {
+    background: var(--st-ok-dot);
+  }
 
-.st-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: var(--st-radius);
-  color: var(--st-text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-}
+  .st-pill-pending {
+    background: var(--st-pending-bg);
+    color: var(--st-pending-text);
+  }
 
-.st-nav-item:hover {
-  background: var(--st-row-hover);
-  color: var(--st-text);
-}
+  .st-pill-pending .st-pill-dot {
+    background: var(--st-pending-dot);
+  }
 
-/* blurple 选中态样本（静态：仅「交易」项挂此类） */
-.st-nav-item-active {
-  background: var(--st-blue-soft);
-  color: var(--st-blue);
-  font-weight: 600;
-}
+  .st-pill-failed {
+    background: var(--st-failed-bg);
+    color: var(--st-failed-text);
+  }
 
-.st-nav-item-active:hover {
-  background: var(--st-blue-soft);
-  color: var(--st-blue);
-}
+  .st-pill-failed .st-pill-dot {
+    background: var(--st-failed-dot);
+  }
 
-/* ── 3. Shared controls (buttons / chips / segments / search) ───────────── */
+  .st-pill-refunded {
+    background: var(--st-refunded-bg);
+    color: var(--st-refunded-text);
+  }
 
-.st-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: var(--st-radius);
-  border: 1px solid var(--st-border);
-  background: var(--st-card);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--st-text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-}
+  .st-pill-refunded .st-pill-dot {
+    background: var(--st-refunded-dot);
+  }
 
-.st-btn:hover {
-  background: var(--st-row-hover);
-  color: var(--st-text);
-}
+  /* ── 6. KPI cards + chart card area ─────────────────────────────────────── */
 
-.st-btn-primary {
-  border-color: var(--st-blue);
-  background: var(--st-blue);
-  color: #fff;
-}
+  .st-card {
+    background: var(--st-card);
+    border: 1px solid var(--st-border);
+    border-radius: var(--st-radius-xl);
+  }
 
-.st-btn-primary:hover {
-  background: var(--st-blue-hover);
-  color: #fff;
-}
+  .st-kpi-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--st-text-secondary);
+  }
 
-.st-link {
-  color: var(--st-blue);
-  cursor: pointer;
-}
+  .st-kpi-value {
+    font-size: clamp(16px, 1.45vw, 22px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--st-text);
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
 
-.st-link:hover {
-  text-decoration: underline;
-}
+  .st-kpi-delta {
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: #1f9d61;
+  }
 
-/* 筛选 chip 条（手写 chip 形态，原语缺失自研——P7a 静态样本） */
-.st-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--st-border);
-  background: var(--st-card);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--st-text-secondary);
-  white-space: nowrap;
-}
+  .st-kpi-delta-down {
+    color: var(--st-failed-text);
+  }
 
-.st-chip-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 1;
-  color: var(--st-text-faint);
-  cursor: pointer;
-}
+  /* ── 7. Detail drawer (summary / timeline / metadata) ───────────────────── */
 
-.st-chip-remove:hover {
-  background: var(--st-active);
-  color: var(--st-text);
-}
+  .st-detail-amount {
+    font-size: 26px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--st-text);
+  }
 
-.st-chip-risk {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 500;
-}
+  .st-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
 
-.st-chip-risk-normal {
-  background: var(--st-risk-normal-bg);
-  color: var(--st-risk-normal-text);
-}
+  .st-timeline-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+  }
 
-.st-chip-risk-elevated {
-  background: var(--st-risk-elevated-bg);
-  color: var(--st-risk-elevated-text);
-}
+  .st-timeline-dot {
+    width: 9px;
+    height: 9px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: var(--st-refunded-dot);
+    flex: none;
+  }
 
-.st-chip-risk-high {
-  background: var(--st-risk-high-bg);
-  color: var(--st-risk-high-text);
-}
+  .st-timeline-event-done .st-timeline-dot {
+    background: var(--st-ok-dot);
+  }
 
-/* 日期范围预设档分段控件形态（上月默认选中样本） */
-.st-seg {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--st-radius-lg);
-  border: 1px solid var(--st-border);
-  background: var(--st-card);
-}
+  .st-timeline-event-pending .st-timeline-dot {
+    background: var(--st-pending-dot);
+  }
 
-.st-seg-item {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: var(--st-radius);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--st-text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-}
+  .st-timeline-event-failed .st-timeline-dot {
+    background: var(--st-failed-dot);
+  }
 
-.st-seg-item:hover {
-  background: var(--st-row-hover);
-  color: var(--st-text);
-}
+  .st-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--st-border);
+    font-size: 13px;
+  }
 
-.st-seg-item-active {
-  background: var(--st-blue-soft);
-  color: var(--st-blue);
-  font-weight: 600;
-}
+  .st-meta-row:last-child {
+    border-bottom: none;
+  }
 
-.st-seg-item-active:hover {
-  background: var(--st-blue-soft);
-  color: var(--st-blue);
-}
+  .st-meta-label {
+    color: var(--st-text-secondary);
+  }
 
-.st-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: var(--st-radius);
-  border: 1px solid var(--st-border);
-  background: var(--st-card);
-  color: var(--st-text-faint);
-  font-size: 13px;
-}
+  .st-meta-value {
+    color: var(--st-text);
+    font-variant-numeric: tabular-nums;
+  }
 
-/* ── 4. Payments table (high density + pills + money) ───────────────────── */
+  /* checkbox 静态勾选形态（导出列勾选 / 添加 widget 勾选列表） */
+  .st-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    font-size: 13px;
+    color: var(--st-text-secondary);
+    cursor: pointer;
+  }
 
-.st-table {
-  background: var(--st-card);
-  border: 1px solid var(--st-border);
-  border-radius: var(--st-radius-xl);
-  font-size: 13px;
-}
+  .st-check-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--st-text-faint);
+    background: var(--st-card);
+    font-size: 10px;
+    line-height: 1;
+    color: transparent;
+  }
 
-.st-table table {
-  width: 100%;
-  border-collapse: collapse;
-}
+  .st-check-box-on {
+    background: var(--st-blue);
+    border-color: var(--st-blue);
+    color: #fff;
+  }
+} /* @layer skin */
 
+/* M2-WI19 utilities-competition adjudication (plan Phase 1 disposal 2): this
+   rule loses `color` to the flux table renderer's own `text-foreground`
+   utility class when layered (skin < utilities), which flips the table header
+   color from --st-text-secondary to --foreground and regresses the WI1 visual
+   baseline; specificity compensation cannot beat a later layer and !important
+   is contract-forbidden in skin. The whole rule therefore stays at its
+   historical unlayered position — computed probe before2/after3 evidence in
+   the wi19 audit snapshot. */
 .st-table thead th {
   height: 36px;
   padding: 0 12px;
@@ -419,241 +672,4 @@
   background: var(--st-card);
   border-bottom: 1px solid var(--st-border);
   white-space: nowrap;
-}
-
-.st-table tbody td {
-  height: var(--st-row-default);
-  padding: 0 12px;
-  border-bottom: 1px solid var(--st-border);
-  color: var(--st-text);
-  white-space: nowrap;
-}
-
-.st-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* 行 hover 浅灰铺底（§2.4 交互习惯） */
-.st-table tbody tr:hover td {
-  background: var(--st-row-hover);
-}
-
-.st-sort-head {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--st-text-secondary);
-  cursor: pointer;
-}
-
-/* 密度三档样本类（32/40/48px，G-E 参照值实测落点） */
-.st-density-sample {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  background: var(--st-card);
-  border: 1px solid var(--st-border);
-  border-radius: var(--st-radius);
-  font-size: 13px;
-  color: var(--st-text-secondary);
-}
-
-.st-density-compact {
-  height: var(--st-row-compact);
-}
-
-.st-density-default {
-  height: var(--st-row-default);
-}
-
-.st-density-relaxed {
-  height: var(--st-row-relaxed);
-}
-
-/* ── 5. Status pill ladder pairs (four semantics) ───────────────────────── */
-
-.st-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.st-pill-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-}
-
-.st-pill-ok {
-  background: var(--st-ok-bg);
-  color: var(--st-ok-text);
-}
-
-.st-pill-ok .st-pill-dot {
-  background: var(--st-ok-dot);
-}
-
-.st-pill-pending {
-  background: var(--st-pending-bg);
-  color: var(--st-pending-text);
-}
-
-.st-pill-pending .st-pill-dot {
-  background: var(--st-pending-dot);
-}
-
-.st-pill-failed {
-  background: var(--st-failed-bg);
-  color: var(--st-failed-text);
-}
-
-.st-pill-failed .st-pill-dot {
-  background: var(--st-failed-dot);
-}
-
-.st-pill-refunded {
-  background: var(--st-refunded-bg);
-  color: var(--st-refunded-text);
-}
-
-.st-pill-refunded .st-pill-dot {
-  background: var(--st-refunded-dot);
-}
-
-/* ── 6. KPI cards + chart card area ─────────────────────────────────────── */
-
-.st-card {
-  background: var(--st-card);
-  border: 1px solid var(--st-border);
-  border-radius: var(--st-radius-xl);
-}
-
-.st-kpi-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--st-text-secondary);
-}
-
-.st-kpi-value {
-  font-size: clamp(16px, 1.45vw, 22px);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-text);
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-
-.st-kpi-delta {
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: #1f9d61;
-}
-
-.st-kpi-delta-down {
-  color: var(--st-failed-text);
-}
-
-/* ── 7. Detail drawer (summary / timeline / metadata) ───────────────────── */
-
-.st-detail-amount {
-  font-size: 26px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-text);
-}
-
-.st-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.st-timeline-event {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 6px 0;
-}
-
-.st-timeline-dot {
-  width: 9px;
-  height: 9px;
-  margin-top: 4px;
-  border-radius: 999px;
-  background: var(--st-refunded-dot);
-  flex: none;
-}
-
-.st-timeline-event-done .st-timeline-dot {
-  background: var(--st-ok-dot);
-}
-
-.st-timeline-event-pending .st-timeline-dot {
-  background: var(--st-pending-dot);
-}
-
-.st-timeline-event-failed .st-timeline-dot {
-  background: var(--st-failed-dot);
-}
-
-.st-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--st-border);
-  font-size: 13px;
-}
-
-.st-meta-row:last-child {
-  border-bottom: none;
-}
-
-.st-meta-label {
-  color: var(--st-text-secondary);
-}
-
-.st-meta-value {
-  color: var(--st-text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* checkbox 静态勾选形态（导出列勾选 / 添加 widget 勾选列表） */
-.st-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px;
-  font-size: 13px;
-  color: var(--st-text-secondary);
-  cursor: pointer;
-}
-
-.st-check-box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  border: 1px solid var(--st-text-faint);
-  background: var(--st-card);
-  font-size: 10px;
-  line-height: 1;
-  color: transparent;
-}
-
-.st-check-box-on {
-  background: var(--st-blue);
-  border-color: var(--st-blue);
-  color: #fff;
 }

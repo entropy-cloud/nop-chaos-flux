@@ -517,8 +517,10 @@ describe('check-style-system-ratchet residual baseline (M1-WI17)', () => {
     const live = collectStyleMetrics();
     expect(baseline.schemaVersion).toBe(1);
     expect(residualReconciliationIssues(baseline.rows, liveResidualRows(live.byFile))).toEqual([]);
-    // M2-WI18 final state: 21 rows (13 page-skin waiver + 8 normative-approved).
-    expect(baseline.rows).toHaveLength(21);
+    // M2-WI19 final state: 20 rows (12 page-skin waiver + 8 normative-approved);
+    // stripe/bisheng/cal/antdpro keep reduced rows for their adjudicated
+    // competition rules, styles.css row removed (fully layered).
+    expect(baseline.rows).toHaveLength(20);
     for (const row of baseline.rows) {
       expect(typeof row.unlayeredCssRules, row.file).toBe('number');
       expect(typeof row.importantDeclarations, row.file).toBe('number');
@@ -527,7 +529,7 @@ describe('check-style-system-ratchet residual baseline (M1-WI17)', () => {
       }
     }
     expect(baseline.totals).toEqual({
-      files: 21,
+      files: 20,
       unlayeredCssFiles: live.metrics.unlayeredCssFiles,
       unlayeredCssRules: live.metrics.unlayeredCssRules,
       importantDeclarations: live.metrics.importantDeclarations,

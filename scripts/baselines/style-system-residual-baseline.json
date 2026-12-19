@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "_header": {
-    "description": "M1-WI17 residual style settlement, M2-WI18 final state: per-file registration of the unlayered CSS rules and !important declarations that remain after WI2-WI15 plus the M2-WI18 non-page-skin clearance. Only two categories remain: page-skin-approved-waiver (13 app page-skin rows) and normative-approved (permanent non-debt registration: branch (a) media/accessibility hard constraints, branch (b) computed-probe-evidenced vendor-win residuals; evidence in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md). Rows are reconciled against the live collectStyleMetrics().byFile by scripts/__tests__/check-style-system-ratchet.test.ts; adding, removing or changing any row fails until this file and the WI18 audit are consciously updated together. The WI2 ratchet remains the growth gate (metrics must stay at 1456/19/34/1862/2565/0/0 or lower; normative-approved rows stay inside the counts, removal from counts is WI26 scope).",
-    "lastUpdated": "2026-12-19",
-    "scope": "packages/** + apps/** non-test source paths with unlayeredCssRules > 0 or importantDeclarations > 0 (21 rows: 18 files with unlayered rules + 3 important-only files: diff-view.css, ui base.css reduced-motion reset, calendar-print.css). Test paths, dist and the duplicate-token exclusion follow scripts/check-style-system-ratchet.mjs.",
-    "owner": "style-system-refactor mission (M1-WI17 settlement, M2-WI18 clearance); each row names its own owner",
-    "audit": "docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md",
+    "description": "M1-WI17 residual style settlement, M2-WI18 final state: per-file registration of the unlayered CSS rules and !important declarations that remain after WI2-WI15 plus the M2-WI18 non-page-skin clearance. Only two categories remain: page-skin-approved-waiver (12 app page-skin rows, 4 of them partially migrated by M2-WI19 with kept competition rules) and normative-approved (permanent non-debt registration: branch (a) media/accessibility hard constraints, branch (b) computed-probe-evidenced vendor-win residuals; evidence in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md). Rows are reconciled against the live collectStyleMetrics().byFile by scripts/__tests__/check-style-system-ratchet.test.ts; adding, removing or changing any row fails until this file and the WI18 audit are consciously updated together. The WI2 ratchet remains the growth gate (metrics must stay at 1186/18/34/1862/2561/0/0 or lower; normative-approved rows stay inside the counts, removal from counts is WI26 scope).",
+    "lastUpdated": "2026-12-20",
+    "scope": "packages/** + apps/** non-test source paths with unlayeredCssRules > 0 or importantDeclarations > 0 (20 rows: 18 files with unlayered rules + 2 important-only files: diff-view.css, ui base.css reduced-motion reset, calendar-print.css). Test paths, dist and the duplicate-token exclusion follow scripts/check-style-system-ratchet.mjs.",
+    "owner": "style-system-refactor mission (M1-WI17 settlement, M2-WI18 clearance, M2-WI19 small-page batch migration); each row names its own owner",
+    "audit": "docs/audits/style-system-refactor/wi19-small-page-batch-skin-migration.md",
     "categoryLegend": {
       "page-skin-approved-waiver": "App page/host skin in apps/**. Approved permanent waiver: apps are the skin boundary and @layer skin is a discipline for override scope, not a precondition for page skin; the ratchet forbids growth and new page skin should still prefer @layer skin.",
       "normative-approved": "Normative-approved permanent non-debt registration (M2-WI18), two branches: (a) media/accessibility hard constraints kept at their sanctioned cascade position — the @media print calendar-print stylesheet and the prefers-reduced-motion accessibility reset in ui base.css, including their sanctioned !important; (b) per-rule registered vendor-win residuals whose computed probe (real Chrome, WI13/WI18 precedent) proves that layering necessarily regresses the pre-migration winner against unlayered vendor CSS (xyflow, CodeMirror) or layered utilities, each entry carrying an evidence pointer in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md. Category is permanent and may only shrink; rows remain covered by the WI2 ratchet no-growth gate and the residual reconciliation test. Retired in M2-WI18: renderer-framework-exception, test-viewer-theme, print-media, reduced-motion, vendor-important, legacy-utilities."
     }
   },
   "totals": {
-    "files": 21,
-    "unlayeredCssFiles": 19,
-    "unlayeredCssRules": 1456,
+    "files": 20,
+    "unlayeredCssFiles": 18,
+    "unlayeredCssRules": 1186,
     "importantDeclarations": 34
   },
   "rows": [
@@ -92,48 +92,39 @@
     },
     {
       "file": "apps/playground/src/stripe-replica/stripe-replica.css",
-      "unlayeredCssRules": 78,
+      "unlayeredCssRules": 1,
       "importantDeclarations": 0,
       "category": "page-skin-approved-waiver",
       "owner": "stripe replica page owner (apps/playground)",
-      "reason": "Replica page skin scoped by the page root; no shared component or package default lives here.",
-      "successor": "none while the waiver holds; if migrated, wrap in @layer skin and shrink the ratchet baseline consciously."
+      "reason": "M2-WI19: 77 of 78 rules migrated into @layer skin (computed probe 0 diffs); the .st-table thead th rule keeps its unlayered position as a utilities-competition adjudication (its color loses to the flux table renderer text-foreground utility when layered).",
+      "successor": "M2-WI19 competition adjudication: the kept unlayered rules may only shrink; revisit if the competing renderer defaults move into owned layers."
     },
     {
       "file": "apps/playground/src/bisheng-replica/bisheng-replica.css",
-      "unlayeredCssRules": 61,
+      "unlayeredCssRules": 5,
       "importantDeclarations": 0,
       "category": "page-skin-approved-waiver",
       "owner": "bisheng replica page owner (apps/playground)",
-      "reason": "Replica page skin scoped by the page root; no shared component or package default lives here.",
-      "successor": "none while the waiver holds; if migrated, wrap in @layer skin and shrink the ratchet baseline consciously."
+      "reason": "M2-WI19: 56 of 61 rules migrated into @layer skin (computed probe 0 diffs); 5 rules keep their unlayered position as competition adjudications (palette group-header/items/buttons lose to flow-designer renderer utilities; react-flow__controls loses to the unlayered xyflow vendor stylesheet).",
+      "successor": "M2-WI19 competition adjudication: the kept unlayered rules may only shrink; revisit if the competing renderer defaults move into owned layers."
     },
     {
       "file": "apps/playground/src/cal-replica/cal-replica.css",
-      "unlayeredCssRules": 59,
+      "unlayeredCssRules": 2,
       "importantDeclarations": 0,
       "category": "page-skin-approved-waiver",
       "owner": "cal replica page owner (apps/playground)",
-      "reason": "Replica page skin scoped by the page root; no shared component or package default lives here.",
-      "successor": "none while the waiver holds; if migrated, wrap in @layer skin and shrink the ratchet baseline consciously."
+      "reason": "M2-WI19: 57 of 59 rules migrated into @layer skin (computed probe 0 diffs light+dark); 2 Booker density rules keep their unlayered position as utilities-competition adjudications (calendar-grid-cell h-16 / weekday py-1 utilities would win when layered).",
+      "successor": "M2-WI19 competition adjudication: the kept unlayered rules may only shrink; revisit if the competing renderer defaults move into owned layers."
     },
     {
       "file": "apps/playground/src/antdpro-replica/antdpro-replica.css",
-      "unlayeredCssRules": 50,
+      "unlayeredCssRules": 1,
       "importantDeclarations": 0,
       "category": "page-skin-approved-waiver",
       "owner": "antdpro replica page owner (apps/playground)",
-      "reason": "Replica page skin scoped by the page root; no shared component or package default lives here.",
-      "successor": "none while the waiver holds; if migrated, wrap in @layer skin and shrink the ratchet baseline consciously."
-    },
-    {
-      "file": "apps/playground/src/styles.css",
-      "unlayeredCssRules": 31,
-      "importantDeclarations": 0,
-      "category": "page-skin-approved-waiver",
-      "owner": "playground app shell owner",
-      "reason": "App shell/page skin; keeps the 7 zero-subject shell vocabulary rules handed over by WI15/WI16 and the real --dialog-overlay-bg consumer. WI17 retired it from the !important allowlist because it has zero live !important.",
-      "successor": "shell vocabulary cleanup (the 7 zero-subject rules) in a metric-bearing successor; --dialog-overlay-bg stays until its overlay consumer is removed."
+      "reason": "M2-WI19: 49 of 50 rules migrated into @layer skin (computed probe 0 diffs light+dark); the nop-table transition-property narrowing rule keeps its unlayered position as a utilities-competition adjudication (transition-colors utility would win when layered, reopening arm7 P1-MA3.2b-001).",
+      "successor": "M2-WI19 competition adjudication: the kept unlayered rules may only shrink; revisit if the competing renderer defaults move into owned layers."
     },
     {
       "file": "packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css",

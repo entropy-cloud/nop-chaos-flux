@@ -339,11 +339,6 @@ export const REMOVED_SHELL_RULES: string[] = [
   '.shortcuts-grid',
   '.shortcuts-grid button',
   '.shortcuts-grid button:hover',
-];
-
-// Kept despite zero probe subjects because the exact token still appears in a
-// source consumer (recorded; owner app shell / WI16 visual acceptance).
-export const ZERO_SUBJECT_KEPT_SHELL_RULES: string[] = [
   '.field-source',
   '.field-group',
   '.inspector-field',
@@ -352,3 +347,8 @@ export const ZERO_SUBJECT_KEPT_SHELL_RULES: string[] = [
   '.inspector-field input:focus',
   '.inspector-empty',
 ];
+
+// M2-WI19: the former WI16 zero-subject kept list is empty — the 7 shell
+// vocabulary rules were deleted (full-repo grep found zero live class
+// consumers; entries moved to REMOVED_SHELL_RULES). Kept only-shrink.
+export const ZERO_SUBJECT_KEPT_SHELL_RULES: string[] = [];

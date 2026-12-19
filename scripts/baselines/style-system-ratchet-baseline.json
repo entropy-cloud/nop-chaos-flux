@@ -16,17 +16,18 @@
       "M1-WI14: replica pilot scope cleanup; unlayeredCssRules 1598->1597 (removed exact-duplicate sundial collapse-icon rule), importantDeclarations 93->51 (same duplicate, airtable .at-cell-wrap and all 40 sundial overrides converted to normal declarations after the computed probe proved the flag never changed a value); unlayeredCssFiles 23, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged",
       "M1-WI15: remaining replica pages + app shell cleanup; unlayeredCssRules 1597->1562 (28 zero-consumer shell rules removed + 6 dead .dark .json-viewer rules + 1 byte-identical bisheng .bs-debug-flow duplicate), importantDeclarations 51->34 (17 provably redundant flags converted to normal declarations; 9 remain: 7 replication page-skin overrides of inline/vendor winners + 2 xyflow controls), literalColorTokens 2602->2565 (dead shell/json-viewer literal colors); unlayeredCssFiles 23, arbitraryUtilityTokens 1862, duplicateGlobalTokenNames 0, duplicateGlobalTokenExtraDefinitions 0 unchanged",
       "2026-12-19 WI17 residual-baseline settlement: permanent-gate semantics; zero-hit !important allowlist entries retired (10->7 files, 8->5 historical); residual per-file baseline registered at scripts/baselines/style-system-residual-baseline.json; metrics unchanged 1562/23/34/1862/2565/0/0; settlement record docs/audits/style-system-refactor/wi17-residual-baseline.md",
-      "2026-12-20 M2-WI18 non-page residual clearance: 1562/23/34/1862/2565/0/0 -> 1456/19/34/1862/2565/0/0 (unlayeredCssRules -106 = viewer theme 95 + code-editor focus rule 1 + designer minimap 1 + theme-tokens :root 5 + flux-bundle 2 + theme-utilities page fill 2 + playground no-op; unlayeredCssFiles -4 = viewer theme, theme-tokens, flux-bundle, theme-utilities). Cleared rows moved into owned layers after wi18 computed probes (0 approved diffs); vendor-win rules that cannot be layered were reclassified as residual-baseline normative-approved (b) and keep their unlayered/important counts. importantDeclarations unchanged at 34 (kept rules); arbitrary/literal/duplicate unchanged. Evidence: docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md"
+      "2026-12-20 M2-WI18 non-page residual clearance: 1562/23/34/1862/2565/0/0 -> 1456/19/34/1862/2565/0/0 (unlayeredCssRules -106 = viewer theme 95 + code-editor focus rule 1 + designer minimap 1 + theme-tokens :root 5 + flux-bundle 2 + theme-utilities page fill 2 + playground no-op; unlayeredCssFiles -4 = viewer theme, theme-tokens, flux-bundle, theme-utilities). Cleared rows moved into owned layers after wi18 computed probes (0 approved diffs); vendor-win rules that cannot be layered were reclassified as residual-baseline normative-approved (b) and keep their unlayered/important counts. importantDeclarations unchanged at 34 (kept rules); arbitrary/literal/duplicate unchanged. Evidence: docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md",
+      "M2-WI19 small-page batch skin migration: 1456/19/34/1862/2565/0/0 -> 1186/18/34/1862/2561/0/0 (unlayeredCssRules -270, unlayeredCssFiles -1, literalColorTokens -4 from the 7 deleted zero-consumer shell rules; importantDeclarations unchanged at 34). stripe 78->1 / bisheng 61->5 / cal 59->2 / antdpro 50->1 / playground styles.css 31->0 rules; each file wrapped into a single @layer skin block, with per-rule utilities/vendor-competition adjudications kept unlayered (computed probes 0 diffs, evidence docs/audits/style-system-refactor/wi19-small-page-batch-skin-migration.md). Residual ledger 21 -> 20 rows (styles.css row removed; 4 replica rows reduced)."
     ]
   },
-  "measuredAt": "2026-12-19T16:38:19.792Z",
-  "sourceCommit": "7771e7d502386d10373c80795a67df00743316b1",
+  "measuredAt": "2026-12-19T19:14:58.539Z",
+  "sourceCommit": "72143a9db983cbebc6b174fed5f2d251c6357db4",
   "metrics": {
-    "unlayeredCssRules": 1456,
-    "unlayeredCssFiles": 19,
+    "unlayeredCssRules": 1186,
+    "unlayeredCssFiles": 18,
     "importantDeclarations": 34,
     "arbitraryUtilityTokens": 1862,
-    "literalColorTokens": 2565,
+    "literalColorTokens": 2561,
     "duplicateGlobalTokenNames": 0,
     "duplicateGlobalTokenExtraDefinitions": 0
   },
