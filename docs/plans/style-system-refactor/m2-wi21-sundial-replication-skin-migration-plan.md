@@ -2,8 +2,7 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI21
-verify:
-  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI21 sundial 与 complex-pages 共享 skin 迁移（sundial 121 / replication.css 145+7imp）
