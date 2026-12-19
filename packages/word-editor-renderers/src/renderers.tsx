@@ -157,6 +157,17 @@ export const wordEditorRendererBindings: RendererBinding[] = [
             editorType: 'array',
           },
         },
+        readOnly: {
+          key: 'readOnly',
+          kind: 'prop',
+          shape: { kind: 'boolean' },
+          authoring: {
+            displayName: 'Read Only',
+            description:
+              'Open the word editor in read-only mode: the canvas bridge blocks editing and editing shortcuts are disabled.',
+            editorType: 'boolean',
+          },
+        },
         toolbar: {
           key: 'toolbar',
           kind: 'region',

@@ -31,6 +31,7 @@ import { DialogHost } from './dialog-host.js';
 import { PageAmbientProvider } from './page-ambient-provider.js';
 import { collectSchemaImports } from './node-renderer-utils.js';
 import {
+  SchemaRootCompileError,
   SchemaRootError,
   SchemaRootErrorBoundary,
   SchemaRootStatus,
@@ -198,6 +199,11 @@ function CompiledSchemaTree(props: {
   }, [compiledRoot, props.page]);
 
   if (!compiledRoot) {
+    // A compile failure must not look like a pending load: render the
+    // destructive variant so users see the failure, not a spinner look-alike.
+    if (compileResult.error) {
+      return <SchemaRootCompileError error={compileResult.error} />;
+    }
     return <SchemaRootStatus message="Schema is preparing." />;
   }
 

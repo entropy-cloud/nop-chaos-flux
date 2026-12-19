@@ -19,7 +19,7 @@
 
 ## 4. schema 设计
 
-- 核心字段为 `name`、`label`、`pickerPopup`（弹层配置对象或 boolean）、`pickerSchema`（弹层内容，任意 schema）、`valueField`、`labelField`、`multiple`、`required`，辅以 `labelTpl`、`overflowConfig`、`delimiter`、`itemClearable`、`resetValue`、`clearable`、`joinValues`、`extractValue`、`embed`、`labelResolveAction`、`autoFill`、`readOnly`。
+- 核心字段为 `name`、`label`、`pickerPopup`（弹层配置对象或 boolean）、`pickerSchema`（弹层内容，任意 schema）、`valueField`、`labelField`、`multiple`、`required`，辅以 `labelTpl`、`overflowConfig`、`delimiter`、`itemClearable`、`resetValue`、`joinValues`、`extractValue`、`embed`、`labelResolveAction`、`autoFill`、`readOnly`。~~`clearable`~~ 已移除（2026-12-19 契约对齐：未注册进 renderer 定义；条目级清除用 `itemClearable`）。`pickerPopup` 子键仅消费 `type`/`title`/`size`（~~`height`/`showMask`/`closeOnEsc`/`closeOnOutside`/`showCloseButton`~~ 已移除，2026-12-19 契约对齐：声明零消费）。
 
 ## 5. 字段分类
 

@@ -121,6 +121,7 @@ export const cardsRendererBinding: RendererBinding = bindComponent(
         payload: {
           kind: 'object',
           fields: {
+            type: { kind: 'literal', value: 'cards:item-click' },
             item: { kind: 'unknown' },
             index: { kind: 'number' },
             key: { kind: 'string' },
@@ -129,7 +130,7 @@ export const cardsRendererBinding: RendererBinding = bindComponent(
         authoring: {
           displayName: 'On Item Click',
           description:
-            'Dispatched when a card is clicked. Payload: { item, index, key }. The action scope is the per-card scope, so item/index are also reachable as scope values.',
+            "Dispatched when a card is clicked. Payload: { type: 'cards:item-click', item, index, key }. The action scope is the per-card scope, so item/index are also reachable as scope values.",
         },
       },
       onSelectionChange: {
@@ -138,6 +139,7 @@ export const cardsRendererBinding: RendererBinding = bindComponent(
         payload: {
           kind: 'object',
           fields: {
+            type: { kind: 'literal', value: 'cards:selection-change' },
             selectedKeys: { kind: 'array', item: { kind: 'string' } },
             selectionMode: { kind: 'string' },
           },
@@ -145,7 +147,7 @@ export const cardsRendererBinding: RendererBinding = bindComponent(
         authoring: {
           displayName: 'On Selection Change',
           description:
-            'Dispatched when the local selection changes. Payload: { selectedKeys, selectionMode }.',
+            "Dispatched when the local selection changes. Payload: { type: 'cards:selection-change', selectedKeys, selectionMode }.",
         },
       },
       card: {

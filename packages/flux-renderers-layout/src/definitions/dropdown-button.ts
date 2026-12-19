@@ -74,13 +74,17 @@ const dropdownButtonRendererDefinition =     {
                 disabled: 'prop',
                 destructive: 'prop',
                 key: 'prop',
+                visible: {
+                  kind: 'prop',
+                  shape: { kind: 'union', anyOf: [{ kind: 'boolean' }, { kind: 'string' }] },
+                },
               },
             },
           },
           authoring: {
             displayName: 'Items',
             description:
-              'Menu item collection. Each item: { label, action/onClick, disabled, destructive }. action/onClick are event fields (template-preserved at compile time).',
+              'Menu item collection. Each item: { label, action/onClick, disabled, destructive, visible }. action/onClick are event fields (template-preserved at compile time); visible is a static boolean or `${...}` expression evaluated at render time.',
             editorType: 'object-array',
           },
         },

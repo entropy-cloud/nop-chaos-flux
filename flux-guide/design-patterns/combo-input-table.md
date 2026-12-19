@@ -42,7 +42,7 @@
 | `removeWhen`                       | `string`                         | -      | 删除门控：声明后行**仅当表达式为真**才可移除，否则移除按钮禁用（求值错误按可移除处理） |
 | `onAdd` / `onRemove` / `onReorder` | `ActionSchema \| ActionSchema[]` | -      | 添加/移除/排序后触发                                                                   |
 
-`removeWhen` 为惰性求值属性，表达式在行 scope 求值：裸名 `value`（整行对象）与 `index` 可用。
+`removeWhen` 为惰性求值属性，表达式在行 scope 求值：裸名 `value`（整行对象）、`index` 与 `$slot.record`（整行对象）均可用。
 
 ### 事件
 
@@ -112,7 +112,7 @@
 | `itemKey`                               | `string`                         | -       | 行身份字段，同 combo                                                        |
 | `addable` / `removable` / `reorderable` | `boolean`                        | `true`  | 行操作；编辑态在表格右侧追加「行操作」列                                    |
 | `minItems` / `maxItems`                 | `number`                         | `0`/-   | 数量限制；注册为校验规则                                                    |
-| `removeWhen`                            | `string`                         | -       | 删除门控，同 combo（行 scope 裸名 `value`/`index`）                         |
+| `removeWhen`                            | `string`                         | -       | 删除门控，同 combo（行 scope 裸名 `value`/`index`/`$slot.record`）          |
 | `footer`                                | `SchemaInput \| string`          | -       | 表格底部插槽（合计行、统计说明）；内容非空才渲染                            |
 | `summaryVisible`                        | `boolean`                        | `false` | 强制渲染合计行（无列声明 `aggregate` 时默认不渲染）                         |
 | `summaryBinding`                        | `{ field, column, agg }`         | -       | 行变化时把列聚合值写入父表单字段 `field`；`agg` ∈ `sum`/`count`/`avg`       |

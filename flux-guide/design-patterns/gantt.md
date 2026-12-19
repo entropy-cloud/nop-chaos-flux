@@ -45,7 +45,7 @@
 }
 ```
 
-**链接类型**：`finish_to_start` / `start_to_start` / `finish_to_finish` / `start_to_finish`（数据模型带可选 `lag` 字段，当前调度与 CPM 均未消费）。
+**链接类型**：`finish_to_start` / `start_to_start` / `finish_to_finish` / `start_to_finish`。
 **任务类型**：`task` / `project`（汇总条）/ `milestone`（里程碑）。
 
 ## 多层级任务
@@ -117,15 +117,14 @@
     },
     { "id": 2, "text": "正式发布", "start": "2026-07-10", "end": "2026-07-10", "type": "milestone" }
   ],
-  "links": [{ "id": 1, "source": 1, "target": 2, "type": "finish_to_start", "lag": 2 }]
+  "links": [{ "id": 1, "source": 1, "target": 2, "type": "finish_to_start" }]
 }
 ```
 
 - `segments`：任务分段（如实际/计划拆分），每段独立起止与进度
 - `baselines`：基线对比（灰色底条），`baseProgress` 可选
 - 任务数据字段全集：`id` / `text` / `type` / `start` / `end` / `duration?` / `progress?` /
-  `parent?` / `open?` / `children?` / `calendar?`（工作日历名；schema 无注册日历入口，当前
-  恒解析不到）/ `segments?` / `baselines?` / `selectedClass?`（选中时附加类名）
+  `parent?` / `open?` / `children?` / `segments?` / `baselines?` / `selectedClass?`（选中时附加类名）
 
 ## 自定义列与缩放级别
 
@@ -169,8 +168,8 @@
 | 属性               | 类型                | 默认值         | 说明                                                                                                                                                  |
 | ------------------ | ------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tasks`            | `GanttTaskData[]`   | `[]`           | 任务数组（字段全集见上）                                                                                                                              |
-| `links`            | `GanttLinkData[]`   | `[]`           | 依赖链接（`source`/`target`/`type` ×4 + `lag`）                                                                                                       |
-| `resources`        | `GanttResource[]`   | -              | 资源列表（`id`/`text`/`calendar?`）                                                                                                                   |
+| `links`            | `GanttLinkData[]`   | `[]`           | 依赖链接（`source`/`target`/`type` ×4）                                                                                                               |
+| `resources`        | `GanttResource[]`   | -              | 资源列表（`id`/`text`）                                                                                                                               |
 | `assignments`      | `GanttAssignment[]` | -              | 资源分配（`taskId`/`resourceId`/`units`）                                                                                                             |
 | `columns`          | `GanttColumn[]`     | 内置五列       | 左侧表格列；缺省 `text`/`start`/`end`/`duration`/`predecessor`（`name`/`label`/`width`/`sortable`/`fixed`/`resizable`/`align`/`minWidth`/`maxWidth`） |
 | `zoomLevels`       | `GanttZoomLevel[]`  | day/week/month | 缩放级别（`key`/`label`/`scales`/`minCellWidth`/`maxCellWidth`）                                                                                      |
@@ -223,6 +222,8 @@
 | `zoomOut`       | -            | 时间线缩小一级                                     |
 | `scrollToToday` | -            | 滚动到今天                                         |
 | `scrollToTask`  | `{ taskId }` | 滚动到目标任务（缺 `taskId` 返回 `{ ok: false }`） |
+| `undo`          | -            | 撤销最近一次已提交的任务/依赖变更                  |
+| `redo`          | -            | 重做最近一次被撤销的变更                           |
 
 `zoomIn` / `zoomOut` / `scrollToToday` / `scrollToTask` 同时是 schema reaction：工具栏
 按钮与 `component:` 调用都会同步派发同名 reaction（如需要可在 reaction 里接自定义动作）。
@@ -230,7 +231,7 @@
 ## 进阶
 
 - 拖拽、连线、键盘改期/删除、编辑器保存都走命令式撤销栈，经 Ctrl/Cmd+Z
-  （redo 再加 Shift）触发，无工具栏 undo/redo 按钮；可交互性受 `draggable` /
+  （redo 再加 Shift）或工具栏 undo/redo 按钮（栈空时禁用）触发；可交互性受 `draggable` /
   `editable` / `linkable` 三开关控制（缺省全部开启）。
 - 关键路径（CPM）按任务+链接自动派生并高亮，无需配置；挂载且今天在时间轴范围内时
   自动居中一次，后续滚动不干预。

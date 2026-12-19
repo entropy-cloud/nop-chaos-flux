@@ -261,7 +261,22 @@ export const drawerRendererDefinition: RendererDefinition = {
     side: {
       key: 'side',
       kind: 'prop' as const,
-      shape: { kind: 'unknown' },
+      shape: {
+        kind: 'union',
+        anyOf: [
+          { kind: 'literal', value: 'left' },
+          { kind: 'literal', value: 'right' },
+          { kind: 'literal', value: 'top' },
+          { kind: 'literal', value: 'bottom' },
+        ],
+      },
+      authoring: {
+        displayName: 'Side',
+        description:
+          "Drawer slide-out side; defaults to 'right'. Anything other than left/right/top/bottom falls back to 'right'. On mobile the drawer is forced to 'bottom' unless side is already 'bottom'.",
+        editorType: 'select',
+        defaultValue: 'right',
+      },
     },
     closeOnOutside: {
       key: 'closeOnOutside',

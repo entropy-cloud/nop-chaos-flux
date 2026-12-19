@@ -5,7 +5,7 @@ import type {
   ValidationError,
   ValidationRule,
 } from '@nop-chaos/flux-core';
-import { formatRegistry, getIn, isBacktrackingSafePattern, resolveRelativePath } from '@nop-chaos/flux-core';
+import { formatRegistry, getMessageFormatter, getIn, isBacktrackingSafePattern, resolveRelativePath } from '@nop-chaos/flux-core';
 import { createValidationError } from './errors.js';
 import { buildValidationMessage } from './message.js';
 
@@ -233,8 +233,18 @@ export const builtInValidators: SyncValidatorMap = {
     }
 
     if (!formatValidator.validate(input.value)) {
-      // Use the rule's message if provided, otherwise use the validator's default message
-      const message = input.rule.message || formatValidator.defaultMessage;
+      // Use the rule's message if provided; otherwise resolve the format's
+      // i18n message key, falling back to the registry defaultMessage only
+      // when the i18n layer is not wired (default formatter echoes the key).
+      const t = getMessageFormatter();
+      const localized = t(formatValidator.messageKey, {
+        label: input.field.label ?? input.field.path,
+      });
+      const message =
+        input.rule.message ||
+        (localized !== formatValidator.messageKey
+          ? localized
+          : formatValidator.defaultMessage);
       return createBuiltInError(input, {
         message,
       });

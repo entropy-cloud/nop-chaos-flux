@@ -7,6 +7,7 @@ import type {
 } from './schemas.js';
 import { WheelPickerRenderer } from './wheel-picker.js';
 import { WheelDatePickerRenderer } from './wheel-date-picker.js';
+import { WheelTimePickerRenderer } from './wheel-time-picker.js';
 import { WheelCascaderRenderer } from './wheel-cascader.js';
 import { createMockRendererProps } from './test-support.js';
 import { TestRuntimeProvider, createTestRuntime } from '@nop-chaos/flux-react/test-support';
@@ -225,8 +226,9 @@ describe('WheelDatePickerRenderer (plan 665 Phase 3)', () => {
     );
     fireEvent.click(view.container.querySelector('[data-slot="wheel-picker-confirm"]') as HTMLElement);
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
-    const payload = onConfirm.mock.calls[0][0] as { type: string; value: string };
+    const payload = onConfirm.mock.calls[0][0] as { type: string; value: string; labels: string[] };
     expect(payload.value).toBe('2026-03-15');
+    expect(payload.labels).toEqual(['2026', '03', '15']);
   });
 
   it('clamps the draft into the min/max range on open', async () => {
@@ -250,6 +252,33 @@ describe('WheelDatePickerRenderer (plan 665 Phase 3)', () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
     const payload = onConfirm.mock.calls[0][0] as { value: string };
     expect(payload.value).toBe('2026-01-01');
+  });
+});
+
+describe('WheelTimePickerRenderer (plan 665 Phase 3 — confirm payload labels)', () => {
+  it('confirm payload carries labels derived from the selected hour/minute options', async () => {
+    const onConfirm = vi.fn();
+    const props = createMockRendererProps({
+      schema: { type: 'wheel-time-picker' as const },
+      props: { value: '09:05' },
+      meta: { testid: 'wt' },
+      events: { onConfirm: onConfirm as never },
+    });
+    const view = render(
+    <TestRuntimeProvider runtime={createTestRuntime()}>
+      <WheelTimePickerRenderer {...props} />
+    </TestRuntimeProvider>,
+  );
+    fireEvent.click(view.getByTestId('wt-trigger'));
+    await waitFor(() =>
+      expect(view.container.querySelector('[data-slot="wheel-picker-popup"]')).not.toBeNull(),
+    );
+    fireEvent.click(view.container.querySelector('[data-slot="wheel-picker-confirm"]') as HTMLElement);
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
+    const payload = onConfirm.mock.calls[0][0] as { type: string; value: string; labels: string[] };
+    expect(payload.type).toBe('confirm');
+    expect(payload.value).toBe('09:05');
+    expect(payload.labels).toEqual(['09', '05']);
   });
 });
 

@@ -244,11 +244,6 @@ const kanbanRendererDefinition: RendererDefinition =     {
           kind: 'prop',
           shape: { kind: 'unknown' },
         },
-        statusPath: {
-          key: 'statusPath',
-          kind: 'prop',
-          shape: { kind: 'unknown' },
-        },
         onCardMove: {
           key: 'onCardMove',
           kind: 'event',

@@ -141,6 +141,7 @@ domain-host-renderer（workbench-shell、builder-facing），表格画布 + 字�
 | `datasets`                       | `Dataset[]`                | 编辑器可用的数据集定义                                                    |
 | `initialCharts` / `initialCodes` | `DocChart[]` / `DocCode[]` | 兼容保留（当前零消费）                                                    |
 | `statusPath`                     | `string`                   | 发布文档编辑器宿主摘要                                                    |
+| `readOnly`                       | `boolean`                  | 只读模式（锁定编辑交互）                                                  |
 
 | 事件     | payload                                           | 说明                           |
 | -------- | ------------------------------------------------- | ------------------------------ |

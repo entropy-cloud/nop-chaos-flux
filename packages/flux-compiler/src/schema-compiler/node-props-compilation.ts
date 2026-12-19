@@ -192,7 +192,11 @@ export function compileNodePropEntries(input: {
         !(rule.allowSource && isSourceCarrier(value));
 
       if (treatAsRegion) {
-        const regionMeta = { params: rule.params, isolate: rule.isolate };
+        const regionMeta = {
+          params: rule.params,
+          isolate: rule.isolate,
+          paramsAmbient: rule.paramsAmbient === true,
+        };
         // Loop/recurse rename channel: literal `itemName`/`indexName`/`keyName`
         // props rename the default `item`/`index`/`key` slot params at runtime,
         // so compile-time symbol analysis must accept the renamed members too
@@ -226,6 +230,7 @@ export function compileNodePropEntries(input: {
                 symbolTable,
                 regionSlotParams,
                 `${path}.${rule.regionKey ?? key}:slot`,
+                regionMeta.paramsAmbient,
               ),
             }),
           regionMeta,
@@ -347,7 +352,11 @@ export function compileNodePropEntries(input: {
             compileSchema: (
               s: SchemaInput,
               o?: CompileSchemaOptions,
-              regionMeta?: { params?: readonly string[]; isolate?: boolean },
+              regionMeta?: {
+                params?: readonly string[];
+                isolate?: boolean;
+                paramsAmbient?: boolean;
+              },
             ) =>
               compileSchemaToTemplateNodes(
                 s,
@@ -372,6 +381,7 @@ export function compileNodePropEntries(input: {
                         o?.symbolTable ?? symbolTable,
                         [...regionMeta.params, ...collectRenamedSlotParams(schema)],
                         `${path}.${key}:slot`,
+                        regionMeta.paramsAmbient,
                       )
                     : (o?.symbolTable ?? symbolTable),
                 },

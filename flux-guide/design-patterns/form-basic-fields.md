@@ -246,6 +246,7 @@
 | `precisionMode`     | `"round"` \| `"truncate"` \| `"ceil"` \| `"floor"` | `round`     | 舍入模式（如 `precision: 1` 时 1.25 → round 1.3 / truncate 1.2 / ceil 1.3 / floor 1.2）。 |
 | `prefix` / `suffix` | `string`                                           | -           | 输入框前后缀文本。                                                                        |
 | `showStepper`       | `boolean`                                          | `true`      | 右侧上下步进按钮（支持长按连续步进）；`false` 隐藏。                                      |
+| `keyboard`          | `boolean`                                          | `true`      | `false` 关闭上/下方向键步进（步进按钮不受影响）。                                         |
 | `inputMode`         | `string`                                           | `"decimal"` | 移动端软键盘类型。                                                                        |
 | `placeholder`       | `string`                                           | -           | 占位文本。                                                                                |
 | `defaultValue`      | `unknown`                                          | -           | 未写 `value` 时的初始值。                                                                 |

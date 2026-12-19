@@ -167,22 +167,32 @@ export function pushRegionParamSymbols(
   symbolTable: CompileSymbolTable,
   params: readonly string[] | undefined,
   id: string,
+  ambient = false,
 ): CompileSymbolTable {
   if (!params?.length) {
     return symbolTable;
   }
 
   const members = [...params, '$parent'];
+  const symbols: Record<string, import('@nop-chaos/flux-core').SymbolInfo> = {
+    $slot: {
+      name: '$slot',
+      kind: 'slot-root',
+      members,
+    },
+  };
+  if (ambient) {
+    // `paramsAmbient` regions also flatten each param into top-level scope
+    // names at runtime, so bare-name access resolves and the bare-access
+    // `unknown-slot-param` warning must not fire.
+    for (const name of params) {
+      symbols[name] = { name, kind: 'ambient' };
+    }
+  }
   return symbolTable.push({
     id,
     kind: 'region',
-    symbols: {
-      $slot: {
-        name: '$slot',
-        kind: 'slot-root',
-        members,
-      },
-    },
+    symbols,
   });
 }
 

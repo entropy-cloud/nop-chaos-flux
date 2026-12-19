@@ -49,17 +49,21 @@
 
 ### 默认文案（zh-CN）
 
-| 规则                            | 文案                                                                                          |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| required（含条件必填）          | `{{label}}不能为空`                                                                           |
-| minLength / maxLength           | `{{label}}至少需要{{min}}个字符` / `{{label}}不能超过{{max}}个字符`                           |
-| minItems / maxItems             | `{{label}}至少需要{{min}}项` / `{{label}}不能超过{{max}}项`                                   |
-| pattern                         | `{{label}}格式不正确`                                                                         |
-| email（`input-email` 内置规则） | `{{label}}必须是有效的邮箱地址`                                                               |
-| equalsField / notEqualsField    | `{{label}}必须与{{field}}相同` / `{{label}}不能与{{field}}相同`（`{{field}}` = 对端字段路径） |
-| 异步校验不通过                  | 后端 `message` → 规则 `message` → 英文兜底                                                    |
+| 规则                            | 文案                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| required（含条件必填）          | `{{label}}不能为空`                                                                                    |
+| minLength / maxLength           | `{{label}}至少需要{{min}}个字符` / `{{label}}不能超过{{max}}个字符`                                    |
+| minItems / maxItems             | `{{label}}至少需要{{min}}项` / `{{label}}不能超过{{max}}项`                                            |
+| pattern                         | `{{label}}格式不正确`                                                                                  |
+| email（`input-email` 内置规则） | `{{label}}必须是有效的邮箱地址`                                                                        |
+| format（`format: 'email'`）     | `{{label}}邮箱格式不正确`                                                                              |
+| format（`format: 'url'`）       | `{{label}}URL格式不正确`                                                                               |
+| format（`format: 'integer'`）   | `{{label}}必须是整数`                                                                                  |
+| format（其它注册格式）          | `{{label}}格式不符合{{format}}要求`（`validation.format.generic`）                                     |
+| equalsField / notEqualsField    | `{{label}}必须与{{field}}相同` / `{{label}}不能与{{field}}相同`（`{{field}}` = 对端字段路径）          |
+| 异步校验不通过                  | 后端 `message` → 规则 `message` → i18n `validation.async`（`{{label}}异步验证失败`；键缺失时英文兜底） |
 
-`label` 取字段 `label`，缺省取 `name`。`format` 属性的错误文案走 formatRegistry 的英文 defaultMessage（如 `Invalid email format`），想要中文请用 `input-email`（内置 `email` 规则）或自带 `message` 的规则。自定义文案：对象型属性（`requiredWhen`、`requiredUnless`、`validate`、表单 `rules`）带 `message`；其余规则通过 i18n 的 `validation.*` 键覆盖，见 [12-i18n.md](12-i18n.md)。
+`label` 取字段 `label`，缺省取 `name`。`format` 属性的错误文案走 i18n：内建格式 `email`/`url`/`integer` 各有 zh-CN 键（`validation.format.email/url/integer`），其它经 formatRegistry 注册的格式回退 `validation.format.generic`；注册格式时可自定义 `messageKey` 指向自己的 i18n 键。自定义文案：对象型属性（`requiredWhen`、`requiredUnless`、`validate`、表单 `rules`）带 `message`；其余规则通过 i18n 的 `validation.*` 键覆盖，见 [12-i18n.md](12-i18n.md)。
 
 ---
 
@@ -110,13 +114,13 @@
 }
 ```
 
-| 项         | 说明                                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `action`   | 任意动作，在表单作用域内派发，可用表达式读取当前字段值                                                                                                             |
-| 结果判定   | 动作结果的 `data` 为 `{ "valid": false, "message": "…" }` → 不通过（文案取后端 `message`，缺省用规则 `message`）；`{ "valid": true }` 或无 `valid` 键的对象 → 通过 |
-| 动作失败   | `ok: false`（如请求 4xx / 5xx）**不产生字段级错误**：按校验基础设施错误上报（monitor + notify），表单结果标记不通过、提交被阻止，字段不显示红字                    |
-| `debounce` | 防抖（ms）；`submit` / `commit` 触发的高优先级校验不防抖，立即执行                                                                                                 |
-| `message`  | 后端未返回 `message` 且判定不通过时使用                                                                                                                            |
+| 项         | 说明                                                                                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action`   | 任意动作，在表单作用域内派发，可用表达式读取当前字段值                                                                                                                                               |
+| 结果判定   | 动作结果的 `data` 为 `{ "valid": false, "message": "…" }` → 不通过（文案取后端 `message`，缺省用规则 `message`，再缺省走 i18n `validation.async`）；`{ "valid": true }` 或无 `valid` 键的对象 → 通过 |
+| 动作失败   | `ok: false`（如请求 4xx / 5xx）**不产生字段级错误**：按校验基础设施错误上报（monitor + notify），表单结果标记不通过、提交被阻止，字段不显示红字                                                      |
+| `debounce` | 防抖（ms）；`submit` / `commit` 触发的高优先级校验不防抖，立即执行                                                                                                                                   |
+| `message`  | 后端未返回 `message` 且判定不通过时使用                                                                                                                                                              |
 
 ---
 

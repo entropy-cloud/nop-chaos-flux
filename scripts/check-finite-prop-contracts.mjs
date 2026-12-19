@@ -24,7 +24,7 @@ const checks = [
   {
     file: 'packages/flux-renderers-basic/src/schemas.ts',
     schemaPattern:
-      /export interface ButtonSchema[\s\S]*?variant\?:\s*'default'\s*\|\s*'primary'\s*\|\s*'destructive'\s*\|\s*'outline'\s*\|\s*'secondary'\s*\|\s*'ghost'\s*\|\s*'link'[\s\S]*?size\?:\s*'default'\s*\|\s*'xs'\s*\|\s*'sm'\s*\|\s*'lg'\s*\|\s*'icon'\s*\|\s*'icon-xs'\s*\|\s*'icon-sm'\s*\|\s*'icon-lg'/,
+      /export interface ButtonSchema[\s\S]*?variant\?:[\s|]*'default'[\s|]*'primary'[\s|]*'destructive'[\s|]*'outline'[\s|]*'secondary'[\s|]*'ghost'[\s|]*'link'[\s\S]*?size\?:[\s|]*'default'[\s|]*'xs'[\s|]*'sm'[\s|]*'lg'[\s|]*\s*'icon'\s*\|\s*'icon-xs'\s*\|\s*'icon-sm'\s*\|\s*'icon-lg'/,
     contractFile: 'packages/flux-renderers-basic/src/definitions/actions.ts',
     contractPattern:
       /type:\s*'button'[\s\S]*?key:\s*'variant'[\s\S]*?editorType:\s*'select'[\s\S]*?key:\s*'size'[\s\S]*?editorType:\s*'select'/,

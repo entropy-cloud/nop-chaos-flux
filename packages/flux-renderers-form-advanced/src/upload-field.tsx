@@ -31,7 +31,6 @@ export interface UploadFieldRenderOptions {
 
 import {
   FILE_FIELD_METHODS,
-  UPLOAD_CAPABILITY_CONTRACTS,
   isAbortError,
   readResultItem,
   resolveValueMode,
@@ -622,5 +621,4 @@ export function UploadFieldRenderer(
 
 export {
   FILE_FIELD_METHODS,
-  UPLOAD_CAPABILITY_CONTRACTS,
 };

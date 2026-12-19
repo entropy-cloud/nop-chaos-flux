@@ -68,7 +68,7 @@
 | `randomOrder`     | boolean | `false` | 防窥乱序：每次打开对数字键 1–9 Fisher-Yates 重排（键集不变，0 固定末行）          |
 | `confirmDisabled` | boolean | `false` | 确认键禁用态                                                                      |
 | `disabled`        | boolean | `false` | 禁用所有按键与确认                                                                |
-| `title`           | string  | —       | 通用属性；编译器接受但当前实现未渲染                                              |
+| `title`           | string  | —       | 键盘顶部标题块（`data-slot="number-keyboard-title"`）；空串/未传时不渲染标题块    |
 
 ### number-keyboard 事件
 

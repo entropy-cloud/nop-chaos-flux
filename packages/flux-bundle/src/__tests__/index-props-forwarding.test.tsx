@@ -40,6 +40,7 @@ describe('FluxSchemaRenderer props forwarding contract', () => {
     const Renderer = createFluxSchemaRendererWithRegistry(registry);
 
     const onActionError = (error: unknown) => void error;
+    const monitor = (event: { type: string }) => void event;
     const onRuntimeChange = () => undefined;
     const onComponentRegistryChange = () => undefined;
     const onActionScopeChange = () => undefined;
@@ -52,6 +53,7 @@ describe('FluxSchemaRenderer props forwarding contract', () => {
       data: { initial: 1 },
       strictValidation: true,
       onActionError,
+      monitor,
       plugins: [{ name: 'fixture-plugin' }] as unknown as RendererPlugin[],
       pageStore: { __pageStore: true } as unknown as PageStoreApi,
       surfaceRuntime: { __surfaceRuntime: true } as unknown as SurfaceRuntime,
@@ -72,6 +74,9 @@ describe('FluxSchemaRenderer props forwarding contract', () => {
     for (const [key, value] of Object.entries(props)) {
       expect(forwarded[key]).toBe(value);
     }
+
+    // Discriminator: monitor must reach the internal SchemaRenderer, not be dropped.
+    expect(forwarded.monitor).toBe(monitor);
 
     expect(forwarded.registry).toBe(registry);
     expect(typeof forwarded.formulaCompiler).toBe('object');

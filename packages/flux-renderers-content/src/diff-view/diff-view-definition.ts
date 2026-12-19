@@ -23,6 +23,47 @@ export const diffViewRendererBinding: RendererBinding = bindComponent(
     displayName: 'Diff View',
     category: 'content',
     defaultSchema: { type: 'diff-view', viewType: 'split', showLineNumbers: true },
+    componentCapabilityContracts: [
+      {
+        id: 'toggleViewType',
+        displayName: 'Toggle View Type',
+        description:
+          'Toggle between split and unified view (dispatches the schema reaction on invoke).',
+        result: {
+          kind: 'object',
+          fields: { viewType: { kind: 'string' } },
+        },
+      },
+      {
+        id: 'setViewType',
+        displayName: 'Set View Type',
+        description:
+          'Set the single-file view type to split or unified (dispatches the schema reaction on invoke).',
+        args: {
+          kind: 'object',
+          fields: {
+            viewType: {
+              kind: 'union',
+              anyOf: ['split', 'unified'].map((v) => ({ kind: 'literal', value: v })),
+            },
+          },
+        },
+        result: {
+          kind: 'object',
+          fields: { viewType: { kind: 'string' } },
+        },
+      },
+      {
+        id: 'expandAll',
+        displayName: 'Expand All',
+        description: 'Expand all folded hunks (dispatches the schema reaction on invoke).',
+      },
+      {
+        id: 'collapseAll',
+        displayName: 'Collapse All',
+        description: 'Collapse all expanded hunks (dispatches the schema reaction on invoke).',
+      },
+    ],
     slots: {
       oldContent: {
         key: 'oldContent',
@@ -112,6 +153,7 @@ export const diffViewRendererBinding: RendererBinding = bindComponent(
         payload: {
           kind: 'object',
           fields: {
+            type: { kind: 'literal', value: 'diff:hunk-expand' },
             hunkIndex: { kind: 'number' },
             expanded: { kind: 'boolean' },
           },
@@ -119,7 +161,7 @@ export const diffViewRendererBinding: RendererBinding = bindComponent(
         authoring: {
           displayName: 'On Hunk Expand',
           description:
-            'Dispatched when a folded hunk is expanded or an expanded hunk is collapsed. Payload: { hunkIndex, expanded }.',
+            "Dispatched when a folded hunk is expanded or an expanded hunk is collapsed. Payload: { hunkIndex, expanded }; the canonical `type: 'diff:hunk-expand'` discriminator rides on the emitted event object.",
         },
       },
       toggleViewType: {

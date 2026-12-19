@@ -13,14 +13,6 @@ const dataSourceRendererDefinition: RendererDefinition = {
       compilation: {
         artifacts: ['data-source'],
       },
-      // NOTE: `onSuccess` / `onError` are intentionally NOT declared here as
-      // renderer `eventContracts` (kind:'event'). They are data-source *lifecycle
-      // actions* — declared on `ActionDataSourceSchema` and compiled into the
-      // data-source artifact (`compiledSources[0].onSuccess/onError`), dispatched
-      // by the controller (see `runtime-sources-lifecycle.test.ts`). Declaring
-      // them as renderer events would route them to `props.events`, which this
-      // renderer never reads — a "lying contract". They stay author-facing via the
-      // data-source schema type and are surfaced to tooling by the artifact.
       componentCapabilityContracts: [
         {
           id: 'refresh',
@@ -139,6 +131,26 @@ const dataSourceRendererDefinition: RendererDefinition = {
           key: 'retry',
           kind: 'prop',
           shape: { kind: 'unknown' },
+        },
+        onSuccess: {
+          key: 'onSuccess',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: {
+            displayName: 'On Success',
+            description:
+              'Lifecycle action compiled into the data-source artifact and dispatched by the controller after a successful fetch. Evaluation bindings: ${data}, ${dataUpdatedAt}.',
+          },
+        },
+        onError: {
+          key: 'onError',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: {
+            displayName: 'On Error',
+            description:
+              'Lifecycle action compiled into the data-source artifact and dispatched by the controller after a failed fetch. Evaluation bindings: ${error}, ${failureCount}.',
+          },
         },
       },
       genericSlots: {

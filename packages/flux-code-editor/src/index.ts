@@ -4,7 +4,7 @@ import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { CodeEditorSchema } from './types.js';
 import {
   codeEditorRendererDefinition as _codeEditorRendererDefinition,
-} from './code-editor-renderer.js';
+} from './code-editor-renderer-definition.js';
 
 const LazyCodeEditorRenderer = createLazyRendererComponent<CodeEditorSchema>(
   () => import('./code-editor-renderer.js').then((m) => m.CodeEditorRenderer),
@@ -65,7 +65,7 @@ export {
 export { ColorizeView } from './code-editor-renderer/colorize.js';
 export type { ColorizeViewProps } from './code-editor-renderer/colorize.js';
 
-export { CodeEditorRenderer, codeEditorRendererDefinition } from './code-editor-renderer.js';
+export { codeEditorFieldRules, codeEditorCapabilityContracts, codeEditorRendererDefinition } from './code-editor-renderer-definition.js';
 export const codeEditorRendererBinding: RendererBinding = {
   definition: _codeEditorRendererDefinition,
   component: LazyCodeEditorRenderer,

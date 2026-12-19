@@ -66,7 +66,7 @@ export function createTemplateRegion(
   value: unknown,
   path: string,
   compileSchema: (input: SchemaInput, options?: CompileSchemaOptions) => TemplateNode | TemplateNode[],
-  regionMeta?: { params?: readonly string[]; isolate?: boolean },
+  regionMeta?: { params?: readonly string[]; isolate?: boolean; paramsAmbient?: boolean },
 ): TemplateRegion {
   if (regionMeta?.params) {
     validateRegionParams(regionMeta.params, path);
@@ -79,6 +79,9 @@ export function createTemplateRegion(
       node: null,
       ...(regionMeta?.params !== undefined ? { params: regionMeta.params } : {}),
       ...(regionMeta?.isolate !== undefined ? { isolate: regionMeta.isolate } : {}),
+      ...(regionMeta?.paramsAmbient !== undefined
+        ? { paramsAmbient: regionMeta.paramsAmbient }
+        : {}),
     };
   }
 
@@ -92,5 +95,8 @@ export function createTemplateRegion(
     node: compileSchema(value, { basePath: path, parentPath: path }),
     ...(regionMeta?.params !== undefined ? { params: regionMeta.params } : {}),
     ...(regionMeta?.isolate !== undefined ? { isolate: regionMeta.isolate } : {}),
+    ...(regionMeta?.paramsAmbient !== undefined
+      ? { paramsAmbient: regionMeta.paramsAmbient }
+      : {}),
   };
 }

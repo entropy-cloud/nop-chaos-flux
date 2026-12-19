@@ -13,7 +13,7 @@ export type { ActionValidationContext };
  *
  * Consumes the per-action definition table (`BUILT_IN_ACTION_DEFINITIONS`):
  * - `argsRequired` definitions emit the missing-args diagnostic (Plan 3
- *   migrated ajax semantics: 'ajax actions require args payload');
+ *   migrated ajax semantics: '"ajax" actions require args payload');
  * - non-object args fall through to the generic `Action args must be an
  *   object when provided` check in `validateActionShape` (single emission);
  * - object args are validated against the definition's fieldRules
@@ -37,12 +37,13 @@ function validateBuiltInActionArgsByDefinition(
 
   if (value.args === undefined) {
     if (definition.argsRequired) {
+      const actionName = String(value.action);
       emitSchemaDiagnostic(
         diagnostics,
         {
           code: 'invalid-action-shape',
           path: appendJsonPointer(path, 'args'),
-          message: 'ajax actions require args payload.',
+          message: `"${actionName}" actions require args payload.`,
         },
         enabled,
       );

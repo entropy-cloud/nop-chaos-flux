@@ -1613,7 +1613,12 @@ export const enUS: Resource = {
       email: '{{label}} must be a valid email address',
       url: '{{label}} must be a valid URL',
       integer: '{{label}} must be an integer',
-      format: '{{label}} does not match the {{format}} format',
+      format: {
+        generic: '{{label}} does not match the {{format}} format',
+        email: '{{label}} email format is invalid',
+        url: '{{label}} URL format is invalid',
+        integer: '{{label}} must be an integer',
+      },
       equalsField: '{{label}} must match {{field}}',
       notEqualsField: '{{label}} must not match {{field}}',
       async: '{{label}} failed async validation',
@@ -1709,6 +1714,8 @@ export const enUS: Resource = {
         noActivity: 'No activity records',
       },
       gantt: {
+        undo: 'Undo',
+        redo: 'Redo',
         zoomFit: 'Fit',
         zoomFitApplied: 'Zoom fitted to time range ({{zoom}})',
         zoomIn: 'Zoom in',

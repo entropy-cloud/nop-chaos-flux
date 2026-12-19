@@ -86,7 +86,7 @@
 
 > 源码：`packages/flux-renderers-mobile/src/wheel-date-picker.tsx` · `packages/flux-renderers-mobile/src/wheel-time-picker.tsx`（列配置：`packages/flux-renderers-mobile/src/wheel-date-columns.ts`）
 
-日期/时间变体：**纯列配置不同，弹层与确认行为同 `wheel-picker`**（含 `label`/`name`/`placeholder`/`required`/`disabled`、`onConfirm`/`onCancel`、确认写表单）。payload 差异：`onConfirm` 只带 `{ type: "confirm", value }`——`value` 是单个字符串（日期 `YYYY-MM-DD` / 时间 `HH:mm`），没有 `labels` 字段。
+日期/时间变体：**纯列配置不同，弹层与确认行为同 `wheel-picker`**（含 `label`/`name`/`placeholder`/`required`/`disabled`、`onConfirm`/`onCancel`、确认写表单）。payload 差异：`onConfirm` 为 `{ type: "confirm", value, labels }`——`value` 是单个字符串（日期 `YYYY-MM-DD` / 时间 `HH:mm`），`labels` 为各列选中 label（年/月/日或时/分）。
 
 | 属性         | 类型   | 默认值       | 说明                                                                |
 | ------------ | ------ | ------------ | ------------------------------------------------------------------- |

@@ -94,12 +94,15 @@ export const contentAuxRendererBindings: RendererBinding[] = [
           kind: 'event',
           payload: {
             kind: 'object',
-            fields: { level: { kind: 'string' } },
+            fields: {
+              type: { kind: 'literal', value: 'alert:close' },
+              level: { kind: 'string' },
+            },
           },
           authoring: {
             displayName: 'On Close',
             description:
-              'Dispatched when the close button is clicked (closable=true). Payload: { level }.',
+              "Dispatched when the close button is clicked (closable=true). Payload: { type: 'alert:close', level }.",
           },
         },
       } satisfies Record<SlotKey<AlertSchema>, Slot>,
@@ -475,6 +478,7 @@ export const contentAuxRendererBindings: RendererBinding[] = [
           payload: {
             kind: 'object',
             fields: {
+              type: { kind: 'literal', value: 'carousel:change' },
               activeIndex: { kind: 'number' },
               item: { kind: 'unknown' },
             },
@@ -482,7 +486,7 @@ export const contentAuxRendererBindings: RendererBinding[] = [
           authoring: {
             displayName: 'On Change',
             description:
-              'Dispatched when the active slide changes (embla select/autoplay/indicators/handle). Payload: { activeIndex, item } — a single canonical activeIndex key aligned with the schema/state field name.',
+              "Dispatched when the active slide changes (embla select/autoplay/indicators/handle). Payload: { type: 'carousel:change', activeIndex, item } — a single canonical activeIndex key aligned with the schema/state field name.",
           },
         },
       } satisfies Record<SlotKey<CarouselSchema>, Slot>,

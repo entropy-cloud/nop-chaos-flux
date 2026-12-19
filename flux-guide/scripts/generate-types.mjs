@@ -177,9 +177,17 @@ function slotToTS(slot) {
 
 // ─── Generate schema interface for one definition ───────────────────────────
 
+// Form-package renderers whose implementation does not bind a value through a
+// required `name` (validation container creating its own owner; `name` is only
+// an optional scopePath fallback — see detail-view.tsx). These must not
+// inherit BoundFieldSchemaBase's required `name`.
+const NON_BOUND_FIELD_EXCEPTIONS = new Set(['detail-view']);
+
 function generateInterface(def) {
   const typeName = getInterfaceName(def.type);
-  const isFormField = def.category === 'form' || def.sourcePackage?.includes('flux-renderers-form');
+  const isFormField =
+    (def.category === 'form' || def.sourcePackage?.includes('flux-renderers-form')) &&
+    !NON_BOUND_FIELD_EXCEPTIONS.has(def.type);
   const baseClass = isFormField ? 'BoundFieldSchemaBase' : 'BaseSchema';
 
   const lines = [];

@@ -34,15 +34,15 @@ Schema 中任何 `${expr}` 都是响应式的：编译器静态追踪表达式�
 
 ### 字段
 
-| 字段        | 类型                             | 默认值  | 说明                                                                                                           |
-| ----------- | -------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
-| `watch`     | `SchemaValue`                    | 必填    | 监听的表达式；挂载时先求值一次作为初值。数组写法**只有第一项生效**（编译器取首个模板），多根监听用 `dependsOn` |
-| `when`      | `string`                         | 无      | 裸表达式守卫（整段 `${...}` 包裹亦可），可引用 `value` / `prev` / `changed` / `changedPaths` / `scope`         |
-| `actions`   | `ActionSchema \| ActionSchema[]` | 必填    | 触发时派发的动作                                                                                               |
-| `dependsOn` | `string[]`                       | 无      | 显式声明依赖的 scope 根路径（覆盖从 watch 自动收集的依赖）                                                     |
-| `immediate` | `boolean`                        | `false` | 挂载时立即强制触发一次                                                                                         |
-| `debounce`  | `number`                         | 无      | 防抖延迟（ms），窗口内的连续变更合并为一次                                                                     |
-| `once`      | `boolean`                        | `false` | 成功触发一次后自动销毁                                                                                         |
+| 字段        | 类型                             | 默认值  | 说明                                                                                                   |
+| ----------- | -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `watch`     | `SchemaValue \| SchemaValue[]`   | 必填    | 监听的表达式；挂载时先求值一次作为初值。数组写法任一路径变化即触发，watch 值为各路径逐项求值的数组     |
+| `when`      | `string`                         | 无      | 裸表达式守卫（整段 `${...}` 包裹亦可），可引用 `value` / `prev` / `changed` / `changedPaths` / `scope` |
+| `actions`   | `ActionSchema \| ActionSchema[]` | 必填    | 触发时派发的动作                                                                                       |
+| `dependsOn` | `string[]`                       | 无      | 显式声明依赖的 scope 根路径（覆盖从 watch 自动收集的依赖）                                             |
+| `immediate` | `boolean`                        | `false` | 挂载时立即强制触发一次                                                                                 |
+| `debounce`  | `number`                         | 无      | 防抖延迟（ms），窗口内的连续变更合并为一次                                                             |
+| `once`      | `boolean`                        | `false` | 成功触发一次后自动销毁                                                                                 |
 
 ### 触发流程
 
@@ -65,13 +65,23 @@ watch 依赖命中 scope 变更后（同一 tick 的多次变更合并）：
 }
 ```
 
-`watch` 只求值单个表达式；要「任一变化即触发」地盯多个根，显式声明 `dependsOn`（任一根变更即走触发流程，再经 watch 值 `Object.is` 比较决定是否派发）：
+`watch` 传数组时任一路径变化即走触发流程（watch 值为逐项求值的数组，经 `Object.is` 与上次比较决定是否派发）。若只需监听单个表达式但依赖多个 scope 根，可显式声明 `dependsOn`（任一根变更即触发，再经 watch 值 `Object.is` 比较决定是否派发）：
 
 ```jsonc
 {
   "type": "reaction",
   "watch": "${filters.category}",
   "dependsOn": ["filters"],
+  "actions": { "action": "refreshSource", "targetId": "myTable" },
+}
+```
+
+多路径数组监听示例：
+
+```jsonc
+{
+  "type": "reaction",
+  "watch": ["${filters.category}", "${filters.keyword}"],
   "actions": { "action": "refreshSource", "targetId": "myTable" },
 }
 ```

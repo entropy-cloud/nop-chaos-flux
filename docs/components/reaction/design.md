@@ -20,7 +20,7 @@
 ## 4. schema 设计
 
 - 建议正式字段为 `watch`、`when`、`immediate`、`debounce`、`once`、`actions`。
-- `watch` 表达依赖路径或观察表达式，`when` 表达布尔门控，`actions` 承接单个 `ActionSchema`，需要多步行为时通过 `then` 或复合 action 串联。
+- `watch` 表达依赖路径或观察表达式，支持单值（字符串模板如 `'${status}'`）或数组（如 `['${status}', '${count}']`——任一路径变化即触发，`reaction-compiler.ts` 将各条目编译为一个复合 watch 值）；`when` 表达布尔门控，`actions` 承接单个 `ActionSchema`，需要多步行为时通过 `then` 或复合 action 串联。
 
 ## 5. 字段分类
 

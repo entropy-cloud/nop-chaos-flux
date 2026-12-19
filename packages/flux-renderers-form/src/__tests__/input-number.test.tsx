@@ -473,4 +473,32 @@ describe('input-number renderer', () => {
     expect(marker?.getAttribute('data-testid')).toBeNull();
     expect(marker?.getAttribute('data-cid')).toBeNull();
   });
+
+  it('steps with ArrowUp/ArrowDown by default (keyboard defaults to enabled)', () => {
+    renderNumberField({
+      type: 'form',
+      data: { count: 10 },
+      body: [{ type: 'input-number', name: 'count', label: 'Count', step: 5 }],
+    });
+
+    const input = getNumberInput();
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(input.value).toBe('15');
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input.value).toBe('10');
+  });
+
+  it('does not step with ArrowUp/ArrowDown when keyboard is false', () => {
+    renderNumberField({
+      type: 'form',
+      data: { count: 10 },
+      body: [{ type: 'input-number', name: 'count', label: 'Count', step: 5, keyboard: false }],
+    });
+
+    const input = getNumberInput();
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(input.value).toBe('10');
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input.value).toBe('10');
+  });
 });

@@ -149,6 +149,59 @@ describe('built-in action definition table', () => {
     expect(openDrawer.fieldRules.onSubmitError).toBe('action');
   });
 
+  it('declares title and public surface props in openDialog/openDrawer fieldRules (contract alignment E4)', () => {
+    for (const name of ['openDialog', 'openDrawer'] as const) {
+      const rules = BUILT_IN_ACTION_DEFINITIONS[name].fieldRules;
+      expect(rules.title).toEqual({
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'unknown' }] },
+      });
+      expect(rules.isolate).toEqual({ kind: 'prop', shape: { kind: 'boolean' } });
+      expect((rules.size as { shape: { kind: string } }).shape.kind).toBe('union');
+      expect(rules.width).toEqual({
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
+      });
+      expect(rules.height).toEqual({
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
+      });
+      expect(rules.showMask).toEqual({ kind: 'prop', shape: { kind: 'boolean' } });
+      expect(rules.showCloseButton).toEqual({ kind: 'prop', shape: { kind: 'boolean' } });
+      expect(rules.closeOnEsc).toEqual({ kind: 'prop', shape: { kind: 'boolean' } });
+      expect(rules.confirm).toEqual({
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'boolean' }, { kind: 'string' }] },
+      });
+      expect(rules.headerClassName).toEqual({ kind: 'prop', shape: { kind: 'string' } });
+      expect(rules.bodyClassName).toEqual({ kind: 'prop', shape: { kind: 'string' } });
+      expect(rules.footerClassName).toEqual({ kind: 'prop', shape: { kind: 'string' } });
+    }
+    expect(BUILT_IN_ACTION_DEFINITIONS.openDialog.fieldRules.closeOnOutsideClick).toEqual({
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    });
+    expect(BUILT_IN_ACTION_DEFINITIONS.openDialog.fieldRules.draggable).toEqual({
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    });
+    expect(BUILT_IN_ACTION_DEFINITIONS.openDialog.fieldRules.allowFullscreen).toEqual({
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    });
+    expect(BUILT_IN_ACTION_DEFINITIONS.openDrawer.fieldRules.closeOnOutside).toEqual({
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    });
+    expect(BUILT_IN_ACTION_DEFINITIONS.openDrawer.fieldRules.resizable).toEqual({
+      kind: 'prop',
+      shape: { kind: 'boolean' },
+    });
+    expect((BUILT_IN_ACTION_DEFINITIONS.openDrawer.fieldRules.side as { shape: { kind: string } }).shape.kind).toBe(
+      'union',
+    );
+  });
+
   it('declares ajax constraints and argsRequired', () => {
     const ajax = BUILT_IN_ACTION_DEFINITIONS.ajax;
     expect(ajax.argsRequired).toBe(true);

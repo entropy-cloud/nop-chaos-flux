@@ -38,6 +38,8 @@ type RendererMonitor = (event: RendererMonitorErrorEvent) => void;
 
 传递链路：prop → `monitorRef` 稳定包装 → 两路分发——① `createRendererRuntime({ monitor })` → action dispatcher ctx（`packages/flux-runtime/src/runtime-factory.ts:624`）；② `<MonitorContext value={props.monitor}>` 包住编译树（`packages/flux-react/src/schema-renderer.tsx:576-577`）→ boundary / 占位组件消费。
 
+根编译失败时 `<SchemaRenderer>` 渲染 error 样式占位（`<SchemaRootCompileError>`：`data-slot="schema-root-error"`、`data-mode="error"`，文案 `Schema compile failed: …`，`packages/flux-react/src/schema-renderer.tsx:199-207`）；只有 import 预加载中才渲染 loading 态（`data-slot="schema-root-status"` + `Schema is preparing.`）。
+
 emit 语义：fire-and-forget。monitor 回调自身 throw 被吞掉并 `console.warn('[flux] monitor threw:', ...)`，绝不影响主流程（`packages/flux-react/src/monitor-emit.ts`）。
 
 ---

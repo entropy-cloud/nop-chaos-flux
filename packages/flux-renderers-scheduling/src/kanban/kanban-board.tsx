@@ -538,7 +538,8 @@ export function KanbanBoard(props: RendererComponentProps<KanbanSchema>) {
                 onCardRemove={handleCardRemove}
                 filterText={filter.activeFilterText}
                 draggable={draggable}
-                columnWidth={columnWidthMode === 'auto' ? undefined : resize.getWidth(col.id)}
+                columnWidth={typeof columnWidthMode === 'number' ? resize.getWidth(col.id) : undefined}
+                equalWidth={columnWidthMode === 'equal'}
                 onResizeStart={resize.handleResizeStart}
                 onResizeKeyDown={resize.handleResizeKeyDown}
                 minWidth={resize.minWidth}

@@ -128,7 +128,6 @@
   scope 模式存入 `collapsedStatePath`
 - `boardOwnership` / `boardStatePath`：整板数据所有权；controlled 模式 mutation 被丢弃
   （不派发事件、返回失败），需宿主经 `data` prop 驱动
-- `statusPath`：业务状态字段路径（已注册，未接线）
 
 ## Props
 
@@ -150,7 +149,6 @@
 | `collapsedStatePath`    | `string`                                               | -         | scope 模式折叠状态存储路径                                                                            |
 | `boardOwnership`        | `'local' \| 'controlled' \| 'scope'`                   | `'local'` | 整板数据所有权                                                                                        |
 | `boardStatePath`        | `string`                                               | -         | scope 模式整板数据存储路径                                                                            |
-| `statusPath`            | `string`                                               | -         | 业务状态字段路径（已注册，未接线）                                                                    |
 | `columnHeaderClassName` | `string`                                               | -         | 列头类名                                                                                              |
 | `cardClassName`         | `string`                                               | -         | 卡片类名                                                                                              |
 | `columnFooterClassName` | `string`                                               | -         | 列底部类名                                                                                            |

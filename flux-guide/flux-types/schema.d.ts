@@ -226,7 +226,7 @@ export interface DrawerSchema extends BaseSchema {
   defaultOpen?: boolean;
   statusPath?: SchemaValue;
   container?: SchemaValue;
-  side?: SchemaValue;
+  side?: "left" | "right" | "top" | "bottom";
   closeOnOutside?: boolean;
   resizable?: boolean;
   closeOnEsc?: boolean;
@@ -375,7 +375,7 @@ export interface WizardSchema extends BaseSchema {
   value?: string | number;
   defaultValue?: string | number;
   statusPath?: string;
-  mode?: SchemaValue;
+  mode?: "vertical" | "horizontal";
   linear?: boolean;
   allowStepJump?: boolean;
   mountOnEnter?: boolean;
@@ -853,6 +853,7 @@ export interface InputNumberSchema extends BoundFieldSchemaBase {
     equals?: unknown;
     message?: string;
   };
+  keyboard?: boolean;
   precision?: number;
   precisionMode?: "round" | "truncate" | "ceil" | "floor";
   placeholder?: SchemaValue;
@@ -1388,13 +1389,21 @@ export interface DetailFieldSchema extends BoundFieldSchemaBase {
   transformOutAction?: SchemaValue;
 }
 
-export interface DetailViewSchema extends BoundFieldSchemaBase {
+export interface DetailViewSchema extends BaseSchema {
   type: 'detail-view';
   value?: SchemaValue;
+  readOnly?: boolean;
+  required?: boolean;
   equalsField?: SchemaValue;
   notEqualsField?: SchemaValue;
   requiredWhen?: SchemaValue;
   requiredUnless?: SchemaValue;
+  hint?: SchemaValue | SchemaInput;
+  description?: SchemaValue | SchemaInput;
+  remark?: SchemaValue;
+  labelRemark?: SchemaValue;
+  labelAlign?: SchemaValue;
+  labelWidth?: SchemaValue;
   viewer?: SchemaInput;
   content?: SchemaInput;
   scopePath?: SchemaValue;
@@ -1556,7 +1565,6 @@ export interface PickerSchema extends BoundFieldSchemaBase {
   itemClearable?: boolean;
   resetValue?: SchemaValue;
   multiple?: boolean;
-  clearable?: boolean;
   joinValues?: boolean;
   extractValue?: boolean;
   embed?: boolean;
@@ -1664,6 +1672,8 @@ export interface DataSourceSchema extends BaseSchema {
   resultMapping?: SchemaValue;
   control?: SchemaValue;
   retry?: SchemaValue;
+  onSuccess?: SchemaValue;
+  onError?: SchemaValue;
 }
 
 export interface ChartSchema extends BaseSchema {
@@ -1866,15 +1876,12 @@ export interface CrudSchema extends BaseSchema {
   dataStatePath?: SchemaValue;
   autoJumpToTopOnPagerChange?: boolean;
   totalField?: SchemaValue;
-  hideQuickSaveBtn?: boolean;
   queryForm?: Record<string, unknown>;
   queryFormRegion?: SchemaInput;
   toolbar?: SchemaInput;
   listActions?: SchemaInput;
   footerToolbar?: SchemaInput;
   empty?: SchemaValue | SchemaInput;
-  headerClassName?: SchemaValue;
-  bodyClassName?: SchemaValue;
   onQuerySubmit?: ActionSchema | ActionSchema[];
   onQueryReset?: ActionSchema | ActionSchema[];
   onRowClick?: ActionSchema | ActionSchema[];
@@ -2405,7 +2412,6 @@ export interface KanbanSchema extends BaseSchema {
   columnFooterClassName?: SchemaValue;
   boardOwnership?: "local" | "controlled" | "scope";
   boardStatePath?: SchemaValue;
-  statusPath?: SchemaValue;
   onCardMove?: ActionSchema | ActionSchema[];
   onCardClick?: ActionSchema | ActionSchema[];
   onColumnReorder?: ActionSchema | ActionSchema[];
@@ -2439,16 +2445,8 @@ export interface CalendarSchema extends BaseSchema {
   onViewChange?: ActionSchema | ActionSchema[];
   onEventChange?: ActionSchema | ActionSchema[];
   onEventCreate?: ActionSchema | ActionSchema[];
-  onBatchSchedule?: ActionSchema | ActionSchema[];
-  onImport?: ActionSchema | ActionSchema[];
-  onImportError?: ActionSchema | ActionSchema[];
-  onTimezoneChange?: ActionSchema | ActionSchema[];
-  onGroupToggle?: ActionSchema | ActionSchema[];
   showCrossDayLines?: boolean;
-  timezoneSelector?: boolean;
-  batchScheduling?: boolean;
   "resources[].resources"?: SchemaValue;
-  "resources[].open"?: SchemaValue;
   viewOwnership?: "local" | "controlled" | "scope";
   viewStatePath?: SchemaValue;
   dateOwnership?: "local" | "controlled" | "scope";
@@ -2913,6 +2911,7 @@ export interface WordEditorPageSchema extends BaseSchema {
   datasets?: (Record<string, unknown>)[];
   initialCharts?: (Record<string, unknown>)[];
   initialCodes?: (Record<string, unknown>)[];
+  readOnly?: boolean;
   toolbar?: SchemaInput;
   leftPanel?: SchemaInput;
   rightPanel?: SchemaInput;

@@ -98,7 +98,7 @@ interface TreeSelectSchema extends InputSchema {
 ### Component Handles（X1）
 
 - X1 起落地 `component:clear`/`focus` handle。renderer definition 已发布 `componentCapabilityContracts`：
-  - `clear`：清空选中。
+  - `clear`：清空选中——统一清 `undefined` 语义：单选写 `undefined`，多选写 `[]`（`tree-controls.tsx` clearValue）；trigger-row clear button 与 `component:clear` 使用同一清空表达式，两者清空结果一致（2026-12-19 契约对齐显式化）。
   - `focus`：focus tree-select trigger 按钮。
 - 详见 `docs/references/component-handle-vocabulary.md`。
 

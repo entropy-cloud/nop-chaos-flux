@@ -242,7 +242,7 @@ export const mobileRendererBindings: RendererBinding[] = [
           authoring: {
             displayName: 'Direction',
             editorType: 'select',
-            defaultValue: 'right',
+            defaultValue: 'both',
           },
         },
         closeOnOutside: {

@@ -90,6 +90,15 @@ export function SchemaRootError(props: { error: unknown }) {
   );
 }
 
+export function SchemaRootCompileError(props: { error: unknown }) {
+  return (
+    <SchemaRootFallback
+      mode="error"
+      message={`Schema compile failed: ${renderErrorMessage(props.error, 'Unknown error')}`}
+    />
+  );
+}
+
 export class SchemaRootErrorBoundary extends Component<
   SchemaRootBoundaryProps,
   SchemaRootBoundaryState

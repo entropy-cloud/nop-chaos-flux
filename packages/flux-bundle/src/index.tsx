@@ -94,6 +94,7 @@ export function createFluxSchemaRendererWithRegistry(
           actionScope={props.actionScope}
           componentRegistry={props.componentRegistry}
           strictValidation={props.strictValidation}
+          monitor={props.monitor}
           onRuntimeChange={props.onRuntimeChange}
           onComponentRegistryChange={props.onComponentRegistryChange}
           onActionScopeChange={props.onActionScopeChange}

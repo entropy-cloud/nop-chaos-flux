@@ -4,19 +4,6 @@ import type { UploadResultItem, UploadValueMode } from './upload-schemas.js';
 
 export const FILE_FIELD_METHODS = ['clear', 'focus'] as const;
 
-export const UPLOAD_CAPABILITY_CONTRACTS = [
-  {
-    id: 'clear',
-    displayName: 'Clear',
-    description: 'Clear the uploaded file value to undefined.',
-  },
-  {
-    id: 'focus',
-    displayName: 'Focus',
-    description: 'Focus the upload trigger.',
-  },
-] as const;
-
 export function resolveValueMode(raw: unknown, multiple: boolean): UploadValueMode {
   if (raw === 'url' || raw === 'object' || raw === 'array') {
     return raw;

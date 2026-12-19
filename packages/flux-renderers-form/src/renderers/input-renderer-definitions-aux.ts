@@ -244,6 +244,11 @@ export const inputAuxRendererBindings: RendererBinding[] = [
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
+        keyboard: {
+          key: 'keyboard',
+          kind: 'prop',
+          ...inputNumberSpecificContracts.keyboard,
+        },
         precision: {
           key: 'precision',
           kind: 'prop',

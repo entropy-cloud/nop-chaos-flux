@@ -195,7 +195,8 @@ export const p1RendererBindings: RendererBinding[] = [
           authoring: {
             displayName: 'Actions',
             editorType: 'multi-select',
-            defaultValue: ['copy', 'refresh', 'like', 'dislike', 'sources'],
+            defaultValue: ['copy', 'refresh'],
+            description: 'Defaults to [copy, refresh]; the full selectable set is copy, refresh, like, dislike, sources.',
           },
         },
         onAction: {

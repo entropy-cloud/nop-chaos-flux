@@ -70,7 +70,29 @@ describe('ajax validation migration (definition-driven)', () => {
         expect.objectContaining({
           code: 'invalid-action-shape',
           path: '/onClick/args',
-          message: 'ajax actions require args payload.',
+          message: '"ajax" actions require args payload.',
+        }),
+      ]),
+    );
+  });
+
+  it('generates the missing-args message from the actual action name (copy/download)', () => {
+    const copyDiagnostics = validateAjaxClick({ action: 'copy' });
+    expect(copyDiagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: '/onClick/args',
+          message: '"copy" actions require args payload.',
+        }),
+      ]),
+    );
+
+    const downloadDiagnostics = validateAjaxClick({ action: 'download' });
+    expect(downloadDiagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: '/onClick/args',
+          message: '"download" actions require args payload.',
         }),
       ]),
     );

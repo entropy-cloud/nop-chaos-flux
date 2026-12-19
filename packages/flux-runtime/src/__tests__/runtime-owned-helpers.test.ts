@@ -79,6 +79,30 @@ describe('executeRuntimeValidationRule', () => {
     expect(primitiveResult).toBeUndefined();
   });
 
+  it('resolves the async fallback message through the i18n validation.async key', async () => {
+    const { setMessageFormatter } = await import('@nop-chaos/flux-core');
+    setMessageFormatter((key, params) =>
+      key === 'validation.async' ? `${params?.label} 异步验证失败` : key,
+    );
+
+    try {
+      const result = await executeRuntimeValidationRule(
+        compiledRule,
+        { ...rule, message: undefined },
+        field,
+        scope,
+        undefined,
+        {
+          dispatch: vi.fn().mockResolvedValue({ data: { valid: false } }),
+        },
+      );
+
+      expect(result?.message).toBe('Email 异步验证失败');
+    } finally {
+      setMessageFormatter((key) => key);
+    }
+  });
+
   it('swallows abort errors and rethrows non-abort errors', async () => {
     await expect(
       executeRuntimeValidationRule(compiledRule, rule, field, scope, undefined, {

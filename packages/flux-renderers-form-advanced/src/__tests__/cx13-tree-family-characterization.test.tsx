@@ -239,8 +239,11 @@ describe('CX-13 tree-select pins', () => {
     const clearButton = screen.getByRole('button', { name: 'Clear' });
     fireEvent.click(clearButton);
 
+    // Single-select clear writes `undefined` — same semantics as the
+    // component:clear handle (contract-alignment E8; the clear button used to
+    // diverge by writing '').
     await waitFor(() => {
-      expect(probeValue('department')).toBe('');
+      expect(probeValue('department')).toBeNull();
     });
   });
 

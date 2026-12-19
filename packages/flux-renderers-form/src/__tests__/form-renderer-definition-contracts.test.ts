@@ -3,6 +3,16 @@ import { resolveRendererEventContracts, resolveRendererPropContracts } from '@no
 import { formRendererBindings, formRendererDefinitions } from '../index.js';
 
 describe('form renderer definition contracts', () => {
+  it('input-number declares the consumed keyboard prop (contract↔implementation alignment)', () => {
+    const def = formRendererDefinitions.find((d) => d.type === 'input-number');
+    const slot = def?.slots?.keyboard;
+    if (slot?.kind !== 'prop') {
+      throw new Error('input-number slots.keyboard must be a declared prop slot (closed policy)');
+    }
+    expect(slot.shape).toMatchObject({ kind: 'boolean' });
+    // Authoring default must equal the runtime default (`keyboard !== false`).
+    expect(slot.authoring?.defaultValue).toBe(true);
+  });
   it('form is a flux-owner-renderer with semantic-owner trait', () => {
     const form = formRendererDefinitions.find((d) => d.type === 'form');
     expect(form?.rendererClass).toBe('flux-owner-renderer');

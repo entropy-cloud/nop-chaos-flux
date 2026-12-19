@@ -29,6 +29,20 @@ function stripBalancedVarCalls(css: string): string {
   return out;
 }
 
+/** Every selector-list entry of every style rule (comments and at-rules skipped). */
+function selectors(css: string): string[] {
+  const out: string[] = [];
+  for (const match of css.matchAll(/([^{}]+)\{/g)) {
+    const prelude = match[1].replace(/\/\*[\s\S]*?\*\//g, ' ').trim();
+    if (!prelude || prelude.startsWith('@')) continue;
+    for (const part of prelude.split(',')) {
+      const selector = part.trim();
+      if (selector) out.push(selector);
+    }
+  }
+  return out;
+}
+
 /** Returns the body of every rule block whose selector matches `selectorPart`. */
 function ruleBodies(css: string, selectorPart: string): string[] {
   const bodies: string[] = [];
@@ -54,9 +68,21 @@ describe('code-editor stylesheet contract', () => {
     expect(styles).toContain(".nop-code-editor [data-slot='code-editor-toolbar']");
     expect(styles).toContain(".nop-code-editor [data-slot='code-editor-header']");
     expect(styles).toContain(".nop-code-editor [data-slot='code-editor-result-header']");
-    expect(styles).not.toContain("\n[data-slot='code-editor-toolbar']");
-    expect(styles).not.toContain("\n[data-slot='code-editor-header']");
-    expect(styles).not.toContain("\n[data-slot='code-editor-result-header']");
+    // M1-WI13: the file is wrapped in @layer base and prettier-indented, so a
+    // raw "\n[data-slot=...]" substring check is vacuous. Assert the selector
+    // semantics instead: every rule touching these slots is root-scoped.
+    const allSelectors = selectors(styles);
+    for (const slot of [
+      'code-editor-toolbar',
+      'code-editor-header',
+      'code-editor-result-header',
+    ]) {
+      const matching = allSelectors.filter((selector) => selector.includes(`[data-slot='${slot}']`));
+      expect(matching.length, slot).toBeGreaterThan(0);
+      expect(matching.every((selector) => selector.startsWith('.nop-code-editor')), slot).toBe(
+        true,
+      );
+    }
   });
 
   it('derives default chrome tokens from shared theme variables', () => {

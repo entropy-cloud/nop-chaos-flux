@@ -64,7 +64,7 @@ interface DiffViewSchema extends BaseSchema {
 - `defaultCollapsedLines` — 长 hunk 折叠阈值。连续无变更行超过此值时折叠，默认 `10`。设为 `0` 或负数时不折叠。
 - `wrapLines` — 是否自动换行。默认 `false`（水平滚动）。
 - `onLineClick` — 行单击事件。payload `{ lineNumber, side: 'old' | 'middle' | 'new', type }`；`side` 在 split/unified 为 `'old'|'new'`、three-column 三栏为 `'old'|'middle'|'new'`；`type` 为行 diff 类型（split/unified：`'add' | 'delete' | 'context'`；three-column：行类型 `'context'|'change-old'|'change-new'|'conflict'|'conflict-start'|'conflict-separator'|'conflict-end'`）。
-- `onHunkExpand` — hunk 展开/折叠事件。payload `{ hunkIndex, expanded }`，`expanded` 为 hunk 当前是否展开（true=展开可见）。
+- `onHunkExpand` — hunk 展开/折叠事件。payload `{ hunkIndex, expanded }` + 判别键 `type: 'diff:hunk-expand'`（挂在派发的 event 对象上），`expanded` 为 hunk 当前是否展开（true=展开可见）。
 - `toggleViewType`/`setViewType`/`expandAll`/`collapseAll` — CX-9 反应式字段（`kind:'reaction'`）。schema 作者提供 `{ action, dependsOn }` 后，渲染器挂载即激活（`ReactionHandle.ready()`），`dependsOn` 作用域路径变化时自动派发 `action`（通常为 `component:toggleViewType` 等组件能力动作）。
 
 ## 5. 字段分类

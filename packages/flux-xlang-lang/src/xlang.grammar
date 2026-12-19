@@ -105,4 +105,4 @@ ArrowFunction {
   @precedence { LineComment, BlockComment, BinaryOp, AssignOp, UpdateOp, KwAwait, KwNull, KwFalse, KwTrue, KwNew, KwReturn, KwWhile, KwFor, KwElse, KwIf, KwFunction, KwLet, KwImport, Identifier }
 }
 
-@external tokens xlangExt from "../generated/tokens" { TemplateString, MacroExpr }
+@external tokens xlangExt from "../generated/tokens.js" { TemplateString, MacroExpr }

@@ -18,6 +18,7 @@ function renderKeyboard(
     confirmDisabled?: boolean;
     disabled?: boolean;
     strictMode?: boolean;
+    title?: string;
   } = {},
 ) {
   const onKey = vi.fn();
@@ -31,6 +32,7 @@ function renderKeyboard(
       randomOrder: options.randomOrder,
       confirmDisabled: options.confirmDisabled,
       disabled: options.disabled,
+      title: options.title,
       testid: 'nk',
     },
     events: {
@@ -141,5 +143,22 @@ describe('NumberKeyboardRenderer (plan 669 Phase 1)', () => {
     const { keyButton, onKey } = renderKeyboard({ strictMode: true });
     fireEvent.click(keyButton('5'));
     expect(onKey).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders a title block at the top of the panel when title is set', () => {
+    const { view } = renderKeyboard({ title: '安全键盘' });
+    const title = view.container.querySelector('[data-slot="number-keyboard-title"]');
+    expect(title).toBeTruthy();
+    expect(title?.textContent).toBe('安全键盘');
+    const panel = view.container.querySelector('[data-slot="number-keyboard-panel"]');
+    expect(panel?.firstElementChild).toBe(title);
+  });
+
+  it('does not render a title block when title is absent or blank', () => {
+    const withTitle = renderKeyboard();
+    expect(withTitle.view.container.querySelector('[data-slot="number-keyboard-title"]')).toBeNull();
+    cleanup();
+    const blankTitle = renderKeyboard({ title: '   ' });
+    expect(blankTitle.view.container.querySelector('[data-slot="number-keyboard-title"]')).toBeNull();
   });
 });

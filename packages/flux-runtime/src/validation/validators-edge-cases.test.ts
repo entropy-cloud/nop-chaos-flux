@@ -6,6 +6,7 @@ import type {
   ValidationRule,
 } from '@nop-chaos/flux-core';
 import { builtInValidators, isEmptyValue } from './validators.js';
+import { setMessageFormatter } from '@nop-chaos/flux-core';
 import type {
   SyncValidationContext,
   SyncValidationRule,
@@ -619,5 +620,44 @@ describe('dependency path collection', () => {
     };
     const compiledRule = makeCompiledRule(rule);
     expect(compiledRule.dependencyPaths).toEqual(['password']);
+  });
+});
+
+describe('format validator i18n message chain', () => {
+
+  it('uses the format messageKey through i18n when the formatter is wired', () => {
+    setMessageFormatter((key, params) =>
+      key === 'validation.format.email' ? `${params?.label} 邮箱格式不正确` : key,
+    );
+
+    try {
+      const err = invoke(
+        'format',
+        { kind: 'format', value: 'email' },
+        'not-an-email',
+      );
+      expect(err?.message).toBe('Field 邮箱格式不正确');
+    } finally {
+      setMessageFormatter((key) => key);
+    }
+  });
+
+  it('falls back to the registry defaultMessage when i18n is not wired', () => {
+    const err = invoke('format', { kind: 'format', value: 'email' }, 'not-an-email');
+    expect(err?.message).toBe('Invalid email format');
+  });
+
+  it('prefers the rule message over both i18n and defaultMessage', () => {
+    setMessageFormatter(() => 'i18n-wins-if-used');
+    try {
+      const err = invoke(
+        'format',
+        { kind: 'format', value: 'email', message: 'custom' },
+        'not-an-email',
+      );
+      expect(err?.message).toBe('custom');
+    } finally {
+      setMessageFormatter((key) => key);
+    }
   });
 });

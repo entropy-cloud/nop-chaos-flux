@@ -162,12 +162,14 @@ const loopRendererDefinition =     {
           shape: { kind: 'unknown' },
           lazyEval: true,
           params: ['item', 'index', 'key'],
+          paramsAmbient: true,
         },
         keyBy: { key: 'keyBy', kind: 'prop', shape: { kind: 'unknown' } },
         body: {
           key: 'body',
           kind: 'region',
           params: ['item', 'index'],
+          paramsAmbient: true,
         },
       } satisfies Record<SlotKey<LoopSchema>, Slot>,
     } satisfies RendererDefinition<LoopSchema>;
@@ -191,6 +193,7 @@ const recurseRendererDefinition =     {
           shape: { kind: 'unknown' },
           lazyEval: true,
           params: ['item', 'index', 'key'],
+          paramsAmbient: true,
         },
         keyBy: { key: 'keyBy', kind: 'prop', shape: { kind: 'unknown' } },
         maxDepth: { key: 'maxDepth', kind: 'prop', shape: { kind: 'unknown' } },

@@ -92,8 +92,9 @@ export interface InputImageSchema extends BoundFieldSchemaBase {
   valueMode?: UploadValueMode;
   previewMode?: 'thumbnail' | 'fill';
   /**
-   * Crop extension point — reserved for a future crop workbench. The first
-   * version exposes the slot but does not implement the workbench (design §11).
+   * Crop extension point — RESERVED, not implemented. Declared only because
+   * input-image design.md §4/§5 lists `crop` as a formal schema field; the
+   * crop workbench is not built. No runtime behavior reads this key.
    */
   crop?: SchemaObject;
   buttonText?: string;

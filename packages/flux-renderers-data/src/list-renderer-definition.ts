@@ -255,6 +255,7 @@ export const listRendererDefinition: RendererDefinition = {
       key: 'item',
       kind: 'region',
       params: ['item', 'index'],
+      paramsAmbient: true,
       isolate: false,
     },
     empty: {

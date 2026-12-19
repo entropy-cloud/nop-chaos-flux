@@ -17,12 +17,12 @@
 
 ## 4. schema 设计
 
-- 建议正式字段为 `name`、`label`、`multiple`、`accept`、`uploadAction`、`previewMode`、`crop`、`required`。
+- 建议正式字段为 `name`、`label`、`multiple`、`accept`、`uploadAction`、`previewMode`、`crop`、`required`。其中 `crop` 为**声明保留、未实现（RESERVED）**：仅因本节列出而保留 schema/定义声明（`upload-schemas.ts`），无运行时行为读取，裁剪工作台未建（2026-12-19 契约对齐标注）。
 
 ## 5. 字段分类
 
 - `label`: `value-or-region`
-- `name`、`multiple`、`accept`、`uploadAction`、`previewMode`、`crop`、`required`: `value`
+- `name`、`multiple`、`accept`、`uploadAction`、`previewMode`、`crop`（RESERVED 未实现）、`required`: `value`
 - `onUploadSuccess`、`onUploadError`: `event`
 
 ## 6. regions 与 slot 约定

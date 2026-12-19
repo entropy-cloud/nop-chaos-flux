@@ -58,7 +58,6 @@
 | `delimiter`          | `string`                         | `','`                       | `joinValues` 分隔符                                                                                                                                                                  |
 | `extractValue`       | `boolean`                        | `true`                      | `false` 时写回整行对象（单选一个对象，多选对象数组）                                                                                                                                 |
 | `itemClearable`      | `boolean`                        | `true`                      | 单个已选标签可移除                                                                                                                                                                   |
-| `clearable`          | `boolean`                        | —                           | 已声明；当前实现未消费（整体清除按钮恒显示，无选中时禁用）                                                                                                                           |
 | `embed`              | `boolean`                        | `false`                     | 内嵌模式：`pickerSchema` 直接内联渲染，无触发按钮与弹层                                                                                                                              |
 | `overflowConfig`     | `OverflowConfig`                 | —                           | 多选标签溢出。`maxTagCount`（number，≥0 生效；缺省不限制）限制可见标签数，超出显示 `+N`；`overflowTagPopover` 已声明未消费                                                           |
 | `autoFill`           | `Record<string, string>`         | —                           | 选中后回填其它表单字段；在 `{ row }` 作用域求值，值写模板如 `"${row.code}"`                                                                                                          |
@@ -67,16 +66,14 @@
 
 **`pickerPopup` 子键**（来源 `PickerPopupConfig`，`composite-schemas.ts`）：
 
-| 子键                                                             | 类型                                                  | 默认值                                | 说明                                      |
-| ---------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------- | ----------------------------------------- |
-| `type`                                                           | `'dialog' \| 'drawer' \| 'popover'`                   | `'dialog'`                            | 弹层类型                                  |
-| `title`                                                          | `string`                                              | `Select`（i18n `flux.picker.select`） | 弹层标题                                  |
-| `size`                                                           | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'xl' \| 'full'` | `'default'`                           | dialog 尺寸；`full` 为全屏 dialog         |
-| `placement`                                                      | `'left' \| 'right' \| 'top' \| 'bottom'`              | drawer `'right'`，popover `'bottom'`  | drawer 方向 / popover 朝向                |
-| `width`                                                          | `string \| number`                                    | —                                     | drawer/popover 自定义宽度（number 按 px） |
-| `height`                                                         | `string \| number`                                    | —                                     | 已声明；当前弹层实现未消费                |
-| `confirmText` / `cancelText`                                     | `string`                                              | `Confirm` / `Cancel`                  | 弹层底部按钮文本                          |
-| `showMask` / `closeOnEsc` / `closeOnOutside` / `showCloseButton` | `boolean`                                             | —                                     | 已声明；当前弹层实现未消费                |
+| 子键                         | 类型                                                  | 默认值                                | 说明                                      |
+| ---------------------------- | ----------------------------------------------------- | ------------------------------------- | ----------------------------------------- |
+| `type`                       | `'dialog' \| 'drawer' \| 'popover'`                   | `'dialog'`                            | 弹层类型                                  |
+| `title`                      | `string`                                              | `Select`（i18n `flux.picker.select`） | 弹层标题                                  |
+| `size`                       | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'xl' \| 'full'` | `'default'`                           | dialog 尺寸；`full` 为全屏 dialog         |
+| `placement`                  | `'left' \| 'right' \| 'top' \| 'bottom'`              | drawer `'right'`，popover `'bottom'`  | drawer 方向 / popover 朝向                |
+| `width`                      | `string \| number`                                    | —                                     | drawer/popover 自定义宽度（number 按 px） |
+| `confirmText` / `cancelText` | `string`                                              | `Confirm` / `Cancel`                  | 弹层底部按钮文本                          |
 
 ### 事件
 

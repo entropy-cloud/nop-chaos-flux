@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, afterEach, vi } from 'vitest';
+import { beforeAll, describe, expect, it, afterEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { t } from '@nop-chaos/flux-i18n';
@@ -11,6 +11,12 @@ import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { registerDataRenderers } from '@nop-chaos/flux-renderers-data';
 import { codeEditorRendererBindings, codeEditorRendererDefinition } from './index.js';
 import { installBindings } from '@nop-chaos/flux-react';
+// The code-editor renderer implementation is a lazy chunk (renderer-lazy-loading
+// convention): vite-node never settles a dynamic import that is first initiated
+// during React render, so preload the chunk before any test mounts the editor.
+beforeAll(async () => {
+  await import('./code-editor-renderer.js');
+});
 
 const env: RendererEnv = {
   fetcher: async <T,>() => ({ status: 0, data: null as T }),

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { GanttStore } from './gantt-store.js';
-import { DefaultWorkCalendar } from './utils/worktime.js';
 import type { GanttTaskData, GanttLinkData } from './gantt.types.js';
 
 function makeTask(overrides: Partial<GanttTaskData> & { id: GanttTaskData['id']; start?: string; end?: string }): GanttTaskData {
@@ -272,36 +271,6 @@ describe('GanttStore', () => {
       const link = store.links.get('l1')!;
       expect(link.$p).toBeTruthy();
       expect(link.$p).toContain(',');
-    });
-  });
-
-  describe('WorkCalendar integration', () => {
-    it('should accept calendars in parse', () => {
-      const store = new GanttStore({ globalCalendarId: 'default' });
-      const calendar = new DefaultWorkCalendar();
-      store.parse(
-        [makeTask({ id: 't1', start: '2026-01-05', end: '2026-01-10' })],
-        [],
-        undefined,
-        undefined,
-        [{ id: 'default', calendar }],
-      );
-      expect(store.calendarManager.getCalendar('default')).toBe(calendar);
-    });
-
-    it('should align task end date through WorkCalendar on update with duration', () => {
-      const store = new GanttStore({ globalCalendarId: 'default' });
-      const calendar = new DefaultWorkCalendar();
-      store.parse(
-        [makeTask({ id: 't1', start: '2026-01-02', end: '2026-01-10' })],
-        [],
-        undefined,
-        undefined,
-        [{ id: 'default', calendar }],
-      );
-      store.updateTask('t1', { duration: 3 });
-      const task = store.tasks.get('t1')!;
-      expect(task.end).toBe('2026-01-07');
     });
   });
 

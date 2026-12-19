@@ -45,7 +45,7 @@ function emitSymbolDiagnostics(ast: FormulaAstNode, options?: ExpressionCompileO
 
   const seen = new Set<string>();
 
-  function isTableSlotParamBareAccess(path: string[]): boolean {
+  function isSlotParamBareAccess(path: string[]): boolean {
     if (path.length === 0) {
       return false;
     }
@@ -53,7 +53,6 @@ function emitSymbolDiagnostics(ast: FormulaAstNode, options?: ExpressionCompileO
     const resolvedSlot = requiredSymbolTable.resolve('$slot');
     return (
       resolvedSlot?.kind === 'slot-root' &&
-      (path[0] === 'record' || path[0] === 'index') &&
       resolvedSlot.members?.includes(path[0]) === true
     );
   }
@@ -95,10 +94,16 @@ function emitSymbolDiagnostics(ast: FormulaAstNode, options?: ExpressionCompileO
 
     if (node.type === 'MemberExpression') {
       const path = buildMemberPath(node);
-      if (path && isTableSlotParamBareAccess(path)) {
+      if (
+        path &&
+        isSlotParamBareAccess(path) &&
+        // `paramsAmbient` regions resolve the bare root as an ordinary scope
+        // symbol; only $slot-only regions are the silent-undefined trap.
+        !requiredSymbolTable.resolve(path[0])
+      ) {
         emit(
           'unknown-slot-param',
-          `Table parameterized slot params must be accessed through $slot.${path.join('.')} instead of bare ${path[0]}.`,
+          `Parameterized region slot params must be accessed through $slot.${path.join('.')} instead of bare ${path[0]}.`,
           'warning',
         );
       }
@@ -143,10 +148,17 @@ function emitSymbolDiagnostics(ast: FormulaAstNode, options?: ExpressionCompileO
       }
     }
 
-    if (node.type === 'Identifier' && isTableSlotParamBareAccess([node.name])) {
+    if (
+      node.type === 'Identifier' &&
+      isSlotParamBareAccess([node.name]) &&
+      // Regions that publish their params as ambient scope variables (loop's
+      // item/index, recurse bindings) resolve the bare name legally; only the
+      // $slot-only regions (e.g. tree's node) are the silent-undefined trap.
+      !requiredSymbolTable.resolve(node.name)
+    ) {
       emit(
         'unknown-slot-param',
-        `Table parameterized slot params must be accessed through $slot.${node.name} instead of bare ${node.name}.`,
+        `Parameterized region slot params must be accessed through $slot.${node.name} instead of bare ${node.name}.`,
         'warning',
       );
     }

@@ -23,7 +23,7 @@ export function createItemScope(
     readOnly,
     getValue: () => parentScope.get(itemPrefix),
     setValue: (value) => parentScope.update(itemPrefix, value),
-    getExtraPayload: () => ({ index }),
+    getExtraPayload: () => ({ index, record: parentScope.get(itemPrefix) }),
     getNestedValue: (path) => parentScope.get(`${itemPrefix}.${path}`),
     hasNestedValue: (path) => parentScope.has(`${itemPrefix}.${path}`),
     setNestedValue: (path, value) => parentScope.update(`${itemPrefix}.${path}`, value),

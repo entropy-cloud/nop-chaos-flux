@@ -79,7 +79,6 @@
       "id": "room-group",
       "title": "会议室",
       "type": "group",
-      "open": true,
       "resources": [
         { "id": "room-a", "title": "会议室 A", "type": "room" },
         { "id": "room-b", "title": "会议室 B", "type": "room" }
@@ -90,8 +89,7 @@
 ```
 
 > 资源用 `title`（`text` 已废弃）。`resources[].resources` 声明嵌套子资源，渲染时平铺
-> 展开；`resources[].open` 是分组展开标记，当前实现未消费（分组折叠与 `onGroupToggle`
-> 事件均为预留）。`resources` 为空但事件带 `resourceId` 时，按事件中出现的 resourceId
+> 展开。`resources` 为空但事件带 `resourceId` 时，按事件中出现的 resourceId
 > 自动派生资源行；两者都为空时渲染单个默认资源行。
 
 ## 自定义事件模板
@@ -117,15 +115,12 @@
 | `events`                          | `CalendarEvent[]`                     | -                    | 事件数组（`status`/`color`/`resourceId`）                                                                                                              |
 | `resources`                       | `CalendarResource[]`                  | -                    | 资源列表（见资源分组视图注）                                                                                                                           |
 | `resources[].resources`           | `CalendarResource[]`                  | -                    | 嵌套子资源，渲染时平铺展开                                                                                                                             |
-| `resources[].open`                | `boolean`                             | -                    | 分组展开标记（声明保留，实现未消费）                                                                                                                   |
 | `firstDayOfWeek`                  | `0 \| 1`                              | `1`                  | 每周第一天（0=周日 1=周一）                                                                                                                            |
 | `monthShape`                      | `'resource' \| 'grid' \| 'week-grid'` | `'resource'`         | 月视图形态：`resource` 资源行×日期列排期矩阵；`grid` 纯日期选择六周网格（不渲染事件/资源）；`week-grid` 标准月历（7×6，日期格内渲染事件，超出显示 +N） |
 | `showWeekends`                    | `boolean`                             | `true`               | 显示周末                                                                                                                                               |
 | `maxConcurrent`                   | `number`                              | `4`                  | 事件重叠最大行数                                                                                                                                       |
 | `confirmOnDrop`                   | `boolean`                             | `false`              | 拖拽换位前弹确认对话框（确认后才派发 `onEventChange`）                                                                                                 |
 | `showCrossDayLines`               | `boolean`                             | `true`               | 显示跨日线                                                                                                                                             |
-| `timezoneSelector`                | `boolean`                             | -                    | 时区选择器（声明保留，未接线）                                                                                                                         |
-| `batchScheduling`                 | `boolean`                             | -                    | 批量排期（声明保留，未接线）                                                                                                                           |
 | `locale`                          | `string`                              | `navigator.language` | 区域语言                                                                                                                                               |
 | `viewOwnership` / `dateOwnership` | `'local' \| 'controlled' \| 'scope'`  | `'local'`            | 视图/日期所有权                                                                                                                                        |
 | `viewStatePath` / `dateStatePath` | `string`                              | -                    | scope 模式下视图/日期的存储路径                                                                                                                        |
@@ -147,17 +142,16 @@
 
 ## 事件
 
-| 事件                                                                                    | payload                                                          | 说明                                                                          |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `onEventClick`                                                                          | `{ event, resource?, date }`                                     | 事件点击                                                                      |
-| `onDateChange`                                                                          | `{ date, view }`（date 为 ISO 字符串）                           | 当前日期变化                                                                  |
-| `onDateSelect`                                                                          | `{ date, inMonth }`                                              | 仅 `monthShape: 'grid'` 的日期格点击；选择 ≠ 导航，不改 `currentDate`         |
-| `onViewChange`                                                                          | `{ view, date }`                                                 | 视图切换                                                                      |
-| `onEventChange`                                                                         | `{ eventId, fromResource, toResource, fromDate, toDate, event }` | 拖拽换位/键盘移动提交；**受控事件**：未配置本事件时不落位（console 警告一次） |
-| `onEventCreate`                                                                         | `{ event }`（拖拽创建的新事件对象，`id` 前缀 `new-`）            | 拖拽创建新事件（创建通道唯一入口）                                            |
-| `loadAction`                                                                            | -                                                                | 挂载时的数据加载钩子（fire-and-forget；失败经 runtime issue 通道上报）        |
-| `onGroupToggle` / `onImport` / `onImportError` / `onBatchSchedule` / `onTimezoneChange` | -                                                                | 声明保留，未接线                                                              |
-| `onMount` / `onUnmount`                                                                 | -                                                                | 挂载完成 / 卸载前                                                             |
+| 事件                    | payload                                                          | 说明                                                                          |
+| ----------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `onEventClick`          | `{ event, resource?, date }`                                     | 事件点击                                                                      |
+| `onDateChange`          | `{ date, view }`（date 为 ISO 字符串）                           | 当前日期变化                                                                  |
+| `onDateSelect`          | `{ date, inMonth }`                                              | 仅 `monthShape: 'grid'` 的日期格点击；选择 ≠ 导航，不改 `currentDate`         |
+| `onViewChange`          | `{ view, date }`                                                 | 视图切换                                                                      |
+| `onEventChange`         | `{ eventId, fromResource, toResource, fromDate, toDate, event }` | 拖拽换位/键盘移动提交；**受控事件**：未配置本事件时不落位（console 警告一次） |
+| `onEventCreate`         | `{ event }`（拖拽创建的新事件对象，`id` 前缀 `new-`）            | 拖拽创建新事件（创建通道唯一入口）                                            |
+| `loadAction`            | -                                                                | 挂载时的数据加载钩子（fire-and-forget；失败经 runtime issue 通道上报）        |
+| `onMount` / `onUnmount` | -                                                                | 挂载完成 / 卸载前                                                             |
 
 ## Reactions
 

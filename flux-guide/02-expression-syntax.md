@@ -185,12 +185,12 @@ ${值 | F:a | G}               → G(F(值, a))
 
 > 源码：符号检查 `packages/flux-formula/src/compile/symbol-diagnostics.ts` · 诊断码表 `packages/flux-core/src/types/schema-diagnostics-types.ts`
 
-| 引用                        | 含义                                               | 编译期诊断（写错时）                                                                                                                     |
-| --------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `$Math` / `$JSON` / `$Date` | 内置命名空间                                       | 成员不存在 → error `unknown-builtin-member`                                                                                              |
-| `$别名.成员`                | `xui:imports` 引入库的别名                         | 别名未知 → error `unknown-import-alias`；成员未知 → warning `unknown-import-member`；实参个数不符 → error `invalid-import-function-args` |
-| `$slot.<参数>`              | 带参插槽的参数（如表格单元格的 `record`、`index`） | 在插槽外使用 → error `slot-used-outside-region`；参数名不存在 → error `unknown-slot-param`                                               |
-| `$crud` 等                  | 组件注入的局部变量（见各组件页）                   | 未声明 → error `unknown-import-alias`                                                                                                    |
+| 引用                        | 含义                                               | 编译期诊断（写错时）                                                                                                                                                                                                          |
+| --------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$Math` / `$JSON` / `$Date` | 内置命名空间                                       | 成员不存在 → error `unknown-builtin-member`                                                                                                                                                                                   |
+| `$别名.成员`                | `xui:imports` 引入库的别名                         | 别名未知 → error `unknown-import-alias`；成员未知 → warning `unknown-import-member`；实参个数不符 → error `invalid-import-function-args`                                                                                      |
+| `$slot.<参数>`              | 带参插槽的参数（如表格单元格的 `record`、`index`） | 在插槽外使用 → error `slot-used-outside-region`；参数名不存在 → error `unknown-slot-param`；裸名直写 `$slot`-only 插槽参数（如 tree `node`；loop/list 等 ambient 区域的裸名是合法通道，不告警）→ warning `unknown-slot-param` |
+| `$crud` 等                  | 组件注入的局部变量（见各组件页）                   | 未声明 → error `unknown-import-alias`                                                                                                                                                                                         |
 
 ---
 

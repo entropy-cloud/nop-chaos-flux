@@ -361,6 +361,8 @@ interface CalendarResource {
 
 ### §12.5 批量排班设计要点（v3）
 
+> **已移除标注（2026-12-19 契约对齐）**：批量排班为设计超前项——`batchScheduling` prop、`onBatchSchedule` 事件均未注册进 renderer 定义（scheduling-renderer-definitions calendar 段已删），交互流程未实现。本节降级为设计预留；相关 prop/事件不可用。
+
 允许用户一次性为多个资源、多天设置相同的班次。
 
 **交互流程**：
@@ -371,7 +373,7 @@ interface CalendarResource {
    - **新增**（原为空 → 设置为目标班次，绿色标记）
    - **变更**（原有其他班次 → 目标班次，黄色标记）
    - **冲突**（目标时段已有冲突事件，红色标记）
-4. **确认提交**：点击确认后触发 `onBatchSchedule` 事件（payload: `{ resourceIds, dateRange: { from, to }, shiftTypeId, changes: CellChange[] }`）
+4. **确认提交**：点击确认后触发 `onBatchSchedule` 事件（payload: `{ resourceIds, dateRange: { from, to }, shiftTypeId, changes: CellChange[] }`）——注：该事件已随批量排班整体移除（见上），不可用。
 
 > 这些事件/句柄应在实施前补充到 §8 事件表和组件句柄表中。
 
@@ -380,6 +382,8 @@ interface CalendarResource {
 **撤销入口**：批量排班操作通过命令模式注册到 undo stack，可在操作日志中撤销整批操作。
 
 ### §12.6 日历导入/导出设计要点（v3）
+
+> **部分移除标注（2026-12-19 契约对齐）**：iCal 导入链路为设计超前项——`onImport`/`onImportError` 事件已从 renderer 定义移除，`component:importFromIcal` 未注册（calendar 契约面仅 goNext/goPrev/goToday/setView/scrollToDate/exportToPNG/exportToPrint）。导出（PNG/print 契约）已实现；iCal/JSON/CSV 导出通道见 design-export.md / design-ical.md，导入流程不可用。
 
 支持与外部日历系统进行数据交换。
 

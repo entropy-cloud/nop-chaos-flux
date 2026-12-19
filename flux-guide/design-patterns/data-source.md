@@ -82,18 +82,21 @@
 
 ## 生命周期动作（onSuccess / onError）
 
-`onSuccess` / `onError` 编译进 data-source artifact，由控制器在取数成功/失败后派发（不是渲染器事件槽）；payload 进入 action 求值绑定，args 里直接写 `${data}` / `${dataUpdatedAt}` / `${error}` / `${failureCount}`。因校验器未把它们声明为 slot，此处用 text 块示意：
+`onSuccess` / `onError` 是注册表声明的合法 prop，编译进 data-source artifact，由控制器在取数成功/失败后派发（不是渲染器事件槽）；payload 进入 action 求值绑定，args 里直接写 `${data}` / `${dataUpdatedAt}` / `${error}` / `${failureCount}`：
 
-```text
+```jsonc
 {
   "type": "data-source",
   "name": "logs",
   "action": "ajax",
   "args": { "url": "/api/logs" },
   "onSuccess": [
-    { "action": "setValue", "args": { "path": "logsLoadedAt", "value": "${dataUpdatedAt}" } }
+    { "action": "setValue", "args": { "path": "logsLoadedAt", "value": "${dataUpdatedAt}" } },
   ],
-  "onError": { "action": "showToast", "args": { "level": "error", "message": "加载失败：${error?.message ?? '未知'}" } }
+  "onError": {
+    "action": "showToast",
+    "args": { "level": "error", "message": "加载失败：${error?.message ?? '未知'}" },
+  },
 }
 ```
 
