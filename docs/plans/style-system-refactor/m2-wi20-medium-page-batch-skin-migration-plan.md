@@ -2,8 +2,7 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI20
-verify:
-  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI20 中型页面批次 skin 迁移（notion / landing / airtable）
