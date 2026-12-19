@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "_header": {
     "description": "Style-system regression ratchet (M1-WI2): unlayered CSS rules/files, !important declarations, arbitrary-value utility tokens, literal color tokens, and duplicate global custom-property sources. Any growth fails check:style-system-ratchet; shrink the baseline consciously via --update-baselines.",
-    "lastUpdated": "2026-12-18",
+    "lastUpdated": "2026-12-19",
     "scope": "packages/** + apps/** excluding node_modules/dist/.turbo/coverage/temp/test-results/.git and test paths (shared isTestFile substring match: .test., .spec., __tests__, test-support); duplicate-token scan excludes packages/flux-test-server/**.",
     "reRegistrationNotes": [
       "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
@@ -11,14 +11,15 @@
       "2026-12-18 WI8: selection/content/menu chrome migrated to components.css carrier; arbitraryUtilityTokens 2235->2083 (checkbox/radio/switch/tabs/badge/card/dropdown/context/menubar/command class tables moved out of TSX); other metrics unchanged 2464/46/93/2602/0/0; 23 style + 3 airtable visual baseline PNGs were refreshed as approved improvements (Badge consumer text-size / Card consumer padding; see WI8 audit §8), not unchanged",
       "2026-12-18 WI9: overlay family default skins moved from TSX class tables into the components carrier; arbitraryUtilityTokens 2083 -> 1862 (no metric grew).",
       "2026-12-19 WI11: renderer/UI shipped defaults layered (7 files: renderer defaults -> @layer base, UI table/mobile -> @layer components); unlayeredCssRules 2464->2221, unlayeredCssFiles 46->39; other metrics unchanged (93/1862/2602/0/0); no !important or literal-color changes. 6 visual baseline PNGs refreshed (5 approved improvements + 1 AA-equivalent) (component-lab/nav precedence effects classified as approved improvements, airtable case05 AA-equivalent max channel delta 6); thresholds unchanged.",
-      "2026-12-19 WI12: domain renderer CSS layered (11 files wrapped into @layer base; graph's 10 top-level unlayered rules merged into its existing single base block). Only unlayered metrics changed: unlayeredCssRules 2221->1865, unlayeredCssFiles 39->27; importantDeclarations 93, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged. calendar-print.css (12 unlayered rules, 14 print !important) and the scheduling import-only manifest remain unlayered. 2 style-system visual baseline PNGs refreshed as approved improvements (ai-bubble, scheduling-kanban; utility/component defaults now win per WI3 contract)."
+      "2026-12-19 WI12: domain renderer CSS layered (11 files wrapped into @layer base; graph's 10 top-level unlayered rules merged into its existing single base block). Only unlayered metrics changed: unlayeredCssRules 2221->1865, unlayeredCssFiles 39->27; importantDeclarations 93, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged. calendar-print.css (12 unlayered rules, 14 print !important) and the scheduling import-only manifest remain unlayered. 2 style-system visual baseline PNGs refreshed as approved improvements (ai-bubble, scheduling-kanban; utility/component defaults now win per WI3 contract).",
+      "M1-WI13: designer/editor CSS layered (8 files wrapped into one @layer base block each; 15 rule-level keep-unlayered-registered exceptions preserved after the block for unlayered vendor CSS (xyflow/CodeMirror) and inverted-important winners). Only unlayered metrics changed: unlayeredCssRules 1865->1598, unlayeredCssFiles 27->23; importantDeclarations 93, arbitraryUtilityTokens 1862, literalColorTokens 2602, duplicate tokens 0/0 unchanged."
     ]
   },
-  "measuredAt": "2026-12-18T21:13:18.341Z",
-  "sourceCommit": "af49f84541960c690540ffa59b0ce0c665310a1d",
+  "measuredAt": "2026-12-19T00:31:38.507Z",
+  "sourceCommit": "514a8e55eb3673451f8e5618952ee3b4faf1762c",
   "metrics": {
-    "unlayeredCssRules": 1865,
-    "unlayeredCssFiles": 27,
+    "unlayeredCssRules": 1598,
+    "unlayeredCssFiles": 23,
     "importantDeclarations": 93,
     "arbitraryUtilityTokens": 1862,
     "literalColorTokens": 2602,

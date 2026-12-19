@@ -3,6 +3,7 @@
     "description": "Numeric baselines for the high-risk advisory scanners listed in BASELINED_SCANNERS (check-scanner-baselines.mjs). A count above the baseline fails check:scanner-baselines (new suspects must be fixed or the baseline consciously re-registered).",
     "lastUpdated": "2026-12-19",
     "reRegistrationNotes": [
+      "2026-12-19 M1-WI13 (designer/editor CSS layering): find-styling-suspects 246 -> 191 / discover-audit-suspects 1060 -> 1005 (-55 each, same source). scripts/audit/rules.mjs bare-data-slot-selector now recognizes continuation lines of a multiline selector list (a [data-slot] line whose preceding significant character is not { } ; or , continues a selector whose first compound already carried the scoping selector). Prettier reflow of the 8 designer/editor CSS files added 6 such false positives and the same heuristic clears 55 pre-existing continuation false positives; zero product-code suspects were added or removed. Unit tests: scripts/__tests__/styling-audit-rules.test.ts. Hand-edited values per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-12-15 flux-ai M3-WI3 (docs/plans/flux-ai-m3-wi3-session-list-tokens-plan.md): find-react19-optimization-candidates 621 -> 622 (+1: packages/flux-renderers-ai/src/renderers/ai-bubble/renderers/loading.tsx:19 setInterval-in-effect —— loading 时长时钟「用时 N 秒」的 1s tick IS the render contract of the DSH 深度求索中 elapsed display（无 store 可同步，随 loading 卸载即停；sanctioned external-sync family，同 2026-10-28 seckill-countdown / plan-774 number-keyboard 注册先例）；fake-timer 回归钉 ai-bubble/__tests__/loading-elapsed-clock.test.tsx）。Hand-edited single value per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-12-14 flux-ai M2-WI5 截图导出通道 + e2e 保证套件：find-react19-optimization-candidates 620 -> 621 (+1) / find-performance-suspects 135 -> 136 (+1)。归因：①react19 +1 = packages/flux-renderers-ai/src/renderers/ai-question-card-slot.tsx:21 —— questionCard 激活契约的 post-commit DOM 测量 effect（region 渲染恒 truthy，「渲染非 null」只能在 DOM 上度量；effect 内 queueMicrotask 测量后 setActive 是外部同步语义本体，非可 render 派生，同 plan-774 number-keyboard 受控 effect 注册家族）；②perf +1 = packages/flux-test-server/src/runner.ts:548 —— gateway 全局注入 evaluate 模板串新增 __FLUX_TEST_EXPORT_SCREENSHOTS__ 布尔段后的行位位移重计（既有 JSON.stringify 注入行，测试基建注入面，非热路径 change detection）。另 ai-coverage-demo.tsx pageData useMemo 行号漂移（52/54/62 -> 53/55/63）计数不变。Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
       "2026-12-13 deepseek-harness M1-WI4 visual acceptance：discover-audit-suspects 1059 -> 1060 (+1) / find-async-without-failure-path 511 -> 512 (+1)，唯一来源为新增 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts 的测试基建形态（kernel ft.screenshot 诊断通道 fire-and-forget .catch(() => undefined) 转发 + spec 内 sleep 重试轮询环/poll helper，async 失败统一经 runner 超时聚合；discover 为二者聚合，同 2026-11-22 E3 批次 10 flux-spec 注册家族）。Hand-edited per 09ed6e5b6 precedent; no --update-baselines.",
@@ -68,8 +69,8 @@
     ]
   },
   "scanners": {
-    "find-styling-suspects": 246,
-    "discover-audit-suspects": 1060,
+    "find-styling-suspects": 191,
+    "discover-audit-suspects": 1005,
     "find-test-global-leaks": 120,
     "find-todo-exitless": 0,
     "find-as-any-casts": 30,

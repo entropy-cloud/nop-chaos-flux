@@ -307,6 +307,13 @@ function scanBareDataSlotSelectors({ rule, relativePath, content }) {
   const results = [];
   const lines = content.split(/\r?\n/);
   let parenDepth = 0;
+  // Last structural/non-blank character of the preceding lines. A line that
+  // starts with [data-slot while a selector prelude is still open (previous
+  // character is not `{`, `}`, `;` or `,`) is a continuation of a selector
+  // whose first compound already carried the scoping selector, not a bare
+  // top-level selector. Prettier reflows long selector lists across lines, so
+  // the line-based heuristic must not flag those continuations.
+  let lastSignificantChar = '';
 
   for (let index = 0; index < lines.length; index += 1) {
     const lineText = lines[index] ?? '';
@@ -316,8 +323,9 @@ function scanBareDataSlotSelectors({ rule, relativePath, content }) {
     // `:where(`, `:not(`, `:has(`) is scoped by the selector that opened it;
     // the line-based heuristic must not read it as a bare top-level selector.
     const continuesArgumentList = parenDepth > 0;
+    const continuesSelector = lastSignificantChar !== '' && !/[{};,]/.test(lastSignificantChar);
 
-    if (trimmed.includes('[data-slot') && !continuesArgumentList) {
+    if (trimmed.includes('[data-slot') && !continuesArgumentList && !continuesSelector) {
       if (
         /^(?:>|\+|~|,)?\s*\[data-slot/.test(trimmed) &&
         !/^\[data-slot[^\]]+\]\.[A-Za-z_-]/.test(trimmed)
@@ -329,6 +337,9 @@ function scanBareDataSlotSelectors({ rule, relativePath, content }) {
     }
 
     parenDepth += countUnquotedParens(codeText);
+    for (const char of codeText) {
+      if (!/\s/.test(char)) lastSignificantChar = char;
+    }
   }
 
   return results;

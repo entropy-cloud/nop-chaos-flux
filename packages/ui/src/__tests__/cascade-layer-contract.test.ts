@@ -252,6 +252,16 @@ describe('layer ownership and carrier contract', () => {
         'packages/flux-renderers-scheduling/src/calendar/calendar.css:base',
         'packages/flux-renderers-scheduling/src/gantt/gantt.css:base',
         'packages/flux-renderers-scheduling/src/kanban/kanban.css:base',
+        // M1-WI13: designer/editor shipped defaults (8 files, one base block
+        // each; registered rule-level exceptions stay unlayered).
+        'packages/flow-designer-renderers/src/designer-theme.css:base',
+        'packages/page-designer-renderers/src/page-designer-tokens.css:base',
+        'packages/report-designer-renderers/src/report-field-panel.css:base',
+        'packages/spreadsheet-renderers/src/canvas-styles.css:base',
+        'packages/word-editor-renderers/src/styles.css:base',
+        'packages/flux-code-editor/src/code-editor-styles.css:base',
+        'packages/flux-print-renderers/src/print-designer.css:base',
+        'packages/flux-xlang-debug/src/xlang-debug.css:base',
       ].sort(),
     );
   });

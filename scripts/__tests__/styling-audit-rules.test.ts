@@ -34,6 +34,25 @@ describe('bare-data-slot-selector', () => {
     expect(scan(content)).toEqual([]);
   });
 
+  it('does not treat continuation lines of a multiline selector list as bare selectors', () => {
+    const content = [
+      '.nop-spreadsheet-page',
+      "  [data-slot='spreadsheet-grid']",
+      "  [data-slot='column-header']:hover,",
+      '.nop-spreadsheet-page',
+      "  [data-slot='spreadsheet-grid']",
+      "  [data-slot='row-header']:hover {",
+      '  background: red;',
+      '}',
+    ].join('\n');
+    expect(scan(content)).toEqual([]);
+  });
+
+  it('still flags a bare alternative that starts after a comma', () => {
+    const content = ['.scoped,', "  [data-slot='bare'] {", '  color: red;', '}'].join('\n');
+    expect(scan(content)).toHaveLength(1);
+  });
+
   it('resumes flagging after the argument list closes', () => {
     const content = [
       ':is(',

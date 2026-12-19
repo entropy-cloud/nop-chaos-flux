@@ -364,3 +364,20 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - **根因证据**（page-level computed dump before/after，见 `docs/audits/style-system-refactor/wi12-domain-renderer-css.md` §4）：ai-bubble = AI 动作按钮 28px/圆角 8px/0 边框被共享 UI Button 默认 skin（`@layer components`）与调用方 utility 覆盖为 24px/10px/1px transparent，气泡内容整体上移 4px；scheduling-kanban = 调用方 `rounded-xl`/`text-xs` 首次胜过 kanban renderer 默认（圆角 8→12px、卡片正文 14→12px、行高 20→16px）。
 - **未变**：其余 31 个 style tag 与 3 个 airtable tag 逐字节未变。
 - **重基线后 compare exit 0**：style `2026-12-18T21-10-34-973Z-style-system-baseline`、`2026-12-18T21-11-28-115Z-style-system-baseline`（连续两次）；airtable `2026-12-18T21-12-19-659Z-airtable-replica-visual`。
+
+## 2026-12-19 增补（M1-WI13：设计器/编辑器 CSS 分层后的受控视觉重基线，**WI16 复核**）
+
+- **分类**：3 项“已批准提升”（WI3 层契约使共享 UI 组件默认 skin 与调用方 utility 首次胜过设计器/编辑器包内默认；approval source: roadmap M1-WI13 + WI3 层契约；协调者 2026-12-19 带条件批准）。阈值（maxDiffRatio 0.0001 / visual threshold 0.1）未改；无 AA 等价刷新；`airtable-replica-visual` 3/3 tag 逐字节未变。
+- **前置守卫（批准条件 1，真实路由 A/B 8 文件 migrated↔original）**：无新增水平滚动条（页面 `scrollWidth` 未超视口；toolbar/grid `scrollWidth` 不变）、sticky 表头未丢失（column/row header `position: sticky` 且滚动后仍贴边 offset 1px）、无新增 hidden-overflow 裁剪容器（0→0）、控件可达（行头首/中/末按钮 `scrollIntoView` 后命中自身；工具栏末按钮命中自身）。唯一差异是行高增加导致首屏可见行数减少（表格仍可纵向滚动）。
+- **逐 tag 旧/新 sha256 与 diffRatio**：
+
+| suite                 | tag                 | before sha256(64)                                                  | after sha256(64)                                                   | diffRatio | 分类       |
+| --------------------- | ------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- | ---------- |
+| style-system-baseline | designer-flow.png   | `1f6fbe05510d6ba3665e3fb698060e20d890c7509797dfae4fb7f977c36b440a` | `edc7e4b39517fbe35461ebc73687da7022d17bc58402ed4c0f5fb79b5bb837df` | 0.018038  | 已批准提升 |
+| style-system-baseline | designer-report.png | `f2bf3280eda0e93e976f0d09beb9072ab86a1d5990322802bedd78398fc89d10` | `0d0dd1601ef6501747198aba3ee48ce2d846ea6bd70f60a350f4dace7946f044` | 0.073127  | 已批准提升 |
+| style-system-baseline | spreadsheet.png     | `2ef8d8585f71e5e0cf5729e86329b0b2fcb1b2693f490f0e6d2437a5b5ff9943` | `de3ed2d0fe51397fab3c235f2f9fa1f0944ae0ca36e099bc2d4ddba4610069ae` | 0.100040  | 已批准提升 |
+
+- **根因证据**（page-level computed A/B 于同一路由内切换 8 文件，见 `docs/audits/style-system-refactor/wi13-designer-editor-css.md` §4）：三例同为层契约结果——共享 UI 组件 carrier（`@layer components`：`.nop-button`、`.nop-button-size-icon-sm` 等）与调用方 utility 首次胜过设计器/编辑器包内 `@layer base` 默认；designer-flow 主要是 `.fd-edge-label .nop-text` 排版令牌被 `text-sm` 等调用方 utility 覆盖（边标签尺寸随之变化，另有 `--fd-*` 多行值的 prettier 空白等价差异），designer-report/spreadsheet 是表头/行头按钮回到 28px 标准控件高度并传播为行高。
+- **重基线方式**：仅对 `style-system-baseline` spec 执行受控 `--visual write`，仅保留 3 张变化 PNG（同次 write 产生的 `scheduling-gantt.png` 字节抖动已 `git checkout` 还原，像素差在阈值内）。
+- **重基线后 compare exit 0（连续两次）**：style `2026-12-19T00-52-44-775Z-style-system-baseline`、`2026-12-19T00-53-40-796Z-style-system-baseline`；airtable `2026-12-19T00-54-29-341Z-airtable-replica-visual`、`2026-12-19T00-54-56-048Z-airtable-replica-visual`。
+- WI16 仍负责全项目最终视觉验收与重基线；本 3 项显式标记待 WI16 复核签核。

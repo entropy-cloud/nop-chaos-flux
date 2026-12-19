@@ -701,6 +701,7 @@ Tree/graph 设计器的外观由「包内令牌 + 宿主 CSS」双层承载（�
 - 宿主义务：宿主样式层必须把 designer schema 可能出现的 utility 类纳入 Tailwind `content` 扫描或 `safelist`（playground 的 `tailwind.config.ts` content 数组含 `apps/playground/src/**/*.{ts,tsx,json}`，schema JSON 中的类因此生效）。
 - 任意值类（`bg-[#22c55e]` 形态）依赖同名类字符串出现在扫描面内；缺失时静默不生效，不报错。排查路径：先在宿主 `tailwind.config.ts` content/safelist 核对，再查包内 shim。
 - 包内 `designer-theme.css` 发布的 `--fd-*` 令牌与 utility shim 无关，宿主扫描面变化不影响令牌族。
+- 样式所有权（M1-WI13）：`designer-theme.css` 的包内 shipped defaults 位于 `@layer base`（15 条注册规则级例外除外，见 `docs/audits/style-system-refactor/wi13-designer-editor-css.md`）；`@xyflow/react/dist/style.css` 保持 unlayered vendor 源，注册例外的 owner/reason/count 由 `packages/ui/src/__tests__/designer-editor-css-layering-contract-helpers.ts` 固定。宿主/页面覆盖应使用 `skin` 与 utilities，不新增 unlayered 规则。
 
 ### §17.7 核对注记（plan 475）
 

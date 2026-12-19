@@ -1,4 +1,6 @@
-/* plan 475 Phase 3：--fd-* 令牌面激活。
+/* M1-WI13: shipped defaults live in @layer base (WI3 contract). */
+@layer base {
+  /* plan 475 Phase 3：--fd-* 令牌面激活。
  *
  * 契约（theme-compatibility.md「Flow Designer scoped tokens」节同步修订）：
  * - 包在 .nop-designer 作用域发布 --fd-* 定义；消费点保留 var(--fd-x, fallback)
@@ -10,168 +12,281 @@
  * - 优先引用 theme-tokens 语义面（--surface-*、--shadow-*），缺失时回退到字面值。
  */
 
-.nop-designer {
-  --fd-page-bg: linear-gradient(
-    135deg,
-    rgba(167, 243, 208, 0.15) 0%,
-    rgba(196, 181, 253, 0.12) 50%,
-    rgba(153, 246, 228, 0.1) 100%
-  );
-  --fd-toolbar-bg: var(--surface-highlight, rgba(255, 255, 255, 0.78));
-  --fd-toolbar-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.08));
-  --fd-panel-bg: var(--surface-secondary, rgba(255, 255, 255, 0.4));
-  --fd-panel-accent: hsl(var(--primary));
-  --fd-palette-accent: hsl(var(--primary));
-  --fd-canvas-bg:
-    radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.1), transparent 30%),
-    var(--surface-highlight, rgba(255, 255, 255, 0.78));
-  --fd-edge-label-bg: var(--surface-highlight, rgba(255, 255, 255, 0.78));
-  --fd-edge-actions-bg: var(--surface-highlight, rgba(255, 255, 255, 0.94));
-  --fd-edge-actions-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-  --fd-grid-color: rgba(148, 163, 184, 0.26);
-  --fd-minimap-bg: rgba(219, 234, 254, 0.5);
-  /* ux-r7 FD-1：浅色 minimap 节点可读半透明（slate-500/55%）——原 rgba(15,23,42,0.92) 在浅蓝底上近似纯黑块 */
-  --fd-minimap-node: rgba(71, 85, 105, 0.55);
-  --fd-minimap-mask: rgba(255, 255, 255, 0.55);
-  --fd-edge-stroke: #cacaca;
-  --fd-primary: #3296fa;
-  --fd-success-border: #b3e19d;
-  --fd-success-bg: rgba(255, 255, 255, 0.78);
-  --fd-success-text: #67c23a;
-  --fd-alignment-guide: rgba(59, 130, 246, 0.85);
-  /* plan 526 Phase 1：节点选中态（ring+shadow 业界公式）与连接合法性反馈令牌 */
-  --fd-node-selected-ring: hsl(var(--primary));
-  --fd-node-selected-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
-  --fd-connection-valid: #22a06b;
-  --fd-connection-invalid: #e5484d;
+  .nop-designer {
+    --fd-page-bg: linear-gradient(
+      135deg,
+      rgba(167, 243, 208, 0.15) 0%,
+      rgba(196, 181, 253, 0.12) 50%,
+      rgba(153, 246, 228, 0.1) 100%
+    );
+    --fd-toolbar-bg: var(--surface-highlight, rgba(255, 255, 255, 0.78));
+    --fd-toolbar-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.08));
+    --fd-panel-bg: var(--surface-secondary, rgba(255, 255, 255, 0.4));
+    --fd-panel-accent: hsl(var(--primary));
+    --fd-palette-accent: hsl(var(--primary));
+    --fd-canvas-bg:
+      radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.1), transparent 30%),
+      var(--surface-highlight, rgba(255, 255, 255, 0.78));
+    --fd-edge-label-bg: var(--surface-highlight, rgba(255, 255, 255, 0.78));
+    --fd-edge-actions-bg: var(--surface-highlight, rgba(255, 255, 255, 0.94));
+    --fd-edge-actions-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    --fd-grid-color: rgba(148, 163, 184, 0.26);
+    --fd-minimap-bg: rgba(219, 234, 254, 0.5);
+    /* ux-r7 FD-1：浅色 minimap 节点可读半透明（slate-500/55%）——原 rgba(15,23,42,0.92) 在浅蓝底上近似纯黑块 */
+    --fd-minimap-node: rgba(71, 85, 105, 0.55);
+    --fd-minimap-mask: rgba(255, 255, 255, 0.55);
+    --fd-edge-stroke: #cacaca;
+    --fd-primary: #3296fa;
+    --fd-success-border: #b3e19d;
+    --fd-success-bg: rgba(255, 255, 255, 0.78);
+    --fd-success-text: #67c23a;
+    --fd-alignment-guide: rgba(59, 130, 246, 0.85);
+    /* plan 526 Phase 1：节点选中态（ring+shadow 业界公式）与连接合法性反馈令牌 */
+    --fd-node-selected-ring: hsl(var(--primary));
+    --fd-node-selected-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+    --fd-connection-valid: #22a06b;
+    --fd-connection-invalid: #e5484d;
 
-  /* 节点身份色（dingtalk demo parity，light 值与 e2e hex 合同一致）。
+    /* 节点身份色（dingtalk demo parity，light 值与 e2e hex 合同一致）。
    * 身份色不随模式翻转；暗色块不重声明。dt-* 与同义通用键色值不同，逐键独立。 */
-  --fd-node-accent-dt-initiator: #576a95;
-  --fd-node-accent-dt-approval: #ff943e;
-  --fd-node-accent-dt-cc: #3296fa;
-  --fd-node-accent-dt-condition: #15bc83;
-  --fd-node-accent-dt-parallel: #6366f1;
-  --fd-node-accent-dt-subprocess: #8b5cf6;
-  --fd-node-accent-dt-end: #94a3b8;
-  --fd-node-accent-action-entry: #10b981;
-  --fd-node-accent-action-step: #3b82f6;
-  --fd-node-accent-action-end: #94a3b8;
-  --fd-node-accent-start: #10b981;
-  --fd-node-accent-end: #ef4444;
-  --fd-node-accent-task: #3b82f6;
-  --fd-node-accent-condition: #f59e0b;
-  --fd-node-accent-parallel: #8b5cf6;
-  --fd-node-accent-loop: #ec4899;
-}
+    --fd-node-accent-dt-initiator: #576a95;
+    --fd-node-accent-dt-approval: #ff943e;
+    --fd-node-accent-dt-cc: #3296fa;
+    --fd-node-accent-dt-condition: #15bc83;
+    --fd-node-accent-dt-parallel: #6366f1;
+    --fd-node-accent-dt-subprocess: #8b5cf6;
+    --fd-node-accent-dt-end: #94a3b8;
+    --fd-node-accent-action-entry: #10b981;
+    --fd-node-accent-action-step: #3b82f6;
+    --fd-node-accent-action-end: #94a3b8;
+    --fd-node-accent-start: #10b981;
+    --fd-node-accent-end: #ef4444;
+    --fd-node-accent-task: #3b82f6;
+    --fd-node-accent-condition: #f59e0b;
+    --fd-node-accent-parallel: #8b5cf6;
+    --fd-node-accent-loop: #ec4899;
+  }
 
-[data-mode='dark'] .nop-designer {
-  --fd-page-bg: linear-gradient(
-    135deg,
-    rgba(30, 41, 59, 0.5) 0%,
-    rgba(49, 46, 129, 0.32) 50%,
-    rgba(15, 23, 42, 0.5) 100%
-  );
-  --fd-toolbar-bg: var(--surface-primary, rgba(15, 23, 42, 0.55));
-  --fd-toolbar-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --fd-panel-bg: var(--surface-secondary, rgba(15, 23, 42, 0.4));
-  --fd-canvas-bg:
-    radial-gradient(circle at top left, rgba(56, 189, 248, 0.1), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.08), transparent 30%),
-    var(--surface-primary, rgba(15, 23, 42, 0.55));
-  --fd-edge-label-bg: rgba(15, 23, 42, 0.78);
-  --fd-edge-actions-bg: rgba(15, 23, 42, 0.82);
-  --fd-edge-actions-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --fd-grid-color: rgba(148, 163, 184, 0.14);
-  --fd-minimap-bg: rgba(30, 41, 59, 0.6);
-  --fd-minimap-node: rgba(226, 232, 240, 0.85);
-  --fd-minimap-mask: rgba(15, 23, 42, 0.6);
-  --fd-edge-stroke: #475569;
-  --fd-success-bg: rgba(15, 23, 42, 0.6);
-  --fd-alignment-guide: rgba(96, 165, 250, 0.9);
-  --fd-node-selected-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-  --fd-connection-valid: #3dd68c;
-  --fd-connection-invalid: #ff6369;
+  [data-mode='dark'] .nop-designer {
+    --fd-page-bg: linear-gradient(
+      135deg,
+      rgba(30, 41, 59, 0.5) 0%,
+      rgba(49, 46, 129, 0.32) 50%,
+      rgba(15, 23, 42, 0.5) 100%
+    );
+    --fd-toolbar-bg: var(--surface-primary, rgba(15, 23, 42, 0.55));
+    --fd-toolbar-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --fd-panel-bg: var(--surface-secondary, rgba(15, 23, 42, 0.4));
+    --fd-canvas-bg:
+      radial-gradient(circle at top left, rgba(56, 189, 248, 0.1), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.08), transparent 30%),
+      var(--surface-primary, rgba(15, 23, 42, 0.55));
+    --fd-edge-label-bg: rgba(15, 23, 42, 0.78);
+    --fd-edge-actions-bg: rgba(15, 23, 42, 0.82);
+    --fd-edge-actions-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --fd-grid-color: rgba(148, 163, 184, 0.14);
+    --fd-minimap-bg: rgba(30, 41, 59, 0.6);
+    --fd-minimap-node: rgba(226, 232, 240, 0.85);
+    --fd-minimap-mask: rgba(15, 23, 42, 0.6);
+    --fd-edge-stroke: #475569;
+    --fd-success-bg: rgba(15, 23, 42, 0.6);
+    --fd-alignment-guide: rgba(96, 165, 250, 0.9);
+    --fd-node-selected-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    --fd-connection-valid: #3dd68c;
+    --fd-connection-invalid: #ff6369;
 
-  /* --xy-* 库变量 dark 最小集：Controls、框选、选中连线、连接点。 */
-  --xy-controls-button-background-color: rgba(15, 23, 42, 0.85);
-  --xy-controls-button-background-color-hover: rgba(30, 41, 59, 0.95);
-  --xy-controls-button-color: #e2e8f0;
-  --xy-selection-background-color: rgba(59, 130, 246, 0.12);
-  --xy-selection-border: 1px dashed rgba(96, 165, 250, 0.8);
-  --xy-edge-stroke: #475569;
-  --xy-edge-stroke-selected: #60a5fa;
-  --xy-handle-background-color: #60a5fa;
-  --xy-handle-border-color: #0f172a;
-}
+    /* --xy-* 库变量 dark 最小集：Controls、框选、选中连线、连接点。 */
+    --xy-controls-button-background-color: rgba(15, 23, 42, 0.85);
+    --xy-controls-button-background-color-hover: rgba(30, 41, 59, 0.95);
+    --xy-controls-button-color: #e2e8f0;
+    --xy-selection-background-color: rgba(59, 130, 246, 0.12);
+    --xy-selection-border: 1px dashed rgba(96, 165, 250, 0.8);
+    --xy-edge-stroke: #475569;
+    --xy-edge-stroke-selected: #60a5fa;
+    --xy-handle-background-color: #60a5fa;
+    --xy-handle-border-color: #0f172a;
+  }
 
-.nop-designer {
-  background: var(--fd-page-bg);
-}
+  .nop-designer {
+    background: var(--fd-page-bg);
+  }
 
-.nop-designer-toolbar {
-  background: var(--fd-toolbar-bg);
-  backdrop-filter: blur(20px);
-  box-shadow: var(--fd-toolbar-shadow);
-}
+  .nop-designer-toolbar {
+    background: var(--fd-toolbar-bg);
+    backdrop-filter: blur(20px);
+    box-shadow: var(--fd-toolbar-shadow);
+  }
 
-.fd-panel-card {
-  background: var(--fd-panel-bg);
-}
+  .fd-panel-card {
+    background: var(--fd-panel-bg);
+  }
 
-.fd-panel-caption {
-  color: var(--fd-panel-accent);
-}
+  .fd-panel-caption {
+    color: var(--fd-panel-accent);
+  }
 
-.fd-palette-item {
-  background: var(--fd-toolbar-bg);
-}
+  .fd-palette-item {
+    background: var(--fd-toolbar-bg);
+  }
 
-/* Palette fills its host panel and scrolls the item list on overflow. The
+  /* Palette fills its host panel and scrolls the item list on overflow. The
    root must be a flex column so the list's flex-1 + min-h-0 can bite —
    otherwise the list grows to content height and the panel card clips it. */
-.nop-palette {
-  display: flex;
-  flex-direction: column;
+  .nop-palette {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nop-palette-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, hsl(var(--primary)) 32%, transparent) transparent;
+    overscroll-behavior: contain;
+  }
+
+  .nop-palette-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .nop-palette-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .nop-palette-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    background-color: color-mix(in srgb, hsl(var(--primary)) 28%, transparent);
+  }
+
+  .nop-palette-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, hsl(var(--primary)) 48%, transparent);
+  }
+
+  .fd-palette-swatch {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--fd-palette-accent, hsl(var(--primary))) 78%, white),
+      var(--fd-palette-accent, hsl(var(--primary)))
+    );
+  }
+
+  .fd-xyflow-surface {
+    background: var(--fd-canvas-bg);
+  }
+
+  /* 面板语境标签：让 minimap 读作一个有标题的小地图面板，而非画布角落的游离色块 */
+  .fd-xyflow-minimap.react-flow__minimap::before {
+    content: 'Minimap';
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    z-index: 1;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(71, 85, 105, 0.8);
+    pointer-events: none;
+  }
+
+  .fd-xyflow-minimap.react-flow__minimap svg {
+    background: var(--fd-minimap-bg, rgba(219, 234, 254, 0.5));
+  }
+
+  .fd-edge-label {
+    background: var(--fd-edge-label-bg);
+    backdrop-filter: blur(20px);
+  }
+
+  /* 边标签可读性：内层文本令牌覆盖 text-gray-600（audit r8：是/否/成功/完成 对比度过低） */
+  .fd-edge-label .nop-text {
+    color: hsl(var(--foreground, 224 71% 4%));
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .fd-edge-actions {
+    background: var(--fd-edge-actions-bg);
+    box-shadow: var(--fd-edge-actions-shadow);
+  }
+
+  .fd-tree-node-shell {
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
+  }
+
+  [data-mode='dark'] .fd-tree-node-shell {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+  }
+
+  .fd-alignment-guide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    background: var(--fd-alignment-guide);
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* plan 526 Phase 1：节点选中态（ring+shadow 业界公式）与 hover 提亮——xyflow 内建
+ * --xy-node-boxshadow-selected 仅被内建节点类型选择器（.react-flow__node-input/...）
+ * 消费，自定义 designerNode wrapper 不匹配，需此显式规则。 */
+  .nop-designer .react-flow__node-designerNode {
+    transition: box-shadow 120ms ease;
+  }
+
+  .nop-designer .react-flow__node-designerNode:hover {
+    box-shadow: 0 0 0 1px
+      color-mix(in srgb, var(--fd-node-selected-ring, hsl(var(--primary))) 45%, transparent);
+  }
+
+  .nop-designer .react-flow__node-designerNode.selected {
+    box-shadow:
+      0 0 0 2px var(--fd-node-selected-ring, hsl(var(--primary))),
+      var(--fd-node-selected-shadow, 0 10px 30px rgba(15, 23, 42, 0.16));
+  }
+
+  /* plan 526 Phase 1：连接合法性即时反馈（Flowise 模式）——xyflow v12 连接期在悬停目标
+ * handle 上输出 connectingto（拖线悬停中）与 valid（合法）DOM 类（默认样式表不渲染
+ * 该二类，但类名真实存在）；valid 缺席即非法目标。background/border 的 !important
+ * 用于压过 handle 的 tailwind !bg-primary/!border-white。 */
+  .nop-designer .react-flow__handle {
+    /* 执行期勘误修复（in-scope 连接便捷性缺陷）：节点卡片（nop-glass-card，backdrop-filter
+   * 层叠上下文）在命中测试中覆盖 handle 的内半侧，导致鼠标拖线自 handle 起步必被卡片
+   * 截获（键盘连线通道即为此而生）。提升 handle 层级恢复完整可点面。 */
+    z-index: 10;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .fd-branch-label {
+    pointer-events: none;
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    max-width: 160px;
+    align-items: center;
+    border: 1px solid color-mix(in srgb, var(--fd-node-accent-dt-condition, #15bc83) 80%, black);
+    background: var(--fd-edge-label-bg, rgba(255, 255, 255, 0.9));
+    /* 对比度收口：标签底为半透明画布色，纯 accent 绿在浅底上对比不足（是/否/成功可读性） */
+    color: color-mix(in srgb, var(--fd-node-accent-dt-condition, #15bc83) 72%, black);
+    font-weight: 600;
+    border-radius: 9999px;
+    padding: 2px 10px;
+    font-size: 11px;
+    line-height: 1rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+  }
+  /* M1-WI13: 3 registered exception rule(s) follow this block (keep-unlayered-registered). */
 }
 
-.nop-palette-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, hsl(var(--primary)) 32%, transparent) transparent;
-  overscroll-behavior: contain;
-}
-
-.nop-palette-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.nop-palette-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.nop-palette-scroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  background-color: color-mix(in srgb, hsl(var(--primary)) 28%, transparent);
-}
-
-.nop-palette-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in srgb, hsl(var(--primary)) 48%, transparent);
-}
-
-.fd-palette-swatch {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--fd-palette-accent, hsl(var(--primary))) 78%, white),
-    var(--fd-palette-accent, hsl(var(--primary)))
-  );
-}
-
-.fd-xyflow-surface {
-  background: var(--fd-canvas-bg);
-}
+/* M1-WI13 registered exceptions (keep-unlayered-registered): the vendor/important winner is preserved; allowlist in designer-editor-css-layering-contract.test.ts. */
 
 /* minimap 面板底色由 CSS 兜底：MiniMap 的 bgColor var() 属性在部分主题下不生效，
    节点色块会呈现为画布右下角的“灰色像素块”（无面板语境的裸方块群）。 */
@@ -180,94 +295,6 @@
   border-radius: 1rem;
   border: 1px solid rgba(148, 163, 184, 0.45);
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
-}
-
-/* 面板语境标签：让 minimap 读作一个有标题的小地图面板，而非画布角落的游离色块 */
-.fd-xyflow-minimap.react-flow__minimap::before {
-  content: 'Minimap';
-  position: absolute;
-  top: 6px;
-  left: 12px;
-  z-index: 1;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgba(71, 85, 105, 0.8);
-  pointer-events: none;
-}
-
-.fd-xyflow-minimap.react-flow__minimap svg {
-  background: var(--fd-minimap-bg, rgba(219, 234, 254, 0.5));
-}
-
-.fd-edge-label {
-  background: var(--fd-edge-label-bg);
-  backdrop-filter: blur(20px);
-}
-
-/* 边标签可读性：内层文本令牌覆盖 text-gray-600（audit r8：是/否/成功/完成 对比度过低） */
-.fd-edge-label .nop-text {
-  color: hsl(var(--foreground, 224 71% 4%));
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.fd-edge-actions {
-  background: var(--fd-edge-actions-bg);
-  box-shadow: var(--fd-edge-actions-shadow);
-}
-
-.fd-tree-node-shell {
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
-}
-
-[data-mode='dark'] .fd-tree-node-shell {
-  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
-}
-
-.fd-alignment-guide {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  background: var(--fd-alignment-guide);
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* plan 526 Phase 1：节点选中态（ring+shadow 业界公式）与 hover 提亮——xyflow 内建
- * --xy-node-boxshadow-selected 仅被内建节点类型选择器（.react-flow__node-input/...）
- * 消费，自定义 designerNode wrapper 不匹配，需此显式规则。 */
-.nop-designer .react-flow__node-designerNode {
-  transition: box-shadow 120ms ease;
-}
-
-.nop-designer .react-flow__node-designerNode:hover {
-  box-shadow: 0 0 0 1px
-    color-mix(in srgb, var(--fd-node-selected-ring, hsl(var(--primary))) 45%, transparent);
-}
-
-.nop-designer .react-flow__node-designerNode.selected {
-  box-shadow:
-    0 0 0 2px var(--fd-node-selected-ring, hsl(var(--primary))),
-    var(--fd-node-selected-shadow, 0 10px 30px rgba(15, 23, 42, 0.16));
-}
-
-/* plan 526 Phase 1：连接合法性即时反馈（Flowise 模式）——xyflow v12 连接期在悬停目标
- * handle 上输出 connectingto（拖线悬停中）与 valid（合法）DOM 类（默认样式表不渲染
- * 该二类，但类名真实存在）；valid 缺席即非法目标。background/border 的 !important
- * 用于压过 handle 的 tailwind !bg-primary/!border-white。 */
-.nop-designer .react-flow__handle {
-  /* 执行期勘误修复（in-scope 连接便捷性缺陷）：节点卡片（nop-glass-card，backdrop-filter
-   * 层叠上下文）在命中测试中覆盖 handle 的内半侧，导致鼠标拖线自 handle 起步必被卡片
-   * 截获（键盘连线通道即为此而生）。提升 handle 层级恢复完整可点面。 */
-  z-index: 10;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    box-shadow 120ms ease;
 }
 
 .nop-designer .react-flow__handle.connectingto.valid {
@@ -282,25 +309,4 @@
   background: var(--fd-connection-invalid, #e5484d) !important;
   border-color: var(--fd-connection-invalid, #e5484d) !important;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--fd-connection-invalid, #e5484d) 22%, transparent);
-}
-
-.fd-branch-label {
-  pointer-events: none;
-  position: absolute;
-  z-index: 4;
-  display: flex;
-  max-width: 160px;
-  align-items: center;
-  border: 1px solid color-mix(in srgb, var(--fd-node-accent-dt-condition, #15bc83) 80%, black);
-  background: var(--fd-edge-label-bg, rgba(255, 255, 255, 0.9));
-  /* 对比度收口：标签底为半透明画布色，纯 accent 绿在浅底上对比不足（是/否/成功可读性） */
-  color: color-mix(in srgb, var(--fd-node-accent-dt-condition, #15bc83) 72%, black);
-  font-weight: 600;
-  border-radius: 9999px;
-  padding: 2px 10px;
-  font-size: 11px;
-  line-height: 1rem;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: clip;
 }
