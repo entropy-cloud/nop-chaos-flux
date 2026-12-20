@@ -40,6 +40,17 @@ export default [
       reportUnusedDisableDirectives: 'error',
     },
   },
+  {
+    // scripts/*.mjs are plain Node scripts; js.recommended carries no node
+    // globals, so bare process/console/URL usage trips no-undef (first
+    // exposed when commit-plan staging linted these files, 2026-12-21).
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   eslintConfigPrettier,

@@ -16,6 +16,7 @@ import {
 import { FluxTestError } from './errors.js';
 import { discoverBrowserExecutable } from './launcher.js';
 import type { RunnerOptions, RunSummary } from './runner.js';
+import { resolveWorktreeRoot } from './worktree-port.js';
 import { Agent } from 'undici';
 
 export const daemonDispatcherOptions = { headersTimeout: 0, bodyTimeout: 0 } as const;
@@ -42,7 +43,12 @@ function resolveInstanceKey(options: DaemonClientOptions = {}): string {
   if (options.instanceKey) return options.instanceKey;
   const executablePath = discoverBrowserExecutable(options.executablePath);
   const headless = options.headless !== false;
-  return computeDaemonInstanceKey(executablePath, headless, options.additionalArgs ?? []);
+  return computeDaemonInstanceKey(
+    executablePath,
+    headless,
+    options.additionalArgs ?? [],
+    options.worktreeRoot ?? resolveWorktreeRoot(),
+  );
 }
 
 function isProcessAlive(pid: number): boolean {

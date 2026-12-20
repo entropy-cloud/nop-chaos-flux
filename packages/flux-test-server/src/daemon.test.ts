@@ -63,7 +63,7 @@ afterEach(async () => {
 });
 
 describe('daemon protocol & server (P3 proof scenarios ①–⑦ + L5)', () => {
-  it('① computeDaemonInstanceKey depends only on executablePath + headless + sorted(additionalArgs)', () => {
+  it('① computeDaemonInstanceKey depends only on executablePath + headless + sorted(additionalArgs) when worktreeRoot is omitted', () => {
     const k1 = computeDaemonInstanceKey('/usr/bin/chrome', true, ['--b=2', '--a=1']);
     const k2 = computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1', '--b=2']);
     const k3 = computeDaemonInstanceKey('/usr/bin/chrome', false, ['--a=1', '--b=2']);
@@ -73,6 +73,15 @@ describe('daemon protocol & server (P3 proof scenarios ①–⑦ + L5)', () => {
     expect(k1).not.toBe(k3);
     expect(k1).not.toBe(k4);
     expect(k1).toMatch(/^[a-f0-9]{64}$/);
+    // Legacy call shape (worktreeRoot omitted) keeps its historical key — same as explicit ''.
+    expect(k1).toBe(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1', '--b=2'], ''));
+  });
+
+  it('①b differing worktreeRoot produces differing instance keys', () => {
+    const base = computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'], '/wt/a');
+    expect(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'], '/wt/b')).not.toBe(base);
+    expect(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'])).not.toBe(base);
+    expect(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'], '/wt/a')).toBe(base);
   });
 
   it('② rejects missing or invalid Bearer token with HTTP 403 on /health, /run, /shutdown', async () => {

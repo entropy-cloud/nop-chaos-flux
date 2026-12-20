@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { readFileWithEnoentRetry } from './lib/fs-enoent-retry.mjs';
 
 // Flake ledger completeness (plan 775, roadmap PH-10):
 //   1. every `@watch-only` test in tests/e2e must have a ledger entry;
@@ -44,7 +45,7 @@ export function collectTests(specsDir) {
   const tests = new Map();
   for (const file of listSpecs(specsDir)) {
     const rel = path.relative(specsDir, file).split(path.sep).join('/');
-    const source = readFileSync(file, 'utf8');
+    const source = readFileWithEnoentRetry(file);
     for (const match of source.matchAll(TEST_TITLE_RE)) {
       const title = collapse(match[2].replace(/\\(['"`])/g, '$1'));
       const key = `${rel} > ${title}`;

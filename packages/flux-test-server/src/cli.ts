@@ -28,6 +28,7 @@ import { queryDaemonStatus, runViaDaemon, stopDaemon } from './daemon-client.js'
 import { startDaemonServer } from './daemon-server.js';
 import { computeDaemonInstanceKey } from './daemon-protocol.js';
 import { discoverBrowserExecutable } from './launcher.js';
+import { deriveDevServerPort, resolveWorktreeRoot } from './worktree-port.js';
 import { createShareRunOutput } from './run-share.js';
 
 export interface CliArgs {
@@ -112,7 +113,7 @@ function parseNonNegativeOption(raw: string | undefined, integerOnly: boolean): 
 export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = {
     specs: [],
-    baseUrl: 'http://127.0.0.1:4175',
+    baseUrl: '',
     timeoutMs: 30_000,
     expectedFailures: [],
     screenshot: 'viewport',
@@ -290,6 +291,9 @@ export function parseArgs(argv: string[]): CliArgs {
       }
     }
   }
+  if (!args.baseUrl) {
+    args.baseUrl = `http://127.0.0.1:${deriveDevServerPort(resolveWorktreeRoot())}`;
+  }
   return args;
 }
 
@@ -382,7 +386,7 @@ export async function runCli(argv: string[]): Promise<number> {
   }
   if (args.daemonServe) {
     const instanceKey =
-      args.daemonInstanceKey ?? computeDaemonInstanceKey(discoverBrowserExecutable(), true, []);
+      args.daemonInstanceKey ?? computeDaemonInstanceKey(discoverBrowserExecutable(), true, [], resolveWorktreeRoot());
     return await new Promise<number>((resolve, reject) => {
       void startDaemonServer({
         instanceKey,

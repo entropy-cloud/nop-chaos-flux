@@ -1,9 +1,16 @@
 import { defineConfig, type PluginOption } from 'vite';
+import { fileURLToPath } from 'node:url';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { workspacePackageAliases } from '../../vite.workspace-alias';
+import { deriveDevServerPort, resolveWorktreeRoot } from '../../packages/flux-test-server/src/worktree-port';
+
+const repoRoot = resolveWorktreeRoot(fileURLToPath(new URL('.', import.meta.url)));
+const devServerPort = process.env.FLUX_DEV_PORT
+  ? Number(process.env.FLUX_DEV_PORT)
+  : deriveDevServerPort(repoRoot);
 
 export default defineConfig(({ mode }) => ({
   // M7: production builds trim the debugger kernel to the minimal collector
@@ -19,6 +26,7 @@ export default defineConfig(({ mode }) => ({
   // 见 e2e-legacy-xlang-debug.harness.test.ts；无 mock 服务器时仅这两个路径不可用，
   // 其余 dev 功能不受影响）
   server: {
+    port: devServerPort,
     // Long-running dev servers lose FSEvents notifications on macOS in this
     // large worktree (observed on 4175 after ~2 days: file edits stopped
     // reaching Vite, so CSS/JS were served from a stale compile cache and HMR

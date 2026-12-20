@@ -1,6 +1,6 @@
 // File discovery and metric aggregation for the M1-WI2 style regression ratchet.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -14,6 +14,7 @@ import {
   countLiteralColors,
   extractSourceStrings,
 } from './source-scan.mjs';
+import { readFileWithEnoentRetry } from '../lib/fs-enoent-retry.mjs';
 
 const defaultRoot = path.join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const SCAN_ROOTS = ['packages', 'apps'];
@@ -69,13 +70,24 @@ function listScanFiles(root) {
 
 export function collectStyleMetrics(options = {}) {
   const root = path.resolve(options.root ?? defaultRoot);
-  const files = listScanFiles(root);
+  const listFiles = options.listFiles ?? listScanFiles;
+  const files = listFiles(root);
   const totals = Object.fromEntries(METRIC_KEYS.map((key) => [key, 0]));
   const byFile = [];
   const tokenOwners = new Map();
+  const transientVanished = [];
 
   for (const rel of files) {
-    const text = readFileSync(path.join(root, rel), 'utf8');
+    let text;
+    try {
+      text = readFileWithEnoentRetry(path.join(root, rel));
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        transientVanished.push(rel);
+        continue;
+      }
+      throw error;
+    }
     const row = {
       file: rel,
       unlayeredCssRules: 0,
@@ -135,5 +147,6 @@ export function collectStyleMetrics(options = {}) {
     },
     duplicateGlobalTokens,
     byFile,
+    transientVanished,
   };
 }

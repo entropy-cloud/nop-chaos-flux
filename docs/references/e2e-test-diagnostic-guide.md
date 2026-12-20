@@ -8,7 +8,8 @@
 
 - **Playwright config**: `playwright.config.ts` (root)
 - **Test directory**: `tests/e2e/`
-- **Default port**: 4175 (via `PLAYWRIGHT_PORT` env var)
+- **Default port**: worktree-derived — `4175 + parseInt(sha256Hex(worktreeRoot).slice(0, 12), 16) % 200` (main worktree = **4353**; derived by `packages/flux-test-server/src/worktree-port.ts`, consumed by both the flux-test CLI default `--base-url` and the playground vite default port). The old `PLAYWRIGHT_PORT` env var is stale and NOT honored. Override ladder: explicit vite `--port` > `FLUX_DEV_PORT` env > derived default; flux-test CLI `--base-url` wins over its derived default.
+- **Anchor rule**: every e2e/probe run must anchor to its own worktree's dev server — a shared canonical server receives HMR from ALL sessions' edits, so probes attached to it observe a moving target and produce false diffs (2026-12-20 lesson: concurrent-session port mixing produced fabricated visual drift). When you did not pass `--port 4175`, use your worktree's derived port.
 - **Dev server**: `pnpm --filter @nop-chaos/flux-playground dev --host 127.0.0.1 --port ${port} --strictPort`
 
 ## Supported Vs Diagnostic Specs
@@ -52,6 +53,8 @@ pnpm exec node -e "const { chromium } = require('@playwright/test'); (async () =
   await browser.close();
 })();"
 ```
+
+> Note: `4175` in the snippet above is the explicitly-started canonical server, not the per-worktree default — use your worktree's derived port when you did not pass `--port 4175`.
 
 The `__NOP_DEBUGGER_API__` is the nop-chaos-flux runtime debugger. It exposes:
 
@@ -221,6 +224,27 @@ M1-WI17 settles the style guardrails, so this procedure is now the steady state,
 - **Compare procedure is final**: for acceptance evidence run the bound pixel specs (`style-system-baseline`, `airtable-replica-visual`) against a fresh `--base-url` with `--timeout 180000 --visual compare` **twice consecutively**; both runs must exit 0 and both runIds/base-url are recorded. One pass is not evidence.
 - **Thresholds never move to hide a diff**: `maxDiffRatio` (0.0001) and `--visual-threshold` stay as recorded; a diff is classified as equivalent / approved improvement / regression before any baseline write.
 - **Baseline writes stay governed**: `--visual write` only after the governance conditions in step 7, with the approval source and sha256 evidence recorded; the default expectation is zero rebaselines. Settlement record: `docs/audits/style-system-refactor/wi17-residual-baseline.md`.
+
+## Kernel Deterministic Test Mode (`kernelTestPolicy`, 2026-12-20 plan)
+
+Plan: `docs/plans/e2e-test-isolation/kernel-deterministic-test-mode-plan.md`. An opt-in in-page kernel test mode with two independent policy axes (defaults `auto`/`native` = exact current behavior; a mode-off run installs nothing):
+
+1. `animationPolicy: 'finish-immediately'` — scoped zero-duration CSS under `html[data-flux-test-anim='finish']` + a MutationObserver scrubber that calls `getAnimations({subtree:true}).forEach(a => a.finish())` on mounted subtrees and `data-closed` flips. Dialog/drawer/sheet enter/exit animations settle immediately and base-ui overlays actually unmount (structural fix for the frozen-timeline displacement/zombie-mask failure family).
+2. `timerPolicy: 'guarded'` — `setTimeout/setInterval` wrapped through the `Page.addScriptToEvaluateOnNewDocument` channel (before page timer captures). Records-only plus batched execution: every callback runs exactly once in original schedule order; fires delayed ≥1s past schedule are coalesced into one back-to-back batch with a shared timestamp and a `{callbacks, scheduledAt, firedAt, driftMs}` `timer-burst` trace entry. NO virtual clock — timers are never manually advanced.
+
+**How to enable** (spec export wins per axis over the launcher global):
+
+- Launcher global / whole run: env `FLUX_TEST_KERNEL_POLICY='{"animationPolicy":"finish-immediately","timerPolicy":"guarded"}'` (or `RunnerOptions.kernelTestPolicy`) — the runner injects the mode through the init-script channel + immediate evaluate before the driver installs.
+- Per spec: `export const kernelTestPolicy = { animationPolicy: 'finish-immediately', timerPolicy: 'guarded' };` in the spec file (ignoreConsoleErrors precedent; applied at spec start).
+
+**What `ft.testMode` exposes**: `policy` (resolved active policy), `surfaceTrace()` (ordered `__FLUX_SURFACE_TRACE__` timeline), `timerTrace()` (`__FLUX_TIMER_TRACE__` ring), `animationScrubs()` (finished-animation count).
+
+**Reading the traces** (armed whenever the mode is on; runtime + dialog-host + DOM observer share one seq counter):
+
+- `window.__FLUX_SURFACE_TRACE__`: `{seq, kind: 'open'|'close'|'closeTop'|'overlay-unmount'|'overlay-removed', surfaceId?, surfaceKind?, surfaceSlot?, surfaceTestid?, t}` — runtime open/close/closeTop, the stack-entry disappearance (overlay-unmount), and the actual DOM node removal (overlay-removed) on one monotonic timeline. This is the instrument for "surface vanished in a millisecond window" diagnoses (ai-ticket case 8 family).
+- `window.__FLUX_TIMER_TRACE__`: `timer-fire` / `timer-late` / `timer-burst` entries with scheduledAt/firedAt/driftMs — proof of compositor throttling bursts vs a genuine batched close.
+
+Mode-off regression safety: the flux-runtime trace hook is a single guarded branch (`__FLUX_SURFACE_TRACE_HOOK__`), and the runner skips all injection when the resolved policy is the default.
 
 ## Flake Attribution And Closure Protocol
 
