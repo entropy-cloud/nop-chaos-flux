@@ -1,5 +1,6 @@
 import React from 'react';
 import type { SurfaceEntry, SurfaceRuntime } from '@nop-chaos/flux-core';
+import { traceSurfaceEvent } from '@nop-chaos/flux-runtime';
 import { useCurrentPage, useCurrentSurfaceRuntime } from './hooks.js';
 import { renderSurfaceNode } from './dialog-host-surface.js';
 import {
@@ -134,6 +135,24 @@ export function DialogHost() {
     (state: SurfaceEntry[]) => state,
     sameSurfaces,
   );
+
+  // Kernel-test-mode trace feed (plan kernel-deterministic-test-mode Phase 3):
+  // a surface leaving the stack starts its overlay's exit → unmount window;
+  // recording it on the shared `__FLUX_SURFACE_TRACE__` timeline (runtime
+  // open/close + DOM `overlay-removed` from the test-mode observer) makes the
+  // millisecond double-vanish window attributable. traceSurfaceEvent is a
+  // single guarded branch — off-mode cost is one boolean check per commit.
+  const prevSurfacesRef = React.useRef<SurfaceEntry[] | null>(null);
+  React.useEffect(() => {
+    const previous = prevSurfacesRef.current;
+    prevSurfacesRef.current = surfaces;
+    if (!previous) return;
+    const currentIds = new Set(surfaces.map((surface) => surface.id));
+    for (const entry of previous) {
+      if (currentIds.has(entry.id)) continue;
+      traceSurfaceEvent({ kind: 'overlay-unmount', surfaceId: entry.id, surfaceKind: entry.kind });
+    }
+  });
 
   if (!surfaceRuntime || surfaces.length === 0) {
     return null;

@@ -16,6 +16,44 @@ import { dispatchInOwner, type HookPayload } from './surface-hooks.js';
 import { publishOwnerStatus } from './status-owner.js';
 import { createSurfaceStore } from './surface-store.js';
 
+/** One ordered entry of the kernel-test-mode surface timeline (`window.__FLUX_SURFACE_TRACE__`). */
+export interface SurfaceTraceEvent {
+  seq: number;
+  kind: 'open' | 'close' | 'closeTop' | 'overlay-unmount' | 'overlay-removed';
+  surfaceId?: string;
+  surfaceKind?: string;
+  surfaceSlot?: string;
+  surfaceTestid?: string;
+  t: number;
+}
+
+interface TraceWindow {
+  __FLUX_SURFACE_TRACE_HOOK__?: unknown;
+  __FLUX_SURFACE_TRACE__?: SurfaceTraceEvent[];
+  __FLUX_SURFACE_TRACE_SEQ__?: number;
+}
+
+/**
+ * Kernel-test-mode trace hook (plan kernel-deterministic-test-mode Phase 3).
+ * The test kernel arms `globalThis.__FLUX_SURFACE_TRACE_HOOK__`; only then do
+ * the open/close/closeTop paths append ordered events — a single guarded
+ * branch, zero behavior change when the mode is off.
+ */
+export function traceSurfaceEvent(
+  event: Omit<SurfaceTraceEvent, 'seq' | 't'> & { t?: number },
+): void {
+  const host = globalThis as TraceWindow;
+  if (!host.__FLUX_SURFACE_TRACE_HOOK__) return;
+  host.__FLUX_SURFACE_TRACE_SEQ__ = (host.__FLUX_SURFACE_TRACE_SEQ__ ?? 0) + 1;
+  const trace = host.__FLUX_SURFACE_TRACE__ ?? (host.__FLUX_SURFACE_TRACE__ = []);
+  trace.push({
+    seq: host.__FLUX_SURFACE_TRACE_SEQ__,
+    t: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+    ...event,
+  });
+  if (trace.length > 1000) trace.splice(0, trace.length - 1000);
+}
+
 export function createManagedSurfaceRuntime(
   input: {
     surfaceStore?: SurfaceStoreApi;
@@ -180,6 +218,7 @@ export function createManagedSurfaceRuntime(
 
       store.push(entry);
       republishActiveStatuses();
+      traceSurfaceEvent({ kind: 'open', surfaceId: entry.id, surfaceKind: entry.kind });
       return entry.id;
     },
     upsert(entry) {
@@ -210,6 +249,7 @@ export function createManagedSurfaceRuntime(
       const removed = store.remove(surfaceId);
       if (!removed) return;
 
+      traceSurfaceEvent({ kind: 'close', surfaceId: removed.id, surfaceKind: removed.kind });
       // Snapshot hook info before disposeEntry clears the entry.
       const closeNodes: ActionSchema | ActionSchema[] | undefined = removed.onCloseNodes;
       const ownerActionCtx = removed.ownerActionCtx;
@@ -239,6 +279,7 @@ export function createManagedSurfaceRuntime(
       const removed = store.remove();
       if (!removed) return;
 
+      traceSurfaceEvent({ kind: 'closeTop', surfaceId: removed.id, surfaceKind: removed.kind });
       const closeNodes = removed.onCloseNodes;
       const ownerActionCtx = removed.ownerActionCtx;
 

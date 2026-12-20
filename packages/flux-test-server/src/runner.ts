@@ -18,6 +18,13 @@ import {
   type LauncherOptions,
 } from './launcher.js';
 import { createRunDir } from './run-dir.js';
+import {
+  buildRunnerKernelModeInjectionSource,
+  isDefaultKernelTestPolicy,
+  parseKernelTestPolicy,
+  resolveKernelTestPolicy,
+  type KernelTestPolicy,
+} from './kernel-policy.js';
 import type { RunSummary, SpecDiagnostics, SpecResult } from './runner-types.js';
 export type { RunSummary, SpecResult, TestRecord } from './runner-types.js';
 import {
@@ -107,6 +114,13 @@ export interface RunnerOptions {
   frameStrategy?: FrameStrategy;
   consoleBaseUrl?: string;
   overrides?: RunnerOverrides;
+  /**
+   * Kernel test mode launcher global (plan kernel-deterministic-test-mode):
+   * merged with the spec's `kernelTestPolicy` export (spec wins per axis) and
+   * injected through the init-script channel + immediate evaluate before the
+   * driver installs. Env fallback: FLUX_TEST_KERNEL_POLICY (JSON, partial).
+   */
+  kernelTestPolicy?: Partial<KernelTestPolicy>;
 }
 
 type BundleOutcome = { ok: true; bundled: BundledSpec } | { ok: false; error: unknown };
@@ -138,6 +152,16 @@ async function preBundleSpecs(
 
 export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   const timeoutMs = options.timeoutMs ?? 30_000;
+  // Launcher-global kernel test mode: explicit option wins, then env JSON
+  // (FLUX_TEST_KERNEL_POLICY). Default/invalid env = mode off.
+  const launcherKernelTestPolicy = resolveKernelTestPolicy(
+    options.kernelTestPolicy ??
+      parseKernelTestPolicy(
+        process.env.FLUX_TEST_KERNEL_POLICY
+          ? JSON.parse(process.env.FLUX_TEST_KERNEL_POLICY)
+          : undefined,
+      ),
+  );
   const expected = new Set(options.expectedFailures ?? []);
   const screenshotMode: ScreenshotMode = options.screenshot ?? 'viewport';
   const video = options.video ?? false;
@@ -306,6 +330,12 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
         gatewayPort: activeGatewayPort,
         ...(activeGatewayToken ? { gatewayToken: activeGatewayToken } : {}),
         timeoutMs: specTimeout,
+        kernelTestPolicy: resolveKernelTestPolicy(
+          isDefaultKernelTestPolicy(launcherKernelTestPolicy)
+            ? undefined
+            : launcherKernelTestPolicy,
+          bundled.kernelTestPolicy,
+        ),
         viewport: options.viewport,
         isolatedContext: plan.multiInstance,
         driverCode,
@@ -473,6 +503,8 @@ interface SingleSpecOptions {
   /** P1-MA2.1R2-01: present when the active gateway enforces a handshake token. */
   gatewayToken?: string;
   timeoutMs: number;
+  /** Resolved kernel test mode for this run (launcher global ⊔ spec export); default = off, injects nothing. */
+  kernelTestPolicy?: KernelTestPolicy;
   viewport?: { width: number; height: number };
   isolatedContext: boolean;
   driverCode?: string;
@@ -569,6 +601,27 @@ async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
         })};`
       : '';
   try {
+    // Kernel test mode injection (plan kernel-deterministic-test-mode):
+    // registered via the init-script channel so future navigations re-arm
+    // before page scripts, and evaluated immediately for the already-loaded
+    // page (clock-shim precedent). Mode-off runs take zero branches here.
+    const kernelPolicy = options.kernelTestPolicy;
+    if (kernelPolicy && !isDefaultKernelTestPolicy(kernelPolicy)) {
+      const kernelModeSource = buildRunnerKernelModeInjectionSource(kernelPolicy);
+      try {
+        await cdp?.send(
+          'Page.addScriptToEvaluateOnNewDocument',
+          { source: kernelModeSource },
+          page.sessionId,
+        );
+      } catch {
+        // init-script registration is best-effort (same page already covered below)
+      }
+      await Promise.race([
+        page.evaluate(kernelModeSource),
+        abortPromise,
+      ]);
+    }
     await Promise.race([
       page.evaluate(
         `window.__FLUX_TEST_GATEWAY_PORT__ = ${gatewayPort}; window.__FLUX_TEST_TARGET_ID__ = ${JSON.stringify(page.targetId)};${

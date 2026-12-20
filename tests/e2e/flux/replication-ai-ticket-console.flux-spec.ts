@@ -1,6 +1,15 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+// Kernel test mode (plan kernel-deterministic-test-mode Phase 4): this spec is
+// the payoff gate — the animation finish + timer guard policies replace the
+// frozen-timeline/throttle environment that produced the case-8 double-vanish.
+// Spec export wins over the FLUX_TEST_KERNEL_POLICY launcher global for this run.
+export const kernelTestPolicy = {
+  animationPolicy: 'finish-immediately',
+  timerPolicy: 'guarded',
+} as const;
+
 async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -416,34 +425,52 @@ export default async function replicationAiTicketConsole(ft: FtGlobal): Promise<
   await expectNoPageErrors(ft, 'replication-ai-ticket-console:sla-window');
 
   // ---- Case 8: 确认 dialog：焦点入面/Esc 返回 + 确认升级 → ticketMutation escalate 逐字段 ----
-  await openK2(ft);
-  await openTicketDrawer(ft, 'TCK-0001');
+  try {
+    await openK2(ft);
+    await openTicketDrawer(ft, 'TCK-0001');
 
-  await assertSurfaceFocusRoundTrip(ft, ESCALATE_BUTTON, 'dialog-surface');
+    await assertSurfaceFocusRoundTrip(ft, ESCALATE_BUTTON, 'dialog-surface');
 
-  const mutationBefore8 = await callCount(ft, 'ReplAi__ticketMutation');
-  // Reopen can be swallowed while Base UI finishes the round-trip's close
-  // animation — retry the click until the dialog actually opens.
-  await focusClick(ft, ESCALATE_BUTTON);
-  let dialogOpen = false;
-  for (let attempt = 0; attempt < 5 && !dialogOpen; attempt += 1) {
-    try {
-      await assertShown(ft, DIALOG, 3_000);
-      dialogOpen = true;
-    } catch {
-      await focusClick(ft, ESCALATE_BUTTON);
+    const mutationBefore8 = await callCount(ft, 'ReplAi__ticketMutation');
+    // Reopen can be swallowed while Base UI finishes the round-trip's close
+    // animation — retry the click until the dialog actually opens.
+    await focusClick(ft, ESCALATE_BUTTON);
+    let dialogOpen = false;
+    for (let attempt = 0; attempt < 5 && !dialogOpen; attempt += 1) {
+      try {
+        await assertShown(ft, DIALOG, 3_000);
+        dialogOpen = true;
+      } catch {
+        await focusClick(ft, ESCALATE_BUTTON);
+      }
     }
+    if (!dialogOpen) throw new Error('escalate dialog did not open after 5 click attempts');
+    await assertShown(ft, DIALOG);
+    await ft.getByTestId('ai-ticket-console-escalate-confirm').click();
+    await waitForToast(ft, '工单已升级');
+    await waitForEndpoint(ft, 'ReplAi__ticketMutation', mutationBefore8 + 1);
+    await expectHookBody(ft, 'lastTicketMutationBody', { id: 'TCK-0001', mutation: 'escalate' });
+    await ft.expectWeb(ft.locator(DIALOG)).toHaveCount(0, { timeoutMs: 10_000 });
+    await assertShown(ft, DRAWER);
+    await closeDrawer(ft);
+    await expectNoPageErrors(ft, 'replication-ai-ticket-console:escalate-dialog');
+  } catch (err) {
+    // Phase 3 diagnosis contract: on any case-8 failure, surface the ordered
+    // surface timeline (runtime open/close/closeTop + overlay unmounts) and
+    // the recorded timer bursts so the vanish mechanism is attributable.
+    const surfaceTrace = (await ft.evaluate(
+      'window.__FLUX_SURFACE_TRACE__ ? window.__FLUX_SURFACE_TRACE__.slice(-100) : []',
+    )) as unknown[];
+    const timerBursts = (await ft.evaluate(
+      'window.__FLUX_TIMER_TRACE__ ? window.__FLUX_TIMER_TRACE__.filter((e) => e.kind === "timer-burst").slice(-30) : []',
+    )) as unknown[];
+    throw new Error(
+      `case 8 failed: ${err instanceof Error ? err.message : String(err)}\n` +
+        `SURFACE_TRACE=${JSON.stringify(surfaceTrace)}\n` +
+        `TIMER_BURSTS=${JSON.stringify(timerBursts)}`,
+      { cause: err },
+    );
   }
-  if (!dialogOpen) throw new Error('escalate dialog did not open after 5 click attempts');
-  await assertShown(ft, DIALOG);
-  await ft.getByTestId('ai-ticket-console-escalate-confirm').click();
-  await waitForToast(ft, '工单已升级');
-  await waitForEndpoint(ft, 'ReplAi__ticketMutation', mutationBefore8 + 1);
-  await expectHookBody(ft, 'lastTicketMutationBody', { id: 'TCK-0001', mutation: 'escalate' });
-  await ft.expectWeb(ft.locator(DIALOG)).toHaveCount(0, { timeoutMs: 10_000 });
-  await assertShown(ft, DRAWER);
-  await closeDrawer(ft);
-  await expectNoPageErrors(ft, 'replication-ai-ticket-console:escalate-dialog');
 
   // ---- Case 9: 要素⑥⑧（plan 819 P1）AI 分类/定级人工改写 + 内部备注 → classify 逐字段 ----
   await openK2(ft);
