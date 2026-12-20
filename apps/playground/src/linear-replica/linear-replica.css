@@ -26,142 +26,938 @@
  * layout/spacing in schemas uses Tailwind utilities (dual-track rule).
  */
 
-/* ── 1. Design tokens (dark only) ───────────────────────────────────────── */
+/* M2-WI22: whole page skin (rules below, incl. the .ln-root token block with its 3 shared-token pins
+   and the @media (max-width: 899px) degradation block) migrated into @layer skin; selectors/values/
+   order preserved, body deliberately NOT re-indented (WI20 §5.3 precedent). Rules adjudicated
+   keep-unlayered live after the layer block — see docs/audits/style-system-refactor/wi22-linear-deepseek-skin-migration.md §2. */
+@layer skin {
+  /* ── 1. Design tokens (dark only) ───────────────────────────────────────── */
 
-/* Declared on .ln-root only: since M1-WI6 the page root owns the portal
+  /* Declared on .ln-root only: since M1-WI6 the page root owns the portal
    host, so .ln-dialog surfaces inherit these tokens (M1-WI15 merge). */
-.ln-root {
-  /* elevation backgrounds (brighter = higher layer) */
-  --ln-bg: #08090a;
-  --ln-bg-panel: #0f1011;
-  --ln-bg-float: #191a1b;
-  --ln-bg-secondary: #1f2023;
+  .ln-root {
+    /* elevation backgrounds (brighter = higher layer) */
+    --ln-bg: #08090a;
+    --ln-bg-panel: #0f1011;
+    --ln-bg-float: #191a1b;
+    --ln-bg-secondary: #1f2023;
 
-  /* text 1..4 */
-  --ln-text-1: #f7f8f8;
-  --ln-text-2: #d0d6e0;
-  --ln-text-3: #8a8f98;
-  --ln-text-4: #62666d;
+    /* text 1..4 */
+    --ln-text-1: #f7f8f8;
+    --ln-text-2: #d0d6e0;
+    --ln-text-3: #8a8f98;
+    --ln-text-4: #62666d;
 
-  /* brand purple (only accent) */
-  --ln-brand: #5e6ad2;
-  --ln-brand-hover: #828fff;
-  --ln-brand-light: #a8b1ff;
+    /* brand purple (only accent) */
+    --ln-brand: #5e6ad2;
+    --ln-brand-hover: #828fff;
+    --ln-brand-light: #a8b1ff;
 
-  /* semantic */
-  --ln-success: #27a644;
-  --ln-complete: #10b981;
-  --ln-warning: #f59e0b;
-  --ln-error: #e53935;
+    /* semantic */
+    --ln-success: #27a644;
+    --ln-complete: #10b981;
+    --ln-warning: #f59e0b;
+    --ln-error: #e53935;
 
-  /* borders (micro separator / card stroke / standard separator) */
-  --ln-border-1: rgba(255, 255, 255, 0.02);
-  --ln-border-2: rgba(255, 255, 255, 0.05);
-  --ln-border-3: rgba(255, 255, 255, 0.08);
+    /* borders (micro separator / card stroke / standard separator) */
+    --ln-border-1: rgba(255, 255, 255, 0.02);
+    --ln-border-2: rgba(255, 255, 255, 0.05);
+    --ln-border-3: rgba(255, 255, 255, 0.08);
 
-  /* radius ladder */
-  --ln-radius-xs: 2px;
-  --ln-radius-sm: 4px;
-  --ln-radius: 6px;
-  --ln-radius-lg: 8px;
-  --ln-radius-xl: 12px;
-  --ln-radius-full: 9999px;
+    /* radius ladder */
+    --ln-radius-xs: 2px;
+    --ln-radius-sm: 4px;
+    --ln-radius: 6px;
+    --ln-radius-lg: 8px;
+    --ln-radius-xl: 12px;
+    --ln-radius-full: 9999px;
 
-  /* type stacks (510 → 500 static approximation; mono replacement) */
-  --ln-font-sans:
-    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
-    sans-serif;
-  --ln-font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+    /* type stacks (510 → 500 static approximation; mono replacement) */
+    --ln-font-sans:
+      Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+      'Microsoft YaHei', sans-serif;
+    --ln-font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
 
-  /* overlay backdrop */
-  --ln-backdrop: rgba(0, 0, 0, 0.5);
+    /* overlay backdrop */
+    --ln-backdrop: rgba(0, 0, 0, 0.5);
 
-  /* micro-interaction timing (linear.md §2.4: 100–150ms micro, easeOutQuad,
+    /* micro-interaction timing (linear.md §2.4: 100–150ms micro, easeOutQuad,
      no bounce) */
-  --ln-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ln-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
-  /* focus double ring (indigo layered) */
-  --ln-focus-ring: 0 0 0 2px rgba(94, 106, 210, 0.4), 0 0 0 4px rgba(94, 106, 210, 0.2);
+    /* focus double ring (indigo layered) */
+    --ln-focus-ring: 0 0 0 2px rgba(94, 106, 210, 0.4), 0 0 0 4px rgba(94, 106, 210, 0.2);
 
-  /* composite float shadows (linear.md §2.1: 浮层多层复合投影) */
-  --ln-shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.35);
-  --ln-shadow-float:
-    0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 16px rgba(0, 0, 0, 0.36),
-    0 16px 40px rgba(0, 0, 0, 0.44);
-}
+    /* composite float shadows (linear.md §2.1: 浮层多层复合投影) */
+    --ln-shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.35);
+    --ln-shadow-float:
+      0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 16px rgba(0, 0, 0, 0.36),
+      0 16px 40px rgba(0, 0, 0, 0.44);
+  }
 
-.ln-root {
-  font-family: var(--ln-font-sans);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ln-text-2);
-  background: var(--ln-bg);
-  min-height: 100%;
-  /* linear.md §2.2: OpenType cv01（单层 a）+ ss03（几何字形）全局强制 */
-  font-feature-settings: 'cv01', 'ss03';
-  text-rendering: optimizeLegibility;
-  /* ux-r12b：共享 nop-table 的浅色表头 token 在深色 replica 内反转不可读
+  .ln-root {
+    font-family: var(--ln-font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ln-text-2);
+    background: var(--ln-bg);
+    min-height: 100%;
+    /* linear.md §2.2: OpenType cv01（单层 a）+ ss03（几何字形）全局强制 */
+    font-feature-settings: 'cv01', 'ss03';
+    text-rendering: optimizeLegibility;
+    /* ux-r12b：共享 nop-table 的浅色表头 token 在深色 replica 内反转不可读
      （白底带 + 浅灰字）——token 级覆盖为面板底色，表头融入深色表格 */
-  --table-header-bg: var(--ln-bg-panel, #0f1011);
-  --table-hover-bg: rgba(255, 255, 255, 0.04);
-  --table-striped-bg: rgba(255, 255, 255, 0.02);
-  /* ux-r13：浅色分隔 token（近白）在深色表头上呈刺眼竖线——重指向
+    --table-header-bg: var(--ln-bg-panel, #0f1011);
+    --table-hover-bg: rgba(255, 255, 255, 0.04);
+    --table-striped-bg: rgba(255, 255, 255, 0.02);
+    /* ux-r13：浅色分隔 token（近白）在深色表头上呈刺眼竖线——重指向
      ln-border-2，表头保持连续色带 + 微弱列分隔 */
-  --table-header-separator-color: var(--ln-border-2);
-  /* ux-r13：showcase 固定高度卡片内溢出内容被硬裁——底部 16px 渐隐提示
+    --table-header-separator-color: var(--ln-border-2);
+    /* ux-r13：showcase 固定高度卡片内溢出内容被硬裁——底部 16px 渐隐提示
      可继续滚动 */
-  --ln-bottom-fade: 16px;
-  /* ux-r12 cp1 补充：面板内内容高于面板高度时（showcase 卡片内嵌场景），
+    --ln-bottom-fade: 16px;
+    /* ux-r12 cp1 补充：面板内内容高于面板高度时（showcase 卡片内嵌场景），
      溢出内容会露出宿主白底造成滚动 white-on-white——面板自滚动保持深底恒在。 */
-  overflow-y: auto;
-  /* ux-r12b：滚动条深色化（横向滚动槽白条在深底上刺眼） */
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-  /* ux-r13：底部渐隐遮罩——固定高度容器内被裁切的行看起来是有意的滚动暗示 */
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ln-bottom-fade)), transparent);
+    overflow-y: auto;
+    /* ux-r12b：滚动条深色化（横向滚动槽白条在深底上刺眼） */
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    /* ux-r13：底部渐隐遮罩——固定高度容器内被裁切的行看起来是有意的滚动暗示 */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ln-bottom-fade)), transparent);
+  }
+
+  .ln-root *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .ln-root *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+  }
+
+  .ln-root *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Surface-level dark theming for dialogs/drawers carrying .ln-dialog.
+   linear.md §2.4: 进场 opacity 200ms easeOutQuad（浮层多层复合投影；
+   抽屉/弹窗共用作用域，故只做淡入不做位移/缩放）。 */
+  .ln-dialog {
+    background: var(--ln-bg-float);
+    color: var(--ln-text-2);
+    border: 1px solid var(--ln-border-3);
+    border-radius: var(--ln-radius-xl);
+    box-shadow: var(--ln-shadow-float);
+    animation: ln-dialog-in 200ms var(--ln-ease);
+  }
+
+  @keyframes ln-dialog-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .ln-mono {
+    font-family: var(--ln-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ln-btn:active,
+  .ln-tab:active,
+  .ln-topbar-btn:active {
+    transform: scale(0.98);
+  }
+
+  .ln-tab:focus-visible,
+  .ln-topbar-btn:focus-visible,
+  .ln-side-item:focus-visible,
+  .ln-cmd-item:focus-visible,
+  .ln-search-bar:focus-visible {
+    outline: none;
+    box-shadow: var(--ln-focus-ring);
+  }
+
+  /* ── 2. Sidebar navigation (workspace switcher + nav/favorite groups) ───── */
+
+  .ln-workspace {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--ln-radius);
+    color: var(--ln-text-1);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .ln-workspace:hover {
+    background: var(--ln-bg-secondary);
+  }
+
+  .ln-side-group {
+    padding: 8px 8px 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ln-text-4);
+  }
+
+  .ln-side-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    margin: 0 8px;
+    padding: 0 8px;
+    border-radius: var(--ln-radius);
+    color: var(--ln-text-3);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .ln-topbar-btn:hover {
+    background: var(--ln-bg-secondary);
+    color: var(--ln-text-1);
+  }
+
+  /* ⌘K search entry bar (command shell trigger, static form) */
+  .ln-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 240px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--ln-border-3);
+    border-radius: var(--ln-radius);
+    background: var(--ln-bg-panel);
+    color: var(--ln-text-4);
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: var(--ln-shadow-pop);
+  }
+
+  .ln-search-bar:hover {
+    border-color: var(--ln-border-3);
+    background: var(--ln-bg-secondary);
+  }
+
+  /* ── 4. Status dots + pills (rgba bg + same-color text, full radius) ────── */
+
+  .ln-status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--ln-radius-full);
+    flex-shrink: 0;
+  }
+
+  .ln-status-backlog {
+    background: transparent;
+    border: 1.5px dashed var(--ln-text-4);
+  }
+
+  .ln-status-todo {
+    background: transparent;
+    border: 1.5px solid var(--ln-text-3);
+  }
+
+  .ln-status-in_progress {
+    background: var(--ln-warning);
+  }
+
+  .ln-status-done {
+    background: var(--ln-complete);
+  }
+
+  .ln-status-cancelled {
+    background: var(--ln-text-4);
+  }
+
+  .ln-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: var(--ln-radius-full);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .ln-pill-backlog {
+    color: var(--ln-text-3);
+    background: rgba(138, 143, 152, 0.15);
+  }
+
+  .ln-pill-todo {
+    color: var(--ln-text-2);
+    background: rgba(208, 214, 224, 0.12);
+  }
+
+  .ln-pill-in_progress {
+    color: var(--ln-warning);
+    background: rgba(245, 158, 11, 0.15);
+  }
+
+  .ln-pill-done {
+    color: var(--ln-complete);
+    background: rgba(16, 185, 129, 0.15);
+  }
+
+  .ln-pill-cancelled {
+    color: var(--ln-text-4);
+    background: rgba(98, 102, 109, 0.15);
+  }
+
+  /* priority pill variants (official colors unpublished → equivalently
+   drafted from the semantic palette, plan §差异声明) */
+  .ln-pill-urgent {
+    color: var(--ln-error);
+    background: rgba(229, 57, 53, 0.15);
+  }
+
+  .ln-pill-high {
+    color: var(--ln-warning);
+    background: rgba(245, 158, 11, 0.15);
+  }
+
+  .ln-pill-medium {
+    color: var(--ln-brand-light);
+    background: rgba(94, 106, 210, 0.2);
+  }
+
+  .ln-pill-low {
+    color: var(--ln-text-3);
+    background: rgba(138, 143, 152, 0.15);
+  }
+
+  .ln-pill-none {
+    color: var(--ln-text-4);
+    background: rgba(98, 102, 109, 0.15);
+  }
+
+  /* ── 5. Priority bars (1–3 ascending filled bars) ───────────────────────── */
+
+  .ln-prio {
+    display: inline-flex;
+    /* ux-r13：nop-container bare 基线（@layer base）会注入 flex-direction:column
+     并使条形在 12px 容器内 flex-shrink 压扁成 1px 残段——显式回排 + 禁收缩 */
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  .ln-prio-bar {
+    width: 3px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+  }
+
+  .ln-prio-bar:nth-child(1) {
+    height: 4px;
+  }
+
+  .ln-prio-bar:nth-child(2) {
+    height: 8px;
+  }
+
+  .ln-prio-bar:nth-child(3) {
+    height: 12px;
+  }
+
+  .ln-prio-urgent .ln-prio-bar {
+    background: var(--ln-error);
+  }
+
+  .ln-prio-high .ln-prio-bar:nth-child(-n + 3) {
+    background: var(--ln-warning);
+  }
+
+  .ln-prio-medium .ln-prio-bar:nth-child(-n + 2) {
+    background: var(--ln-brand);
+  }
+
+  .ln-prio-low .ln-prio-bar:nth-child(1) {
+    background: var(--ln-text-3);
+  }
+
+  /* ── 6. Label pills (small tag pills) ───────────────────────────────────── */
+
+  .ln-label-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: var(--ln-radius-full);
+    border: 1px solid var(--ln-border-3);
+    background: var(--ln-bg-secondary);
+    color: var(--ln-text-3);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ── 7. Avatars (container + initials circle; no avatar renderer type) ──── */
+
+  .ln-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--ln-radius-full);
+    background: var(--ln-bg-secondary);
+    border: 1px solid var(--ln-border-3);
+    color: var(--ln-text-2);
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .ln-avatar-brand {
+    background: rgba(94, 106, 210, 0.25);
+    border-color: transparent;
+    color: var(--ln-brand-light);
+  }
+
+  .ln-issues-table td {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .ln-row {
+    display: flex;
+    align-items: center;
+    position: relative;
+    min-height: 38px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--ln-border-2);
+    color: var(--ln-text-2);
+  }
+
+  .ln-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .ln-row-selected {
+    background: rgba(94, 106, 210, 0.12);
+  }
+
+  .ln-row-selected:hover {
+    background: rgba(94, 106, 210, 0.16);
+  }
+
+  /* left-edge floating checkbox markers retired in P4b: the selection column is
+   carried by the table renderer's built-in checkbox cell (scoped selection) */
+  .ln-row-title {
+    color: var(--ln-text-1);
+    font-size: 14px;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ln-row-meta {
+    color: var(--ln-text-3);
+    font-size: 12px;
+  }
+
+  .ln-row-key {
+    color: var(--ln-text-4);
+    font-size: 12px;
+  }
+
+  /* ── 9. Bulk action bar (bottom floating bar, static form) ──────────────── */
+
+  .ln-bulk-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--ln-border-3);
+    border-radius: var(--ln-radius-xl);
+    background: var(--ln-bg-float);
+    box-shadow: var(--ln-shadow-float);
+    animation: ln-bulk-in 150ms var(--ln-ease);
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  @keyframes ln-bulk-in {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(8px);
+    }
+  }
+
+  .ln-bulk-count {
+    color: var(--ln-text-1);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* ── 11. Command shell (⌘K dialog, filter + execution wired in P4b) ─────── */
+
+  .ln-cmd-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: none;
+    border-bottom: 1px solid var(--ln-border-3);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ln-text-1);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .ln-cmd-input::placeholder {
+    color: var(--ln-text-4);
+  }
+
+  .ln-cmd-group {
+    padding: 8px 8px 2px;
+    color: var(--ln-text-4);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .ln-cmd-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    margin: 0 6px;
+    padding: 0 10px;
+    border-radius: var(--ln-radius);
+    color: var(--ln-text-2);
+    font-size: 13px;
+  }
+
+  .ln-cmd-item:hover,
+  .ln-cmd-item-active {
+    background: var(--ln-bg-secondary);
+    color: var(--ln-text-1);
+  }
+
+  /* keyboard key sample (kbd chips in hints / bulk bar / help entry) */
+  .ln-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--ln-border-3);
+    border-radius: var(--ln-radius-sm);
+    background: var(--ln-bg-secondary);
+    color: var(--ln-text-3);
+    font-family: var(--ln-font-mono);
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  /* ── 12. Cards (board cards / project cards / peek summary) ─────────────── */
+
+  .ln-card {
+    border: 1px solid var(--ln-border-2);
+    border-radius: var(--ln-radius-lg);
+    background: var(--ln-bg-panel);
+  }
+
+  .ln-card-hover {
+    transition:
+      background-color 120ms var(--ln-ease),
+      border-color 120ms var(--ln-ease);
+  }
+
+  .ln-card-hover:hover {
+    background: var(--ln-bg-secondary);
+    border-color: var(--ln-border-3);
+  }
+
+  /* board card fields (identifier / labels / meta strip) */
+  .ln-board-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    margin: 0 0 8px;
+    border: 1px solid var(--ln-border-2);
+    border-radius: var(--ln-radius-lg);
+    background: var(--ln-bg-panel);
+  }
+
+  .ln-board-card:hover {
+    background: var(--ln-bg-secondary);
+    border-color: var(--ln-border-3);
+  }
+
+  /* Board view dark theming: the kanban renderer consumes published --color-*
+   theme variables through its stable nop-kanban-* classes; the replica scope
+   re-points them at the ln tokens (playground layer, no renderer edits). */
+  .ln-board {
+    --color-background: var(--ln-bg);
+    --color-muted: var(--ln-bg-panel);
+    --color-border: var(--ln-border-2);
+    --color-foreground: var(--ln-text-2);
+    --color-muted-foreground: var(--ln-text-3);
+    /* ux-r13：看板列最小宽度之和超出视口——外层容器横向滚动 + kanban 最小
+     内容宽度，让被右缘裁切的列带明确的滚动暗示 */
+    overflow-x: auto;
+    min-width: 0;
+  }
+
+  .ln-board .nop-kanban {
+    background: var(--ln-bg);
+    min-width: 900px;
+  }
+
+  .ln-board .nop-kanban-column {
+    background: var(--ln-bg-panel);
+    border-color: var(--ln-border-2);
+  }
+
+  .ln-board [data-slot='kanban-column-header'] {
+    border-bottom-color: var(--ln-border-2);
+  }
+
+  .ln-board [data-slot='kanban-column-header'] > span:first-of-type {
+    color: var(--ln-text-1);
+  }
+
+  .ln-board [data-slot='kanban-column-empty'] {
+    color: var(--ln-text-4);
+    border-color: var(--ln-border-2);
+  }
+
+  .ln-board .nop-kanban-card:hover {
+    background: var(--ln-bg-secondary);
+    border-color: var(--ln-border-3);
+    transform: translateY(-1px);
+    box-shadow: var(--ln-shadow-pop);
+  }
+
+  /* ── 13. Progress (project / cycle progress) ────────────────────────────── */
+
+  .ln-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* direction 契约（ux-r12 CP-1）后容器把 children 包进 [data-slot='container-body']；
+   该 wrapper 需撑满 .ln-progress，否则内部 flex:1 的 track 以内容宽收缩为 0
+   （台账 F9 linear-projects progress NaN 的根因）。 */
+  .ln-progress > [data-slot='container-body'] {
+    flex: 1;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .ln-progress-track {
+    flex: 1;
+    height: 4px;
+    border-radius: var(--ln-radius-full);
+    background: var(--ln-bg-secondary);
+    overflow: hidden;
+  }
+
+  .ln-progress-fill {
+    height: 100%;
+    border-radius: var(--ln-radius-full);
+    background: var(--ln-brand);
+  }
+
+  .ln-progress-text {
+    color: var(--ln-text-3);
+    font-size: 12px;
+  }
+
+  /* ── 14. Inbox notification rows ────────────────────────────────────────── */
+
+  .ln-notif-row {
+    display: flex;
+    /* ux-r12 同款：nop-container bare 基线注入 flex-direction:column，把头像/
+     正文/时间列压成竖排堆叠（收件箱行散架根因）——显式回排 */
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--ln-border-2);
+  }
+
+  .ln-notif-row > [data-slot='container-body'] {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ln-notif-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .ln-notif-unread-dot {
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ln-radius-full);
+    background: var(--ln-brand);
+  }
+
+  .ln-notif-title {
+    color: var(--ln-text-1);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .ln-notif-excerpt {
+    color: var(--ln-text-3);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── 15. Detail page (description / sub-issues / activity / sidebar) ────── */
+
+  .ln-detail-title {
+    color: var(--ln-text-1);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+  }
+
+  .ln-desc-block {
+    color: var(--ln-text-2);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .ln-sub-issue-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--ln-border-2);
+    border-radius: var(--ln-radius);
+    background: var(--ln-bg-panel);
+  }
+
+  .ln-sub-issue-row:hover {
+    background: var(--ln-bg-secondary);
+  }
+
+  .ln-activity-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+  }
+
+  .ln-activity-line {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    justify-content: center;
+    width: 24px;
+  }
+
+  .ln-activity-line::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    bottom: -8px;
+    width: 1px;
+    background: var(--ln-border-2);
+  }
+
+  .ln-activity-item:last-child .ln-activity-line::after {
+    display: none;
+  }
+
+  .ln-prop-label {
+    color: var(--ln-text-4);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .ln-prop-value {
+    color: var(--ln-text-2);
+    font-size: 13px;
+  }
+
+  /* ── 16. Forms (settings / command input shells) ────────────────────────── */
+
+  .ln-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--ln-border-3);
+    border-radius: var(--ln-radius);
+    background: var(--ln-bg-secondary);
+    color: var(--ln-text-1);
+    font-size: 13px;
+    outline: none;
+    transition:
+      border-color 120ms var(--ln-ease),
+      box-shadow 120ms var(--ln-ease);
+  }
+
+  .ln-input:focus {
+    border-color: var(--ln-brand);
+    box-shadow: var(--ln-focus-ring);
+  }
+
+  .ln-input::placeholder {
+    color: var(--ln-text-4);
+  }
+
+  /* switch sample strip (settings preference rows, static form) */
+  .ln-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ln-border-1);
+  }
+
+  /* ── 17. Empty states ───────────────────────────────────────────────────── */
+
+  .ln-empty {
+    padding: 24px 16px;
+    color: var(--ln-text-4);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* info note strip (Display drawer manual-reorder precondition, etc.) */
+  .ln-reschedule-note {
+    padding: 10px 12px;
+    border: 1px solid var(--ln-border-2);
+    border-radius: var(--ln-radius);
+    background: var(--ln-bg-secondary);
+  }
+
+  /* ── 18. Dialog backdrop dimming (modal backdrop token) ─────────────────── */
+
+  .ln-dialog-backdrop {
+    background: var(--ln-backdrop);
+    animation: ln-backdrop-in 200ms var(--ln-ease);
+  }
+
+  @keyframes ln-backdrop-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ── 19. Control theming within the dark scopes ─────────────────────────── */
+
+  /* The playground base theme is light; replica surfaces re-theme the shared
+   controls through their stable data-slot markers so forms/selections stay
+   readable on the dark elevation (playground-layer scope, no renderer edits). */
+  .ln-root [data-slot='select-trigger'],
+  .ln-dialog [data-slot='select-trigger'] {
+    background: var(--ln-bg-secondary);
+    border-color: var(--ln-border-3);
+    color: var(--ln-text-1);
+    border-radius: var(--ln-radius);
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .ln-root [data-slot='select-content'],
+  .ln-dialog [data-slot='select-content'] {
+    background: var(--ln-bg-float);
+    border-color: var(--ln-border-3);
+    color: var(--ln-text-1);
+  }
+
+  .ln-root [data-slot='select-item'],
+  .ln-dialog [data-slot='select-item'] {
+    color: var(--ln-text-2);
+  }
+
+  .ln-root [data-slot='select-item'][data-highlighted],
+  .ln-dialog [data-slot='select-item'][data-highlighted] {
+    background: rgba(94, 106, 210, 0.25);
+    color: var(--ln-text-1);
+  }
+
+  .ln-root [data-slot='input']::placeholder,
+  .ln-dialog [data-slot='input']::placeholder {
+    color: var(--ln-text-4);
+  }
+
+  .ln-root [data-slot='checkbox'],
+  .ln-dialog [data-slot='checkbox'] {
+    border-color: var(--ln-text-4);
+    background: var(--ln-bg);
+  }
+
+  .ln-root [data-slot='checkbox'][data-checked],
+  .ln-dialog [data-slot='checkbox'][data-checked] {
+    background: var(--ln-brand);
+    border-color: var(--ln-brand);
+    color: #ffffff;
+  }
+
+  .ln-root [data-slot='switch'],
+  .ln-dialog [data-slot='switch'] {
+    background: var(--ln-bg-secondary);
+    border-color: var(--ln-border-3);
+  }
+
+  .ln-root [data-slot='switch'][data-checked],
+  .ln-dialog [data-slot='switch'][data-checked] {
+    background: var(--ln-brand);
+  }
+
+  .ln-root label,
+.ln-dialog label,
+/* FM-031: form field labels render as span[data-slot='field-label'] (not a
+   label element), so the selector above missed them — under a light host the
+   theme-reactive foreground landed on the fixed dark canvas at 1.00:1. Scope
+   the fixed token to the slot marker to match the plain-label precedent. */
+.ln-root [data-slot='field-label'],
+.ln-dialog [data-slot='field-label'] {
+    color: var(--ln-text-3);
+  }
 }
 
-.ln-root *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.ln-root *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 4px;
-}
-
-.ln-root *::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* M2-WI22 adjudication: the rules below stay UNLAYERED (disposal 2 — live counterfactual probe
+   proved layering flips their winners; competitors are @layer utilities (schema className Tailwind
+   classes / published nop-* utility vocabulary) which out-rank @layer skin regardless of selector
+   specificity — layer order wins, see docs/audits/style-system-refactor/wi22-linear-deepseek-skin-migration.md §2. */
 
 /* ux-r12d：linear-board 看板筛选条（nop-kanban-tag-filter）按钮文字为浅色
    主题 token（近黑 oklab），深色 replica 内不可读（只剩白描边胶囊）——
    ln-root 作用域覆盖为深色可读文字。 */
 .ln-root .nop-kanban-tag-filter button {
   color: var(--ln-text-3, #d0d6e0);
-}
-
-/* Surface-level dark theming for dialogs/drawers carrying .ln-dialog.
-   linear.md §2.4: 进场 opacity 200ms easeOutQuad（浮层多层复合投影；
-   抽屉/弹窗共用作用域，故只做淡入不做位移/缩放）。 */
-.ln-dialog {
-  background: var(--ln-bg-float);
-  color: var(--ln-text-2);
-  border: 1px solid var(--ln-border-3);
-  border-radius: var(--ln-radius-xl);
-  box-shadow: var(--ln-shadow-float);
-  animation: ln-dialog-in 200ms var(--ln-ease);
-}
-
-@keyframes ln-dialog-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.ln-mono {
-  font-family: var(--ln-font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── 1b. Interactive feel (linear.md §2.4: 120ms easeOutQuad 微交互、
@@ -198,59 +994,6 @@
     border-color 120ms var(--ln-ease),
     box-shadow 120ms var(--ln-ease),
     transform 100ms var(--ln-ease);
-}
-
-.ln-btn:active,
-.ln-tab:active,
-.ln-topbar-btn:active {
-  transform: scale(0.98);
-}
-
-.ln-tab:focus-visible,
-.ln-topbar-btn:focus-visible,
-.ln-side-item:focus-visible,
-.ln-cmd-item:focus-visible,
-.ln-search-bar:focus-visible {
-  outline: none;
-  box-shadow: var(--ln-focus-ring);
-}
-
-/* ── 2. Sidebar navigation (workspace switcher + nav/favorite groups) ───── */
-
-.ln-workspace {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: var(--ln-radius);
-  color: var(--ln-text-1);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.ln-workspace:hover {
-  background: var(--ln-bg-secondary);
-}
-
-.ln-side-group {
-  padding: 8px 8px 0;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ln-text-4);
-}
-
-.ln-side-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin: 0 8px;
-  padding: 0 8px;
-  border-radius: var(--ln-radius);
-  color: var(--ln-text-3);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
 }
 
 .ln-side-item:hover {
@@ -301,220 +1044,10 @@
   cursor: pointer;
 }
 
-.ln-topbar-btn:hover {
-  background: var(--ln-bg-secondary);
-  color: var(--ln-text-1);
-}
-
-/* ⌘K search entry bar (command shell trigger, static form) */
-.ln-search-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 240px;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--ln-border-3);
-  border-radius: var(--ln-radius);
-  background: var(--ln-bg-panel);
-  color: var(--ln-text-4);
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: var(--ln-shadow-pop);
-}
-
-.ln-search-bar:hover {
-  border-color: var(--ln-border-3);
-  background: var(--ln-bg-secondary);
-}
-
-/* ── 4. Status dots + pills (rgba bg + same-color text, full radius) ────── */
-
-.ln-status-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--ln-radius-full);
-  flex-shrink: 0;
-}
-
-.ln-status-backlog {
-  background: transparent;
-  border: 1.5px dashed var(--ln-text-4);
-}
-
-.ln-status-todo {
-  background: transparent;
-  border: 1.5px solid var(--ln-text-3);
-}
-
-.ln-status-in_progress {
-  background: var(--ln-warning);
-}
-
-.ln-status-done {
-  background: var(--ln-complete);
-}
-
-.ln-status-cancelled {
-  background: var(--ln-text-4);
-}
-
-.ln-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: var(--ln-radius-full);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.ln-pill-backlog {
-  color: var(--ln-text-3);
-  background: rgba(138, 143, 152, 0.15);
-}
-
-.ln-pill-todo {
-  color: var(--ln-text-2);
-  background: rgba(208, 214, 224, 0.12);
-}
-
-.ln-pill-in_progress {
-  color: var(--ln-warning);
-  background: rgba(245, 158, 11, 0.15);
-}
-
-.ln-pill-done {
-  color: var(--ln-complete);
-  background: rgba(16, 185, 129, 0.15);
-}
-
-.ln-pill-cancelled {
-  color: var(--ln-text-4);
-  background: rgba(98, 102, 109, 0.15);
-}
-
-/* priority pill variants (official colors unpublished → equivalently
-   drafted from the semantic palette, plan §差异声明) */
-.ln-pill-urgent {
-  color: var(--ln-error);
-  background: rgba(229, 57, 53, 0.15);
-}
-
-.ln-pill-high {
-  color: var(--ln-warning);
-  background: rgba(245, 158, 11, 0.15);
-}
-
-.ln-pill-medium {
-  color: var(--ln-brand-light);
-  background: rgba(94, 106, 210, 0.2);
-}
-
-.ln-pill-low {
-  color: var(--ln-text-3);
-  background: rgba(138, 143, 152, 0.15);
-}
-
-.ln-pill-none {
-  color: var(--ln-text-4);
-  background: rgba(98, 102, 109, 0.15);
-}
-
-/* ── 5. Priority bars (1–3 ascending filled bars) ───────────────────────── */
-
-.ln-prio {
-  display: inline-flex;
-  /* ux-r13：nop-container bare 基线（@layer base）会注入 flex-direction:column
-     并使条形在 12px 容器内 flex-shrink 压扁成 1px 残段——显式回排 + 禁收缩 */
-  flex-direction: row;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-  flex-shrink: 0;
-}
-
-.ln-prio-bar {
-  width: 3px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.16);
-  flex-shrink: 0;
-}
-
-.ln-prio-bar:nth-child(1) {
-  height: 4px;
-}
-
-.ln-prio-bar:nth-child(2) {
-  height: 8px;
-}
-
-.ln-prio-bar:nth-child(3) {
-  height: 12px;
-}
-
-.ln-prio-urgent .ln-prio-bar {
-  background: var(--ln-error);
-}
-
-.ln-prio-high .ln-prio-bar:nth-child(-n + 3) {
-  background: var(--ln-warning);
-}
-
-.ln-prio-medium .ln-prio-bar:nth-child(-n + 2) {
-  background: var(--ln-brand);
-}
-
-.ln-prio-low .ln-prio-bar:nth-child(1) {
-  background: var(--ln-text-3);
-}
-
-/* ── 6. Label pills (small tag pills) ───────────────────────────────────── */
-
-.ln-label-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 18px;
-  padding: 0 7px;
-  border-radius: var(--ln-radius-full);
-  border: 1px solid var(--ln-border-3);
-  background: var(--ln-bg-secondary);
-  color: var(--ln-text-3);
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-/* ── 7. Avatars (container + initials circle; no avatar renderer type) ──── */
-
-.ln-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--ln-radius-full);
-  background: var(--ln-bg-secondary);
-  border: 1px solid var(--ln-border-3);
-  color: var(--ln-text-2);
-  font-size: 11px;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
 .ln-avatar-sm {
   width: 20px;
   height: 20px;
   font-size: 10px;
-}
-
-.ln-avatar-brand {
-  background: rgba(94, 106, 210, 0.25);
-  border-color: transparent;
-  color: var(--ln-brand-light);
 }
 
 /* ── 8. High-density issue rows (36–40px, hover + selection state) ──────── */
@@ -525,11 +1058,6 @@
   height: 38px;
   border-bottom: 1px solid var(--ln-border-2);
   position: relative;
-}
-
-.ln-issues-table td {
-  padding-top: 5px;
-  padding-bottom: 5px;
 }
 
 .ln-issues-table th {
@@ -573,82 +1101,6 @@
 .ln-issues-table [data-slot='table-row'].ln-row-highlight {
   box-shadow: inset 2px 0 0 var(--ln-brand);
   background: rgba(94, 106, 210, 0.06);
-}
-
-.ln-row {
-  display: flex;
-  align-items: center;
-  position: relative;
-  min-height: 38px;
-  padding: 0 12px 0 16px;
-  border-bottom: 1px solid var(--ln-border-2);
-  color: var(--ln-text-2);
-}
-
-.ln-row:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.ln-row-selected {
-  background: rgba(94, 106, 210, 0.12);
-}
-
-.ln-row-selected:hover {
-  background: rgba(94, 106, 210, 0.16);
-}
-
-/* left-edge floating checkbox markers retired in P4b: the selection column is
-   carried by the table renderer's built-in checkbox cell (scoped selection) */
-.ln-row-title {
-  color: var(--ln-text-1);
-  font-size: 14px;
-  font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ln-row-meta {
-  color: var(--ln-text-3);
-  font-size: 12px;
-}
-
-.ln-row-key {
-  color: var(--ln-text-4);
-  font-size: 12px;
-}
-
-/* ── 9. Bulk action bar (bottom floating bar, static form) ──────────────── */
-
-.ln-bulk-bar {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border: 1px solid var(--ln-border-3);
-  border-radius: var(--ln-radius-xl);
-  background: var(--ln-bg-float);
-  box-shadow: var(--ln-shadow-float);
-  animation: ln-bulk-in 150ms var(--ln-ease);
-  z-index: 20;
-  white-space: nowrap;
-}
-
-@keyframes ln-bulk-in {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(8px);
-  }
-}
-
-.ln-bulk-count {
-  color: var(--ln-text-1);
-  font-size: 13px;
-  font-weight: 500;
 }
 
 /* ── 10. Buttons (brand purple primary + quiet secondary) ───────────────── */
@@ -733,138 +1185,6 @@
   box-shadow: var(--ln-focus-ring);
 }
 
-/* ── 11. Command shell (⌘K dialog, filter + execution wired in P4b) ─────── */
-
-.ln-cmd-input {
-  width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  border: none;
-  border-bottom: 1px solid var(--ln-border-3);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ln-text-1);
-  font-size: 14px;
-  outline: none;
-}
-
-.ln-cmd-input::placeholder {
-  color: var(--ln-text-4);
-}
-
-.ln-cmd-group {
-  padding: 8px 8px 2px;
-  color: var(--ln-text-4);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.ln-cmd-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  margin: 0 6px;
-  padding: 0 10px;
-  border-radius: var(--ln-radius);
-  color: var(--ln-text-2);
-  font-size: 13px;
-}
-
-.ln-cmd-item:hover,
-.ln-cmd-item-active {
-  background: var(--ln-bg-secondary);
-  color: var(--ln-text-1);
-}
-
-/* keyboard key sample (kbd chips in hints / bulk bar / help entry) */
-.ln-kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border: 1px solid var(--ln-border-3);
-  border-radius: var(--ln-radius-sm);
-  background: var(--ln-bg-secondary);
-  color: var(--ln-text-3);
-  font-family: var(--ln-font-mono);
-  font-size: 11px;
-  line-height: 1;
-}
-
-/* ── 12. Cards (board cards / project cards / peek summary) ─────────────── */
-
-.ln-card {
-  border: 1px solid var(--ln-border-2);
-  border-radius: var(--ln-radius-lg);
-  background: var(--ln-bg-panel);
-}
-
-.ln-card-hover {
-  transition:
-    background-color 120ms var(--ln-ease),
-    border-color 120ms var(--ln-ease);
-}
-
-.ln-card-hover:hover {
-  background: var(--ln-bg-secondary);
-  border-color: var(--ln-border-3);
-}
-
-/* board card fields (identifier / labels / meta strip) */
-.ln-board-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  margin: 0 0 8px;
-  border: 1px solid var(--ln-border-2);
-  border-radius: var(--ln-radius-lg);
-  background: var(--ln-bg-panel);
-}
-
-.ln-board-card:hover {
-  background: var(--ln-bg-secondary);
-  border-color: var(--ln-border-3);
-}
-
-/* Board view dark theming: the kanban renderer consumes published --color-*
-   theme variables through its stable nop-kanban-* classes; the replica scope
-   re-points them at the ln tokens (playground layer, no renderer edits). */
-.ln-board {
-  --color-background: var(--ln-bg);
-  --color-muted: var(--ln-bg-panel);
-  --color-border: var(--ln-border-2);
-  --color-foreground: var(--ln-text-2);
-  --color-muted-foreground: var(--ln-text-3);
-  /* ux-r13：看板列最小宽度之和超出视口——外层容器横向滚动 + kanban 最小
-     内容宽度，让被右缘裁切的列带明确的滚动暗示 */
-  overflow-x: auto;
-  min-width: 0;
-}
-
-.ln-board .nop-kanban {
-  background: var(--ln-bg);
-  min-width: 900px;
-}
-
-.ln-board .nop-kanban-column {
-  background: var(--ln-bg-panel);
-  border-color: var(--ln-border-2);
-}
-
-.ln-board [data-slot='kanban-column-header'] {
-  border-bottom-color: var(--ln-border-2);
-}
-
-.ln-board [data-slot='kanban-column-header'] > span:first-of-type {
-  color: var(--ln-text-1);
-}
-
 .ln-board [data-slot='kanban-column-header'] > span + span {
   background: var(--ln-bg-secondary);
   color: var(--ln-text-3);
@@ -873,11 +1193,6 @@
 
 .ln-board [data-slot='kanban-column-header'] button {
   color: var(--ln-text-4);
-}
-
-.ln-board [data-slot='kanban-column-empty'] {
-  color: var(--ln-text-4);
-  border-color: var(--ln-border-2);
 }
 
 /* default card face on the dark elevation (title / meta line / tags / member
@@ -892,13 +1207,6 @@
     border-color 120ms var(--ln-ease),
     box-shadow 120ms var(--ln-ease),
     transform 100ms var(--ln-ease);
-}
-
-.ln-board .nop-kanban-card:hover {
-  background: var(--ln-bg-secondary);
-  border-color: var(--ln-border-3);
-  transform: translateY(-1px);
-  box-shadow: var(--ln-shadow-pop);
 }
 
 .ln-board .nop-kanban-card .nop-kanban-card-content {
@@ -918,309 +1226,12 @@
   color: var(--ln-text-1);
 }
 
-/* ── 13. Progress (project / cycle progress) ────────────────────────────── */
-
-.ln-progress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
-/* direction 契约（ux-r12 CP-1）后容器把 children 包进 [data-slot='container-body']；
-   该 wrapper 需撑满 .ln-progress，否则内部 flex:1 的 track 以内容宽收缩为 0
-   （台账 F9 linear-projects progress NaN 的根因）。 */
-.ln-progress > [data-slot='container-body'] {
-  flex: 1;
-  width: 100%;
-  gap: 8px;
-}
-
-.ln-progress-track {
-  flex: 1;
-  height: 4px;
-  border-radius: var(--ln-radius-full);
-  background: var(--ln-bg-secondary);
-  overflow: hidden;
-}
-
-.ln-progress-fill {
-  height: 100%;
-  border-radius: var(--ln-radius-full);
-  background: var(--ln-brand);
-}
-
-.ln-progress-text {
-  color: var(--ln-text-3);
-  font-size: 12px;
-}
-
-/* ── 14. Inbox notification rows ────────────────────────────────────────── */
-
-.ln-notif-row {
-  display: flex;
-  /* ux-r12 同款：nop-container bare 基线注入 flex-direction:column，把头像/
-     正文/时间列压成竖排堆叠（收件箱行散架根因）——显式回排 */
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 10px;
-  position: relative;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--ln-border-2);
-}
-
-.ln-notif-row > [data-slot='container-body'] {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-}
-
-.ln-notif-row:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.ln-notif-unread-dot {
-  position: absolute;
-  left: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 6px;
-  height: 6px;
-  border-radius: var(--ln-radius-full);
-  background: var(--ln-brand);
-}
-
-.ln-notif-title {
-  color: var(--ln-text-1);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.ln-notif-excerpt {
-  color: var(--ln-text-3);
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ── 15. Detail page (description / sub-issues / activity / sidebar) ────── */
-
-.ln-detail-title {
-  color: var(--ln-text-1);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.4;
-}
-
-.ln-desc-block {
-  color: var(--ln-text-2);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.ln-sub-issue-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--ln-border-2);
-  border-radius: var(--ln-radius);
-  background: var(--ln-bg-panel);
-}
-
-.ln-sub-issue-row:hover {
-  background: var(--ln-bg-secondary);
-}
-
-.ln-activity-item {
-  display: flex;
-  gap: 10px;
-  padding: 8px 0;
-}
-
-.ln-activity-line {
-  position: relative;
-  flex-shrink: 0;
-  display: inline-flex;
-  justify-content: center;
-  width: 24px;
-}
-
-.ln-activity-line::after {
-  content: '';
-  position: absolute;
-  top: 28px;
-  bottom: -8px;
-  width: 1px;
-  background: var(--ln-border-2);
-}
-
-.ln-activity-item:last-child .ln-activity-line::after {
-  display: none;
-}
-
-.ln-prop-label {
-  color: var(--ln-text-4);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.ln-prop-value {
-  color: var(--ln-text-2);
-  font-size: 13px;
-}
-
-/* ── 16. Forms (settings / command input shells) ────────────────────────── */
-
-.ln-input {
-  width: 100%;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--ln-border-3);
-  border-radius: var(--ln-radius);
-  background: var(--ln-bg-secondary);
-  color: var(--ln-text-1);
-  font-size: 13px;
-  outline: none;
-  transition:
-    border-color 120ms var(--ln-ease),
-    box-shadow 120ms var(--ln-ease);
-}
-
-.ln-input:focus {
-  border-color: var(--ln-brand);
-  box-shadow: var(--ln-focus-ring);
-}
-
-.ln-input::placeholder {
-  color: var(--ln-text-4);
-}
-
-/* switch sample strip (settings preference rows, static form) */
-.ln-switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--ln-border-1);
-}
-
-/* ── 17. Empty states ───────────────────────────────────────────────────── */
-
-.ln-empty {
-  padding: 24px 16px;
-  color: var(--ln-text-4);
-  font-size: 13px;
-  text-align: center;
-}
-
-/* info note strip (Display drawer manual-reorder precondition, etc.) */
-.ln-reschedule-note {
-  padding: 10px 12px;
-  border: 1px solid var(--ln-border-2);
-  border-radius: var(--ln-radius);
-  background: var(--ln-bg-secondary);
-}
-
-/* ── 18. Dialog backdrop dimming (modal backdrop token) ─────────────────── */
-
-.ln-dialog-backdrop {
-  background: var(--ln-backdrop);
-  animation: ln-backdrop-in 200ms var(--ln-ease);
-}
-
-@keyframes ln-backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* ── 19. Control theming within the dark scopes ─────────────────────────── */
-
-/* The playground base theme is light; replica surfaces re-theme the shared
-   controls through their stable data-slot markers so forms/selections stay
-   readable on the dark elevation (playground-layer scope, no renderer edits). */
-.ln-root [data-slot='select-trigger'],
-.ln-dialog [data-slot='select-trigger'] {
-  background: var(--ln-bg-secondary);
-  border-color: var(--ln-border-3);
-  color: var(--ln-text-1);
-  border-radius: var(--ln-radius);
-  height: 32px;
-  font-size: 13px;
-}
-
-.ln-root [data-slot='select-content'],
-.ln-dialog [data-slot='select-content'] {
-  background: var(--ln-bg-float);
-  border-color: var(--ln-border-3);
-  color: var(--ln-text-1);
-}
-
-.ln-root [data-slot='select-item'],
-.ln-dialog [data-slot='select-item'] {
-  color: var(--ln-text-2);
-}
-
-.ln-root [data-slot='select-item'][data-highlighted],
-.ln-dialog [data-slot='select-item'][data-highlighted] {
-  background: rgba(94, 106, 210, 0.25);
-  color: var(--ln-text-1);
-}
-
 .ln-root [data-slot='input'],
 .ln-dialog [data-slot='input'] {
   background: var(--ln-bg-secondary);
   border-color: var(--ln-border-3);
   color: var(--ln-text-1);
   border-radius: var(--ln-radius);
-}
-
-.ln-root [data-slot='input']::placeholder,
-.ln-dialog [data-slot='input']::placeholder {
-  color: var(--ln-text-4);
-}
-
-.ln-root [data-slot='checkbox'],
-.ln-dialog [data-slot='checkbox'] {
-  border-color: var(--ln-text-4);
-  background: var(--ln-bg);
-}
-
-.ln-root [data-slot='checkbox'][data-checked],
-.ln-dialog [data-slot='checkbox'][data-checked] {
-  background: var(--ln-brand);
-  border-color: var(--ln-brand);
-  color: #ffffff;
-}
-
-.ln-root [data-slot='switch'],
-.ln-dialog [data-slot='switch'] {
-  background: var(--ln-bg-secondary);
-  border-color: var(--ln-border-3);
-}
-
-.ln-root [data-slot='switch'][data-checked],
-.ln-dialog [data-slot='switch'][data-checked] {
-  background: var(--ln-brand);
-}
-
-.ln-root label,
-.ln-dialog label,
-/* FM-031: form field labels render as span[data-slot='field-label'] (not a
-   label element), so the selector above missed them — under a light host the
-   theme-reactive foreground landed on the fixed dark canvas at 1.00:1. Scope
-   the fixed token to the slot marker to match the plain-label precedent. */
-.ln-root [data-slot='field-label'],
-.ln-dialog [data-slot='field-label'] {
-  color: var(--ln-text-3);
 }
 
 .ln-root .text-muted-foreground,

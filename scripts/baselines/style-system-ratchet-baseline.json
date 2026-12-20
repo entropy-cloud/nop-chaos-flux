@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "_header": {
     "description": "Style-system regression ratchet (M1-WI2): unlayered CSS rules/files, !important declarations, arbitrary-value utility tokens, literal color tokens, and duplicate global custom-property sources. Any growth fails check:style-system-ratchet; shrink the baseline consciously via --update-baselines.",
-    "lastUpdated": "2026-12-19",
+    "lastUpdated": "2026-12-20",
     "scope": "packages/** + apps/** excluding node_modules/dist/.turbo/coverage/temp/test-results/.git and test paths (shared isTestFile substring match: .test., .spec., __tests__, test-support); duplicate-token scan excludes packages/flux-test-server/**.",
     "reRegistrationNotes": [
       "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
@@ -19,13 +19,14 @@
       "2026-12-20 M2-WI18 non-page residual clearance: 1562/23/34/1862/2565/0/0 -> 1456/19/34/1862/2565/0/0 (unlayeredCssRules -106 = viewer theme 95 + code-editor focus rule 1 + designer minimap 1 + theme-tokens :root 5 + flux-bundle 2 + theme-utilities page fill 2 + playground no-op; unlayeredCssFiles -4 = viewer theme, theme-tokens, flux-bundle, theme-utilities). Cleared rows moved into owned layers after wi18 computed probes (0 approved diffs); vendor-win rules that cannot be layered were reclassified as residual-baseline normative-approved (b) and keep their unlayered/important counts. importantDeclarations unchanged at 34 (kept rules); arbitrary/literal/duplicate unchanged. Evidence: docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md",
       "M2-WI19 small-page batch skin migration: 1456/19/34/1862/2565/0/0 -> 1186/18/34/1862/2561/0/0 (unlayeredCssRules -270, unlayeredCssFiles -1, literalColorTokens -4 from the 7 deleted zero-consumer shell rules; importantDeclarations unchanged at 34). stripe 78->1 / bisheng 61->5 / cal 59->2 / antdpro 50->1 / playground styles.css 31->0 rules; each file wrapped into a single @layer skin block, with per-rule utilities/vendor-competition adjudications kept unlayered (computed probes 0 diffs, evidence docs/audits/style-system-refactor/wi19-small-page-batch-skin-migration.md). Residual ledger 21 -> 20 rows (styles.css row removed; 4 replica rows reduced).",
       "M2-WI20 medium-page batch skin migration: notion/landing/airtable page skins moved into @layer skin with computed-probe equality (real Chrome, light+dark, wide+700px-narrow); 329 unlayered rules removed (1186 -> 857), 8 rules kept unlayered as registered utilities-competition adjudications (notion 4 / landing 3 / airtable 1), unlayeredCssFiles unchanged at 18, importantDeclarations 34 unchanged. Evidence: docs/audits/style-system-refactor/wi20-medium-page-batch-skin-migration.md",
-      "M2-WI21: sundial (121->2 unlayered) and replication (145+7imp->19 rules/4 imp) page skins migrated into @layer skin; kept rules are probe-proven utilities/inline-winner competition adjudications; importantDeclarations 34->31 (WI15-era level-hot flags cleared via in-layer specificity compensation, progress-indicator flag removed as redundant at keep-unlayered position, 4 inline-winner flags re-registered with corrected reasons)"
+      "M2-WI21: sundial (121->2 unlayered) and replication (145+7imp->19 rules/4 imp) page skins migrated into @layer skin; kept rules are probe-proven utilities/inline-winner competition adjudications; importantDeclarations 34->31 (WI15-era level-hot flags cleared via in-layer specificity compensation, progress-indicator flag removed as redundant at keep-unlayered position, 4 inline-winner flags re-registered with corrected reasons)",
+      "M2-WI22: linear (154->43 unlayered) and deepseek (168->8) page skins migrated into @layer skin; kept rules are probe-proven utilities/unlayered-vendor winner competition adjudications; the WI16-handover ungated @media (prefers-color-scheme: dark) deepseek toast rule was re-gated to [data-mode='dark'] (sanctioned dark-mode behavior change, four-quadrant probe evidence in docs/audits/style-system-refactor/wi22-linear-deepseek-skin-migration.md §4/§5); unlayeredCssRules 612->341, unlayeredCssFiles 18 and importantDeclarations 31 unchanged"
     ]
   },
-  "measuredAt": "2026-12-19T22:40:31.037Z",
-  "sourceCommit": "cd3736088cc52b168f7873b85c2e0b2f18c608b0",
+  "measuredAt": "2026-12-20T01:01:07.659Z",
+  "sourceCommit": "4f188f77442219b0ef7cad43d14473e84312a3f8",
   "metrics": {
-    "unlayeredCssRules": 612,
+    "unlayeredCssRules": 341,
     "unlayeredCssFiles": 18,
     "importantDeclarations": 31,
     "arbitraryUtilityTokens": 1862,

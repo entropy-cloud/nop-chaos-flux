@@ -11,78 +11,1150 @@
  * Referenced by complex-pages/page-schemas/deepseek-harness-console.json.
  */
 
-/* ── 1. --dsh-repl-* token layer (harness design token mapping, light) ── */
+/* M2-WI22: whole page skin (rules below, incl. the .dsh-root token block with its 2 semantic remap pins)
+   migrated into @layer skin; selectors/values/order preserved, body deliberately NOT re-indented
+   (WI20 §5.3 precedent). The WI16 handover ungated @media (prefers-color-scheme: dark) toast rule is
+   re-gated to [data-mode='dark'] (dark-trigger contract, theme-compatibility.md — sanctioned M2-WI22
+   behavior change; see docs/audits/style-system-refactor/wi22-linear-deepseek-skin-migration.md §4/§5).
+   Rules adjudicated keep-unlayered live after the layer block — see audit §2. */
+@layer skin {
+  /* ── 1. --dsh-repl-* token layer (harness design token mapping, light) ── */
 
-.dsh-root {
-  /* brand */
-  --dsh-repl-brand-blue: rgb(65, 118, 230);
-  --dsh-repl-brand-blue-hover: rgb(53, 104, 212);
+  .dsh-root {
+    /* brand */
+    --dsh-repl-brand-blue: rgb(65, 118, 230);
+    --dsh-repl-brand-blue-hover: rgb(53, 104, 212);
 
-  /* status */
-  --dsh-repl-status-green: rgb(34, 197, 94);
-  --dsh-repl-status-red: rgb(242, 90, 90);
-  /* trajectory kind tones (M2-WI1): assistant violet / tool amber */
-  --dsh-repl-kind-violet: rgb(139, 92, 246);
-  --dsh-repl-kind-amber: rgb(245, 158, 11);
-  --dsh-repl-kind-amber-fg: rgb(180, 83, 9);
+    /* status */
+    --dsh-repl-status-green: rgb(34, 197, 94);
+    --dsh-repl-status-red: rgb(242, 90, 90);
+    /* trajectory kind tones (M2-WI1): assistant violet / tool amber */
+    --dsh-repl-kind-violet: rgb(139, 92, 246);
+    --dsh-repl-kind-amber: rgb(245, 158, 11);
+    --dsh-repl-kind-amber-fg: rgb(180, 83, 9);
 
-  /* bluish-neutral gray ramp */
-  --dsh-repl-gray-0: #ffffff;
-  --dsh-repl-gray-50: #f7f8fa;
-  --dsh-repl-gray-100: #f1f3f7;
-  --dsh-repl-gray-200: #e4e8ef;
-  --dsh-repl-gray-400: #b4bcc9;
-  --dsh-repl-gray-600: #6b7686;
-  --dsh-repl-gray-900: #1c2430;
+    /* bluish-neutral gray ramp */
+    --dsh-repl-gray-0: #ffffff;
+    --dsh-repl-gray-50: #f7f8fa;
+    --dsh-repl-gray-100: #f1f3f7;
+    --dsh-repl-gray-200: #e4e8ef;
+    --dsh-repl-gray-400: #b4bcc9;
+    --dsh-repl-gray-600: #6b7686;
+    --dsh-repl-gray-900: #1c2430;
 
-  /* hairline (0.5px) — B-12: neutral black 12% alpha (was bluish gray-200) */
-  --dsh-repl-hairline: 0.5px solid rgba(0, 0, 0, 0.12);
+    /* hairline (0.5px) — B-12: neutral black 12% alpha (was bluish gray-200) */
+    --dsh-repl-hairline: 0.5px solid rgba(0, 0, 0, 0.12);
 
-  /* D-P3 error/warning semantic-color remap — page-scope only (hsl-channel
+    /* D-P3 error/warning semantic-color remap — page-scope only (hsl-channel
      form matching theme-tokens): --destructive → rgb(236,19,19) = hsl(0 85%
      50%); --warning → amber-500 rgb(245,158,11) = hsl(38 92% 50%). Package
      tokens untouched; every Tailwind destructive/warning class inside the
      replica page computes from these values. */
-  --destructive: 0 85% 50%;
-  --warning: 38 92% 50%;
+    --destructive: 0 85% 50%;
+    --warning: 38 92% 50%;
 
-  /* surfaces — B-1 hierarchy tones: left rail gray, center white */
-  --dsh-repl-bg: var(--dsh-repl-gray-50);
-  --dsh-repl-panel: var(--dsh-repl-gray-0);
-  /* C-2: user bubble pale blue with dark text (was saturated blue/white) */
-  --dsh-repl-bubble-user-bg: rgb(237, 243, 254);
-  --dsh-repl-bubble-user-fg: var(--dsh-repl-gray-900);
-  /* C-1: assistant is transparent full-width narrative text (no surface) */
-  --dsh-repl-bubble-assistant-bg: transparent;
+    /* surfaces — B-1 hierarchy tones: left rail gray, center white */
+    --dsh-repl-bg: var(--dsh-repl-gray-50);
+    --dsh-repl-panel: var(--dsh-repl-gray-0);
+    /* C-2: user bubble pale blue with dark text (was saturated blue/white) */
+    --dsh-repl-bubble-user-bg: rgb(237, 243, 254);
+    --dsh-repl-bubble-user-fg: var(--dsh-repl-gray-900);
+    /* C-1: assistant is transparent full-width narrative text (no surface) */
+    --dsh-repl-bubble-assistant-bg: transparent;
 
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
-  color: var(--dsh-repl-gray-900);
-  background: var(--dsh-repl-bg);
-  font-size: 14px;
-}
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC',
+      'Microsoft YaHei', sans-serif;
+    color: var(--dsh-repl-gray-900);
+    background: var(--dsh-repl-bg);
+    font-size: 14px;
+  }
 
-.dsh-root,
-.dsh-root * {
-  box-sizing: border-box;
-}
+  .dsh-root,
+  .dsh-root * {
+    box-sizing: border-box;
+  }
 
-/* ── 2. Frame: three columns ───────────────────────────────────────────── */
+  /* ── 2. Frame: three columns ───────────────────────────────────────────── */
 
-/* B-13: no frame-top stroke (DSH page has no global top rule).
+  /* B-13: no frame-top stroke (DSH page has no global top rule).
    B-6: left rail fixed 280px (resizable drag conversion → Deferred). */
-.dsh-sidebar {
-  width: 280px;
-  background: var(--dsh-repl-bg);
-  border-right: var(--dsh-repl-hairline);
-  padding: 8px;
+  .dsh-sidebar {
+    width: 280px;
+    background: var(--dsh-repl-bg);
+    border-right: var(--dsh-repl-hairline);
+    padding: 8px;
+  }
+
+  /* B-14: session rows are 32px flow rows (DSH list rhythm). */
+  .dsh-sidebar [data-slot='ai-conversations-item'] {
+    min-height: 32px;
+  }
+
+  /* B-3: row action icons are hover-only (opacity swap on the row's data-slot,
+   renderer buttons stay mounted for a11y/keyboard reachability). */
+  .dsh-sidebar [data-slot='ai-conversations-rename'],
+  .dsh-sidebar [data-slot='ai-conversations-delete'] {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .dsh-sidebar [data-slot='ai-conversations-item']:hover [data-slot='ai-conversations-rename'],
+  .dsh-sidebar [data-slot='ai-conversations-item']:hover [data-slot='ai-conversations-delete'] {
+    opacity: 1;
+  }
+
+  /* B-5: new-session is a full-width 38px centered bar (12px radius hairline). */
+  .dsh-sidebar [data-slot='ai-conversations-create'] {
+    width: 100%;
+    min-height: 38px;
+    justify-content: center;
+    border: var(--dsh-repl-hairline);
+    border-radius: 12px;
+    background: var(--dsh-repl-panel);
+  }
+
+  .dsh-main {
+    background: var(--dsh-repl-panel);
+    /* flex item min-width:0 — without it the composer/message-flow min-content
+     width forces the .dsh-frame row to overflow horizontally and the
+     overflow-hidden page card scrolls right on focus/click, clipping the
+     session list to its trailing action icons (running-state text loss). */
+    min-width: 0;
+  }
+
+  /* B-7: right panel is ~45% of the frame width (fixed value; resizable drag
+   conversion → Deferred). */
+  .dsh-rightpanel {
+    width: 45%;
+    background: var(--dsh-repl-panel);
+    border-left: var(--dsh-repl-hairline);
+    padding: 8px;
+  }
+
+  /* B-10: the right-panel tab row is a full-width top strip (not a floating
+   right-top pill group). */
+  .dsh-right-tabs [data-slot='tabs-list'] {
+    width: 100%;
+    justify-content: flex-start;
+    background: transparent;
+    border-radius: 0;
+    border-bottom: var(--dsh-repl-hairline);
+  }
+
+  /* ui TabsTrigger defaults to flex-1 — cluster the strip tabs to the left
+   (DSH strip is full-width but tabs are compact, not evenly spread). */
+  .dsh-right-tabs [data-slot='tabs-trigger'] {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+  }
+
+  /* ── 3. Header ─────────────────────────────────────────────────────────── */
+
+  .dsh-header {
+    gap: 12px;
+    /* B-16: header row ~30px tall with 10px inset (was 12px/16px). */
+    min-height: 30px;
+    padding: 5px 10px;
+    background: var(--dsh-repl-panel);
+    border-bottom: var(--dsh-repl-hairline);
+  }
+
+  .dsh-header-title {
+    color: var(--dsh-repl-gray-900);
+    font-weight: 600;
+  }
+
+  .dsh-header-hint {
+    color: var(--dsh-repl-gray-600);
+    font-size: 12px;
+  }
+
+  /* B-8: breadcrumb chain under the header title row — single line, ellipsized
+   (mid-word wrap in the narrow header-main column reads broken). */
+  .dsh-breadcrumb {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* B-9: view tabs row (对话 / 轨迹) — line variant, left-aligned. The tabs
+   host the two exclusive views (M2-WI1): mountOnEnter+unmountOnExit keeps
+   only the active tab body mounted; the height chain flexes through the
+   tabs root/content so the relocated .dsh-flow keeps its scroll container. */
+  .dsh-view-tabs {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dsh-view-tabs [data-slot='tabs-list'] {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .dsh-view-tabs [data-slot='tabs-trigger'] {
+    padding-left: 0;
+  }
+
+  .dsh-view-tabs [data-slot='tabs-root'] {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dsh-view-tabs [data-slot='tabs-content'] {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Trajectory view (M2-WI1): toolbar + per-turn sticky headers + dual-column
+   event records — visuals map the DSH ui-trajectory tones via tokens. */
+  .dsh-traj-view {
+    height: 100%;
+    gap: 12px;
+    padding: 12px 16px;
+    overflow-y: auto;
+  }
+
+  .dsh-traj-toolbar {
+    gap: 6px;
+    padding-bottom: 8px;
+    border-bottom: var(--dsh-repl-hairline);
+  }
+
+  .dsh-traj-search {
+    margin-left: auto;
+    width: 180px;
+  }
+
+  .dsh-traj-turns {
+    gap: 12px;
+  }
+
+  .dsh-traj-turn-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    gap: 12px;
+    padding: 6px 0;
+    background: var(--dsh-repl-panel);
+    border-bottom: var(--dsh-repl-hairline);
+  }
+
+  .dsh-traj-turn-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dsh-repl-gray-900);
+  }
+
+  .dsh-traj-turn-legend {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-traj-records {
+    gap: 2px;
+  }
+
+  .dsh-traj-record {
+    gap: 8px;
+    padding: 3px 0;
+    font-size: 13px;
+  }
+
+  .dsh-traj-chip {
+    flex: none;
+    width: 84px;
+    justify-content: flex-start;
+    border: none;
+    box-shadow: none;
+    border-radius: 6px;
+    background: var(--dsh-repl-gray-100);
+    font-size: 11px;
+  }
+
+  .dsh-traj-chip-user {
+    color: var(--dsh-repl-brand-blue);
+    background: var(--dsh-repl-bubble-user-bg);
+  }
+
+  .dsh-traj-chip-context {
+    color: var(--dsh-repl-status-green);
+    background: rgba(34, 197, 94, 0.12);
+  }
+
+  .dsh-traj-chip-tool,
+  .dsh-traj-chip-subtool {
+    color: var(--dsh-repl-kind-amber-fg);
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  .dsh-traj-chip-message {
+    color: var(--dsh-repl-kind-violet);
+    background: rgba(139, 92, 246, 0.12);
+  }
+
+  .dsh-traj-chip-system,
+  .dsh-traj-chip-goal {
+    color: var(--dsh-repl-gray-600);
+    background: var(--dsh-repl-gray-100);
+  }
+
+  .dsh-traj-record-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--dsh-repl-gray-900);
+  }
+
+  .dsh-traj-record-result {
+    flex: none;
+    color: var(--dsh-repl-gray-600);
+    font-size: 12px;
+  }
+
+  .dsh-traj-record-result::before {
+    content: '→ ';
+  }
+
+  .dsh-traj-record-time {
+    margin-left: auto;
+    flex: none;
+    font-size: 12px;
+    color: var(--dsh-repl-gray-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 4. Message flow (M3-WI1 de-bubble) ────────────────────────────────── */
+
+  .dsh-flow {
+    /* C-1: assistant narrative block rhythm — 16px block distance. */
+    gap: 16px;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  /* The flow is the message scroll container AND a flex column. Default
+   flex-shrink:1 lets children (bubbles/tool rows/collapses) compress to their
+   min-height when the column is squeezed, so content bleeds through adjacent
+   rows instead of creating scrollable overflow — the "overlapping rows"
+   regression. Children must keep natural height and let the container scroll. */
+  .dsh-flow > * {
+    flex-shrink: 0;
+  }
+
+  /* C-6/7/8: reasoning is a leading flow row (think icon + dot separator +
+   truncated summary), not a centered gray card. Collapsed title row renders
+   left-aligned; the expanded body drops its left border for a 22px indent. */
+  .dsh-reasoning {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .dsh-reasoning [data-slot='collapse-trigger'] {
+    justify-content: flex-start;
+  }
+
+  /* AI 目检修复 (2026-12-15, m3wi1-shots vs dsh-ref/04+05): the collapse
+   trigger chrome ships `rounded-lg border px-4 py-3 hover:bg-muted` (+ open
+   `bg-muted`) — DSH renders the reasoning leading row and the turn duration
+   row as bare borderless text lines (hairline sits BELOW the turn row on the
+   .dsh-turn-process root). Neutralize trigger border/bg/shadow for both. */
+  .dsh-reasoning [data-slot='collapse-trigger'],
+  .dsh-turn-process [data-slot='collapse-trigger'] {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 2px 0;
+  }
+
+  .dsh-reasoning [data-slot='collapse-trigger']:hover,
+  .dsh-turn-process [data-slot='collapse-trigger']:hover,
+  .dsh-reasoning[data-open] [data-slot='collapse-trigger'],
+  .dsh-turn-process[data-open] [data-slot='collapse-trigger'] {
+    background: transparent;
+  }
+
+  .dsh-reasoning .dsh-reasoning-body {
+    border-left: none;
+    padding-left: 22px;
+  }
+
+  .dsh-reasoning-text {
+    color: var(--dsh-repl-gray-600);
+    font-size: 13px;
+  }
+
+  /* C-2/3/4: user bubble — pale blue rgb(237,243,254) single surface, dark
+   text, radius 20px, width capped at min(82%, 70.2%) of the flow column. */
+  .dsh-bubble-user [data-slot='ai-bubble-content'] {
+    background: var(--dsh-repl-bubble-user-bg);
+    color: var(--dsh-repl-bubble-user-fg);
+    border: none;
+    box-shadow: none;
+    border-radius: 20px;
+    max-width: min(82%, 70.2%);
+    margin-left: auto;
+  }
+
+  /* C-1/15: assistant — transparent full-width narrative text, no avatar card,
+   no surface/border; 16px inner padding; 14px/24px text. The avatar gate is
+   also disabled in the schema (`showAvatar:false`); this CSS neutralizes the
+   article level so any avatar markup stays hidden. */
+  .dsh-bubble-assistant [data-slot='ai-bubble-avatar'] {
+    display: none;
+  }
+
+  .dsh-bubble-assistant [data-slot='ai-bubble-content'] {
+    background: var(--dsh-repl-bubble-assistant-bg);
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 24px;
+  }
+
+  /* C-5: attachment file card — 240x64 single card in the composer strip. */
+  .dsh-attachments [data-slot='ai-attachments-item'] {
+    width: 240px;
+    height: 64px;
+  }
+
+  /* ── 5. Composer capsule card (M3-WI2 A-1) ─────────────────────────────── */
+
+  /* A-1: composer is a single capsule card — radius-panel + hairline + soft
+   shadow, two bands: text row (ai-sender) on top, control row below. */
+  .dsh-composer-area {
+    position: relative;
+    margin: 4px 16px 12px;
+    padding: 10px 12px 12px;
+    gap: 8px;
+    border: var(--dsh-repl-hairline);
+    border-radius: 16px;
+    background: var(--dsh-repl-panel);
+    box-shadow:
+      0 1px 2px rgba(16, 24, 40, 0.04),
+      0 8px 24px rgba(16, 24, 40, 0.06);
+  }
+
+  /* send/stop seat pinned to the capsule's bottom-right (control-row line) */
+  .dsh-composer-area [data-slot='ai-sender-actions'] {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  /* A-4: running send seat is the brand-blue circle (renderer ships the
+   rounded-full shape; the DSH blue fill is page-level token mapping). */
+  .dsh-composer [data-slot='ai-sender-cancel'] {
+    background: var(--dsh-repl-brand-blue);
+    color: rgb(255, 255, 255);
+  }
+
+  .dsh-composer [data-slot='ai-sender-cancel']:hover {
+    background: var(--dsh-repl-brand-blue-hover);
+  }
+
+  /* ── 6. Right panel ────────────────────────────────────────────────────── */
+
+  /* B-11: terminal block is white-surface 13px label-primary text (was gray
+   surface 12px). */
+  .dsh-panel-terminal .dsh-terminal-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--dsh-repl-gray-900);
+    background: var(--dsh-repl-gray-0);
+    padding: 8px;
+    white-space: pre-wrap;
+  }
+
+  .dsh-panel-diff .dsh-diff-text,
+  .dsh-panel-doc .dsh-doc-text {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+    white-space: pre-wrap;
+  }
+
+  /* preparing maps to the ai-tool-call P2-5 disabled gate: the toggle is
+   disabled by the renderer; page CSS renders the row as non-expandable. */
+  .dsh-tool-preparing[data-tool-status] {
+    opacity: 0.6;
+  }
+
+  .dsh-tool-preparing [data-slot='ai-tool-call-toggle'][disabled] {
+    cursor: not-allowed;
+    color: var(--dsh-repl-gray-400);
+  }
+
+  /* C-10: expansion bodies render inline under the flow line as IN/OUT cards
+   with a 4px indent (nested collapse removed in the page schema). */
+  .dsh-tool-panel {
+    padding: 4px 0 0 4px;
+  }
+
+  .dsh-tool-panel .dsh-terminal-body {
+    gap: 6px;
+  }
+
+  .dsh-terminal-block {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--dsh-repl-gray-900);
+    background: var(--dsh-repl-gray-100);
+    border-radius: 6px;
+    padding: 8px;
+    white-space: pre-wrap;
+  }
+
+  .dsh-terminal-block-error {
+    color: var(--dsh-repl-status-red);
+  }
+
+  .dsh-exit-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  .dsh-diff-view {
+    font-size: 12px;
+    border: var(--dsh-repl-hairline);
+    border-radius: 6px;
+  }
+
+  .dsh-read-block,
+  .dsh-search-block,
+  .dsh-web-block {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+    background: var(--dsh-repl-gray-50);
+    border-left: 2px solid var(--dsh-repl-gray-200);
+    padding: 8px;
+    white-space: pre-wrap;
+  }
+
+  .dsh-code-block pre {
+    font-size: 12px;
+    background: var(--dsh-repl-gray-100);
+    border-radius: 6px;
+  }
+
+  /* ── 8. Message-kind rows (M1-WI2 Phase 2) ─────────────────────────────── */
+
+  /* C-14: inherited row — 14px branch icon, 13px tertiary text, 12px gap,
+   20px bottom distance (left-aligned context-injection form). */
+  .dsh-history-row {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .dsh-history-text {
+    font-size: 13px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-history-row::before {
+    content: '⑂';
+    flex: none;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--dsh-repl-gray-400);
+  }
+
+  /* C-12: turn bar — bottom hairline, left-aligned duration row with tabular
+   numerals (not a centered title card). */
+  .dsh-turn-process {
+    border: none;
+    border-bottom: var(--dsh-repl-hairline);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .dsh-turn-process [data-slot='collapse-trigger'] {
+    justify-content: flex-start;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsh-turn-1-body {
+    gap: 8px;
+  }
+
+  .dsh-usage-pills {
+    gap: 6px;
+  }
+
+  /* C-13: usage ghost pill — transparent, hairline-free, muted text with a
+   leading glyph; duration lives in the turn row, model only in a popup. */
+  .dsh-usage-pill.dsh-usage-pill {
+    font-size: 11px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-usage-pill.dsh-usage-pill::before {
+    content: '⛁ ';
+    font-size: 11px;
+  }
+
+  .dsh-bubble-steering {
+    opacity: 0.85;
+  }
+
+  /* steering pending mark: local echo awaiting the durable steering node */
+  .dsh-bubble-steering::after {
+    content: '待插队';
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11px;
+    color: var(--dsh-repl-brand-blue);
+  }
+
+  .dsh-retry-row {
+    border: var(--dsh-repl-hairline);
+    border-radius: 8px;
+  }
+
+  .dsh-retry-text {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-state-row {
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .dsh-state-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+  }
+
+  .dsh-state-dot-error {
+    background: var(--dsh-repl-status-red);
+  }
+
+  .dsh-state-dot-warning {
+    background: var(--dsh-repl-brand-blue);
+  }
+
+  .dsh-state-chip {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .dsh-state-text {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-context-row {
+    border: var(--dsh-repl-hairline);
+    border-radius: 8px;
+  }
+
+  .dsh-context-text {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-command-card {
+    border: var(--dsh-repl-hairline);
+    border-radius: 8px;
+  }
+
+  .dsh-command-text {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  /* ── 9. Composer surface + HITL takeover (M1-WI3) ─────────────────────── */
+
+  .dsh-composer-root {
+    border-top: var(--dsh-repl-hairline);
+    background: var(--dsh-repl-panel);
+  }
+
+  .dsh-hitl-triggers {
+    gap: 6px;
+    padding: 6px 16px 0;
+  }
+
+  .dsh-composer-area {
+    padding: 8px 16px 12px;
+  }
+
+  .dsh-composer-toolbar {
+    gap: 8px;
+    padding-right: 44px;
+  }
+
+  /* A-P3: "+" round trigger for the non-resident slash-command menu. */
+  .dsh-composer-toolbar [data-testid='dsh-btn-plus'] {
+    border-radius: 9999px;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  /* A-P3: model/plan chips carry no form label — the select reads as a value
+   chip inside the capsule's control row. */
+  .dsh-model-select {
+    min-width: 150px;
+    max-width: 170px;
+  }
+
+  /* A-3: context meter is a small occupancy ring + tabular percent below the
+   capsule card's control row, clicking opens the breakdown panel. */
+  .dsh-context-meter {
+    margin-left: auto;
+    gap: 2px;
+  }
+
+  /* A-3 (M2-WI1): the ring is an inline-SVG donut (html renderer) — the arc
+   length is expression-driven by dshContextUsed; only geometry lives here. */
+  .dsh-context-ring {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    display: block;
+  }
+
+  .dsh-context-ring-svg {
+    display: block;
+  }
+
+  .dsh-context-meter-trigger {
+    font-variant-numeric: tabular-nums;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  /* A-3 (M2-WI1): the click-open breakdown panel floats above-right of the
+   composer capsule card (menu surface + elevation), 264px wide. */
+  .dsh-context-panel {
+    position: absolute;
+    right: 8px;
+    bottom: calc(100% + 8px);
+    z-index: 30;
+    width: 264px;
+    padding: 12px;
+    gap: 8px;
+    border: var(--dsh-repl-hairline);
+    border-radius: 12px;
+    background: var(--dsh-repl-panel);
+    box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
+  }
+
+  .dsh-context-panel-head {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dsh-context-panel-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dsh-repl-gray-900);
+  }
+
+  .dsh-context-panel-percent {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dsh-repl-brand-blue);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsh-context-panel-window {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--dsh-repl-gray-600);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 4px three-segment occupancy bar — segment widths are expression-computed
+   from dshContextBreakdown proportions × the used percent; the rest track
+   flexes to the remaining window. */
+  .dsh-context-bar {
+    display: flex;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--dsh-repl-gray-200);
+  }
+
+  .dsh-context-seg {
+    display: block;
+    height: 100%;
+    flex: none;
+  }
+
+  .dsh-context-seg-rest {
+    flex: 1;
+  }
+
+  .dsh-context-seg-system {
+    background: var(--dsh-repl-brand-blue);
+  }
+
+  .dsh-context-seg-tools {
+    background: var(--dsh-repl-kind-amber);
+  }
+
+  .dsh-context-seg-messages {
+    background: var(--dsh-repl-status-green);
+  }
+
+  .dsh-context-legend-row {
+    gap: 8px;
+  }
+
+  .dsh-context-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex: none;
+  }
+
+  .dsh-context-swatch-system {
+    background: var(--dsh-repl-brand-blue);
+  }
+
+  .dsh-context-swatch-tools {
+    background: var(--dsh-repl-kind-amber);
+  }
+
+  .dsh-context-swatch-messages {
+    background: var(--dsh-repl-status-green);
+  }
+
+  .dsh-context-legend-label {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-context-legend-value {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 12. GoalBar (M2-WI1) ──────────────────────────────────────────────── */
+
+  /* 36px strip card above the composer capsule — goal icon + phase label +
+   truncated objective + three 28×28 round icon buttons. */
+  .dsh-goal-bar {
+    min-height: 36px;
+    margin: 8px 16px 0;
+    padding: 4px 10px;
+    border: var(--dsh-repl-hairline);
+    border-radius: 12px;
+    background: var(--dsh-repl-gray-50);
+  }
+
+  .dsh-goal-view,
+  .dsh-goal-edit {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .dsh-goal-icon {
+    color: var(--dsh-repl-gray-600);
+    flex: none;
+  }
+
+  .dsh-goal-phase {
+    flex: none;
+    font-size: 13px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--dsh-repl-gray-900);
+  }
+
+  .dsh-goal-objective {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--dsh-repl-gray-600);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dsh-goal-bar [data-testid='dsh-btn-goal-edit'],
+  .dsh-goal-bar [data-testid='dsh-btn-goal-clear'],
+  .dsh-goal-bar [data-testid='dsh-btn-goal-pause'] {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    border-radius: 9999px;
+    color: var(--dsh-repl-gray-600);
+    flex: none;
+  }
+
+  .dsh-goal-bar [data-testid='dsh-btn-goal-edit']:hover,
+  .dsh-goal-bar [data-testid='dsh-btn-goal-clear']:hover,
+  .dsh-goal-bar [data-testid='dsh-btn-goal-pause']:hover {
+    background: var(--dsh-repl-gray-200);
+  }
+
+  .dsh-goal-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* /goal command echo — right-aligned bubble with a /goal command-chip prefix */
+  .dsh-echo-goal-command {
+    gap: 8px;
+  }
+
+  .dsh-goal-command-chip {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--dsh-repl-gray-100);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  /* A-2: slash-command chips are non-resident (visible only via "+" or "/"). */
+  .dsh-command-menu {
+    padding: 2px 0;
+  }
+
+  .dsh-attachments {
+    padding-bottom: 6px;
+  }
+
+  .dsh-composer-overlays {
+    gap: 8px;
+    padding-bottom: 4px;
+    padding-right: 44px;
+  }
+
+  /* echo loop rows (data-driven send path) */
+  .dsh-echo-loop {
+    gap: 12px;
+  }
+
+  .dsh-state-dot-stopped {
+    background: var(--dsh-repl-gray-400);
+  }
+
+  /* takeover replaces the composer region (design.md §3 rule 5) */
+  .dsh-takeover {
+    gap: 8px;
+    padding: 10px 16px 12px;
+    background: var(--dsh-repl-gray-50);
+  }
+
+  .dsh-takeover-approval {
+    position: relative;
+  }
+
+  .dsh-takeover-hint {
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  /* ── 9a. Approval card (M3-WI2 A-5 + Remember 入行内) ──────────────────── */
+
+  /* A-5: warning strip — StateDot + 「等待审批」, warn-tertiary surface. */
+  .dsh-approval-strip {
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid rgb(245, 158, 11);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    background: rgb(254, 248, 231);
+  }
+
+  .dsh-approval-dot {
+    background: rgb(245, 158, 11);
+  }
+
+  .dsh-approval-strip-text {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: rgb(180, 83, 9);
+  }
+
+  /* A-5: card carries the warn border + soft elevation (contiguous with the
+   strip: square top corners, rounded bottom). */
+  .dsh-hitl-card.dsh-hitl-card {
+    background: var(--dsh-repl-panel);
+    border: 1px solid rgb(245, 158, 11);
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+  }
+
+  /* A-5: 15px/500 headline; 13px code-family command block. */
+  .dsh-hitl-card [data-slot='ai-tool-call-toggle'] {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .dsh-hitl-card [data-slot='ai-tool-call-args'] {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 20px;
+    word-break: break-all;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  /* Remember 入行内: the remember checkbox sits inline in the card's action
+   row (bottom-left), mirroring the DSH ApprovalCard actionRow layout. */
+  .dsh-takeover-approval .dsh-remember-choice {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    z-index: 1;
+  }
+
+  /* ── 9b. Question card (M3-WI2 A-6) ────────────────────────────────────── */
+
+  .dsh-question-card.dsh-question-card {
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+  }
+
+  .dsh-question-header {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dsh-question-header-actions {
+    gap: 2px;
+  }
+
+  .dsh-question-text {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--dsh-repl-gray-900);
+  }
+
+  .dsh-question-body {
+    gap: 8px;
+  }
+
+  .dsh-question-collapsible {
+    gap: 8px;
+  }
+
+  /* A-6: numbered option rows (CSS counter badge) with selected highlight. */
+  .dsh-question-card [data-testid='dsh-question-options'] {
+    counter-reset: dsh-question-option;
+  }
+
+  .dsh-question-card [data-slot='radio-group-item'] {
+    counter-increment: dsh-question-option;
+    border-radius: 8px;
+    border: 0.5px solid transparent;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .dsh-question-card [data-slot='radio-group-item']::before {
+    content: counter(dsh-question-option);
+    display: grid;
+    place-items: center;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border-radius: 4px;
+    background: var(--dsh-repl-gray-100);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--dsh-repl-gray-600);
+  }
+
+  .dsh-question-card [data-slot='radio-group-item'][data-state='checked'],
+  .dsh-question-card [data-slot='radio-group-item']:has(input:checked) {
+    background: var(--dsh-repl-bubble-user-bg);
+    border-color: var(--dsh-repl-brand-blue);
+  }
+
+  /* A-6: pager row (1 / 1 progress, prev/next disabled on a single question). */
+  .dsh-question-pager {
+    gap: 6px;
+  }
+
+  .dsh-question-progress {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dsh-repl-gray-600);
+    white-space: nowrap;
+  }
+
+  .dsh-question-footer {
+    gap: 8px;
+  }
+
+  /* answered phase: aria-busy strip (html renderer, trusted static content) */
+  .dsh-answered-busy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--dsh-repl-gray-600);
+    background: var(--dsh-repl-gray-100);
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+
+  .dsh-answered-busy::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--dsh-repl-status-green);
+  }
+
+  /* ── 11. Stopped quiet tag (M3-WI3, D-P3) ──────────────────────────────── */
+
+  /* D-P3: the stopped badge is a borderless 11px quiet tag — transparent at
+   rest, fill only on hover (explicit :hover rule per plan). */
+  .dsh-root [data-slot='ai-bubble-stopped'] > [data-slot='badge'],
+  .dsh-root [data-slot='ai-bubble-stopped'] > span {
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--dsh-repl-gray-600);
+    padding: 1px 6px;
+  }
+  .dsh-root [data-slot='ai-bubble-stopped'] > [data-slot='badge']:hover,
+  .dsh-root [data-slot='ai-bubble-stopped'] > span:hover {
+    background: var(--dsh-repl-gray-100);
+  }
 }
 
-/* B-14: session rows are 32px flow rows (DSH list rhythm). */
-.dsh-sidebar [data-slot='ai-conversations-item'] {
-  min-height: 32px;
-}
+/* M2-WI22 adjudication: the rules below stay UNLAYERED (disposal 2 — live counterfactual probe
+   proved layering flips their winners — the two dsh toast rules against unlayered sonner injected
+   vendor CSS (normative-approved branch (b), audit §2/§3) and six sidebar/tool/composer rules
+   against schema Tailwind utilities (waiver-shrink category, audit §2). */
 
 /* B-2: selected session row — 6% dark-gray fill, 12px radius, NO border
    (renderer ships border-primary bg-accent; page CSS overrides). */
@@ -90,19 +1162,6 @@
   border: none;
   background: rgb(236, 238, 240);
   border-radius: 12px;
-}
-
-/* B-3: row action icons are hover-only (opacity swap on the row's data-slot,
-   renderer buttons stay mounted for a11y/keyboard reachability). */
-.dsh-sidebar [data-slot='ai-conversations-rename'],
-.dsh-sidebar [data-slot='ai-conversations-delete'] {
-  opacity: 0;
-  transition: opacity 120ms ease;
-}
-
-.dsh-sidebar [data-slot='ai-conversations-item']:hover [data-slot='ai-conversations-rename'],
-.dsh-sidebar [data-slot='ai-conversations-item']:hover [data-slot='ai-conversations-delete'] {
-  opacity: 1;
 }
 
 /* B-4: workspace group header (renderer additive branch). */
@@ -121,392 +1180,12 @@
   background: var(--dsh-repl-gray-400);
 }
 
-/* B-5: new-session is a full-width 38px centered bar (12px radius hairline). */
-.dsh-sidebar [data-slot='ai-conversations-create'] {
-  width: 100%;
-  min-height: 38px;
-  justify-content: center;
-  border: var(--dsh-repl-hairline);
-  border-radius: 12px;
-  background: var(--dsh-repl-panel);
-}
-
-.dsh-main {
-  background: var(--dsh-repl-panel);
-  /* flex item min-width:0 — without it the composer/message-flow min-content
-     width forces the .dsh-frame row to overflow horizontally and the
-     overflow-hidden page card scrolls right on focus/click, clipping the
-     session list to its trailing action icons (running-state text loss). */
-  min-width: 0;
-}
-
-/* B-7: right panel is ~45% of the frame width (fixed value; resizable drag
-   conversion → Deferred). */
-.dsh-rightpanel {
-  width: 45%;
-  background: var(--dsh-repl-panel);
-  border-left: var(--dsh-repl-hairline);
-  padding: 8px;
-}
-
-/* B-10: the right-panel tab row is a full-width top strip (not a floating
-   right-top pill group). */
-.dsh-right-tabs [data-slot='tabs-list'] {
-  width: 100%;
-  justify-content: flex-start;
-  background: transparent;
-  border-radius: 0;
-  border-bottom: var(--dsh-repl-hairline);
-}
-
-/* ui TabsTrigger defaults to flex-1 — cluster the strip tabs to the left
-   (DSH strip is full-width but tabs are compact, not evenly spread). */
-.dsh-right-tabs [data-slot='tabs-trigger'] {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-}
-
-/* ── 3. Header ─────────────────────────────────────────────────────────── */
-
-.dsh-header {
-  gap: 12px;
-  /* B-16: header row ~30px tall with 10px inset (was 12px/16px). */
-  min-height: 30px;
-  padding: 5px 10px;
-  background: var(--dsh-repl-panel);
-  border-bottom: var(--dsh-repl-hairline);
-}
-
-.dsh-header-title {
-  color: var(--dsh-repl-gray-900);
-  font-weight: 600;
-}
-
-.dsh-header-hint {
-  color: var(--dsh-repl-gray-600);
-  font-size: 12px;
-}
-
-/* B-8: breadcrumb chain under the header title row — single line, ellipsized
-   (mid-word wrap in the narrow header-main column reads broken). */
-.dsh-breadcrumb {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* B-9: view tabs row (对话 / 轨迹) — line variant, left-aligned. The tabs
-   host the two exclusive views (M2-WI1): mountOnEnter+unmountOnExit keeps
-   only the active tab body mounted; the height chain flexes through the
-   tabs root/content so the relocated .dsh-flow keeps its scroll container. */
-.dsh-view-tabs {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.dsh-view-tabs [data-slot='tabs-list'] {
-  background: transparent;
-  border-radius: 0;
-}
-
-.dsh-view-tabs [data-slot='tabs-trigger'] {
-  padding-left: 0;
-}
-
-.dsh-view-tabs [data-slot='tabs-root'] {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.dsh-view-tabs [data-slot='tabs-content'] {
-  flex: 1;
-  min-height: 0;
-}
-
-/* Trajectory view (M2-WI1): toolbar + per-turn sticky headers + dual-column
-   event records — visuals map the DSH ui-trajectory tones via tokens. */
-.dsh-traj-view {
-  height: 100%;
-  gap: 12px;
-  padding: 12px 16px;
-  overflow-y: auto;
-}
-
-.dsh-traj-toolbar {
-  gap: 6px;
-  padding-bottom: 8px;
-  border-bottom: var(--dsh-repl-hairline);
-}
-
-.dsh-traj-search {
-  margin-left: auto;
-  width: 180px;
-}
-
-.dsh-traj-turns {
-  gap: 12px;
-}
-
-.dsh-traj-turn-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  gap: 12px;
-  padding: 6px 0;
-  background: var(--dsh-repl-panel);
-  border-bottom: var(--dsh-repl-hairline);
-}
-
-.dsh-traj-turn-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--dsh-repl-gray-900);
-}
-
-.dsh-traj-turn-legend {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-traj-records {
-  gap: 2px;
-}
-
-.dsh-traj-record {
-  gap: 8px;
-  padding: 3px 0;
-  font-size: 13px;
-}
-
-.dsh-traj-chip {
-  flex: none;
-  width: 84px;
-  justify-content: flex-start;
-  border: none;
-  box-shadow: none;
-  border-radius: 6px;
-  background: var(--dsh-repl-gray-100);
-  font-size: 11px;
-}
-
-.dsh-traj-chip-user {
-  color: var(--dsh-repl-brand-blue);
-  background: var(--dsh-repl-bubble-user-bg);
-}
-
-.dsh-traj-chip-context {
-  color: var(--dsh-repl-status-green);
-  background: rgba(34, 197, 94, 0.12);
-}
-
-.dsh-traj-chip-tool,
-.dsh-traj-chip-subtool {
-  color: var(--dsh-repl-kind-amber-fg);
-  background: rgba(245, 158, 11, 0.14);
-}
-
-.dsh-traj-chip-message {
-  color: var(--dsh-repl-kind-violet);
-  background: rgba(139, 92, 246, 0.12);
-}
-
-.dsh-traj-chip-system,
-.dsh-traj-chip-goal {
-  color: var(--dsh-repl-gray-600);
-  background: var(--dsh-repl-gray-100);
-}
-
-.dsh-traj-record-text {
-  flex: 1;
-  min-width: 0;
-  color: var(--dsh-repl-gray-900);
-}
-
-.dsh-traj-record-result {
-  flex: none;
-  color: var(--dsh-repl-gray-600);
-  font-size: 12px;
-}
-
-.dsh-traj-record-result::before {
-  content: '→ ';
-}
-
-.dsh-traj-record-time {
-  margin-left: auto;
-  flex: none;
-  font-size: 12px;
-  color: var(--dsh-repl-gray-400);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── 4. Message flow (M3-WI1 de-bubble) ────────────────────────────────── */
-
-.dsh-flow {
-  /* C-1: assistant narrative block rhythm — 16px block distance. */
-  gap: 16px;
-  padding: 16px;
-  overflow-y: auto;
-}
-
-/* The flow is the message scroll container AND a flex column. Default
-   flex-shrink:1 lets children (bubbles/tool rows/collapses) compress to their
-   min-height when the column is squeezed, so content bleeds through adjacent
-   rows instead of creating scrollable overflow — the "overlapping rows"
-   regression. Children must keep natural height and let the container scroll. */
-.dsh-flow > * {
-  flex-shrink: 0;
-}
-
-/* C-6/7/8: reasoning is a leading flow row (think icon + dot separator +
-   truncated summary), not a centered gray card. Collapsed title row renders
-   left-aligned; the expanded body drops its left border for a 22px indent. */
-.dsh-reasoning {
-  border: none;
-  background: transparent;
-  box-shadow: none;
-}
-
-.dsh-reasoning [data-slot='collapse-trigger'] {
-  justify-content: flex-start;
-}
-
-/* AI 目检修复 (2026-12-15, m3wi1-shots vs dsh-ref/04+05): the collapse
-   trigger chrome ships `rounded-lg border px-4 py-3 hover:bg-muted` (+ open
-   `bg-muted`) — DSH renders the reasoning leading row and the turn duration
-   row as bare borderless text lines (hairline sits BELOW the turn row on the
-   .dsh-turn-process root). Neutralize trigger border/bg/shadow for both. */
-.dsh-reasoning [data-slot='collapse-trigger'],
-.dsh-turn-process [data-slot='collapse-trigger'] {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 2px 0;
-}
-
-.dsh-reasoning [data-slot='collapse-trigger']:hover,
-.dsh-turn-process [data-slot='collapse-trigger']:hover,
-.dsh-reasoning[data-open] [data-slot='collapse-trigger'],
-.dsh-turn-process[data-open] [data-slot='collapse-trigger'] {
-  background: transparent;
-}
-
-.dsh-reasoning .dsh-reasoning-body {
-  border-left: none;
-  padding-left: 22px;
-}
-
-.dsh-reasoning-text {
-  color: var(--dsh-repl-gray-600);
-  font-size: 13px;
-}
-
-/* C-2/3/4: user bubble — pale blue rgb(237,243,254) single surface, dark
-   text, radius 20px, width capped at min(82%, 70.2%) of the flow column. */
-.dsh-bubble-user [data-slot='ai-bubble-content'] {
-  background: var(--dsh-repl-bubble-user-bg);
-  color: var(--dsh-repl-bubble-user-fg);
-  border: none;
-  box-shadow: none;
-  border-radius: 20px;
-  max-width: min(82%, 70.2%);
-  margin-left: auto;
-}
-
-/* C-1/15: assistant — transparent full-width narrative text, no avatar card,
-   no surface/border; 16px inner padding; 14px/24px text. The avatar gate is
-   also disabled in the schema (`showAvatar:false`); this CSS neutralizes the
-   article level so any avatar markup stays hidden. */
-.dsh-bubble-assistant [data-slot='ai-bubble-avatar'] {
-  display: none;
-}
-
-.dsh-bubble-assistant [data-slot='ai-bubble-content'] {
-  background: var(--dsh-repl-bubble-assistant-bg);
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  width: 100%;
-  max-width: 100%;
-  padding: 16px;
-  font-size: 14px;
-  line-height: 24px;
-}
-
-/* C-5: attachment file card — 240x64 single card in the composer strip. */
-.dsh-attachments [data-slot='ai-attachments-item'] {
-  width: 240px;
-  height: 64px;
-}
-
-/* ── 5. Composer capsule card (M3-WI2 A-1) ─────────────────────────────── */
-
-/* A-1: composer is a single capsule card — radius-panel + hairline + soft
-   shadow, two bands: text row (ai-sender) on top, control row below. */
-.dsh-composer-area {
-  position: relative;
-  margin: 4px 16px 12px;
-  padding: 10px 12px 12px;
-  gap: 8px;
-  border: var(--dsh-repl-hairline);
-  border-radius: 16px;
-  background: var(--dsh-repl-panel);
-  box-shadow:
-    0 1px 2px rgba(16, 24, 40, 0.04),
-    0 8px 24px rgba(16, 24, 40, 0.06);
-}
-
 .dsh-composer-area > .dsh-composer {
   order: -1;
   gap: 0;
   padding: 0;
   border: none;
   background: transparent;
-}
-
-/* send/stop seat pinned to the capsule's bottom-right (control-row line) */
-.dsh-composer-area [data-slot='ai-sender-actions'] {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-}
-
-/* A-4: running send seat is the brand-blue circle (renderer ships the
-   rounded-full shape; the DSH blue fill is page-level token mapping). */
-.dsh-composer [data-slot='ai-sender-cancel'] {
-  background: var(--dsh-repl-brand-blue);
-  color: rgb(255, 255, 255);
-}
-
-.dsh-composer [data-slot='ai-sender-cancel']:hover {
-  background: var(--dsh-repl-brand-blue-hover);
-}
-
-/* ── 6. Right panel ────────────────────────────────────────────────────── */
-
-/* B-11: terminal block is white-surface 13px label-primary text (was gray
-   surface 12px). */
-.dsh-panel-terminal .dsh-terminal-text {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  color: var(--dsh-repl-gray-900);
-  background: var(--dsh-repl-gray-0);
-  padding: 8px;
-  white-space: pre-wrap;
-}
-
-.dsh-panel-diff .dsh-diff-text,
-.dsh-panel-doc .dsh-doc-text {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-  white-space: pre-wrap;
 }
 
 /* ── 7. Tool rows (M1-WI2 states; M3-WI1 borderless flow lines) ────────── */
@@ -519,652 +1198,6 @@
   background: transparent;
   padding: 2px 0;
   min-height: 24px;
-}
-
-/* preparing maps to the ai-tool-call P2-5 disabled gate: the toggle is
-   disabled by the renderer; page CSS renders the row as non-expandable. */
-.dsh-tool-preparing[data-tool-status] {
-  opacity: 0.6;
-}
-
-.dsh-tool-preparing [data-slot='ai-tool-call-toggle'][disabled] {
-  cursor: not-allowed;
-  color: var(--dsh-repl-gray-400);
-}
-
-/* C-10: expansion bodies render inline under the flow line as IN/OUT cards
-   with a 4px indent (nested collapse removed in the page schema). */
-.dsh-tool-panel {
-  padding: 4px 0 0 4px;
-}
-
-.dsh-tool-panel .dsh-terminal-body {
-  gap: 6px;
-}
-
-.dsh-terminal-block {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  color: var(--dsh-repl-gray-900);
-  background: var(--dsh-repl-gray-100);
-  border-radius: 6px;
-  padding: 8px;
-  white-space: pre-wrap;
-}
-
-.dsh-terminal-block-error {
-  color: var(--dsh-repl-status-red);
-}
-
-.dsh-exit-badge {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-}
-
-.dsh-diff-view {
-  font-size: 12px;
-  border: var(--dsh-repl-hairline);
-  border-radius: 6px;
-}
-
-.dsh-read-block,
-.dsh-search-block,
-.dsh-web-block {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-  background: var(--dsh-repl-gray-50);
-  border-left: 2px solid var(--dsh-repl-gray-200);
-  padding: 8px;
-  white-space: pre-wrap;
-}
-
-.dsh-code-block pre {
-  font-size: 12px;
-  background: var(--dsh-repl-gray-100);
-  border-radius: 6px;
-}
-
-/* ── 8. Message-kind rows (M1-WI2 Phase 2) ─────────────────────────────── */
-
-/* C-14: inherited row — 14px branch icon, 13px tertiary text, 12px gap,
-   20px bottom distance (left-aligned context-injection form). */
-.dsh-history-row {
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.dsh-history-text {
-  font-size: 13px;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-history-row::before {
-  content: '⑂';
-  flex: none;
-  font-size: 14px;
-  line-height: 1;
-  color: var(--dsh-repl-gray-400);
-}
-
-/* C-12: turn bar — bottom hairline, left-aligned duration row with tabular
-   numerals (not a centered title card). */
-.dsh-turn-process {
-  border: none;
-  border-bottom: var(--dsh-repl-hairline);
-  border-radius: 0;
-  background: transparent;
-}
-
-.dsh-turn-process [data-slot='collapse-trigger'] {
-  justify-content: flex-start;
-  font-variant-numeric: tabular-nums;
-}
-
-.dsh-turn-1-body {
-  gap: 8px;
-}
-
-.dsh-usage-pills {
-  gap: 6px;
-}
-
-/* C-13: usage ghost pill — transparent, hairline-free, muted text with a
-   leading glyph; duration lives in the turn row, model only in a popup. */
-.dsh-usage-pill.dsh-usage-pill {
-  font-size: 11px;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-usage-pill.dsh-usage-pill::before {
-  content: '⛁ ';
-  font-size: 11px;
-}
-
-.dsh-bubble-steering {
-  opacity: 0.85;
-}
-
-/* steering pending mark: local echo awaiting the durable steering node */
-.dsh-bubble-steering::after {
-  content: '待插队';
-  display: inline-block;
-  margin-left: 6px;
-  font-size: 11px;
-  color: var(--dsh-repl-brand-blue);
-}
-
-.dsh-retry-row {
-  border: var(--dsh-repl-hairline);
-  border-radius: 8px;
-}
-
-.dsh-retry-text {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-state-row {
-  gap: 8px;
-  padding: 4px 8px;
-}
-
-.dsh-state-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-}
-
-.dsh-state-dot-error {
-  background: var(--dsh-repl-status-red);
-}
-
-.dsh-state-dot-warning {
-  background: var(--dsh-repl-brand-blue);
-}
-
-.dsh-state-chip {
-  font-size: 11px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.dsh-state-text {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-context-row {
-  border: var(--dsh-repl-hairline);
-  border-radius: 8px;
-}
-
-.dsh-context-text {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-command-card {
-  border: var(--dsh-repl-hairline);
-  border-radius: 8px;
-}
-
-.dsh-command-text {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-/* ── 9. Composer surface + HITL takeover (M1-WI3) ─────────────────────── */
-
-.dsh-composer-root {
-  border-top: var(--dsh-repl-hairline);
-  background: var(--dsh-repl-panel);
-}
-
-.dsh-hitl-triggers {
-  gap: 6px;
-  padding: 6px 16px 0;
-}
-
-.dsh-composer-area {
-  padding: 8px 16px 12px;
-}
-
-.dsh-composer-toolbar {
-  gap: 8px;
-  padding-right: 44px;
-}
-
-/* A-P3: "+" round trigger for the non-resident slash-command menu. */
-.dsh-composer-toolbar [data-testid='dsh-btn-plus'] {
-  border-radius: 9999px;
-  font-size: 14px;
-  line-height: 1;
-}
-
-/* A-P3: model/plan chips carry no form label — the select reads as a value
-   chip inside the capsule's control row. */
-.dsh-model-select {
-  min-width: 150px;
-  max-width: 170px;
-}
-
-/* A-3: context meter is a small occupancy ring + tabular percent below the
-   capsule card's control row, clicking opens the breakdown panel. */
-.dsh-context-meter {
-  margin-left: auto;
-  gap: 2px;
-}
-
-/* A-3 (M2-WI1): the ring is an inline-SVG donut (html renderer) — the arc
-   length is expression-driven by dshContextUsed; only geometry lives here. */
-.dsh-context-ring {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  display: block;
-}
-
-.dsh-context-ring-svg {
-  display: block;
-}
-
-.dsh-context-meter-trigger {
-  font-variant-numeric: tabular-nums;
-  color: var(--dsh-repl-gray-600);
-}
-
-/* A-3 (M2-WI1): the click-open breakdown panel floats above-right of the
-   composer capsule card (menu surface + elevation), 264px wide. */
-.dsh-context-panel {
-  position: absolute;
-  right: 8px;
-  bottom: calc(100% + 8px);
-  z-index: 30;
-  width: 264px;
-  padding: 12px;
-  gap: 8px;
-  border: var(--dsh-repl-hairline);
-  border-radius: 12px;
-  background: var(--dsh-repl-panel);
-  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
-}
-
-.dsh-context-panel-head {
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dsh-context-panel-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--dsh-repl-gray-900);
-}
-
-.dsh-context-panel-percent {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--dsh-repl-brand-blue);
-  font-variant-numeric: tabular-nums;
-}
-
-.dsh-context-panel-window {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--dsh-repl-gray-600);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 4px three-segment occupancy bar — segment widths are expression-computed
-   from dshContextBreakdown proportions × the used percent; the rest track
-   flexes to the remaining window. */
-.dsh-context-bar {
-  display: flex;
-  width: 100%;
-  height: 4px;
-  border-radius: 2px;
-  overflow: hidden;
-  background: var(--dsh-repl-gray-200);
-}
-
-.dsh-context-seg {
-  display: block;
-  height: 100%;
-  flex: none;
-}
-
-.dsh-context-seg-rest {
-  flex: 1;
-}
-
-.dsh-context-seg-system {
-  background: var(--dsh-repl-brand-blue);
-}
-
-.dsh-context-seg-tools {
-  background: var(--dsh-repl-kind-amber);
-}
-
-.dsh-context-seg-messages {
-  background: var(--dsh-repl-status-green);
-}
-
-.dsh-context-legend-row {
-  gap: 8px;
-}
-
-.dsh-context-swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  flex: none;
-}
-
-.dsh-context-swatch-system {
-  background: var(--dsh-repl-brand-blue);
-}
-
-.dsh-context-swatch-tools {
-  background: var(--dsh-repl-kind-amber);
-}
-
-.dsh-context-swatch-messages {
-  background: var(--dsh-repl-status-green);
-}
-
-.dsh-context-legend-label {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-context-legend-value {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── 12. GoalBar (M2-WI1) ──────────────────────────────────────────────── */
-
-/* 36px strip card above the composer capsule — goal icon + phase label +
-   truncated objective + three 28×28 round icon buttons. */
-.dsh-goal-bar {
-  min-height: 36px;
-  margin: 8px 16px 0;
-  padding: 4px 10px;
-  border: var(--dsh-repl-hairline);
-  border-radius: 12px;
-  background: var(--dsh-repl-gray-50);
-}
-
-.dsh-goal-view,
-.dsh-goal-edit {
-  width: 100%;
-  gap: 8px;
-}
-
-.dsh-goal-icon {
-  color: var(--dsh-repl-gray-600);
-  flex: none;
-}
-
-.dsh-goal-phase {
-  flex: none;
-  font-size: 13px;
-  line-height: 24px;
-  font-weight: 500;
-  color: var(--dsh-repl-gray-900);
-}
-
-.dsh-goal-objective {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  color: var(--dsh-repl-gray-600);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dsh-goal-bar [data-testid='dsh-btn-goal-edit'],
-.dsh-goal-bar [data-testid='dsh-btn-goal-clear'],
-.dsh-goal-bar [data-testid='dsh-btn-goal-pause'] {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  padding: 0;
-  border-radius: 9999px;
-  color: var(--dsh-repl-gray-600);
-  flex: none;
-}
-
-.dsh-goal-bar [data-testid='dsh-btn-goal-edit']:hover,
-.dsh-goal-bar [data-testid='dsh-btn-goal-clear']:hover,
-.dsh-goal-bar [data-testid='dsh-btn-goal-pause']:hover {
-  background: var(--dsh-repl-gray-200);
-}
-
-.dsh-goal-input {
-  flex: 1;
-  min-width: 0;
-}
-
-/* /goal command echo — right-aligned bubble with a /goal command-chip prefix */
-.dsh-echo-goal-command {
-  gap: 8px;
-}
-
-.dsh-goal-command-chip {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--dsh-repl-gray-100);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-/* A-2: slash-command chips are non-resident (visible only via "+" or "/"). */
-.dsh-command-menu {
-  padding: 2px 0;
-}
-
-.dsh-attachments {
-  padding-bottom: 6px;
-}
-
-.dsh-composer-overlays {
-  gap: 8px;
-  padding-bottom: 4px;
-  padding-right: 44px;
-}
-
-/* echo loop rows (data-driven send path) */
-.dsh-echo-loop {
-  gap: 12px;
-}
-
-.dsh-state-dot-stopped {
-  background: var(--dsh-repl-gray-400);
-}
-
-/* takeover replaces the composer region (design.md §3 rule 5) */
-.dsh-takeover {
-  gap: 8px;
-  padding: 10px 16px 12px;
-  background: var(--dsh-repl-gray-50);
-}
-
-.dsh-takeover-approval {
-  position: relative;
-}
-
-.dsh-takeover-hint {
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-}
-
-/* ── 9a. Approval card (M3-WI2 A-5 + Remember 入行内) ──────────────────── */
-
-/* A-5: warning strip — StateDot + 「等待审批」, warn-tertiary surface. */
-.dsh-approval-strip {
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid rgb(245, 158, 11);
-  border-bottom: none;
-  border-radius: 12px 12px 0 0;
-  background: rgb(254, 248, 231);
-}
-
-.dsh-approval-dot {
-  background: rgb(245, 158, 11);
-}
-
-.dsh-approval-strip-text {
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-  color: rgb(180, 83, 9);
-}
-
-/* A-5: card carries the warn border + soft elevation (contiguous with the
-   strip: square top corners, rounded bottom). */
-.dsh-hitl-card.dsh-hitl-card {
-  background: var(--dsh-repl-panel);
-  border: 1px solid rgb(245, 158, 11);
-  border-radius: 0 0 12px 12px;
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
-}
-
-/* A-5: 15px/500 headline; 13px code-family command block. */
-.dsh-hitl-card [data-slot='ai-tool-call-toggle'] {
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 24px;
-}
-
-.dsh-hitl-card [data-slot='ai-tool-call-args'] {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  line-height: 20px;
-  word-break: break-all;
-  color: var(--dsh-repl-gray-600);
-}
-
-/* Remember 入行内: the remember checkbox sits inline in the card's action
-   row (bottom-left), mirroring the DSH ApprovalCard actionRow layout. */
-.dsh-takeover-approval .dsh-remember-choice {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
-  z-index: 1;
-}
-
-/* ── 9b. Question card (M3-WI2 A-6) ────────────────────────────────────── */
-
-.dsh-question-card.dsh-question-card {
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
-}
-
-.dsh-question-header {
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dsh-question-header-actions {
-  gap: 2px;
-}
-
-.dsh-question-text {
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 24px;
-  color: var(--dsh-repl-gray-900);
-}
-
-.dsh-question-body {
-  gap: 8px;
-}
-
-.dsh-question-collapsible {
-  gap: 8px;
-}
-
-/* A-6: numbered option rows (CSS counter badge) with selected highlight. */
-.dsh-question-card [data-testid='dsh-question-options'] {
-  counter-reset: dsh-question-option;
-}
-
-.dsh-question-card [data-slot='radio-group-item'] {
-  counter-increment: dsh-question-option;
-  border-radius: 8px;
-  border: 0.5px solid transparent;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
-}
-
-.dsh-question-card [data-slot='radio-group-item']::before {
-  content: counter(dsh-question-option);
-  display: grid;
-  place-items: center;
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  border-radius: 4px;
-  background: var(--dsh-repl-gray-100);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--dsh-repl-gray-600);
-}
-
-.dsh-question-card [data-slot='radio-group-item'][data-state='checked'],
-.dsh-question-card [data-slot='radio-group-item']:has(input:checked) {
-  background: var(--dsh-repl-bubble-user-bg);
-  border-color: var(--dsh-repl-brand-blue);
-}
-
-/* A-6: pager row (1 / 1 progress, prev/next disabled on a single question). */
-.dsh-question-pager {
-  gap: 6px;
-}
-
-.dsh-question-progress {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--dsh-repl-gray-600);
-  white-space: nowrap;
-}
-
-.dsh-question-footer {
-  gap: 8px;
-}
-
-/* answered phase: aria-busy strip (html renderer, trusted static content) */
-.dsh-answered-busy {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--dsh-repl-gray-600);
-  background: var(--dsh-repl-gray-100);
-  border-radius: 6px;
-  padding: 6px 10px;
-}
-
-.dsh-answered-busy::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--dsh-repl-status-green);
 }
 
 /* ── 10. Toast dark banner (M3-WI2 A-7) ────────────────────────────────── */
@@ -1186,31 +1219,16 @@
   line-height: 22px;
 }
 
-@media (prefers-color-scheme: dark) {
+/* M2-WI22 dark-gating: was the WI16-handover ungated
+   @media (prefers-color-scheme: dark) block — the media query followed system
+   preference regardless of the app's data-mode, violating the dark-trigger
+   contract (theme-compatibility.md: "data-mode remains the only dark trigger").
+   Now gated by the bare [data-mode='dark'] attribute (the toast container sits
+   under .nop-theme-root, not .dsh-root; theme.ts:38 mounts data-mode on
+   documentElement). Sanctioned behavior change: roadmap WI22 + audit §5. */
+[data-mode='dark']
   [data-testid='dsh-toast-container']
-    [data-sonner-toaster][data-y-position='top']
-    [data-sonner-toast] {
-    background: rgb(67, 69, 74);
-  }
-}
-
-/* ── 11. Stopped quiet tag (M3-WI3, D-P3) ──────────────────────────────── */
-
-/* D-P3: the stopped badge is a borderless 11px quiet tag — transparent at
-   rest, fill only on hover (explicit :hover rule per plan). */
-.dsh-root [data-slot='ai-bubble-stopped'] > [data-slot='badge'],
-.dsh-root [data-slot='ai-bubble-stopped'] > span {
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  box-shadow: none;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--dsh-repl-gray-600);
-  padding: 1px 6px;
-}
-
-.dsh-root [data-slot='ai-bubble-stopped'] > [data-slot='badge']:hover,
-.dsh-root [data-slot='ai-bubble-stopped'] > span:hover {
-  background: var(--dsh-repl-gray-100);
+  [data-sonner-toaster][data-y-position='top']
+  [data-sonner-toast] {
+  background: rgb(67, 69, 74);
 }
