@@ -59,6 +59,16 @@ async function retryEvaluate<T>(ft: FtGlobal, expression: string, check: (value:
   throw new Error(`retry timeout (${label}): last ${JSON.stringify(last)}`);
 }
 
+/**
+ * Runner gate: the injected read failures intentionally surface 1-4 showcase
+ * action-error logs (the E3 allowConsoleErrors(4) noise budget); the flux
+ * runner's default browser-error gate has no per-spec console budget, so
+ * ignoreConsoleErrors filters exactly those expected entries — any other
+ * console error still fails the run.
+ */
+export const ignoreConsoleErrors = (entry: { type: string; message: string }): boolean =>
+  entry.type === 'console.error' && entry.message.includes('[showcase] action error: Error: Request failed (status=1)');
+
 export default async function linearIssuesFetchFailure(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1440, 900);
 
