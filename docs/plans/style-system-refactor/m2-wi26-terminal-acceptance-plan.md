@@ -2,8 +2,7 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI26
-verify:
-  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI26 终局验收与护栏终态改写（全页面视觉走查 + 登记制终态硬门禁 + waiver 类别退役）
