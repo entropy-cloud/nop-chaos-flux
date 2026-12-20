@@ -2,8 +2,7 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI22
-verify:
-  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI22 linear 与 deepseek 页面 skin 迁移（linear 154 / deepseek 168，含未门控 `@media` 段补门控）
