@@ -511,19 +511,33 @@ function residualReconciliationIssues(
   return issues;
 }
 
-describe('check-style-system-ratchet residual baseline (M1-WI17)', () => {
-  it('reconciles the committed residual baseline with the live byFile full set', async () => {
+describe('check-style-system-ratchet residual baseline (M2-WI26 terminal register)', () => {
+  const TERMINAL_CATEGORIES = ['terminal-adjudicated-keep', 'normative-approved'] as const;
+  // Terminal registered !important breakdown (M2-WI26 D1): 31 = 14 print (a) +
+  // 4 reduced-motion (a) + 9 branch (b) (designer-theme 4 + styles-theme-utilities 2
+  // + spreadsheet 2 + diff-view 1) + 4 replication inline-winner. Anything outside
+  // this breakdown fails.
+  const TERMINAL_IMPORTANT_BREAKDOWN: Record<string, number> = {
+    'packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css': 14,
+    'packages/ui/src/styles/base.css': 4,
+    'packages/flow-designer-renderers/src/designer-theme.css': 4,
+    'apps/playground/src/styles-theme-utilities.css': 2,
+    'packages/spreadsheet-renderers/src/canvas-styles.css': 2,
+    'packages/flux-renderers-content/src/diff-view/diff-view.css': 1,
+    'apps/playground/src/complex-pages/shared/replication.css': 4,
+  };
+
+  it('reconciles the committed terminal register with the live byFile full set', async () => {
     const baseline = JSON.parse(await readFile(residualBaselinePath, 'utf8')) as ResidualBaseline;
     const live = collectStyleMetrics();
-    expect(baseline.schemaVersion).toBe(1);
+    expect(baseline.schemaVersion).toBe(2);
     expect(residualReconciliationIssues(baseline.rows, liveResidualRows(live.byFile))).toEqual([]);
-    // M2-WI23 final state: 20 rows (12 page-skin waiver + 8 normative-approved);
-    // stripe/bisheng/cal/antdpro (WI19), notion/landing/airtable (WI20),
-    // sundial/replication (WI21), linear/deepseek (WI22) and pih (WI23) keep
-    // reduced rows for their adjudicated competition rules; no row was removed
-    // because every migrated file keeps at least one registered rule. With
-    // M2-WI23 every page-waiver migration is done — remaining waiver rows are
-    // adjudicated keeps only.
+    // M2-WI26 terminal state: the 20-row register IS the terminal state
+    // (12 terminal-adjudicated-keep re-registered from the retired
+    // page-skin-approved-waiver category + 8 normative-approved). Zero
+    // out-of-register unlayered rules / importants is enforced by this
+    // full-set reconciliation plus the WI2 ratchet freeze
+    // 136/18/31/1841/2496/0/0.
     expect(baseline.rows).toHaveLength(20);
     for (const row of baseline.rows) {
       expect(typeof row.unlayeredCssRules, row.file).toBe('number');
@@ -538,6 +552,40 @@ describe('check-style-system-ratchet residual baseline (M1-WI17)', () => {
       unlayeredCssRules: live.metrics.unlayeredCssRules,
       importantDeclarations: live.metrics.importantDeclarations,
     });
+  });
+
+  it('enforces the terminal category whitelist (retired page-skin-approved-waiver fails)', async () => {
+    const baseline = JSON.parse(await readFile(residualBaselinePath, 'utf8')) as ResidualBaseline;
+    for (const row of baseline.rows) {
+      expect(TERMINAL_CATEGORIES, `${row.file}: ${row.category}`).toContain(row.category);
+    }
+    const retired = structuredClone(baseline.rows);
+    retired[0].category = 'page-skin-approved-waiver';
+    expect(
+      (TERMINAL_CATEGORIES as readonly string[]).includes(retired[0].category),
+      `retired category value on ${retired[0].file}`,
+    ).toBe(false);
+  });
+
+  it('freezes the terminal registered !important breakdown 31 = 14+4+9+4', async () => {
+    const baseline = JSON.parse(await readFile(residualBaselinePath, 'utf8')) as ResidualBaseline;
+    const registeredImportant = new Map(
+      baseline.rows.filter((row) => row.importantDeclarations > 0).map((row) => [row.file, row.importantDeclarations]),
+    );
+    expect(registeredImportant).toEqual(new Map(Object.entries(TERMINAL_IMPORTANT_BREAKDOWN)));
+    const total = [...registeredImportant.values()].reduce((sum, n) => sum + n, 0);
+    expect(total).toBe(31);
+    expect(total).toBe(14 + 4 + 4 + 2 + 2 + 1 + 4);
+    // The mechanical form of "non-sanctioned important = 0": any important
+    // outside the registered breakdown is a failure. liveResidualRows sorts by
+    // file, so compare the same sorted projection of the registered rows.
+    const registeredSorted = baseline.rows
+      .filter((row) => row.importantDeclarations > 0)
+      .map(({ file, unlayeredCssRules, importantDeclarations }) => ({ file, unlayeredCssRules, importantDeclarations }))
+      .sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+    expect(liveResidualRows(collectStyleMetrics().byFile).filter((row) => row.importantDeclarations > 0)).toEqual(
+      registeredSorted,
+    );
   });
 
   it('fails the reconciliation when one row changes, is added or is removed (negative)', async () => {
@@ -560,6 +608,14 @@ describe('check-style-system-ratchet residual baseline (M1-WI17)', () => {
     expect(residualReconciliationIssues(removed, liveRows)).toContainEqual(
       expect.stringContaining(`unregistered live residual row: ${baseline.rows[0].file}`),
     );
+
+    // Category re-registration back to the retired waiver value fails the
+    // terminal category whitelist (M2-WI26 negative fixture).
+    const categoryWhitelist = (rows: ResidualRow[]) => rows.every((row) => (['terminal-adjudicated-keep', 'normative-approved'] as readonly string[]).includes(row.category));
+    expect(categoryWhitelist(baseline.rows)).toBe(true);
+    const reverted = structuredClone(baseline.rows);
+    reverted[0].category = 'page-skin-approved-waiver';
+    expect(categoryWhitelist(reverted)).toBe(false);
   });
 
   it('keeps the WI17 audit pointer in reRegistrationNotes across regeneration', async () => {

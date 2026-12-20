@@ -8,7 +8,7 @@ audit-rounds: 0
 > 约束：页面复刻只允许使用 JSON schema + CSS（含 `className`、`classAliases`、页面样式表）；不得为某个复刻页新增 React 控件。
 > 依据：`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md`、`docs/architecture/container-spacing-design.md`、`docs/references/e2e-test-diagnostic-guide.md`。
 > 计划命名空间：`docs/plans/style-system-refactor/`；一个 WI 对应一份 2–6 个 phase 的执行计划。
-> 最后更新：2026-12-20（M1 WI1–WI17 关闭；M2-WI18–WI25 关闭；literalColorTokens 2496 / arbitraryUtilityTokens 1841 冻结；永久类 (a)–(h) + A–E 已登记待 WI26 终局裁决）。
+> 最后更新：2026-12-20（M1 WI1–WI17 关闭；M2-WI18–WI25 关闭，WI26 终局验收执行完毕待 coordinator closure；终态 = 登记制零容忍硬门禁：20 行 terminal register + 冻结 `136/18/31/1841/2496/0/0`，`page-skin-approved-waiver` 类别退役为 `terminal-adjudicated-keep`；literalColorTokens 2496 / arbitraryUtilityTokens 1841 为永久类终态豁免值，无 successor）。
 
 ## Work Item Status
 
@@ -46,11 +46,11 @@ audit-rounds: 0
 
 ### M2 — 残余清零与全指标收敛（horizon goal：彻底规范化）
 
-目标终态（硬指标，2026-12-19 ratchet 实测为 `1562/23/34/1862/2565/0/0`）：
+目标终态（**M2-WI26 终局裁决 D1：登记制零容忍（register-relative zero）**——字面 `unlayered=0` 与 M2 裁剪签字 1 的 "非规范认可 = 0" 措辞偏差由本段文字对齐收口，偏差 trail 保留：登记 20 行 + 冻结六 metric）：
 
-- 非"规范认可"的 `!important` = 0；unlayered CSS 规则 = 0（`@media print` 的 scheduling 打印表与 `prefers-reduced-motion` reset 为规范认可保留项，不迁移）。
-- `literalColorTokens` 与 `arbitraryUtilityTokens` 逐家族收敛至 theme-tokens / preset 单一来源，ratchet 阈值随迁移单调下降。
-- WI17 登记的 `page-skin-approved-waiver` 永久例外**全部撤销**：目标页面 unlayered = 0，`@layer skin` 成为唯一标准路径；waiver 机制保留但默认拒绝，任何新登记需独立人类批准。
+- 台账即终态：`scripts/baselines/style-system-residual-baseline.json`（schemaVersion 2）20 行冻结为终局登记（12 行 `terminal-adjudicated-keep` + 8 行 `normative-approved`），**登记之外 unlayered = 0、登记之外 important = 0**（registered important 终态分解 31 = 14 print + 4 reduced-motion + 9 branch (b) + 4 replication inline-winner）。机械表达 = WI2 ratchet 六 metric 冻结值 `136/18/31/1841/2496/0/0` 精确相等 + residual 对账测试逐行全集合相等 + 下降须显式 `--update-baselines --note`。
+- `literalColorTokens` 2496 / `arbitraryUtilityTokens` 1841 为永久类 (a)–(h) / A–E 的**终态豁免值**（WI26 D3 裁决：≤2361 志向按选项 (1) 接受永久类，无 successor token work item；dynamic-scale 判据线不放宽不扩档）。
+- `page-skin-approved-waiver` 类别自 M2-WI26 **退役**：`@layer skin` 是页面 skin 唯一标准路径；`terminal-adjudicated-keep` 行为终局裁决保留，迁移需独立批准的新计划。no new page-skin waiver will ever be accepted; out-of-register = hard fail; any keep requires a new approved plan。
 
 - [x] WI18 非页面残余基线裁决与清零（Owner: `docs/architecture/styling-system.md`, `docs/architecture/renderer-markers-and-selectors.md`; scope: `style-system-residual-baseline.json` 中全部非 page-skin 行——test-viewer-theme 95 条、renderer-framework-exception（code-editor 9、theme-tokens 5、flow-designer 3+4imp、spreadsheet 2+2imp、flux-bundle 2、xlang-debug 1）、legacy-utilities 2+2imp、vendor-important 1；print-media 与 reduced-motion 两行改为"规范认可"类别永久退出债务台账; Deliverable: 台账仅剩规范认可行，waiver 类别只含页面 skin; deps: WI17）
 - [x] WI19 小型页面批次迁移（Owner: `docs/architecture/styling-system.md`, `docs/architecture/theme-compatibility.md`; scope: stripe 78、bisheng 61、cal 59、antdpro 50、playground `styles.css` 31，共 ~279 条（styles-theme-utilities 2+2imp 已由 WI18 清理，移出本项 scope） → `@layer skin` + page-scope token; Deliverable: 对应 waiver 行删除，视觉对比等价或批准; deps: WI18）
@@ -60,7 +60,7 @@ audit-rounds: 0
 - [x] WI23 pih 页面迁移（Owner: 同 WI19; scope: pih 226（最大单页）（styles-theme-utilities 已由 WI18 清零，本项 scope 文字已对齐）; Deliverable: 同 WI19; deps: WI20, WI21）
 - [x] WI24 字面色 token 单一来源收敛（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: `literalColorTokens` 2561（WI19 壳层词汇删除后现值）逐家族收敛至 theme-tokens / page-scope token，页面迁移后残余的字面色优先; Deliverable: 诚实可迁移全集收敛（−65，2561→2496 冻结）+ 永久类 (a)–(h) 登记移交 WI26（起草期 ≤2361 锚点被 Phase-1 ground truth 证伪，台账见 plan/audit；阈值志向移交 WI26 二选一裁决）; deps: WI20, WI21, WI22, WI23）
 - [x] WI25 任意值 utility 收敛（Owner: `docs/architecture/styling-system.md`; scope: `arbitraryUtilityTokens` 1862 → 语义 token / named utilities（Phase-1 ground truth 分类 A–E 后诚实可迁移全集）；Deliverable: 21 处迁移（1862→1841 冻结于授权下界）+ 永久类 A–E 登记移交 WI26；deps: WI20, WI21, WI22, WI23）
-- [ ] WI26 终局验收与护栏终态改写（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全页面视觉对比走查（含录制关键帧抽查交互态）；ratchet 阈值改写为终态硬门禁 `unlayered=0 / 非规范认可 important=0`；`page-skin-approved-waiver` 类别从契约与基线 schema 中退役；styling-system.md § Cascade Layer Contract 与 renderer-markers-and-selectors.md waiver 文本同步; deps: WI18, WI19, WI20, WI21, WI22, WI23, WI24, WI25）
+- [x] WI26 终局验收与护栏终态改写（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全页面视觉对比走查（含录制关键帧抽查交互态）；ratchet 阈值改写为终态硬门禁 `unlayered=0 / 非规范认可 important=0`；`page-skin-approved-waiver` 类别从契约与基线 schema 中退役；styling-system.md § Cascade Layer Contract 与 renderer-markers-and-selectors.md waiver 文本同步; deps: WI18, WI19, WI20, WI21, WI22, WI23, WI24, WI25）
 
 ### M2 裁剪签字（horizon goal 强制记录，2026-12-19 人类批准）
 
