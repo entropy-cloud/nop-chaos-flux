@@ -253,7 +253,9 @@ async function dragPanelToAnchor(ft: FtGlobal, targetAnchor: 0 | 1): Promise<voi
   if (!box) throw new Error('floating-panel-handle has no bounding box');
   const panel = ft.locator(PANEL);
   const current = Number((await panel.attr('data-height')) ?? 0);
-  const targets = [220, 480];
+  // U1 andon-uiux remediation (6d3241c2b) re-anchored the panel to
+  // [150, 480] — anchors are read from the fixture, index 0 is the short one.
+  const targets = [150, 480];
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   await touchDrag(ft, { x: cx, y: cy }, { x: cx, y: cy - (targets[targetAnchor] - current) }, 12);
@@ -380,8 +382,8 @@ export default async function replicationMesAndonMaterial(ft: FtGlobal): Promise
   // ── 交互④ swipe-cell 关闭：短滑驻留 open → 点关闭 → materialIssueUpdate op=close → 已关闭回显 ──
   await openM3(ft);
   {
-    // U1 F-M3-4（plan 846 断言裁决记录，断言语义不变）：常驻快捷面板（fixed
-    // 220px）覆盖滚动区下部，行选择改 #2（首屏即位于面板上方，无需内滚——
+    // U1 F-M3-4（plan 846 断言裁决记录，断言语义不变）：常驻快捷面板（andon
+    // uiux 修复后锚点 150px）覆盖滚动区下部，行选择改 #2（首屏即位于面板上方，无需内滚——
     // 内滚 scrollBy 会触发 infinite-scroll 翻页污染刷新计数断言）。
     const idx = await rowIndexOf(ft, '（#2）');
     // 80px 短滑：越过 30px 提交阈值驻留 open-right，但低于 115px 的
@@ -499,7 +501,7 @@ export default async function replicationMesAndonMaterial(ft: FtGlobal): Promise
     await ft.expectWeb(ft.getByTestId('mes-andon-material-panel-caption')).toContainText('当前锚点：1', { timeoutMs: 10_000 });
 
     await dragPanelToAnchor(ft, 0);
-    await ft.expectWeb(panel).toHaveAttribute('data-height', '220', { timeoutMs: 10_000 });
+    await ft.expectWeb(panel).toHaveAttribute('data-height', '150', { timeoutMs: 10_000 });
     await ft.expectWeb(ft.getByTestId('mes-andon-material-panel-caption')).toContainText('当前锚点：0');
     await expectNoPageErrors(ft, 'repl-mes-andon-material:interaction-7');
   }

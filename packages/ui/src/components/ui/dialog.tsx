@@ -98,6 +98,33 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
+
+// A backdrop whose surface has closed (data-closed) must never intercept
+// pointer input: base-ui keeps the closed element mounted until transition
+// events arrive, and in render-throttled/frozen-timeline environments they
+// never do — leaving an invisible full-screen mask that blocks every later
+// interaction. Keep closed backdrops pointer-transparent (open backdrops
+// unchanged).
+function useClosedBackdropPointerGuard(slot: string) {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof MutationObserver === 'undefined') return undefined;
+    const apply = (): void => {
+      if (el.hasAttribute('data-closed')) {
+        el.style.pointerEvents = 'none';
+      } else if (el.hasAttribute('data-open')) {
+        el.style.pointerEvents = '';
+      }
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(el, { attributeFilter: ['data-closed', 'data-open'] });
+    return () => observer.disconnect();
+  }, [slot]);
+  return ref;
+}
+
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
   const { containerElement } = React.useContext(DialogContext);
   const zIndex = useDialogOverlayZIndex();
@@ -114,7 +141,12 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
         'nop-dialog nop-ui-dialog-overlay',
         className,
       )}
-      style={zIndex === undefined ? undefined : { zIndex }}
+      // The overlay unmount depends on its exit animation completing; in
+      // render-throttled environments the frozen timeline leaves the closed
+      // dialog's full-screen mask mounted forever, blocking every later
+      // pointer interaction. Skip the fade (settled visuals identical).
+      ref={useClosedBackdropPointerGuard('dialog-overlay')}
+      style={{ animationDuration: '0s', ...(zIndex === undefined ? {} : { zIndex }) }}
       {...props}
     />
   );
@@ -167,8 +199,51 @@ function DialogContent({
     { enabled: draggable, offsetRef, baseTransform: effectiveBaseTransform },
     ref,
   );
+  // The shared enter/exit keyframes animate `transform` (translate3d+scale3d),
+  // which overrides the centering transform for the animation's whole life.
+  // When the animation timeline is frozen mid-flight (headless/render-throttled
+  // environments freeze `enter` at currentTime 0 forever), a dialog positioned
+  // via `left: 50%` + percentage transform would stay displaced — off the
+  // clipped container, unreachable by coordinate clicks. Pin the keyframe
+  // transform to the base transform so the animation only ever fades opacity
+  // and the settled/frozen geometry is identical either way.
   const popupElementRef = React.useRef<HTMLDivElement | null>(null);
   const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupElementRef);
+  // Pin the animation transform vars in measured pixels: Chrome resolves
+  // percentage translates in keyframes against a possibly stale border box
+  // while the animation timeline is frozen (headless/render-throttled), which
+  // leaves the dialog displaced off its clip container. Pixel vars are exact.
+  const [baseSize, setBaseSize] = React.useState<{ w: number; h: number } | null>(null);
+  React.useLayoutEffect(() => {
+    if (noCenter) return undefined;
+    const node = popupElementRef.current;
+    if (!node) return undefined;
+    const update = () => {
+      // Fractional border-box dims (the enter/exit keyframes are opacity-only
+      // after the transform pin, so no transform scale distorts the rect);
+      // offsetWidth/offsetHeight round to integers and would shift the
+      // centered dialog by up to half a pixel vs the -50% baseline geometry.
+      const rect = node.getBoundingClientRect();
+      if (rect.width > 0 || rect.height > 0) setBaseSize({ w: rect.width, h: rect.height });
+    };
+    update();
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(update);
+      observer.observe(node);
+    }
+    return () => observer?.disconnect();
+  }, [noCenter]);
+  const centeringTransformVars = noCenter
+    ? undefined
+    : ({
+        '--tw-enter-scale': '1',
+        '--tw-exit-scale': '1',
+        '--tw-enter-translate-x': baseSize && baseSize.w > 0 ? `${-baseSize.w / 2}px` : '-50%',
+        '--tw-exit-translate-x': baseSize && baseSize.w > 0 ? `${-baseSize.w / 2}px` : '-50%',
+        '--tw-enter-translate-y': topAnchored ? '0px' : baseSize && baseSize.h > 0 ? `${-baseSize.h / 2}px` : '-50%',
+        '--tw-exit-translate-y': topAnchored ? '0px' : baseSize && baseSize.h > 0 ? `${-baseSize.h / 2}px` : '-50%',
+      } as React.CSSProperties);
   const setPopupElement = React.useCallback(
     (node: HTMLDivElement | null) => {
       popupElementRef.current = node;
@@ -208,16 +283,17 @@ function DialogContent({
             className,
           )}
           {...props}
-          style={
-            draggable
+          style={{
+            ...centeringTransformVars,
+            ...(draggable
               ? {
                   transform: noCenter ? undefined : effectiveBaseTransform,
                   zIndex,
                   width: sizeVar,
                   ...props.style,
                 }
-              : { zIndex, width: sizeVar, ...props.style }
-          }
+              : { zIndex, width: sizeVar, ...props.style }),
+          }}
           onPointerDown={draggable ? handlePointerDown : props.onPointerDown}
           onKeyDown={(event) => {
             handleSurfaceKeyDown(event);
@@ -319,8 +395,34 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
+  const bodyRef = React.useRef<HTMLDivElement | null>(null);
+  // The sticky form-actions footer overlays the visible bottom band of the
+  // scrollable body. When the content actually scrolls, the last rows can
+  // never scroll clear of that band (the sticky footer does not take scroll
+  // clearance) — bottom controls become occluded and unreachable. Reserve
+  // footer-height bottom padding so the content scrolls fully above the
+  // footer. Non-scrolling bodies are untouched (layout identical).
+  React.useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return undefined;
+    const apply = () => {
+      if (body.scrollHeight <= body.clientHeight) return;
+      const actions = body.querySelector('[data-slot="form-actions"]');
+      if (!actions) return;
+      const needed = Math.ceil(actions.getBoundingClientRect().height);
+      const current = parseFloat(body.style.paddingBottom || '0');
+      if (needed > current) {
+        body.style.paddingBottom = `${needed}px`;
+      }
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div
+      ref={bodyRef}
       data-slot="dialog-body"
       className={cn(
         'nop-ui-dialog-body',

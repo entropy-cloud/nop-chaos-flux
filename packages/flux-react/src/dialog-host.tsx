@@ -309,6 +309,14 @@ function DialogView(props: {
   const surfaceStyle: React.CSSProperties = { ...inlineStyle };
   if (applyTopAnchored) {
     surfaceStyle.top = `calc(var(--dialog-top-offset) + ${stackIndex} * var(--dialog-stack-step))`;
+    // Top-anchored surfaces hang below their top offset; without an explicit
+    // max-height a tall dialog overflows its containing block (for bounded
+    // hosts like the mobile phone-frame canvas that overflow is paint-clipped
+    // and the lower controls become unreachable by clicks). The dialog body
+    // scrolls internally instead. 100% of the containing block is the desktop
+    // viewport for body-level portals, so desktop surfaces are unaffected
+    // (the CSS max-h clamp still applies in parallel).
+    surfaceStyle.maxHeight = `calc(100% - var(--dialog-top-offset, 60px) - ${stackIndex} * var(--dialog-stack-step))`;
   }
   const headerClassName = surface.surface.headerClassName as string | undefined;
   const bodyClassName = surface.surface.bodyClassName as string | undefined;

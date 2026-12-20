@@ -102,6 +102,33 @@ function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.C
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
 }
 
+
+// A backdrop whose surface has closed (data-closed) must never intercept
+// pointer input: base-ui keeps the closed element mounted until transition
+// events arrive, and in render-throttled/frozen-timeline environments they
+// never do — leaving an invisible full-screen mask that blocks every later
+// interaction. Keep closed backdrops pointer-transparent (open backdrops
+// unchanged).
+function useClosedBackdropPointerGuard(slot: string) {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof MutationObserver === 'undefined') return undefined;
+    const apply = (): void => {
+      if (el.hasAttribute('data-closed')) {
+        el.style.pointerEvents = 'none';
+      } else if (el.hasAttribute('data-open')) {
+        el.style.pointerEvents = '';
+      }
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(el, { attributeFilter: ['data-closed', 'data-open'] });
+    return () => observer.disconnect();
+  }, [slot]);
+  return ref;
+}
+
 function DrawerOverlay({
   className,
   ...props
@@ -115,7 +142,11 @@ function DrawerOverlay({
       data-slot="drawer-overlay"
       data-contained={isContained ? '' : undefined}
       className={cn('nop-ui-drawer-overlay', className)}
-      style={zIndex === undefined ? undefined : { zIndex }}
+      // Same frozen-exit-unmount hazard as DialogOverlay: the backdrop must
+      // not linger past its surface's lifetime in render-throttled
+      // environments. Skip the fade (settled visuals identical).
+      ref={useClosedBackdropPointerGuard('drawer-overlay')}
+      style={{ animationDuration: '0s', ...(zIndex === undefined ? {} : { zIndex }) }}
       {...props}
     />
   );
