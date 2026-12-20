@@ -8,7 +8,7 @@ audit-rounds: 0
 > 约束：页面复刻只允许使用 JSON schema + CSS（含 `className`、`classAliases`、页面样式表）；不得为某个复刻页新增 React 控件。
 > 依据：`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md`、`docs/architecture/container-spacing-design.md`、`docs/references/e2e-test-diagnostic-guide.md`。
 > 计划命名空间：`docs/plans/style-system-refactor/`；一个 WI 对应一份 2–6 个 phase 的执行计划。
-> 最后更新：2026-12-20（M1 WI1–WI17 关闭；M2-WI18–WI22 关闭；literalColorTokens 现值 2561；剩余 unlayered 页面 pih/styles-theme-utilities）。
+> 最后更新：2026-12-20（M1 WI1–WI17 关闭；M2-WI18–WI23 关闭——页面 waiver 迁移全部完成，剩余 waiver 行均为已裁决 keep；literalColorTokens 现值 2561）。
 
 ## Work Item Status
 
@@ -57,7 +57,7 @@ audit-rounds: 0
 - [x] WI20 中型页面批次迁移（Owner: 同 WI19; scope: notion 98、landing 120、airtable 119，共 ~337 条; Deliverable: 同 WI19; deps: WI19）
 - [x] WI21 sundial 与 complex-pages 共享 skin 迁移（Owner: 同 WI19; scope: sundial 121、`complex-pages/replication.css` 145+7imp; Deliverable: 同 WI19，7 条 important 一并清除或给出逐条非它不可证据并转 vendor-important 复核; deps: WI19）
 - [x] WI22 linear 与 deepseek 页面迁移（Owner: 同 WI19; scope: linear 154、deepseek 168（含未门控 `@media` 段补门控），共 ~322 条; Deliverable: 同 WI19; deps: WI20, WI21）
-- [ ] WI23 pih 页面迁移（Owner: 同 WI19; scope: pih 226（最大单页）+ `styles-theme-utilities` 若 WI19 未清部分; Deliverable: 同 WI19; deps: WI20, WI21）
+- [x] WI23 pih 页面迁移（Owner: 同 WI19; scope: pih 226（最大单页）（styles-theme-utilities 已由 WI18 清零，本项 scope 文字已对齐）; Deliverable: 同 WI19; deps: WI20, WI21）
 - [ ] WI24 字面色 token 单一来源收敛（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: `literalColorTokens` 2561（WI19 壳层词汇删除后现值）逐家族收敛至 theme-tokens / page-scope token，页面迁移后残余的字面色优先; Deliverable: ratchet 阈值显著下降并在计划中冻结新阈值; deps: WI20, WI21, WI22, WI23）
 - [ ] WI25 任意值 utility 收敛（Owner: `docs/architecture/styling-system.md`; scope: `arbitraryUtilityTokens` 1862 → `stack-*`/`hstack-*` 别名、语义 token 或包内 `@layer base` 默认; Deliverable: 同 WI24; deps: WI20, WI21, WI22, WI23）
 - [ ] WI26 终局验收与护栏终态改写（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全页面视觉对比走查（含录制关键帧抽查交互态）；ratchet 阈值改写为终态硬门禁 `unlayered=0 / 非规范认可 important=0`；`page-skin-approved-waiver` 类别从契约与基线 schema 中退役；styling-system.md § Cascade Layer Contract 与 renderer-markers-and-selectors.md waiver 文本同步; deps: WI18, WI19, WI20, WI21, WI22, WI23, WI24, WI25）

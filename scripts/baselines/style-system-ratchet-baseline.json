@@ -20,13 +20,14 @@
       "M2-WI19 small-page batch skin migration: 1456/19/34/1862/2565/0/0 -> 1186/18/34/1862/2561/0/0 (unlayeredCssRules -270, unlayeredCssFiles -1, literalColorTokens -4 from the 7 deleted zero-consumer shell rules; importantDeclarations unchanged at 34). stripe 78->1 / bisheng 61->5 / cal 59->2 / antdpro 50->1 / playground styles.css 31->0 rules; each file wrapped into a single @layer skin block, with per-rule utilities/vendor-competition adjudications kept unlayered (computed probes 0 diffs, evidence docs/audits/style-system-refactor/wi19-small-page-batch-skin-migration.md). Residual ledger 21 -> 20 rows (styles.css row removed; 4 replica rows reduced).",
       "M2-WI20 medium-page batch skin migration: notion/landing/airtable page skins moved into @layer skin with computed-probe equality (real Chrome, light+dark, wide+700px-narrow); 329 unlayered rules removed (1186 -> 857), 8 rules kept unlayered as registered utilities-competition adjudications (notion 4 / landing 3 / airtable 1), unlayeredCssFiles unchanged at 18, importantDeclarations 34 unchanged. Evidence: docs/audits/style-system-refactor/wi20-medium-page-batch-skin-migration.md",
       "M2-WI21: sundial (121->2 unlayered) and replication (145+7imp->19 rules/4 imp) page skins migrated into @layer skin; kept rules are probe-proven utilities/inline-winner competition adjudications; importantDeclarations 34->31 (WI15-era level-hot flags cleared via in-layer specificity compensation, progress-indicator flag removed as redundant at keep-unlayered position, 4 inline-winner flags re-registered with corrected reasons)",
-      "M2-WI22: linear (154->43 unlayered) and deepseek (168->8) page skins migrated into @layer skin; kept rules are probe-proven utilities/unlayered-vendor winner competition adjudications; the WI16-handover ungated @media (prefers-color-scheme: dark) deepseek toast rule was re-gated to [data-mode='dark'] (sanctioned dark-mode behavior change, four-quadrant probe evidence in docs/audits/style-system-refactor/wi22-linear-deepseek-skin-migration.md §4/§5); unlayeredCssRules 612->341, unlayeredCssFiles 18 and importantDeclarations 31 unchanged"
+      "M2-WI22: linear (154->43 unlayered) and deepseek (168->8) page skins migrated into @layer skin; kept rules are probe-proven utilities/unlayered-vendor winner competition adjudications; the WI16-handover ungated @media (prefers-color-scheme: dark) deepseek toast rule was re-gated to [data-mode='dark'] (sanctioned dark-mode behavior change, four-quadrant probe evidence in docs/audits/style-system-refactor/wi22-linear-deepseek-skin-migration.md §4/§5); unlayeredCssRules 612->341, unlayeredCssFiles 18 and importantDeclarations 31 unchanged",
+      "M2-WI23 pih skin migration: pih-replica.css 226 unlayered rules wrapped into a single @layer skin block (real-Chrome computed probe 0 diffs, wide 1440 + narrow 900, real-pointer hover faces + synthetic floater mounts); 21 utilities-competition rules keep unlayered positions (waiver-shrink, no branch (b)); 341/18/31 -> 136/18/31. Evidence docs/audits/style-system-refactor/wi23-pih-skin-migration.md"
     ]
   },
-  "measuredAt": "2026-12-20T01:01:07.659Z",
-  "sourceCommit": "4f188f77442219b0ef7cad43d14473e84312a3f8",
+  "measuredAt": "2026-12-20T03:15:36.514Z",
+  "sourceCommit": "0d3cab7d81516e42781c6e39cdd4acca0265b3d6",
   "metrics": {
-    "unlayeredCssRules": 341,
+    "unlayeredCssRules": 136,
     "unlayeredCssFiles": 18,
     "importantDeclarations": 31,
     "arbitraryUtilityTokens": 1862,
