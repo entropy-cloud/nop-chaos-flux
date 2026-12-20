@@ -2,8 +2,7 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI25
-verify:
-  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI25 任意值 utility 收敛（ground-truth 子分类；值等价迁移；冻结实测阈值；WI26 永久类登记）
