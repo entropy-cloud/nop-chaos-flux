@@ -2,8 +2,7 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI24
-verify:
-  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI24 字面色 token 逐家族收敛（消费位优先；规范认可常量登记；冻结新阈值）
