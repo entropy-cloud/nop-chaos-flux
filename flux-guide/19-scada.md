@@ -27,16 +27,16 @@
 
 部分图元有专属数据通道:
 
-| 图元                               | 数据通道                                                                | 说明                                                                                                               |
-| ---------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `scada-device-tank`                | `bindings.height`(液柱像素)                                             | 液柱 y 锚定罐底;`text` 绑定显示百分比                                                                              |
-| `scada-device-gate-valve`          | `custom.openRatio`(0 关/1 开,缺省 1)                                    | 闸板线性升降;状态色照惯例                                                                                          |
-| `scada-device-check-valve`         | `custom.openRatio`(缺省 1)                                              | 阀碟铰接摆动(0=落座/1=顺流向摆开 70°)                                                                              |
-| `scada-instrument-trend`           | `bindings.height` + `custom.capacity`(缺省 40)                          | 内部环形缓冲:每次绑定写入推入一个样本并重绘折线;height 为量程换算后的像素值(与 level 同语义),`text` 绑定显示当前值 |
-| `scada-instrument-numeric`         | `bindings.text`(带 format)+ `custom.unit` + `textSize`                  | LED 数值面板                                                                                                       |
-| `scada-sensor-control-alarm-light` | 布尔点(booleanMap true→alarm)                                           | alarm 态红罩 400ms blink                                                                                           |
-| `scada-elec-breaker`               | `custom.closed`(缺省 true)+ 点值 valueMap(`1` closed/`0` open/`2` trip) | 分闸触桥翻转 -35°,trip 红闪                                                                                        |
-| `scada-pipe-elbow/tee/cross`       | `flow: { enabled, speed, dash }` + 点值 run/stop                        | 管件流向动画与 scada-pipe/junction 同管线(dashOffset 驱动)                                                         |
+| 图元                               | 数据通道                                                                                                    | 说明                                                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `scada-device-tank`                | `bindings.height`(液柱像素)                                                                                 | 液柱 y 锚定罐底;`text` 绑定显示百分比                                                                              |
+| `scada-device-gate-valve`          | `custom.openRatio`(0 关/1 开,缺省 1)                                                                        | 闸板线性升降;状态色照惯例                                                                                          |
+| `scada-device-check-valve`         | `custom.openRatio`(缺省 1)                                                                                  | 阀碟铰接摆动(0=落座/1=顺流向摆开 70°)                                                                              |
+| `scada-instrument-trend`           | `bindings.height` + `custom.capacity`(缺省 40)                                                              | 内部环形缓冲:每次绑定写入推入一个样本并重绘折线;height 为量程换算后的像素值(与 level 同语义),`text` 绑定显示当前值 |
+| `scada-instrument-numeric`         | `bindings.text`(带 format)+ `custom.unit` + `textSize`                                                      | LED 数值面板                                                                                                       |
+| `scada-sensor-control-alarm-light` | 布尔点(booleanMap true→alarm)                                                                               | alarm 态红罩 400ms blink                                                                                           |
+| `scada-elec-breaker`               | `custom.closed`(缺省 true)+ 内建 booleanMap(true→closed/false→open);trip 态经显式 valueMap 声明(见画廊示例) | 分闸触桥翻转 -35°,trip 红闪                                                                                        |
+| `scada-pipe-elbow/tee/cross`       | `flow: { enabled, speed, dash }` + 点值 run/stop                                                            | 管件流向动画与 scada-pipe/junction 同管线(dashOffset 驱动)                                                         |
 
 ## 组态 JSON 骨架
 
@@ -123,7 +123,8 @@
 - **static 点**:宿主经 `component:setPointValue({ pointId, value })` 或批量注入通道
   (`window.__flux_scada_<cid>` 的 `setPointValues`)写值;写入走点表 + 刷新流水线。
 - **flux 点**:桥接层扫描全部 `source: 'flux'` 声明(以及 `bindings[].expression` 直连
-  scope 的路径),经 `useScopeSelector` 订阅 scope 数据流 → flux 编译求值 → 批量注入
+  scope 的路径,`normalizeFluxExpression` 对裸路径兜底包裹后依赖收集订阅,
+  `use-scada-points-bridge.ts`),经 `useScopeSelector` 订阅 scope 数据流 → flux 编译求值 → 批量注入
   点表 → 刷新流水线合帧(万点批量注入渲染增量 = 1,不逐点 setState 直刷 React)。
   点 id 与 scope 成员同名冲突时 scope 胜出;表达式编译/求值失败只降级上报诊断
   (`flux-compile-failed` / `flux-evaluate-failed` / `flux-deps-empty`),不翻转画布错误态。

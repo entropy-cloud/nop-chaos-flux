@@ -80,11 +80,11 @@
 
 ### `requestAdaptor` — 改写请求配置
 
-可用变量：`api`（当前请求配置）、`data`（请求体）、`headers`（请求头）、作用域里的变量。**必须返回对象**，结果浅合并进请求配置。
+可用变量：`api`（当前请求配置）、`data`（请求体）、`headers`（请求头）、`scope`（作用域，作用域变量**只能经 `scope.xxx` 访问**，裸标识符取不到）。**必须返回对象**，结果浅合并进请求配置。
 
 ```jsonc
 // 加鉴权头（token 来自作用域）
-{ "url": "/api/secure", "requestAdaptor": "{ headers: { Authorization: 'Bearer ' + token } }" }
+{ "url": "/api/secure", "requestAdaptor": "{ headers: { Authorization: 'Bearer ' + scope.token } }" }
 
 // 替换请求体（headers 会整体覆盖，需要保留的键请一并写出）
 {
@@ -97,7 +97,7 @@
 
 ### `responseAdaptor` — 转换响应数据
 
-可用变量：`payload` / `response`（响应的 `data`）、`api`（实际发出的请求）、`status`、作用域里的变量。返回值即动作结果的 `data`。
+可用变量：`payload` / `response`（响应的 `data`）、`api`（实际发出的请求）、`status`、`scope`（作用域变量经 `scope.xxx` 访问）。返回值即动作结果的 `data`。
 
 ```jsonc
 // 后端 { code: 0, result: { list: [...], total: 100 } } → { items, total }
@@ -136,7 +136,7 @@
 | `retry.times` / `delay` / `strategy` / `maxDelay` | 重试次数、首次间隔（ms）、`fixed` 或 `exponential`（指数退避）、退避上限                                                                                             |
 | `debounce` / `throttle`                           | 防抖 / 节流（ms）                                                                                                                                                    |
 | `dedup`                                           | 同一请求键（作用域归属 + 动作名 + method + url + data + headers）的去重策略：`cancel-previous`（默认，取消上一个）/ `parallel`（并行）/ `ignore-new`（复用在途请求） |
-| `cacheTTL` / `cacheKey`                           | 结果缓存（ms）与缓存键；仅对 `GET` / `HEAD` / `OPTIONS` 生效                                                                                                         |
+| `cacheTTL` / `cacheKey`                           | 结果缓存（ms）与缓存键；仅对 `GET` / `HEAD` / `OPTIONS` 生效；走 runtime 内建 apiCache 共享管线（与 schema-fetch 共用，普通 ajax 派发同样生效）                      |
 
 通用控制字段（`when`、`then`、`onError`、`parallel`…）见 [04-action-system.md](04-action-system.md)。
 
@@ -145,7 +145,7 @@
 ## 6. 反馈与确认
 
 ```jsonc
-// 自动提示：成功 / 失败各弹一次（文案按作用域求值），与 then / onError 互不影响；
+// 自动提示：成功 / 失败各弹一次（文案按作用域求值），与 then / onError 互不影响；用户取消（confirmText 拒绝）两者都不弹；
 // failed 会取代系统的默认错误提示
 {
   "action": "ajax",

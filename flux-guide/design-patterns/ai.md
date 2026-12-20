@@ -7,7 +7,7 @@ import { registerAiRenderers } from '@nop-chaos/flux-renderers-ai';
 registerAiRenderers(registry); // 注册全部 ai-* type
 ```
 
-13 个卫星组件（消息列表、气泡、发送器、会话侧栏、提示词、反馈、工具调用卡、附件、引用、语音输入、用量、建议）的参考见 [ai-components.md](ai-components.md)；本页只讲中枢、宿主接线与消息引擎。
+13 个卫星组件（消息列表、气泡、发送器、会话侧栏、欢迎区、提示词、反馈、工具调用卡、附件、引用、语音输入、用量、建议）的参考见 [ai-components.md](ai-components.md)；本页只讲中枢、宿主接线与消息引擎。
 
 ## 组件总览
 

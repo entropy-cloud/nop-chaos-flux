@@ -20,7 +20,7 @@ type RendererMonitor = (event: RendererMonitorErrorEvent) => void;
 ```
 
 - `SchemaRendererProps.monitor?: RendererMonitor`（`packages/flux-core/src/types/renderer-hooks.ts`）；与 `11-host-integration.md` 的 `RendererEnv` 是相互独立的入口。
-- monitor **不属于 `RendererEnv`**：prop 换引用不会重建 runtime（SchemaRenderer 内部走 ref 委托，`packages/flux-react/src/schema-renderer.tsx:265-267`）。
+- monitor **不属于 `RendererEnv`**：prop 换引用不会重建 runtime（SchemaRenderer 内部走 ref 委托，`packages/flux-react/src/schema-renderer.tsx:272-273`）。
 
 ---
 
@@ -28,15 +28,15 @@ type RendererMonitor = (event: RendererMonitorErrorEvent) => void;
 
 | phase        | 触发时机                                                                                                                    | payload 要点                                                                                               | 源码                                                                          |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `render`     | 节点 `NodeErrorBoundary.componentDidCatch`                                                                                  | `{ error, nodeId }`                                                                                        | `packages/flux-react/src/node-error-boundary.tsx:150-154`                     |
-| `render`     | 根 `SchemaRootErrorBoundary.componentDidCatch`                                                                              | `{ error }`                                                                                                | `packages/flux-react/src/node-error-boundary.tsx:109-112`                     |
+| `render`     | 节点 `NodeErrorBoundary.componentDidCatch`                                                                                  | `{ error, nodeId }`                                                                                        | `packages/flux-react/src/node-error-boundary.tsx:159-163`                     |
+| `render`     | 根 `SchemaRootErrorBoundary.componentDidCatch`                                                                              | `{ error }`                                                                                                | `packages/flux-react/src/node-error-boundary.tsx:118-121`                     |
 | `render`     | runtime/page/surface **创建失败**（`creation` memo 落失败分支，effect 中补发）                                              | `{ error, details: { source: 'runtime-creation' } }`                                                       | `packages/flux-react/src/schema-renderer.tsx:325-337`                         |
 | `compile`    | error 编译节点以占位降级渲染时，`CompileErrorPlaceholder` 挂载 effect 每节点发一次                                          | `{ error: Error('Schema compile failed at <path>: <code message>; ...'), path, details: { diagnostics } }` | `packages/flux-react/src/compile-error-placeholder.tsx`                       |
 | `action`     | `onActionError` 诊断回调**自身 throw** 的兜底（fire-and-forget）                                                            | `{ error, details: { source: 'onActionError-hook' } }`                                                     | `packages/flux-action-core/src/action-dispatcher/action-diagnostics.ts:24-41` |
 | `expression` | 类型联合中的保留位；**当前无 emit 点**                                                                                      | —                                                                                                          | `packages/flux-core/src/types/monitor.ts` 注释标明为已知缺口                  |
 | `api`        | 类型联合中的保留位；**当前无 emit 点**（runtime 宿主问题报告 `reportRuntimeHostIssue` 只走 `env.notify`，不再转发 monitor） | —                                                                                                          | `packages/flux-core/src/utils/runtime-host-reporting.ts`                      |
 
-传递链路：prop → `monitorRef` 稳定包装 → 两路分发——① `createRendererRuntime({ monitor })` → action dispatcher ctx（`packages/flux-runtime/src/runtime-factory.ts:624`）；② `<MonitorContext value={props.monitor}>` 包住编译树（`packages/flux-react/src/schema-renderer.tsx:576-577`）→ boundary / 占位组件消费。
+传递链路：prop → `monitorRef` 稳定包装 → 两路分发——① `createRendererRuntime({ monitor })` → action dispatcher ctx（`packages/flux-runtime/src/runtime-factory.ts:624`）；② `<MonitorContext value={props.monitor}>` 包住编译树（`packages/flux-react/src/schema-renderer.tsx:582`）→ boundary / 占位组件消费。
 
 根编译失败时 `<SchemaRenderer>` 渲染 error 样式占位（`<SchemaRootCompileError>`：`data-slot="schema-root-error"`、`data-mode="error"`，文案 `Schema compile failed: …`，`packages/flux-react/src/schema-renderer.tsx:199-207`）；只有 import 预加载中才渲染 loading 态（`data-slot="schema-root-status"` + `Schema is preparing.`）。
 

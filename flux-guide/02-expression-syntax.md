@@ -34,6 +34,7 @@
 | 算术          | `+ - * / %`、`**`                                                                  |
 | 比较          | `< <= > >=`；`==` `!=` `===` `!==`                                                 |
 | 逻辑          | `&&` `\|\|` `!`（也可写 `and` `or`）                                               |
+| 位运算        | `\| & ^ << >> >>> ~`                                                               |
 | 空值合并      | `a ?? b`                                                                           |
 | 三元          | `cond ? a : b`                                                                     |
 | 集合字面量    | `[1, 2, 3]`、`{ id: 1, name }`（支持简写与计算键）                                 |
@@ -185,12 +186,12 @@ ${值 | F:a | G}               → G(F(值, a))
 
 > 源码：符号检查 `packages/flux-formula/src/compile/symbol-diagnostics.ts` · 诊断码表 `packages/flux-core/src/types/schema-diagnostics-types.ts`
 
-| 引用                        | 含义                                               | 编译期诊断（写错时）                                                                                                                                                                                                          |
-| --------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `$Math` / `$JSON` / `$Date` | 内置命名空间                                       | 成员不存在 → error `unknown-builtin-member`                                                                                                                                                                                   |
-| `$别名.成员`                | `xui:imports` 引入库的别名                         | 别名未知 → error `unknown-import-alias`；成员未知 → warning `unknown-import-member`；实参个数不符 → error `invalid-import-function-args`                                                                                      |
-| `$slot.<参数>`              | 带参插槽的参数（如表格单元格的 `record`、`index`） | 在插槽外使用 → error `slot-used-outside-region`；参数名不存在 → error `unknown-slot-param`；裸名直写 `$slot`-only 插槽参数（如 tree `node`；loop/list 等 ambient 区域的裸名是合法通道，不告警）→ warning `unknown-slot-param` |
-| `$crud` 等                  | 组件注入的局部变量（见各组件页）                   | 未声明 → error `unknown-import-alias`                                                                                                                                                                                         |
+| 引用                        | 含义                                               | 编译期诊断（写错时）                                                                                                                                                                                                                |
+| --------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$Math` / `$JSON` / `$Date` | 内置命名空间                                       | 成员不存在 → error `unknown-builtin-member`                                                                                                                                                                                         |
+| `$别名.成员`                | `xui:imports` 引入库的别名                         | 别名未知 → error `unknown-import-alias`；成员未知 → warning `unknown-import-member`；实参个数不符 → error `invalid-import-function-args`                                                                                            |
+| `$slot.<参数>`              | 带参插槽的参数（如表格单元格的 `record`、`index`） | 在插槽外使用 → error `slot-used-outside-region`；参数名不存在 → error `unknown-slot-param`；裸名直写 `$slot`-only 插槽参数（如 tree `node`）→ warning `unknown-slot-param`。例外：loop/list 等 ambient 区域的裸名是合法通道，不告警 |
+| `$crud` 等                  | 组件注入的局部变量（见各组件页）                   | 未声明 → error `unknown-import-alias`                                                                                                                                                                                               |
 
 ---
 
@@ -224,9 +225,9 @@ ${值 | F:a | G}               → G(F(值, a))
 
 三者都会让节点不渲染、不触发其 `onMount` / `onUnmount`。区别在表单：
 
-| 写法                              | 对所属表单的影响                                                                                                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `visible: false` / `hidden: true` | 通知表单「字段已隐藏」：默认跳过该字段（及其子树）校验并清除其错误；`clearValueWhenHidden` 为 `true` 时同时清值。见 [06-form-validation.md](06-form-validation.md) |
-| `when: false`                     | 不通知表单——隐藏的必填字段仍会校验、仍可能阻断提交                                                                                                                 |
+| 写法                              | 对所属表单的影响                                                                                                                                                                                                                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible: false` / `hidden: true` | 通知表单「字段已隐藏」：默认跳过该字段（及其子树）校验并清除其错误；`clearValueWhenHidden` 为 `true` 时同时清值（策略属性 `hiddenFieldPolicy: { validateWhenHidden, clearValueWhenHidden }` 在 form 上作缺省，也可写在单个字段上覆盖——字段级优先）。见 [06-form-validation.md](06-form-validation.md) |
+| `when: false`                     | 不通知表单——隐藏的必填字段仍会校验、仍可能阻断提交                                                                                                                                                                                                                                                    |
 
 **例外**：`data-source` 的 `sendOn` 是**裸表达式**（不带 `${}`）：`"sendOn": "status === 'ready'"`；同组件的 `stopWhen` 则用 `"${…}"` 形式。见 [05-data-flow.md](05-data-flow.md)。

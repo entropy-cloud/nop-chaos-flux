@@ -274,6 +274,12 @@ async function main() {
   lines.push(' *');
   lines.push(' * Based on the registered RendererDefinition `slots` (shape + authoring)');
   lines.push(' * executed from each renderer package dist/.');
+  lines.push(' *');
+  lines.push(' * NOTE: `genericSlots` declarations (title/label region aliases shared across');
+  lines.push(' * renderers, e.g. card.title / result.title / separator.label) are intentionally');
+  lines.push(' * NOT emitted per interface — they resolve to the BaseSchema `title` field at');
+  lines.push(' * runtime. Component pages in flux-guide document them; absence here does not');
+  lines.push(' * mean the prop is unsupported.');
   lines.push(' */');
   lines.push('');
   lines.push('import type {');

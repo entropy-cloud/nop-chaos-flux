@@ -5,6 +5,12 @@
  *
  * Based on the registered RendererDefinition `slots` (shape + authoring)
  * executed from each renderer package dist/.
+ *
+ * NOTE: `genericSlots` declarations (title/label region aliases shared across
+ * renderers, e.g. card.title / result.title / separator.label) are intentionally
+ * NOT emitted per interface — they resolve to the BaseSchema `title` field at
+ * runtime. Component pages in flux-guide document them; absence here does not
+ * mean the prop is unsupported.
  */
 
 import type {
@@ -178,7 +184,7 @@ export interface BadgeSchema extends BaseSchema {
 export interface KeyboardSchema extends BaseSchema {
   type: 'keyboard';
   bindings?: (unknown)[];
-  chordTimeout?: number;
+  chordTimeout?: number | string;
   onTrigger?: ActionSchema | ActionSchema[];
 }
 
@@ -2379,6 +2385,8 @@ export interface GanttSchema extends BaseSchema {
   zoomOut?: ActionSchema;
   scrollToToday?: ActionSchema;
   scrollToTask?: ActionSchema;
+  undo?: ActionSchema;
+  redo?: ActionSchema;
 }
 
 export interface KanbanSchema extends BaseSchema {

@@ -138,6 +138,7 @@ watch 依赖命中 scope 变更后（同一 tick 的多次变更合并）：
 | `dependsOn`                       | 可选（缺省自动收集） | **必填**（缺省/为空 fail-closed：不触发）                        |
 | `ignoreWritesTo`                  | 无                   | 可选；声明的根路径写入不重触发（防「拉取 → 写状态 → 再拉取」环） |
 | `immediate` / `debounce` / `once` | 支持                 | v1 不支持（首载时机由渲染器自己门控）                            |
+| `when` / `control`                | 支持                 | v1 不支持（**静默丢弃**，移植带 `when` 的守卫逻辑时注意）        |
 
 ```jsonc
 {

@@ -39,7 +39,7 @@
 | `continueOnError` | `boolean`                                 | `false`        | 本步失败后是否继续执行数组中的下一步（默认失败即中断整个序列）                                                                                  |
 | `timeout`         | `number`                                  | 无             | 单步超时（ms）；超时返回 `{ ok: false, cancelled: true, timedOut: true }`                                                                       |
 | `retry`           | `{ times, delay?, strategy?, maxDelay? }` | 无             | 失败重试；`strategy`: `'fixed'`（默认）\| `'exponential'`；ajax/submit 的重试走请求层（结果带 `attempts` / `failureCount`）                     |
-| `debounce`        | `number`                                  | 无             | 防抖（ms）；同 key（`owner:action:target`，owner 取节点 id）的待执行派发被后到者取代                                                            |
+| `debounce`        | `number`                                  | 无             | 防抖（ms）；同 key（`owner:action:target`，owner 依次取模板节点 id / form id / scope id）的待执行派发被后到者取代                               |
 | `control`         | `OperationControlConfig`                  | 无             | 请求型动作的扩展控制：`dedup` / `cacheTTL` / `cacheKey` / `throttle` 等（见 `03-api-config.md`）                                                |
 | `messages`        | `{ success?, failed? }`                   | 无             | 仅 ajax：请求成功/失败后的自动 toast 文案；独立于 `then`/`onError`，`failed` 提示后抑制默认错误 toast                                           |
 | `confirmText`     | `string`                                  | 无             | 仅 ajax：请求前弹确认（走 `env.confirm`）；取消则动作以 `cancelled` 结束，宿主未配 `env.confirm` 时动作失败                                     |
@@ -62,7 +62,7 @@
 | `dialogId`    | `string` | `closeDialog` / `closeDrawer` / `closeSurface` | 目标 surface id；缺省时关当前所在 surface，再缺省关栈顶    |
 | `surfaceId`   | `string` | `closeDialog` / `closeDrawer` / `closeSurface` | 同 `dialogId`（三者执行同一 close 语义，只是名字表意不同） |
 
-> `componentName` 目标定位已移除，写了会编译报错；统一用 `componentId`。
+> `componentName` 目标定位已移除，写了会编译报错；统一用 `componentId`（组件方法返回值里的 `componentName` 元数据与该定位字段无关）。
 
 ## 内置动作总表
 

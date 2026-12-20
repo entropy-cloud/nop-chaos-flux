@@ -133,6 +133,6 @@
 | `dependsOn`+`sendOn` | `dependsOn` 决定"何时重跑"，`sendOn` 决定"何时才真发请求"——避免选中前/空值时打无效请求。                                                                   |
 | 多数据源同依赖       | 详情/日志/地址都 `dependsOn: ["mdFilter"]`，会并行重跑，互不阻塞。                                                                                         |
 | `$slot.record.*`     | 只读 `table` 操作列的行按钮用 `$slot.record` 显式取当前行（行字段也可裸读：行 scope 把记录字段展开到顶层；与 `crud.md` §行渲染载体的 `$slot.item` 对应）。 |
-| `?? "-"` 兜底        | 详情字段在首次未取/取空时显示占位，避免渲染 `undefined`。                                                                                                  |
+| `?.` + `?? "-"` 兜底 | 未选择时 `sendOn` 拦住请求，`orderDetail` 尚未发布到 scope；`?.` 链让取值安全降级，`?? "-"` 再对已发布结果里缺失的字段兜底占位。                           |
 
 > 真实完整版（含可编辑子表 CRUD、addresses 子表、tabs 分组）见 `apps/playground/src/complex-pages/page-schemas/master-detail.json`。

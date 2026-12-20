@@ -76,7 +76,7 @@
 }
 ```
 
-### 4 个主题变体（`packages/theme-tokens/src/styles.css:187-463`）
+### 4 个主题变体（`packages/theme-tokens/src/styles.css:187-512`，变体块后含 M1-WI4 语义色映射）
 
 每个变体都重新定义基础 token 的扩展超集（额外含 `--primary-dark/light/bg`、`--secondary(+surface/-hover/-foreground)`、`--info`、`--success`、`--danger`、`--warning`、`--gray-50..900`、`--glass-blur`、`--app-topbar-bg`、`--app-sidebar-bg`、`--app-tabs-bg`、`--card-surface`、`--border-surface` 等；classic-light 块还设置整页渐变 `background`）：
 
@@ -107,7 +107,7 @@ flux 不提供切换 API。宿主在 `:root`（或任何祖先节点）设置以
 <html data-theme="glass" data-mode="dark"></html>
 ```
 
-Tailwind preset 的 dark 触发器统一为 `darkMode: ['selector', '[data-mode="dark"]']`（`packages/tailwind-preset/src/index.ts`；仓库内无任何代码路径挂 `.dark` 类）。
+Tailwind preset 的 dark 触发器统一为 `darkMode: ['selector', '[data-mode="dark"]']`（`packages/tailwind-preset/src/index.ts`；仓库内无任何代码路径挂 `.dark` 类；`packages/flux-renderers-mobile/src/styles.css` 残留的 `.dark` 前缀选择器仅在宿主自行挂 `.dark` 类时生效）。
 
 ---
 

@@ -119,21 +119,21 @@
 }
 ```
 
-| 属性           | 类型           | 默认值 | 说明                                                     |
-| -------------- | -------------- | ------ | -------------------------------------------------------- |
-| `chordTimeout` | `number`       | 1000   | chord 窗口（ms）：首键后须在窗口内续键才推进序列         |
-| `bindings`     | `Binding[]`    | 无     | 绑定列表                                                 |
-| `onTrigger`    | `ActionSchema` | 无     | 每次命中后触发（payload `{ keys, index, nativeEvent }`） |
+| 属性           | 类型               | 默认值 | 说明                                                     |
+| -------------- | ------------------ | ------ | -------------------------------------------------------- |
+| `chordTimeout` | `number \| string` | 1000   | chord 窗口（ms）：首键后须在窗口内续键才推进序列         |
+| `bindings`     | `Binding[]`        | 无     | 绑定列表                                                 |
+| `onTrigger`    | `ActionSchema`     | 无     | 每次命中后触发（payload `{ keys, index, nativeEvent }`） |
 
 `bindings[]` 字段：
 
-| 字段             | 类型                             | 默认值  | 说明                                                                                                                                                                             |
-| ---------------- | -------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keys`           | `string`                         | 必备    | 单键位组合 `"mod+shift+s"` 或空格分隔 chord 序列 `"g o"`；每 token 为 `[(mod\|ctrl\|shift\|alt)+]key`；键名别名 `space` / `esc` / `return` / `plus`；`mod` 同时匹配 meta 与 ctrl |
-| `when`           | `string`                         | 无      | 裸布尔表达式（无 `${}`），按键时对节点 scope 求值，falsy 不触发；求值抛错按不触发处理（dev warn）                                                                                |
-| `allowInInput`   | `boolean`                        | `false` | 缺省时焦点在 input/textarea/select/contenteditable 内不触发；`true` 豁免                                                                                                         |
-| `preventDefault` | `boolean`                        | `true`  | 命中后阻止浏览器默认行为                                                                                                                                                         |
-| `action`         | `ActionSchema \| ActionSchema[]` | 无      | 静态派发轨，命中时派发（payload `{ keys, index, nativeEvent }` 可作 args 模板绑定）                                                                                              |
+| 字段             | 类型                             | 默认值  | 说明                                                                                                                                                                                                                                                      |
+| ---------------- | -------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keys`           | `string`                         | 必备    | 单键位组合 `"mod+shift+s"` 或空格分隔 chord 序列 `"g o"`；每 token 为 `[(mod\|ctrl\|shift\|alt)+]key`；键名别名 `space` / `esc` / `return` / `plus`；`mod` 同时匹配 meta 与 ctrl，但同一 token 内 `mod` 与 `ctrl` 互斥（同时出现该绑定被忽略并 dev 告警） |
+| `when`           | `string`                         | 无      | 裸布尔表达式（无 `${}`），按键时对节点 scope 求值，falsy 不触发；求值抛错按不触发处理（dev warn）                                                                                                                                                         |
+| `allowInInput`   | `boolean`                        | `false` | 缺省时焦点在 input/textarea/select/contenteditable 内不触发；`true` 豁免                                                                                                                                                                                  |
+| `preventDefault` | `boolean`                        | `true`  | 命中后阻止浏览器默认行为                                                                                                                                                                                                                                  |
+| `action`         | `ActionSchema \| ActionSchema[]` | 无      | 静态派发轨，命中时派发（payload `{ keys, index, nativeEvent }` 可作 args 模板绑定）                                                                                                                                                                       |
 
 匹配语义：
 

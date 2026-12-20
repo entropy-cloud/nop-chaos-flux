@@ -241,15 +241,15 @@ cron 表达式编辑字段。值为 `CronScheduleValue` 对象：`{ cron: string
 }
 ```
 
-| 属性           | 类型                                    | 默认值   | 说明                                                        |
-| -------------- | --------------------------------------- | -------- | ----------------------------------------------------------- |
-| `mode`         | `"visual"` \| `"text"`                  | `visual` | 初值模式：分段编辑器 / 原始表达式；用户可在两种模式间切换。 |
-| `showPreview`  | `boolean`                               | `true`   | 显示下次触发时间预览列表。                                  |
-| `previewCount` | `number`                                | `5`      | 预览条数（收敛到 1-20）。                                   |
-| `clearable`    | `boolean`                               | `false`  | 显示清除按钮（text 模式下清空文本同样清值）。               |
-| `showRepeat`   | `boolean`                               | `true`   | 显示「重复周期」（每 N 天/周 + 锚点）区块。                 |
-| `showRange`    | `boolean`                               | `true`   | 显示「重复范围」（起止/次数）区块。                         |
-| `presets`      | `{ label, value: CronScheduleValue }[]` | 内置预设 | 覆盖内置常用预设列表。                                      |
+| 属性           | 类型                                    | 默认值   | 说明                                                                                                                                                             |
+| -------------- | --------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`         | `"visual"` \| `"text"`                  | `visual` | 初值模式：分段编辑器 / 原始表达式；用户可在两种模式间切换。注意此 `mode` 与表单布局 `mode` 同名不同义（`flux-types` 的继承窄化未反映本值域，以本表与源码为准）。 |
+| `showPreview`  | `boolean`                               | `true`   | 显示下次触发时间预览列表。                                                                                                                                       |
+| `previewCount` | `number`                                | `5`      | 预览条数（收敛到 1-20）。                                                                                                                                        |
+| `clearable`    | `boolean`                               | `false`  | 显示清除按钮（text 模式下清空文本同样清值）。                                                                                                                    |
+| `showRepeat`   | `boolean`                               | `true`   | 显示「重复周期」（每 N 天/周 + 锚点）区块。                                                                                                                      |
+| `showRange`    | `boolean`                               | `true`   | 显示「重复范围」（起止/次数）区块。                                                                                                                              |
+| `presets`      | `{ label, value: CronScheduleValue }[]` | 内置预设 | 覆盖内置常用预设列表。                                                                                                                                           |
 
 组件方法：`component:clear`（清值，提交 `undefined`）、`component:reset`、`component:focus`（聚焦当前模式的主输入）。
 

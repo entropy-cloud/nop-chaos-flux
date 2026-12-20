@@ -16,7 +16,7 @@
   "body": [
     {
       "type": "wizard",
-      "statusPath": "wizardStatus", // 向导进度发布到这里
+      "statusPath": "wizardStatus", // 发布只读进度摘要，可用 text 读它做外部进度条；本页未消费，仅演示
       "mountOnEnter": true, // 缺省即 true（进入过的步骤体保持挂载），显式写出仅为自明
       "steps": [
         // ── 步骤 1：基本信息 ──
@@ -114,14 +114,14 @@
 
 ## 为什么这样接
 
-| 关键点                 | 说明                                                                                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 每步 `valuesPath` 不同 | `wizardData.step1` / `step2` 把各步数据隔离，互不覆盖；确认步和 `onComplete` 统一从 `wizardData.*` 读。                                                            |
-| `formId` = 步骤校验闸  | 给 step 的 body 里那个 form 设 `id` 并在 step 上声明 `formId`，wizard 会先校验该 form 通过才允许进入下一步。                                                       |
-| 确认步无 `formId`      | 纯展示步不需要校验，不放 `formId`。                                                                                                                                |
-| `mountOnEnter`         | 缺省 `true`：步骤体首次进入时才挂载（懒渲染），离开后保持挂载，已发布的值不会丢。                                                                                  |
-| `??` / `\|\|` 兜底     | 跨步引用时未填值要兜底（`?? 0`、`\|\| "-"`），否则渲染 `undefined`。                                                                                               |
-| `onComplete` 聚合提交  | 不依赖某个 form 的 `submitAction`，而是 wizard 自己的完成回调（payload `{ type: 'wizard:complete', currentStepKey, currentStepIndex }`），把多步数据拼成一个请求。 |
+| 关键点                 | 说明                                                                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 每步 `valuesPath` 不同 | `wizardData.step1` / `step2` 把各步数据隔离，互不覆盖；确认步和 `onComplete` 统一从 `wizardData.*` 读。                                                                                                                                    |
+| `formId` = 步骤校验闸  | 给 step 的 body 里那个 form 设 `id` 并在 step 上声明 `formId`，wizard 会先校验该 form 通过才允许进入下一步。                                                                                                                               |
+| 确认步无 `formId`      | 纯展示步不需要校验，不放 `formId`。                                                                                                                                                                                                        |
+| `mountOnEnter`         | 缺省 `true`：步骤体首次进入时才挂载（懒渲染），离开后保持挂载，已发布的值不会丢。                                                                                                                                                          |
+| `??` / `\|\|` 兜底     | 跨步引用时未填值要兜底（`?? 0`、`\|\| "-"`），否则渲染 `undefined`。注意 ajax `args` 里的模板插值结果是**字符串**——`budget`/`notify` 实际以 `"120"` / `"true"` 提交；类型敏感的接口请改用 requestAdaptor 或让宿主 fetcher 约定字符串数字。 |
+| `onComplete` 聚合提交  | 不依赖某个 form 的 `submitAction`，而是 wizard 自己的完成回调（payload `{ type: 'wizard:complete', currentStepKey, currentStepIndex }`），把多步数据拼成一个请求。                                                                         |
 
 > 真实完整版（含 picker 部门选择）见 `apps/playground/src/complex-pages/page-schemas/form-wizard.json`。
 

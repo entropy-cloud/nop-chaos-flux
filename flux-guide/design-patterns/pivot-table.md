@@ -1,6 +1,6 @@
 # Pivot Table 透视表（`pivot-table`）
 
-> 基于 @visactor/vtable 的透视表：行/列维度交叉 + 指标聚合（SUM/AVG/COUNT/MIN/MAX），支持小计总计、排序、过滤与进度条/迷你图单元格。包：`@nop-chaos/flux-renderers-pivot`。明细/列表表格用 [table.md](table.md)，不需要行列聚合的场景不要用本组件。
+> 基于 @visactor/vtable 的透视表：行/列维度交叉 + 指标聚合（SUM/AVG/COUNT/MIN/MAX/NONE），支持小计总计、排序、过滤与进度条/迷你图单元格。包：`@nop-chaos/flux-renderers-pivot`。明细/列表表格用 [table.md](table.md)，不需要行列聚合的场景不要用本组件。
 
 > 源码：`packages/flux-renderers-pivot/src/pivot-renderer.tsx` · 契约：`packages/flux-renderers-pivot/src/pivot-renderer-definitions.ts`
 

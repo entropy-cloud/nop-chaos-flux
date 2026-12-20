@@ -55,7 +55,7 @@ AMIS 的 `actionType` + `api`/`dialog`/`drawer` 组合在 Flux 中被转换为�
 | `close` / `cancel`   | `{action: 'closeSurface'}`（弹窗/抽屉内也可 `closeDialog` / `closeDrawer`） | 关闭弹层                                   |
 | `copy`               | `{action: 'copy', args: {content}}`                                         | 复制到剪贴板（需宿主提供 `env.clipboard`） |
 | `toast`              | `{action: 'showToast', args: {message, level}}`                             | 显示通知                                   |
-| `link` / `url`       | `{action: 'navigate', args: {url, replace?}}`                               | 页面/URL 跳转                              |
+| `link` / `url`       | `{action: 'navigate', args: {url, back?, replace?}}`                        | 页面/URL 跳转                              |
 | `confirm`            | `{action: 'confirm', args: {message, title}}`                               | 确认框                                     |
 | `alert`              | `{action: 'alert', args: {message, title}}`                                 | 警告框                                     |
 | `submit`             | `{action: 'submitForm'}`（别名 `submit`）                                   | 提交表单                                   |
@@ -149,7 +149,7 @@ Flux picker 的结构：
 | `delimiter`                 | `delimiter`               | 多选分隔符（默认 `,`）                                                          |
 | `overflowConfig`            | `overflowConfig`          | 多选标签溢出（`maxTagCount`，超出折叠为 +N）                                    |
 | `itemClearable`             | `itemClearable`           | 单标签可清除（默认 true）                                                       |
-| `clearable`                 | `clearable`               | 整体可清除                                                                      |
+| `clearable`                 | —（Flux 无对应）          | AMIS 属性，Flux picker 不支持（`transfer` / `input-tree` 有 `clearable`）       |
 | `joinValues`                | `joinValues`              | 直接对应（true 时多选值以 `delimiter` 连接为字符串，默认 false）                |
 | `extractValue`              | `extractValue`            | 直接对应（默认 true：只提交值字段；false 提交整行）                             |
 | `onEvent.itemClick`         | `onItemClick`             | 点击已选标签动作                                                                |
@@ -157,6 +157,9 @@ Flux picker 的结构：
 | `embed`                     | `embed`                   | 内嵌模式                                                                        |
 | `options` / `source`        | `pickerSchema` 内对应字段 | 移入 `pickerSchema`（CRUD→`loadAction`；list→`items`），不保留顶层简写          |
 | `multiple` / `placeholder`  | 同名                      | 直接对应                                                                        |
+| —                           | `onPick`                  | pick 成功后派发的动作                                                           |
+| —                           | `labelResolveAction`      | 值 → 标签解析动作（回显用）                                                     |
+| —                           | `autoFill`                | 选中后回填兄弟字段                                                              |
 
 **选择提交机制（scope 发布 + builtin pick action）**：
 

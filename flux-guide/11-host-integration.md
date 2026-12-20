@@ -176,7 +176,7 @@ interface DictBean {
 }
 ```
 
-> 未配置 `env.loadDict` 时，带 `dict` 的控件会打印告警并渲染空选项。
+> 未配置 `env.loadDict` 时，带 `dict` 的控件打印 `console.warn` 并渲染空选项；`loadDict` 存在但加载失败时同样 `console.warn` 并置 errorMessage。
 
 ---
 

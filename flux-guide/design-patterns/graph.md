@@ -74,7 +74,7 @@ registerGraphRenderers(registry); // graph
 | `nodes[].level`             | `string`  | 否   | 业务原始级别，经 `levelMap` 映射                        |
 | `nodes[].data`              | `object`  | 否   | 业务字段容器（node region 经 `$slot.node.data.*` 绑定） |
 | `edges[].source` / `target` | `string`  | 是   | 起止节点 id；任一缺失 → 该边跳过 + dev warn             |
-| `edges[].id`                | `string`  | 否   | 缺省自动生成 `${source}->${target}#${index}`            |
+| `edges[].id`                | `string`  | 否   | 缺省自动生成 `${source}->${target}`                     |
 | `edges[].label`             | `string`  | 否   | 边上标签                                                |
 | `edges[].animated`          | `boolean` | 否   | 流动虚线动画                                            |
 | `edges[].type`              | `string`  | 否   | 业务边类型                                              |

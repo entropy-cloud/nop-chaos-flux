@@ -49,7 +49,7 @@
 
 表达式在渲染期求值，控件拿到的始终是具体值。当引用变量（如 `price`）变化时，`total` 自动更新。用户手动编辑后，表达式不再覆盖。
 
-**优先级**：form `data` 中的值 > `value` 属性 > 空。`select`/`checkbox`/`switch`/`input-number` 还接受 amis 风格的 `defaultValue`，仅在未写 `value` 时生效，走同一条默认值推送通道。
+**优先级**：form `data` 中的值 > `value` 属性 > 空。`select`/`checkbox`/`switch`/`input-number` 还接受 amis 风格的 `defaultValue`（其余字段各自的 `defaultValue` 见对应字段页，如 `icon-picker` / `array-editor`），仅在未写 `value` 时生效，走同一条默认值推送通道。
 
 ---
 

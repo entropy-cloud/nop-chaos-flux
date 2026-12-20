@@ -20,7 +20,7 @@ flux 内置两个 boundary，**无需宿主配置**：
 
 ### `NodeErrorBoundary`（节点级）
 
-- 实现：`packages/flux-react/src/node-error-boundary.tsx:137-193`
+- 实现：`packages/flux-react/src/node-error-boundary.tsx:146-202`
 - 包裹**每个节点**（`packages/flux-react/src/node-renderer.tsx:211`）
 - 同时包裹 dialog/drawer 的 title/header/body/footer/actions（`packages/flux-react/src/surface-chrome-shell.tsx:23` 的 `SurfaceBodyBoundary`）
 - Fallback：红色 Alert（`data-slot="node-error"`）显示 `nodeId: <message>` + retry 按钮（重置自身 state）
@@ -28,14 +28,14 @@ flux 内置两个 boundary，**无需宿主配置**：
 
 ### `SchemaRootErrorBoundary`（根级）
 
-- 实现：`packages/flux-react/src/node-error-boundary.tsx:93-135`
-- 包裹整棵编译后的 schema 树（`packages/flux-react/src/schema-renderer.tsx:577`，位于 `MonitorContext` 内）
+- 实现：`packages/flux-react/src/node-error-boundary.tsx:102-144`
+- 包裹整棵编译后的 schema 树（`packages/flux-react/src/schema-renderer.tsx:583`，位于 `MonitorContext` 内）
 - Fallback：红色 Alert（`data-slot="schema-root-error"`）显示 `Schema render failed: <msg>` + retry 按钮（`attemptKey++` 强制 remount 子树）
 - `componentDidCatch`：`console.error` + emit monitor `{ type: 'error', phase: 'render' }`（`:109-112`）
 
 ### 创建期错误（非 boundary）
 
-- runtime/page/surface 创建失败 → `creation` memo 捕获为 `{ ok:false, error }` → 渲染 `<SchemaRootError>`（`packages/flux-react/src/schema-renderer.tsx:559-560`）；并经 effect emit monitor `{ type:'error', phase:'render', details:{ source:'runtime-creation' } }`（`packages/flux-react/src/schema-renderer.tsx:325-337`）
+- runtime/page/surface 创建失败 → `creation` memo 捕获为 `{ ok:false, error }` → 渲染 `<SchemaRootError>`（`packages/flux-react/src/schema-renderer.tsx:566-567`）；并经 effect emit monitor `{ type:'error', phase:'render', details:{ source:'runtime-creation' } }`（`packages/flux-react/src/schema-renderer.tsx:327-345`）
 - schema import 预加载失败 → 渲染 `<SchemaRootError>` + 走 `reportImportFailure`（`packages/flux-core/src/utils/import-failure.ts`）调 `env.notify('error', message)`（每个 error 只报一次，`__fluxImportReported` 标记去重）
 
 > flux **不存在** `FluxErrorBoundary` / `RendererErrorBoundary` / `GlobalErrorBoundary` 命名导出。markdown-editor 渲染器内有私有 `PreviewBoundary`（`packages/flux-renderers-form/src/renderers/markdown-editor-renderer.tsx:203`），不通用。
@@ -127,7 +127,7 @@ event → runtime.dispatch（packages/flux-action-core/src/action-dispatcher/act
 
 ### `failureHandled` 去重
 
-`runFailureLifecycleHandler`（`packages/flux-runtime/src/form-runtime-submit-flow.ts:104-135`）：`onSubmitError` / `onValidateError` handler 存在且执行完成（返回结果或抛错被接住）时，失败结果被标记 `failureHandled: true`，`reportUnhandledFailureClass` 见此标记即跳过 `env.notify`。handler 未配置时结果原样返回，仍走默认 notify。ajax 的 `messages.failed` toast（`packages/flux-runtime/src/runtime-action-helpers.ts:170`）同样以 `failureHandled` 抑制 dispatcher 的通用失败 toast。
+`runFailureLifecycleHandler`（`packages/flux-runtime/src/form-runtime-submit-flow.ts:104-135`）：`onSubmitError` / `onValidateError` handler 存在且执行完成（返回结果或抛错被接住）时，失败结果被标记 `failureHandled: true`，`reportUnhandledFailureClass` 见此标记即跳过 `env.notify`。handler 未配置时结果原样返回，仍走默认 notify。ajax 的 `messages.failed` toast（`packages/flux-runtime/src/runtime-action-helpers.ts:179`）同样以 `failureHandled` 抑制 dispatcher 的通用失败 toast。
 
 ---
 
@@ -162,7 +162,7 @@ event → runtime.dispatch（packages/flux-action-core/src/action-dispatcher/act
 开启后的 fail-fast 分三条路径（gate 均为 `strictMode && shouldFailOnSchemaDiagnostics()`）：
 
 1. **显式编译入口**（不走 React 渲染）：`packages/flux-compiler/src/schema-compiler.ts:53-71` 的 `throwIfSchemaDiagnosticsFailed` 在 `continueOnError: false` 时收集 error 级 diagnostic 并抛 `Error('Schema compile diagnostics failed: ...')`。`<SchemaRenderer>` 的编译路径强制 `continueOnError: true`，该函数在渲染路径不触发。
-2. **渲染路径的 schema 编译**：`packages/flux-react/src/render-nodes.tsx:187` 的 `normalizeNodeInput` 收集 error 级诊断，编译完成后在 `finishCompile`（`:218-228`）抛 `Schema compile diagnostics failed: ...`，作为渲染错误被 `SchemaRootErrorBoundary` 捕获为根级 fallback；`<SchemaRenderer>` 根 schema 的编译 memo（`packages/flux-react/src/schema-renderer.tsx:92-129`）同样收集并 throw，失败经 `reportImportFailure` → `env.notify('error', 'Schema compilation failed')` 上报，UI 渲染 **error 样式占位**（`<SchemaRootCompileError>`：`data-slot="schema-root-error"`、`data-mode="error"`，文案 `Schema compile failed: …`；只有 import 预加载中才渲染 loading 态 `schema-root-status` + `Schema is preparing.`），不向调用方抛出。
+2. **渲染路径的 schema 编译**：`packages/flux-react/src/render-nodes.tsx:183` 的 `normalizeNodeInput` 收集 error 级诊断，编译完成后在 `finishCompile`（`:218-228`）抛 `Schema compile diagnostics failed: ...`，作为渲染错误被 `SchemaRootErrorBoundary` 捕获为根级 fallback；`<SchemaRenderer>` 根 schema 的编译 memo（`packages/flux-react/src/schema-renderer.tsx:92-129`）同样收集并 throw，失败经 `reportImportFailure` → `env.notify('error', 'Schema compilation failed')` 上报，UI 渲染 **error 样式占位**（`<SchemaRootCompileError>`：`data-slot="schema-root-error"`、`data-mode="error"`，文案 `Schema compile failed: …`；只有 import 预加载中才渲染 loading 态 `schema-root-status` + `Schema is preparing.`），不向调用方抛出。
 3. **根级 `error` 编译节点**（降级产物）在渲染尾处理（`packages/flux-react/src/render-nodes.tsx:617-630`）：同一 gate 抛 `Schema compile failed: ...`；否则渲染 `CompileErrorPlaceholder`（`data-flux-compile-error` 锚点 + emit monitor `{ type:'error', phase:'compile' }`）。
 
 契约测试：`packages/flux-react/src/__tests__/render-diagnostics-fail-fast.test.tsx`。

@@ -6,17 +6,17 @@
 
 ## 1. 字段属性 → 规则
 
-| 属性                                         | 可写在                                                           | 语义                                                                                                          |
-| -------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `required: true`                             | 所有表单项                                                       | 值为空（`null` / `''` / `[]`）即不通过                                                                        |
-| `minLength` / `maxLength`                    | 文本输入：`input-text` `input-email` `input-password` `textarea` | 字符数下限 / 上限（仅对字符串生效）                                                                           |
-| `pattern`                                    | 同上                                                             | 正则必须匹配；必须是**回溯安全**正则（防 ReDoS：`(a+)+`、`.*.*` 这类嵌套量词 / 多个无界通配会被判为配置错误） |
-| `format`                                     | 所有表单项                                                       | `'email'` / `'url'` / `'integer'` 格式校验（宿主可经 formatRegistry 注册更多格式）                            |
-| `minItems` / `maxItems`                      | 数组控件：`combo` `input-table` `array-editor` `key-value`       | 项数下限 / 上限                                                                                               |
-| `equalsField` / `notEqualsField`             | 所有表单项                                                       | 与另一字段的值相等 / 不等。值为字段路径，支持 `../sibling` 相对路径；两者都为空视为通过                       |
-| `requiredWhen: { path, equals, message? }`   | 所有表单项                                                       | 当作用域 `path` 的值 `=== equals`（SameValueZero）时必填                                                      |
-| `requiredUnless: { path, equals, message? }` | 所有表单项                                                       | 与上相反：`path` 的值**不等于** `equals` 时必填                                                               |
-| `validate: { action, debounce?, message? }`  | 文本输入类、`select`、`barcode-input`                            | [异步校验](#3-异步校验)                                                                                       |
+| 属性                                                                 | 可写在                                                           | 语义                                                                                                                                                            |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `required: true`                                                     | 所有表单项                                                       | 值为空（`null` / `''` / `[]`）即不通过                                                                                                                          |
+| `minLength` / `maxLength`                                            | 文本输入：`input-text` `input-email` `input-password` `textarea` | 字符数下限 / 上限（仅对字符串生效）                                                                                                                             |
+| `pattern`                                                            | 同上                                                             | 正则必须匹配；必须是**回溯安全**正则（防 ReDoS：`(a+)+`、`.*.*` 这类嵌套量词 / 多个无界通配会被判为配置错误）                                                   |
+| `format`                                                             | 绑定字段（BoundField）                                           | `'email'` / `'url'` / `'integer'` 格式校验（schema 类型仅这三个；运行时接受任意字符串，宿主可经 formatRegistry 注册更多格式，**未注册的格式名静默跳过不报错**） |
+| `minItems` / `maxItems`                                              | 数组控件：`combo` `input-table` `array-editor` `key-value`       | 项数下限 / 上限                                                                                                                                                 |
+| `equalsField` / `notEqualsField` / `requiredWhen` / `requiredUnless` | 绑定字段（BoundField）                                           | 与另一字段比较 / 条件必填。字段路径值都支持 `../sibling` 相对路径；比较类两者都为空视为通过                                                                     |
+| `requiredWhen: { path, equals, message? }`                           | 所有表单项                                                       | 当作用域 `path` 的值 `=== equals`（SameValueZero）时必填                                                                                                        |
+| `requiredUnless: { path, equals, message? }`                         | 所有表单项                                                       | 与上相反：`path` 的值**不等于** `equals` 时必填                                                                                                                 |
+| `validate: { action, debounce?, message? }`                          | 文本输入类、`select`、`barcode-input`                            | [异步校验](#3-异步校验)                                                                                                                                         |
 
 数组/组合控件还有渲染器内置规则：`key-value` 的 `uniqueKeys`（键不重复）、日期区间的半填必填（`requiredRange`）等，见各控件页。
 
@@ -49,19 +49,19 @@
 
 ### 默认文案（zh-CN）
 
-| 规则                            | 文案                                                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| required（含条件必填）          | `{{label}}不能为空`                                                                                    |
-| minLength / maxLength           | `{{label}}至少需要{{min}}个字符` / `{{label}}不能超过{{max}}个字符`                                    |
-| minItems / maxItems             | `{{label}}至少需要{{min}}项` / `{{label}}不能超过{{max}}项`                                            |
-| pattern                         | `{{label}}格式不正确`                                                                                  |
-| email（`input-email` 内置规则） | `{{label}}必须是有效的邮箱地址`                                                                        |
-| format（`format: 'email'`）     | `{{label}}邮箱格式不正确`                                                                              |
-| format（`format: 'url'`）       | `{{label}}URL格式不正确`                                                                               |
-| format（`format: 'integer'`）   | `{{label}}必须是整数`                                                                                  |
-| format（其它注册格式）          | `{{label}}格式不符合{{format}}要求`（`validation.format.generic`）                                     |
-| equalsField / notEqualsField    | `{{label}}必须与{{field}}相同` / `{{label}}不能与{{field}}相同`（`{{field}}` = 对端字段路径）          |
-| 异步校验不通过                  | 后端 `message` → 规则 `message` → i18n `validation.async`（`{{label}}异步验证失败`；键缺失时英文兜底） |
+| 规则                            | 文案                                                                                                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| required（含条件必填）          | `{{label}}不能为空`                                                                                                                                      |
+| minLength / maxLength           | `{{label}}至少需要{{min}}个字符` / `{{label}}不能超过{{max}}个字符`                                                                                      |
+| minItems / maxItems             | `{{label}}至少需要{{min}}项` / `{{label}}不能超过{{max}}项`                                                                                              |
+| pattern                         | `{{label}}格式不正确`                                                                                                                                    |
+| email（`input-email` 内置规则） | `{{label}}必须是有效的邮箱地址`                                                                                                                          |
+| format（`format: 'email'`）     | `{{label}}邮箱格式不正确`                                                                                                                                |
+| format（`format: 'url'`）       | `{{label}}URL格式不正确`                                                                                                                                 |
+| format（`format: 'integer'`）   | `{{label}}必须是整数`                                                                                                                                    |
+| format（其它注册格式）          | `{{label}}格式不符合{{format}}要求`（`validation.format.generic`）                                                                                       |
+| equalsField / notEqualsField    | `{{label}}必须与{{field}}相同` / `{{label}}不能与{{field}}相同`（`{{field}}` = 对端字段路径）                                                            |
+| 异步校验不通过                  | 后端 `message` → 规则 `message` → i18n `validation.async`（`{{label}}异步验证失败`；键缺失时英文兜底为独立硬编码串 `{{label}} failed async validation`） |
 
 `label` 取字段 `label`，缺省取 `name`。`format` 属性的错误文案走 i18n：内建格式 `email`/`url`/`integer` 各有 zh-CN 键（`validation.format.email/url/integer`），其它经 formatRegistry 注册的格式回退 `validation.format.generic`；注册格式时可自定义 `messageKey` 指向自己的 i18n 键。自定义文案：对象型属性（`requiredWhen`、`requiredUnless`、`validate`、表单 `rules`）带 `message`；其余规则通过 i18n 的 `validation.*` 键覆盖，见 [12-i18n.md](12-i18n.md)。
 

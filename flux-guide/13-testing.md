@@ -190,7 +190,7 @@ export const ignoreConsoleErrors = (entry: {
 }) => entry.message.includes('known third-party noise');
 ```
 
-- 常用 CLI flag（`packages/flux-test-server/src/cli.ts`）：`--spec` / `--dir`（默认 `tests/e2e/flux`）/ `--base-url` / `--timeout`（默认 30s；`*-perf.flux-spec.ts` 自动 200s）/ `--workers` / `--serial` / `--retries` / `--shard i/n` / `--fail-fast` / `--expected-fail <spec>` / `--screenshot off|viewport|fullPage` / `--visual none|write|compare`（+ `--visual-threshold`、`--visual-baseline-dir`）/ `--watch` / `--open`。
+- 常用 CLI flag（`packages/flux-test-server/src/cli.ts`）：`--spec` / `--dir`（默认 `tests/e2e/flux`）/ `--base-url` / `--timeout`（默认 30s；`*-perf.flux-spec.ts` 自动 200s，另有命名 spec 覆盖：scada-perf 300s / scada-editor-perf 240s / performance-table 120s / gantt-keyboard-advanced 200s，见 `cli.ts`）/ `--workers` / `--serial` / `--retries` / `--shard i/n` / `--fail-fast` / `--expected-fail <spec>` / `--screenshot off|viewport|fullPage` / `--visual none|write|compare`（+ `--visual-threshold`、`--visual-baseline-dir`）/ `--runs-dir` / `--artifacts-dir` / `--no-screenshot` / `--reporter` / `--watch` / `--open`。
 - **视觉快照**（opt-in，参与 pass/fail）：`--visual write` 显式录制基线到 `tests/e2e/__snapshots__/visual/<spec>/<tag>.png`（唯一入库 PNG 例外，需随代码变更一起提交）；`--visual compare` 用真实 CDP 像素对比；spec 侧 `await ft.expectVisualSnapshot(tag, { threshold?, maxDiffRatio?, ignoreRegions?, fullPage? })`。详见 `docs/references/e2e-test-diagnostic-guide.md` § Visual Snapshot Compare。
 
 ### `ft.*` 断言 / 交互 API（源码：`packages/flux-test-driver/src/`）

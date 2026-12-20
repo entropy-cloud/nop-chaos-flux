@@ -377,7 +377,7 @@
 {
   "type": "reaction",
   "watch": "${order.total}",
-  "when": "${order.total > 10000}",
+  "when": "${order.total > 10000}", // 注意：reaction 的 when 是该组件自身的触发门（prop），不是通用显隐 meta
   "actions": {
     "action": "showToast",
     "args": { "level": "warning", "message": "金额超过审批阈值" },

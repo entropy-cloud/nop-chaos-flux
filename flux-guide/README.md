@@ -30,14 +30,14 @@
 
 **节点上的键如何被归类**（写错属性名时的判断依据，按顺序匹配）：
 
-1. 该渲染器显式声明的插槽键 → 按声明：`prop` / `region` / `event` / `reaction`
+1. 该渲染器显式声明的插槽键 → 按声明分类（`prop` / `region` / `event` / `reaction` / `schema-def` / `raw` / `action` / `literal`）
 2. `id` `className` `frameClassName` `when` `visible` `hidden` `disabled` `testid` `frameWrap` `contextMenu` → meta（节点元信息）
 3. `onMount` / `onUnmount` → 生命周期动作
 4. `onXxx` 且属于通用事件或该渲染器声明的事件 → event
-5. `body` `actions` `header` `footer` `toolbar` → region
+5. `body` `actions` `header` `footer` `toolbar` → region（另有兜底：`columns` → schema-def、`dialog` → prop）
 6. 其余 → prop
 
-`unknownPropPolicy: closed` 的渲染器（111 个）对未声明的键报 `unknown-property`。其余 56 个未声明该策略（如 `combo`、`loop`、`tree`、`editor`）：普通模式不报，strict 模式（开发模式默认开启）只报 warning——写错属性名不会被发现。所以**任何组件都只写 Props 表里的属性**；`combo`、`editor` 等开放类组件的专有属性不在注册表里，以组件页与源码为准。
+`unknownPropPolicy: closed` 的渲染器（113 个）对未声明的键报 `unknown-property`（strict 模式〔开发默认开启〕下是 error，非 strict 默认仅 warning；`policy: 'warn'` / `'ignore'` 可降级）。其余 56 个未声明该策略（如 `combo`、`loop`、`tree`、`editor`）：普通模式不报，strict 模式只报 warning——写错属性名不会被发现。所以**任何组件都只写 Props 表里的属性**；`combo`、`editor` 等开放类组件的专有属性不在注册表里，以组件页与源码为准。
 
 ## 2. 任务路由
 

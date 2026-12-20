@@ -13,7 +13,7 @@
 // 渲染器函数签名（React 层契约，@nop-chaos/flux-react-bindings）
 type RendererComponent<S extends BaseSchema = BaseSchema> = (
   props: RendererComponentProps<S>,
-) => RendererRenderOutput; // unknown：React 元素或 null
+) => RendererRenderOutput; // unknown（React 层惯例返回 ReactElement | null，见 RenderOutput 导出）
 
 interface RendererComponentProps<S extends BaseSchema = BaseSchema> {
   id: string;
@@ -111,18 +111,18 @@ installBindings(registry, toRendererBindings([bindComponent(definition, MyRender
 
 ## 核心 Hooks
 
-| Hook                                       | 返回                                    | 用途                                     |
-| ------------------------------------------ | --------------------------------------- | ---------------------------------------- |
-| `useRendererRuntime()`                     | `RendererRuntime`                       | 获取运行时实例                           |
-| `useRendererRuntimeOrNull()`               | `RendererRuntime \| null`               | 同上，宿主外渲染时返回 null              |
-| `useRenderScope()`                         | `ScopeRef`                              | 获取当前作用域引用                       |
-| `useRendererEnv()`                         | `RendererEnv`                           | 当前 env（= `useRendererRuntime().env`） |
-| `useScopeSelector(selector, eqFn?, opts?)` | `T`                                     | 响应式读取作用域数据（细粒度重渲染）     |
-| `useOwnScopeSelector(selector, eqFn?)`     | `T`                                     | 只订阅本 scope 自有键（不含继承）        |
-| `useActionDispatcher()`                    | `Runtime['dispatch']`                   | 获取动作派发函数                         |
-| `useDataSourceStatus(path, opts?)`         | `DataSourceStatusSummary \| undefined`  | 读 data-source 状态摘要                  |
-| `useStrictMode()`                          | `boolean`                               | 当前严格校验开关                         |
-| `useRenderInstancePath()`                  | `readonly InstanceFrame[] \| undefined` | 当前实例路径（loop 上下文）              |
+| Hook                                       | 返回                                    | 用途                                                                                               |
+| ------------------------------------------ | --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `useRendererRuntime()`                     | `RendererRuntime`                       | 获取运行时实例                                                                                     |
+| `useRendererRuntimeOrNull()`               | `RendererRuntime \| null`               | 同上，宿主外渲染时返回 null                                                                        |
+| `useRenderScope()`                         | `ScopeRef`                              | 获取当前作用域引用                                                                                 |
+| `useRendererEnv()`                         | `RendererEnv`                           | 当前 env（= `useRendererRuntime().env`）                                                           |
+| `useScopeSelector(selector, eqFn?, opts?)` | `T`                                     | 响应式读取作用域数据（细粒度重渲染）                                                               |
+| `useOwnScopeSelector(selector, eqFn?)`     | `T`                                     | 只订阅本 scope 自有键（不含继承）；无 `options` 参数（`enabled` 停用能力仅 `useScopeSelector` 有） |
+| `useActionDispatcher()`                    | `Runtime['dispatch']`                   | 获取动作派发函数                                                                                   |
+| `useDataSourceStatus(path, opts?)`         | `DataSourceStatusSummary \| undefined`  | 读 data-source 状态摘要                                                                            |
+| `useStrictMode()`                          | `boolean`                               | 当前严格校验开关                                                                                   |
+| `useRenderInstancePath()`                  | `readonly InstanceFrame[] \| undefined` | 当前实例路径（loop 上下文）                                                                        |
 
 ### useScopeSelector
 
@@ -150,9 +150,9 @@ const count = useScopeSelector(
 | `useCurrentFormErrors(query?)`                          | `ValidationError[]`                   | 当前表单错误（`FormErrorQuery`：`path`/`ownerPath`/`sourceKinds`/`rule`）         |
 | `useCurrentFormError(query, opts?)`                     | `ValidationError \| undefined`        | 单条错误                                                                          |
 | `useCurrentFormFieldState(path, query?)`                | `FormFieldStateSnapshot`              | 字段校验状态（error/validating/touched/dirty/visited/submitting/submitAttempted） |
-| `useValidationNodeState(path)`                          | `FormFieldStateSnapshot`              | 同上（ownerPath 锁定为 path）                                                     |
+| `useValidationNodeState(path)`                          | `FormFieldStateSnapshot`              | 同上（query 仅 `{ path }`，等价 useChildFieldState）                              |
 | `useFieldError(path)`                                   | `ValidationError \| undefined`        | 字段错误                                                                          |
-| `useOwnedFieldState(path)` / `useChildFieldState(path)` | `FormFieldStateSnapshot`              | owner / child 视角的字段状态                                                      |
+| `useOwnedFieldState(path)` / `useChildFieldState(path)` | `FormFieldStateSnapshot`              | owner（ownerPath 锁定为 path）/ child 视角的字段状态                              |
 | `useAggregateError(path, opts?)`                        | `ValidationError \| undefined`        | 聚合字段（input-table 等）的聚合错误                                              |
 | `useCurrentFormModelGeneration()`                       | `number`                              | 表单模型代数（外部同步用）                                                        |
 

@@ -61,4 +61,4 @@
 - **失败可见**：`onRefresh` reject 不是静默复位——进入 `error` 态显示「刷新失败」（该文案无对应 prop，走固定 i18n），停留 `successDuration` 后可再次下拉重试。
 - **阻尼曲线**：下拉超过 `threshold` 后按 rubberband 双曲曲线做视觉阻尼（渐近饱和于 2×threshold）；释放判定始终读原始位移，阻尼只影响视觉。
 - **不重复触发**：`loading` / `success` 期间的再次下拉被忽略；系统 `touchcancel`（多指、来电、滚动接管）不视为松手，直接回弹且不派发 `onRefresh`。
-- **指示器不占布局**：提示条为 `position: absolute` 外溢元素，body 的屏幕位移与手指 1:1；body 内容不足一屏仍可拖拽。
+- **指示器不占布局**：提示条为 `position: absolute` 外溢元素，threshold 内 body 的屏幕位移与手指 1:1，超过后按阻尼曲线渐近 2×threshold；body 内容不足一屏仍可拖拽。

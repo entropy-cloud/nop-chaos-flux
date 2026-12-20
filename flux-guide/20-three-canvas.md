@@ -100,15 +100,19 @@ Sprite 标注,缺省锚定包围盒上方,`labelOffset: [x,y,z]` 显式定位)�
 }
 ```
 
+- 绑定契约的权威类型是 `packages/flux-renderers-3d/src/schemas.ts` 的
+  `DataBinding`（`flux-types/schema.d.ts` 里 `bindings` 只标为
+  `Record<string, unknown>[]`，完整结构以此处与源码为准）。
 - `id`:绑定标识;`target.modelId` 在 models 形态是模型 id、在 json 形态是对象 `name`;
   `target.path` 为点分路径(`position` / `rotation.y` / `scale` / `visible` /
   `material.color` / `material.emissiveIntensity`…);`target.type` ∈
   `position` / `rotation` / `scale` / `material` / `visible` / `custom`。
 - `source.expression`:唯一入口,`${expr}` 平台语法(scope 变量或
   `dataSources.<tagName>` 标签值)。
-- `transform`:`range` 线性映射(input/output,clamp)、`convert` flux 表达式(注入
-  `value` 变量);`condition`(`{ expression, trueValue, falseValue }`)真值二选一。
-  三者皆**即时写**(纯数据映射,无过渡插值)。
+- `transform`(绑定内字段):`range` 线性映射(input/output,clamp)、`convert`
+  flux 表达式(注入 `value` 变量),二者可选其一。绑定级 `condition`(与
+  `transform` 平级的字段,`{ expression, trueValue, falseValue }`)真值二选一。
+  皆**即时写**(纯数据映射,无过渡插值)。
 - **时间线/插值动画不在此层**:绑定只做数据映射,动画统一走 three 原生体系——GLTF
   clip(`initialAnimation` 按名自动播放)与 SceneJSON 自带动画资产。「数据变化触发场景
   反应」用绑定表达(告警变色、液位联动、随值旋转)。
@@ -126,12 +130,12 @@ socket-connect-failed / reconnect-give-up 等)经 `events.onError` 上报
 
 ## 事件
 
-| 事件            | payload                                                        | 说明                                                |
-| --------------- | -------------------------------------------------------------- | --------------------------------------------------- |
-| `onObjectClick` | `{ type: 'object:click', modelId, point: {x,y,z} }`            | 点击 `interactive`/`interactiveObjects` 对象        |
-| `onObjectHover` | `{ type: 'object:hover', modelId, hovered }`                   | 悬停进出(hover 自带 emissive 高亮 + pointer cursor) |
-| `onReady`       | `{ type: 'scene:ready' }`                                      | 场景就绪(每 engine 生命周期至多一次)                |
-| `onError`       | `{ type: 'scene:error' \| 'datasource:error', code, message }` | 场景错误与数据源诊断                                |
+| 事件            | payload                                                                                           | 说明                                                |
+| --------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `onObjectClick` | `{ type: 'object:click', modelId, point: {x,y,z} }`                                               | 点击 `interactive`/`interactiveObjects` 对象        |
+| `onObjectHover` | `{ type: 'object:hover', modelId, hovered }`                                                      | 悬停进出(hover 自带 emissive 高亮 + pointer cursor) |
+| `onReady`       | `{ type: 'scene:ready' }`                                                                         | 场景就绪(每 engine 生命周期至多一次)                |
+| `onError`       | `{ type: 'scene:error' \| 'datasource:error', code, message }`(adapter 诊断可含 `error` 原始异常) | 场景错误与数据源诊断                                |
 
 ## 错误与诊断
 
