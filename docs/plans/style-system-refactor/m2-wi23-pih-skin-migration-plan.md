@@ -2,8 +2,7 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI23
-verify:
-  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI23 pih 页面 skin 迁移（pih-replica.css 226 unlayered，最大单页；styles-theme-utilities 段 MOOT）
