@@ -249,9 +249,10 @@ interface UtilityVocabularyEntry {
 // owner: app shell utility vocabulary · reason: schema/TSX vocabulary consumed
 // by page schemas; `consumers` is the recorded 2026-12-19 inventory count over
 // apps/playground/src + packages (0 = zero-consumer, kept as vocabulary debt).
+  // M2-WI24: the local `shadow-none` mention lived only inside the deleted
+  // `.theme-card:not(.shadow-none):hover` compound selector; the 5 schema
+  // consumers are covered by Tailwind core's `shadow-none` utility.
 export const UTILITY_VOCABULARY_REGISTRY: UtilityVocabularyEntry[] = [
-  { name: 'theme-card', consumers: 0 },
-  { name: 'shadow-none', consumers: 5 },
   { name: 'nop-gradient-start', consumers: 2 },
   { name: 'nop-gradient-end', consumers: 2 },
   { name: 'nop-gradient-task', consumers: 2 },
@@ -259,7 +260,6 @@ export const UTILITY_VOCABULARY_REGISTRY: UtilityVocabularyEntry[] = [
   { name: 'nop-gradient-parallel', consumers: 2 },
   { name: 'nop-gradient-loop', consumers: 2 },
   { name: 'nop-glass-card', consumers: 2 },
-  { name: 'nop-glass-card-glow', consumers: 0 },
   { name: 'nop-designer-node', consumers: 1 },
   { name: 'data-slot:designer-node-body', consumers: 1 },
   { name: 'react-flow__controls', consumers: 0 },

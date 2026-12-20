@@ -1,6 +1,8 @@
 /* M1-WI12: shipped defaults live in @layer base (WI3 contract). */
 @layer base {
   .nop-calendar {
+    /* M2-WI24 D: panel-shadow dedupe token (component scope, M1-WI4 contract). */
+    --calendar-panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -105,7 +107,7 @@
 
   .nop-calendar-drag-ghost {
     opacity: 0.85;
-    box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.15));
+    box-shadow: var(--shadow-md);
     border-radius: 4px;
     pointer-events: none;
     z-index: 1000;
@@ -144,7 +146,7 @@
   .nop-calendar-overlay {
     position: fixed;
     inset: 0;
-    background-color: var(--surface-overlay, rgba(0, 0, 0, 0.3));
+    background-color: var(--surface-overlay);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -156,7 +158,7 @@
     border-radius: 8px;
     padding: 16px;
     min-width: 200px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--calendar-panel-shadow);
   }
 
   .nop-calendar-type-selector-title {
@@ -196,7 +198,7 @@
     border-radius: 8px;
     padding: 16px;
     min-width: 280px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--calendar-panel-shadow);
   }
 
   .nop-calendar-confirm-title {
@@ -221,7 +223,7 @@
   .nop-batch-scheduler-overlay {
     position: fixed;
     inset: 0;
-    background-color: var(--surface-overlay, rgba(0, 0, 0, 0.3));
+    background-color: var(--surface-overlay);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -236,7 +238,7 @@
     max-width: 600px;
     max-height: 80vh;
     overflow: auto;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--calendar-panel-shadow);
   }
 
   .nop-batch-scheduler-title {

@@ -45,6 +45,10 @@
 
 @layer skin {
   .nop-theme-root {
+    /* M2-WI24 page-scope dedupe tokens (shell scope, M1-WI4 contract — never :root). */
+    --page-lift-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --page-node-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --page-dt-muted: rgba(25, 31, 37, 0.4);
     --nop-app-font: 'Segoe UI', 'Helvetica Neue', sans-serif;
     --nop-app-bg:
       radial-gradient(circle at top left, #f8e7d2 0, transparent 35%),

@@ -2,9 +2,7 @@
   [data-slot='dt-node'] {
     background: white;
     border-radius: 8px;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.1),
-      0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--page-node-shadow);
     overflow: hidden;
     cursor: pointer;
     min-width: 220px;
@@ -76,11 +74,11 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: rgba(25, 31, 37, 0.4);
+    background: var(--page-dt-muted);
   }
 
   [data-slot='dt-node'][data-node-variant='end'] [data-slot='dt-node-title'] {
-    color: rgba(25, 31, 37, 0.4);
+    color: var(--page-dt-muted);
     font-size: 12px;
     font-weight: 400;
   }
@@ -120,9 +118,7 @@
   [data-slot='af-node'] {
     background: white;
     border-radius: 8px;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.1),
-      0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--page-node-shadow);
     overflow: hidden;
     cursor: pointer;
     min-width: 200px;
@@ -141,9 +137,7 @@
     background: white;
     border: 1.5px solid var(--fd-node-accent-end, #ef4444);
     border-radius: 8px;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.1),
-      0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--page-node-shadow);
     overflow: hidden;
     cursor: pointer;
     min-width: 120px;
@@ -241,9 +235,7 @@
   [data-slot='tf-node'] {
     background: white;
     border-radius: 8px;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.1),
-      0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--page-node-shadow);
     overflow: hidden;
     cursor: pointer;
     min-width: 220px;

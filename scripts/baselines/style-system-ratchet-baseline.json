@@ -21,17 +21,18 @@
       "M2-WI20 medium-page batch skin migration: notion/landing/airtable page skins moved into @layer skin with computed-probe equality (real Chrome, light+dark, wide+700px-narrow); 329 unlayered rules removed (1186 -> 857), 8 rules kept unlayered as registered utilities-competition adjudications (notion 4 / landing 3 / airtable 1), unlayeredCssFiles unchanged at 18, importantDeclarations 34 unchanged. Evidence: docs/audits/style-system-refactor/wi20-medium-page-batch-skin-migration.md",
       "M2-WI21: sundial (121->2 unlayered) and replication (145+7imp->19 rules/4 imp) page skins migrated into @layer skin; kept rules are probe-proven utilities/inline-winner competition adjudications; importantDeclarations 34->31 (WI15-era level-hot flags cleared via in-layer specificity compensation, progress-indicator flag removed as redundant at keep-unlayered position, 4 inline-winner flags re-registered with corrected reasons)",
       "M2-WI22: linear (154->43 unlayered) and deepseek (168->8) page skins migrated into @layer skin; kept rules are probe-proven utilities/unlayered-vendor winner competition adjudications; the WI16-handover ungated @media (prefers-color-scheme: dark) deepseek toast rule was re-gated to [data-mode='dark'] (sanctioned dark-mode behavior change, four-quadrant probe evidence in docs/audits/style-system-refactor/wi22-linear-deepseek-skin-migration.md §4/§5); unlayeredCssRules 612->341, unlayeredCssFiles 18 and importantDeclarations 31 unchanged",
-      "M2-WI23 pih skin migration: pih-replica.css 226 unlayered rules wrapped into a single @layer skin block (real-Chrome computed probe 0 diffs, wide 1440 + narrow 900, real-pointer hover faces + synthetic floater mounts); 21 utilities-competition rules keep unlayered positions (waiver-shrink, no branch (b)); 341/18/31 -> 136/18/31. Evidence docs/audits/style-system-refactor/wi23-pih-skin-migration.md"
+      "M2-WI23 pih skin migration: pih-replica.css 226 unlayered rules wrapped into a single @layer skin block (real-Chrome computed probe 0 diffs, wide 1440 + narrow 900, real-pointer hover faces + synthetic floater mounts); 21 utilities-competition rules keep unlayered positions (waiver-shrink, no branch (b)); 341/18/31 -> 136/18/31. Evidence docs/audits/style-system-refactor/wi23-pih-skin-migration.md",
+      "2026-12-20 M2-WI24 literal-color token convergence (re-adjudicated scope): literalColorTokens 2561 -> 2496 (F1 dead-global fallbacks -8: theme-utilities surface x4, calendar surface-overlay x2 + shadow-md, ai shadow-xs; F2 same-file dead repl fallbacks -21; D dedupes net -41: replication chrome tokens 34 sites -> 15 scoped tokens, flow-designer-nodes shadow/muted tokens, theme-utilities lift-shadow, ai dark shadows, calendar panel shadow; zero-consumer theme-card/nop-glass-card-glow vocabulary deleted (-3) + @supports theme-card fallback block; offsetting +22 new page/package-scope token declarations). Other six metrics unchanged 136/18/31/1862/0/0. Residual 2496 = permanent classes (a)-(h) per docs/audits/style-system-refactor/wi24-literal-color-token-convergence.md; drafting-phase <=2361 anchor falsified by Phase 1 ground truth (cons 292 not ~333), ambition transferred to WI26 per plan Deferred section. Computed probes 0 CSS-caused diffs (241 faces, runId wi24-probe 2026-12-20); style-system-baseline --visual compare pass zero tag changes."
     ]
   },
-  "measuredAt": "2026-12-20T03:15:36.514Z",
-  "sourceCommit": "0d3cab7d81516e42781c6e39cdd4acca0265b3d6",
+  "measuredAt": "2026-12-20T04:53:29.131Z",
+  "sourceCommit": "4f2a80070fb9b1e3eb7f63b0a159511711b0d02c",
   "metrics": {
     "unlayeredCssRules": 136,
     "unlayeredCssFiles": 18,
     "importantDeclarations": 31,
     "arbitraryUtilityTokens": 1862,
-    "literalColorTokens": 2561,
+    "literalColorTokens": 2496,
     "duplicateGlobalTokenNames": 0,
     "duplicateGlobalTokenExtraDefinitions": 0
   },

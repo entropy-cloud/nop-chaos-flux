@@ -93,6 +93,8 @@
   /* Scroll-to-bottom affordance (survey §1.4): appears when the viewport is
    unpinned, scrolls back on click. Floating card look, token-first. */
   [data-slot='ai-scroll-to-bottom'] {
+    /* M2-WI24 D: dark-face dedupe token (component scope, M1-WI4 contract). */
+    --ai-float-shadow-dark: 0 4px 12px rgb(0 0 0 / 0.45);
     position: absolute;
     right: 1rem;
     bottom: 1rem;
@@ -115,7 +117,7 @@
       background-color: hsl(var(--card, 222 47% 11%));
       border-color: hsl(var(--border, 217 33% 27%));
       color: hsl(var(--foreground, 210 40% 98%));
-      box-shadow: 0 4px 12px rgb(0 0 0 / 0.45);
+      box-shadow: var(--ai-float-shadow-dark);
     }
   }
 
@@ -123,7 +125,7 @@
     background-color: hsl(var(--card, 222 47% 11%));
     border-color: hsl(var(--border, 217 33% 27%));
     color: hsl(var(--foreground, 210 40% 98%));
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.45);
+    box-shadow: var(--ai-float-shadow-dark);
   }
 
   /* AI-16: ai-chat fallback visual states (moved out of JSX className). */
@@ -504,6 +506,7 @@
  * (theme vars swap automatically for themed hosts; the dark blocks re-declare
  * the bare-host fallbacks). */
   [data-slot='ai-bubble'] {
+    --ai-bubble-shadow-dark: 0 1px 2px rgba(0, 0, 0, 0.4);
     width: fit-content;
     max-width: min(100%, 52rem);
     background-color: hsl(var(--card, 0 0% 100%));
@@ -511,7 +514,7 @@
     border-radius: var(--radius-lg, 16px);
     padding: 0.625rem 0.875rem;
     /* plan 529 Phase 2：轻投影层次（--shadow-xs 级，暗色块重声明） */
-    box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.06));
+    box-shadow: var(--shadow-xs);
   }
 
   [data-slot='ai-bubble'][data-role='user'] {
@@ -543,7 +546,7 @@
     :root:not([data-mode='light']) [data-slot='ai-bubble'] {
       background-color: hsl(var(--card, 222 47% 11%));
       border-color: hsl(var(--border, 217 33% 27%));
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      box-shadow: var(--ai-bubble-shadow-dark);
     }
 
     :root:not([data-mode='light']) [data-slot='ai-bubble'][data-role='user'] {
@@ -558,7 +561,7 @@
   [data-mode='dark'] [data-slot='ai-bubble'] {
     background-color: hsl(var(--card, 222 47% 11%));
     border-color: hsl(var(--border, 217 33% 27%));
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--ai-bubble-shadow-dark);
   }
 
   [data-mode='dark'] [data-slot='ai-bubble'][data-role='user'] {

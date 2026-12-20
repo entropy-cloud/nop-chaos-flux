@@ -80,8 +80,8 @@
   }
 
   [data-mode='dark'] .repl-mobile-canvas-screen {
-    background: var(--repl-canvas-bg, #111214);
-    border-color: var(--repl-canvas-border, #303237);
+    background: var(--repl-canvas-bg);
+    border-color: var(--repl-canvas-border);
     --nop-floating-panel-bg: #1d1e22;
     --repl-canvas-bg: #111214;
     --repl-canvas-border: #303237;
@@ -98,6 +98,22 @@
   .repl-wms-shell {
     height: 100%;
     min-height: 0;
+    /* M2-WI24 D: page-family chrome dedupe tokens (non-global page scope, M1-WI4). */
+    --repl-chrome-sub: hsl(215 15% 62%);
+    --repl-chrome-desc: hsl(215 12% 58%);
+    --repl-chrome-card-bg: hsl(222 25% 14%);
+    --repl-chrome-card-border: hsl(217 20% 22%);
+    --repl-chrome-page-bg: hsl(220 16% 96%);
+    --repl-chrome-page-bg-dark: hsl(222 30% 10%);
+    --repl-chrome-inverse: #fff;
+    --repl-chrome-appbar-title: hsl(210 40% 96%);
+    --repl-chrome-danger: hsl(0 74% 46%);
+    --repl-chrome-danger-soft: hsl(0 72% 51% / 0.12);
+    --repl-chrome-danger-text: hsl(0 74% 44%);
+    --repl-chrome-info: hsl(217 89% 76%);
+    --repl-chrome-text: hsl(210 40% 94%);
+    --repl-chrome-hot: hsl(27 90% 45%);
+    --repl-chrome-stat-bg: hsl(217 20% 18%);
   }
 
   /* The screen→shell wrapper chain (nop-page → wrapper div → nop-form →
@@ -203,13 +219,13 @@
     border-radius: 12px;
     /* upstream seckill floor form (baseline §2.2): red-orange gradient with
    * white faces instead of the flat pink card (plan 846 U1 F-S1-4). */
-    background: var(--repl-mall-seckill-bg, linear-gradient(135deg, #ff3d3d, #ff7a2f));
+    background: var(--repl-mall-seckill-bg);
     border: none;
-    color: var(--repl-mall-text-inverse, #ffffff);
+    color: var(--repl-mall-text-inverse);
   }
 
   .repl-banner .repl-price {
-    color: var(--repl-mall-text-inverse, #ffffff);
+    color: var(--repl-mall-text-inverse);
   }
 
   .repl-banner .repl-price-original {
@@ -219,7 +235,7 @@
   .repl-price {
     font-size: 1.35rem;
     font-weight: 700;
-    color: var(--repl-mall-price, #ff5000);
+    color: var(--repl-mall-price);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
@@ -244,17 +260,17 @@
   /* upstream goods-detail action-bar 双钮形态（baseline §3.1 G5，plan 846 U1；
  * plan 855：!important 债消除——canvas 作用域前缀提特异性替代）。 */
   .repl-mobile-canvas-screen .repl-mall-btn-cart {
-    background: var(--repl-mall-cart-gradient, linear-gradient(90deg, #ffb03a, #ff7a2f));
+    background: var(--repl-mall-cart-gradient);
     border-color: transparent;
-    color: var(--repl-mall-text-inverse, #ffffff);
+    color: var(--repl-mall-text-inverse);
     border-radius: 999px;
     height: 40px;
   }
 
   .repl-mobile-canvas-screen .repl-mall-btn-buy {
-    background: var(--repl-mall-gradient, linear-gradient(135deg, #ff6034, #ee0a24));
+    background: var(--repl-mall-gradient);
     border-color: transparent;
-    color: var(--repl-mall-text-inverse, #ffffff);
+    color: var(--repl-mall-text-inverse);
     border-radius: 999px;
     height: 40px;
   }
@@ -276,8 +292,8 @@
 
   .repl-mall-chips [data-slot='button-group-select-item'][aria-pressed='true'],
   .repl-mall-chips [data-slot='button-group-select-item'][data-selected] {
-    border-color: var(--repl-mall-price, #ff5000);
-    color: var(--repl-mall-price, #ff5000);
+    border-color: var(--repl-mall-price);
+    color: var(--repl-mall-price);
     background: rgba(255, 80, 0, 0.06);
     font-weight: 600;
   }
@@ -292,7 +308,7 @@
   }
 
   .repl-banner [data-slot='button-group-select-item'][aria-pressed='true'] {
-    background: var(--repl-mall-gold, #ffe9b8);
+    background: var(--repl-mall-gold);
     color: #9a3412;
     font-weight: 700;
   }
@@ -395,7 +411,7 @@
   /* 金额面 → 价格色（baseline §2.2：价格 16/700 #ff5000 三段式的 desktop 表格/
  * 弹层等价单色面，tabular-nums 保列对齐）。 */
   .repl-mall-dist .repl-mall-amount {
-    color: var(--repl-mall-price, #ff5000);
+    color: var(--repl-mall-price);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -406,7 +422,7 @@
   .repl-mall-dist [data-testid='mall-distribution-kpi-commission'] [data-slot='stat-tile-value'],
   .repl-mall-dist [data-testid='mall-distribution-kpi-distributors'] [data-slot='stat-tile-value'],
   .repl-mall-dist [data-testid='mall-distribution-kpi-pending'] [data-slot='stat-tile-value'] {
-    color: var(--repl-mall-price, #ff5000);
+    color: var(--repl-mall-price);
   }
 
   /*
@@ -424,9 +440,9 @@
 
   /* 主操作 → 品牌渐变（desktop 档位：沿用按钮自身圆角/高度，不套移动胶囊）。 */
   .repl-mall-dist .repl-mall-btn-buy {
-    background: var(--repl-mall-gradient, linear-gradient(135deg, #ff6034, #ee0a24));
+    background: var(--repl-mall-gradient);
     border-color: transparent;
-    color: var(--repl-mall-text-inverse, #ffffff);
+    color: var(--repl-mall-text-inverse);
   }
 
   /* 权限区块卡 → mall-section 档位（baseline §2.2：r14 / padding 12）。 */
@@ -535,10 +551,10 @@
   }
 
   .repl-andon-shell .nop-page {
-    background: hsl(220 16% 96%);
+    background: var(--repl-chrome-page-bg);
   }
   [data-mode='dark'] .repl-andon-shell .nop-page {
-    background: hsl(222 30% 10%);
+    background: var(--repl-chrome-page-bg-dark);
   }
 
   /* ── in-canvas app bar ── */
@@ -566,16 +582,16 @@
     justify-content: center;
     border-radius: 999px;
     background: hsl(0 72% 51%);
-    color: #fff;
+    color: var(--repl-chrome-inverse);
     font-size: 14px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   [data-mode='dark'] .repl-andon-appbar-title {
-    color: hsl(210 40% 96%);
+    color: var(--repl-chrome-appbar-title);
   }
   [data-mode='dark'] .repl-andon-appbar-sub {
-    color: hsl(215 15% 62%);
+    color: var(--repl-chrome-sub);
   }
 
   /* ── task card ── */
@@ -599,7 +615,7 @@
     gap: 6px;
   }
   .repl-andon-head-expired .repl-andon-station {
-    color: hsl(0 74% 46%);
+    color: var(--repl-chrome-danger);
   }
   .repl-andon-chip {
     flex: 0 0 auto;
@@ -612,11 +628,11 @@
     color: hsl(217 89% 40%);
   }
   .repl-andon-chip-ANDON {
-    background: hsl(0 72% 51% / 0.12);
-    color: hsl(0 74% 44%);
+    background: var(--repl-chrome-danger-soft);
+    color: var(--repl-chrome-danger-text);
   }
   [data-mode='dark'] .repl-andon-chip {
-    color: hsl(217 89% 76%);
+    color: var(--repl-chrome-info);
   }
   [data-mode='dark'] .repl-andon-chip-ANDON {
     color: hsl(0 90% 76%);
@@ -630,7 +646,7 @@
     white-space: nowrap;
   }
   [data-mode='dark'] .repl-andon-station {
-    color: hsl(210 40% 94%);
+    color: var(--repl-chrome-text);
   }
   .repl-andon-head .repl-andon-level,
   .repl-andon-head .repl-andon-status {
@@ -649,12 +665,12 @@
    color winning inside @layer skin without !important. Counterfactual runIds
    wi21-cf4 (light) / wi21-cf5 (dark); audit §3. */
   .repl-andon-level.repl-andon-level-hot {
-    color: hsl(27 90% 45%);
+    color: var(--repl-chrome-hot);
     font-weight: 700;
   }
   [data-mode='dark'] .repl-andon-head .repl-andon-level,
   [data-mode='dark'] .repl-andon-head .repl-andon-status {
-    color: hsl(215 15% 62%);
+    color: var(--repl-chrome-sub);
   }
   [data-mode='dark'] .repl-andon-level.repl-andon-level-hot {
     color: hsl(27 95% 62%);
@@ -667,7 +683,7 @@
     color: hsl(var(--muted-foreground, 220 9% 46%));
   }
   [data-mode='dark'] .repl-andon-desc {
-    color: hsl(215 12% 58%);
+    color: var(--repl-chrome-desc);
   }
   .repl-andon-doc {
     font-size: 11px;
@@ -676,7 +692,7 @@
     border-top: 1px dashed hsl(var(--border, 220 13% 91%));
   }
   [data-mode='dark'] .repl-andon-doc {
-    color: hsl(215 12% 58%);
+    color: var(--repl-chrome-desc);
     border-color: hsl(217 18% 24%);
   }
 
@@ -700,8 +716,8 @@
   }
   .repl-andon-countdown-expired,
   .repl-andon-countdown[data-finished='true'] {
-    background: hsl(0 72% 51% / 0.12);
-    color: hsl(0 74% 44%);
+    background: var(--repl-chrome-danger-soft);
+    color: var(--repl-chrome-danger-text);
   }
   [data-mode='dark'] .repl-andon-countdown-expired,
   [data-mode='dark'] .repl-andon-countdown[data-finished='true'] {
@@ -735,22 +751,22 @@
     color: hsl(var(--foreground, 222 47% 11%));
   }
   .repl-andon-stat-andon {
-    color: hsl(0 74% 46%);
+    color: var(--repl-chrome-danger);
   }
   .repl-andon-stat-material {
     color: hsl(217 89% 46%);
   }
   .repl-andon-stat-expired {
-    color: hsl(27 90% 45%);
+    color: var(--repl-chrome-hot);
   }
   [data-mode='dark'] .repl-andon-stat-value {
-    color: hsl(210 40% 94%);
+    color: var(--repl-chrome-text);
   }
   [data-mode='dark'] .repl-andon-stat-andon {
     color: hsl(0 95% 74%);
   }
   [data-mode='dark'] .repl-andon-stat-material {
-    color: hsl(217 89% 76%);
+    color: var(--repl-chrome-info);
   }
   [data-mode='dark'] .repl-andon-stat-expired {
     color: hsl(27 95% 64%);
@@ -760,7 +776,7 @@
     color: hsl(var(--muted-foreground, 220 9% 46%));
   }
   [data-mode='dark'] .repl-andon-stat-label {
-    color: hsl(215 12% 58%);
+    color: var(--repl-chrome-desc);
   }
 
   /*
@@ -772,10 +788,10 @@
     --wms-accent: hsl(199 89% 48%);
   }
   .repl-wms-shell .nop-page {
-    background: hsl(220 16% 96%);
+    background: var(--repl-chrome-page-bg);
   }
   [data-mode='dark'] .repl-wms-shell .nop-page {
-    background: hsl(222 30% 10%);
+    background: var(--repl-chrome-page-bg-dark);
   }
 
   /* 滚动区（pull-refresh 兼作 infinite-scroll 的滚动祖先，同 andon 形态）：
@@ -804,16 +820,16 @@
     padding: 2px 10px;
     border-radius: 999px;
     background: hsl(199 89% 48%);
-    color: #fff;
+    color: var(--repl-chrome-inverse);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 1px;
   }
   [data-mode='dark'] .repl-wms-appbar-title {
-    color: hsl(210 40% 96%);
+    color: var(--repl-chrome-appbar-title);
   }
   [data-mode='dark'] .repl-wms-appbar-sub {
-    color: hsl(215 15% 62%);
+    color: var(--repl-chrome-sub);
   }
 
   .repl-wms-demo-row {
@@ -822,7 +838,7 @@
     padding: 0 14px 10px;
   }
   [data-mode='dark'] .repl-wms-demo-row > * {
-    background: hsl(217 20% 18%);
+    background: var(--repl-chrome-stat-bg);
   }
 
   .repl-wms-group {
@@ -834,8 +850,8 @@
     box-shadow: 0 1px 2px hsl(220 40% 20% / 0.05);
   }
   [data-mode='dark'] .repl-wms-group {
-    background: hsl(222 25% 14%);
-    border-color: hsl(217 20% 22%);
+    background: var(--repl-chrome-card-bg);
+    border-color: var(--repl-chrome-card-border);
     box-shadow: none;
   }
   .repl-wms-scan-row {
@@ -860,8 +876,8 @@
   }
 
   [data-mode='dark'] .repl-wms-record {
-    background: hsl(222 25% 14%);
-    border-color: hsl(217 20% 22%);
+    background: var(--repl-chrome-card-bg);
+    border-color: var(--repl-chrome-card-border);
   }
 
   /* 画布内滚动隐藏(移动端形态) */
@@ -902,7 +918,7 @@
 }
 
 .repl-banner .text-rose-600 {
-  color: var(--repl-mall-gold, #ffe9b8);
+  color: var(--repl-mall-gold);
 }
 
 .repl-banner [data-slot='progress-track'] {
@@ -918,7 +934,7 @@
  * → 0 flips; live gold rgb(255,233,184) unchanged. */
 .repl-banner [data-slot='progress-indicator'],
 .repl-banner .nop-progress-indicator {
-  background: var(--repl-mall-gold, #ffe9b8);
+  background: var(--repl-mall-gold);
 }
 
 /* ── M2-WI21 adjudications, utilities/layer competition (plan Phase 2 disposal 2) ──
@@ -976,8 +992,8 @@
 }
 
 [data-mode='dark'] .repl-andon-card {
-  background: hsl(222 25% 14%);
-  border-color: hsl(217 20% 22%);
+  background: var(--repl-chrome-card-bg);
+  border-color: var(--repl-chrome-card-border);
   box-shadow: none;
 }
 
@@ -1001,7 +1017,7 @@
 }
 
 [data-mode='dark'] .repl-andon-stat {
-  background: hsl(217 20% 18%);
+  background: var(--repl-chrome-stat-bg);
 }
 
 /* M2-WI21 adjudication (#6, inline winner): schema flex renderer inline
