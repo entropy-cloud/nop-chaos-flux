@@ -214,7 +214,7 @@ export function DesignerToolbarContent(props: {
   return (
     <div
       className={cn(
-        'nop-designer-toolbar min-h-[52px] px-3 py-2 flex flex-wrap items-center gap-2 border border-border rounded-xl shadow-sm',
+        'nop-designer-toolbar min-h-13 px-3 py-2 flex flex-wrap items-center gap-2 border border-border rounded-xl shadow-sm',
       )}
       data-testid="designer-toolbar"
     >

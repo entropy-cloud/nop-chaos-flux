@@ -78,7 +78,7 @@ export function ReportToolbarRenderer(props: RendererComponentProps<ReportToolba
   return (
     <div
       className={cn(
-        'nop-report-toolbar min-h-[44px] overflow-x-auto overflow-y-hidden px-3 py-2 flex flex-nowrap items-center gap-2 border border-border rounded-lg bg-background shadow-sm',
+        'nop-report-toolbar min-h-11 overflow-x-auto overflow-y-hidden px-3 py-2 flex flex-nowrap items-center gap-2 border border-border rounded-lg bg-background shadow-sm',
         props.meta.className,
       )}
       data-testid={props.meta.testid || undefined}

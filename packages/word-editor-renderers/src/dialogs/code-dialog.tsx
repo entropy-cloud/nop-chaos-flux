@@ -132,7 +132,7 @@ export function CodeDialog({ open, onClose, onSave, initialData }: CodeDialogPro
             <Label>{t('flux.wordEditor.sampleStylePreview')}</Label>
             <div className="flex items-center justify-center p-4 border rounded-lg bg-muted/20">
               {codeType === 'barcode' ? (
-                <div className="flex items-center gap-[2px] h-16">
+                <div className="flex items-center gap-0.5 h-16">
                   <div className="w-1 h-full bg-foreground"></div>
                   <div className="w-1 h-full bg-foreground"></div>
                   <div className="w-0.5 h-full bg-foreground"></div>

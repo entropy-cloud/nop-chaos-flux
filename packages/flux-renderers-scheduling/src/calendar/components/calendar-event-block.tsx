@@ -77,7 +77,7 @@ export function CalendarEventBlock({
           title={overlap ? t('scheduling.calendar.timeConflict') : undefined}
         >
           {overlap && (
-            <span className="absolute top-0 right-0 w-2 h-2 bg-[var(--color-destructive)] rounded-full border border-[var(--color-background)]" aria-label={t('scheduling.calendar.timeConflict')} />
+            <span className="absolute top-0 right-0 w-2 h-2 bg-destructive rounded-full border border-background" aria-label={t('scheduling.calendar.timeConflict')} />
           )}
           {eventTypeLabel && (
             <span className="sr-only">{eventTypeLabel}</span>
@@ -117,7 +117,7 @@ export function CalendarEventBlock({
       title={overlap ? t('scheduling.calendar.timeConflict') : event.title}
     >
       {overlap && (
-        <span className="absolute top-0 right-0 w-2 h-2 bg-[var(--color-destructive)] rounded-full border border-[var(--color-background)]" aria-label={t('scheduling.calendar.timeConflict')} />
+        <span className="absolute top-0 right-0 w-2 h-2 bg-destructive rounded-full border border-background" aria-label={t('scheduling.calendar.timeConflict')} />
       )}
       {eventTypeLabel && (
         <span className="sr-only">{eventTypeLabel}</span>

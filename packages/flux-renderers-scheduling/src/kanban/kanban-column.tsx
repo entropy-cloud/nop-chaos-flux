@@ -306,7 +306,7 @@ function KanbanColumnInner({
         <div
           ref={virtualize ? scrollContainerRef : undefined}
           data-slot="kanban-column-body"
-          className="nop-kanban-column-body flex-1 overflow-y-auto p-2 min-h-[60px]"
+          className="nop-kanban-column-body flex-1 overflow-y-auto p-2 min-h-15"
           style={virtualize ? { overflowY: 'auto', maxHeight: '100%' } : undefined}
         >
           {virtualize && displayCards.length > 0 ? (
@@ -392,7 +392,7 @@ function KanbanColumnInner({
           {showEmptyZone && (
             <div
               data-slot="kanban-column-empty"
-              className="nop-kanban-column-empty border-2 border-dashed border-border rounded-lg p-4 text-center text-sm text-muted-foreground min-h-[60px] flex items-center justify-center"
+              className="nop-kanban-column-empty border-2 border-dashed border-border rounded-lg p-4 text-center text-sm text-muted-foreground min-h-15 flex items-center justify-center"
             >
               {t('scheduling.kanban.dragCardHere')}
             </div>

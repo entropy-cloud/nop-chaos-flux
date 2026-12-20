@@ -148,7 +148,7 @@ export function CalendarWeekGridView({
                 data-slot="calendar-cell"
                 data-date={dateStr}
                 data-empty="true"
-                className="flex-1 min-w-0 min-h-0 bg-[var(--color-muted)]"
+                className="flex-1 min-w-0 min-h-0 bg-muted"
               />
             );
           }
@@ -186,7 +186,7 @@ export function CalendarWeekGridView({
                 <span
                   className={cn(
                     'text-xs leading-5',
-                    today && 'inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-primary-foreground)]',
+                    today && 'inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground',
                   )}
                 >
                   {day.getUTCDate()}

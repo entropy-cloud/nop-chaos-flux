@@ -7,7 +7,7 @@ export function TiptapSenderSurface({ editor }: { editor: Editor | null }): Reac
   if (!editor) {
     return (
       <div
-        className="nop-ai-sender-tiptap min-h-[40px] rounded-md border border-input bg-background"
+        className="nop-ai-sender-tiptap min-h-10 rounded-md border border-input bg-background"
         data-slot="ai-sender-tiptap"
         data-loading=""
         aria-busy="true"
