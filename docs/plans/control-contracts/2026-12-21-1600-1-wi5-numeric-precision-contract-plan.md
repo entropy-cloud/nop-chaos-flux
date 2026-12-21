@@ -1,5 +1,5 @@
 ---
-status: draft
+status: active
 mission: control-contracts
 work-item: M1-WI5
 verify: [anchors, guide-audit, docs-garbled]
@@ -12,7 +12,7 @@ verify: [anchors, guide-audit, docs-garbled]
 
 ## Current Baseline
 
-- **input-number**：`packages/flux-renderers-form/src/renderers/input-number-renderer.tsx:25-44` 的 `applyPrecision` 用 `const factor = Math.pow(10, precision); const scaled = value * factor;` 后按 `precisionMode`（`truncate`/`ceil`/`floor`/默认 `round`）取整再 `rounded / factor`；`precision` 未定义或 `<0` 原样返回。`:127-148` blur/step 调用它写回 form value；draft 期间保留用户输入文本、`Number(raw)` 解析（`Number.isNaN` 才跳过），`numberAdapter`（`packages/flux-core/src/value-adapter.ts:235`）的 `in` 把 `null`/`undefined`/`''`/NaN number/NaN string 归一为 `undefined`，`out` 对 number 原样透传、非 number 按 `Number(...)` 解析并在 NaN 时返回 `undefined`。已知局限：IEEE-754 binary64 原生运算会出现 `0.1 + 0.2 !== 0.3` 类表示误差；缩放/超大 precision 或超出 `Number.MAX_SAFE_INTEGER` 范围会有精度损失/溢出风险；无 Decimal/BigInt 值类型。
+- **input-number**：`packages/flux-renderers-form/src/renderers/input-number-renderer.tsx:25-44` 的 `applyPrecision` 用 `const factor = Math.pow(10, precision); const scaled = value * factor;` 后按 `precisionMode`（`truncate`/`ceil`/`floor`/默认 `round`）取整再 `rounded / factor`；`precision` 未定义或 `<0` 原样返回。`:127-148` blur/step 调用它写回 form value；draft 期间保留用户输入文本、`Number(raw)` 解析（`Number.isNaN` 才跳过），`numberAdapter`（`packages/flux-core/src/value-adapter.ts:235`）的 `in` 把 `null`/`undefined`/`''`/NaN number/NaN string 归一为 `undefined`，`out` 对 `null`/`undefined`/`''` 返回 `undefined`、number 原样透传、其余值按 `Number(...)` 解析并在 NaN 时返回 `undefined`。已知局限：IEEE-754 binary64 原生运算会出现 `0.1 + 0.2 !== 0.3` 类表示误差；缩放/超大 precision 或超出 `Number.MAX_SAFE_INTEGER` 范围会有精度损失/溢出风险；无 Decimal/BigInt 值类型。
 - **input-table 合计**：`packages/flux-renderers-form-advanced/src/input-table-summary.ts:44-66` 的 `aggregateColumn`：`count` 直接返回 `items.length`（统计全部行，包括非数值单元格；`skipped: 0`，不调用 `toNumericCell`）；仅 `sum`/`avg` 用原生 JS `sum += numeric` / `sum / numericCount`，经 `toNumericCell` 跳过非数值与非有限数并计入 `skipped`；零数值单元格返回 `value: null`。`formatAggregateValue`（`:68-71`）对 `null` 返回 `''`，否则 `String(value)`（无小数舍入参数）。`summaryBinding`（`input-table-renderer.tsx:254-274`）用同一 `aggregateColumn` 结果写回父表单字段：`value !== null` 写该 number；`value === null` 时 `sum` 写 `0`、`avg` 写 `null`（清除陈旧合计，见 `P1-MA1.4-006` 测试），并以 `${field}:${column}:${agg}:${items.length}` + 末次值去重后 `parentForm.setValue`。已知局限：sum/avg 与 input-number 同源的浮点累加误差（如 0.1+0.2 输出 `0.30000000000000004`）；无精度参数/Decimal；非数值单元格对 sum/avg 跳过并计入 skipped（count 不受影响）。
   - 现有 `docs/components/input-table/design.md:25` 将“非数值单元格跳过计入并 console.warn”泛化到所有 aggregate（对 count 不成立）；`:28` 写“仅当聚合值本身未定义（sum/avg 零数值单元格）时暂停写回”与 live 的 `sum→0`/`avg→null` 写回不一致。Phase 2 需一并修正这两处并写入 §13。
 - **chart/stat 展示格式**：
@@ -65,51 +65,51 @@ verify: [anchors, guide-audit, docs-garbled]
 Targets: `docs/components/input-number/design.md`
 Skill: none
 
-- [ ] Decision: 保留 `number`（IEEE-754 binary64）为 input-number 值契约，不引入 Decimal/BigInt；依据 plan 509（`format:'currency'` 值恒为 number、显示精度与 `precision` 独立共存）与 §2 既有 `big` 不采纳裁定；替代方案（Decimal 值类型）须先记录对 plan 509 的 supersede 并走人工裁定（本 WI 不发起）；残余风险：需要精确十进制/大金额账务的宿主必须使用整数最小单位或服务端/领域 adapter，不得依赖本控件保证精确十进制算术。
-- [ ] Decision: 精确记录 `precision`/`precisionMode` 的实际契约 —— `precision` 仅在 blur/步进写回时经 `applyPrecision` 用 `Math.pow(10, precision)` 缩放后按 `round`（默认）/`truncate`（向零）/`ceil`/`floor` 取整再除以 factor；`precision` 为 undefined 或 `<0` 原样返回；输入草稿保留用户文本、合法 `Number(raw)` 即更新 form value（blur 时再 clamp + precision）；不保证十进制精确，存在 binary64 表示/缩放/超大数值精度损失与 precision 过大溢出风险。
-- [ ] Fix: 将 §6 “precision 控制输出值的小数位数（`toFixed` 处理）”改为与 live `applyPrecision` 缩放取整实现一致的描述，并指向新精度契约节。
-- [ ] Add: 在 `docs/components/input-number/design.md` §2.1 后新增 `## 2.2 数值精度契约与已知限制`：写入值契约/显示精度独立（plan 509 不变）、precision/precisionMode 实际实现、已知浮点误差与范围限制、无 Decimal 裁定及 supersede 门槛、`format:'currency'` 仍为已裁决未实现（DESIGN-ACK-NOT-IMPL）。
-- [ ] Proof: 重读 `input-number-renderer.tsx:25-44,127-148,280-295`、`value-adapter.ts:235-252`、`input-number-precision-mode.test.tsx` 核对行为；运行 `node scripts/check-active-doc-code-anchors.mjs`、`node scripts/check-docs-garbled.mjs`。
+- [x] Decision: 保留 `number`（IEEE-754 binary64）为 input-number 值契约，不引入 Decimal/BigInt；依据 plan 509（`format:'currency'` 值恒为 number、显示精度与 `precision` 独立共存）与 §2 既有 `big` 不采纳裁定；替代方案（Decimal 值类型）须先记录对 plan 509 的 supersede 并走人工裁定（本 WI 不发起）；残余风险：需要精确十进制/大金额账务的宿主必须使用整数最小单位或服务端/领域 adapter，不得依赖本控件保证精确十进制算术。
+- [x] Decision: 精确记录 `precision`/`precisionMode` 的实际契约 —— `precision` 仅在 blur/步进写回时经 `applyPrecision` 用 `Math.pow(10, precision)` 缩放后按 `round`（默认）/`truncate`（向零）/`ceil`/`floor` 取整再除以 factor；`precision` 为 undefined 或 `<0` 原样返回；输入草稿保留用户文本、合法 `Number(raw)` 即更新 form value（blur 时再 clamp + precision）；不保证十进制精确，存在 binary64 表示/缩放/超大数值精度损失与 precision 过大溢出风险。
+- [x] Fix: 将 §6 “precision 控制输出值的小数位数（`toFixed` 处理）”改为与 live `applyPrecision` 缩放取整实现一致的描述，并指向新精度契约节。
+- [x] Add: 在 `docs/components/input-number/design.md` §2.1 后新增 `## 2.2 数值精度契约与已知限制`：写入值契约/显示精度独立（plan 509 不变）、precision/precisionMode 实际实现、已知浮点误差与范围限制、无 Decimal 裁定及 supersede 门槛、`format:'currency'` 仍为已裁决未实现（DESIGN-ACK-NOT-IMPL）。
+- [x] Proof: 重读 `input-number-renderer.tsx:25-46,125-156,276-289`、`value-adapter.ts:235-250`、`input-number-precision-mode.test.tsx` 核对行为；运行 `node scripts/check-active-doc-code-anchors.mjs`、`node scripts/check-docs-garbled.mjs`。
 
 Exit Criteria:
 
-- [ ] `input-number/design.md` 含完整数值精度契约与已知限制，与 live 实现一致且不推翻 plan 509。
-- [ ] Decimal 裁定明确写入：本 WI 不引入，后续若引入须 supersede plan 509 + 人工裁定。
-- [ ] 无代码变更；无需更新 `docs/logs/`（聚合条目在 Phase 3 写入）。
+- [x] `input-number/design.md` 含完整数值精度契约与已知限制，与 live 实现一致且不推翻 plan 509。
+- [x] Decimal 裁定明确写入：本 WI 不引入，后续若引入须 supersede plan 509 + 人工裁定。
+- [x] 无代码变更；无需更新 `docs/logs/`（聚合条目在 Phase 3 写入）。
 
 ## Phase 2 — input-table 合计精度 + field-binding 跨边界契约
 
 Targets: `docs/components/input-table/design.md`、`docs/architecture/field-binding-and-renderer-contract.md`
 Skill: none
 
-- [ ] Decision: input-table 合计/平均/计数与 `summaryBinding` 写回继续使用原生 JS `number` 运算（`count` 统计全部行 `items.length`、`skipped: 0`；`sum`/`avg` 原生 `sum +=` / `sum / count` 并跳过非数值/非有限单元格；不引入 Decimal/四舍五入配置）；替代方案：在本 WI 引入 Decimal 聚合会违反 docs-only 与 plan 509 同一值契约；残余风险：`0.1+0.2` 类误差会出现在 sum/avg 合计行与写回值，需要精确金额的宿主用整数最小单位/service 计算或自行展示层舍入。
-- [ ] Fix: 修正 `docs/components/input-table/design.md:25`（“非数值单元格跳过计入并 console.warn”仅适用于 sum/avg，`count` 统计全部行且 skipped=0）与 `:28`（summaryBinding 在零数值单元格时不是“暂停写回”，而是按 live 写 `sum → 0`、`avg → null` 清除陈旧值；另以 `${field}:${column}:${agg}:${items.length}` + 末次值去重）。
-- [ ] Add: 在 `docs/components/input-table/design.md` 新增 `## 13 数值合计精度契约与已知限制`（置于 §12 后）：记录 `aggregateColumn` 的 count vs sum/avg 语义、非数值与非有限数对 sum/avg 跳过（skipped）、零数值单元格 `null`、`formatAggregateValue`（`null → ''`，否则 `String(value)`，无 precision/舍入）、`summaryBinding` 的 `sum→0`/`avg→null` 回退与去重写回、与 input-number 同源的 binary64 表示误差、无 Decimal/范围守卫（对比 `amountInWords` 的 `Number.isSafeInteger` 局部保护）。
-- [ ] Decision: 在 `field-binding-and-renderer-contract.md` 的 `## Related Documents` **之前**插入跨边界 **`## Numeric Value Precision Contract`** 节，明确三大边界统一值域与限制：① input-number（`precision`/`precisionMode` 缩放取整、form value number、显示精度独立）；② input-table 合计/summaryBinding（count 全部行；sum/avg 原生 number 累加/平均；null 回退与写回；String 展示）；③ chart/stat-tile 展示格式（chart `integerTicks` 仅轴刻度整数化、无 decimal/currency 格式契约；stat-tile `formatter.decimals`/`thousands` 经 `Intl.NumberFormat` 仅展示、不改值）；并写入已知限制（binary64、0.1+0.2、MAX_SAFE_INTEGER 仅 amountInWords 守卫）、Decimal 裁定结论（不引入；如引入须 supersede plan 509 + 人工裁定）、导出不做（引用 `table/design.md:49` + naming-conventions）。
-- [ ] Fix: 在 `field-binding-and-renderer-contract.md` Related Documents 列表加入指向 `input-number/design.md` §2.2 与 `input-table/design.md` §13 的指针，并注明本契约与 `value-adaptation-and-detail-field.md` 的值语义边界（本契约只管数值精度已知限制，不新增 valueContract/ValueShape 形状字段）。
-- [ ] Proof: 重读 `input-table-summary.ts:44-71`、`input-table-renderer.tsx:254-305`、`stat-tile-renderer.tsx:39-60,159-186`、`chart-schemas.ts:52,69-70`、`chart-y-axis.ts:52-102`、`amount-in-words.ts:44-52` 核对表述；运行 `node scripts/check-active-doc-code-anchors.mjs`、`node scripts/check-docs-garbled.mjs`。
+- [x] Decision: input-table 合计/平均/计数与 `summaryBinding` 写回继续使用原生 JS `number` 运算（`count` 统计全部行 `items.length`、`skipped: 0`；`sum`/`avg` 原生 `sum +=` / `sum / count` 并跳过非数值/非有限单元格；不引入 Decimal/四舍五入配置）；替代方案：在本 WI 引入 Decimal 聚合会违反 docs-only 与 plan 509 同一值契约；残余风险：`0.1+0.2` 类误差会出现在 sum/avg 合计行与写回值，需要精确金额的宿主用整数最小单位/service 计算或自行展示层舍入。
+- [x] Fix: 修正 `docs/components/input-table/design.md:25`（“非数值单元格跳过计入并 console.warn”仅适用于 sum/avg，`count` 统计全部行且 skipped=0）与 `:28`（summaryBinding 在零数值单元格时不是“暂停写回”，而是按 live 写 `sum → 0`、`avg → null` 清除陈旧值；另以 `${field}:${column}:${agg}:${items.length}` + 末次值去重）。
+- [x] Add: 在 `docs/components/input-table/design.md` 新增 `## 13 数值合计精度契约与已知限制`（置于 §12 后）：记录 `aggregateColumn` 的 count vs sum/avg 语义、非数值与非有限数对 sum/avg 跳过（skipped）、零数值单元格 `null`、`formatAggregateValue`（`null → ''`，否则 `String(value)`，无 precision/舍入）、`summaryBinding` 的 `sum→0`/`avg→null` 回退与去重写回、与 input-number 同源的 binary64 表示误差、无 Decimal/范围守卫（对比 `amountInWords` 的 `Number.isSafeInteger` 局部保护）。
+- [x] Decision: 在 `field-binding-and-renderer-contract.md` 的 `## Related Documents` **之前**插入跨边界 **`## Numeric Value Precision Contract`** 节，明确三大边界统一值域与限制：① input-number（`precision`/`precisionMode` 缩放取整、form value number、显示精度独立）；② input-table 合计/summaryBinding（count 全部行；sum/avg 原生 number 累加/平均；null 回退与写回；String 展示）；③ chart/stat-tile 展示格式（chart `integerTicks` 仅轴刻度整数化、无 decimal/currency 格式契约；stat-tile `formatter.decimals`/`thousands` 经 `Intl.NumberFormat` 仅展示、不改值）；并写入已知限制（binary64、0.1+0.2、MAX_SAFE_INTEGER 仅 amountInWords 守卫）、Decimal 裁定结论（不引入；如引入须 supersede plan 509 + 人工裁定）、导出不做（引用 `table/design.md:49` + naming-conventions）。
+- [x] Fix: 在 `field-binding-and-renderer-contract.md` Related Documents 列表加入指向 `input-number/design.md` §2.2 与 `input-table/design.md` §13 的指针，并注明本契约与 `value-adaptation-and-detail-field.md` 的值语义边界（本契约只管数值精度已知限制，不新增 valueContract/ValueShape 形状字段）。
+- [x] Proof: 重读 `input-table-summary.ts:44-71`、`input-table-renderer.tsx:254-305`、`stat-tile-renderer.tsx:39-60,159-186`、`chart-schemas.ts:52,69-70`、`chart-y-axis.ts:52-102`、`amount-in-words.ts:44-52` 核对表述；运行 `node scripts/check-active-doc-code-anchors.mjs`、`node scripts/check-docs-garbled.mjs`。
 
 Exit Criteria:
 
-- [ ] input-table 文档明确 count vs sum/avg 语义、summaryBinding 写回/回退与合计精度/格式限制，无“精确十进制”或“零数值 skip 写回”误导。
-- [ ] field-binding 跨边界契约覆盖 input-number/input-table/chart-stat 三边界，明确 `number` 值域、已知限制与 Decimal 裁定。
-- [ ] 文档明确本 WI 不新增 schema 字段、不改 `ValueShape`/validation `valueKind`，且导出边界保持已决裁定。
-- [ ] 无代码变更；无需更新 `docs/logs/`（聚合条目在 Phase 3 写入）。
+- [x] input-table 文档明确 count vs sum/avg 语义、summaryBinding 写回/回退与合计精度/格式限制，无“精确十进制”或“零数值 skip 写回”误导。
+- [x] field-binding 跨边界契约覆盖 input-number/input-table/chart-stat 三边界，明确 `number` 值域、已知限制与 Decimal 裁定。
+- [x] 文档明确本 WI 不新增 schema 字段、不改 `ValueShape`/validation `valueKind`，且导出边界保持已决裁定。
+- [x] 无代码变更；无需更新 `docs/logs/`（聚合条目在 Phase 3 写入）。
 
 ## Phase 3 — 日志、验证与交付准备
 
 Targets: `docs/logs/2026/12-21.md`
 Skill: none
 
-- [ ] Add: 在 `docs/logs/2026/12-21.md` 顶部追加 WI5 聚合收口记录（number 值契约/Decimal 不引入裁定、input-number/input-table/chart-stat 已知限制、验证结论；不重复计划细节）。
-- [ ] Proof: 运行 `node scripts/check-active-doc-code-anchors.mjs`、`pnpm --dir flux-guide run audit`、`node scripts/check-docs-garbled.mjs`，均 exit 0；记录 pass 行。
-- [ ] Proof: 运行 `node tools/plan-status.mjs --check docs/plans/control-contracts/2026-12-21-1600-1-wi5-numeric-precision-contract-plan.md` 通过。
+- [x] Add: 在 `docs/logs/2026/12-21.md` 顶部追加 WI5 聚合收口记录（number 值契约/Decimal 不引入裁定、input-number/input-table/chart-stat 已知限制、验证结论；不重复计划细节）。
+- [x] Proof: 运行 `node scripts/check-active-doc-code-anchors.mjs`、`pnpm --dir flux-guide run audit`、`node scripts/check-docs-garbled.mjs`，均 exit 0；记录 pass 行。
+- [x] Proof: 运行 `node tools/plan-status.mjs --check docs/plans/control-contracts/2026-12-21-1600-1-wi5-numeric-precision-contract-plan.md` 通过。
 
 Exit Criteria:
 
-- [ ] `docs/logs/2026/12-21.md` 已更新。
-- [ ] 三份 owner 文档（input-number/input-table/field-binding-and-renderer-contract）口径一致。
-- [ ] `flux-guide` 注册键审计 169 types/169 rows 通过；无新注册 type。
+- [x] `docs/logs/2026/12-21.md` 已更新。
+- [x] 三份 owner 文档（input-number/input-table/field-binding-and-renderer-contract）口径一致。
+- [x] `flux-guide` 注册键审计 169 types/169 rows 通过；无新注册 type。
 
 ## Delivery Paths
 
@@ -127,14 +127,26 @@ Exit Criteria:
   - 拒绝原因：① 草案把 count 误写为跳过非数值并计入 skipped（live count=`items.length`, skipped=0，仅 sum/avg 跳过）；② summaryBinding 并非暂停写回（live 零数值单元格 sum→0 / avg→null，且有 key+末次值去重），且 input-table/design.md:25/:28 与 live 矛盾需一并修正；③ formatAggregateValue 是 null→'' 否则 String(value)；④ input-number “toFixed” 位于 §6 非 §4。已修正 Baseline/Phase 2/Exit Criteria 并补 minor（numberAdapter in/out、anchors、Non-Goals、field-binding 插入点）。
 
 - dispatch review #review-ccwi5-20261221-2-c14b240e to wi5reviewer2
+- 2026-12-21：iteration 2，共识 accepted #review-ccwi5-20261221-2-c14b240e
+  - 独立复审接受；已按 minor 精确 `numberAdapter.out` 空值 guard、`applyPrecision`/blur-step/value-adapter 行号范围。
 
 ## Closure Findings
 
 ## Verification
 
+- pass anchors ccwi5-20261221-anchors exit=0 payload=e33339d0363004e9d9bd6b4ae295a57edce5c06f390966031455a3ccc1f2ff3e
+- pass guide-audit ccwi5-20261221-guide-audit exit=0 payload=e33339d0363004e9d9bd6b4ae295a57edce5c06f390966031455a3ccc1f2ff3e
+- pass docs-garbled ccwi5-20261221-docs-garbled exit=0 payload=e33339d0363004e9d9bd6b4ae295a57edce5c06f390966031455a3ccc1f2ff3e
+- payload e33339d0363004e9d9bd6b4ae295a57edce5c06f390966031455a3ccc1f2ff3e base=710d4d860729bd4fbc7eff0d7016170a54251b8d paths=["docs/architecture/field-binding-and-renderer-contract.md","docs/components/input-number/design.md","docs/components/input-table/design.md","docs/logs/2026/12-21.md","docs/plans/control-contracts/2026-12-21-1600-1-wi5-numeric-precision-contract-plan.md","docs/roadmaps/control-contracts-roadmap.md"]
+
 ## Execution
 
+- Executor: wi5executor
+
 ## Closure
+
+- dispatch audit #audit-ccwi5-20261221-1-fae06468 to wi5auditor
+- accepted #audit-ccwi5-20261221-1-fae06468: all Phase items and exit criteria verified; owner docs, plan 509 alignment and live code facts confirmed; docs-only diff, log updated, anchors/guide-audit/docs-garbled exit 0; payload=e33339d0363004e9d9bd6b4ae295a57edce5c06f390966031455a3ccc1f2ff3e ownership=whole-files
 
 ## Deferred But Adjudicated
 
