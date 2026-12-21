@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "_header": {
+    "description": "Registered-red baseline for docs/components/<type>/design.md coverage (M3-WI12). Entries are exact pre-existing missing per-type design docs discovered from source renderer definitions. Any unregistered missing type fails; resolved entries are reported for shrinking.",
+    "date": "2026-12-21",
+    "scope": "All renderer types discovered from packages/*/src via collectSourceRendererDefinitions (source-only, no dist). Coverage means docs/components/<type>/design.md exists. Shared family pages (for example wheel-picker/design.md) do not replace per-type coverage."
+  },
+  "entries": [
+    {
+      "type": "ai-attachments",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-attachments/design.md has not been written yet."
+    },
+    {
+      "type": "ai-bubble",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-bubble/design.md has not been written yet."
+    },
+    {
+      "type": "ai-chat",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-chat/design.md has not been written yet."
+    },
+    {
+      "type": "ai-citations",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-citations/design.md has not been written yet."
+    },
+    {
+      "type": "ai-conversations",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-conversations/design.md has not been written yet."
+    },
+    {
+      "type": "ai-feedback",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-feedback/design.md has not been written yet."
+    },
+    {
+      "type": "ai-message-list",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-message-list/design.md has not been written yet."
+    },
+    {
+      "type": "ai-prompts",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-prompts/design.md has not been written yet."
+    },
+    {
+      "type": "ai-sender",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-sender/design.md has not been written yet."
+    },
+    {
+      "type": "ai-suggestions",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-suggestions/design.md has not been written yet."
+    },
+    {
+      "type": "ai-token-usage",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-token-usage/design.md has not been written yet."
+    },
+    {
+      "type": "ai-tool-call",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-tool-call/design.md has not been written yet."
+    },
+    {
+      "type": "ai-voice-input",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-voice-input/design.md has not been written yet."
+    },
+    {
+      "type": "ai-welcome",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): only the AI family overview docs/components/flux-renderers-ai/design.md exists; per-type docs/components/ai-welcome/design.md has not been written yet."
+    },
+    {
+      "type": "batch-bar",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/batch-bar/design.md has not been written yet."
+    },
+    {
+      "type": "command-palette",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/command-palette/design.md has not been written yet."
+    },
+    {
+      "type": "dashboard",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/dashboard/design.md has not been written yet."
+    },
+    {
+      "type": "floating-bubble",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/floating-bubble/design.md has not been written yet."
+    },
+    {
+      "type": "hidden",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/hidden/design.md has not been written yet."
+    },
+    {
+      "type": "keyboard",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/keyboard/design.md has not been written yet."
+    },
+    {
+      "type": "picker-view",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): the 5-type wheel family shares docs/components/wheel-picker/design.md, which does not replace per-type docs/components/picker-view/design.md."
+    },
+    {
+      "type": "query-filter",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/query-filter/design.md has not been written yet."
+    },
+    {
+      "type": "responsive",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/responsive/design.md has not been written yet."
+    },
+    {
+      "type": "result",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/result/design.md has not been written yet."
+    },
+    {
+      "type": "scada-canvas",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/scada-canvas/design.md has not been written yet."
+    },
+    {
+      "type": "scada-editor-canvas",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/scada-editor-canvas/design.md has not been written yet."
+    },
+    {
+      "type": "three-canvas",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/three-canvas/design.md has not been written yet."
+    },
+    {
+      "type": "wheel-cascader",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): the 5-type wheel family shares docs/components/wheel-picker/design.md, which does not replace per-type docs/components/wheel-cascader/design.md."
+    },
+    {
+      "type": "wheel-date-picker",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): the 5-type wheel family shares docs/components/wheel-picker/design.md, which does not replace per-type docs/components/wheel-date-picker/design.md."
+    },
+    {
+      "type": "wheel-time-picker",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): the 5-type wheel family shares docs/components/wheel-picker/design.md, which does not replace per-type docs/components/wheel-time-picker/design.md."
+    },
+    {
+      "type": "xlang-debug-editor",
+      "reason": "Pre-existing coverage debt (M3-WI12 registered-red): docs/components/xlang-debug-editor/design.md has not been written yet."
+    }
+  ]
+}

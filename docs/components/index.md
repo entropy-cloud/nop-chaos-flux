@@ -46,7 +46,7 @@ docs/components/
 
 ## 单组件文档建议结构
 
-每个组件文档建议至少覆盖以下内容：
+`docs/components/<type>/design.md` 是组件工程契约。每个组件文档至少覆盖以下 16 节；前 12 节是既有工程要求，13–16 节是从 widget-system 提案 §16 合并的四个必备主题。纯展示/布局组件可在某节显式写 `N/A` 并说明原因，不得省略章节；AMIS 对照（第 2 节）可按组件精简，但不得删除。
 
 1. 组件定位
 2. 与 AMIS 或既有产品的能力对照
@@ -60,6 +60,17 @@ docs/components/
 10. 样式与 DOM marker 约定
 11. 实现拆分建议
 12. 风险、取舍与后续阶段
+13. 值模型：声明 `ValueContract`：`valueKind`、`emptyValue`、`cardinality`、`modeFields`、`boundaryShape`、`normalize`（可选）、`valueAdaptation`（只复用 `transformInAction` / `transformOutAction` 命名）；说明 empty/normalize、number/String 值域与值适配边界。字段定义以 `docs/architecture/capability-contract-model.md` 的 Value Contract Metadata 为准，不另立协议。
+14. 键盘与可访问性：写明 role、可访问名称（name）、键盘（keyboard）、焦点（focus）、状态与播报（status-announcement，含 `aria-live`）；对齐 `docs/testing/a11y-family-contracts.md` 的族契约与已登记 gap，不另立 repo-wide AA 声明。
+15. 平台适配：写明 `support.platforms`、`support.levels`、`a11yPattern`；覆盖 mobile/touch 交互与滚动锁（scroll lock）归属，链接 `docs/architecture/mobile-responsive-baseline.md` §11.5 与 `docs/architecture/capability-contract-model.md` 的元数据字段表。
+16. 反例与边界：禁止用法、不采纳项（含 AMIS 排除与迁移约束）、已知限制与后续阶段。
+
+### 模板差异裁定（WI12）
+
+- **flux-guide 作者页**是面向 schema 作者的精简使用契约：一句话定位 → 源码 → 最小示例 → Props → 事件 → 插槽 → 组件方法 → 值模型 → 键盘与可访问性 → 平台适配 → 反例与边界 → 进阶；四主题可压缩为要点、子节或链接，不复制 16 节工程模板。
+- **`docs/components/<type>/design.md`** 是工程契约：必须按上面 16 节写规范细节、schema/状态/风险与证据；flux-guide 页不能替代 design.md。
+- **widget-system 提案 §16（`docs/analysis/2026-12-20-widget-system/01-foundations.md:948-1001`）不采纳为第三套维护模板**：不整段照搬其完整骨架、节序或“用途/属性/状态与变体/组合与相关控件”等专有结构，只把现有两套模板共同缺失的四个主题（值模型 / 键盘与可访问性 / 平台适配 / 反例与边界）并入既有模板。
+- **覆盖要求**：每个 source 注册 type 都必须有 `docs/components/<type>/design.md`；跨族共享页（如 wheel 5 type 共用 `wheel-picker/design.md`、AI 族总览）只可作为补充，不替代 `<type>/design.md`。历史 31 个缺失由 `scripts/baselines/components-design-coverage-baseline.json` 按 registered-red 管理，新未登记缺失由 `pnpm check:components-design-coverage` 阻断。
 
 ## 写作规则
 
