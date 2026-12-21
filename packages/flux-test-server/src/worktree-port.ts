@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-export const DEV_SERVER_BASE_PORT = 4175;
+const DEV_SERVER_BASE_PORT = 4175;
 export const DEV_SERVER_PORT_RANGE = 200;
 
 /**

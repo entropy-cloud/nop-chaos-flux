@@ -16,15 +16,14 @@
 
 ## CSS 变量
 
-### 通用 `:root`（`packages/theme-tokens/src/styles.css:1-185`）
+### 通用 `:root`（`packages/theme-tokens/src/styles.css` 裸 `:root` 块）
 
 - **颜色（HSL 三元组）**：`--background` / `--foreground` / `--card` / `--card-foreground` / `--popover` / `--popover-foreground` / `--muted` / `--muted-foreground` / `--accent` / `--accent-foreground` / `--border` / `--input` / `--ring` / `--primary` / `--primary-foreground`
 - **侧栏**：`--sidebar` / `--sidebar-foreground` / `--sidebar-primary` / `--sidebar-primary-foreground` / `--sidebar-accent` / `--sidebar-accent-foreground` / `--sidebar-border` / `--sidebar-ring`
-- **危险/语义状态**：`--destructive` / `--destructive-foreground`；另有裸宿主 fallback 集 `--success(-foreground/-bg)` / `--warning(-foreground/-bg)` / `--info(-foreground)` / `--danger(-foreground/-bg)`（值镜像 classic-light；主题块重声明并按特异性胜出）
-- **表面（rgba）**：`--surface-primary` / `--surface-secondary` / `--surface-ghost` / `--surface-highlight` / `--surface-hover` / `--surface-overlay`
-- **尺寸**：`--radius-sm/md/lg/xl`（`--radius` 是 `--radius-md` 别名）、`--shadow-xs/sm/md/lg/xl`、`--shadow-primary-sm/md`、`--icon-sm/md/lg/xl`
+- **危险/语义状态**：`--destructive` / `--destructive-foreground`；另有裸宿主 fallback 集 `--success(-foreground/-bg)` / `--warning(-foreground/-bg)` / `--info(-foreground)` / `--danger(-foreground)` 与次级表面族 `--secondary(-surface/-surface-hover/-foreground)`（值镜像 classic-light；主题块重声明并按特异性胜出）
+- **表面（rgba）**：`--surface-primary` / `--surface-secondary` / `--surface-ghost` / `--surface-highlight` / `--surface-hover` / `--surface-overlay`（裸 `:root` 与 dark 主题块声明；light 主题块继承裸值）
+- **尺寸**：`--radius-sm/md/lg/xl`（`--radius` 是 `--radius-md` 别名）、`--shadow-xs/sm/md/lg/xl`、`--shadow-primary-sm/md`
 - **控件/字段密度**：`--control-height-*` / `--control-font-size-*` / `--control-gap-*` / `--control-padding-x` / `--field-label-*` / `--field-message-*` / `--fieldset-legend-*` / `--selection-control-*` / `--radio-indicator-size` / `--switch-{width,height,thumb-size}-*`
-- **过渡**：`--transition-fast/base/slow`
 - **间距**：`--space-page-body` / `--space-section-gap` / `--space-block-gap` / `--space-form-item-gap` / `--space-fieldset-body-gap` / `--space-form-actions-gap` / `--space-form-body-to-actions` / `--space-field-internal` / `--space-field-label-gap` / `--space-field-label-h-gap` / `--space-tabs-content-gap`
 - **图表**：`--chart-1` ... `--chart-5`
 
@@ -46,7 +45,6 @@
 | `--table-hover-bg` / `--table-hover-bg-gradient`          | primary 6% / 9% 渐变     | 行 hover（含固定列透传） |
 | `--table-selected-bg` / `--table-selected-bg-strong`      | primary 10% / 12%        | 行选中                   |
 | `--table-striped-bg`                                      | `hsl(var(--muted))`      | stripe 行背景            |
-| `--table-empty-height`                                    | 200px                    | empty 高度               |
 | `--table-fixed-edge-width`                                | 30px                     | 固定边缘阴影宽           |
 | `--table-fixed-edge-shadow` / `-right`                    | inset 阴影               | 左/右固定边缘阴影        |
 | `--table-row-action-height`                               | 32px                     | 操作列按钮高             |
@@ -76,7 +74,7 @@
 }
 ```
 
-### 4 个主题变体（`packages/theme-tokens/src/styles.css:187-512`，变体块后含 M1-WI4 语义色映射）
+### 4 个主题变体（`packages/theme-tokens/src/styles.css` 的 `:root[data-theme=…][data-mode=…]` 块，变体块后含 M1-WI4 语义色映射）
 
 每个变体都重新定义基础 token 的扩展超集（额外含 `--primary-dark/light/bg`、`--secondary(+surface/-hover/-foreground)`、`--info`、`--success`、`--danger`、`--warning`、`--gray-50..900`、`--glass-blur`、`--app-topbar-bg`、`--app-sidebar-bg`、`--app-tabs-bg`、`--card-surface`、`--border-surface` 等；classic-light 块还设置整页渐变 `background`）：
 
@@ -91,7 +89,7 @@
 
 - `--nop-*`（app 层）：playground 应用壳（`apps/playground/src/styles.css`，作用域类 `.nop-theme-root`），覆盖 `--nop-app-bg` / `--nop-app-text` / `--nop-accent` / `--nop-surface` / `--nop-border` / `--nop-nav-*` / `--nop-hero-*` / `--nop-dialog-backdrop` 等，带 `[data-mode='dark'] .nop-theme-root` 暗色覆盖
 - `--nop-code-editor-*`：code-editor 包私有（`packages/flux-code-editor/src/code-editor-styles.css`），自带 `[data-theme='dark']` 覆盖
-- `--nop-notice-bar-*`：notice-bar 包私有（`packages/flux-renderers-mobile/src/styles.css`），含 `.dark` / `:root[data-mode='dark']` 覆盖
+- `--nop-notice-bar-*`：notice-bar 包私有（`packages/flux-renderers-mobile/src/styles.css`），dark 覆盖由单一触发器 `:root[data-mode='dark']` 门控
 - `--flux-editor-*`：word/markdown 编辑器族私有（`packages/flux-renderers-form-advanced/src/styles.css`），值为 `hsl(var(--token, fallback))` 桥接主题 token
 - `--fd-*`：flow-designer（`packages/flow-designer-renderers/src/designer-theme.css`），仅在用法点带 fallback（`var(--fd-page-bg, <literal>)`）
 - `--nop-hairline-color`：移动端 hairline 边（`packages/ui/src/styles/mobile.css`）
@@ -107,7 +105,7 @@ flux 不提供切换 API。宿主在 `:root`（或任何祖先节点）设置以
 <html data-theme="glass" data-mode="dark"></html>
 ```
 
-Tailwind preset 的 dark 触发器统一为 `darkMode: ['selector', '[data-mode="dark"]']`（`packages/tailwind-preset/src/index.ts`；仓库内无任何代码路径挂 `.dark` 类；`packages/flux-renderers-mobile/src/styles.css` 残留的 `.dark` 前缀选择器仅在宿主自行挂 `.dark` 类时生效）。
+Tailwind preset 的 dark 触发器统一为 `darkMode: ['selector', '[data-mode="dark"]']`（`packages/tailwind-preset/src/index.ts`）。仓库内**没有** `.dark` 类选择器或挂类代码路径（post-terminal audit A4 已清残留），preset 与 UI carrier 的双定义由 `packages/ui/src/__tests__/dark-trigger-sync-contract.test.ts` 冻结。
 
 ---
 
@@ -153,7 +151,7 @@ Tailwind preset 的 dark 触发器统一为 `darkMode: ['selector', '[data-mode=
 
 ### `cn()` 合并工具
 
-`packages/ui/src/lib/utils.ts` 导出 `cn() = twMerge(clsx(inputs))`，从 `@nop-chaos/ui` 导入。Tailwind 类冲突时 `twMerge` 自动去重（后者胜）。
+`packages/ui/src/lib/utils.ts` 导出 `cn() = twMerge(clsx(inputs))`，从 `@nop-chaos/ui` 导入。Tailwind 类冲突时 `twMerge` 在**同一条 className 字符串内部**去重（后者胜）。注意这只是字符串内的去重；**跨来源**（schema `className` vs 页面 skin vs 组件默认）的胜负由 cascade 层序决定，与合并顺序无关——见「级联层与谁赢」一节。
 
 ---
 
@@ -175,14 +173,20 @@ Tailwind preset 的 dark 触发器统一为 `darkMode: ['selector', '[data-mode=
 ## 宿主集成步骤
 
 ```css
-/* 1. 入口 CSS（Tailwind v4 + @tailwindcss/vite；参考 apps/playground/src/styles.css） */
+/* 1. 应用入口（main.tsx）：级联层序声明必须最先加载 */
+import '@nop-chaos/theme-tokens/layers.css';
+// ui 组件链（base/components/table/mobile 一次带齐；勿再在 Tailwind input 里重复 import base.css）
+import '@nop-chaos/ui/styles.css';
+
+/* 2. Tailwind input CSS（参考 apps/playground/src/styles.css） */
 @import 'tailwindcss';
 @config '../../../tailwind.config.ts'; /* 根配置消费 nopTailwindPreset + content 扫描 */
 @import '@nop-chaos/theme-tokens/styles.css';
 @import '@nop-chaos/flux-react/default-spacing.css';
-@import '@nop-chaos/ui/base.css';
 /* 渲染器包基线 CSS 按需引入：@nop-chaos/flux-renderers-*/styles.css */
 ```
+
+更简单的门面：宿主只需样式交付时可改用单入口 `import '@nop-chaos/flux/style.css'`（见 `flux-guide/11-host-integration.md`）；需要自管 Tailwind 编译时才走上面的完整管线。
 
 ```ts
 // 2. 根 tailwind.config.ts 消费 preset（packages/tailwind-preset）
@@ -215,6 +219,47 @@ html[data-mode='dark'] {
   /* 生效 */
 }
 ```
+
+## 级联层与谁赢（cascade layers）
+
+```css
+/* 字面示例：页面 skin 永远写在 @layer skin 块内（skin < utilities，utilities 勝） */
+@layer skin {
+  .my-page-card {
+    background: var(--nop-app-bg);
+  }
+}
+```
+
+层序**单源**在 `packages/theme-tokens/src/layers.css`：`properties < theme < base < components < skin < utilities`。胜负由层序决定，**与选择器特异性、文件加载顺序无关**（同层内才比特异性和源序）：
+
+| 来源                                                      | 所在层       | 输给谁                                                                                                             |
+| --------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| 渲染器/UI inline style（literal）                         | 无层（最高） | 只有 `!important` 能赢——所以稳定 chrome 一律写成变量（见 `docs/architecture/theme-compatibility.md` §2a 宿主契约） |
+| schema `className` / `classAliases`（Tailwind utilities） | `utilities`  | 只输给 inline literal                                                                                              |
+| 页面/宿主皮肤                                             | `skin`       | 输给 schema utilities                                                                                              |
+| 共享 UI 组件默认皮肤                                      | `components` | 输给 skin 与 utilities                                                                                             |
+| 包级渲染器缺省（间距/字段排版）                           | `base`       | 输给以上全部                                                                                                       |
+| 未分层 vendor CSS（CodeMirror/xyflow 等）                 | 无层         | 赢所有分层规则——只能以未分层声明对位覆盖（登记簿管理）                                                             |
+
+判断口诀：**schema 工具类 > 页面皮肤 > 组件默认 > 包缺省；inline literal 除 `!important` 外不可战胜；未分层 vendor 例外登记。** 出现「样式设置不上」时按 `docs/references/style-troubleshooting.md` 的决策树排查。
+
+## Portal 局部主题继承（M1-WI6）
+
+`ThemeScope` 在作用域根旁挂一个零尺寸 portal 宿主（`[data-slot="theme-scope-portal-host"]`），12 个 Base UI portal 全部消费它——因此**声明在页面/作用域根上的 token 会自然进入 Dialog/Drawer/Popover 弹层**，无需为弹层复制第二份声明。`PageRenderer` 自动以 `ThemeScope as="section" portalScopeRoot` 宿主页面，复刻页皮肤开箱即得弹层继承。已知边界：**sonner Toaster 不参与**（`ToasterProps` 无 container，portal 到 body，主题只跟 `documentElement[data-mode]`；见 `docs/architecture/theme-compatibility.md` Overlay 边界小节）。
+
+## 密度调节（CSS 变量作用域）
+
+`--control-*` / `--field-*` / `--selection-*` / `--switch-*` 家族只在裸 `:root` 声明缺省（冻结于 `packages/theme-tokens/src/control-size-contract.test.ts`）。调密度 = **在非全局作用域覆盖同名变量**（`.nop-theme-root`、页面根类、嵌入式 widget 根均可；全局 `:root` 覆盖被契约测试拒绝）：
+
+```css
+.compact-scope {
+  --control-height-md: 1.75rem;
+  --control-font-size-base: 0.875rem;
+}
+```
+
+没有 `data-density` 宿主 API、没有密度 React prop——CSS 变量作用域即密度 API（表格渲染器内部另有 `data-density` 行高档位属性，属组件内机制）。
 
 ### 标准做法清单
 

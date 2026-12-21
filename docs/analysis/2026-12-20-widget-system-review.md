@@ -86,3 +86,30 @@
 所有 Minor 已在 `01-foundations.md` 中修补：layer stack 分配 zIndex、`dependsOn` 缓存失效与在途取消、normalize 的“显式可回读”措辞、左右各 20px 系统手势保留区、600/640px 滞回与 150ms 防抖。
 
 **结论：控件清单冻结为 97 个控件；三份独立审查均无剩余 Blocker/Major；控件体系的分类、粒度与共享契约达成共识。** 后续实现层面的分歧按 `00-catalog.md` 的待决问题记录，不阻塞文档。
+
+## 5. 第三轮：源码核对与修正（2026-12-20）
+
+> 触发：用户指出"flux 的设计应该也是非常一致和完善的，不要搞错了；权限之类的要去 ~/app/nop-chaos-next 中考虑"。三个独立只读核查代理执行：①注册表逐一比对（执行 `registry.list()`）；②横切契约源码核对（`flux-core`/`flux-runtime`/`flux-react`/`flux-renderers-*` + owner docs）；③nop-chaos-next 权限模型调研。
+
+### 5.1 核查结论
+
+| 原稿断言                                                      | 核查结果                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 169 个已注册 `type`；日期 7、AI 14、文本/上传/弹层/滚轮族清单 | **属实**——`registry.list()` 与对比文档引用清单集合相等，零缺漏；日期族 7、`ai-*` 14、专业组件 14 + 设计器页面 13。注：`cards` 实际注册于 flux-renderers-content（guide §4 归入数据节展示），计数不受影响                                                                          |
+| 值：各渲染器自行 `value`/`onChange`，没有统一契约             | **失实**——表单值层统一：`FormStore` 持有值、`RuntimeFieldRegistration`（getValue/syncValue/validate）注册契约、六事件词表 `COMMON_EVENT_FIELDS`；缺的只是 `valueKind`/`emptyValue`/`normalize` 声明式元数据（现仅校验级 scalar/array/object 分类）                                |
+| 选项：各控件自有 `options` 形状                               | **部分失实**——source-prop 编译管线统一（收集 `sourcePropKeys` → `node-source-prop-controller` → `options` + `optionsSourceState`，含 DFS 兜底），字典走 `useDictOptions`；缺统一 Option 形状映射（`SelectOptionSchema` 固定 `{label,value,disabled}`）与搜索/分页契约             |
+| 数据：`table.source`、`crud` 各自查询                         | **部分失实**——`crud` 同样消费 `source`（其上才是自己的查询分页模型）；取数统一于 `data-source`（轮询/重试/去重/缓存/状态发布）+ 作用域消费，"组件没有 api 字段"；缺类型化表格视图状态                                                                                             |
+| 浮层：`dialog`/`drawer`/`action-sheet` 各自实现               | **部分失实**——`dialog`/`drawer` 共享 `useSurfaceRenderer` + surface-runtime 关闭协议 + ui 层 `@base-ui` 弹层（`useGlobalZIndex` 座位栈、`useSurfaceFocusWrap`）；`action-sheet` 复用 z-index 栈但自实现滚动锁；统一 closeReason 确实不存在                                        |
+| a11y：有测试与部分实现，无统一契约字段                        | **属实**（ui focus-contract 系列测试 + 各渲染器包 a11y 测试；`BaseSchema` 无 a11y 字段）                                                                                                                                                                                          |
+| Decimal：`number` 为主                                        | **属实**（无 decimal 库；`input-number` 手写 `applyPrecision`；表格合计普通 JS 求和）                                                                                                                                                                                             |
+| 权限：无统一属性（靠表达式/`hidden`）                         | **定性需修正**——不是缺位而是有意前置：`docs/architecture/security-design-requirements.md` R1 禁止运行时权限语义与 render-and-hide，裁剪必须在 schema 进入运行时前完成；`docs/low-code-dsl-runtime-requirements.md` 同旨                                                           |
+| （原稿未考察宿主侧）                                          | **已补**——nop-chaos-next 权限 = 角色交集 `evaluatePermission`（空 `requiredRoles` 即允许、管理员旁路）+ 菜单过滤/路由守卫两层"UX 镜像"，enforcement 权威在服务端，注入点为扩展 `pageTransformers`；无字段/行/单元格权限、脱敏、审计、SecureInput/DocumentViewer/MediaCapture/水印 |
+
+### 5.2 修正落地
+
+- `flux-comparison-plan.md`：头部证据行；§0 结论 1/2；§2 主分类计数（含默认 bundle 134 + 宿主注册 35）；§4.3 事件行；§4.4 协议表（值/选项/数据/浮层改判"互补/部分成立"）；§4.5 权限整节重写（R1 + next 模型 + 领域适配器定位）；§4.6（a11y 证据、焦点/手势行）；§5 维度表（属性组织/横切契约改"互补"、安全改"领域适配器"）；§6 完善清单 1–4/7/8 重写；§7 P0 计划改写。
+- `01-foundations.md`：§9 重写（定位引言 + `PermissionDecision` 改展示态 + 裁剪前置规则 + 前端非安全边界）；§5 `FieldContext.permission` 注释；§7 `GridPermissions`（渲染期判定函数）→ `GridDisplayStates`（宿主按 rowKey/列预计算）；§15 适配器定位句。
+- `02-property-conventions.md`：BaseProps `permission` 与 §14 PermissionProps 重定域为"宿主注入展示态；页面 schema 不声明权限（R1）"。
+- `03-patterns.md`：P-14"哈希链；不可篡改"→"哈希链（服务端校验）"，与 `01-foundations.md` §9.2"前端不宣称不可篡改"对齐。
+- 控件文档中对 `permission`/`permissions` 的引用随契约重定域自动成立，未逐文件改动。
+- 未修改任何代码。

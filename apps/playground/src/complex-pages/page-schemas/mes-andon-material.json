@@ -141,7 +141,7 @@
                         {
                           "type": "flex",
                           "direction": "column",
-                          "gap": 4,
+                          "gap": 6,
                           "testid": "mes-andon-material-row-body",
                           "className": "repl-andon-card repl-andon-type-${$slot.item.type} ${$slot.item.expired ? 'repl-andon-card-expired' : ''}",
                           "body": [
@@ -287,7 +287,7 @@
                 {
                   "type": "flex",
                   "direction": "column",
-                  "gap": 2,
+                  "gap": 1,
                   "className": "repl-andon-stat",
                   "body": [
                     {
@@ -305,7 +305,7 @@
                 {
                   "type": "flex",
                   "direction": "column",
-                  "gap": 2,
+                  "gap": 1,
                   "className": "repl-andon-stat",
                   "body": [
                     {
@@ -323,7 +323,7 @@
                 {
                   "type": "flex",
                   "direction": "column",
-                  "gap": 2,
+                  "gap": 1,
                   "className": "repl-andon-stat",
                   "body": [
                     {

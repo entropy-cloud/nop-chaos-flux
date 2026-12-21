@@ -1,16 +1,18 @@
 {
   "_header": {
     "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/references/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
-    "lastUpdated": "2026-12-17"
+    "lastUpdated": "2026-12-20"
   },
   "categories": {
     "visual": 23,
     "axe": 5,
-    "realInput": 689,
+    "realInput": 690,
     "crossTab": 0,
-    "evaluate": 1790
+    "evaluate": 1796
   },
   "reRegistrationNotes": [
+    "2026-12-20 kernel-deterministic-test-mode 再注册：evaluate 1794 -> 1796 (+2 ft.evaluate)，来自 tests/e2e/flux/replication-ai-ticket-console.flux-spec.ts case-8 诊断契约（失败路径 dump window.__FLUX_SURFACE_TRACE__ 与 __FLUX_TIMER_TRACE__ timer-burst 到错误消息，plan kernel-deterministic-test-mode Phase 3/4 取证站点；无 DOM 断言语义等价物的白名单探针面）。realInput 689 -> 690 (+1) 归因并发会话 tests/e2e/flux/replication-mall-sku-picker.flux-spec.ts WIP（同 2026-12-20 post-terminal WIP 瞬态口径，落地会话随其交付归并注记）。其它类目不变（visual 23 / axe 5 / crossTab 0）。",
+    "2026-12-20 post-terminal CSS 审计轮 WIP 瞬态再注册：evaluate 1790 -> 1794 (+4 ft.evaluate)，归因在飞并行会话 tests/e2e/flux/replication-mall-sku-picker.flux-spec.ts (+1 scrollViewerRowClear 滚动脱遮蔽探针) 与 replication-wms-pda-receiving.flux-spec.ts (+3)，属已登记 replication-5 交互红族 e2e-stability 修复的取证站点（同 2026-12-09 arm10 MV WIP 瞬态口径：不立项不治红，WIP 落地会话须随其交付自行归并注记）。本审计修复自身零新增 site；其它类目不变（visual 23 / axe 5 / realInput 689 / crossTab 0）。",
     "2026-12-17 style-system M1-WI1 重构前视觉基线套件：realInput 688 -> 689 (+1 ft.clock.setFixedTime)，来自新增 tests/e2e/flux/style-system-baseline.flux-spec.ts（33 路由样式面基线）。唯一例外站点在首次 ft.goto('/#/') 载入后、路由循环前固定时钟为 2026-06-30T00:00:00Z，冻结 gantt / lab/calendar / scada-demo 等由 new Date()/Date.now() 驱动的内容，避免跨日/秒级像素漂移；其余全部使用 goto / setViewportSize / waitFor / expectWeb / expectVisualSnapshot 等不计数 driver API（无 ft.evaluate / ft.screenshot / ft.mouse / ft.keyboard 站点）。其它类目不变（visual 23 / axe 5 / crossTab 0 / evaluate 1790）。",
     "2026-12-15 flux-ai M3-WI2 composer capsule：evaluate 1789 -> 1788 (-1 ft.evaluate)，来自 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts region 08——斜杠命令菜单非驻留化（A-2）后，原『3 个 ai-prompts-item 计数』ft.evaluate 查询改为 pollVisible + textOf（复用既有 helper 站点）+ 三条 waitForText 语义断言，菜单驻留计数站点随之删除；棘轮收紧登记（只减不增契约下的基线对齐，同 2026-11-27 先例）。",
     "2026-12-14 WI5 Deferred P2×3 修复：evaluate 1787 -> 1789 (+2 ft.evaluate)，来自 tests/e2e/flux/deepseek-harness-visual.flux-spec.ts——scrollRegionIntoView helper（regions 03-08 截图前 scrollIntoView：截图通道拍视口而区域在内层滚动容器下方，01-08 PNG 与首屏 EmptyHero 不可分辨）+ region 08 flow scrollTop=0 取景分流（composer 已在 07 的 max-scroll 取景中可见，居中滚动 0px 产生字节级相同 PNG；scrollIntoView/取景属白名单探针面，同 2026-12-09 mall-distribution scrollIntoView 点击稳健化先例）。",

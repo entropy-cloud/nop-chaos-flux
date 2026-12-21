@@ -2,7 +2,10 @@
 @config "../../../tailwind.config.ts";
 @import '@nop-chaos/theme-tokens/styles.css';
 @import '@nop-chaos/flux-react/default-spacing.css';
-@import '@nop-chaos/ui/base.css';
+/* @nop-chaos/ui/base.css is NOT imported here: main.tsx already loads the ui
+ * module chain (@nop-chaos/ui/styles.css → base/components/table/mobile), so
+ * a second copy here duplicated base.css into the compiled sheet (post-terminal
+ * audit A7). */
 @import '@nop-chaos/flux-renderers-basic/styles.css';
 @import '@nop-chaos/flux-renderers-mobile/styles.css';
 @import '@nop-chaos/flux-renderers-content/styles.css';

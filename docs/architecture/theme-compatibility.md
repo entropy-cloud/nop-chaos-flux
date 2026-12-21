@@ -17,6 +17,10 @@ The goal is not to introduce a React `ThemeProvider` requirement. The goal is to
 - `packages/flow-designer-renderers/src/canvas-bridge.tsx`
 - `apps/playground/src/styles-theme-utilities.css`
 
+## Host Integration Fast Path
+
+New to theming this repo? Follow, in order: (1) `docs/guides/theming-and-skins-tutorial.md` — the canonical step-by-step recipe (import order, theme variants, token override scopes, dark mode, density, portal inheritance, a worked reskin example); (2) `docs/references/style-troubleshooting.md` when a style "does not apply"; (3) `flux-guide/14-theming.md` for the schema-author-facing token inventory and layer cheat sheet. This document remains the normative owner contract behind all three.
+
 ## Main Rule
 
 `theme compatibility is a CSS contract, not a runtime provider contract`
@@ -190,7 +194,7 @@ Example host-authored alias pattern:
 - **M2-WI26 terminal freeze:** the M1-WI4 token contract is unchanged; M2-WI26 froze the token residual as the terminal exemption values — `literalColorTokens` 2496 (permanent classes (a)–(h), including the (g) live public-override fallback contract above) and `arbitraryUtilityTokens` 1841 (permanent classes A–E). No successor token work item exists; any reopen is an explicit owner-line adjudication under a new roadmap. Evidence: `docs/audits/style-system-refactor/wi26-terminal-acceptance.md` (cross-references wi24 §2/§4 and wi25 §2/§4).
 - **Sanctioned control-token scope overrides (M1-WI5):** `--control-*`, `--field-*`, `--fieldset-legend-*`, `--selection-*` and `--switch-*` are the shared semantic control size/density/typography family. Hosts and pages may override them on a non-global scope (for example `.nop-theme-root`, a page root class such as `.at-root`, or an embedded widget root) to tune density or field typography. They remain theme-tokens-owned defaults and must never be redeclared on global `:root`; shared base/radius/sidebar names (`--background`, `--primary`, `--radius`, `--sidebar*`, ...) remain forbidden in host/page scopes. `validatePageSkinDeclaration` accepts these prefixes only when the selector is non-global and reports a "must be scoped to a non-global host/page container" error for `:root`. Defaults, values and the component compatibility matrix live in `docs/audits/style-system-refactor/wi5-control-density-contract.md`.
 - New extensions must not redefine shared theme-tokens-owned names (`--background`, `--primary`, `--radius`, `--sidebar*`, ...). The live contract test scans only global `:root`/`@theme` blocks for theme-tokens-owned names.
-- **Legacy debt (WI15):** existing page-scope overrides of shared names in replica CSS (airtable/notion/bisheng/cal/pih/stripe/linear/deepseek `.at-root, .at-dialog { --background… }`) and global `:root` page tokens in `replication.css` (`--repl-*`) are recorded legacy debt and are not migrated in WI4. `flux-guide/14-theming.md`/README ownership wording is deferred until the concurrently edited `flux-guide/**` tree is clean.
+- **Legacy debt (WI15):** existing page-scope overrides of shared names in replica CSS (airtable/notion/bisheng/cal/pih/stripe/linear/deepseek `.at-root, .at-dialog { --background… }`) and global `:root` page tokens in `replication.css` (`--repl-*`) are recorded legacy debt and are not migrated in WI4. ~~`flux-guide/14-theming.md`/README ownership wording is deferred~~ Closed (post-terminal audit D3, 2026-12-20): `flux-guide/14-theming.md` now carries the aligned import order, the cascade-layer "who wins" table, the portal/density sections and the corrected namespace wording.
 
 ### Preset extension merge
 
@@ -269,13 +273,15 @@ M1-WI9 moved the eight overlay families' default skins into the UI carrier (`pac
 
 `Toaster` boundary is concluded: Sonner's `ToasterProps` has no `container` prop (only `containerAriaLabel`), so its internal portal cannot join the WI6 portal-container contract; the toaster stays sonner-owned and unchanged.
 
+> Host-facing consequence (post-terminal audit C3): **page-scoped tokens never reach toasts.** The sonner portal mounts under `document.body`, outside any `.nop-theme-root`/page scope, and its theme follows `documentElement[data-mode]` only. A page skin that must restyle toasts therefore targets `documentElement`-gated rules with its own values — see the deepseek precedent (`complex-pages/deepseek-replica.css:1224-1229`, bare `[data-mode='dark']`-gated toast rgb rules, registered `normative-approved` branch (b)); that gating depends on the bare `data-mode` attribute and breaks silently if the trigger contract changes.
+
 ## Dark Mode Contract (plan 471 / visual-quality V1)
 
 Dark mode is attribute-driven with a **single trigger: the `data-mode` attribute** on `document.documentElement`.
 
 ### Trigger
 
-- Tokens: `packages/theme-tokens/src/styles.css` declares values on `:root[data-theme=…][data-mode=…]` blocks (classic/glass × light/dark). The bare `:root` block carries light-value fallbacks for the seven semantic status colors (`--success/--success-bg/--warning/--warning-bg/--info/--danger/--danger-bg`) so bare hosts resolve them; every themed block re-declares those names and wins by specificity.
+- Tokens: `packages/theme-tokens/src/styles.css` declares values on `:root[data-theme=…][data-mode=…]` blocks (classic/glass × light/dark). The bare `:root` block carries light-value fallbacks for the semantic status colors (`--success/--success-bg/--warning/--warning-bg/--info/--danger/--danger-foreground/--destructive/--destructive-foreground`) plus the secondary-surface family (`--secondary/--secondary-surface/--secondary-surface-hover/--secondary-foreground`, post-terminal audit A3) so bare hosts resolve them; every themed block re-declares those names and wins by specificity. The former `--danger-bg` bare-root fallback was removed (zero consumers, post-terminal audit A2).
 - Tailwind `dark:` variants: the preset (`packages/tailwind-preset/src/index.ts`) sets `darkMode: ['selector', '[data-mode="dark"]']`, so `dark:` utilities compile to `:where([data-mode="dark"], [data-mode="dark"] *)` selectors and activate from the same attribute. The former `['class', '.dark']` trigger is retired — no host code ever added the class.
 - One attribute (`data-mode='dark'`) therefore flips tokens and `dark:` utilities together. Do not introduce `.dark` classes, `prefers-color-scheme` media blocks without a data-mode gate, or other ad-hoc triggers in package CSS.
 - WCAG gates on theme-token values (plan 500 / R2-4): the four themed blocks are regression-locked by `theme-tokens` unit assertions that parse each block's token triplets and compute WCAG ratios — dark secondary pair ≥4.5, white-on-primary ≥4.5, primary vs dark background ≥3, destructive vs card ≥4.5, light destructive/success pairs ≥4.5, and both dark blocks must re-declare `--popover`/`--popover-foreground` (the bare `:root` `--popover: var(--card)` + a host light-value override otherwise leaves overlays light in dark mode). Any future token value change must keep these gates green or re-adjudicate the affected family.
@@ -429,6 +435,34 @@ Inline styles should not be used for:
 - typography tokens
 - button chrome
 
+### 2a. Host contract: inline style outranks every stylesheet rule
+
+A renderer inline style beats every stylesheet declaration at any layer, any
+specificity — the only stylesheet mechanism that wins is `!important`, which
+this repo bans. Treat every renderer inline write as a **host override
+dead-end**: no page-skin or host CSS can restate that property (post-terminal
+audit C1; this exact mechanism produced the 4 replication inline-winner
+`!important` rows, all since retired).
+
+- Schema authors: a semantic prop that resolves to an inline style (numeric
+  `gap` → inline `gap: Npx` via `resolve-gap.ts`) cannot be overridden by
+  `className` — change the prop, not the CSS.
+- Renderers: stable chrome must be written as a token-consumption inline
+  (`var(--nop-<panel>-<prop>, <default>)`), never a literal. Sanctioned
+  existing surfaces:
+
+  | Renderer write                             | Overridable variable              | Default     |
+  | ------------------------------------------ | --------------------------------- | ----------- |
+  | `nop-floating-panel` `bottom`              | `--nop-floating-panel-bottom`     | `0px`       |
+  | `nop-floating-panel` top radii             | `--nop-floating-panel-radius`     | `16px`      |
+  | `nop-floating-panel` background/foreground | `--nop-floating-panel-bg` / `-fg` | card tokens |
+
+  Runtime/behavioral geometry stays inline by design (position/left/right/
+  height, drag `touchAction`, chart heights, designer accent colors).
+
+- Anything outside these categories that is written inline and needs host
+  theming is a defect: tokenize it like audit C1 did for the floating panel.
+
 ### 3. Keep host override points stable
 
 Once a token or class becomes a documented host hook, avoid renaming it casually.
@@ -445,13 +479,18 @@ They should use the same `--nop-*` token family so host theming stays coherent a
 
 ## First Migration Slice
 
+> Superseded (post-terminal audit C5): the `.fd-theme-root` step below never
+> shipped as written — the live designer contract is the plan-475 model where
+> `.nop-designer` owns `--fd-*` publication (see "Designer Token Family"
+> above). The paragraph is kept as the historical slice record.
+
 The first migration slice uses `.nop-theme-root` as the root and keeps visuals unchanged.
 
-Scope:
+Scope (historical):
 
 - add `.nop-theme-root` at the playground app root (already done)
 - Dialog host and debugger already inherit `.nop-theme-root` from app root
-- add `.fd-theme-root` to Flow Designer package roots
+- designer token publication landed as `.nop-designer` owning `--fd-*` (plan-475), not `.fd-theme-root`
 - introduce token defaults that reproduce current colors exactly
 - move Flow Designer package-owned reusable visuals into package CSS
 - leave geometry-oriented inline positioning in place where runtime data is required

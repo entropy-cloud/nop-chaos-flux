@@ -246,6 +246,16 @@ function emitJson(current) {
   );
 }
 
+export const TRANSIENT_VANISH_CAP = 3;
+
+export function reportTransientVanish(current, { log = console.error } = {}) {
+  const vanished = current.transientVanished ?? [];
+  for (const rel of vanished) {
+    log(`[check:style-system-ratchet] transient vanished file skipped: ${rel}`);
+  }
+  return vanished.length > TRANSIENT_VANISH_CAP;
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2), defaultRoot);
   let current;
@@ -253,6 +263,12 @@ function main() {
     current = collectStyleMetrics({ root: args.root });
   } catch (error) {
     console.error(`[check:style-system-ratchet] scan failed: ${error?.message ?? error}`);
+    process.exit(1);
+  }
+  if (reportTransientVanish(current)) {
+    console.error(
+      `[check:style-system-ratchet] FAIL: ${current.transientVanished.length} transient vanishings exceed cap ${TRANSIENT_VANISH_CAP} — rerun when concurrent edits settle`,
+    );
     process.exit(1);
   }
 

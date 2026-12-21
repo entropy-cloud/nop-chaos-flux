@@ -3,7 +3,7 @@
   "_header": {
     "description": "M2-WI26 terminal register (register is the terminal state; any out-of-register value is a hard failure): per-file registration of the unlayered CSS rules and !important declarations that remain after WI2-WI25, frozen by the M2-WI26 terminal acceptance. Only two categories exist: terminal-adjudicated-keep (12 app page-skin rows whose kept competition/inline/vendor-winner rules were re-registered from the retired page-skin-approved-waiver category without migration — WI19-WI23 computed probes proved every kept rule is a counterfactual loser when layered) and normative-approved (permanent non-debt registration: branch (a) media/accessibility hard constraints, branch (b) computed-probe-evidenced vendor-win residuals; evidence in docs/audits/style-system-refactor/wi18-nonpage-residual-clearance.md). Rows are reconciled against the live collectStyleMetrics().byFile by scripts/__tests__/check-style-system-ratchet.test.ts; adding, removing or changing any row fails until this file and the WI26 audit are consciously updated together. The registered !important breakdown is terminal: 31 = 14 print (branch a) + 4 reduced-motion (branch a) + 9 branch (b) (designer-theme 4 + styles-theme-utilities 2 + spreadsheet 2 + diff-view 1) + 4 replication inline-winner; any important outside this breakdown is a hard failure. The WI2 ratchet stays the growth gate at the terminal freeze 136/18/31/1841/2496/0/0; token permanent classes (a)-(h) and A-E are the terminal exemption values (docs/audits/style-system-refactor/wi24-literal-color-token-convergence.md §2/§4, docs/audits/style-system-refactor/wi25-arbitrary-utility-token-convergence.md §2/§4).",
     "lastUpdated": "2026-12-20",
-    "scope": "packages/** + apps/** non-test source paths with unlayeredCssRules > 0 or importantDeclarations > 0 (20 rows: 18 files with unlayered rules + 2 important-only files: diff-view.css, ui base.css reduced-motion reset, calendar-print.css). M2-WI19..M2-WI23 migrated every page skin into @layer skin; the 12 kept rows carry only their adjudicated competition/inline/vendor-winner rules (pih 21, linear 43, replication 19 with 4 inline-winner !important, deepseek 8, sundial 2, notion 4, landing 3, bisheng 5, cal 2, airtable 1, stripe 1, antdpro 1) and were re-registered as terminal-adjudicated-keep in M2-WI26 without migration. Test paths, dist and the duplicate-token exclusion follow scripts/check-style-system-ratchet.mjs.",
+    "scope": "packages/** + apps/** non-test source paths with unlayeredCssRules > 0 or importantDeclarations > 0 (20 rows: 18 files with unlayered rules + 2 important-only files (unlayeredCssRules=0): diff-view.css, styles-theme-utilities.css [wording corrected by post-terminal audit C6]). M2-WI19..M2-WI23 migrated every page skin into @layer skin; the 12 kept rows carry only their adjudicated competition/inline/vendor-winner rules (pih 21, linear 43, replication 19 with 4 inline-winner !important, deepseek 8, sundial 2, notion 4, landing 3, bisheng 5, cal 2, airtable 1, stripe 1, antdpro 1) and were re-registered as terminal-adjudicated-keep in M2-WI26 without migration. Test paths, dist and the duplicate-token exclusion follow scripts/check-style-system-ratchet.mjs.",
     "owner": "style-system-refactor mission (M1-WI17 settlement, M2-WI18 clearance, M2-WI19-WI23 page skin migrations, M2-WI24/WI25 token registers, M2-WI26 terminal acceptance); each row names its own owner",
     "audit": "docs/audits/style-system-refactor/wi26-terminal-acceptance.md",
     "categoryLegend": {
@@ -15,7 +15,7 @@
     "files": 20,
     "unlayeredCssFiles": 18,
     "unlayeredCssRules": 136,
-    "importantDeclarations": 31
+    "importantDeclarations": 27
   },
   "rows": [
     {
@@ -48,10 +48,10 @@
     {
       "file": "apps/playground/src/complex-pages/shared/replication.css",
       "unlayeredCssRules": 19,
-      "importantDeclarations": 4,
+      "importantDeclarations": 0,
       "category": "terminal-adjudicated-keep",
       "owner": "complex-pages shared skin owner (apps/playground)",
-      "reason": "Shared replica page skin (M2-WI21: layered into @layer skin; 19 rules keep historical unlayered positions — 5 inline-winner/keep-unlayered adjudications (4 with !important beating renderer inline styles, 1 utilities-competition without flag) + 14 utilities/layer competition rules; WI15 stylesheet-competitor reasons corrected to inline winners after live counterfactuals).",
+      "reason": "Shared replica page skin (M2-WI21: layered into @layer skin; 19 rules keep historical unlayered positions — utilities/layer-competition keeps plus the .repl-mall-panel-lift keep, which now overrides placement through the --nop-floating-panel-bottom variable (post-terminal audit C1 retired all 4 inline-winner !important flags; the gap flags were retired by aligning the owning page schemas, and the remaining keeps are utilities-competition rows whose competitors are schema utility classes)",
       "successor": "terminal register row; out-of-register growth is a hard failure; migration requires a new approved plan"
     },
     {

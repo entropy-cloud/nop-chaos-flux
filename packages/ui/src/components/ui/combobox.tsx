@@ -104,6 +104,7 @@ function ComboboxContent({
   return (
     <ComboboxPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <ComboboxPrimitive.Positioner
+        data-slot="combobox-positioner"
         side={side}
         sideOffset={sideOffset}
         align={align}

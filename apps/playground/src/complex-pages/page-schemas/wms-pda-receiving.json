@@ -734,7 +734,7 @@
                         {
                           "type": "flex",
                           "direction": "row",
-                          "gap": 8,
+                          "gap": 6,
                           "className": "repl-wms-record",
                           "body": [
                             {

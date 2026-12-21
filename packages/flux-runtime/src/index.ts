@@ -33,4 +33,5 @@ export { createProjectedScopeStore } from './projected-scope-store.js';
 export { downloadBlob } from './async-data/blob-download.js';
 export { buildFormStatusSummary } from './form-runtime-status.js';
 export { createStabilityTracker, type StabilityTrackerOptions } from './stability-tracker.js';
+export { traceSurfaceEvent, type SurfaceTraceEvent } from './surface-runtime.js';
 export { registerStoreWriteObserver, sanitizeSnapshot } from './scope.js';

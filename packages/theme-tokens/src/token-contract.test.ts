@@ -165,18 +165,18 @@ describe('@nop-chaos/theme-tokens canonical color mapping (M1-WI4)', () => {
   });
 
   it('resolves every mapping token to a bare HSL channel triplet in bare and every merged theme state', () => {
+    // Post-terminal audit A3: bare-root --secondary* fallbacks landed, so the
+    // canonical mapping resolves in every state with no secondary exemption.
     const states = [
-      { name: 'bare :root', state: bareState, allowMissingSecondary: true },
+      { name: 'bare :root', state: bareState },
       ...THEME_SELECTORS.map((selector) => ({
         name: selector,
         state: themeState(selector, bareState),
-        allowMissingSecondary: false,
       })),
     ];
 
-    for (const { name, state, allowMissingSecondary } of states) {
+    for (const { name, state } of states) {
       for (const key of EXPECTED_COLOR_KEYS) {
-        if (allowMissingSecondary && key.startsWith('secondary')) continue;
         const resolved = resolveTokenValue(state, `--${key}`);
         expect(resolved, `${name}: --${key} did not resolve`).not.toBeNull();
         expect(BARE_HSL_CHANNEL.test(resolved!), `${name}: --${key} = ${resolved}`).toBe(true);

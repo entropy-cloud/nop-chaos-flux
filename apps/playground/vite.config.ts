@@ -4,8 +4,8 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { workspacePackageAliases } from '../../vite.workspace-alias';
-import { deriveDevServerPort, resolveWorktreeRoot } from '../../packages/flux-test-server/src/worktree-port';
+import { workspacePackageAliases } from '../../vite.workspace-alias.ts';
+import { deriveDevServerPort, resolveWorktreeRoot } from '../../packages/flux-test-server/src/worktree-port.ts';
 
 const repoRoot = resolveWorktreeRoot(fileURLToPath(new URL('.', import.meta.url)));
 const devServerPort = process.env.FLUX_DEV_PORT

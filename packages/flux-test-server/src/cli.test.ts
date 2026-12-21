@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { parseArgs, resolveDriverEntryPath, sharedRunOptions } from './cli.js';
+import { deriveDevServerPort, resolveWorktreeRoot } from './worktree-port.js';
 
 describe('parseArgs P1 batch-executor flags', () => {
+  it('defaults baseUrl to the worktree-derived dev-server port; explicit --base-url wins', () => {
+    const derived = parseArgs([]).baseUrl;
+    expect(derived).toBe(`http://127.0.0.1:${deriveDevServerPort(resolveWorktreeRoot())}`);
+    expect(parseArgs(['--base-url', 'http://127.0.0.1:4175']).baseUrl).toBe('http://127.0.0.1:4175');
+  });
+
   it('parses all 7 new flags with valid values', () => {
     const parsed = parseArgs([
       '--workers',

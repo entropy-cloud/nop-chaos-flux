@@ -126,11 +126,11 @@ describe('M1-WI13 designer/editor CSS layering contract', () => {
       ).toEqual([]);
     }
     expect(REGISTERED_EXCEPTIONS.reduce((total, entry) => total + entry.important, 0)).toBe(6);
-    // WI3 allowlist after the M1-WI17 zero-hit retirement (7 files, 5 historical).
-    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(7);
+    // M1-WI17 allowlist after M1-WI17 retirement + post-terminal C1 (6 files:
+    // replication.css retired its 4 inline-winner importants via C1 token化).
+    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(6);
     expect([...IMPORTANT_ALLOWED_FILES].sort()).toEqual(
       [
-        'apps/playground/src/complex-pages/shared/replication.css',
         'apps/playground/src/styles-theme-utilities.css',
         'packages/flux-renderers-content/src/diff-view/diff-view.css',
         'packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css',

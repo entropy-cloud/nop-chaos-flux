@@ -2,12 +2,12 @@
 
 > 性质：对比分析 + 演进计划（提案）。不是已接受计划，不代表 flux 最终设计。
 > 对比对象：本目录的 97 控件提案（下称“本提案”）与 flux 当前已注册的 169 个 `type`（下称“flux”）。
-> flux 侧证据：`flux-guide/README.md` §4 组件索引与 §5 跨组件共性。本提案侧证据：同目录的 `00-catalog.md`、`01-foundations.md`、`02-property-conventions.md`、`03-patterns.md` 与 `controls/`。
+> flux 侧证据：`flux-guide/README.md` §4 组件索引与 §5 跨组件共性；2026-12-20 源码核对——169 个 `type` 经注册表 `registry.list()` 逐一验证（与本节引用清单集合相等）、契约结论对照 `flux-core`/`flux-runtime`/`flux-react`/`flux-renderers-*` 源码与 `docs/architecture/security-design-requirements.md`，权限模型对照 `~/app/nop-chaos-next`。本提案侧证据：同目录的 `00-catalog.md`、`01-foundations.md`、`02-property-conventions.md`、`03-patterns.md` 与 `controls/`。
 
 ## 0. 结论摘要
 
-1. **flux 的设计需要完善吗？需要，但不是继续增加控件。** flux 的控件宽度已经足够，问题在契约层：值、选项、数据、浮层、权限/脱敏、可访问性没有统一协议，导致同一概念在多个 `type` 中重复实现。
-2. **哪个更好？分维度。** flux 更好的是覆盖广度、移动端滚轮家族、行业深度（SCADA/设计器/AI 组件族）、AMIS 兼容与成熟度。本提案更好的是概念一致性、属性组织、横切契约、安全/合规与可访问性。两者不是同一量级的证据：flux 是已实现系统，本提案是设计文档。
+1. **flux 的设计需要完善吗？需要，但缺口比"缺统一契约"更具体。** 源码核对（2026-12-20）证实 flux 的横切实现层已经统一：表单值层（`FormStore` + 字段注册契约 + 六事件词表）、选项取数管线（source-prop 编译 + `optionsSourceState`）、数据层（`data-source` + `ajax` 动作，组件一律消费作用域数据）、弹层（`dialog`/`drawer` 共享 surface runtime + z-index 座位栈 + 焦点包裹）。真正的缺口是**声明式契约元数据**：值形状（`valueKind`/`emptyValue`/`normalize`）、选项形状映射（`fieldNames`/搜索/分页）、表格视图状态（`GridViewState`）、浮层关闭原因（`closeReason`）、逐控件 a11y 声明与平台支持等级；外加 `Decimal` 与领域安全套件。权限不是缺口而是有意前置（`security-design-requirements.md` R1）。
+2. **哪个更好？分维度。** flux 更好的是覆盖广度、移动端滚轮家族、行业深度（SCADA/设计器/AI 组件族）、AMIS 兼容与成熟度，且横切实现层（表单值、选项取数、数据、弹层）已经统一。本提案更好的是概念一致性、属性组织与声明式契约元数据；安全/合规部分修正为领域适配器定位。两者不是同一量级的证据：flux 是已实现系统，本提案是设计文档。
 3. **最佳路径是综合，不是二选一。** 保留 flux 的渲染器实现与运行时能力（表达式、`xui:imports`、reaction、设计器页面、SCADA），在其上 Adoption 本提案的契约层与合并策略。
 4. **本提案自身也有缺口**：`QRCode`、`ImageCompare`、`JsonView/Html/Markdown` 的显式控件、`BarcodeScanner`、`SCADA`、`CronEditor`、`IconPicker`、wheel picker 原语。多数应作为模式/预置解决，SCADA 与 wheel picker 需要重新评估。
 
@@ -27,18 +27,18 @@ flux 的 169 个 `type` 不是同一抽象层级，直接与本提案的 97 个�
 
 ## 2. 总量与分类对比
 
-| 维度          | flux                                                                                                                    | 本提案                                                               | 差异                             |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------- |
-| 已注册 `type` | 169                                                                                                                     | 97 控件 + 41 模式                                                    | flux 更宽；本提案更收敛          |
-| 主分类        | 按渲染器包（basic/layout/form/form-advanced/data/content/mobile/scheduling/pivot/graph/map/3d/industrial/ai/dashboard） | 按交互角色（操作/输入/展示/布局/导航/数据/反馈/表单/触控/智能/媒体） | flux 按实现包；本提案按用户心智  |
-| 日期控件      | 7 个 `type`                                                                                                             | 1 个 `DatePicker`（`mode` × `selectionMode`）                        | 本提案合并                       |
-| 文本控件      | `input-text`、`input-email`、`input-password`、`textarea`                                                               | `TextInput`（`type`/`format`）+ `TextArea` + `SecureInput`           | 本提案合并普通文本，另设安全输入 |
-| 上传          | `input-file`、`input-image`                                                                                             | 1 个 `Upload`（`accept`/`listType`/`capture`）                       | 本提案合并                       |
-| 弹层          | `dialog`、`drawer`、`action-sheet`、`command-palette`                                                                   | `Overlay`（`variant`）+ `CommandPalette`                             | 本提案合并前三者                 |
-| 选择          | `select`、`picker`、`tree-select`、`input-tree`、`transfer`                                                             | `Select`（`optionsMode`）+ `Transfer` + `Tree`                       | 部分合并                         |
-| 表格          | `table`、`input-table`、`crud`                                                                                          | `Table`（`editMode`/`treeMode`）+ CRUD 模式                          | 本提案合并                       |
-| AI            | 14 个 `ai-*` `type`                                                                                                     | 4 个控件 + 模式                                                      | 本提案收敛                       |
-| 专业/设计器   | 20+ `type`                                                                                                              | `FlowDesigner`、`ReportDesigner`、`Spreadsheet` 等                   | flux 更细                        |
+| 维度          | flux                                                                                                                                                                                                                                                                               | 本提案                                                               | 差异                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------- |
+| 已注册 `type` | 169                                                                                                                                                                                                                                                                                | 97 控件 + 41 模式                                                    | flux 更宽；本提案更收敛          |
+| 主分类        | 按实现包与宿主注册面（basic 18 / layout 9 / form 31 / form-advanced 19 / data 13 / content 22 / mobile 16 / scheduling 4 / ai 14 / 专业单件包 10（code-editor·3d·graph·map·pivot·dashboard·industrial·xlang-debug）/ 设计器页面 13；默认 bundle 注册 134 + 宿主按需注册 35 = 169） | 按交互角色（操作/输入/展示/布局/导航/数据/反馈/表单/触控/智能/媒体） | flux 按实现包；本提案按用户心智  |
+| 日期控件      | 7 个 `type`                                                                                                                                                                                                                                                                        | 1 个 `DatePicker`（`mode` × `selectionMode`）                        | 本提案合并                       |
+| 文本控件      | `input-text`、`input-email`、`input-password`、`textarea`                                                                                                                                                                                                                          | `TextInput`（`type`/`format`）+ `TextArea` + `SecureInput`           | 本提案合并普通文本，另设安全输入 |
+| 上传          | `input-file`、`input-image`                                                                                                                                                                                                                                                        | 1 个 `Upload`（`accept`/`listType`/`capture`）                       | 本提案合并                       |
+| 弹层          | `dialog`、`drawer`、`action-sheet`、`command-palette`                                                                                                                                                                                                                              | `Overlay`（`variant`）+ `CommandPalette`                             | 本提案合并前三者                 |
+| 选择          | `select`、`picker`、`tree-select`、`input-tree`、`transfer`                                                                                                                                                                                                                        | `Select`（`optionsMode`）+ `Transfer` + `Tree`                       | 部分合并                         |
+| 表格          | `table`、`input-table`、`crud`                                                                                                                                                                                                                                                     | `Table`（`editMode`/`treeMode`）+ CRUD 模式                          | 本提案合并                       |
+| AI            | 14 个 `ai-*` `type`                                                                                                                                                                                                                                                                | 4 个控件 + 模式                                                      | 本提案收敛                       |
+| 专业/设计器   | 20+ `type`                                                                                                                                                                                                                                                                         | `FlowDesigner`、`ReportDesigner`、`Spreadsheet` 等                   | flux 更细                        |
 
 ## 3. 逐类控件对比
 
@@ -201,59 +201,61 @@ flux 的 169 个 `type` 不是同一抽象层级，直接与本提案的 97 个�
 
 ### 4.3 事件
 
-| flux                                                               | 本提案                                                                | 裁定                                                                                                             |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `onChange`、`onBlur`、`onFocus`、`onInput`、`onKeyDown`、`onKeyUp` | `onChange`、`onBlur`、`onFocus`、`onInput`（仅原始输入）、`onKeyDown` | **本提案更严格**：`onInput` 不得承担最终值；`onChange` 是唯一值入口。flux 需要明确二者语义，避免处理器重复写值。 |
+| flux                                                                                                 | 本提案                                                                | 裁定                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onChange`、`onBlur`、`onFocus`、`onInput`、`onKeyDown`、`onKeyUp`（`COMMON_EVENT_FIELDS` 统一词表） | `onChange`、`onBlur`、`onFocus`、`onInput`（仅原始输入）、`onKeyDown` | **本提案更严格**：`onInput` 不得承担最终值；`onChange` 是唯一值入口。词表两边一致；建议 flux 在组件页明确 `onInput` 与 `onChange` 的值语义分工。 |
 
 ### 4.4 值、选项、数据、浮层协议
 
-| 协议    | flux                                                    | 本提案                                                                 | 裁定                                                                 |
-| ------- | ------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 值      | 各渲染器自行 `value`/`onChange`，日期/多选/上传形状不一 | `ValueContract` + `valueKind` + `emptyValue` + `normalize`/`serialize` | **本提案更好**；flux 目前没有统一契约。                              |
-| Decimal | `number` 为主                                           | `Decimal`                                                              | **本提案更好**；银行/ERP/电信必须。                                  |
-| 选项    | 各控件自有 `options` 形状                               | `OptionsSource` + `Option` + `fieldNames`                              | **本提案更好**。                                                     |
-| 数据    | `table.source`、`crud` 各自查询                         | `DataSource` + `LiveDataSource` + `GridViewState`                      | **本提案更好**；flux 的 `data-source` 只是命名数据源，不是表格契约。 |
-| 浮层    | `dialog`/`drawer`/`action-sheet` 各自实现               | `Popup` 基类 + `Overlay` 模态特化                                      | **本提案更好**；flux 的焦点/栈/关闭协议分散。                        |
-| 空值    | 各控件自行处理                                          | `emptyValue` 规范                                                      | 本提案更好。                                                         |
+| 协议    | flux（源码核对）                                                                                                                                                                                                                                                   | 本提案                                                                 | 裁定                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 值      | 表单值层统一：`FormStore` 持有值、`RuntimeFieldRegistration`（getValue/syncValue/validate）注册、六事件词表 `COMMON_EVENT_FIELDS`；但值形状只有校验级分类（scalar/array/object）                                                                                   | `ValueContract` + `valueKind` + `emptyValue` + `normalize`/`serialize` | **互补**：flux 统一了存储与事件；本提案补值形状的声明式契约（valueKind/emptyValue/normalize）。               |
+| Decimal | 无 decimal 库；`input-number` 手写 `applyPrecision`，表格合计普通 JS 求和                                                                                                                                                                                          | `Decimal`                                                              | **本提案更好**；银行/ERP/电信必须。                                                                           |
+| 选项    | source-prop 管线统一：编译收集 `sourcePropKeys` → `node-source-prop-controller` → `options` + `optionsSourceState`（含 DFS 兜底），字典走 `useDictOptions`；但选项形状固定 `{label,value,disabled}`，`labelField/valueField` 只在 tree/picker，无统一搜索/分页契约 | `OptionsSource` + `Option` + `fieldNames`                              | **互补**：取数管线已统一；本提案补选项形状映射（fieldNames）与搜索/分页契约。                                 |
+| 数据    | 取数层统一：异步数据一律经 `data-source`（轮询/重试/去重/缓存/状态发布）或 `ajax` 动作，`table.source`/`crud.source` 消费作用域数据（"组件没有 api 字段"）；缺类型化表格查询/视图状态                                                                              | `DataSource` + `LiveDataSource` + `GridViewState`                      | **互补**：`data-source` 是统一数据层，不是"第二套协议"；本提案补的是网格查询与视图状态契约（GridViewState）。 |
+| 浮层    | `dialog`/`drawer` 共享 `useSurfaceRenderer` + surface-runtime 关闭协议 + ui 层 `@base-ui` 弹层（`useGlobalZIndex` 座位栈、`useSurfaceFocusWrap`）；`action-sheet` 复用 z-index 栈但自实现滚动锁；无统一 closeReason                                                | `Popup` 基类 + `Overlay` 模态特化                                      | **部分成立**：共享面已存在；本提案补统一 closeReason 协议与单一滚动锁实现。                                   |
+| 空值    | 各控件自行处理；表单注册契约无 `emptyValue` 规范                                                                                                                                                                                                                   | `emptyValue` 规范                                                      | 本提案更好。                                                                                                  |
 
 ### 4.5 权限、安全与脱敏
 
-| 概念          | flux                            | 本提案                                      | 裁定                            |
-| ------------- | ------------------------------- | ------------------------------------------- | ------------------------------- |
-| 字段级权限    | 无统一属性（靠表达式/`hidden`） | `PermissionDecision` + `permission` 属性层  | **本提案更好**。                |
-| 敏感值        | 无统一控件                      | `SensitiveValue` + `RedactionPolicy` + 审计 | **本提案更好**；银行/电信必需。 |
-| 安全输入      | `input-password`                | `SecureInput`（防日志、防截屏、随机键盘）   | **本提案更好**。                |
-| 文档查看      | 无                              | `DocumentViewer`（PDF/OFD、脱敏、打印权限） | **本提案更好**；flux 缺。       |
-| 媒体采集/证据 | `input-file`/`input-image`      | `MediaCapture`（活体、双录、水印、分段）    | **本提案更好**。                |
-| 导出/打印审计 | 无统一                          | 同一策略 + `AuditRecord`                    | **本提案更好**。                |
+> 修正（2026-12-20 源码核对）：原稿判"flux 缺权限层"，不成立。flux 是**有意不做**：`docs/architecture/security-design-requirements.md` R1 规定渲染器不得引入运行时权限语义、输入 schema 必须由上游平台预剪枝，并把"以 UI 隐藏充当安全（render-and-hide）"列为禁止模式；`docs/low-code-dsl-runtime-requirements.md` 同样要求权限裁剪在 schema 进入运行时之前完成。宿主侧参照 nop-chaos-next：判定模型是角色交集（`evaluatePermission`——空 `requiredRoles` 即允许、平台管理员旁路、`some` 交集），客户端只做菜单过滤 + 路由守卫两层"UX 镜像"（enforcement 权威在服务端），扩展注入点是 `pageTransformers`（渲染前 JSON 变换）。
+
+| 概念          | flux / nop-chaos-next 现状                                               | 本提案（修正后）                                                                                                         | 裁定                                           |
+| ------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| 字段级权限    | 平台层预剪枝（R1）；next 为角色交集 + 菜单/路由两层 + `pageTransformers` | 撤销运行时 `permission` 属性层；改为宿主编译前剪枝 + 注入展示态（`visible`/`disabled`/掩码），渲染器 schema 不含权限字段 | **flux/next 定位正确**；本提案改为前置剪枝契约 |
+| 敏感值        | 无掩码控件；明文是否下发由服务端决定                                     | `SensitiveValue` + `RedactionPolicy` 保留为展示策略；掩码是 UX 不是安全边界，未授权明文不由服务端下发                    | 本提案补领域适配器，服从 R1/R5                 |
+| 安全输入      | `input-password`（含 `revealPassword`），无防截屏/随机键盘               | `SecureInput` 定位领域适配器（银行/柜面）                                                                                | 本提案补领域适配器                             |
+| 文档查看      | 无；`flux-print-core` 已有打印/PDF 导出与装饰性水印                      | `DocumentViewer` 领域适配器；打印/下载权限由宿主与平台执行                                                               | 本提案补领域适配器                             |
+| 媒体采集/证据 | `input-file`/`input-image`；无采集证据链                                 | `MediaCapture` 领域适配器                                                                                                | 本提案补领域适配器                             |
+| 导出/打印审计 | 打印/PDF 导出已有，无审计                                                | `AuditRecord`；权威是服务端不可变日志                                                                                    | 本提案补领域适配器                             |
 
 ### 4.6 可访问性与平台
 
-| 概念             | flux                             | 本提案                                          | 裁定                                                                                  |
-| ---------------- | -------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 逐控件 a11y 契约 | 有测试与部分实现，无统一契约字段 | 每个控件文档声明 role/键盘/焦点/播报/等价视图   | **本提案更系统**；flux 的实现更可信。                                                 |
-| 焦点管理         | 分散在 dialog/drawer             | `Focus` 能力 + `Popup.initialFocus/returnFocus` | 本提案更好。                                                                          |
-| 触控目标         | 无统一数值                       | 44×44 / 48×48dp / 44×44pt                       | 本提案更好。                                                                          |
-| 手势仲裁         | 各控件自建                       | `GestureRegistration` 仲裁树                    | 本提案更好。                                                                          |
-| 平台支持等级     | 无统一声明                       | `support: full/adapted/readonly/unsupported`    | 本提案更好。                                                                          |
-| 移动端滚轮       | 显式 `wheel-*` 家族              | `Select`/`DatePicker` 呈现模式                  | **flux 更好**（DX 与实现成熟度）；本提案应补 `WheelPicker` 原语或保留 flux 的组件名。 |
+| 概念             | flux                                                                                                     | 本提案                                          | 裁定                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 逐控件 a11y 契约 | 有实现与专项测试（ui focus-contract 系列，form/content/layout/mobile/data 的 a11y 测试），无统一契约字段 | 每个控件文档声明 role/键盘/焦点/播报/等价视图   | **本提案更系统**；flux 的实现更可信。                                                 |
+| 焦点管理         | dialog/drawer 已共享 `useSurfaceFocusWrap` 与 `useGlobalZIndex` 座位栈；移动端滚动锁自实现               | `Focus` 能力 + `Popup.initialFocus/returnFocus` | 互补：共享实现已存在，本提案提升为显式契约。                                          |
+| 触控目标         | 无统一数值                                                                                               | 44×44 / 48×48dp / 44×44pt                       | 本提案更好。                                                                          |
+| 手势仲裁         | 各控件自建（滚动锁已出现 `use-lock-scroll` 重复谱系）                                                    | `GestureRegistration` 仲裁树                    | 本提案更好。                                                                          |
+| 平台支持等级     | 无统一声明                                                                                               | `support: full/adapted/readonly/unsupported`    | 本提案更好。                                                                          |
+| 移动端滚轮       | 显式 `wheel-*` 家族                                                                                      | `Select`/`DatePicker` 呈现模式                  | **flux 更好**（DX 与实现成熟度）；本提案应补 `WheelPicker` 原语或保留 flux 的组件名。 |
 
 ## 5. 裁定：哪个更好
 
 不做总分，因为两者证据等级不同（已实现系统 vs 设计提案）。按维度：
 
-| 维度                  | 更好的一方                    | 理由                                                                                   |
-| --------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| 控件覆盖广度          | **flux**                      | 169 个已注册 `type`，包含设计器页面、SCADA、AI 组件族、移动滚轮族。                    |
-| 移动端体验            | **flux**                      | `wheel-*`、`index-bar`、`floating-*`、`notice-bar` 等已产品化。                        |
-| 行业深度              | **flux**                      | SCADA、dashboard、report designer、spreadsheet、word editor 都是实际页面级能力。       |
-| 概念一致性            | **本提案**                    | 一控件一契约，变体/模式/预置分层。                                                     |
-| 属性组织              | **本提案**                    | 分层继承、受控词汇、统一事件与插槽语法。                                               |
-| 值/选项/数据/浮层契约 | **本提案**                    | flux 目前没有统一协议。                                                                |
-| 安全/合规/脱敏        | **本提案**                    | flux 缺 `SensitiveValue`、`SecureInput`、`DocumentViewer`、`MediaCapture` 的统一契约。 |
-| 可访问性              | **本提案更系统，flux 更可信** | 本提案有契约但无实现证据；flux 有测试但契约分散。                                      |
-| AMIS 兼容与可发现性   | **flux**                      | 细粒度 `type` 更贴近 AMIS schema 与用户搜索习惯。                                      |
-| 成熟度/证据           | **flux**                      | 已实现、已测试；本提案是文档。                                                         |
+| 维度                  | 更好的一方                    | 理由                                                                                                                                                                              |
+| --------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 控件覆盖广度          | **flux**                      | 169 个已注册 `type`，包含设计器页面、SCADA、AI 组件族、移动滚轮族。                                                                                                               |
+| 移动端体验            | **flux**                      | `wheel-*`、`index-bar`、`floating-*`、`notice-bar` 等已产品化。                                                                                                                   |
+| 行业深度              | **flux**                      | SCADA、dashboard、report designer、spreadsheet、word editor 都是实际页面级能力。                                                                                                  |
+| 概念一致性            | **本提案**                    | 一控件一契约，变体/模式/预置分层。                                                                                                                                                |
+| 属性组织              | **互补**                      | flux 已有统一共性层（BaseSchema meta 键、`BoundFieldSchemaBase`、通用事件词表）与逐渲染器插槽声明；本提案用分层继承表达同一意图，并补词汇治理（`testId`、`mode`/`format` 消歧）。 |
+| 值/选项/数据/浮层契约 | **互补**                      | flux 的实现管线已统一（表单值层、source-prop、data-source、surface runtime）；本提案在其上补声明式契约（valueKind、fieldNames、GridViewState、closeReason）。                     |
+| 安全/合规/脱敏        | **本提案（领域适配器）**      | flux 有意不做运行时权限（R1），next 把 enforcement 放服务端；领域安全控件（SensitiveValue/SecureInput/DocumentViewer/MediaCapture）作为宿主适配器补齐，掩码只是展示策略。         |
+| 可访问性              | **本提案更系统，flux 更可信** | 本提案有契约但无实现证据；flux 有测试但契约分散。                                                                                                                                 |
+| AMIS 兼容与可发现性   | **flux**                      | 细粒度 `type` 更贴近 AMIS schema 与用户搜索习惯。                                                                                                                                 |
+| 成熟度/证据           | **flux**                      | 已实现、已测试；本提案是文档。                                                                                                                                                    |
 
 一句话：**今天能用的是 flux；长期能扩展的是本提案的体系。最好的结果是把本提案的“契约层”装进 flux 的“实现层”。**
 
@@ -261,14 +263,14 @@ flux 的 169 个 `type` 不是同一抽象层级，直接与本提案的 97 个�
 
 按“问题 → 证据 → 建议”，只列结构性问题，不列新增控件：
 
-1. **值协议缺失**：`input-date` 与 `date-range` 的值形状不同，多选/上传/树选择各自定义。→ 引入 `ValueContract` + `Decimal`，先覆盖日期、数字、上传、选择。
-2. **选项协议重复**：`select`、`picker`、`tree-select`、`input-tree`、`transfer` 各自一套选项。→ 引入 `OptionsSource`，保留旧属性作为适配层。
-3. **数据协议分裂**：`table.source`、`crud` 查询、`data-source` 命名源不是同一模型。→ 引入 `DataSource` + `LiveDataSource`，`crud` 变成模式。
-4. **浮层协议分散**：`dialog`、`drawer`、`action-sheet` 的焦点、栈、关闭原因不统一。→ `Popup` 基类 + `Overlay` 模态特化。
+1. **值形状契约缺失（值层并不缺失）**：表单值层已统一（FormStore + 字段注册契约 + 六事件），但值形状只有校验级分类（scalar/array/object），`input-date` 与 `date-range` 等形状只写在组件页。→ 在现有值层上补 `ValueContract` 声明式元数据 + `Decimal`，先覆盖日期、数字、上传、选择。
+2. **选项形状契约缺失（取数管线并不缺失）**：source-prop 管线已统一，但选项形状固定 `{label,value,disabled}`，`labelField/valueField` 只在 tree/picker，无搜索/分页契约。→ 形式化为 `OptionsSource`，保留旧属性作为适配层。
+3. **表格视图状态缺失（数据层并不分裂）**：取数统一于 `data-source` + 作用域消费（`table`/`crud` 均消费 `source`）；缺类型化分页/排序/过滤/列状态。→ 定义 `GridViewState`，`crud` 变成模式。
+4. **浮层协议缺口（并非各自实现）**：`dialog`/`drawer` 已共享 surface runtime、z-index 座位栈与焦点包裹；缺统一关闭原因（closeReason）与单一滚动锁（`action-sheet` 自实现）。→ `Popup` 基类收口 + `Overlay` 模态特化。
 5. **控件粒度失控**：7 个日期类型、3 个文本类型、2 个上传类型、14 个 AI 类型。→ 合并为模式/预置，保留旧 `type` 作为别名一个发布周期。
 6. **属性词汇不统一**：`when/visible/hidden`、`mode`、`format`、`labelRemark`、`testid`、`onInput`。→ 发布受控词汇表与迁移映射。
-7. **安全与合规缺位**：无脱敏、无安全输入、无文档查看、无采集证据。→ 补 `SensitiveValue`、`SecureInput`、`DocumentViewer`、`MediaCapture`。
-8. **权限只有表达式**：无字段/行/单元格级统一策略。→ `PermissionDecision` + `RedactionPolicy`。
+7. **安全与合规缺位是有意架构**：R1 禁止运行时权限语义与 render-and-hide；领域能力（脱敏、安全输入、文档查看、采集证据）应由宿主适配器承载。→ 以宿主注入适配器补 `SensitiveValue`、`SecureInput`、`DocumentViewer`、`MediaCapture`，enforcement 留在服务端。
+8. **权限是有意前置，不是缺失**：R1 要求裁剪发生在 schema 进入运行时之前；nop-chaos-next 的角色交集 + `pageTransformers` 是参考实现。→ 定义渲染前剪枝契约与展示态注入通道，渲染器不新增权限字段。
 9. **a11y 契约不显式**：测试有，但没有逐控件声明。→ 控件元数据加 `a11yPattern`，文档模板加一节。
 10. **平台策略不显式**：同一控件在移动端的支持等级不清。→ `support` 等级 + `adapt` 键。
 
@@ -278,11 +280,11 @@ flux 的 169 个 `type` 不是同一抽象层级，直接与本提案的 97 个�
 
 - [ ] 在 `flux-guide`/`docs/references` 发布属性词汇表：`type`（值模型）、`mode`（交互）、`variant`（视觉）、`status`（语义）、`size`、`shape`；`onChange` 唯一值入口；`testId` 统一。
 - [ ] 引入 `Decimal` 值类型，先用于 `input-number`、表格合计、图表轴、导出。
-- [ ] 定义 `ValueContract`、`emptyValue`、`normalize`/`serialize`，先覆盖日期、数字、上传、多选。
-- [ ] 定义 `OptionsSource`，先覆盖 `select`、`tree-select`、`transfer`。
-- [ ] 定义 `DataSource`/`LiveDataSource`，先覆盖 `table`、`crud`。
-- [ ] 定义 `Popup` 基类，统一 `dialog`/`drawer`/`action-sheet` 的焦点、栈、关闭原因。
-- [ ] 定义 `PermissionDecision`/`RedactionPolicy`/`AuditRecord`，先接入表格、详情、导出。
+- [ ] 定义 `ValueContract`、`emptyValue`、`normalize`/`serialize`（挂现有表单值层的声明式元数据），先覆盖日期、数字、上传、多选。
+- [ ] 形式化现有 source-prop 管线为 `OptionsSource`（补 fieldNames 映射、搜索、分页），先覆盖 `select`、`tree-select`、`transfer`。
+- [ ] 定义 `GridViewState`（分页/排序/过滤/列状态），复用 `data-source` 取数层与 `table`/`crud` 的 `source` 语义；实时子协议用 `LiveDataSource`。
+- [ ] 抽取 `Popup` 基类，统一关闭原因（closeReason）协议与滚动锁实现，复用 surface runtime 与 z-index 座位栈。
+- [ ] 定义渲染前权限剪枝契约（平台层剪枝器 / 扩展 `pageTransformers`，角色交集判定对齐 nop-chaos-next），渲染器 schema 不新增权限字段（R1）；`RedactionPolicy`/`AuditRecord` 作为宿主注入适配器，先接入表格、详情、导出。
 
 验收：每个契约有一份 owner 文档、一张属性表、一个跨 `type` 的回归用例；旧属性保留别名。
 

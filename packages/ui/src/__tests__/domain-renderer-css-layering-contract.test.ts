@@ -117,10 +117,11 @@ describe('M1-WI12 domain renderer CSS layering contract', () => {
   });
 
   it('leaves the WI3 !important allowlist at its M1-WI17 settled size', () => {
-    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(7);
+    // post-terminal C1: replication.css retired its 4 inline-winner
+    // importants (6 files remain in the allowlist).
+    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(6);
     expect([...IMPORTANT_ALLOWED_FILES].sort()).toEqual(
       [
-        'apps/playground/src/complex-pages/shared/replication.css',
         'apps/playground/src/styles-theme-utilities.css',
         'packages/flux-renderers-content/src/diff-view/diff-view.css',
         'packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css',

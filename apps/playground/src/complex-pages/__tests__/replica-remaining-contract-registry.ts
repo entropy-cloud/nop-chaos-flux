@@ -180,16 +180,30 @@ interface ImportantEntry {
 // specificity compensation (same-file competition, branch (b) does not
 // apply). Evidence: docs/audits/style-system-refactor/
 // wi21-sundial-replication-skin-migration.md §3.
+//
+// Post-terminal remediation (audit C1, 2026-12-20): all 4 replication
+// inline-winner entries were retired — the floating panel now consumes
+// `var(--nop-floating-panel-bottom, 0px)` so `.repl-mall-panel-lift` sets the
+// variable instead of a stylesheet flag, and the 3 gap flags were retired by
+// aligning the owning page schemas (mes-andon-material.json / wms
+// -pda-receiving.json) to the skin-enforced values (6/1/6). The registry
+// therefore holds only the 2 xyflow app-shell vendor-win entries.
 export const IMPORTANT_REGISTRY: ImportantEntry[] = [
   { file: 'styles-theme-utilities.css', selector: '.react-flow__controls', property: 'bottom', value: 'auto', owner: 'app shell', reason: 'unlayered xyflow vendor CSS beats normal @layer utilities declarations' },
   { file: 'styles-theme-utilities.css', selector: '.react-flow__controls', property: 'top', value: '12px', owner: 'app shell', reason: 'unlayered xyflow vendor CSS beats normal @layer utilities declarations' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-mall-panel-lift', property: 'bottom', value: '64px', owner: 'mall sku-picker page skin', reason: 'beats the nop-floating-panel renderer inline bottom: 0 (WI21 counterfactual wi21-cf1: flag removed -> bottom 64px -> 0px)' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-andon-card', property: 'gap', value: '6px', owner: 'mes andon page skin', reason: 'beats the flex renderer inline gap from the schema (inline 4px; WI21 counterfactual wi21-cf3: flag removed -> gap 6px -> 4px); WI15 stylesheet-competitor reason corrected' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-andon-stat', property: 'gap', value: '1px', owner: 'mes andon page skin', reason: 'beats the flex renderer inline gap from the schema (inline 2px; WI21 counterfactual wi21-cf6: flag removed -> gap 1px -> 2px); WI15 stylesheet-competitor reason corrected' },
-  { file: 'complex-pages/shared/replication.css', selector: '.repl-wms-record', property: 'gap', value: '6px', owner: 'wms pda page skin', reason: 'beats the flex renderer inline gap from the schema (inline 8px; WI21 counterfactual wi21-cf7: flag removed -> gap 6px -> 8px); WI15 stylesheet-competitor reason corrected' },
 ];
 
-export const IMPORTANT_TOTAL = 6; // 2 xyflow app shell + 4 replication inline-winners (M2-WI21)
+export const IMPORTANT_TOTAL = 2; // 2 xyflow app shell (replication inline-winners retired by post-terminal audit C1)
+
+// The mall panel lift now works through the floating-panel token surface; the
+// variable declaration on `.repl-mall-panel-lift` is the replacement contract
+// for the retired `bottom: 64px !important` entry.
+export const PANEL_LIFT_VARIABLE = {
+  file: 'complex-pages/shared/replication.css',
+  selector: '.repl-mall-panel-lift',
+  property: '--nop-floating-panel-bottom',
+  value: '64px',
+} as const;
 
 interface GlobalRootTokenEntry {
   name: string;

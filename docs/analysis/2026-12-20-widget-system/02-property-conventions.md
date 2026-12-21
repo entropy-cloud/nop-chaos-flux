@@ -112,23 +112,23 @@ type Responsive<T> = T | { base?: T; sm?: T; md?: T; lg?: T; xl?: T; '2xl'?: T }
 
 所有控件继承。
 
-| 属性         | 类型                           | 默认     | 说明                                                |
-| ------------ | ------------------------------ | -------- | --------------------------------------------------- |
-| `id`         | `string`                       | 自动生成 | DOM id；表单错误关联依赖它。                        |
-| `name`       | `string`                       | —        | 表单字段名；同时作为 `FormStore` 的默认路径。       |
-| `className`  | `string`                       | —        | 根元素类名。                                        |
-| `style`      | `CSSProperties`                | —        | 根元素内联样式，仅作逃生舱。                        |
-| `hidden`     | `boolean`                      | `false`  | 不渲染；与 `visibleOn` 同时存在时任一为隐藏即隐藏。 |
-| `visibleOn`  | `string \| boolean`            | —        | 表达式；在表单/页面作用域求值。                     |
-| `disabledOn` | `string \| boolean`            | —        | 表达式；运行时禁用。                                |
-| `testId`     | `string`                       | —        | 稳定测试标识，透传为 `data-testid`。                |
-| `as`         | `ElementType`                  | 控件默认 | 多态元素；仅限允许的控件。                          |
-| `ref`        | `Ref`                          | —        | 根节点或主控件引用。                                |
-| `permission` | `PermissionDecision \| string` | 默认允许 | 见 `PermissionProps`。                              |
-| `platform`   | `'auto' \| 'web' \| 'mobile'`  | `auto`   | 强制平台分支，仅测试/嵌入式场景使用。               |
-| `adapt`      | `Record<string, unknown>`      | —        | 平台适配覆盖；键由控件文档声明。                    |
-| `dir`        | `'ltr' \| 'rtl' \| 'auto'`     | `auto`   | 文本方向。                                          |
-| `lang`       | `string`                       | 平台     | BCP 47 语言标签。                                   |
+| 属性         | 类型                          | 默认     | 说明                                                         |
+| ------------ | ----------------------------- | -------- | ------------------------------------------------------------ |
+| `id`         | `string`                      | 自动生成 | DOM id；表单错误关联依赖它。                                 |
+| `name`       | `string`                      | —        | 表单字段名；同时作为 `FormStore` 的默认路径。                |
+| `className`  | `string`                      | —        | 根元素类名。                                                 |
+| `style`      | `CSSProperties`               | —        | 根元素内联样式，仅作逃生舱。                                 |
+| `hidden`     | `boolean`                     | `false`  | 不渲染；与 `visibleOn` 同时存在时任一为隐藏即隐藏。          |
+| `visibleOn`  | `string \| boolean`           | —        | 表达式；在表单/页面作用域求值。                              |
+| `disabledOn` | `string \| boolean`           | —        | 表达式；运行时禁用。                                         |
+| `testId`     | `string`                      | —        | 稳定测试标识，透传为 `data-testid`。                         |
+| `as`         | `ElementType`                 | 控件默认 | 多态元素；仅限允许的控件。                                   |
+| `ref`        | `Ref`                         | —        | 根节点或主控件引用。                                         |
+| `permission` | `PermissionDecision`          | 宿主注入 | 展示态；见 `PermissionProps`。页面 schema 不声明权限（R1）。 |
+| `platform`   | `'auto' \| 'web' \| 'mobile'` | `auto`   | 强制平台分支，仅测试/嵌入式场景使用。                        |
+| `adapt`      | `Record<string, unknown>`     | —        | 平台适配覆盖；键由控件文档声明。                             |
+| `dir`        | `'ltr' \| 'rtl' \| 'auto'`    | `auto`   | 文本方向。                                                   |
+| `lang`       | `string`                      | 平台     | BCP 47 语言标签。                                            |
 
 ## 4. FieldProps
 
@@ -379,14 +379,14 @@ interface Encoding {
 
 ## 14. PermissionProps
 
-| 属性         | 类型                           | 默认    | 说明                                       |
-| ------------ | ------------------------------ | ------- | ------------------------------------------ |
-| `permission` | `PermissionDecision \| string` | 允许    | 权限判定或策略名；字符串由宿主解析。       |
-| `redaction`  | `RedactionPolicy`              | —       | 脱敏策略；敏感值控件必填。                 |
-| `audit`      | `boolean \| AuditConfig`       | `false` | 是否记录揭示/复制/导出/打印。              |
-| `policy`     | `string`                       | —       | 安全策略名（`pan`、`pin`、`kyc`、`pii`）。 |
+| 属性         | 类型                     | 默认     | 说明                                                           |
+| ------------ | ------------------------ | -------- | -------------------------------------------------------------- |
+| `permission` | `PermissionDecision`     | 宿主注入 | 展示态（宿主编译前预计算）；页面 schema 不声明权限词汇（R1）。 |
+| `redaction`  | `RedactionPolicy`        | —        | 脱敏策略；敏感值控件必填；掩码是展示策略，不是安全边界。       |
+| `audit`      | `boolean \| AuditConfig` | `false`  | 是否记录揭示/复制/导出/打印；权威日志在服务端。                |
+| `policy`     | `string`                 | —        | 安全策略名（`pan`、`pin`、`kyc`、`pii`）；实现由宿主注入。     |
 
-规则：默认拒绝；不可见不渲染，不可编辑为只读；导出与打印复用同一策略。
+规则：权限 enforcement 在服务端，裁剪在 schema 进入运行时前完成（平台层/扩展 `pageTransformers`）；渲染器只消费宿主注入的展示态——不可见不渲染，不可编辑为只读；导出与打印复用同一策略。
 
 ## 15. A11yProps
 

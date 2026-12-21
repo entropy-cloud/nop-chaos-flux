@@ -36,7 +36,7 @@
 | ID   | 模式                           | 组合                                                           | 要点                                                                |
 | ---- | ------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------- |
 | P-13 | ApprovalFlow 审批流            | `Steps + Timeline + FlowDesigner.readonly`                     | 节点状态；意见与附件；加签/转办；双人复核；与流程设计器共享图模型。 |
-| P-14 | AuditTrail 审计追踪            | `Timeline + DiffViewer + Descriptions + Overlay(changeReason)` | 字段级前后值；原因码；哈希链；不可篡改；权限与脱敏。                |
+| P-14 | AuditTrail 审计追踪            | `Timeline + DiffViewer + Descriptions + Overlay(changeReason)` | 字段级前后值；原因码；哈希链（服务端校验）；权限与脱敏。            |
 | P-15 | InvoiceViewer 发票/回单        | `Card + Descriptions + Table + Statistic + DocumentViewer`     | 打印；脱敏；下载权限；水印；二维码验真。                            |
 | P-16 | KYCForm 实名认证               | `Wizard + Upload + MediaCapture + SecureInput + EntityPicker`  | 分步；证件识别；活体；制裁名单；草稿；合规留存。                    |
 | P-17 | TransferForm 转账              | `Form + EntityPicker + NumberInput + Popconfirm + OTPInput`    | 付款/收款账户；金额大写；手续费；限额；二次确认；回单。             |

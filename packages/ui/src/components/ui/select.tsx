@@ -73,6 +73,7 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <SelectPrimitive.Positioner
+        data-slot="select-positioner"
         side={side}
         sideOffset={sideOffset}
         align={align}

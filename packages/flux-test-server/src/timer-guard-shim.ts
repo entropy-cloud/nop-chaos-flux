@@ -19,7 +19,7 @@
  * because the native ids are returned unchanged.
  */
 
-export interface TimerGuardShimOptions {
+interface TimerGuardShimOptions {
   /** Fire delay beyond schedule that qualifies as a throttling burst (default 1000ms). */
   burstThresholdMs?: number;
   /** Trace ring cap (default 500 entries). */

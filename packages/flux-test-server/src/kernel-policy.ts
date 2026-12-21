@@ -19,8 +19,8 @@
 import { buildAnimationFinishShimSource } from './animation-finish-shim.js';
 import { buildTimerGuardShimSource } from './timer-guard-shim.js';
 
-export type KernelAnimationPolicy = 'auto' | 'finish-immediately';
-export type KernelTimerPolicy = 'native' | 'guarded';
+type KernelAnimationPolicy = 'auto' | 'finish-immediately';
+type KernelTimerPolicy = 'native' | 'guarded';
 
 export interface KernelTestPolicy {
   animationPolicy: KernelAnimationPolicy;

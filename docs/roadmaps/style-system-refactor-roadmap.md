@@ -8,7 +8,7 @@ audit-rounds: 0
 > 约束：页面复刻只允许使用 JSON schema + CSS（含 `className`、`classAliases`、页面样式表）；不得为某个复刻页新增 React 控件。
 > 依据：`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md`、`docs/architecture/container-spacing-design.md`、`docs/references/e2e-test-diagnostic-guide.md`。
 > 计划命名空间：`docs/plans/style-system-refactor/`；一个 WI 对应一份 2–6 个 phase 的执行计划。
-> 最后更新：2026-12-20（M1 WI1–WI17 关闭；M2-WI18–WI25 关闭，WI26 终局验收执行完毕待 coordinator closure；终态 = 登记制零容忍硬门禁：20 行 terminal register + 冻结 `136/18/31/1841/2496/0/0`，`page-skin-approved-waiver` 类别退役为 `terminal-adjudicated-keep`；literalColorTokens 2496 / arbitraryUtilityTokens 1841 为永久类终态豁免值，无 successor）。
+> 最后更新：2026-12-20（M1/M2 全部关闭；终态后独立消费者任务 `docs/plans/style-system-refactor/post-terminal-remediation-plan.md` 将冻结值收紧 `136/18/31/1841/2496/0/0` → `136/18/27/1841/2484/0/0`——4 处 replication inline-winner `!important` 经 floating-panel token 化 + 页面 schema gap 对齐退役，12 处 light 块 surface 令牌字节级重复删除；20 行 terminal register 行数不变、replication 行 important 4→0。终态裁决其余内容不变：登记制零容忍硬门禁、`terminal-adjudicated-keep`/`normative-approved` 两类别、arbitraryUtilityTokens 1841 永久类豁免无 successor）
 
 ## Work Item Status
 
@@ -48,7 +48,7 @@ audit-rounds: 0
 
 目标终态（**M2-WI26 终局裁决 D1：登记制零容忍（register-relative zero）**——字面 `unlayered=0` 与 M2 裁剪签字 1 的 "非规范认可 = 0" 措辞偏差由本段文字对齐收口，偏差 trail 保留：登记 20 行 + 冻结六 metric）：
 
-- 台账即终态：`scripts/baselines/style-system-residual-baseline.json`（schemaVersion 2）20 行冻结为终局登记（12 行 `terminal-adjudicated-keep` + 8 行 `normative-approved`），**登记之外 unlayered = 0、登记之外 important = 0**（registered important 终态分解 31 = 14 print + 4 reduced-motion + 9 branch (b) + 4 replication inline-winner）。机械表达 = WI2 ratchet 六 metric 冻结值 `136/18/31/1841/2496/0/0` 精确相等 + residual 对账测试逐行全集合相等 + 下降须显式 `--update-baselines --note`。
+- 台账即终态：`scripts/baselines/style-system-residual-baseline.json`（schemaVersion 2）20 行冻结为终局登记（12 行 `terminal-adjudicated-keep` + 8 行 `normative-approved`），**登记之外 unlayered = 0、登记之外 important = 0**（registered important 终态分解 27 = 14 print + 4 reduced-motion + 9 branch (b)；4 replication inline-winner 已由 post-terminal remediation 退役）。机械表达 = WI2 ratchet 六 metric 冻结值 `136/18/27/1841/2484/0/0` 精确相等（post-terminal remediation 收紧后） + residual 对账测试逐行全集合相等 + 下降须显式 `--update-baselines --note`。
 - `literalColorTokens` 2496 / `arbitraryUtilityTokens` 1841 为永久类 (a)–(h) / A–E 的**终态豁免值**（WI26 D3 裁决：≤2361 志向按选项 (1) 接受永久类，无 successor token work item；dynamic-scale 判据线不放宽不扩档）。
 - `page-skin-approved-waiver` 类别自 M2-WI26 **退役**：`@layer skin` 是页面 skin 唯一标准路径；`terminal-adjudicated-keep` 行为终局裁决保留，迁移需独立批准的新计划。no new page-skin waiver will ever be accepted; out-of-register = hard fail; any keep requires a new approved plan。
 

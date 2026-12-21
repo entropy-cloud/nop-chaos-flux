@@ -225,6 +225,8 @@
     "tests/e2e/flux/page-designer-mvp.flux-spec.ts",
     "tests/e2e/flux/page-designer-s3-s4.flux-spec.ts",
     "tests/e2e/flux/page-designer-ux-visual.flux-spec.ts",
+    "tests/e2e/flux/performance-table-locality.flux-spec.ts",
+    "tests/e2e/flux/performance-table-shared.ts",
     "tests/e2e/flux/performance-table.flux-spec.ts",
     "tests/e2e/flux/pivot-table-demo.flux-spec.ts",
     "tests/e2e/flux/playground-entry-pages.flux-spec.ts",
@@ -323,6 +325,7 @@
     "tests/e2e/flux/word-editor-template-expr.flux-spec.ts",
     "tests/e2e/flux/word-editor-visual.flux-spec.ts",
     "tests/e2e/flux/word-editor.flux-spec.ts",
+    "tests/e2e/flux/zz-style-warmup.flux-spec.ts",
     "tools/age-drift.mjs",
     "tools/check-doc-references.mjs",
     "tools/check-doc-timeliness.mjs",
@@ -331,9 +334,7 @@
     "tools/commit-plan.mjs",
     "tools/consumer-ledger.mjs",
     "tools/plan-status.mjs",
-    "tools/vendor/js-yaml.mjs",
-    "tests/e2e/flux/performance-table-locality.flux-spec.ts",
-    "tests/e2e/flux/performance-table-shared.ts"
+    "tools/vendor/js-yaml.mjs"
   ],
   "exports": [
     "flux-guide/scripts/shared.mjs#REGISTER_PACKAGES",

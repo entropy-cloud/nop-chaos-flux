@@ -21,7 +21,9 @@ export const SANCTIONED_IMPORTANT_FILES = {
 } as const;
 
 export const HISTORICAL_IMPORTANT_FILES = [
-  'apps/playground/src/complex-pages/shared/replication.css',
+  // 'apps/playground/src/complex-pages/shared/replication.css' was retired by
+  // the post-terminal remediation plan (audit C1): all 4 inline-winner flags
+  // left the file, and the allowlist only ever shrinks.
   'packages/flow-designer-renderers/src/designer-theme.css',
   'apps/playground/src/styles-theme-utilities.css',
   'packages/spreadsheet-renderers/src/canvas-styles.css',

@@ -13,6 +13,7 @@ import {
   findUtilityVocabulary,
   parseCss,
   readCss,
+  SRC,
 } from './replica-remaining-contract-helpers';
 import {
   CONTROL_SKIN_BUDGET,
@@ -21,6 +22,7 @@ import {
   IMPORTANT_REGISTRY,
   IMPORTANT_TOTAL,
   OVERLAY_OVERRIDE_REGISTRY,
+  PANEL_LIFT_VARIABLE,
   REMOVED_SHELL_RULES,
   REMAINING_PAGE_SKINS,
   SHELL_FILES,
@@ -89,6 +91,22 @@ describe('M1-WI15 remaining pages and app shell contract', () => {
     ).sort();
     expect(countBy(live)).toEqual(countBy(registered));
     expect(live.length).toBeLessThanOrEqual(IMPORTANT_TOTAL);
+  });
+
+  it('mall panel lift keeps its placement through the floating-panel token (audit C1)', () => {
+    const css = readFileSync(path.join(SRC, 'complex-pages/shared/replication.css'), 'utf8');
+    // The retired `bottom: 64px !important` inline-winner must stay retired:
+    // placement is declared as the panel's own override token now.
+    expect(css).not.toMatch(/bottom:\s*64px\s*!important/);
+    const liftBlock = css.slice(css.indexOf('.repl-mall-panel-lift {'));
+    expect(liftBlock).toMatch(
+      new RegExp(`\\.repl-mall-panel-lift \\{[^}]*${PANEL_LIFT_VARIABLE.property}: ${PANEL_LIFT_VARIABLE.value}`),
+    );
+    // The renderer consumes the same token inline (fallback equals its own
+    // default placement) — schema/renderer side is frozen by the mobile
+    // package; here we pin the skin-side half of the contract.
+    expect(liftBlock).toMatch(/border-radius:\s*16px 16px 0 0/);
+    expect(liftBlock).toMatch(/box-shadow:/);
   });
 
   it('global :root brand tokens in replication.css are exactly the registered set', () => {

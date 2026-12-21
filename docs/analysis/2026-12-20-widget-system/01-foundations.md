@@ -316,7 +316,7 @@ interface FieldContext {
   disabled: boolean;
   readOnly: boolean;
   required: boolean;
-  permission: PermissionDecision;
+  permission: PermissionDecision; // 宿主预计算的展示态（经 meta 通道下发）；渲染器不判定权限（R1）
   form: FormStore;
 }
 
@@ -451,13 +451,18 @@ interface GridViewState {
     permission?: PermissionDecision;
     onExport?: (format: string, query: DataQuery) => Promise<void>;
   };
-  permissions?: GridPermissions;
+  permissions?: GridDisplayStates; // 宿主预计算的展示态；渲染器不判定权限（R1）
 }
 
-interface GridPermissions {
-  row?: (row: T) => PermissionDecision;
-  column?: (column: string, row?: T) => PermissionDecision;
-  cell?: (column: string, row: T) => PermissionDecision;
+interface GridDisplayState {
+  readable?: boolean; // false → 按 RedactionPolicy 掩码
+  editable?: boolean;
+  exportable?: boolean;
+}
+
+interface GridDisplayStates {
+  rows?: Record<string, GridDisplayState>; // 按 rowKey 预计算
+  columns?: Record<string, GridDisplayState>;
 }
 ```
 
@@ -469,7 +474,7 @@ interface GridPermissions {
 - 刷新保留选择与滚动位置；错误不清空旧数据，用 `error` 覆盖层。
 - 行标识 `rowKey` 必须稳定且唯一；没有时由控件要求显式提供，不默认下标。
 - 表格、树、列表、图表、拓扑共享同一查询与选择语义。
-- 行、列、单元格三级权限在渲染、复制、导出、打印前统一应用：不可见列不进入 DOM；不可读单元格用 `RedactionPolicy` 掩码；不可导出字段在导出时再次裁剪。
+- 行、列展示态由宿主在数据进入渲染器前计算（服务端权威，对齐 R1 与 nop-chaos-next 的前置剪枝）；渲染、复制、导出、打印统一消费同一份展示态：不可见列不进入 DOM；不可读单元格用 `RedactionPolicy` 掩码；不可导出字段在导出时由宿主再次裁剪。
 - 聚合与分组可服务端下推：`aggregations`、`rowGroupBy` 由查询参数驱动；客户端聚合只能用于已加载数据，并显式标记“仅当前页”。
 - 导出是数据操作，不是截图：走同一权限、脱敏与审计策略，支持流式导出与取消。
 
@@ -647,7 +652,10 @@ interface ToastHostProps {
 
 ## 9. 权限、安全与脱敏
 
+> 定位（2026-12-20 修正，对齐 flux `docs/architecture/security-design-requirements.md` R1 与 nop-chaos-next）：**权限 enforcement 在服务端；渲染器没有、也不得有运行时权限语义。** R1 规定不得新增代表权限判定的运行时字段，输入 schema 必须由上游平台预剪枝；"以 UI 隐藏充当安全（render-and-hide）"是禁止模式。nop-chaos-next 的参照实现：判定模型是角色交集（`evaluatePermission`——空 `requiredRoles` 即允许、平台管理员旁路、`some` 交集），客户端只做菜单过滤与路由守卫两层"UX 镜像"，扩展注入点是 `pageTransformers`（渲染前 JSON 变换）。本节的 `PermissionDecision` 因此是**宿主预计算、随 meta 通道下发的展示态**，不是渲染器内的授权判定。
+
 ```ts
+/** 展示态决策：平台层在编译前计算并注入；渲染器只消费，不判定（R1）。 */
 interface PermissionDecision {
   visible: boolean;
   readable: boolean;
@@ -676,9 +684,10 @@ interface RedactionPolicy {
 
 规则：
 
-- 默认拒绝；`permission` 属性可挂在 `Field`、`Table`、`Toolbar`、`EntityPicker`、`SensitiveValue`。
-- 权限判定由宿主提供（`Authorized` 适配器），控件不自行推断角色。
+- **裁剪前置**：需要隐藏的节点由平台层在 schema 进入运行时前剪枝（服务端预过滤 + 平台剪枝器或扩展 `pageTransformers`）；页面 schema 不声明权限词汇。
+- `permission`/`redaction` 字段是宿主注入展示态的通道（可挂 `Field`、`Table`、`Toolbar`、`EntityPicker`、`SensitiveValue`），不是页面作者的权限声明；控件不自行推断角色。
 - 不可见 ≠ 禁用：`visible = false` 不渲染；`editable = false` 渲染为只读。
+- 前端展示态不是安全边界：导出、复制、揭示的强约束由服务端执行；未经授权的数据不下发（fail-closed，契约不明示安全职责）。
 - `SensitiveValue` 的掩码、揭示、复制、导出、打印、截图、日志全部走同一策略对象。
 - 揭示/复制/导出/打印必须产生审计事件；揭示可设超时自动重新脱敏。
 - `SecureInput` 的值不得出现在 DOM 属性、日志、埋点、错误消息、剪贴板历史中；支持随机化键盘、防截屏、粘贴策略。
@@ -702,7 +711,7 @@ interface SecurityPolicy {
 }
 ```
 
-控件只声明策略等级（`policy = 'pan' | 'pin' | 'kyc' | 'pii' | ...`），由宿主注入实现。
+控件只声明策略等级（`policy = 'pan' | 'pin' | 'kyc' | 'pii' | ...`），由宿主注入实现。`SecurityPolicy` 属于平台/领域层（nop-chaos-next 当前不含这些能力），默认不加载；判定与 enforcement 的权威在服务端。
 
 ### 9.2 审计记录
 
@@ -933,7 +942,7 @@ interface ControlRegistration {
 
 - 新增控件必须提供 `meta`、组件、默认值、schema、至少一个测试与一份文档。
 - 预置只注册 `presets`，不注册新组件。
-- 适配器（实体检索、设备采集、权限判定、脱敏）实现统一接口，不伪装成控件。
+- 适配器（实体检索、设备采集、权限剪枝、脱敏）实现统一接口，不伪装成控件；权限剪枝与脱敏策略在平台层/宿主侧运行（R1），不进入渲染器。
 - 第三方扩展不得占用已有控件名；用 `vendor.name` 命名空间。
 
 ## 16. 单个控件文档模板

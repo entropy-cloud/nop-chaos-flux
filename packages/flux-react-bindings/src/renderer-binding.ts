@@ -56,12 +56,53 @@ function stampRenderedRoot(
     });
   }
   // Component-element root (e.g. ui Button/Badge): clone-stamp; pass-through
-  // components land it on the DOM, non-pass-through components silently drop
-  // it (harmless).
+  // components land it on the DOM, non-pass-through components (e.g. Base UI
+  // Tooltip.Root) silently drop it. For the dropping case, drill the
+  // root-delegation chain so the anchor still reaches the visible root
+  // (post-terminal audit B2): `props.render` (render-prop trigger pattern)
+  // or a first child that itself delegates via `render` (Tooltip.Root →
+  // TooltipTrigger). Content children (no render prop) are never stamped —
+  // a fake renderer root inside the subtree would break [data-renderer]
+  // targeting's one-root-per-instance assumption.
   if ((output.props as Record<string, unknown>)['data-renderer'] !== undefined) return output;
-  return React.cloneElement(output as React.ReactElement<Record<string, unknown>>, {
-    'data-renderer': rendererType,
-  });
+  const props = output.props as Record<string, unknown>;
+  let result: React.ReactElement = React.cloneElement(
+    output as React.ReactElement<Record<string, unknown>>,
+    { 'data-renderer': rendererType },
+  );
+  const renderEl = props.render;
+  if (React.isValidElement(renderEl)) {
+    const stamped = stampRenderedRoot(renderEl, rendererType);
+    if (stamped !== renderEl) {
+      result = React.cloneElement(result as React.ReactElement<Record<string, unknown>>, {
+        render: stamped,
+      });
+    }
+    return result;
+  }
+  const children = props.children;
+  const firstChild = Array.isArray(children)
+    ? children.find((child): child is React.ReactElement => React.isValidElement(child))
+    : React.isValidElement(children)
+      ? children
+      : undefined;
+  if (firstChild && React.isValidElement((firstChild.props as Record<string, unknown>).render)) {
+    const childProps = firstChild.props as Record<string, unknown>;
+    const stampedRender = stampRenderedRoot(
+      childProps.render as React.ReactElement,
+      rendererType,
+    );
+    const stampedChild = React.cloneElement(
+      firstChild as React.ReactElement<Record<string, unknown>>,
+      { render: stampedRender },
+    );
+    result = React.cloneElement(result as React.ReactElement<Record<string, unknown>>, {
+      children: Array.isArray(children)
+        ? (children as unknown[]).map((child) => (child === firstChild ? stampedChild : child))
+        : stampedChild,
+    });
+  }
+  return result;
 }
 
 function invokeRendererComponent(

@@ -177,6 +177,13 @@ describe('select / combobox DOM contract', () => {
     await waitFor(() => {
       expect(document.querySelector('[data-slot="combobox-content"][data-open]')).toBeTruthy();
     });
+    // Positioning boundary carries its slot name (post-terminal audit B3:
+    // rent-paying wrappers must declare data-slot).
+    const positioner = document.querySelector('[data-slot="combobox-positioner"]');
+    expect(positioner).toBeTruthy();
+    expect(positioner!.contains(document.querySelector('[data-slot="combobox-content"]'))).toBe(
+      true,
+    );
   });
 
   it('scoping options by the [data-open] popup yields exactly the opened field options', async () => {

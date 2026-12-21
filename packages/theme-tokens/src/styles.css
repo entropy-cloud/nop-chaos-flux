@@ -14,13 +14,6 @@
     --shadow-xl: 0 20px 60px rgba(15, 23, 42, 0.16);
     --shadow-primary-sm: 0 8px 24px color-mix(in hsl, hsl(var(--primary)) 24%, transparent);
     --shadow-primary-md: 0 12px 32px color-mix(in hsl, hsl(var(--primary)) 34%, transparent);
-    --icon-sm: 16px;
-    --icon-md: 18px;
-    --icon-lg: 20px;
-    --icon-xl: 24px;
-    --transition-fast: 0.15s ease;
-    --transition-base: 0.2s ease;
-    --transition-slow: 0.3s ease;
 
     --space-page-body: 16px;
     --space-section-gap: 24px;
@@ -117,7 +110,15 @@
     /* danger/destructive dual-track (variant-vocabulary.md): danger is the schema-facing AMIS-level alias of destructive; both resolve to the same visual tokens. */
     --danger: 0 84% 60%;
     --danger-foreground: 0 0% 9%;
-    --danger-bg: 0 84% 95%;
+    /* Secondary-surface fallbacks for bare hosts: `--secondary*` is mapped in
+     * the canonical 39-key @theme block without a fallback, so a host without
+     * theme attributes would otherwise resolve bg-secondary to nothing
+     * (post-terminal audit A3). Values mirror classic-light; every themed
+     * block re-declares these names and wins by specificity. */
+    --secondary: 220 14% 93%;
+    --secondary-surface: 217 89% 96%;
+    --secondary-surface-hover: 217 89% 93%;
+    --secondary-foreground: 222 72% 24%;
     --sidebar: var(--card);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
@@ -155,7 +156,6 @@
     --table-selected-bg: color-mix(in hsl, hsl(var(--primary)) 10%, transparent);
     --table-selected-bg-strong: color-mix(in hsl, hsl(var(--primary)) 12%, transparent);
     --table-striped-bg: hsl(var(--muted));
-    --table-empty-height: 200px;
     --table-fixed-edge-width: 30px;
     --table-fixed-edge-shadow: inset 10px 0 8px -8px rgba(5, 5, 5, 0.06);
     --table-fixed-edge-shadow-right: inset -10px 0 8px -8px rgba(5, 5, 5, 0.06);
@@ -205,7 +205,6 @@
     --success-bg: 160 84% 95%;
     --danger: 0 84% 60%;
     --danger-foreground: 0 0% 9%;
-    --danger-bg: 0 84% 95%;
     --destructive: 0 84% 42%;
     --destructive-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
@@ -246,12 +245,8 @@
     --app-tabs-bg: rgba(255, 255, 255, 0.72);
     --card-surface: rgba(255, 255, 255, 0.72);
     --border-surface: rgba(255, 255, 255, 0.55);
-    --surface-primary: rgba(255, 255, 255, 0.55);
-    --surface-secondary: rgba(255, 255, 255, 0.4);
-    --surface-ghost: rgba(255, 255, 255, 0.25);
-    --surface-highlight: rgba(255, 255, 255, 0.75);
-    --surface-hover: rgba(255, 255, 255, 0.55);
-    --surface-overlay: rgba(15, 23, 42, 0.4);
+    /* Surface tokens inherit from bare :root (post-terminal audit A6: the
+     * light-theme re-declarations were byte-identical duplicates). */
     background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 45%, #f9f7ff 100%);
   }
 
@@ -274,7 +269,6 @@
     --success-bg: 160 30% 20%;
     --danger: 0 70% 50%;
     --danger-foreground: 0 0% 100%;
-    --danger-bg: 0 30% 20%;
     --destructive: 0 84% 68%;
     --destructive-foreground: 0 0% 100%;
     --warning: 38 82% 60%;
@@ -345,7 +339,6 @@
     --success-bg: 160 84% 95%;
     --danger: 0 84% 60%;
     --danger-foreground: 0 0% 9%;
-    --danger-bg: 0 84% 95%;
     --destructive: 0 84% 42%;
     --destructive-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
@@ -386,12 +379,7 @@
     --app-tabs-bg: rgba(255, 255, 255, 0.46);
     --card-surface: rgba(255, 255, 255, 0.68);
     --border-surface: rgba(255, 255, 255, 0.52);
-    --surface-primary: rgba(255, 255, 255, 0.55);
-    --surface-secondary: rgba(255, 255, 255, 0.4);
-    --surface-ghost: rgba(255, 255, 255, 0.25);
-    --surface-highlight: rgba(255, 255, 255, 0.75);
-    --surface-hover: rgba(255, 255, 255, 0.55);
-    --surface-overlay: rgba(15, 23, 42, 0.4);
+    /* Surface tokens inherit from bare :root (post-terminal audit A6). */
     background: linear-gradient(135deg, #e6fbf4 0%, #eef7fb 33%, #f3f0ff 66%, #fce7f3 100%);
   }
 
@@ -413,7 +401,6 @@
     --success-bg: 160 30% 20%;
     --danger: 0 70% 50%;
     --danger-foreground: 0 0% 100%;
-    --danger-bg: 0 30% 20%;
     --destructive: 0 84% 68%;
     --destructive-foreground: 0 0% 100%;
     --warning: 38 82% 60%;

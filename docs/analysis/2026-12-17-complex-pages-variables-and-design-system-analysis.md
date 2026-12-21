@@ -1,5 +1,7 @@
 # 复杂页面复刻的样式复杂度与变量体系深度分析
 
+> **⚠️ 时效横幅（post-terminal audit D9，2026-12-20）**：本文是重构**前**的问题分析，其三大"不稳契约"结论（覆盖层级不稳 / 控件尺寸排版契约不稳 / Portal 主题作用域不稳）已分别由 style-system 重构 WI3（cascade 层契约）、WI4+WI5（token 单源 + 控件密度契约）、WI6（Portal 主题继承）**修复并终局验收**；本文的 P0/P1 建议已按 WI1–WI26 落地。单独阅读本文会得出过时结论——当前终态以 `docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md` 与终局审计 `docs/audits/style-system-refactor/wi26-terminal-acceptance.md` 为准；复查报告见 `docs/audits/2026-12-20-1857-deep-audit-css-system.md`。
+
 - 日期：2026-12-17
 - 范围：`nop-chaos-flux` 当前工作树；对照仓库 `nop-chaos-next` master（提交 `6592412`）
 - 性质：只读分析报告，不提出新增 React 控件作为复刻手段

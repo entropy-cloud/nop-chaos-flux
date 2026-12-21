@@ -27,7 +27,10 @@ describe('[G4-R5-视角3-01] notice-bar variant palette must not hang off the de
   });
 
   it('dark-mode overrides survive with notice-bar-scoped selectors (semantics preserved)', () => {
-    expect(styles).toMatch(/\.dark\s+\[data-slot='notice-bar'\]/);
+    // Single dark trigger per the repo contract (plan 471 V1-F2; the `.dark`
+    // class trigger was never activated by any host — post-terminal audit A4
+    // removed the dead selector form).
     expect(styles).toMatch(/\[data-mode='dark'\]\s+\[data-slot='notice-bar'\]/);
+    expect(styles).not.toMatch(/\.dark\s+\[data-slot=/);
   });
 });

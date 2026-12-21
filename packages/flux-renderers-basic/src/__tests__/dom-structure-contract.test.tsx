@@ -96,6 +96,20 @@ describe('basic dom-structure contract (root anchors, plan 528)', () => {
     expect(keyboardContainer.querySelector('[data-renderer="keyboard"]')).toBeNull();
   });
 
+  it('tooltip button keeps the data-renderer anchor on the visible button (audit B2)', () => {
+    // The tooltip branch returns <Tooltip> (a non-forwarding component root);
+    // the central stamp drills the TooltipTrigger render={…} delegation so
+    // [data-renderer='button'] machine targeting still resolves.
+    const container = renderInPage({
+      type: 'button',
+      label: 'A',
+      tooltip: '提示',
+    } as BaseSchema);
+    const button = container.querySelector('button.nop-button');
+    expect(button).toBeTruthy();
+    expect(button!.getAttribute('data-renderer')).toBe('button');
+  });
+
   it('dialog portal root carries the anchor triple (host-stamped)', async () => {
     const SchemaRenderer = createBasicSchemaRenderer();
     render(

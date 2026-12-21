@@ -404,7 +404,7 @@ export function createInputRenderer(inputType: string) {
       // remount the input and detach it mid-interaction.
       return suggest.wrap(
         strengthEnabled ? (
-          <div>
+          <div data-slot="input-strength">
             {bareControl}
             {strengthSlot}
           </div>
@@ -429,7 +429,7 @@ export function createInputRenderer(inputType: string) {
 
     return suggest.wrap(
       strengthEnabled ? (
-        <div>
+        <div data-slot="input-strength">
           {groupControl}
           {strengthSlot}
         </div>

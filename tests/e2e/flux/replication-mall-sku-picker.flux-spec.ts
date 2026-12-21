@@ -257,6 +257,35 @@ async function dragPanelToTopAnchor(ft: FtGlobal): Promise<void> {
   await ft.expectWeb(ft.locator(PANEL)).toHaveAttribute('data-anchor', '1', { timeoutMs: 10_000 });
 }
 
+/** The gallery viewer row lives in the feed's first card; the lifted SKU
+ * panel (repl-mall-panel-lift, bottom:64px) covers it at anchor-0, so kernel
+ * coordinate clicks land on the panel chips instead (registered-red root
+ * cause, 2026-12-20). Scroll repl-mall-scroll until the viewer-open button is
+ * hit-testable (elementFromPoint resolves inside the button), like a real
+ * user scrolling the feed clear of the panel. */
+async function scrollViewerRowClear(ft: FtGlobal): Promise<void> {
+  await ft.evaluate(`(() => {
+    const scroller = document.querySelector('.repl-mall-scroll');
+    if (scroller) scroller.scrollTop = 260;
+    return true;
+  })()`);
+  await sleep(400);
+  await retryEvaluate<boolean>(
+    ft,
+    `(() => {
+      const btn = document.querySelector('[data-testid="mall-sku-picker-viewer-open"]');
+      if (!btn) return false;
+      const b = btn.getBoundingClientRect();
+      if (b.height <= 0) return false;
+      const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      return !!hit && (btn === hit || btn.contains(hit) || hit.contains(btn));
+    })()`,
+    (v) => v,
+    10_000,
+    'viewer-open row scrolled clear of the floating panel',
+  );
+}
+
 async function readResolvedSku(ft: FtGlobal): Promise<{ skuId: string; price: number; stock: number }> {
   const skuText = await retryEvaluate<string>(
     ft,
@@ -464,6 +493,13 @@ export default async function replicationMallSkuPicker(ft: FtGlobal): Promise<{ 
   // ── 交互⑦ carousel onChange + 查看大图 viewer 受控点火 + mask 聚焦 Esc 关闭 ──
   await openS1(ft);
   {
+    // gallery/viewer 行属于 infinite-scroll 商品流首卡（feed y≈929），而浮动
+    // SKU 面板（repl-mall-panel-lift，bottom:64px）在 anchor-0 恰好盖住该行
+    // ——真实用户也需先滚 feed 露出该行再点。把 repl-mall-scroll 滚到
+    // viewer 行进入面板上缘以上的可见区，kernel 坐标点击才会命中 feed 实例
+    // （DOM 序上 feed 实例在面板之前，遮挡时命中面板芯片 —— registered-red
+    // 根因，2026-12-20 诊断）。
+    await scrollViewerRowClear(ft);
     // carousel 下一帧控件 → onChange 写 viewerIndex（打开 viewer 时定位该帧）。
     // 旧 locator.getByRole('button').nth(1) 的扁平 CSS 等价（carousel 渲染
     // prev/next 两个具名 slot 按钮）。
@@ -542,6 +578,7 @@ export default async function replicationMallSkuPicker(ft: FtGlobal): Promise<{ 
   // ── focus ③ image-viewer Esc 关闭返回页面 ──
   await openS1(ft);
   {
+    await scrollViewerRowClear(ft);
     await ft.getByTestId('mall-sku-picker-viewer-open').click();
     const viewer = ft.locator('[data-slot="image-viewer"]');
     await ft.expectWeb(viewer).toBeVisible({ timeoutMs: 10_000 });

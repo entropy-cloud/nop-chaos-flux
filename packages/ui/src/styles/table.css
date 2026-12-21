@@ -120,13 +120,13 @@
   }
 
   .nop-table[data-bordered] {
-    border: 1px solid var(--border);
+    border: 1px solid hsl(var(--border));
   }
 
   .nop-table[data-bordered] tbody td + td,
   .nop-table[data-bordered] tbody td + th,
   .nop-table[data-bordered] tbody th + td {
-    border-left: 1px solid var(--border);
+    border-left: 1px solid hsl(var(--border));
   }
 
   .nop-table th.nop-table-sticky-edge-left::after,

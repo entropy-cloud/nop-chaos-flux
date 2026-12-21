@@ -14,7 +14,7 @@
 | D2 根自然性 | pass | |
 | D3 包装付租 | pass | 0 层 |
 | D4 区域 slot | pass | data-slot="button"（两分支）；icon 用 data-icon |
-| D5 无自带 frame | pass | tooltip 经 render={button} 根不变 |
+| D5 无自带 frame | pass | tooltip 经 render={button} 根不变；tooltip 分支返回 `<Tooltip>` 非透传根会吞 stamp，中央 stamp 已按根委托链穿透（render prop / 首子元素 render，audit B2），`[data-renderer='button']` 在 tooltip 变体下由契约测试冻结 |
 | D6 canvas a11y | n-a | |
 
 ## Actions

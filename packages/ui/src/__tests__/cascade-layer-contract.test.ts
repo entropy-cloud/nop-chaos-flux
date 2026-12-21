@@ -224,9 +224,26 @@ describe('layer ownership and carrier contract', () => {
       [
         'apps/playground/src/flow-designer-nodes.css:utilities',
         'apps/playground/src/flow-designer-nodes.css:utilities',
+        // M2-WI18 cleared the styles-theme-utilities designer-rules utilities
+        // block; only the base + one utilities (legacy vocabulary) block live.
         'apps/playground/src/styles-theme-utilities.css:base',
         'apps/playground/src/styles-theme-utilities.css:utilities',
-        'apps/playground/src/styles-theme-utilities.css:utilities',
+        // M2-WI19..WI23 + post-terminal remediation: the page-skin migrations
+        // and the WI19 shell-skin move landed one @layer skin block per page
+        // file; this multiset was last updated at M2-WI18 and had drifted red.
+        'apps/playground/src/airtable-replica/airtable-replica.css:skin',
+        'apps/playground/src/antdpro-replica/antdpro-replica.css:skin',
+        'apps/playground/src/bisheng-replica/bisheng-replica.css:skin',
+        'apps/playground/src/cal-replica/cal-replica.css:skin',
+        'apps/playground/src/complex-pages/deepseek-replica.css:skin',
+        'apps/playground/src/complex-pages/shared/replication.css:skin',
+        'apps/playground/src/landing-replica/landing-replica.css:skin',
+        'apps/playground/src/linear-replica/linear-replica.css:skin',
+        'apps/playground/src/notion-replica/notion-replica.css:skin',
+        'apps/playground/src/pih-replica/pih-replica.css:skin',
+        'apps/playground/src/stripe-replica/stripe-replica.css:skin',
+        'apps/playground/src/styles.css:skin',
+        'apps/playground/src/sundial-replica/sundial-replica.css:skin',
         // M2-WI18: theme-tokens :root blocks + flux-bundle compat rules in base;
         // viewer/console tokens.css in the utilities layer (dual pipeline).
         'packages/flux-bundle/src/style.css:base',
@@ -328,9 +345,11 @@ describe('layer ownership and carrier contract', () => {
 
 describe('!important policy', () => {
   it('allows only the sanctioned media contexts and five registered historical files', () => {
-    // M1-WI17: the three zero-hit entries were retired (10 -> 7 files, 8 -> 5 historical).
-    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(7);
-    expect(HISTORICAL_IMPORTANT_FILES).toHaveLength(5);
+    // M1-WI17: the three zero-hit entries were retired (10 -> 7 files, 8 -> 5
+    // historical). Post-terminal remediation audit C1 retired replication.css
+    // (7 -> 6 files, 5 -> 4 historical) — the allowlist only shrinks.
+    expect(IMPORTANT_ALLOWED_FILES).toHaveLength(6);
+    expect(HISTORICAL_IMPORTANT_FILES).toHaveLength(4);
     for (const retired of [
       'apps/playground/src/sundial-replica/sundial-replica.css',
       'apps/playground/src/styles.css',

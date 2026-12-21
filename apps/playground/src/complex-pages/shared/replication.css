@@ -902,17 +902,15 @@
  * (replication row keeps 5 rules / 4 !important) and the
  * replica-remaining-contract-registry IMPORTANT_REGISTRY. */
 
-/* M2-WI21 adjudication (#1, inline winner): renderer (nop-floating-panel)
- * writes inline `bottom: 0` — only a stylesheet !important wins. Rule keeps
- * its unlayered position + flag. Counterfactual wi21-cf1: flag removed →
- * bottom 64px → 0px (live probe). */
-/*
+/* Post-terminal remediation (audit C1): the floating panel now writes
+ * `bottom: var(--nop-floating-panel-bottom, 0px)` (tokenized inline), so the
+ * skin overrides placement through the variable instead of a stylesheet
+ * !important (the former M2-WI21 #1 inline-winner flag is retired).
  * S1 SKU panel rests on top of the sticky footer instead of covering it
  * (upstream goods-detail action-bar stays reachable; e2e ④/⑤ click both
- * faces in one screen). !important beats the renderer's inline bottom: 0.
- */
+ * faces in one screen). */
 .repl-mall-panel-lift {
-  bottom: 64px !important;
+  --nop-floating-panel-bottom: 64px;
   border-radius: 16px 16px 0 0;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
 }
@@ -997,10 +995,11 @@
   box-shadow: none;
 }
 
-/* M2-WI21 adjudication (#3, inline winner): the flex renderer writes inline
- * `gap` from the schema (`gap.style` in flex.tsx; inline 4px on this element).
- * Counterfactual wi21-cf3: flag removed → gap 6px → 4px. Flag + unlayered
- * position kept. */
+/* Post-terminal remediation (audit C1): the former `gap: 6px !important`
+ * inline-winner is retired — the owning schema (mes-andon-material.json
+ * repl-andon-card flex node) now declares gap 6 directly, so the flex
+ * renderer's inline gap equals the intended value and no stylesheet flag is
+ * needed. Rule body (chrome) kept for its non-gap declarations. */
 .repl-andon-card {
   position: relative;
   background: hsl(var(--card, 0 0% 100%));
@@ -1009,7 +1008,6 @@
   padding: 10px 12px 10px 15px;
   box-shadow: 0 1px 2px hsl(220 40% 20% / 0.06);
   overflow: hidden;
-  gap: 6px !important;
 }
 
 .repl-andon-card-expired {
@@ -1020,12 +1018,12 @@
   background: var(--repl-chrome-stat-bg);
 }
 
-/* M2-WI21 adjudication (#6, inline winner): schema flex renderer inline
- * `gap: 2px`. Counterfactual wi21-cf6: flag removed → gap 1px → 2px. */
+/* Post-terminal remediation (audit C1): the former `gap: 1px !important`
+ * inline-winner is retired — the owning schema (mes-andon-material.json
+ * repl-andon-stat flex nodes) now declares gap 1 directly. */
 .repl-andon-stat {
   flex: 1 1 0;
   align-items: center;
-  gap: 1px !important;
   padding: 8px 4px;
   border-radius: 10px;
   background: hsl(var(--muted, 220 14% 96%));
@@ -1046,13 +1044,13 @@
   letter-spacing: 2px;
 }
 
-/* M2-WI21 adjudication (#7, inline winner): schema flex renderer inline
- * `gap: 8px`. Counterfactual wi21-cf7: flag removed → gap 6px → 8px. */
+/* Post-terminal remediation (audit C1): the former `gap: 6px !important`
+ * inline-winner is retired — the owning schema (wms-pda-receiving.json
+ * repl-wms-record flex node) now declares gap 6 directly. */
 .repl-wms-record {
   background: hsl(var(--card, 0 0% 100%));
   border: 1px solid hsl(var(--border, 220 13% 91%));
   border-radius: 10px;
   padding: 8px 10px;
-  gap: 6px !important;
   border-left: 3px solid var(--wms-accent);
 }

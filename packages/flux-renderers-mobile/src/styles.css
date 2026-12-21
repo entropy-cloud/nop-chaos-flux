@@ -47,10 +47,10 @@
     --nop-notice-bar-error-fg: hsl(0 70% 38%);
   }
 
-  /* Dark overrides: also fixed hsl literals, gated by the host's dark-mode
- * strategy (`.dark` Tailwind class and/or `:root[data-mode='dark']`).
- * Override `--nop-notice-bar-*` at these selectors (or your own) to retune. */
-  .dark [data-slot='notice-bar'],
+  /* Dark overrides: also fixed hsl literals, gated by the single dark trigger
+ * `:root[data-mode='dark']` (the `.dark` class trigger was never activated by
+ * any host code path). Override `--nop-notice-bar-*` at these selectors
+ * (or your own) to retune. */
   [data-mode='dark'] [data-slot='notice-bar'] {
     --nop-notice-bar-info-bg: hsl(217 30% 20%);
     --nop-notice-bar-info-fg: hsl(217 89% 82%);
@@ -121,7 +121,6 @@
     color: var(--nop-floating-panel-fg, hsl(var(--card-foreground, 222 84% 5%)));
   }
 
-  .dark [data-slot='floating-panel'],
   [data-mode='dark'] [data-slot='floating-panel'] {
     background: var(--nop-floating-panel-bg, hsl(var(--card, 222 47% 11%)));
     color: var(--nop-floating-panel-fg, hsl(var(--card-foreground, 210 40% 98%)));

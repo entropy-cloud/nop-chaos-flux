@@ -513,10 +513,12 @@ function residualReconciliationIssues(
 
 describe('check-style-system-ratchet residual baseline (M2-WI26 terminal register)', () => {
   const TERMINAL_CATEGORIES = ['terminal-adjudicated-keep', 'normative-approved'] as const;
-  // Terminal registered !important breakdown (M2-WI26 D1): 31 = 14 print (a) +
-  // 4 reduced-motion (a) + 9 branch (b) (designer-theme 4 + styles-theme-utilities 2
-  // + spreadsheet 2 + diff-view 1) + 4 replication inline-winner. Anything outside
-  // this breakdown fails.
+  // Terminal registered !important breakdown (M2-WI26 D1, tightened by the
+  // post-terminal remediation plan audit C1): 27 = 14 print (a) + 4
+  // reduced-motion (a) + 9 branch (b) (designer-theme 4 + styles-theme-utilities 2
+  // + spreadsheet 2 + diff-view 1). The 4 replication inline-winner entries left
+  // the register (floating-panel tokenized + page-schema gap alignment).
+  // Anything outside this breakdown fails.
   const TERMINAL_IMPORTANT_BREAKDOWN: Record<string, number> = {
     'packages/flux-renderers-scheduling/src/calendar/utils/calendar-print.css': 14,
     'packages/ui/src/styles/base.css': 4,
@@ -524,7 +526,6 @@ describe('check-style-system-ratchet residual baseline (M2-WI26 terminal registe
     'apps/playground/src/styles-theme-utilities.css': 2,
     'packages/spreadsheet-renderers/src/canvas-styles.css': 2,
     'packages/flux-renderers-content/src/diff-view/diff-view.css': 1,
-    'apps/playground/src/complex-pages/shared/replication.css': 4,
   };
 
   it('reconciles the committed terminal register with the live byFile full set', async () => {
@@ -567,15 +568,15 @@ describe('check-style-system-ratchet residual baseline (M2-WI26 terminal registe
     ).toBe(false);
   });
 
-  it('freezes the terminal registered !important breakdown 31 = 14+4+9+4', async () => {
+  it('freezes the terminal registered !important breakdown 27 = 14+4+9', async () => {
     const baseline = JSON.parse(await readFile(residualBaselinePath, 'utf8')) as ResidualBaseline;
     const registeredImportant = new Map(
       baseline.rows.filter((row) => row.importantDeclarations > 0).map((row) => [row.file, row.importantDeclarations]),
     );
     expect(registeredImportant).toEqual(new Map(Object.entries(TERMINAL_IMPORTANT_BREAKDOWN)));
     const total = [...registeredImportant.values()].reduce((sum, n) => sum + n, 0);
-    expect(total).toBe(31);
-    expect(total).toBe(14 + 4 + 4 + 2 + 2 + 1 + 4);
+    expect(total).toBe(27);
+    expect(total).toBe(14 + 4 + 4 + 2 + 2 + 1);
     // The mechanical form of "non-sanctioned important = 0": any important
     // outside the registered breakdown is a failure. liveResidualRows sorts by
     // file, so compare the same sorted projection of the registered rows.
