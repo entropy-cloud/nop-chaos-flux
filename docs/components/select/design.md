@@ -37,6 +37,7 @@
 - `sourcePackage: '@nop-chaos/flux-renderers-form'`
 - 当前 fields: `label` 为 `value-or-region`，`options` 为 `prop + allowSource`
 - 当前 validation contributor: 标准 scalar field
+- 值语义元数据：`RendererDefinition.valueContract` 声明 `valueKind: ['scalar','array']`、`multiple: true` 时 clear 为 `[]` 否则 `undefined`、`modeFields: ['multiple']`，不声明 `normalize`。见 `docs/architecture/capability-contract-model.md` §Value Contract Metadata (ValueContract)。
 
 ## 4. schema 设计
 

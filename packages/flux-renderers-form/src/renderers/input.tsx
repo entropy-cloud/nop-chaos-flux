@@ -440,7 +440,6 @@ export function createInputRenderer(inputType: string) {
   };
 }
 
-
 export const inputRendererBindings: RendererBinding[] = [
   bindComponent(
     {
@@ -603,6 +602,16 @@ export const inputRendererBindings: RendererBinding[] = [
         ...formFieldContractGenericSlots,
       },
       validation: createFieldValidation(),
+      valueContract: {
+        valueKind: ['scalar', 'array'],
+        emptyValue: [
+          { when: { multiple: true }, value: { kind: 'empty-array' } },
+          { value: { kind: 'undefined' } },
+        ],
+        cardinality: 'single-or-multiple',
+        modeFields: ['multiple'],
+        boundaryShape: ['scalar', 'array'],
+      },
       schemaValidator: validateInputFieldSchema,
       componentCapabilityContracts: SELECT_CAPABILITY_CONTRACTS,
       wrap: true,

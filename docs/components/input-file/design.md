@@ -18,6 +18,7 @@
 ## 4. schema 设计
 
 - 建议正式字段为 `name`、`label`、`multiple`、`accept`、`maxFiles`、`uploadAction`、`valueMode`、`required`。
+- 值语义元数据：`RendererDefinition.valueContract` 声明 `valueKind: 'file'`，`multiple: true` 或 `valueMode: 'array'` 时 clear 为 `[]`、否则 `undefined`，`normalize.kind: 'upload-value-mode'`。见 `docs/architecture/capability-contract-model.md` §Value Contract Metadata (ValueContract)。
 
 ## 5. 字段分类
 

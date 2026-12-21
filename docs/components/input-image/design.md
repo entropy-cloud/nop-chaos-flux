@@ -18,6 +18,7 @@
 ## 4. schema 设计
 
 - 建议正式字段为 `name`、`label`、`multiple`、`accept`、`uploadAction`、`previewMode`、`crop`、`required`。其中 `crop` 为**声明保留、未实现（RESERVED）**：仅因本节列出而保留 schema/定义声明（`upload-schemas.ts`），无运行时行为读取，裁剪工作台未建（2026-12-19 契约对齐标注）。
+- 值语义元数据：与 `input-file` 共享 `RendererDefinition.valueContract`（`valueKind: 'file'`，`multiple: true` 或 `valueMode: 'array'` 时 clear 为 `[]`，否则 `undefined`；`upload-value-mode` 归一）。见 `docs/architecture/capability-contract-model.md` §Value Contract Metadata (ValueContract)。
 
 ## 5. 字段分类
 

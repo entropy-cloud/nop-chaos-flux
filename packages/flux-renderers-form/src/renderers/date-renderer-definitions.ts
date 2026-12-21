@@ -343,6 +343,13 @@ export const dateRendererBindings: RendererBinding[] = [
         ...formFieldGenericSlots,
       },
       validation: createRangeFieldValidation(),
+      valueContract: {
+        valueKind: 'range',
+        emptyValue: [{ value: { kind: 'undefined' } }],
+        cardinality: 'range',
+        boundaryShape: 'delimited-string',
+        normalize: { kind: 'range-swap', uses: ['valueFormat', 'utc'] },
+      },
       schemaValidator: validateInputFieldSchema,
       componentCapabilityContracts: FOCUS_CAPABILITY_CONTRACTS,
       wrap: true,

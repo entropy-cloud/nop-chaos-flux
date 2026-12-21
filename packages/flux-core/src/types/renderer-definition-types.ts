@@ -58,6 +58,46 @@ export interface ValidationContributor<S extends BaseSchema = BaseSchema> {
 }
 
 /**
+ * Renderer value semantics (author-visible field value shape), separate from
+ * the structural `ValueShape` prop IR and the validation-level
+ * `ValidationContributor.valueKind` classification.
+ */
+export type ValueSemanticKind = 'scalar' | 'array' | 'range' | 'file';
+export type ValueCardinality = 'single' | 'multiple' | 'single-or-multiple' | 'range';
+export type ValueModeField = 'multiple' | 'valueMode';
+export type ValueBoundaryShape = 'scalar' | 'object' | 'array' | 'delimited-string';
+export type ValueEmptyValue =
+  | { kind: 'undefined' }
+  | { kind: 'empty-array' }
+  | { kind: 'empty-string' }
+  | { kind: 'null' };
+export interface ValueEmptyContext {
+  multiple?: boolean;
+  valueMode?: string;
+}
+export interface ValueEmptyRule {
+  when?: ValueEmptyContext;
+  value: ValueEmptyValue;
+}
+export type ValueNormalizeKind = 'range-swap' | 'upload-value-mode';
+export interface ValueContractNormalization {
+  kind: ValueNormalizeKind;
+  uses?: readonly string[];
+}
+export interface ValueContract {
+  valueKind: ValueSemanticKind | readonly ValueSemanticKind[];
+  emptyValue: readonly ValueEmptyRule[];
+  cardinality: ValueCardinality;
+  modeFields?: readonly ValueModeField[];
+  boundaryShape: ValueBoundaryShape | readonly ValueBoundaryShape[];
+  normalize?: ValueContractNormalization;
+  valueAdaptation?: {
+    transformInAction?: boolean;
+    transformOutAction?: boolean;
+  };
+}
+
+/**
  * JSON-semantic renderer declaration. Lives in core and knows nothing about
  * React: it names the schema slots, field rules and contracts a renderer
  * accepts. The component lives in its `RendererBinding` counterpart
@@ -108,6 +148,12 @@ export interface RendererDefinition<S extends BaseSchema = BaseSchema> {
   actionScopePolicy?: 'inherit' | 'new';
   componentRegistryPolicy?: 'inherit' | 'new';
   validation?: ValidationContributor<S>;
+  /**
+   * Declarative value-semantics metadata. Orthogonal to the structural
+   * `ValueShape` prop IR and the validation-level
+   * `ValidationContributor.valueKind` classification.
+   */
+  valueContract?: ValueContract;
   validationDefaults?: RendererValidationDefaults;
   compilation?: RendererCompilationDefinition;
   wrap?: boolean;
