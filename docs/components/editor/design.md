@@ -34,7 +34,7 @@
 
 - `label`: `value-or-region`
 - `name`、`placeholder`、`toolbar`、`outputFormat`、`readOnly`、`required`: `value`
-- `onChange`、`onFocus`、`onBlur`: `event`
+- `onChange`、`onBlur`: `event`
 
 ## 6. regions 与 slot 约定
 
@@ -48,7 +48,7 @@
 
 ## 8. 事件、动作与组件句柄能力
 
-- 推荐事件为 `onChange`、`onFocus`、`onBlur`。
+- 推荐事件为 `onChange`、`onBlur`。
 - 如需句柄，优先复用统一字段 `component:focus`、`component:setValue` 语言。
 
 ## 9. 数据源、表达式、导入能力接入点

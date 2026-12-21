@@ -30,14 +30,10 @@ export const BASE_SCHEMA_FIELDS = new Set([
   'classAliases',
 ]);
 
-/** 通用事件词表：值控件（表单字段）统一可用的事件。renderer 特有事件在 renderer.slots 声明。 */
+/** 通用事件词表：仅含统一派发已实现的 onChange/onBlur。renderer 特有事件在 renderer.slots 显式声明。 */
 export const COMMON_EVENT_FIELDS = new Set([
   'onChange', // 值变化（字段联动主事件）
   'onBlur', // 失焦
-  'onFocus', // 聚焦
-  'onKeyDown',
-  'onKeyUp',
-  'onInput',
 ]);
 
 import type { SchemaDefRule, SchemaDefRuleKind } from './types/schema.js';
@@ -70,9 +66,14 @@ export const BUILT_IN_ACTION_REGISTRY = {
   pick: { canonicalName: 'pick' },
 } as const satisfies Readonly<Record<string, BuiltInActionDescriptor>>;
 
-const builtInActionDescriptors = Object.values(BUILT_IN_ACTION_REGISTRY) as readonly BuiltInActionDescriptor[];
+const builtInActionDescriptors = Object.values(
+  BUILT_IN_ACTION_REGISTRY,
+) as readonly BuiltInActionDescriptor[];
 
-const BUILT_IN_ACTION_DESCRIPTOR_BY_NAME = new Map<string, BuiltInActionDescriptor & { isAlias: boolean }>();
+const BUILT_IN_ACTION_DESCRIPTOR_BY_NAME = new Map<
+  string,
+  BuiltInActionDescriptor & { isAlias: boolean }
+>();
 
 for (const descriptor of builtInActionDescriptors) {
   BUILT_IN_ACTION_DESCRIPTOR_BY_NAME.set(descriptor.canonicalName, {
@@ -94,9 +95,9 @@ export const CANONICAL_BUILT_IN_ACTION_NAMES = new Set(
 
 export const BUILT_IN_ACTION_NAMES = new Set(BUILT_IN_ACTION_DESCRIPTOR_BY_NAME.keys());
 
-export function getBuiltInActionDescriptor(name: string):
-  | (BuiltInActionDescriptor & { isAlias: boolean })
-  | undefined {
+export function getBuiltInActionDescriptor(
+  name: string,
+): (BuiltInActionDescriptor & { isAlias: boolean }) | undefined {
   return BUILT_IN_ACTION_DESCRIPTOR_BY_NAME.get(name);
 }
 
@@ -147,7 +148,10 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
   },
   openDialog: {
     fieldRules: {
-      title: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'unknown' }] } },
+      title: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'unknown' }] },
+      },
       body: 'schema-def',
       actions: 'schema-def',
       data: 'prop',
@@ -166,13 +170,22 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
           ],
         },
       },
-      width: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] } },
-      height: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] } },
+      width: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
+      },
+      height: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
+      },
       showMask: { kind: 'prop', shape: { kind: 'boolean' } },
       showCloseButton: { kind: 'prop', shape: { kind: 'boolean' } },
       closeOnEsc: { kind: 'prop', shape: { kind: 'boolean' } },
       closeOnOutsideClick: { kind: 'prop', shape: { kind: 'boolean' } },
-      confirm: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'boolean' }, { kind: 'string' }] } },
+      confirm: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'boolean' }, { kind: 'string' }] },
+      },
       draggable: { kind: 'prop', shape: { kind: 'boolean' } },
       allowFullscreen: { kind: 'prop', shape: { kind: 'boolean' } },
       headerClassName: { kind: 'prop', shape: { kind: 'string' } },
@@ -186,7 +199,10 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
   },
   openDrawer: {
     fieldRules: {
-      title: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'unknown' }] } },
+      title: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'unknown' }] },
+      },
       body: 'schema-def',
       actions: 'schema-def',
       data: 'prop',
@@ -217,13 +233,22 @@ export const BUILT_IN_ACTION_DEFINITIONS: Readonly<Record<string, BuiltInActionD
           ],
         },
       },
-      width: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] } },
-      height: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] } },
+      width: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
+      },
+      height: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'string' }, { kind: 'number' }] },
+      },
       showMask: { kind: 'prop', shape: { kind: 'boolean' } },
       showCloseButton: { kind: 'prop', shape: { kind: 'boolean' } },
       closeOnEsc: { kind: 'prop', shape: { kind: 'boolean' } },
       closeOnOutside: { kind: 'prop', shape: { kind: 'boolean' } },
-      confirm: { kind: 'prop', shape: { kind: 'union', anyOf: [{ kind: 'boolean' }, { kind: 'string' }] } },
+      confirm: {
+        kind: 'prop',
+        shape: { kind: 'union', anyOf: [{ kind: 'boolean' }, { kind: 'string' }] },
+      },
       resizable: { kind: 'prop', shape: { kind: 'boolean' } },
       headerClassName: { kind: 'prop', shape: { kind: 'string' } },
       bodyClassName: { kind: 'prop', shape: { kind: 'string' } },

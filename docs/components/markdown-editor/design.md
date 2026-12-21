@@ -32,7 +32,7 @@
 
 - `label`: `value-or-region`
 - `name`、`placeholder`、`viewMode`、`toolbar`、`readOnly`、`required`: `value`
-- `onChange`、`onFocus`、`onBlur`: `event`
+- `onChange`、`onBlur`: `event`
 
 ## 6. 实现方案
 
@@ -58,7 +58,7 @@ flux 的组合模型是 **scope-bound**：传给子节点的字面量 prop 值�
 
 ## 8. 事件、动作与组件句柄能力
 
-- 推荐事件为 `onChange`、`onFocus`、`onBlur`。
+- 推荐事件为 `onChange`、`onBlur`。
 
 ## 9. 样式与 DOM marker 约定
 

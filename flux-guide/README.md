@@ -378,7 +378,7 @@
 
 ### 值控件通用事件
 
-所有表单值控件都支持：`onChange`、`onBlur`、`onFocus`、`onInput`、`onKeyDown`、`onKeyUp`。
+所有表单值控件都支持：`onChange`、`onBlur`。其他事件（如 `onClick`、`onFocus`）由具体 renderer 显式声明并见其组件页；`onChange` 是表单值唯一提交入口，`onInput` 不是通用值事件（若某 renderer 显式提供，仅作原始输入中间态，不承担最终值）。
 
 ## 6. 目录
 

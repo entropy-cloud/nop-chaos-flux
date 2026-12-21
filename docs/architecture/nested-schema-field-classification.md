@@ -175,7 +175,7 @@ export interface FluxSchemaDefinitionShape extends FluxValueShapeBase {
 
 **已落地（2026-08-04，plan 453）**：
 
-- `classifyField` 正则 `/^on[A-Z]/`（`fields.ts`）已改为**显式声明驱动**：合法事件 = renderer.fields 声明 `kind:'event'` **∪** flux-core `COMMON_EVENT_FIELDS` 词表（onChange/onBlur/onFocus/onKeyDown/onKeyUp/onInput）；未声明/不在词表的 onXxx（如 AMIS 遗留 `onEvent`、拼写错误事件名）→ 落回 prop → 走 unknown-property 检测（closedModel/strictMode 下报错，带完整 schema 路径）。详见 `docs/plans/453-flux-event-field-explicit-declaration-and-validation-plan.md`。
+- `classifyField` 正则 `/^on[A-Z]/`（`fields.ts`）已改为**显式声明驱动**：合法事件 = renderer 显式声明 `kind:'event'`（如 `onClick`、code-editor `onFocus`）**∪** flux-core `COMMON_EVENT_FIELDS` 词表（仅 onChange/onBlur）；未声明/不在词表的 onXxx（如 onFocus/onKeyDown/onKeyUp/onInput、AMIS 遗留 `onEvent`、拼写错误事件名）→ 落回 prop → 走 unknown-property 检测（closedModel 或 strictMode 下报 unknown-property，带完整 schema 路径；open-model 非 strict 静默回退 prop）。2026-12-21 WI7 裁定详见 `docs/architecture/field-onchange-event-dispatch.md`。
 
 ### 3.6 机制统一：schema-definition 取代 deepFields（删除清单）
 

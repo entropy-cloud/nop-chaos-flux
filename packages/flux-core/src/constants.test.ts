@@ -64,19 +64,25 @@ describe('COMMON_EVENT_FIELDS', () => {
     expect(COMMON_EVENT_FIELDS).toBeInstanceOf(Set);
   });
 
-  it('contains all 6 value-control generic events', () => {
-    for (const key of ['onChange', 'onBlur', 'onFocus', 'onKeyDown', 'onKeyUp', 'onInput']) {
-      expect(COMMON_EVENT_FIELDS.has(key)).toBe(true);
+  it('contains exactly the uniformly dispatched value-control events', () => {
+    expect([...COMMON_EVENT_FIELDS].sort()).toEqual(['onBlur', 'onChange']);
+  });
+
+  it('has exactly 2 fields', () => {
+    expect(COMMON_EVENT_FIELDS.size).toBe(2);
+  });
+
+  it('excludes non-dispatched control events and renderer-specific events (declared in renderer.slots)', () => {
+    for (const key of [
+      'onFocus',
+      'onKeyDown',
+      'onKeyUp',
+      'onInput',
+      'onClick',
+      'onSelectionChange',
+    ]) {
+      expect(COMMON_EVENT_FIELDS.has(key)).toBe(false);
     }
-  });
-
-  it('has exactly 6 fields', () => {
-    expect(COMMON_EVENT_FIELDS.size).toBe(6);
-  });
-
-  it('does not contain renderer-specific events (declared in renderer.slots)', () => {
-    expect(COMMON_EVENT_FIELDS.has('onClick')).toBe(false);
-    expect(COMMON_EVENT_FIELDS.has('onSelectionChange')).toBe(false);
   });
 
   it('does not contain arbitrary strings', () => {
@@ -197,9 +203,10 @@ describe('built-in action definition table', () => {
       kind: 'prop',
       shape: { kind: 'boolean' },
     });
-    expect((BUILT_IN_ACTION_DEFINITIONS.openDrawer.fieldRules.side as { shape: { kind: string } }).shape.kind).toBe(
-      'union',
-    );
+    expect(
+      (BUILT_IN_ACTION_DEFINITIONS.openDrawer.fieldRules.side as { shape: { kind: string } }).shape
+        .kind,
+    ).toBe('union');
   });
 
   it('declares ajax constraints and argsRequired', () => {
@@ -216,8 +223,6 @@ describe('built-in action definition table', () => {
   });
 
   it('resolves definitions through compatibility aliases', () => {
-    expect(getBuiltInActionDefinition('submit')).toBe(
-      BUILT_IN_ACTION_DEFINITIONS.submitForm,
-    );
+    expect(getBuiltInActionDefinition('submit')).toBe(BUILT_IN_ACTION_DEFINITIONS.submitForm);
   });
 });
