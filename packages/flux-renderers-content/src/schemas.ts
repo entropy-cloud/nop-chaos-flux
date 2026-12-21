@@ -307,7 +307,7 @@ export interface CardsSchema extends BaseSchema {
   onSelectionChange?: ActionSchema | ActionSchema[];
 }
 
-export type AlertLevel = 'info' | 'success' | 'warning' | 'error';
+export type AlertLevel = 'info' | 'success' | 'warning' | 'error' | 'danger';
 
 export interface AlertSchema extends BaseSchema {
   type: 'alert';

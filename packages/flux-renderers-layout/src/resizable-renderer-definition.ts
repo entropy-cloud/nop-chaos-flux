@@ -90,7 +90,7 @@ export const resizableRendererDefinition: RendererDefinition = {
       authoring: {
         displayName: 'Panels',
         description:
-          'Split panes in order. key is required and unique; defaultSize/min/max are percentages; each panel body renders its own schema. A collapsible panel snaps to collapsedSize when dragged below min and exposes collapse/expand/toggle component methods (componentId = panel key).',
+          'Split panes in order. key is required and unique; defaultSize/min/max are percentages; each panel body renders its own schema. A collapsible panel snaps to collapsedSize when dragged below min and exposes collapse/expand/toggle component methods (collapse/expand/toggle target the last-registered collapsible panel).',
         editorType: 'object-array',
       },
     },

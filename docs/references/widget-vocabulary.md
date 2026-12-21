@@ -85,7 +85,7 @@
 
 **Button 13 值兼容词表（live `button.variant`）**：`default`、`primary`、`destructive`、`outline`、`secondary`、`ghost`、`link`、`info`、`success`、`warning`、`danger`、`light`、`dark`。这是 AMIS 兼容 + Flux schema-facing 扩展集；`tabs.variant` 为 `default` / `line`。编译器对已注册有限值 prop 做静态校验（见 `variant-vocabulary.md` §0）：集外字面量报 `invalid-property-value`，动态表达式/来源形状跳过。
 
-**danger 与 destructive 分层**：Flux 语义字段（`intent`/`level`）用 `danger`；shadcn 兼容 UI `variant` 用 `destructive`；`button.variant: "danger"` 是已登记的 schema-facing 别名（与 `destructive` 同视觉，双轨映射）。映射发生在 renderer/UI adapter 内。例外：通知 API 当前使用 `info | success | warning | error`（`showToast.args.level`、`RendererEnv.notify`），不强行改写；编译器/校验/诊断 API 使用 `error`/`warning` 诊断严重级，不翻译成视觉 `danger`。
+**danger 与 destructive 分层**：Flux 语义字段（`intent`/`level`）用 `danger`；shadcn 兼容 UI `variant` 用 `destructive`；`button.variant: "danger"` 是已登记的 schema-facing 别名（与 `destructive` 同视觉，双轨映射）。映射发生在 renderer/UI adapter 内。`alert.level` 自 2026-12-22 起接受 `danger`（词表对齐），运行时归一为 `error` 视觉态。例外：通知 API 当前使用 `info | success | warning | error`（`showToast.args.level`、`RendererEnv.notify`），不强行改写；编译器/校验/诊断 API 使用 `error`/`warning` 诊断严重级，不翻译成视觉 `danger`。
 
 **Decision Rules（新增属性/值按序自问）**：
 

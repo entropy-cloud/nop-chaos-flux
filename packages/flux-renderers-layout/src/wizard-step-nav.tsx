@@ -66,8 +66,16 @@ export function WizardStepNavItem(props: WizardStepNavItemProps) {
     (typeof step.title === 'string' ? step.title : null) ??
     (typeof titleContent === 'string' ? titleContent : null) ??
     toStepKeyString(stepKey);
+  const descriptionRegion =
+    typeof step.descriptionRegionKey === 'string'
+      ? owner.regions[step.descriptionRegionKey]
+      : undefined;
+  const descriptionContent = descriptionRegion
+    ? asReactNode(descriptionRegion.render())
+    : null;
   const descText =
-    typeof step.description === 'string' ? step.description : null;
+    (typeof step.description === 'string' ? step.description : null) ??
+    (typeof descriptionContent === 'string' ? descriptionContent : null);
 
   const stepStatus = isActive && currentStepHasError
     ? 'error'
@@ -150,8 +158,10 @@ export function WizardStepNavItem(props: WizardStepNavItemProps) {
         </span>
         <span className="flex flex-col items-start text-left">
           <span data-slot="wizard-step-nav-title">{titleText}</span>
-          {descText ? (
-            <span data-slot="wizard-step-nav-description">{descText}</span>
+          {descText !== null || descriptionContent !== null ? (
+            <span data-slot="wizard-step-nav-description">
+              {descText ?? descriptionContent}
+            </span>
           ) : null}
         </span>
       </Button>

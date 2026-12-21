@@ -67,12 +67,11 @@ async function spawnMockServer(): Promise<void> {
 
 async function spawnViteDevServer(): Promise<void> {
   const devPort = await getFreePort();
-  // 旧 playwright webServer 环境对齐（playwright.config.ts dev server 命令前缀）
+  // 显式 fail-fast 开关（原 playwright webServer 的 PLAYWRIGHT 腿已于 2026-12-22 移除）
   const env = {
     ...process.env,
     __FLUX_STRICT_VALIDATION__: 'true',
     __FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__: 'true',
-    PLAYWRIGHT: 'true',
   };
   devProcess = spawn(
     'pnpm',

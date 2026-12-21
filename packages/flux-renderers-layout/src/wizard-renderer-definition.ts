@@ -29,6 +29,12 @@ export const wizardRendererDefinition: RendererDefinition = {
               params: ['step', 'index', 'key'],
               isolate: false,
             },
+            description: {
+              kind: 'region',
+              regionKey: 'descriptionRegionKey',
+              params: ['step', 'index', 'key'],
+              isolate: false,
+            },
             body: {
               kind: 'region',
               regionKey: 'bodyRegionKey',

@@ -83,7 +83,7 @@ function CompiledSchemaTree(props: {
   // Plan 595: strict renders run the compiler diagnostics pass — diagnostics go
   // out through `env.reportSchemaDiagnostics` (fallback routes by severity:
   // error -> console.error, warning/info -> console.warn — P1-MA4.5-002); in
-  // fail-fast environments (VITEST/PLAYWRIGHT/fail flag) collected error
+  // fail-fast environments (VITEST/fail flag) collected error
   // diagnostics turn the compile into an error result after the fact, which the
   // catch below surfaces through reportImportFailure/env.notify. Lowering stays
   // tolerant (continueOnError: true) so honest degradation semantics are

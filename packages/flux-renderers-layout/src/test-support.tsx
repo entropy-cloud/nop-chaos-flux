@@ -21,6 +21,12 @@ const wizardStepsShape = {
         params: ['step', 'index', 'key'],
         isolate: false,
       },
+      description: {
+        kind: 'region' as const,
+        regionKey: 'descriptionRegionKey',
+        params: ['step', 'index', 'key'],
+        isolate: false,
+      },
       body: {
         kind: 'region' as const,
         regionKey: 'bodyRegionKey',
