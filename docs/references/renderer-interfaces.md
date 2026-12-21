@@ -980,6 +980,14 @@ navigation↔editing two-state machine with a type-dispatched editor matrix.
   config object; `editor` restricted to the five-value set, `options` an
   array of objects, `required` boolean (`invalid-property-shape`).
 
+## Table / CRUD Interaction-State Ownership
+
+- `table` owns the interaction axes and their state paths: pagination, selection, sort, filter, visible/ordered columns, column widths, and row drag order. Detailed contracts live in `docs/components/table/design.md` §7.
+- `crud` is a workflow shell, not a second data-domain owner: it passes `columnSettings` through to the inner table and aggregates read-only summaries in `$crud` / `statusPath`. See `docs/components/crud/design.md` §7.
+- `columnSettings.draggable` is column reorder inside the column-settings panel (drag handle `data-slot="table-column-settings-drag-handle"`, same `orderedColumnsStatePath`/local write channel as move up/down). Table-level `draggable` + `orderField` is row reorder (`data-slot="table-row-drag-handle"`); the two are independent.
+- CRUD top-level `syncLocation` is a workflow-layer filter↔URL deep link that requires host `env.location`; it is not table interaction state.
+- Owner boundaries and further pointers: `docs/architecture/data-domain-owner.md`.
+
 ## Recommended Reading Path
 
 For deeper design intent, continue with:
