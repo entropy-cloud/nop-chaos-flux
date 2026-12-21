@@ -5,6 +5,7 @@
 - `tree-select` 是树下拉选择字段。
 - 它通过 trigger + popup/panel 的交互外壳，让用户从树结构候选项中选择值。
 - 它不是普通 `select` 的视觉变体，也不是直接内嵌展示的 `input-tree`。
+- **WI8 共享 helper 指针**：与 `input-tree` 共享 tree option model，label/value/children 读取用 `@nop-chaos/flux-core` 的 `readOptionField(..., { lookup: 'path' })`（保留 `getIn` dotted path 语义与既有 fallback；`labelField`/`valueField`/`childrenKey` 字段名不变）。
 
 ## 2. 与 AMIS 的关系
 

@@ -106,7 +106,7 @@
 - **冻结历史例外（既有 author-facing 字段名保持不变，不再扩张）**：picker 的 `valueField`/`labelField` 与既有值编码 `joinValues`/`extractValue`/`delimiter`（picker v3 契约）；transfer 的 `valueKey`/`labelKey`（经 `option-normalize.ts` 归一）；input-tree/tree-select 的 `labelField`/`valueField`；table 的 `optionRow.valueField`；graph/tree 的 `labelField`。
 - **未来显式映射**：新控件确需显式记录映射时，唯一规范字段对为 `valueField`/`labelField`，且必须先经独立命名评审并登记本基线；`joinValues`/`extractValue`/`delimiter` 仅保留 picker 既有值编码，不得作为新控件默认能力扩散到其他控件。
 - **分组**：用嵌套 `options` 或 `groups: { label, options }[]`，不用 amis `children` 混合扁平编码。
-- **WI8 实现边界（选项映射重构）**：保持所有既有 author-facing 字段名不变（不做破坏性重命名）；内部统一到单一选项投影 helper；`transfer` 的 `valueKey`/`labelKey` 在 `options` 消费边界保留兼容；`useDictOptions` 改走统一投影并保留 `code`/`description` 等元数据；`checkbox-group`/`radio-group` 补 `dict` 声明与消费。目标契约与已知缺口见 `docs/architecture/api-data-source.md` 与 `docs/architecture/flux-page-dict-loading-and-precompile.md`。
+- **WI8 实现边界（选项映射重构，已落地）**：保持所有既有 author-facing 字段名不变（不做破坏性重命名）；内部已统一到 `@nop-chaos/flux-core` 的单一选项投影 helper（`readOptionField`/`projectOption`/`projectOptions`/`projectChoiceOptions`/`projectChoiceGroups`）；`transfer` 的 `valueKey`/`labelKey` 在 `options` 消费边界保留兼容；`useDictOptions` 已走统一投影并保留 `code`/`description` 等元数据；`checkbox-group`/`radio-group` 已补 `dict` 声明与消费。契约见 `docs/architecture/api-data-source.md` 与 `docs/architecture/flux-page-dict-loading-and-precompile.md`。
 
 ### 4.4 事件（events）
 

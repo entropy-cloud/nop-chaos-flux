@@ -6,8 +6,12 @@ vi.mock('@nop-chaos/flux-react', () => ({
   // the mock chain construct bindings; these tests never render via install.
   bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
   toRendererBindings: (entries: { definition?: unknown }[]) =>
-    entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
-    asReactNode: (value: unknown) => value as object,
+    entries.map((entry) =>
+      'definition' in entry
+        ? entry
+        : { definition: entry, component: (entry as { component: unknown }).component },
+    ),
+  asReactNode: (value: unknown) => value as object,
   useRendererEnv: vi.fn(),
   useInputComponentHandle: vi.fn(),
   FormContext: { Provider: ({ children }: { children: React.ReactNode }) => children },
@@ -102,8 +106,58 @@ describe('useDictOptions', () => {
 
     expect(mockLoadDict).toHaveBeenCalledWith('role', expect.any(AbortSignal));
     expect(ref.current.options).toEqual([
-      { label: 'Admin', value: 'admin', disabled: false },
-      { label: 'User', value: 'user', disabled: false },
+      { label: 'Admin', value: 'admin', disabled: undefined, disabledTip: undefined },
+      { label: 'User', value: 'user', disabled: undefined, disabledTip: undefined },
+    ]);
+  });
+
+  it('preserves dict option metadata (code/description) and normalizes disabled', async () => {
+    const mockLoadDict = vi.fn().mockResolvedValue({
+      name: 'role',
+      options: [
+        {
+          label: 'Admin',
+          value: 'admin',
+          code: 'admin-role',
+          description: 'Administrator',
+          disabled: true,
+          disabledTip: 'locked',
+        },
+        {
+          label: 'User',
+          value: 'user',
+          code: 'user-role',
+          description: 'Regular user',
+          disabled: false,
+        },
+      ],
+    });
+    vi.mocked(useRendererEnv).mockReturnValue({ loadDict: mockLoadDict } as any);
+
+    const ref = renderHookResult<DictOptionsState>(() => useDictOptions('role'));
+
+    await waitFor(() => {
+      expect(ref.current.loading).toBe(false);
+      expect(ref.current.options).toHaveLength(2);
+    });
+
+    expect(ref.current.options).toEqual([
+      {
+        label: 'Admin',
+        value: 'admin',
+        code: 'admin-role',
+        description: 'Administrator',
+        disabled: true,
+        disabledTip: 'locked',
+      },
+      {
+        label: 'User',
+        value: 'user',
+        code: 'user-role',
+        description: 'Regular user',
+        disabled: undefined,
+        disabledTip: undefined,
+      },
     ]);
   });
 

@@ -5,6 +5,7 @@
 - `input-tree` 是表单树选择字段。
 - 它用于在 form 中以内嵌树结构展示候选项并绑定选中值。
 - 它不是通用树形展示 renderer；通用层级展示应使用 `tree`。
+- **WI8 共享 helper 指针**：`tree-options.ts` 的 label/value/children 读取改用 `@nop-chaos/flux-core` 的 `readOptionField(..., { lookup: 'path' })`（保留 `getIn` dotted path 语义与 tree 自有 valuePath/children/deferChildren fallback；`labelField`/`valueField`/`childrenKey` 字段名不变）。
 
 ## 2. 与 AMIS 的关系
 

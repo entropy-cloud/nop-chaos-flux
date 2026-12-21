@@ -4,6 +4,7 @@
 
 - `table` 是结构化数据展示 renderer，用来渲染列定义、分页、选择和部分表格交互。
 - 它是当前 runtime 中第一个明确采用 ownership 模型管理复杂交互状态的 data renderer。
+- WI8 共享字段读取指针：`optionRow.valueField`（缺省回退 `itemKey ?? 'id'`）经 `@nop-chaos/flux-core` 的 `readOptionField(..., { lookup: 'path' })` 读取行记录（保留 dotted path 语义）；optionRow 标记输出语义不变。
 
 ## 2. 与 AMIS 或既有产品的能力对照
 

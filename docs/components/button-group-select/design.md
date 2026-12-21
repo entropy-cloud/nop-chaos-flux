@@ -10,14 +10,14 @@
 
 ### Flux 决策表
 
-| AMIS / 候选能力                        | 价值评估 | Flux 决策 | 理由                                                                                                                                                                                 |
-| -------------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `options` (`{label, value}`)           | 核心     | **实现**  | 选项集合字段契约；与 radio-group/checkbox-group 共用 `ChoiceOption` 归一化（`sanitizeChoiceOptions`）。                                                                              |
-| `multiple`                             | 核心     | **实现**  | multiple=true 时值为 `string[]`（`checkboxGroupAdapter` 保数组身份），点击 toggle；single 时值为标量 option.value（`choiceSingleAdapter` 值保真，number/boolean 选中态 echo 正确）。 |
-| `direction`                            | 常用     | **实现**  | `horizontal`/`vertical` 布局方向。                                                                                                                                                   |
-| `dict`                                 | 常用     | **实现**  | 字典名经 `env.loadDict` 解析（INV-1 边界，与 select.dict 同语义）；加载失败展示 error 槽（`button-group-select-error` role=alert）。                                                 |
-| amis `option` 数组旧语法               | 低       | 不采纳    | 统一扁平 `options: [{label, value}]`，不保留 amis 旧别名。                                                                                                                           |
-| `optionType`/`btnActiveLevel` 视觉变体 | 低       | 后续      | 视觉字段，归独立增强（不改值契约）。                                                                                                                                                 |
+| AMIS / 候选能力                        | 价值评估 | Flux 决策 | 理由                                                                                                                                                                                                      |
+| -------------------------------------- | -------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options` (`{label, value}`)           | 核心     | **实现**  | 选项集合字段契约；与 radio-group/checkbox-group 共用 `@nop-chaos/flux-core` 的 `projectChoiceOptions` 统一投影（WI8），`sanitizeChoiceOptions` 仅作 form 包委托入口。                                     |
+| `multiple`                             | 核心     | **实现**  | multiple=true 时值为 `string[]`（`checkboxGroupAdapter` 保数组身份），点击 toggle；single 时值为标量 option.value（`choiceSingleAdapter` 值保真，number/boolean 选中态 echo 正确）。                      |
+| `direction`                            | 常用     | **实现**  | `horizontal`/`vertical` 布局方向。                                                                                                                                                                        |
+| `dict`                                 | 常用     | **实现**  | 字典名经 `env.loadDict` 解析（INV-1 边界，与 select.dict 同语义）并走同一 `projectChoiceOptions`（保留 `code`/`description` 等元数据）；加载失败展示 error 槽（`button-group-select-error` role=alert）。 |
+| amis `option` 数组旧语法               | 低       | 不采纳    | 统一扁平 `options: [{label, value}]`，不保留 amis 旧别名。                                                                                                                                                |
+| `optionType`/`btnActiveLevel` 视觉变体 | 低       | 后续      | 视觉字段，归独立增强（不改值契约）。                                                                                                                                                                      |
 
 ## 3. Flux 中的 renderer/type 定义
 

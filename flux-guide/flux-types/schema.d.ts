@@ -796,6 +796,7 @@ export interface RadioGroupSchema extends BoundFieldSchemaBase {
   };
   options?: SchemaValue;
   optionsSourceState?: SchemaValue;
+  dict?: SchemaValue;
   direction?: "horizontal" | "vertical";
 }
 
@@ -816,6 +817,7 @@ export interface CheckboxGroupSchema extends BoundFieldSchemaBase {
   };
   options?: SchemaValue;
   optionsSourceState?: SchemaValue;
+  dict?: SchemaValue;
   checkAll?: boolean;
   maxSelected?: SchemaValue;
   minSelected?: SchemaValue;

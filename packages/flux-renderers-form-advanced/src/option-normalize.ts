@@ -1,36 +1,15 @@
+import { projectOption, projectOptions } from '@nop-chaos/flux-core';
+
 /**
- * W4c — minimal valueKey/labelKey option normalization for the selection fields
- * (transfer / picker).
- *
- * The existing `select` renderer (`flux-renderers-form`) uses a fixed
- * `{label,value}` option shape with NO valueKey/labelKey mapping
- * (`schemas.ts:39 SelectOptionSchema`). transfer/picker must accept arbitrary
- * option records with author-supplied key fields, so this helper normalizes them
- * into the canonical `{label,value}` form without duplicating select's dropdown
- * protocol — it only performs the projection.
+ * valueKey/labelKey option normalization for the selection fields (transfer /
+ * picker). The projection rules live in `@nop-chaos/flux-core`; this module
+ * keeps the historical export surface and `{label,value,disabled?,raw}` shape.
  */
 export interface NormalizedOption {
   label: string;
   value: string | number | boolean;
   disabled?: boolean;
   raw: unknown;
-}
-
-function asKeyedRecord(value: unknown): Record<string, unknown> | null {
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-  return null;
-}
-
-function toOptionValue(value: unknown): string | number | boolean | undefined {
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return value;
-  }
-  if (value === null || value === undefined) {
-    return undefined;
-  }
-  return String(value);
 }
 
 /**
@@ -48,53 +27,9 @@ export function normalizeOption(
   valueKey: string | undefined,
   labelKey: string | undefined,
 ): NormalizedOption | undefined {
-  const record = asKeyedRecord(candidate);
-
-  if (record) {
-    const rawValue =
-      valueKey && valueKey in record
-        ? record[valueKey]
-        : 'value' in record
-          ? record.value
-          : 'id' in record
-            ? record.id
-            : undefined;
-    const rawLabel =
-      labelKey && labelKey in record
-        ? record[labelKey]
-        : 'label' in record
-          ? record.label
-          : 'name' in record
-            ? record.name
-            : undefined;
-
-    const value = toOptionValue(rawValue);
-    if (value === undefined) {
-      return undefined;
-    }
-
-    const label =
-      rawLabel !== undefined && rawLabel !== null
-        ? String(rawLabel)
-        : typeof value === 'string'
-          ? value
-          : String(value);
-
-    const disabled = record.disabled === true ? true : undefined;
-
-    return { label, value, disabled, raw: candidate };
-  }
-
-  const primitiveValue = toOptionValue(candidate);
-  if (primitiveValue === undefined) {
-    return undefined;
-  }
-
-  return {
-    label: String(primitiveValue),
-    value: primitiveValue,
-    raw: candidate,
-  };
+  return projectOption(candidate, { valueKey, labelKey, includeRaw: true }) as
+    | NormalizedOption
+    | undefined;
 }
 
 export function normalizeOptions(
@@ -102,19 +37,7 @@ export function normalizeOptions(
   valueKey: string | undefined,
   labelKey: string | undefined,
 ): NormalizedOption[] {
-  if (!Array.isArray(options)) {
-    return [];
-  }
-
-  const result: NormalizedOption[] = [];
-  for (const candidate of options) {
-    const normalized = normalizeOption(candidate, valueKey, labelKey);
-    if (normalized) {
-      result.push(normalized);
-    }
-  }
-
-  return result;
+  return projectOptions(options, { valueKey, labelKey, includeRaw: true }) as NormalizedOption[];
 }
 
 /**

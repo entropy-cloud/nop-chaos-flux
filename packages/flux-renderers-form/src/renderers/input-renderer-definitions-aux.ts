@@ -14,11 +14,7 @@ import {
 } from './input-shared.js';
 import { createFieldValidation, validateInputFieldSchema } from './input-field-validation.js';
 import { formFieldContractSlots, formFieldContractGenericSlots } from '../field-utils.js';
-import {
-  CheckboxRenderer,
-  RadioGroupRenderer,
-  SwitchRenderer,
-} from './input-choice-renderers.js';
+import { CheckboxRenderer, RadioGroupRenderer, SwitchRenderer } from './input-choice-renderers.js';
 import { CheckboxGroupRenderer } from './checkbox-group-renderer.js';
 import { ButtonGroupSelectRenderer } from './button-group-select-renderer.js';
 import { InputNumberRenderer } from './input-number-renderer.js';
@@ -123,6 +119,11 @@ export const inputAuxRendererBindings: RendererBinding[] = [
           kind: 'prop',
           shape: { kind: 'unknown' },
         },
+        dict: {
+          key: 'dict',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
         direction: {
           key: 'direction',
           kind: 'prop',
@@ -157,6 +158,11 @@ export const inputAuxRendererBindings: RendererBinding[] = [
         },
         optionsSourceState: {
           key: 'optionsSourceState',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+        },
+        dict: {
+          key: 'dict',
           kind: 'prop',
           shape: { kind: 'unknown' },
         },

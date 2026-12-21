@@ -18,6 +18,7 @@
 | ----------------------------------------------------------------- | ------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 多选扁平 `options`（`{label,value}`）、数组值                     | **实现**     | —          | 当前基线；option 形状对齐 X3 §2/§4.3                                                                                                                                                                 |
 | `options` source 加载态                                           | **实现**     | —          | 当前基线                                                                                                                                                                                             |
+| `dict` 字典选项                                                   | **实现**     | —          | WI8：非空 `dict` 经宿主 `env.loadDict` 加载并优先于 `options`（不合并）；加载/错误态复用 `checkbox-group-loading` / `checkbox-group-error` 槽。                                                      |
 | group 级 `disabled`/`readOnly`/`required`                         | **实现**     | —          | 当前基线                                                                                                                                                                                             |
 | `checkAll` + 半选 indeterminate                                   | **实现**     | —          | E2c：顶部全选 Checkbox，checked/indeterminate/unchecked 三态派生；全选只勾选非 disabled 可选 option；受 `maxSelected` 钳制（可选数 > 上限时全选只选到上限并显示 indeterminate）                      |
 | `maxSelected`/`minSelected`                                       | **实现**     | —          | E2c：到达上限禁用未选项（已选项仍可取消释放配额）；下限即时阻止取消（已选数等于下限时不允许取消，与上限对称）；计数基于实际选中数组长度，不计 option.disabled 项                                     |
@@ -34,11 +35,12 @@
 
 - `type: 'checkbox-group'`
 - `sourcePackage: '@nop-chaos/flux-renderers-form'`
-- 当前 fields: `label` 为 `value-or-region`，`options` 为 `allowSource`
+- 当前 fields: `label` 为 `value-or-region`，`options` 为 `allowSource`，`dict` 为 `prop`
 
 ## 4. schema 设计
 
 - 继承 `InputSchema` 并增加 `options`。
+- WI8 新增 `dict?: string`：非空时 `dict > options`，经 `useDictOptions` 解析并按统一选项投影（`projectChoiceOptions`，保留 `code`/`description` 等元数据）。
 - E2c 新增：`checkAll?: boolean`（顶部全选项 + indeterminate）、`maxSelected?: number`、`minSelected?: number`（数量约束）。
 - option 形状（`SelectOptionSchema`）新增 `disabledTip?: string`（disabled 时的 Tooltip 文案，可选增量）。
 - `minSelected` 违反语义裁定为「即时阻止」：已选数等于下限时取消选中被禁用，与 `maxSelected` 的「到达上限禁用未选项」对称，提供即时反馈。
@@ -47,6 +49,7 @@
 
 - `label`: `value-or-region`
 - `options`: `value`，允许 source-enabled value
+- `dict`: `prop`（字典名；加载/错误态合并同 `select`/`button-group-select`）
 - `checkAll`: `prop`，`valueType:'boolean'`
 - `maxSelected`/`minSelected`: `prop`（`SchemaFieldRule.valueType` 仅支持 `'boolean'`，number 字段无 valueType，值原样透传；renderer 内 `typeof === 'number' && >= 0` 守卫）
 

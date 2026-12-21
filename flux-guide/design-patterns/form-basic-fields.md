@@ -168,6 +168,7 @@
 | -------------------- | ------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------- |
 | `options`            | `{ label, value, disabled?, disabledTip? }[]`（或 `${scopeVar}` / source 绑定） | -            | 选项列表；`disabled` 选项可见不可选。                             |
 | `optionsSourceState` | -                                                                               | -            | `options` 走 source 绑定时的瞬态（loading/error），一般无需手写。 |
+| `dict`               | `string`                                                                        | -            | 字典名，经宿主 `env.loadDict` 加载选项；优先级高于 `options`。    |
 | `direction`          | `"horizontal"` \| `"vertical"`                                                  | `horizontal` | 排列方向；移动端选项超过 3 个时自动纵向堆叠。                     |
 
 组件方法：`component:focus`。
@@ -198,13 +199,14 @@
 
 **值类型**：`(string | number | boolean)[]`（空选为 `[]`）。
 
-| 属性                             | 类型                           | 默认值       | 说明                                                      |
-| -------------------------------- | ------------------------------ | ------------ | --------------------------------------------------------- |
-| `options` / `optionsSourceState` | 同 radio-group                 | -            | 选项列表 / source 瞬态。                                  |
-| `checkAll`                       | `boolean`                      | -            | 头部渲染「全选」框（支持半选态；受 `maxSelected` 钳制）。 |
-| `maxSelected`                    | `number`                       | -            | 选中数上限；到达后其余选项禁用并显示提示。                |
-| `minSelected`                    | `number`                       | -            | 选中数下限；低于下限禁止再取消并显示提示。                |
-| `direction`                      | `"horizontal"` \| `"vertical"` | `horizontal` | 排列方向。                                                |
+| 属性                             | 类型                           | 默认值       | 说明                                                           |
+| -------------------------------- | ------------------------------ | ------------ | -------------------------------------------------------------- |
+| `options` / `optionsSourceState` | 同 radio-group                 | -            | 选项列表 / source 瞬态。                                       |
+| `dict`                           | `string`                       | -            | 字典名，经宿主 `env.loadDict` 加载选项；优先级高于 `options`。 |
+| `checkAll`                       | `boolean`                      | -            | 头部渲染「全选」框（支持半选态；受 `maxSelected` 钳制）。      |
+| `maxSelected`                    | `number`                       | -            | 选中数上限；到达后其余选项禁用并显示提示。                     |
+| `minSelected`                    | `number`                       | -            | 选中数下限；低于下限禁止再取消并显示提示。                     |
+| `direction`                      | `"horizontal"` \| `"vertical"` | `horizontal` | 排列方向。                                                     |
 
 组件方法：`component:clear`（清回 `[]`）、`component:focus`。
 

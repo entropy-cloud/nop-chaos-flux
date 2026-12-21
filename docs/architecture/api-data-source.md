@@ -642,28 +642,27 @@ interface ChoiceOption {
 - Every option-consuming family consumes options through the same projection semantics: entries must be objects with a string `label` and a `value` of type `string | number | boolean`; invalid entries are dropped.
 - `disabled` is normalized to `true` only when the incoming value is exactly `true` (otherwise omitted/undefined); `disabledTip` is kept only when it is a string.
 - Extra metadata fields are passed through unchanged; the standard shape is a minimum contract, not a closed whitelist.
-- The literal `options` path (`sanitizeChoiceOptions`) already implements these semantics. Do not add a parallel option shape or second protocol; dictionary projection must converge on the same semantics.
+- The literal `options` path (`sanitizeChoiceOptions`) and dictionary projection (`useDictOptions`) both delegate to `projectChoiceOptions` in the `@nop-chaos/flux-core` `option-projection` module (WI8), so inline, `source`-carried, and `dict`-backed options share one projection semantics. Do not add a parallel option shape or second protocol.
 
 ### Explicit Field Mapping Boundary
 
 - Default and required shape for new controls is the standard `{ label, value }` shape above, with no mapping fields.
 - The following landed record-mapping fields are frozen historical exceptions (author-facing names stay unchanged):
-  - `picker`: `valueField` / `labelField` (picker v3 contract, `docs/components/picker/design.md:8`), plus the value-encoding fields `joinValues` / `extractValue` / `delimiter` already consumed by picker.
-  - `input-tree` / `tree-select`: `labelField` / `valueField`.
-  - `transfer`: `valueKey` / `labelKey`, normalized into the canonical shape by `packages/flux-renderers-form-advanced/src/option-normalize.ts`.
-  - `table`: `optionRow.valueField`.
-  - `graph` / `tree`: `labelField` for node display text.
+  - `picker`: `valueField` / `labelField` (picker v3 contract, `docs/components/picker/design.md:8`), plus the value-encoding fields `joinValues` / `extractValue` / `delimiter` already consumed by picker. `mapSelectionRows` reads the field keys through `readOptionField` (literal property lookup).
+  - `input-tree` / `tree-select`: `labelField` / `valueField`; tree options read label/value/children through `readOptionField(..., { lookup: 'path' })` so dotted paths keep `getIn` semantics.
+  - `transfer`: `valueKey` / `labelKey`, normalized into the canonical shape by `packages/flux-renderers-form-advanced/src/option-normalize.ts`, which delegates to `projectOption` / `projectOptions`.
+  - `table`: `optionRow.valueField`; the row option state reads it through `readOptionField(..., { lookup: 'path' })`.
+  - `graph` / `tree`: `labelField` for node display text; graph search and the level reader use `readOptionField` with the default literal-property lookup.
 - Future new controls should consume the standard shape directly. If a new control genuinely needs explicit record mapping, the only canonical field pair is `valueField` / `labelField`, and it must pass naming review first (registered in `docs/references/naming-conventions.md`).
 - `joinValues` / `extractValue` / `delimiter` stay confined to picker's existing value encoding. They are not a general option capability and must not be spread to other controls.
 
-### Dictionary Projection Target and Known Implementation Drift
+### Dictionary Projection (WI8 landed)
 
-`dict` is contractually the unified dictionary binding for flat-option choice fields (`select`, `button-group-select`, `checkbox-group`, `radio-group`): `dict > options`, loading/error come from dict state, and `DictBean.options` entries (carrying `label`/`value` plus optional `code`/`description` and other metadata) are projected into `ChoiceOption` with metadata preserved.
+`dict` is the unified dictionary binding for flat-option choice fields (`select`, `button-group-select`, `checkbox-group`, `radio-group`): `dict > options`, loading/error come from dict state, and `DictBean.options` entries (carrying `label`/`value` plus optional `code`/`description` and other metadata) are projected into `ChoiceOption` with metadata preserved.
 
-Current implementation drift, assigned to roadmap WI8 for repair (not alternative contracts):
-
-- `useDictOptions` currently projects each `DictBean.options` entry to `{ label, value, disabled: false }`, dropping `code`/`description` and any other metadata and hardcoding `disabled: false` instead of following the standard projection semantics.
-- `dict` is currently declared and consumed only by `select` and `button-group-select`; `checkbox-group` and `radio-group` do not yet declare or consume `dict`.
+- All four flat-option fields declare the `dict` prop slot and consume it through `useDictOptions`; `checkbox-group` and `radio-group` gained the declaration and consumption in WI8 (dict-first over inline `options`, loading/error merged the same way as `select`/`button-group-select`).
+- `useDictOptions` delegates to `projectChoiceOptions`, which keeps `code`/`description` and other extra fields, normalizes `disabled` to `true` only (otherwise undefined), keeps `disabledTip` only when it is a string, and applies the same strict choice projection as `sanitizeChoiceOptions`.
+- The shared helper module is `packages/flux-core/src/option-projection.ts` (`readOptionField`, `projectOption`, `projectOptions`, `projectChoiceOptions`, `projectChoiceGroups`). Tree/table path lookups explicitly request `{ lookup: 'path' }`; option-normalize, picker rows, and graph keep the default literal-property lookup.
 
 See `docs/architecture/flux-page-dict-loading-and-precompile.md` for dictionary loading, caching, and the `env.loadDict`-missing known limitation.
 

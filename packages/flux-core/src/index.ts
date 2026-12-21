@@ -42,6 +42,21 @@ export {
   appendToJsonPointer,
 } from './utils/path.js';
 export {
+  readOptionField,
+  projectOption,
+  projectOptions,
+  projectChoiceOptions,
+  projectChoiceGroups,
+} from './option-projection.js';
+export type {
+  OptionFieldLookup,
+  ReadOptionFieldOptions,
+  ProjectOptionConfig,
+  ProjectedOption,
+  ProjectedChoiceOption,
+  ProjectedChoiceGroup,
+} from './option-projection.js';
+export {
   mergeJson,
   diffToDelta,
   classifyList,

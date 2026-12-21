@@ -80,6 +80,24 @@ describe('input-choice-utils pure functions (14-3)', () => {
         { label: 'yes', value: true, disabled: undefined, disabledTip: undefined },
       ]);
     });
+
+    it('keeps WI8 strict choice semantics: metadata preserved and no id/name fallback', () => {
+      expect(
+        sanitizeChoiceOptions([
+          { label: 'a', value: 'a', code: 'A', description: 'desc' },
+          { id: 'id-only', name: 'Name' },
+        ]),
+      ).toEqual([
+        {
+          label: 'a',
+          value: 'a',
+          code: 'A',
+          description: 'desc',
+          disabled: undefined,
+          disabledTip: undefined,
+        },
+      ]);
+    });
   });
 
   describe('sanitizeChoiceGroups', () => {

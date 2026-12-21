@@ -1,3 +1,4 @@
+import { readOptionField } from '@nop-chaos/flux-core';
 import type { GraphNode } from './schemas.js';
 
 export interface GraphSearchOptions {
@@ -33,7 +34,11 @@ export function searchGraphNodes(
 
   const matches: string[] = [];
   for (const node of nodes) {
-    const haystack = [node[labelField], node[typeField], node[levelField]]
+    const haystack = [
+      readOptionField(node, labelField),
+      readOptionField(node, typeField),
+      readOptionField(node, levelField),
+    ]
       .filter((value): value is string => typeof value === 'string')
       .join(' ')
       .toLowerCase();

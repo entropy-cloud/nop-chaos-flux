@@ -252,6 +252,7 @@ node region 模板内可用绑定（参照 tree node region 模式）：
 **实现裁定（2026-08-05，plan `2026-08-04-2030-1` Phase 2）：**
 
 1. **共享 helper 边界**：graph 的 layout/search 纯 helper **首版保持在 graph 包内**（`graph-layout.ts`/`graph-search.ts`），不抽到 flux-core 共享层——当前仅 graph 一处消费；若未来 steps/timeline 复用图布局再提升（`components/timeline` 独立 plan，届时评估）。
+   - WI8：节点展示字段读取共用 `@nop-chaos/flux-core` 的 `readOptionField`（默认 literal property 查找，dotted key 按字面量）；`graph-search.ts` 与 `graph-renderer.tsx` 的 `labelField`/`typeField`/`levelField` 字段名与布局/搜索语义不变。
 2. **画布桥接**：**不直接复用** flow-designer 的 `canvas-bridge.tsx`（其含编辑态连接/拖拽/命令适配，graph 只读须裁剪），参照其桥接模式新写只读 `xyflow-canvas.tsx`（节点拖拽/连接手柄/多选/框选全部禁用，视口受控）。
 
 ```

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveRendererEventContracts, resolveRendererPropContracts } from '@nop-chaos/flux-core';
 import { formRendererBindings, formRendererDefinitions } from '../index.js';
+import type { CheckboxGroupSchema, RadioGroupSchema } from '../schemas.js';
 
 describe('form renderer definition contracts', () => {
   it('input-number declares the consumed keyboard prop (contract↔implementation alignment)', () => {
@@ -141,6 +142,32 @@ describe('form renderer definition contracts', () => {
       expect(optionsField.allowSource, `${type} options should allowSource`).toBe(true);
       expect(optionsField.sourceStateKey, `${type} should have sourceStateKey`).toBeTruthy();
     }
+  });
+
+  it('flat option fields all register the dict prop slot', () => {
+    for (const type of ['select', 'button-group-select', 'checkbox-group', 'radio-group']) {
+      const def = formRendererDefinitions.find((d) => d.type === type);
+      const dictField = def?.slots?.dict;
+      if (dictField?.kind !== 'prop') {
+        throw new Error(`${type} dict slot must be a declared prop slot`);
+      }
+      expect(dictField.key, `${type} dict slot key`).toBe('dict');
+    }
+  });
+
+  it('checkbox-group and radio-group schemas declare dict', () => {
+    const checkboxSchema: CheckboxGroupSchema = {
+      type: 'checkbox-group',
+      name: 'interests',
+      dict: 'interests-dict',
+    };
+    const radioSchema: RadioGroupSchema = {
+      type: 'radio-group',
+      name: 'role',
+      dict: 'role-dict',
+    };
+    expect(checkboxSchema.dict).toBe('interests-dict');
+    expect(radioSchema.dict).toBe('role-dict');
   });
 
   it('form declares loadAction (event) and autoLoad (prop) fields', () => {
