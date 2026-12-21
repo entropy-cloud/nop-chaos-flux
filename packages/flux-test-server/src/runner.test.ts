@@ -147,6 +147,37 @@ describe('runSpecs', () => {
     expect(summary.results[0]).toMatchObject({ spec: 'ok.flux-spec.ts', status: 'passed' });
   });
 
+  it('injects kernel test mode only when a non-default policy resolves (mode-off = bit-identical)', async () => {
+    const spec = writeTempSpec('kernel-mode.flux-spec.ts', 'export default async () => {}');
+
+    // mode-on: non-default launcher policy → policy global + arm call injected
+    const withPolicy = kernelFakeBrowser({ recorder: true });
+    const onSummary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      kernelTestPolicy: { animationPolicy: 'finish-immediately', timerPolicy: 'guarded' },
+      overrides: { browser: withPolicy.handle, skipHttpReady: true },
+    });
+    expect(onSummary.exitCode).toBe(0);
+    const onCalls = withPolicy.evaluateCalls.join('\n');
+    expect(onCalls).toContain('__FLUX_TEST_KERNEL_POLICY__');
+    expect(onCalls).toContain('"animationPolicy":"finish-immediately"');
+    expect(onCalls).toContain('__fluxArmKernelTestMode');
+
+    // mode-off: no policy → the runner injects nothing. (The spec bundle and
+    // driver legitimately carry static guard/read text for the policy global;
+    // assert on the runner injection's resolved-policy JSON literal instead.)
+    const noPolicy = kernelFakeBrowser({ recorder: true });
+    const offSummary = await runSpecs({
+      specPaths: [spec],
+      baseUrl: 'http://127.0.0.1:59998',
+      overrides: { browser: noPolicy.handle, skipHttpReady: true },
+    });
+    expect(offSummary.exitCode).toBe(0);
+    const offCalls = noPolicy.evaluateCalls.join('\n');
+    expect(offCalls).not.toContain('"animationPolicy":"finish-immediately"');
+  });
+
   it('marks failing specs with error message and exit code 1', async () => {
     const spec = writeTempSpec('bad.flux-spec.ts', 'export default async () => { throw new Error("boom"); }');
     const summary = await runSpecs({

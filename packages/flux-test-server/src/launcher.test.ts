@@ -86,6 +86,28 @@ describe('createBrowserHandle (mock CDP)', () => {
     await handle.close();
   });
 
+  it('syncs the OS window bounds with the emulated viewport (best-effort)', async () => {
+    const { server, handle } = await makeHandle();
+    const page = await handle.newPage('about:blank');
+    await page.setViewport(390, 844);
+    const boundsCall = server.requests.find(
+      (r) => r.method === 'Browser.setWindowBounds',
+    );
+    expect(boundsCall).toMatchObject({
+      params: { bounds: { width: 390, height: 844, windowState: 'normal' } },
+    });
+    expect(server.requests.some((r) => r.method === 'Browser.getWindowForTarget')).toBe(true);
+    await handle.close();
+  });
+
+  it('keeps setViewport non-fatal when the window-bounds sync fails', async () => {
+    const { server, handle } = await makeHandle();
+    server.errorMethods.add('Browser.setWindowBounds');
+    const page = await handle.newPage('about:blank');
+    await expect(page.setViewport(390, 844)).resolves.toBeUndefined();
+    await handle.close();
+  });
+
   it('carries url detail on page-load-timeout', async () => {
     const { handle } = await makeHandle({ stuckNavigations: true });
     const page = await handle.newPage('about:blank');
