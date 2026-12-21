@@ -514,3 +514,13 @@ interface CrudStatusSummary {
 
 - 工具栏切换按钮、分页按钮复用 `@nop-chaos/ui` Button 的既有触摸目标（M2c 已保证 default/lg ≥44px），crud 不重复声明。
 - 表格小屏卡片堆叠（`responsive.mode: 'expand'` + `nop-hairline`/`nop-safe-bottom`）由 M1b 在内嵌 table 层落地，crud 仅透传 `responsive`（见 §6.1），不重复实现。
+
+## Enterprise Table Capability Boundary (WI16)
+
+> **WI16 adjudication material / recommendation — subject to human owner gate.** 本节是 CRUD 侧边界裁定材料，不构成产品范围批准，也不新增能力、schema 字段、请求契约或运行时行为。逐能力 live 证据、完整裁定矩阵与未来触发以 `docs/components/table/design.md` §14 为准；本节只写 CRUD 侧边界，不重复 table 矩阵。
+
+- **live、保持不变**：CRUD 的 page/pageSize/total 分页状态、selection 及对底层 table 的 pagination/sort/filter/columnSettings 透传。`keepOnPageChange` 等选择语义见 §7.1（`:365-370`）与决策表（`:34`）。交互状态 owner 仍是 table；CRUD 只是 workflow shell 的 orchestration 与只读 `$crud`/`statusPath` 摘要，不建第二套 table 状态 owner（`docs/references/renderer-interfaces.md:996` Table / CRUD Interaction-State Ownership；§4.1/§4.1.1 `:59-92`）。
+- **完整服务端请求 owner 仍 deferred**：完整 server-owned request + pagination + filter pipeline 仍为 `DESIGN-ACK-NOT-IMPL`（`:47`、`:426`）。当前 live baseline 只消费上游 source-result（`{items,total}`）并配合 `onRefresh`/upstream refresh 编排，不是完整 server request-owner 协议。
+- **无 cursor schema / 消费契约**：`packages/flux-renderers-data/src/crud-schema.ts` 无 cursor schema 或 query/response 消费契约。上游额外 `nextCursor`/`prevCursor` payload 字段被忽略（fixture `crud-loadaction-ajax.test.tsx:67,71`）；flux 不读取、不承诺它们。服务端游标分页仍为 known limitation，本 WI 不新增字段或行为。
+- **无聚合下推、无导出**：table 的 group/aggregate 仅客户端（已加载行集），本 WI 不做 pushdown；导出 Excel/CSV 保持 rejected（`:49`，后台职责），CRUD 不新增导出能力。
+- **未来触发**：任何 cursor 或聚合下推都须先修改 CRUD query/data-source 契约（request/response、ownership、生命周期、page/total 语义），并另立 human-approved plan 定义服务端协议、server mock、e2e、错误/空页/末页与一致性语义；在此之前不加占位字段，也不以现有编排冒充已支持。
