@@ -167,6 +167,8 @@
 ]
 ```
 
+同时声明多个来源时的优先级：**`dict` > `options`**（`select` 有非空 `groups` 时 `groups` 优先于 `options`）；标准选项形状为 `{ label, value, disabled?, disabledTip? }`，权威词表见 `docs/references/widget-vocabulary.md` §6。远程搜索结果合并方式由 `searchMergeMode` 控制（默认 `append`，可 `replace`）。
+
 ### 8. 级联联动（上级选择驱动下级取数）
 
 ```jsonc

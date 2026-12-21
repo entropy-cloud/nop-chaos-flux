@@ -137,7 +137,10 @@ const env = {
       body: api.data ? JSON.stringify(api.data) : undefined,
       signal: ctx.signal,
     });
-    return res.json(); // 需符合 { status, data, msg? }
+    const body = await res.json();
+    // 必须归一成 { status, data, msg? } 信封；status: 0 是唯一成功值。
+    // 后端响应没有 status 字段时必须在这里包装，直接透传会恒判失败。
+    return { status: body.status ?? 0, data: body.data ?? body, msg: body.msg };
   },
   notify: (level, message) => toast[level](message),
 };

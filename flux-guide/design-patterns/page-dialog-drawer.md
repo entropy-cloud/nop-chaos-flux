@@ -32,26 +32,20 @@
 
 面包屑（`breadcrumb` 属性）渲染在标题行上方。
 
-**Page 属性**：
+**Page 属性**（语义详解以 [layout.md](layout.md) §page 为权威，此处保持键面覆盖）：
 
-| 属性                            | 类型                          | 默认值 | 说明                                                        |
-| ------------------------------- | ----------------------------- | ------ | ----------------------------------------------------------- |
-| `title` / `subTitle` / `remark` | string                        | —      | 标题 / 副标题 / 标题旁 Tooltip 提示                         |
-| `breadcrumb`                    | `{ label, href? }[]` 或表达式 | —      | 面包屑条目；不合法条目跳过                                  |
-| `data`                          | `object`                      | —      | 初始数据，一次性 merge 进页面 scope                         |
-| `statusPath`                    | string                        | —      | 发布只读摘要 `{ refreshTick }`（页面刷新计数）              |
-| `asidePosition`                 | `'left' \| 'right'`           | `left` | 侧边栏位置                                                  |
-| `asideResizable`                | `boolean`                     | —      | 侧边栏可拖拽调整宽度                                        |
-| `asideMinWidth`                 | `number \| string`            | `200`  | 侧边栏最小宽度（px）                                        |
-| `asideMaxWidth`                 | `number \| string`            | `600`  | 侧边栏最大宽度（px）                                        |
-| `asideSticky`                   | `boolean`                     | —      | 侧边栏粘性定位（不随内容滚动）                              |
-| `modalContainer`                | string                        | —      | 浮层默认挂载容器（dialog/drawer 未指定 `container` 时生效） |
-| `footerFixed`                   | `boolean`                     | —      | 移动端固定底栏（视觉视口偏移补偿）                          |
-| `asideClassName`                | string                        | —      | 侧边栏额外 CSS 类                                           |
-| `bodyClassName`                 | string                        | —      | body 区域额外 CSS 类                                        |
-| `headerClassName`               | string                        | —      | 标题栏（title+subTitle+remark）额外 CSS 类                  |
-| `footerClassName`               | string                        | —      | footer 区域额外 CSS 类                                      |
-| `toolbarClassName`              | string                        | —      | `header` slot 内容区域额外 CSS 类                           |
+| 属性                                                   | 说明                                                        |
+| ------------------------------------------------------ | ----------------------------------------------------------- |
+| `title` / `subTitle` / `remark`                        | 标题 / 副标题 / 标题旁 Tooltip                              |
+| `breadcrumb`                                           | 面包屑条目；不合法条目跳过                                  |
+| `data`                                                 | 初始数据，一次性 merge 进页面 scope                         |
+| `statusPath`                                           | 发布只读摘要 `{ refreshTick }`                              |
+| `asidePosition` / `asideResizable`                     | 侧栏位置（默认 `left`）/ 拖拽调宽                           |
+| `asideMinWidth` / `asideMaxWidth`                      | `200` / `600`（px）                                         |
+| `asideSticky` / `footerFixed`                          | 侧栏粘性定位 / 移动端固定底栏                               |
+| `modalContainer`                                       | 浮层默认挂载容器（dialog/drawer 未指定 `container` 时生效） |
+| `asideClassName` / `bodyClassName` / `footerClassName` | 各区域额外 CSS 类                                           |
+| `headerClassName` / `toolbarClassName`                 | 见下方命名注意                                              |
 
 > **命名注意**：`headerClassName` 样式化标题栏，`header` slot 内容渲染在 `data-slot="page-toolbar"` 区域、由 `toolbarClassName` 样式化。
 

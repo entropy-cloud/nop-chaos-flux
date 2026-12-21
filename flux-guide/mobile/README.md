@@ -29,7 +29,7 @@
 
 - **触摸事件**：`pull-refresh` / `swipe-cell` / `floating-panel` / `floating-bubble` / `index-bar` / `picker-view` / `image-viewer` 只监听 `touchstart` / `touchmove` / `touchend` / `touchcancel`，不监听鼠标事件，鼠标无法驱动；桌面调试需开启浏览器触摸模拟。
 - **滚动检测**：`infinite-scroll` 依赖 `IntersectionObserver`（以最近的可滚动祖先为 root）；`swipe-cell` / `notice-bar` 用 `ResizeObserver` 跟随尺寸变化。
-- **弹层族**：`action-sheet` / `number-keyboard` / wheel 弹层 / `image-viewer` 渲染 `position: fixed` 全屏层——全局 z-index 坐席 + 打开期间锁定页面滚动；前三者底部带 `nop-safe-bottom` 安全区内边距。
+- **弹层族**：`action-sheet` / `number-keyboard` / wheel 弹层 / `image-viewer` 渲染 `position: fixed` 全屏层——全局 z-index 坐席 + 打开期间锁定页面滚动（共享 `useLockScroll`，所有权契约见 `docs/architecture/mobile-responsive-baseline.md` §11.5；closeReason 词汇见 `docs/architecture/surface-lifecycle-callbacks.md`）；前三者底部带 `nop-safe-bottom` 安全区内边距。
 - **内置文案**：走 i18n `flux.mobile.*` 键（代码内置中文 defaultValue），宿主需初始化 i18n（见 `../12-i18n.md`）。
 - **注册**：`registerMobileRenderers(registry)`（`@nop-chaos/flux-renderers-mobile`），注册方式见 `../README.md`。
 

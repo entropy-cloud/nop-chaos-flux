@@ -81,7 +81,7 @@ interface RendererRegistry {
 }
 ```
 
-`ReactionHandle`（`props.reactions[key]`）：`dispatch(ctx?)`（指令式派发，注入 `evaluationBindings` 与 per-fire AbortController）、`force(paths?)`（强制触发）、`ready()`（初始 paused → ready，首挂载必须调用）、`pause()`/`resume()`（计数式暂停）、`dispose()`、`configure(options)`（`bindingsProvider`/`scopeOverride`/`ignoreWritesTo`/`loadCallbacks`）、`getDebugState()`。schema 未声明 reaction 字段时 `props.reactions` 为空对象。
+`ReactionHandle`（`props.reactions[key]`）：`dispatch(ctx?)`（指令式派发，注入 `evaluationBindings` 与 per-fire AbortController）、`force(paths?)`（强制触发）、`ready()`（初始 paused → ready，首挂载必须调用）、`pause()`/`resume()`（计数式暂停）、`dispose()`、`configure(options)`（`bindingsProvider`/`scopeOverride`/`ignoreWritesTo`/`loadCallbacks`）、`getDebugState()`。schema 未声明 reaction 字段时 `props.reactions` 为空对象。handle 是 lazy 代理：运行时未 ready 前调用方法会被延迟到 ready 之后执行，不要依赖同步副作用。
 
 ---
 

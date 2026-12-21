@@ -50,7 +50,7 @@
 ## 内容展示
 
 - [content-display.md](content-display.md) — `card` 通用卡片容器：标题 / 主体 / 底部 / 操作区 + 顶图；纯分栏用 container / flex。；`alert` 带级别色的提示条，可关闭、可挂按钮；流程终态页用 result。；`status` 业务状态值 → 语义色徽标；行内状态标记。；`mapping` 任意值 → 文本或自定义模板的查找表；不需要语义色时用。
-- [content-display-components.md](content-display-components.md) — `text` 纯文本输出（模板 / 绑定 / 截断 / 复制）；HTML 用 html，Markdown 用 markdown。；`icon` 单个 Lucide 图标（兼容 antd 图标名）；按钮内图标用 button 的 icon 属性。；`badge` 单文本语义色徽标；值 → 徽标映射用 status。；`link` 原生导航链接，可并行绑动作。；`image` 单图展示（预览 / 懒加载 / 鉴权 fetcher）；前后对比用 image-compare。；`image-compare` 前后图叠加 + 可拖分隔线对比。；`html` 渲染 DOMPurify 净化后的 HTML 片段；仅限信任来源。；`json-view` 树形查看 JSON 数据，可折叠复制。；`markdown` 渲染 Markdown（GFM / 高亮 / 远程 src）。；`amount-in-words` 金额 → 人民币大写，只读展示。；`progress` 线性进度条（变体色 / 数值 / 前置标签）。；`spinner` 行内加载指示符，可带文案。；`empty` 无数据空态占位（图标 / 标题 / 描述 / CTA）。
+- [content-display-components.md](content-display-components.md) — `text` 纯文本输出（模板 / 绑定 / 截断 / 复制）；HTML 用 html，Markdown 用 markdown。；`icon` 单个 Lucide 图标（兼容 antd 图标名）；按钮内图标用 button 的 icon 属性。；`badge` 单文本语义色徽标；值 → 徽标映射用 status。；`link` 原生导航链接，可并行绑动作。；`image` 单图展示（预览 / 懒加载 / 鉴权 fetcher）；前后对比用 image-compare。；`image-compare` 前后图叠加 + 可拖分隔线对比。；`html` 渲染 DOMPurify 净化后的 HTML 片段；仅限信任来源。；`json-view` 树形查看 JSON 数据，可折叠复制。；`markdown` 渲染 Markdown（GFM / 高亮 / 远程 src）。；`amount-in-words` 金额 → 人民币大写，只读展示。；`progress` 线性进度条（变体色 / 数值 / 前置标签）。；`spinner` 行内加载指示符，可带文案。；`empty` 无数据空态占位（图标 / 标题 / 描述 / CTA）。；`scope-debug` 当前作用域数据调试查看器（开发期排查绑定用）。
 - [media.md](media.md) — `audio` 原生音频播放器；页面内嵌音频。；`video` 原生视频播放器（封面 / 字幕 / 静音）；页面内嵌视频。；`carousel` 图片轮播（自动播放 / 循环 / 指示点，可编程控制）；不做复杂交互卡片流。
 - [qrcode.md](qrcode.md) — `qrcode` 值 → 二维码（尺寸 / 纠错级 / 颜色可控）。
 - [diff-view.md](diff-view.md) — `diff-view` 单 / 多文件差异对比（split / unified / 三栏）。

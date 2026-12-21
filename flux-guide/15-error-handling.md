@@ -29,7 +29,7 @@ flux 内置两个 boundary，**无需宿主配置**：
 ### `SchemaRootErrorBoundary`（根级）
 
 - 实现：`packages/flux-react/src/node-error-boundary.tsx:102-144`
-- 包裹整棵编译后的 schema 树（`packages/flux-react/src/schema-renderer.tsx:583`，位于 `MonitorContext` 内）
+- 包裹整棵编译后的 schema 树（`packages/flux-react/src/schema-renderer.tsx:582`，位于 `MonitorContext` 内）
 - Fallback：红色 Alert（`data-slot="schema-root-error"`）显示 `Schema render failed: <msg>` + retry 按钮（`attemptKey++` 强制 remount 子树）
 - `componentDidCatch`：`console.error` + emit monitor `{ type: 'error', phase: 'render' }`（`:109-112`）
 
@@ -157,7 +157,7 @@ event → runtime.dispatch（packages/flux-action-core/src/action-dispatcher/act
 
 - `globalThis.__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ === true`（可显式置 `false` 关掉）
 - `process.env.__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ === 'true'`
-- 缺省：`process.env.VITEST === 'true' || process.env.PLAYWRIGHT === 'true'`
+- 缺省：`process.env.VITEST === 'true' || process.env.PLAYWRIGHT === 'true'`（`PLAYWRIGHT` 为 Playwright 移除前遗留探测，仅兜底）
 
 开启后的 fail-fast 分三条路径（gate 均为 `strictMode && shouldFailOnSchemaDiagnostics()`）：
 
@@ -166,6 +166,8 @@ event → runtime.dispatch（packages/flux-action-core/src/action-dispatcher/act
 3. **根级 `error` 编译节点**（降级产物）在渲染尾处理（`packages/flux-react/src/render-nodes.tsx:617-630`）：同一 gate 抛 `Schema compile failed: ...`；否则渲染 `CompileErrorPlaceholder`（`data-flux-compile-error` 锚点 + emit monitor `{ type:'error', phase:'compile' }`）。
 
 契约测试：`packages/flux-react/src/__tests__/render-diagnostics-fail-fast.test.tsx`。
+
+> `<SchemaRootCompileError>` 渲染占位的权威描述（锚点、文案、loading 态）见 `16-monitor.md`「触发时机」节；本节只讲 fail-fast 判定链路。
 
 运行时 API：`setStrictValidationGlobal(enabled)` / `setFailOnSchemaDiagnosticsGlobal(enabled)`（`packages/flux-core/src/strict-mode.ts:110-124`）。Debugger controller 当前只接入了前者（`packages/nop-debugger/src/controller.ts:667` 的 `setStrictMode` 调 `setStrictValidationGlobal`），后者未接入。
 

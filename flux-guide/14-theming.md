@@ -181,6 +181,7 @@ import '@nop-chaos/ui/styles.css';
 /* 2. Tailwind input CSS（参考 apps/playground/src/styles.css） */
 @import 'tailwindcss';
 @config '../../../tailwind.config.ts'; /* 根配置消费 nopTailwindPreset + content 扫描 */
+@source '../../../packages'; /* monorepo 必需：扫描 packages 内类名，缺失会导致 canvas 类不生成（docs/bugs/14） */
 @import '@nop-chaos/theme-tokens/styles.css';
 @import '@nop-chaos/flux-react/default-spacing.css';
 /* 渲染器包基线 CSS 按需引入：@nop-chaos/flux-renderers-*/styles.css */
@@ -189,7 +190,7 @@ import '@nop-chaos/ui/styles.css';
 更简单的门面：宿主只需样式交付时可改用单入口 `import '@nop-chaos/flux/style.css'`（见 `flux-guide/11-host-integration.md`）；需要自管 Tailwind 编译时才走上面的完整管线。
 
 ```ts
-// 2. 根 tailwind.config.ts 消费 preset（packages/tailwind-preset）
+// 3. 根 tailwind.config.ts 消费 preset（packages/tailwind-preset）
 import { nopTailwindPreset } from './packages/tailwind-preset/src';
 export default {
   presets: [nopTailwindPreset],
@@ -208,13 +209,13 @@ export default {
 ```
 
 ```css
-/* 3. 自定义 token 覆盖（无 JS bridge）：在任意祖先节点覆盖变量 */
+/* 4. 自定义 token 覆盖（无 JS bridge）：在任意祖先节点覆盖变量 */
 .host-shell {
   --table-body-font-size: 13px;
   --primary: 217 89% 53%;
 }
 
-/* 4. 暗色切换：纯 CSS 属性（Tailwind dark: 变体与 theme-tokens 变体共用同一触发器） */
+/* 5. 暗色切换：纯 CSS 属性（Tailwind dark: 变体与 theme-tokens 变体共用同一触发器） */
 html[data-mode='dark'] {
   /* 生效 */
 }

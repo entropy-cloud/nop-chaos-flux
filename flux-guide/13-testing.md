@@ -46,7 +46,7 @@ env.__FLUX_STRICT_VALIDATION__ = 'true';
 env.__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ = 'true';
 ```
 
-效果：schema 编译产生的 error 级 diagnostic 会直接抛 `Error('Schema compile diagnostics failed: ...')`，测试用例无需自己断言。判定逻辑见 `packages/flux-core/src/strict-mode.ts`（`shouldFailOnSchemaDiagnostics`：显式 global 开关 > process.env，缺省 `VITEST=true` 或 `PLAYWRIGHT=true` 即生效）。
+效果：schema 编译产生的 error 级 diagnostic 会直接抛 `Error('Schema compile diagnostics failed: ...')`，测试用例无需自己断言。判定逻辑见 `packages/flux-core/src/strict-mode.ts`（`shouldFailOnSchemaDiagnostics`：显式 global 开关 > process.env，缺省 `VITEST=true` 或 `PLAYWRIGHT=true` 即生效；`PLAYWRIGHT` 探测是 Playwright 移除前的遗留兜底，仓库现已无 Playwright 流程）。
 
 ---
 

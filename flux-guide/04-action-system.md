@@ -68,28 +68,28 @@
 
 内置动作共 20 个（注册表 `BUILT_IN_ACTION_REGISTRY`，`packages/flux-core/src/constants.ts`）；导出的 `BUILT_IN_ACTION_NAMES` 在此之上多一个兼容别名 `submit`（= `submitForm`，编译期报 `builtin-action-alias` 诊断，strict 模式升为 error），统一写 `submitForm`：
 
-| 动作                                           | 一句话                                         | 需要宿主能力        |
-| ---------------------------------------------- | ---------------------------------------------- | ------------------- |
-| `ajax`                                         | 发 HTTP 请求（信封见 `03-api-config.md`）      | `env.fetcher`       |
-| `submitForm`                                   | 提交当前/目标表单                              | —                   |
-| `setValue`                                     | 写单个 scope 路径                              | —                   |
-| `setValues`                                    | 批量写 scope 路径                              | —                   |
-| `openDialog`                                   | 打开对话框（动作式 surface）                   | surface runtime     |
-| `openDrawer`                                   | 打开抽屉（动作式 surface）                     | surface runtime     |
-| `closeDialog` / `closeDrawer` / `closeSurface` | 关闭 surface（同语义不同表意）                 | surface runtime     |
-| `refreshTable`                                 | page 级 refreshTick 自增（见下文说明）         | —                   |
-| `refreshSource`                                | 按名字刷新指定 data-source                     | —                   |
-| `refreshNearest`                               | 沿 scope 链向上找最近可刷新目标并刷新          | —                   |
-| `showToast`                                    | 轻提示                                         | `env.notify`        |
-| `confirm`                                      | 确认框，返回 `{ confirmed }`                   | `env.confirm`       |
-| `alert`                                        | 警告框（无 `env.alert` 时降级为 info toast）   | `env.alert`（可选） |
-| `navigate`                                     | 路由跳转 / 后退                                | `env.navigate`      |
-| `print`                                        | 页面打印                                       | `env.print`         |
-| `copy`                                         | 写剪贴板                                       | `env.clipboard`     |
-| `download`                                     | 下载文件（blob 请求 / data: URL / 端点取 url） | 下载管线            |
-| `pick`                                         | picker 弹层内容回传选中值                      | 宿主 picker         |
-| `component:<method>`                           | 调用组件实例方法（见「组件方法」）             | —                   |
-| `<namespace>:<method>`                         | 调用命名空间动作（见「命名空间动作」）         | `env.importLoader`  |
+| 动作                                           | 一句话                                         | 需要宿主能力                   |
+| ---------------------------------------------- | ---------------------------------------------- | ------------------------------ |
+| `ajax`                                         | 发 HTTP 请求（信封见 `03-api-config.md`）      | `env.fetcher`                  |
+| `submitForm`                                   | 提交当前/目标表单                              | —                              |
+| `setValue`                                     | 写单个 scope 路径                              | —                              |
+| `setValues`                                    | 批量写 scope 路径                              | —                              |
+| `openDialog`                                   | 打开对话框（动作式 surface）                   | surface runtime                |
+| `openDrawer`                                   | 打开抽屉（动作式 surface）                     | surface runtime                |
+| `closeDialog` / `closeDrawer` / `closeSurface` | 关闭 surface（同语义不同表意）                 | surface runtime                |
+| `refreshTable`                                 | page 级 refreshTick 自增（见下文说明）         | —                              |
+| `refreshSource`                                | 按名字刷新指定 data-source                     | —                              |
+| `refreshNearest`                               | 沿 scope 链向上找最近可刷新目标并刷新          | —                              |
+| `showToast`                                    | 轻提示                                         | `env.notify`                   |
+| `confirm`                                      | 确认框，返回 `{ confirmed }`                   | `env.confirm`                  |
+| `alert`                                        | 警告框（无 `env.alert` 时降级为 info toast）   | `env.alert`（可选）            |
+| `navigate`                                     | 路由跳转 / 后退                                | `env.navigate`                 |
+| `print`                                        | 页面打印                                       | `env.print`                    |
+| `copy`                                         | 写剪贴板                                       | `env.clipboard`                |
+| `download`                                     | 下载文件（blob 请求 / data: URL / 端点取 url） | `env.fetcher`（blob/端点请求） |
+| `pick`                                         | picker 弹层内容回传选中值                      | 宿主 picker                    |
+| `component:<method>`                           | 调用组件实例方法（见「组件方法」）             | —                              |
+| `<namespace>:<method>`                         | 调用命名空间动作（见「命名空间动作」）         | `env.importLoader`             |
 
 ### ajax
 

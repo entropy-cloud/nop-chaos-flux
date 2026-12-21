@@ -49,17 +49,17 @@
 
 ## 步骤项字段（steps[]）
 
-| 字段                          | 类型               | 说明                                                                                            |
-| ----------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| `key`                         | `string \| number` | 步骤 key，缺省回退索引                                                                          |
-| `title`                       | value-or-region    | 步骤标题（region 优先，字符串回退；缺省回退 key）                                               |
-| `description`                 | string             | 导航项标题下方的描述文字（纯字符串，不走 region）                                               |
-| `body`                        | region             | 步骤内容（仅激活步渲染，受 mountOnEnter/unmountOnExit 影响）                                    |
-| `actions`                     | region             | 替换默认 [上一步][下一步] 页脚                                                                  |
-| `visible`                     | boolean/表达式     | 隐藏步在导航中整步跳过（也不渲染为禁用项）                                                      |
-| `disabled`                    | boolean/表达式     | 禁止进入                                                                                        |
-| `formId`                      | string             | 下一步前先 validate 该 form（解析组件句柄调用 `validate` 能力），失败阻断并落 `validationError` |
-| `beforeEnter` / `beforeLeave` | ActionSchema       | 进入/离开守卫；返回 `{ ok: false }` 或抛错 → 导航中止                                           |
+| 字段                          | 类型               | 说明                                                                                                   |
+| ----------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `key`                         | `string \| number` | 步骤 key，缺省回退索引                                                                                 |
+| `title`                       | value-or-region    | 步骤标题（region 优先，字符串回退；缺省回退 key）                                                      |
+| `description`                 | string             | 导航项标题下方的描述文字（schema 类型是 value-or-region，但渲染器只消费字符串——region 形态被静默忽略） |
+| `body`                        | region             | 步骤内容（仅激活步渲染，受 mountOnEnter/unmountOnExit 影响）                                           |
+| `actions`                     | region             | 替换默认 [上一步][下一步] 页脚                                                                         |
+| `visible`                     | boolean/表达式     | 隐藏步在导航中整步跳过（也不渲染为禁用项）                                                             |
+| `disabled`                    | boolean/表达式     | 禁止进入                                                                                               |
+| `formId`                      | string             | 下一步前先 validate 该 form（解析组件句柄调用 `validate` 能力），失败阻断并落 `validationError`        |
+| `beforeEnter` / `beforeLeave` | ActionSchema       | 进入/离开守卫；返回 `{ ok: false }` 或抛错 → 导航中止                                                  |
 
 `key` / `description` / `visible` / `formId` 等纯数据字段是 `WizardStepSchema` 的 TS 字段（`packages/flux-renderers-layout/src/schemas.ts`）；注册表只为 region/event 字段声明 fieldRules，这些数据字段随 item 原样传入渲染器。
 

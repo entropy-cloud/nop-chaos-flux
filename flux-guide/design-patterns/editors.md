@@ -138,11 +138,11 @@ CodeMirror 6 编辑器，13 种语言模式；表达式/SQL 模式带补全与�
 
 ### 事件
 
-| 事件                 | payload                | 说明                                            |
-| -------------------- | ---------------------- | ----------------------------------------------- |
-| `onChange`           | `string`               | 编辑器值变化                                    |
-| `onFocus` / `onBlur` | -                      | 焦点进入/离开                                   |
-| `onEditorMount`      | `{ editorId: string }` | CodeMirror EditorView（或 MergeView）挂载完成后 |
+| 事件                 | payload                | 说明                                                                                                   |
+| -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| `onChange`           | `string`               | 编辑器值变化                                                                                           |
+| `onFocus` / `onBlur` | -                      | 焦点进入/离开。renderer 显式声明的事件（WI7 通用字段事件词表仅 onChange/onBlur，此处为例外声明，合法） |
+| `onEditorMount`      | `{ editorId: string }` | CodeMirror EditorView（或 MergeView）挂载完成后                                                        |
 
 ### 组件方法
 

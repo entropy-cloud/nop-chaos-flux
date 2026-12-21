@@ -24,7 +24,7 @@ Schema 中任何 `${expr}` 都是响应式的：编译器静态追踪表达式�
 ]
 ```
 
-条件字段速查：`when`（所有节点通用激活）、`visible` / `hidden`（视觉控件的显隐）、`disabled`（禁用交互）、`readOnly`（表单只读）。当前实现里 `when=false` 与 `visible=false` 都是节点不挂载；非视觉节点用 `when`，视觉控件两者皆可。写法与示例见 `design-patterns/conditional.md`。
+条件字段速查：`when`（所有节点通用激活）、`visible` / `hidden`（视觉控件的显隐）、`disabled`（禁用交互）、`readOnly`（表单只读）。当前实现里 `when=false` 与 `visible=false` 都是节点不挂载；非视觉节点用 `when`，视觉控件两者皆可。**注意**：两者对表单校验的影响不同（`when: false` 不通知表单，`visible: false` 受 `hiddenFieldPolicy` 控制）——必填字段的条件显隐务必先读 `02-expression-syntax.md` §8 与 `06-form-validation.md` §5。写法与示例见 `design-patterns/conditional.md`。
 
 ## 2. `<reaction>` 节点 — 响应式动作触发
 

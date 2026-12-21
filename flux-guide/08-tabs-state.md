@@ -42,7 +42,7 @@
 | `controlled` | 纯受控视图：激活值完全由 `value` 表达式驱动，内部写入被忽略；激活项从集合消失时不自动纠偏 |
 | `scope`      | 读写 `valueStatePath`；**声明 `scope` 但缺 `valueStatePath` 时降级为 local 并 dev warn**  |
 
-改变激活值的通道：用户点击、`component:setValue`、删除激活项时的自动迁移（同下标右邻优先 → 集合末项兜底）。`local` / `scope` 下激活项消失会自动纠偏（写回修正值）；`controlled` 不纠偏。
+改变激活值的通道：用户点击、`component:setValue`、删除激活项时的自动迁移（**右邻优先 → 左邻兜底**；仅剩最后一项时删除被守卫拒绝并告警 `tabs-remove-last`）。`local` / `scope` 下激活项消失会自动纠偏（写回修正值）；`controlled` 不纠偏。
 
 ## 挂载策略（mountOnEnter / unmountOnExit）
 

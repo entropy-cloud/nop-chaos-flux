@@ -12,7 +12,7 @@
 | 表达式   | `${expr}`                                                            | `${expr}` (编译期预编译)                                                                                                                                                                                                                                        |
 | 状态管理 | MobX store                                                           | Zustand + ScopeRef                                                                                                                                                                                                                                              |
 | 校验     | 组件级 `validations`                                                 | 字段级属性（`required`/`minLength`/`maxLength`/`pattern`/`format`/`validate` 等）+ 表单级 `rules`                                                                                                                                                               |
-| 结构节点 | 无                                                                   | fragment / loop / recurse / reaction                                                                                                                                                                                                                            |
+| 结构节点 | 无                                                                   | fragment / loop / recurse / reaction（另有 keyboard / scope-debug / dynamic-renderer / resizable，见 `07-structural-nodes.md`）                                                                                                                                 |
 
 ---
 
@@ -60,6 +60,8 @@ AMIS 的 `actionType` + `api`/`dialog`/`drawer` 组合在 Flux 中被转换为�
 | `alert`              | `{action: 'alert', args: {message, title}}`                                 | 警告框                                     |
 | `submit`             | `{action: 'submitForm'}`（别名 `submit`）                                   | 提交表单                                   |
 | `custom`             | （保留 `onClick`）                                                          | 自定义动作                                 |
+
+Flux 还有内置动作没有 AMIS `actionType` 对应，迁移时需自行挂到事件上：`setValue` / `setValues`（写值）、`pick`（picker 选择）、`refreshSource` / `refreshTable`（定点刷新数据源/表格）、`download` / `print`（需宿主 `env.print`）。完整词表见 `04-action-system.md`。
 
 ### AMIS action 中被删除的属性
 

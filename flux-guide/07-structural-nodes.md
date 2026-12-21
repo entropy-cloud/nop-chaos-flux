@@ -43,16 +43,16 @@
 }
 ```
 
-| 属性        | 类型          | 默认值       | 说明                                                                                                      |
-| ----------- | ------------- | ------------ | --------------------------------------------------------------------------------------------------------- |
-| `items`     | `SchemaValue` | 无           | 集合表达式；非数组按空集处理                                                                              |
-| `itemName`  | `string`      | `'item'`     | 当前项绑定名（空串/空白同样回落默认）                                                                     |
-| `indexName` | `string`      | `'index'`    | 当前下标绑定名                                                                                            |
-| `keyName`   | `string`      | 无（不注入） | 实例 key 绑定名                                                                                           |
-| `itemData`  | `object`      | 无           | 每项额外注入的绑定（lazy 求值，参数 `item` / `index` / `key`）                                            |
-| `keyBy`     | `string`      | 无           | 实例 key 取值路径（`'item.id'` 或 `'item'` 本身）；缺省依次取 `item.id` → `item.key` → `item.name` → 下标 |
-| `body`      | `Schema[]`    | 无           | 每项模板（region，作用域参数 `item` / `index`）                                                           |
-| `empty`     | `Schema[]`    | 无           | 空集渲染（region）                                                                                        |
+| 属性        | 类型                 | 默认值       | 说明                                                                                                                         |
+| ----------- | -------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `items`     | `SchemaValue`        | 无           | 集合表达式；非数组按空集处理                                                                                                 |
+| `itemName`  | `string`             | `'item'`     | 当前项绑定名（空串/空白同样回落默认）                                                                                        |
+| `indexName` | `string`             | `'index'`    | 当前下标绑定名                                                                                                               |
+| `keyName`   | `string`             | 无（不注入） | 实例 key 绑定名                                                                                                              |
+| `itemData`  | `object`             | 无           | 每项额外注入的绑定（lazy 求值，参数 `item` / `index` / `key`）                                                               |
+| `keyBy`     | `string \| \${expr}` | 无           | 实例 key 取值路径（`'item.id'`、`'item'` 本身，或 `\${...}` 表达式）；缺省依次取 `item.id` → `item.key` → `item.name` → 下标 |
+| `body`      | `Schema[]`           | 无           | 每项模板（region，作用域参数 `item` / `index`）                                                                              |
+| `empty`     | `Schema[]`           | 无           | 空集渲染（region）                                                                                                           |
 
 ## Recurse（递归树）
 

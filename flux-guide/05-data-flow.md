@@ -31,13 +31,13 @@ child scope = 父作用域的词法可见性 + 自有数据（同名字段遮蔽
 
 ## 2. 数据从哪里来
 
-| 方式                        | 写在哪                                                          | 说明                                           |
-| --------------------------- | --------------------------------------------------------------- | ---------------------------------------------- |
-| `data`                      | `SchemaRenderer` 的 prop、`page` / `form` / `dialog` / `drawer` | 初始数据                                       |
-| `data-source` 节点          | 任意位置的兄弟节点                                              | 异步请求、轮询、公式派生（**推荐的取数方式**） |
-| `initAction` / `loadAction` | `form`                                                          | 表单初始化（结果成为表单值）                   |
-| `source` / `loadAction`     | `table` / `crud`                                                | 表格数据                                       |
-| `options` / `source`        | 选项类控件                                                      | 静态选项 / 字典，见对应控件页                  |
+| 方式                          | 写在哪                                                                                              | 说明                                                                                                             |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `data`                        | `SchemaRenderer` 的 prop、`page` / `form` / `dialog` / `drawer`                                     | 初始数据                                                                                                         |
+| `data-source` 节点            | 任意位置的兄弟节点                                                                                  | 异步请求、轮询、公式派生（**推荐的取数方式**）                                                                   |
+| `initAction` / `loadAction`   | `form`                                                                                              | 表单初始化（结果成为表单值）                                                                                     |
+| `source` / `loadAction`       | `table` / `crud`                                                                                    | 表格数据                                                                                                         |
+| `options` / `dict` / `source` | 选项类控件（`select` / `checkbox-group` / `radio-group` / `button-group-select` 等统一支持 `dict`） | 静态选项 / 字典；同控件多来源时优先级 **`dict` > `options`**（词表见 `docs/references/widget-vocabulary.md` §6） |
 
 组件**没有** `api` 字段，请求配置统一见 [03-api-config.md](03-api-config.md)。
 

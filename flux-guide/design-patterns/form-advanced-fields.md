@@ -154,25 +154,25 @@
 
 ### Props（与 TreeSelect 共有）
 
-| 属性                 | 类型                                                                  | 默认值     | 说明                                                                                                                             |
-| -------------------- | --------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `options`            | 树形选项数组，支持 `${scopeVar}` 表达式或 `{ "type": "source" }` 绑定 | `[]`       | 节点字段：`label`/`value`/`children`（字段名可改，见下）；`deferChildren: true` 声明懒加载节点                                   |
-| `optionsSourceState` | -                                                                     | -          | `options` 走 source 加载时的瞬态通道（`loading`/`error`）：加载中禁用交互并显示 loading，错误显示在控件下方；一般无需手写        |
-| `childrenKey`        | `string`                                                              | `children` | 子节点字段名                                                                                                                     |
-| `labelField`         | `string`                                                              | `label`    | 标签字段名                                                                                                                       |
-| `valueField`         | `string`                                                              | `value`    | 值字段名                                                                                                                         |
-| `treeMode`           | `'normal' \| 'radio' \| 'checkbox'`                                   | `normal`   | `checkbox` 为多选（值为数组），其余单选                                                                                          |
-| `cascade`            | `boolean`                                                             | `false`    | 多选级联：勾选父节点联动子节点                                                                                                   |
-| `onlyLeaf`           | `boolean`                                                             | `false`    | 仅叶子节点可选                                                                                                                   |
-| `searchable`         | `boolean`                                                             | `false`    | 显示搜索框；声明 `searchSource` 时走远程搜索，否则本地子串过滤                                                                   |
-| `clearable`          | `boolean`                                                             | `false`    | 已选中时显示清除按钮（单选清为 `undefined`，多选清为 `[]`；`tree-select` 触发按钮清除与 `component:clear` 一致，写 `undefined`） |
-| `showPathLabel`      | `boolean`                                                             | `false`    | 选项显示完整路径标签（`父/子`）                                                                                                  |
-| `enableNodePath`     | `boolean`                                                             | `false`    | 值写为节点路径（`父值/子值`）而非叶子值                                                                                          |
-| `pathSeparator`      | `string`                                                              | `'/'`      | 路径分隔符（配合 `showPathLabel`/`enableNodePath`）                                                                              |
-| `virtualThreshold`   | `number`                                                              | `100`      | 展开节点数达到该值（`>=`）即切换虚拟滚动；`0` 关闭                                                                               |
-| `placeholder`        | `string`                                                              | -          | 占位文字（仅 `tree-select`）                                                                                                     |
-| `childrenSource`     | ActionSchema                                                          | -          | 懒加载子节点动作；`args` 可引用 `${expandedNodeValue}`（展开节点 value）                                                         |
-| `searchSource`       | ActionSchema                                                          | -          | 远程搜索动作（需 `searchable: true`）；`args` 可引用 `${searchQuery}`（防抖后的关键词），结果整体替换 `options`                  |
+| 属性                 | 类型                                                                  | 默认值     | 说明                                                                                                                                                |
+| -------------------- | --------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`            | 树形选项数组，支持 `${scopeVar}` 表达式或 `{ "type": "source" }` 绑定 | `[]`       | 节点字段：`label`/`value`/`children`（字段名可改，见下）；`deferChildren: true` 声明懒加载节点                                                      |
+| `optionsSourceState` | -                                                                     | -          | `options` 走 source 加载时的瞬态通道（`loading`/`error`）：加载中禁用交互并显示 loading，错误显示在控件下方；一般无需手写                           |
+| `childrenKey`        | `string`                                                              | `children` | 子节点字段名                                                                                                                                        |
+| `labelField`         | `string`                                                              | `label`    | 标签字段名。**历史冻结例外**：仅 `input-tree`/`tree-select`/`picker` 等既有控件保留，新控件禁止扩散（见 `docs/references/widget-vocabulary.md` §6） |
+| `valueField`         | `string`                                                              | `value`    | 值字段名。同上，历史冻结例外，不向新控件扩散                                                                                                        |
+| `treeMode`           | `'normal' \| 'radio' \| 'checkbox'`                                   | `normal`   | `checkbox` 为多选（值为数组），其余单选                                                                                                             |
+| `cascade`            | `boolean`                                                             | `false`    | 多选级联：勾选父节点联动子节点                                                                                                                      |
+| `onlyLeaf`           | `boolean`                                                             | `false`    | 仅叶子节点可选                                                                                                                                      |
+| `searchable`         | `boolean`                                                             | `false`    | 显示搜索框；声明 `searchSource` 时走远程搜索，否则本地子串过滤                                                                                      |
+| `clearable`          | `boolean`                                                             | `false`    | 已选中时显示清除按钮（单选清为 `undefined`，多选清为 `[]`；`tree-select` 触发按钮清除与 `component:clear` 一致，写 `undefined`）                    |
+| `showPathLabel`      | `boolean`                                                             | `false`    | 选项显示完整路径标签（`父/子`）                                                                                                                     |
+| `enableNodePath`     | `boolean`                                                             | `false`    | 值写为节点路径（`父值/子值`）而非叶子值                                                                                                             |
+| `pathSeparator`      | `string`                                                              | `'/'`      | 路径分隔符（配合 `showPathLabel`/`enableNodePath`）                                                                                                 |
+| `virtualThreshold`   | `number`                                                              | `100`      | 展开节点数达到该值（`>=`）即切换虚拟滚动；`0` 关闭                                                                                                  |
+| `placeholder`        | `string`                                                              | -          | 占位文字（仅 `tree-select`）                                                                                                                        |
+| `childrenSource`     | ActionSchema                                                          | -          | 懒加载子节点动作；`args` 可引用 `${expandedNodeValue}`（展开节点 value）                                                                            |
+| `searchSource`       | ActionSchema                                                          | -          | 远程搜索动作（需 `searchable: true`）；`args` 可引用 `${searchQuery}`（防抖后的关键词），结果整体替换 `options`                                     |
 
 ### 组件方法
 
