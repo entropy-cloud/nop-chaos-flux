@@ -8,7 +8,7 @@ audit-rounds: 0
 > 依据（事实源，非 owner）：`docs/analysis/2026-12-20-widget-system/flux-comparison-plan.md`、`docs/analysis/2026-12-20-widget-system-review.md` §5。
 > 2026-12-21 独立核查重写：两个独立只读子代理（①以 flux 现状逐项审计 WI 是否真实、是否与已有控件/属性重复冲突；②与 `docs/backlog/`、`docs/components/`、`docs/plans/` 既有路线图/计划/已决裁定对账）+ 源码复读。据此删除/收窄已存在项（选项源新 owner 文件、表格视图状态新 props、a11y“无 owner 文档”、wheel 家族“6 个”误计数等），补入遗漏项（事件派发、选项映射重构、Table 企业契约、AI 族处置、type 别名通道），并修正多处 Owner 指针。
 > 计划命名空间：`docs/plans/control-contracts/`；一个 WI 对应一份 2–6 个 phase 的执行计划。
-> 最后更新：2026-12-21（独立核查后重写；16 个 WI，全部 `todo`）
+> 最后更新：2026-12-21（16 个 WI 全部完成，16/16 `[x]`；completion summary 见 `docs/logs/2026/12-21.md`）
 
 ## Work Item Status
 
