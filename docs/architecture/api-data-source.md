@@ -613,6 +613,60 @@ Examples:
 
 Anonymous `source` may still expose runtime state such as `loading` or `error` to the local consumer. The difference from `data-source` is not whether state exists, but whether the produced value is explicitly named, published, refreshed, and reused outside the local consumer boundary.
 
+## Choice Options Consumption Contract
+
+This section owns the option-consumption contract shared by choice/option-driven renderers. It stays here (not in a new `options-source.md`, which must not be created) because anonymous `source` is the runtime-managed carrier for option props; dictionary loading (`dict`) is owned by `docs/architecture/flux-page-dict-loading-and-precompile.md`.
+
+### Option Sources and Priority
+
+- A non-empty `dict` string is the highest-priority source for every renderer that declares it. When `dict` is set, it wins over both flat `options` and grouped `groups`: `options`/`groups` are not merged, are not a fallback for a failed dictionary load, and are not a fallback when `env.loadDict` is missing. Loading comes from dict state; error display is dict-first (dict error message, then options-source error summary).
+- Without a non-empty `dict`:
+  - `select` consumes non-empty `groups` (`{ label: string; options: ChoiceOption[] }[]`) ahead of flat `options`; groups and entries are normalized by `sanitizeChoiceGroups` / `sanitizeChoiceOptions`.
+  - the other option-consuming controls (`checkbox-group`, `radio-group`, `button-group-select`) consume only flat `options`.
+- `options` is authored either as an inline array or as an anonymous `source` carrier (`type: 'source'`). The carrier is not a second option protocol: the compiler records source-enabled props from `allowSource` (the option props use `sourceStateKey: 'optionsSourceState'`), and the runtime resolves the anonymous source, writes its result back into `props.props.options`, and publishes transient loading/error state into `props.props.optionsSourceState`. Consumers read `options` as the single option list and `optionsSourceState` only as its transient status summary.
+- Consequently there is no independent third track and no `source` fallback after `options`: precedence is exactly `dict > options` (with `groups > options` as a `select`-only, no-`dict` refinement), and anonymous `source` is merely one carrier form of `options`. This clarification replaces the earlier roadmap WI1 shorthand "dict > options > source".
+- Schemas must not carry functions for options: there is no `OptionsSource.async.load()` or any other function-valued option carrier. Async option production uses an anonymous `source` schema (which may be action-backed, e.g. `action: "ajax"`) as the `options` carrier.
+
+### Standard Option Shape
+
+```ts
+interface ChoiceOption {
+  [key: string]: SchemaValue;
+  label: string;
+  value: string | number | boolean;
+  disabled?: boolean;
+  disabledTip?: string;
+}
+```
+
+- Every option-consuming family consumes options through the same projection semantics: entries must be objects with a string `label` and a `value` of type `string | number | boolean`; invalid entries are dropped.
+- `disabled` is normalized to `true` only when the incoming value is exactly `true` (otherwise omitted/undefined); `disabledTip` is kept only when it is a string.
+- Extra metadata fields are passed through unchanged; the standard shape is a minimum contract, not a closed whitelist.
+- The literal `options` path (`sanitizeChoiceOptions`) already implements these semantics. Do not add a parallel option shape or second protocol; dictionary projection must converge on the same semantics.
+
+### Explicit Field Mapping Boundary
+
+- Default and required shape for new controls is the standard `{ label, value }` shape above, with no mapping fields.
+- The following landed record-mapping fields are frozen historical exceptions (author-facing names stay unchanged):
+  - `picker`: `valueField` / `labelField` (picker v3 contract, `docs/components/picker/design.md:8`), plus the value-encoding fields `joinValues` / `extractValue` / `delimiter` already consumed by picker.
+  - `input-tree` / `tree-select`: `labelField` / `valueField`.
+  - `transfer`: `valueKey` / `labelKey`, normalized into the canonical shape by `packages/flux-renderers-form-advanced/src/option-normalize.ts`.
+  - `table`: `optionRow.valueField`.
+  - `graph` / `tree`: `labelField` for node display text.
+- Future new controls should consume the standard shape directly. If a new control genuinely needs explicit record mapping, the only canonical field pair is `valueField` / `labelField`, and it must pass naming review first (registered in `docs/references/naming-conventions.md`).
+- `joinValues` / `extractValue` / `delimiter` stay confined to picker's existing value encoding. They are not a general option capability and must not be spread to other controls.
+
+### Dictionary Projection Target and Known Implementation Drift
+
+`dict` is contractually the unified dictionary binding for flat-option choice fields (`select`, `button-group-select`, `checkbox-group`, `radio-group`): `dict > options`, loading/error come from dict state, and `DictBean.options` entries (carrying `label`/`value` plus optional `code`/`description` and other metadata) are projected into `ChoiceOption` with metadata preserved.
+
+Current implementation drift, assigned to roadmap WI8 for repair (not alternative contracts):
+
+- `useDictOptions` currently projects each `DictBean.options` entry to `{ label, value, disabled: false }`, dropping `code`/`description` and any other metadata and hardcoding `disabled: false` instead of following the standard projection semantics.
+- `dict` is currently declared and consumed only by `select` and `button-group-select`; `checkbox-group` and `radio-group` do not yet declare or consume `dict`.
+
+See `docs/architecture/flux-page-dict-loading-and-precompile.md` for dictionary loading, caching, and the `env.loadDict`-missing known limitation.
+
 ## DataSourceSchema
 
 `data-source` is a non-rendering named source declaration. It exists to register a derived value in the current scope.

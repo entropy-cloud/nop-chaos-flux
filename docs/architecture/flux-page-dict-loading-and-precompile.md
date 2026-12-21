@@ -1,7 +1,7 @@
 # flux Page/Dict Loading
 
 > Status: active design doc
-> Last Reviewed: 2026-10-17（plan 622 A9：对照 live 抽查——`useDictOptions`/`loadDictShared` 共享加载去重（`use-dict-options.ts`）与 §"When `dict` is set" 段描述一致；`RendererEnv.loadDict`/`loadPage` 签名与 `renderer-api.ts` 一致）
+> Last Reviewed: 2026-12-21（WI1 选项契约对账：对照 live `use-dict-options.ts` 与 `input-choice-renderers.tsx` 修正 `env.loadDict` 缺失时的行为描述并补字典投影契约；2026-10-17 plan 622 A9 的共享加载去重核对仍成立）
 > Owner: flux-core / flux-renderers-form
 > Related: `renderer-runtime.md`, `flux-runtime-module-boundaries.md`
 
@@ -57,9 +57,19 @@ Select renderer supports a declarative `dict: "role"` property:
 { "type": "select", "name": "role", "label": "Role", "dict": "role" }
 ```
 
-When `dict` is set, the select renderer calls `env.loadDict(dictName, signal?)` via `useRendererEnv()`, maps `DictBean.options` to select options, and renders them. Loads are shared per (loadDict identity, dict name): N fields declaring the same `dict` coalesce into one in-flight call, and resolved option lists are cached per env (failures are not cached — the next mount retries). When `env.loadDict` is absent, the renderer warns and falls back to `props.props.options`. The `dict` property takes priority over `options` when both are present.
+When `dict` is set, the select renderer calls `env.loadDict(dictName, signal?)` via `useRendererEnv()`, projects `DictBean.options` to select options, and renders them. Loads are shared per (loadDict identity, dict name): N fields declaring the same `dict` coalesce into one in-flight call, and resolved option lists are cached per env (failures are not cached — the next mount retries). The `dict` property takes priority over `options` when both are present: with a non-empty `dict`, `options` and `groups` are ignored, including on load failure and when `env.loadDict` is absent.
+
+Known limitation (live behavior, not a fallback): when `env.loadDict` is absent, `useDictOptions` logs a warning (`dict "<name>" requested but env.loadDict is not configured.`) and returns empty options with `loading: false`; because `dict` is still set (`hasDict = !!dictName`), the renderer keeps ignoring `props.props.options` and renders no options. This is recorded as explicit known-limitation behavior; do not describe it as falling back to `options`.
 
 This replaces the earlier `@dict:` URL dispatch pattern (`source: { type: "source", api: { url: "@dict:role" } }`), which is no longer supported.
+
+## Dictionary option projection & known gaps
+
+- **Unified `dict` binding contract**: `dict` is the unified dictionary binding for flat-option choice fields — `select`, `button-group-select`, `checkbox-group`, and `radio-group`. For every one of them, `dict > options` (a non-empty `dict` wins over inline `options`; anonymous `source` remains only the carrier form of `options`, per `docs/architecture/api-data-source.md` "Choice Options Consumption Contract"), and loading/error state comes from the dict state.
+- **Coverage and WI8 gap**: live code currently declares and consumes `dict` only in `select` (`input.tsx`) and `button-group-select` (`input-renderer-definitions-aux.ts`, `button-group-select-renderer.tsx`). `checkbox-group` and `radio-group` do not yet declare or consume `dict`; adding that declaration and consumption is assigned to roadmap WI8.
+- **Projection target**: `DictBean.options` entries carry `label` / `value` and may carry `code` / `description` and other metadata. Projection must preserve that metadata and apply the same standard `ChoiceOption` normalization (including `disabled` / `disabledTip`) as the literal `options` path, so one option-consumption semantics holds across inline, `source`-carried, and `dict`-backed options.
+- **Live drift (WI8)**: `useDictOptions` currently maps each entry to `{ label, value, disabled: false }`, dropping `code` / `description` and other metadata and hardcoding `disabled: false`; the projection is not yet shared with the literal-options sanitizer. This is an implementation gap assigned to WI8, not an alternative contract.
+- **Unchanged loading semantics**: shared loading/dedup/cache rules above stay as-is — coalescing and resolved caching are keyed by (`env.loadDict` identity, dict name), with per-consumer subscription counting; failed loads are never cached and retry on the next mount.
 
 ## Application Integration
 
