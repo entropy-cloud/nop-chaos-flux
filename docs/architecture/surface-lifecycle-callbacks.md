@@ -211,6 +211,80 @@ return entry.ownerActionCtx.runtime.dispatch(nodes, ownerCtx);
 
 callback 默认不传 `ctx.form`（因为 callback 在 owner ctx 执行，与 surface child 的 form runtime 跨 context）。如果 callback 需要操作 form，应在 form schema 的 `onSubmitSuccess` 字段里写（那是 form lifecycle handler，在 form ctx 执行），而不是在 surface `args.onSubmitSuccess` 里写。
 
+## Close Reason Contract
+
+> **Status: contract target (not yet implemented).** 本节定义关闭原因（`CloseReason`）的规范闭集、入口路径分类、传播契约与硬规则。当前 live code 尚未传播 reason，缺口逐项见本节末 `Implementation Gap`；本 WI 仅文档化契约，不改运行时行为。
+
+### 词表（closed vocabulary）
+
+```ts
+export type CloseReason =
+  | 'outside-press' // 用户手势：UI mask/外部点击
+  | 'escape-key' // 用户手势：Esc 键
+  | 'close-press' // 用户手势：UI chrome 显式关闭按钮（X）
+  | 'action-close' // 程序关闭：closeSurface/closeDialog/closeDrawer action 或 component:close/toggle 关闭分支
+  | 'submit-auto-close' // 程序关闭：closeOnSubmit: true 自动关闭
+  | 'programmatic'; // 程序关闭缺省：runtime/cleanup/受控外部翻转/未提供 reason 的归一值
+```
+
+| token               | 类别     | 入口路径（关闭由哪条路径发起）                                                                                                                |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outside-press`     | 用户手势 | UI chrome 的 Base UI `onOpenChange(false, { reason: 'outside-press' })` 且通过 topmost / `closeOnOutside` 仲裁                                |
+| `escape-key`        | 用户手势 | UI chrome 的 Base UI `onOpenChange(false, { reason: 'escape-key' })` 且通过 topmost / `closeOnEsc` 仲裁                                       |
+| `close-press`       | 用户手势 | UI chrome 自己的显式关闭按钮点击（`handleCaptureCloseClick` 捕获 close slot），不经 `onOpenChange`                                            |
+| `action-close`      | 程序关闭 | schema action `closeSurface` / `closeDialog` / `closeDrawer`（含 top-most 回退），或 `component:close` / `component:toggle` 的关闭分支        |
+| `submit-auto-close` | 程序关闭 | `closeOnSubmit: true` 在 `submit:success` 及其 `onSubmitSuccess` hook 跑完后自动关闭（成功/失败 hook 结果均不改变关闭决策）                   |
+| `programmatic`      | 程序关闭 | 缺省/归一值：runtime teardown、entry cleanup、声明式受控 open 外部翻转、未提供 reason 的 `close(id)` / `closeTop()` 调用、Base UI 其它 reason |
+
+词表是**规范闭集**，不接受开放字符串透传：任何进入 hook payload / `$closeReason` / 声明式 `onClose` payload 的 reason 必须是上述六个 token 之一。
+
+### 入口路径分类与优先级
+
+1. **按关闭入口路径分类，不按物理点击来源分类。** schema 作者声明的 `closeSurface` / `closeDialog` / `closeDrawer` / `component:close` 即使由用户点击或回车触发，仍归 `action-close`；只有 UI chrome 自己的 mask / Esc 检测器与显式 X 关闭按钮捕获产生用户手势 token。
+2. **入口路径优先级**（多条描述同时成立时从上到下取第一条）：
+   1. UI chrome 显式关闭按钮捕获（`handleCaptureCloseClick` 命中 close slot，如 `[data-slot="dialog-close"]` / `[data-slot="drawer-close"]`）→ `close-press`。它不经过 Base UI `onOpenChange`，必须在捕获点直接产生 token。
+   2. UI chrome `onOpenChange(false, eventDetails)` 经 `shouldSuppressClose`（`closeOnOutside: false` / `closeOnEsc: false`）与 `shouldClose(reason)` 仲裁放行后：原始 reason 为 `outside-press` → `outside-press`；原始 reason 为 `escape-key` → `escape-key`；其它任何值 → `programmatic`。
+   3. schema action（`closeSurface` / `closeDialog` / `closeDrawer`）与 component handle 关闭分支（`component:close` / `component:toggle` 关闭）→ `action-close`。
+   4. `closeOnSubmit: true` 自动关闭路径 → `submit-auto-close`。
+   5. 其它所有关闭入口（runtime teardown、entry cleanup、声明式受控 open 外部翻转、直接 `surfaceRuntime.close` / `closeTop` 且未带 reason、legacy 调用）→ `programmatic`。
+3. **Base UI 其它 reason 归一。** UI 原语可能上报 `trigger-press` / `focus-out` / `imperative-action` / `none` 等非词表字符串，或缺失 reason。仲裁阶段（`shouldSuppressClose` / `shouldClose`）仍可读取原始 UI reason（topmost 只抑制 `outside-press` / `escape-key`；`closeOnOutside: false` / `closeOnEsc: false` 只抑制对应原始 reason）；越过 UI 边界后一律归一为 `programmatic`，不得作为用户 token 或开放字符串泄漏给 hook 消费者。
+4. **硬规则（程序关闭不得伪装用户关闭）。** 用户手势 token（`outside-press` / `escape-key` / `close-press`）只保留给真实 UI chrome 手势；任何程序关闭（action、component handle、`closeOnSubmit`、runtime/cleanup、legacy 调用缺省）**不得**合成或伪装成 `outside-press` / `escape-key` / `close-press`。缺省 reason 一律归一为 `programmatic`。消费者**不得**仅凭 `hookName === 'close'` 推断用户主动关闭，必须检查 `reason` / `$closeReason`。
+
+### 传播契约（目标 API 与入口 → token 映射）
+
+1. **UI 边界**
+   - `packages/flux-react/src/surface-chrome-shell.tsx`：`onOpenChange` 在 `shouldSuppressClose` 与 `shouldClose` 仲裁后把原始 UI reason 归一为 `CloseReason`，并把 `reason` 传给 `handleClose(reason)`；`handleCaptureCloseClick` 命中 X 关闭按钮时调用 `handleClose('close-press')`。
+   - `packages/flux-react/src/dialog-host.tsx`：`handleClose(reason?: CloseReason)`；surface 有声明式 `__handleOpenChange` 时调 `handleDeclarativeOpenChange(false, reason)`，否则调 `surfaceRuntime.close(surface.id, reason)`。
+2. **SurfaceRuntime 与 action/adapter**
+   - `SurfaceRuntime.close(surfaceId: string, reason?: CloseReason)` / `closeTop(reason?: CloseReason)` 接受可选 reason，缺省在入口统一归一为 `programmatic`。
+   - `closeSurface` / `closeDialog` / `closeDrawer` action（`action-adapter.ts`）传 `action-close`：带目标时 `close(surfaceId | dialogId, 'action-close')`，无目标 top-most 回退时 `closeTop('action-close')`。
+   - `triggerHook` 的 `closeOnSubmit` 自动关闭分支调 `close(entry.id, 'submit-auto-close')`。
+   - runtime teardown / cleanup 缺省 `programmatic`。
+3. **action-style hook payload（`HookPayload.reason` + `$closeReason`）**
+   - `HookPayload` 增加 `reason?: CloseReason`。
+   - `dispatchInOwner` 在 `$formData` / `$result` / `$hook` 之外注入 `$closeReason`：仅 `close` hook 携带归一后的关闭原因；submit hooks（`submit:success` / `submit:error`）没有关闭原因（`$closeReason` 为 undefined）。
+   - action-style `onCloseNodes` 经 `surfaceRuntime.close(..., reason)` 触发的 payload 读取 `reason` / `$closeReason`。
+4. **声明式 surface 传播**
+   - `use-surface-renderer.ts`：`handleSurfaceOpenChange(nextOpen, reason?)` 与 `__handleOpenChange(false, reason)` 签名接受 reason；关闭时统一归一一次（缺省 `programmatic`），同一 reason 同时用于 `onClose` 事件 payload 与 `surfaceRuntime.close(id, reason)`。
+   - `onClose` 事件 payload 统一为 `{ surfaceId, kind, open: false, reason }`（缺省归一为 `programmatic`）；`onOpen` / `onConfirm` payload 保持现状，不携带 reason。
+   - `SurfaceEntry.onClose` 接受 `(reason?: CloseReason)`。
+   - `use-surface-renderer.ts` 的 cleanup / 受控关闭 effect 直接调用 `entry.onClose` 时传入归一 reason：cleanup 与受控外部关闭为 `programmatic`；用户手势经 `__handleOpenChange(false, reason)` 传入用户 token。
+   - `component:close` / `component:toggle` 关闭分支经 surface handle binding 的 `setOpen(false, 'action-close')`（目标契约扩展；`open` / `toggle` 的打开分支只调 `setOpen(true)`，无 reason）记录并携带 `action-close`，由声明式关闭 effect 消费，避免被误标为 `programmatic`。
+5. **同一入口同一 reason**：action-style `onCloseNodes` 与声明式 `onClose` 必须观测到同一关闭入口的同一 reason；同一次关闭中先到者生效，重复 close 不重复触发 hook。
+
+### Implementation Gap（live code 核实）
+
+以下是当前 live baseline，**全部尚未实现**上述目标契约；本节是目标规范，不是已落地声明：
+
+- `packages/flux-runtime/src/surface-hooks.ts:4-8`：`HookPayload` 只有 `result` / `formData` / `hookName`，无 `reason`；`:45-49` 的 `dispatchInOwner` 只注入 `$formData` / `$result` / `$hook`，无 `$closeReason`。
+- `packages/flux-runtime/src/surface-runtime.ts:248` `close(surfaceId)` 与 `:278` `closeTop()` 均无 reason 参数；`:264` / `:290` 只以 `{ hookName: 'close' }` 分发；`triggerHook` 的 `closeOnSubmit` 自动关闭（`:325`、`:345`）调用 `this.close(entry.id)`，无 reason。
+- `packages/flux-react/src/surface-chrome-shell.tsx:70-86`：读取原始 reason 并在 `shouldClose` 仲裁后直接调用 `props.handleClose()`（`:86`），reason 在此丢弃；`handleClose` prop 类型（`:56`）无 reason 参数；`:89-99` 的 `handleCaptureCloseClick` 在 X 按钮点击时调 `props.handleClose()`（`:97`），无 `close-press`。
+- `packages/flux-react/src/dialog-host.tsx:210-220`：`handleDeclarativeOpenChange` / `handleClose` 均无 reason 参数（`:215` `handleDeclarativeOpenChange(false)`、`:219` `surfaceRuntime.close(surface.id)`）；`:368-380` / `:487-493` 的 `shouldClose` 只读取原始 reason 做 topmost 仲裁。
+- `packages/flux-runtime/src/action-adapter.ts:262-283`：`closeDialog` / `closeDrawer` / `closeSurface` 调用 `close(surfaceId)` / `close(ctx.dialogId)` / `closeTop()`，均无 reason。
+- `packages/flux-renderers-basic/src/use-surface-renderer.ts:206-236`：`handleSurfaceOpenChange(nextOpen)` 无 reason；关闭 payload（`:218`）为 `{ surfaceId, kind, open: false }`；`__handleOpenChange`（`:242`）无 reason 参数；`entry.onClose`（`:282-285`）payload 与 `:391`、`:414` 的 `existing.onClose?.()` 无 reason；`:223`、`:394`、`:416` 的 `close` 调用无 reason；`:493-498` 的 `setOpen(nextOpen)` 无 reason。
+- `packages/flux-core/src/types/runtime.ts:272` 的 `SurfaceEntry.onClose` 签名为 `() => ...`，无 reason 参数；`packages/flux-runtime/src/surface-component-handle.ts:8` 的 `setOpen(open: boolean)` 无 reason 参数。
+- 当前没有 `CloseReason` 类型。实现该契约及对应测试须由后续独立代码计划承接（见本计划 `Deferred But Adjudicated`）；本 WI 不改运行时行为。
+
 ## Hook Triggering Semantics
 
 ### Close Hook
@@ -255,6 +329,8 @@ close(surfaceId) {
 - 用户点击 close 按钮 / mask / 按 ESC
 - schema 调 `closeSurface` action
 - 父级 runtime teardown
+
+> 关闭原因（`reason` / `$closeReason`）的闭集词表、入口路径分类、传播契约与当前实现缺口见 §Close Reason Contract。
 
 不触发 `onCloseNodes` 的路径：
 
