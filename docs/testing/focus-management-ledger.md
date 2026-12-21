@@ -5,6 +5,14 @@
 - 主标签优先级：base-ui > programmatic > focus-visible > non-interactive。
 - 抽检（2026-10-27，closure audit R1 勘正后名单）：non-interactive 抽 5 = alert / aspect-ratio / breadcrumb / carousel / chart（逐一开文件核实：纯展示容器或透传，零 focus 钩子；avatar 实为 base-ui、card 实为 focus-visible，不入此名单）；focus-visible 抽 3 = accordion / badge / button-group（样式真实存在）。另：closure audit 发现裸包根导入形态（`from '@base-ui/react'`，combobox.tsx）——分类器已补该形态。
 - 已知差距：focus-visible 缺失的原语清单见生成表（补样式归 ui owner 面）；`use-surface-focus-wrap.ts` 为包内焦点陷阱 hook（programmatic 面核心实现）。
+
+## Renderer family focus ownership
+
+- **UI primitive inheritance**: renderer families are not separately listed in the generated ledger above; they inherit focus behavior from `packages/ui/src/components/ui` primitives, and the generated block's scan scope stays the counted domain. This section does not change or regenerate that block (`check:focus-ledger` unchanged).
+- **Custom surface focus wrap**: modal surfaces `dialog`, `drawer`, `sheet`, and `alert-dialog` share `packages/ui/src/components/ui/use-surface-focus-wrap.ts` for the deterministic Tab wrap and initial-focus fallback; the compensation rationale and upstream-removal exit are in `docs/components/dialog/design.md` §15 and the Top Surface Rule in `docs/architecture/surface-owner.md`.
+- **Roving focus families**: `tree` (`docs/components/tree/design.md` §13-14), `input-tree` (`docs/components/input-tree/design.md`: roving tabIndex + `aria-activedescendant`), the spreadsheet `grid` (`packages/spreadsheet-renderers/src/spreadsheet-grid.tsx:365-367`), and `tabs` (base-ui Tabs) own their roving focus; these are renderer responsibilities, not new ui-ledger rows.
+- **Per-family contract**: role/name, keyboard, focus, status/announcement, evidence and registered gaps for all 11 families are in [`a11y-family-contracts.md`](a11y-family-contracts.md) (WI11). This ledger remains the ui-primitive mechanical classification only.
+
 <!-- BEGIN GENERATED:focus-ledger (regenerate with --update; hand edits fail check:focus-ledger) -->
 
 ```txt
