@@ -157,7 +157,7 @@ event → runtime.dispatch（packages/flux-action-core/src/action-dispatcher/act
 
 - `globalThis.__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ === true`（可显式置 `false` 关掉）
 - `process.env.__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ === 'true'`
-- 缺省：`process.env.VITEST === 'true' || process.env.PLAYWRIGHT === 'true'`（`PLAYWRIGHT` 为 Playwright 移除前遗留探测，仅兜底）
+- 缺省：`process.env.VITEST === 'true'`（`PLAYWRIGHT` 探测已移除（2026-12-22 起）；非 vitest 流程需要 fail-fast 时显式设 `__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__: 'true'`）
 
 开启后的 fail-fast 分三条路径（gate 均为 `strictMode && shouldFailOnSchemaDiagnostics()`）：
 

@@ -14,15 +14,17 @@ import {
 import { XIcon, InfoIcon, CheckCircleIcon, TriangleAlertIcon, CircleAlertIcon } from 'lucide-react';
 import type { AlertLevel, AlertSchema } from './schemas.js';
 
-const LEVEL_VARIANT_CLASS: Record<AlertLevel, string> = {
+const LEVEL_VARIANT_CLASS: Record<Exclude<AlertLevel, 'danger'>, string> = {
   info: 'bg-muted/40 text-foreground border-border',
   success: 'bg-success-bg text-success border-success',
   warning: 'bg-warning-bg text-warning border-warning',
   error: 'bg-destructive/10 text-destructive border-destructive',
 };
 
-function resolveLevel(value: unknown): AlertLevel {
-  return value === 'success' || value === 'warning' || value === 'error' ? value : 'info';
+function resolveLevel(value: unknown): Exclude<AlertLevel, 'danger'> {
+  if (value === 'success' || value === 'warning' || value === 'error') return value;
+  if (value === 'danger') return 'error';
+  return 'info';
 }
 
 function LevelIcon({ level, className }: { level: AlertLevel; className?: string }) {

@@ -82,7 +82,7 @@ export function shouldFailOnSchemaDiagnostics(): boolean {
   const processEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
     ?.env;
 
-  // Explicit opt-in/opt-out wins over the ambient VITEST/PLAYWRIGHT detection,
+  // Explicit opt-in/opt-out wins over the ambient VITEST detection,
   // mirroring the `__FLUX_STRICT_VALIDATION__` override semantics. The
   // in-memory global outranks process.env: vitest wires the env var to 'true'
   // repo-wide, so a fixture must be able to flip the global off for one case.
@@ -104,7 +104,7 @@ export function shouldFailOnSchemaDiagnostics(): boolean {
     return true;
   }
 
-  return processEnv?.VITEST === 'true' || processEnv?.PLAYWRIGHT === 'true';
+  return processEnv?.VITEST === 'true';
 }
 
 export function setStrictValidationGlobal(enabled: boolean): void {

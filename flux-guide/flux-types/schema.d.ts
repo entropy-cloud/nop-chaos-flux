@@ -2027,7 +2027,7 @@ export interface CardsSchema extends BaseSchema {
 
 export interface AlertSchema extends BaseSchema {
   type: 'alert';
-  level?: "info" | "success" | "warning" | "error";
+  level?: "info" | "success" | "warning" | "error" | "danger";
   icon?: string;
   closable?: boolean;
   body?: SchemaValue | SchemaInput;
@@ -2308,22 +2308,13 @@ export interface NoticeBarSchema extends BaseSchema {
 // Code Editor — flux-code-editor (lazy-loaded CodeMirror)
 // ============================================================================
 
-export interface CodeEditorSchema extends BaseSchema {
+export interface CodeEditorSchema extends BoundFieldSchemaBase {
   type: 'code-editor';
-  hint?: SchemaValue | SchemaInput;
-  description?: SchemaValue | SchemaInput;
-  remark?: SchemaValue;
-  labelRemark?: SchemaValue;
-  labelAlign?: SchemaValue;
-  labelWidth?: SchemaValue;
   value?: string;
   diffValue?: string;
   colorize?: boolean;
   language: string;
-  mode?: string;
   placeholder?: string;
-  readOnly?: boolean;
-  required?: boolean;
   expressionConfig?: Record<string, unknown>;
   sqlConfig?: Record<string, unknown>;
   editorTheme?: string;

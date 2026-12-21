@@ -131,7 +131,7 @@ export const crudDefinitionSlotsB = {
       authoring: {
         displayName: 'Column Settings',
         description:
-          'Column visibility and order management, including overlay and inline entry modes; drag reorder is still deferred.',
+          'Column visibility and order management, with overlay and inline entry modes, including in-panel column drag reorder (WI2: live).',
         editorType: 'object',
       },
     },

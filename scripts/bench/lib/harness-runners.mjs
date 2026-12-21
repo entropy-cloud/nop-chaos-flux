@@ -300,7 +300,6 @@ export async function startSharedDevServers({ fluxRoot, devServerRoot = fluxRoot
       ...process.env,
       __FLUX_STRICT_VALIDATION__: 'true',
       __FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__: 'true',
-      PLAYWRIGHT: 'true',
     };
     const viteChild = spawn(
       'pnpm',

@@ -46,12 +46,13 @@ export const contentAuxRendererBindings: RendererBinding[] = [
               { kind: 'literal', value: 'success' },
               { kind: 'literal', value: 'warning' },
               { kind: 'literal', value: 'error' },
+              { kind: 'literal', value: 'danger' },
             ],
           },
           authoring: {
             displayName: 'Level',
             description:
-              'Feedback level mapping to visual variant + default icon. Defaults to "info".',
+              'Feedback level mapping to visual variant + default icon. "danger" is an alias normalized to the "error" visual state (widget-vocabulary §4). Defaults to "info".',
             editorType: 'select',
             defaultValue: 'info',
           },
