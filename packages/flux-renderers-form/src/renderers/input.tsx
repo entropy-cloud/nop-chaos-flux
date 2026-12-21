@@ -445,6 +445,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'input-text',
+      displayName: 'Input Text',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -464,6 +466,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'input-email',
+      displayName: 'Input Email',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -483,6 +487,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'input-password',
+      displayName: 'Input Password',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -502,6 +508,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'select',
+      displayName: 'Select',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -622,6 +630,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'textarea',
+      displayName: 'Textarea',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,

@@ -24,6 +24,8 @@ export const inputAuxRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'checkbox',
+      displayName: 'Checkbox',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -66,6 +68,8 @@ export const inputAuxRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'switch',
+      displayName: 'Switch',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -104,6 +108,8 @@ export const inputAuxRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'radio-group',
+      displayName: 'Radio Group',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -146,6 +152,8 @@ export const inputAuxRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'checkbox-group',
+      displayName: 'Checkbox Group',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -202,6 +210,8 @@ export const inputAuxRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'button-group-select',
+      displayName: 'Button Group Select',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -247,6 +257,8 @@ export const inputAuxRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'input-number',
+      displayName: 'Input Number',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,

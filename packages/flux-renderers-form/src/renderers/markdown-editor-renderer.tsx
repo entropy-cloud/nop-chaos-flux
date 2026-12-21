@@ -425,6 +425,8 @@ export function MarkdownEditorRenderer(props: RendererComponentProps<MarkdownEdi
 
 export const markdownEditorRendererDefinition: RendererDefinition = {
   type: 'markdown-editor',
+  displayName: 'Markdown Editor',
+  category: 'Form Advanced',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   slots: {
     ...formFieldSlots,

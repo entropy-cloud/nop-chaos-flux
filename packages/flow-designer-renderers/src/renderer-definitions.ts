@@ -242,6 +242,7 @@ export const flowDesignerRendererBindings: RendererBinding[] = [
 
       type: 'designer-page',
       displayName: 'Designer Page',
+      category: 'designer',
       sourcePackage: '@nop-chaos/flow-designer-renderers',
       rendererClass: 'domain-host-renderer',
       rendererTraits: ['workbench-shell', 'builder-facing'],
@@ -385,6 +386,8 @@ export const flowDesignerRendererBindings: RendererBinding[] = [
   bindComponent(
     {
       type: 'designer-field',
+      displayName: 'Designer Field',
+      category: 'designer',
       slots: {
         fieldType: {
           key: 'fieldType',
@@ -416,18 +419,24 @@ export const flowDesignerRendererBindings: RendererBinding[] = [
   bindComponent(
     {
       type: 'designer-canvas',
+      displayName: 'Designer Canvas',
+      category: 'designer',
     },
     LazyDesignerCanvasRenderer,
   ),
   bindComponent(
     {
       type: 'designer-palette',
+      displayName: 'Designer Palette',
+      category: 'designer',
     },
     LazyDesignerPaletteRenderer,
   ),
   bindComponent(
     {
       type: 'designer-node-card',
+      displayName: 'Designer Node Card',
+      category: 'designer',
       slots: {
         nodeId: {
           key: 'nodeId',
@@ -441,6 +450,8 @@ export const flowDesignerRendererBindings: RendererBinding[] = [
   bindComponent(
     {
       type: 'designer-edge-row',
+      displayName: 'Designer Edge Row',
+      category: 'designer',
       slots: {
         edgeId: {
           key: 'edgeId',

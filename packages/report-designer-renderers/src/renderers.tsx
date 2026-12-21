@@ -211,6 +211,8 @@ export const reportDesignerRendererBindings: RendererBinding[] = [
   bindComponent(
     {
       type: 'report-inspector-shell',
+      displayName: 'Report Inspector Shell',
+      category: 'report-designer',
       slots: {
         noSelectionLabel: {
           key: 'noSelectionLabel',
@@ -242,6 +244,8 @@ export const reportDesignerRendererBindings: RendererBinding[] = [
   bindComponent(
     {
       type: 'report-inspector',
+      displayName: 'Report Inspector',
+      category: 'report-designer',
       slots: {
         body: {
           key: 'body',
@@ -265,6 +269,8 @@ export const reportDesignerRendererBindings: RendererBinding[] = [
   bindComponent(
     {
       type: 'report-field-panel',
+      displayName: 'Report Field Panel',
+      category: 'report-designer',
       slots: {
         fieldSources: {
           key: 'fieldSources',
@@ -310,6 +316,7 @@ export const reportDesignerRendererBindings: RendererBinding[] = [
       type: 'report-designer-page',
       authoringTransform: authoringTransformReportDesignerPage,
       displayName: 'Report Designer Page',
+      category: 'report-designer',
       sourcePackage: '@nop-chaos/report-designer-renderers',
       rendererClass: 'domain-host-renderer',
       rendererTraits: ['workbench-shell', 'builder-facing'],
@@ -410,6 +417,8 @@ export const reportDesignerRendererBindings: RendererBinding[] = [
       unknownPropPolicy: 'closed',
 
       type: 'report-toolbar',
+      displayName: 'Report Toolbar',
+      category: 'report-designer',
       schemaValidator: validateReportToolbarItems,
       slots: {
         itemsOverride: {

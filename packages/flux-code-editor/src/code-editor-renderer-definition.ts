@@ -252,6 +252,8 @@ export const codeEditorCapabilityContracts = [
 export const codeEditorRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
   type: 'code-editor',
+  displayName: 'Code Editor',
+  category: 'form',
   sourcePackage: '@nop-chaos/flux-code-editor',
   componentCapabilityContracts: codeEditorCapabilityContracts,
   slots: codeEditorFieldRules,

@@ -59,6 +59,7 @@ export const wordEditorRendererBindings: RendererBinding[] = [
 
       type: 'word-editor-page',
       displayName: 'Word Editor Page',
+      category: 'word-editor',
       sourcePackage: '@nop-chaos/word-editor-renderers',
       rendererClass: 'domain-host-renderer',
       rendererTraits: ['workbench-shell', 'builder-facing'],

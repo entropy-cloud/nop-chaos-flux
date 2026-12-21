@@ -18,6 +18,7 @@ export const spreadsheetRendererBindings: RendererBinding[] = [
 
       type: 'spreadsheet-page',
       displayName: 'Spreadsheet Page',
+      category: 'spreadsheet',
       sourcePackage: '@nop-chaos/spreadsheet-renderers',
       rendererClass: 'domain-host-renderer',
       rendererTraits: ['workbench-shell', 'builder-facing'],

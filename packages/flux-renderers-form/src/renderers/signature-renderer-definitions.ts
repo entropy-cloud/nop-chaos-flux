@@ -41,6 +41,8 @@ const signatureFieldRules: Record<string, Slot> = {
 export const inputSignatureRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
   type: 'input-signature',
+  displayName: 'Input Signature',
+  category: 'form',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   slots: {
     ...formFieldContractSlots,

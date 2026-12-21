@@ -128,11 +128,24 @@ Role summary:
 Stable field groups:
 
 - Runtime registration: `type`, `unknownPropPolicy`, `slots` / `genericSlots` (M1b: the single declaration carrier), `scopePolicy`, `actionScopePolicy`, `componentRegistryPolicy`, `wrap`, `schemaValidator`, `validation`, `compilation`, `validationDefaults`, `frameRootTag`, `staticCapable`
-- Discovery metadata: `displayName`, `icon`, `category`, `sourcePackage`, `defaultSchema`
+- Discovery metadata: `displayName`, `icon`, `category`, `sourcePackage`, `defaultSchema`, `support`, `a11yPattern`
 - Renderer classification: `rendererClass`, `rendererTraits`, `injectedLocals`
 - Ordinary renderer authoring contracts: slot `shape` + `authoring` metadata (prop shapes and event payloads — single source since RM-4/RM-5; M1b carries them on the slot, not an envelope), `componentCapabilityContracts` (`CapabilityContract`), `injectedLocals[].shape` (scope exports — single source since RM-6)
 - Authoring adaptation: slot contract metadata (read through `resolveRendererPropContracts` / `resolveRendererEventContracts` into `PropContractView` / `EventContractView`), `authoringTransform`
 - Host-only contract: `hostContract`
+
+WI10 metadata note: `support?: RendererSupportContract` (`platforms` non-empty, `levels`
+keys a subset of `platforms`, omitted level = `full`) and `a11yPattern?: string` are the
+only added optional static discovery fields. Proposal `id`/`name`/`kind`/`valueKind`
+reuse `type`/`displayName`/`category`/`validation.valueKind`; `inherits` has no author
+field (derived from TS schema bases + shared slot bundles + docs). Full mapping,
+semantics, coverage and gate wiring live in
+`docs/architecture/capability-contract-model.md` §RendererDefinition Metadata Field Map.
+`check:renderer-definition-metadata` (source mode, no `dist/`) runs in `pnpm check`;
+`check:renderer-definition-metadata:registry` is the post-build authoritative recheck.
+The existing `check:renderer-definition-fields-only` / `check:finite-prop-contracts`
+checks remain in `pnpm lint`, and scanner
+`find-non-retained-renderer-references` remains under `check:scanner-baselines`.
 
 Classification baseline:
 

@@ -21,6 +21,28 @@ import type {
 
 export type RendererClass = 'instance-renderer' | 'flux-owner-renderer' | 'domain-host-renderer';
 
+/** Execution platform a renderer definition can declare support for. */
+export type RendererPlatform = 'web' | 'mobile';
+
+/**
+ * Declared support level for one platform. An omitted `levels` entry means
+ * `full`; `unsupported` is reserved for an explicit declaration and should
+ * normally be expressed by leaving the platform out of `platforms`.
+ */
+export type RendererSupportLevel = 'full' | 'adapted' | 'readonly' | 'unsupported';
+
+/**
+ * Static platform-support metadata (the `platforms`/support proposal maps to
+ * this single field). `platforms` is required, non-empty, and lists only the
+ * platforms the renderer supports; `levels` keys must be a subset of
+ * `platforms`, with an omitted level meaning `full`. This is declaration-only
+ * metadata: it does not gate registration or runtime rendering.
+ */
+export interface RendererSupportContract {
+  platforms: readonly RendererPlatform[];
+  levels?: Partial<Record<RendererPlatform, RendererSupportLevel>>;
+}
+
 /**
  * Component-capability entry (M1b Phase 3 五件套收敛): the former
  * the former five-type contract vocabulary reduced to a single alias — a `Capability`
@@ -112,6 +134,15 @@ export interface RendererDefinition<S extends BaseSchema = BaseSchema> {
   displayName?: string;
   icon?: string;
   category?: string;
+  /**
+   * Static platform-support declaration. See `RendererSupportContract`.
+   * `inherits` is intentionally not an author field: inheritance is derived
+   * from TypeScript base schema types and shared slot bundles, not declared
+   * here.
+   */
+  support?: RendererSupportContract;
+  /** Static accessibility pattern identifier (non-empty when supplied). */
+  a11yPattern?: string;
   defaultSchema?: Partial<S>;
   rendererClass?: RendererClass;
   rendererTraits?: readonly string[];

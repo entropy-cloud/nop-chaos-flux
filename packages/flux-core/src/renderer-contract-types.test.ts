@@ -3,6 +3,9 @@ import type {
   BaseSchema,
   CompiledRendererContract,
   RendererDefinition,
+  RendererPlatform,
+  RendererSupportContract,
+  RendererSupportLevel,
   ValidationContributor,
 } from './index.js';
 
@@ -34,5 +37,51 @@ describe('CompiledRendererContract single-source derivation (RM-1)', () => {
     expectTypeOf<CompiledRendererContract['definition']>().toEqualTypeOf<
       RendererDefinition<BaseSchema>
     >();
+  });
+});
+
+/**
+ * WI10 static metadata extension: RendererDefinition only gains the two
+ * genuinely missing fields (`support` and `a11yPattern`). Proposal fields
+ * reuse existing names (`type`/`displayName`/`category`/`validation.valueKind`);
+ * `inherits` is derived, never an author field.
+ */
+describe('RendererDefinition metadata integrity (WI10)', () => {
+  it('pins the exported platform and support-level unions', () => {
+    expectTypeOf<RendererPlatform>().toEqualTypeOf<'web' | 'mobile'>();
+    expectTypeOf<RendererSupportLevel>().toEqualTypeOf<
+      'full' | 'adapted' | 'readonly' | 'unsupported'
+    >();
+  });
+
+  it('pins the RendererSupportContract shape', () => {
+    expectTypeOf<RendererSupportContract>().toEqualTypeOf<{
+      platforms: readonly RendererPlatform[];
+      levels?: Partial<Record<RendererPlatform, RendererSupportLevel>>;
+    }>();
+  });
+
+  it('exposes support and a11yPattern as optional definition fields', () => {
+    expectTypeOf<RendererDefinition['support']>().toEqualTypeOf<
+      RendererSupportContract | undefined
+    >();
+    expectTypeOf<RendererDefinition['a11yPattern']>().toEqualTypeOf<string | undefined>();
+  });
+
+  it('does not add inherits or parallel proposal fields', () => {
+    expectTypeOf<'inherits'>().not.toMatchTypeOf<keyof RendererDefinition>();
+    expectTypeOf<'id'>().not.toMatchTypeOf<keyof RendererDefinition>();
+    expectTypeOf<'name'>().not.toMatchTypeOf<keyof RendererDefinition>();
+    expectTypeOf<'kind'>().not.toMatchTypeOf<keyof RendererDefinition>();
+    expectTypeOf<'platforms'>().not.toMatchTypeOf<keyof RendererDefinition>();
+  });
+
+  it('rejects unknown platforms in support declarations', () => {
+    const definition: RendererDefinition = {
+      type: 'metadata-fixture',
+      // @ts-expect-error desktop is not a RendererPlatform
+      support: { platforms: ['desktop'] },
+    };
+    expectTypeOf(definition).toEqualTypeOf<RendererDefinition>();
   });
 });

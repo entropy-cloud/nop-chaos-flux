@@ -81,6 +81,11 @@ const OVERSIZED_EXEMPTIONS = [
     reason:
       'M3 props.schema contract-removal migration test (plan 2026-11-27-mmr-m3-runtime-dejson Phase 3, registered at M3 closure 2026-11-28): the RendererComponentProps.schema deletion requires every mock render call in this owner-contract suite to carry the authored schema merged into templateNode (`templateNode={{ schema: ... }}` per the registered migration pattern), mechanically inflating each render fixture by 1-3 lines across the single describe surface; delivery-round prettier reflow pushed it from ~700 to 707. The file is one cohesive owner-contract fixture surface (shared vi.mock flux-react stub factory + hoisted state are per-file); a physical split duplicates the mock boilerplate for no cohesion gain. Split opportunity reopens with the next variant-field slice that touches this file or the M6 documentation-alignment pass. GV-4a renewal (2026-12-06, plan docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md): exempt-renewed — inherits the registered reopen condition above (next variant-field slice or M6 documentation-alignment pass).',
   },
+  {
+    path: 'scripts/check-widget-vocabulary.mjs',
+    reason:
+      'WI9 vocabulary gate (docs/plans/control-contracts/2026-12-21-2000-1-wi9-vocabulary-gate-plan.md, 2026-12-21): one cohesive root-TypeScript AST/rule checker for the six vocabulary rule families, delivered with its test and baseline. Splitting the rule table/collector into modules is a follow-up refactor; WI10 only surfaces the pre-existing over-700-line debt through pnpm test:scripts. Reopen when the WI9 gate next receives a rule change or a dedicated split follow-up is scheduled.',
+  },
 ];
 const exemptPaths = new Set(OVERSIZED_EXEMPTIONS.map((entry) => entry.path));
 
@@ -167,7 +172,9 @@ async function main() {
 
   if (UNREADABLE_FILES.length > 0) {
     hasError = true;
-    console.error(`[check-oversized-code-files] ERROR: ${UNREADABLE_FILES.length} tracked file(s) unreadable (countLines failed):`);
+    console.error(
+      `[check-oversized-code-files] ERROR: ${UNREADABLE_FILES.length} tracked file(s) unreadable (countLines failed):`,
+    );
     for (const filePath of UNREADABLE_FILES) {
       console.error(`  - ${filePath}`);
     }

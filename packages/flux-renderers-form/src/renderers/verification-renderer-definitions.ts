@@ -34,6 +34,8 @@ export const inputVerificationRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
 
   type: 'verification-code',
+  displayName: 'Verification Code',
+  category: 'form',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   slots: {
     ...formFieldContractSlots,

@@ -258,6 +258,70 @@ The declarations live on each renderer's `RendererDefinition` (date-range in
 Other renderer families may add the same metadata incrementally; they are not required to
 adopt it in this slice.
 
+## RendererDefinition Metadata Field Map
+
+Author-facing metadata stays on the existing `RendererDefinition` fields; WI10 added only
+`support` and `a11yPattern`. Do not add parallel `id` / `name` / `kind` / `platforms`
+fields, and do not add an `inherits` author field.
+
+| Proposal field        | `RendererDefinition` field | Meaning and source of truth                                                                                                                                                                                                                                                                                                                         |
+| --------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | `type`                     | Existing renderer discriminator (`S['type']`); unchanged.                                                                                                                                                                                                                                                                                           |
+| `name`                | `displayName`              | Existing optional discovery label; required non-empty by the metadata integrity gate.                                                                                                                                                                                                                                                               |
+| `kind`                | `category`                 | Existing optional discovery group; required non-empty by the metadata integrity gate. Existing values keep their case/spelling; new canonical values added by WI10 are `designer`, `report-designer`, `spreadsheet`, `word-editor`, `3d`.                                                                                                           |
+| `valueKind`           | `validation.valueKind`     | Existing validation classification (`'scalar' \| 'array' \| 'object'`); not a new field. `valueContract.valueKind` remains the orthogonal authored field-value semantics above.                                                                                                                                                                     |
+| `platforms` / support | `support`                  | New optional `RendererSupportContract`; the single field for platform support.                                                                                                                                                                                                                                                                      |
+| `a11yPattern`         | `a11yPattern`              | New optional non-empty static accessibility-pattern identifier.                                                                                                                                                                                                                                                                                     |
+| `inherits`            | no author field (derived)  | Inheritance is derived, not authored: TypeScript schema base interfaces (`BoundFieldSchemaBase` and concrete schemas) plus shared slot bundles (for example `packages/flux-renderers-form/src/field-utils/field-reading.tsx`) and their documentation. Tooling may compute a read-only derived view; it must not become a fifth source declaration. |
+
+`RendererSupportContract` (source: `packages/flux-core/src/types/renderer-definition-types.ts`):
+
+- `platforms: readonly ('web' | 'mobile')[]` — required and non-empty; lists only the
+  platforms the renderer supports.
+- `levels?: Partial<Record<RendererPlatform, RendererSupportLevel>>` — keys must be a
+  subset of `platforms`; values are `'full' | 'adapted' | 'readonly' | 'unsupported'`.
+  An omitted level means `'full'`. `'unsupported'` exists only as an explicit level;
+  the preferred way to say a platform is unsupported is to leave it out of `platforms`.
+- `a11yPattern?: string` — optional static pattern identifier; when present it must be a
+  non-empty string.
+
+Both fields are static, declaration-only metadata: they do not gate registration or alter
+runtime rendering, schema, validation, or events.
+
+Coverage on 2026-12-21 (built registry, 169 unique types): `displayName` 169/169
+(33 added), `category` 169/169 (37 added — the same 33 plus `designer-page`,
+`report-designer-page`, `spreadsheet-page`, `word-editor-page`), duplicate types 0,
+invalid `support` 0, invalid `a11yPattern` 0. `support`/`a11yPattern` are optional and
+currently populated 0/169; per-family semantic values are deferred to WI11 and
+subsequent metadata work rather than bulk-filled here.
+
+### Metadata integrity gate wiring
+
+- `check:renderer-definition-fields-only` and `check:finite-prop-contracts` run through
+  the `package.json` `lint` chain (`pnpm lint`), not through `pnpm check`. They remain
+  distinct checks and are not duplicated by the new gate.
+- Scanner id `find-non-retained-renderer-references`
+  (`scripts/audit/find-non-retained-renderer-references.mjs`) is gated by
+  `check:scanner-baselines` (`scripts/check-scanner-baselines.mjs` numeric baseline
+  registry) inside `pnpm check`; the standalone
+  `check:audit-non-retained-renderer-references` script is not called directly by the
+  aggregate.
+- `check:renderer-definition-metadata` (source mode,
+  `node scripts/check-renderer-definition-metadata.mjs`) runs in the `pnpm check` chain
+  after `pnpm check:widget-vocabulary` and before `pnpm test:scripts`. It parses only the
+  `REGISTER_PACKAGES` + `GUIDE_EXTRA_PACKAGES` sources from
+  `flux-guide/scripts/shared.mjs` (21 unique packages / 22 registrations) with the root
+  `typescript` AST and needs no `dist/`, so it works in the fresh-checkout CI `check`
+  job, which has no build step. It fails on duplicates, missing/empty
+  `displayName`/`category`, uncertain non-literal metadata, invalid
+  `support`/`a11yPattern`, or zero definitions.
+- `check:renderer-definition-metadata:registry` is the authoritative post-build recheck:
+  it runs the same script with `--registry` under the flux-guide css/env loaders, calls
+  `loadRegisteredDefinitions()`, validates the same rules against the built registry,
+  and diffs the source-discovered and registry type sets (set and order must match). It
+  is not part of `pnpm check`; it needs the transitive workspace-dependency closure of
+  the 21 registered packages built first.
+
 ## Envelope Split
 
 ### Host Manifest Envelope
