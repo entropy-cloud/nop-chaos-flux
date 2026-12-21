@@ -1371,6 +1371,61 @@ Remaining compatibility-oriented gaps:
 
 `ApiSchema` remains request description only. If an ajax result should be published into scope state, do that through an explicit follow-up action such as `setValue` or `setValues` rather than an ajax-local top-level write-target field.
 
+## LiveDataSource / OpenSocket Evaluation (WI14)
+
+> Status: evaluation material and recommendation (docs-only, 2026-12-21). This section adds no protocol, env field, schema field, package, or runtime code.
+
+### 职责对照 (Responsibility Comparison)
+
+| 层                                 | 当前 owner                                               | 生命周期                                                                                                                                        | 边界说明                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-source`（HTTP 请求生命周期） | flux-runtime `DataSourceController` / `DataSourceSchema` | `sendOn` 门控 → `initFetch`/手动 refresh/poll → 请求 → 成功或失败 → 缓存/去重/重试/abort → scope 发布                                           | 只拥有 HTTP 请求的“何时/是否/如何”与请求结果，runtime-owned（`DataSourceRenderer` 为 null renderer）；见本文 Request Orchestration Fields、Refresh Dedup Semantics、Runtime Ownership、Retry Ownership。不是长连接生命周期，不含 `ws` 字段。                                                                                  |
+| `env.stream`（HTTP 流式响应）      | `RendererEnv.stream?: StreamFetcher`                     | 一次 HTTP 请求 → 返回 `AsyncGenerator` chunks → 消费完/结束                                                                                     | SSE/NDJSON/chunked 响应；高层次抽象，自动做 URL/body 序列化与 chunk 切分/解析；单向响应流，不是双向连接或会话状态机。见 `docs/architecture/renderer-env.md` §3.2。                                                                                                                                                            |
+| `env.openSocket`（低层双向传输）   | `RendererEnv.openSocket?: WebSocketOpener`（宿主注入）   | 调用方 open → `onopen`/`onmessage`/`onclose`/`onerror` → `send`/`close`；`options.signal` 可 abort                                              | 仅连接原语：`protocols`/`headers`/`binaryType`/`signal`、结构化事件，不经 `ApiResponse` envelope。无自动重连/退避、seq/version 去重、背压、暂停、过期。见 `packages/flux-core/src/types/renderer-api.ts:170-201`、`packages/flux-core/src/utils/renderer-env.ts:12-40,52,104-107`、`docs/architecture/renderer-env.md` §3.3。 |
+| 领域 adapter（协议/会话责任）      | 各消费领域；现有先例见下                                 | 自持连接建立/断开、订阅帧与协议编解码、address→tag 映射/类型转换、重连与退避、租约/续期、状态发布、capability 缺失 fallback/error、事件句柄清理 | 领域协议语义不进入 core。3D industrial 由 `IndustrialAdapter` + domain-local `ReconnectionManager` 承担；xlang debug 由 `createDebugClient` 承担；接线/卸载由 `use-data-sources` 的 effect 与 `xlang-debug-editor` 的 client 生命周期承担。                                                                                   |
+
+现有消费先例（live evidence）：
+
+- 3D industrial：`packages/flux-renderers-3d/src/data-source/industrial-adapter.ts:42-179` 只消费 `env.openSocket`（capability check、同步返回、`on*` 赋值），自己发送 subscribe 帧、做 address→tag 映射与 bool/int16/float32 转换并写 `scope.update('dataSources.<name>', value)`；重连由 domain-local `packages/flux-renderers-3d/src/data-source/reconnection-manager.ts:26-75` 负责（指数退避，base 500ms、max 30s、maxRetries 10、±25% 抖动、pending 幂等、耗尽 `onGiveUp('reconnect-give-up')`）。`packages/flux-renderers-3d/src/renderer/hooks/use-data-sources.ts` 按 `dataSources` identity 接线，env/scope 变更或卸载时 `disconnectAll()`。
+- xlang debug：`packages/flux-xlang-debug/src/client/debug-client.ts` 消费宿主传入的 `openSocket` 建立 JSON-RPC 调试会话，自持请求超时/`pending` 请求关联、续期心跳、断线重连与 rebind 快照回放、事件分发；`packages/flux-xlang-debug/src/assembly/xlang-debug-editor.tsx` 做 capability check，缺失时呈现 `env.openSocket 不可用` 错误并在卸载时 `dispose()`。
+- 既有裁定：`docs/components/data-source/design.md:129` 将 `ws` 判为低优先、当前不实现（连接生命周期与 HTTP 请求生命周期语义不同，混入会污染 `sendOn`/`initFetch` 契约），归后续独立 plan。
+- 日期归属：`env.stream` / `env.openSocket` 的 **2026-07-23 已实施**日期由 `docs/architecture/renderer-env.md` §3.3 与 §4.3 记录；backlog（`docs/backlog/missing-components-and-designer-roadmap.md:180`）只记录 `stream/openSocket 已落地` 这一事实。
+
+### 提案责任评估 (Proposal Responsibility Assessment)
+
+| 提案责任                        | 当前 owner / live evidence                                                                                                                                                        | 核心通用实现？     | 缺口与后果                                                                     | 评估                                                                    |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| snapshot + delta（快照+增量）   | xlang debug rebind 回放快照（`packages/flux-xlang-debug/src/client/debug-client.ts` 的 rebind snapshot 恢复）；IndustrialAdapter 仅处理每个 address 的数据帧，无统一快照/增量语义 | 否                 | 没有跨领域共享的初始快照、增量补丁与对账契约；新领域需各自实现并与自身协议匹配 | 维持领域自持；出现真实跨域需求再进独立 owner                            |
+| seq/version 去重                | xlang 仅按 JSON-RPC `id` 关联请求/响应（`pending` Map）；industrial 无序号/版本去重                                                                                               | 否                 | 无通用订阅序号、乱序/重复帧判定与版本推进语义；重复投递只能由领域协议自解      | 不抽象为 core；特定协议留在领域 adapter                                 |
+| 断线重连                        | IndustrialAdapter + domain-local `ReconnectionManager`；xlang debug client 自持 reconnect 退避与 rebind                                                                           | 否（仅各领域）     | 无共享退避配置、诊断与统一恢复契约；各领域重复实现                             | 现有领域实现已覆盖当前用例；不新建通用重连层                            |
+| 背压                            | xlang `pending` Map + 30s 请求超时（`packages/flux-xlang-debug/src/client/debug-client.ts` 的 `sendRequest`）；industrial 无接收队列/限流                                         | 否（仅请求级约束） | 无通用缓冲上限、丢弃/降速策略；高速流或慢消费者可能积压                        | 当前用例流量可控，暂无跨域需求；记录为未来 owner 必答项                 |
+| 暂停/恢复                       | 无通用 pause/resume；adapter 以 `disconnectAll()` / close + 重连或 consumer 生命周期替代                                                                                          | 否                 | 无法在不销毁连接的前提下暂停订阅与恢复；当前无消费方需要                       | 不新增协议字段；未来 owner 需定义暂停语义与缓冲处理                     |
+| 过期（expiry/TTL）              | xlang debug 会话租约 TTL / renew 心跳 / `evt.leaseExpired` 处理（`packages/flux-xlang-debug/src/client/debug-client.ts`）                                                         | 否                 | 无通用订阅过期/租约续期；不得与 data-source HTTP `cacheTTL` 或组件生命周期混淆 | 领域自持；只有跨域出现统一 TTL 需求才评估                               |
+| capability check / 生命周期清理 | 各消费方：IndustrialAdapter 检查 `env.openSocket` 并报 `socket-unavailable`；xlang debug editor 缺失错误 + `dispose()`；`use-data-sources` 卸载 `disconnectAll()`                 | 仅连接原语         | 无共享的清理/abort 框架，消费方需自行解绑 `on*` 与取消 timers/abort            | 作为使用边界写入 `docs/architecture/renderer-env.md` §3.3；不新建连接层 |
+
+### 结论 (Conclusion)
+
+- **当前不新建 `LiveDataSource` 协议/连接层，不新增 `env` 接口/字段/包/代码。** 现有 `env.openSocket` 低层原语 + 各领域 adapter 已覆盖当前用例（3D industrial 订阅、xlang debug 会话），核心无共享 LiveDataSource 责任，也未建立跨 renderer/跨域 demand（No cross-domain demand has been established）。
+- **保持 `data-source` HTTP 请求生命周期与 `openSocket` 双向传输分层。** `data-source` 继续由 runtime 拥有 `sendOn`/`initFetch`/poll/refresh/cache/dedupe/retry/abort 与 scope 发布；`env.openSocket` 只做连接原语；`env.stream` 仍是一向 HTTP 流式响应，三者不混同。
+- **`ws` 不加入 `data-source` 的 `sendOn`/`initFetch` 契约，不新增 `data-source.ws` 字段。** `docs/components/data-source/design.md:129` 的原裁定保留，本 WI 只追加指针/评估结论。
+- snapshot+delta、seq/version 去重、重连、背压、暂停、过期目前都没有 core 通用实现；本 WI 不实现这些能力，也不声称它们已由 core 提供。WheelPicker 家族（5 个已注册 type 共享内核）不在本 WI scope，未改动。
+
+### 未来触发条件与 owner 要求 (Future Trigger Conditions)
+
+出现以下真实证据之一（不是假设需求）时，才重新评估是否立项：
+
+- 两个及以上相互独立的 renderer/领域需要相同订阅语义，并在各自 adapter 中重复实现重连、去重、背压或生命周期逻辑；
+- 出现具体用例必须使用 snapshot+delta 对账、seq/version 去重、背压、暂停/恢复或 TTL/过期，而领域 adapter 基于 `env.openSocket` 无法在既有边界内满足；
+- 宿主/集成方要求跨 renderer 的统一可配置实时数据源契约，或现有领域 adapter 出现已证实的正确性、性能或资源泄漏问题且领域内修复不足；
+- 有明确的跨域 demand 与消费方清单（含当前 IndustrialAdapter / xlang debug 是否需要迁移）。
+
+届时若人工批准实施，必须满足：
+
+1. 另立经人工批准的 **plan-first** 方案，定义独立 `LiveDataSource` owner（协议/状态机归属），不得由本 WI 或 data-source 文档自动推导实施。
+2. 复用 `env.openSocket` 作为宿主注入连接原语；**不扩建 `data-source.ws`**，不改 `data-source` 的 `sendOn`/`initFetch` 语义；若涉及新 `env` 字段，按 `docs/architecture/renderer-env.md` §4 INV-2 流程重新评审。
+3. 方案必须定义：snapshot+delta 契约、seq/version 排序与去重、重连/退避/抖动/放弃策略、背压（缓冲上限/丢弃/降速）、暂停/恢复、过期/TTL、capability check 与缺失时 fallback/error、事件清理/abort、诊断与降级行为。
+4. 明确现有先例（IndustrialAdapter + `ReconnectionManager`、xlang debug client）的迁移或并存策略、失败路径测试与降级测试，并保持跨域兼容与非回归；验证/实现范围须在计划中明示。
+
 ## Related Documents
 
 - `docs/architecture/frontend-programming-model.md` (normative Resource publication contract)
