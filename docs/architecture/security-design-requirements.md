@@ -110,6 +110,61 @@ This section adjudicates the existing optional compile-time UI pruning plugin ag
 - Allowlist: `http:`, `https:`, `mailto:`, `tel:`, `data:` (download-link mechanism; opaque origin). `blob:` only for anchors carrying `download`. Scheme-less relative input (`/x`, `#a`, `?q`, `./y`, `plain`) and protocol-relative `//host/x` resolve against a fixed https base and are safe. Input the parser cannot resolve is rejected (R3 fail-closed).
 - A rejected URL is never handed to the sink: link/button render without `href`, the tree pass drops the property, and `navigate` returns `ok: false` with an error instead of calling `env.navigate`.
 
+## Domain Safety Capability Ownership Adjudication
+
+> Status: docs-only adjudication material (control-contracts WI13, 2026-12-21). This section records ownership boundaries; it does not implement, register or approve any capability, type, schema field, adapter interface or runtime behavior. Auth/security boundaries are `ask-first`; any future implementation requires a separate human-approved plan.
+
+### Live baseline (verified 2026-12-21)
+
+- `DocumentViewer`, `MediaCapture`, `SensitiveValue`, `SecureInput` are **not present** in Flux: there is no registered `type`, renderer definition, source implementation, package or component `design.md` for any of them. They appear only as proposals in `docs/analysis/2026-12-20-widget-system/controls/dsp/DocumentViewer.md`, `docs/analysis/2026-12-20-widget-system/controls/med/MediaCapture.md`, `docs/analysis/2026-12-20-widget-system/controls/dsp/SensitiveValue.md` and `docs/analysis/2026-12-20-widget-system/controls/inp/SecureInput.md`. That analysis is evidence, not an owner doc and not an implementation claim.
+- The verified comparison conclusions are recorded in `docs/analysis/2026-12-20-widget-system/flux-comparison-plan.md` §4.5 / §7 (lines 226-229, 255, 272): runtime permission semantics are intentionally absent (R1), the four capabilities are host/domain adapters, masking is presentation rather than a security boundary, and enforcement stays on the server. This section turns that evidence into the owner-doc boundary; it does not supersede it.
+- Demand-gated PDF/Office preview remains at L7.4 and is not implemented: `docs/backlog/missing-components-and-designer-roadmap.md:177`.
+
+### Unified principles
+
+1. **None of the four capabilities is a Flux core/runtime security component.** Each is a host-owned/injected domain adapter capability or an independent domain component outside Flux core. They must not be added as core renderers and must not extend runtime security semantics.
+2. **R1 stays in force.** Do not add runtime permission-policy fields or types for these capabilities: `permission`, `redaction`, `audit`, `policy` or equivalents are forbidden as Flux author schema fields, `RendererDefinition` fields, `RendererEnv` fields or runtime state. The proposal's `PermissionProps` (`permission`, `redaction`, `audit`, `policy`) is **rejected as author schema**. If a host adapter needs such configuration, it belongs to host capability/config (the adapter or host layer), not to Flux schema and not to the renderer registry.
+3. **Enforcement is server/host-owned.** Authorization, plaintext release, download/print permission, evidence retention and audit are decided by the server and the host. R3 fail-closed behavior applies only to unavoidable runtime security gates (for example URL scheme allowlist, HTML sanitization, regular-expression safety, dangerous-key guard); it does not turn these domain capabilities into runtime security gates.
+4. **Masking, watermarking and reveal are presentation UX, not a security boundary.** No render-and-hide: sensitive plaintext must not be delivered to the client merely because the UI masks or hides it; when the caller is not authorized, the server does not send the plaintext. Hiding UI is not authorization (Security Boundary Principles §1–2, Prohibited Patterns).
+5. **All I/O flows through existing host mechanisms.** Host I/O must use the existing `RendererEnv`, action, import (`xui:import`) and data-source/upload channels. Flux core must not introduce a new direct browser path to sensitive data, credentials or directly stored evidence.
+6. **No implementation in this work item.** No new types, packages, renderers, schema fields or adapter interfaces are created, and no component docs are added. `L7.4` PDF/Office preview remains demand-gated and unimplemented; an unapproved requirement is not a delivered capability.
+
+### DocumentViewer
+
+- **Decision (adjudication material):** Host-owned or injected domain adapter capability, demand-gated; not a Flux core renderer.
+- **Ownership:** Host/domain adapter (or an independent domain package under a separate human-approved plan). PDF/Office viewing, pagination, search, annotation, watermarking, redaction and print/download permissions are domain concerns, not Flux runtime features.
+- **Existing primitives to reuse / reference (do not rebuild):** `docs/components/print/design.md` and `packages/flux-print-core/src/schemas.ts` (print template watermark), `packages/flux-print-core/src/print.ts`, `packages/flux-print-core/src/render-html.ts`, `packages/flux-print-core/src/export-pdf.ts` (print and PDF export only, not document viewing); `docs/components/image-viewer/design.md` (controlled image preview only). None of these is a document viewer or a permission enforcement layer.
+- **Forbidden in Flux core (R1/R3/prohibited):** a new core viewer type or renderer; runtime `permission`/`redaction`/`audit`/`policy` fields; client-side authorization decisions; render-and-hide; claiming print/PDF export or image preview already implements PDF/Office document viewing.
+- **Host/server enforcement boundary:** the server authorizes access and generates/verifies pre-redacted content and watermarks; print/download permission is executed by the host and platform. The client does not make the final redaction or authorization decision.
+- **Future implementation trigger & approval gate:** a concrete host/business demand plus an independent human-approved plan (`ask-first`, plan-first) that fixes the adapter contract. This WI does not implement it.
+
+### MediaCapture
+
+- **Decision (adjudication material):** Host-owned or injected domain adapter capability; not a Flux core renderer.
+- **Ownership:** Host/domain adapter (or independent domain package under separate approval) for camera capture, recording, liveness and evidence retention.
+- **Existing primitives to reuse / reference (do not rebuild):** `docs/components/barcode-input/design.md` (camera `getUserMedia` barcode scanning with permission-denied degradation at :120 and :311-314); `docs/components/input-file/design.md` and `docs/components/input-image/design.md` (file/image upload); `docs/components/flux-renderers-ai/design.md` and `docs/components/flux-renderers-ai/improvement-analysis.md` (`ai-voice-input`, Web Speech API voice input only); `docs/components/input-signature/design.md` (canvas handwritten signature and bitmap export, not identity, liveness or an evidence chain). These are adjacent primitives only and must not be merged, wrapped or relabelled as general media capture.
+- **Forbidden in Flux core (R1/R3/prohibited):** a core capture renderer; runtime `permission`/`consent`/`audit`/`policy` schema fields; presenting barcode scanning, voice input or signature as a complete capture/evidence implementation; treating captured evidence as ordinary temporary files; render-and-hide permission states.
+- **Host/server enforcement boundary:** camera/microphone permission, capture lifecycle, consent, storage and evidence retention/audit belong to the host, OS and server. The client UI state machine is not an enforcement authority.
+- **Future implementation trigger & approval gate:** concrete host/business demand plus an independent human-approved plan (`ask-first`) defining the adapter contract. This WI does not implement it.
+
+### SensitiveValue
+
+- **Decision (adjudication material):** Host-owned or injected domain display adapter, or a host-injected presentation policy; not a Flux core renderer.
+- **Ownership:** Host/domain adapter or independent presentation adapter; redaction/masking/reveal policy and audit are owned by the host policy layer, and whether plaintext is delivered is owned by the server.
+- **Existing primitives to reuse / reference (do not rebuild):** `docs/components/input-password/design.md:22-26,61,77-80` (native password input, reveal toggle and strength meter are ordinary password UX only); `packages/nop-debugger/src/redaction.ts` (local debug-panel redaction only, not a general sensitive-value implementation); `docs/references/widget-vocabulary.md` (authored vocabulary has no permission/redaction/audit/policy terms).
+- **Forbidden in Flux core (R1/R3/prohibited):** runtime `permission`/`redaction`/`audit`/`policy` fields; treating CSS `filter: blur()`, opacity or visual masking as security redaction; render-and-hide plaintext in the DOM; making a reveal action a permanent authorization grant.
+- **Host/server enforcement boundary:** the server decides whether and how plaintext is sent; host policy decides masking, reveal, timeout, export redaction and audit. Masking/reveal in the UI is presentation state only and is never a security boundary.
+- **Future implementation trigger & approval gate:** concrete host/business demand plus an independent human-approved plan (`ask-first`). This WI does not implement it.
+
+### SecureInput
+
+- **Decision (adjudication material):** Host-owned or injected domain adapter capability (banking/counter domains); not a Flux core renderer.
+- **Ownership:** Host/domain adapter on top of the host/OS secure input surface (for example PIN pad, payment password, MFA code or key entry).
+- **Existing primitives to reuse / reference (do not rebuild):** `docs/components/input-password/design.md:22-26,61,77-80` (ordinary password input, local reveal state and strength display only; it has no anti-screenshot, secure keyboard, randomization or device binding); `docs/components/barcode-input/design.md` and `docs/components/flux-renderers-ai/design.md` are unrelated camera/voice inputs and must not be packaged as secure input.
+- **Forbidden in Flux core (R1/R3/prohibited):** claiming `input-password` is a secure input; adding a core secure-input type; runtime `permission`/`policy`/`audit` fields; promising anti-screenshot, secure keyboard or device-binding security from a client-only renderer; persisting credentials in DOM attributes, logs or serialized form snapshots; render-and-hide.
+- **Host/server enforcement boundary:** the host/OS owns the secure input surface, anti-screenshot/keyboard randomization and credential handling; the domain server owns credential verification and storage policy. UI feedback is not enforcement.
+- **Future implementation trigger & approval gate:** concrete host/business demand plus an independent human-approved plan (`ask-first`). This WI does not implement it.
+
 ## Prohibited Patterns
 
 - Runtime permission expression evaluation in renderer/core.
