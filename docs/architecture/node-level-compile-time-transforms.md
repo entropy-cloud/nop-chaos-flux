@@ -162,6 +162,9 @@ The transform should not silently pick one side in a real conflict unless there 
 - `RendererDefinition.fields` still owns field classification hints
 - `RendererDefinition.schemaValidator` still validates canonical shape
 - `RendererPlugin.beforeCompile` remains the global whole-schema precompile hook
+  - Existing instance: `xui:roles` filtering is provided by the opt-in global plugin `flux:xui-roles` (public exports `createXuiRolesPlugin` / `filterByRoles` from `@nop-chaos/flux-runtime`; implementation `packages/flux-runtime/src/plugins/xui-roles-plugin.ts`). It runs in `beforeCompile`, is not enabled by default, and requires explicit `plugins` mounting with `hasRole`.
+  - Missing `hasRole` is allow-all/no-op (optional compile-time UI pruning not enabled), not a security capability grant; R3 scope and configured-`hasRole` behavior are adjudicated in `docs/architecture/security-design-requirements.md` ("R3 × `xui:roles` fail-open adjudication"). This is not a new transform hook.
+  - `pageTransformers` is a host-side (nop-chaos-next) pre-render JSON transform reference, not a flux concept or hook; the flux-side global extension point remains `RendererPlugin.beforeCompile`.
 - runtime renderers should consume canonical props only, not repeat authoring normalization ad hoc in React components
 
 ## Current Status
@@ -169,6 +172,7 @@ The transform should not silently pick one side in a real conflict unless there 
 Current repo baseline:
 
 - global `RendererPlugin.beforeCompile` exists
+- `xui:roles` is an existing opt-in global `RendererPlugin.beforeCompile` example (`flux:xui-roles`; explicit mount + `hasRole`; fail-open when `hasRole` is missing, see `docs/architecture/security-design-requirements.md`)
 - renderer-local `schemaValidator` exists
 - renderer-local `authoringTransform` exists on `RendererDefinition`
 - `crud` authoring transforms operate on canonical field names only

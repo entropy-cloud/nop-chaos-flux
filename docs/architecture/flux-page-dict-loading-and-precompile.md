@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Define how flux loads remote schemas and dictionaries. flux is a frontend framework — it defines **interfaces and extension points** only. The application (playground, nop-chaos-next, future apps) provides concrete implementations: URL resolution, caching, role filtering.
+Define how flux loads remote schemas and dictionaries. flux is a frontend framework — it defines **interfaces and extension points** only. The application (playground, nop-chaos-next, future apps) provides concrete implementations: URL resolution, caching, and host-side policy such as the `hasRole` implementation.
 
 ## Design Principle
 
@@ -21,8 +21,9 @@ The application owns:
 
 - Which URL to call (GraphQL, REST, local JSON)
 - Caching strategy (LRU, TTL, none)
-- Role filtering (`xui:roles`)
-- `hasRole` implementation
+- `hasRole` implementation and any host-side pre-render policy (for example nop-chaos-next `pageTransformers`, a host reference rather than a flux concept)
+
+`xui:roles` role pruning is not a `loadPage` responsibility. Flux provides an opt-in compile-time `beforeCompile` plugin (`createXuiRolesPlugin`, plugin name `flux:xui-roles`) that the host must mount explicitly and feed `hasRole`; `loadPage` only resolves/fetches the schema by path. The fail-open/R3 adjudication and configured-`hasRole` boundary live in `docs/architecture/security-design-requirements.md`.
 
 This replaces the earlier `FluxPageProvider` / `FluxDictProvider` provider-object interfaces and the flux-runtime-level caches + `@dict:` URL dispatch (Plan 451, now superseded).
 
@@ -99,7 +100,7 @@ loadDict: (name, signal) => loadFluxDict(name, signal),  // wraps DictProvider__
 
 - **No `@dict:` / `@page:` URL dispatch** in the request pipeline. The ajax executor calls `env.fetcher` directly.
 - **No framework-level caches.** Caching is application policy.
-- **No `transformPageJson` / `bindActions`.** Role filtering and URL rewriting are application concerns, applied before returning from `loadPage`.
+- **No `transformPageJson` / `bindActions`.** Neither is a flux API. `loadPage` only resolves/fetches the schema by path. Host-side pre-render transforms (nop-chaos-next `pageTransformers` is a host reference, not a flux concept) may run inside the host `loadPage` implementation before returning. `xui:roles` pruning is not required to happen inside `loadPage`: flux provides the opt-in `beforeCompile` plugin `createXuiRolesPlugin` (plugin name `flux:xui-roles`, explicit mount + `hasRole`), and hosts may also apply their own transforms up front. Missing `hasRole` is allow-all/no-op (optional compile-time UI pruning not enabled), not security enforcement; see `docs/architecture/security-design-requirements.md` for the R3 adjudication and R1/R3 boundary.
 
 ## Rejected Alternatives
 

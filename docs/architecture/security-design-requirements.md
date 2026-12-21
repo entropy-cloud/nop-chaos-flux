@@ -63,6 +63,15 @@ This is a normative design requirements document.
 - Where checks are unavoidable in runtime constraints, errors must not silently grant capability.
 - Emit monitor diagnostics on validation/evaluation failure paths.
 
+### R3 × `xui:roles` fail-open adjudication
+
+This section adjudicates the existing optional compile-time UI pruning plugin against R3. It does not change any runtime behavior or add a hook.
+
+- **Not in R3 scope.** R3 applies to checks that are unavoidable in runtime constraints (for example URL scheme allowlist, HTML sanitization, regex safety, dangerous-key guard). `xui:roles` pruning is optional compile-time UI pruning, not a runtime security gate; its default fail-open behavior does not violate R3. The default allow-all when `hasRole` is missing (`packages/flux-runtime/src/plugins/xui-roles-plugin.ts:96-115`) is a no-op meaning compile-time UI pruning is not enabled, not a security capability grant. It is an explicit opt-in plugin: the host must mount `createXuiRolesPlugin` with `hasRole`; omitting the provider is intentionally a no-op rather than hiding/guessing nodes (the alternative default fail-closed prune would break integrations that do not configure roles and could render blank pages). Residual risk: a consumer mistakes UI hiding for authorization; docs must state the boundary and server-side authorization remains mandatory.
+- **Configured `hasRole` boundary.** With `hasRole` configured, a node with non-empty `xui:roles` survives when any role passes (`roles.some((role) => hasRole(role))`); otherwise the node and its whole subtree are pruned (fail-closed on that pruning decision) and the `xui:roles` key is stripped from survivors. A `hasRole` thrown error is not swallowed and does not silently allow the node; it propagates as a compile failure and the host is responsible for observability of that failure.
+- **Role semantics and host mapping.** Flux role matching is `some` any-of over the node's role list; empty/invalid roles do not restrict, and flux has no built-in administrator bypass or hierarchy. Host reference `nop-chaos-next` `evaluatePermission` is also `some` any-of and allows empty `requiredRoles`, but adds a platform administrator bypass and is injected through host `pageTransformers` (a host pre-render JSON transform reference, not a flux concept/hook). When equivalent behavior is needed, the host implements it in the `hasRole` callback (for example returning `true` for administrators). Flux does not add permission fields or types (R1); the flux-side entry point is the existing global `RendererPlugin.beforeCompile` plugin chain.
+- **Unchanged prohibitions.** R1 still forbids new runtime permission-policy fields. UI hiding (`xui:roles`) is not a security enforcement boundary (see Security Boundary Principles §1–2 and Prohibited Patterns "security-by-UI-hiding"); sensitive data must not be delivered merely because UI is hidden. Authorization and data execution authority stay in the platform and server.
+
 ## R4. Observable failure paths
 
 - Do not swallow security-relevant initialization failures silently.
@@ -118,6 +127,7 @@ Before merge, answer all:
 - Does this change introduce `new Function`, `eval`, or equivalent dynamic execution?
 - Are expression paths using approved compiler/evaluator interfaces?
 - Are failures observable through monitor/diagnostic hooks?
+- Is optional `xui:roles` compile-time UI pruning kept outside runtime enforcement, without new runtime permission checks or fields, and not relied on as server-side authorization?
 - Does docs/index and architecture docs remain consistent with the boundary?
 
 ## Documentation Sync Requirements

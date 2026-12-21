@@ -192,7 +192,9 @@ loadDict?: (name: string, signal?: AbortSignal) => Promise<DictBean>;
 hasRole?(role: string): boolean;
 ```
 
-- **职责**：`xui:roles` schema 字段过滤的权限检查；缺省时 allow-all
+- **职责**：仅供 `xui:roles` 编译期 UI 剪枝使用（配合显式挂载的 opt-in `createXuiRolesPlugin`），**不是**权限 enforcement，不新增权限字段（R1）
+- **语义**：节点 `xui:roles` 列表按 `some` 任一命中即允许；未提供/缺省时插件 allow-all/no-op（fail-open，表示编译期 UI 剪枝未启用，不违反 R3；裁定见 `docs/architecture/security-design-requirements.md` "R3 × `xui:roles` fail-open adjudication"）
+- **宿主责任**：管理员旁路等语义由宿主在 `hasRole` 内实现；`xui:roles` 隐藏不能替代服务端授权
 
 ### 3.8 `importLoader` / `resolveImportUrl`（业务能力注入）
 
