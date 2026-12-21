@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ActionResult, ScopeRef } from '@nop-chaos/flux-core';
+import { isAbortError, type ActionResult, type ScopeRef } from '@nop-chaos/flux-core';
 import {
   classifyActionResult,
   createBranchEvaluationBindings,
@@ -8,7 +8,6 @@ import {
   createTimedOutResult,
   getNumericControl,
   getRetryControl,
-  isAbortError,
   isFailureClass,
   mergeEvaluationBindings,
   normalizeActionResult,

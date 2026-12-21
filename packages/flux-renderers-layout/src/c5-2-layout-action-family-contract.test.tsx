@@ -205,6 +205,19 @@ describe('C5.2 contract: items fieldRules classification honesty', () => {
     expect(Object.keys(fieldRules)).not.toContain('icon');
   });
 
+  it('dropdown-button advertises item visible classification (boolean-or-expression, E4 contract alignment)', () => {
+    const def = layoutRendererDefinitions.find((d) => d.type === 'dropdown-button');
+    expect(def).toBeTruthy();
+    const itemsShape = resolveRendererPropContracts(def!).items?.shape as
+      | { kind: 'array'; item: { fieldRules?: Record<string, unknown> } }
+      | undefined;
+    const fieldRules = itemsShape?.item.fieldRules ?? {};
+    expect(fieldRules.visible).toEqual({
+      kind: 'prop',
+      shape: { kind: 'union', anyOf: [{ kind: 'boolean' }, { kind: 'string' }] },
+    });
+  });
+
   it('button-group classifies item key as a prop field (M1a: nested value→prop)', () => {
     const def = layoutRendererDefinitions.find((d) => d.type === 'button-group');
     expect(def).toBeTruthy();

@@ -34,7 +34,6 @@ export interface GanttTaskData extends SchemaObject {
   parent?: GanttId | null;
   open?: boolean;
   children?: GanttTaskData[];
-  calendar?: string;
   segments?: GanttSegment[];
   baselines?: GanttBaseline[];
   /**
@@ -68,7 +67,6 @@ export interface GanttLinkData extends SchemaObject {
   source: GanttId;
   target: GanttId;
   type: GanttLinkType;
-  lag?: number;
 }
 
 export interface GanttLink extends GanttLinkData {
@@ -78,7 +76,6 @@ export interface GanttLink extends GanttLinkData {
 export interface GanttResource extends SchemaObject {
   id: GanttId;
   text: string;
-  calendar?: string;
 }
 
 export interface GanttAssignment extends SchemaObject {
@@ -114,11 +111,6 @@ export interface GanttZoomLevel extends SchemaObject {
   scales: GanttScale[];
 }
 
-export interface CalendarEntry {
-  id: string;
-  calendar: import('./utils/worktime.js').WorkCalendar;
-}
-
 export interface GanttStoreApi {
   subscribe: (l: () => void) => () => void;
   getSnapshot: () => import('./gantt-store.js').GanttStoreState;
@@ -151,14 +143,12 @@ export interface GanttStoreApi {
   selectTask: (v: GanttId | null) => void;
   editingTaskId: GanttId | null;
   editTask: (v: GanttId | null) => void;
-  calendarManager: import('./utils/worktime.js').CalendarManager;
   revertTask: (id: GanttId, previousData: Partial<GanttTaskData>) => void;
   parse: (
     tasks: GanttTaskData[],
     links: GanttLinkData[],
     resources?: GanttResource[],
     assignments?: GanttAssignment[],
-    calendars?: CalendarEntry[],
   ) => void;
   recalcLayout: () => void;
   updateTask: (id: GanttId, partial: Partial<GanttTaskData>) => void;
@@ -225,6 +215,10 @@ export interface GanttSchema extends BaseSchema {
   zoomOut?: ActionSchema;
   scrollToToday?: ActionSchema;
   scrollToTask?: ActionSchema;
+  /** Task/link 变更撤销（句柄 invoke / 工具栏 / Ctrl+Z 同源）。 */
+  undo?: ActionSchema;
+  /** 重做上次撤销的 task/link 变更。 */
+  redo?: ActionSchema;
   taskBar?: SchemaInput;
   toolbar?: SchemaInput;
   editor?: SchemaInput;

@@ -2,12 +2,20 @@ import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export interface SpecDiscoveryArgs {
-  spec?: string;
+  /** Single spec path or multiple paths (repeatable --spec). */
+  spec?: string | string[];
   dir?: string;
 }
 
 export function collectSpecFiles(args: SpecDiscoveryArgs): string[] {
-  if (args.spec) return [path.resolve(args.spec)];
+  const specArg = args.spec;
+  if (specArg) {
+    const list = Array.isArray(specArg) ? specArg : [specArg];
+    const resolved = list.map((p) => path.resolve(p));
+    // Dedupe while keeping first-seen order; sort like --dir mode for stable
+    // dispatch order.
+    return [...new Set(resolved)].sort();
+  }
   const dir = path.resolve(args.dir ?? 'tests/e2e/flux');
   const out: string[] = [];
   const walk = (d: string) => {

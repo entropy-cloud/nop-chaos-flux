@@ -210,13 +210,6 @@ export interface PickerPopupConfig extends SchemaObject {
   placement?: 'left' | 'right' | 'top' | 'bottom';
   /** Explicit width override (drawer/popover). */
   width?: string | number;
-  /** Explicit height override (drawer/popover). */
-  height?: string | number;
-  closeOnEsc?: boolean;
-  closeOnOutside?: boolean;
-  /** Show mask overlay. Default: true for dialog/drawer, false for popover. */
-  showMask?: boolean;
-  showCloseButton?: boolean;
   confirmText?: string;
   cancelText?: string;
 }
@@ -265,8 +258,6 @@ export interface PickerSchema extends BoundFieldSchemaBase {
   embed?: boolean;
   /** Multi-select mode. Default: false. */
   multiple?: boolean;
-  /** Overall clearable. Default: true. */
-  clearable?: boolean;
   /** Auto-fill sibling form fields from selected row. */
   autoFill?: Record<string, string>;
   /** Action invoked after a successful pick. */

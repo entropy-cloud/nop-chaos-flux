@@ -63,7 +63,7 @@ afterEach(async () => {
 });
 
 describe('daemon protocol & server (P3 proof scenarios ①–⑦ + L5)', () => {
-  it('① computeDaemonInstanceKey depends only on executablePath + headless + sorted(additionalArgs)', () => {
+  it('① computeDaemonInstanceKey depends only on executablePath + headless + sorted(additionalArgs) when worktreeRoot is omitted', () => {
     const k1 = computeDaemonInstanceKey('/usr/bin/chrome', true, ['--b=2', '--a=1']);
     const k2 = computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1', '--b=2']);
     const k3 = computeDaemonInstanceKey('/usr/bin/chrome', false, ['--a=1', '--b=2']);
@@ -73,6 +73,15 @@ describe('daemon protocol & server (P3 proof scenarios ①–⑦ + L5)', () => {
     expect(k1).not.toBe(k3);
     expect(k1).not.toBe(k4);
     expect(k1).toMatch(/^[a-f0-9]{64}$/);
+    // Legacy call shape (worktreeRoot omitted) keeps its historical key — same as explicit ''.
+    expect(k1).toBe(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1', '--b=2'], ''));
+  });
+
+  it('①b differing worktreeRoot produces differing instance keys', () => {
+    const base = computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'], '/wt/a');
+    expect(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'], '/wt/b')).not.toBe(base);
+    expect(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'])).not.toBe(base);
+    expect(computeDaemonInstanceKey('/usr/bin/chrome', true, ['--a=1'], '/wt/a')).toBe(base);
   });
 
   it('② rejects missing or invalid Bearer token with HTTP 403 on /health, /run, /shutdown', async () => {
@@ -363,5 +372,39 @@ describe('daemon protocol & server (P3 proof scenarios ①–⑦ + L5)', () => {
     expect(current).not.toBeNull();
     expect(current?.token).toBe(newServer.state.token);
     expect(current?.port).toBe(newServer.state.port);
+  });
+});
+
+describe('daemon bundle-cache observability endpoints', () => {
+  it('/cache/stats reports counters and /cache/clear resets them', async () => {
+    const baseTmp = makeTempDir();
+    const server = await startDaemonServer({
+      baseTmpDir: baseTmp,
+      instanceKey: 'cache-endpoints-test-key',
+      versionHash: 'v1',
+      idleTimeoutMs: 60_000,
+      createBrowser: async () => createFakeBrowser(),
+      runSpecsImpl: async () => ({ results: [], passed: 0, failed: 0, exitCode: 0 }),
+    });
+    servers.push(server);
+
+    const base = `http://127.0.0.1:${server.state.port}`;
+    const auth = { Authorization: `Bearer ${server.state.token}` };
+
+    const stats1 = await (await fetch(`${base}/cache/stats`, { headers: auth })).json();
+    expect(stats1.cache).toBeDefined();
+    expect(typeof stats1.cache.hits).toBe('number');
+    expect(typeof stats1.cache.misses).toBe('number');
+
+    const cleared = await (
+      await fetch(`${base}/cache/clear`, { method: 'POST', headers: auth })
+    ).json();
+    expect(cleared.ok).toBe(true);
+    expect(cleared.cache.hits).toBe(0);
+    expect(cleared.cache.misses).toBe(0);
+
+    // Unauthorized access rejected like other endpoints
+    const noAuth = await fetch(`${base}/cache/stats`);
+    expect(noAuth.status).toBe(403);
   });
 });

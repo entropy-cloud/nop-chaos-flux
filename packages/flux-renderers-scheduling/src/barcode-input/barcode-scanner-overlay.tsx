@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState, useRef, useSyncExternalStore, useEffectEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Spinner, cn } from '@nop-chaos/ui';
+import { Button, Spinner, cn, usePortalContainer } from '@nop-chaos/ui';
 import { X, Flashlight, FlashlightOff, ScanLine, Check, XCircle, Trash2 } from 'lucide-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { useBarcodeCamera } from './hooks/use-barcode-camera.js';
@@ -222,8 +222,9 @@ export function BarcodeScannerOverlay(props: BarcodeScannerOverlayProps) {
   }
 
   const overlayRef = useRef<HTMLDivElement>(null);
+  const portalContainer = usePortalContainer();
 
-  useFocusTrap(overlayRef, open);
+  useFocusTrap(overlayRef, open && portalContainer !== null, { scopeKey: portalContainer });
 
   // Escape closes the scanner dialog (keyboard parity with the close button).
   useEffect(() => {
@@ -239,6 +240,7 @@ export function BarcodeScannerOverlay(props: BarcodeScannerOverlayProps) {
   }, [open, onClose]);
 
   if (!open) return null;
+  if (portalContainer === null) return null;
 
   const scanAnnouncement = detect.result
     ? `${t('flux.barcode.scannedLabel')}: ${detect.result.barcode} (${detect.result.format})`
@@ -402,5 +404,5 @@ export function BarcodeScannerOverlay(props: BarcodeScannerOverlayProps) {
     </div>
   );
 
-  return createPortal(overlay, document.body);
+  return createPortal(overlay, portalContainer ?? document.body);
 }

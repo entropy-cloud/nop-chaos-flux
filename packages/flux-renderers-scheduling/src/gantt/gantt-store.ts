@@ -1,18 +1,15 @@
 import type { GanttId, GanttTask, GanttTaskData, GanttLink, GanttLinkData, GanttLinkType, GanttResource, GanttAssignment, GanttZoomLevel, GanttStoreApi } from './gantt.types.js';
 import { computeTaskLayout, computeLinkPolylines, pixelToDate, dateToPixel } from './utils/layout.js';
 import { computeScaleRange } from './utils/scale.js';
-import { CalendarManager, type WorkCalendar } from './utils/worktime.js';
 import { diffInDays } from './utils/date.js';
 import { createStore } from 'zustand/vanilla';
 import { flattenTasks, buildParentIndex, seedExpandedSet, getVisibleTasks, getVisibleDescendantCount, computeLevels, computeBranchInfo, computeSourceTarget, collectDescendantIds } from './gantt-tree-utils.js';
 import { calculateCriticalPath } from './cpm.js';
 
-interface CalendarEntry { id: string; calendar: WorkCalendar; }
-
 export interface GanttStoreConfig {
   cellWidth?: number; zoomLevels?: GanttZoomLevel[]; defaultZoom?: string;
   taskBarHeight?: number; rowHeight?: number; scrollLeft?: number;
-  containerWidth?: number; globalCalendarId?: string;
+  containerWidth?: number;
 }
 
 export interface GanttStoreState {
@@ -50,7 +47,6 @@ export function createGanttStore(config?: GanttStoreConfig): GanttStoreApi {
   let _visibleTasksCacheDirty = true;
   let _criticalPathCache: { taskRevision: number; linkRevision: number; path: GanttId[] } | null = null;
   let _scrollLeft = config?.scrollLeft ?? 0;
-  const calendarManager = new CalendarManager(config?.globalCalendarId);
 
   const store = createStore<GanttStoreState>(() => ({
     tasks: new Map(), links: new Map(), resources: new Map(), assignments: new Map(),
@@ -192,8 +188,6 @@ export function createGanttStore(config?: GanttStoreConfig): GanttStoreApi {
     get editingTaskId(): GanttId | null { return gs().editingTaskId; },
     editTask(v: GanttId | null): void { store.setState({ editingTaskId: v }); },
 
-    calendarManager,
-
     revertTask(id: GanttId, previousData: Partial<GanttTaskData>): void {
       const state = gs();
       const task = state.tasks.get(id);
@@ -205,8 +199,7 @@ export function createGanttStore(config?: GanttStoreConfig): GanttStoreApi {
       computeComputedPropertiesInternal();
     },
 
-    parse(tasks: GanttTaskData[], links: GanttLinkData[], resources?: GanttResource[], assignments?: GanttAssignment[], calendars?: CalendarEntry[]): void {
-      if (calendars) for (const e of calendars) calendarManager.registerCalendar(e.id, e.calendar);
+    parse(tasks: GanttTaskData[], links: GanttLinkData[], resources?: GanttResource[], assignments?: GanttAssignment[]): void {
       const newTasks = new Map<GanttId, GanttTask>();
       for (const t of flattenTasks(tasks, null)) {
         // Derive duration from start/end when the schema omits it, so the
@@ -244,12 +237,7 @@ export function createGanttStore(config?: GanttStoreConfig): GanttStoreApi {
       const task = state.tasks.get(id);
       if (!task) return;
       const { children: _c, ...rest } = partial; void _c;
-      let updated = { ...task, ...rest } as GanttTask;
-      const calendar = calendarManager.resolveCalendar(updated.calendar);
-      if (calendar && (partial.start || partial.end || partial.duration !== undefined) && updated.duration !== undefined && updated.start) {
-        const from = new Date(updated.start);
-        updated = { ...updated, end: calendar.addWorkDays(from, updated.duration).toISOString().slice(0, 10) };
-      }
+      const updated = { ...task, ...rest } as GanttTask;
       const newTasks = new Map(state.tasks); newTasks.set(id, updated);
       const patch = computeComputedPatch(false, { tasks: newTasks });
       _visibleTasksCacheDirty = true;

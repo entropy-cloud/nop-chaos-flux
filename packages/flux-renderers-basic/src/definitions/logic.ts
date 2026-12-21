@@ -27,11 +27,11 @@ const keyboardRendererDefinition =     {
         chordTimeout: {
           key: 'chordTimeout',
           kind: 'prop',
-          shape: { kind: 'number' },
+          shape: { kind: 'union', anyOf: [{ kind: 'number' }, { kind: 'string' }] },
           authoring: {
             displayName: 'Chord Timeout',
             description:
-              'Chord window in ms. A token after the first must arrive within this window to continue a sequence; on timeout the buffer resets (falling back to a complete prefix binding when one exists). Default 1000.',
+              'Chord window in ms (number, or string digits). A token after the first must arrive within this window to continue a sequence; on timeout the buffer resets (falling back to a complete prefix binding when one exists). Default 1000.',
             editorType: 'number',
           },
         },

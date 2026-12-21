@@ -1,8 +1,12 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { ReactFlowInstance } from '@xyflow/react';
-import type { ComponentHandle, RendererComponentProps } from '@nop-chaos/flux-core';
-import { asReactNode,  useCurrentComponentRegistry } from '@nop-chaos/flux-react';
+import {
+  readOptionField,
+  type ComponentHandle,
+  type RendererComponentProps,
+} from '@nop-chaos/flux-core';
+import { asReactNode, useCurrentComponentRegistry } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Input, cn } from '@nop-chaos/ui';
 import { Maximize, X, ZoomIn, ZoomOut } from 'lucide-react';
@@ -61,7 +65,7 @@ function resolveSemanticLevel(
   levelField: string,
   levelMap: Record<string, string>,
 ): GraphLevel | undefined {
-  const raw = node[levelField];
+  const raw = readOptionField(node, levelField);
   if (typeof raw !== 'string') {
     return undefined;
   }
@@ -86,7 +90,7 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
   const labelField = typeof resolved.labelField === 'string' ? resolved.labelField : 'label';
   const typeField = typeof resolved.typeField === 'string' ? resolved.typeField : 'type';
   const levelField = typeof resolved.levelField === 'string' ? resolved.levelField : 'level';
-  const levelMap = ({ ...DEFAULT_LEVEL_MAP, ...(resolved.levelMap ?? {}) });
+  const levelMap = { ...DEFAULT_LEVEL_MAP, ...(resolved.levelMap ?? {}) };
   const fitView = resolved.fitView !== false;
   const zoomable = resolved.zoomable !== false;
   const pannable = resolved.pannable !== false;
@@ -173,7 +177,7 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
       return;
     }
     store.getState().setSelectedNodeId(nodeId);
-    const node = nodeId ? nodeByIdRef.current.get(nodeId) ?? null : null;
+    const node = nodeId ? (nodeByIdRef.current.get(nodeId) ?? null) : null;
     fireNodeEvent('onSelectionChange', nodeId, node);
   };
 
@@ -216,7 +220,11 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
   };
 
   const applySearchKeyword = (keyword: string) => {
-    const matches = searchGraphNodes(keyword, nodesRef.current, { labelField, typeField, levelField });
+    const matches = searchGraphNodes(keyword, nodesRef.current, {
+      labelField,
+      typeField,
+      levelField,
+    });
     store.getState().applySearch(keyword, matches);
     return matches;
   };
@@ -304,12 +312,16 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
   });
 
   const stableOnNodeClick = (nodeId: string) => canvasHandlersRef.current.onNodeClick(nodeId);
-  const stableOnNodeDoubleClick = (nodeId: string) => canvasHandlersRef.current.onNodeDoubleClick(nodeId);
-  const stableOnSelectionChange = (nodeId: string | null) => canvasHandlersRef.current.onSelectionChange(nodeId);
+  const stableOnNodeDoubleClick = (nodeId: string) =>
+    canvasHandlersRef.current.onNodeDoubleClick(nodeId);
+  const stableOnSelectionChange = (nodeId: string | null) =>
+    canvasHandlersRef.current.onSelectionChange(nodeId);
   const stableOnPaneClick = () => canvasHandlersRef.current.onPaneClick();
-  const stableOnViewportChange = (nextViewport: GraphViewport) => canvasHandlersRef.current.onViewportChange(nextViewport);
-  const stableOnInstanceReady = (instance: ReactFlowInstance<GraphCanvasNode, GraphCanvasEdge> | null) =>
-      canvasHandlersRef.current.onInstanceReady(instance);
+  const stableOnViewportChange = (nextViewport: GraphViewport) =>
+    canvasHandlersRef.current.onViewportChange(nextViewport);
+  const stableOnInstanceReady = (
+    instance: ReactFlowInstance<GraphCanvasNode, GraphCanvasEdge> | null,
+  ) => canvasHandlersRef.current.onInstanceReady(instance);
 
   // 22-06: schema `layout` prop → store 单向同步（值不等才写回）。prop 是
   // schema 驱动源（host 表达式/数据源切换布局）；component:setLayout 句柄
@@ -454,14 +466,15 @@ export function GraphRenderer(props: RendererComponentProps<GraphSchema>) {
   const canvasNodes: GraphCanvasNode[] = (() => {
     const region = props.regions.node;
     const renderContent = (node: GraphNode, index: number): React.ReactNode | undefined =>
-      region ? asReactNode(region.render({ bindings: { node, nodeId: node.id, index } })) : undefined;
+      region
+        ? asReactNode(region.render({ bindings: { node, nodeId: node.id, index } }))
+        : undefined;
     const matches = new Set(matchNodeIds);
     return rawNodes.map((node, index) => {
-      const position =
-        projection.positions.get(node.id) ?? {
-          x: 24 + index * FLOW_NODE_SPREAD_X,
-          y: 24 + index * FLOW_NODE_SPREAD_Y,
-        };
+      const position = projection.positions.get(node.id) ?? {
+        x: 24 + index * FLOW_NODE_SPREAD_X,
+        y: 24 + index * FLOW_NODE_SPREAD_Y,
+      };
       return {
         id: node.id,
         type: 'graphNode' as const,

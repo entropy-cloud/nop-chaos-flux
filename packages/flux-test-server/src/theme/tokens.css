@@ -48,705 +48,642 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* WT10 rev2: report surface system (measured against the Playwright reference).
- * The single largest reason the viewer read as "scattered divs" was that the
- * page ground and the card ground were the SAME white — every card was held
- * together only by a 1px border. The reference puts white cards on a tinted
- * page ground, which is what creates card separation without heavier rules. */
-html,
-body {
-  background-color: hsl(var(--surface-page));
-  color: hsl(var(--foreground));
-}
-
-.flux-report-card {
-  background-color: hsl(var(--card));
-  border: 1px solid hsl(var(--border-subtle));
-  border-radius: var(--radius-lg);
-}
-
-/* Divider grade: the Tailwind preflight leaves border-color at currentColor
- * (the near-black foreground ink), so every bare `border-b`/`border-t` —
- * table rows above all, but equally the expanded spec-detail panels, the
- * error facts dl, and any nested divider — rendered as a 1px black rule.
- * Surface-wide default at ZERO specificity (`:where`), so explicit color
- * utilities (border-destructive/20 …), the code-frame's border-subtle, and
- * the WCAG-grade control pin below all win over it. Applies to both themes
- * (dark lines were near-white by the same token). */
-:where(.flux-report-surface) *,
-:where(.flux-report-surface) ::before,
-:where(.flux-report-surface) ::after {
-  border-color: hsl(var(--border-subtle));
-}
-
-/* Form controls inside the report surface: pin the WCAG-compliant control
- * border explicitly. The ui Input/Select carry `border` + `border-input`, but
- * the utility order in the compiled sheet let the bare `border` win, leaving
- * the browser default (near-white in light, near-black in dark) at ~1.2:1. */
-.flux-report-surface input,
-.flux-report-surface select,
-.flux-report-surface textarea,
-.flux-report-surface button[data-variant='outline'],
-.flux-report-surface [data-testid='theme-toggle'],
-.flux-report-surface [role='combobox'] {
-  border-color: hsl(var(--input));
-}
-
-/* Card element's own border only — must NOT match descendants, or form
- * controls inside a card lose their control-grade border colour. */
-.flux-report-card.border {
-  border-color: hsl(var(--border-subtle));
-}
-
-/* Stat card: neutral shell + 3px semantic left accent (reference does not ring
- * every stat card in its status colour — colouring four full borders at once
- * reads as noise rather than emphasis). */
-.flux-stat-card {
-  background-color: hsl(var(--card));
-  border: 1px solid hsl(var(--border-subtle));
-  border-radius: var(--radius-md);
-  border-left-width: 3px;
-  padding: 12px 14px;
-}
-.flux-stat-card[data-tone='pass'] {
-  border-left-color: hsl(var(--status-pass));
-}
-.flux-stat-card[data-tone='fail'] {
-  border-left-color: hsl(var(--status-fail));
-}
-.flux-stat-card[data-tone='timeout'] {
-  border-left-color: hsl(var(--status-timeout));
-}
-.flux-stat-card[data-tone='neutral'] {
-  border-left-color: hsl(var(--border));
-}
-
-/* Text-grade status colour utilities (badge text, failed values, inline diffs). */
-/* Chip count badges sit on a tinted chip ground; the default white-on-primary
-   ring read at 1.88:1. Use the muted ink instead. */
-.flux-chip-count {
-  color: hsl(var(--muted-foreground));
-  background-color: hsl(var(--foreground) / 0.06);
-  border-radius: 9999px;
-  padding: 0 6px;
-}
-.flux-chip[data-tier='active'] .flux-chip-count {
-  /* Opaque card pill + primary ink (需求方 probe: translucent ink ground on the
-     solid primary chip had a 1.34:1 boundary — under the 1.4.11 3:1 bar). The
-     generic muted rule above only fits non-solid chips. */
-  color: hsl(var(--primary));
-  background-color: hsl(var(--card));
-}
-
-.text-pass {
-  color: hsl(var(--status-pass-text));
-}
-.text-fail {
-  color: hsl(var(--status-fail-text));
-}
-.text-timeout {
-  color: hsl(var(--status-timeout-text));
-}
-.text-flaky {
-  color: hsl(var(--status-flaky-text));
-}
-
-/* Spec row title weight (reference uses semibold for the test name line). */
-/* Detail headline: the failure statement outranks the spec path and the chrome. */
-.flux-detail-headline {
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.3;
-  color: hsl(var(--foreground));
-}
-
-.flux-stat-value {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-.flux-stat-value-muted {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: hsl(var(--muted-foreground));
-}
-
-.flux-spec-row-title {
-  font-weight: 600;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-/* Two-line spec row (reference anatomy): title line + meta line, 56px row.
- * A single cramped 22px line was the second-largest perceived-quality gap. */
-.flux-spec-row > td {
-  padding-top: 10px;
-  padding-bottom: 10px;
-  vertical-align: middle;
-}
-.flux-spec-row-meta {
-  margin-top: 2px;
-  font-size: 11px;
-  line-height: 1.4;
-  color: hsl(var(--muted-foreground));
-}
-
-/* Page surfaces: the document itself must carry the theme ground, otherwise
- * every card floats on an unstyled (transparent) page and the layout reads
- * as scattered divs rather than as a report surface. */
-:root {
-  color-scheme: light;
-  --radius: 0.5rem;
-  --background: 0 0% 100%;
-  /* report surface tokens (light) */
-  --surface-page: 220 20% 97%;
-  --border-subtle: 220 16% 90%;
-  /* text-grade status colours (contrast >= 4.5:1 on --card) */
-  --status-pass-text: 152 66% 28%;
-  --status-timeout-text: 26 85% 32%;
-  --status-fail-text: 0 74% 38%;
-  --status-flaky-text: 262 60% 45%;
-  --input: 220 13% 72%;
-  --foreground: 222 84% 5%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 84% 5%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 84% 5%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 19% 35%;
-  --accent: 210 40% 96%;
-  --accent-foreground: 222 47% 11%;
-  --border: 214 13% 55%;
-  --input: 214 13% 55%;
-  --ring: 217 89% 53%;
-  --primary: 217 89% 53%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 222 47% 11%;
-  --destructive: 0 84% 42%;
-  --destructive-foreground: 0 0% 100%;
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --chart-1: 217 91% 60%;
-  --chart-2: 0 72% 51%;
-  --chart-3: 142 71% 45%;
-  --chart-4: 262 83% 58%;
-  --chart-5: 24 95% 53%;
-  /* WT10 status four-color (light) */
-  --status-pass: 142 72% 40%;
-  --status-fail: 0 74% 46%;
-  --status-timeout: 32 95% 42%;
-  --status-flaky: 262 83% 48%;
-  /* WT10 5-level type scale (page title / section / body / meta / code) */
-  --flux-text-page-title: 1.5rem;
-  --flux-text-section: 1rem;
-  --flux-text-body: 0.875rem;
-  --flux-text-meta: 0.75rem;
-  --flux-text-code: 0.8125rem;
-}
-
-:root[data-mode='dark'],
-:root.dark {
-  color-scheme: dark;
-  --background: 220 12% 5%;
-  --foreground: 210 6% 91%;
-  --card: 220 10% 8%;
-  /* report surface tokens (dark) */
-  --surface-page: 220 12% 3.5%;
-  --border-subtle: 220 10% 16%;
-  --status-pass-text: 152 55% 62%;
-  --status-timeout-text: 32 90% 65%;
-  --status-fail-text: 0 85% 80%;
-  --status-flaky-text: 262 65% 72%;
-  --input: 220 8% 42%;
-  --card-foreground: 210 6% 91%;
-  --popover: 220 10% 8%;
-  --popover-foreground: 210 6% 91%;
-  --muted: 220 8% 14%;
-  --muted-foreground: 210 5% 62%;
-  --accent: 220 8% 16%;
-  --accent-foreground: 210 6% 91%;
-  --border: 220 8% 48%;
-  --input: 220 8% 48%;
-  --ring: 213 94% 68%;
-  --primary: 213 94% 68%;
-  --primary-foreground: 220 12% 5%;
-  --secondary: 220 8% 14%;
-  --secondary-foreground: 210 6% 85%;
-  --destructive: 0 72% 56%;
-  --destructive-foreground: 0 0% 100%;
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --chart-1: 220 70% 55%;
-  --chart-2: 0 70% 60%;
-  --chart-3: 142 60% 45%;
-  --chart-4: 262 70% 62%;
-  --chart-5: 30 80% 55%;
-  /* WT10 status four-color (dark) */
-  --status-pass: 142 70% 50%;
-  --status-fail: 0 72% 60%;
-  --status-timeout: 43 96% 56%;
-  --status-flaky: 258 85% 66%;
-}
-
-/* WT7 transition vocabulary (Phase 2): opt-in classes consumed by viewer /
- * console panels; hard-disabled under prefers-reduced-motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .flux-fade-in {
-    animation: flux-fade-in 160ms ease-out;
+/* M2-WI18: the viewer/console theme rules live in @layer utilities. In this file's
+   Tailwind compile() input (build-console.mjs / build-report-viewer.mjs) the
+   utilities layer is declared by @import 'tailwindcss' and this block is the
+   last source in that layer, so layer-internal order keeps every rule ahead of
+   the Tailwind utilities it must outrank — the closest semantics-preserving
+   alternative to the previous unlayered position (@layer theme/base would flip
+   the documented "scoped surface rule outranks the utility" contracts). The
+   wi18 computed matrix probe verified light/dark × viewer/console equality. */
+@layer utilities {
+  /* WT10 rev2: report surface system (measured against the Playwright reference).
+   * The single largest reason the viewer read as "scattered divs" was that the
+   * page ground and the card ground were the SAME white — every card was held
+   * together only by a 1px border. The reference puts white cards on a tinted
+   * page ground, which is what creates card separation without heavier rules. */
+  html,
+  body {
+    background-color: hsl(var(--surface-page));
+    color: hsl(var(--foreground));
   }
-  .flux-panel-transition {
-    transition:
-      background-color 150ms ease,
-      border-color 150ms ease,
-      color 150ms ease;
+
+  .flux-report-card {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: var(--radius-lg);
   }
-}
 
-@keyframes flux-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
+  /* Divider grade: the Tailwind preflight leaves border-color at currentColor
+   * (the near-black foreground ink), so every bare `border-b`/`border-t` —
+   * table rows above all, but equally the expanded spec-detail panels, the
+   * error facts dl, and any nested divider — rendered as a 1px black rule.
+   * Surface-wide default at ZERO specificity (`:where`), so explicit color
+   * utilities (border-destructive/20 …), the code-frame's border-subtle, and
+   * the WCAG-grade control pin below all win over it. Applies to both themes
+   * (dark lines were near-white by the same token). */
+  :where(.flux-report-surface) *,
+  :where(.flux-report-surface) ::before,
+  :where(.flux-report-surface) ::after {
+    border-color: hsl(var(--border-subtle));
   }
-  to {
-    opacity: 1;
-    transform: none;
+
+  /* Form controls inside the report surface: pin the WCAG-compliant control
+   * border explicitly. The ui Input/Select carry `border` + `border-input`, but
+   * the utility order in the compiled sheet let the bare `border` win, leaving
+   * the browser default (near-white in light, near-black in dark) at ~1.2:1. */
+  .flux-report-surface input,
+  .flux-report-surface select,
+  .flux-report-surface textarea,
+  .flux-report-surface button[data-variant='outline'],
+  .flux-report-surface [data-testid='theme-toggle'],
+  .flux-report-surface [role='combobox'] {
+    border-color: hsl(var(--input));
   }
-}
 
-/* WT10 visual-parity vocabulary (values per the plan §Design Spec; every
- * class is prerender-derivable from props — CSS :hover only, no client-only
- * state classes — keeping the hydration zero-mismatch invariant). */
-
-.flux-type-page-title {
-  font-size: var(--flux-text-page-title);
-  line-height: 1.2;
-  font-weight: 600;
-}
-.flux-type-section {
-  font-size: var(--flux-text-section);
-  line-height: 1.2;
-  font-weight: 600;
-}
-.flux-type-body {
-  font-size: var(--flux-text-body);
-  line-height: 1.5;
-}
-.flux-type-meta {
-  font-size: var(--flux-text-meta);
-  line-height: 1.5;
-}
-.flux-type-code {
-  font-size: var(--flux-text-code);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-/* Row hover: bg-muted/50 + 120ms transition (CSS :hover only). */
-.flux-row-hover {
-  transition: background-color 120ms ease;
-}
-.flux-row-hover:hover {
-  background-color: hsl(var(--muted) / 0.5);
-}
-
-/* Four-color status badges: 12%-alpha color ground + same-hue text. */
-.flux-status-badge[data-status='passed'],
-.flux-status-badge[data-status='pass'] {
-  background-color: hsl(var(--status-pass) / 0.14);
-  color: hsl(var(--status-pass-text));
-}
-.flux-status-badge[data-status='failed'],
-.flux-status-badge[data-status='fail'],
-.flux-status-badge[data-status='error'] {
-  background-color: hsl(var(--status-fail) / 0.14);
-  color: hsl(var(--status-fail-text));
-}
-.flux-status-badge[data-status='timeout'] {
-  background-color: hsl(var(--status-timeout) / 0.14);
-  color: hsl(var(--status-timeout-text));
-}
-.flux-status-badge[data-status='expected-failure'],
-.flux-status-badge[data-status='flaky'] {
-  background-color: hsl(var(--status-flaky) / 0.12);
-  color: hsl(var(--status-flaky));
-}
-
-/* ✓✕ verdict marks render as CSS marks on the four-color badges so the DOM
- * text (and the hydration/prerender contract) stays verbatim. */
-.flux-status-badge[data-status='passed']::before,
-.flux-status-badge[data-status='pass']::before {
-  content: '✓ ';
-}
-.flux-status-badge[data-status='failed']::before,
-.flux-status-badge[data-status='fail']::before {
-  content: '✕ ';
-}
-
-/* Spec-row left status edge: 3px full-height bar. */
-.flux-status-edge {
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 3px;
-  border-radius: 2px;
-}
-.flux-status-edge[data-status='passed'] {
-  background-color: hsl(var(--status-pass));
-}
-.flux-status-edge[data-status='failed'] {
-  background-color: hsl(var(--status-fail));
-}
-.flux-status-edge[data-status='timeout'] {
-  background-color: hsl(var(--status-timeout));
-}
-.flux-status-edge[data-status='expected-failure'] {
-  background-color: hsl(var(--status-flaky));
-}
-
-/* Tab / filter chip tiering: active solid, inactive ghost. The tier is a
- * data attribute derived from filter/tab state (deterministic prerender —
- * default state) so the CSS below stays hydration-safe. */
-.flux-tab-trigger[data-active] {
-  background-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-}
-.flux-tab-trigger:not([data-active]) {
-  color: hsl(var(--muted-foreground));
-}
-.flux-tab-trigger:not([data-active]):hover {
-  color: hsl(var(--foreground));
-}
-.flux-chip[data-tier='active'] {
-  background-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-}
-.flux-chip[data-tier='inactive'] {
-  color: hsl(var(--muted-foreground));
-  background-color: transparent;
-}
-.flux-chip[data-tier='inactive']:hover {
-  background-color: hsl(var(--muted) / 0.5);
-  color: hsl(var(--foreground));
-}
-.flux-chip-count {
-  display: inline-flex;
-  min-width: 1.25rem;
-  justify-content: center;
-  border-radius: 9999px;
-  padding: 0 0.3rem;
-  font-size: 0.6875rem;
-  background-color: hsl(var(--muted) / 0.6);
-  color: inherit;
-}
-
-/* Command-tree duration bar: 4px amber ramp by relative duration. */
-.flux-duration-bar {
-  height: 4px;
-  border-radius: 2px;
-  background-color: hsl(var(--status-timeout) / 0.35);
-}
-.flux-duration-bar[data-ramp='mid'] {
-  background-color: hsl(var(--status-timeout) / 0.65);
-}
-.flux-duration-bar[data-ramp='long'] {
-  background-color: hsl(var(--status-timeout));
-}
-
-/* Call log: consecutive-repeat dimming at 60%. */
-.flux-call-dim {
-  opacity: 0.6;
-}
-
-/* Flake rate four-tier ramp. */
-.flux-flake-tier-0 {
-  color: hsl(var(--status-pass));
-}
-.flux-flake-tier-1 {
-  color: hsl(var(--status-flaky));
-}
-.flux-flake-tier-2 {
-  color: hsl(var(--status-timeout));
-}
-.flux-flake-tier-3 {
-  color: hsl(var(--status-fail));
-  font-weight: 600;
-}
-
-/* Trace anchor lane kind markers (§Design Spec four-color mapping). */
-.flux-anchor-kind[data-kind='error'] {
-  color: hsl(var(--status-fail));
-}
-.flux-anchor-kind[data-kind='render'] {
-  color: hsl(var(--status-pass));
-}
-.flux-anchor-kind[data-kind='state'] {
-  color: hsl(var(--status-timeout));
-}
-.flux-anchor-kind[data-kind='flaky'] {
-  color: hsl(var(--status-flaky));
-}
-
-/* Unified empty state: 64px breathing whitespace. */
-.flux-empty {
-  padding-top: 32px;
-  padding-bottom: 32px;
-  text-align: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .flux-expand-transition {
-    transition:
-      height 150ms ease,
-      opacity 150ms ease;
+  /* Card element's own border only — must NOT match descendants, or form
+   * controls inside a card lose their control-grade border colour. */
+  .flux-report-card.border {
+    border-color: hsl(var(--border-subtle));
   }
-}
 
-/* Flux icon voice: single sizing/alignment contract for every inline svg icon
- * (report viewer + console). Icons inherit currentColor; never recolor
- * per-instance except via the semantic status text classes. */
-.flux-icon {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-svg.flux-icon[class*='size-'] {
-  width: 20px;
-  height: 20px;
-}
+  /* Stat card: neutral shell + 3px semantic left accent (reference does not ring
+   * every stat card in its status colour — colouring four full borders at once
+   * reads as noise rather than emphasis). */
+  .flux-stat-card {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: var(--radius-md);
+    border-left-width: 3px;
+    padding: 12px 14px;
+  }
+  .flux-stat-card[data-tone='pass'] {
+    border-left-color: hsl(var(--status-pass));
+  }
+  .flux-stat-card[data-tone='fail'] {
+    border-left-color: hsl(var(--status-fail));
+  }
+  .flux-stat-card[data-tone='timeout'] {
+    border-left-color: hsl(var(--status-timeout));
+  }
+  .flux-stat-card[data-tone='neutral'] {
+    border-left-color: hsl(var(--border));
+  }
 
-/* Search field icon clearance: the ui Input's px-3 cascade silently beats a
-   bare pl-7 utility, overlapping the leading icon (computed 12px < 22px icon
-   right edge). A scoped surface rule outranks the component default without
-   relying on utility cascade order. */
-.flux-report-surface input[data-testid='search-input'] {
-  padding-left: 1.75rem;
-}
+  /* Text-grade status colour utilities (badge text, failed values, inline diffs). */
+  /* Chip count badges sit on a tinted chip ground; the default white-on-primary
+     ring read at 1.88:1. Use the muted ink instead. */
+  .flux-chip-count {
+    color: hsl(var(--muted-foreground));
+    background-color: hsl(var(--foreground) / 0.06);
+    border-radius: 9999px;
+    padding: 0 6px;
+  }
+  .flux-chip[data-tier='active'] .flux-chip-count {
+    /* Opaque card pill + primary ink (需求方 probe: translucent ink ground on the
+       solid primary chip had a 1.34:1 boundary — under the 1.4.11 3:1 bar). The
+       generic muted rule above only fits non-solid chips. */
+    color: hsl(var(--primary));
+    background-color: hsl(var(--card));
+  }
 
-/* Disclosure chevron: 90-degree rotate on expand (reduced-motion safe). */
-.flux-chevron {
-  transition: transform 120ms ease;
-}
-.flux-chevron-open {
-  transform: rotate(90deg);
-}
-@media (prefers-reduced-motion: reduce) {
+  .text-pass {
+    color: hsl(var(--status-pass-text));
+  }
+  .text-fail {
+    color: hsl(var(--status-fail-text));
+  }
+  .text-timeout {
+    color: hsl(var(--status-timeout-text));
+  }
+  .text-flaky {
+    color: hsl(var(--status-flaky-text));
+  }
+
+  /* Spec row title weight (reference uses semibold for the test name line). */
+  /* Detail headline: the failure statement outranks the spec path and the chrome. */
+  .flux-detail-headline {
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.3;
+    color: hsl(var(--foreground));
+  }
+
+  .flux-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .flux-stat-value-muted {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .flux-spec-row-title {
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  /* Two-line spec row (reference anatomy): title line + meta line, 56px row.
+   * A single cramped 22px line was the second-largest perceived-quality gap. */
+  .flux-spec-row > td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    vertical-align: middle;
+  }
+  .flux-spec-row-meta {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Page surfaces: the document itself must carry the theme ground, otherwise
+   * every card floats on an unstyled (transparent) page and the layout reads
+   * as scattered divs rather than as a report surface. */
+  :root {
+    color-scheme: light;
+    --radius: 0.5rem;
+    --background: 0 0% 100%;
+    /* report surface tokens (light) */
+    --surface-page: 220 20% 97%;
+    --border-subtle: 220 16% 90%;
+    /* text-grade status colours (contrast >= 4.5:1 on --card) */
+    --status-pass-text: 152 66% 28%;
+    --status-timeout-text: 26 85% 32%;
+    --status-fail-text: 0 74% 38%;
+    --status-flaky-text: 262 60% 45%;
+    --input: 220 13% 72%;
+    --foreground: 222 84% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 84% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 84% 5%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 19% 35%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+    --border: 214 13% 55%;
+    --input: 214 13% 55%;
+    --ring: 217 89% 53%;
+    --primary: 217 89% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --destructive: 0 84% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --sidebar: var(--card);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    --chart-1: 217 91% 60%;
+    --chart-2: 0 72% 51%;
+    --chart-3: 142 71% 45%;
+    --chart-4: 262 83% 58%;
+    --chart-5: 24 95% 53%;
+    /* WT10 status four-color (light) */
+    --status-pass: 142 72% 40%;
+    --status-fail: 0 74% 46%;
+    --status-timeout: 32 95% 42%;
+    --status-flaky: 262 83% 48%;
+    /* WT10 5-level type scale (page title / section / body / meta / code) */
+    --flux-text-page-title: 1.5rem;
+    --flux-text-section: 1rem;
+    --flux-text-body: 0.875rem;
+    --flux-text-meta: 0.75rem;
+    --flux-text-code: 0.8125rem;
+  }
+
+  :root[data-mode='dark'],
+  :root.dark {
+    color-scheme: dark;
+    --background: 220 12% 5%;
+    --foreground: 210 6% 91%;
+    --card: 220 10% 8%;
+    /* report surface tokens (dark) */
+    --surface-page: 220 12% 3.5%;
+    --border-subtle: 220 10% 16%;
+    --status-pass-text: 152 55% 62%;
+    --status-timeout-text: 32 90% 65%;
+    --status-fail-text: 0 85% 80%;
+    --status-flaky-text: 262 65% 72%;
+    --input: 220 8% 42%;
+    --card-foreground: 210 6% 91%;
+    --popover: 220 10% 8%;
+    --popover-foreground: 210 6% 91%;
+    --muted: 220 8% 14%;
+    --muted-foreground: 210 5% 62%;
+    --accent: 220 8% 16%;
+    --accent-foreground: 210 6% 91%;
+    --border: 220 8% 48%;
+    --input: 220 8% 48%;
+    --ring: 213 94% 68%;
+    --primary: 213 94% 68%;
+    --primary-foreground: 220 12% 5%;
+    --secondary: 220 8% 14%;
+    --secondary-foreground: 210 6% 85%;
+    --destructive: 0 72% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --sidebar: var(--card);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    --chart-1: 220 70% 55%;
+    --chart-2: 0 70% 60%;
+    --chart-3: 142 60% 45%;
+    --chart-4: 262 70% 62%;
+    --chart-5: 30 80% 55%;
+    /* WT10 status four-color (dark) */
+    --status-pass: 142 70% 50%;
+    --status-fail: 0 72% 60%;
+    --status-timeout: 43 96% 56%;
+    --status-flaky: 258 85% 66%;
+  }
+
+  /* WT7 transition vocabulary (Phase 2): opt-in classes consumed by viewer /
+   * console panels; hard-disabled under prefers-reduced-motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .flux-fade-in {
+      animation: flux-fade-in 160ms ease-out;
+    }
+    .flux-panel-transition {
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+    }
+  }
+
+  @keyframes flux-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* WT10 visual-parity vocabulary (values per the plan §Design Spec; every
+   * class is prerender-derivable from props — CSS :hover only, no client-only
+   * state classes — keeping the hydration zero-mismatch invariant). */
+
+  .flux-type-page-title {
+    font-size: var(--flux-text-page-title);
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .flux-type-section {
+    font-size: var(--flux-text-section);
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .flux-type-body {
+    font-size: var(--flux-text-body);
+    line-height: 1.5;
+  }
+  .flux-type-meta {
+    font-size: var(--flux-text-meta);
+    line-height: 1.5;
+  }
+  .flux-type-code {
+    font-size: var(--flux-text-code);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Row hover: bg-muted/50 + 120ms transition (CSS :hover only). */
+  .flux-row-hover {
+    transition: background-color 120ms ease;
+  }
+  .flux-row-hover:hover {
+    background-color: hsl(var(--muted) / 0.5);
+  }
+
+  /* Four-color status badges: 12%-alpha color ground + same-hue text. */
+  .flux-status-badge[data-status='passed'],
+  .flux-status-badge[data-status='pass'] {
+    background-color: hsl(var(--status-pass) / 0.14);
+    color: hsl(var(--status-pass-text));
+  }
+  .flux-status-badge[data-status='failed'],
+  .flux-status-badge[data-status='fail'],
+  .flux-status-badge[data-status='error'] {
+    background-color: hsl(var(--status-fail) / 0.14);
+    color: hsl(var(--status-fail-text));
+  }
+  .flux-status-badge[data-status='timeout'] {
+    background-color: hsl(var(--status-timeout) / 0.14);
+    color: hsl(var(--status-timeout-text));
+  }
+  .flux-status-badge[data-status='expected-failure'],
+  .flux-status-badge[data-status='flaky'] {
+    background-color: hsl(var(--status-flaky) / 0.12);
+    color: hsl(var(--status-flaky));
+  }
+
+  /* ✓✕ verdict marks render as CSS marks on the four-color badges so the DOM
+   * text (and the hydration/prerender contract) stays verbatim. */
+  .flux-status-badge[data-status='passed']::before,
+  .flux-status-badge[data-status='pass']::before {
+    content: '✓ ';
+  }
+  .flux-status-badge[data-status='failed']::before,
+  .flux-status-badge[data-status='fail']::before {
+    content: '✕ ';
+  }
+
+  /* Spec-row left status edge: 3px full-height bar. */
+  .flux-status-edge {
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 2px;
+  }
+  .flux-status-edge[data-status='passed'] {
+    background-color: hsl(var(--status-pass));
+  }
+  .flux-status-edge[data-status='failed'] {
+    background-color: hsl(var(--status-fail));
+  }
+  .flux-status-edge[data-status='timeout'] {
+    background-color: hsl(var(--status-timeout));
+  }
+  .flux-status-edge[data-status='expected-failure'] {
+    background-color: hsl(var(--status-flaky));
+  }
+
+  /* Tab / filter chip tiering: active solid, inactive ghost. The tier is a
+   * data attribute derived from filter/tab state (deterministic prerender —
+   * default state) so the CSS below stays hydration-safe. */
+  .flux-tab-trigger[data-active] {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .flux-tab-trigger:not([data-active]) {
+    color: hsl(var(--muted-foreground));
+  }
+  .flux-tab-trigger:not([data-active]):hover {
+    color: hsl(var(--foreground));
+  }
+  .flux-chip[data-tier='active'] {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .flux-chip[data-tier='inactive'] {
+    color: hsl(var(--muted-foreground));
+    background-color: transparent;
+  }
+  .flux-chip[data-tier='inactive']:hover {
+    background-color: hsl(var(--muted) / 0.5);
+    color: hsl(var(--foreground));
+  }
+  .flux-chip-count {
+    display: inline-flex;
+    min-width: 1.25rem;
+    justify-content: center;
+    border-radius: 9999px;
+    padding: 0 0.3rem;
+    font-size: 0.6875rem;
+    background-color: hsl(var(--muted) / 0.6);
+    color: inherit;
+  }
+
+  /* Command-tree duration bar: 4px amber ramp by relative duration. */
+  .flux-duration-bar {
+    height: 4px;
+    border-radius: 2px;
+    background-color: hsl(var(--status-timeout) / 0.35);
+  }
+  .flux-duration-bar[data-ramp='mid'] {
+    background-color: hsl(var(--status-timeout) / 0.65);
+  }
+  .flux-duration-bar[data-ramp='long'] {
+    background-color: hsl(var(--status-timeout));
+  }
+
+  /* Call log: consecutive-repeat dimming at 60%. */
+  .flux-call-dim {
+    opacity: 0.6;
+  }
+
+  /* Flake rate four-tier ramp. */
+  .flux-flake-tier-0 {
+    color: hsl(var(--status-pass));
+  }
+  .flux-flake-tier-1 {
+    color: hsl(var(--status-flaky));
+  }
+  .flux-flake-tier-2 {
+    color: hsl(var(--status-timeout));
+  }
+  .flux-flake-tier-3 {
+    color: hsl(var(--status-fail));
+    font-weight: 600;
+  }
+
+  /* Trace anchor lane kind markers (§Design Spec four-color mapping). */
+  .flux-anchor-kind[data-kind='error'] {
+    color: hsl(var(--status-fail));
+  }
+  .flux-anchor-kind[data-kind='render'] {
+    color: hsl(var(--status-pass));
+  }
+  .flux-anchor-kind[data-kind='state'] {
+    color: hsl(var(--status-timeout));
+  }
+  .flux-anchor-kind[data-kind='flaky'] {
+    color: hsl(var(--status-flaky));
+  }
+
+  /* Unified empty state: 64px breathing whitespace. */
+  .flux-empty {
+    padding-top: 32px;
+    padding-bottom: 32px;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flux-expand-transition {
+      transition:
+        height 150ms ease,
+        opacity 150ms ease;
+    }
+  }
+
+  /* Flux icon voice: single sizing/alignment contract for every inline svg icon
+   * (report viewer + console). Icons inherit currentColor; never recolor
+   * per-instance except via the semantic status text classes. */
+  .flux-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  svg.flux-icon[class*='size-'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Search field icon clearance: the ui Input's px-3 cascade silently beats a
+     bare pl-7 utility, overlapping the leading icon (computed 12px < 22px icon
+     right edge). A scoped surface rule outranks the component default without
+     relying on utility cascade order. */
+  .flux-report-surface input[data-testid='search-input'] {
+    padding-left: 1.75rem;
+  }
+
+  /* Disclosure chevron: 90-degree rotate on expand (reduced-motion safe). */
   .flux-chevron {
-    transition: none;
+    transition: transform 120ms ease;
   }
-}
-
-/* R4 network status pill: one soft-ground language across tiers (blind A-3:
-   solid-blue 200 vs soft-red 404/500 read as two systems, and 4xx/5xx were
-   indistinguishable). Tiers ride the status tokens so dark parity is free. */
-.flux-net-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 9999px;
-  padding: 0 8px;
-  font-size: 11px;
-  line-height: 18px;
-  font-weight: 500;
-}
-.flux-net-status[data-tier='ok'] {
-  background-color: hsl(var(--status-pass) / 0.14);
-  color: hsl(var(--status-pass-text));
-}
-.flux-net-status[data-tier='client-error'] {
-  background-color: hsl(var(--status-timeout) / 0.16);
-  color: hsl(var(--status-timeout-text));
-}
-.flux-net-status[data-tier='server-error'] {
-  background-color: hsl(var(--status-fail) / 0.16);
-  color: hsl(var(--status-fail-text));
-  font-weight: 600;
-}
-
-/* R5 (blind A round 2): dark inactive chip label/count sit on muted-foreground
-   (~5.8:1, "边缘"). One tier up: near-foreground ink in dark only; light keeps
-   the muted ink (7.5:1 there). */
-[data-mode='dark'] .flux-report-surface .flux-chip[data-tier='inactive'],
-[data-mode='dark'] .flux-report-surface .flux-chip[data-tier='inactive'] .flux-chip-count {
-  color: hsl(var(--foreground) / 0.82);
-}
-
-/* WT13: the launchpad search carries an absolute leading icon at left-2
- * (right edge 22px) while ui Input ships `px-3`. Both are single-class
- * utilities, so the direction override lost to the compile-order default
- * (computed padding-left 12px < 22px → icon overlapped the placeholder).
- * Pinned here by a scoped data-testid rule the utility cannot outrank. */
-[data-testid='spec-search'] {
-  padding-left: 1.75rem;
-}
-
-/* WT13 P3 last-run badge: the four verdicts ride the status tokens (same
- * four-colour language as the report's status pills, so dark parity is free).
- * `none` (no history) stays outline/muted — an absent verdict must not look
- * like a pass. */
-.flux-last-run-badge[data-status='pass'] {
-  border-color: hsl(var(--status-pass) / 0.45);
-  background-color: hsl(var(--status-pass) / 0.14);
-  color: hsl(var(--status-pass-text));
-}
-.flux-last-run-badge[data-status='fail'] {
-  border-color: hsl(var(--status-fail) / 0.5);
-  background-color: hsl(var(--status-fail) / 0.14);
-  color: hsl(var(--status-fail-text));
-}
-.flux-last-run-badge[data-status='timeout'] {
-  border-color: hsl(var(--status-timeout) / 0.5);
-  background-color: hsl(var(--status-timeout) / 0.16);
-  color: hsl(var(--status-timeout-text));
-}
-.flux-last-run-badge[data-status='none'] {
-  color: hsl(var(--muted-foreground));
-}
-
-/* WT13 deliverables are app-level: the console owns its own viewport, so the
- * launchpad column relaxes below 900px and the right column's padding keeps
- * the new timeline/badges reachable at 800/600 widths instead of clipping.
- * `min-width: 0` on the shell is what stops the aside's `w-[300px]` from
- * forcing a horizontal scrollbar before the media query can act. */
-#root > div {
-  min-width: 0;
-}
-@media (max-width: 900px) {
-  .flux-console-aside {
-    width: 240px;
-    padding: 12px;
+  .flux-chevron-open {
+    transform: rotate(90deg);
   }
-}
-@media (max-width: 700px) {
-  .flux-console-aside {
-    width: 200px;
-    padding: 8px;
+  @media (prefers-reduced-motion: reduce) {
+    .flux-chevron {
+      transition: none;
+    }
   }
-}
 
-/* WT13 P2 code frame: the current-line ground rides a semantic class, not
- * `bg-timeout/15` — the console's candidate extractor used to read `/` as the
- * arbitrary-value opener and drop every opacity-modifier utility, so that
- * class shipped to the DOM with no rule behind it (WCAG 2.1 SC 1.4.11: a state
- * conveyed by a transparent background is invisible). Tiers ride the timeout
- * token like the report viewer's gutter. */
-.flux-code-frame-line[data-current='true'] {
-  background-color: hsl(var(--status-timeout) / 0.15);
-}
+  /* R4 network status pill: one soft-ground language across tiers (blind A-3:
+     solid-blue 200 vs soft-red 404/500 read as two systems, and 4xx/5xx were
+     indistinguishable). Tiers ride the status tokens so dark parity is free. */
+  .flux-net-status {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+  .flux-net-status[data-tier='ok'] {
+    background-color: hsl(var(--status-pass) / 0.14);
+    color: hsl(var(--status-pass-text));
+  }
+  .flux-net-status[data-tier='client-error'] {
+    background-color: hsl(var(--status-timeout) / 0.16);
+    color: hsl(var(--status-timeout-text));
+  }
+  .flux-net-status[data-tier='server-error'] {
+    background-color: hsl(var(--status-fail) / 0.16);
+    color: hsl(var(--status-fail-text));
+    font-weight: 600;
+  }
 
-/* Compact density: the row badge shrinks with the row (the row itself is
- * data-density tagged by app.tsx). */
-[data-testid='spec-row'][data-density='compact'] .flux-last-run-badge {
-  padding-inline: 5px;
-  font-size: 10px;
-  line-height: 14px;
-}
+  /* R5 (blind A round 2): dark inactive chip label/count sit on muted-foreground
+     (~5.8:1, "边缘"). One tier up: near-foreground ink in dark only; light keeps
+     the muted ink (7.5:1 there). */
+  [data-mode='dark'] .flux-report-surface .flux-chip[data-tier='inactive'],
+  [data-mode='dark'] .flux-report-surface .flux-chip[data-tier='inactive'] .flux-chip-count {
+    color: hsl(var(--foreground) / 0.82);
+  }
 
-/* WT13 follow-up (demand-side review 2026-12-01): the console never got the
- * report surface's divider-grade fix — 264 borders still carried the control
- * grade `--border` (mid-slate) because `border-border` utilities are pinned
- * to the WCAG-3:1 control token. Same zero-specificity surface default as
- * the report face: subtle divider grade everywhere, explicit utilities and
- * the control pin win over it. */
-:where(.flux-console-surface) *,
-:where(.flux-console-surface) ::before,
-:where(.flux-console-surface) ::after {
-  border-color: hsl(var(--border-subtle));
-}
+  /* WT13: the launchpad search carries an absolute leading icon at left-2
+   * (right edge 22px) while ui Input ships `px-3`. Both are single-class
+   * utilities, so the direction override lost to the compile-order default
+   * (computed padding-left 12px < 22px → icon overlapped the placeholder).
+   * Pinned here by a scoped data-testid rule the utility cannot outrank. */
+  [data-testid='spec-search'] {
+    padding-left: 1.75rem;
+  }
 
-/* Scrollbar visual contract (console + report surfaces): native scrollbars
- * (report document, horizontal table containers, forensics <pre> blocks,
- * anchor picker) match ui ScrollArea's 8px pill thumb (10px track + 1px
- * transparent inset), subtle color tier (muted-foreground 25% -> 45% hover ->
- * 60% active), transparent track, and >=32px min thumb length. Zero
- * specificity (:where) and explicit :not([data-slot='scroll-area-viewport'])
- * keep Base UI's `.base-ui-disable-scrollbar` rule authoritative inside
- * ScrollArea viewports. */
-:where(
-  html,
-  body,
-  .flux-console-surface,
-  .flux-report-surface,
-  .flux-console-surface :not([data-slot='scroll-area-viewport']),
-  .flux-report-surface :not([data-slot='scroll-area-viewport'])
-)::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+  /* WT13 P3 last-run badge: the four verdicts ride the status tokens (same
+   * four-colour language as the report's status pills, so dark parity is free).
+   * `none` (no history) stays outline/muted — an absent verdict must not look
+   * like a pass. */
+  .flux-last-run-badge[data-status='pass'] {
+    border-color: hsl(var(--status-pass) / 0.45);
+    background-color: hsl(var(--status-pass) / 0.14);
+    color: hsl(var(--status-pass-text));
+  }
+  .flux-last-run-badge[data-status='fail'] {
+    border-color: hsl(var(--status-fail) / 0.5);
+    background-color: hsl(var(--status-fail) / 0.14);
+    color: hsl(var(--status-fail-text));
+  }
+  .flux-last-run-badge[data-status='timeout'] {
+    border-color: hsl(var(--status-timeout) / 0.5);
+    background-color: hsl(var(--status-timeout) / 0.16);
+    color: hsl(var(--status-timeout-text));
+  }
+  .flux-last-run-badge[data-status='none'] {
+    color: hsl(var(--muted-foreground));
+  }
 
-:where(
-  html,
-  body,
-  .flux-console-surface,
-  .flux-report-surface,
-  .flux-console-surface :not([data-slot='scroll-area-viewport']),
-  .flux-report-surface :not([data-slot='scroll-area-viewport'])
-)::-webkit-scrollbar-track,
-:where(
-  html,
-  body,
-  .flux-console-surface,
-  .flux-report-surface,
-  .flux-console-surface :not([data-slot='scroll-area-viewport']),
-  .flux-report-surface :not([data-slot='scroll-area-viewport'])
-)::-webkit-scrollbar-corner {
-  background: transparent;
-}
+  /* WT13 deliverables are app-level: the console owns its own viewport, so the
+   * launchpad column relaxes below 900px and the right column's padding keeps
+   * the new timeline/badges reachable at 800/600 widths instead of clipping.
+   * `min-width: 0` on the shell is what stops the aside's `w-[300px]` from
+   * forcing a horizontal scrollbar before the media query can act. */
+  #root > div {
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .flux-console-aside {
+      width: 240px;
+      padding: 12px;
+    }
+  }
+  @media (max-width: 700px) {
+    .flux-console-aside {
+      width: 200px;
+      padding: 8px;
+    }
+  }
 
-:where(
-  html,
-  body,
-  .flux-console-surface,
-  .flux-report-surface,
-  .flux-console-surface :not([data-slot='scroll-area-viewport']),
-  .flux-report-surface :not([data-slot='scroll-area-viewport'])
-)::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--muted-foreground) / 0.25);
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  background-clip: content-box;
-  min-height: 32px;
-  min-width: 32px;
-}
+  /* WT13 P2 code frame: the current-line ground rides a semantic class, not
+   * `bg-timeout/15` — the console's candidate extractor used to read `/` as the
+   * arbitrary-value opener and drop every opacity-modifier utility, so that
+   * class shipped to the DOM with no rule behind it (WCAG 2.1 SC 1.4.11: a state
+   * conveyed by a transparent background is invisible). Tiers ride the timeout
+   * token like the report viewer's gutter. */
+  .flux-code-frame-line[data-current='true'] {
+    background-color: hsl(var(--status-timeout) / 0.15);
+  }
 
-:where(
-    html,
-    body,
-    .flux-console-surface,
-    .flux-report-surface,
-    .flux-console-surface :not([data-slot='scroll-area-viewport']),
-    .flux-report-surface :not([data-slot='scroll-area-viewport'])
-  )::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--muted-foreground) / 0.45);
-}
+  /* Compact density: the row badge shrinks with the row (the row itself is
+   * data-density tagged by app.tsx). */
+  [data-testid='spec-row'][data-density='compact'] .flux-last-run-badge {
+    padding-inline: 5px;
+    font-size: 10px;
+    line-height: 14px;
+  }
 
-:where(
-    html,
-    body,
-    .flux-console-surface,
-    .flux-report-surface,
-    .flux-console-surface :not([data-slot='scroll-area-viewport']),
-    .flux-report-surface :not([data-slot='scroll-area-viewport'])
-  )::-webkit-scrollbar-thumb:active {
-  background-color: hsl(var(--muted-foreground) / 0.6);
-}
+  /* WT13 follow-up (demand-side review 2026-12-01): the console never got the
+   * report surface's divider-grade fix — 264 borders still carried the control
+   * grade `--border` (mid-slate) because `border-border` utilities are pinned
+   * to the WCAG-3:1 control token. Same zero-specificity surface default as
+   * the report face: subtle divider grade everywhere, explicit utilities and
+   * the control pin win over it. */
+  :where(.flux-console-surface) *,
+  :where(.flux-console-surface) ::before,
+  :where(.flux-console-surface) ::after {
+    border-color: hsl(var(--border-subtle));
+  }
 
-/* Firefox fallback only: Chrome 121+ suppresses ::-webkit-scrollbar whenever
- * scrollbar-width/scrollbar-color is non-auto, so guard with @supports. */
-@supports not selector(::-webkit-scrollbar) {
+  /* Scrollbar visual contract (console + report surfaces): native scrollbars
+   * (report document, horizontal table containers, forensics <pre> blocks,
+   * anchor picker) match ui ScrollArea's 8px pill thumb (10px track + 1px
+   * transparent inset), subtle color tier (muted-foreground 25% -> 45% hover ->
+   * 60% active), transparent track, and >=32px min thumb length. Zero
+   * specificity (:where) and explicit :not([data-slot='scroll-area-viewport'])
+   * keep Base UI's `.base-ui-disable-scrollbar` rule authoritative inside
+   * ScrollArea viewports. */
   :where(
     html,
     body,
@@ -754,22 +691,95 @@ svg.flux-icon[class*='size-'] {
     .flux-report-surface,
     .flux-console-surface :not([data-slot='scroll-area-viewport']),
     .flux-report-surface :not([data-slot='scroll-area-viewport'])
-  ) {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.25) transparent;
+  )::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
   }
-}
 
-/* Contain scroll chaining on ui Table's built-in horizontal wrapper too. */
-:where(.flux-console-surface, .flux-report-surface) [data-slot='table-container'] {
-  overscroll-behavior-x: contain;
-}
+  :where(
+    html,
+    body,
+    .flux-console-surface,
+    .flux-report-surface,
+    .flux-console-surface :not([data-slot='scroll-area-viewport']),
+    .flux-report-surface :not([data-slot='scroll-area-viewport'])
+  )::-webkit-scrollbar-track,
+  :where(
+    html,
+    body,
+    .flux-console-surface,
+    .flux-report-surface,
+    .flux-console-surface :not([data-slot='scroll-area-viewport']),
+    .flux-report-surface :not([data-slot='scroll-area-viewport'])
+  )::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 
-/* WT13-F: selected run row in the diagnostics history list. The surface-wide
- * zero-specificity divider default would win over the `border-l-primary`
- * utility here (same specificity tier, later in the sheet), so the selection
- * accent is expressed as a semantic class instead of a utility. */
-.flux-history-row-selected {
-  background-color: hsl(var(--muted) / 0.6);
-  border-left-color: hsl(var(--primary));
+  :where(
+    html,
+    body,
+    .flux-console-surface,
+    .flux-report-surface,
+    .flux-console-surface :not([data-slot='scroll-area-viewport']),
+    .flux-report-surface :not([data-slot='scroll-area-viewport'])
+  )::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.25);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+    min-height: 32px;
+    min-width: 32px;
+  }
+
+  :where(
+      html,
+      body,
+      .flux-console-surface,
+      .flux-report-surface,
+      .flux-console-surface :not([data-slot='scroll-area-viewport']),
+      .flux-report-surface :not([data-slot='scroll-area-viewport'])
+    )::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.45);
+  }
+
+  :where(
+      html,
+      body,
+      .flux-console-surface,
+      .flux-report-surface,
+      .flux-console-surface :not([data-slot='scroll-area-viewport']),
+      .flux-report-surface :not([data-slot='scroll-area-viewport'])
+    )::-webkit-scrollbar-thumb:active {
+    background-color: hsl(var(--muted-foreground) / 0.6);
+  }
+
+  /* Firefox fallback only: Chrome 121+ suppresses ::-webkit-scrollbar whenever
+   * scrollbar-width/scrollbar-color is non-auto, so guard with @supports. */
+  @supports not selector(::-webkit-scrollbar) {
+    :where(
+      html,
+      body,
+      .flux-console-surface,
+      .flux-report-surface,
+      .flux-console-surface :not([data-slot='scroll-area-viewport']),
+      .flux-report-surface :not([data-slot='scroll-area-viewport'])
+    ) {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--muted-foreground) / 0.25) transparent;
+    }
+  }
+
+  /* Contain scroll chaining on ui Table's built-in horizontal wrapper too. */
+  :where(.flux-console-surface, .flux-report-surface) [data-slot='table-container'] {
+    overscroll-behavior-x: contain;
+  }
+
+  /* WT13-F: selected run row in the diagnostics history list. The surface-wide
+   * zero-specificity divider default would win over the `border-l-primary`
+   * utility here (same specificity tier, later in the sheet), so the selection
+   * accent is expressed as a semantic class instead of a utility. */
+  .flux-history-row-selected {
+    background-color: hsl(var(--muted) / 0.6);
+    border-left-color: hsl(var(--primary));
+  }
 }

@@ -1,30 +1,34 @@
-# AI 组件家族（ai-chat 及卫星组件）
+# AI 对话中枢（`ai-chat`）
 
-AI 对话渲染器家族：`ai-chat` 中枢组件 + 13 个卫星组件，配套框架无关的消息引擎（MessageEngine）、React 适配器、流式连接器（`createStreamBasedAiConnector`）与宿主工具（`useConversation` 等）。包：`@nop-chaos/flux-renderers-ai`，注册：
+AI 对话渲染器家族：`ai-chat` 中枢组件 + 13 个卫星组件，配套框架无关的消息引擎（MessageEngine）、React 适配器与流式连接器。包：`@nop-chaos/flux-renderers-ai`，宿主启动时注册：
 
 ```ts
 import { registerAiRenderers } from '@nop-chaos/flux-renderers-ai';
-registerAiRenderers(registry); // ai-chat, ai-message-list, ai-bubble, ai-sender, ...
+registerAiRenderers(registry); // 注册全部 ai-* type
 ```
+
+13 个卫星组件（消息列表、气泡、发送器、会话侧栏、欢迎区、提示词、反馈、工具调用卡、附件、引用、语音输入、用量、建议）的参考见 [ai-components.md](ai-components.md)；本页只讲中枢、宿主接线与消息引擎。
 
 ## 组件总览
 
-| type               | 角色         | 说明                                             |
-| ------------------ | ------------ | ------------------------------------------------ |
-| `ai-chat`          | 中枢容器     | 内嵌消息列表 + 气泡 + 发送器，持有 MessageEngine |
-| `ai-message-list`  | 消息列表     | 虚拟滚动 + 自动滚到底部                          |
-| `ai-bubble`        | 单条消息气泡 | 角色对齐、markdown 流式缓冲、分支切换            |
-| `ai-sender`        | 输入发送器   | 支持富文本扩展（Tiptap）、字数限制、提交模式     |
-| `ai-conversations` | 会话侧栏     | 会话列表 / 重命名 / 删除 / 新建                  |
-| `ai-welcome`       | 空会话欢迎区 | 标题/描述/图标/操作区                            |
-| `ai-prompts`       | 提示词推荐   | 静态 prompt 列表，点击触发 `onSelect`            |
-| `ai-feedback`      | 消息反馈     | 复制 / 重生成 / 点赞 / 点踩，`onAction`          |
-| `ai-tool-call`     | 工具调用展示 | 状态/参数面板/审批（HITL）                       |
-| `ai-attachments`   | 附件管理     | 图片/文件列表，拖拽粘贴，上传状态机              |
-| `ai-citations`     | 引用标注     | 内联 `[N]` 角标或底部来源列表，悬停卡片          |
-| `ai-voice-input`   | 语音输入按钮 | Web Speech API，`onResult` 输出文本              |
-| `ai-token-usage`   | Token 用量环 | 读取 `message.metadata.usage`，环 + 文本计数     |
-| `ai-suggestions`   | 动态建议胶囊 | overflowMode: expand/scroll/popover              |
+| type               | 角色         | 说明                                                 |
+| ------------------ | ------------ | ---------------------------------------------------- |
+| `ai-chat`          | 中枢容器     | 内嵌消息列表 + 气泡 + 发送器，持有 MessageEngine     |
+| `ai-message-list`  | 消息列表     | 自动滚动到底部 + 空态插槽 + 虚拟滚动                 |
+| `ai-bubble`        | 单条消息气泡 | 角色对齐、markdown 流式缓冲、分支切换、HITL 审批     |
+| `ai-sender`        | 输入发送器   | 提交键模式、字数限制、富文本扩展                     |
+| `ai-conversations` | 会话侧栏     | 会话列表 / 搜索 / 重命名 / 删除 / 新建               |
+| `ai-welcome`       | 空会话欢迎区 | 标题/描述/图标/对齐/底部操作区                       |
+| `ai-prompts`       | 提示词推荐   | 静态 prompt 卡片列表，点击触发 `onSelect`            |
+| `ai-feedback`      | 消息反馈     | copy/refresh/like/dislike/sources 动作条，`onAction` |
+| `ai-tool-call`     | 工具调用展示 | 状态/参数面板/审批（HITL），body 插槽                |
+| `ai-attachments`   | 附件管理     | 图片/文件列表，拖拽粘贴，超限校验                    |
+| `ai-citations`     | 引用标注     | 内联 `[N]` 角标或底部来源列表                        |
+| `ai-voice-input`   | 语音输入按钮 | Web Speech API，`onResult` 输出转写文本              |
+| `ai-token-usage`   | Token 用量   | 读 `message.metadata.usage`，环 + 文本计数           |
+| `ai-suggestions`   | 动态建议胶囊 | overflowMode: expand/scroll/popover                  |
+
+通用属性（`id`/`name`/`className`/`when`/`visible`/`disabled`/`testid` 等）见 `../README.md#5-跨组件共性`；动作写法见 `../04-action-system.md`，表达式见 `../02-expression-syntax.md`。
 
 ## 最小集成（ai-chat 中枢）
 
@@ -51,141 +55,135 @@ registerAiRenderers(registry); // ai-chat, ai-message-list, ai-bubble, ai-sender
 }
 ```
 
-### 宿主接线（必须在宿主代码完成）
+## 宿主接线（宿主代码完成）
 
-1. **流式能力**：env 必须提供 `stream`（SSE 流式 fetch，见 `docs/architecture/renderer-env.md` 与 `docs/discussions/2026-07-21-env-stream-and-websocket-extension.md`）。
-2. **连接器**：宿主用 `createStreamBasedAiConnector({ env, buildRequest })` 构建 `AiConnector`，通过 `xui:imports` 的 `ai` 命名空间暴露，schema 用 `${$ai.connectors.mock}` 引用（playground 参考：`apps/playground/src/ai/mock-ai-env.ts`、`ai-chat-example.json`）。
-3. **注册**：`registerAiRenderers(registry)`。
+- **流式能力**：`RendererEnv` 必须提供 `stream`（SSE 流式 fetch，见 `docs/architecture/renderer-env.md`）；缺省时连接器 `stream()` 直接抛错。
+- **连接器**：`createStreamBasedAiConnector({ env, buildRequest })` 把 `env.stream` 包装成 `AiConnector`；`buildRequest` 把 `AiConnectorRequest`（`messages` / `tools` / `signal` + 额外 OpenAI 参数）映射为 `StreamApiRequest`（`url` / `method` / `data`）。连接器经 `xui:imports` 命名空间暴露，schema 用表达式引用（如 `${$ai.connectors.mock}`）。
+- **注册**：`registerAiRenderers(registry)`。
 
 ```ts
 import { createStreamBasedAiConnector } from '@nop-chaos/flux-renderers-ai';
 
 const connector = createStreamBasedAiConnector({
-  env, // 需含 env.stream
+  env, // 必须含 env.stream
   buildRequest: (req) => ({
     url: 'https://api.example.com/v1/chat/completions',
     method: 'POST',
     data: { messages: req.messages, stream: true },
   }),
 });
-// importLoader 将 { connectors: { mock: connector } } 挂到 createExpressionHelpers()
+// 把 { connectors: { mock: connector } } 经 importLoader 挂入表达式求值环境
 ```
 
-## ai-chat 字段参考
+> 源码：`packages/flux-renderers-ai/src/adapters/ai-connector-factory.ts`
 
-| 字段                            | 类型                                                   | 说明                                                     |
-| ------------------------------- | ------------------------------------------------------ | -------------------------------------------------------- |
-| `connector`                     | 表达式 → `AiConnector`                                 | 流式连接器（宿主经 `xui:imports` 注入）                  |
-| `engine`                        | 表达式 → `MessageEngine`                               | 可选，绑定外部引擎（如 `useConversation` 共享）          |
-| `systemPrompt`                  | `string`                                               | 系统提示词                                               |
-| `placeholder`                   | `string`                                               | 发送框占位                                               |
-| `submitType`                    | `'enter' \| 'ctrlEnter' \| 'shiftEnter'`               | 提交键（默认 enter）                                     |
-| `maxLength` / `showWordLimit`   | `number` / `boolean`                                   | 字数限制与计数器                                         |
-| `initialMessages`               | 表达式 → `ChatMessage[]`                               | 初始消息（历史会话恢复）                                 |
-| `senderExtensions`              | 表达式 → `React.ComponentType<AiSenderExtensionProps>` | 富文本发送器扩展（如 `${$ai.tiptapSender}`，Tiptap）     |
-| `tools` / `toolExecutor`        | 表达式                                                 | agentic 工具循环（见下方工具循环）                       |
-| `maxToolRounds`                 | `number`                                               | 工具循环最大轮数（默认 8）                               |
-| `conversationController`        | 表达式                                                 | 会话控制器（`${$ai.controller}`，宿主注入）              |
-| `activeConversationId`          | 表达式                                                 | 当前会话 id（宿主管理）                                  |
-| `componentId` / `componentName` | `string`                                               | `component:<method>` 的显式身份（默认取 node id/testid） |
-| `branches` / `activeBranchId`   | 表达式                                                 | 消息分支集 + 激活分支（A-16，宿主管理）                  |
+## ai-chat（中枢）
 
-### ai-chat Regions
+> 源码：`packages/flux-renderers-ai/src/renderers/ai-chat.tsx` · 契约：`packages/flux-renderers-ai/src/definitions/p0-renderer-bindings.ts`
 
-`header`, `footer`（region）；`beforeMessages`, `afterMessages`, `emptyState`（value-or-region）
+一个组件内组装消息列表、气泡流式渲染与发送器；可选绑定宿主外部引擎实现多会话共享。边界：`engine` 注入非引擎值时告警并回退自建；注入 `null`（会话切换窗口）渲染 `emptyState`；无外部引擎且无 `connector` 时渲染错误态。
 
-### ai-chat Events
+### Props
 
-| 事件                   | 说明                                         |
-| ---------------------- | -------------------------------------------- |
-| `onResponseComplete`   | 一次回复完整结束                             |
-| `onError`              | 请求/流式错误                                |
-| `onAbort`              | 用户中止                                     |
-| `onConversationChange` | 会话切换                                     |
-| `onBranchChange`       | 分支切换（宿主据此 `component:setMessages`） |
+| 属性                            | 类型                                                   | 默认值                         | 说明                                                                                      |
+| ------------------------------- | ------------------------------------------------------ | ------------------------------ | ----------------------------------------------------------------------------------------- |
+| `connector`                     | 表达式 → `AiConnector`                                 | -                              | 流式连接器（宿主经 `xui:imports` 注入）；无外部引擎时必需                                 |
+| `engine`                        | 表达式 → `MessageEngine`                               | 自建                           | 绑定外部引擎（如 `useConversation` 的 `activeEngine`），缺省自建引擎                      |
+| `systemPrompt`                  | `string`                                               | -                              | 系统提示词                                                                                |
+| `placeholder`                   | `string`                                               | -                              | 发送框占位                                                                                |
+| `submitType`                    | `'enter' \| 'ctrlEnter' \| 'shiftEnter'`               | `'enter'`                      | 提交键                                                                                    |
+| `maxLength` / `showWordLimit`   | `number` / `boolean`                                   | - / `false`                    | 字数限制与计数器（透传内嵌 sender）                                                       |
+| `showTimestamp`                 | `boolean`                                              | `false`                        | 气泡渲染 `metadata.createdAt` 时间脚注                                                    |
+| `showAvatar`                    | `boolean`                                              | `false`                        | 气泡渲染角色头像（lucide Bot/User）                                                       |
+| `initialMessages`               | 表达式 → `ChatMessage[]`                               | -                              | 初始消息（历史会话恢复）                                                                  |
+| `senderExtensions`              | 表达式 → `React.ComponentType<AiSenderExtensionProps>` | -                              | 富文本发送器扩展（如 `${$ai.tiptapSender}`，见 `@nop-chaos/flux-renderers-ai/rich-text`） |
+| `tools` / `toolExecutor`        | 表达式                                                 | -                              | agentic 工具循环（见下方「工具循环」）                                                    |
+| `maxToolRounds`                 | `number`                                               | `8`                            | 工具循环最大轮数                                                                          |
+| `conversationController`        | 表达式 → `AiConversationController`                    | -                              | 会话控制器（宿主注入）；`ai:` 会话类动作依赖它                                            |
+| `activeConversationId`          | 表达式 → `string`                                      | -                              | 当前会话 id（宿主管理）；变化触发 `onConversationChange`                                  |
+| `branches` / `activeBranchId`   | 表达式                                                 | -                              | 消息分支集 + 激活分支（宿主管理，见「分支」）                                             |
+| `toolRenderers`                 | 表达式 → `BubbleToolRendererMatch[]`                   | -                              | 每工具自定义卡片注册表；缺省用通用回退卡片                                                |
+| `requestKey`                    | 表达式 → `string`                                      | -                              | `questionCard` 区域的宿主内容参数（区域模板读 `${requestKey}`）                           |
+| `componentId` / `componentName` | `string`                                               | 节点 testid→`id` / `'ai-chat'` | `component:<method>` 的显式身份                                                           |
 
-### ai-chat 组件句柄（`component:<method>`）
+### 插槽（regions）
 
-| 方法          | 参数                      | 说明                     |
-| ------------- | ------------------------- | ------------------------ |
-| `sendMessage` | `{ text }` 或 `{ parts }` | 发送文本/多模态消息      |
-| `abort`       | -                         | 中止当前请求             |
-| `clear`       | -                         | 清空消息                 |
-| `getMessages` | -                         | 只读快照 `ChatMessage[]` |
-| `setMessages` | `{ messages }`            | 替换消息列表（分支加载） |
-| `regenerate`  | `{ branchId? }`           | 重新生成最后一条用户消息 |
+| 区域             | 说明                                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `header`         | 顶部区域                                                                                                                                        |
+| `beforeMessages` | 消息列表上方                                                                                                                                    |
+| `afterMessages`  | 消息列表下方                                                                                                                                    |
+| `emptyState`     | 空消息列表占位（`engine` 注入 `null` 时也用它）                                                                                                 |
+| `footer`         | 底部区域                                                                                                                                        |
+| `questionCard`   | 接管发送器（takeover composer slot）：区域存在且渲染非 null 时替换内嵌发送器；缺省或渲染 null 时回退内嵌发送器。区域 scope 可读 `${requestKey}` |
 
-### `ai` ActionScope 命名空间动作
+区域 scope 投影（scope label `ai`）：`${isProcessing}`、`${messages}`（回合边界的快照）、`${activeConversationId}`、`${requestKey}`。`${$ai.xxx}` 形式需宿主经 `xui:imports` 配别名。
 
-`schema` 内可直接 dispatch：`ai:send`（`{ text }`）、`ai:abort`、`ai:clear`、`ai:createConversation`（`{ title?, metadata? }`）、`ai:switchConversation`（`{ id }`）、`ai:deleteConversation`（`{ id }`）、`ai:renameConversation`（`{ id, title }`）。会话类动作需先绑定 `conversationController`。
+### 事件
+
+| 事件                   | payload                                     | 说明                                                          |
+| ---------------------- | ------------------------------------------- | ------------------------------------------------------------- |
+| `onResponseComplete`   | `{ message }`                               | 一次回复完整结束；`message` 为末条消息的深拷贝快照            |
+| `onError`              | `{ error }`                                 | 请求/流式错误；`error` 为 Error 实例（引擎 `lastError`）      |
+| `onAbort`              | `{}`                                        | 用户中止                                                      |
+| `onConversationChange` | `{ conversationId }`                        | `activeConversationId` 变化（首挂载不触发；清到 null 也触发） |
+| `onBranchChange`       | `{ type: 'ai:branch-change', branchId }`    | 气泡分支切换（宿主据此 `component:setMessages` 加载）         |
+| `onApproval`           | `{ type: 'ai:tool-call-approval', action }` | 气泡路径 HITL 审批（`action: 'approve' \| 'reject'`）         |
+
+### 组件方法（`component:<id>`）
+
+| 方法             | 参数                                     | 返回            | 说明                                               |
+| ---------------- | ---------------------------------------- | --------------- | -------------------------------------------------- |
+| `sendMessage`    | `{ text }` 或 `{ parts }`                | -               | 发送文本/多模态消息；流式中返回 busy 错误          |
+| `abort`          | -                                        | -               | 中止当前请求                                       |
+| `clear`          | -                                        | -               | 清空消息；流式中返回 busy 错误                     |
+| `getMessages`    | -                                        | `ChatMessage[]` | 只读消息快照                                       |
+| `setMessages`    | `{ messages }`                           | -               | 替换消息列表（分支加载）                           |
+| `regenerate`     | `{ branchId? }`                          | -               | 重新生成最后一条助手回复；流式中返回 busy 错误     |
+| `setSenderDraft` | `{ text, mode?: 'append' \| 'replace' }` | -               | 写发送器草稿（缺省 append；replace 空串=清空草稿） |
+
+引擎切换窗口（`engine` 注入 `null`）期间所有方法显式拒绝，不写入隐藏的自建引擎。
+
+### `ai` 命名空间动作
+
+schema 内可直接 dispatch（引擎未就绪或无 `conversationController` 时返回显式错误；`ai:send` / `ai:clear` / `ai:regenerate` 流式中返回 busy 错误）：
+
+| 动作                    | 参数                    | 说明             |
+| ----------------------- | ----------------------- | ---------------- |
+| `ai:send`               | `{ text }`              | 发送一条用户消息 |
+| `ai:abort`              | -                       | 中止当前请求     |
+| `ai:clear`              | -                       | 清空消息         |
+| `ai:regenerate`         | `{ branchId? }`         | 重新生成         |
+| `ai:createConversation` | `{ title?, metadata? }` | 新建会话         |
+| `ai:switchConversation` | `{ id }`                | 切换会话         |
+| `ai:deleteConversation` | `{ id }`                | 删除会话         |
+| `ai:renameConversation` | `{ id, title }`         | 重命名会话       |
 
 ```json
 {
   "type": "button",
-  "text": "发送问候",
+  "label": "发送问候",
   "onClick": { "action": "ai:send", "args": { "text": "你好" } }
 }
 ```
 
-## 工具循环（agentic tools）
+命名空间不按实例隔离：同页两个 `ai-chat` 时 `ai:*` 路由到后挂载的实例（挂载时控制台告警），多实例页面改用 ComponentHandle 或 per-instance ActionScope。
 
-`ai-chat` 配置 `tools`（表达式 → `AiToolSchema[]`）与 `toolExecutor`（表达式 → `ToolExecutor`）后，引擎自动执行多轮 `tool_calls` 循环（上限 `maxToolRounds`）。`ai-tool-call` 渲染器展示每次调用的状态/参数/结果，`onApproval`（`{ action: 'approve'|'reject', toolCall, toolCallId }`）提供 HITL 审批通道。playground 参考：`apps/playground/src/ai/ai-tools-example.json`。
+### 工具循环（agentic tools）
 
-## 卫星组件速查
+配置 `tools`（表达式 → `AiToolSchema[]`，OpenAI function 形态 `{ type: 'function', function: { name, description?, parameters? } }`）与 `toolExecutor`（表达式 → `(input: { toolCall, signal }) => string \| ToolExecutionResult`，`ToolExecutionResult = { ok, result?, error? }`）后：
 
-### ai-message-list / ai-bubble / ai-sender
+- 模型返回 `finishReason: 'tool_calls'` 时，引擎逐个执行 executor，结果写为 `role: 'tool'` 消息并自动发起后续请求，直到模型不再要工具或达到 `maxToolRounds`（默认 8）。
+- 超限终止时在最后一条助手消息写 `metadata.toolLoopMaxReached`，消息列表渲染终止提示。
+- 每次调用的 UI 状态投影在 `message.state.toolCall[id]`（`status: 'preparing' \| 'running' \| 'success' \| 'failed' \| 'cancelled'`、`result`、`approval`），由气泡内建工具卡或 `ai-tool-call` 渲染。
 
-```json
-{
-  "type": "flex",
-  "direction": "column",
-  "body": [
-    {
-      "type": "ai-message-list",
-      "autoScroll": true,
-      "emptyRegion": [{ "type": "text", "text": "开始对话吧" }]
-    },
-    {
-      "type": "ai-sender",
-      "placeholder": "输入消息…",
-      "submitType": "enter",
-      "clearOnSubmit": true,
-      "showWordLimit": true,
-      "onSubmit": { "action": "ai:send", "args": { "text": "${event.text}" } }
-    }
-  ]
-}
-```
+### 分支（branches）
 
-| 组件              | 关键字段                                                                                                                                                   | 事件                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `ai-message-list` | `autoScroll`（默认 true）、`emptyRegion`（value-or-region）                                                                                                | -                                  |
-| `ai-bubble`       | `message`、`placement`（start/end/auto）、`shape`（corner/rounded/none）、`showAvatar`、`showTimestamp`、`branches`/`activeBranchId`                       | `onBranchChange`                   |
-| `ai-sender`       | `placeholder`、`loading`、`maxLength`、`showWordLimit`、`submitType`、`clearOnSubmit`、`senderExtensions`（`disabled` 为节点级 meta 字段，非 schema prop） | `onSubmit`、`onCancel`、`onChange` |
-
-> `ai-bubble` 的 `message` / `ai-sender` 的 `loading` 等以表达式从 scope 取（如 `${message}`、`${loading}`），典型用法是把 `ai-chat` 与独立子组件组合成自定义布局（程序化视图组件：`AiMessageListView` / `AiBubbleView` / `AiSenderView` 等可宿主直接组合）。
-
-### 会话与管理类
-
-| 组件               | 字段                                                                                      | 事件                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `ai-conversations` | `conversations`（表达式 → `AiConversationInfo[]`）、`activeId`、`showRenameControls`      | `onItemClick`、`onItemRename`、`onItemDelete`、`onCreate` |
-| `ai-welcome`       | `title`、`description`、`icon`、`align`（left/center/right）、`footer`（value-or-region） | -                                                         |
-| `ai-prompts`       | `items`、`layout`（vertical/horizontal/wrap）、`size`（sm/md/lg）                         | `onSelect`（`{ item, index }`）                           |
-| `ai-feedback`      | `message`（表达式 → `ChatMessage`）、`actions`（表达式 → 自定义动作数组）                 | `onAction`                                                |
-| `ai-suggestions`   | `items`、`overflowMode`（expand/scroll/popover）、`maxVisible`（默认 3）                  | `onSelect`                                                |
-
-### 内容类
-
-| 组件             | 字段                                                                                                                    | 事件                              |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `ai-tool-call`   | `toolCall`（表达式 → `ChatToolCall`）、`state`（表达式 → `ChatToolCallUIState`）、`defaultOpen`                         | `onApproval`（HITL）              |
-| `ai-attachments` | `value`、`mode`（image/card/auto）、`accept`、`multiple`（默认 true）、`maxSize`、`maxFiles`、`enableDrop`（默认 true） | `onChange`、`onError`、`onUpload` |
-| `ai-citations`   | `message`、`sources`（覆盖 metadata.sources）、`mode`（inline 默认/list）                                               | `onSourceClick`                   |
-| `ai-token-usage` | `message`、`usage`、`contextLimit`、`showCost`（默认 true）                                                             | `onClick`                         |
-| `ai-voice-input` | `lang`（BCP-47）、`continuous`、`interimResults`                                                                        | `onResult`、`onError`             |
+引擎不存分支集：`branches`/`activeBranchId` 由宿主管理并投影给每个 `ai-bubble` 渲染 prev/next 选择器；`regenerate` 产生的助手消息带 `metadata.branchId`（省略时引擎自增）。切换分支触发 `onBranchChange`，宿主用 `component:setMessages` 加载该分支消息。
 
 ## 消息引擎与宿主工具（宿主侧）
+
+> 源码：`packages/flux-renderers-ai/src/engine/create-engine.ts` · 适配器：`packages/flux-renderers-ai/src/adapters/`
 
 ```ts
 import {
@@ -202,22 +200,26 @@ import {
 } from '@nop-chaos/flux-renderers-ai';
 
 const engine = createMessageEngine({
-  adapter: createReactMessageAdapter(), // 或 createNativeMessageAdapter() 用于非 React
+  adapter: createReactMessageAdapter(), // 非 React 宿主用 createNativeMessageAdapter()
   plugins: [createThinkingPlugin(), createToolPlugin(), createLengthPlugin()],
 });
-engine.sendMessage('你好'); // 或 sendMessage([{ type: 'text', text }])
+engine.sendMessage('你好'); // 亦接受多模态 parts 数组
 ```
 
-- `MessageEngine`：框架无关的状态机（消息列表、流式增量、abort、regenerate、工具循环），状态经 `MessageStateAdapter` 对外投影
-- `createStreamBasedAiConnector`：基于 `env.stream` 的 OpenAI 风格流式连接器
-- `useConversation`：多会话管理器（列表/增删改/持久化 `ConversationStorageStrategy`），其 engine 可注入 `ai-chat.engine` 共享
-- `useMessage` / `useEngineView` / `useAutoScroll`：程序化组合用的 React 适配 hooks
-- `AiChatProvider` / `useAiChatContext`：ai-chat 内部上下文（组合自定义布局时使用）
-- 富文本：`@nop-chaos/flux-renderers-ai/rich-text` 提供 Tiptap 发送器扩展（`$ai.tiptapSender`），经 `senderExtensions` 挂入 `ai-sender`/`ai-chat`
+| 导出                                                               | 用途                                                                                                                                              |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createMessageEngine(options)`                                     | 框架无关状态机（消息列表、流式增量、abort、regenerate、工具循环）；状态经 `MessageStateAdapter` 投影                                              |
+| `createReactMessageAdapter` / `createNativeMessageAdapter`         | React（`useSyncExternalStore`）与原生状态适配器                                                                                                   |
+| `createThinkingPlugin` / `createToolPlugin` / `createLengthPlugin` | 推理面板 / 工具循环与 UI 状态投影 / 长度护栏插件                                                                                                  |
+| `createStreamBasedAiConnector`                                     | 基于 `env.stream` 的 OpenAI ChatCompletion chunk 流式连接器（见「宿主接线」）                                                                     |
+| `useConversation(options)`                                         | 多会话管理器（列表/增删改/持久化 `ConversationStorageStrategy`）；返回 `activeEngine` + `controller`，`activeEngine` 可注入 `ai-chat.engine` 共享 |
+| `useMessage` / `useEngineView` / `useAutoScroll`                   | 程序化组合用的 React 适配 hooks                                                                                                                   |
+| `AiChatProvider` / `useAiChatContext`                              | `ai-chat` 内部上下文（组合自定义布局、`ai-feedback` 的 regenerate 通道均经它）                                                                    |
+| `@nop-chaos/flux-renderers-ai/rich-text`                           | `createTiptapSender` 富文本发送器扩展，经 `senderExtensions` 挂入 `ai-sender`/`ai-chat`                                                           |
 
 ## 注意事项
 
-- **引擎不进 reactive scope**：`connector`/`engine`/`tools` 等是表达式解析的宿主对象（`${$ai.xxx}`），不是 scope 快照——不要把它们赋进普通 data 字段做响应式绑定
-- **流式必配 `env.stream`**：`createStreamBasedAiConnector` 依赖 `env.stream`，缺省时请求无法完成
-- **分支（A-16）**：引擎不存分支集；分支历史由宿主管理，切换分支用 `component:setMessages`，`onBranchChange` 触发宿主加载
-- **无网络渲染器**：`ai-voice-input` 直接用 Web Speech API（用户手势触发的浏览器能力），不走 `RendererEnv`；`ai-token-usage` 纯展示 `metadata.usage`
+- **引擎实例不进 reactive scope**：`connector`/`engine`/`tools` 等是表达式解析出的宿主对象（`${$ai.xxx}`），不是 scope 快照——不要把它们赋进普通 data 字段做响应式绑定
+- **流式必配 `env.stream`**：`createStreamBasedAiConnector` 依赖 `env.stream`，缺省时连接器 `stream()` 直接抛错
+- **流式中再发被拒绝**：`ai:send` / `ai:clear` / `ai:regenerate` / `component:sendMessage` / `component:clear` / `component:regenerate` 在引擎流式中返回显式 busy 错误（不是静默 ok）
+- **无网络渲染器**：`ai-voice-input` 直接用 Web Speech API，不走 `RendererEnv`；`ai-token-usage` 纯展示 `metadata.usage`

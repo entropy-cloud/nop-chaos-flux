@@ -20,14 +20,14 @@ describe('button solid status variants (plan 2026-09-29-5)', () => {
     );
     const buttons = container.querySelectorAll('button');
     const classes = Array.from(buttons).map((b) => b.className);
-    expect(classes[0]).toContain('bg-info');
-    expect(classes[0]).toContain('text-info-foreground');
-    expect(classes[1]).toContain('bg-success');
-    expect(classes[1]).toContain('text-success-foreground');
-    expect(classes[2]).toContain('bg-warning');
-    expect(classes[2]).toContain('text-warning-foreground');
-    expect(classes[3]).toContain('bg-danger');
-    expect(classes[3]).toContain('text-danger-foreground');
+    // M1-WI7: default skins live in the components layer; the className
+    // carries stable variant markers, and the colored weight rules are pinned
+    // against packages/ui/src/styles/components.css in
+    // src/__tests__/control-default-skin-contract.test.ts.
+    expect(classes[0]).toContain('nop-button-variant-info');
+    expect(classes[1]).toContain('nop-button-variant-success');
+    expect(classes[2]).toContain('nop-button-variant-warning');
+    expect(classes[3]).toContain('nop-button-variant-danger');
     for (const cls of classes) {
       expect(cls).not.toMatch(/text-white/);
     }

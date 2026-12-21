@@ -32,11 +32,6 @@ const ignoredPathParts = new Set([
 // exit code. Review the cited decision before adding or removing an entry.
 const OVERSIZED_EXEMPTIONS = [
   {
-    path: 'packages/flux-runtime/src/form-runtime-owner.ts',
-    reason:
-      'Single `buildFormOwnerRuntime` orchestrator. Documented decision (AUDIT-01 / Plan 2026-06-27-0850-1 Phase 1): the orchestrator closure shares substantial mutable state (sharedState, lifecycle, validation pipeline) already partially extracted to sibling files (`form-runtime-owner-{external-errors,field-states,lifecycle,validation,values}.ts`); further splitting fragments the orchestration coherence without improving maintainability. GV-4a renewal (2026-12-06, plan docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md): exempt-renewed. Reopen when the orchestrator shared mutable state (sharedState/lifecycle/validation pipeline) is first decomposed into an explicit runtime-context object, or when a GV-4b wave plan targets this file.',
-  },
-  {
     path: 'packages/flux-i18n/src/locales/en-US.ts',
     reason:
       'Pure data declaration body (`Resource` type, 45 self-contained `flux.*` namespaces with zero logic). Adjudicated Plan 2026-08-07-1053-1 Phase 1/Phase 2: the repo-wide `check:i18n-keys` gate parses the full object literal inline from exactly these two file paths (scripts/check-i18n-keys.mjs, `export const <name>: Resource = {...}` regex); physical splitting requires spread aggregation that defeats the gate parser or a second-gate surgery that is out of scope ("不改变门禁规则本身"). i18next consumes the bundle atomically; per-namespace modules add no cohesion value. GV-4a renewal (2026-12-06, plan docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md): exempt-renewed. Reopen when the check:i18n-keys gate parser is rewritten to resolve per-namespace module re-exports instead of the inline object literal.',
@@ -85,6 +80,11 @@ const OVERSIZED_EXEMPTIONS = [
     path: 'packages/flux-renderers-form-advanced/src/variant-field/variant-field-owner-contract.test.tsx',
     reason:
       'M3 props.schema contract-removal migration test (plan 2026-11-27-mmr-m3-runtime-dejson Phase 3, registered at M3 closure 2026-11-28): the RendererComponentProps.schema deletion requires every mock render call in this owner-contract suite to carry the authored schema merged into templateNode (`templateNode={{ schema: ... }}` per the registered migration pattern), mechanically inflating each render fixture by 1-3 lines across the single describe surface; delivery-round prettier reflow pushed it from ~700 to 707. The file is one cohesive owner-contract fixture surface (shared vi.mock flux-react stub factory + hoisted state are per-file); a physical split duplicates the mock boilerplate for no cohesion gain. Split opportunity reopens with the next variant-field slice that touches this file or the M6 documentation-alignment pass. GV-4a renewal (2026-12-06, plan docs/plans/2026-12-05-gv4a-oversized-adjudication-ledger-plan.md): exempt-renewed — inherits the registered reopen condition above (next variant-field slice or M6 documentation-alignment pass).',
+  },
+  {
+    path: 'scripts/check-widget-vocabulary.mjs',
+    reason:
+      'WI9 vocabulary gate (docs/plans/control-contracts/2026-12-21-2000-1-wi9-vocabulary-gate-plan.md, 2026-12-21): one cohesive root-TypeScript AST/rule checker for the six vocabulary rule families, delivered with its test and baseline. Splitting the rule table/collector into modules is a follow-up refactor; WI10 only surfaces the pre-existing over-700-line debt through pnpm test:scripts. Reopen when the WI9 gate next receives a rule change or a dedicated split follow-up is scheduled.',
   },
 ];
 const exemptPaths = new Set(OVERSIZED_EXEMPTIONS.map((entry) => entry.path));
@@ -172,7 +172,9 @@ async function main() {
 
   if (UNREADABLE_FILES.length > 0) {
     hasError = true;
-    console.error(`[check-oversized-code-files] ERROR: ${UNREADABLE_FILES.length} tracked file(s) unreadable (countLines failed):`);
+    console.error(
+      `[check-oversized-code-files] ERROR: ${UNREADABLE_FILES.length} tracked file(s) unreadable (countLines failed):`,
+    );
     for (const filePath of UNREADABLE_FILES) {
       console.error(`  - ${filePath}`);
     }

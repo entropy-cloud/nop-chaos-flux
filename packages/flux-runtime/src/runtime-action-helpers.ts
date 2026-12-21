@@ -18,6 +18,7 @@ import {
   isAbortError,
   resolveRequestControl,
 } from '@nop-chaos/flux-action-core';
+import { getMessageFormatter } from '@nop-chaos/flux-core';
 import { executeApiSchema, prepareApiRequestForExecution } from './async-data/request-runtime.js';
 import { dataUrlToBlob, downloadBlob, resolveDownloadFilename } from './async-data/blob-download.js';
 import { createValidationError } from './validation/index.js';
@@ -27,6 +28,14 @@ import type { SchemaFetchSharingContext } from './async-data/request-in-flight-r
 import type { RuntimeEvalHelpers } from './runtime-eval-helpers.js';
 
 const abortSignalControllers = new WeakMap<AbortSignal, AbortController>();
+
+// Async validation failure fallback: resolve `validation.async` through the
+// i18n layer; keep the historical English text only when the formatter is not
+// wired (the default formatter echoes the key back).
+function asyncValidationFallbackMessage(label: string): string {
+  const localized = getMessageFormatter()('validation.async', { label });
+  return localized === 'validation.async' ? `${label} failed async validation` : localized;
+}
 
 export function registerAbortSignalController(signal: AbortSignal, controller: AbortController) {
   abortSignalControllers.set(signal, controller);
@@ -63,7 +72,7 @@ export async function executeRuntimeValidationRule(
     if (result.ok === false) {
       const message =
         result.error == null
-          ? `${field.label ?? field.path} failed async validation`
+          ? asyncValidationFallbackMessage(field.label ?? field.path)
           : String(result.error);
       throw result.error instanceof Error
         ? result.error
@@ -81,7 +90,7 @@ export async function executeRuntimeValidationRule(
           compiledRule,
           candidate.message ??
             rule.message ??
-            `${field.label ?? field.path} failed async validation`,
+            asyncValidationFallbackMessage(field.label ?? field.path),
         );
       }
 

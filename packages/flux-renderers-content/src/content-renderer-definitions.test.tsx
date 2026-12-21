@@ -313,6 +313,28 @@ describe('contentRendererDefinitions', () => {
     expect(fields && 'index' in fields).toBe(false);
   });
 
+  it('carousel.onChange and alert.onClose declare the runtime type discriminator literal (flux-contract-alignment E9)', () => {
+    // The runtimes already carry the discriminator in the dispatched payload
+    // (carousel.tsx `type: 'carousel:change'`, alert-renderer.tsx
+    // `type: 'alert:close'`); the registry event contracts must declare it.
+    const carousel = contentRendererDefinitions.find((d) => d.type === 'carousel');
+    const carouselContracts = carousel ? resolveRendererEventContracts(carousel) : undefined;
+    const carouselFields =
+      carouselContracts?.onChange?.payload?.kind === 'object'
+        ? carouselContracts.onChange.payload.fields
+        : undefined;
+    expect(carouselFields?.type).toEqual({ kind: 'literal', value: 'carousel:change' });
+
+    const alert = contentRendererDefinitions.find((d) => d.type === 'alert');
+    const alertContracts = alert ? resolveRendererEventContracts(alert) : undefined;
+    const alertFields =
+      alertContracts?.onClose?.payload?.kind === 'object'
+        ? alertContracts.onClose.payload.fields
+        : undefined;
+    expect(alertFields?.type).toEqual({ kind: 'literal', value: 'alert:close' });
+    expect(alertFields?.level).toMatchObject({ kind: 'string' });
+  });
+
   it('diff-view declares event contracts for onLineClick and onHunkExpand on its fields entries (P1-7)', () => {
     // C6.5 P1-7: onLineClick ({lineNumber, side, type} — design.md §4) and
     // onHunkExpand ({hunkIndex, expanded}) both carry payloads, so the

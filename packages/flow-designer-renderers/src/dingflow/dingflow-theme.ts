@@ -5,7 +5,7 @@ export const DINGFLOW_PLUS_BUTTON_CLASSNAME = [
 ].join(' ');
 
 export const DINGFLOW_CONDITION_BADGE_CLASSNAME = [
-  'cursor-pointer whitespace-nowrap rounded-[20px] px-[14px] py-[4px] text-xs',
+  'cursor-pointer whitespace-nowrap rounded-[20px] px-[14px] py-1 text-xs',
   'border border-[var(--fd-success-border,#b3e19d)]',
   'bg-[var(--fd-success-bg,#ffffff)] text-[var(--fd-success-text,#67c23a)]',
 ].join(' ');

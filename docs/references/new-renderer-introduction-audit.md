@@ -205,6 +205,15 @@
 - [ ] 已在 playground host 调用 `registerXxxRenderers(registry)`
 - [ ] 单一 `src/index.ts` 入口，内部相对路径带 `.js` 后缀
 
+### H. 文档契约（对应 INV-5 / 组件文档模板）
+
+- [ ] `docs/components/<type>/design.md` 存在（与 `packages/*` source 注册 type 一一对应，不依赖 dist），并按 `docs/components/index.md` 的 16 节模板编写；13–16 四主题（值模型 / 键盘与可访问性 / 平台适配 / 反例与边界）不得省略，纯展示/布局组件可标 `N/A` 但须显式说明
+- [ ] `flux-guide` 索引行与组件页存在（169 type 全量覆盖），组件页按作者页结构包含四主题（可精简为要点/链接，不替代 design.md）
+- [ ] 值模型写明 `ValueContract`（`valueKind` / `emptyValue` / `cardinality` / `modeFields` / `boundaryShape` / `normalize` / `valueAdaptation`），并说明 `support.platforms` / `support.levels` / `a11yPattern` 元数据；引用 `docs/architecture/capability-contract-model.md`
+- [ ] 键盘与可访问性写明 role / name / keyboard / focus / status-announcement，并引用 `docs/testing/a11y-family-contracts.md` 的族契约与已登记 gap
+- [ ] 跨族共用页例外（如 wheel 5 type 共用 `wheel-picker/design.md`、AI 族总览）已记录，且不替代 `docs/components/<type>/design.md` 的覆盖要求
+- [ ] 覆盖门禁 `pnpm check:components-design-coverage` 通过：total / missing / registered / unregistered 摘要显示无未登记缺失；历史缺失按 `scripts/baselines/components-design-coverage-baseline.json` registered-red 管理，resolved 仅提示收缩
+
 ## 4. 审计产出
 
 每次审计应产出一份审计记录（可放在组件 design.md 的"原则审计"章节，或独立文件）：
@@ -235,7 +244,16 @@
 
 - contract drift 检查
 
-### Checklist A-G 勾选状态
+### H. 文档契约
+
+- design.md 16 节 / 四主题（13–16）覆盖：
+- flux-guide 索引行 / 组件页作者页结构（含四主题）：
+- ValueContract 与 support / a11yPattern 元数据说明：
+- a11y 族契约引用（`docs/testing/a11y-family-contracts.md`）：
+- 跨族共用页例外记录：
+- 覆盖门禁 `check:components-design-coverage` 结果（无未登记缺失）：
+
+### Checklist A-H 勾选状态
 
 [勾选快照]
 
@@ -279,5 +297,5 @@
 | 模块边界                                                  | `docs/architecture/flux-runtime-module-boundaries.md`      |
 | env 设计哲学（为什么所有 IO 经 env）                      | `docs/articles/flux-design-introduction.md:606`            |
 | runtime requirements（环境稳定性 / 域私有通道）           | `docs/low-code-dsl-runtime-requirements.md`                |
-| Plan 起草 / 评审 / 收尾                                   | `docs/guides/plan-authoring-and-execution.md`      |
+| Plan 起草 / 评审 / 收尾                                   | `docs/guides/plan-authoring-and-execution.md`              |
 | Protected Areas / 自治策略                                | `docs/context/ai-autonomy-policy.md`                       |

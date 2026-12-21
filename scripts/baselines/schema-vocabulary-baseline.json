@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "_header": {
+    "description": "Registered-red baseline for the widget schema vocabulary gate (M2-WI9). Entries are exact pre-existing frozen/legacy schema-property hits; any unregistered hit fails. Identity is rule+file+interface+property; type is diagnostic only.",
+    "scope": "packages/*/src/**/*.{ts,tsx} reachable from interface/type-alias roots named *Schema or *SchemaInput (excludes tests, dist, node_modules, test-support and unreachable helper declarations).",
+    "lastUpdated": "2026-12-21"
+  },
+  "entries": [
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-data/src/schemas.ts",
+      "interface": "OptionRowConfig",
+      "property": "valueField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-data/src/schemas.ts",
+      "interface": "TreeSchema",
+      "property": "labelField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts",
+      "interface": "PickerSchema",
+      "property": "delimiter",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts",
+      "interface": "PickerSchema",
+      "property": "extractValue",
+      "type": "boolean"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts",
+      "interface": "PickerSchema",
+      "property": "joinValues",
+      "type": "boolean"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts",
+      "interface": "PickerSchema",
+      "property": "labelField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts",
+      "interface": "PickerSchema",
+      "property": "valueField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts",
+      "interface": "TransferSchema",
+      "property": "labelKey",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form-advanced/src/composite-field/composite-schemas.ts",
+      "interface": "TransferSchema",
+      "property": "valueKey",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form/src/schemas.ts",
+      "interface": "DateRangeSchema",
+      "property": "delimiter",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form/src/schemas.ts",
+      "interface": "InputPeriodSchema",
+      "property": "delimiter",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form/src/schemas.ts",
+      "interface": "InputTreeSchema",
+      "property": "labelField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form/src/schemas.ts",
+      "interface": "InputTreeSchema",
+      "property": "valueField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form/src/schemas.ts",
+      "interface": "TreeSelectSchema",
+      "property": "labelField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-form/src/schemas.ts",
+      "interface": "TreeSelectSchema",
+      "property": "valueField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/flux-renderers-graph/src/schemas.ts",
+      "interface": "GraphSchema",
+      "property": "labelField",
+      "type": "string"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/word-editor-core/src/chart-model.ts",
+      "interface": "DocChart",
+      "property": "valueField",
+      "type": "string[]"
+    },
+    {
+      "rule": "amis-blacklist",
+      "file": "packages/word-editor-core/src/code-model.ts",
+      "interface": "DocCode",
+      "property": "valueField",
+      "type": "string"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-code-editor/src/types.ts",
+      "interface": "SQLEditorConfig",
+      "property": "format",
+      "type": "boolean | SQLFormatConfig"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-print-core/src/schemas.ts",
+      "interface": "PrintPageNumberElement",
+      "property": "format",
+      "type": "string"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-print-core/src/schemas.ts",
+      "interface": "PrintPrintDateElement",
+      "property": "format",
+      "type": "string"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-print-core/src/schemas.ts",
+      "interface": "PrintTableColumn",
+      "property": "format",
+      "type": "PrintValueFormat"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-renderers-industrial/src/serialization/config-types.ts",
+      "interface": "ScadaBinding",
+      "property": "format",
+      "type": "string"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-renderers-industrial/src/serialization/config-types.ts",
+      "interface": "ScadaPointDeclaration",
+      "property": "format",
+      "type": "string"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-renderers-mobile/src/schemas.ts",
+      "interface": "CountdownSchema",
+      "property": "format",
+      "type": "string"
+    },
+    {
+      "rule": "format-vocabulary",
+      "file": "packages/flux-renderers-scheduling/src/gantt/gantt.types.ts",
+      "interface": "GanttScale",
+      "property": "format",
+      "type": "string"
+    },
+    {
+      "rule": "helper-text-vocabulary",
+      "file": "packages/flux-core/src/types/schema.ts",
+      "interface": "BoundFieldSchemaBase",
+      "property": "labelRemark",
+      "type": "FieldRemarkSchema"
+    },
+    {
+      "rule": "helper-text-vocabulary",
+      "file": "packages/flux-core/src/types/schema.ts",
+      "interface": "BoundFieldSchemaBase",
+      "property": "remark",
+      "type": "FieldRemarkSchema"
+    },
+    {
+      "rule": "helper-text-vocabulary",
+      "file": "packages/flux-renderers-basic/src/schemas.ts",
+      "interface": "PageSchema",
+      "property": "remark",
+      "type": "string"
+    },
+    {
+      "rule": "options-standard",
+      "file": "packages/flux-renderers-data/src/table-group-schemas.ts",
+      "interface": "TableCellEditableConfig",
+      "property": "options",
+      "type": "TableCellEditableOption[]"
+    },
+    {
+      "rule": "options-standard",
+      "file": "packages/flux-renderers-form-advanced/src/condition-builder/types.ts",
+      "interface": "ConditionSelectField",
+      "property": "options",
+      "type": "Array<{ label: string; value: SchemaValue } & SchemaObject>"
+    },
+    {
+      "rule": "options-standard",
+      "file": "packages/flux-renderers-form/src/schemas-org.ts",
+      "interface": "OrgSelectSchema",
+      "property": "options",
+      "type": "OrgNode[]"
+    },
+    {
+      "rule": "positive-boolean",
+      "file": "packages/flux-renderers-data/src/echarts-schemas.ts",
+      "interface": "EChartsSchema",
+      "property": "notMerge",
+      "type": "boolean"
+    }
+  ]
+}

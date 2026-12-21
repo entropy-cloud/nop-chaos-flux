@@ -316,7 +316,20 @@ export interface ButtonSchema extends BaseSchema {
   label?: string;
   /** Click event (declared slot; interface completion M1b Phase 2). */
   onClick?: ActionSchema | ActionSchema[];
-  variant?: 'default' | 'primary' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
+  variant?:
+    | 'default'
+    | 'primary'
+    | 'destructive'
+    | 'outline'
+    | 'secondary'
+    | 'ghost'
+    | 'link'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'light'
+    | 'dark';
   size?: 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
   disabled?: boolean | string;
   icon?: string;

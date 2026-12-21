@@ -4,60 +4,52 @@ import animate from 'tailwindcss-animate';
 type TailwindThemeExtension = NonNullable<NonNullable<Config['theme']>['extend']>;
 type HostTailwindThemeExtension = Record<string, unknown>;
 
+// M1-WI4: the 39 canonical semantic color keys are owned by
+// packages/theme-tokens/src/styles.css (`@theme static inline`). Keep this list in
+// sync with that mapping; the theme-tokens contract test compares both sides.
+export const RESERVED_SEMANTIC_COLOR_KEYS = [
+  'accent',
+  'accent-foreground',
+  'background',
+  'border',
+  'card',
+  'card-foreground',
+  'danger',
+  'danger-foreground',
+  'destructive',
+  'destructive-foreground',
+  'foreground',
+  'info',
+  'info-foreground',
+  'input',
+  'muted',
+  'muted-foreground',
+  'popover',
+  'popover-foreground',
+  'primary',
+  'primary-foreground',
+  'ring',
+  'secondary',
+  'secondary-foreground',
+  'secondary-surface',
+  'secondary-surface-hover',
+  'sidebar',
+  'sidebar-accent',
+  'sidebar-accent-foreground',
+  'sidebar-border',
+  'sidebar-foreground',
+  'sidebar-primary',
+  'sidebar-primary-foreground',
+  'sidebar-ring',
+  'success',
+  'success-bg',
+  'success-foreground',
+  'warning',
+  'warning-bg',
+  'warning-foreground',
+] as const;
+
 const baseThemeExtension: TailwindThemeExtension = {
-  colors: {
-    border: 'hsl(var(--border))',
-    input: 'hsl(var(--input))',
-    ring: 'hsl(var(--ring))',
-    background: 'hsl(var(--background))',
-    foreground: 'hsl(var(--foreground))',
-    primary: {
-      DEFAULT: 'hsl(var(--primary))',
-      foreground: 'hsl(var(--primary-foreground))',
-    },
-    secondary: {
-      DEFAULT: 'hsl(var(--secondary))',
-      foreground: 'hsl(var(--secondary-foreground))',
-    },
-    muted: {
-      DEFAULT: 'hsl(var(--muted))',
-      foreground: 'hsl(var(--muted-foreground))',
-    },
-    accent: {
-      DEFAULT: 'hsl(var(--accent))',
-      foreground: 'hsl(var(--accent-foreground))',
-    },
-    card: {
-      DEFAULT: 'hsl(var(--card))',
-      foreground: 'hsl(var(--card-foreground))',
-    },
-    popover: {
-      DEFAULT: 'hsl(var(--popover, var(--card)))',
-      foreground: 'hsl(var(--popover-foreground, var(--card-foreground)))',
-    },
-    sidebar: {
-      DEFAULT: 'hsl(var(--sidebar, var(--card)))',
-      foreground: 'hsl(var(--sidebar-foreground, var(--foreground)))',
-      primary: 'hsl(var(--sidebar-primary, var(--primary)))',
-      'primary-foreground': 'hsl(var(--sidebar-primary-foreground, var(--primary-foreground)))',
-      accent: 'hsl(var(--sidebar-accent, var(--accent)))',
-      'accent-foreground': 'hsl(var(--sidebar-accent-foreground, var(--accent-foreground)))',
-      border: 'hsl(var(--sidebar-border, var(--border)))',
-      ring: 'hsl(var(--sidebar-ring, var(--ring)))',
-    },
-      // dual-track alias (variant-vocabulary.md): danger <-> destructive are deliberate schema-facing/shadcn-facing aliases.
-    destructive: {
-      DEFAULT: 'hsl(var(--destructive, var(--danger)))',
-      foreground: 'hsl(var(--destructive-foreground, var(--primary-foreground)))',
-    },
-    danger: {
-      DEFAULT: 'hsl(var(--danger, var(--destructive)))',
-      foreground: 'hsl(var(--primary-foreground))',
-    },
-    info: 'hsl(var(--info))',
-    success: 'hsl(var(--success))',
-    warning: 'hsl(var(--warning))',
-  },
   backgroundColor: {
     surface: 'var(--surface-primary)',
     'surface-secondary': 'var(--surface-secondary)',
@@ -67,10 +59,10 @@ const baseThemeExtension: TailwindThemeExtension = {
     'surface-overlay': 'var(--surface-overlay)',
   },
   borderRadius: {
-    xl: 'var(--radius-xl)',
-    lg: 'var(--radius-lg)',
-    md: 'var(--radius-md)',
-    sm: 'var(--radius-sm)',
+    sm: 'calc(var(--radius) - 4px)',
+    md: 'calc(var(--radius) - 2px)',
+    lg: 'var(--radius)',
+    xl: 'calc(var(--radius) + 4px)',
   },
   boxShadow: {
     xs: 'var(--shadow-xs)',
@@ -109,40 +101,82 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function mergeThemeExtension(
-  base: TailwindThemeExtension,
-  extension?: HostTailwindThemeExtension,
-): TailwindThemeExtension {
-  if (!extension) {
-    return base;
+function cloneValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(cloneValue);
+  if (isPlainObject(value)) {
+    const copy: Record<string, unknown> = {};
+    for (const [key, nested] of Object.entries(value)) copy[key] = cloneValue(nested);
+    return copy;
   }
+  return value;
+}
 
-  const merged: TailwindThemeExtension = { ...base };
-  const mergedRecord = merged as Record<string, unknown>;
+function assertNoReservedColorKeys(
+  extension: Record<string, unknown>,
+  reservedColorKeys: readonly string[],
+): void {
+  const colors = extension.colors;
+  if (!isPlainObject(colors) || reservedColorKeys.length === 0) return;
+  const reserved = new Set(reservedColorKeys);
+  for (const key of Object.keys(colors)) {
+    if (reserved.has(key)) {
+      throw new Error(
+        `Theme extension conflict at colors.${key}: "${key}" is a reserved semantic color key owned by @nop-chaos/theme-tokens`,
+      );
+    }
+  }
+}
+
+function mergeObjects(
+  base: Record<string, unknown>,
+  extension: Record<string, unknown>,
+  path: readonly string[],
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(base)) merged[key] = cloneValue(value);
 
   for (const [key, value] of Object.entries(extension)) {
-    const baseValue = mergedRecord[key];
-    if (isPlainObject(baseValue) && isPlainObject(value)) {
-      mergedRecord[key] = { ...baseValue, ...value };
+    const nextPath = [...path, key];
+    if (!Object.prototype.hasOwnProperty.call(base, key)) {
+      merged[key] = cloneValue(value);
       continue;
     }
-
-    mergedRecord[key] = value;
+    const baseValue = base[key];
+    if (isPlainObject(baseValue) && isPlainObject(value)) {
+      merged[key] = mergeObjects(baseValue, value, nextPath);
+      continue;
+    }
+    throw new Error(
+      `Theme extension conflict at ${nextPath.join('.')}: base value already exists; extensions may only add new keys`,
+    );
   }
-
   return merged;
 }
 
-export function createNopTailwindPreset(
-  extension?: HostTailwindThemeExtension,
-): Partial<Config> {
+export interface DeepAdditiveMergeOptions {
+  reservedColorKeys?: readonly string[];
+}
+
+export function deepAdditiveMerge<T extends Record<string, unknown>>(
+  base: T,
+  extension?: Record<string, unknown>,
+  options: DeepAdditiveMergeOptions = {},
+): T {
+  if (!extension) return cloneValue(base) as T;
+  assertNoReservedColorKeys(extension, options.reservedColorKeys ?? []);
+  return mergeObjects(base, extension, []) as T;
+}
+
+export function createNopTailwindPreset(extension?: HostTailwindThemeExtension): Partial<Config> {
   return {
     // Single dark trigger for the whole repo: the data-mode attribute set by
     // theme-tokens consumers (plan 471 V1-F2). The former ['.dark'] class
     // trigger was never activated by any host code path.
     darkMode: ['selector', '[data-mode="dark"]'],
     theme: {
-      extend: mergeThemeExtension(baseThemeExtension, extension),
+      extend: deepAdditiveMerge(baseThemeExtension, extension, {
+        reservedColorKeys: RESERVED_SEMANTIC_COLOR_KEYS,
+      }),
     },
     plugins: [animate],
   };

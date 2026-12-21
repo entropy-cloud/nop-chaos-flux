@@ -8,7 +8,7 @@ import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { BaseSchema } from '@nop-chaos/flux-core';
-import { assertRendererRootAnchors } from '@nop-chaos/flux-react';
+import { assertRendererRootAnchors } from '@nop-chaos/flux-react/test-support';
 import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support.js';
 
 afterEach(cleanup);
@@ -94,6 +94,20 @@ describe('basic dom-structure contract (root anchors, plan 528)', () => {
 
     const keyboardContainer = renderInPage({ type: 'keyboard' } as BaseSchema);
     expect(keyboardContainer.querySelector('[data-renderer="keyboard"]')).toBeNull();
+  });
+
+  it('tooltip button keeps the data-renderer anchor on the visible button (audit B2)', () => {
+    // The tooltip branch returns <Tooltip> (a non-forwarding component root);
+    // the central stamp drills the TooltipTrigger render={…} delegation so
+    // [data-renderer='button'] machine targeting still resolves.
+    const container = renderInPage({
+      type: 'button',
+      label: 'A',
+      tooltip: '提示',
+    } as BaseSchema);
+    const button = container.querySelector('button.nop-button');
+    expect(button).toBeTruthy();
+    expect(button!.getAttribute('data-renderer')).toBe('button');
   });
 
   it('dialog portal root carries the anchor triple (host-stamped)', async () => {

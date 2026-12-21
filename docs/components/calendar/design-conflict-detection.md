@@ -54,10 +54,7 @@ function dateOverlapsOnDay(event: CalendarEvent, dateStr: string): boolean;
 Calendar 月视图经 `detectMonthConflicts()` 一次性批量构建 `conflictMap`（`calendar-layout-utils.ts`）：先把全部事件按 `(resourceId, date)` 桶分（成员判定与逐 cell 版本一致：`eventDateStart <= dateStr && eventDateEnd >= dateStr`，resourceId 原样匹配、不做归一化），再对非空桶执行与 `detectConflicts` 相同的 sweep 重叠检测：
 
 ```ts
-const conflictMap = useMemo(
-  () => detectMonthConflicts({ events, days }),
-  [events, days],
-); // Map<string, Set<string>>，键 `${resourceId}:${dateStr}`
+const conflictMap = useMemo(() => detectMonthConflicts({ events, days }), [events, days]); // Map<string, Set<string>>，键 `${resourceId}:${dateStr}`
 ```
 
 逐 cell 的 `detectConflicts()` 仍保留并对外导出（供宿主/非月视图场景复用），其 sweep 实现与批量版本共享同一 `sweepOverlaps` 内核。
@@ -94,9 +91,11 @@ interface ConflictInfo {
 }
 ```
 
-schema 用法：
+### schema 事件（未接线，设计预留）
 
-```json
+冲突的**检测算法与视觉渲染已实现**（`detectConflicts()` + month-view/event-block 高亮）；但把冲突暴露为 schema 事件的 `onConflictDetect` 槽**尚未在注册表声明与接线**（2026-12-19 契约对齐核查）。以下为目标设计（非当前可用写法；`actionType` 亦是 AMIS 残留，Flux 应写动作对象）：
+
+```text
 {
   "type": "calendar",
   "onConflictDetect": {

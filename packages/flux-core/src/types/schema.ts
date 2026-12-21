@@ -238,10 +238,19 @@ export interface SlotRule {
    * Declared parameter names for parameterized regions.
    * Only valid when kind is 'region'.
    * Names must not start with '$' (reserved for slot-frame metadata).
-   * At runtime, these bindings are published under the reserved $slot frame
-   * rather than flattened into top-level scope names.
+   * At runtime, these bindings are published under the reserved $slot frame;
+   * regions that also flatten them into top-level scope names must declare
+   * `paramsAmbient` so tooling treats bare-name access as legal.
    */
   params?: readonly string[];
+  /**
+   * When true, the region publishes each `params` entry as a top-level scope
+   * variable in addition to the `$slot` frame (loop's `item`/`index` after
+   * `itemName` renaming, list's `item`). Bare-name access is then legal and
+   * the compiler suppresses the `unknown-slot-param` bare-access warning.
+   * Defaults to false (`$slot` frame only — e.g. tree's `node` region).
+   */
+  paramsAmbient?: boolean;
   /**
    * When true, the child scope created for this parameterized region is
    * isolated from parent lexical scope.
@@ -363,6 +372,12 @@ export type Slot =
        * cannot express the current compiler inputs.
        */
       params?: readonly string[];
+      /**
+       * `paramsAmbient` regions also flatten each param into top-level scope
+       * names at runtime (loop `itemData`), so bare-name access is legal and
+       * the compiler suppresses the bare-access `unknown-slot-param` warning.
+       */
+      paramsAmbient?: boolean;
       allowSource?: boolean;
       sourceStateKey?: string;
     }
@@ -373,6 +388,12 @@ export type Slot =
       regionKey?: string;
       regionKeySuffix?: string;
       params?: readonly string[];
+      /**
+       * `paramsAmbient` regions also flatten each param into top-level scope
+       * names at runtime (loop/list bodies), so bare-name access is legal and
+       * the compiler suppresses the bare-access `unknown-slot-param` warning.
+       */
+      paramsAmbient?: boolean;
       isolate?: boolean;
       /** Former `value-or-region` marker: the slot also accepts plain (non-schema) values. */
       valueFallback?: boolean;

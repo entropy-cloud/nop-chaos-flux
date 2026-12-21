@@ -89,7 +89,6 @@ export interface KanbanSchema extends BaseSchema {
   columnFooterClassName?: string;
   boardOwnership?: OwnershipMode;
   boardStatePath?: string;
-  statusPath?: string;
   onMount?: ActionSchema | ActionSchema[];
   onUnmount?: ActionSchema | ActionSchema[];
   onCardMove?: ActionSchema | ActionSchema[];

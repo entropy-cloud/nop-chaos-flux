@@ -62,8 +62,8 @@ interface PickerViewSchema extends BaseSchema {
 公共字段：`label`/`name`（FieldFrame 字段包裹）/`value`/`placeholder`/`disabled`/`required`/`onConfirm`/`onCancel`。
 
 - `wheel-picker`：`columns`（同 picker-view）；confirm payload `{ type: 'confirm', value: (string|number)[], labels: string[] }`；cancel payload `{ type: 'cancel' }`。
-- `wheel-date-picker`：`min`/`max`（`YYYY-MM-DD`，默认 1900-01-01/2100-12-31）；value `YYYY-MM-DD`；年列 = 范围年集；月列同年范围时钳制到 [min.m, max.m]、跨年全 1–12；日列恒 1–31、按选中年月收敛（闰年/月长）+ 范围钳制（`dateSelectionFor`）。
-- `wheel-time-picker`：`minuteStep`（默认 1）；value `HH:mm`；分钟列按步进取值、选择值 floor 到步进倍数。
+- `wheel-date-picker`：`min`/`max`（`YYYY-MM-DD`，默认 1900-01-01/2100-12-31）；value `YYYY-MM-DD`；confirm payload `{ type: 'confirm', value, labels: string[] }`（labels 为各列选中项 label，2026-12-19 契约对齐补声明）；年列 = 范围年集；月列同年范围时钳制到 [min.m, max.m]、跨年全 1–12；日列恒 1–31、按选中年月收敛（闰年/月长）+ 范围钳制（`dateSelectionFor`）。
+- `wheel-time-picker`：`minuteStep`（默认 1）；value `HH:mm`；confirm payload 同 wheel-picker 携带 `labels: string[]`（2026-12-19 契约对齐补声明）；分钟列按步进取值、选择值 floor 到步进倍数。
 - `wheel-cascader`：`options` 树（`{ label, value, children? }`）；value = 自根到叶值数组；父列换选 → 子列重置为新父首孙链；确认在非叶节点提交时补全首孙路径到叶子。
 
 ### 表单绑定

@@ -1,9 +1,4 @@
-import type {
-  RendererDefinition,
-  BaseSchema,
-  RendererRegistry,
-  Slot,
-} from '@nop-chaos/flux-core';
+import type { RendererDefinition, BaseSchema, RendererRegistry, Slot } from '@nop-chaos/flux-core';
 import { createLazyRendererComponent, bindComponent, installBindings } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 
@@ -66,6 +61,8 @@ export const xlangDebugEditorFieldRules: Record<string, Slot> = {
 export const xlangDebugEditorRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
   type: 'xlang-debug-editor',
+  displayName: 'Xlang Debug Editor',
+  category: 'advanced',
   sourcePackage: '@nop-chaos/flux-xlang-debug',
   slots: xlangDebugEditorFieldRules,
 };

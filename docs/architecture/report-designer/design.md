@@ -106,6 +106,7 @@
 - 左侧字段面板拖拽到 spreadsheet 的桥接层
 - inspector schema 运行时宿主注入
 - `report-designer:*` actions 注册
+- 样式所有权（M1-WI13）：`report-field-panel.css` 的包内 shipped defaults 位于 `@layer base`（注册例外除外）；`spreadsheet-renderers/src/canvas-styles.css` 的表格 chrome 同属 base，宿主/页面覆盖走 `skin` 与 utilities。证据见 `docs/audits/style-system-refactor/wi13-designer-editor-css.md`。
 
 ### 3.5 表达式编辑器适配边界
 

@@ -89,8 +89,8 @@ describe('picker: pickerPopup.type selects the popup surface (dialog / drawer / 
     expect(document.querySelector('[data-slot="picker-dialog-content"]')).toBeNull();
   });
 
-  it('type popover with showMask false renders the popover surface', async () => {
-    renderSchema(pickerForm({ type: 'popover', showMask: false, title: 'Popover Pick' }));
+  it('type popover renders the popover surface', async () => {
+    renderSchema(pickerForm({ type: 'popover', title: 'Popover Pick' }));
 
     fireEvent.click(document.querySelector('[data-slot="picker-trigger"]')!);
     await screen.findByText('Popover Pick');

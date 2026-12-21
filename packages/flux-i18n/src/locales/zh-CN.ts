@@ -1608,7 +1608,12 @@ export const zhCN: Resource = {
       email: '{{label}}必须是有效的邮箱地址',
       url: '{{label}}必须是有效的URL地址',
       integer: '{{label}}必须是整数',
-      format: '{{label}}格式不符合{{format}}要求',
+      format: {
+        generic: '{{label}}格式不符合{{format}}要求',
+        email: '{{label}}邮箱格式不正确',
+        url: '{{label}}URL格式不正确',
+        integer: '{{label}}必须是整数',
+      },
       equalsField: '{{label}}必须与{{field}}相同',
       notEqualsField: '{{label}}不能与{{field}}相同',
       async: '{{label}}异步验证失败',
@@ -1704,6 +1709,8 @@ export const zhCN: Resource = {
         noActivity: '暂无活动记录',
       },
       gantt: {
+        undo: '撤销',
+        redo: '重做',
         zoomFit: '适应',
         zoomFitApplied: '已适应时间范围（{{zoom}}）',
         zoomIn: '放大',

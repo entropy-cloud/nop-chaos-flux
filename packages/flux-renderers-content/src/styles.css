@@ -1,56 +1,59 @@
-/* flux-renderers-content marker styles.
+/* M1-WI11: shipped defaults live in @layer base (WI3 contract). */
+@import './diff-view/diff-view.css';
+
+@layer base {
+  /* flux-renderers-content marker styles.
    Layout renderers emit marker classes only; widget renderers are self-styled
    via @nop-chaos/ui primitives. The separator marker guarantees an overflow-safe
    cross-axis size for both orientations (the underlying primitive keys its
    orientation sizing on data-attributes that are not always emitted, so the
    marker owns the visual contract here via the stable aria-orientation). */
 
-.nop-separator[aria-orientation='vertical'] {
-  width: 1px;
-  align-self: stretch;
-}
+  .nop-separator[aria-orientation='vertical'] {
+    width: 1px;
+    align-self: stretch;
+  }
 
-.nop-separator[aria-orientation='horizontal'] {
-  height: 1px;
-  width: 100%;
-}
+  .nop-separator[aria-orientation='horizontal'] {
+    height: 1px;
+    width: 100%;
+  }
 
-/* Progress variant theming recolors the inner indicator (the ui Progress builds
+  /* Progress variant theming recolors the inner indicator (the ui Progress builds
    its own indicator with bg-primary; the marker overrides per data-variant).
    Colors flow through the theme-tokens semantic status vars (--success /
    --warning / --destructive, re-declared per theme block); local tokens carry
    bare-host fallbacks with the nop-editor-content dark triggers (OS preference
    guarded against explicit light, plus the [data-mode='dark'] attribute). */
-.nop-progress {
-  --nop-progress-success: hsl(var(--success, 160 84% 39%));
-  --nop-progress-warning: hsl(var(--warning, 38 92% 50%));
-  --nop-progress-danger: hsl(var(--destructive, var(--danger, 0 84% 60%)));
-}
+  .nop-progress {
+    --nop-progress-success: hsl(var(--success, 160 84% 39%));
+    --nop-progress-warning: hsl(var(--warning, 38 92% 50%));
+    --nop-progress-danger: hsl(var(--destructive, var(--danger, 0 84% 60%)));
+  }
 
-.nop-progress[data-variant='success'] [data-slot='progress-indicator'] {
-  background-color: var(--nop-progress-success);
-}
+  .nop-progress[data-variant='success'] [data-slot='progress-indicator'] {
+    background-color: var(--nop-progress-success);
+  }
 
-.nop-progress[data-variant='warning'] [data-slot='progress-indicator'] {
-  background-color: var(--nop-progress-warning);
-}
+  .nop-progress[data-variant='warning'] [data-slot='progress-indicator'] {
+    background-color: var(--nop-progress-warning);
+  }
 
-.nop-progress[data-variant='danger'] [data-slot='progress-indicator'] {
-  background-color: var(--nop-progress-danger);
-}
+  .nop-progress[data-variant='danger'] [data-slot='progress-indicator'] {
+    background-color: var(--nop-progress-danger);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode='light']) .nop-progress {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-mode='light']) .nop-progress {
+      --nop-progress-success: hsl(var(--success, 160 70% 50%));
+      --nop-progress-warning: hsl(var(--warning, 38 82% 60%));
+      --nop-progress-danger: hsl(var(--destructive, var(--danger, 0 70% 50%)));
+    }
+  }
+
+  [data-mode='dark'] .nop-progress {
     --nop-progress-success: hsl(var(--success, 160 70% 50%));
     --nop-progress-warning: hsl(var(--warning, 38 82% 60%));
     --nop-progress-danger: hsl(var(--destructive, var(--danger, 0 70% 50%)));
   }
 }
-
-[data-mode='dark'] .nop-progress {
-  --nop-progress-success: hsl(var(--success, 160 70% 50%));
-  --nop-progress-warning: hsl(var(--warning, 38 82% 60%));
-  --nop-progress-danger: hsl(var(--destructive, var(--danger, 0 70% 50%)));
-}
-
-@import './diff-view/diff-view.css';

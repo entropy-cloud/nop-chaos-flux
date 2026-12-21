@@ -59,6 +59,15 @@ async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: num
 const COUNTERS_KEY = '__replWmsCalls';
 const HOOKS_KEY = '__replWmsTestHooks';
 
+// Case 交互②b (duplicate idempotency) and the forced-invalid putaway case
+// surface their ajax rejection as a host action-error console entry by design
+// (old allowConsoleErrors(1) precedent, see the header note). The final
+// browser-error sweep would otherwise fail the spec on exactly these two
+// adjudicated entries — scope the opt-out to those rejection codes and
+// nothing else (replication-mall-distribution precedent).
+export const ignoreConsoleErrors = (entry: { message: string }): boolean =>
+  entry.message.includes('duplicate idempotency key') || entry.message.includes('invalid location');
+
 const ASN_CODE = 'ASN-2026-0001';
 const SKU_BARCODE = '69010001001';
 
@@ -167,10 +176,25 @@ function scanInput(ft: FtGlobal, testid: string) {
 /** Real-touch horizontal swipe over the first record cell (old
  * swipeReplicationCell geometry: start at 90% width, drag 140px left). */
 async function swipeFirstRecordCellLeft(ft: FtGlobal): Promise<void> {
+  // The first record row can render below the phone frame's visible band
+  // (the canvas screen clips overflow) — a touch drag over the clipped area
+  // never reaches the swipe-cell. Scroll it into the screen first, then
+  // require the swipe start point to hit-test back into the cell
+  // (elementFromPoint, mall-sku-picker covered-control precedent).
+  await ft.evaluate(
+    `(() => { const el = document.querySelector('[data-testid="wms-pda-receiving-record-cell"]'); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); return true; })()`,
+  );
+  await sleep(300);
   const box = await ft.locator('[data-testid="wms-pda-receiving-record-cell"]').first().boundingBox();
   if (!box) throw new Error('wms-pda: record cell bounding box missing');
   const y = box.y + box.height / 2;
   const startX = box.x + box.width * 0.9;
+  const hit = await ft.evaluate<string>(
+    `(() => { const el = document.querySelector('[data-testid="wms-pda-receiving-record-cell"]'); const top = document.elementFromPoint(${Math.round(startX)}, ${Math.round(y)}); return top && (top === el || el.contains(top)) ? 'inside' : ((top && top.closest('[data-testid]'))?.getAttribute('data-testid') ?? (top ? top.tagName : 'none')); })()`,
+  );
+  if (hit !== 'inside') {
+    throw new Error(`wms-pda: swipe start point (${Math.round(startX)},${Math.round(y)}) hits ${hit}, not the record cell`);
+  }
   await ft.touchscreen.drag({ x: startX, y }, { x: startX - 140, y }, { steps: 8 });
   await sleep(400);
 }
@@ -206,6 +230,27 @@ async function tapCenter(ft: FtGlobal, testid: string): Promise<void> {
     throw new Error(`wms-pda: tap point (${x},${y}) for ${testid} hits ${hit}, not the target`);
   }
   await ft.touchscreen.tap(x, y);
+}
+
+/** Dialog confirm buttons race the surface enter animation: for its first
+ * ~150ms the keyframe transform overrides the inline centering
+ * translate(-50%), so inside the clipped phone frame the surface paints
+ * offset-right and the confirm button lies outside the visible screen — a
+ * kernel click there lands outside the dialog and outside-click closes it
+ * without submitting. Wait until the button's center actually hit-tests back
+ * to the button (elementFromPoint, mall-sku-picker covered-control precedent),
+ * then click. */
+async function clickWhenHittable(ft: FtGlobal, testid: string): Promise<void> {
+  const deadline = Date.now() + 5_000;
+  for (;;) {
+    const hit = await ft.evaluate<string>(
+      `(() => { const el = document.querySelector('[data-testid="${testid}"]'); if (!el) return 'missing'; const r = el.getBoundingClientRect(); const top = document.elementFromPoint(Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)); return top && (top === el || el.contains(top)) ? 'inside' : ((top && top.closest('[data-testid]'))?.getAttribute('data-testid') ?? (top ? top.tagName : 'none')); })()`,
+    );
+    if (hit === 'inside') break;
+    if (Date.now() > deadline) throw new Error(`wms-pda: ${testid} never hit-testable, last hit ${hit}`);
+    await sleep(100);
+  }
+  await ft.getByTestId(testid).click();
 }
 
 export default async function replicationWmsPdaReceiving(ft: FtGlobal): Promise<{ cases: number }> {
@@ -292,7 +337,7 @@ export default async function replicationWmsPdaReceiving(ft: FtGlobal): Promise<
     const dialog = ft.getByTestId('wms-pda-receiving-submit-dialog');
     await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 5_000 });
     await ft.expectWeb(ft.locator('[data-testid="wms-pda-receiving-submit-dialog"] [data-testid="wms-pda-receiving-submit-summary"]')).toContainText(ASN_CODE);
-    await ft.getByTestId('wms-pda-receiving-confirm-receive').click();
+    await clickWhenHittable(ft, 'wms-pda-receiving-confirm-receive');
 
     await waitForBodyText(ft, '收货提交成功');
     await ft.expectWeb(dialog).toHaveCount(0);
@@ -320,7 +365,7 @@ export default async function replicationWmsPdaReceiving(ft: FtGlobal): Promise<
       await ft.getByTestId('wms-pda-receiving-submit-receive').click();
       const dialog = ft.getByTestId('wms-pda-receiving-submit-dialog');
       await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 5_000 });
-      await ft.getByTestId('wms-pda-receiving-confirm-receive').click();
+      await clickWhenHittable(ft, 'wms-pda-receiving-confirm-receive');
     };
 
     await submitOnce();
@@ -403,7 +448,7 @@ export default async function replicationWmsPdaReceiving(ft: FtGlobal): Promise<
     const dialog = ft.getByTestId('wms-pda-receiving-putaway-dialog');
     await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 5_000 });
     await ft.expectWeb(ft.locator('[data-testid="wms-pda-receiving-putaway-dialog"] [data-testid="wms-pda-receiving-putaway-summary"]')).toContainText('A-01-01');
-    await ft.getByTestId('wms-pda-receiving-confirm-putaway').click();
+    await clickWhenHittable(ft, 'wms-pda-receiving-confirm-putaway');
 
     await waitForBodyText(ft, '上架提交成功');
     await expectEndpointCall(ft, 'ReplWms__putawaySubmit', 1);
@@ -427,7 +472,7 @@ export default async function replicationWmsPdaReceiving(ft: FtGlobal): Promise<
     await ft.getByTestId('wms-pda-receiving-submit-putaway').click();
     const dialog = ft.getByTestId('wms-pda-receiving-putaway-dialog');
     await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 5_000 });
-    await ft.getByTestId('wms-pda-receiving-confirm-putaway').click();
+    await clickWhenHittable(ft, 'wms-pda-receiving-confirm-putaway');
 
     await waitForBodyText(ft, '上架失败：库位不在建议集');
     await expectEndpointCall(ft, 'ReplWms__putawaySubmit', 1);

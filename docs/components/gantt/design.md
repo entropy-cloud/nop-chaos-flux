@@ -87,8 +87,7 @@ interface GanttSchema extends BaseSchema {
   // @deprecated 使用 `taskBarHeight` 代替（gantt.types.ts 已弃用）
   progressBarHeight?: number; // 进度条高度 px，默认 4
 
-  // === 工作日历（首版占位，后续实现） ===
-  calendar?: string; // 全局工作日历 ID
+  // ~~calendar?: string~~ — 已移除（2026-12-19 契约对齐：worktime 日历链为死代码，schema 无此字段）
 
   // === 样式 ===
   showWeekends?: boolean; // 高亮周末列，默认 true
@@ -172,7 +171,7 @@ interface GanttTask {
   parent?: string | number | null;
   open?: boolean;
   children?: GanttTask[];
-  calendar?: string; // 工作日历 ID（后续实现）
+  // ~~calendar?: string~~ — 已移除（2026-12-19 契约对齐）
   segments?: GanttSegment[];
   // 计算属性（运行时由 store 填充）
   $x: number;
@@ -189,7 +188,7 @@ interface GanttLink {
   source: string | number;
   target: string | number;
   type: 'finish_to_start' | 'start_to_start' | 'finish_to_finish' | 'start_to_finish';
-  lag?: number; // 延迟天数
+  // ~~lag?: number~~ — 已移除（2026-12-19 契约对齐：cpm 零读取，仅 undo 快照携带）
   // 计算属性（运行时由 store 填充）
   $p: string; // SVG polyline points
 }
@@ -226,7 +225,7 @@ interface GanttAssignment {
 ## 5. 字段分类
 
 - `tasks`, `links`, `resources`, `assignments`: `props (source-enabled)`
-- `columns`, `zoomLevels`, `defaultZoom`, `cellWidth`, `taskBarHeight`, `showWeekends`, `showToday`, `draggable`, `editable`, `linkable`, `calendar`: `props`
+- `columns`, `zoomLevels`, `defaultZoom`, `cellWidth`, `taskBarHeight`, `showWeekends`, `showToday`, `draggable`, `editable`, `linkable`: `props`（~~`calendar`~~ 已移除，2026-12-19 契约对齐）
 - ~~`scales`, `startDate`, `endDate`, `childrenField`, `initiallyExpanded`, `progressBarHeight`~~: `props`（**@deprecated**，实现侧 `gantt.types.ts` 已弃用且未注册进 scheduling-renderer-definitions，配置静默无效；22-14 同步）
 - `ganttOwnership`, `ganttStatePath`, `statusPath`: `props`（交互坐标 ownership 路径）
 - `taskBar`, `toolbar`, `editor`: `region`
@@ -310,17 +309,19 @@ Gantt 是 interaction owner，其状态分三层：
 
 > **实现状态（CR P3-2 文档同步，行为以实现为准）**：当前实现仅注册 `component:zoomIn` / `component:zoomOut` / `component:scrollToToday` / `component:scrollToTask`（`gantt.tsx` componentRegistry）。下表其余句柄（getTask/getLink/getState/scrollTo/setZoom）为设计超前项，未注册。
 
-| 句柄                      | 签名               | 说明                                                                           |
-| ------------------------- | ------------------ | ------------------------------------------------------------------------------ |
-| `component:zoomIn`        | `() => void`       | 放大缩放级别。失败路径：`not-mounted`、`not-visible`、`at-max-zoom`            |
-| `component:zoomOut`       | `() => void`       | 缩小缩放级别。失败路径：`not-mounted`、`not-visible`、`at-min-zoom`            |
-| `component:scrollToToday` | `() => void`       | 滚动到今天。失败路径：`not-mounted`、`not-visible`                             |
-| `component:scrollToTask`  | `(taskId) => void` | 程序化滚动到指定任务。失败路径：`not-mounted`、`not-visible`、`task-not-found` |
-| ~~`component:getTask`~~   | —                  | 未实现（设计超前）                                                             |
-| ~~`component:getLink`~~   | —                  | 未实现（设计超前）                                                             |
-| ~~`component:getState`~~  | —                  | 未实现（设计超前）                                                             |
-| ~~`component:scrollTo`~~  | —                  | 未实现（设计超前）                                                             |
-| ~~`component:setZoom`~~   | —                  | 未实现（设计超前）                                                             |
+| 句柄                      | 签名               | 说明                                                                                                                                      |
+| ------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `component:zoomIn`        | `() => void`       | 放大缩放级别。失败路径：`not-mounted`、`not-visible`、`at-max-zoom`                                                                       |
+| `component:zoomOut`       | `() => void`       | 缩小缩放级别。失败路径：`not-mounted`、`not-visible`、`at-min-zoom`                                                                       |
+| `component:scrollToToday` | `() => void`       | 滚动到今天。失败路径：`not-mounted`、`not-visible`                                                                                        |
+| `component:scrollToTask`  | `(taskId) => void` | 程序化滚动到指定任务。失败路径：`not-mounted`、`not-visible`、`task-not-found`                                                            |
+| `component:undo`          | `() => void`       | 撤销最近一次已提交的任务/依赖变更（契约已声明：`definitions/gantt.ts` `undo`；经句柄 invoke 的接线待确认，当前入口为工具栏按钮 + Ctrl+Z） |
+| `component:redo`          | `() => void`       | 重做最近一次被撤销的变更（契约已声明：`definitions/gantt.ts` `redo`；经句柄 invoke 的接线待确认，当前入口为工具栏按钮 + Ctrl+Shift+Z）    |
+| ~~`component:getTask`~~   | —                  | 未实现（设计超前）                                                                                                                        |
+| ~~`component:getLink`~~   | —                  | 未实现（设计超前）                                                                                                                        |
+| ~~`component:getState`~~  | —                  | 未实现（设计超前）                                                                                                                        |
+| ~~`component:scrollTo`~~  | —                  | 未实现（设计超前）                                                                                                                        |
+| ~~`component:setZoom`~~   | —                  | 未实现（设计超前）                                                                                                                        |
 
 ### 8.4 挂载居中默认行为（ux-r8，2026-10-01）
 
@@ -438,7 +439,7 @@ renderers/gantt/
     ├── date.ts                     // 日期工具（diff/add/format）
     ├── scale.ts                    // 时间刻度区间计算
     ├── layout.ts                   // 像素坐标计算（task → $x/$y/$w/$h）
-    └── worktime.ts                 // 工时计算（首版占位，Phase 2）
+    └── worktime.ts                 // 已删除（2026-12-19 契约对齐：首版占位死代码，无消费者）
 ```
 
 ### 11.2 核心设计决策
@@ -525,6 +526,8 @@ onScroll: 使用 requestAnimationFrame 节流（非 setTimeout），确保 60fps
 5. **首版不引入 `worktime.ts`**：任务 start/end 按 ISO 日期直接映射像素，不做工作日对齐。取舍：首版排产误差容忍；APS 场景需在 Phase 2 补入。
 
 ### 12.4 WorkTime 日历引擎设计要点（Phase 2）
+
+> **已移除标注（2026-12-19 契约对齐）**：本节的三级日历模型所引用的字段与死链均已从实现中删除——`GanttSchema.calendar`、`GanttTask.calendar`、`GanttResource.calendar`、`CalendarEntry`、`GanttStore.calendarManager`、`parse()` 的 `calendars` 参数、`utils/worktime.ts`（文件已删）。本节降级为**设计预留**：APS 场景需要时须先重新立项补实现，当前 schema 无任何日历字段可用。
 
 工作日历引擎负责计算考虑非工作日、节假日和周工作时长后的实际排程日期，是 APS 排产和自动排程的基础设施。
 
@@ -668,7 +671,7 @@ function calculateCriticalPath(tasks: GanttTask[], links: GanttLink[]): string[]
 
 **排程方向**：
 
-- **正向排程（Forward Scheduling）**：从项目开始日期沿依赖链推算，`task.start = predecessor.end + lag`
+- **正向排程（Forward Scheduling）**：从项目开始日期沿依赖链推算，`task.start = predecessor.end + lag`（lag 间隔字段已随 `GanttLink.lag` 移除——2026-12-19 契约对齐；自动排程落地时须重新定义间隔通道）
 - **反向排程（Backward Scheduling）**：从项目结束日期反向推算，`task.end = successor.start - lag`
 
 **约束类型**：
@@ -747,9 +750,9 @@ class UndoStack {
 
 **UI 表示**：撤销/重做按钮（Ctrl+Z / Ctrl+Shift+Z），按钮 disabled 状态反映 UndoStack.canUndo/canRedo。
 
-**Flux action 集成**：撤销/重做通过 component:undo / component:redo 句柄暴露。UndoStack 使用命令模式记录 GanttStore 的每次变更（updateTask/addLink 等），操作合并策略：连续拖拽合并为一次。
+**Flux action 集成**：撤销/重做通过 component:undo / component:redo 契约暴露（`definitions/gantt.ts` `componentCapabilityContracts` 已声明 `undo`/`redo`，2026-12-19 契约对齐补声明）。UndoStack 使用命令模式记录 GanttStore 的每次变更（updateTask/addLink 等），操作合并策略：连续拖拽合并为一次。
 
-> **未实现标注（CR P3-2 文档同步，行为以实现为准）**：`component:undo`/`component:redo` 句柄未注册；撤销/重做当前仅通过键盘 Ctrl+Z / Ctrl+Shift+Z（`use-gantt-keyboard`）可达。
+> **实现现状（2026-12-19 契约对齐同步）**：工具栏 undo/redo 按钮已落地（`gantt-header.tsx`，`data-slot="gantt-toolbar-undo"` / `"gantt-toolbar-redo"`，禁用态跟随 `UndoStack.canUndo`/`canRedo`——栈空即禁用，栈变更经订阅刷新可用态）；键盘 Ctrl+Z / Ctrl+Shift+Z（`use-gantt-keyboard`）可达。undo 链路为活代码：拖拽提交/连线/删除经 drag/link/delete 命令 push 进 UndoStack。注意：`Gantt` 组件句柄 invoke 分发表当前仍为 zoomIn/zoomOut/scrollToToday/scrollToTask 四方法，`component:undo`/`component:redo` 经句柄 invoke 的接线**待确认**。
 
 ### 12.9 键盘导航 + WAI-ARIA 设计要点（Phase 2）
 

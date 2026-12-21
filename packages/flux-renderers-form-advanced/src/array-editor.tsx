@@ -8,10 +8,19 @@ import type {
   RuntimeFieldRegistration,
   ValidationRule,
 } from '@nop-chaos/flux-core';
+import {
+  arrayEditorNewEntry,
+  arrayEditorUiNewEntry,
+  deriveArrayEditorItems,
+  rawArrayItemsEqual,
+  toRawArrayEditorItems,
+  type RawArrayEditorItem,
+} from './array-editor-items.js';
 import { writeFieldValue } from './write-field-value.js';
 import { useCurrentFormModelGeneration, bindComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
+import { resolveArrayRowLabel } from './array-editor-labels.js';
 import { Button, Input, cn } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import {
@@ -24,7 +33,6 @@ import {
 } from '@nop-chaos/flux-renderers-form';
 import type { ArrayEditorItem, ArrayEditorSchema } from '@nop-chaos/flux-renderers-form';
 import { FieldHint } from '@nop-chaos/flux-renderers-form';
-import { createNextCompositeItemId } from './composite-field/composite-item-id.js';
 import { COMPOSITE_EDITOR_CAPABILITY_CONTRACTS } from './composite-field/composite-editor-capability-contracts.js';
 import {
   useArrayContainerController,
@@ -75,9 +83,7 @@ function ArrayEditorRow(props: {
     behavior: childBehavior,
     fieldState: itemFieldState,
   });
-  const labelBase = itemLabel
-    ? `${itemLabel} ${index + 1}`
-    : t('flux.form.itemEntry', { index: index + 1 });
+  const labelBase = resolveArrayRowLabel(itemLabel, index + 1);
   const canRemove = totalCount > minItems;
   const canMoveUp = index > 0;
   const canMoveDown = index < totalCount - 1;
@@ -193,66 +199,6 @@ function ArrayEditorRow(props: {
   );
 }
 
-type RawArrayEditorItem = { id?: string; value: string };
-
-function toRawArrayEditorItems(value: unknown): RawArrayEditorItem[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value.map((item) => {
-    const candidate = item && typeof item === 'object' ? (item as Record<string, unknown>) : {};
-
-    return {
-      id: typeof candidate.id === 'string' ? candidate.id : undefined,
-      value:
-        typeof candidate.value === 'string'
-          ? candidate.value
-          : typeof item === 'string'
-            ? item
-            : '',
-    };
-  });
-}
-
-function rawArrayItemsEqual(
-  a: RawArrayEditorItem[] | undefined,
-  b: RawArrayEditorItem[] | undefined,
-): boolean {
-  if (a === b) return true;
-  if (!a || !b || a.length !== b.length) return false;
-  return a.every((item, index) => item.id === b[index]?.id && item.value === b[index]?.value);
-}
-
-function deriveArrayEditorItems(
-  raw: RawArrayEditorItem[],
-  compatKeyAt: (index: number) => string,
-): ArrayEditorItem[] {
-  return raw.map((item, index) => ({
-    id: item.id ?? compatKeyAt(index),
-    value: item.value,
-  }));
-}
-
-function arrayEditorUiNewEntry(items: ArrayEditorItem[]): ArrayEditorItem {
-  return { id: createNextCompositeItemId(items, 'item-'), value: '' };
-}
-
-function arrayEditorNewEntry(value: unknown, items: ArrayEditorItem[]): ArrayEditorItem {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? {
-        id:
-          typeof (value as Record<string, unknown>).id === 'string'
-            ? ((value as Record<string, unknown>).id as string)
-            : createNextCompositeItemId(items, 'item-'),
-        value:
-          typeof (value as Record<string, unknown>).value === 'string'
-            ? ((value as Record<string, unknown>).value as string)
-            : '',
-      }
-    : { id: createNextCompositeItemId(items, 'item-'), value: '' };
-}
-
 export function ArrayEditorRenderer(props: RendererComponentProps<ArrayEditorSchema>) {
   const name = String(props.props.name ?? '');
   const { currentForm, scope, presentation } = useFormFieldFromProps(props);
@@ -356,7 +302,10 @@ export function ArrayEditorRenderer(props: RendererComponentProps<ArrayEditorSch
             path,
             rule: 'required',
             message: t('validation.required', {
-              label: `${props.props.itemLabel ?? 'Item'} ${Number(match[1]) + 1}`,
+              label: resolveArrayRowLabel(
+                typeof props.props.itemLabel === 'string' ? props.props.itemLabel : undefined,
+                Number(match[1]) + 1,
+              ),
             }),
           },
         ];

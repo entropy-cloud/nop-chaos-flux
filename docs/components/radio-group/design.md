@@ -20,22 +20,25 @@
 | `optionType`（button 样式）     | 低       | 后续       | 按钮式单选是视觉变体，归独立增强。                                                                                                                                                                                                                       |
 | amis `option` 数组 + value 别名 | 低       | 不采纳     | Flux 已用扁平 `options: [{label, value}]`；不保留 amis 旧 `option` 数组别名。                                                                                                                                                                            |
 | source-enabled `options`        | 核心     | **实现**   | 已支持 `optionsSourceState` + 远程加载（见 `input-source-state` 测试）。                                                                                                                                                                                 |
+| `dict`                          | 常用     | **实现**   | 字典名经宿主 `env.loadDict` 加载选项（WI8）；`dict` 优先于 `options`，加载/错误态走 dict 状态并复用 `radio-group-loading` / `radio-group-error` 槽。                                                                                                     |
 
 ## 3. Flux 中的 renderer/type 定义
 
 - `type: 'radio-group'`
 - `sourcePackage: '@nop-chaos/flux-renderers-form'`
-- 当前 fields: `label` 为 `value-or-region`，`options` 为 `allowSource`
+- 当前 fields: `label` 为 `value-or-region`，`options` 为 `allowSource`，`dict` 为 `prop`
 
 ## 4. schema 设计
 
 - 继承 `InputSchema` 并增加 `options`。
+- WI8 新增 `dict?: string`：非空时 `dict > options`，经 `useDictOptions` 解析并按统一选项投影（`projectChoiceOptions`，保留 `code`/`description` 等元数据）。
 - 建议后续补充 `inline`、`optionType` 等视觉字段，但仍以单选值为唯一输出。
 
 ## 5. 字段分类
 
 - `label`: `value-or-region`
 - `options`: `value`，允许 source-enabled value
+- `dict`: `prop`（字典名；加载/错误态合并同 `select`/`button-group-select`）
 
 ## 6. regions 与 slot 约定
 

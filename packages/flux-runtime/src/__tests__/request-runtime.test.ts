@@ -8,7 +8,9 @@ import {
   finalizeApiRequest,
   prepareApiData,
   prepareApiRequestForExecution,
+  createApiRequestExecutor,
 } from '../async-data/request-runtime.js';
+import { generateCacheKey } from '../async-data/api-cache.js';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 
 function createTestScope(data: Record<string, any>): ScopeRef {
@@ -273,6 +275,31 @@ describe('prepareApiData', () => {
     const result = prepareApiData(api, scope);
     expect(result.data).toEqual({ name: 'test' });
   });
+
+  it('reports explicit data keys separately from scope keys', () => {
+    const scope = createTestScope({ userId: 1, projectId: 5 });
+    const api: ApiSchema = {
+      url: '/api/test',
+      type: 'test',
+      includeScope: '*',
+      data: { userId: 999 },
+    };
+    const result = prepareApiData(api, scope);
+    expect(result.data).toEqual({ userId: 999, projectId: 5 });
+    expect(result.explicitDataKeys).toEqual(['userId']);
+  });
+
+  it('reports [] when there is no explicit data', () => {
+    const scope = createTestScope({ userId: 1 });
+    const result = prepareApiData({ url: '/api/test', type: 'test', includeScope: '*' }, scope);
+    expect(result.explicitDataKeys).toEqual([]);
+  });
+
+  it('reports undefined for non-object explicit data', () => {
+    const scope = createTestScope({ userId: 1 });
+    const result = prepareApiData({ url: '/api/test', type: 'test', data: 'raw' }, scope);
+    expect(result.explicitDataKeys).toBeUndefined();
+  });
 });
 
 describe('prepareApiRequestForExecution', () => {
@@ -384,6 +411,27 @@ describe('prepareApiRequestForExecution', () => {
     });
     expect(prepared.request.params).toBeUndefined();
   });
+
+  it('propagates explicit data keys to the executable request', () => {
+    const scope = createTestScope({ token: 'abc', projectId: 7 });
+    const env = { fetcher: vi.fn(), notify: vi.fn() } as unknown as RendererEnv;
+    const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
+
+    const prepared = prepareApiRequestForExecution(
+      {
+        url: '/api/tasks',
+        method: 'post',
+        includeScope: ['token'],
+        data: { projectId: 99 },
+      },
+      scope,
+      env,
+      expressionCompiler,
+    );
+
+    expect(prepared.explicitDataKeys).toEqual(['projectId']);
+    expect(prepared.request.explicitDataKeys).toEqual(['projectId']);
+  });
 });
 
 describe('finalizeApiRequest', () => {
@@ -414,5 +462,31 @@ describe('finalizeApiRequest', () => {
     const parsed = new URL(finalized.finalUrl, 'http://localhost');
     expect(parsed.searchParams.getAll('ids')).toEqual(['1', '2', '3']);
     expect(Array.from(parsed.searchParams.keys())).not.toContain('ids[]');
+  });
+});
+
+describe('explicitDataKeys identity', () => {
+  it('executeApiRequest forwards explicitDataKeys to the fetcher', async () => {
+    const fetcher = vi.fn(async () => ({ status: 0, data: {} }));
+    const env = { fetcher, notify: vi.fn() } as unknown as RendererEnv;
+    const executor = createApiRequestExecutor(() => env);
+    const scope = createTestScope({});
+
+    await executor('test', { url: '/api/x', data: { a: 1 }, explicitDataKeys: ['a'] }, scope);
+
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.objectContaining({ explicitDataKeys: ['a'] }),
+      expect.anything(),
+    );
+  });
+
+  it('cache key distinguishes different explicit key sets', () => {
+    const base = { url: '/x', data: { a: 1 } };
+    expect(generateCacheKey({ ...base, explicitDataKeys: ['a'] })).not.toBe(
+      generateCacheKey({ ...base, explicitDataKeys: ['b'] }),
+    );
+    expect(generateCacheKey(base)).toBe(
+      generateCacheKey({ ...base, explicitDataKeys: undefined }),
+    );
   });
 });

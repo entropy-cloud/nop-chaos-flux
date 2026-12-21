@@ -83,6 +83,13 @@ export interface TemplateRegion {
    * isolated from parent lexical scope.
    */
   isolate?: boolean;
+  /**
+   * When true, the region also publishes each param as an ordinary top-level
+   * scope variable at runtime (loop/list-style ambient channel), so bare-name
+   * access is legal and compile-time analysis suppresses the bare-access
+   * `unknown-slot-param` warning. Defaults to false (`$slot` frame only).
+   */
+  paramsAmbient?: boolean;
 }
 
 export type ScopePlan =

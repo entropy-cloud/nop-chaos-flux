@@ -137,4 +137,77 @@ describe('auto-renderer root stamping (plan 528/529 channel contract)', () => {
     const input = screen.getByTestId('field-input');
     expect(input.getAttribute('data-renderer')).toBeNull();
   });
+
+  // Post-terminal audit B2: a component root that swallows the stamp (no
+  // props forwarding) delegates its visible root through `props.render` —
+  // the stamp drills that chain so the anchor still reaches the DOM.
+  it('drills the render-prop delegation chain when the component root swallows the stamp', () => {
+    function TriggerHost({ render: delegated }: { render?: React.ReactElement }) {
+      return delegated ?? <span data-testid="fallback-trigger" />;
+    }
+    function TooltipishWidget() {
+      return <TriggerHost render={<button type="button" data-testid="tooltip-button" />} />;
+    }
+    renderDefinition(
+      { type: 'tooltipish', component: TooltipishWidget },
+      { testid: 'tooltip-button', cid: 'cid-t' },
+    );
+    expect(screen.getByTestId('tooltip-button').getAttribute('data-renderer')).toBe('tooltipish');
+  });
+
+  it('drills Tooltip.Root → TooltipTrigger render={…} but never stamps content children', () => {
+    function FakeTrigger({ render: delegated }: { render?: React.ReactElement }) {
+      return delegated ?? <span data-testid="fallback-trigger" />;
+    }
+    function FakeRoot({ children }: { children?: React.ReactNode }) {
+      return <div data-testid="fake-root">{children}</div>;
+    }
+    function FakePanel() {
+      return <div data-testid="fake-panel">tooltip content</div>;
+    }
+    function TooltipWidget() {
+      return (
+        <FakeRoot>
+          <FakeTrigger render={<button type="button" data-testid="tooltip-button" />} />
+          <FakePanel />
+        </FakeRoot>
+      );
+    }
+    renderDefinition(
+      { type: 'tooltip', component: TooltipWidget },
+      { testid: 'tooltip-button', cid: 'cid-t2' },
+    );
+    expect(screen.getByTestId('tooltip-button').getAttribute('data-renderer')).toBe('tooltip');
+    // Content children (no render prop) must not become fake renderer roots,
+    // and the non-forwarding root itself stays unstamped on the DOM — the
+    // drill rescued the anchor onto the delegated trigger element.
+    expect(screen.getByTestId('fake-panel').getAttribute('data-renderer')).toBeNull();
+    expect(screen.getByTestId('fake-root').getAttribute('data-renderer')).toBeNull();
+  });
+
+  it('does not stamp plain content children of a pass-through component root', () => {
+    function PassthroughWidget({
+      children,
+      ...rest
+    }: { children?: React.ReactNode } & Record<string, unknown>) {
+      return (
+        <section data-testid="passthrough-root" {...rest}>
+          {children}
+        </section>
+      );
+    }
+    function ContentWidget() {
+      return (
+        <PassthroughWidget>
+          <span data-testid="plain-content">label</span>
+        </PassthroughWidget>
+      );
+    }
+    renderDefinition(
+      { type: 'contentish', component: ContentWidget },
+      { testid: 'passthrough-root' },
+    );
+    expect(screen.getByTestId('passthrough-root').getAttribute('data-renderer')).toBe('contentish');
+    expect(screen.getByTestId('plain-content').getAttribute('data-renderer')).toBeNull();
+  });
 });

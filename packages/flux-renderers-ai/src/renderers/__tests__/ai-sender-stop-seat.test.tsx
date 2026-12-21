@@ -30,8 +30,10 @@ describe('ai-sender — running send-seat presentation (M3-WI2 A-4/A-P3)', () =>
     expect(stop).toBeTruthy();
     const cls = stop.className;
     expect(cls).toContain('rounded-full');
-    expect(cls).toContain('bg-primary');
-    expect(cls).not.toContain('bg-destructive');
+    // M1-WI7: default variant markers replace utility strings; the default
+    // variant's fill is the primary weight (pinned in the UI skin contract).
+    expect(cls).toContain('nop-button-variant-default');
+    expect(cls).not.toContain('nop-button-variant-destructive');
   });
 
   it('stop glyph keeps the abort chain: clicking the seat calls onCancel', () => {

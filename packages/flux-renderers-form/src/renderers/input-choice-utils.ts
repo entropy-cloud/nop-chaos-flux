@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SchemaValue } from '@nop-chaos/flux-core';
+import { projectChoiceGroups, projectChoiceOptions, type SchemaValue } from '@nop-chaos/flux-core';
 import type { SourceTransientState } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
 import type { SelectOptionGroup } from '../schemas.js';
@@ -12,10 +12,7 @@ export type ChoiceOption = {
   disabledTip?: string;
 };
 
-export type OptionTemplateRenderer = (
-  option: ChoiceOption,
-  index: number,
-) => ReactNode | undefined;
+export type OptionTemplateRenderer = (option: ChoiceOption, index: number) => ReactNode | undefined;
 
 export function getSourceErrorMessage(sourceState: SourceTransientState | undefined) {
   if (sourceState?.status !== 'error') {
@@ -43,66 +40,11 @@ export function getChoiceOptionKey(value: ChoiceOption['value']): string {
 }
 
 export function sanitizeChoiceOptions(value: unknown): ChoiceOption[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value.flatMap((entry) => {
-    if (!entry || typeof entry !== 'object') {
-      return [];
-    }
-
-    const candidate = entry as {
-      label?: unknown;
-      value?: unknown;
-      disabled?: unknown;
-      disabledTip?: unknown;
-    };
-    if (
-      typeof candidate.label !== 'string' ||
-      !(
-        typeof candidate.value === 'string' ||
-        typeof candidate.value === 'number' ||
-        typeof candidate.value === 'boolean'
-      )
-    ) {
-      return [];
-    }
-
-    return [
-      {
-        ...(entry as Record<string, unknown>),
-        label: candidate.label,
-        value: candidate.value,
-        disabled: candidate.disabled === true ? true : undefined,
-        disabledTip: typeof candidate.disabledTip === 'string' ? candidate.disabledTip : undefined,
-      },
-    ];
-  });
+  return projectChoiceOptions(value) as ChoiceOption[];
 }
 
 export function sanitizeChoiceGroups(value: unknown): SelectOptionGroup[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value.flatMap((entry) => {
-    if (!entry || typeof entry !== 'object') {
-      return [];
-    }
-
-    const candidate = entry as { label?: unknown; options?: unknown };
-    if (typeof candidate.label !== 'string' || !Array.isArray(candidate.options)) {
-      return [];
-    }
-
-    const options = sanitizeChoiceOptions(candidate.options);
-    if (options.length === 0) {
-      return [];
-    }
-
-    return [{ label: candidate.label, options }];
-  });
+  return projectChoiceGroups(value) as SelectOptionGroup[];
 }
 
 export function matchChoiceLabel(label: string, query: string, ignoreCase: boolean): boolean {
@@ -171,16 +113,16 @@ export function resolveChoiceVisibleGroups(input: {
   return remoteSearchActive
     ? []
     : useGroups
-      ? (query
-          ? groups
-              .map((group) => ({
-                label: group.label,
-                options: group.options.filter((option) =>
-                  matchChoiceLabel(option.label, query, ignoreCase),
-                ),
-              }))
-              .filter((group) => group.options.length > 0)
-          : groups)
+      ? query
+        ? groups
+            .map((group) => ({
+              label: group.label,
+              options: group.options.filter((option) =>
+                matchChoiceLabel(option.label, query, ignoreCase),
+              ),
+            }))
+            .filter((group) => group.options.length > 0)
+        : groups
       : [];
 }
 
@@ -199,7 +141,9 @@ export function resolveChoiceComboboxValue(input: {
     // Selection set uses SameValueZero (Object.is semantics modulo ±0, which is
     // not a distinguishing value for choice options).
     const selectedValues = new Set<unknown>(valueArray);
-    const optionByValue = new Map<unknown, ChoiceOption>(allOptions.map((option) => [option.value, option]));
+    const optionByValue = new Map<unknown, ChoiceOption>(
+      allOptions.map((option) => [option.value, option]),
+    );
     const matched = allOptions.filter((option) => selectedValues.has(option.value));
     for (const candidate of valueArray) {
       if (!optionByValue.has(candidate)) {
@@ -212,7 +156,8 @@ export function resolveChoiceComboboxValue(input: {
     allOptions.find((option) => Object.is(option.value, value)) ??
     (hasEchoValue
       ? { label: noMatchText ?? String(value), value: value as ChoiceOption['value'] }
-      : null));
+      : null)
+  );
 }
 
 export function resolveChoiceMobileTriggerText(input: {
@@ -226,12 +171,15 @@ export function resolveChoiceMobileTriggerText(input: {
   const hasEchoValue = value !== undefined && value !== null && value !== '';
   if (multiple) {
     // O(n+m): one option lookup index instead of a find per selected value.
-    const optionByValue = new Map<unknown, ChoiceOption>(allOptions.map((option) => [option.value, option]));
+    const optionByValue = new Map<unknown, ChoiceOption>(
+      allOptions.map((option) => [option.value, option]),
+    );
     return valueArray
       .map((candidate) => optionByValue.get(candidate)?.label ?? String(candidate))
       .join(', ');
   }
   return (
     allOptions.find((option) => Object.is(option.value, value))?.label ??
-    (hasEchoValue ? noMatchText ?? String(value) : ''));
+    (hasEchoValue ? (noMatchText ?? String(value)) : '')
+  );
 }

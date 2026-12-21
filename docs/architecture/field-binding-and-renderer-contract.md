@@ -516,12 +516,31 @@ export const META_FIELDS = new Set([
 7. 不允许普通 editable field 同时支持 `name` 和 `value` 两套双向绑定语义。
 8. 当前 `META_FIELDS` 冻结为 `{id, className, frameClassName, when, visible, hidden, disabled, testid}`；`name` / `label` / `title` 不再被默认视为全局 meta 字段。
 
+## Numeric Value Precision Contract
+
+本契约统一 Flux 数值边界的事实基线：**值域为 JavaScript `number`（IEEE-754 binary64）**，不引入 Decimal/BigInt。它只记录精度已知限制与既有裁定，不新增 schema 字段，不改变 `ValueShape` / validation `valueKind`，也不新增 `valueContract` 形状字段；值语义（空值归一、值适配等）的边界仍归 `docs/architecture/value-adaptation-and-detail-field.md`。
+
+### 三个边界
+
+1. **input-number（表单值）**：form value 恒为 `number`；`precision`/`precisionMode` 仅在 blur/步进写回时经 `applyPrecision` 以 `Math.pow(10, precision)` 缩放、按 `round`（默认）/`truncate`（向零）/`ceil`/`floor` 取整再除以 factor，`precision` 为 undefined 或 `<0` 时原样返回；输入草稿保留用户文本，合法 `Number(raw)` 即写回 form value。`format: 'currency'`（plan 509，DESIGN-ACK-NOT-IMPL）的 form value 仍恒为 `number`，money 显示精度与 `precision` 独立共存。详见 `docs/components/input-number/design.md` §2.2。
+2. **input-table 合计 / summaryBinding（表单值）**：`count` 统计全部行 `items.length` 且 `skipped: 0`；`sum`/`avg` 用原生 number 累加/平均，跳过非数值与非有限单元格并计入 `skipped`，零数值单元格返回 `null`。`formatAggregateValue` 对 `null` 返回 `''`，否则 `String(value)`，无 precision/舍入参数。`summaryBinding` 写回 raw number：有值写该值；零数值单元格时 `sum → 0`、`avg → null` 清除陈旧值（不是跳过写回），并按 `${field}:${column}:${agg}:${items.length}` 与末次值去重。详见 `docs/components/input-table/design.md` §13。
+3. **chart / stat-tile（展示层，非值契约）**：chart 的 `integerTicks`（`chart-schemas.ts:52,69-70`）只控制轴刻度是否整数化（`chart-y-axis.ts:52-102` 生成整数 domain/ticks/allowDecimals），没有 decimal/currency/固定精度格式契约；stat-tile 的 `formatter.decimals`（默认 0）与 `thousands` 经 `Intl.NumberFormat`（`stat-tile-renderer.tsx:39-60`）只做展示层格式化，不回写或改变值。二者不得被理解为数值存储/聚合契约。
+
+### 已知限制与裁定
+
+- **binary64 表示误差**：`0.1 + 0.2 !== 0.3`；input-number 的缩放取整与 input-table 的原生累加都可能带表示/舍入误差，不保证十进制精确。
+- **安全范围**：超过 `Number.MAX_SAFE_INTEGER` 的整数无法精确表示。仓库唯一的 `Number.isSafeInteger` 守卫在 `amountInWords`（`packages/flux-core/src/utils/amount-in-words.ts:44-52`，分超过安全整数返回 `''`），是局部金额大写转换保护；input-number 与 input-table 合计没有等价范围守卫。
+- **Decimal 裁定**：本 WI 不引入 Decimal/BigInt 值类型；plan 509 的 `number` 值契约不变。未来若引入 Decimal，须先记录为对 plan 509 的 supersede 并走**人工裁定**，再另立代码计划（含 adapter、合计与展示格式迁移），本契约不发起该 supersede。
+- **导出排除**：前端不做导出（`docs/components/table/design.md:49`、`docs/references/naming-conventions.md:37`），CSV/Excel 数值格式不在本契约范围；本 WI 不实现导出能力。
+
 ## Related Documents
 
 - `docs/architecture/renderer-runtime.md`
 - `docs/architecture/field-metadata-slot-modeling.md`
 - `docs/architecture/form-validation.md`
-- `docs/architecture/value-adaptation-and-detail-field.md`
+- `docs/architecture/value-adaptation-and-detail-field.md`（值语义边界；本契约只记录数值精度已知限制，不改其值语义，不新增 `valueContract`/`ValueShape` 字段）
+- `docs/components/input-number/design.md` §2.2 数值精度契约与已知限制
+- `docs/components/input-table/design.md` §13 数值合计精度契约与已知限制
 
 ## Field Value Default Binding
 

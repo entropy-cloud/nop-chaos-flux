@@ -15,6 +15,8 @@ export const threeCanvasRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
 
   type: 'three-canvas',
+  displayName: 'Three Canvas',
+  category: '3d',
   slots: {
     scene: {
       key: 'scene',

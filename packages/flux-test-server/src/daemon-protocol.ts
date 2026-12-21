@@ -40,6 +40,8 @@ export interface DaemonClientOptions {
   executablePath?: string;
   headless?: boolean;
   additionalArgs?: string[];
+  /** Absolute worktree root; resolves to the caller's worktree when omitted. */
+  worktreeRoot?: string;
   instanceKey?: string;
   versionHash?: string;
   idleTimeoutMs?: number;
@@ -67,12 +69,14 @@ export function computeDaemonInstanceKey(
   executablePath: string,
   headless: boolean,
   additionalArgs: string[] = [],
+  worktreeRoot = '',
 ): string {
   const sortedArgs = [...additionalArgs].sort();
   const payload = JSON.stringify({
     executablePath,
     headless,
     additionalArgs: sortedArgs,
+    worktreeRoot,
   });
   return createHash('sha256').update(payload).digest('hex');
 }

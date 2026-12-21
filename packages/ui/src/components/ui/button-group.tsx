@@ -1,38 +1,41 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
-import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/utils.js';
 import { Separator } from './separator.js';
 
-const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
-  {
-    variants: {
-      orientation: {
-        horizontal:
-          '*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-lg! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0',
-        vertical:
-          'flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0',
-      },
-    },
-    defaultVariants: {
-      orientation: 'horizontal',
-    },
-  },
-);
+type ButtonGroupOrientation = 'horizontal' | 'vertical';
+
+interface ButtonGroupVariantsOptions {
+  orientation?: ButtonGroupOrientation | null;
+  className?: string;
+}
+
+// Semantic marker helper (M1-WI7): default skins live in
+// packages/ui/src/styles/components.css. Orientation is also carried by
+// data-orientation on the rendered group; the marker keeps standalone helper
+// output (and useRender consumers) selectable without data attributes.
+function buttonGroupVariants({ orientation = 'horizontal', className }: ButtonGroupVariantsOptions = {}) {
+  const resolvedOrientation = orientation ?? 'horizontal';
+  return cn(
+    'nop-button-group',
+    `nop-button-group-orientation-${resolvedOrientation}`,
+    className,
+  );
+}
 
 function ButtonGroup({
   className,
   orientation,
   ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>) {
+}: React.ComponentProps<'div'> & { orientation?: ButtonGroupOrientation | null }) {
+  const resolvedOrientation = orientation ?? 'horizontal';
   return (
     <div
       role="group"
       data-slot="button-group"
-      data-orientation={orientation}
-      className={cn('nop-button-group ', buttonGroupVariants({ orientation }), className)}
+      data-orientation={resolvedOrientation}
+      className={cn(buttonGroupVariants({ orientation: resolvedOrientation }), className)}
       {...props}
     />
   );
@@ -43,10 +46,7 @@ function ButtonGroupText({ className, render, ...props }: useRender.ComponentPro
     defaultTagName: 'div',
     props: mergeProps<'div'>(
       {
-        className: cn(
-          "flex items-center gap-2 rounded-lg border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-          className,
-        ),
+        className: cn('nop-button-group-text', className),
       },
       props,
     ),
@@ -66,15 +66,16 @@ function ButtonGroupSeparator({
     <Separator
       data-slot="button-group-separator"
       orientation={orientation}
-      className={cn(
-        // [G6-R5-视角6-01] explicit bidirectional rules (Separator consumes
-        // data-orientation, not a bare data-horizontal attribute).
-        'relative self-stretch bg-input data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto',
-        className,
-      )}
+      className={cn('nop-button-group-separator', className)}
       {...props}
     />
   );
 }
 
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants };
+export {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  buttonGroupVariants,
+  type ButtonGroupOrientation,
+};

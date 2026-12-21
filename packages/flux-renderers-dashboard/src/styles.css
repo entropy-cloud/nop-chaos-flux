@@ -1,3 +1,6 @@
-.nop-dashboard {
-  min-width: 0;
+/* M1-WI12: shipped defaults live in @layer base (WI3 contract). */
+@layer base {
+  .nop-dashboard {
+    min-width: 0;
+  }
 }

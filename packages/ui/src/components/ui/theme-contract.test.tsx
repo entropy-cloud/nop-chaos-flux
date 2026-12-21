@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 
 import { AlertDialog, AlertDialogOverlay } from './alert-dialog.js';
 import { ChartContainer } from './chart.js';
@@ -46,15 +48,24 @@ describe('ui theme contracts', () => {
       }),
     );
 
-    expect(dialogOverlayMarkup).toContain('bg-surface-overlay');
+    const carrierCss = readFileSync('src/styles/components.css', 'utf8');
+    expect(dialogOverlayMarkup).toContain('nop-ui-dialog-overlay');
     expect(dialogOverlayMarkup).not.toContain('bg-[var(--dialog-overlay-bg)]');
     expect(dialogOverlayMarkup).not.toContain('bg-black/10');
-    expect(drawerOverlayMarkup).toContain('bg-surface-overlay');
+    expect(drawerOverlayMarkup).toContain('nop-ui-drawer-overlay');
     expect(drawerOverlayMarkup).not.toContain('bg-black/10');
-    expect(alertDialogOverlayMarkup).toContain('bg-surface-overlay');
+    expect(alertDialogOverlayMarkup).toContain('nop-ui-alert-dialog-overlay');
     expect(alertDialogOverlayMarkup).not.toContain('bg-black/10');
-    expect(sheetOverlayMarkup).toContain('bg-surface-overlay');
+    expect(sheetOverlayMarkup).toContain('nop-ui-sheet-overlay');
     expect(sheetOverlayMarkup).not.toContain('bg-black/10');
+    for (const marker of [
+      '.nop-ui-dialog-overlay',
+      '.nop-ui-drawer-overlay',
+      '.nop-ui-alert-dialog-overlay',
+      '.nop-ui-sheet-overlay',
+    ]) {
+      expect(familyHas(carrierCss, marker, 'background-color: var(--surface-overlay)'), marker).toBe(true);
+    }
     expect(sliderMarkup).toContain('bg-background');
     expect(sliderMarkup).not.toContain('bg-white');
   });

@@ -313,3 +313,180 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - **Wave 12 轮（246/249）**：calendar-interaction-state（在册瞬态，solo 绿 6.3s）+ gantt-scale-today dir 慢行超时（76.9s，solo 绿 169.2s——外部高负载慢行形态）+ graph-demo（solo 绿 5.9s）；后两者为 Wave 10 注释档 spec、非改写面。
 - **Wave 13 轮（239/249，外部高负载段）**：complex-pages-ux-r12 82.2s / composite-editor-handles 2.5s / control-adjacency-baseline 34.4s / linear-replica-interactions 33.1s / linear-replica-visual 12.5s / m1-responsive 23.5s / notion-replica-interactions 41.8s / replication-mes-andon-material 67.2s / replication-mes-shopfloor-board 18.9s / replication-mes-work-reporting 49.6s——十红 solo 复跑全绿 ×10；单轮 clean 249/249 四轮均未达成（外部负载窗口），如实记录。
 - 门禁五类目四轮零变化（visual 19/axe 5/realInput 684/crossTab 0/evaluate 1734，gate exit 0）；TODO 361 保持。Phase 3 终态裁定 B 后五类目转为永久白名单基线（handbook §4）。
+
+## 2026-12-18 增补（M1-WI6：两张经 coordinator 批准的 visual baseline）
+
+- **`tests/e2e/__snapshots__/visual/style-system-baseline/mobile-pda.png` — stale baseline correction**：old sha256 `37f431f9083ac30460e5ae481746ab0b6e1970afcd9a5a8f91afc088b16db366` → new `0e8afb9f7b1f748f094e083a7ed7b13be9f34e950c3375e394e5789817623c8c`。分类：WI1 PNG 冻结后旧基线/stale dev server 假绿 artifact；HEAD 源码含 `f2bf3aacd` 的 WMS `.repl-wms-scroll` 布局（旧 metrics 无该类 height 413 / 当前 510·718）。clean HEAD fresh server 复现同 diff（diffRatio=0.012040，run `2026-12-18T00-05-00-756Z-style-system-baseline`）；WI6 compare run `2026-12-18T00-23-04-285Z-style-system-baseline` exit 0。未改 WMS/replica 源码或阈值；由 WI16 ledger 承接。
+- **`tests/e2e/__snapshots__/visual/airtable-replica-visual/case05-record-modal.png` — 已批准提升**：old sha256 `a147641bcb56777bc0ed298842d60e83efd66843331912992db7c98a415ab1b7` → new `96893c179f0ccbbdca068d783d74400d3097491764a855b7317738c6eaeb6744`；approval source：roadmap M1-WI6 deliverable + `docs/plans/style-system-refactor/m1-wi6-portal-theme-scope-plan.md`（coordinator 2026-12-18）。WI6 让 dialog portal 继承 `.at-root` font-family/tokens（此前继承 body/global font），diffRatio=0.024791（run `2026-12-18T00-06-37-764Z-airtable-replica-visual`）；无 CSS class/token/阈值变化；WI6 compare run `2026-12-18T00-23-57-244Z-airtable-replica-visual` exit 0。
+- 其余 32 个 `style-system-baseline` tag 与其它视觉 PNG byte-identical（`--visual write` 的 `--spec` 在重建 dist 后因 HEAD CLI `specs`/`spec` 字段回归落到全目录，误写的 5 张 style tag 已逐张 `git checkout` revert；最终 `git status` 仅上述 2 张 PNG）。
+
+## 2026-12-18 增补（M1-WI7：控件默认皮肤迁移后的受控视觉重基线）
+
+- **分类：已批准提升**（approval source: roadmap M1-WI7 deliverable + WI3 层所有权契约）。WI7 把共享控件默认 skin 从 TSX class 表迁入 `@layer components` carrier 后，调用方声明的 utility 不再被组件默认 utility 压制：component-lab 过滤输入框恢复 `h-7 pl-7 text-xs`（32→28px / 14→12px / left 12→28px）、导航组头恢复声明色、word-editor 工具栏第二行 4px 变矮且右栏滚动条消失。逐 tag 证据与旧/新 sha256 见 `docs/audits/style-system-refactor/wi7-control-skin-migration.md` §6。
+- **范围**：`style-system-baseline` 29/33 tag + `airtable-replica-visual` 3/3 tag 更新；其余 4 style tag 逐字节未变；阈值未改。重基线后 compare 全绿（style `2026-12-18T06-37-32-386Z-style-system-baseline`、airtable `2026-12-18T06-38-15-043Z-airtable-replica-visual`）。
+- WI16 仍负责全项目最终视觉验收与重基线；本条目只登记 WI7 触达面。
+
+## 2026-12-18 增补（M1-WI8：选择/内容/menu chrome 迁移后的受控视觉重基线）
+
+- **分类：已批准提升**（approval source: WI3 层契约 utilities > components；coordinator 2026-12-18 批准，与 WI7 同类）。根因两类：① Badge 消费者 utility（如 `text-[10px]`）现在生效，迁移前被 `cn()` 与组件自身 `text-xs` 合并去重、line-height 走继承，迁移后 carrier `text-xs` 生效（font-size 本已 10px，line-height 15px→13.33px）；② Card 消费者 `p-4` 现在完整生效（carrier `py-4`/`has-data-footer:pb-0` 不再压制）→ deepseek 页 padding-bottom 0→16px 并级联 −16px 高度（该 tag 5.55% 的主因）。
+- **控制证据**：把全部 WI8 迁移改动 stash 回 pre-WI8 源码后，同一 visual scan exit 0、0 个 tag 差异；恢复迁移后 26 个 tag（23 style + 3 airtable）差异。执行者此前“24 style + 3 airtable”为计数笔误，实测集合为 23 + 3 = 26，未写任何无差异 tag。
+- **范围**：`style-system-baseline` 23/33 tag + `airtable-replica-visual` 3/3 tag；其余 10 style tag 逐字节未变；阈值（maxDiffRatio 0.0001 / visual threshold 0.1）未改，页面 CSS 与组件源码未为迎合基线而改。
+- **特别说明**：`replica-deepseek` diffRatio=0.055502（Card padding 级联为主）；3 个 airtable tag 的 diff 区域均为页头 Badge。
+- **逐 tag 旧/新 sha256、diffRatio 与根因表**：`docs/audits/style-system-refactor/wi8-selection-content-chrome.md` §8。
+- **重基线后 compare 连续两次 exit 0**：style `2026-12-18T10-34-45-065Z-style-system-baseline` / `2026-12-18T10-35-32-914Z-style-system-baseline`；airtable `2026-12-18T10-36-44-786Z-airtable-replica-visual` / `2026-12-18T10-36-58-335Z-airtable-replica-visual`。
+- WI16 仍负责全项目最终视觉验收与重基线；本条目只登记 WI8 触达面。
+
+## 2026-12-19 增补（M1-WI11：renderer/UI CSS 分层后的受控视觉重基线）
+
+- **分类**：5 项“已批准提升”（层契约使调用方 utility 生效；approval source: roadmap M1-WI11 + WI3 层契约）+ 1 项“等价（AA 容差）”（case05：4,330 像素、最大通道差 6、无结构 bbox、两次 repeat 一致；协调者显式批准刷新）。阈值未改。
+- **证据**：style run `2026-12-18T18-41-41-340Z-style-system-baseline` exit 0；airtable run `2026-12-18T18-46-08-875Z-airtable-replica-visual` exit 0。逐 tag 根因与说明见 `docs/audits/style-system-refactor/wi11-renderer-css-layering.md` §7。
+- WI16 仍负责全项目最终视觉验收与重基线。
+
+| suite                   | tag                      | before sha256(16)  | after sha256(16)   |
+| ----------------------- | ------------------------ | ------------------ | ------------------ |
+| style-system-baseline   | replica-antdpro.png      | `b089398f65d55f57` | `6319b2b4659cc85b` |
+| style-system-baseline   | replica-linear.png       | `d44a4ec8122f598e` | `3d6646dac88543b9` |
+| style-system-baseline   | replica-notion.png       | `f710f71b0bd4b47b` | `a0a10ca26611bcc5` |
+| airtable-replica-visual | case01-grid-initial.png  | `a09592bd44b62902` | `b26d7da39435e202` |
+| airtable-replica-visual | case02-group-density.png | `a09592bd44b62902` | `b26d7da39435e202` |
+| airtable-replica-visual | case05-record-modal.png  | `c9244eddcfcfd9e7` | `376f11676e46b4cf` |
+
+## 2026-12-19 增补（M1-WI12：领域 renderer CSS 分层后的受控视觉重基线）
+
+- **分类**：2 项“已批准提升”（层契约使调用方 utility / 共享控件默认 skin 首次胜过领域 renderer 默认；approval source: roadmap M1-WI12 deliverable + WI3 层契约）。阈值（maxDiffRatio 0.0001 / visual threshold 0.1）未改；无 AA 等价刷新。
+- **逐 tag 旧/新 sha256 与 diffRatio**：
+
+| suite                 | tag                   | before sha256(64)                                                  | after sha256(64)                                                   | diffRatio | 分类       |
+| --------------------- | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- | ---------- |
+| style-system-baseline | ai-bubble.png         | `49f83b5fe87064c82a4a2631d5389193d9e872ec0f48c1f45ae916a42aa7b810` | `5417f0e68c6bb261317cfb43c1db1f9f37576a3a09992e07be88049dc19f8d29` | 0.014841  | 已批准提升 |
+| style-system-baseline | scheduling-kanban.png | `36dc040de41ad959f61433617b955b02f5005a8c1a2c77b994ad53e4adc8de36` | `da91d92bc19a73e9b86e0952257af51fa19cb483a11e02d0724aff9377da67c1` | 0.015483  | 已批准提升 |
+
+- **根因证据**（page-level computed dump before/after，见 `docs/audits/style-system-refactor/wi12-domain-renderer-css.md` §4）：ai-bubble = AI 动作按钮 28px/圆角 8px/0 边框被共享 UI Button 默认 skin（`@layer components`）与调用方 utility 覆盖为 24px/10px/1px transparent，气泡内容整体上移 4px；scheduling-kanban = 调用方 `rounded-xl`/`text-xs` 首次胜过 kanban renderer 默认（圆角 8→12px、卡片正文 14→12px、行高 20→16px）。
+- **未变**：其余 31 个 style tag 与 3 个 airtable tag 逐字节未变。
+- **重基线后 compare exit 0**：style `2026-12-18T21-10-34-973Z-style-system-baseline`、`2026-12-18T21-11-28-115Z-style-system-baseline`（连续两次）；airtable `2026-12-18T21-12-19-659Z-airtable-replica-visual`。
+
+## 2026-12-19 增补（M1-WI13：设计器/编辑器 CSS 分层后的受控视觉重基线，**WI16 复核**）
+
+- **分类**：3 项“已批准提升”（WI3 层契约使共享 UI 组件默认 skin 与调用方 utility 首次胜过设计器/编辑器包内默认；approval source: roadmap M1-WI13 + WI3 层契约；协调者 2026-12-19 带条件批准）。阈值（maxDiffRatio 0.0001 / visual threshold 0.1）未改；无 AA 等价刷新；`airtable-replica-visual` 3/3 tag 逐字节未变。
+- **前置守卫（批准条件 1，真实路由 A/B 8 文件 migrated↔original）**：无新增水平滚动条（页面 `scrollWidth` 未超视口；toolbar/grid `scrollWidth` 不变）、sticky 表头未丢失（column/row header `position: sticky` 且滚动后仍贴边 offset 1px）、无新增 hidden-overflow 裁剪容器（0→0）、控件可达（行头首/中/末按钮 `scrollIntoView` 后命中自身；工具栏末按钮命中自身）。唯一差异是行高增加导致首屏可见行数减少（表格仍可纵向滚动）。
+- **逐 tag 旧/新 sha256 与 diffRatio**：
+
+| suite                 | tag                 | before sha256(64)                                                  | after sha256(64)                                                   | diffRatio | 分类       |
+| --------------------- | ------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- | ---------- |
+| style-system-baseline | designer-flow.png   | `1f6fbe05510d6ba3665e3fb698060e20d890c7509797dfae4fb7f977c36b440a` | `edc7e4b39517fbe35461ebc73687da7022d17bc58402ed4c0f5fb79b5bb837df` | 0.018038  | 已批准提升 |
+| style-system-baseline | designer-report.png | `f2bf3280eda0e93e976f0d09beb9072ab86a1d5990322802bedd78398fc89d10` | `0d0dd1601ef6501747198aba3ee48ce2d846ea6bd70f60a350f4dace7946f044` | 0.073127  | 已批准提升 |
+| style-system-baseline | spreadsheet.png     | `2ef8d8585f71e5e0cf5729e86329b0b2fcb1b2693f490f0e6d2437a5b5ff9943` | `de3ed2d0fe51397fab3c235f2f9fa1f0944ae0ca36e099bc2d4ddba4610069ae` | 0.100040  | 已批准提升 |
+
+- **根因证据**（page-level computed A/B 于同一路由内切换 8 文件，见 `docs/audits/style-system-refactor/wi13-designer-editor-css.md` §4）：三例同为层契约结果——共享 UI 组件 carrier（`@layer components`：`.nop-button`、`.nop-button-size-icon-sm` 等）与调用方 utility 首次胜过设计器/编辑器包内 `@layer base` 默认；designer-flow 主要是 `.fd-edge-label .nop-text` 排版令牌被 `text-sm` 等调用方 utility 覆盖（边标签尺寸随之变化，另有 `--fd-*` 多行值的 prettier 空白等价差异），designer-report/spreadsheet 是表头/行头按钮回到 28px 标准控件高度并传播为行高。
+- **重基线方式**：仅对 `style-system-baseline` spec 执行受控 `--visual write`，仅保留 3 张变化 PNG（同次 write 产生的 `scheduling-gantt.png` 字节抖动已 `git checkout` 还原，像素差在阈值内）。
+- **重基线后 compare exit 0（连续两次）**：style `2026-12-19T00-52-44-775Z-style-system-baseline`、`2026-12-19T00-53-40-796Z-style-system-baseline`；airtable `2026-12-19T00-54-29-341Z-airtable-replica-visual`、`2026-12-19T00-54-56-048Z-airtable-replica-visual`。
+- WI16 仍负责全项目最终视觉验收与重基线；本 3 项显式标记待 WI16 复核签核。
+
+## 2026-12-19 增补（M1-WI16：全项目视觉验收与受控重基线）
+
+- **矩阵**：机械闭合 A∪B∪C∪D∪E = **63** spec（A2/B24/C22/D5/E14；宇宙 258，补集 195），在干净 sibling worktree `../wi16-base-wt`（HEAD `d1e51fe78`）+ fresh dev server `http://127.0.0.1:4337` 上逐 spec 运行；证据（runId、命令、逐 tag diffRatio、red 登记）见 `docs/audits/style-system-refactor/wi16-visual-acceptance.md`。
+- **分类计数（63）**：无变化 **47** / 已批准提升 **0** / 回退修复 **0** / 既有红 **16** / 并发外因 **0**。
+- **像素**：36 tag 全部阈值内（最大 `scheduling-gantt` 0.00009336；`case05-record-modal` = 0）→ **无重基线**、无 PNG/sha256 改动、阈值未改。绑定 compare 连续两次 exit 0：`2026-12-19T10-56-32-362Z-airtable-replica-visual`、`2026-12-19T10-57-25-861Z-airtable-replica-visual`。
+- **既有红（16，全部第二次运行同签名；无并发外因）**：antdpro/cal/linear/stripe-replica-interactions（计划已列）+ calendar-interaction-state、complex-pages-interaction-state、control-adjacency-baseline、flow-designer-ux-visual、notion-replica-interactions、renderer-lab-interaction-state、scada-ux-visual、stripe-replica-visual、sundial-replica-visual、table-density、visual-helpers-smoke、a11y-axe-baseline（本次新登记）。
+- **no-snapshot 面**：dark mode、overlay family（case05 外）、mobile（`mobile-pda` 外）、flux-test-server viewer/console 仍无像素基线 → WI17 baseline program。
+- **WI17 后继**：16 条既有红的 owner 分派、补集 195 spec 健康度、no-snapshot 面基线、WI15 遗留词汇（7 条零 subject 规则 / `prefers-color-scheme` / overlay keep-registered）。
+- **验证**：typecheck / build / lint / test / check exit 0；style ratchet `1562/23/34/1862/2565/0/0` 未变；DOM gate baseline 未增。
+
+完整矩阵状态（63）：
+
+| spec                                      | exit | class  |
+| ----------------------------------------- | ---: | ------ |
+| `a11y-axe-baseline`                       |    1 | 既有红 |
+| `ai-bubble-visual`                        |    0 | 无变化 |
+| `ai-chat-ux-visual`                       |    0 | 无变化 |
+| `airtable-replica-interactions`           |    0 | 无变化 |
+| `airtable-replica-visual`                 |    0 | 无变化 |
+| `antdpro-replica-interactions`            |    1 | 既有红 |
+| `antdpro-replica-visual`                  |    0 | 无变化 |
+| `cal-replica-interactions`                |    1 | 既有红 |
+| `cal-replica-visual`                      |    0 | 无变化 |
+| `calendar-grid-shape`                     |    0 | 无变化 |
+| `calendar-interaction-state`              |    1 | 既有红 |
+| `complex-pages-interaction-state`         |    1 | 既有红 |
+| `complex-pages-replica-interaction-state` |    0 | 无变化 |
+| `component-lab-crud-interactions`         |    0 | 无变化 |
+| `control-adjacency-baseline`              |    1 | 既有红 |
+| `control-column-centering`                |    0 | 无变化 |
+| `cron-editor-visual`                      |    0 | 无变化 |
+| `data-viz-interaction-state`              |    0 | 无变化 |
+| `deepseek-harness-visual`                 |    0 | 无变化 |
+| `designer-family-visual-fixes`            |    0 | 无变化 |
+| `designer-interaction-state`              |    0 | 无变化 |
+| `designer-toast-hygiene`                  |    0 | 无变化 |
+| `flow-designer-css-diag`                  |    0 | 无变化 |
+| `flow-designer-dark`                      |    0 | 无变化 |
+| `flow-designer-dingtalk-visual`           |    0 | 无变化 |
+| `flow-designer-ux-visual`                 |    1 | 既有红 |
+| `form-ai-mobile-interaction-state`        |    0 | 无变化 |
+| `graph-level-tint`                        |    0 | 无变化 |
+| `interaction-state-flow-designer`         |    0 | 无变化 |
+| `interaction-state-flow-designer-v5`      |    0 | 无变化 |
+| `interaction-state-probe-template`        |    0 | 无变化 |
+| `linear-replica-interactions`             |    1 | 既有红 |
+| `linear-replica-visual`                   |    0 | 无变化 |
+| `m1-responsive`                           |    0 | 无变化 |
+| `map-dark-redraw`                         |    0 | 无变化 |
+| `node-title-subtitle-gap`                 |    0 | 无变化 |
+| `notion-replica-interactions`             |    1 | 既有红 |
+| `notion-replica-visual`                   |    0 | 无变化 |
+| `page-designer-ux-visual`                 |    0 | 无变化 |
+| `renderer-lab-b-interaction-state`        |    0 | 无变化 |
+| `renderer-lab-c-interaction-state`        |    0 | 无变化 |
+| `renderer-lab-interaction-state`          |    1 | 既有红 |
+| `report-designer-ux-visual`               |    0 | 无变化 |
+| `scada-editor-interaction-correctness`    |    0 | 无变化 |
+| `scada-ux-visual`                         |    1 | 既有红 |
+| `scheduling-visual-tokens`                |    0 | 无变化 |
+| `spreadsheet-visual-tokens`               |    0 | 无变化 |
+| `stripe-replica-interactions`             |    1 | 既有红 |
+| `stripe-replica-visual`                   |    1 | 既有红 |
+| `style-system-baseline`                   |    0 | 无变化 |
+| `sundial-overlay-dark`                    |    0 | 无变化 |
+| `sundial-replica-visual`                  |    1 | 既有红 |
+| `table-density`                           |    1 | 既有红 |
+| `table-interaction-maturity`              |    0 | 无变化 |
+| `table-popover`                           |    0 | 无变化 |
+| `tailwind-css-scan`                       |    0 | 无变化 |
+| `taskflow-io-interaction-state`           |    0 | 无变化 |
+| `text-icon-visual-fields`                 |    0 | 无变化 |
+| `theme-switcher`                          |    0 | 无变化 |
+| `three-canvas-visual`                     |    0 | 无变化 |
+| `visual-assert-helpers`                   |    0 | 无变化 |
+| `visual-helpers-smoke`                    |    1 | 既有红 |
+| `word-editor-visual`                      |    0 | 无变化 |
+
+既有红登记（16）：
+
+| spec                              | 失败签名                                                                    | register       | owner / successor |
+| --------------------------------- | --------------------------------------------------------------------------- | -------------- | ----------------- |
+| `a11y-axe-baseline`               | standard-crud `aria-required-attr: 7 (baseline 6)`                          | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `antdpro-replica-interactions`    | retry timeout: body text 任务已提交，即将跳转                               | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `cal-replica-interactions`        | body text 预约提交成功 not visible within 10000ms                           | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `calendar-interaction-state`      | `toBeVisible` failed (caseDragMove)                                         | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `complex-pages-interaction-state` | `toBeHidden` failed                                                         | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `control-adjacency-baseline`      | new control-adjacency issues on #/component-handles (stepper overlap/touch) | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `flow-designer-ux-visual`         | uncaught TypeError: Cannot read properties of null (reading 'document') ×2  | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `linear-replica-interactions`     | `toBeHidden` failed                                                         | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `notion-replica-interactions`     | locator timeout `notion-record-input-title` (case-crumb 3)                  | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `renderer-lab-interaction-state`  | unexpected browser errors (38) — F1/F2 schema corpus                        | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `scada-ux-visual`                 | palette transition props missing background-color: opacity                  | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `stripe-replica-interactions`     | retry timeout `aria-sort=ascending on stripe-sort-amount`                   | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `stripe-replica-visual`           | unexpected browser errors (1) — `unvalidated-component-target`              | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `sundial-replica-visual`          | `toBeVisible` failed                                                        | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `table-density`                   | unexpected browser errors (2) — `unknown-property` table body               | 既有红（在册） | 见 WI16 审计 §6.2 |
+| `visual-helpers-smoke`            | unexpected browser errors (2) — `unknown-property` button level             | 既有红（在册） | 见 WI16 审计 §6.2 |
+
+## 2026-12-20 增补 — M2-WI26 终局走查（style-system-refactor terminal acceptance）
+
+全页面视觉对比走查（本 worktree dev server `127.0.0.1:4362`，`--visual compare` / interaction specs，runIds 见 `_tmp/flux-runs/2026-12-20T08-*`；截图/关键帧为过程性走查材料，非判据；`_tmp/wi26/` 证据随计划收口删除，可按 `docs/audits/style-system-refactor/wi26-terminal-acceptance.md` §6 说明重录）：
+
+- **零重基线声明**：全部 `--visual compare` 运行 exit 0、零 tag 变化、零 `--visual write`。`style-system-baseline` 33 routes exit 0；replica visual 面 notion/landing-bisheng/airtable/linear/deepseek/cal/antdpro exit 0；sundial-replica-visual 与 stripe-replica-visual 为既有红同签名复现（见下）；landing-bisheng-replica 首轮 "six edges should render, got 0" 经隔离复跑 exit 0 归因 vite 冷启动瞬态（WI25 scada-demo 先例），非新增红。
+- **既有红同签名对账（2026-12-19 16-red + 2026-12-20 增补家族，全部同签名复现，零新增签名）**：a11y-axe-baseline（standard-crud `aria-required-attr: 7 (baseline 6)`）、calendar-interaction-state（`toBeVisible` failed）、complex-pages-interaction-state（`toBeHidden` failed）、control-adjacency-baseline（new issues on #/component-handles）、flow-designer-ux-visual（uncaught TypeError null 'document' ×2）、notion-replica-interactions（locator timeout `notion-record-input-title` case-crumb 3）、renderer-lab-interaction-state（unexpected browser errors (38)）、scada-ux-visual（palette transition props missing background-color）、stripe-replica-interactions（retry timeout aria-sort=ascending on stripe-sort-amount）、stripe-replica-visual（unexpected browser errors (1) unvalidated-component-target component:refresh）、sundial-replica-visual（`toBeVisible` failed）、table-density（unexpected browser errors (2)）、visual-helpers-smoke（unexpected browser errors (2)）、antdpro-replica-interactions（retry timeout 任务已提交，即将跳转）、cal-replica-interactions（body text 预约提交成功 not visible within 10000ms）、linear-replica-interactions（`toBeHidden` failed）；replication-5 家族（mall-sku-picker `toBeVisible`、wms-pda-receiving body text 收货提交成功、mes-andon-material `toHaveAttribute(data-height)`、doc-ocr-workbench `toHaveCount` 4→3；ai-ticket-console 本轮 pass，与登记 "一次 flaky pass" 先例一致）；linear-issues-fetch-failure（unexpected browser errors — Request failed status=1，环境红漂移候选维持报 coordinator）。
+- **pih 无 spec**：按 WI23 §4/§5 adjudicated substitution 处理——HEAD 未变（`eed49638b`，pih-replica.css 最后交付 commit 769c12b8a = M2-WI23），WI23 computed probe 九态 × wide/narrow 0 差异记录复用，无需重录。
+- **交互态关键帧抽查**：sundial-replica-visual / replication-wms-pda-receiving / linear-replica-interactions / notion-replica-interactions / complex-pages-interaction-state 五 spec `--video` 录制 CDP 关键帧（每 run 3 帧 JPEG + video.json，落 `_tmp/flux-runs/<runId>/`，gitignored）；关键帧仅作人工/多模态走查材料，不作 pass/fail。
+- 绿面（本批全部 exit 0）：style-system-baseline、notion/airtable/linear/deepseek/cal/antdpro visual、landing-bisheng-replica、airtable-replica-interactions、linear-replica-keyboard、complex-pages-replica-interaction-state、replication-mall-distribution、replication-ai-knowledge-chat、replication-ai-ticket-console（flake 先例 pass）。

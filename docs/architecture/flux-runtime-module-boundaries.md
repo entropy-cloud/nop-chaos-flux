@@ -186,8 +186,7 @@ Do not move generic validation helpers back into compiler modules when they can 
   - factory functions for creating validation scope runtimes and other runtime-owned resources
 - `packages/flux-runtime/src/form-path-state.ts`
   - per-path field state management utilities
-- `packages/flux-runtime/src/error-utils.ts`
-  - error classification utilities (isAbortError, etc.)
+- error classification utilities (`isAbortError`, etc.) come from `@nop-chaos/flux-core` (code-health wave 1 removed the one-line `src/error-utils.ts` forwarding module)
 
 These files own runtime sequencing and form lifecycle behavior.
 
@@ -383,9 +382,9 @@ Important boundary note:
   - lexical lookup behavior
   - scope materialization and update behavior
 - `packages/flux-runtime/src/form-store.ts`
-  - form store state updates
-  - page store state updates
-  - surface store state updates
+  - form store state updates (`createFormStore`; page/surface store updates live in `page-store.ts` / `surface-store.ts`)
+- `packages/flux-runtime/src/form-runtime-owner-traversal.ts`
+  - owner validation traversal (`runOwnerValidationForm` / `runOwnerValidationSubtree`) behind an explicit `OwnerTraversalContext` seam; the aggregate error state (errors/fieldErrors/validatedPaths) is local to the traversal entry; shared `pushDependentValidationFailure` publisher (code-health wave 1)
 - `packages/flux-runtime/src/form-store-owned.ts`
   - owned form store projection (per-owner summary state, owned field-state separation, `createOwnedFormStore`)
 - `packages/flux-runtime/src/page-store.ts`

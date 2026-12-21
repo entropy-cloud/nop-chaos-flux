@@ -266,8 +266,8 @@ export function AiSenderView(props: AiSenderViewProps): React.ReactElement | nul
             // 焦点环（蓝色 caret 保留为信号）——twMerge 使后置类覆盖基类
             // ring-3/border-ring。空闲态保持基类焦点环不变。
             loading
-              ? 'max-h-48 min-h-[40px] resize-none overflow-y-auto focus-visible:ring-0 focus-visible:border-input'
-              : 'max-h-48 min-h-[40px] resize-none overflow-y-auto'
+              ? 'max-h-48 min-h-10 resize-none overflow-y-auto focus-visible:ring-0 focus-visible:border-input'
+              : 'max-h-48 min-h-10 resize-none overflow-y-auto'
           }
         />
         {props.showWordLimit && typeof maxLength === 'number' ? (

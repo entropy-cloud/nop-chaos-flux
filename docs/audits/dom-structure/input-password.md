@@ -4,7 +4,7 @@
 
 ## 结构图（根 → 首个内容）
 
-- FieldFrame 通道（wrap:true）：可见根 `<label class="nop-field" data-field data-renderer="input-password" data-cid>`；控件输出根 `<input data-slot="input" class="nop-input-password">`（无 addon 时）或 `<div class="nop-input-group nop-input-password">`（prefix/suffix/counter/clearable/reveal 时，带 input-group/-addon/-text/-counter slot）；suggest 启用时外裹 Popover（data-slot=input-suggest-list/-item/-empty）
+- FieldFrame 通道（wrap:true）：可见根 `<label class="nop-field" data-field data-renderer="input-password" data-cid>`；控件输出根 `<input data-slot="input" class="nop-input-password">`（无 addon 时）或 `<div class="nop-input-group nop-input-password">`（prefix/suffix/counter/clearable/reveal 时，带 input-group/-addon/-text/-counter slot）；suggest 启用时外裹 Popover（data-slot=input-suggest-list/-item/-empty，锚点 span 为 input-suggest-anchor，audit B4）；showStrength 时 control+meter 外裹 data-slot="input-strength" 分组 slot（audit B1，跨空/非空态保持挂载）
 - 实例锚单点：控件输出根不重复携带 data-renderer/data-cid（input-number.test.tsx 契约）
 
 ## 维度判定

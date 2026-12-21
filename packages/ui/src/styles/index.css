@@ -1,3 +1,5 @@
+@import '@nop-chaos/theme-tokens/layers.css';
 @import './base.css';
+@import './components.css';
 @import './table.css';
 @import './mobile.css';

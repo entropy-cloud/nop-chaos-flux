@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
-import { assertRendererRootAnchors } from '@nop-chaos/flux-react';
+import { assertRendererRootAnchors } from '@nop-chaos/flux-react/test-support';
 import { createFormSchemaRenderer } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 import { env } from '../test-support.js';

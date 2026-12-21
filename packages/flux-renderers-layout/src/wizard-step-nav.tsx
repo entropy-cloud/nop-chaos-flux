@@ -116,7 +116,7 @@ export function WizardStepNavItem(props: WizardStepNavItemProps) {
         disabled={!clickable && !isActive}
         onClick={handleStepClick}
         className={cn(
-          'nop-wizard__step-nav-item h-auto gap-1.5 px-3 py-2 text-sm',
+          'nop-wizard-step-nav-item h-auto gap-1.5 px-3 py-2 text-sm',
           isActive
             ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
             : stepStatus === 'error'
@@ -151,12 +151,7 @@ export function WizardStepNavItem(props: WizardStepNavItemProps) {
         <span className="flex flex-col items-start text-left">
           <span data-slot="wizard-step-nav-title">{titleText}</span>
           {descText ? (
-            <span
-              data-slot="wizard-step-nav-description"
-              className="text-xs font-normal opacity-70"
-            >
-              {descText}
-            </span>
+            <span data-slot="wizard-step-nav-description">{descText}</span>
           ) : null}
         </span>
       </Button>

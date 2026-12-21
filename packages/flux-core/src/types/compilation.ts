@@ -352,6 +352,9 @@ export interface CompiledReaction {
   /**
    * Compiled watch expression - evaluated to get the watched value.
    * Runtime uses this directly without re-compilation.
+   * For an array `schema.watch`, this is a composite value (one entry per
+   * watch path); the reaction triggers when ANY entry changes, and the
+   * evaluated watch value is the array of per-entry values.
    */
   watch: CompiledRuntimeValue<unknown>;
 

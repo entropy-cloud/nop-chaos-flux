@@ -12,21 +12,29 @@ export interface ReactionCompilerOptions extends ExpressionCompileOptions {
 }
 
 /**
- * Extract the first watch template from schema.watch.
+ * Extract the watch templates from schema.watch.
  * schema.watch can be a string like '${status}' or an array like ['${status}', '${count}'].
- * For now, we only support single watch expression (first one if array).
+ * Array semantics: ANY entry changing triggers the reaction. All string entries
+ * are compiled as one composite watch value; entries that are not strings are
+ * ignored. An array with no usable entry falls back to an empty template that
+ * evaluates to undefined (previous single-entry behavior for empty arrays).
  */
-function extractWatchTemplate(watch: unknown): string {
+function extractWatchTemplates(watch: unknown): string[] {
   if (typeof watch === 'string') {
-    return watch;
+    return [watch];
   }
 
-  if (Array.isArray(watch) && watch.length > 0 && typeof watch[0] === 'string') {
-    return normalizeWatchEntry(watch[0]);
+  if (Array.isArray(watch)) {
+    const entries = watch
+      .filter((entry): entry is string => typeof entry === 'string')
+      .map(normalizeWatchEntry);
+    if (entries.length > 0) {
+      return entries;
+    }
   }
 
   // Return empty template that evaluates to undefined
-  return '';
+  return [''];
 }
 
 function normalizeWatchEntry(watch: string): string {
@@ -46,9 +54,11 @@ export function compileReaction(
 ): CompiledReaction {
   const basePath = options?.basePath ?? '$';
 
-  // Compile the watch expression - this is a template like '${status}'
-  const watchTemplate = extractWatchTemplate(schema.watch);
-  const compiledWatch = compiler.compileValue(watchTemplate, {
+  // Compile the watch expression(s) - a template like '${status}' or, for
+  // array watch, one template per entry compiled as a composite value whose
+  // runtime evaluation triggers on ANY entry change.
+  const watchTemplates = extractWatchTemplates(schema.watch);
+  const compiledWatch = compiler.compileValue(watchTemplates.length === 1 ? watchTemplates[0] : watchTemplates, {
     ...options,
     sourcePath: `${basePath}.watch`,
   });

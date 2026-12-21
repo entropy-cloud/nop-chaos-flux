@@ -160,7 +160,7 @@ export const aiAuxRendererBindings: RendererBinding[] = [
           authoring: {
             displayName: 'Overflow Mode',
             editorType: 'select',
-            defaultValue: 'expand',
+            defaultValue: 'scroll',
           },
         },
         maxVisible: {

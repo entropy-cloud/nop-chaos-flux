@@ -5,6 +5,7 @@
 - `tree-select` 是树下拉选择字段。
 - 它通过 trigger + popup/panel 的交互外壳，让用户从树结构候选项中选择值。
 - 它不是普通 `select` 的视觉变体，也不是直接内嵌展示的 `input-tree`。
+- **WI8 共享 helper 指针**：与 `input-tree` 共享 tree option model，label/value/children 读取用 `@nop-chaos/flux-core` 的 `readOptionField(..., { lookup: 'path' })`（保留 `getIn` dotted path 语义与既有 fallback；`labelField`/`valueField`/`childrenKey` 字段名不变）。
 
 ## 2. 与 AMIS 的关系
 
@@ -98,7 +99,7 @@ interface TreeSelectSchema extends InputSchema {
 ### Component Handles（X1）
 
 - X1 起落地 `component:clear`/`focus` handle。renderer definition 已发布 `componentCapabilityContracts`：
-  - `clear`：清空选中。
+  - `clear`：清空选中——统一清 `undefined` 语义：单选写 `undefined`，多选写 `[]`（`tree-controls.tsx` clearValue）；trigger-row clear button 与 `component:clear` 使用同一清空表达式，两者清空结果一致（2026-12-19 契约对齐显式化）。
   - `focus`：focus tree-select trigger 按钮。
 - 详见 `docs/references/component-handle-vocabulary.md`。
 

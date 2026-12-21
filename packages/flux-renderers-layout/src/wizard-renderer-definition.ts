@@ -89,7 +89,19 @@ export const wizardRendererDefinition: RendererDefinition = {
     mode: {
       key: 'mode',
       kind: 'prop',
-      shape: { kind: 'unknown' },
+      shape: {
+        kind: 'union',
+        anyOf: [
+          { kind: 'literal', value: 'vertical' },
+          { kind: 'literal', value: 'horizontal' },
+        ],
+      },
+      authoring: {
+        displayName: 'Mode',
+        description: 'Layout orientation of the step indicator. Defaults to horizontal.',
+        editorType: 'select',
+        defaultValue: 'horizontal',
+      },
     },
     linear: {
       key: 'linear',

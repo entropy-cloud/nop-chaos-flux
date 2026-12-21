@@ -1,6 +1,6 @@
 import {
   type AbortSignalLike,
-  composeAbortSignals,
+  composeManagedAbortSignal,
 } from './abort-signal-helpers.js';
 import {
   type ActionContext,
@@ -222,7 +222,7 @@ export function createRendererReactionHandle(input: {
     if (externalSignal) {
       signals.push(externalSignal);
     }
-    const combinedSignal = composeAbortSignals(signals);
+    const combinedSignal = composeManagedAbortSignal(signals);
 
     // Merge callback bindings (from renderer, e.g. CRUD state) with explicit
     // ctx bindings. Explicit bindings (from handle.dispatch) take priority over

@@ -62,8 +62,8 @@
 
   .nop-fieldset legend {
     padding: 4px var(--space-field-label-gap);
-    font-weight: 500;
-    font-size: 0.875rem;
+    font-weight: var(--fieldset-legend-font-weight);
+    font-size: var(--fieldset-legend-font-size);
   }
 
   .nop-fieldset-body {
@@ -136,7 +136,7 @@
     flex-shrink: 0;
     width: var(--field-label-width, auto);
     overflow-wrap: break-word;
-    padding-top: 6px;
+    padding-top: var(--field-label-padding-top);
   }
 
   .nop-field[data-label-align='right'] [data-slot='field-label'] {
@@ -151,10 +151,10 @@
   }
 
   .nop-field [data-slot='field-label'] {
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--field-label-font-size);
+    font-weight: var(--field-label-font-weight);
     color: hsl(var(--foreground));
-    line-height: 1.4;
+    line-height: var(--field-label-line-height);
   }
 
   .nop-field [data-slot='field-required'] {
@@ -163,16 +163,16 @@
   }
 
   .nop-field [data-slot='field-error'] {
-    font-size: 12px;
+    font-size: var(--field-message-font-size);
     color: var(--nop-field-error, #b53b2c);
-    line-height: 1.4;
+    line-height: var(--field-message-line-height);
   }
 
   .nop-field [data-slot='field-hint'],
   .nop-field [data-slot='field-description'] {
-    font-size: 12px;
+    font-size: var(--field-message-font-size);
     color: hsl(var(--muted-foreground));
-    line-height: 1.4;
+    line-height: var(--field-message-line-height);
   }
 
   .nop-field [data-slot='field-remark'],
@@ -180,7 +180,7 @@
     display: inline-flex;
     align-items: center;
     cursor: help;
-    font-size: 11px;
+    font-size: var(--field-remark-font-size);
     color: hsl(var(--muted-foreground));
   }
 

@@ -60,8 +60,8 @@ describe('ClipboardControls (characterization)', () => {
     render(<ClipboardControls onCopy={() => {}} onCut={() => {}} onPaste={() => {}} onClear={() => {}} />);
 
     for (const button of screen.getAllByRole('button')) {
-      expect(button.className).toContain('hover:bg-muted');
-      expect(button.className).toContain('size-6');
+      expect(button.className).toContain('nop-button-variant-ghost');
+      expect(button.className).toContain('nop-button-size-icon-xs');
     }
   });
 

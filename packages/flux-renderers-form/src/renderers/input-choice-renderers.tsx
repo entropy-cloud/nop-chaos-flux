@@ -32,12 +32,7 @@ import {
   useIsMobile,
 } from '@nop-chaos/ui';
 import { useFormFieldFromProps } from '../field-utils.js';
-import type {
-  CheckboxSchema,
-  RadioGroupSchema,
-  SelectSchema,
-  SwitchSchema,
-} from '../schemas.js';
+import type { CheckboxSchema, RadioGroupSchema, SelectSchema, SwitchSchema } from '../schemas.js';
 import { SelectMobile } from './select-mobile-renderer.js';
 import { StaticComboboxList, VirtualizedComboboxList } from './select-combobox-lists.js';
 import { shouldStackChoicesVertically } from './mobile-touch-utils.js';
@@ -65,16 +60,17 @@ export {
 
 const SELECT_METHODS = ['clear', 'focus', 'open'] as const;
 const FOCUS_ONLY_METHODS = ['focus'] as const;
-const checkboxGroupAdapter: ValueAdapter<unknown, unknown[]> & { __syncIn: true; __syncOut: true } = {
-  __syncIn: true,
-  __syncOut: true,
-  in(value) {
-    return Array.isArray(value) ? value : [];
-  },
-  out(value) {
-    return Array.isArray(value) ? value : [];
-  },
-};
+const checkboxGroupAdapter: ValueAdapter<unknown, unknown[]> & { __syncIn: true; __syncOut: true } =
+  {
+    __syncIn: true,
+    __syncOut: true,
+    in(value) {
+      return Array.isArray(value) ? value : [];
+    },
+    out(value) {
+      return Array.isArray(value) ? value : [];
+    },
+  };
 export { checkboxGroupAdapter };
 
 /**
@@ -119,7 +115,8 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
   const allOptions = useGroups ? groups.flatMap((group) => group.options) : rawOptions;
 
   const searchable = Boolean(props.props.searchable);
-  const clearable = props.props.clearable !== undefined ? Boolean(props.props.clearable) : !props.props.required;
+  const clearable =
+    props.props.clearable !== undefined ? Boolean(props.props.clearable) : !props.props.required;
   const filterOptionSpec = props.props.filterOption;
   const filterEnabled = searchable && filterOptionSpec !== false;
   const ignoreCase =
@@ -128,7 +125,8 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
   const virtualThreshold = 100;
 
   const searchSource = props.props.searchSource as ActionSchema | undefined;
-  const searchMergeMode = (props.props.searchMergeMode as 'append' | 'replace' | undefined) ?? 'append';
+  const searchMergeMode =
+    (props.props.searchMergeMode as 'append' | 'replace' | undefined) ?? 'append';
   const optionsSourceState = props.props.optionsSourceState as SourceTransientState | undefined;
   const ariaLabel = String(props.props.label ?? name);
   const loading = hasDict ? dictState.loading : optionsSourceState?.loading === true;
@@ -253,7 +251,9 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
       const arr = Array.isArray(value) ? value : [];
       const exists = arr.some((candidate) => Object.is(candidate, option.value));
       handlers.onChange(
-        exists ? arr.filter((candidate) => !Object.is(candidate, option.value)) : [...arr, option.value],
+        exists
+          ? arr.filter((candidate) => !Object.is(candidate, option.value))
+          : [...arr, option.value],
       );
     } else {
       handlers.onChange(option.value);
@@ -372,7 +372,9 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
           virtualized={virtualEnabled}
           items={virtualEnabled ? allOptions : undefined}
           onItemHighlighted={
-            virtualEnabled ? (option: ChoiceOption | undefined) => setHighlightedOption(option) : undefined
+            virtualEnabled
+              ? (option: ChoiceOption | undefined) => setHighlightedOption(option)
+              : undefined
           }
           onInputValueChange={(nextQuery: string) => setInputValue(nextQuery)}
           filteredItems={visibleOptions}
@@ -381,9 +383,7 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
           {multiple ? (
             <ComboboxChips className="w-full min-h-9">
               {(comboboxValue as ChoiceOption[]).map((option) => (
-                <ComboboxChip key={getChoiceOptionKey(option.value)}>
-                  {option.label}
-                </ComboboxChip>
+                <ComboboxChip key={getChoiceOptionKey(option.value)}>{option.label}</ComboboxChip>
               ))}
               <ComboboxChipsInput
                 {...controlProps}
@@ -396,7 +396,9 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
             <ComboboxInput
               {...controlProps}
               className="w-full"
-              placeholder={loadingWithRemote ? loadingText : (searchPlaceholder ?? triggerPlaceholder)}
+              placeholder={
+                loadingWithRemote ? loadingText : (searchPlaceholder ?? triggerPlaceholder)
+              }
               showClear={clearable}
               disabled={comboboxFrozen}
             />
@@ -451,11 +453,7 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
         </span>
       ) : null}
       {errorMessage || remoteError ? (
-        <span
-          data-slot="select-error"
-          {...(sourceError.spanProps ?? {})}
-          role="alert"
-        >
+        <span data-slot="select-error" {...(sourceError.spanProps ?? {})} role="alert">
           {remoteError ?? errorMessage}
         </span>
       ) : null}
@@ -485,7 +483,8 @@ export function CheckboxRenderer(props: RendererComponentProps<CheckboxSchema>) 
         isMobile && 'min-h-11 py-2',
         props.meta.className,
       )}
-      data-slot="checkbox-wrapper">
+      data-slot="checkbox-wrapper"
+    >
       <Checkbox
         id={name ? `${name}-control` : undefined}
         checked={checked}
@@ -538,7 +537,8 @@ export function SwitchRenderer(props: RendererComponentProps<SwitchSchema>) {
         isMobile && 'min-h-11 py-2',
         props.meta.className,
       )}
-      data-slot="switch-wrapper">
+      data-slot="switch-wrapper"
+    >
       <Switch
         id={name ? `${name}-control` : undefined}
         checked={checked}
@@ -565,15 +565,18 @@ export function RadioGroupRenderer(props: RendererComponentProps<RadioGroupSchem
   const { value, handlers, presentation } = useFormFieldFromProps(props, {
     adapter: choiceSingleAdapter,
   });
+  const dictName = props.props.dict as string | undefined;
+  const dictState = useDictOptions(dictName);
+  const hasDict = !!dictName;
   const options = useMemo(
-    () => sanitizeChoiceOptions(props.props.options),
-    [props.props.options],
+    () => (hasDict ? dictState.options : sanitizeChoiceOptions(props.props.options)),
+    [hasDict, dictState.options, props.props.options],
   );
   const horizontal = props.props.direction === 'horizontal';
   const mobileStack = shouldStackChoicesVertically(isMobile, options.length);
   const optionsSourceState = props.props.optionsSourceState as SourceTransientState | undefined;
-  const loading = optionsSourceState?.loading === true;
-  const errorMessage = getSourceErrorMessage(optionsSourceState);
+  const loading = hasDict ? dictState.loading : optionsSourceState?.loading === true;
+  const errorMessage = dictState.errorMessage ?? getSourceErrorMessage(optionsSourceState);
   // Base UI RadioGroup must stay controlled for its whole lifetime. A
   // value-preserving adapter keeps `undefined` until the first selection,
   // which would flip the group uncontrolled→controlled (React warning).
@@ -616,7 +619,13 @@ export function RadioGroupRenderer(props: RendererComponentProps<RadioGroupSchem
       ) : null}
       <RadioGroup
         data-slot="radio-group-options"
-        className={mobileStack ? 'flex flex-col gap-1' : horizontal ? 'flex flex-wrap items-center gap-3' : undefined}
+        className={
+          mobileStack
+            ? 'flex flex-col gap-1'
+            : horizontal
+              ? 'flex flex-wrap items-center gap-3'
+              : undefined
+        }
         value={selectedValue}
         disabled={loading || presentation.effectiveDisabled}
         aria-readonly={presentation.readOnly ? true : undefined}
@@ -626,7 +635,9 @@ export function RadioGroupRenderer(props: RendererComponentProps<RadioGroupSchem
         aria-describedby={sourceError.describedby}
         aria-errormessage={sourceError.errormessage}
         onFocus={handlers.onFocus}
-        onValueChange={presentation.interactive ? (nextValue) => handlers.onChange(nextValue) : undefined}
+        onValueChange={
+          presentation.interactive ? (nextValue) => handlers.onChange(nextValue) : undefined
+        }
         onBlur={handlers.onBlur}
       >
         {options.map((option) => (
@@ -652,4 +663,3 @@ export function RadioGroupRenderer(props: RendererComponentProps<RadioGroupSchem
     </div>
   );
 }
-

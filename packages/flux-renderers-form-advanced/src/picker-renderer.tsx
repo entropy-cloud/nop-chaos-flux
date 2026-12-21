@@ -89,8 +89,6 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     size?: 'xs' | 'sm' | 'default' | 'lg' | 'xl' | 'full';
     placement?: 'left' | 'right' | 'top' | 'bottom';
     width?: string | number;
-    height?: string | number;
-    showMask?: boolean;
     confirmText?: string;
     cancelText?: string;
   };
@@ -670,8 +668,6 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
         surfaceSize={surfaceSize}
         placement={placement}
         width={popupConfig.width}
-        height={popupConfig.height}
-        showMask={popupConfig.showMask}
         title={popupTitle}
         content={wrappedContent}
         confirmDisabled={confirmDisabled}

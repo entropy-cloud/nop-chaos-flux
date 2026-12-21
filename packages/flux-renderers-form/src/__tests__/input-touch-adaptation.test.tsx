@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -96,10 +97,22 @@ describe('input / textarea / input-number touch adaptation (M2a)', () => {
     ]);
     const input = document.querySelector('input[type="text"]') as HTMLInputElement;
     const textarea = document.querySelector('textarea') as HTMLTextAreaElement;
-    // The @nop-chaos/ui Input/Textarea already ship text-base (16px) for mobile,
-    // downgrading to text-sm only at the md breakpoint. text-base must always be present.
-    expect(input.className).toContain('text-base');
-    expect(textarea.className).toContain('text-base');
+    // M1-WI7: the mobile text-base tier (16px, downgraded to text-sm only at
+    // the md breakpoint) lives in the components layer — the className carries
+    // the stable nop-input/nop-textarea markers and the rule is pinned in the
+    // UI skin contract test.
+    expect(input.className).toContain('nop-input');
+    expect(textarea.className).toContain('nop-textarea');
+    // vitest cwd = packages/flux-renderers-form; the UI carrier is a sibling.
+    const css = readFileSync('../ui/src/styles/components.css', 'utf8');
+    // The shared base typography is declared once for both controls and
+    // overridden per control at the md breakpoint.
+    const sharedRule = css.match(/\.nop-input,\n\s*\.nop-textarea \{[^}]*\}/);
+    expect(sharedRule).toBeTruthy();
+    expect(sharedRule![0]).toContain('font-size: var(--control-font-size-base)');
+    const mdRule = css.match(/@media \(width >= 48rem\)[^@]*\.nop-input \{[^}]*\}/);
+    expect(mdRule).toBeTruthy();
+    expect(mdRule![0]).toContain('font-size: var(--control-font-size-sm)');
   });
 
   it('calls scrollIntoView when an input is focused on mobile', () => {

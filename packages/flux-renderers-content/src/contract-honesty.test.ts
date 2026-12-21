@@ -6,5 +6,9 @@ runContractHonestyGuardSuite({
   packageName: 'flux-renderers-content',
   definitions: contentRendererDefinitions,
   srcDir: import.meta.dirname,
-  discoveryBaseline: { renderers: 22, eventKeys: 13, capabilityHandles: 3 },
+  // capabilityHandles 3 -> 7: flux-contract-alignment E9 declared the four
+  // diff-view ComponentHandle methods (toggleViewType/setViewType/expandAll/
+  // collapseAll) that were implemented in diff-view-renderer.tsx but absent
+  // from componentCapabilityContracts.
+  discoveryBaseline: { renderers: 22, eventKeys: 13, capabilityHandles: 7 },
 });

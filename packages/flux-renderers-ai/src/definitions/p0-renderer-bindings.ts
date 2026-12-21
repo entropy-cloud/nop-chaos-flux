@@ -347,7 +347,7 @@ export const p0RendererBindings: RendererBinding[] = [
           authoring: {
             displayName: 'Shape',
             editorType: 'select',
-            defaultValue: 'corner',
+            defaultValue: 'rounded',
           },
         },
         showAvatar: {

@@ -1,20 +1,23 @@
 @import './flow-designer-nodes.css';
 
-/* Complex Pages: make nop-page and page-body fill their Card container
-   so that master-detail and similar layouts can use pure flex height chains.
-   Use descendant combinators (not > child) because schema-renderer.tsx wraps
-   the page tree in <div class="contents"> (display:contents), which is
-   transparent for layout but still present in the DOM tree. */
-.nop-card .nop-page {
-  flex: 1;
-  min-height: 0;
-}
-.nop-card .nop-page > [data-slot='page-body'] {
-  flex: 1;
-  min-height: 0;
-}
-
 @layer base {
+  /* M2-WI18: the Complex Pages page/body fill rules move into @layer base
+   * (historical app base exception); the wi18 computed probe found no
+   * competitor flip for either rule. Make nop-page and page-body fill their
+   * Card container so that master-detail and similar layouts can use pure
+   * flex height chains. Use descendant combinators (not > child) because
+   * schema-renderer.tsx wraps the page tree in <div class="contents">
+   * (display:contents), which is transparent for layout but still present in
+   * the DOM tree. */
+  .nop-card .nop-page {
+    flex: 1;
+    min-height: 0;
+  }
+  .nop-card .nop-page > [data-slot='page-body'] {
+    flex: 1;
+    min-height: 0;
+  }
+
   * {
     border-color: hsl(var(--border));
   }
@@ -31,26 +34,6 @@
   }
 }
 @layer utilities {
-  .theme-card {
-    background: var(--card-surface);
-    border: 1px solid var(--border-surface);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: var(--glass-blur, none);
-    transition:
-      transform var(--transition-base, 0.2s ease),
-      box-shadow var(--transition-base, 0.2s ease),
-      border-color var(--transition-base, 0.2s ease);
-    will-change: transform;
-  }
-
-  @media (hover: hover) {
-    .theme-card:not(.shadow-none):hover {
-      border-color: color-mix(in hsl, hsl(var(--primary)) 18%, var(--border-surface));
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-md);
-    }
-  }
-
   .nop-gradient-start {
     background: linear-gradient(to bottom right, #34d399, #10b981);
   }
@@ -77,41 +60,30 @@
 
   .nop-glass-card {
     /* plan 475 Phase 3：表面走 theme-tokens --surface-*（data-mode 翻转），fallback 保原值。 */
-    background: var(--surface-highlight, rgba(255, 255, 255, 0.78));
-    border: 1px solid var(--surface-secondary, rgba(255, 255, 255, 0.4));
+    background: var(--surface-highlight);
+    border: 1px solid var(--surface-secondary);
     backdrop-filter: blur(20px);
-  }
-
-  .nop-glass-card-glow {
-    border-color: hsl(var(--primary));
-    box-shadow:
-      0 0 0 2px color-mix(in hsl, hsl(var(--primary)) 24%, transparent),
-      0 10px 15px -3px rgba(0, 0, 0, 0.1),
-      0 4px 6px -4px rgba(0, 0, 0, 0.1);
   }
 
   .nop-designer-node[data-selected] [data-slot='designer-node-body'] > :where(.nop-glass-card) {
     border-color: hsl(var(--primary));
     box-shadow:
       0 0 0 2px color-mix(in hsl, hsl(var(--primary)) 24%, transparent),
-      0 10px 15px -3px rgba(0, 0, 0, 0.1),
-      0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      var(--page-lift-shadow);
   }
 
   .nop-designer-node:not([data-selected]):hover
     [data-slot='designer-node-body']
     > :where(.nop-glass-card) {
     border-color: color-mix(in srgb, hsl(var(--primary)) 30%, rgba(255, 255, 255, 0.4));
-    box-shadow:
-      0 10px 15px -3px rgba(0, 0, 0, 0.1),
-      0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--page-lift-shadow);
   }
 
   /* 原 `.dark` 类选择器是死规则——tailwind-preset/V1 统一 dark 触发器为 data-mode，
    * playground 只挂 data-mode 不挂 .dark 类。改挂 data-mode 使暗色真正生效。 */
   [data-mode='dark'] .nop-glass-card {
-    background: var(--surface-primary, rgba(30, 41, 59, 0.78));
-    border-color: var(--border-surface, rgba(148, 163, 184, 0.16));
+    background: var(--surface-primary);
+    border-color: var(--border-surface);
   }
 
   .react-flow__controls {
@@ -178,35 +150,4 @@
   .col-span-3 {
     grid-column: span 3 / span 3;
   }
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  @layer utilities {
-    .theme-card {
-      background: color-mix(in srgb, var(--card-surface) 92%, white 8%);
-    }
-  }
-}
-
-:root {
-  --radius: 0.75rem;
-  --sidebar: hsl(var(--card));
-  --sidebar-foreground: hsl(var(--foreground));
-  --sidebar-primary: hsl(var(--primary));
-  --sidebar-primary-foreground: hsl(var(--primary-foreground));
-  --sidebar-accent: hsl(var(--accent));
-  --sidebar-accent-foreground: hsl(var(--accent-foreground));
-  --sidebar-border: hsl(var(--border));
-  --sidebar-ring: hsl(var(--ring));
-}
-
-.dark {
-  --sidebar: hsl(var(--card));
-  --sidebar-foreground: hsl(var(--foreground));
-  --sidebar-primary: hsl(var(--primary));
-  --sidebar-primary-foreground: hsl(var(--primary-foreground));
-  --sidebar-accent: hsl(var(--accent));
-  --sidebar-accent-foreground: hsl(var(--accent-foreground));
-  --sidebar-border: hsl(var(--border));
-  --sidebar-ring: hsl(var(--ring));
 }

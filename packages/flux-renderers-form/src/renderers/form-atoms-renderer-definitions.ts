@@ -23,6 +23,8 @@ export const formAtomsRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'slider',
+      displayName: 'Slider',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -72,6 +74,8 @@ export const formAtomsRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'rating',
+      displayName: 'Rating',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -105,6 +109,8 @@ export const formAtomsRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'input-color',
+      displayName: 'Input Color',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,

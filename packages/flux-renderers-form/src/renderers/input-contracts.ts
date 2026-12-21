@@ -123,6 +123,16 @@ export const buttonGroupSelectSpecificContracts: Record<string, SlotContractPair
 };
 
 export const inputNumberSpecificContracts: Record<string, SlotContractPair> = {
+  keyboard: {
+    shape: { kind: 'boolean' },
+    authoring: {
+      displayName: 'Keyboard',
+      description:
+        'Arrow-key stepping. Default true; set false to disable ArrowUp/ArrowDown stepping in the input.',
+      editorType: 'switch',
+      defaultValue: true,
+    },
+  },
   precision: {
     shape: { kind: 'number' },
     authoring: {

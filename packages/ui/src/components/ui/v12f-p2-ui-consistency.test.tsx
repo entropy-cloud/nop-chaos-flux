@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { familyHas } from '../../__tests__/overlay-family-skin-contract-helpers.js';
 import { Card } from './card.js';
 import {
   AlertDialog,
@@ -46,8 +47,14 @@ describe('V12f P2 — [G6-视角3-01] InputGroupAddon visible focus state', () =
     );
     const addon = container.querySelector<HTMLElement>('[data-slot="input-group-addon"]')!;
     expect(addon.tabIndex).toBe(0);
-    expect(addon.className).toContain('focus-visible:ring-3');
-    expect(addon.className).toContain('focus-visible:outline-1');
+    expect(addon.className).toContain('nop-input-group-addon');
+    // M1-WI7: the visible focus state lives in the components layer now.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const addonRule = css.match(/\.nop-input-group-addon \{[^}]*\}/);
+    expect(addonRule).toBeTruthy();
+    expect(addonRule![0]).toContain('focus-visible:outline-1');
+    expect(addonRule![0]).toContain('focus-visible:outline-ring');
+    expect(addonRule![0]).toContain('focus-visible:ring-[length:var(--control-ring-width)]');
   });
 });
 
@@ -55,14 +62,21 @@ describe('V12f P2 — [G6-视角3-02] clickable Card focus-visible ring', () => 
   it('interactive card carries focus-visible ring classes', () => {
     const { container } = render(<Card onClick={() => undefined}>Clickable</Card>);
     const card = container.querySelector('[data-slot="card"]')!;
-    expect(card.className).toContain('focus-visible:ring-2');
-    expect(card.className).toContain('focus-visible:ring-ring');
+    expect(card.getAttribute('data-interactive')).toBe('true');
+    // M1-WI8: the interactive focus ring lives in the components carrier.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const rule = css.match(/\.nop-ui-card\[data-interactive\] \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('focus-visible:ring-2');
+    expect(rule).toContain('focus-visible:ring-ring');
   });
 
   it('plain card stays without the interactive focus contract', () => {
     const { container } = render(<Card>Plain</Card>);
     const card = container.querySelector('[data-slot="card"]')!;
-    expect(card.className).not.toContain('focus-visible:ring-2');
+    expect(card.getAttribute('data-interactive')).toBeNull();
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const base = css.match(/\.nop-ui-card \{[^}]*\}/)?.[0] ?? '';
+    expect(base).not.toContain('focus-visible:ring-2');
   });
 });
 
@@ -82,7 +96,14 @@ describe('V12f P2 — [G6-视角3-03] Drawer resize handle keyboard semantics', 
     expect(handle).toBeTruthy();
     expect(handle.getAttribute('role')).toBe('separator');
     expect(handle.getAttribute('tabindex')).toBe('0');
-    expect(handle.className).toContain('focus-visible:outline-1');
+    expect(handle.className).toContain('nop-ui-drawer-resize-handle');
+    expect(
+      familyHas(
+        readFileSync('src/styles/components.css', 'utf8'),
+        '.nop-ui-drawer-resize-handle',
+        'focus-visible:outline-1',
+      ),
+    ).toBe(true);
 
     const popup = host.querySelector<HTMLElement>('[data-slot="drawer-popup"]')!;
     expect(popup.style.getPropertyValue('--drawer-resize-size')).toBe('');
@@ -114,13 +135,25 @@ describe('V12f P2 — [G6-视角3-03] Drawer resize handle keyboard semantics', 
 describe('V12f P2 — [G6-视角4-01] Input unified 32px default height', () => {
   it('default size rides the h-8 track (Select/Button/InputGroup parity)', () => {
     const markup = renderToStaticMarkup(<Input />);
-    expect(markup).toContain('data-[size=default]:h-8');
-    expect(markup).not.toContain('data-[size=default]:h-9');
+    expect(markup).toContain('data-size="default"');
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const defaultRule = css.match(/\.nop-input\[data-size='default'\][^}]*}/);
+    expect(defaultRule).toBeTruthy();
+    expect(defaultRule![0]).toContain('--control-height-md');
+    expect(defaultRule![0]).not.toContain('--control-height-lg');
+    // Select parity: the SelectTrigger default tier rides the same track token.
+    const triggerRule = css.match(/\.nop-select-trigger\[data-size='default'\][^}]*}/);
+    expect(triggerRule).toBeTruthy();
+    expect(triggerRule![0]).toContain('--control-height-md');
   });
 
   it('sm tier mirrors the Select sm scale (h-7)', () => {
     const markup = renderToStaticMarkup(<Input size="sm" />);
-    expect(markup).toContain('data-[size=sm]:h-7');
+    expect(markup).toContain('data-size="sm"');
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const smRule = css.match(/\.nop-input\[data-size='sm'\][^}]*}/);
+    expect(smRule).toBeTruthy();
+    expect(smRule![0]).toContain('--control-height-sm');
   });
 });
 
@@ -150,10 +183,15 @@ describe('V12f P2 — [G6-视角10-01] Menubar check indicator joins the trailin
         <MenubarCheckboxItem checked>A</MenubarCheckboxItem>
       </MenuPrimitive.Root>,
     );
-    expect(checkboxMarkup).toContain('pr-8');
-    expect(checkboxMarkup).toContain('pl-1.5');
-    expect(checkboxMarkup).toContain('right-2');
-    expect(checkboxMarkup).not.toContain('left-1.5');
+    // M1-WI8: marker in markup, indicator geometry in the carrier.
+    expect(checkboxMarkup).toContain('nop-ui-menubar-checkbox-item-indicator');
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const itemRule = css.match(/\.nop-ui-menubar-checkbox-item \{[^}]*\}/)?.[0] ?? '';
+    expect(css).toMatch(/data-inset:pl-7/);
+    expect(css).toMatch(/pr-8/);
+    expect(css).toMatch(/right-2/);
+    expect(itemRule).not.toContain('left-1.5');
+    expect(css).not.toMatch(/left-1\.5/);
 
     const radioMarkup = renderToStaticMarkup(
       <MenuPrimitive.Root>
@@ -162,8 +200,9 @@ describe('V12f P2 — [G6-视角10-01] Menubar check indicator joins the trailin
         </MenuPrimitive.RadioGroup>
       </MenuPrimitive.Root>,
     );
-    expect(radioMarkup).toContain('pr-8');
-    expect(radioMarkup).toContain('right-2');
+    expect(radioMarkup).toContain('nop-ui-menubar-radio-item-indicator');
+    expect(css).toMatch(/pr-8/);
+    expect(css).toMatch(/right-2/);
   });
 });
 
@@ -180,7 +219,15 @@ describe('V12f P2 — [G6-R2-视角3-01] DialogHeader visible focus state', () =
     );
     const header = document.body.querySelector('[data-slot="dialog-header"]')!;
     expect(header.getAttribute('tabindex')).toBe('0');
-    expect(header.className).toContain('focus-visible:outline-1');
+    expect(header.getAttribute('data-draggable')).toBe('');
+    expect(header.className).toContain('nop-ui-dialog-header');
+    expect(
+      familyHas(
+        readFileSync('src/styles/components.css', 'utf8'),
+        '.nop-ui-dialog-header[data-draggable]',
+        'focus-visible:outline-1',
+      ),
+    ).toBe(true);
   });
 });
 
@@ -191,8 +238,12 @@ describe('V12f P2 — [G6-R2-视角3-02] MenubarTrigger focus-visible', () => {
         <MenubarTrigger>File</MenubarTrigger>
       </MenuPrimitive.Root>,
     );
-    expect(markup).toContain('focus-visible:bg-muted');
-    expect(markup).toContain('focus-visible:outline-1');
+    expect(markup).toContain('nop-ui-menubar-trigger');
+    // M1-WI8: the focus-visible replacement lives in the components carrier.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const rule = css.match(/\.nop-ui-menubar-trigger \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('focus-visible:bg-muted');
+    expect(rule).toContain('focus-visible:outline-1');
   });
 });
 
@@ -226,7 +277,15 @@ describe('V12f P2 — [G6-R4-视角3-01] CommandInput joins the input-group-cont
     );
     const input = container.querySelector('input[data-slot="input-group-control"]');
     expect(input).toBeTruthy();
-    expect(input?.className).toContain('outline-hidden');
+    expect(input?.className).toContain('nop-ui-command-input');
+    expect(input?.className).not.toContain('nop-input');
+    // M1-WI8: the input's own skin is in the carrier, and the InputGroup focus
+    // ring still keys off the retained data-slot.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const inputRule = css.match(/\.nop-ui-command-input \{[^}]*\}/)?.[0] ?? '';
+    expect(inputRule).toContain('outline-hidden');
+    const groupRule = css.match(/\.nop-input-group \{[^}]*\}/)?.[0] ?? '';
+    expect(groupRule).toContain('has-[[data-slot=input-group-control]:focus-visible]:border-ring');
   });
 });
 
@@ -280,9 +339,18 @@ describe('V12f P2 — [G6-R5-视角6-01] explicit bidirectional orientation rule
       </ToggleGroup>,
     );
     expect(groupMarkup).toContain('data-orientation="vertical"');
-    expect(groupMarkup).toContain('data-[orientation=vertical]:flex-col');
-    expect(groupMarkup).toContain('group-data-[orientation=horizontal]/toggle-group');
+    expect(groupMarkup).toContain('nop-toggle-group');
+    expect(groupMarkup).toContain('nop-toggle-group-item');
     DEAD_VARIANTS.forEach((dead) => expect(groupMarkup).not.toContain(dead));
+    // M1-WI7: the group orientation/spacing rules live in the components layer.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const groupOrientationRule = css.match(/\.nop-toggle-group \{[^}]*\}/);
+    expect(groupOrientationRule).toBeTruthy();
+    expect(groupOrientationRule![0]).toContain('data-[orientation=vertical]:flex-col');
+    const groupRule = css.match(/\.nop-toggle-group-item \{[^}]*\}/);
+    expect(groupRule).toBeTruthy();
+    expect(groupRule![0]).toContain('group-data-[orientation=horizontal]/toggle-group');
+    expect(groupRule![0]).toContain('group-data-[spacing=0]/toggle-group');
   });
 
   it('ButtonGroupSeparator uses explicit data-[orientation] rules', () => {
@@ -291,7 +359,13 @@ describe('V12f P2 — [G6-R5-视角6-01] explicit bidirectional orientation rule
         <ButtonGroupSeparator />
       </ButtonGroup>,
     );
-    expect(markup).toContain('data-[orientation=horizontal]:mx-px');
+    expect(markup).toContain('nop-button-group-separator');
     DEAD_VARIANTS.forEach((dead) => expect(markup).not.toContain(dead));
+    // M1-WI7: the separator orientation rules live in the components layer.
+    const css = readFileSync('src/styles/components.css', 'utf8');
+    const separatorRule = css.match(/\.nop-button-group-separator \{[^}]*\}/);
+    expect(separatorRule).toBeTruthy();
+    expect(separatorRule![0]).toContain('data-[orientation=horizontal]:mx-px');
+    expect(separatorRule![0]).toContain('data-[orientation=vertical]:my-px');
   });
 });

@@ -45,7 +45,7 @@ describe('compileReaction', () => {
       }
     });
 
-    it('compiles a reaction with array watch (uses first element)', () => {
+    it('compiles a reaction with array watch as composite (any entry triggers)', () => {
       const schema: ReactionSchema = {
         type: 'reaction',
         watch: ['${userId}', '${filters}', '${page}'],
@@ -56,8 +56,12 @@ describe('compileReaction', () => {
 
       const compiled = compileReaction('rx-3', schema, expressionCompiler);
 
-      // Only first watch template is compiled
+      // All watch entries are compiled as one composite value
       expect(compiled.watch.isStatic).toBe(false);
+      if (!compiled.watch.isStatic) {
+        expect(compiled.watch.node.kind).toBe('array-node');
+        expect((compiled.watch.node as unknown as { items: unknown[] }).items).toHaveLength(3);
+      }
     });
 
     it('treats array root-path watch entries as dynamic scope reads', () => {

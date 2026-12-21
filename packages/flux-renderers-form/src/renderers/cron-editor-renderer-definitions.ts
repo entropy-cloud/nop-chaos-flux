@@ -109,6 +109,8 @@ export const cronEditorRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
 
   type: 'cron-editor',
+  displayName: 'Cron Editor',
+  category: 'form',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   slots: {
     ...formFieldContractSlots,

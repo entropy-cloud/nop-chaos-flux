@@ -9,6 +9,7 @@ import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
 import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
 import { useSheetGestureClose } from './sheet-gesture-close.js';
+import { usePortalContainer } from './theme-scope.js';
 
 const { ZIndexContext: SheetZIndexContext, useOverlayZIndex: useSheetOverlayZIndex } =
   createOverlayZIndex();
@@ -17,33 +18,6 @@ const { ZIndexContext: SheetZIndexContext, useOverlayZIndex: useSheetOverlayZInd
 // static literals (Tailwind must see them) keyed by tier; `sm:` below keeps
 // the 75%-width fallback as the narrow-viewport behavior.
 type SheetSize = 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl';
-
-const SHEET_SIDE_SIZE_CAPS: Record<SheetSize, [left: string, right: string]> = {
-  xs: [
-    'data-[side=left]:sm:max-w-[var(--overlay-size-xs)]',
-    'data-[side=right]:sm:max-w-[var(--overlay-size-xs)]',
-  ],
-  sm: [
-    'data-[side=left]:sm:max-w-[var(--overlay-size-sm)]',
-    'data-[side=right]:sm:max-w-[var(--overlay-size-sm)]',
-  ],
-  base: [
-    'data-[side=left]:sm:max-w-[var(--overlay-size-base)]',
-    'data-[side=right]:sm:max-w-[var(--overlay-size-base)]',
-  ],
-  md: [
-    'data-[side=left]:sm:max-w-[var(--overlay-size-md)]',
-    'data-[side=right]:sm:max-w-[var(--overlay-size-md)]',
-  ],
-  lg: [
-    'data-[side=left]:sm:max-w-[var(--overlay-size-lg)]',
-    'data-[side=right]:sm:max-w-[var(--overlay-size-lg)]',
-  ],
-  xl: [
-    'data-[side=left]:sm:max-w-[var(--overlay-size-xl)]',
-    'data-[side=right]:sm:max-w-[var(--overlay-size-xl)]',
-  ],
-};
 
 const SheetGestureCloseContext = React.createContext<{
   onGestureClose: () => void;
@@ -78,8 +52,42 @@ function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
-function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
+function SheetPortal({ container, ...props }: SheetPrimitive.Portal.Props) {
+  const scopeContainer = usePortalContainer();
+  return (
+    <SheetPrimitive.Portal
+      data-slot="sheet-portal"
+      container={container !== undefined ? container : scopeContainer}
+      {...props}
+    />
+  );
+}
+
+
+// A backdrop whose surface has closed (data-closed) must never intercept
+// pointer input: base-ui keeps the closed element mounted until transition
+// events arrive, and in render-throttled/frozen-timeline environments they
+// never do — leaving an invisible full-screen mask that blocks every later
+// interaction. Keep closed backdrops pointer-transparent (open backdrops
+// unchanged).
+function useClosedBackdropPointerGuard(slot: string) {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof MutationObserver === 'undefined') return undefined;
+    const apply = (): void => {
+      if (el.hasAttribute('data-closed')) {
+        el.style.pointerEvents = 'none';
+      } else if (el.hasAttribute('data-open')) {
+        el.style.pointerEvents = '';
+      }
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(el, { attributeFilter: ['data-closed', 'data-open'] });
+    return () => observer.disconnect();
+  }, [slot]);
+  return ref;
 }
 
 function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
@@ -87,11 +95,12 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
-      className={cn(
-        'fixed inset-0 bg-surface-overlay transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs',
-        className,
-      )}
-      style={zIndex === undefined ? undefined : { zIndex }}
+      className={cn('nop-ui-sheet-overlay', className)}
+      // Same frozen-exit-unmount hazard as DialogOverlay: skip the fade so the
+      // backdrop never lingers past its surface's lifetime in
+      // render-throttled environments (settled visuals identical).
+      ref={useClosedBackdropPointerGuard('sheet-overlay')}
+      style={{ animationDuration: '0s', ...(zIndex === undefined ? {} : { zIndex }) }}
       {...props}
     />
   );
@@ -122,7 +131,6 @@ function SheetContent({
     enabled: side === 'bottom' && gestureContext != null,
     onClose: gestureContext?.onGestureClose ?? (() => {}),
   });
-  const [sizeCapLeft, sizeCapRight] = SHEET_SIDE_SIZE_CAPS[size];
   return (
     <SheetPortal>
       <SheetZIndexContext value={zIndex}>
@@ -132,12 +140,7 @@ function SheetContent({
           data-slot="sheet-content"
           data-side={side}
           data-size={size}
-          className={cn(
-            'fixed flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem]',
-            sizeCapLeft,
-            sizeCapRight,
-            className,
-          )}
+          className={cn('nop-ui-sheet-content', className)}
           style={{ zIndex }}
           {...props}
           onKeyDown={(event) => {
@@ -149,7 +152,7 @@ function SheetContent({
           {showCloseButton && (
             <SheetPrimitive.Close
               data-slot="sheet-close"
-              render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+              render={<Button variant="ghost" className="nop-ui-sheet-close" size="icon-sm" />}
             >
               <XIcon />
               <span className="sr-only">{t('flux.sheet.close')}</span>
@@ -165,10 +168,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn(
-        'flex flex-col gap-0.5 py-4 px-[var(--overlay-anatomy-body-padding-x)]',
-        className,
-      )}
+      className={cn('nop-ui-sheet-header', className)}
       {...props}
     />
   );
@@ -178,10 +178,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn(
-        'mt-auto flex flex-col gap-[var(--overlay-anatomy-footer-gap)] py-4 px-[var(--overlay-anatomy-body-padding-x)]',
-        className,
-      )}
+      className={cn('nop-ui-sheet-footer', className)}
       {...props}
     />
   );
@@ -191,10 +188,7 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn(
-        'font-heading text-[length:var(--overlay-anatomy-title-font-size)] font-medium text-foreground',
-        className,
-      )}
+      className={cn('nop-ui-sheet-title font-heading', className)}
       {...props}
     />
   );
@@ -204,7 +198,7 @@ function SheetDescription({ className, ...props }: SheetPrimitive.Description.Pr
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn('nop-ui-sheet-description', className)}
       {...props}
     />
   );

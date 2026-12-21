@@ -133,7 +133,7 @@ export interface CrudColumnSchema extends SchemaObject {
 }
 
 export interface CrudToolbarItemConfig extends SchemaObject {
-  type?: 'listActions' | 'pagination' | 'statistics' | 'switch-per-page' | 'columns-toggler';
+  type?: 'listActions' | 'pagination' | 'statistics' | 'switch-per-page';
   align?: 'left' | 'right';
   draggable?: boolean;
   overlay?: boolean;
@@ -144,10 +144,6 @@ export interface CrudToolbarItemConfig extends SchemaObject {
 export interface CrudToolbarLayoutConfig extends SchemaObject {
   header?: SchemaInput;
   footer?: SchemaInput;
-  showPagination?: boolean;
-  showStatistics?: boolean;
-  showSwitchPerPage?: boolean;
-  showListActions?: boolean;
 }
 
 export interface CrudColumnSettingsConfig extends SchemaObject {
@@ -174,8 +170,6 @@ export interface CrudSelectionConfig extends SchemaObject {
   checkableWhen?: string;
   /** Click a row (outside interactive controls) to toggle its selection. amis: checkOnItemClick. */
   toggleOnRowClick?: boolean;
-  /** Display template for selected items (e.g. summary chips). amis: labelTpl. */
-  labelTpl?: string;
   /**
    * Header select-all scope (D1 G-B3, passed through to the internal table's
    * `rowSelection.selectAllMode`). 'all' (default) = full row set; 'page' =
@@ -207,12 +201,6 @@ export interface CrudMigrationHints extends SchemaObject {
 }
 
 export interface CrudSchema extends BaseSchema {
-  /** Declared slot (interface completion M1b Phase 2). */
-  bodyClassName?: string;
-
-  /** Declared slot (interface completion M1b Phase 2). */
-  headerClassName?: string;
-
   type: 'crud';
   name?: string;
   statusPath?: string;
@@ -310,14 +298,10 @@ export interface CrudSchema extends BaseSchema {
   autoJumpToTopOnPagerChange?: boolean;
   /** Response data field name for the total count (default 'total'). amis: totalField. */
   totalField?: string;
-  /** Globally hide the quick-save button. amis: hideQuickSaveBtn. */
-  hideQuickSaveBtn?: boolean;
 }
 
 export interface CrudPaginationConfig extends SchemaObject {
   mode?: 'pages' | 'infinite';
-  /** Always show the pagination bar even when there is only one page. amis: alwaysShowPagination. */
-  alwaysShow?: boolean;
 }
 
 export interface CrudStatusSummary {

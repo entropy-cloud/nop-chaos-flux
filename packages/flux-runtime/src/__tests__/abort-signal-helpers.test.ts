@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { composeAbortSignals, type AbortSignalLike } from '../abort-signal-helpers.js';
+import { composeManagedAbortSignal, type AbortSignalLike } from '../abort-signal-helpers.js';
 
 const NATIVE_ANY = AbortSignal.any;
 
@@ -42,33 +42,33 @@ function createLikeSignal(): LikeSignalHandle {
   };
 }
 
-describe('composeAbortSignals (characterization)', () => {
+describe('composeManagedAbortSignal (characterization)', () => {
   it('filters undefined entries before composing', () => {
     const first = new AbortController();
-    expect(composeAbortSignals([undefined, first.signal, undefined])).toBe(first.signal);
+    expect(composeManagedAbortSignal([undefined, first.signal, undefined])).toBe(first.signal);
 
     const second = new AbortController();
-    const composed = composeAbortSignals([undefined, first.signal, undefined, second.signal]);
+    const composed = composeManagedAbortSignal([undefined, first.signal, undefined, second.signal]);
     expect(composed.aborted).toBe(false);
     first.abort();
     expect(composed.aborted).toBe(true);
   });
 
   it('returns the never-aborted singleton identity for zero valid signals', () => {
-    const singleton = composeAbortSignals([]);
+    const singleton = composeManagedAbortSignal([]);
     expect(singleton.aborted).toBe(false);
-    expect(composeAbortSignals([])).toBe(singleton);
-    expect(composeAbortSignals([undefined, undefined])).toBe(singleton);
-    expect(composeAbortSignals([undefined])).toBe(singleton);
+    expect(composeManagedAbortSignal([])).toBe(singleton);
+    expect(composeManagedAbortSignal([undefined, undefined])).toBe(singleton);
+    expect(composeManagedAbortSignal([undefined])).toBe(singleton);
   });
 
   it('passes a single native signal through by identity, including an already-aborted one', () => {
     const live = new AbortController();
-    expect(composeAbortSignals([live.signal])).toBe(live.signal);
+    expect(composeManagedAbortSignal([live.signal])).toBe(live.signal);
 
     const aborted = new AbortController();
     aborted.abort();
-    expect(composeAbortSignals([aborted.signal])).toBe(aborted.signal);
+    expect(composeManagedAbortSignal([aborted.signal])).toBe(aborted.signal);
   });
 
   it('composes multiple native signals through the native AbortSignal.any fast path with reason passthrough', () => {
@@ -76,7 +76,7 @@ describe('composeAbortSignals (characterization)', () => {
 
     const first = new AbortController();
     const second = new AbortController();
-    const composed = composeAbortSignals([first.signal, second.signal]);
+    const composed = composeManagedAbortSignal([first.signal, second.signal]);
     expect(composed).not.toBe(first.signal);
     expect(composed).not.toBe(second.signal);
     expect(composed.aborted).toBe(false);
@@ -93,7 +93,7 @@ describe('composeAbortSignals (characterization)', () => {
     const reason = new Error('pre-aborted-reason');
     aborted.abort(reason);
 
-    const composed = composeAbortSignals([live.signal, aborted.signal]);
+    const composed = composeManagedAbortSignal([live.signal, aborted.signal]);
     expect(composed.aborted).toBe(true);
     expect(composed.reason).toBe(reason);
   });
@@ -101,7 +101,7 @@ describe('composeAbortSignals (characterization)', () => {
   it('bridges AbortSignal-like inputs through the fast path', () => {
     const like = createLikeSignal();
     const native = new AbortController();
-    const composed = composeAbortSignals([like.signal, native.signal]);
+    const composed = composeManagedAbortSignal([like.signal, native.signal]);
 
     expect(composed.aborted).toBe(false);
     like.abort();
@@ -114,7 +114,7 @@ describe('composeAbortSignals (characterization)', () => {
 
       const first = new AbortController();
       const second = new AbortController();
-      const composed = composeAbortSignals([first.signal, second.signal]);
+      const composed = composeManagedAbortSignal([first.signal, second.signal]);
       expect(composed.aborted).toBe(false);
 
       first.abort();
@@ -127,7 +127,7 @@ describe('composeAbortSignals (characterization)', () => {
 
       const first = createLikeSignal();
       const second = createLikeSignal();
-      const composed = composeAbortSignals([first.signal, second.signal]);
+      const composed = composeManagedAbortSignal([first.signal, second.signal]);
       expect(composed.aborted).toBe(false);
 
       second.abort();
@@ -141,7 +141,7 @@ describe('composeAbortSignals (characterization)', () => {
       preAborted.abort();
       const later = createLikeSignal();
 
-      const composed = composeAbortSignals([preAborted.signal, later.signal]);
+      const composed = composeManagedAbortSignal([preAborted.signal, later.signal]);
       expect(composed.aborted).toBe(true);
       expect(later.listenerCount()).toBe(0);
     });

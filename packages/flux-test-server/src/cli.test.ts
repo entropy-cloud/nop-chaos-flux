@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { parseArgs, resolveDriverEntryPath, sharedRunOptions } from './cli.js';
+import { deriveDevServerPort, resolveWorktreeRoot } from './worktree-port.js';
 
 describe('parseArgs P1 batch-executor flags', () => {
+  it('defaults baseUrl to the worktree-derived dev-server port; explicit --base-url wins', () => {
+    const derived = parseArgs([]).baseUrl;
+    expect(derived).toBe(`http://127.0.0.1:${deriveDevServerPort(resolveWorktreeRoot())}`);
+    expect(parseArgs(['--base-url', 'http://127.0.0.1:4175']).baseUrl).toBe('http://127.0.0.1:4175');
+  });
+
   it('parses all 7 new flags with valid values', () => {
     const parsed = parseArgs([
       '--workers',
@@ -257,5 +264,37 @@ describe('driver bundle (--driver-bundle / FLUX_TEST_DRIVER_BUNDLE)', () => {
   it('--no-driver disables driverBundlePath too', () => {
     const opts = sharedRunOptions(parseArgs(['--no-driver', '--driver-bundle', '/x.iife.js']));
     expect(opts.driverBundlePath).toBeUndefined();
+  });
+});
+
+describe('parseArgs repeatable --spec (multi-spec batch)', () => {
+  it('collects repeated --spec values in order', () => {
+    const parsed = parseArgs([
+      '--spec',
+      'a.flux-spec.ts',
+      '--spec',
+      'b.flux-spec.ts',
+      '--spec',
+      'c.flux-spec.ts',
+    ]);
+    expect(parsed.specs).toEqual(['a.flux-spec.ts', 'b.flux-spec.ts', 'c.flux-spec.ts']);
+    expect(parsed.malformed).toBeFalsy();
+  });
+
+  it('keeps single --spec backward compatible', () => {
+    const parsed = parseArgs(['--spec', 'a.flux-spec.ts']);
+    expect(parsed.specs).toEqual(['a.flux-spec.ts']);
+  });
+
+  it('flags a bare --spec without a value as malformed', () => {
+    const parsed = parseArgs(['--spec']);
+    expect(parsed.malformed).toBe(true);
+  });
+
+  it('deriveRunMode treats multi-spec as spec mode', async () => {
+    const { deriveRunMode } = await import('./cli.js');
+    expect(deriveRunMode({ specs: ['a.flux-spec.ts', 'b.flux-spec.ts'] })).toBe('spec');
+    expect(deriveRunMode({ specs: [], dir: 'tests/e2e/flux' })).toBe('dir');
+    expect(deriveRunMode({})).toBe('full');
   });
 });

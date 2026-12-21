@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
@@ -39,6 +39,41 @@ function renderForm(body: Record<string, unknown>[]) {
 }
 
 describe('form dom-structure contract (root anchors, plan 529)', () => {
+  it('input-password strength wrapper declares data-slot="input-strength" (audit B1)', () => {
+    const { container } = renderForm([
+      { type: 'input-password', name: 'p', label: 'P', showStrength: true },
+    ]);
+    // The wrapper stays mounted across empty/non-empty transitions (input
+    // remount guard); the strength meter mounts inside it once a value exists.
+    const wrapper = container.querySelector('[data-slot="input-strength"]')!;
+    expect(wrapper).toBeTruthy();
+    expect(wrapper.querySelector('input')).toBeTruthy();
+    fireEvent.change(container.querySelector('input')!, { target: { value: 'Abc123!@' } });
+    expect(container.querySelector('[data-slot="input-strength"]')!.querySelector(
+      '[data-slot="input-password-strength"]',
+    )).toBeTruthy();
+  });
+
+  it('input suggest anchor declares data-slot="input-suggest-anchor" (audit B4)', () => {
+    const { container } = render(
+      <SchemaRenderer
+        schemaUrl="test://dom-structure-contract-suggest"
+        schema={
+          {
+            type: 'form',
+            data: { names: [{ label: 'Alpha', value: 'alpha' }] },
+            body: [
+              { type: 'input-text', name: 's', label: 'S', suggestSource: 'names' },
+            ],
+          } as React.ComponentProps<typeof SchemaRenderer>['schema']
+        }
+        env={env}
+        formulaCompiler={formulaCompiler}
+      />,
+    );
+    expect(container.querySelector('[data-slot="input-suggest-anchor"]')).toBeTruthy();
+  });
+
   it('wrapped input-text: frame root carries the full anchor set, control root stays clean', () => {
     const { container } = renderForm([{ type: 'input-text', name: 'a', label: 'A' }]);
     const fieldRoot = container.querySelector('.nop-field[data-field="a"]')!;

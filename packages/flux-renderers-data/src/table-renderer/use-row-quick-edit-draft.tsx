@@ -1,4 +1,4 @@
-import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ActionSchema, RendererComponentProps, ScopeChange, ScopeRef, ScopeStore } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, Spinner } from '@nop-chaos/ui';
@@ -75,6 +75,10 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
 
   const [draftVersion, setDraftVersion] = useState(0);
 
+  // store identity is load-bearing (GV-3 maintain class): stripping the memo
+  // recreates the scope store every render (no compiler transform in vitest),
+  // which drove the quick-edit suites into subscriber churn / OOM
+  // (code-health wave 1 execution adjudication).
   const draftScopeStore = useMemo(
     () => createDraftScopeStore(() => ({
       ...rowScope.readVisible(),
@@ -181,23 +185,23 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
     };
   }, []);
 
-  const getFieldValue = useCallback((field: string): string => {
+  const getFieldValue = (field: string): string => {
     return toDraftValue(draftRecordRef.current, field);
-  }, []);
+  };
 
-  const setFieldValue = useCallback((field: string, value: string) => {
+  const setFieldValue = (field: string, value: string) => {
     draftRecordRef.current = { ...draftRecordRef.current, [field]: value };
     draftScopeStore.publish([field, '$slot.record']);
     setDraftVersion((v) => v + 1);
-  }, [draftScopeStore]);
+  };
 
-  const isFieldDirty = useCallback((field: string): boolean => {
+  const isFieldDirty = (field: string): boolean => {
     const saved = toDraftValue(savedRecordRef.current, field);
     const current = toDraftValue(draftRecordRef.current, field);
     return current !== saved;
-  }, []);
+  };
 
-  const isRowDirty = useMemo(() => {
+  const isRowDirty = (() => {
     void draftVersion;
     const savedKeys = Object.keys(savedRecordRef.current);
     const draftKeys = Object.keys(draftRecordRef.current);
@@ -206,9 +210,9 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
       if (!Object.is(draftRecordRef.current[key], savedRecordRef.current[key])) return true;
     }
     return false;
-  }, [draftVersion]);
+  })();
 
-  const cancelEditing = useCallback(() => {
+  const cancelEditing = () => {
     saveGenerationRef.current += 1;
     savingRef.current = false;
     setSaving(false);
@@ -222,9 +226,9 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
     );
     draftScopeStore.publish([...changedPaths, '$slot.record']);
     setDraftVersion((v) => v + 1);
-  }, [draftScopeStore]);
+  };
 
-  const runSave = useCallback(async () => {
+  const runSave = async () => {
     if (!saveAction || !isRowDirty || savingRef.current) return;
     savingRef.current = true;
     const generation = ++saveGenerationRef.current;
@@ -255,7 +259,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
         setSaving(false);
       }
     }
-  }, [draftRowScope, draftScopeStore, helpers, isRowDirty, onSaveError, rowScope, saveAction]);
+  };
 
   return {
     getFieldValue,

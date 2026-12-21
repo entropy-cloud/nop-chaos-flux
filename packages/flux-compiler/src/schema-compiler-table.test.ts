@@ -234,4 +234,128 @@ describe('createSchemaCompiler', () => {
       ),
     ).toEqual([]);
   });
+
+  it('warns on bare non-table region params (tree node slot) and accepts $slot.node access', () => {
+    const treeContract: SlotContractPair = {
+      shape: {
+        kind: 'schema-definition',
+        fieldRules: {
+          item: {
+            kind: 'region',
+            regionKey: 'nodeRegionKey',
+            params: ['node', 'index', 'depth', 'key', 'parentNode'],
+            isolate: true,
+          },
+        },
+      },
+      authoring: { displayName: 'Node' },
+    };
+    const treeRenderer: RendererDefinition = {
+      type: 'tree',
+      slots: {
+        node: { key: 'node', kind: 'prop', ...treeContract },
+      },
+    };
+    const textRenderer: RendererDefinition = {
+      type: 'text',
+    };
+    const registry = createRendererRegistry([treeRenderer, textRenderer]);
+    const compiler = createSchemaCompiler({
+      registry,
+      expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
+    });
+
+    const bareDiagnostics = compiler.validate?.({
+      type: 'tree',
+      node: {
+        item: { type: 'text', text: 'Node ${depth}' },
+      },
+    });
+
+    const bareWarnings = bareDiagnostics?.filter((d) => d.code === 'unknown-slot-param') ?? [];
+    expect(bareWarnings).toHaveLength(1);
+    expect(bareWarnings[0].severity).toBe('warning');
+    expect(bareWarnings[0].message).toContain('$slot.depth');
+
+    const slotDiagnostics = compiler.validate?.({
+      type: 'tree',
+      node: {
+        item: { type: 'text', text: 'Node ${$slot.depth}' },
+      },
+    });
+
+    expect(
+      slotDiagnostics?.filter(
+        (issue) => issue.code === 'unknown-slot-param' || issue.code === 'slot-used-outside-region',
+      ),
+    ).toEqual([]);
+  });
+
+  it('suppresses the bare-access warning for paramsAmbient regions (loop item) while keeping it for $slot-only regions', () => {
+    const loopRenderer: RendererDefinition = {
+      type: 'loop',
+      slots: {
+        items: { key: 'items', kind: 'prop', shape: { kind: 'unknown' } },
+        itemName: { key: 'itemName', kind: 'prop', shape: { kind: 'unknown' } },
+        itemData: {
+          key: 'itemData',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          lazyEval: true,
+          params: ['item', 'index', 'key'],
+          paramsAmbient: true,
+        },
+        body: {
+          key: 'body',
+          kind: 'region',
+          params: ['item', 'index'],
+          paramsAmbient: true,
+        },
+      },
+    };
+    const treeRenderer: RendererDefinition = {
+      type: 'tree',
+      slots: {
+        node: {
+          key: 'node',
+          kind: 'prop',
+          shape: {
+            kind: 'schema-definition',
+            fieldRules: {
+              item: {
+                kind: 'region',
+                regionKey: 'nodeRegionKey',
+                params: ['node', 'index', 'depth', 'key', 'parentNode'],
+                isolate: true,
+              },
+            },
+          },
+          authoring: { displayName: 'Node' },
+        },
+      },
+    };
+    const textRenderer: RendererDefinition = { type: 'text' };
+    const registry = createRendererRegistry([loopRenderer, treeRenderer, textRenderer]);
+    const compiler = createSchemaCompiler({
+      registry,
+      expressionCompiler: createExpressionCompiler(createFormulaCompiler()),
+    });
+
+    const loopDiagnostics = compiler.validate?.({
+      type: 'loop',
+      items: [],
+      body: [{ type: 'text', text: '${item.name} at ${index}' }],
+    });
+    expect(
+      loopDiagnostics?.filter((d) => d.code === 'unknown-slot-param') ?? [],
+    ).toEqual([]);
+
+    const treeDiagnostics = compiler.validate?.({
+      type: 'tree',
+      node: { item: { type: 'text', text: 'Node ${depth}' } },
+    });
+    const treeWarnings = treeDiagnostics?.filter((d) => d.code === 'unknown-slot-param') ?? [];
+    expect(treeWarnings).toHaveLength(1);
+    expect(treeWarnings[0].severity).toBe('warning');
+  });
 });

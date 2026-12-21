@@ -212,7 +212,12 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
         position: 'fixed',
         left: 0,
         right: 0,
-        bottom: 0,
+        // Placement offset is stable chrome, so it is written as a token the
+        // host/page skin can override by scope (post-terminal audit C1: this
+        // replaced the `bottom: 0` inline write that forced replication.css
+        // to win with a stylesheet !important). position/left/right/height
+        // and touchAction stay inline: drag/runtime-driven geometry.
+        bottom: 'var(--nop-floating-panel-bottom, 0px)',
         height,
         display: 'flex',
         flexDirection: 'column',
@@ -220,8 +225,8 @@ export function FloatingPanelRenderer(props: RendererComponentProps<FloatingPane
         // preserving an opaque fallback when no host theme tokens are loaded.
         background: 'var(--nop-floating-panel-bg, hsl(var(--card, 0 0% 100%)))',
         color: 'var(--nop-floating-panel-fg, hsl(var(--card-foreground, 222 84% 5%)))',
-        borderTopLeftRadius: 16,
-        borderTopRightRadius: 16,
+        borderTopLeftRadius: 'var(--nop-floating-panel-radius, 16px)',
+        borderTopRightRadius: 'var(--nop-floating-panel-radius, 16px)',
         overflow: 'hidden',
         // owns the vertical axis while below the top anchor; the content
         // area switches to pan-y at the top anchor (arbitration contract)

@@ -14,7 +14,7 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const defaultRoot = path.join(__dirname, '..');
 
 const WIRED_TOKEN = /\bpnpm (?:run )?(check:[\w:-]+)/g;
-const SCRIPT_PATH = /\b(scripts\/[\w./-]+\.mjs)\b/;
+const SCRIPT_PATH = /(?:^|\s)(scripts\/[\w./-]+\.mjs)(?=\s|$)/;
 
 function parseArgs(argv) {
   const rootIndex = argv.indexOf('--root');
@@ -36,7 +36,9 @@ function scriptPathOf(command) {
 }
 
 export function classifyChecks(scripts, allowlistEntries) {
-  const checkNames = Object.keys(scripts).filter((name) => name.startsWith('check:') && name !== 'check');
+  const checkNames = Object.keys(scripts).filter(
+    (name) => name.startsWith('check:') && name !== 'check',
+  );
   const aggregate = scripts.check ?? '';
   const lint = scripts.lint ?? '';
   const wired = new Set();
@@ -74,20 +76,36 @@ export function classifyChecks(scripts, allowlistEntries) {
       continue;
     }
     if (typeof entry.wrappedBy === 'string') {
-      rows.push({ name, disposition: `wrapped-by:${entry.wrappedBy}`, command, wrappedBy: entry.wrappedBy });
+      rows.push({
+        name,
+        disposition: `wrapped-by:${entry.wrappedBy}`,
+        command,
+        wrappedBy: entry.wrappedBy,
+      });
       continue;
     }
-    errors.push(`${name}: allowlist entry must declare either { wrappedBy: "<check name>" } or { manualOnly: "<reason>" }`);
+    errors.push(
+      `${name}: allowlist entry must declare either { wrappedBy: "<check name>" } or { manualOnly: "<reason>" }`,
+    );
   }
 
   for (const name of Object.keys(allowlistEntries)) {
     if (!checkNames.includes(name)) {
-      errors.push(`${name}: stale allowlist entry — no such check:* script exists any more; delete the entry`);
+      errors.push(
+        `${name}: stale allowlist entry — no such check:* script exists any more; delete the entry`,
+      );
       continue;
     }
     const row = rows.find((candidate) => candidate.name === name);
-    if (row && (row.disposition === 'wired' || row.disposition === 'lint-chain' || row.disposition.startsWith('alias-of:'))) {
-      errors.push(`${name}: stale allowlist entry — the check is already ${row.disposition}; delete the entry`);
+    if (
+      row &&
+      (row.disposition === 'wired' ||
+        row.disposition === 'lint-chain' ||
+        row.disposition.startsWith('alias-of:'))
+    ) {
+      errors.push(
+        `${name}: stale allowlist entry — the check is already ${row.disposition}; delete the entry`,
+      );
     }
   }
 
@@ -95,7 +113,9 @@ export function classifyChecks(scripts, allowlistEntries) {
 }
 
 async function verifyFiles(root, scripts, rows, wired, errors) {
-  for (const name of Object.keys(scripts).filter((candidate) => candidate.startsWith('check:') && candidate !== 'check')) {
+  for (const name of Object.keys(scripts).filter(
+    (candidate) => candidate.startsWith('check:') && candidate !== 'check',
+  )) {
     const scriptPath = scriptPathOf(scripts[name]);
     if (scriptPath && !(await fileExists(path.join(root, scriptPath)))) {
       errors.push(`${name}: command references ${scriptPath} but that file does not exist`);
@@ -111,7 +131,9 @@ async function verifyFiles(root, scripts, rows, wired, errors) {
     const wrapperPath = scriptPathOf(scripts[row.wrappedBy] ?? '');
     const scannerPath = scriptPathOf(row.command);
     if (!wrapperPath || !scannerPath) {
-      errors.push(`${row.name}: wrappedBy ${row.wrappedBy} — cannot resolve script paths to verify the wrap claim`);
+      errors.push(
+        `${row.name}: wrappedBy ${row.wrappedBy} — cannot resolve script paths to verify the wrap claim`,
+      );
       continue;
     }
     const scannerBase = path.basename(scannerPath, '.mjs');
@@ -119,11 +141,18 @@ async function verifyFiles(root, scripts, rows, wired, errors) {
     try {
       wrapperSource = await readFile(path.join(root, wrapperPath), 'utf8');
     } catch {
-      errors.push(`${row.name}: wrappedBy ${row.wrappedBy} — wrapper source ${wrapperPath} is unreadable`);
+      errors.push(
+        `${row.name}: wrappedBy ${row.wrappedBy} — wrapper source ${wrapperPath} is unreadable`,
+      );
       continue;
     }
-    if (!wrapperSource.includes(`'${scannerBase}'`) && !wrapperSource.includes(`"${scannerBase}"`)) {
-      errors.push(`${row.name}: wrappedBy ${row.wrappedBy} but ${wrapperPath} does not name scanner ${scannerBase}`);
+    if (
+      !wrapperSource.includes(`'${scannerBase}'`) &&
+      !wrapperSource.includes(`"${scannerBase}"`)
+    ) {
+      errors.push(
+        `${row.name}: wrappedBy ${row.wrappedBy} but ${wrapperPath} does not name scanner ${scannerBase}`,
+      );
     }
   }
 }
@@ -144,7 +173,9 @@ async function main() {
   const width = Math.max(...rows.map((row) => row.name.length), 10);
   console.log(`[check:wiring-coverage] ${rows.length} check:* scripts classified:`);
   for (const row of rows.sort((a, b) => a.name.localeCompare(b.name))) {
-    console.log(`  ${row.name.padEnd(width)}  ${row.disposition}${row.note ? `  (${row.note})` : ''}`);
+    console.log(
+      `  ${row.name.padEnd(width)}  ${row.disposition}${row.note ? `  (${row.note})` : ''}`,
+    );
   }
 
   if (errors.length > 0) {

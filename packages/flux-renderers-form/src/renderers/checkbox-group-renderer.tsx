@@ -15,6 +15,7 @@ import {
 } from './input-choice-renderers.js';
 import { resolveSourceErrorRefs } from './source-error-refs.js';
 import { shouldStackChoicesVertically } from './mobile-touch-utils.js';
+import { useDictOptions } from './use-dict-options.js';
 
 // plan 549 (IS-component-handles-001): clear was a dead control — the handle
 // only declared focus, so component:clear resolved to "Unsupported component
@@ -28,12 +29,18 @@ export function CheckboxGroupRenderer(props: RendererComponentProps<CheckboxGrou
     adapter: checkboxGroupAdapter,
   });
   const selectedValues = value as unknown[];
-  const options = sanitizeChoiceOptions(props.props.options);
+  const dictName = props.props.dict as string | undefined;
+  const dictState = useDictOptions(dictName);
+  const hasDict = !!dictName;
+  const options = useMemo(
+    () => (hasDict ? dictState.options : sanitizeChoiceOptions(props.props.options)),
+    [hasDict, dictState.options, props.props.options],
+  );
   const horizontal = props.props.direction === 'horizontal';
   const mobileStack = shouldStackChoicesVertically(isMobile, options.length);
   const optionsSourceState = props.props.optionsSourceState as SourceTransientState | undefined;
-  const loading = optionsSourceState?.loading === true;
-  const errorMessage = getSourceErrorMessage(optionsSourceState);
+  const loading = hasDict ? dictState.loading : optionsSourceState?.loading === true;
+  const errorMessage = dictState.errorMessage ?? getSourceErrorMessage(optionsSourceState);
   // cid-qualified so same-name instances (combo rows) don't collide; the id
   // and its aria reference derive from the same variable, so they stay paired.
   const sourceError = resolveSourceErrorRefs({
@@ -155,7 +162,11 @@ export function CheckboxGroupRenderer(props: RendererComponentProps<CheckboxGrou
       className={cn(
         'nop-checkbox-group',
         'nop-checkbox-group-wrapper',
-        mobileStack ? 'flex flex-col gap-1' : horizontal ? 'flex flex-wrap items-center gap-3' : 'flex flex-col gap-2.5',
+        mobileStack
+          ? 'flex flex-col gap-1'
+          : horizontal
+            ? 'flex flex-wrap items-center gap-3'
+            : 'flex flex-col gap-2.5',
         props.meta.className,
       )}
       data-slot="checkbox-group-wrapper"
@@ -229,7 +240,11 @@ export function CheckboxGroupRenderer(props: RendererComponentProps<CheckboxGrou
         );
       })}
       {activeLimitHint && presentation.interactive ? (
-        <span data-slot="checkbox-group-limit-hint" role="status" className="text-xs text-muted-foreground">
+        <span
+          data-slot="checkbox-group-limit-hint"
+          role="status"
+          className="text-xs text-muted-foreground"
+        >
           {activeLimitHint}
         </span>
       ) : null}

@@ -1,18 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
+import { compileNode, createCompiler, loopRenderer, recurseRenderer, tabsRenderer } from './__tests__/schema-compiler-prop-coverage.test-support.js';
 import {
   chartRenderer,
-  compileNode,
-  createCompiler,
   crudRenderer,
   detailFieldRenderer,
-  loopRenderer,
-  recurseRenderer,
   tableRenderer,
-  tabsRenderer,
   treeRenderer,
   variantFieldRenderer,
-} from './schema-compiler-prop-coverage.test-support.js';
+} from './__tests__/schema-compiler-prop-coverage-definitions.test-support.js';
 
 describe('schema property coverage - recurse', () => {
   const compiler = createCompiler(recurseRenderer);

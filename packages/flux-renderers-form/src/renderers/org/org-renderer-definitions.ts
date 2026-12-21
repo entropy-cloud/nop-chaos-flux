@@ -110,6 +110,8 @@ export const orgSelectRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'user-select',
+      displayName: 'User Select',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -129,6 +131,8 @@ export const orgSelectRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'department-select',
+      displayName: 'Department Select',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -158,6 +162,8 @@ export const orgSelectRendererDefinitions: RendererDefinition[] = orgSelectRende
 export const inputCityRendererDefinition: RendererDefinition = {
   unknownPropPolicy: 'closed',
   type: 'input-city',
+  displayName: 'Input City',
+  category: 'form',
   sourcePackage: '@nop-chaos/flux-renderers-form',
   validation: createFieldValidation(),
   schemaValidator: validateInputFieldSchema,

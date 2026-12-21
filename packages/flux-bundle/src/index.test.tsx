@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
 import { xlangDebugEditorRendererDefinition } from '@nop-chaos/flux-xlang-debug/definitions';
 import { resolveRendererComponent } from '@nop-chaos/flux-react';
@@ -12,6 +12,7 @@ import {
   createDefaultFluxEnv,
   createFluxRendererRegistry,
   createFluxSchemaRenderer,
+  createFluxSchemaRendererWithRegistry,
   registerDefaultFluxRenderers,
 } from './index.js';
 
@@ -113,5 +114,37 @@ describe('@nop-chaos/flux public entry contract', () => {
     expect(defaultSpacingStyles).not.toContain(`.${FLUX_ROOT_CLASS} .nop-page`);
     expect(defaultSpacingStyles).not.toContain(`.${FLUX_ROOT_CLASS} .nop-form`);
     expect(formRendererStyles).not.toContain(`.${FLUX_ROOT_CLASS} [data-slot='select-wrapper']`);
+  });
+
+  it('delivers host monitor events from the bundle render path (plan contract-alignment E7)', async () => {
+    const monitorEvents: Array<{ type: string; phase?: string }> = [];
+    const registry = createFluxRendererRegistry();
+    registry.register({
+      type: 'e7-boom',
+      sourcePackage: 'test',
+      unknownPropPolicy: 'closed',
+      slots: {},
+      wrap: false,
+      component: function E7Boom() {
+        throw new Error('e7-boom');
+      },
+    } as unknown as RendererDefinition);
+    const Renderer = createFluxSchemaRendererWithRegistry(registry);
+    const env = createDefaultFluxEnv({
+      fetcher: async () => ({ status: 0, data: null }),
+    });
+
+    render(
+      <Renderer
+        schema={{ type: 'page', body: [{ type: 'e7-boom' }] }}
+        schemaUrl="test://monitor-path.json"
+        env={env}
+        monitor={(event) => monitorEvents.push(event as { type: string; phase?: string })}
+      />,
+    );
+
+    await vi.waitFor(() => {
+      expect(monitorEvents.some((e) => e.type === 'error' && e.phase === 'render')).toBe(true);
+    });
   });
 });

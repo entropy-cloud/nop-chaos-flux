@@ -34,10 +34,10 @@ const BASELINES = {
   'wizard-renderer.tsx': 0,
   'wizard-step-body.tsx': 0,
   'steps-renderer.tsx': 0,
-  'collapse-renderer.tsx': 5,
+  'collapse-renderer.tsx': 0,
   'dropdown-button-renderer.tsx': 6,
   'timeline-renderer.tsx': 27,
-  'wizard-step-nav.tsx': 14,
+  'wizard-step-nav.tsx': 13,
 };
 
 describe('layout renderer tailwind-utility ratchet (plan 766 C5)', () => {

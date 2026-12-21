@@ -50,17 +50,17 @@ describe('TextFormatControls (characterization)', () => {
     render(<TextFormatControls onStyle={() => {}} getActive={(tool) => tool === 'italic'} />);
 
     const buttons = screen.getAllByRole('button');
-    expect(buttons[1]!.className).toContain('bg-accent text-accent-foreground');
-    expect(buttons[0]!.className).not.toContain('bg-accent');
-    expect(buttons[0]!.className).not.toContain('text-accent-foreground');
+    expect(buttons[1]!.className).toContain('aria-pressed:bg-muted aria-pressed:text-foreground');
+    expect(buttons[0]!.className).not.toContain('aria-pressed:bg-muted');
+    expect(buttons[0]!.className).not.toContain('aria-pressed:text-foreground');
   });
 
   it('uses the ghost/icon-xs button shape for every control', () => {
     render(<TextFormatControls onStyle={() => {}} />);
 
     for (const button of screen.getAllByRole('button')) {
-      expect(button.className).toContain('hover:bg-muted');
-      expect(button.className).toContain('size-6');
+      expect(button.className).toContain('nop-button-variant-ghost');
+      expect(button.className).toContain('nop-button-size-icon-xs');
     }
   });
 

@@ -429,3 +429,28 @@ M6 起新增的移动自定义 surface（M7 picker 弹出容器、M8 floating-pa
 1. 消费 `useLockScroll`（`flux-renderers-mobile` 公共导出）做滚动穿透防护——modal 形态用全局模式，非模态常驻面板用 `localRef` 局部模式；Radix/Base UI 弹层（`@nop-chaos/ui`）已有内部 scroll lock，不重复接入；
 2. 根元素按 §5 声明 `touch-action` 轴所有权；
 3. 手势处理器对 `touchcancel` 幂等（OA-05 契约）：系统打断不提交状态、不派发事件。
+
+### 11.5 滚动锁机制归属（双机制冻结）
+
+surface family / mobile overlay 的滚动穿透防护按**宿主原语底座**归属两条互斥机制；同一 surface 只能接入其一，**不得重复加锁**。
+
+| 机制                        | Owner / 实现载体                                                                                                                                                                                          | 语义与边界                                                                                                                                                                                                                                                                                         | 适用宿主                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Base UI 内部 scroll lock    | `@nop-chaos/ui` 弹层原语依赖 Base UI 自身锁：`packages/ui/src/components/ui/dialog.tsx:6`（`@base-ui/react/dialog`）、`drawer.tsx:4`（`@base-ui/react/drawer`）、`sheet.tsx:2`（`@base-ui/react/dialog`） | 由 Base UI 原语在打开期间内部管理 body 滚动锁；flux 不向这些原语接入 `useLockScroll`，消费 `@nop-chaos/ui` Dialog / Drawer / Sheet 的 surface 自动继承该锁                                                                                                                                         | UI 基座为 `@nop-chaos/ui` Dialog / Drawer / Sheet 的 surface（含 BottomSheet）                  |
+| mobile 共享 `useLockScroll` | `packages/flux-renderers-mobile/src/hooks/use-lock-scroll.ts:144` 的 `useLockScroll(enabled = true, options)`，经 `packages/flux-renderers-mobile/src/index.ts:76-77` 导出                                | 默认 **global 模式**：引用计数（`nop-scroll-lock` body class + document 级 `touchstart` / `touchmove` 方向位掩码），无 consumer 可消耗手势轴向时才 `preventDefault`；**local 模式**（`localRef`）：仅锁容器内事件、不动 body class，用于非模态面板；**`strict: true`**：无条件阻断，忽略可滚动祖先 | 非 Base UI 的 mobile 自定义 surface / overlay（picker 弹出容器、floating-panel、viewer 遮罩等） |
+
+**实际同源消费者（live 核实，全部消费上述共享 hook，无第二套实现）**：
+
+- `packages/flux-renderers-mobile/src/action-sheet.tsx:7,101` — global `useLockScroll(true)`
+- `packages/flux-renderers-mobile/src/wheel-picker-popup.tsx:5,24` — global `useLockScroll(true)`
+- `packages/flux-renderers-mobile/src/floating-panel.tsx:7,80` — local `useLockScroll(!disabled, { localRef: panelRef })`
+- `packages/flux-renderers-mobile/src/image-viewer.tsx:7,44` — global `useLockScroll(open)`
+- `packages/flux-renderers-mobile/src/number-keyboard.tsx:7,36` — global `useLockScroll(open)`
+
+> **纠偏**：`action-sheet` **不是**自实现滚动锁——它在 `action-sheet.tsx:7` 引入共享 `useLockScroll` 并在 `:101` 调 `useLockScroll(true)`（global 模式）。不得再以 action-sheet 作为“各组件自实现滚动锁”的依据，也不得为它另建私有锁。
+
+**接入裁定**：
+
+1. 先按宿主原语选机制：`@nop-chaos/ui` 的 Base UI Dialog / Drawer / Sheet 用其内部锁（不重复接入 `useLockScroll`）；其余 mobile 自定义 surface/overlay 消费共享 `useLockScroll`（modal 形态用 global，非模态常驻面板用 `localRef`）。
+2. 同一 surface 不得同时依赖 Base UI 内部锁与 `useLockScroll`，也不得在多层 wrapper 上重复调用 `useLockScroll` 造成双锁；包装 Base UI 原语的 mobile 组件视作 Base UI 机制。
+3. **`ask-first` 边界**：把 `useLockScroll` 提升为 `@nop-chaos/ui` 公共导出会改变公共导出面，属独立 `ask-first` 决策，不在本 WI 范围、不提出也不实施；仅在出现明确跨包复用需求并经人工批准后另立计划评估。

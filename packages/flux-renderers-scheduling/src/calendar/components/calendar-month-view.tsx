@@ -242,7 +242,7 @@ export function CalendarMonthView({
                     data-date={dateStr}
                     data-resource={resource.id}
                     data-empty="true"
-                    className="flex-1 min-w-0 bg-[var(--color-muted)]"
+                    className="flex-1 min-w-0 bg-muted"
                   />
                 );
               }

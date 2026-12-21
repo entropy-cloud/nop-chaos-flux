@@ -6,6 +6,7 @@
 - 它是 advanced form family 的选择壳，不是通用 dialog 或 table 的别名。
 - **边界裁定（W4c 收敛）**：picker 是**字段值选择壳**：值 owner = 表单字段；打开态 = 复用既有 dialog/drawer surface owner。弹层配置经 `pickerPopup`（type/size/title 等），弹层内容 = `pickerSchema` region（唯一内容定义）；picker 通过 handle 对外（`open`/`clear` 经 `useInputComponentHandle` 的 `openMenu`/`clearValue` slot），不重造与 dialog/table/list 平行的子系统协议。
 - **v3 契约（plan-2026-09-02-2028）**：AMIS 风格的 `pickerDialog` / `valueKey` / `labelKey` / 顶层 `options` / 顶层 `loadAction` 已移除，调用方迁移至 `pickerPopup` / `valueField` / `labelField` / `pickerSchema`（对照 `flux-guide/09-amis-migration.md`）。
+- **WI8 共享 helper 指针**：`picker-helpers.ts` 的 `mapSelectionRows` 用 `@nop-chaos/flux-core` 的 `readOptionField` 读取 `valueField`/`labelField`（默认 literal property 查找，dotted key 按字面量）；author-facing 字段名及 `joinValues`/`extractValue`/`delimiter` 值编码语义不变。
 
 ## 2. 与 AMIS 或既有产品的能力对照
 
@@ -19,7 +20,7 @@
 
 ## 4. schema 设计
 
-- 核心字段为 `name`、`label`、`pickerPopup`（弹层配置对象或 boolean）、`pickerSchema`（弹层内容，任意 schema）、`valueField`、`labelField`、`multiple`、`required`，辅以 `labelTpl`、`overflowConfig`、`delimiter`、`itemClearable`、`resetValue`、`clearable`、`joinValues`、`extractValue`、`embed`、`labelResolveAction`、`autoFill`、`readOnly`。
+- 核心字段为 `name`、`label`、`pickerPopup`（弹层配置对象或 boolean）、`pickerSchema`（弹层内容，任意 schema）、`valueField`、`labelField`、`multiple`、`required`，辅以 `labelTpl`、`overflowConfig`、`delimiter`、`itemClearable`、`resetValue`、`joinValues`、`extractValue`、`embed`、`labelResolveAction`、`autoFill`、`readOnly`。~~`clearable`~~ 已移除（2026-12-19 契约对齐：未注册进 renderer 定义；条目级清除用 `itemClearable`）。`pickerPopup` 子键仅消费 `type`/`title`/`size`（~~`height`/`showMask`/`closeOnEsc`/`closeOnOutside`/`showCloseButton`~~ 已移除，2026-12-19 契约对齐：声明零消费）。
 
 ## 5. 字段分类
 

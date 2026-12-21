@@ -1,5 +1,5 @@
 import type React from 'react';
-import { getIn } from '@nop-chaos/flux-core';
+import { readOptionField } from '@nop-chaos/flux-core';
 import {
   getOptionRowStateAttributes,
   optionRowBindingEquals,
@@ -31,12 +31,15 @@ export function isClickOnInput(event: React.MouseEvent): boolean {
     return true;
   }
   // Closest interactive ancestor covers icon spans nested inside buttons.
-  if (target.closest('button, a, input, textarea, select, [role="checkbox"], [role="switch"], [role="radio"]')) {
+  if (
+    target.closest(
+      'button, a, input, textarea, select, [role="checkbox"], [role="switch"], [role="radio"]',
+    )
+  ) {
     return true;
   }
   return false;
 }
-
 
 export interface TableRowOptionState {
   /** Contract declared on the schema — gates every marker output (opt-row-compat). */
@@ -74,18 +77,21 @@ export function resolveTableRowOptionState(input: {
       ? optionRow.valueField
       : (schemaProps.itemKey ?? 'id');
   const selected = hasBinding
-    ? optionRowValueMatches(getIn(record as Record<string, unknown>, valueField), binding)
+    ? optionRowValueMatches(readOptionField(record, valueField, { lookup: 'path' }), binding)
     : isSelected;
   return {
     active: true,
     selected,
-    selectedClass: typeof optionRow.selectedClass === 'string' ? optionRow.selectedClass : undefined,
+    selectedClass:
+      typeof optionRow.selectedClass === 'string' ? optionRow.selectedClass : undefined,
     state: getOptionRowStateAttributes({ selected, disabled: ownerDisabled }),
   };
 }
 
 /** Spread-ready option-row attributes for a TableRow element. */
-export function tableRowOptionRowProps(state: TableRowOptionState): Record<string, string | undefined> {
+export function tableRowOptionRowProps(
+  state: TableRowOptionState,
+): Record<string, string | undefined> {
   if (!state.active) {
     return {
       'data-state': state.selected ? 'selected' : undefined,

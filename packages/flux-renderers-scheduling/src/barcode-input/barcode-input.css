@@ -1,43 +1,46 @@
-.nop-barcode-input {
-  display: inline-flex;
-  align-items: center;
-}
-
-.nop-input-text {
-  width: 100%;
-}
-
-.nop-input-group {
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
-
-.nop-barcode-input [data-slot='barcode-scan-button']:hover {
-  background-color: var(--color-muted);
-}
-
-.nop-barcode-input [data-slot='barcode-scan-button']:active {
-  transform: scale(0.95);
-}
-
-.nop-barcode-input [data-slot='barcode-scanner-close']:hover {
-  opacity: 0.8;
-}
-
-.nop-barcode-input [data-slot='barcode-scanner-overlay'] {
-  animation: backdrop-fade-in 200ms ease-out;
-}
-
-@keyframes backdrop-fade-in {
-  from {
-    opacity: 0;
+/* M1-WI12: shipped defaults live in @layer base (WI3 contract). */
+@layer base {
+  .nop-barcode-input {
+    display: inline-flex;
+    align-items: center;
   }
-  to {
-    opacity: 1;
-  }
-}
 
-.nop-barcode-input [data-slot='barcode-scanner-video'] {
-  transition: transform 200ms ease-out;
+  .nop-input-text {
+    width: 100%;
+  }
+
+  .nop-input-group {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .nop-barcode-input [data-slot='barcode-scan-button']:hover {
+    background-color: var(--color-muted);
+  }
+
+  .nop-barcode-input [data-slot='barcode-scan-button']:active {
+    transform: scale(0.95);
+  }
+
+  .nop-barcode-input [data-slot='barcode-scanner-close']:hover {
+    opacity: 0.8;
+  }
+
+  .nop-barcode-input [data-slot='barcode-scanner-overlay'] {
+    animation: backdrop-fade-in 200ms ease-out;
+  }
+
+  @keyframes backdrop-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .nop-barcode-input [data-slot='barcode-scanner-video'] {
+    transition: transform 200ms ease-out;
+  }
 }

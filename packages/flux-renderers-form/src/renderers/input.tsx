@@ -404,7 +404,7 @@ export function createInputRenderer(inputType: string) {
       // remount the input and detach it mid-interaction.
       return suggest.wrap(
         strengthEnabled ? (
-          <div>
+          <div data-slot="input-strength">
             {bareControl}
             {strengthSlot}
           </div>
@@ -429,7 +429,7 @@ export function createInputRenderer(inputType: string) {
 
     return suggest.wrap(
       strengthEnabled ? (
-        <div>
+        <div data-slot="input-strength">
           {groupControl}
           {strengthSlot}
         </div>
@@ -440,12 +440,13 @@ export function createInputRenderer(inputType: string) {
   };
 }
 
-
 export const inputRendererBindings: RendererBinding[] = [
   bindComponent(
     {
       unknownPropPolicy: 'closed',
       type: 'input-text',
+      displayName: 'Input Text',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -465,6 +466,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'input-email',
+      displayName: 'Input Email',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -484,6 +487,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'input-password',
+      displayName: 'Input Password',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -503,6 +508,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'select',
+      displayName: 'Select',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,
@@ -603,6 +610,16 @@ export const inputRendererBindings: RendererBinding[] = [
         ...formFieldContractGenericSlots,
       },
       validation: createFieldValidation(),
+      valueContract: {
+        valueKind: ['scalar', 'array'],
+        emptyValue: [
+          { when: { multiple: true }, value: { kind: 'empty-array' } },
+          { value: { kind: 'undefined' } },
+        ],
+        cardinality: 'single-or-multiple',
+        modeFields: ['multiple'],
+        boundaryShape: ['scalar', 'array'],
+      },
       schemaValidator: validateInputFieldSchema,
       componentCapabilityContracts: SELECT_CAPABILITY_CONTRACTS,
       wrap: true,
@@ -613,6 +630,8 @@ export const inputRendererBindings: RendererBinding[] = [
     {
       unknownPropPolicy: 'closed',
       type: 'textarea',
+      displayName: 'Textarea',
+      category: 'form',
       sourcePackage: '@nop-chaos/flux-renderers-form',
       slots: {
         ...formFieldContractSlots,

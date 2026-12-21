@@ -43,7 +43,7 @@ export function buildValidationMessage(
       if (formatValidator) {
         return rule.message ?? t(formatValidator.messageKey, { label });
       }
-      return rule.message ?? t('validation.format', { label, format: rule.value });
+      return rule.message ?? t('validation.format.generic', { label, format: rule.value });
     }
     case 'equalsField':
       return rule.message ?? t('validation.equalsField', { label, field: rule.path });

@@ -71,11 +71,6 @@ export const pickerRendererDefinition: RendererDefinition = {
       kind: 'prop',
       shape: { kind: 'boolean' },
     },
-    clearable: {
-      key: 'clearable',
-      kind: 'prop',
-      shape: { kind: 'boolean' },
-    },
     joinValues: {
       key: 'joinValues',
       kind: 'prop',

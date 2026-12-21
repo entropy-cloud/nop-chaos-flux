@@ -485,6 +485,13 @@ describe('SchemaRenderer null rendering', () => {
         expect(notify).toHaveBeenCalled();
       });
       expect(notify).toHaveBeenCalledWith('error', 'Schema compilation failed');
+      // The compile-failure placeholder must render the error variant (role
+      // alert, destructive), not the loading look-alike status card.
+      const fallback = document.querySelector('[data-slot="schema-root-error"]');
+      expect(fallback).toBeTruthy();
+      expect(fallback!.getAttribute('data-mode')).toBe('error');
+      expect(fallback!.textContent).toContain('Schema compile failed');
+      expect(fallback!.textContent).toContain('Compilation crashed');
     } finally {
       createRendererRuntimeSpy.mockRestore();
     }

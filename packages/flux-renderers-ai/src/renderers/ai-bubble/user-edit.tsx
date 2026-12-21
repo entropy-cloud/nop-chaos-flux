@@ -111,7 +111,7 @@ export function UserMessageActions({ message }: UserMessageActionsProps): React.
               cancelEdit();
             }
           }}
-          className="min-h-[60px]"
+          className="min-h-15"
         />
         <div className="flex justify-end gap-2">
           <Button size="sm" variant="ghost" data-slot="ai-bubble-edit-cancel" onClick={cancelEdit} disabled={chatDisabled}>

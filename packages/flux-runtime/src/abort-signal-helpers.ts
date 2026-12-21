@@ -13,6 +13,6 @@ export type { AbortSignalLike };
  * singleton for no inputs. The composite lives for its own lifetime, so no
  * detachable cleanup is exposed here.
  */
-export function composeAbortSignals(signals: readonly (AbortSignalLike | undefined)[]): AbortSignal {
+export function composeManagedAbortSignal(signals: readonly (AbortSignalLike | undefined)[]): AbortSignal {
   return composeAbortSignalsPrimitive(signals).signal;
 }

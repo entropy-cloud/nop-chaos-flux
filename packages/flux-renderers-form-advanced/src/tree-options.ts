@@ -1,4 +1,4 @@
-import { getIn } from '@nop-chaos/flux-core';
+import { readOptionField } from '@nop-chaos/flux-core';
 
 export interface TreeOptionRecord {
   [key: string]: unknown;
@@ -65,9 +65,9 @@ function buildTreeOptionMeta(input: {
   parentValuePath?: string;
   config: ReturnType<typeof getTreeOptionConfig>;
 }): TreeOptionMeta {
-  const labelValue = getIn(input.node, input.config.labelField);
+  const labelValue = readOptionField(input.node, input.config.labelField, { lookup: 'path' });
   const label = String(labelValue ?? `Node ${input.index + 1}`);
-  const value = getIn(input.node, input.config.valueField);
+  const value = readOptionField(input.node, input.config.valueField, { lookup: 'path' });
   const valueKey =
     value !== undefined && value !== null && value !== ''
       ? String(value)
@@ -77,7 +77,9 @@ function buildTreeOptionMeta(input: {
     ? `${input.parentValuePath}${input.config.pathSeparator}${valueStr}`
     : valueStr;
   const pathLabel = input.parentPathLabel ? `${input.parentPathLabel} / ${label}` : label;
-  const rawChildren = toTreeOptionArray(getIn(input.node, input.config.childrenKey));
+  const rawChildren = toTreeOptionArray(
+    readOptionField(input.node, input.config.childrenKey, { lookup: 'path' }),
+  );
   const hasRawChildren = rawChildren.length > 0;
   const deferFlag = input.node.deferChildren === true && !hasRawChildren;
   const children = hasRawChildren
@@ -212,17 +214,11 @@ function collectLeafDescendantValues(option: TreeOptionMeta): unknown[] {
   return collected;
 }
 
-function collectSelectableDescendantValues(
-  option: TreeOptionMeta,
-  onlyLeaf: boolean,
-): unknown[] {
+function collectSelectableDescendantValues(option: TreeOptionMeta, onlyLeaf: boolean): unknown[] {
   return onlyLeaf ? collectLeafDescendantValues(option) : collectAllDescendantValues(option);
 }
 
-function collectCascadeGroupValues(
-  option: TreeOptionMeta,
-  onlyLeaf: boolean,
-): unknown[] {
+function collectCascadeGroupValues(option: TreeOptionMeta, onlyLeaf: boolean): unknown[] {
   if (option.children.length === 0) {
     return [option.value];
   }
@@ -269,9 +265,7 @@ export function deriveCheckedState(
   if (descendants.length === 0) {
     return { checked: false, indeterminate: false };
   }
-  const selectedCount = descendants.filter((candidate) =>
-    includesValue(current, candidate),
-  ).length;
+  const selectedCount = descendants.filter((candidate) => includesValue(current, candidate)).length;
   if (selectedCount === 0) {
     return { checked: false, indeterminate: false };
   }

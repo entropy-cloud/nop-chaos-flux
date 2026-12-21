@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createLayoutSchemaRenderer, env, formulaCompiler } from './test-support.js';
 
 function collapseRoot() {
@@ -317,14 +319,19 @@ describe('CollapseRenderer (W3a — collapsible content group)', () => {
     const enabledTrigger = triggers()[0] as HTMLElement;
     const disabledTrigger = triggers()[1] as HTMLElement;
     // Base UI emits aria-disabled (no native disabled attr), so the disabled
-    // state must be styled through the aria-disabled variants: dimmed and with
-    // pointer events off so the enabled-only hover:bg-muted feedback cannot fire.
+    // state must be styled through the aria-disabled CSS channel: dimmed and
+    // with pointer events off so the enabled-only hover feedback cannot fire.
     expect(disabledTrigger.getAttribute('aria-disabled')).toBe('true');
-    expect(disabledTrigger.className).toContain('aria-disabled:opacity-50');
-    expect(disabledTrigger.className).toContain('aria-disabled:pointer-events-none');
+    const styles = readFileSync(join(import.meta.dirname, 'styles.css'), 'utf8');
+    const disabledBlock = styles.match(
+      /\.nop-collapse \[data-slot='collapse-trigger'\]\[aria-disabled='true'\] \{[^}]*\}/,
+    );
+    expect(disabledBlock).toBeTruthy();
+    expect(disabledBlock![0]).toContain('pointer-events: none');
+    expect(disabledBlock![0]).toContain('opacity: 0.5');
     // Enabled sibling: Base UI emits aria-disabled="false", which the
-    // `[aria-disabled='true']` variants do not match — hover feedback and full
-    // opacity stay intact.
+    // `[aria-disabled='true']` CSS channel does not match — hover feedback and
+    // full opacity stay intact.
     expect(enabledTrigger.getAttribute('aria-disabled')).not.toBe('true');
   });
 

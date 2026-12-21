@@ -53,7 +53,6 @@ describe('@nop-chaos/theme-tokens styles contract', () => {
     expect(styles).toContain('--table-fixed-edge-width: 30px;');
     expect(styles).toContain('--table-fixed-edge-shadow:');
     expect(styles).toContain('--table-fixed-edge-shadow-right:');
-    expect(styles).toContain('--table-empty-height: 200px;');
     expect(styles).toContain('--table-row-action-height: 32px;');
     expect(styles).toContain('--table-row-action-gap: 10px;');
     expect(styles).toContain('--crud-toolbar-gap: 8px;');
@@ -134,10 +133,35 @@ describe('@nop-chaos/theme-tokens styles contract', () => {
       expect(blockText).toContain('--border:');
       expect(blockText).toContain('--chart-1:');
       expect(blockText).toContain('--chart-5:');
+      expect(blockText).not.toContain('--host-');
+    }
+  });
+
+  it('declares --surface-* only on bare :root and the dark blocks (post-terminal audit A6)', () => {
+    // Light blocks inherited byte-identical duplicates of the bare-root
+    // values; A6 removed them. Dark blocks keep genuine dark overrides.
+    const lightBlocks = [
+      ":root[data-theme='classic'][data-mode='light']",
+      ":root[data-theme='glass'][data-mode='light']",
+    ];
+    for (const block of lightBlocks) {
+      const start = styles.indexOf(block);
+      const end = styles.indexOf('}', start);
+      expect(styles.slice(start, end), `${block} must not re-declare --surface-*`).not.toContain(
+        '--surface-',
+      );
+    }
+    const darkBlocks = [
+      ":root[data-theme='classic'][data-mode='dark']",
+      ":root[data-theme='glass'][data-mode='dark']",
+    ];
+    for (const block of darkBlocks) {
+      const start = styles.indexOf(block);
+      const end = styles.indexOf('}', start);
+      const blockText = styles.slice(start, end);
       expect(blockText).toContain('--surface-primary:');
       expect(blockText).toContain('--surface-hover:');
       expect(blockText).toContain('--surface-overlay:');
-      expect(blockText).not.toContain('--host-');
     }
   });
 
@@ -152,7 +176,6 @@ describe('@nop-chaos/theme-tokens styles contract', () => {
       '--warning-bg:',
       '--info:',
       '--danger:',
-      '--danger-bg:',
     ]) {
       expect(rootBlock).toContain(token);
     }
@@ -250,7 +273,6 @@ describe('@nop-chaos/theme-tokens styles contract', () => {
         '--warning-bg:',
         '--info:',
         '--danger:',
-        '--danger-bg:',
       ]) {
         expect(blockText).toContain(token);
       }

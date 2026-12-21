@@ -103,8 +103,10 @@ const STRUCTURED_ERROR_CHANNEL_FILES = new Set([
   // args resolves to the server's raw message, pinned by the upload-field
   // `${error}` dispatch test since before plan 483). User-visible text in the
   // same file goes through the `t(key, { message })` channel. plan 483 A3
-  // closing-session adjudication.
-  'packages/flux-renderers-form-advanced/src/upload-field.tsx',
+  // closing-session adjudication. Path updated by code-health wave 1: the
+  // adjudicated helper moved verbatim into upload-errors.ts (upload-field
+  // split, plan docs/plans/2026-12-16-code-health-wave-1-plan.md Phase 4).
+  'packages/flux-renderers-form-advanced/src/upload-errors.ts',
 ]);
 
 // plan 483 A1 path-shape guard: a directory-prefix exemption silently

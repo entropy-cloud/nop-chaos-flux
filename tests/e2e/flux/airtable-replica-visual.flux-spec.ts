@@ -329,6 +329,8 @@ export default async function airtableReplicaVisual(ft: FtGlobal): Promise<{ cas
     await ft.expectWeb(ft.getByTestId('airtable-record-kbd-note')).toContainText('G-B2');
     await ft.expectWeb(ft.getByTestId('airtable-record-prev')).toContainText('上一条');
     await ft.expectWeb(ft.getByTestId('airtable-record-next')).toContainText('下一条');
+    // settle the row hover colour transition + dialog entrance before pixel capture
+    await sleep(500);
     await ft.expectVisualSnapshot('case05-record-modal', { maxDiffRatio: 0.0001 });
     await ft.keyboard.press('Escape');
     await ft.expectWeb(modal).toBeHidden();

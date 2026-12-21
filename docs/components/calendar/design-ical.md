@@ -1,5 +1,7 @@
 # Calendar iCal Import/Export Design
 
+> **REMOVED (2026-12-19 contract alignment)**: the `onImport` / `onImportError` event declarations were removed from the renderer definition (calendar section of `scheduling-renderer-definitions-aux.ts`); `useCalendarICal` was already deleted 2026-07-22. This document describes the historical design; the import/export flow is not available via these events.
+
 > Part of S5 Calendar interactive enhancements.
 > Source: `docs/components/calendar/design.md` §12.6
 
@@ -30,7 +32,7 @@ Allow schedule import from `.ics` files (email attachments, external system expo
 
 ## Implementation
 
-Hook: `useCalendarICal` (removed 2026-07-22 — marked `@deprecated`, deleted as part of Calendar P2/P3 residual fixes. The `component:importICal` / `component:exportToICal` reactions remain declared in the renderer definition for future wiring.)
+Hook: `useCalendarICal` (removed 2026-07-22 — marked `@deprecated`, deleted as part of Calendar P2/P3 residual fixes. The `onImport`/`onImportError` event declarations were removed 2026-12-19 contract alignment; `component:importICal`/`component:exportToICal` contracts are not in the current calendar `componentCapabilityContracts` list — only goNext/goPrev/goToday/setView/scrollToDate/exportToPNG/exportToPrint.)
 
 ```typescript
 interface UseCalendarICalResult {

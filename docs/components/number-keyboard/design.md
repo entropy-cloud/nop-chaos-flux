@@ -21,7 +21,7 @@ interface NumberKeyboardSchema extends BaseSchema {
   decimal?: boolean;          // 小数点键，默认 true；false 不渲染
   randomOrder?: boolean;      // 数字键 1-9 每 mount Fisher-Yates 重排（键集不变）
   confirmDisabled?: boolean;  // 确认键禁用态
-  title?: string;
+  title?: string;             // 非空时渲染标题块（`data-slot="number-keyboard-title"`）；无 title 零 DOM 变化
   disabled?: boolean;
   onKey?: ...;                // { type:'key', key, value? } — 数字/`.`/delete（delete 省略 value）
   onConfirm?: ...;            // { type:'confirm' }

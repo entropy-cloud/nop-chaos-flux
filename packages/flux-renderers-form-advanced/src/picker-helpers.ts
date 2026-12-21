@@ -1,4 +1,4 @@
-import { isRecord, toRecord } from '@nop-chaos/flux-core';
+import { isRecord, readOptionField, toRecord } from '@nop-chaos/flux-core';
 import { type NormalizedOption } from './option-normalize.js';
 
 export type PickerValue = string | number | boolean;
@@ -60,8 +60,12 @@ export function extractRowsFromActionResult(value: unknown): Record<string, unkn
   return items.filter(isRecord).map((item) => toRecord(item));
 }
 
-export function extractDisplayValue(row: Record<string, unknown>, key: string | undefined, fallback: unknown): string {
-  const raw = key ? row[key] : fallback;
+export function extractDisplayValue(
+  row: Record<string, unknown>,
+  key: string | undefined,
+  fallback: unknown,
+): string {
+  const raw = key ? readOptionField(row, key) : fallback;
   if (raw === undefined || raw === null) {
     return '';
   }
@@ -75,7 +79,9 @@ export function mapSelectionRows(args: {
 }): Map<PickerValue, { label: string; row: Record<string, unknown> }> {
   const result = new Map<PickerValue, { label: string; row: Record<string, unknown> }>();
   for (const row of args.rows) {
-    const candidate = args.valueKey ? row[args.valueKey] : row.value;
+    const candidate = args.valueKey
+      ? readOptionField(row, args.valueKey)
+      : readOptionField(row, 'value');
     if (
       typeof candidate !== 'string' &&
       typeof candidate !== 'number' &&

@@ -40,4 +40,43 @@
     flex: 1 1 auto;
     overflow-y: auto;
   }
+  .nop-page [data-slot='page-remark'] {
+    display: inline-flex;
+    width: 1rem;
+    height: 1rem;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .nop-page [data-slot='page-remark']:hover {
+    color: hsl(var(--foreground));
+  }
+
+  .nop-page [data-slot='page-aside-resize-handle'] {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0.25rem;
+    cursor: col-resize;
+    background: transparent;
+    transition-property: background-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .nop-page [data-slot='page-aside-resize-handle']:hover {
+    background: hsl(var(--border));
+  }
+
+  .nop-page [data-slot='page-aside-resize-handle'][data-aside-position='right'] {
+    left: 0;
+    margin-left: -0.25rem;
+  }
+
+  .nop-page [data-slot='page-aside-resize-handle'][data-aside-position='left'] {
+    right: 0;
+    margin-right: -0.25rem;
+  }
 }

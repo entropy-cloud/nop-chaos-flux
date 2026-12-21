@@ -40,6 +40,16 @@ const ganttRendererDefinition: RendererDefinition =     {
             },
           },
         },
+        {
+          id: 'undo',
+          displayName: 'Undo',
+          description: 'Undo the last committed task/link change.',
+        },
+        {
+          id: 'redo',
+          displayName: 'Redo',
+          description: 'Redo the last undone task/link change.',
+        },
       ],
       slots: {
         tasks: {
@@ -245,6 +255,14 @@ const ganttRendererDefinition: RendererDefinition =     {
         },
         scrollToTask: {
           key: 'scrollToTask',
+          kind: 'reaction',
+        },
+        undo: {
+          key: 'undo',
+          kind: 'reaction',
+        },
+        redo: {
+          key: 'redo',
           kind: 'reaction',
         },
       } satisfies Record<SlotKey<GanttSchema>, Slot>,

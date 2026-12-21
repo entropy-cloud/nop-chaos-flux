@@ -10,6 +10,7 @@ import {
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createRendererRuntime, sanitizeSnapshot } from '@nop-chaos/flux-runtime';
 import { installBindings } from '@nop-chaos/flux-react-bindings';
+import { PortalScopeBridge } from '@nop-chaos/ui';
 import type { RendererBinding } from '@nop-chaos/flux-react-bindings';
 import { createDefaultSchemaDiagnosticReporter } from './schema-diagnostics-reporter.js';
 import {
@@ -30,6 +31,7 @@ import { DialogHost } from './dialog-host.js';
 import { PageAmbientProvider } from './page-ambient-provider.js';
 import { collectSchemaImports } from './node-renderer-utils.js';
 import {
+  SchemaRootCompileError,
   SchemaRootError,
   SchemaRootErrorBoundary,
   SchemaRootStatus,
@@ -197,6 +199,11 @@ function CompiledSchemaTree(props: {
   }, [compiledRoot, props.page]);
 
   if (!compiledRoot) {
+    // A compile failure must not look like a pending load: render the
+    // destructive variant so users see the failure, not a spinner look-alike.
+    if (compileResult.error) {
+      return <SchemaRootCompileError error={compileResult.error} />;
+    }
     return <SchemaRootStatus message="Schema is preparing." />;
   }
 
@@ -213,15 +220,16 @@ function CompiledSchemaTree(props: {
                     page={props.page}
                     surfaceRuntime={props.surfaceRuntime}
                   >
-                    <RenderNodes
-                      input={compiledRoot}
-                      options={{
-                        scope: props.renderScope,
-                        actionScope: props.rootActionScope,
-                        componentRegistry: props.rootComponentRegistry,
-                      }}
-                    />
-                    <DialogHost />
+                    <PortalScopeBridge portal={<DialogHost />}>
+                      <RenderNodes
+                        input={compiledRoot}
+                        options={{
+                          scope: props.renderScope,
+                          actionScope: props.rootActionScope,
+                          componentRegistry: props.rootComponentRegistry,
+                        }}
+                      />
+                    </PortalScopeBridge>
                   </PageAmbientProvider>
                 </SurfaceContext>
               </ValidationContext>

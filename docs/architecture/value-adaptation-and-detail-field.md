@@ -52,6 +52,20 @@ value-oriented control 可以分为两类：
 - 不用 `parse` / `serialize` 作为总称，因为这组词太偏 AST / codec 语义
 - `transformIn` / `transformOut` 更适合字符串、对象、图、AST、schema、domain DTO 等各种值形态
 
+## ValueContract Metadata Pointer
+
+`RendererDefinition.valueContract` 是**静态值语义元数据**：描述字段的值类别、
+`emptyValue`（JSON-safe token 的有序 first-match 规则）、`cardinality`、
+`modeFields`、`boundaryShape`，以及可选的 descriptive `normalize`。它不替代本文的
+`ValueAdapter` / action 运行时协议，也不执行转换或归一化；相关运行时 helper 继续由
+各 renderer 负责。字段、规则顺序与三族示例见
+`docs/architecture/capability-contract-model.md` §Value Contract Metadata (ValueContract)。
+
+`ValueContract.valueAdaptation` 只允许复用既有 action 词汇
+`transformInAction` / `transformOutAction` 的布尔声明，不得引入 `parse` / `serialize`
+字段或重新定义其运行时含义。本文的命名意图（不以 `parse` / `serialize` 作为总称）
+同样适用于 `ValueContract`。
+
 ## Two Ownership Modes
 
 value-oriented control 需要先区分两种 owner 模式：

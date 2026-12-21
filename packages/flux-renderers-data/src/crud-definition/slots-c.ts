@@ -17,11 +17,6 @@ export const crudDefinitionSlotsC = {
       kind: 'prop',
       shape: { kind: 'unknown' },
     },
-    hideQuickSaveBtn: {
-      key: 'hideQuickSaveBtn',
-      kind: 'prop',
-      shape: { kind: 'boolean' },
-    },
     queryForm: {
       key: 'queryForm',
       kind: 'prop',
@@ -73,16 +68,6 @@ export const crudDefinitionSlotsC = {
       kind: 'region',
       regionKey: 'empty',
       valueFallback: true,
-    },
-    headerClassName: {
-      key: 'headerClassName',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
-    },
-    bodyClassName: {
-      key: 'bodyClassName',
-      kind: 'prop',
-      shape: { kind: 'unknown' },
     },
     onQuerySubmit: {
       key: 'onQuerySubmit',
@@ -146,7 +131,7 @@ export const crudDefinitionSlotsC = {
       authoring: {
         displayName: 'Toolbar Layout',
         description:
-          'Structured toolbar blocks such as pagination, statistics, and columns toggler.',
+          'Structured toolbar blocks such as pagination and statistics.',
         editorType: 'object',
       },
     },

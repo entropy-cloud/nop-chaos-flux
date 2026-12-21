@@ -9,6 +9,7 @@ import type {
   SchemaNamespaceValidator,
 } from '@nop-chaos/flux-core';
 import { BUILT_IN_ACTION_NAMES, parsePath } from '@nop-chaos/flux-core';
+import { XUI_ACTIONS_KEY, XUI_IMPORTS_KEY } from './xui-schema-keys.js';
 
 export type SchemaCompilerDiagnosticsMode = 'compile' | 'validate';
 
@@ -60,7 +61,7 @@ function createBuiltinNamespaceValidators(): readonly SchemaNamespaceValidator[]
     {
       namespace: 'xui',
       validate(context) {
-        if (context.key === 'xui:imports') {
+        if (context.key === XUI_IMPORTS_KEY) {
           if (!Array.isArray(context.value)) {
             context.add({
               code: 'invalid-namespace-property',
@@ -120,7 +121,7 @@ function createBuiltinNamespaceValidators(): readonly SchemaNamespaceValidator[]
           return;
         }
 
-        if (context.key === 'xui:actions') {
+        if (context.key === XUI_ACTIONS_KEY) {
           if (
             typeof context.value !== 'object' ||
             context.value === null ||

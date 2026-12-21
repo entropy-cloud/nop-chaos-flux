@@ -120,7 +120,6 @@ export function StepsRenderer(props: RendererComponentProps<StepsSchema>) {
               // accessible name explicitly, tied to the step title.
               aria-label={`${t('flux.steps.step')} ${index + 1}: ${item.title ?? item.value ?? item.key ?? index + 1}`}
               onClick={() => handleClick(item, index)}
-              className='nop-steps-indicator'
               // [G1-R4-视角8-02] one interactive stop per step: the indicator
               // button owns the whole step row (circle + title/description) so
               // the click hot zone is not limited to the 28px indicator.

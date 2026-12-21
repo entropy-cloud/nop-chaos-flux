@@ -4,7 +4,7 @@
 
 - `transfer` 是双栏穿梭选择字段 renderer。
 - 承接"候选集 ↔ 已选集"双栏穿梭语义（一次性多选 + 可见候选全量），不替代普通 `select` 或 `checkbox-group`。
-- 复用 `select` 的 options 归一化思路（`option-normalize.ts`，候选项 → 统一 `{label,value}`），渲染为左右双栏 + 穿梭按钮，不复制 select 的下拉协议。
+- 复用 `select` 的统一选项投影（WI8：`option-normalize.ts` 委托 `@nop-chaos/flux-core` 的 `projectOption`/`projectOptions`，候选项 → 统一 `{label,value,disabled?,raw}`；author-facing `valueKey`/`labelKey` 字段名不变），渲染为左右双栏 + 穿梭按钮，不复制 select 的下拉协议。
 
 ## 2. 与 AMIS 能力对照
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChoiceOption } from './input-choice-renderers.js';
 import { useRendererEnv } from '@nop-chaos/flux-react';
 import { t } from '@nop-chaos/flux-i18n';
-import type { DictBean } from '@nop-chaos/flux-core';
+import { projectChoiceOptions, type DictBean } from '@nop-chaos/flux-core';
 
 export interface DictOptionsState {
   options: ChoiceOption[];
@@ -33,7 +33,11 @@ const RESOLVED_DICT_CACHE_LIMIT = 64;
 
 export const __inFlightDictLoadsForTests = inFlightDictLoads;
 
-function releaseSharedDictLoad(byDict: Map<string, SharedDictLoad>, dictName: string, entry: SharedDictLoad): void {
+function releaseSharedDictLoad(
+  byDict: Map<string, SharedDictLoad>,
+  dictName: string,
+  entry: SharedDictLoad,
+): void {
   entry.refs -= 1;
   if (entry.refs > 0 || entry.settled) return;
   // Last subscriber left before settle: tear the shared request down and
@@ -42,7 +46,10 @@ function releaseSharedDictLoad(byDict: Map<string, SharedDictLoad>, dictName: st
   entry.controller.abort();
 }
 
-function loadDictShared(loadDict: (name: string, signal?: AbortSignal) => Promise<DictBean>, dictName: string): { promise: Promise<DictBean>; release: () => void } {
+function loadDictShared(
+  loadDict: (name: string, signal?: AbortSignal) => Promise<DictBean>,
+  dictName: string,
+): { promise: Promise<DictBean>; release: () => void } {
   let byDict = inFlightDictLoads.get(loadDict);
   if (!byDict) {
     byDict = new Map();
@@ -51,7 +58,10 @@ function loadDictShared(loadDict: (name: string, signal?: AbortSignal) => Promis
   const existing = byDict.get(dictName);
   if (existing) {
     existing.refs += 1;
-    return { promise: existing.promise, release: () => releaseSharedDictLoad(byDict!, dictName, existing) };
+    return {
+      promise: existing.promise,
+      release: () => releaseSharedDictLoad(byDict!, dictName, existing),
+    };
   }
   const controller = new AbortController();
   const entry: SharedDictLoad = {
@@ -114,11 +124,7 @@ export function useDictOptions(dictName: string | undefined): DictOptionsState {
     const shared = loadDictShared(loadDict, dictName);
     void shared.promise
       .then((bean) => {
-        const options = (bean.options ?? []).map((opt) => ({
-          label: opt.label,
-          value: opt.value,
-          disabled: false,
-        }));
+        const options = projectChoiceOptions(bean.options ?? []) as ChoiceOption[];
         putCachedDictOptions(loadDict, dictName, options);
         if (genRef.current !== gen) return;
         setState({ options, loading: false, errorMessage: undefined });
@@ -137,9 +143,7 @@ export function useDictOptions(dictName: string | undefined): DictOptionsState {
   if (!dictName) return { options: [], loading: false };
 
   if (!loadDict) {
-    console.warn(
-      `[flux-select] dict "${dictName}" requested but env.loadDict is not configured.`,
-    );
+    console.warn(`[flux-select] dict "${dictName}" requested but env.loadDict is not configured.`);
     return { options: [], loading: false };
   }
 

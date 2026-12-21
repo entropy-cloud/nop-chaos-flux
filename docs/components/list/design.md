@@ -5,6 +5,7 @@
 - `list` 是顺序型集合展示 renderer，用来渲染一组同构条目。
 - `list` 是 **有 UI 的 collection renderer**：它有自己的视觉壳、空态与条目容器语义。
 - 它不是纯结构节点；纯结构展开应使用 `loop`。
+- WI8 字段读取指针：与 table 共享 optionRow 作者字段与标记契约；table 的 row option state 已改用 `@nop-chaos/flux-core` 的 `readOptionField(..., { lookup: 'path' })` 读取 `optionRow.valueField`，list 本侧仍按既有 `getIn` dotted path 语义读取该字段；author-facing 字段名与标记输出语义不变。
 
 ## 2. 与 AMIS 或既有产品的能力对照
 

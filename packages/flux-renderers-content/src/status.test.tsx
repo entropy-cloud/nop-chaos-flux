@@ -124,8 +124,9 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
       container
         .querySelector('[data-testid="success"] [data-slot="status-badge"]')
         ?.className.split(' ')
-        .some((c) => c.startsWith('bg-success')),
-      // plan 489 G6-视角7-01: badge success/warning variants now ride the --success/--warning tokens
+        .some((c) => c === 'nop-ui-badge-variant-success'),
+      // plan 489 G6-视角7-01 kept the --success/--warning tokens; M1-WI8 moved
+      // the Badge skin into the UI components carrier, leaving the variant marker.
     ).toBe(true);
 
     expect(container.querySelector('[data-testid="warn"]')?.getAttribute('data-level')).toBe(
@@ -135,7 +136,7 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
       container
         .querySelector('[data-testid="warn"] [data-slot="status-badge"]')
         ?.className.split(' ')
-        .some((c) => c.startsWith('bg-warning')),
+        .some((c) => c === 'nop-ui-badge-variant-warning'),
     ).toBe(true);
 
     expect(container.querySelector('[data-testid="error"]')?.getAttribute('data-level')).toBe(
@@ -145,7 +146,7 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
       container
         .querySelector('[data-testid="error"] [data-slot="status-badge"]')
         ?.className.split(' ')
-        .some((c) => c.startsWith('bg-destructive')),
+        .some((c) => c === 'nop-ui-badge-variant-destructive'),
     ).toBe(true);
   });
 
@@ -168,7 +169,7 @@ describe('StatusRenderer (W3c — business status display, Badge semantic layer)
       container
         .querySelector('[data-testid="s1"] [data-slot="status-badge"]')
         ?.className.split(' ')
-        .some((c) => c.startsWith('bg-secondary')),
+        .some((c) => c === 'nop-ui-badge-variant-secondary'),
     ).toBe(true);
   });
 

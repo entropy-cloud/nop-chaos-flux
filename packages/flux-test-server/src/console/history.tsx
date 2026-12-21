@@ -318,7 +318,7 @@ function ArtifactImage({ runId, label, imageRef, hash }: { runId: string; label:
       {imageRef ? (
         <img src={`/__flux_test__/api/runs/${encodeURIComponent(runId)}/artifacts/${encodeURIComponent(imageRef)}`} alt={`${label} screenshot`} className="max-w-[260px] border border-border" />
       ) : (
-        <div className="flex h-[60px] w-[200px] items-center justify-center border border-dashed border-border text-[11px] opacity-50">图像产物预留（M3 采集面）</div>
+        <div className="flex h-15 w-[200px] items-center justify-center border border-dashed border-border text-[11px] opacity-50">图像产物预留（M3 采集面）</div>
       )}
     </div>
   );

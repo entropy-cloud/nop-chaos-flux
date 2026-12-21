@@ -222,6 +222,9 @@
 - [ ] 关键路径可通过键盘完成，焦点可见，弹层焦点管理正确。
 - [ ] 纯 `hover` 能力在触屏或键盘环境下有替代路径。
 - [ ] 调尺寸拖柄、折叠按钮、纯图标按钮具备清晰可发现性和可访问名称。
+- [ ] 按 renderer 族对照 [`a11y-family-contracts.md`](../testing/a11y-family-contracts.md)，确认交互控件有 role 与可访问名称（图标按钮、拖柄、关闭按钮含 i18n label）。
+- [ ] 主路径可用键盘完成：Enter/Space 激活、方向键/roving 导航、Escape 关闭、模态内 Tab/SHIFT+Tab 不逃逸；关闭后焦点回到触发点。
+- [ ] 状态可感知：loading/error/成功使用 `role="status"` / `role="alert"`、`aria-live`、`aria-busy`；展开、选中、排序等状态发布 `aria-expanded` / `checked` / `selected` / `sort`。
 
 ### 6.6 壳层协同
 
@@ -306,5 +309,6 @@
 
 ## Related Documents
 
+- [`docs/testing/a11y-family-contracts.md`](../testing/a11y-family-contracts.md) — 11 个 renderer 族的 a11y 契约、证据与未验证 gap 入口
 - `docs/references/complex-component-design-process.md`
 - 相关产品的架构文档，例如 `docs/architecture/flow-designer/` 或 `docs/architecture/playground-experience.md`

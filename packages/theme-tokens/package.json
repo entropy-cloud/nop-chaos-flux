@@ -15,10 +15,13 @@
     },
     "./styles.css": {
       "default": "./dist/styles.css"
+    },
+    "./layers.css": {
+      "default": "./dist/layers.css"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node ../../scripts/copy-build-assets.mjs src/styles.css dist/styles.css",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/copy-build-assets.mjs src/styles.css dist/styles.css src/layers.css dist/layers.css",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "lint": "eslint \"src/**/*.ts\" --cache --cache-location node_modules/.cache/eslint"

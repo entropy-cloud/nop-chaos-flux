@@ -20,6 +20,7 @@
 
 - 建议正式字段为 `name`、`label`、`rangeKind`、`valueFormat`、`displayFormat`、`delimiter`、`minDate`、`maxDate`、`utc`、`shortcuts`、`presets`。
 - `rangeKind` 建议取值 `date`、`datetime`、`time`。
+- 值语义元数据：`RendererDefinition.valueContract` 声明 `valueKind: 'range'`、clear 为 `undefined`、`boundaryShape: 'delimited-string'`、`normalize.kind: 'range-swap'`（`uses: ['valueFormat','utc']`）。定义与 full field table 见 `docs/architecture/capability-contract-model.md` §Value Contract Metadata (ValueContract)。
 
 ### 4.1 相对时间预设（`presets`，BI 增强，2026-08-09）
 

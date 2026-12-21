@@ -53,8 +53,11 @@ describe('table.css fixed-edge, striped and bordered rules (C1a Phase 3)', () =>
   });
 
   it('activates bordered mode from --border tokens', () => {
-    expect(tableCss).toMatch(/\.nop-table\[data-bordered\]\s*\{[^}]*border:\s*1px\s+solid\s+var\(--border\)/);
-    expect(tableCss).toMatch(/border-left:\s*1px\s+solid\s+var\(--border\)/);
+    // Channel tokens must be consumed as hsl(var(--token)) — a bare var(--)
+    // is invalid inside the border shorthand and drops the whole declaration
+    // (post-terminal audit A1).
+    expect(tableCss).toMatch(/\.nop-table\[data-bordered\]\s*\{[^}]*border:\s*1px\s+solid\s+hsl\(var\(--border\)\)/);
+    expect(tableCss).toMatch(/border-left:\s*1px\s+solid\s+hsl\(var\(--border\)\)/);
   });
 });
 

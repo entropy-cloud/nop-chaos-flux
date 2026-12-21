@@ -155,6 +155,8 @@ export interface WebSocketConnection {
 - **capability check**：使用前必须 `if (env.openSocket) { ... } else { fallback or error }`
 - **典型场景**：IM 客服、协作编辑、实时游戏、双向消息推送
 
+**使用边界（WI14，2026-12-21）**：`openSocket` 只是低层连接原语，不提供自动重连/退避（backoff）、seq/version 去重、背压、暂停、过期状态机；这些责任由消费方（领域 adapter）自持。使用前必须 capability check（`if (env.openSocket)`），缺失时走 fallback 或显式报错；消费方负责连接生命周期、事件句柄清理、abort/`signal`。现有先例：3D `IndustrialAdapter` + domain-local `ReconnectionManager`（`packages/flux-renderers-3d/src/data-source/industrial-adapter.ts`、`packages/flux-renderers-3d/src/data-source/reconnection-manager.ts`），以及 xlang debug 客户端（`packages/flux-xlang-debug/src/client/debug-client.ts`、`packages/flux-xlang-debug/src/assembly/xlang-debug-editor.tsx`）。评估结论与未来触发条件见 `docs/architecture/api-data-source.md` 的 `LiveDataSource / OpenSocket Evaluation (WI14)`。WI14 不改变本接口/实现。
+
 ### 3.4 `notify` / `confirm` / `alert`（UI 反馈）
 
 ```ts
@@ -192,7 +194,9 @@ loadDict?: (name: string, signal?: AbortSignal) => Promise<DictBean>;
 hasRole?(role: string): boolean;
 ```
 
-- **职责**：`xui:roles` schema 字段过滤的权限检查；缺省时 allow-all
+- **职责**：仅供 `xui:roles` 编译期 UI 剪枝使用（配合显式挂载的 opt-in `createXuiRolesPlugin`），**不是**权限 enforcement，不新增权限字段（R1）
+- **语义**：节点 `xui:roles` 列表按 `some` 任一命中即允许；未提供/缺省时插件 allow-all/no-op（fail-open，表示编译期 UI 剪枝未启用，不违反 R3；裁定见 `docs/architecture/security-design-requirements.md` "R3 × `xui:roles` fail-open adjudication"）
+- **宿主责任**：管理员旁路等语义由宿主在 `hasRole` 内实现；`xui:roles` 隐藏不能替代服务端授权
 
 ### 3.8 `importLoader` / `resolveImportUrl`（业务能力注入）
 

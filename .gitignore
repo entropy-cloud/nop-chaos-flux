@@ -52,3 +52,6 @@ packages/*/src/**/*.d.ts.map
 /reports/
 .env
 .eslintcache
+
+.zcode/
+packages/flux-test-server/.vitest/

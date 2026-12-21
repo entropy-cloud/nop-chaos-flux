@@ -38,6 +38,18 @@ export const inputFileRendererDefinition: RendererDefinition = {
       return [];
     },
   },
+  valueContract: {
+    valueKind: 'file',
+    emptyValue: [
+      { when: { multiple: true }, value: { kind: 'empty-array' } },
+      { when: { valueMode: 'array' }, value: { kind: 'empty-array' } },
+      { value: { kind: 'undefined' } },
+    ],
+    cardinality: 'single-or-multiple',
+    modeFields: ['multiple', 'valueMode'],
+    boundaryShape: ['scalar', 'object', 'array'],
+    normalize: { kind: 'upload-value-mode', uses: ['multiple', 'valueMode'] },
+  },
   componentCapabilityContracts: [
     {
       id: 'clear',

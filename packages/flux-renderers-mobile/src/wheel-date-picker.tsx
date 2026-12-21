@@ -57,7 +57,10 @@ export function WheelDatePickerRenderer(
       form.setValue(slotProps.name, encoded);
       validateFieldOnChange(form, runtime?.env, slotProps.name);
     }
-    const payload = { type: 'confirm', value: encoded };
+    const labels = draft.map((value, columnIndex) =>
+      columns[columnIndex]?.find((option) => option.value === value)?.label ?? String(value),
+    );
+    const payload = { type: 'confirm', value: encoded, labels };
     void props.events.onConfirm?.(payload, {
       event: payload,
       evaluationBindings: payload,

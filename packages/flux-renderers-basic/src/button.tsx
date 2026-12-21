@@ -278,6 +278,8 @@ function resolveRel(target: unknown, rel: unknown): string | undefined {
       rel={resolveRel(props.props.target, props.props.rel)}
       aria-disabled={effectiveDisabled || undefined}
       data-slot="button"
+      data-variant={variant}
+      data-size={size}
       {...commonProps}
       onClick={(event) => void handleClick(event)}
       className={cn(

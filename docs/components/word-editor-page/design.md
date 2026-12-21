@@ -72,20 +72,21 @@ interface WordEditorConfig {
 
 ## 5. 字段分类
 
-| 字段              | 分类              | 说明                   |
-| ----------------- | ----------------- | ---------------------- |
-| `title`           | `value-or-region` | 页面标题               |
-| `onBack`          | `event`           | 返回动作               |
-| `onSave`          | `event`           | 保存动作               |
-| `statusPath`      | `value`           | 外部只读状态摘要路径   |
-| `config`          | `value`           | 侧栏存在性配置         |
-| `initialDocument` | `value`           | 初始文档数据           |
-| `datasets`        | `value`           | 预配置数据集           |
-| `initialCharts`   | `value`           | 初始图表占位符         |
-| `initialCodes`    | `value`           | 初始条码/二维码占位符  |
-| `toolbar`         | `region`          | 顶部 Ribbon 工具栏     |
-| `leftPanel`       | `region`          | 左侧面板 (数据集/字段) |
-| `rightPanel`      | `region`          | 右侧大纲面板           |
+| 字段              | 分类              | 说明                                                                              |
+| ----------------- | ----------------- | --------------------------------------------------------------------------------- |
+| `title`           | `value-or-region` | 页面标题                                                                          |
+| `onBack`          | `event`           | 返回动作                                                                          |
+| `onSave`          | `event`           | 保存动作                                                                          |
+| `statusPath`      | `value`           | 外部只读状态摘要路径                                                              |
+| `config`          | `value`           | 侧栏存在性配置                                                                    |
+| `initialDocument` | `value`           | 初始文档数据                                                                      |
+| `datasets`        | `value`           | 预配置数据集                                                                      |
+| `initialCharts`   | `value`           | 初始图表占位符                                                                    |
+| `initialCodes`    | `value`           | 初始条码/二维码占位符                                                             |
+| `readOnly`        | `value`           | 只读模式打开：canvas bridge 阻止编辑、编辑快捷键禁用（2026-12-19 契约对齐补声明） |
+| `toolbar`         | `region`          | 顶部 Ribbon 工具栏                                                                |
+| `leftPanel`       | `region`          | 左侧面板 (数据集/字段)                                                            |
+| `rightPanel`      | `region`          | 右侧大纲面板                                                                      |
 
 ## 6. regions 与 slot 约定
 

@@ -110,7 +110,7 @@ describe('deepseek-replica.css --dsh-repl-* token contract', () => {
     // chrome (rounded-lg border px-4 py-3 hover:bg-muted, open bg-muted) must
     // be neutralized. Hairline below the turn row lives on .dsh-turn-process.
     const trigger = css.match(
-      /\.dsh-reasoning \[data-slot='collapse-trigger'\],\s*\n\.dsh-turn-process \[data-slot='collapse-trigger'\]\s*\{[^}]*\}/,
+      /\.dsh-reasoning \[data-slot='collapse-trigger'\],\s*\n\s*\.dsh-turn-process \[data-slot='collapse-trigger'\]\s*\{[^}]*\}/,
     )?.[0] ?? '';
     expect(trigger).toMatch(/border:\s*none;/);
     expect(trigger).toMatch(/border-radius:\s*0;/);
@@ -169,7 +169,7 @@ describe('deepseek-replica.css --dsh-repl-* token contract', () => {
     expect(chip).toMatch(/width:\s*84px;/);
     expect(css).toMatch(/\.dsh-traj-chip-user\s*\{[^}]*color:\s*var\(--dsh-repl-brand-blue\);/);
     expect(css).toMatch(/\.dsh-traj-chip-context\s*\{[^}]*color:\s*var\(--dsh-repl-status-green\);/);
-    expect(css).toMatch(/\.dsh-traj-chip-tool,\s*\n\.dsh-traj-chip-subtool\s*\{[^}]*color:\s*var\(--dsh-repl-kind-amber-fg\);/);
+    expect(css).toMatch(/\.dsh-traj-chip-tool,\s*\n\s*\.dsh-traj-chip-subtool\s*\{[^}]*color:\s*var\(--dsh-repl-kind-amber-fg\);/);
     expect(css).toMatch(/\.dsh-traj-chip-message\s*\{[^}]*color:\s*var\(--dsh-repl-kind-violet\);/);
     expect(css).toMatch(/\.dsh-traj-record-result::before\s*\{[^}]*content:\s*'→ '/);
     expect(css).toMatch(/\.dsh-traj-record-time\s*\{[^}]*font-variant-numeric:\s*tabular-nums;/);
@@ -232,7 +232,7 @@ describe('deepseek-replica.css --dsh-repl-* token contract', () => {
   });
 
   it('B-3: row action icons hover-only (opacity swap on row hover)', () => {
-    expect(css).toMatch(/\.dsh-sidebar \[data-slot='ai-conversations-rename'\],\s*\n\.dsh-sidebar \[data-slot='ai-conversations-delete'\]\s*\{[^}]*opacity:\s*0;/);
+    expect(css).toMatch(/\.dsh-sidebar \[data-slot='ai-conversations-rename'\],\s*\n\s*\.dsh-sidebar \[data-slot='ai-conversations-delete'\]\s*\{[^}]*opacity:\s*0;/);
     expect(css).toMatch(/\.dsh-sidebar \[data-slot='ai-conversations-item'\]:hover \[data-slot='ai-conversations-rename'\],/);
   });
 
@@ -270,10 +270,10 @@ describe('deepseek-replica.css --dsh-repl-* token contract', () => {
   });
 
   it('D-P3: stopped quiet tag — borderless 11px with explicit hover fill', () => {
-    const tag = css.match(/\.dsh-root \[data-slot='ai-bubble-stopped'\] > \[data-slot='badge'\],\s*\n\.dsh-root \[data-slot='ai-bubble-stopped'\] > span\s*\{[^}]*\}/)?.[0] ?? '';
+    const tag = css.match(/\.dsh-root \[data-slot='ai-bubble-stopped'\] > \[data-slot='badge'\],\s*\n\s*\.dsh-root \[data-slot='ai-bubble-stopped'\] > span\s*\{[^}]*\}/)?.[0] ?? '';
     expect(tag).toMatch(/border:\s*none;/);
     expect(tag).toMatch(/font-size:\s*11px;/);
     expect(tag).toMatch(/background:\s*transparent;/);
-    expect(css).toMatch(/\.dsh-root \[data-slot='ai-bubble-stopped'\] > \[data-slot='badge'\]:hover,\s*\n\.dsh-root \[data-slot='ai-bubble-stopped'\] > span:hover\s*\{[^}]*background:\s*var\(--dsh-repl-gray-100\);/);
+    expect(css).toMatch(/\.dsh-root \[data-slot='ai-bubble-stopped'\] > \[data-slot='badge'\]:hover,\s*\n\s*\.dsh-root \[data-slot='ai-bubble-stopped'\] > span:hover\s*\{[^}]*background:\s*var\(--dsh-repl-gray-100\);/);
   });
 });

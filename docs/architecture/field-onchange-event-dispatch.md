@@ -56,21 +56,17 @@ onChange: { action: 'setValue', args: { path: 'amount', value: '${...}' } }
 
 ### 3.2 通用事件词表（flux-core）
 
-`flux-core/src/constants.ts` 新增（值控件通用事件，集中定义一次，所有 renderer 可用）：
+`flux-core/src/constants.ts` 新增（仅含统一派发已实现的值控件通用事件，集中定义一次）：
 
 ```ts
-/** 通用事件词表：值控件（表单字段）统一可用的事件。renderer 特有事件在 renderer.fields 声明。 */
+/** 通用事件词表：仅含统一派发已实现的 onChange/onBlur。renderer 特有事件在 renderer.slots 显式声明。 */
 export const COMMON_EVENT_FIELDS = new Set([
   'onChange', // 值变化（字段联动主事件）
   'onBlur', // 失焦
-  'onFocus', // 聚焦
-  'onKeyDown',
-  'onKeyUp',
-  'onInput',
 ]);
 ```
 
-renderer 特有事件（onClick/onSelectionChange/onRowClick/onPageChange/onLoadMore 等）继续由 **renderer.fields 显式声明**（既有实践，不改）。
+renderer 特有事件（onClick/onSelectionChange/onRowClick/onPageChange/onLoadMore 等）继续由 **renderer.slots 显式声明**（既有实践，不改）。`onFocus`/`onKeyDown`/`onKeyUp`/`onInput` 不在通用词表；仅当具体 renderer 在 slots 显式声明并派发时才合法（如 code-editor 的 `onFocus`，见 WI7 裁定）。
 
 ### 3.3 classifyField 改造
 
@@ -91,7 +87,7 @@ export function classifyField(renderer: RendererDefinition, key: string): Schema
 
 ### 3.4 编译验证效果（已落地，plan 453）
 
-- 声明的合法事件（onChange/onBlur/onFocus + renderer 特有）→ event kind → `validateActionShape` 校验 action 格式；
+- 声明的合法事件（onChange/onBlur + renderer 特有）→ event kind → `validateActionShape` 校验 action 格式；
 - **未声明/不在词表的 onXxx（如 AMIS 遗留 `onEvent`）→ 落回 prop → 走 unknown-property 检测**（`shape-validation-node-fields.ts:246`，closedModel 或 strictMode 时报 `unknown-property`，路径带完整 schema 位置）；
 - `getAcceptedSchemaKeys`（shape-validation-utils.ts:34）已补 COMMON_EVENT_FIELDS——词表事件在 closedModel 下不再误报。
 - 实现记录：`COMMON_EVENT_FIELDS` 词表（flux-core constants.ts）、`classifyField` 声明驱动（fields.ts）、renderer 事件声明审计（补 `onUploadSuccess`/`onUploadError` 等声明）、`getAcceptedSchemaKeys` 合并词表——见 `docs/plans/453-*.md`。
@@ -167,3 +163,12 @@ function dispatchFieldEvent(eventName: 'onChange' | 'onBlur', payload: FieldEven
 - flux-renderers-form（454）全量测试：723 passed（含新事件派发测试 form-field-event-dispatch.test.tsx）；flux-renderers-form-advanced 1014 passed；
 - 依赖包回归：flux-react 458、flux-renderers-data 720 passed；
 - 编译校验：onEvent（未声明）报 unknown-property；onChange 的 action 格式由 validateActionShape 校验。
+
+## 2026-12-21 WI7 裁定：通用事件词表收窄
+
+- **裁定**：选择收窄通用事件词表而非补齐 6 事件派发。`COMMON_EVENT_FIELDS` 只保留统一派发已实现的 `onChange`、`onBlur`，与 `field-handlers.tsx` 的 `FieldEventPayload = { name, value }`、`dispatchFieldEvent` 仅接受 `'onChange' | 'onBlur'` 以及 `wrappedHandlers` 仅包装 `onChange`/`onBlur` 对齐；通用词表不再声明未统一派发的事件。
+- **拒绝的替代方案**：为 `onFocus`/`onKeyDown`/`onKeyUp`/`onInput` 补统一 DOM 转发。拒绝理由：四者 payload 形状（原生 DOM event 透传、焦点/按键/原始输入语义与 `{ name, value }` 的关系）与多 renderer DOM 接线契约未定；需触及 19 个 renderer 文件 / 23 个调用点的行为扩展，超出事件契约收口范围；当前无真实 demand。已作为 `out-of-scope improvement` 记录，真实页面需要时另立行为变更计划并先定义 payload/焦点语义。
+- **残余风险**：既有 schema 若在通用值控件上写 `onFocus`/`onKeyDown`/`onKeyUp`/`onInput`，将失去通用 event 分类与 schema action 校验：在 `unknownPropPolicy: 'closed'` 或 `strictMode` 下报 `unknown-property`（closed 为 error；open + strictMode 为 warning）；在 open-model 且非 strict 的 renderer 上静默落回普通 prop（无诊断、不派发 action）。需改用具体 renderer 显式声明的事件，或另立项扩展统一派发。
+- **值语义边界**：`onChange` 是表单值唯一提交入口；`onInput` 不是通用值事件，不得承载最终值。若某 renderer 需要原始输入中间态通知，必须在其 `slots` 显式声明并标明 raw 中间态语义，不承担最终值写入。
+- **renderer 显式事件**：其他事件（如 button 的 `onClick`、code-editor 的 `onFocus`）只能由具体 renderer 在 `slots` 显式声明并自行派发，不属于 `COMMON_EVENT_FIELDS`；markdown-editor / editor 设计文档已同步移除未声明且不派发的 `onFocus` 承诺。
+- **落地**：`packages/flux-core/src/constants.ts` 收窄为 `onChange`/`onBlur`；`constants.test.ts` 锁定 size=2 并排除四个移除事件及 renderer 特有事件；`schema-compiler-event-declaration.test.ts` 锁定仅 `onChange`/`onBlur` 免声明、移除键在 open-model strictMode 报 warning / closed 报 error、显式声明 `onFocus` 等仍合法且不在 bare accepted keys。

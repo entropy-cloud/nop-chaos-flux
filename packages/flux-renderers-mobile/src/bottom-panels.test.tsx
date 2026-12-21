@@ -60,6 +60,20 @@ describe('FloatingPanelRenderer (plan 666 Phase 1)', () => {
     expect(source).toContain("color: 'var(--nop-floating-panel-fg, hsl(var(--card-foreground, 222 84% 5%)))'");
   });
 
+  it('stable chrome (bottom placement / top radius) is tokenized, not literal inline (audit C1)', () => {
+    const source = readFileSync(join(import.meta.dirname, 'floating-panel.tsx'), 'utf8');
+    // Hosts/page skins override placement and corner radius through the
+    // variables; the inline write consumes them so stylesheet rules can win
+    // without !important.
+    expect(source).toContain("bottom: 'var(--nop-floating-panel-bottom, 0px)'");
+    expect(source).toContain("borderTopLeftRadius: 'var(--nop-floating-panel-radius, 16px)'");
+    expect(source).toContain("borderTopRightRadius: 'var(--nop-floating-panel-radius, 16px)'");
+    // The retired literal writes must stay retired (they were the root cause
+    // of the replication.css inline-winner !important flags).
+    expect(source).not.toContain('borderTopLeftRadius: 16');
+    expect(source).not.toContain('bottom: 0,');
+  });
+
   it('handle button cycles anchors on click for single-pointer/keyboard accessibility (P1-MA3.4-003)', async () => {
     const { view, onChange } = renderPanel({ anchors: [100, 300], defaultHeight: 100 });
     const panel = panelOf(view);

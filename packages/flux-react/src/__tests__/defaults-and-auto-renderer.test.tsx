@@ -1,17 +1,13 @@
-import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
 import type {
   ExecutableApiRequest,
-  RendererComponentProps,
   RendererRegistry,
 } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createDefaultEnv, createDefaultRegistry } from '../defaults.js';
-import { createAutoRendererComponent } from '../auto-renderer.js';
 import { installBindings, resolveRendererComponent } from '@nop-chaos/flux-react-bindings';
 
-describe('defaults and auto renderer', () => {
+describe('defaults and renderer component resolution', () => {
   it('creates default env and allows input overrides', async () => {
     const notify = vi.fn();
     const env = createDefaultEnv({ notify });
@@ -31,53 +27,6 @@ describe('defaults and auto renderer', () => {
 
     env.notify?.('info', 'message');
     expect(notify).toHaveBeenCalledWith('info', 'message');
-  });
-
-  it('wraps react components into renderer components when needed', () => {
-    function PlainComponent(props: Record<string, unknown>) {
-      return (
-        <button
-          type="button"
-          data-testid={String(props['data-testid'])}
-          data-cid={String(props['data-cid'])}
-          className={String(props.className)}
-          disabled={Boolean(props.disabled)}
-          onClick={() => (props.onClick as (() => void) | undefined)?.()}
-        >
-          {String(props.label ?? '')}
-        </button>
-      );
-    }
-
-    const Auto = createAutoRendererComponent(PlainComponent);
-    const click = vi.fn();
-    render(
-      <Auto
-        id="node-1"
-        path="$.body[0]"
-        props={{
-          label: 'Run',
-          disabled: false,
-          className: 'x',
-          testid: 'auto-btn',
-          cid: 'cid-1',
-        }}
-        meta={{ disabled: false, className: 'x', testid: 'auto-btn', cid: 'cid-1' } as any}
-        events={{ onClick: click as RendererComponentProps['events'][string] }}
-        helpers={{} as any}
-        regions={{}}
-        reactions={{}}
-        templateNode={{ schema: { type: 'button' } } as any}
-        node={{} as any}
-      />,
-    );
-
-    const btn = screen.getByTestId('auto-btn');
-    expect(btn.getAttribute('data-cid')).toBe('cid-1');
-    expect(btn.className).toContain('x');
-    expect((btn as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(btn);
-    expect(click).toHaveBeenCalled();
   });
 
   it('resolves wrap:true field-family components unstamped and memoizes the stamped wrapper per definition', () => {
@@ -111,34 +60,4 @@ describe('defaults and auto renderer', () => {
     expect(resolveRendererComponent(definition)).toBeUndefined();
   });
 
-  it('skips undefined event handlers and omits empty ids', () => {
-    const seen = vi.fn();
-
-    function PlainComponent(props: Record<string, unknown>) {
-      seen(props);
-      return null;
-    }
-
-    const Auto = createAutoRendererComponent(PlainComponent);
-
-    render(
-      <Auto
-        id="node-2"
-        path="$.body[1]"
-        props={{ label: 'Idle', disabled: false }}
-        meta={{ disabled: false, className: undefined, testid: '', cid: '' } as any}
-        events={{ onClick: undefined }}
-        helpers={{} as any}
-        regions={{}}
-        reactions={{}}
-        templateNode={{ schema: { type: 'button' } } as any}
-        node={{} as any}
-      />,
-    );
-
-    const props = seen.mock.calls[0]?.[0] as Record<string, unknown>;
-    expect(props.onClick).toBeUndefined();
-    expect(props['data-testid']).toBeUndefined();
-    expect(props['data-cid']).toBeUndefined();
-  });
 });

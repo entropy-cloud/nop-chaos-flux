@@ -128,11 +128,24 @@ Role summary:
 Stable field groups:
 
 - Runtime registration: `type`, `unknownPropPolicy`, `slots` / `genericSlots` (M1b: the single declaration carrier), `scopePolicy`, `actionScopePolicy`, `componentRegistryPolicy`, `wrap`, `schemaValidator`, `validation`, `compilation`, `validationDefaults`, `frameRootTag`, `staticCapable`
-- Discovery metadata: `displayName`, `icon`, `category`, `sourcePackage`, `defaultSchema`
+- Discovery metadata: `displayName`, `icon`, `category`, `sourcePackage`, `defaultSchema`, `support`, `a11yPattern`
 - Renderer classification: `rendererClass`, `rendererTraits`, `injectedLocals`
 - Ordinary renderer authoring contracts: slot `shape` + `authoring` metadata (prop shapes and event payloads — single source since RM-4/RM-5; M1b carries them on the slot, not an envelope), `componentCapabilityContracts` (`CapabilityContract`), `injectedLocals[].shape` (scope exports — single source since RM-6)
 - Authoring adaptation: slot contract metadata (read through `resolveRendererPropContracts` / `resolveRendererEventContracts` into `PropContractView` / `EventContractView`), `authoringTransform`
 - Host-only contract: `hostContract`
+
+WI10 metadata note: `support?: RendererSupportContract` (`platforms` non-empty, `levels`
+keys a subset of `platforms`, omitted level = `full`) and `a11yPattern?: string` are the
+only added optional static discovery fields. Proposal `id`/`name`/`kind`/`valueKind`
+reuse `type`/`displayName`/`category`/`validation.valueKind`; `inherits` has no author
+field (derived from TS schema bases + shared slot bundles + docs). Full mapping,
+semantics, coverage and gate wiring live in
+`docs/architecture/capability-contract-model.md` §RendererDefinition Metadata Field Map.
+`check:renderer-definition-metadata` (source mode, no `dist/`) runs in `pnpm check`;
+`check:renderer-definition-metadata:registry` is the post-build authoritative recheck.
+The existing `check:renderer-definition-fields-only` / `check:finite-prop-contracts`
+checks remain in `pnpm lint`, and scanner
+`find-non-retained-renderer-references` remains under `check:scanner-baselines`.
 
 Classification baseline:
 
@@ -979,6 +992,14 @@ navigation↔editing two-state machine with a type-dispatched editor matrix.
 - Validation (`data-schema-validation.ts`): `editable` accepts boolean or the
   config object; `editor` restricted to the five-value set, `options` an
   array of objects, `required` boolean (`invalid-property-shape`).
+
+## Table / CRUD Interaction-State Ownership
+
+- `table` owns the interaction axes and their state paths: pagination, selection, sort, filter, visible/ordered columns, column widths, and row drag order. Detailed contracts live in `docs/components/table/design.md` §7.
+- `crud` is a workflow shell, not a second data-domain owner: it passes `columnSettings` through to the inner table and aggregates read-only summaries in `$crud` / `statusPath`. See `docs/components/crud/design.md` §7.
+- `columnSettings.draggable` is column reorder inside the column-settings panel (drag handle `data-slot="table-column-settings-drag-handle"`, same `orderedColumnsStatePath`/local write channel as move up/down). Table-level `draggable` + `orderField` is row reorder (`data-slot="table-row-drag-handle"`); the two are independent.
+- CRUD top-level `syncLocation` is a workflow-layer filter↔URL deep link that requires host `env.location`; it is not table interaction state.
+- Owner boundaries and further pointers: `docs/architecture/data-domain-owner.md`.
 
 ## Recommended Reading Path
 

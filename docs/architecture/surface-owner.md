@@ -353,6 +353,12 @@ callback 的核心规则：
 
 完整规则见 `docs/architecture/surface-lifecycle-callbacks.md`。本文档不重复其细节。
 
+> **Close Reason 契约指针**：关闭原因（`CloseReason`）的闭集词表、入口路径分类与传播契约见 `docs/architecture/surface-lifecycle-callbacks.md` §Close Reason Contract。硬规则：**程序关闭不得伪装用户关闭**——action/handle/`closeOnSubmit`/runtime cleanup 缺省一律归一为 `programmatic`，消费者不得仅凭 `hookName === 'close'` 推断用户主动关闭。该节同时登记当前 live code 尚未传播 reason 的实现缺口。
+
+## Scroll Lock Ownership
+
+surface family 的滚动锁按宿主原语底座归属（不在此重复实现细节）：`@nop-chaos/ui` 的 Base UI Dialog / Drawer / Sheet 沿用其内部 scroll lock；非 Base UI 的 mobile 自定义 surface/overlay 消费 `flux-renderers-mobile` 共享导出的 `useLockScroll`（global / local / strict）。同一 surface 不得双锁。完整双机制说明、现有消费者与 `ask-first` 边界见 `docs/architecture/mobile-responsive-baseline.md` §11.5。
+
 ## Confirm And Commit
 
 如果未来某个 dialog/drawer 承担了 confirm/commit 语义：

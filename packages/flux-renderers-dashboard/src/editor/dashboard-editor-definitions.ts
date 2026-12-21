@@ -21,6 +21,28 @@ export const dashboardEditorRendererDefinition: RendererDefinition = {
     { id: 'redo', displayName: 'Redo', description: 'Redo the last undone editor operation.' },
     { id: 'save', displayName: 'Save', description: 'Serialize and persist the dashboard layout.' },
     {
+      id: 'getLayout',
+      displayName: 'Get Layout',
+      description: 'Return the current working layout panels.',
+      // arm9 R1: implemented in use-dashboard-editor-handles.ts (was declared-only).
+      args: { kind: 'object', fields: {} },
+      result: {
+        kind: 'array',
+        item: {
+          kind: 'object',
+          fields: {
+            id: { kind: 'string' },
+            type: { kind: 'string' },
+            x: { kind: 'number' },
+            y: { kind: 'number' },
+            w: { kind: 'number' },
+            h: { kind: 'number' },
+            title: { kind: 'string' },
+          },
+        },
+      },
+    },
+    {
       id: 'setMode',
       displayName: 'Set Mode',
       description: 'Switch between edit and preview mode.',

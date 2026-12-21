@@ -5,9 +5,10 @@ const FOCUSABLE_SELECTOR = 'button, [href], input, select, textarea, [tabindex]:
 export function useFocusTrap(
   ref: RefObject<HTMLElement | null>,
   active: boolean,
-  options?: { restoreFocus?: boolean },
+  options?: { restoreFocus?: boolean; scopeKey?: unknown },
 ) {
   const restoreFocus = options?.restoreFocus !== false;
+  const scopeKey = options?.scopeKey;
 
   useEffect(() => {
     if (!active || !ref.current) return;
@@ -43,5 +44,5 @@ export function useFocusTrap(
         previouslyFocused.focus();
       }
     };
-  }, [active, ref, restoreFocus]);
+  }, [active, ref, restoreFocus, scopeKey]);
 }

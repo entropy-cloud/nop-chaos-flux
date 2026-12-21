@@ -218,9 +218,10 @@ describe('text renderer - maxLineToggle', () => {
       // The toggle carries a visible word label: it must not be squeezed into a
       // fixed square icon box (text would overflow the button boundary).
       expect(toggle.className).not.toMatch(/(?:^|\s)(?:h-5|w-5|size-5)(?:\s|$)/);
-      // Text-capable geometry survives the cn merge (xs size: height + inline padding).
-      expect(toggle.className).toContain('h-6');
-      expect(toggle.className).toContain('px-2');
+      // Text-capable geometry survives the cn merge (xs size markers; the
+      // height/padding literals live in the components layer per M1-WI7).
+      expect(toggle.getAttribute('data-size')).toBe('xs');
+      expect(toggle.className).toContain('nop-button-size-xs');
     } finally {
       Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
         configurable: true,

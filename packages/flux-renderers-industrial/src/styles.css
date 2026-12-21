@@ -1,61 +1,64 @@
-/* scada-canvas 根容器（design-renderer.md §10）：width/height 缺省 100%，canvas 绝对定位铺满根容器 */
-.nop-scada-canvas {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
+/* M1-WI12: shipped defaults live in @layer base (WI3 contract). */
+@layer base {
+  /* scada-canvas 根容器（design-renderer.md §10）：width/height 缺省 100%，canvas 绝对定位铺满根容器 */
+  .nop-scada-canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
 
-/* plan 530 S1：--ind-* 交互令牌 light 块。消费点：engine/interaction-tokens.ts（覆盖物解析，
+  /* plan 530 S1：--ind-* 交互令牌 light 块。消费点：engine/interaction-tokens.ts（覆盖物解析，
  * 缺失回退同名内置常量）+ --ind-node-selected-ring（D-530-2 EditBox ring）。
  * 与 src/editor/styles.css 的 .nop-scada-editor-canvas 块同值双写（两表可被宿主独立加载），
  * 改值必须两处同步。dark 触发器与 designer-theme 惯例一致（[data-mode='dark']）。 */
-.nop-scada-canvas {
-  --ind-interaction-hover: #2f6fed;
-  --ind-interaction-hover-fill: rgba(47, 111, 237, 0.08);
-  --ind-interaction-press: #1e4fbd;
-  --ind-interaction-press-fill: rgba(30, 79, 189, 0.1);
-  --ind-interaction-selected: #ff7f2a;
-  --ind-interaction-selected-fill: rgba(255, 127, 42, 0.12);
-  --ind-interaction-selected-shadow: 0 4px 16px rgba(255, 127, 42, 0.35);
-  --ind-interaction-disabled: #9ca3af;
-  --ind-node-selected-ring: #ff7f2a;
-  --ind-connection-drag: #22c55e;
-}
+  .nop-scada-canvas {
+    --ind-interaction-hover: #2f6fed;
+    --ind-interaction-hover-fill: rgba(47, 111, 237, 0.08);
+    --ind-interaction-press: #1e4fbd;
+    --ind-interaction-press-fill: rgba(30, 79, 189, 0.1);
+    --ind-interaction-selected: #ff7f2a;
+    --ind-interaction-selected-fill: rgba(255, 127, 42, 0.12);
+    --ind-interaction-selected-shadow: 0 4px 16px rgba(255, 127, 42, 0.35);
+    --ind-interaction-disabled: #9ca3af;
+    --ind-node-selected-ring: #ff7f2a;
+    --ind-connection-drag: #22c55e;
+  }
 
-[data-mode='dark'] .nop-scada-canvas {
-  --ind-interaction-hover: #5b8ff5;
-  --ind-interaction-hover-fill: rgba(91, 143, 245, 0.16);
-  --ind-interaction-press: #4a76d8;
-  --ind-interaction-press-fill: rgba(74, 118, 216, 0.18);
-  --ind-interaction-selected: #ffa04d;
-  --ind-interaction-selected-fill: rgba(255, 160, 77, 0.18);
-  --ind-interaction-selected-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-  --ind-interaction-disabled: #6b7280;
-  --ind-node-selected-ring: #ffa04d;
-  --ind-connection-drag: #34d399;
-}
+  [data-mode='dark'] .nop-scada-canvas {
+    --ind-interaction-hover: #5b8ff5;
+    --ind-interaction-hover-fill: rgba(91, 143, 245, 0.16);
+    --ind-interaction-press: #4a76d8;
+    --ind-interaction-press-fill: rgba(74, 118, 216, 0.18);
+    --ind-interaction-selected: #ffa04d;
+    --ind-interaction-selected-fill: rgba(255, 160, 77, 0.18);
+    --ind-interaction-selected-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    --ind-interaction-disabled: #6b7280;
+    --ind-node-selected-ring: #ffa04d;
+    --ind-connection-drag: #34d399;
+  }
 
-.nop-scada-canvas .nop-scada-canvas-canvas {
-  position: absolute;
-  inset: 0;
-}
+  .nop-scada-canvas .nop-scada-canvas-canvas {
+    position: absolute;
+    inset: 0;
+  }
 
-.nop-scada-canvas .nop-scada-canvas-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-}
+  .nop-scada-canvas .nop-scada-canvas-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
 
-.nop-scada-canvas .nop-scada-canvas-error {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 1rem;
-  /* [G5-视角7-01] same --nop-danger token chain + literal fallback as the
+  .nop-scada-canvas .nop-scada-canvas-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 1rem;
+    /* [G5-视角7-01] same --nop-danger token chain + literal fallback as the
      editor-side error rule (editor/styles.css). */
-  color: var(--nop-danger, #dc2626);
-  font-size: 0.875rem;
+    color: var(--nop-danger, #dc2626);
+    font-size: 0.875rem;
+  }
 }

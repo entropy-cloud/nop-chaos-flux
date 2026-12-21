@@ -5,6 +5,7 @@ import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer, useCurrentFormState, toRendererBindings, type RendererBindingInput } from '@nop-chaos/flux-react';
 import { formRendererBindings } from '@nop-chaos/flux-renderers-form';
 import { formAdvancedRendererBindings } from '../index.js';
+import { changeLanguage } from '@nop-chaos/flux-i18n';
 import { env } from '../test-support.js';
 import { installFormAdvancedTestHooks } from '../test-support.js';
 
@@ -237,5 +238,45 @@ describe('array-editor row editing (dedicated coverage, P2-3)', () => {
       expect(inputs).toHaveLength(2);
       expect(document.activeElement).toBe(inputs[1]);
     });
+  });
+});
+
+describe('array-editor required-message label fallback i18n (flux-contract-alignment Phase 2)', () => {
+  it('falls back to the zh-CN itemEntry translation instead of a hardcoded "Item" label', async () => {
+    await changeLanguage('zh-CN');
+    try {
+      const SchemaRenderer = createSchemaRenderer(toRendererBindings(allFormDefs));
+
+      render(
+        <SchemaRenderer
+          schemaUrl="test://array-editor-required-i18n"
+          schema={{
+            type: 'form',
+            data: { reviewers: [{ id: 'item-1', value: '' }] },
+            body: [
+              {
+                type: 'array-editor',
+                name: 'reviewers',
+                label: 'Reviewers',
+              },
+            ],
+          }}
+          env={env}
+          formulaCompiler={createFormulaCompiler()}
+        />,
+      );
+
+      const input = (await screen.findByPlaceholderText('第 1 项')) as HTMLInputElement;
+      fireEvent.focus(input);
+      fireEvent.blur(input);
+
+      await waitFor(() => {
+        const errors = Array.from(document.querySelectorAll('[data-slot="field-error"]'));
+        expect(errors.length).toBeGreaterThan(0);
+        expect(errors.map((el) => el.textContent).join('\n')).toContain('第 1 项不能为空');
+      });
+    } finally {
+      await changeLanguage('en-US');
+    }
   });
 });

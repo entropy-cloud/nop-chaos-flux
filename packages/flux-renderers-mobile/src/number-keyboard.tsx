@@ -22,6 +22,7 @@ export function NumberKeyboardRenderer(props: RendererComponentProps<NumberKeybo
   const randomOrder = slotProps.randomOrder === true;
   const confirmDisabled = slotProps.confirmDisabled === true;
   const requestedOpen = slotProps.open === true;
+  const title = typeof slotProps.title === 'string' && slotProps.title.trim() !== '' ? slotProps.title : '';
   const [open, setOpen] = React.useState(requestedOpen);
   // re-sync when the host flips `open` (render-time adjust instead of an
   // effect mirror; local close via confirm/mask still owns `open` in between)
@@ -130,8 +131,22 @@ export function NumberKeyboardRenderer(props: RendererComponentProps<NumberKeybo
       <div
         data-slot="number-keyboard-panel"
         className="nop-safe-bottom"
-        style={{ position: 'relative', zIndex: 1, display: 'flex' }}
+        style={{ position: 'relative', zIndex: 1, display: 'flex', flexWrap: 'wrap' }}
       >
+        {title ? (
+          <p
+            data-slot="number-keyboard-title"
+            style={{
+              flexBasis: '100%',
+              textAlign: 'center',
+              fontSize: 14,
+              padding: '12px 0 4px',
+              margin: 0,
+            }}
+          >
+            {title}
+          </p>
+        ) : null}
         <div data-slot="number-keyboard-grid" style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
           {[0, 1, 2].map((row) =>
             digitKeys.slice(row * 3, row * 3 + 3).map((key) => (

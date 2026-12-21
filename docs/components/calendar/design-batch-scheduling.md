@@ -1,5 +1,7 @@
 # Calendar Batch Scheduling Design
 
+> **REMOVED (2026-12-19 contract alignment)**: batch scheduling is a design-reserve feature only. `batchScheduling` prop and `onBatchSchedule`/`onImport`/`onImportError`/`onTimezoneChange`/`onGroupToggle` events are no longer declared in the renderer definition (calendar section of `scheduling-renderer-definitions-aux.ts`). `CalendarBatchScheduler` was deleted 2026-07-22; the event declaration removal completed the cleanup. This document describes the historical design and is NOT usable as-is.
+
 > Part of S5 Calendar interactive enhancements.
 > Source: `docs/components/calendar/design.md` §12.5
 
@@ -38,7 +40,7 @@ New events:
 
 ## Implementation
 
-Component: `CalendarBatchScheduler` (removed 2026-07-22 — marked `@deprecated`, deleted as part of Calendar P2/P3 residual fixes. The `onBatchSchedule` event remains declared in the renderer definition for future wiring.)
+Component: `CalendarBatchScheduler` (removed 2026-07-22 — marked `@deprecated`, deleted as part of Calendar P2/P3 residual fixes. The `onBatchSchedule` event declaration was removed from the renderer definition on 2026-12-19 contract alignment.)
 
 - Renders inside a modal/popover triggered from calendar toolbar
 - Uses native `<input type="date">` for date range

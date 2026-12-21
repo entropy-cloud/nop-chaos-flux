@@ -225,7 +225,10 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
               setCurrentDate(parsed);
               return { ok: true };
             }
-            case 'exportToPNG':
+            case 'exportToPNG': {
+              const png = payload as
+                | { element?: HTMLElement | null; fileName?: string; signal?: AbortSignal }
+                | undefined;
               // 22-05: 句柄 invoke 即派发 schema 声明的 exportPNG reaction
               // （对齐 gantt.tsx:417-419 先例）。Consume the async export so
               // failures never surface as unhandled rejections and the handle
@@ -234,10 +237,11 @@ export function Calendar(props: RendererComponentProps<CalendarSchema> & { ref?:
               // plan 485 Phase 2 — previously the hook's exportError had zero
               // UI consumers).
               void reactionsRef.current.exportPNG?.dispatch();
-              return exportRef.current.exportToPNG().then(
+              return exportRef.current.exportToPNG(png?.element, png?.fileName, png?.signal).then(
                 () => ({ ok: true }),
                 (error) => ({ ok: false, error }),
               );
+            }
             case 'exportToPrint':
               // 22-05: 句柄 invoke 即派发 schema 声明的 print reaction。
               exportRef.current.exportToPrint();

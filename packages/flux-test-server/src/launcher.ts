@@ -359,6 +359,23 @@ function buildHandle(
             deviceScaleFactor: 1,
             mobile: false,
           });
+          // The emulation override resizes the DOM viewport but not the
+          // physical window; trusted Input.dispatchMouseEvent coordinates
+          // beyond the physical window bounds are hit-tested against the
+          // root document (silently missing the real element). Grow the
+          // window to match so coordinate input stays exact. Best-effort:
+          // a refused resize must not fail the viewport switch.
+          try {
+            const { windowId } = (await sessionSend('Browser.getWindowForTarget', {
+              targetId: String(targetId),
+            })) as { windowId: string };
+            await sessionSend('Browser.setWindowBounds', {
+              windowId,
+              bounds: { width, height, windowState: 'normal' },
+            });
+          } catch {
+            void 0;
+          }
         },
         mouseMove: async (x, y) => {
           // Drag support: while a button is held, moves MUST carry buttons=1 —

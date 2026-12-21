@@ -233,7 +233,7 @@ function TreeSelectRenderer(props: RendererComponentProps<TreeSelectSchema>) {
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
-              handlers.onChange(multiple ? [] : '');
+              handlers.onChange(multiple ? [] : undefined);
             }}
           >
             <XIcon className="size-4" />

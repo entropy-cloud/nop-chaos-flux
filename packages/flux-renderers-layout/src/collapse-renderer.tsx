@@ -181,17 +181,9 @@ export function CollapseRenderer(props: RendererComponentProps<CollapseSchema>) 
               data-tone={toneValue}
               disabled={disabled}
               onClick={() => handleToggle(key, disabled)}
-              className={cn(
-                'flex w-full items-center justify-between rounded-lg border border-border px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-muted',
-                // [G1-R2-视角3-01] Base UI emits aria-disabled (no native disabled
-                // attr): dim the item and drop pointer events so the enabled-only
-                // hover:bg-muted feedback cannot fire on a locked trigger.
-                'aria-disabled:pointer-events-none aria-disabled:opacity-50',
-                isOpen && 'bg-muted',
-              )}
             >
               {toneValue ? (
-                <span data-slot="collapse-tone-bar" className="size-0.5 shrink-0 self-stretch" />
+                <span data-slot="collapse-tone-bar" />
               ) : null}
               <span data-slot="collapse-trigger-label">
                 {leadingContent ? <span data-slot="collapse-leading">{leadingContent}</span> : null}
@@ -200,17 +192,9 @@ export function CollapseRenderer(props: RendererComponentProps<CollapseSchema>) 
                   <span data-slot="collapse-count">{countValue}</span>
                 ) : null}
               </span>
-              <ChevronDownIcon
-                data-slot="collapse-trigger-icon"
-                className={cn(
-                  'size-4 shrink-0 text-muted-foreground transition-transform',
-                  isOpen && 'rotate-180',
-                )}
-              />
+              <ChevronDownIcon data-slot="collapse-trigger-icon" />
             </CollapsibleTrigger>
-            <CollapsibleContent data-slot="collapse-content">
-              <div className="px-4 py-3 text-sm">{bodyContent}</div>
-            </CollapsibleContent>
+            <CollapsibleContent data-slot="collapse-content">{bodyContent}</CollapsibleContent>
           </Collapsible>
         );
       })}

@@ -2,7 +2,10 @@
 @config "../../../tailwind.config.ts";
 @import '@nop-chaos/theme-tokens/styles.css';
 @import '@nop-chaos/flux-react/default-spacing.css';
-@import '@nop-chaos/ui/base.css';
+/* @nop-chaos/ui/base.css is NOT imported here: main.tsx already loads the ui
+ * module chain (@nop-chaos/ui/styles.css → base/components/table/mobile), so
+ * a second copy here duplicated base.css into the compiled sheet (post-terminal
+ * audit A7). */
 @import '@nop-chaos/flux-renderers-basic/styles.css';
 @import '@nop-chaos/flux-renderers-mobile/styles.css';
 @import '@nop-chaos/flux-renderers-content/styles.css';
@@ -33,617 +36,252 @@
 @import './complex-pages/shared/replication.css';
 @source "../../../packages";
 
-@theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-secondary-surface: hsl(var(--secondary-surface));
-  --color-secondary-surface-hover: hsl(var(--secondary-surface-hover));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-warning: hsl(var(--warning));
-  --color-warning-foreground: hsl(var(--warning-foreground));
-  --color-warning-bg: hsl(var(--warning-bg));
-  --color-success: hsl(var(--success));
-  --color-success-foreground: hsl(var(--success-foreground));
-  --color-success-bg: hsl(var(--success-bg));
-  --color-info: hsl(var(--info));
-  --color-info-foreground: hsl(var(--info-foreground));
-  --color-danger-foreground: hsl(var(--danger-foreground));
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
+/* M2-WI19: the playground shell skin lives in a single @layer skin block (WI3
+   cascade contract; skin < utilities, so schema utility classes now outrank
+   these rules exactly as the layer contract prescribes). Custom property
+   declarations are layer-invariant. Selectors, values and order below are
+   identical to the pre-migration unlayered file, minus the 7 zero-consumer
+   shell vocabulary rules deleted under the plan Phase 3 decision (consumer
+   evidence in the wi19 audit snapshot). Equality evidence: _tmp/wi19 computed
+   probes (classic/glass x light/dark quadrants + overlay competition points)
+   + wi19 audit snapshot. */
 
-:root {
-  --background: 40 30% 98%;
-  --foreground: 215 30% 15%;
-  --card: 0 0% 100%;
-  --card-foreground: 215 30% 15%;
-  --muted: 30 20% 95%;
-  --muted-foreground: 25 15% 45%;
-  --accent: 35 70% 95%;
-  --accent-foreground: 28 60% 30%;
-  --border: 28 20% 88%;
-  --input: 28 20% 88%;
-  --ring: 28 62% 46%;
-  --primary: 28 62% 46%;
-  --primary-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --secondary-surface: 32 30% 96%;
-  --secondary-surface-hover: 28 25% 93%;
-  --secondary-foreground: 25 20% 35%;
-  --chart-1: 217 91% 60%;
-  --chart-2: 0 72% 51%;
-  --chart-3: 142 71% 45%;
-  --chart-4: 262 83% 58%;
-  --chart-5: 24 95% 53%;
-  --popover: 30 20% 98%;
-  --popover-foreground: 25 15% 35%;
-  --radius: 0.75rem;
-  --success: 160 84% 39%;
-  --success-bg: 160 84% 95%;
-  --warning: 38 92% 50%;
-  --warning-bg: 38 92% 95%;
-  --info: 199 89% 48%;
-  --info-bg: 199 89% 95%;
-}
+@layer skin {
+  .nop-theme-root {
+    /* M2-WI24 page-scope dedupe tokens (shell scope, M1-WI4 contract — never :root). */
+    --page-lift-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --page-node-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --page-dt-muted: rgba(25, 31, 37, 0.4);
+    --nop-app-font: 'Segoe UI', 'Helvetica Neue', sans-serif;
+    --nop-app-bg:
+      radial-gradient(circle at top left, #f8e7d2 0, transparent 35%),
+      radial-gradient(circle at top right, #dceeff 0, transparent 32%),
+      linear-gradient(180deg, #fffdf9 0%, #f4f7fb 100%);
+    --nop-app-text: #213547;
+    --nop-hero-bg: rgba(255, 255, 255, 0.86);
+    --nop-hero-border: rgba(33, 53, 71, 0.1);
+    --nop-hero-shadow: 0 24px 60px rgba(33, 53, 71, 0.12);
+    --nop-eyebrow: #8f5c2c;
+    --nop-body-copy: #4b6175;
+    --nop-debug-card-bg: linear-gradient(180deg, rgba(25, 34, 45, 0.94), rgba(12, 20, 30, 0.98));
+    --nop-debug-card-border: rgba(255, 209, 138, 0.18);
+    --nop-debug-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --nop-debug-card-eyebrow: #ffd18a;
+    --nop-debug-card-code-bg: rgba(0, 0, 0, 0.3);
+    --nop-debug-card-code-text: #bce6ff;
+    --nop-playground-stage-bg: linear-gradient(
+      180deg,
+      rgba(243, 248, 255, 0.96),
+      rgba(255, 255, 255, 0.96)
+    );
+    --nop-playground-stage-border: rgba(33, 53, 71, 0.08);
+    --nop-activity-bg: linear-gradient(180deg, rgba(28, 39, 51, 0.96), rgba(18, 27, 38, 0.98));
+    --nop-activity-text: #f4f6f9;
+    --nop-activity-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --nop-activity-control-border: rgba(255, 255, 255, 0.12);
+    --nop-activity-control-bg: rgba(255, 255, 255, 0.05);
+    --nop-activity-control-text: rgba(244, 246, 249, 0.88);
+    --nop-activity-control-active-bg: rgba(255, 209, 138, 0.16);
+    --nop-activity-control-active-border: rgba(255, 209, 138, 0.3);
+    --nop-activity-control-active-text: #ffd18a;
+    --nop-activity-filter-bg: rgba(255, 255, 255, 0.04);
+    --nop-activity-filter-text: rgba(244, 246, 249, 0.82);
+    --nop-activity-filter-active-bg: rgba(255, 255, 255, 0.14);
+    --nop-activity-filter-active-border: rgba(255, 255, 255, 0.24);
+    --nop-activity-entry-bg: rgba(255, 255, 255, 0.06);
+    --nop-activity-entry-border: rgba(255, 255, 255, 0.08);
+    --nop-activity-entry-fresh-border: rgba(255, 209, 138, 0.36);
+    --nop-activity-entry-fresh-shadow: inset 0 0 0 1px rgba(255, 209, 138, 0.12);
+    --nop-activity-time: rgba(244, 246, 249, 0.62);
+    --nop-activity-badge-render-bg: rgba(120, 198, 255, 0.16);
+    --nop-activity-badge-render-text: #9bd9ff;
+    --nop-activity-badge-action-bg: rgba(255, 192, 120, 0.16);
+    --nop-activity-badge-action-text: #ffd18a;
+    --nop-activity-badge-api-bg: rgba(125, 235, 182, 0.16);
+    --nop-activity-badge-api-text: #9df3ca;
+    --nop-activity-badge-notify-bg: rgba(255, 158, 177, 0.16);
+    --nop-activity-badge-notify-text: #ffbac8;
+    --nop-activity-message: rgba(244, 246, 249, 0.9);
+    --nop-activity-detail-bg: rgba(7, 12, 18, 0.52);
+    --nop-activity-detail-text: rgba(196, 228, 249, 0.92);
+    --nop-activity-empty: rgba(244, 246, 249, 0.72);
+    --nop-accent: #bf6f2f;
+    --nop-accent-strong: #d89446;
+    --nop-accent-muted: #9a5b2a;
+    --nop-accent-soft: #8f5c2c;
+    --nop-text-strong: #1d3144;
+    --nop-surface: rgba(255, 255, 255, 0.96);
+    --nop-surface-soft: rgba(255, 255, 255, 0.9);
+    --nop-surface-card: rgba(255, 255, 255, 0.84);
+    --nop-border: rgba(33, 53, 71, 0.18);
+    --nop-border-soft: rgba(33, 53, 71, 0.12);
+    --nop-shadow-card: 0 10px 30px rgba(33, 53, 71, 0.08);
+    --nop-invalid-border: rgba(181, 59, 44, 0.72);
+    --nop-invalid-ring: rgba(181, 59, 44, 0.12);
+    --nop-dirty-border: rgba(191, 111, 47, 0.45);
+    --nop-field-error: #b53b2c;
+    --nop-dialog-backdrop: rgba(0, 0, 0, 0.7);
+    --nop-nav-surface: rgba(255, 255, 255, 0.94);
+    --nop-nav-border: rgba(33, 53, 71, 0.12);
+    --nop-nav-shadow: 0 12px 32px rgba(33, 53, 71, 0.12);
+    --nop-nav-shadow-active: 0 4px 12px rgba(33, 53, 71, 0.1);
+    --nop-nav-hover-border: rgba(191, 111, 47, 0.32);
+    color-scheme: light;
+    font-family: var(--nop-app-font);
+    background: var(--nop-app-bg);
+    color: var(--nop-app-text);
+  }
 
-.nop-theme-root {
-  --nop-app-font: 'Segoe UI', 'Helvetica Neue', sans-serif;
-  --nop-app-bg:
-    radial-gradient(circle at top left, #f8e7d2 0, transparent 35%),
-    radial-gradient(circle at top right, #dceeff 0, transparent 32%),
-    linear-gradient(180deg, #fffdf9 0%, #f4f7fb 100%);
-  --nop-app-text: #213547;
-  --nop-hero-bg: rgba(255, 255, 255, 0.86);
-  --nop-hero-border: rgba(33, 53, 71, 0.1);
-  --nop-hero-shadow: 0 24px 60px rgba(33, 53, 71, 0.12);
-  --nop-eyebrow: #8f5c2c;
-  --nop-body-copy: #4b6175;
-  --nop-debug-card-bg: linear-gradient(180deg, rgba(25, 34, 45, 0.94), rgba(12, 20, 30, 0.98));
-  --nop-debug-card-border: rgba(255, 209, 138, 0.18);
-  --nop-debug-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --nop-debug-card-eyebrow: #ffd18a;
-  --nop-debug-card-code-bg: rgba(0, 0, 0, 0.3);
-  --nop-debug-card-code-text: #bce6ff;
-  --nop-playground-stage-bg: linear-gradient(
-    180deg,
-    rgba(243, 248, 255, 0.96),
-    rgba(255, 255, 255, 0.96)
-  );
-  --nop-playground-stage-border: rgba(33, 53, 71, 0.08);
-  --nop-activity-bg: linear-gradient(180deg, rgba(28, 39, 51, 0.96), rgba(18, 27, 38, 0.98));
-  --nop-activity-text: #f4f6f9;
-  --nop-activity-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --nop-activity-control-border: rgba(255, 255, 255, 0.12);
-  --nop-activity-control-bg: rgba(255, 255, 255, 0.05);
-  --nop-activity-control-text: rgba(244, 246, 249, 0.88);
-  --nop-activity-control-active-bg: rgba(255, 209, 138, 0.16);
-  --nop-activity-control-active-border: rgba(255, 209, 138, 0.3);
-  --nop-activity-control-active-text: #ffd18a;
-  --nop-activity-filter-bg: rgba(255, 255, 255, 0.04);
-  --nop-activity-filter-text: rgba(244, 246, 249, 0.82);
-  --nop-activity-filter-active-bg: rgba(255, 255, 255, 0.14);
-  --nop-activity-filter-active-border: rgba(255, 255, 255, 0.24);
-  --nop-activity-entry-bg: rgba(255, 255, 255, 0.06);
-  --nop-activity-entry-border: rgba(255, 255, 255, 0.08);
-  --nop-activity-entry-fresh-border: rgba(255, 209, 138, 0.36);
-  --nop-activity-entry-fresh-shadow: inset 0 0 0 1px rgba(255, 209, 138, 0.12);
-  --nop-activity-time: rgba(244, 246, 249, 0.62);
-  --nop-activity-badge-render-bg: rgba(120, 198, 255, 0.16);
-  --nop-activity-badge-render-text: #9bd9ff;
-  --nop-activity-badge-action-bg: rgba(255, 192, 120, 0.16);
-  --nop-activity-badge-action-text: #ffd18a;
-  --nop-activity-badge-api-bg: rgba(125, 235, 182, 0.16);
-  --nop-activity-badge-api-text: #9df3ca;
-  --nop-activity-badge-notify-bg: rgba(255, 158, 177, 0.16);
-  --nop-activity-badge-notify-text: #ffbac8;
-  --nop-activity-message: rgba(244, 246, 249, 0.9);
-  --nop-activity-detail-bg: rgba(7, 12, 18, 0.52);
-  --nop-activity-detail-text: rgba(196, 228, 249, 0.92);
-  --nop-activity-empty: rgba(244, 246, 249, 0.72);
-  --nop-accent: #bf6f2f;
-  --nop-accent-strong: #d89446;
-  --nop-accent-muted: #9a5b2a;
-  --nop-accent-soft: #8f5c2c;
-  --nop-text-strong: #1d3144;
-  --nop-surface: rgba(255, 255, 255, 0.96);
-  --nop-surface-soft: rgba(255, 255, 255, 0.9);
-  --nop-surface-card: rgba(255, 255, 255, 0.84);
-  --nop-border: rgba(33, 53, 71, 0.18);
-  --nop-border-soft: rgba(33, 53, 71, 0.12);
-  --nop-shadow-card: 0 10px 30px rgba(33, 53, 71, 0.08);
-  --nop-invalid-border: rgba(181, 59, 44, 0.72);
-  --nop-invalid-ring: rgba(181, 59, 44, 0.12);
-  --nop-dirty-border: rgba(191, 111, 47, 0.45);
-  --nop-field-error: #b53b2c;
-  --nop-dialog-backdrop: rgba(0, 0, 0, 0.7);
-  --nop-nav-surface: rgba(255, 255, 255, 0.94);
-  --nop-nav-border: rgba(33, 53, 71, 0.12);
-  --nop-nav-shadow: 0 12px 32px rgba(33, 53, 71, 0.12);
-  --nop-nav-shadow-active: 0 4px 12px rgba(33, 53, 71, 0.1);
-  --nop-nav-hover-border: rgba(191, 111, 47, 0.32);
-  color-scheme: light;
-  font-family: var(--nop-app-font);
-  background: var(--nop-app-bg);
-  color: var(--nop-app-text);
-}
+  * {
+    box-sizing: border-box;
+  }
 
-* {
-  box-sizing: border-box;
-}
-
-/* Playground shell dark overrides (plan 471 V1-F3): the shell vars above are
+  /* Playground shell dark overrides (plan 471 V1-F3): the shell vars above are
  * light-only; data-mode='dark' retunes the app background/text/surfaces so the
  * four-state theme switch reads visually. Component-level colors come from
  * theme-tokens classic-dark blocks, not from here. */
-:root[data-mode='dark'] {
-  color-scheme: dark;
-}
+  :root[data-mode='dark'] {
+    color-scheme: dark;
+  }
 
-[data-mode='dark'] .nop-theme-root {
-  --nop-app-bg:
-    radial-gradient(circle at top left, #232f3d 0, transparent 35%),
-    radial-gradient(circle at top right, #1c2a3a 0, transparent 32%),
-    linear-gradient(180deg, #10151c 0%, #0d1218 100%);
-  --nop-app-text: #e6ecf3;
-  --nop-hero-bg: rgba(23, 31, 41, 0.86);
-  --nop-hero-border: rgba(148, 178, 209, 0.14);
-  --nop-hero-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-  --nop-eyebrow: #e0a35c;
-  --nop-body-copy: #b7c5d4;
-  --nop-playground-stage-bg: linear-gradient(
-    180deg,
-    rgba(21, 29, 39, 0.96),
-    rgba(15, 21, 29, 0.96)
-  );
-  --nop-playground-stage-border: rgba(148, 178, 209, 0.12);
-  --nop-accent: #d89446;
-  --nop-accent-strong: #e5ab63;
-  --nop-accent-muted: #c07f3d;
-  --nop-accent-soft: #e0a35c;
-  --nop-text-strong: #f1f5f9;
-  --nop-surface: rgba(22, 30, 40, 0.96);
-  --nop-surface-soft: rgba(22, 30, 40, 0.9);
-  --nop-surface-card: rgba(26, 35, 46, 0.84);
-  --nop-border: rgba(148, 178, 209, 0.2);
-  --nop-border-soft: rgba(148, 178, 209, 0.12);
-  --nop-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
-  /* plan 500 R2-4: color-scheme follows data-mode so native controls
+  [data-mode='dark'] .nop-theme-root {
+    --nop-app-bg:
+      radial-gradient(circle at top left, #232f3d 0, transparent 35%),
+      radial-gradient(circle at top right, #1c2a3a 0, transparent 32%),
+      linear-gradient(180deg, #10151c 0%, #0d1218 100%);
+    --nop-app-text: #e6ecf3;
+    --nop-hero-bg: rgba(23, 31, 41, 0.86);
+    --nop-hero-border: rgba(148, 178, 209, 0.14);
+    --nop-hero-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    --nop-eyebrow: #e0a35c;
+    --nop-body-copy: #b7c5d4;
+    --nop-playground-stage-bg: linear-gradient(
+      180deg,
+      rgba(21, 29, 39, 0.96),
+      rgba(15, 21, 29, 0.96)
+    );
+    --nop-playground-stage-border: rgba(148, 178, 209, 0.12);
+    --nop-accent: #d89446;
+    --nop-accent-strong: #e5ab63;
+    --nop-accent-muted: #c07f3d;
+    --nop-accent-soft: #e0a35c;
+    --nop-text-strong: #f1f5f9;
+    --nop-surface: rgba(22, 30, 40, 0.96);
+    --nop-surface-soft: rgba(22, 30, 40, 0.9);
+    --nop-surface-card: rgba(26, 35, 46, 0.84);
+    --nop-border: rgba(148, 178, 209, 0.2);
+    --nop-border-soft: rgba(148, 178, 209, 0.12);
+    --nop-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+    /* plan 500 R2-4: color-scheme follows data-mode so native controls
    * (scrollbars, date inputs) stop being pinned to light in dark mode. */
-  color-scheme: dark;
-  --nop-field-error: #ef8a7c;
-  --nop-nav-surface: rgba(21, 29, 39, 0.94);
-  --nop-nav-border: rgba(148, 178, 209, 0.14);
-  --nop-nav-hover-border: rgba(216, 148, 70, 0.4);
-}
+    color-scheme: dark;
+    --nop-field-error: #ef8a7c;
+    --nop-nav-surface: rgba(21, 29, 39, 0.94);
+    --nop-nav-border: rgba(148, 178, 209, 0.14);
+    --nop-nav-hover-border: rgba(216, 148, 70, 0.4);
+  }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: inherit;
-  background: inherit;
-  color: inherit;
-}
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: inherit;
+    background: inherit;
+    color: inherit;
+  }
 
-#root {
-  min-height: 100vh;
-}
+  #root {
+    min-height: 100vh;
+  }
 
-[data-slot='dialog-overlay'] {
-  background-color: var(--dialog-overlay-bg);
-}
+  [data-slot='dialog-overlay'] {
+    background-color: var(--dialog-overlay-bg);
+  }
 
-[data-slot='drawer-overlay'] {
-  background-color: rgba(0, 0, 0, 0.6);
-}
+  [data-slot='drawer-overlay'] {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
 
-.report-designer-demo {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
+  .report-designer-demo {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
 
-[data-slot='report-demo-header'] {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  padding: 8px 12px;
-  background: rgb(248, 250, 252);
-  border-bottom: 1px solid rgb(226, 232, 240);
-}
+  [data-slot='report-demo-header'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 12px;
+    background: rgb(248, 250, 252);
+    border-bottom: 1px solid rgb(226, 232, 240);
+  }
 
-/* 相邻「+ −」分组（插入行/列）在小间距下读作一组 — 报表设计器工具栏
+  /* 相邻「+ −」分组（插入行/列）在小间距下读作一组 — 报表设计器工具栏
    加大分组间距与分隔线对比（audit r8）。 */
-[data-slot='report-demo-header'] [data-slot='spreadsheet-toolbar-separator'] {
-  margin: 0 10px;
-  border-right-color: rgb(148, 163, 184);
-}
+  [data-slot='report-demo-header'] [data-slot='spreadsheet-toolbar-separator'] {
+    margin: 0 10px;
+    border-right-color: rgb(148, 163, 184);
+  }
 
-[data-slot='report-demo-header'] [data-slot='spreadsheet-toolbar-group'] {
-  gap: 3px;
-}
+  [data-slot='report-demo-header'] [data-slot='spreadsheet-toolbar-group'] {
+    gap: 3px;
+  }
 
-[data-slot='report-demo-body'] {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
+  /* Dashboard stat card hover effects */
+  .dash-card {
+    transition:
+      box-shadow 0.25s ease,
+      transform 0.25s ease;
+    cursor: default;
+  }
+  .dash-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+  }
+  .dash-card .dash-icon-bg {
+    transition: background-color 0.3s ease;
+  }
+  .dash-card .dash-icon-el {
+    transition: color 0.3s ease;
+  }
+  .dash-card:hover .dash-icon-el {
+    color: #fff;
+  }
 
-[data-slot='report-demo-field-panel-shell'] {
-  display: flex;
-  min-width: 0;
-  border-right: 1px solid rgb(226, 232, 240);
-  background: rgb(255, 255, 255);
-}
+  [data-testid='dash-stat-total']:hover .dash-icon-bg {
+    background-color: #2563eb;
+  }
+  [data-testid='dash-stat-today']:hover .dash-icon-bg {
+    background-color: #059669;
+  }
+  [data-testid='dash-stat-active']:hover .dash-icon-bg {
+    background-color: #7c3aed;
+  }
+  [data-testid='dash-stat-pending']:hover .dash-icon-bg {
+    background-color: #d97706;
+  }
+  [data-testid='dash-stat-revenue']:hover .dash-icon-bg {
+    background-color: #0891b2;
+  }
+  [data-testid='dash-stat-growth']:hover .dash-icon-bg {
+    background-color: #e11d48;
+  }
 
-[data-slot='report-demo-field-panel-shell'][data-collapsed] {
-  width: 42px;
-  min-width: 42px;
-}
-
-[data-slot='report-demo-panel-toolbar'] {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 10px 6px;
-}
-
-[data-slot='report-demo-panel-toggle'] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgb(226, 232, 240);
-  border-radius: 8px;
-  background: rgb(248, 250, 252);
-  color: rgb(71, 85, 105);
-  cursor: pointer;
-}
-
-[data-slot='report-demo-field-panel'] {
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  padding: 16px;
-  background: rgb(255, 255, 255);
-  min-width: 250px;
-  max-width: 250px;
-}
-
-[data-slot='report-demo-canvas'] {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 400px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-[data-slot='report-demo-inspector'] {
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  padding: 16px;
-  border-left: 1px solid rgb(226, 232, 240);
-  background: rgb(255, 255, 255);
-  min-width: 280px;
-  max-width: 280px;
-}
-
-[data-slot='report-demo-log'] {
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  max-height: 200px;
-  border-top: 1px solid rgb(226, 232, 240);
-  background: rgb(248, 250, 252);
-}
-
-.field-source {
-  margin-bottom: 16px;
-}
-
-[data-slot='field-source-label'] {
-  font-size: 12px;
-  font-weight: 600;
-  color: rgb(71, 85, 105);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.field-group {
-  margin-bottom: 12px;
-}
-
-[data-slot='field-group-items'] {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.field-item {
-  display: flex;
-  align-items: center;
-  padding: 8px 12px;
-  border: 1px solid rgb(226, 232, 240);
-  border-radius: 6px;
-  cursor: grab;
-  background: rgb(255, 255, 255);
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
-}
-
-.field-item:hover {
-  border-color: rgb(191, 219, 254);
-  background: rgb(239, 246, 255);
-}
-
-[data-slot='field-item-type'] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  background: rgb(224, 242, 254);
-  color: rgb(29, 78, 216);
-  margin-right: 8px;
-}
-
-[data-slot='field-item-label'] {
-  font-size: 13px;
-  color: rgb(30, 41, 59);
-}
-
-.comment-indicator {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgb(249, 115, 22);
-  border: 1px solid rgb(255, 255, 255);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
-}
-
-.frozen-indicator {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: rgb(59, 130, 246);
-}
-
-.color-preview {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
-  border: 1px solid rgb(226, 232, 240);
-  background: currentColor;
-}
-
-.inspector-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.inspector-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgb(226, 232, 240);
-}
-
-.inspector-section:last-child {
-  border-bottom: none;
-}
-
-.inspector-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.inspector-field label {
-  font-size: 12px;
-  font-weight: 500;
-  color: rgb(71, 85, 105);
-  flex-shrink: 0;
-}
-
-.inspector-field input {
-  flex: 1;
-  padding: 6px 10px;
-  border: 1px solid rgb(226, 232, 240);
-  border-radius: 4px;
-  font-size: 13px;
-  outline: none;
-}
-
-.inspector-field input:focus {
-  border-color: rgb(59, 130, 246);
-}
-
-.inspector-empty {
-  padding: 24px;
-  text-align: center;
-  font-size: 13px;
-  color: rgb(148, 163, 184);
-}
-
-.log-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  line-height: 1.5;
-  background: rgb(248, 250, 252);
-}
-
-.log-entry {
-  padding: 6px 8px;
-  margin-bottom: 4px;
-  border-radius: 4px;
-  background: rgb(255, 255, 255);
-  border: 1px solid rgb(226, 232, 240);
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.log-empty {
-  padding: 16px;
-  text-align: center;
-  color: rgb(148, 163, 184);
-  font-size: 12px;
-}
-
-.shortcuts-help {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid rgb(226, 232, 240);
-  border-radius: 8px;
-  background: rgb(255, 255, 255);
-}
-
-.shortcuts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.shortcuts-grid button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border: 1px solid rgb(226, 232, 240);
-  border-radius: 4px;
-  background: rgb(255, 255, 255);
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.shortcuts-grid button:hover {
-  background: rgb(248, 250, 252);
-  border-color: rgb(203, 213, 225);
-}
-
-/* Dashboard stat card hover effects */
-.dash-card {
-  transition:
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
-  cursor: default;
-}
-.dash-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-}
-.dash-card .dash-icon-bg {
-  transition: background-color 0.3s ease;
-}
-.dash-card .dash-icon-el {
-  transition: color 0.3s ease;
-}
-.dash-card:hover .dash-icon-el {
-  color: #fff !important;
-}
-
-[data-testid='dash-stat-total']:hover .dash-icon-bg {
-  background-color: #2563eb !important;
-}
-[data-testid='dash-stat-today']:hover .dash-icon-bg {
-  background-color: #059669 !important;
-}
-[data-testid='dash-stat-active']:hover .dash-icon-bg {
-  background-color: #7c3aed !important;
-}
-[data-testid='dash-stat-pending']:hover .dash-icon-bg {
-  background-color: #d97706 !important;
-}
-[data-testid='dash-stat-revenue']:hover .dash-icon-bg {
-  background-color: #0891b2 !important;
-}
-[data-testid='dash-stat-growth']:hover .dash-icon-bg {
-  background-color: #e11d48 !important;
-}
-
-/* UR-18 (designer-ux PR family): SQL code-editor 上方灰条——plain SQL（无
+  /* UR-18 (designer-ux PR family): SQL code-editor 上方灰条——plain SQL（无
    format/snippets/变量/执行/全屏标志）时 flux-code-editor 仍无条件渲染
    code-editor-toolbar 空容器（sql-editor-toolbar 的 bg+border-bottom+padding
    即灰条）。渲染器自身以 data-has-toolbar 标记“无工具栏内容”，这里按该信号
    隐藏空条。渲染器层根治（code-editor-renderer.tsx `{isSQL ? sqlSlots.toolbar :
    null}` → `{isSQL && showToolbar ? ... : null}`）落在 flux-code-editor 包，
    超出 UR-18 允许改动包清单，登记待后续批处理。 */
-.nop-code-editor:not([data-has-toolbar]) > [data-slot='code-editor-toolbar'] {
-  display: none;
-}
+  .nop-code-editor:not([data-has-toolbar]) > [data-slot='code-editor-toolbar'] {
+    display: none;
+  }
 
-/* P1-MA6.1-001 (plan 746): JsonViewer dark theme overrides — react-json-view-lite
- * defaultStyles hardcode light colors; these overrides use CSS variables for
- * dark-theme compatibility. Scoped under .dark. */
-.dark .json-viewer {
-  background-color: var(--card);
-  color: var(--card-foreground);
-}
-.dark .json-viewer .json-view-lite-basic-children {
-  border-left: 1px solid var(--border);
-}
-.dark .json-viewer .json-view-lite-label {
-  color: var(--primary);
-}
-.dark .json-viewer .json-view-lite-string-value {
-  color: var(--chart-2, #a6e3a1);
-}
-.dark .json-viewer .json-view-lite-number-value {
-  color: var(--chart-4, #fab387);
-}
-.dark .json-viewer .json-view-lite-boolean-value {
-  color: var(--chart-3, #f9e2af);
-}
-
-/* [SYS-A2-001] (arm7 R4): shell-level keyboard focus fallback — every
- * interactive element in the playground shell shows a visible focus ring when
- * :focus-visible applies, including primitives that don't consume the ui
- * Button ring (native select, list rows, custom nav items). :where(...) keeps
- * specificity 0 so component-level ring/outline utilities always win. */
-:where(body) :focus-visible {
-  outline: 2px solid hsl(var(--ring, 217 91% 60%));
-  outline-offset: 2px;
-}
+  /* Focus rings are owned by the ui component ring/outline utilities. A previous
+ * shell-level `:where(body) :focus-visible { outline: 2px solid ... }` fallback
+ * stacked a second blue outline on every focused text input (Chrome matches
+ * :focus-visible for text inputs even on mouse click), producing a heavy double
+ * "big blue box". Removed so component-level focus styles render as designed. */
+} /* @layer skin */

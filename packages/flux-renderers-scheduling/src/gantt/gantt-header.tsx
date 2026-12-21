@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
-import { MinusIcon, PlusIcon } from 'lucide-react';
+import { MinusIcon, PlusIcon, Redo2Icon, Undo2Icon } from 'lucide-react';
 import type { RenderRegionHandle } from '@nop-chaos/flux-react';
 import type { GanttStoreApi } from './gantt.types.js';
 
@@ -17,9 +17,13 @@ interface GanttHeaderProps {
   /** [G4-R3-视角11-01] Fired from the Fit button — the parent performs the
    *  real fit computation (store.zoomToFit) so the copy's promise holds. */
   onZoomToFit?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
 }
 
-export function GanttHeader({ store, toolbarRegion, className, onZoomIn, onZoomOut, onTodayClick, onZoomToFit }: GanttHeaderProps) {
+export function GanttHeader({ store, toolbarRegion, className, onZoomIn, onZoomOut, onTodayClick, onZoomToFit, canUndo, canRedo, onUndo, onRedo }: GanttHeaderProps) {
   const handleZoomIn = () => {
     const zooms = store.getAvailableZooms();
     const idx = zooms.findIndex((z) => z.key === store.currentZoom);
@@ -62,6 +66,26 @@ export function GanttHeader({ store, toolbarRegion, className, onZoomIn, onZoomO
       </Button>
       <Button variant="ghost" size="sm" onClick={handleZoomToFit}>{t('scheduling.gantt.zoomFit')}</Button>
       <Button variant="ghost" size="sm" onClick={handleScrollToToday}>{t('scheduling.today')}</Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={canUndo !== true}
+        onClick={onUndo}
+        aria-label={t('scheduling.gantt.undo')}
+        data-slot="gantt-toolbar-undo"
+      >
+        <Undo2Icon className="size-4" aria-hidden="true" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={canRedo !== true}
+        onClick={onRedo}
+        aria-label={t('scheduling.gantt.redo')}
+        data-slot="gantt-toolbar-redo"
+      >
+        <Redo2Icon className="size-4" aria-hidden="true" />
+      </Button>
     </div>
   );
 }

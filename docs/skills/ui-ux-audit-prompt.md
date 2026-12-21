@@ -96,18 +96,18 @@
 
 ### 维度 A：交互
 
-| #   | 检查项                                                                             | 程序化判据                                                             |
-| --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| A1  | hover 态存在且可感知（行、按钮、卡片、链接）                                       | 强制 `:hover` 等效态后 diff 截图或读 computed style 变化               |
-| A2  | focus-visible 有可见环，且不被遮挡（WCAG 2.4.11）                                  | `el.focus()` 后读 `outline`/`box-shadow`；rect 与 sticky 头/悬浮层求交 |
-| A3  | 可点击目标 ≥24×24（WCAG 2.5.8；icon-only 建议 32–44px）                            | 遍历可交互元素 `getBoundingClientRect()`，统计 <24px 短边              |
-| A4  | disabled 视觉可感知且 truly disabled                                               | 读 `disabled` 属性 + computed `opacity`/`cursor`/`pointer-events`      |
-| A5  | loading 用 Spinner/Skeleton 非纯文本（耗时>2s 必须有指示）；empty 有意义提示非空白 | 断言 Spinner/Skeleton DOM 存在；空态容器 innerText 非空                |
-| A6  | 拖拽全链路视觉反馈：ghost 跟手、drop indicator 及时、落位/回弹有过渡               | 拖拽中截帧（ghost 存在且偏移 <5px）；读 drop-indicator computed style  |
-| A7  | 弹层打开态基本完整性：有关闭钮、遮罩、焦点落点正确（深度走查归维度 H）             | 打开态截图 + DOM 断言（close button、focus 落点）                      |
-| A8  | 拖拽功能有单指针替代（WCAG 2.5.7）                                                 | 检查同一操作是否存在点击/按钮/菜单替代路径                             |
-| A9  | 交互后反馈可见（toast/状态变化/行闪烁），非静默更新                                | 操作前后 DOM diff                                                      |
-| A10 | 排序/选中/过滤的当前状态有明确指示（排序三态图标、indeterminate、选中态）          | 读排序/全选控件类名与图标，asc/desc/unsorted 应三态可区分              |
+| #   | 检查项                                                                             | 程序化判据                                                                             |
+| --- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A1  | hover 态存在且可感知（行、按钮、卡片、链接）                                       | 真实指针悬停可交互实体，比较前后渲染结果（computed style / 截图 diff）；仅类名存在不算 |
+| A2  | focus-visible 有可见环，且不被遮挡（WCAG 2.4.11）                                  | `el.focus()` 后读 `outline`/`box-shadow`；rect 与 sticky 头/悬浮层求交                 |
+| A3  | 可点击目标 ≥24×24（WCAG 2.5.8；icon-only 建议 32–44px）                            | 遍历可交互元素 `getBoundingClientRect()`，统计 <24px 短边                              |
+| A4  | disabled 视觉可感知且 truly disabled                                               | 读 `disabled` 属性 + computed `opacity`/`cursor`/`pointer-events`                      |
+| A5  | loading 用 Spinner/Skeleton 非纯文本（耗时>2s 必须有指示）；empty 有意义提示非空白 | 断言 Spinner/Skeleton DOM 存在；空态容器 innerText 非空                                |
+| A6  | 拖拽全链路视觉反馈：ghost 跟手、drop indicator 及时、落位/回弹有过渡               | 拖拽中截帧（ghost 存在且偏移 <5px）；读 drop-indicator computed style                  |
+| A7  | 弹层打开态基本完整性：有关闭钮、遮罩、焦点落点正确（深度走查归维度 H）             | 打开态截图 + DOM 断言（close button、focus 落点）                                      |
+| A8  | 拖拽功能有单指针替代（WCAG 2.5.7）                                                 | 检查同一操作是否存在点击/按钮/菜单替代路径                                             |
+| A9  | 交互后反馈可见（toast/状态变化/行闪烁），非静默更新                                | 操作前后 DOM diff                                                                      |
+| A10 | 排序/选中/过滤的当前状态有明确指示（排序三态图标、indeterminate、选中态）          | 读排序/全选控件类名与图标，asc/desc/unsorted 应三态可区分                              |
 
 ### 维度 B：颜色
 

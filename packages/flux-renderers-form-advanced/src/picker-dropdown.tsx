@@ -16,8 +16,6 @@ export interface PickerDropdownProps {
   /** Placement for drawer/popover. Default: 'right' (drawer), 'bottom' (popover). */
   placement: PickerPopupPlacement;
   width?: string | number;
-  height?: string | number;
-  showMask?: boolean;
   /** Title displayed in the popup header. */
   title: string;
   /** Popup content — rendered by the picker from `pickerSchema` (any schema). */

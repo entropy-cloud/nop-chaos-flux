@@ -112,7 +112,7 @@ export class RemoveLinkCommand implements Command {
   execute(): void {
     const link = this.store.links.get(this.linkId);
     if (link) {
-      this.linkData = { id: link.id, source: link.source, target: link.target, type: link.type, lag: link.lag };
+      this.linkData = { id: link.id, source: link.source, target: link.target, type: link.type };
     }
     this.store.removeLink(this.linkId);
   }
@@ -166,7 +166,7 @@ export class DeleteTaskCommand implements Command {
       });
     this.deletedLinks = [...state.links.values()]
       .filter((l) => ids.has(l.source) || ids.has(l.target))
-      .map((l) => ({ id: l.id, source: l.source, target: l.target, type: l.type, lag: l.lag }));
+      .map((l) => ({ id: l.id, source: l.source, target: l.target, type: l.type }));
   }
 
   execute(): void {
@@ -200,9 +200,20 @@ export class UndoStack {
   private commands: Command[] = [];
   private pointer = -1;
   private limit: number;
+  private listeners = new Set<() => void>();
 
   constructor(limit = 50) {
     this.limit = limit;
+  }
+
+  /** Notify subscribers when undo/redo availability may have changed. */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) listener();
   }
 
   get canUndo(): boolean {
@@ -220,6 +231,7 @@ export class UndoStack {
       const last = this.commands[this.pointer];
       if (last.mergeable && last.merge && last.mergeable(cmd)) {
         this.commands[this.pointer] = last.merge(cmd);
+        this.notify();
         return;
       }
     }
@@ -230,22 +242,26 @@ export class UndoStack {
       if (this.pointer < 0) this.pointer = 0;
     }
     this.pointer = this.commands.length - 1;
+    this.notify();
   }
 
   undo(): void {
     if (this.pointer < 0) return;
     this.commands[this.pointer].undo();
     this.pointer--;
+    this.notify();
   }
 
   redo(): void {
     if (this.pointer >= this.commands.length - 1) return;
     this.pointer++;
     this.commands[this.pointer].redo();
+    this.notify();
   }
 
   clear(): void {
     this.commands = [];
     this.pointer = -1;
+    this.notify();
   }
 }

@@ -28,10 +28,12 @@ import { queryDaemonStatus, runViaDaemon, stopDaemon } from './daemon-client.js'
 import { startDaemonServer } from './daemon-server.js';
 import { computeDaemonInstanceKey } from './daemon-protocol.js';
 import { discoverBrowserExecutable } from './launcher.js';
+import { deriveDevServerPort, resolveWorktreeRoot } from './worktree-port.js';
 import { createShareRunOutput } from './run-share.js';
 
 export interface CliArgs {
-  spec?: string;
+  /** Repeatable --spec; empty/undefined in --dir / full modes. */
+  specs?: string[];
   dir?: string;
   baseUrl: string;
   timeoutMs: number;
@@ -93,8 +95,8 @@ export function resolveDriverEntryPath(explicit?: string): string {
   );
 }
 
-export function deriveRunMode(args: Pick<CliArgs, 'spec' | 'dir'>): RunHistoryMode {
-  if (args.spec) return 'spec';
+export function deriveRunMode(args: Pick<CliArgs, 'specs' | 'dir'>): RunHistoryMode {
+  if (args.specs && args.specs.length > 0) return 'spec';
   if (args.dir) return 'dir';
   return 'full';
 }
@@ -110,14 +112,23 @@ function parseNonNegativeOption(raw: string | undefined, integerOnly: boolean): 
 
 export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = {
-    baseUrl: 'http://127.0.0.1:4175',
+    specs: [],
+    baseUrl: '',
     timeoutMs: 30_000,
     expectedFailures: [],
     screenshot: 'viewport',
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
-    if (arg === '--spec') args.spec = argv[++i];
+    if (arg === '--spec') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) {
+        console.error('flux-test: --spec requires a spec path argument');
+        args.malformed = true;
+      } else {
+        (args.specs ??= []).push(value);
+      }
+    }
     else if (arg === '--dir') args.dir = argv[++i];
     else if (arg === '--base-url') args.baseUrl = argv[++i]!;
     else if (arg === '--timeout') args.timeoutMs = Number(argv[++i]);
@@ -280,6 +291,9 @@ export function parseArgs(argv: string[]): CliArgs {
       }
     }
   }
+  if (!args.baseUrl) {
+    args.baseUrl = `http://127.0.0.1:${deriveDevServerPort(resolveWorktreeRoot())}`;
+  }
   return args;
 }
 
@@ -372,7 +386,7 @@ export async function runCli(argv: string[]): Promise<number> {
   }
   if (args.daemonServe) {
     const instanceKey =
-      args.daemonInstanceKey ?? computeDaemonInstanceKey(discoverBrowserExecutable(), true, []);
+      args.daemonInstanceKey ?? computeDaemonInstanceKey(discoverBrowserExecutable(), true, [], resolveWorktreeRoot());
     return await new Promise<number>((resolve, reject) => {
       void startDaemonServer({
         instanceKey,
@@ -435,7 +449,7 @@ export async function runCli(argv: string[]): Promise<number> {
       process.on('SIGTERM', shutdown);
     });
   }
-  const specs = collectSpecFiles(args);
+  const specs = collectSpecFiles({ spec: args.specs, dir: args.dir });
   if (specs.length === 0) {
     if (share) return finishShare(2, 0, 0);
     console.error('flux-test: no *.flux-spec.ts found');

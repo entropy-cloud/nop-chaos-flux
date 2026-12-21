@@ -127,6 +127,43 @@ describe('Calendar component exportToPNG handle', () => {
     expect(result.ok).toBe(true);
   });
 
+  it('passes {element,fileName,signal} payload through to the same export implementation as the ref channel', async () => {
+    const downloads: string[] = [];
+    const createObjectURLSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:mock');
+    const revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        downloads.push(this.download);
+      });
+    html2canvasMock.mockResolvedValue({
+      toBlob: (callback: (blob: Blob | null) => void) => callback(new Blob()),
+      toDataURL: () => 'data:image/png;base64,test',
+      width: 100,
+      height: 100,
+    });
+    try {
+      render(<Calendar {...baseProps} />);
+      await waitFor(() => {
+        expect(registryMock.state.handle).toBeTruthy();
+      });
+
+      const result = await registryMock.state.handle!.capabilities.invoke(
+        'exportToPNG',
+        { fileName: 'action-channel.png' },
+        {},
+      );
+      expect(result.ok).toBe(true);
+      expect(downloads).toEqual(['action-channel.png']);
+    } finally {
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+      clickSpy.mockRestore();
+    }
+  });
+
   it('dispatches the declared print/exportPNG reactions when the handle methods are invoked (22-05)', async () => {
     html2canvasMock.mockResolvedValue({
       toBlob: (callback: (blob: Blob | null) => void) => callback(new Blob()),

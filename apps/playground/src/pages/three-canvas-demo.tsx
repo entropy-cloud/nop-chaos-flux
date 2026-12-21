@@ -204,7 +204,7 @@ export function ThreeCanvasDemoPage({ onBack }: ThreeCanvasDemoPageProps) {
           />
         </div>
 
-        <div data-testid="three-demo-notify" className="mt-3 min-h-[20px] text-xs text-[var(--nop-body-copy)]">
+        <div data-testid="three-demo-notify" className="mt-3 min-h-5 text-xs text-[var(--nop-body-copy)]">
           {notifications.map((entry) => (
             <div key={entry.id}>{entry.text}</div>
           ))}

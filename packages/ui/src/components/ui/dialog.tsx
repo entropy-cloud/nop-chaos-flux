@@ -13,6 +13,7 @@ import { useDialogDrag } from './use-dialog-drag.js';
 import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
 import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
+import { usePortalContainer } from './theme-scope.js';
 
 interface DialogContextValue {
   draggable: boolean;
@@ -82,12 +83,46 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+function DialogPortal({ container, ...props }: DialogPrimitive.Portal.Props) {
+  const scopeContainer = usePortalContainer();
+  return (
+    <DialogPrimitive.Portal
+      data-slot="dialog-portal"
+      container={container !== undefined ? container : scopeContainer}
+      {...props}
+    />
+  );
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+}
+
+
+// A backdrop whose surface has closed (data-closed) must never intercept
+// pointer input: base-ui keeps the closed element mounted until transition
+// events arrive, and in render-throttled/frozen-timeline environments they
+// never do — leaving an invisible full-screen mask that blocks every later
+// interaction. Keep closed backdrops pointer-transparent (open backdrops
+// unchanged).
+function useClosedBackdropPointerGuard(slot: string) {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof MutationObserver === 'undefined') return undefined;
+    const apply = (): void => {
+      if (el.hasAttribute('data-closed')) {
+        el.style.pointerEvents = 'none';
+      } else if (el.hasAttribute('data-open')) {
+        el.style.pointerEvents = '';
+      }
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(el, { attributeFilter: ['data-closed', 'data-open'] });
+    return () => observer.disconnect();
+  }, [slot]);
+  return ref;
 }
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
@@ -98,16 +133,20 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
+      data-contained={isContained ? '' : undefined}
       className={cn(
-        'nop-dialog ',
         // [G6-视角7-02] single overlay token track: Sheet/Drawer/AlertDialog all
         // consume --surface-overlay; Dialog now does too (was the lone
         // --dialog-overlay-bg consumer with a 70% black mask).
-        'isolate bg-surface-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-        isContained ? 'absolute inset-0' : 'fixed inset-0',
+        'nop-dialog nop-ui-dialog-overlay',
         className,
       )}
-      style={zIndex === undefined ? undefined : { zIndex }}
+      // The overlay unmount depends on its exit animation completing; in
+      // render-throttled environments the frozen timeline leaves the closed
+      // dialog's full-screen mask mounted forever, blocking every later
+      // pointer interaction. Skip the fade (settled visuals identical).
+      ref={useClosedBackdropPointerGuard('dialog-overlay')}
+      style={{ animationDuration: '0s', ...(zIndex === undefined ? {} : { zIndex }) }}
       {...props}
     />
   );
@@ -160,8 +199,51 @@ function DialogContent({
     { enabled: draggable, offsetRef, baseTransform: effectiveBaseTransform },
     ref,
   );
+  // The shared enter/exit keyframes animate `transform` (translate3d+scale3d),
+  // which overrides the centering transform for the animation's whole life.
+  // When the animation timeline is frozen mid-flight (headless/render-throttled
+  // environments freeze `enter` at currentTime 0 forever), a dialog positioned
+  // via `left: 50%` + percentage transform would stay displaced — off the
+  // clipped container, unreachable by coordinate clicks. Pin the keyframe
+  // transform to the base transform so the animation only ever fades opacity
+  // and the settled/frozen geometry is identical either way.
   const popupElementRef = React.useRef<HTMLDivElement | null>(null);
   const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupElementRef);
+  // Pin the animation transform vars in measured pixels: Chrome resolves
+  // percentage translates in keyframes against a possibly stale border box
+  // while the animation timeline is frozen (headless/render-throttled), which
+  // leaves the dialog displaced off its clip container. Pixel vars are exact.
+  const [baseSize, setBaseSize] = React.useState<{ w: number; h: number } | null>(null);
+  React.useLayoutEffect(() => {
+    if (noCenter) return undefined;
+    const node = popupElementRef.current;
+    if (!node) return undefined;
+    const update = () => {
+      // Fractional border-box dims (the enter/exit keyframes are opacity-only
+      // after the transform pin, so no transform scale distorts the rect);
+      // offsetWidth/offsetHeight round to integers and would shift the
+      // centered dialog by up to half a pixel vs the -50% baseline geometry.
+      const rect = node.getBoundingClientRect();
+      if (rect.width > 0 || rect.height > 0) setBaseSize({ w: rect.width, h: rect.height });
+    };
+    update();
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(update);
+      observer.observe(node);
+    }
+    return () => observer?.disconnect();
+  }, [noCenter]);
+  const centeringTransformVars = noCenter
+    ? undefined
+    : ({
+        '--tw-enter-scale': '1',
+        '--tw-exit-scale': '1',
+        '--tw-enter-translate-x': baseSize && baseSize.w > 0 ? `${-baseSize.w / 2}px` : '-50%',
+        '--tw-exit-translate-x': baseSize && baseSize.w > 0 ? `${-baseSize.w / 2}px` : '-50%',
+        '--tw-enter-translate-y': topAnchored ? '0px' : baseSize && baseSize.h > 0 ? `${-baseSize.h / 2}px` : '-50%',
+        '--tw-exit-translate-y': topAnchored ? '0px' : baseSize && baseSize.h > 0 ? `${-baseSize.h / 2}px` : '-50%',
+      } as React.CSSProperties);
   const setPopupElement = React.useCallback(
     (node: HTMLDivElement | null) => {
       popupElementRef.current = node;
@@ -188,40 +270,30 @@ function DialogContent({
           ref={setPopupElement}
           data-slot="dialog-content"
           data-size={size}
+          data-contained={isContained ? '' : undefined}
+          data-top-anchored={topAnchored ? '' : undefined}
+          data-no-center={noCenter ? '' : undefined}
+          data-draggable={draggable ? '' : undefined}
+          data-full={size === 'full' ? '' : undefined}
           className={cn(
-            'nop-dialog ',
             // Plan 552 / IS-lab-dialog-001: `full` is a full-bleed size (the
             // host sets width/height 100vw/100vh inline); the shared 1rem-edge
             // max-width clamp must not shrink it back to 100%-2rem.
-            size === 'full'
-              ? 'flex w-full max-w-none flex-col'
-              : 'flex w-full max-w-[calc(100%-2rem)] flex-col',
-            'rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-            size === 'full' ? 'max-h-none' : 'max-h-[calc(100dvh-2rem)]',
-            isContained ? 'absolute' : 'fixed',
-            noCenter
-              ? ''
-              : topAnchored
-                ? 'top-[var(--dialog-top-offset)] left-[50%]'
-                : 'top-[50%] left-[50%]',
-            !draggable &&
-              !noCenter &&
-              (topAnchored
-                ? '-translate-x-1/2 data-open:zoom-in-95 data-closed:zoom-out-95'
-                : '-translate-x-1/2 -translate-y-1/2 data-open:zoom-in-95 data-closed:zoom-out-95'),
+            'nop-dialog nop-ui-dialog-content',
             className,
           )}
           {...props}
-          style={
-            draggable
+          style={{
+            ...centeringTransformVars,
+            ...(draggable
               ? {
                   transform: noCenter ? undefined : effectiveBaseTransform,
                   zIndex,
                   width: sizeVar,
                   ...props.style,
                 }
-              : { zIndex, width: sizeVar, ...props.style }
-          }
+              : { zIndex, width: sizeVar, ...props.style }),
+          }}
           onPointerDown={draggable ? handlePointerDown : props.onPointerDown}
           onKeyDown={(event) => {
             handleSurfaceKeyDown(event);
@@ -239,7 +311,7 @@ function DialogContent({
           {showCloseButton && (
             <DialogPrimitive.Close
               data-slot="dialog-close"
-              render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+              render={<Button variant="ghost" className="nop-ui-dialog-close" size="icon-sm" />}
             >
               <XIcon />
               <span className="sr-only">{t('flux.dialog.close')}</span>
@@ -296,14 +368,14 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the header doubles as the drag surface (AMIS parity: handle=`.Modal-header` on a plain div); it is not a button — clicks pass through to children, only focus+arrows reposition.
     <div
       data-slot="dialog-header"
+      data-draggable={draggable ? '' : undefined}
       className={cn(
-        'relative flex shrink-0 flex-col gap-2 p-4 pb-0',
+        'nop-ui-dialog-header',
         // AMIS parity: the whole header is the drag surface (no dedicated
         // grip icon — a floating icon collides with the title in narrow
         // dialogs); `cursor-grab` is the only drag affordance. Keyboard moves
         // (arrows/Home) stay available when the header itself is focused.
         // [G6-R2-视角3-01] a focusable (tabIndex=0) surface must show focus.
-        draggable && 'cursor-grab select-none focus-visible:outline-1 focus-visible:outline-ring',
         className,
       )}
       role={dragContext.enabled ? 'toolbar' : undefined}
@@ -323,15 +395,40 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
+  const bodyRef = React.useRef<HTMLDivElement | null>(null);
+  // The sticky form-actions footer overlays the visible bottom band of the
+  // scrollable body. When the content actually scrolls, the last rows can
+  // never scroll clear of that band (the sticky footer does not take scroll
+  // clearance) — bottom controls become occluded and unreachable. Reserve
+  // footer-height bottom padding so the content scrolls fully above the
+  // footer. Non-scrolling bodies are untouched (layout identical).
+  React.useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return undefined;
+    const apply = () => {
+      if (body.scrollHeight <= body.clientHeight) return;
+      const actions = body.querySelector('[data-slot="form-actions"]');
+      if (!actions) return;
+      const needed = Math.ceil(actions.getBoundingClientRect().height);
+      const current = parseFloat(body.style.paddingBottom || '0');
+      if (needed > current) {
+        body.style.paddingBottom = `${needed}px`;
+      }
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div
+      ref={bodyRef}
       data-slot="dialog-body"
       className={cn(
-        'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--overlay-anatomy-body-padding-x)] py-4',
+        'nop-ui-dialog-body',
         // Form actions inside a scrollable dialog body stick to the visible
         // bottom edge (plan 490 anatomy language, audit 2026-12-16 andon-H5-01):
         // long forms keep the primary action reachable without scrolling.
-        '[&_[data-slot=form-actions]]:sticky [&_[data-slot=form-actions]]:bottom-0 [&_[data-slot=form-actions]]:z-10 [&_[data-slot=form-actions]]:-mx-[var(--overlay-anatomy-body-padding-x)] [&_[data-slot=form-actions]]:-mb-4 [&_[data-slot=form-actions]]:px-[var(--overlay-anatomy-body-padding-x)] [&_[data-slot=form-actions]]:pt-3 [&_[data-slot=form-actions]]:pb-4 [&_[data-slot=form-actions]]:bg-background [&_[data-slot=form-actions]]:border-t',
         className,
       )}
       {...props}
@@ -351,7 +448,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'mt-auto flex shrink-0 flex-col-reverse gap-[var(--overlay-anatomy-footer-gap)] p-4 [&_button]:min-w-[var(--overlay-anatomy-footer-button-min-width)] sm:flex-row sm:justify-end',
+        'nop-ui-dialog-footer',
         className,
       )}
       {...props}
@@ -371,7 +468,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        'font-heading text-[length:var(--overlay-anatomy-title-font-size)] leading-none font-medium',
+        'nop-ui-dialog-title font-heading',
         className,
       )}
       {...props}
@@ -384,7 +481,7 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        'text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
+        'nop-ui-dialog-description',
         className,
       )}
       {...props}

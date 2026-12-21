@@ -67,12 +67,6 @@ export interface DragOverCell {
   y: number;
 }
 
-export interface ResourceGroupState {
-  id: string;
-  open: boolean;
-  children: string[];
-}
-
 export type CalendarView = 'month' | 'week' | 'day';
 
 export interface CalendarEvent extends SchemaObject {
@@ -96,7 +90,6 @@ export interface CalendarResource extends SchemaObject {
   color?: string;
   avatar?: string;
   resources?: CalendarResource[];
-  open?: boolean;
 }
 
 export interface CalendarSchema extends BaseSchema {
@@ -122,8 +115,6 @@ export interface CalendarSchema extends BaseSchema {
   showWeekends?: boolean;
   maxConcurrent?: number;
   showCrossDayLines?: boolean;
-  timezoneSelector?: boolean;
-  batchScheduling?: boolean;
   eventTemplate?: SchemaInput;
   loading?: SchemaInput;
   empty?: SchemaInput;
@@ -149,11 +140,6 @@ export interface CalendarSchema extends BaseSchema {
    */
   confirmOnDrop?: boolean;
   onEventCreate?: ActionSchema | ActionSchema[];
-  onBatchSchedule?: ActionSchema | ActionSchema[];
-  onImport?: ActionSchema | ActionSchema[];
-  onImportError?: ActionSchema | ActionSchema[];
-  onTimezoneChange?: ActionSchema | ActionSchema[];
-  onGroupToggle?: ActionSchema | ActionSchema[];
   onMount?: ActionSchema | ActionSchema[];
   onUnmount?: ActionSchema | ActionSchema[];
   print?: ActionSchema;

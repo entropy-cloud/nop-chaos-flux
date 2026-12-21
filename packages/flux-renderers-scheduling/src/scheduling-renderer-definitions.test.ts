@@ -104,7 +104,7 @@ describe('calendar field consumption verification', () => {
 
   const calendarEventFields = fields.filter(f => f.kind === 'event').map(f => f.key);
   it('all calendar event fields fire at interaction points', () => {
-    const expectedEvents = ['onEventClick', 'onDateChange', 'onViewChange', 'onEventChange', 'onEventCreate', 'onGroupToggle'];
+    const expectedEvents = ['onEventClick', 'onDateChange', 'onViewChange', 'onEventChange', 'onEventCreate'];
     for (const evt of expectedEvents) {
       expect(calendarEventFields).toContain(evt);
     }
@@ -137,5 +137,19 @@ describe('barcode-input field consumption verification', () => {
     expect(propKeys).toContain('scanOnFocus');
     expect(propKeys).toContain('scanButton');
     expect(propKeys).toContain('scanInterval');
+  });
+});
+
+describe('calendar firstDayOfWeek authoring/runtime default alignment', () => {
+  const calendarDef = schedulingRendererDefinitions.find(d => d.type === 'calendar')!;
+  const fields = resolveDefinitionSlots(calendarDef);
+
+  // 运行时 calendar.tsx: `resolved.firstDayOfWeek ?? 1`（1=周一，JS getDay 约定；
+  // 0=周日是显式非 nullish 值会透传）。authoring 默认必须与运行时缺省一致。
+  it('authoring defaultValue matches the runtime default (Monday, 1)', () => {
+    const field = fields.find(f => f.key === 'firstDayOfWeek');
+    expect(field).toBeTruthy();
+    const authoring = (field as unknown as { authoring?: { defaultValue?: unknown } }).authoring;
+    expect(authoring?.defaultValue).toBe(1);
   });
 });

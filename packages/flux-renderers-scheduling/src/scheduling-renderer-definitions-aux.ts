@@ -88,7 +88,7 @@ export const schedulingAuxRendererBindings: RendererBinding[] = [
           authoring: {
             displayName: 'First Day Of Week',
             editorType: 'select',
-            defaultValue: 0,
+            defaultValue: 1,
           },
         },
         monthShape: {
@@ -180,51 +180,14 @@ export const schedulingAuxRendererBindings: RendererBinding[] = [
           key: 'onEventCreate',
           kind: 'event',
         },
-        onBatchSchedule: {
-          key: 'onBatchSchedule',
-          kind: 'event',
-        },
-        onImport: {
-          key: 'onImport',
-          kind: 'event',
-        },
-        onImportError: {
-          key: 'onImportError',
-          kind: 'event',
-        },
-        onTimezoneChange: {
-          key: 'onTimezoneChange',
-          kind: 'event',
-        },
-        onGroupToggle: {
-          key: 'onGroupToggle',
-          kind: 'event',
-        },
         showCrossDayLines: {
           key: 'showCrossDayLines',
           kind: 'prop',
           shape: { kind: 'boolean' },
           authoring: { displayName: 'Show Cross Day Lines' },
         },
-        timezoneSelector: {
-          key: 'timezoneSelector',
-          kind: 'prop',
-          shape: { kind: 'boolean' },
-          authoring: { displayName: 'Timezone Selector' },
-        },
-        batchScheduling: {
-          key: 'batchScheduling',
-          kind: 'prop',
-          shape: { kind: 'boolean' },
-          authoring: { displayName: 'Batch Scheduling' },
-        },
         'resources[].resources': {
           key: 'resources[].resources',
-          kind: 'prop',
-          shape: { kind: 'unknown' },
-        },
-        'resources[].open': {
-          key: 'resources[].open',
           kind: 'prop',
           shape: { kind: 'unknown' },
         },

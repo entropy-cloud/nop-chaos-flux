@@ -57,6 +57,14 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 const TITLE = '网格任务跟踪 · 电子表格网格';
 
+// The update-miss case deliberately triggers a mock Request failed (status=1)
+// action error. Everything before the noisy phase is checked via
+// expectNoPageErrors; the runner's end-of-spec console gate still needs the
+// expected noisy-phase action error excluded.
+export const ignoreConsoleErrors = (entry: { message: string }): boolean =>
+  entry.message.includes('[showcase] action error') &&
+  entry.message.includes('Request failed (status=1)');
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -149,9 +157,40 @@ async function openFirstRowModal(ft: FtGlobal): Promise<void> {
     await ft.getByTestId('airtable-cell-title').first().hover();
     await ft.getByTestId('airtable-row-expand').first().click();
     const opened = await ft.evaluate<boolean>(
-      `(() => { const el = document.querySelector('[data-testid="airtable-record-modal"]'); return !!el && el.checkVisibility(); })()`,
+      `(() => {
+        const root = document.querySelector('.at-root');
+        const el = document.querySelector('[data-testid="airtable-record-modal"]');
+        if (!root) return false;
+        if (!el || !el.checkVisibility()) {
+          const expand = document.querySelector('[data-testid="airtable-row-expand"]');
+          if (expand instanceof HTMLElement) {
+            expand.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+          }
+          return false;
+        }
+        root.style.setProperty('--wi6-portal-probe', 'wi6-inherited');
+        const probe = getComputedStyle(el).getPropertyValue('--wi6-portal-probe').trim();
+        const insideRoot = !!el.closest('.at-root');
+        const barrier = document.createElement('div');
+        barrier.setAttribute('data-wi6-chrome-barrier', 'true');
+        barrier.style.cssText = 'position:fixed;inset:0;z-index:50';
+        root.appendChild(barrier);
+        const rect = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        const hitInsideModal = !!hit && (hit === el || el.contains(hit));
+        barrier.remove();
+        root.style.removeProperty('--wi6-portal-probe');
+        if (!insideRoot) throw new Error('airtable record modal is not inside .at-root');
+        if (probe !== 'wi6-inherited') throw new Error('airtable record modal did not inherit --wi6-portal-probe: ' + probe);
+        if (!hitInsideModal) throw new Error('airtable record modal is not above the z-50 chrome barrier');
+        return true;
+      })()`,
     );
-    if (opened) return;
+    if (opened) {
+      await ft.waitFor({ type: 'stability' }, { timeoutMs: 5_000 }).catch(() => undefined);
+      await sleep(300);
+      return;
+    }
     await sleep(500);
   }
   throw new Error('record modal did not open after row-expand clicks');
@@ -354,6 +393,9 @@ export default async function airtableReplicaInteractions(ft: FtGlobal): Promise
   await openPage(ft);
 
   await openFirstRowModal(ft);
+  await ft.expectWeb(
+    ft.locator('.at-root [data-slot="theme-scope-portal-host"] [data-testid="airtable-record-modal"]'),
+  ).toBeVisible({ timeoutMs: 5_000 });
   await ft.expectWeb(ft.getByTestId('airtable-record-value-title')).toContainText('首页信息流卡片双列布局切换');
 
   // 首行：prev 禁用（prevId 缺失 → at-btn-disabled），next 可用
@@ -386,6 +428,7 @@ export default async function airtableReplicaInteractions(ft: FtGlobal): Promise
   await openFirstRowModal(ft);
 
   await ft.getByTestId('airtable-record-edit-title').locator('input').fill('不应落库的标题');
+  await sleep(400);
   await ft.getByTestId('airtable-record-save').click();
 
   // 失败 toast + modal 不关闭（closeOnSubmit 只绑定提交成功）
@@ -419,7 +462,9 @@ export default async function airtableReplicaInteractions(ft: FtGlobal): Promise
 
   // 编辑 + 保存（atEdit* 规范键 → updateRecord → 会话库）
   await editTitle.fill('编辑保存后的首行标题样本');
+  await sleep(200);
   await ft.getByTestId('airtable-record-edit-amount').locator('input').fill('7777');
+  await sleep(400);
   await ft.getByTestId('airtable-record-save').click();
 
   await bodyContainsText(ft, '记录已保存', 10_000);

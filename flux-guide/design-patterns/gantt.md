@@ -1,8 +1,10 @@
-# Gantt 甘特图
+# Gantt 甘特图（`gantt`）
 
-企业级甘特图组件，支持任务层级、依赖链接、资源分配、基线对比、多刻度缩放与撤销。
+> 企业级甘特图：任务层级、依赖链接、资源分配、基线对比、分段任务、多刻度缩放与撤销。
 
-## 基础用法
+> 源码：`packages/flux-renderers-scheduling/src/gantt/gantt.tsx` · 契约：`packages/flux-renderers-scheduling/src/definitions/gantt.ts`
+
+## 最小示例
 
 ```json
 {
@@ -43,6 +45,9 @@
 }
 ```
 
+**链接类型**：`finish_to_start` / `start_to_start` / `finish_to_finish` / `start_to_finish`。
+**任务类型**：`task` / `project`（汇总条）/ `milestone`（里程碑）。
+
 ## 多层级任务
 
 ```json
@@ -64,15 +69,6 @@
           "end": "2026-07-15",
           "type": "task",
           "progress": 100,
-          "parent": "p1"
-        },
-        {
-          "id": "t2",
-          "text": "开发",
-          "start": "2026-07-16",
-          "end": "2026-09-01",
-          "type": "task",
-          "progress": 40,
           "parent": "p1"
         },
         {
@@ -121,13 +117,14 @@
     },
     { "id": 2, "text": "正式发布", "start": "2026-07-10", "end": "2026-07-10", "type": "milestone" }
   ],
-  "links": [{ "id": 1, "source": 1, "target": 2, "type": "finish_to_start", "lag": 2 }]
+  "links": [{ "id": 1, "source": 1, "target": 2, "type": "finish_to_start" }]
 }
 ```
 
 - `segments`：任务分段（如实际/计划拆分），每段独立起止与进度
 - `baselines`：基线对比（灰色底条），`baseProgress` 可选
-- `links[].lag`：依赖延迟天数
+- 任务数据字段全集：`id` / `text` / `type` / `start` / `end` / `duration?` / `progress?` /
+  `parent?` / `open?` / `children?` / `segments?` / `baselines?` / `selectedClass?`（选中时附加类名）
 
 ## 自定义列与缩放级别
 
@@ -148,8 +145,8 @@
       "minCellWidth": 30,
       "maxCellWidth": 80,
       "scales": [
-        { "unit": "hour", "step": 6, "format": "HH:mm" },
-        { "unit": "day", "format": "MM-dd" }
+        { "unit": "hour", "step": 6, "format": "%H:%M" },
+        { "unit": "day", "format": "%m-%d" }
       ]
     },
     { "key": "week", "label": "周", "scales": [{ "unit": "day", "step": 1 }, { "unit": "week" }] }
@@ -162,61 +159,81 @@
 }
 ```
 
-## 字段参考
+> `scales[].format` 是 strftime 风格 token（`%Y %y %m %d %e %H %M %V %q %b` 等，实现见
+> `packages/flux-renderers-scheduling/src/gantt/utils/date.ts` 的 `FORMAT_TOKENS`）；
+> 缺省按 `unit` 给默认格式（如 hour → `%H:00`、week → `W%V`）。
 
-| 字段               | 类型                | 说明                                                                 |
-| ------------------ | ------------------- | -------------------------------------------------------------------- |
-| `tasks`            | `GanttTaskData[]`   | 任务数组（`children` 嵌套层级；`segments`/`baselines`/`calendar`）   |
-| `links`            | `GanttLinkData[]`   | 依赖链接数组（`type` ×4 + `lag`）                                    |
-| `resources`        | `GanttResource[]`   | 资源列表                                                             |
-| `assignments`      | `GanttAssignment[]` | 资源分配（`taskId`/`resourceId`/`units`）                            |
-| `columns`          | `GanttColumn[]`     | 左侧表格列配置（`sortable`/`fixed`/`resizable`/`align`）             |
-| `zoomLevels`       | `GanttZoomLevel[]`  | 缩放级别配置（`key`/`label`/`scales`/`minCellWidth`/`maxCellWidth`） |
-| `defaultZoom`      | `string`            | 默认缩放 key（默认 week）                                            |
-| `cellWidth`        | `number`            | 单元格宽度 px（默认 40）                                             |
-| `taskBarHeight`    | `number`            | 任务条高度 px                                                        |
-| `draggable`        | `boolean`           | 拖拽（默认 true）                                                    |
-| `editable`         | `boolean`           | 编辑（默认 true）                                                    |
-| `linkable`         | `boolean`           | 链接编辑（默认 true）                                                |
-| `showWeekends`     | `boolean`           | 显示周末（默认 true）                                                |
-| `showToday`        | `boolean`           | 显示今日线（默认 true）                                              |
-| `toolbarClassName` | `string`            | 工具栏类名                                                           |
-| `taskBarClassName` | `string`            | 任务条容器类名                                                       |
-| `editorClassName`  | `string`            | 内联编辑器类名                                                       |
-| `emptyClassName`   | `string`            | 空状态类名                                                           |
+## Props
 
-> **已废弃字段**（保留兼容、不再推荐）：`scales` → 用 `zoomLevels`；`startDate`/`endDate` → 用任务自身 `start`/`end` + `zoomLevels`；`childrenField`/`initiallyExpanded` → 用 `children` 嵌套；`progressBarHeight` → 用 `taskBarHeight`；`calendar` → 用 `tasks[].calendar` 或 `parse()` 的 `CalendarEntry[]`。
+| 属性               | 类型                | 默认值         | 说明                                                                                                                                                  |
+| ------------------ | ------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tasks`            | `GanttTaskData[]`   | `[]`           | 任务数组（字段全集见上）                                                                                                                              |
+| `links`            | `GanttLinkData[]`   | `[]`           | 依赖链接（`source`/`target`/`type` ×4）                                                                                                               |
+| `resources`        | `GanttResource[]`   | -              | 资源列表（`id`/`text`）                                                                                                                               |
+| `assignments`      | `GanttAssignment[]` | -              | 资源分配（`taskId`/`resourceId`/`units`）                                                                                                             |
+| `columns`          | `GanttColumn[]`     | 内置五列       | 左侧表格列；缺省 `text`/`start`/`end`/`duration`/`predecessor`（`name`/`label`/`width`/`sortable`/`fixed`/`resizable`/`align`/`minWidth`/`maxWidth`） |
+| `zoomLevels`       | `GanttZoomLevel[]`  | day/week/month | 缩放级别（`key`/`label`/`scales`/`minCellWidth`/`maxCellWidth`）                                                                                      |
+| `defaultZoom`      | `string`            | `'week'`       | 初始缩放 key                                                                                                                                          |
+| `cellWidth`        | `number`            | `40`           | 单元格宽度 px                                                                                                                                         |
+| `taskBarHeight`    | `number`            | `28`           | 任务条高度 px                                                                                                                                         |
+| `draggable`        | `boolean`           | `true`         | 任务条拖拽改期                                                                                                                                        |
+| `editable`         | `boolean`           | `true`         | 双击行内编辑/键盘编辑                                                                                                                                 |
+| `linkable`         | `boolean`           | `true`         | 依赖连线绘制                                                                                                                                          |
+| `showWeekends`     | `boolean`           | `true`         | 显示周末列                                                                                                                                            |
+| `showToday`        | `boolean`           | `true`         | 显示今日线                                                                                                                                            |
+| `toolbarClassName` | `string`            | -              | 工具栏类名                                                                                                                                            |
+| `taskBarClassName` | `string`            | -              | 任务条容器类名                                                                                                                                        |
+| `editorClassName`  | `string`            | -              | 内联编辑器类名                                                                                                                                        |
+| `emptyClassName`   | `string`            | -              | 空状态类名                                                                                                                                            |
 
-**链接类型**：`finish_to_start` / `start_to_start` / `finish_to_finish` / `start_to_finish`。
-**任务类型**：`task` / `project`（汇总条）/ `milestone`（里程碑）。
+通用属性见 `../README.md#5-跨组件共性`；动作写法见 `../04-action-system.md`。
 
-### Events
+## 插槽
 
-| 事件                | 说明                                  |
-| ------------------- | ------------------------------------- |
-| `onTaskClick`       | 任务点击                              |
-| `onTaskDoubleClick` | 任务双击                              |
-| `onTaskDragEnd`     | 任务拖拽结束                          |
-| `onLinkClick`       | 依赖线点击                            |
-| `onLinkDragEnd`     | 依赖线拖拽结束                        |
-| `onEmptyCellClick`  | 空白单元格点击                        |
-| `onZoomChange`      | 缩放级别变化                          |
-| `onScroll`          | 滚动事件（高频，需在 handler 内防抖） |
-| `onMount`           | 挂载完成                              |
-| `onUnmount`         | 卸载前                                |
+| 插槽                                                  | 作用域参数（`$slot.xxx` / `${task}` 等） | 说明                         |
+| ----------------------------------------------------- | ---------------------------------------- | ---------------------------- |
+| `taskBar`                                             | `task`                                   | 自定义任务条渲染             |
+| `toolbar`                                             | -                                        | 工具栏区域                   |
+| `editor`                                              | `task`、`onSave`、`onCancel`             | 内联任务编辑器               |
+| `text` / `start` / `end` / `duration` / `predecessor` | `task`                                   | 按列名覆写左侧表格单元格渲染 |
+| `empty`                                               | -                                        | 空状态                       |
+| `loading`                                             | -                                        | 加载中（value-or-region）    |
 
-### Regions
+## 事件
 
-| 区域      | 说明             |
-| --------- | ---------------- |
-| `taskBar` | 自定义任务条渲染 |
-| `toolbar` | 工具栏区域       |
-| `editor`  | 内联任务编辑器   |
-| `empty`   | 空状态           |
-| `loading` | 加载中           |
+| 事件                    | payload                                                | 说明                                                      |
+| ----------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| `onTaskClick`           | `{ _taskId }`                                          | 任务点击（同时选中该任务）                                |
+| `onTaskDoubleClick`     | `{ _taskId }`                                          | 任务双击（打开内联编辑器）                                |
+| `onTaskDragEnd`         | `{ _taskId, changes }`（start/end 字符串变更）         | 拖拽改期结束                                              |
+| `onTaskEdit`            | `{ _taskId, changes }` 或 `{ _taskId, deleted: true }` | 编辑型变更统一通道：编辑器保存/行内提交/键盘改期/键盘删除 |
+| `onLinkClick`           | `{ _linkId }`                                          | 依赖线点击                                                |
+| `onLinkDragEnd`         | `{ _sourceId, _targetId, _linkType }`                  | 依赖线拖拽绘制完成                                        |
+| `onEmptyCellClick`      | -                                                      | 空白单元格点击                                            |
+| `onZoomChange`          | `{ zoom }`（缩放 key）                                 | 缩放级别变化                                              |
+| `onScroll`              | `{ scrollLeft, scrollTop }`                            | 滚动事件（高频，需在 handler 内防抖）                     |
+| `onMount` / `onUnmount` | -                                                      | 挂载完成 / 卸载前                                         |
 
-### Reactions
+## 组件方法（`component:<id>`）
 
-`zoomIn`, `zoomOut`, `scrollToToday`, `scrollToTask`
+| 方法            | 参数         | 说明                                               |
+| --------------- | ------------ | -------------------------------------------------- |
+| `zoomIn`        | -            | 时间线放大一级                                     |
+| `zoomOut`       | -            | 时间线缩小一级                                     |
+| `scrollToToday` | -            | 滚动到今天                                         |
+| `scrollToTask`  | `{ taskId }` | 滚动到目标任务（缺 `taskId` 返回 `{ ok: false }`） |
+| `undo`          | -            | 撤销最近一次已提交的任务/依赖变更                  |
+| `redo`          | -            | 重做最近一次被撤销的变更                           |
 
-> 编辑操作（拖拽/链接/修改）内部走撤销栈；可交互性受 `draggable`/`editable`/`linkable` 控制。
+`zoomIn` / `zoomOut` / `scrollToToday` / `scrollToTask` 同时是 schema reaction：工具栏
+按钮与 `component:` 调用都会同步派发同名 reaction（如需要可在 reaction 里接自定义动作）。
+
+## 进阶
+
+- 拖拽、连线、键盘改期/删除、编辑器保存都走命令式撤销栈，经 Ctrl/Cmd+Z
+  （redo 再加 Shift）或工具栏 undo/redo 按钮（栈空时禁用）触发；可交互性受 `draggable` /
+  `editable` / `linkable` 三开关控制（缺省全部开启）。
+- 关键路径（CPM）按任务+链接自动派生并高亮，无需配置；挂载且今天在时间轴范围内时
+  自动居中一次，后续滚动不干预。
+- 数据 props（`tasks`/`links`/`resources`/`assignments`）在运行时引用变化时重新灌入
+  store（数据源刷新联动），本地未提交编辑以 store 现态为准。

@@ -178,11 +178,15 @@ export interface TextareaSchema extends InputSchema {
 
 export interface RadioGroupSchema extends InputSchema {
   options?: SelectOptionsValue;
+  /** Dictionary name resolved through `env.loadDict` (same semantics as `select.dict`). */
+  dict?: string;
   direction?: 'horizontal' | 'vertical';
 }
 
 export interface CheckboxGroupSchema extends InputSchema {
   options?: SelectOptionsValue;
+  /** Dictionary name resolved through `env.loadDict` (same semantics as `select.dict`). */
+  dict?: string;
   checkAll?: boolean;
   maxSelected?: number;
   minSelected?: number;
@@ -265,7 +269,8 @@ export interface CheckboxSchema extends InputSchema {
   falseValue?: SchemaValue;
   /** Visual shape of the control (default 'square'). 'circle' renders a circular checkbox. */
   shape?: 'square' | 'circle';
-}export interface SwitchSchema extends InputSchema {
+}
+export interface SwitchSchema extends InputSchema {
   option?: {
     onLabel?: string;
     offLabel?: string;
@@ -392,9 +397,7 @@ export type DateRangePresetRelative =
 
 export interface DateRangePresetSchema extends SchemaObject {
   label: string;
-  value:
-    | { start: string; end: string }
-    | { relative: DateRangePresetRelative };
+  value: { start: string; end: string } | { relative: DateRangePresetRelative };
 }
 
 export interface DateRangeSchema extends BoundFieldSchemaBase {

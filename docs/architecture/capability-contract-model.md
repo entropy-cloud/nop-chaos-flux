@@ -195,6 +195,133 @@ Default behavior:
 - missing ordinary renderer metadata fields default to empty maps/lists in the adapter layer
 - host-only fields exist only for `domain-host-renderer`
 
+## Value Contract Metadata (ValueContract)
+
+`RendererDefinition.valueContract?: ValueContract` declares a renderer's **field value
+semantics** as static, JSON-safe metadata (source:
+`packages/flux-core/src/types/renderer-definition-types.ts`). It is deliberately separate
+from two existing shape vocabularies:
+
+- `ValueShape` / `FluxValueShape` is the structural prop contract IR consumed by compiler
+  and tooling (`packages/flux-core/src/value-shape.ts`).
+- `ValidationContributor.valueKind` (`'scalar' | 'array' | 'object'`) is the
+  validation-level classification consumed by the compiler's validation collection.
+- `RendererDefinition.valueContract` is the authored field value contract: what value
+  kinds/cardinalities a renderer writes, which empty value applies in which mode, and
+  whether it has a known normalization step.
+
+`valueContract` is metadata only. It does not alter runtime read/write, clear, validation,
+events, or schema props, and it does not add a third prop-shape channel.
+
+| Field              | Type                                                            | Meaning                                                                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `valueKind`        | `ValueSemanticKind \| readonly ValueSemanticKind[]`             | Minimal value semantics: `'scalar' \| 'array' \| 'range' \| 'file'`.                                                                                                                                   |
+| `emptyValue`       | `readonly ValueEmptyRule[]`                                     | Ordered **first-match** empty-value rules. Each rule has an optional `when` context (`multiple?: boolean`, `valueMode?: string`) and a JSON-safe `value` token. A rule without `when` is the fallback. |
+| `cardinality`      | `ValueCardinality`                                              | `'single' \| 'multiple' \| 'single-or-multiple' \| 'range'`.                                                                                                                                           |
+| `modeFields?`      | `readonly ValueModeField[]`                                     | Schema props controlling the multi-value mode: `'multiple' \| 'valueMode'`.                                                                                                                            |
+| `boundaryShape`    | `ValueBoundaryShape \| readonly ValueBoundaryShape[]`           | Descriptive boundary/serialization shape: `'scalar' \| 'object' \| 'array' \| 'delimited-string'`. Not an executable codec.                                                                            |
+| `normalize?`       | `ValueContractNormalization`                                    | Optional descriptive descriptor for a normalization helper that already exists at runtime: `{ kind: 'range-swap' \| 'upload-value-mode'; uses?: readonly string[] }`.                                  |
+| `valueAdaptation?` | `{ transformInAction?: boolean; transformOutAction?: boolean }` | Optional declaration that reuses the existing action vocabulary only.                                                                                                                                  |
+
+`emptyValue` tokens are data, never executable or `undefined` literals:
+`{ kind: 'undefined' }`, `{ kind: 'empty-array' }`, `{ kind: 'empty-string' }`, and
+`{ kind: 'null' }`. Rules are evaluated in array order and the first matching rule wins,
+so a mode-specific rule precedes its fallback. In particular, upload fields must model
+`valueMode: 'array'` with `multiple: false` as a forced-array case, not as a scalar.
+
+`normalize` describes real helpers; it is neither a runtime engine nor a new action:
+
+- date-range: `range-swap` (`uses: ['valueFormat', 'utc']`) mirrors `normalizeRange`,
+  which only swaps start/end so start ≤ end. Delimiter/rangeKind belong to the existing
+  parse/format/join pipeline and are not part of this descriptor.
+- input-file / input-image: `upload-value-mode` (`uses: ['multiple', 'valueMode']`) mirrors
+  `normalizeUploadValue` / `resolveValueMode`.
+- select: no `normalize` — there is no separate normalization helper to describe.
+
+`valueAdaptation` only uses the existing `transformInAction` / `transformOutAction` action
+names. Do not introduce `parse` or `serialize` fields (see
+`docs/architecture/value-adaptation-and-detail-field.md`); none of the three first
+families populate `valueAdaptation`.
+
+First three families:
+
+| Renderer family              | `valueKind`           | `emptyValue` (ordered)                                                                       | `cardinality`          | `modeFields`                | `boundaryShape`                 | `normalize`                                       |
+| ---------------------------- | --------------------- | -------------------------------------------------------------------------------------------- | ---------------------- | --------------------------- | ------------------------------- | ------------------------------------------------- |
+| `date-range`                 | `'range'`             | `undefined`                                                                                  | `'range'`              | —                           | `'delimited-string'`            | `range-swap` using `valueFormat`, `utc`           |
+| `select`                     | `['scalar', 'array']` | `multiple: true` → `empty-array`; fallback `undefined`                                       | `'single-or-multiple'` | `['multiple']`              | `['scalar', 'array']`           | —                                                 |
+| `input-file` / `input-image` | `'file'`              | `multiple: true` → `empty-array`; `valueMode: 'array'` → `empty-array`; fallback `undefined` | `'single-or-multiple'` | `['multiple', 'valueMode']` | `['scalar', 'object', 'array']` | `upload-value-mode` using `multiple`, `valueMode` |
+
+The declarations live on each renderer's `RendererDefinition` (date-range in
+`date-renderer-definitions.ts`, select in `input.tsx`, and input-file/input-image in
+`input-file-renderer.tsx` / `input-image-renderer.tsx`) and are locked by focused
+`value-contract-metadata.test.ts` tests plus the core `value-contract.test.ts` type pins.
+Other renderer families may add the same metadata incrementally; they are not required to
+adopt it in this slice.
+
+## RendererDefinition Metadata Field Map
+
+Author-facing metadata stays on the existing `RendererDefinition` fields; WI10 added only
+`support` and `a11yPattern`. Do not add parallel `id` / `name` / `kind` / `platforms`
+fields, and do not add an `inherits` author field.
+
+| Proposal field        | `RendererDefinition` field | Meaning and source of truth                                                                                                                                                                                                                                                                                                                         |
+| --------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | `type`                     | Existing renderer discriminator (`S['type']`); unchanged.                                                                                                                                                                                                                                                                                           |
+| `name`                | `displayName`              | Existing optional discovery label; required non-empty by the metadata integrity gate.                                                                                                                                                                                                                                                               |
+| `kind`                | `category`                 | Existing optional discovery group; required non-empty by the metadata integrity gate. Existing values keep their case/spelling; new canonical values added by WI10 are `designer`, `report-designer`, `spreadsheet`, `word-editor`, `3d`.                                                                                                           |
+| `valueKind`           | `validation.valueKind`     | Existing validation classification (`'scalar' \| 'array' \| 'object'`); not a new field. `valueContract.valueKind` remains the orthogonal authored field-value semantics above.                                                                                                                                                                     |
+| `platforms` / support | `support`                  | New optional `RendererSupportContract`; the single field for platform support.                                                                                                                                                                                                                                                                      |
+| `a11yPattern`         | `a11yPattern`              | New optional non-empty static accessibility-pattern identifier.                                                                                                                                                                                                                                                                                     |
+| `inherits`            | no author field (derived)  | Inheritance is derived, not authored: TypeScript schema base interfaces (`BoundFieldSchemaBase` and concrete schemas) plus shared slot bundles (for example `packages/flux-renderers-form/src/field-utils/field-reading.tsx`) and their documentation. Tooling may compute a read-only derived view; it must not become a fifth source declaration. |
+
+`RendererSupportContract` (source: `packages/flux-core/src/types/renderer-definition-types.ts`):
+
+- `platforms: readonly ('web' | 'mobile')[]` — required and non-empty; lists only the
+  platforms the renderer supports.
+- `levels?: Partial<Record<RendererPlatform, RendererSupportLevel>>` — keys must be a
+  subset of `platforms`; values are `'full' | 'adapted' | 'readonly' | 'unsupported'`.
+  An omitted level means `'full'`. `'unsupported'` exists only as an explicit level;
+  the preferred way to say a platform is unsupported is to leave it out of `platforms`.
+- `a11yPattern?: string` — optional static pattern identifier; when present it must be a
+  non-empty string.
+
+Both fields are static, declaration-only metadata: they do not gate registration or alter
+runtime rendering, schema, validation, or events.
+
+Coverage on 2026-12-21 (built registry, 169 unique types): `displayName` 169/169
+(33 added), `category` 169/169 (37 added — the same 33 plus `designer-page`,
+`report-designer-page`, `spreadsheet-page`, `word-editor-page`), duplicate types 0,
+invalid `support` 0, invalid `a11yPattern` 0. `support`/`a11yPattern` are optional and
+currently populated 0/169; per-family semantic values are deferred to WI11 and
+subsequent metadata work rather than bulk-filled here.
+
+### Metadata integrity gate wiring
+
+- `check:renderer-definition-fields-only` and `check:finite-prop-contracts` run through
+  the `package.json` `lint` chain (`pnpm lint`), not through `pnpm check`. They remain
+  distinct checks and are not duplicated by the new gate.
+- Scanner id `find-non-retained-renderer-references`
+  (`scripts/audit/find-non-retained-renderer-references.mjs`) is gated by
+  `check:scanner-baselines` (`scripts/check-scanner-baselines.mjs` numeric baseline
+  registry) inside `pnpm check`; the standalone
+  `check:audit-non-retained-renderer-references` script is not called directly by the
+  aggregate.
+- `check:renderer-definition-metadata` (source mode,
+  `node scripts/check-renderer-definition-metadata.mjs`) runs in the `pnpm check` chain
+  after `pnpm check:widget-vocabulary` and before `pnpm test:scripts`. It parses only the
+  `REGISTER_PACKAGES` + `GUIDE_EXTRA_PACKAGES` sources from
+  `flux-guide/scripts/shared.mjs` (21 unique packages / 22 registrations) with the root
+  `typescript` AST and needs no `dist/`, so it works in the fresh-checkout CI `check`
+  job, which has no build step. It fails on duplicates, missing/empty
+  `displayName`/`category`, uncertain non-literal metadata, invalid
+  `support`/`a11yPattern`, or zero definitions.
+- `check:renderer-definition-metadata:registry` is the authoritative post-build recheck:
+  it runs the same script with `--registry` under the flux-guide css/env loaders, calls
+  `loadRegisteredDefinitions()`, validates the same rules against the built registry,
+  and diffs the source-discovered and registry type sets (set and order must match). It
+  is not part of `pnpm check`; it needs the transitive workspace-dependency closure of
+  the 21 registered packages built first.
+
 ## Envelope Split
 
 ### Host Manifest Envelope

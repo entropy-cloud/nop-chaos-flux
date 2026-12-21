@@ -299,7 +299,10 @@ export function useInputSuggest(params: {
 
     return (
       <Popover open={popoverOpen} onOpenChange={setOpen} modal={false}>
-        <PopoverTrigger render={<span className="block" />} nativeButton={false}>
+        <PopoverTrigger
+          render={<span data-slot="input-suggest-anchor" className="block" />}
+          nativeButton={false}
+        >
           {element}
         </PopoverTrigger>
         <PopoverContent

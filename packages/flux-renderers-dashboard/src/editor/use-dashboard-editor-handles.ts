@@ -6,7 +6,7 @@ import { useEditorComponentHandles } from '@nop-chaos/flux-react';
 import type { EditorCore } from '@nop-chaos/editor-core';
 import type { DashboardDocument } from './dashboard-domain-adapter.js';
 
-const EDITOR_HANDLE_METHODS = ['save', 'undo', 'redo', 'getLayout', 'setMode'] as const;
+export const EDITOR_HANDLE_METHODS = ['save', 'undo', 'redo', 'getLayout', 'setMode'] as const;
 
 export interface UseDashboardEditorHandlesArgs {
   componentRegistry: ComponentHandleRegistry | undefined;

@@ -300,7 +300,7 @@ form
 ```json
 {
   "type": "form",
-  "form": { "columnCount": 2 }, // CSS grid auto-flow
+  "columnCount": 2, // CSS grid auto-flow（form 顶层属性）
   "body": [
     { "type": "input-text", "name": "name" },
     { "type": "input-text", "name": "email" },

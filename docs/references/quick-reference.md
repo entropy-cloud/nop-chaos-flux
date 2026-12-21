@@ -68,6 +68,19 @@ Renderer packages use `flux-renderers-{feature}` naming (e.g. `flux-renderers-ba
 
 ---
 
+## Styling Quick Facts (post-terminal audit D8)
+
+Authoritative owner docs: `docs/architecture/styling-system.md` (layers/tokens/skins) · `docs/architecture/theme-compatibility.md` (host theming contract) · tutorial: `docs/guides/theming-and-skins-tutorial.md` · "样式没生效" decision tree: `docs/references/style-troubleshooting.md`.
+
+- **Schema style fields**: `className` (renderer root) · `frameClassName` (FieldFrame wrapper) · per-slot props (`bodyClassName`, `headerClassName`, `footerClassName`, `toolbarClassName`, `actionsClassName`, `titleClassName`, `contentClassName`) · `classAliases` (compile-time expansion). Mapping table: `docs/architecture/container-spacing-design.md`.
+- **Cascade layers** (single source `packages/theme-tokens/src/layers.css`): `base < components < skin < utilities` — layer order beats selector specificity; schema utilities are the top author surface. Renderer inline literal styles beat every stylesheet rule (override via exposed `--nop-*` variables only).
+- **Spacing**: `stack-*` / `hstack-*` alias ladder (Tailwind utility classes; hosts obtain them from their own compiled Tailwind input — they are plain utilities, not a package export).
+- **Density**: override `--control-*` / `--field-*` / `--table-row-height` on a non-global scope. No `data-density` host API.
+- **Markers**: root `nop-<type>` + `[data-renderer]` + `[data-cid]`; regions `data-slot`; states `data-*`/`aria-*`.
+- **Themes**: `data-theme` + `data-mode` attributes; dark trigger is `[data-mode="dark"]` only.
+
+---
+
 ## RendererComponentProps — Every renderer receives this
 
 ```ts
@@ -278,23 +291,23 @@ interface RendererRuntime {
 
 **`RendererEnv` 字段速查**（完整定义见 `docs/architecture/renderer-env.md`）：
 
-| 字段                                | 必填？   | 用途                                                                                                                                                                                                      |
-| ----------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fetcher`                           | ✅       | HTTP 一次性请求（`Promise<ApiResponse<T>>`）                                                                                                                                                              |
-| `stream`                            | optional | HTTP 流式响应（SSE/NDJSON/text/raw 自动切分+解析，返回 `AsyncGenerator<T>`）；已落地（2026-07-23，INV-2 C 档；消费先例 plan 512 host channels）                                                           |
-| `openSocket`                        | optional | WebSocket 长连接（类浏览器接口）；已落地（2026-07-23，INV-2 C 档）                                                                                                                                        |
-| `print`                             | optional | 宿主打印管线（`print` action 派发；缺失时 warning toast）；plan 512 L3.1                                                                                                                                  |
-| `clipboard`                         | optional | 剪贴板写入（`copy` action 派发；`writeText` reject → 错误 toast）；plan 512 L3.2                                                                                                                          |
-| `location`                          | optional | host router 查询串读写（`getQuery`/`setQuery`；crud `syncLocation: true` 深链）；plan 512 L3.5                                                                                                            |
-| `notify`                            | ✅       | Toast 通知                                                                                                                                                                                                |
-| `confirm` / `alert`                 | optional | 确认/警告框                                                                                                                                                                                               |
-| `navigate`                          | optional | 路由跳转                                                                                                                                                                                                  |
-| `loadPage` / `loadDict`             | optional | 资源加载                                                                                                                                                                                                  |
-| `hasRole`                           | optional | 权限检查                                                                                                                                                                                                  |
-| `importLoader` / `resolveImportUrl` | optional | `xui:imports` 解析                                                                                                                                                                                        |
-| `reportSchemaDiagnostics`           | optional | strict-validation 开启时的 schema 诊断宿主汇点（逐条上报，宿主可接 debug 面板/遥测；缺失时回落 `console.error`）；使用前必须 capability check（`monitor` 移除裁定与字段全集见 `renderer-env.md` §2/§3.9） |
-| `functions` / `filters`             | optional | 表达式扩展                                                                                                                                                                                                |
-| `locale`                            | optional | i18n                                                                                                                                                                                                      |
+| 字段                                | 必填？   | 用途                                                                                                                                                                                                                                               |
+| ----------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fetcher`                           | ✅       | HTTP 一次性请求（`Promise<ApiResponse<T>>`）                                                                                                                                                                                                       |
+| `stream`                            | optional | HTTP 流式响应（SSE/NDJSON/text/raw 自动切分+解析，返回 `AsyncGenerator<T>`）；已落地（2026-07-23，INV-2 C 档；消费先例 plan 512 host channels）                                                                                                    |
+| `openSocket`                        | optional | WebSocket 长连接（类浏览器接口）；已落地（2026-07-23，INV-2 C 档）                                                                                                                                                                                 |
+| `print`                             | optional | 宿主打印管线（`print` action 派发；缺失时 warning toast）；plan 512 L3.1                                                                                                                                                                           |
+| `clipboard`                         | optional | 剪贴板写入（`copy` action 派发；`writeText` reject → 错误 toast）；plan 512 L3.2                                                                                                                                                                   |
+| `location`                          | optional | host router 查询串读写（`getQuery`/`setQuery`；crud 顶层 `syncLocation: true` 深链，为 naming §3 已采纳的 crud 顶层例外，需宿主提供此能力，缺省关闭；`parsePrimitiveQuery` 为 `queryForm` 子键 schema-only deferred，无运行时消费）；plan 512 L3.5 |
+| `notify`                            | ✅       | Toast 通知                                                                                                                                                                                                                                         |
+| `confirm` / `alert`                 | optional | 确认/警告框                                                                                                                                                                                                                                        |
+| `navigate`                          | optional | 路由跳转                                                                                                                                                                                                                                           |
+| `loadPage` / `loadDict`             | optional | 资源加载                                                                                                                                                                                                                                           |
+| `hasRole`                           | optional | 权限检查                                                                                                                                                                                                                                           |
+| `importLoader` / `resolveImportUrl` | optional | `xui:imports` 解析                                                                                                                                                                                                                                 |
+| `reportSchemaDiagnostics`           | optional | strict-validation 开启时的 schema 诊断宿主汇点（逐条上报，宿主可接 debug 面板/遥测；缺失时回落 `console.error`）；使用前必须 capability check（`monitor` 移除裁定与字段全集见 `renderer-env.md` §2/§3.9）                                          |
+| `functions` / `filters`             | optional | 表达式扩展                                                                                                                                                                                                                                         |
+| `locale`                            | optional | i18n                                                                                                                                                                                                                                               |
 
 调用示例：
 
