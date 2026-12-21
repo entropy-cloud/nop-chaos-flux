@@ -73,224 +73,31 @@ docs/components/
 
 ## 命名与兼容原则
 
-组件文档在命名、schema 契约、动作命名、字段语义上，必须优先遵守 `nop-chaos-flux` 当前架构中的标准名称。
+组件文档在命名、schema 契约、动作命名、字段语义上，必须遵守 `docs/references/widget-vocabulary.md`（schema 属性词汇唯一规范源）与 `docs/references/flux-json-conventions.md`（JSON 书写约定）。
 
-这意味着：
-
-- 文档不是 AMIS 属性表翻译，不以保留 AMIS 原字段名为目标。
-- 如果 AMIS 命名与 Flux 当前架构约定不一致，应优先采用 Flux 标准名称，并在组件文档中说明与 AMIS 的语义映射关系。
-- 只有在存在明确兼容目标、迁移约束、已落地运行时代码、或外部 schema 生态依赖时，才保留 AMIS 旧名称；否则应按当前项目标准重新命名。
-
-具体要求：
-
-- JSON key 使用 camelCase，遵守 `docs/references/flux-json-conventions.md`。
-- action 命名遵守当前项目约定：内置 action 用 camelCase，组件实例能力用 `component:<method>`，宿主或导入能力用 `namespace:method`。
-- 事件入口优先使用 `onXxx: ActionSchema` 形式，不使用字符串脚本或 AMIS 风格的历史事件写法。
-- 如果某个 schema 字段是对 `@nop-chaos/ui` 或底层 primitive props 的直接投影，优先沿用 UI 组件已有名称，不要为了 DSL 风格再另起一套同义名。
-- renderer 字段命名应与 `field-metadata-slot-modeling.md` 的语义一致，优先区分 value、region、value-or-region、event，而不是沿用上游框架的混合命名。
-- 组件状态字段命名应复用当前 runtime 已存在的 ownership 语言，如 `local`、`controlled`、`scope`，不要为单个组件再发明一套平行术语。
-- 样式字段命名应复用当前 styling system 约定，如 `className`、`classAliases`、语义 style props；不要因为 AMIS 现有命名就直接扩散新的 className 变体字段。
-- region/slot 命名应与 renderer runtime 和 slot 建模文档一致，优先使用 `body`、`header`、`footer`、`toolbar`、`empty` 这类自然业务名，不为兼容上游而保留不自然字段。
-
-推荐做法：
-
-- 先用 Flux 标准名称写最终建议 schema。
-- 再单独增加“与 AMIS 对照”一节，说明上游字段和 Flux 字段的映射。
-- 不要把“当前建议名称”和“兼容别名”混写成同一层正式契约，避免文档本身再次制造双语义。
+- 文档不是 AMIS 属性表翻译，不以保留 AMIS 原字段名为目标；AMIS 命名与 Flux 当前架构约定不一致时，优先采用 Flux 标准名称，并在文档中说明与 AMIS 的语义映射关系。
+- 只有在存在明确兼容目标、迁移约束、已落地运行时代码或外部 schema 生态依赖时，才保留 AMIS 旧名称；否则按当前项目标准重新命名。
+- schema 属性命名、事件/动作/方法词法、region 与结构/容器 family、ownership/itemKey、variant/intent/level、肯定式布尔、options 标准形状与冻结例外、format/辅助文案、amis 黑名单、样式语义、集合命名、表达式字段与组件级 auto-fetch，一律引用 `docs/references/widget-vocabulary.md` 对应章节；本文档不再维护平行词表。
+- 推荐做法：先用 Flux 标准名称写最终建议 schema，再单独增加"与 AMIS 对照"一节说明上游字段到 Flux 字段的映射，不把"当前建议名称"和"兼容别名"混写成同一层正式契约。
 
 ## 标准名称速查
 
-本节不是穷尽性的类型定义，而是组件文档编写时应优先复用的命名基线。
+原三处并行词表中的"标准名称速查"已收敛至唯一规范页 `docs/references/widget-vocabulary.md`：
 
-### 1. 基础标识
+- 基础标识、常用 region、结构 renderer 基线、容器 family 摘要：规范页 §1
+- 事件 `onXxx` / 动作选择器 / 组件方法词法（含 WI7 仅 `onChange`/`onBlur` 通用事件、`onChange` 唯一值入口）：规范页 §2
+- ownership `<axis>Ownership` + `<axis>StatePath`、`OwnershipMode` 与 `itemKey`：规范页 §3
+- `variant` / `intent` / `level` 受控词表、Button 13 值兼容集、Decision Rules、`danger` vs `destructive`：规范页 §4
+- 肯定式布尔：规范页 §5
+- options 标准形状与冻结历史例外（picker/transfer/input-tree/tree-select/table/graph）：规范页 §6
+- 格式与辅助文案（`format` vs `valueFormat`、`hint`/`description` vs `remark`/`labelRemark`）：规范页 §7
+- amis 黑名单与分类理由：规范页 §8
+- 样式语义名称与 UI primitive 对齐：规范页 §9
+- 集合能力命名（`items`/`addTrigger`、不默认引入 `xxxSource`）：规范页 §10
+- 表达式字段（不发明 `xxxExpr`/`xxxFormula`）：规范页 §11
+- 禁止组件级 auto-fetch 与按需交互例外：规范页 §12
 
-| 概念       | 标准名称       | 说明                       |
-| ---------- | -------------- | -------------------------- |
-| 组件类型   | `type`         | renderer 类型名            |
-| 实例 ID    | `id`           | 组件定向调用与调试锚点     |
-| 逻辑名     | `name`         | 逻辑命名或表单参与名       |
-| 测试锚点   | `testid`       | 输出为 `data-testid`       |
-| 样式类     | `className`    | 自定义类名                 |
-| 类别名映射 | `classAliases` | 短名到 Tailwind class 展开 |
-
-### 2. 常用内容与 region 名称
-
-优先使用自然业务名，不要机械发明 `xxxRegion`、`renderXxx` 一类命名。
-
-| 概念       | 优先名称  |
-| ---------- | --------- |
-| 主内容     | `body`    |
-| 标题       | `title`   |
-| 头部       | `header`  |
-| 尾部       | `footer`  |
-| 工具区     | `toolbar` |
-| 空态       | `empty`   |
-| 动作区     | `actions` |
-| 单项内容   | `item`    |
-| 列表项集合 | `items`   |
-
-### 2.1 Structural Renderer Baseline
-
-Current live runtime baseline now includes three no-UI structural renderers in `@nop-chaos/flux-renderers-basic`:
-
-| Type       | Purpose                                             | Key runtime rule                                                                     |
-| ---------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `fragment` | group multiple child nodes without a visual wrapper | renders `body` through region handles and can add `data` / `isolate` scope overrides |
-| `loop`     | repeat one body template over `items`               | creates inherited item scopes and appends repeated `instancePath` frames             |
-| `recurse`  | lexical recursion inside `loop.body`                | re-instantiates the nearest enclosing `loop.body` with a new item collection         |
-
-The live runtime baseline also now includes the first tree family split promised by the design docs:
-
-| Type          | Layer         | Key boundary                                             |
-| ------------- | ------------- | -------------------------------------------------------- |
-| `tree`        | data renderer | visual hierarchical UI with node-template scope bindings |
-| `input-tree`  | form renderer | embedded tree field with value/validation semantics      |
-| `tree-select` | form renderer | popup tree field that stays distinct from flat `select`  |
-
-These types are now registered runtime components rather than target-contract-only design notes.
-
-### 2.2 Container Family Baseline
-
-When writing or reviewing container-like component docs, treat the following split as the current baseline:
-
-| Type                | Family role              | Primary responsibility                                               | Should not be used as        |
-| ------------------- | ------------------------ | -------------------------------------------------------------------- | ---------------------------- |
-| `page`              | shell owner              | page root shell and page runtime boundary                            | ordinary content section     |
-| `form`              | semantic lifecycle owner | values, validation, submit/reset lifecycle                           | generic layout wrapper       |
-| `dialog` / `drawer` | surface owner            | surface open-state, host stack, dismiss/focus semantics              | in-page content block        |
-| `tabs`              | interaction owner        | mutually exclusive panels and activation state                       | static content shell         |
-| `fieldset`          | semantic group container | form field grouping with `<fieldset>/<legend>` semantics             | generic section/card wrapper |
-| `container`         | semantic content shell   | ordinary content grouping with optional `header` / `body` / `footer` | page/form/surface/tabs owner |
-| `flex`              | pure layout container    | axis, justify, wrap, gap                                             | content shell with regions   |
-| `fragment`          | no-UI structural node    | grouping for `when` / `data` / `isolate`                             | visible container            |
-
-This matrix is normative for owner-doc writing: component docs should explain not only what a container is, but also which neighboring container it must not absorb.
-
-### 3. 事件字段名称
-
-事件入口统一使用 `onXxx`。
-
-| 概念      | 优先名称    |
-| --------- | ----------- |
-| 点击      | `onClick`   |
-| 值变化    | `onChange`  |
-| 提交      | `onSubmit`  |
-| 新增      | `onAdd`     |
-| 删除/移除 | `onRemove`  |
-| 重排      | `onReorder` |
-| 关闭      | `onClose`   |
-| 打开      | `onOpen`    |
-
-说明：
-
-- 事件字段的值是 `ActionSchema`，不是脚本字符串。
-- 组件文档如果需要更细粒度事件，可以在 `onXxx` 规则内扩展，但应优先复用这些词根。
-
-### 4. 动作选择器名称
-
-| 场景          | 标准形式             | 示例                                     |
-| ------------- | -------------------- | ---------------------------------------- |
-| 内置动作      | camelCase            | `setValue`、`openDialog`                 |
-| 组件实例能力  | `component:<method>` | `component:submit`、`component:setValue` |
-| 宿主/导入能力 | `namespace:method`   | `designer:addNode`                       |
-
-组件实例 method 推荐使用动词短语：
-
-- `getValue`
-- `setValue`
-- `getItems`
-- `addItem`
-- `removeItem`
-- `moveItem`
-- `open`
-- `close`
-- `refresh`
-- `focus`
-
-### 5. 状态与 ownership 命名
-
-组件如果有明确交互状态，应优先复用 `<axis>Ownership` / `<axis>StatePath` 命名模式。
-
-| 概念             | 标准名称模式                     | 示例                                   |
-| ---------------- | -------------------------------- | -------------------------------------- |
-| 状态归属         | `<axis>Ownership`                | `valueOwnership`、`selectionOwnership` |
-| scope 持久化路径 | `<axis>StatePath`                | `valueStatePath`                       |
-| 只读状态摘要发布 | `statusPath`                     | `userListStatus`、`searchFormStatus`   |
-| ownership 值     | `local` / `controlled` / `scope` | `valueOwnership: 'scope'`              |
-| 当前值           | 语义化当前值字段                 | `value`、`selectedKeys`                |
-| 初始化默认值     | `defaultXxx`                     | `defaultValue`、`defaultOpen`          |
-
-不要混用：
-
-- `defaultKey` 与 `value`
-- `selected`、`current`、`active` 指向同一语义
-- 组件私有术语和 runtime ownership 术语并存
-
-补充规则：
-
-- `statusPath` 用于发布 owner-level readonly summary DTO
-- `<axis>StatePath` 用于某一可写交互轴的持久化路径
-- 不要用 `id` / `name` 隐式充当状态读取路径
-- `tabs` / `table` 这类 interaction owner 通常同时需要 `<axis>StatePath` 和可选 `statusPath`，二者职责不同，不能互相替代
-
-组件 owner 快速分类：
-
-- producer owner: `data-source`、options loader、autocomplete loader
-- semantic lifecycle owner: `form`、future wizard step commit
-- interaction owner: `table`、`tabs`
-- surface owner: `dialog`、`drawer`
-- shell owner: `page`
-- explicit tracked operation: bulk action / export / arbitrary async graph
-
-### 6. 样式语义名称
-
-遵守当前 styling system 与 UI 组件约定，优先使用：
-
-| 概念     | 标准名称      |
-| -------- | ------------- |
-| 视觉变体 | `variant`     |
-| 尺寸     | `size`        |
-| 语义级别 | `level`       |
-| 方向     | `orientation` |
-| 是否禁用 | `disabled`    |
-| 是否可见 | `visible`     |
-| 只读     | `readOnly`    |
-
-不要优先使用上游私有写法如：
-
-- `tabsMode`
-- `btnLevel`
-- `directionMode`
-
-除非当前项目已有明确落地代码并决定保留。
-
-UI primitive 对齐补充规则：
-
-- 如果 renderer 只是适配 `@nop-chaos/ui` 的已有 prop，应优先直接使用该 prop 名，例如 `value`、`defaultValue`、`orientation`、`variant`、`size`。
-- 不要把 UI 已有的 `value` 再改写成 `activeKey`、`selectedKey`、`currentTab` 这一类平行名字，除非该组件确实表达的是不同概念。
-- 如果某个能力不是 UI primitive 自带能力，而是 Flux renderer 在其外层新增的复合能力，可以保留 renderer 自己的字段名；但应避免仅因命名偏好就把 `closable` 改成 `allowRemove` 这一类没有直接收益的二次改名。
-
-### 7. 集合能力命名
-
-对于“组件内部维护一组项”的组件，优先采用统一集合语言：
-
-| 概念            | 标准名称                   |
-| --------------- | -------------------------- |
-| 集合字段        | `items`                    |
-| 新增开关        | 复用现有领域名或组件原生名 |
-| 移除开关        | 复用现有领域名或组件原生名 |
-| 重排开关        | 复用现有领域名或组件原生名 |
-| 新增入口 region | `addTrigger`               |
-
-集合字段补充规则：
-
-- 正式契约优先坚持“一个概念一个字段名”。集合本体优先使用单一 `items` 字段。
-- `items` 如果属于 value 通道，应复用 Flux 当前统一值模型：静态值、`${expr}`、以及在字段 metadata 显式 `allowSource` 时的内联 `type: 'source'`。
-- 不要为了表达“动态来源”默认再引入 `itemsSource`、`tabsSource`、`optionsSource` 这一类平行字段，除非它表达的是与 `items` 不同的第二概念，并且有更高优先级架构文档明确支持。
-- 如果组件需要“原始业务数据 -> 最终 items 结构”的投影，优先由 loader 产出最终 `items`，或复用通用迭代/投影机制，而不是给每个组件单独发明 `xxxSource + 模板` 协议。
-- 对新增/删除/重排等集合行为字段，优先复用底层 UI 或该组件领域里已经稳定的词；如果没有明确基线，再决定是否需要 `allowXxx` 这种布尔前缀，不要预设它是统一标准。
-
-如果领域语义更强，允许在组件文档中说明“正式字段名”和“领域术语”的对应关系，但正式契约仍应尽量保持统一。
+组件文档写作直接引用该页，不在此复制详细规范表。
 
 ## 常用 Renderer 清单
 

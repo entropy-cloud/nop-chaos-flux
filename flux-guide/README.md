@@ -394,6 +394,8 @@
 
 `schema.d.ts` 由 `pnpm --dir flux-guide generate-types` 从已构建的注册表（各包的 `dist` 目录）生成，先 `pnpm build`。接口只含各渲染器显式声明的插槽键；开放类渲染器的专有属性不在其中，查组件页或该包的 `schemas.ts`。
 
+Schema 属性词汇规范：[docs/references/widget-vocabulary.md](../docs/references/widget-vocabulary.md)。
+
 ---
 
 ## 7. 接入与工程约定
