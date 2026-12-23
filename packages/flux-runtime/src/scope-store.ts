@@ -1,6 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import type { ScopeChange, ScopeStore, StoreWriteObserver } from '@nop-chaos/flux-core';
 import { sanitizeSnapshot } from './scope-sanitize.js';
+import { createKernelScopeStore } from './state-kernel/kernel-scope-store.js';
 
 // Host-global registry: host pages can load multiple copies of this module
 // (different bundler module records); the observer registry must stay shared.
@@ -91,7 +92,7 @@ export function createDefaultChange(scopeId?: string): ScopeChange {
   };
 }
 
-function normalizeScopeChange(change: ScopeChange | undefined, scopeId?: string): ScopeChange {
+export function normalizeScopeChange(change: ScopeChange | undefined, scopeId?: string): ScopeChange {
   return {
     ...(change ?? {}),
     paths: change?.paths?.length ? change.paths : ['*'],
@@ -100,7 +101,7 @@ function normalizeScopeChange(change: ScopeChange | undefined, scopeId?: string)
   };
 }
 
-export function createScopeStore(
+export function createLegacyZustandScopeStore(
   initialData: Record<string, any>,
   options?: { runtimeId?: string },
 ): ScopeStore<Record<string, any>> {
@@ -179,4 +180,15 @@ export function createScopeStore(
   });
 
   return scopeStore;
+}
+
+// WI2: ScopeStore now runs on the state kernel (kernel-scope-store adapter);
+// the 4-method signature and the ScopeChange diagnostic surface are unchanged.
+// The legacy zustand body above is retained as the differential (old-side)
+// reference until WI9 retires it.
+export function createScopeStore(
+  initialData: Record<string, any>,
+  options?: { runtimeId?: string },
+): ScopeStore<Record<string, any>> {
+  return createKernelScopeStore(initialData, options);
 }
