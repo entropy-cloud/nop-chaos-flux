@@ -1,0 +1,402 @@
+import { createStore } from 'zustand/vanilla';
+import type { RendererEnv, ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
+import { isPlainObject, reportRuntimeHostIssue } from '@nop-chaos/flux-core';
+import { createScopeDependencyCollector } from '@nop-chaos/flux-formula';
+import { scopeChangeHitsDependencies } from '../scope-change.js';
+import type { Computed, Equal, LocalCell, StateKernel } from './kernel-contract.js';
+
+interface SubscriberEntry {
+  deps: ScopeDependencySet | undefined;
+  active: boolean;
+  onFlush: (change: ScopeChange) => void;
+}
+
+interface Tracker {
+  collector: ReturnType<typeof createScopeDependencyCollector>;
+  computedDeps: Set<ComputedState<unknown>>;
+}
+
+interface ComputedState<T> {
+  id: number;
+  fn: () => T;
+  equals: Equal<T>;
+  hasValue: boolean;
+  value: T;
+  dirty: boolean;
+  deps: ScopeDependencySet | undefined;
+  entry: SubscriberEntry | undefined;
+  evaluating: boolean;
+  subscribers: Set<() => void>;
+  dependents: Set<() => void>;
+  ownedComputeds: Set<ComputedState<unknown>>;
+}
+
+export function createStateKernel(options?: { env?: RendererEnv }): StateKernel {
+  const store = createStore<{ records: Record<string, unknown> }>(() => ({ records: {} }));
+  const subscribers: SubscriberEntry[] = [];
+  const pendingKeys = new Set<string>();
+  const trackers: Tracker[] = [];
+  let batchDepth = 0;
+  let flushing = false;
+  let changeSeq = 0;
+  let computedSeq = 0;
+
+  function reportIssue(error: unknown): void {
+    if (options?.env) {
+      reportRuntimeHostIssue({ env: options.env, level: 'error', error });
+      return;
+    }
+    console.error('[state-kernel]', error);
+  }
+
+  function runGuarded(listener: () => void): void {
+    try {
+      listener();
+    } catch (error) {
+      reportIssue(error);
+    }
+  }
+
+  function createTracker(): Tracker {
+    return { collector: createScopeDependencyCollector(), computedDeps: new Set() };
+  }
+
+  function buildDependencySet(deps: readonly string[] | undefined): ScopeDependencySet | undefined {
+    if (!deps) {
+      return undefined;
+    }
+    if (deps.length === 0) {
+      return { paths: [], wildcard: false, broadAccess: false };
+    }
+    const wildcard = deps.includes('*');
+    return {
+      paths: wildcard ? ['*'] : [...deps],
+      wildcard,
+      broadAccess: wildcard,
+    };
+  }
+
+  function recordRead(key: string): void {
+    const tracker = trackers[trackers.length - 1];
+    if (!tracker) {
+      return;
+    }
+    if (key === '*') {
+      tracker.collector.collector.recordWildcard();
+    } else {
+      tracker.collector.collector.recordPath(key);
+    }
+  }
+
+  function writeRecord(key: string, value: unknown): void {
+    if (trackers.length > 0) {
+      reportIssue(
+        new Error('state write inside a watch/computed evaluation was ignored (design §2.1 semantics 5)'),
+      );
+      return;
+    }
+    const records = store.getState().records;
+    if (Object.is(records[key], value)) {
+      return;
+    }
+    store.setState({ records: { ...records, [key]: value } });
+    pendingKeys.add(key);
+    if (batchDepth === 0 && !flushing) {
+      flush();
+    }
+  }
+
+  function flush(): void {
+    flushing = true;
+    try {
+      while (pendingKeys.size > 0) {
+        const keys = Array.from(pendingKeys);
+        pendingKeys.clear();
+        const change: ScopeChange = { paths: keys, kind: 'update', revision: ++changeSeq };
+        for (const entry of [...subscribers]) {
+          if (!entry.active) {
+            continue;
+          }
+          if (!scopeChangeHitsDependencies(change, entry.deps)) {
+            continue;
+          }
+          runGuarded(() => entry.onFlush(change));
+        }
+      }
+    } finally {
+      flushing = false;
+    }
+  }
+
+  function removeEntry(entry: SubscriberEntry): void {
+    if (!entry.active) {
+      return;
+    }
+    entry.active = false;
+    const index = subscribers.indexOf(entry);
+    if (index >= 0) {
+      subscribers.splice(index, 1);
+    }
+  }
+
+  function ensureComputedEntry(state: ComputedState<unknown>): void {
+    if (state.entry) {
+      return;
+    }
+    if (!state.hasValue || !state.deps) {
+      recomputeComputed(state);
+    }
+    const entry: SubscriberEntry = {
+      deps: state.deps,
+      active: true,
+      onFlush: () => invalidateComputed(state),
+    };
+    state.entry = entry;
+    subscribers.push(entry);
+  }
+
+  function recomputeComputed<T>(state: ComputedState<T>): void {
+    if (state.evaluating) {
+      throw new Error(
+        `[state-kernel] computed cycle detected: re-entrant evaluation of computed #${state.id}`,
+      );
+    }
+    state.evaluating = true;
+    const tracker = createTracker();
+    trackers.push(tracker);
+    let next: T;
+    try {
+      next = state.fn();
+    } finally {
+      trackers.pop();
+      state.evaluating = false;
+    }
+    const deps = tracker.collector.finalize();
+    syncTrackerComputeds(tracker, state as ComputedState<unknown>, () => invalidateComputed(state));
+    state.deps = deps;
+    if (state.entry) {
+      state.entry.deps = deps;
+    }
+    state.dirty = false;
+    if (state.hasValue && state.equals(next, state.value)) {
+      return;
+    }
+    state.value = next;
+    state.hasValue = true;
+  }
+
+  function syncTrackerComputeds(
+    tracker: Tracker,
+    owner: ComputedState<unknown>,
+    invalidate: () => void,
+  ): void {
+    const previous = owner.ownedComputeds;
+    for (const dep of previous) {
+      if (!tracker.computedDeps.has(dep)) {
+        dep.dependents.delete(invalidate);
+      }
+    }
+    for (const dep of tracker.computedDeps) {
+      ensureComputedEntry(dep);
+      dep.dependents.add(invalidate);
+    }
+    owner.ownedComputeds = new Set(tracker.computedDeps);
+  }
+
+  function invalidateComputed<T>(state: ComputedState<T>): void {
+    const before = state.value;
+    const hadValue = state.hasValue;
+    state.dirty = true;
+    recomputeComputed(state);
+    if (hadValue !== state.hasValue || !Object.is(before, state.value)) {
+      notifyComputed(state);
+    }
+  }
+
+  function notifyComputed<T>(state: ComputedState<T>): void {
+    for (const listener of [...state.subscribers]) {
+      runGuarded(listener);
+    }
+    for (const dependent of [...state.dependents]) {
+      runGuarded(dependent);
+    }
+  }
+
+  function createComputed<T>(fn: () => T, equals: Equal<T>): Computed<T> {
+    const id = ++computedSeq;
+    const state: ComputedState<T> = {
+      id,
+      fn,
+      equals,
+      hasValue: false,
+      value: undefined as T,
+      dirty: true,
+      deps: undefined,
+      entry: undefined,
+      evaluating: false,
+      subscribers: new Set(),
+      dependents: new Set(),
+      ownedComputeds: new Set<ComputedState<unknown>>(),
+    };
+
+    function get(): T {
+      const tracker = trackers[trackers.length - 1];
+      if (tracker) {
+        tracker.computedDeps.add(state as ComputedState<unknown>);
+      }
+      const needsEvaluation =
+        !state.hasValue || state.dirty || state.entry === undefined || pendingKeys.size > 0;
+      if (needsEvaluation) {
+        recomputeComputed(state);
+      }
+      return state.value;
+    }
+
+    return {
+      get,
+      subscribe(listener: () => void) {
+        ensureComputedEntry(state as ComputedState<unknown>);
+        state.subscribers.add(listener);
+        return () => {
+          state.subscribers.delete(listener);
+          if (
+            state.subscribers.size === 0 &&
+            state.dependents.size === 0 &&
+            state.entry
+          ) {
+            removeEntry(state.entry);
+            state.entry = undefined;
+            state.dirty = true;
+          }
+        };
+      },
+      get dependencies(): readonly string[] {
+        return state.deps ? state.deps.paths : [];
+      },
+    };
+  }
+
+  const kernel: StateKernel = {
+    get<T>(key: string): T {
+      recordRead(key);
+      return store.getState().records[key] as T;
+    },
+    has(key: string): boolean {
+      return Object.prototype.hasOwnProperty.call(store.getState().records, key);
+    },
+    set<T>(key: string, value: T): void {
+      writeRecord(key, value);
+    },
+    update(key: string, patch: Record<string, unknown>): void {
+      const current = store.getState().records[key];
+      const base = isPlainObject(current) ? (current as Record<string, unknown>) : {};
+      writeRecord(key, { ...base, ...patch });
+    },
+    batch(fn: () => void): void {
+      batchDepth += 1;
+      try {
+        fn();
+      } finally {
+        batchDepth -= 1;
+        if (batchDepth === 0 && !flushing) {
+          flush();
+        }
+      }
+    },
+    subscribeDeps(deps: readonly string[] | undefined, listener: () => void): () => void {
+      const entry: SubscriberEntry = {
+        deps: buildDependencySet(deps),
+        active: true,
+        onFlush: () => listener(),
+      };
+      subscribers.push(entry);
+      return () => {
+        removeEntry(entry);
+      };
+    },
+    watch<T>(fn: () => T, listener: (next: T, prev: T) => void, equals: Equal<T> = Object.is): () => void {
+      let hasPrev = false;
+      let prev: T;
+      let ownedComputeds = new Set<ComputedState<unknown>>();
+      const entry: SubscriberEntry = {
+        deps: undefined,
+        active: true,
+        onFlush: () => rerun(),
+      };
+
+      function evaluate(): { value: T; deps: ScopeDependencySet } {
+        const tracker = createTracker();
+        trackers.push(tracker);
+        let value: T;
+        try {
+          value = fn();
+        } finally {
+          trackers.pop();
+        }
+        const deps = tracker.collector.finalize();
+        for (const dep of ownedComputeds) {
+          if (!tracker.computedDeps.has(dep)) {
+            dep.dependents.delete(rerun);
+          }
+        }
+        for (const dep of tracker.computedDeps) {
+          ensureComputedEntry(dep);
+          dep.dependents.add(rerun);
+        }
+        ownedComputeds = new Set(tracker.computedDeps);
+        return { value, deps };
+      }
+
+      function rerun(): void {
+        const { value, deps } = evaluate();
+        entry.deps = deps;
+        if (hasPrev && equals(value, prev)) {
+          return;
+        }
+        const old = prev;
+        prev = value;
+        hasPrev = true;
+        runGuarded(() => listener(value, old));
+      }
+
+      const first = evaluate();
+      prev = first.value;
+      hasPrev = true;
+      entry.deps = first.deps;
+      subscribers.push(entry);
+      return () => {
+        for (const dep of ownedComputeds) {
+          dep.dependents.delete(rerun);
+        }
+        removeEntry(entry);
+      };
+    },
+    computed<T>(fn: () => T, equals: Equal<T> = Object.is): Computed<T> {
+      return createComputed(fn, equals);
+    },
+    local<T>(initial: T): LocalCell<T> {
+      let value = initial;
+      const listeners = new Set<() => void>();
+      return {
+        get: () => value,
+        set(next: T): void {
+          if (Object.is(next, value)) {
+            return;
+          }
+          value = next;
+          for (const listener of [...listeners]) {
+            runGuarded(listener);
+          }
+        },
+        subscribe(listener: () => void): () => void {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+          };
+        },
+      };
+    },
+  };
+
+  return kernel;
+}
