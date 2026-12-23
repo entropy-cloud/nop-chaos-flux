@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 import type { RendererEnv, ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
-import { isPlainObject, reportRuntimeHostIssue } from '@nop-chaos/flux-core';
+import { isPlainObject, normalizeRootPaths, reportRuntimeHostIssue } from '@nop-chaos/flux-core';
 import { createScopeDependencyCollector } from '@nop-chaos/flux-formula';
 import { scopeChangeHitsDependencies } from '../scope-change.js';
 import type { Computed, Equal, LocalCell, StateKernel } from './kernel-contract.js';
@@ -9,7 +9,13 @@ interface SubscriberEntry {
   deps: ScopeDependencySet | undefined;
   active: boolean;
   onFlush: (change: ScopeChange) => void;
+  seq: number;
+  indexMode: 'none' | 'always' | 'roots';
+  roots: readonly string[];
 }
+
+// WI13 (Z1/Z3) flush diagnostics for equivalence tests and micro-benchmarks.
+export const kernelFlushStats = { recheckCalls: 0, lastChangeRevision: 0 };
 
 interface Tracker {
   collector: ReturnType<typeof createScopeDependencyCollector>;
@@ -34,12 +40,15 @@ interface ComputedState<T> {
 export function createStateKernel(options?: { env?: RendererEnv }): StateKernel {
   const store = createStore<{ records: Record<string, unknown> }>(() => ({ records: {} }));
   const subscribers: SubscriberEntry[] = [];
+  const rootBuckets = new Map<string, Set<SubscriberEntry>>();
+  const alwaysBucket = new Set<SubscriberEntry>();
   const pendingKeys = new Set<string>();
   const trackers: Tracker[] = [];
   let batchDepth = 0;
   let flushing = false;
   let changeSeq = 0;
   let computedSeq = 0;
+  let entrySeq = 0;
 
   function reportIssue(error: unknown): void {
     if (options?.env) {
@@ -59,6 +68,59 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
 
   function createTracker(): Tracker {
     return { collector: createScopeDependencyCollector(), computedDeps: new Set() };
+  }
+
+  function indexEntry(entry: SubscriberEntry): void {
+    const deps = entry.deps;
+    if (!deps || deps.wildcard) {
+      entry.indexMode = 'always';
+      entry.roots = [];
+      alwaysBucket.add(entry);
+      return;
+    }
+    if (deps.paths.length === 0) {
+      entry.indexMode = 'none';
+      entry.roots = [];
+      return;
+    }
+    const roots = normalizeRootPaths(deps.paths);
+    entry.indexMode = 'roots';
+    entry.roots = roots;
+    for (const root of roots) {
+      const bucket = rootBuckets.get(root);
+      if (bucket) {
+        bucket.add(entry);
+      } else {
+        rootBuckets.set(root, new Set([entry]));
+      }
+    }
+  }
+
+  function unindexEntry(entry: SubscriberEntry): void {
+    if (entry.indexMode === 'always') {
+      alwaysBucket.delete(entry);
+    } else if (entry.indexMode === 'roots') {
+      for (const root of entry.roots) {
+        const bucket = rootBuckets.get(root);
+        if (bucket) {
+          bucket.delete(entry);
+          if (bucket.size === 0) {
+            rootBuckets.delete(root);
+          }
+        }
+      }
+    }
+    entry.indexMode = 'none';
+    entry.roots = [];
+  }
+
+  function setEntryDeps(entry: SubscriberEntry, deps: ScopeDependencySet | undefined): void {
+    if (entry.deps === deps) {
+      return;
+    }
+    unindexEntry(entry);
+    entry.deps = deps;
+    indexEntry(entry);
   }
 
   function buildDependencySet(deps: readonly string[] | undefined): ScopeDependencySet | undefined {
@@ -113,10 +175,14 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
         const keys = Array.from(pendingKeys);
         pendingKeys.clear();
         const change: ScopeChange = { paths: keys, kind: 'update', revision: ++changeSeq };
-        for (const entry of [...subscribers]) {
+        kernelFlushStats.lastChangeRevision = change.revision ?? 0;
+        // Z3: per-change candidate/recheck materialization; cascade writes re-materialize as new changes.
+        const candidates = collectCandidates(change);
+        for (const entry of candidates) {
           if (!entry.active) {
             continue;
           }
+          kernelFlushStats.recheckCalls += 1;
           if (!scopeChangeHitsDependencies(change, entry.deps)) {
             continue;
           }
@@ -128,6 +194,25 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
     }
   }
 
+  function collectCandidates(change: ScopeChange): SubscriberEntry[] {
+    const changeRoots = normalizeRootPaths(change.paths);
+    if (changeRoots.length === 0 || changeRoots.includes('*')) {
+      return [...subscribers];
+    }
+    const candidates = new Set<SubscriberEntry>(alwaysBucket);
+    for (const root of changeRoots) {
+      const bucket = rootBuckets.get(root);
+      if (bucket) {
+        for (const entry of bucket) {
+          candidates.add(entry);
+        }
+      }
+    }
+    const ordered = Array.from(candidates);
+    ordered.sort((a, b) => a.seq - b.seq);
+    return ordered;
+  }
+
   function removeEntry(entry: SubscriberEntry): void {
     if (!entry.active) {
       return;
@@ -137,6 +222,7 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
     if (index >= 0) {
       subscribers.splice(index, 1);
     }
+    unindexEntry(entry);
   }
 
   function ensureComputedEntry(state: ComputedState<unknown>): void {
@@ -150,8 +236,12 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
       deps: state.deps,
       active: true,
       onFlush: () => invalidateComputed(state),
+      seq: ++entrySeq,
+      indexMode: 'none',
+      roots: [],
     };
     state.entry = entry;
+    indexEntry(entry);
     subscribers.push(entry);
   }
 
@@ -175,7 +265,7 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
     syncTrackerComputeds(tracker, state as ComputedState<unknown>, () => invalidateComputed(state));
     state.deps = deps;
     if (state.entry) {
-      state.entry.deps = deps;
+      setEntryDeps(state.entry, deps);
     }
     state.dirty = false;
     if (state.hasValue && state.equals(next, state.value)) {
@@ -308,7 +398,11 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
         deps: buildDependencySet(deps),
         active: true,
         onFlush: () => listener(),
+        seq: ++entrySeq,
+        indexMode: 'none',
+        roots: [],
       };
+      indexEntry(entry);
       subscribers.push(entry);
       return () => {
         removeEntry(entry);
@@ -322,6 +416,9 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
         deps: undefined,
         active: true,
         onFlush: () => rerun(),
+        seq: ++entrySeq,
+        indexMode: 'none',
+        roots: [],
       };
 
       function evaluate(): { value: T; deps: ScopeDependencySet } {
@@ -349,7 +446,7 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
 
       function rerun(): void {
         const { value, deps } = evaluate();
-        entry.deps = deps;
+        setEntryDeps(entry, deps);
         if (hasPrev && equals(value, prev)) {
           return;
         }
@@ -362,7 +459,7 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
       const first = evaluate();
       prev = first.value;
       hasPrev = true;
-      entry.deps = first.deps;
+      setEntryDeps(entry, first.deps);
       subscribers.push(entry);
       return () => {
         for (const dep of ownedComputeds) {
