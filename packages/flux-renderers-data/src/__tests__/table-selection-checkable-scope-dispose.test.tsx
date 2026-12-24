@@ -4,20 +4,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useTableSelection, type UseTableSelectionOptions } from '../table-renderer/use-table-selection.js';
 import { buildTableRowEntries } from '../table-renderer/table-data.js';
 
-vi.mock('@nop-chaos/flux-react', () => ({
+vi.mock('@nop-chaos/flux-react', async () => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  const mockedRowOwnerScopeHolder = { scope: null as import('@nop-chaos/flux-core').ScopeRef | null };
+  return {
   // M1a Phase 2 install-channel stubs: definition modules imported through
   // the mock chain construct bindings; these tests never render via install.
   bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
   toRendererBindings: (entries: { definition?: unknown }[]) =>
     entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
     asReactNode: (value: unknown) => value as object,
-  useRenderScope: () => ({ update: vi.fn() }),
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: vi.fn() })),
   useScopeSelector: () => undefined,
 
   // RM-11 plan 613: ownership hooks delegate to the shared primitive —
   // emulate its inactive/local read as undefined (matches this file's scope emulation).
   useOwnershipScopeValue: () => undefined,
-}));
+  };
+});
 
 function createSpyHelpers() {
   const created: string[] = [];

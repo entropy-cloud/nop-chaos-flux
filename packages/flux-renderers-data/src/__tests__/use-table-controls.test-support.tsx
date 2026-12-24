@@ -15,14 +15,17 @@ export const mockScopeState: { data: Record<string, unknown> } = {
 };
 export const renderScopeUpdate = vi.fn();
 
-vi.mock('@nop-chaos/flux-react', () => ({
+vi.mock('@nop-chaos/flux-react', async () => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  const mockedRowOwnerScopeHolder = { scope: null as import('@nop-chaos/flux-core').ScopeRef | null };
+  return {
     asReactNode: (value: unknown) => value as object,
   // M1a Phase 2 install-channel stubs: definition files imported through the
   // mock chain construct bindings; these tests never render via install.
   bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
   toRendererBindings: (entries: { definition?: unknown }[]) =>
     entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
-  useRenderScope: () => ({ update: renderScopeUpdate }),
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: renderScopeUpdate })),
   useScopeSelector: (selector: (value: Record<string, unknown>) => unknown) =>
     selector(mockScopeState.data),
   // RM-11 plan 613: ownership hooks delegate to the shared primitive —
@@ -38,7 +41,8 @@ vi.mock('@nop-chaos/flux-react', () => ({
         ? read.select(mockScopeState.data)
         : getIn(mockScopeState.data, statePath)
       : undefined,
-}));
+  };
+});
 
 export function resetTableControlTestState() {
   mockScopeState.data = {};

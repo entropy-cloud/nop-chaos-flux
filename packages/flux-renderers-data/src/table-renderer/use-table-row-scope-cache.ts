@@ -4,6 +4,12 @@
 // virtual body; every other exclusion arm stays red). The hook owns module-
 // level mutable caches + a version counter + post-render population, which the
 // transform cannot model. `use no memo` opts just this file out.
+//
+// WI4: payload construction, keyed scope caching/reuse, and the changed-roots
+// merge moved into the unified `createItemScope` core (flux-runtime state-
+// kernel), reached through the internal `__createItemScope__` extension on the
+// owner scope. What stays here is exactly what the React Compiler cannot
+// model: version counting, `useSyncExternalStore`, and post-render population.
 'use no memo';
 
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -11,19 +17,41 @@ import type { RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
 import type { TableSchema } from '../schemas.js';
 import type { TableRowEntry } from './types.js';
 import { createRowScopeId, createRowScopePath } from './table-data.js';
-
-interface RowScopePayload {
-  $slot: { record: Record<string, unknown>; index: number };
-  [field: string]: unknown;
-}
+import type { ItemScopeRef } from '../item-scope.js';
 
 interface RowScopeCacheState {
-  scopes: Map<string, ScopeRef>;
-  snapshots: Map<string, RowScopePayload>;
+  /** Container-lifecycle segment isolating the unified cache per hook mount. */
+  segment: string;
+  scopes: Map<string, ItemScopeRef>;
 }
 
-function buildRowScopePayload(record: Record<string, unknown>, index: number): RowScopePayload {
-  return { ...record, $slot: { record, index } };
+let rowScopeSegmentSeq = 0;
+
+export interface ItemScopeCreateOptions {
+  segmentKey?: string;
+  collectionPath: string;
+  itemKey: string;
+  index: number;
+  record: Record<string, unknown>;
+  isolated?: boolean;
+  scopeKey?: string;
+  pathSuffix?: string;
+  source?: ScopeRef['source'];
+  createScope?: (
+    payload: Record<string, unknown>,
+    options: {
+      scopeKey?: string;
+      pathSuffix?: string;
+      isolate?: boolean;
+      source?: ScopeRef['source'];
+    },
+  ) => ScopeRef;
+  disposeScope?: (scopeId: string) => void;
+}
+
+/** Internal extension contract carried by runtime scopes (WI4 attachment). */
+export interface ItemScopeHost extends ScopeRef {
+  __createItemScope__?: (options: ItemScopeCreateOptions) => ItemScopeRef;
 }
 
 const tableRowScopeCaches = new Map<string, RowScopeCacheState>();
@@ -45,9 +73,10 @@ export function __resetTableRowScopeCachesForTests() {
 }
 
 function createRowScopeCacheState(): RowScopeCacheState {
+  rowScopeSegmentSeq += 1;
   return {
-    scopes: new Map<string, ScopeRef>(),
-    snapshots: new Map<string, RowScopePayload>(),
+    segment: `table-row-scope-segment-${rowScopeSegmentSeq}`,
+    scopes: new Map<string, ItemScopeRef>(),
   };
 }
 
@@ -82,44 +111,18 @@ function bumpCacheVersion(cacheKey: string) {
   notifyListeners(cacheKey);
 }
 
-function disposeRowScope(disposeScope: (scopeId: string) => void, scope: ScopeRef | undefined) {
+function releaseRowScope(scope: ItemScopeRef | undefined) {
   if (!scope) {
     return;
   }
 
-  disposeScope(scope.id);
-}
-
-function publishRowScopePayload(
-  scope: ScopeRef,
-  payload: RowScopePayload,
-  previous: RowScopePayload | undefined,
-): void {
-  const changedRoots: Record<string, unknown> = {};
-
-  if (!previous || previous.$slot.record !== payload.$slot.record) {
-    for (const key of Object.keys(payload)) {
-      if (key !== '$slot') {
-        changedRoots[key] = payload[key];
-      }
-    }
-    changedRoots.$slot = payload.$slot;
-  }
-
-  if (!previous || previous.$slot.index !== payload.$slot.index) {
-    if (!changedRoots.$slot) {
-      changedRoots.$slot = {
-        ...payload.$slot,
-        record: previous?.$slot.record ?? payload.$slot.record,
-      };
-    }
-  }
-
-  if (Object.keys(changedRoots).length === 0) {
+  // Unified eviction: drops the unified-cache entry and disposes through the
+  // delegate recorded at acquisition (`helpers.disposeScope` channel).
+  if (scope.__releaseItemScope__) {
+    scope.__releaseItemScope__();
     return;
   }
-
-  scope.merge(changedRoots);
+  scope.dispose?.();
 }
 
 export function useTableRowScopeCache(
@@ -127,6 +130,7 @@ export function useTableRowScopeCache(
   ownerKey: string,
   helpers: RendererComponentProps<TableSchema>['helpers'],
   path: RendererComponentProps<TableSchema>['path'],
+  ownerScope: ScopeRef,
 ) {
   const cacheKey = `${ownerKey}::${path}`;
 
@@ -139,7 +143,6 @@ export function useTableRowScopeCache(
   });
 
   const rowScopeCache = cacheState.scopes;
-  const rowScopeSnapshots = cacheState.snapshots;
   const duplicateRowKeysRef = useRef<Set<string>>(new Set());
   const createScopeRef = useRef(helpers.createScope);
   const disposeScopeRef = useRef(helpers.disposeScope);
@@ -178,35 +181,33 @@ export function useTableRowScopeCache(
         }
 
         for (const scope of rowScopeCache.values()) {
-          disposeRowScope(disposeScopeRef.current, scope);
+          releaseRowScope(scope);
         }
         rowScopeCache.clear();
-        rowScopeSnapshots.clear();
         duplicateRowKeysRef.current.clear();
         tableRowScopeVersions.delete(cacheKey);
       });
     };
-  }, [cacheKey, cacheState, rowScopeCache, rowScopeSnapshots]);
+  }, [cacheKey, cacheState, rowScopeCache]);
 
   useLayoutEffect(() => {
     let structureChanged = false;
     const visibleKeys = new Set<string>();
     const duplicateRowKeys = new Set<string>();
     const seenRowKeys = new Set<string>();
+    const createItemScope = (ownerScope as ItemScopeHost).__createItemScope__;
 
     if (processedCacheKeyRef.current !== cacheKey) {
       for (const scope of rowScopeCache.values()) {
-        disposeRowScope(disposeScopeRef.current, scope);
+        releaseRowScope(scope);
       }
       rowScopeCache.clear();
-      rowScopeSnapshots.clear();
       duplicateRowKeysRef.current.clear();
       processedCacheKeyRef.current = cacheKey;
       structureChanged = true;
     }
 
     for (const entry of processedData) {
-      const payload = buildRowScopePayload(entry.record, entry.sourceIndex);
       const cacheEntryKey = entry.cacheKey ?? entry.rowKey;
       visibleKeys.add(cacheEntryKey);
 
@@ -219,21 +220,34 @@ export function useTableRowScopeCache(
       const existingScope = rowScopeCache.get(cacheEntryKey);
 
       if (!existingScope) {
-        const createdScope = createScopeRef.current(payload, {
+        // Unified core acquisition: keyed create-or-reuse + unified payload.
+        const createdScope = createItemScope?.call(ownerScope, {
+          segmentKey: cacheState.segment,
+          collectionPath: path,
+          itemKey: cacheEntryKey,
+          index: entry.sourceIndex,
+          record: entry.record,
+          isolated: true,
           scopeKey: createRowScopeId(ownerKey, cacheEntryKey),
           pathSuffix: createRowScopePath(path, cacheEntryKey),
-          isolate: true,
           source: 'row',
+          createScope: createScopeRef.current,
+          disposeScope: disposeScopeRef.current,
         });
+        if (!createdScope) {
+          throw new Error(
+            '[useTableRowScopeCache] owner scope lacks the internal __createItemScope__ extension (WI4)',
+          );
+        }
         rowScopeCache.set(cacheEntryKey, createdScope);
-        rowScopeSnapshots.set(cacheEntryKey, payload);
         structureChanged = true;
         continue;
       }
 
-      const previous = rowScopeSnapshots.get(cacheEntryKey);
-      publishRowScopePayload(existingScope, payload, previous);
-      rowScopeSnapshots.set(cacheEntryKey, payload);
+      existingScope.mergeChangedRoots({
+        ...entry.record,
+        $slot: { record: entry.record, index: entry.sourceIndex },
+      });
     }
 
     for (const key of Array.from(rowScopeCache.keys())) {
@@ -241,9 +255,8 @@ export function useTableRowScopeCache(
         continue;
       }
 
-      disposeRowScope(disposeScopeRef.current, rowScopeCache.get(key));
+      releaseRowScope(rowScopeCache.get(key));
       rowScopeCache.delete(key);
-      rowScopeSnapshots.delete(key);
       structureChanged = true;
     }
 
@@ -262,7 +275,7 @@ export function useTableRowScopeCache(
         bumpCacheVersion(cacheKey);
       }
     }
-  }, [cacheKey, cacheState, ownerKey, path, processedData, rowScopeCache, rowScopeSnapshots]);
+  }, [cacheKey, cacheState, ownerKey, ownerScope, path, processedData, rowScopeCache]);
 
   // Snapshot identity is gated on the structure version: the version counter is
   // bumped exactly when the scope Map's membership changes (scope created /

@@ -1,6 +1,7 @@
 import type { InstanceFrame, StructuralLoopBindings } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
 import type { LoopSchema, RecurseSchema } from './schemas.js';
+import { applyItemDataToLocalsFrame, buildLoopLocalsBaseFrame } from './loop-locals-frame.js';
 
 export interface StructuralLoopRenderOptions {
   items: unknown;
@@ -91,30 +92,20 @@ export function buildSlotBindings(input: {
   bindings: StructuralLoopBindings;
   itemData?: Record<string, unknown>;
 }): Record<string, unknown> {
+  // WI4 (D-3): construct through the unified locals base frame ({ index,
+  // record } — kernel ItemScope locals shape) and map the loop's item/index/
+  // key names over it; `$slot.{item,index,key}` stays verbatim.
+  const base = buildLoopLocalsBaseFrame(input);
   const slotBindings: Record<string, unknown> = {
-    [input.bindings.itemName]: input.item,
-    [input.bindings.indexName]: input.index,
+    [input.bindings.itemName]: base.record,
+    [input.bindings.indexName]: base.index,
   };
 
   if (input.bindings.keyName) {
     slotBindings[input.bindings.keyName] = input.itemKey;
   }
 
-  if (input.itemData) {
-    for (const [key, value] of Object.entries(input.itemData)) {
-      if (
-        key === '$slot' ||
-        key === '$parent' ||
-        key === input.bindings.itemName ||
-        key === input.bindings.indexName ||
-        (input.bindings.keyName && key === input.bindings.keyName)
-      ) {
-        continue;
-      }
-
-      slotBindings[key] = value;
-    }
-  }
+  applyItemDataToLocalsFrame(slotBindings, input);
 
   return slotBindings;
 }

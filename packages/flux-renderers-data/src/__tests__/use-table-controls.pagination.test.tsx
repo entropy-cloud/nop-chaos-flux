@@ -47,7 +47,7 @@ describe('useTablePagination', () => {
     expect(renderScopeUpdate).not.toHaveBeenCalled();
     expect(onPageChange).toHaveBeenLastCalledWith(undefined, {
       event: undefined,
-      scope: { update: renderScopeUpdate },
+      scope: expect.objectContaining({ update: renderScopeUpdate }),
       evaluationBindings: {
         type: 'table:page-change',
         page: 1,
@@ -141,7 +141,7 @@ describe('useTablePagination', () => {
     expect(api.currentPage).toBe(1);
     expect(onPageChange).toHaveBeenLastCalledWith(undefined, {
       event: undefined,
-      scope: { update: renderScopeUpdate },
+      scope: expect.objectContaining({ update: renderScopeUpdate }),
       evaluationBindings: {
         type: 'table:page-change',
         page: 1,

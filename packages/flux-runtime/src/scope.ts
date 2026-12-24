@@ -4,6 +4,7 @@ import { isDangerousPathHead, sanitizeSnapshot } from './scope-sanitize.js';
 import { createScopeStore } from './scope-store.js';
 import { createCompositeScopeStore, createVisibleViewHelpers } from './scope-composite.js';
 import { attachProjectExtension } from './state-kernel/projected-scope.js';
+import { attachItemScopeExtension, __registerItemScopeScopeRefFactory } from './state-kernel/item-scope.js';
 
 export { registerStoreWriteObserver, notifyStoreWriteObservers } from './scope-store.js';
 export { createScopeStore } from './scope-store.js';
@@ -83,6 +84,10 @@ function hasScopePath(scope: ScopeRef | undefined, path: string): boolean {
 
   return hasScopePath(scope.isolate ? undefined : scope.parent, path);
 }
+
+// Runtime-only edge: the unified item-scope module stays import-cycle-free
+// (its scope creation is injected here).
+__registerItemScopeScopeRefFactory(createScopeRef);
 
 export function toRecord(value: unknown): Record<string, any> {
   return isPlainObject(value) ? value : {};
@@ -306,6 +311,10 @@ export function createScopeRef(input: {
   // internal extension, not through a public export. Same attachment mechanism
   // as the other ScopeView extensions (local/computed/surface/watch).
   attachProjectExtension(scope);
+
+  // WI4 (design §2.2): the unified ItemScope factory is reached through this
+  // internal extension as well, never through a public export.
+  attachItemScopeExtension(scope);
 
   return scope;
 }

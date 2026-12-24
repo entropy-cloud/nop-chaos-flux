@@ -63,7 +63,7 @@ describe('useTableSort', () => {
         direction: null,
         sort: { column: 'name', direction: null },
       },
-      scope: { update: renderScopeUpdate },
+      scope: expect.objectContaining({ update: renderScopeUpdate }),
       evaluationBindings: {
         type: 'table:sort-change',
         column: 'name',
@@ -187,7 +187,7 @@ describe('useTableFilter', () => {
         keyword: undefined,
         filter: { column: 'name', filters: ['Alice'], keyword: undefined },
       },
-      scope: { update: renderScopeUpdate },
+      scope: expect.objectContaining({ update: renderScopeUpdate }),
       evaluationBindings: {
         type: 'table:filter-change',
         column: 'name',
@@ -204,7 +204,7 @@ describe('useTableFilter', () => {
         keyword: '',
         filter: { column: 'name', filters: [], keyword: '' },
       },
-      scope: { update: renderScopeUpdate },
+      scope: expect.objectContaining({ update: renderScopeUpdate }),
       evaluationBindings: {
         type: 'table:filter-change',
         column: 'name',

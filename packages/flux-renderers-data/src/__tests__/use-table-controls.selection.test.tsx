@@ -57,7 +57,7 @@ describe('useTableSelection', () => {
         selectedRowKeys: ['2'],
         selection: { selectedRowKeys: ['2'] },
       },
-      scope: { update: renderScopeUpdate },
+      scope: expect.objectContaining({ update: renderScopeUpdate }),
       evaluationBindings: {
         type: 'table:selection-change',
         selectedRowKeys: ['2'],

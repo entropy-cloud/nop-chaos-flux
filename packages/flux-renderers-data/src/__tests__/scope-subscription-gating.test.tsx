@@ -37,12 +37,16 @@ const { scopeSelectorSpy, ownershipScopeValueSpy } = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
+const mockedRowOwnerScopeHolder = vi.hoisted(() => ({ scope: null as import('@nop-chaos/flux-core').ScopeRef | null }));
+vi.mock('@nop-chaos/flux-react', async (importOriginal) => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  return {
   ...(await importOriginal<object>()),
-  useRenderScope: () => ({ update: vi.fn() }),
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: vi.fn() })),
   useScopeSelector: scopeSelectorSpy,
   useOwnershipScopeValue: ownershipScopeValueSpy,
-}));
+  };
+});
 
 beforeEach(() => {
   scopeSelectorSpy.mockClear();
