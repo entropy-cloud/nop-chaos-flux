@@ -14,20 +14,24 @@ import { useColumnResize } from '../table-renderer/use-column-resize.js';
 import { useRowDragSort } from '../table-renderer/use-row-drag-sort.js';
 import { SortProbe, createHelpers, resetTableControlTestState } from './use-table-controls.test-support.js';
 
-vi.mock('@nop-chaos/flux-react', () => ({
+vi.mock('@nop-chaos/flux-react', async () => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  const mockedRowOwnerScopeHolder = { scope: null as import('@nop-chaos/flux-core').ScopeRef | null };
+  return {
     asReactNode: (value: unknown) => value as object,
   // M1a Phase 2 install-channel stubs: definition files imported through the
   // mock chain construct bindings; these tests never render via install.
   bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
   toRendererBindings: (entries: { definition?: unknown }[]) =>
     entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
-  useRenderScope: () => ({ update: vi.fn() }),
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: vi.fn() })),
   useScopeSelector: () => undefined,
 
   // RM-11 plan 613: ownership hooks delegate to the shared primitive —
   // emulate its inactive/local read as undefined (matches this file's scope emulation).
   useOwnershipScopeValue: () => undefined,
-}));
+  };
+});
 
 afterEach(cleanup);
 beforeEach(() => {

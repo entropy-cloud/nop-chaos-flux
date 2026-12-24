@@ -10,11 +10,15 @@ import type { TableRowEntry } from '../table-renderer/types.js';
 import type { FixedColumnLayout } from '../table-renderer/fixed-columns.js';
 
 const scopeUpdate = vi.fn();
-vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
+const mockedRowOwnerScopeHolder = vi.hoisted(() => ({ scope: null as import('@nop-chaos/flux-core').ScopeRef | null }));
+vi.mock('@nop-chaos/flux-react', async (importOriginal) => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  return {
     ...(await importOriginal<Record<string, unknown>>()),
-  useRenderScope: () => ({ update: scopeUpdate }),
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: scopeUpdate })),
   useRendererEnv: () => ({ notify: vi.fn() }),
-}));
+  };
+});
 
 afterEach(() => {
   cleanup();

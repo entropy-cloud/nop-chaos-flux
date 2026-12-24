@@ -7,14 +7,17 @@ import { useColumnResize } from '../table-renderer/use-column-resize.js';
 const mockScopeState: { data: Record<string, unknown> } = { data: {} };
 const renderScopeUpdate = vi.fn();
 
-vi.mock('@nop-chaos/flux-react', () => ({
+vi.mock('@nop-chaos/flux-react', async () => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  const mockedRowOwnerScopeHolder = { scope: null as import('@nop-chaos/flux-core').ScopeRef | null };
+  return {
   // M1a Phase 2 install-channel stubs: definition modules imported through
   // the mock chain construct bindings; these tests never render via install.
   bindComponent: (definition: unknown, component: unknown) => ({ definition, component }),
   toRendererBindings: (entries: { definition?: unknown }[]) =>
     entries.map((entry) => ('definition' in entry ? entry : { definition: entry, component: (entry as { component: unknown }).component })),
     asReactNode: (value: unknown) => value as object,
-  useRenderScope: () => ({ update: renderScopeUpdate }),
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: renderScopeUpdate })),
   useScopeSelector: (selector: (value: Record<string, unknown>) => unknown) =>
     selector(mockScopeState.data),
   // RM-11 plan 613: emulate the primitive read via the same scope-state mock.
@@ -23,7 +26,8 @@ vi.mock('@nop-chaos/flux-react', () => ({
     _statePath: string | undefined,
     read?: { select?: (data: unknown) => unknown },
   ) => (read?.select ? read.select(mockScopeState.data) : undefined),
-}));
+  };
+});
 
 afterEach(cleanup);
 

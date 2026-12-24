@@ -2,6 +2,7 @@ import React from 'react';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ScopeRef } from '@nop-chaos/flux-core';
+import { withItemScopeExtension } from './item-scope-fixture.js';
 import {
   __getTableRowScopeCacheSizeForTests,
   __hasTableRowScopeCacheForTests,
@@ -81,6 +82,24 @@ function HookHarness(props: {
   createScope?: (patch: Record<string, unknown>, options?: Record<string, unknown>) => ScopeRef;
   disposeScope?: (scopeId: string) => void;
 }) {
+  const ownerScope = React.useMemo(
+    () =>
+      withItemScopeExtension({
+        id: `owner-${props.ownerKey}`,
+        path: props.path,
+        readOwn: () => ({}),
+        readVisible: () => ({}),
+        materializeVisible: () => ({}),
+        get: () => undefined,
+        has: () => false,
+        isolate: false,
+        merge: () => undefined,
+        update: () => undefined,
+        replace: () => undefined,
+        value: {},
+      }),
+    [props.ownerKey, props.path],
+  );
   const cache = useTableRowScopeCache(
     props.processedData,
     props.ownerKey,
@@ -92,6 +111,7 @@ function HookHarness(props: {
       disposeScope: props.disposeScope ?? (() => undefined),
     } as any,
     props.path,
+    ownerScope,
   );
 
   React.useEffect(() => {

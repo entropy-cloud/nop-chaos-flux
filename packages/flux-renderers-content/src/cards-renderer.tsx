@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { InstanceFrame, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
+import type { InstanceFrame, RendererComponentProps } from '@nop-chaos/flux-core';
 import { getIn, toPositiveNumber, toRecord } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import {
@@ -9,8 +9,10 @@ import {
   resolveRendererSlotContent,
   useOwnershipScopeValue,
   useRenderInstancePath,
+  useRenderScope,
   useScopeSelector,
 } from '@nop-chaos/flux-react';
+import { createItemScopeOn, type ItemScopeRef } from './item-scope.js';
 import { Card, CardContent, cn, useIsMobile } from '@nop-chaos/ui';
 import type {
   CardsPaginationConfig,
@@ -161,17 +163,43 @@ interface CardItemViewProps {
 function CardItemView(props: CardItemViewProps) {
   const { owner, item, index, itemKey, instancePath, selectionMode, selected, onSelect } = props;
   const helpers = owner.helpers;
-  const [itemScope] = useState<ScopeRef>(() => helpers.createScope({ item, index }));
+  // WI4: unified item scope construction (same factory + changed-roots merge
+  // + unified eviction as the data-package ListItemView).
+  const ownerScope = useRenderScope();
+  const itemRecord = React.useMemo(() => ({ item, index }), [item, index]);
+  const [itemScope] = useState<ItemScopeRef>(() => {
+    const scope = createItemScopeOn(ownerScope, {
+      collectionPath: 'items',
+      itemKey,
+      index,
+      record: itemRecord,
+      createScope: helpers.createScope,
+      disposeScope: helpers.disposeScope,
+    });
+    // Cache-hit with a moved/changed item: sync synchronously so the first
+    // paint already sees the current record (fresh creations carry it).
+    if (scope.options.record !== itemRecord) {
+      scope.mergeChangedRoots({ ...itemRecord, $slot: { record: itemRecord, index } });
+    }
+    return scope;
+  });
 
   useEffect(() => {
-    itemScope.merge({ item, index });
-  }, [itemScope, item, index]);
+    itemScope.mergeChangedRoots({
+      ...itemRecord,
+      $slot: { record: itemRecord, index },
+    });
+  }, [itemScope, itemRecord, index]);
 
   useEffect(() => {
     return () => {
+      if (itemScope.__releaseItemScope__) {
+        itemScope.__releaseItemScope__();
+        return;
+      }
       helpers.disposeScope(itemScope.id);
     };
-  }, [helpers, itemScope.id]);
+  }, [helpers, itemScope]);
 
   const content = owner.regions.card
     ? asReactNode(

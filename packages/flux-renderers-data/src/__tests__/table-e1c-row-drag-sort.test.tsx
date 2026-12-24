@@ -9,10 +9,14 @@ import { useRowDragSort } from '../table-renderer/use-row-drag-sort.js';
 import type { TableRowEntry } from '../table-renderer/types.js';
 import type { FixedColumnLayout } from '../table-renderer/fixed-columns.js';
 
-vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
+const mockedRowOwnerScopeHolder = vi.hoisted(() => ({ scope: null as import('@nop-chaos/flux-core').ScopeRef | null }));
+vi.mock('@nop-chaos/flux-react', async (importOriginal) => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  return {
     ...(await importOriginal<Record<string, unknown>>()),
-  useRenderScope: () => ({ update: vi.fn() }),
-}));
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: vi.fn() })),
+  };
+});
 
 afterEach(cleanup);
 

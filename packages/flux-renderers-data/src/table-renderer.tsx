@@ -4,6 +4,7 @@ import {
     asReactNode,
   hasRendererSlotContent,
   resolveRendererSlotContent,
+  useRenderScope,
   useRendererRuntime,
   useSchemaProps,
 } from '@nop-chaos/flux-react';
@@ -417,7 +418,13 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
   // P0-1: local drag-sort order feeds body + row-scope cache and persists.
   const displayData = rowDragSortApi ? rowDragSortApi.orderedRows : processedData;
 
-  const rowScopeCache = useTableRowScopeCache(displayData, ownerKey, helpers, props.path);
+  const rowScopeCache = useTableRowScopeCache(
+    displayData,
+    ownerKey,
+    helpers,
+    props.path,
+    useRenderScope(),
+  );
   resolveRowScopeRef.current = (cacheKey) => rowScopeCache.get(cacheKey);
 
   useTableHandle(

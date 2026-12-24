@@ -12,12 +12,16 @@ import {
 } from '../table-renderer/use-column-resize.js';
 import { renderDataRow } from '../table-renderer/table-body-row-rendering.js';
 
-vi.mock('@nop-chaos/flux-react', async (importOriginal) => ({
+const mockedRowOwnerScopeHolder = vi.hoisted(() => ({ scope: null as import('@nop-chaos/flux-core').ScopeRef | null }));
+vi.mock('@nop-chaos/flux-react', async (importOriginal) => {
+  const { withItemScopeExtension } = await import('./item-scope-fixture.js');
+  return {
     ...(await importOriginal<Record<string, unknown>>()),
-  useRenderScope: () => ({ update: vi.fn() }),
+  useRenderScope: () => mockedRowOwnerScopeHolder.scope ?? (mockedRowOwnerScopeHolder.scope = withItemScopeExtension({ update: vi.fn() })),
   useScopeSelector: () => undefined,
   useOwnershipScopeValue: () => undefined,
-}));
+  };
+});
 
 afterEach(cleanup);
 
