@@ -7,6 +7,10 @@ import { attachProjectExtension } from './state-kernel/projected-scope.js';
 import { attachItemScopeExtension, __registerItemScopeScopeRefFactory } from './state-kernel/item-scope.js';
 import { attachKernelExtensions } from './state-kernel/scope-kernel-extensions.js';
 import {
+  attachSurfaceExtension,
+  __registerDefaultSurfaceChildScopeFactory,
+} from './state-kernel/surface.js';
+import {
   attachLocalsChannel,
   getLocalsChannel,
   registerScopeLocals,
@@ -117,6 +121,21 @@ function hasScopePath(scope: ScopeRef | undefined, path: string): boolean {
 // Runtime-only edge: the unified item-scope module stays import-cycle-free
 // (its scope creation is injected here).
 __registerItemScopeScopeRefFactory(createScopeRef);
+
+// WI6 (design §2.6): the default surface child-scope factory is the bare
+// `createScopeRef` (kernel-level tests); runtimes register their
+// `createChildScope` delegate per runtime id (owned-scope dispose
+// bookkeeping) through `__registerSurfaceChildScopeFactory`.
+__registerDefaultSurfaceChildScopeFactory((request) =>
+  createScopeRef({
+    id: request.scopeKey,
+    path: `${request.parent.path}.${request.pathSuffix}`,
+    parent: request.parent,
+    isolate: request.isolate,
+    source: request.source,
+    initialData: request.patch,
+  }),
+);
 
 export function toRecord(value: unknown): Record<string, any> {
   return isPlainObject(value) ? value : {};
@@ -378,6 +397,10 @@ export function createScopeRef(input: {
   // WI7 (design §2.2/§2.4): the kernel-backed computed/watch extensions are
   // reached through this internal attachment, never through a public export.
   attachKernelExtensions(scope);
+
+  // WI6 (design §2.6): the unified `surface(kind, options)` extension is
+  // reached through this internal attachment, never through a public export.
+  attachSurfaceExtension(scope);
 
   // WI5 (design §2.3): the unified locals channel is attached last so the
   // interception/overlay surfaces above are live on every runtime scope.

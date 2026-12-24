@@ -194,7 +194,9 @@ describe('createRendererRuntime - dialog state', () => {
     );
 
     const dialogState = surfaceRuntime.store.getState().entries[0];
-    expect(dialogState.scope.get('dialogId')).toBe(dialogState.id);
+    // WI6 revision: the lifecycle id moved from the flat business field to the
+    // `$surface` locals channel (design §2.6) — same observable address.
+    expect(dialogState.scope.get('$surface.dialogId')).toBe(dialogState.id);
     expect(dialogState.scope.get('recordId')).toBe(42);
     expect(dialogState.scope.get('mode')).toBe('edit');
     expect(dialogState.scope.get('pageOnly')).toBe('root');
@@ -229,8 +231,12 @@ describe('createRendererRuntime - dialog state', () => {
     page.scope.update('currentUser.name', 'Operator');
 
     const dialogState = surfaceRuntime.store.getState().entries[0];
-    expect(dialogState.scope.readOwn()).toEqual({ dialogId: dialogState.id });
-    expect(dialogState.scope.parent?.readOwn()).toEqual({});
+    // WI6 revision: lifecycle ids left the business snapshot — `readOwn()`
+    // keeps only the `data` patch; the dialog scope now hangs directly off the
+    // dispatch scope (the legacy opening layer is gone).
+    expect(dialogState.scope.readOwn()).toEqual({});
+    expect(dialogState.scope.parent).toBe(page.scope);
+    expect(dialogState.scope.get('$surface.dialogId')).toBe(dialogState.id);
     expect(dialogState.scope.get('currentUser.name')).toBe('Operator');
     expect(dialogState.scope.readVisible().currentUser).toEqual({ name: 'Operator' });
   });

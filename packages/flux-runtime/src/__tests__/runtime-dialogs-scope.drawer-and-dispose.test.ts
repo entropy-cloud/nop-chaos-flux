@@ -131,8 +131,13 @@ describe('createRendererRuntime - drawer and teardown behavior', () => {
     );
 
     const drawerState = surfaceRuntime.store.getState().entries[0];
-    expect(drawerState.scope.get('dialogId')).toBe(drawerState.id);
-    expect(drawerState.scope.get('drawerId')).toBe(drawerState.id);
+    // WI6 revision: the drawer's legacy double business-field id
+    // (`dialogId` + `drawerId`) moved to the `$surface` locals channel — BOTH
+    // flat fields are gone (negative characterization pinned).
+    expect(drawerState.scope.get('$surface.dialogId')).toBe(drawerState.id);
+    expect(drawerState.scope.get('$surface.drawerId')).toBe(drawerState.id);
+    expect(drawerState.scope.get('dialogId')).toBeUndefined();
+    expect(drawerState.scope.get('drawerId')).toBeUndefined();
     expect(drawerState.scope.get('recordId')).toBe(99);
     expect(drawerState.scope.get('mode')).toBe('preview');
     expect(drawerState.scope.get('pageOnly')).toBe('root');
@@ -166,12 +171,13 @@ describe('createRendererRuntime - drawer and teardown behavior', () => {
     );
 
     const drawerState = surfaceRuntime.store.getState().entries[0];
-    expect(drawerState.scope.readOwn()).toEqual({
-      dialogId: drawerState.id,
-      drawerId: drawerState.id,
-      recordId: 99,
-    });
-    expect(drawerState.scope.parent?.readOwn()).toEqual({});
+    // WI6 revision: lifecycle ids left the business snapshot (design §2.6);
+    // the drawer scope hangs directly off the dispatch scope (single child
+    // scope — the legacy opening layer is gone).
+    expect(drawerState.scope.readOwn()).toEqual({ recordId: 99 });
+    expect(drawerState.scope.parent).toBe(page.scope);
+    expect(drawerState.scope.get('$surface.dialogId')).toBe(drawerState.id);
+    expect(drawerState.scope.get('$surface.drawerId')).toBe(drawerState.id);
     expect(drawerState.scope.get('pageOnly')).toBe('root');
 
     page.scope.update('pageOnly', 'updated');

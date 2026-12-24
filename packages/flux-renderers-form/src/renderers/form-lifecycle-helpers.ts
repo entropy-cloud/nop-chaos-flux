@@ -77,12 +77,16 @@ export function createFormLifecycleScope(
 }
 
 export function resolveLifecycleWriteScope(parentScope: ScopeRef): ScopeRef {
-  const visible = parentScope.readVisible();
-  const parentVisible = parentScope.parent?.readVisible();
-  const looksLikeSurfaceShell =
-    typeof visible.dialogId === 'string' || typeof visible.drawerId === 'string';
-  const parentLooksLikeSurfaceShell =
-    typeof parentVisible?.dialogId === 'string' || typeof parentVisible?.drawerId === 'string';
+  // WI6 (design §2.6): surface-shell detection reads the `$surface` locals
+  // channel (the legacy flat `visible.dialogId/.drawerId` fields are gone).
+  const readSurfaceShell = (visible: Record<string, unknown> | undefined): boolean => {
+    const surfaceLocals = visible?.$surface as { dialogId?: unknown; drawerId?: unknown } | undefined;
+    return typeof surfaceLocals?.dialogId === 'string' || typeof surfaceLocals?.drawerId === 'string';
+  };
+  const visible = parentScope.readVisible() as Record<string, unknown> | undefined;
+  const parentVisible = parentScope.parent?.readVisible() as Record<string, unknown> | undefined;
+  const looksLikeSurfaceShell = readSurfaceShell(visible);
+  const parentLooksLikeSurfaceShell = readSurfaceShell(parentVisible);
 
   return looksLikeSurfaceShell && parentScope.parent && !parentLooksLikeSurfaceShell
     ? parentScope.parent

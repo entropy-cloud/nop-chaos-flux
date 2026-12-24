@@ -38,9 +38,12 @@ describe('createRendererRuntime - dialog/drawer scope isolation', () => {
     expect(dialogState.scope.get('localKey')).toBe('local-value');
     expect(dialogState.scope.get('parentKey')).toBeUndefined();
     expect(dialogState.scope.readOwn()).toMatchObject({
-      dialogId: dialogState.id,
       localKey: 'local-value',
     });
+    // WI6 revision: lifecycle ids read through `$surface`; the flat business
+    // field is gone.
+    expect(dialogState.scope.get('$surface.dialogId')).toBe(dialogState.id);
+    expect('dialogId' in dialogState.scope.readOwn()).toBe(false);
   });
 
   it('action-driven dialog without isolate (default) inherits parent scope values', async () => {
@@ -140,10 +143,14 @@ describe('createRendererRuntime - dialog/drawer scope isolation', () => {
     expect(drawerState.scope.get('localKey')).toBe('local-value');
     expect(drawerState.scope.get('parentKey')).toBeUndefined();
     expect(drawerState.scope.readOwn()).toMatchObject({
-      dialogId: drawerState.id,
-      drawerId: drawerState.id,
       localKey: 'local-value',
     });
+    // WI6 revision: the drawer's legacy double business-field id moved to
+    // `$surface.dialogId`/`$surface.drawerId` — both flat fields are gone.
+    expect(drawerState.scope.get('$surface.dialogId')).toBe(drawerState.id);
+    expect(drawerState.scope.get('$surface.drawerId')).toBe(drawerState.id);
+    expect('dialogId' in drawerState.scope.readOwn()).toBe(false);
+    expect('drawerId' in drawerState.scope.readOwn()).toBe(false);
   });
 
   it('action-driven drawer without isolate (default) inherits parent scope values', async () => {

@@ -181,6 +181,7 @@ scope.update(path, value)
   - `dialogId`/`drawerId` = surface 生命周期字段（归入 `$surface` locals，不进业务字段）；
   - `isolate` 保留（默认 false；`args.isolate` 时才 true）。
 - 命令式（`action-adapter.ts` `openDialog/openDrawer`）与声明式（`use-surface-renderer.ts:141`）走同一 `scope.surface()`。
+- **实现注记（WI6，2026-12-25）**：`scope.surface(kind, options)` 以 state-kernel 内部扩展 attach（`state-kernel/surface.ts`，WI3 `project()`/WI7 computed 同款机制，零公开导出）。一次打开只建**一个**子 scope（runtime-factory 的 opening+real 双 `createChildScope` 与双 dispose 补偿已删）；`params` 与生命周期 id 经 WI5 locals 通道发布为只读 `$surface` locals entry（`{ params, dialogId?, drawerId? }`，写 throw），**不再是业务字段**（`readOwn()` 不含 `dialogId`/`drawerId`）；`data` 为一次性 init patch；`isolate` 默认 false。
 - 保留 ERP 实测的两条模式：`args.data → 内层 queryForm filter_<key>`（35 处）、`args.name: main` 的 `aside` form 指向 `crud-grid`（42 处）；`${id}` 继承链（861 处）依赖 surface scope 不 isolate（默认）。
 
 ## 3. 现有 store 的映射（保留接口，替换内部）

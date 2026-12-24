@@ -37,7 +37,8 @@ describe('createRendererRuntime - dialog and drawer actions', () => {
     const dialogState = surfaceRuntime.store.getState().entries[0];
     expect(dialogState.surface.title).toBe('Runtime dialog');
     expect(dialogState.body).toBeTruthy();
-    expect(dialogState.scope.get('dialogId')).toBe(dialogState.id);
+    // WI6 revision: lifecycle id read through the `$surface` locals channel.
+    expect(dialogState.scope.get('$surface.dialogId')).toBe(dialogState.id);
     expect(dialogState.validationOwner?.scopeId).toBe(`${dialogState.id}-validation`);
     expect(dialogState.validationOwner?.scope).toBe(dialogState.scope);
 

@@ -138,19 +138,28 @@ export function useSurfaceRenderer(
       return;
     }
 
-    const nextScope = runtime.createChildScope(
-      node.scope,
-      {
-        dialogId: id,
-        ...(openingData ?? {}),
-        ...(kind === 'drawer' ? { drawerId: id } : {}),
-      },
-      {
-        scopeKey: `${getSurfaceScopeId(id, kind)}:${openRevision}`,
-        pathSuffix: kind,
-        isolate: resolvedIsolate,
-      },
-    );
+    // WI6 (design §2.6): the unified `scope.surface()` entry — single child
+    // scope; the surface id publishes through the `$surface` locals channel
+    // instead of business fields; `openRevision` keying keeps the legacy
+    // scopeKey shape.
+    const nextScope = (
+      node.scope as ScopeRef & {
+        surface?: (
+          kind: 'dialog' | 'drawer' | 'sheet',
+          options?: {
+            data?: Record<string, unknown>;
+            isolate?: boolean;
+            scopeKey?: string;
+            surfaceId?: string;
+          },
+        ) => ScopeRef;
+      }
+    ).surface!(kind, {
+      data: openingData,
+      isolate: resolvedIsolate,
+      scopeKey: `${getSurfaceScopeId(id, kind)}:${openRevision}`,
+      surfaceId: id,
+    });
 
     const current = declarativeScopeRef.current;
     if (current === nextScope) {

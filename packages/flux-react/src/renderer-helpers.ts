@@ -257,12 +257,17 @@ export function createRendererHelpers(
   const dispatch = (action: any, ctx?: Partial<ActionContext>) => {
     const merged = mergeActionContext(input, ctx);
     if (!merged.form && input.surfaceRuntime?.getSurfaceForm) {
-      const scopeData = merged.scope.readVisible() as Record<string, unknown>;
+      // WI6 (design §2.6): surface form resolution reads the `$surface`
+      // lifecycle ids from the locals channel (the legacy flat
+      // `readVisible().dialogId/.drawerId` business fields are gone).
+      const surfaceLocals = merged.scope.readVisible()?.$surface as
+        | { dialogId?: unknown; drawerId?: unknown }
+        | undefined;
       const surfaceId =
-        typeof scopeData.dialogId === 'string'
-          ? scopeData.dialogId
-          : typeof scopeData.drawerId === 'string'
-            ? scopeData.drawerId
+        typeof surfaceLocals?.dialogId === 'string'
+          ? surfaceLocals.dialogId
+          : typeof surfaceLocals?.drawerId === 'string'
+            ? surfaceLocals.drawerId
             : undefined;
       if (surfaceId) {
         const surfaceForm = input.surfaceRuntime.getSurfaceForm(surfaceId);
