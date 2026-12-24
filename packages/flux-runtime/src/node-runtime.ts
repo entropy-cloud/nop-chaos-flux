@@ -402,8 +402,18 @@ export function createNodeRuntime(input: {
           ),
         });
     const finalValue = Object.assign({}, projectedProps, propsValue);
-    // Safe: _lastPropsResult.value is always a Record from the same props pipeline.
-    const lastProjectedValue = state?._lastPropsResult?.value as Record<string, unknown> | undefined;
+    // WI7 (design §2.4): the dedicated `_lastPropsResult` bookkeeping slot is
+    // gone — the shallowEqual reuse gate now reads the already-maintained
+    // `state.resolvedProps` (it always holds the last projected value the
+    // dynamic path produced). The static branch is excluded from the gate:
+    // `_staticPropsResult` never fed `_lastPropsResult`, so static nodes keep
+    // their fresh-value-object-per-call behavior (characterization lock).
+    // NodeRendererResolved additionally carries an explicit shallowEqual
+    // equals on its scope.computed channel for cross-render stability.
+    const lastProjectedValue =
+      propsProgram.kind === 'static'
+        ? undefined
+        : (state?.resolvedProps as Record<string, unknown> | undefined);
     const finalResult =
       lastProjectedValue && shallowEqual(lastProjectedValue, finalValue)
         ? { ...result, value: lastProjectedValue, changed: false, reusedReference: true }
@@ -417,9 +427,6 @@ export function createNodeRuntime(input: {
           f.kind === 'dynamic' ? WILDCARD_DEPENDENCIES : undefined,
         ),
       ]);
-      if (!finalResult.reusedReference) {
-        state._lastPropsResult = finalResult;
-      }
     }
 
     return finalResult;

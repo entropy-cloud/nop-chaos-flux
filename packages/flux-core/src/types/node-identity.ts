@@ -116,7 +116,6 @@ export interface NodeRuntimeState {
   resolvedMeta?: ResolvedNodeMeta;
   resolvedProps?: Readonly<Record<string, unknown>>;
   _staticPropsResult?: ResolvedNodeProps;
-  _lastPropsResult?: ResolvedNodeProps;
   /** Cached reference-stable result for the unpublished-scope pending path (see resolveNodeProps). */
   _pendingPropsResult?: ResolvedNodeProps;
 }

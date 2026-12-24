@@ -13,6 +13,7 @@
 import type { ScopeChange, ScopeRef, ScopeStore, ScopeWriteMeta } from '@nop-chaos/flux-core';
 import { getIn, parsePath } from '@nop-chaos/flux-core';
 import type { ProjectedScope as ProjectedScopeContract } from './kernel-contract.js';
+import { attachKernelExtensions } from './scope-kernel-extensions.js';
 
 /** Options shape accepted by the `project()` extension on any ScopeRef. */
 type ProjectExtensionOptions = Omit<CreateProjectedScopeOptions, 'base'> & {
@@ -444,9 +445,16 @@ export function createProjectedScope(
   let lastChange: ScopeChange = { paths: ['*'], kind: 'replace', revision: 0 };
   let revision = 0;
   const parentStore = base.store;
+  const parentKernel =
+    parentStore as (ScopeStore<Record<string, unknown>> & { __kernel__?: unknown }) | undefined;
+  const kernelPassthrough = parentKernel?.__kernel__;
   const store: ScopeStore<Record<string, unknown>> | undefined =
     options.localStore || parentStore
       ? {
+          // WI7: kernel passthrough so computed/watch attach on projected
+          // scopes resolves the base kernel (same notification surface as the
+          // delegated `subscribe` below).
+                    ...(kernelPassthrough && !options.localStore ? { __kernel__: kernelPassthrough } : {}),
           getSnapshot: readSnapshot,
           getLastChange() {
             return options.localStore ? lastChange : parentStore?.getLastChange();
@@ -572,6 +580,7 @@ export function createProjectedScope(
   });
 
   attachProjectExtension(scopeObject);
+  attachKernelExtensions(scopeObject);
 
   return scopeObject;
 }

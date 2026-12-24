@@ -5,6 +5,12 @@ import { createScopeStore } from './scope-store.js';
 import { createCompositeScopeStore, createVisibleViewHelpers } from './scope-composite.js';
 import { attachProjectExtension } from './state-kernel/projected-scope.js';
 import { attachItemScopeExtension, __registerItemScopeScopeRefFactory } from './state-kernel/item-scope.js';
+import { attachKernelExtensions } from './state-kernel/scope-kernel-extensions.js';
+import {
+  attachLocalsChannel,
+  getLocalsChannel,
+  registerScopeLocals,
+} from './state-kernel/locals.js';
 
 export { registerStoreWriteObserver, notifyStoreWriteObservers } from './scope-store.js';
 export { createScopeStore } from './scope-store.js';
@@ -47,6 +53,22 @@ function resolveScopePath(scope: ScopeRef | undefined, path: string): unknown {
   }
 
   const [head, ...rest] = segments;
+
+  // WI5 locals channel: head-segment interception happens BEFORE the own
+  // snapshot check — a channel hit resolves inside the entry (single segment
+  // → entry value / multi segment → entry drill) and never falls through to
+  // `readOwn()` or the parent (design §2.3 rule 1).
+  const channel = getLocalsChannel(scope);
+  if (channel?.hasKey(head)) {
+    const resolved = channel.resolve(path);
+    // Writable cell roots read through when the drill misses inside the cell:
+    // published values may live on an owning ancestor scope (legacy snapshot
+    // semantics for schema-pointed state paths).
+    if (!(resolved.cellRoot && resolved.value === undefined)) {
+      return resolved.value;
+    }
+  }
+
   const own = scope.readOwn();
 
   if (Object.prototype.hasOwnProperty.call(own, head)) {
@@ -72,6 +94,13 @@ function hasScopePath(scope: ScopeRef | undefined, path: string): boolean {
   }
 
   const [head, ...rest] = segments;
+
+  // WI5: channel keys answer existence without parent fallthrough.
+  const channel = getLocalsChannel(scope);
+  if (channel?.hasKey(head)) {
+    return channel.exists(path);
+  }
+
   const own = scope.readOwn();
 
   if (Object.prototype.hasOwnProperty.call(own, head)) {
@@ -124,6 +153,25 @@ export function createScopeRef(input: {
       ? createCompositeScopeStore(ownStore, input.parent, readVisible, input.id)
       : ownStore;
 
+  // WI5 locals channel: the exposed store's snapshot view is channel-aware
+  // (locals entries stay reachable through `store.getSnapshot()` consumers,
+  // e.g. useScopeSelector), while `readOwn()` keeps pure business fields.
+  const scopeChannel = () => getLocalsChannel(scope);
+  const channelAwareGetSnapshot = () => {
+    const snapshot = exposedStore.getSnapshot();
+    const channel = scopeChannel();
+    return channel ? channel.overlay(snapshot) : snapshot;
+  };
+  // WI7: the spread wrapper drops the non-enumerable `__kernel__` marker —
+  // carry it over so the computed/watch attach resolves the same kernel as the
+  // underlying store (no behavior change for non-kernel stores).
+  const exposedKernel = (exposedStore as { __kernel__?: unknown }).__kernel__;
+  const channelExposedStore: ScopeStore<Record<string, any>> = {
+    ...exposedStore,
+    getSnapshot: channelAwareGetSnapshot,
+    ...(exposedKernel ? { __kernel__: exposedKernel } : {}),
+  };
+
   const disposeScopeStore = () => {
     if (disposed) {
       return;
@@ -139,13 +187,14 @@ export function createScopeRef(input: {
     parent: input.parent,
     isolate: input.isolate,
     source: input.source,
-    store: exposedStore,
+    store: channelExposedStore,
     get value() {
       if (disposed) {
         return {};
       }
 
-      return readVisible();
+      const channel = scopeChannel();
+      return channel ? channel.overlay(readVisible()) : readVisible();
     },
     get(path) {
       if (disposed) {
@@ -173,14 +222,16 @@ export function createScopeRef(input: {
         return {};
       }
 
-      return readVisible();
+      const channel = scopeChannel();
+      return channel ? channel.overlay(readVisible()) : readVisible();
     },
     materializeVisible() {
       if (disposed) {
         return {};
       }
 
-      return materializeVisible();
+      const channel = scopeChannel();
+      return channel ? channel.materialize(materializeVisible()) : materializeVisible();
     },
     update(path, value, meta) {
       if (disposed) {
@@ -188,6 +239,13 @@ export function createScopeRef(input: {
       }
 
       if (path && isDangerousPathHead(path)) {
+        return;
+      }
+
+      // WI5: readonly locals keys reject writes (§6 risk 4); writable
+      // LocalCell roots route their writes through the channel (kept out of
+      // the business snapshot and out of merge/replace diffs).
+      if (routeLocalsWrite(scope, path, value)) {
         return;
       }
 
@@ -216,7 +274,8 @@ export function createScopeRef(input: {
         return;
       }
 
-      const sanitized = sanitizeSnapshot(data);
+      const sanitized = sanitizeSnapshot(routeSnapshotWrite(scope, data));
+
       const current = ownStore.getSnapshot();
       const keys = Object.keys(sanitized);
 
@@ -255,7 +314,7 @@ export function createScopeRef(input: {
         return;
       }
 
-      const next = toRecord(sanitizeSnapshot(toRecord(data)));
+      const next = toRecord(sanitizeSnapshot(routeSnapshotWrite(scope, toRecord(data))));
       const current = ownStore.getSnapshot();
 
       if (current === next) {
@@ -316,5 +375,94 @@ export function createScopeRef(input: {
   // internal extension as well, never through a public export.
   attachItemScopeExtension(scope);
 
+  // WI7 (design §2.2/§2.4): the kernel-backed computed/watch extensions are
+  // reached through this internal attachment, never through a public export.
+  attachKernelExtensions(scope);
+
+  // WI5 (design §2.3): the unified locals channel is attached last so the
+  // interception/overlay surfaces above are live on every runtime scope.
+  attachLocalsChannel(scope);
+  (scope as { __registerLocals__?: (locals: Record<string, unknown>) => void }).__registerLocals__ =
+    (locals: Record<string, unknown>) => {
+      registerScopeLocals(scope, locals);
+    };
+  Object.defineProperty(scope, '__notifyLocalsWrite__', {
+    value: (paths: string[]) => {
+      ownStore.setSnapshot(ownStore.getSnapshot(), {
+        paths,
+        sourceScopeId: input.id,
+        kind: 'merge',
+        origin: 'native-edit',
+      });
+    },
+    enumerable: false,
+    configurable: true,
+    writable: true,
+  });
+
   return scope;
+}
+
+/**
+ * WI5 write routing: walk this scope and its visible ancestors; a readonly
+ * locals head rejects the write (throw), a writable cell head routes it.
+ * Returns true when the write was fully handled by the channel.
+ */
+function routeLocalsWrite(scope: ScopeRef, path: string, value: unknown): boolean {
+  const head = path ? (path.includes('.') ? path.slice(0, path.indexOf('.')) : path) : '';
+  if (!head) {
+    return false;
+  }
+  for (let current: ScopeRef | undefined = scope; current; current = current.isolate ? undefined : current.parent) {
+    const channel = getLocalsChannel(current);
+    if (!channel?.hasKey(head)) {
+      continue;
+    }
+    const notify = (paths: string[]) => {
+      (
+        current as ScopeRef & { __notifyLocalsWrite__?: (paths: string[]) => void }
+      ).__notifyLocalsWrite__?.(paths);
+    };
+    if (channel.routeWrite(head, path === head ? '' : path.slice(head.length + 1), value, notify)) {
+      return true;
+    }
+    throw new Error(
+      `Cannot write readonly locals "${path}" (design §2.3 rule 1 / §6 risk 4).`,
+    );
+  }
+  return false;
+}
+
+/**
+ * WI5 whole-snapshot write routing (`merge`/`replace`): writable locals cell
+ * roots are routed into their cells (kept out of the business snapshot and
+ * out of the diff); readonly locals heads reject the write (§6 risk 4).
+ */
+function routeSnapshotWrite(scope: ScopeRef, data: Record<string, any>): Record<string, any> {
+  let result: Record<string, any> | undefined;
+  for (let current: ScopeRef | undefined = scope; current; current = current.isolate ? undefined : current.parent) {
+    const channel = getLocalsChannel(current);
+    if (!channel) {
+      continue;
+    }
+    for (const key of channel.keys()) {
+      if (!Object.prototype.hasOwnProperty.call(data, key)) {
+        continue;
+      }
+      const notify = (paths: string[]) => {
+        (
+          current as ScopeRef & { __notifyLocalsWrite__?: (paths: string[]) => void }
+        ).__notifyLocalsWrite__?.(paths);
+      };
+      if (channel.routeWrite(key, '', data[key], notify)) {
+        result ??= { ...data };
+        delete result[key];
+        continue;
+      }
+      throw new Error(
+        `Cannot write readonly locals "${key}" (design §2.3 rule 1 / §6 risk 4).`,
+      );
+    }
+  }
+  return result ?? data;
 }
